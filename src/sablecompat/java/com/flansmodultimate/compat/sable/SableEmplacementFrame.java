@@ -15,6 +15,8 @@ import net.minecraft.world.phys.Vec3;
 
 public record SableEmplacementFrame(Pose3dc pose, java.util.UUID deckId) implements EmplacementFrame
 {
+    private static final int[] EXIT_FLOOR_OFFSETS = {0, -1, 1};
+
     public SableEmplacementFrame(Pose3dc pose)
     {
         this(pose, null);
@@ -32,6 +34,18 @@ public record SableEmplacementFrame(Pose3dc pose, java.util.UUID deckId) impleme
     {
         Vec3 local = localPosition(column);
         BlockPos floor = BlockPos.containing(local.x, support.getY(), local.z);
+        for (int offset : EXIT_FLOOR_OFFSETS)
+        {
+            Vec3 exit = exitAboveFloor(passenger, floor.offset(0, offset, 0));
+            if (exit != null)
+                return exit;
+        }
+        return null;
+    }
+
+    @Nullable
+    private Vec3 exitAboveFloor(LivingEntity passenger, BlockPos floor)
+    {
         Level level = passenger.level();
         if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty())
             return null;
