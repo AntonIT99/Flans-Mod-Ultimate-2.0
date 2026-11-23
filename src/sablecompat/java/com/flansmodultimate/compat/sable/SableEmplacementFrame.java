@@ -4,7 +4,12 @@ import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,6 +24,22 @@ public record SableEmplacementFrame(Pose3dc pose, java.util.UUID deckId) impleme
     {
         var structure = Sable.HELPER.getContaining(level, pos);
         return structure == null ? TERRAIN : new SableEmplacementFrame(structure.logicalPose(), structure.getUniqueId());
+    }
+
+    @Override
+    @Nullable
+    public Vec3 deckExit(LivingEntity passenger, Vec3 column, BlockPos support)
+    {
+        Vec3 local = localPosition(column);
+        BlockPos floor = BlockPos.containing(local.x, support.getY(), local.z);
+        Level level = passenger.level();
+        if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty())
+            return null;
+        Vec3 feet = DismountHelper.findSafeDismountLocation(passenger.getType(), level, floor.above(), true);
+        if (feet == null)
+            return null;
+        Vec3 world = worldPosition(feet);
+        return level.noCollision(passenger, passenger.getDimensions(Pose.STANDING).makeBoundingBox(world).deflate(1.0E-5D)) ? world : null;
     }
 
     @Override

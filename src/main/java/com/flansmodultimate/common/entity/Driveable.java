@@ -4499,12 +4499,17 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         Vec3 forward = new Vec3(-right.z, 0D, right.x);
         Vec3 nearSide = getSeatWorldPosition(seatIndex).subtract(origin).dot(right) < 0D ? right.reverse() : right;
 
+        BlockPos support = tieDown != null ? tieDown.support() : wheelSupport;
+        EmplacementFrame frame = support == null ? EmplacementFrame.TERRAIN : EmplacementFrame.at(level(), support);
         double minDistance = Math.max(1.5D, (getBbWidth() + passenger.getBbWidth()) * 0.5D + 0.1D);
         for (Vec3 direction : new Vec3[]{nearSide, nearSide.reverse(), forward, forward.reverse()})
         {
             for (double distance = minDistance; distance <= MAX_DISMOUNT_DISTANCE; distance += DISMOUNT_DISTANCE_STEP)
             {
-                Vec3 spot = findDismountSpot(passenger, origin.add(direction.scale(distance)));
+                Vec3 column = origin.add(direction.scale(distance));
+                Vec3 spot = frame == EmplacementFrame.TERRAIN ? findDismountSpot(passenger, column) : frame.deckExit(passenger, column, support);
+                if (frame != EmplacementFrame.TERRAIN && spot != null && !isClearOfHulls(passenger, spot))
+                    continue;
                 if (spot != null)
                     return spot;
             }

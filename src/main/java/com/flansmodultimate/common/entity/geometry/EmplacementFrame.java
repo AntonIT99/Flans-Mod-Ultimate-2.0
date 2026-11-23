@@ -1,8 +1,10 @@
 package com.flansmodultimate.common.entity.geometry;
 
 import lombok.Setter;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -25,6 +27,9 @@ public interface EmplacementFrame
     {
         return Lookup.resolver.apply(level, pos);
     }
+
+    @Nullable
+    default Vec3 deckExit(LivingEntity passenger, Vec3 column, BlockPos support) { return null; }
 
     default java.util.UUID deckId() { return null; }
 
