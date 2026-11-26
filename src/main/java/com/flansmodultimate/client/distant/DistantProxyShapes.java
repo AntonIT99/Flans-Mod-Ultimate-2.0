@@ -118,6 +118,23 @@ public final class DistantProxyShapes
             (float) (box.maxY() * scale + offset.y), (float) (box.maxZ() * scale + offset.z), box.argb());
     }
 
+    /** How far in blocks the farthest corner of any of the boxes lies from their origin; 0 for none. */
+    static double reach(List<DistantBox> boxes)
+    {
+        double farthest = 0D;
+        for (DistantBox box : boxes)
+        {
+            double x = Math.max(Math.abs(box.minX()), Math.abs(box.maxX()));
+            double y = Math.max(Math.abs(box.minY()), Math.abs(box.maxY()));
+            double z = Math.max(Math.abs(box.minZ()), Math.abs(box.maxZ()));
+            double corner = Math.sqrt(x * x + y * y + z * z);
+            // Written so that a box with a NaN corner adds nothing
+            if (corner > farthest)
+                farthest = corner;
+        }
+        return farthest;
+    }
+
     /** Adds the pieces of one part, given in the model-local frame, until the shape holds {@link #MAX_BOXES}. */
     public static void appendPart(List<DistantBox> out, EnumDriveablePart part, AABB modelLocal, PartTransform transform, int argb)
     {

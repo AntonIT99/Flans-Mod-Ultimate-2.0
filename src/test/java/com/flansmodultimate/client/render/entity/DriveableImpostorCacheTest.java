@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.entity;
 
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -181,6 +182,55 @@ class DriveableImpostorCacheTest
         assertEquals(1F, DriveableImpostorCache.pullScale(100D, 0F));
         assertEquals(1F, DriveableImpostorCache.pullScale(Double.NaN, 10F));
         assertEquals(1F, DriveableImpostorCache.pullScale(100D, Float.NaN));
+    }
+
+    @Test
+    void turretBillboardIsDrawnJustInFrontOfItsHull()
+    {
+        // Already in front of the pulled hull: pulled as the hull is
+        assertEquals(DriveableImpostorCache.pullScale(199D, 5F), DriveableImpostorCache.turretScale(199F, 195F, 5F), 1E-6F);
+        // Behind it: brought half a block in front of it
+        assertEquals(194.5F / 201F, DriveableImpostorCache.turretScale(201F, 195F, 5F), 1E-6F);
+        // An unpulled entity impostor at the same distance
+        assertEquals(149.5F / 150F, DriveableImpostorCache.turretScale(150F, 150F, 0F), 1E-6F);
+        // Far from the camera the lead grows with the depth buffer's coarser steps
+        assertEquals(998F / 1000F, DriveableImpostorCache.turretScale(1000F, 1000F, 0F), 1E-6F);
+        assertEquals(1F, DriveableImpostorCache.turretScale(100F, 150F, 0F));
+        assertEquals(1F, DriveableImpostorCache.turretScale(Float.NaN, 150F, 5F));
+    }
+
+    @Test
+    void turretTurnsAboutItsPivotLikeTheModel()
+    {
+        Quaternionf rotation = new Quaternionf();
+        Vector3f translation = new Vector3f();
+        DriveableImpostorCache.TurretFrame frame = new DriveableImpostorCache.TurretFrame(new Matrix4f(), 1F, 0F, 0F);
+
+        frame.turn(0F, rotation, translation);
+        assertVector(new Vector3f(2F, 0.5F, 0F), rotation.transform(new Vector3f(2F, 0.5F, 0F)).add(translation));
+
+        // ModelVehicle#renderTurret turns by -yaw about +Y around the origin
+        frame.turn(90F, rotation, translation);
+        assertVector(new Vector3f(1F, 0.5F, 1F), rotation.transform(new Vector3f(2F, 0.5F, 0F)).add(translation));
+    }
+
+    @Test
+    void turretTurnsWithinTheModelTransform()
+    {
+        Quaternionf rotation = new Quaternionf();
+        Vector3f translation = new Vector3f();
+        // A legacy model turned round and drawn in sixteenths, with its pivot 16 units forward
+        Matrix4f model = new Matrix4f().rotateY(Mth.PI).scale(1F / 16F);
+        DriveableImpostorCache.TurretFrame frame = new DriveableImpostorCache.TurretFrame(model, 16F, 0F, 0F);
+        frame.turn(90F, rotation, translation);
+        // (32, 8, 0) turns to (16, 8, 16) within the model, and the model shows both turned round and shrunk
+        assertVector(new Vector3f(-1F, 0.5F, -1F), rotation.transform(new Vector3f(-2F, 0.5F, 0F)).add(translation));
+
+        // A mirrored model turns the other way about the same axis
+        frame = new DriveableImpostorCache.TurretFrame(new Matrix4f().scale(-1F, 1F, 1F), 0F, 0F, 0F);
+        frame.turn(90F, rotation, translation);
+        assertVector(new Vector3f(0F, 0F, 2F), rotation.transform(new Vector3f(-2F, 0F, 0F)).add(translation));
+        assertEquals(1F, rotation.lengthSquared(), 1E-5F);
     }
 
     private static DriveableImpostorCache.ViewSelection select(Vector3f camera, Quaternionf rotation,

@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render.entity;
 
 import com.flansmod.client.model.ModelDriveable;
+import com.flansmod.client.model.ModelVehicle;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
@@ -48,6 +49,12 @@ import java.util.*;
  * captures use the existing neutral preview renderer so damaged or animated entities
  * cannot contaminate other instances of the same model and paintjob.
  * </p>
+ *
+ * <p>
+ * A vehicle whose turret turns is pictured in two layers, its hull and its turret, each with
+ * views of its own. The turret's billboard is turned with the turret and drawn just in front of
+ * the hull's, which it stands on. A view is drawn once every layer holds it.
+ * </p>
  */
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public final class DriveableImpostorCache
@@ -61,6 +68,9 @@ public final class DriveableImpostorCache
     private static final float HYSTERESIS = 1.2F;
     private static final float PREWARM_MULTIPLIER = 2F;
     private static final long CACHE_RETENTION_MILLIS = 2_000L;
+    /** Least distance in blocks by which a turret's billboard lies in front of its hull's, and how it grows with distance for the depth buffer's precision. */
+    private static final float MIN_TURRET_LEAD = 0.5F;
+    private static final float TURRET_LEAD_PER_BLOCK = 0.002F;
     /** Vanilla's level light directions, before the view rotation is applied. */
     private static final Vector3f LEVEL_LIGHT_0 = new Vector3f(0.2F, 1F, -0.7F).normalize();
     private static final Vector3f LEVEL_LIGHT_1 = new Vector3f(-0.2F, 1F, 0.7F).normalize();
@@ -68,7 +78,7 @@ public final class DriveableImpostorCache
     /** Small MRU list; reverse lookup avoids allocating a cache key for every rendered entity. */
     private static final List<Entry> entries = new ArrayList<>(16);
     // Geometry LOD must also work for damaged vehicles and when the atlas cache is full.
-    private static final IdentityHashMap<ModelDriveable, IdentityHashMap<DriveableType, ModelBounds>> boundsCache = new IdentityHashMap<>();
+    private static final IdentityHashMap<ModelDriveable, IdentityHashMap<DriveableType, ModelShape>> boundsCache = new IdentityHashMap<>();
     private static TextureTarget captureTarget;
     private static MultiBufferSource.BufferSource captureBuffer;
     private static final ImpostorAtlasBlitter atlasBlitter = new ImpostorAtlasBlitter();
@@ -77,6 +87,7 @@ public final class DriveableImpostorCache
     /** The first cell requested since the last capture, captured before the next frame. */
     @Nullable
     private static Entry pendingEntry;
+    private static int pendingLayer;
     private static int pendingYawIndex;
     private static int pendingPitchIndex;
 
@@ -105,10 +116,10 @@ public final class DriveableImpostorCache
      */
     public static Result renderOrPrepare(ModelDriveable model, DriveableType type, ResourceLocation sourceTexture, boolean translucent, boolean cull, float red, float green, float blue,
         PoseStack poseStack, MultiBufferSource buffer, int packedLight, float projectionPixels, double cameraDistance, Vec3 cameraOffset, float entityYaw, float entityPitch, float entityRoll,
-        boolean allowImpostor, boolean wasUsingImpostor, float drawTint)
+        float turretYaw, boolean allowImpostor, boolean wasUsingImpostor, float drawTint)
     {
         return renderOrPrepare(model, type, sourceTexture, translucent, cull, red, green, blue, poseStack, buffer, packedLight, projectionPixels, cameraDistance, cameraOffset, entityYaw, entityPitch,
-            entityRoll, null, allowImpostor, wasUsingImpostor, 1F, OverlayTexture.NO_OVERLAY, drawTint, drawTint, drawTint, 1F);
+            entityRoll, turretYaw, null, allowImpostor, wasUsingImpostor, 1F, OverlayTexture.NO_OVERLAY, drawTint, drawTint, drawTint, 1F);
     }
 
     /** Neutral-model atlas shared with externally posed instances; tint and damage overlays stay per draw. */
@@ -116,13 +127,15 @@ public final class DriveableImpostorCache
         PoseStack pose, MultiBufferSource buffers, int light, int overlay, float red, float green, float blue, float alpha, float parentScale, float projectionPixels, double distance,
         Vec3 localCameraOffset, Quaternionf rotation, boolean allowImpostor, boolean wasUsingImpostor)
     {
-        return renderOrPrepare(model, type, texture, translucent, cull, typeRed, typeGreen, typeBlue, pose, buffers, light, projectionPixels, distance, localCameraOffset, 0F, 0F, 0F, rotation,
-            allowImpostor, wasUsingImpostor, parentScale, overlay, red, green, blue, alpha);
+        // A posed instance shows its model at rest, turret forward
+        return renderOrPrepare(model, type, texture, translucent, cull, typeRed, typeGreen, typeBlue, pose, buffers, light, projectionPixels, distance, localCameraOffset, 0F, 0F, 0F, 0F,
+            rotation, allowImpostor, wasUsingImpostor, parentScale, overlay, red, green, blue, alpha);
     }
 
     private static Result renderOrPrepare(ModelDriveable model, DriveableType type, ResourceLocation sourceTexture, boolean translucent, boolean cull, float red, float green, float blue,
         PoseStack poseStack, MultiBufferSource buffer, int packedLight, float projectionPixels, double cameraDistance, Vec3 cameraOffset, float entityYaw, float entityPitch, float entityRoll,
-        @Nullable Quaternionf suppliedRotation, boolean allowImpostor, boolean wasUsingImpostor, float parentScale, int overlay, float drawRed, float drawGreen, float drawBlue, float alpha)
+        float turretYaw, @Nullable Quaternionf suppliedRotation, boolean allowImpostor, boolean wasUsingImpostor, float parentScale, int overlay, float drawRed, float drawGreen, float drawBlue,
+        float alpha)
     {
         ModClientConfig config = ModClientConfig.get();
         if (config == null || !config.enableDriveableLod || projectionPixels <= 0F || cameraDistance <= 0D)
@@ -147,31 +160,36 @@ public final class DriveableImpostorCache
         if ((impostorThreshold <= 0F && maximumDistance <= 0F) || cameraDistance < minimumDistance / PREWARM_MULTIPLIER)
             return exact;
 
-        Entry entry = getOrCreate(model, type, sourceTexture, translucent, cull, red, green, blue, bounds);
+        Entry entry = getOrCreate(model, type, sourceTexture, translucent, cull, red, green, blue);
         if (entry == null || entry.failed)
             return exact;
         Quaternionf entityRotation = suppliedRotation != null
             ? suppliedRotation
             : new Quaternionf().rotateY(entityYaw * Mth.DEG_TO_RAD).rotateZ(entityPitch * Mth.DEG_TO_RAD).rotateX(entityRoll * Mth.DEG_TO_RAD);
-        ViewSelection view = selectView(cameraOffset, entityRotation, bounds.centerX(), bounds.centerY(), bounds.centerZ(), settings.yawAngles());
-        int yawIndex = view.yawIndex();
-        int pitchIndex = view.pitchIndex();
-        int cellIndex = pitchIndex * settings.yawAngles() + yawIndex;
         boolean withinPrewarmRange = impostorThreshold > 0F && projectedPixels <= impostorThreshold * PREWARM_MULTIPLIER;
         if (maximumDistance > 0F)
             withinPrewarmRange |= cameraDistance >= maximumDistance / PREWARM_MULTIPLIER;
-        if (!entry.captured[cellIndex] && withinPrewarmRange && pendingEntry == null)
+        Vec3 offset = cameraOffset.reverse();
+        LayerPose[] poses = new LayerPose[entry.layers.length];
+        boolean captured = true;
+        for (int layer = 0; layer < poses.length; layer++)
         {
-            pendingEntry = entry;
-            pendingYawIndex = yawIndex;
-            pendingPitchIndex = pitchIndex;
+            LayerPose pose = placeLayer(entry, layer, offset, entityRotation, turretYaw);
+            ModelBounds layerBounds = entry.layers[layer].bounds;
+            pose.view = selectView(pose.cameraOffset(), pose.rotation, layerBounds.centerX(), layerBounds.centerY(), layerBounds.centerZ(), settings.yawAngles());
+            poses[layer] = pose;
+            if (entry.layers[layer].captured[pose.view.pitchIndex() * settings.yawAngles() + pose.view.yawIndex()])
+                continue;
+            captured = false;
+            if (withinPrewarmRange && pendingEntry == null)
+                request(entry, layer, pose.view);
         }
 
-        if (!entry.captured[cellIndex] || cameraDistance < minimumDistance || !DriveableLodPolicy.withinImageQuality(projectedPixels, settings.resolution(), wasUsingImpostor)
+        if (!captured || cameraDistance < minimumDistance || !DriveableLodPolicy.withinImageQuality(projectedPixels, settings.resolution(), wasUsingImpostor)
             || !shouldUseImpostor(projectedPixels, cameraDistance, impostorThreshold, maximumDistance, wasUsingImpostor))
             return exact;
 
-        renderBillboard(entry, view, entityRotation, poseStack, buffer, packedLight, overlay, drawRed, drawGreen, drawBlue, alpha);
+        renderLayers(entry, poses, 0F, cameraOffset, poseStack, buffer, new Tint(packedLight, overlay, drawRed, drawGreen, drawBlue, alpha));
         return new Result(true, true, projectedPixels, radius);
     }
 
@@ -201,8 +219,7 @@ public final class DriveableImpostorCache
     }
 
     @Nullable
-    private static Entry getOrCreate(ModelDriveable model, DriveableType type, ResourceLocation sourceTexture, boolean translucent, boolean cull, float red, float green, float blue,
-        ModelBounds bounds)
+    private static Entry getOrCreate(ModelDriveable model, DriveableType type, ResourceLocation sourceTexture, boolean translucent, boolean cull, float red, float green, float blue)
     {
         long now = net.minecraft.Util.getMillis();
         for (int index = entries.size() - 1; index >= 0; index--)
@@ -228,22 +245,42 @@ public final class DriveableImpostorCache
             release(eldest);
         }
 
-        Entry created = new Entry(model, type, sourceTexture, translucent, cull, red, green, blue, bounds, settings.cellCount(), now);
+        Entry created = new Entry(model, type, sourceTexture, translucent, cull, red, green, blue, shape(model, type), now);
         entries.add(created);
         return created;
     }
 
-    private static ModelBounds measureBounds(ModelDriveable model, DriveableType type)
+    private static ModelBounds measureBounds(ModelDriveable model, DriveableType type, LayerKind kind)
     {
         BoundsConsumer bounds = new BoundsConsumer();
         PoseStack poseStack = new PoseStack();
-        renderNeutralModel(model, type, poseStack, bounds, LightTexture.FULL_BRIGHT, 1F, 1F, 1F, ModelCache.getRenderPasses(model));
+        renderNeutralModel(model, type, kind, poseStack, bounds, LightTexture.FULL_BRIGHT, 1F, 1F, 1F, ModelCache.getRenderPasses(model));
         return bounds.toBounds();
+    }
+
+    /** The layers a model is pictured in: its hull and its turret apart when the turret turns on its own, else the whole. */
+    private static ModelShape measureShape(ModelDriveable model, DriveableType type)
+    {
+        ModelBounds whole = measureBounds(model, type, LayerKind.WHOLE);
+        if (whole.valid() && model instanceof ModelVehicle vehicle && vehicle.hasSeparableTurret())
+        {
+            ModelBounds hull = measureBounds(model, type, LayerKind.HULL);
+            ModelBounds turret = measureBounds(model, type, LayerKind.TURRET);
+            TurretFrame frame = TurretFrame.of(model, type);
+            if (hull.valid() && turret.valid() && frame != null)
+                return new ModelShape(whole, new LayerKind[]{LayerKind.HULL, LayerKind.TURRET}, new ModelBounds[]{hull, turret}, frame);
+        }
+        return new ModelShape(whole, new LayerKind[]{LayerKind.WHOLE}, new ModelBounds[]{whole}, null);
+    }
+
+    private static ModelShape shape(ModelDriveable model, DriveableType type)
+    {
+        return boundsCache.computeIfAbsent(model, ignored -> new IdentityHashMap<>()).computeIfAbsent(type, ignored -> measureShape(model, type));
     }
 
     private static ModelBounds cachedBounds(ModelDriveable model, DriveableType type)
     {
-        return boundsCache.computeIfAbsent(model, ignored -> new IdentityHashMap<>()).computeIfAbsent(type, ignored -> measureBounds(model, type));
+        return shape(model, type).whole;
     }
 
     /** Conservative radius about the model origin, including an off-center hull; needs no atlas entry. */
@@ -256,134 +293,226 @@ public final class DriveableImpostorCache
     }
 
     /**
-     * The atlas a distant shape of this model and skin is drawn from, after asking for the view the camera has
-     * of it. Null while no view of it is captured yet, while the cache holds no room for it, or when the model
-     * cannot be pictured; the shape is then drawn another way. Unlike {@link #renderOrPrepare}, this does not
-     * depend on the level of detail settings: a distant shape is always a picture once one is ready. The atlas is
-     * shared with driveables of the same type and skin drawn as entities.
+     * The atlas a distant shape of this model and skin is drawn from, after asking for the views the camera has
+     * of it. Null while some layer of it holds no captured view yet, while the cache holds no room for it, or when
+     * the model cannot be pictured; the shape is then drawn another way. Unlike {@link #renderOrPrepare}, this does
+     * not depend on the level of detail settings: a distant shape is always a picture once one is ready. The atlas
+     * is shared with driveables of the same type and skin drawn as entities.
      *
      * @param cameraOffset
      *            the camera position minus the shape's origin
      * @param rotation
      *            the model's rotation about its origin, built as {@link #renderOrPrepare} builds it
+     * @param turretYaw
+     *            the yaw in degrees the model turns its turret by, as the driveable renderer turns it
      */
     @Nullable
-    public static DistantAtlas requestDistant(ModelDriveable model, DriveableType type, ResourceLocation texture, Vec3 cameraOffset, Quaternionf rotation)
+    public static DistantAtlas requestDistant(ModelDriveable model, DriveableType type, ResourceLocation texture, Vec3 cameraOffset, Quaternionf rotation, float turretYaw)
     {
         ModClientConfig config = ModClientConfig.get();
         if (config == null)
             return null;
         ensureSettings(config);
-        ModelBounds bounds = cachedBounds(model, type);
-        if (!bounds.valid())
+        if (!cachedBounds(model, type).valid())
             return null;
         // As the driveable renderer draws the type, so that both find the same atlas
         int colour = type.getColour();
         Entry entry = getOrCreate(model, type, texture, config.useTranslucentRendering(type), config.useCullingRendering(type), (colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F,
-            (colour & 255) / 255F, bounds);
+            (colour & 255) / 255F);
         if (entry == null || entry.failed)
             return null;
-        DistantAtlas atlas = new DistantAtlas(entry);
-        return distantView(atlas, cameraOffset, rotation) != null ? atlas : null;
+        Vec3 offset = cameraOffset.reverse();
+        for (int layer = 0; layer < entry.layers.length; layer++)
+        {
+            if (distantView(entry, layer, placeLayer(entry, layer, offset, rotation, turretYaw)) == null)
+                return null;
+        }
+        return new DistantAtlas(entry);
     }
 
     /**
-     * Draws a distant shape as a billboard of its model, in a pose whose origin is the camera. The billboard is
-     * pulled {@code pull} blocks towards the camera and shrunk so that it keeps its size on screen, which keeps
-     * the ground a vehicle stands on from cutting into its picture. False once nothing captured can be drawn.
-     *
-     * @param offset
-     *            the shape's origin minus the camera position
+     * Draws a distant shape as billboards of its model, in a pose whose origin is the camera. Each billboard is
+     * pulled towards the camera and shrunk so that it keeps its size on screen, which keeps the ground a vehicle
+     * stands on from cutting into its picture. False once nothing captured can be drawn.
      */
-    public static boolean renderDistantBillboard(DistantAtlas atlas, Vec3 offset, Quaternionf rotation, float pull, PoseStack poseStack, MultiBufferSource buffers, int light)
+    public static boolean renderDistantBillboard(DistantAtlas atlas, DistantPose shape, PoseStack poseStack, MultiBufferSource buffers, int light)
     {
-        ViewSelection view = distantView(atlas, offset.reverse(), rotation);
-        if (view == null)
+        LayerPose[] poses = distantPoses(atlas, shape);
+        if (poses == null)
             return false;
-        Entry entry = atlas.entry;
-        AtlasPage page = entry.pages[atlasCell(view.yawIndex(), view.pitchIndex(), settings.yawAngles()).pageIndex()];
-        if (page == null || page.location == null)
-            return false;
-
-        Vector3f center = new Vector3f(entry.bounds.centerX(), entry.bounds.centerY(), entry.bounds.centerZ()).rotate(rotation)
-            .add((float) offset.x, (float) offset.y, (float) offset.z);
-        float scale = pullScale(center.length(), pull);
-        poseStack.pushPose();
-        // Scaled about the camera, which leaves the picture where it was on screen
-        poseStack.scale(scale, scale, scale);
-        poseStack.translate(offset.x, offset.y, offset.z);
-        renderBillboard(entry, view, rotation, poseStack, buffers, light, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
-        poseStack.popPose();
+        for (int layer = 0; layer < poses.length; layer++)
+        {
+            AtlasPage page = atlas.entry.layers[layer].pages[atlasCell(poses[layer].view.yawIndex(), poses[layer].view.pitchIndex(), settings.yawAngles()).pageIndex()];
+            if (page == null || page.location == null)
+                return false;
+        }
+        renderLayers(atlas.entry, poses, shape.pull(), Vec3.ZERO, poseStack, buffers, new Tint(light, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F));
         return true;
     }
 
     /**
-     * Puts the billboard of a distant shape into {@code out}, relative to the camera and pulled towards it as
-     * {@link #renderDistantBillboard} pulls it. False once nothing captured can be drawn.
+     * Puts the billboards of a distant shape into {@code out}, relative to the camera and pulled towards it as
+     * {@link #renderDistantBillboard} pulls them: one, or a hull's followed by its turret's. {@code out} holds at
+     * least {@link DistantBillboard#MAX_LAYERS}.
      *
-     * @param offset
-     *            the shape's origin minus the camera position
+     * @return how many billboards were put into {@code out}; none once nothing captured can be drawn
      */
-    public static boolean fillDistantBillboard(DistantAtlas atlas, Vec3 offset, Quaternionf rotation, float pull, DistantBillboard out)
+    public static int fillDistantBillboards(DistantAtlas atlas, DistantPose shape, DistantBillboard[] out)
     {
-        ViewSelection view = distantView(atlas, offset.reverse(), rotation);
-        if (view == null)
-            return false;
+        LayerPose[] poses = distantPoses(atlas, shape);
+        if (poses == null || out.length < poses.length)
+            return 0;
         Entry entry = atlas.entry;
-        AtlasCell cell = atlasCell(view.yawIndex(), view.pitchIndex(), settings.yawAngles());
-        AtlasPage page = entry.pages[cell.pageIndex()];
-        if (page == null || page.texture == null)
-            return false;
+        AtlasCell[] cells = new AtlasCell[poses.length];
+        for (int layer = 0; layer < poses.length; layer++)
+        {
+            cells[layer] = atlasCell(poses[layer].view.yawIndex(), poses[layer].view.pitchIndex(), settings.yawAngles());
+            AtlasPage page = entry.layers[layer].pages[cells[layer].pageIndex()];
+            if (page == null || page.texture == null)
+                return 0;
+        }
 
-        float[] uvs = cellUvs(cell);
-        out.texture = page.texture.getId();
-        out.atlasWidth = (float) settings.resolution() * PAGE_COLUMNS;
-        out.atlasHeight = (float) settings.resolution() * PAGE_ROWS;
-        out.u0 = uvs[0];
-        out.u1 = uvs[1];
-        out.v0 = uvs[2];
-        out.v1 = uvs[3];
-        Quaternionf facing = view.billboardRotation(rotation);
-        float halfExtent = entry.bounds.halfExtent();
-        out.center.set(entry.bounds.centerX(), entry.bounds.centerY(), entry.bounds.centerZ()).rotate(rotation).add((float) offset.x, (float) offset.y, (float) offset.z);
-        out.right.set(halfExtent, 0F, 0F).rotate(facing);
-        out.up.set(0F, halfExtent, 0F).rotate(facing);
-        float scale = pullScale(out.center.length(), pull);
-        out.center.mul(scale);
-        out.right.mul(scale);
-        out.up.mul(scale);
-        return true;
+        float[] scales = layerScales(entry, poses, shape.pull());
+        for (int layer = 0; layer < poses.length; layer++)
+        {
+            Layer pictured = entry.layers[layer];
+            LayerPose pose = poses[layer];
+            DistantBillboard billboard = out[layer];
+            float[] uvs = cellUvs(cells[layer]);
+            billboard.texture = pictured.pages[cells[layer].pageIndex()].texture.getId();
+            billboard.atlasWidth = (float) settings.resolution() * PAGE_COLUMNS;
+            billboard.atlasHeight = (float) settings.resolution() * PAGE_ROWS;
+            billboard.u0 = uvs[0];
+            billboard.u1 = uvs[1];
+            billboard.v0 = uvs[2];
+            billboard.v1 = uvs[3];
+            Quaternionf facing = pose.view.billboardRotation(pose.rotation);
+            float halfExtent = pictured.bounds.halfExtent();
+            billboard.center.set(layerCenter(pictured, pose));
+            billboard.right.set(halfExtent, 0F, 0F).rotate(facing);
+            billboard.up.set(0F, halfExtent, 0F).rotate(facing);
+            billboard.center.mul(scales[layer]);
+            billboard.right.mul(scales[layer]);
+            billboard.up.mul(scales[layer]);
+        }
+        return poses.length;
     }
 
     /** Radius in blocks of the model the atlas pictures, about the model's centre. */
     public static float distantRadius(DistantAtlas atlas)
     {
-        return atlas.entry.bounds.radius();
+        return atlas.entry.shape.whole.radius();
+    }
+
+    /** Each layer of a distant shape placed and given the view to draw, or null once some layer has none. */
+    @Nullable
+    private static LayerPose[] distantPoses(DistantAtlas atlas, DistantPose shape)
+    {
+        Entry entry = atlas.entry;
+        LayerPose[] poses = new LayerPose[entry.layers.length];
+        for (int layer = 0; layer < poses.length; layer++)
+        {
+            LayerPose pose = placeLayer(entry, layer, shape.offset(), shape.rotation(), shape.turretYaw());
+            pose.view = distantView(entry, layer, pose);
+            if (pose.view == null)
+                return null;
+            poses[layer] = pose;
+        }
+        return poses;
     }
 
     /**
-     * The view of a distant shape to draw: the camera's own once captured, else the nearest captured one, still
-     * facing the camera. Asks for the camera's own when it is missing. Null once the atlas is gone or holds none.
+     * The view of a layer of a distant shape to draw: the camera's own once captured, else the nearest captured
+     * one, still facing the camera. Asks for the camera's own when it is missing. Null once the atlas is gone or
+     * the layer holds none.
      */
     @Nullable
-    private static ViewSelection distantView(DistantAtlas atlas, Vec3 cameraOffset, Quaternionf rotation)
+    private static ViewSelection distantView(Entry entry, int layerIndex, LayerPose pose)
     {
-        Entry entry = atlas.entry;
         // A clear or an eviction releases the entry's pages; a settings change also replaces the cell layout
         if (settings == null || entry.failed || !entries.contains(entry))
             return null;
+        Layer layer = entry.layers[layerIndex];
         int yawAngles = settings.yawAngles();
-        ViewSelection view = selectView(cameraOffset, rotation, entry.bounds.centerX(), entry.bounds.centerY(), entry.bounds.centerZ(), yawAngles);
-        if (!entry.captured[view.pitchIndex() * yawAngles + view.yawIndex()] && pendingEntry == null)
-        {
-            pendingEntry = entry;
-            pendingYawIndex = view.yawIndex();
-            pendingPitchIndex = view.pitchIndex();
-        }
-        int cell = nearestCaptured(entry.captured, yawAngles, view.yawIndex(), view.pitchIndex());
+        ViewSelection view = selectView(pose.cameraOffset(), pose.rotation, layer.bounds.centerX(), layer.bounds.centerY(), layer.bounds.centerZ(), yawAngles);
+        if (!layer.captured[view.pitchIndex() * yawAngles + view.yawIndex()] && pendingEntry == null)
+            request(entry, layerIndex, view);
+        int cell = nearestCaptured(layer.captured, yawAngles, view.yawIndex(), view.pitchIndex());
         if (cell < 0)
             return null;
         return new ViewSelection(cell % yawAngles, cell / yawAngles, view.viewYaw(), view.viewPitch());
+    }
+
+    /** Asks for a view of a layer to be captured before the next frame. */
+    private static void request(Entry entry, int layer, ViewSelection view)
+    {
+        pendingEntry = entry;
+        pendingLayer = layer;
+        pendingYawIndex = view.yawIndex();
+        pendingPitchIndex = view.pitchIndex();
+    }
+
+    /**
+     * Where a layer of a shape is drawn: the hull or the whole model at the shape's origin with its rotation, the
+     * turret turned about its pivot on top of that.
+     *
+     * @param offset
+     *            the shape's origin minus the camera position
+     */
+    private static LayerPose placeLayer(Entry entry, int layer, Vec3 offset, Quaternionf rotation, float turretYaw)
+    {
+        LayerPose pose = new LayerPose();
+        pose.rotation.set(rotation);
+        pose.origin.set((float) offset.x, (float) offset.y, (float) offset.z);
+        TurretFrame turret = entry.shape.turret;
+        if (entry.layers[layer].kind == LayerKind.TURRET && turret != null)
+        {
+            Quaternionf turn = new Quaternionf();
+            Vector3f shift = new Vector3f();
+            turret.turn(turretYaw, turn, shift);
+            pose.origin.add(shift.rotate(rotation));
+            pose.rotation.mul(turn);
+        }
+        return pose;
+    }
+
+    /** The centre of a layer's billboard relative to the camera, before it is pulled. */
+    private static Vector3f layerCenter(Layer layer, LayerPose pose)
+    {
+        return new Vector3f(layer.bounds.centerX(), layer.bounds.centerY(), layer.bounds.centerZ()).rotate(pose.rotation).add(pose.origin);
+    }
+
+    /** Scales about the camera of each layer's billboard: the hull's pulled {@code pull} blocks nearer, the turret's in front of it. */
+    private static float[] layerScales(Entry entry, LayerPose[] poses, float pull)
+    {
+        float[] scales = new float[poses.length];
+        float hullDistance = layerCenter(entry.layers[0], poses[0]).length();
+        scales[0] = pullScale(hullDistance, pull);
+        for (int layer = 1; layer < poses.length; layer++)
+            scales[layer] = turretScale(layerCenter(entry.layers[layer], poses[layer]).length(), hullDistance * scales[0], pull);
+        return scales;
+    }
+
+    /**
+     * Draws each layer's billboard. Each is scaled about the camera, which leaves its picture where it was on screen.
+     *
+     * @param camera
+     *            the camera position in the pose
+     */
+    private static void renderLayers(Entry entry, LayerPose[] poses, float pull, Vec3 camera, PoseStack poseStack, MultiBufferSource buffer, Tint tint)
+    {
+        float[] scales = layerScales(entry, poses, pull);
+        for (int layer = 0; layer < poses.length; layer++)
+        {
+            LayerPose pose = poses[layer];
+            double scale = scales[layer];
+            poseStack.pushPose();
+            poseStack.translate(camera.x * (1D - scale), camera.y * (1D - scale), camera.z * (1D - scale));
+            poseStack.scale((float) scale, (float) scale, (float) scale);
+            poseStack.translate(camera.x + pose.origin.x, camera.y + pose.origin.y, camera.z + pose.origin.z);
+            renderBillboard(entry.layers[layer], pose, poseStack, buffer, tint);
+            poseStack.popPose();
+        }
     }
 
     /**
@@ -429,6 +558,22 @@ public final class DriveableImpostorCache
     }
 
     /**
+     * Scale about the camera of a turret's billboard {@code turretDistance} blocks away: pulled as its hull's is, and
+     * further where needed to lie a little in front of the hull's, drawn {@code hullDistance} blocks away, so that
+     * the turret, which stands on the hull, is drawn over it.
+     */
+    static float turretScale(float turretDistance, float hullDistance, float pull)
+    {
+        float pulled = pullScale(turretDistance, pull);
+        float lead = Math.max(MIN_TURRET_LEAD, hullDistance * TURRET_LEAD_PER_BLOCK);
+        float target = Math.min(turretDistance * pulled, hullDistance - lead);
+        // Written so that a NaN distance leaves the pulled scale, and a camera between the two does not flip the turret
+        if (turretDistance > 0F && target > turretDistance * 0.5F)
+            return target / turretDistance;
+        return pulled;
+    }
+
+    /**
      * Captures the cell requested while rendering. Call at the start of a frame, before
      * any level rendering, with the main render target bound.
      */
@@ -450,21 +595,24 @@ public final class DriveableImpostorCache
         // Eviction or a settings change may have released the entry since the request.
         if (entry.failed || !entries.contains(entry))
             return;
+        if (pendingLayer < 0 || pendingLayer >= entry.layers.length)
+            return;
+        Layer layer = entry.layers[pendingLayer];
         int cellIndex = pendingPitchIndex * settings.yawAngles() + pendingYawIndex;
-        if (entry.captured[cellIndex])
+        if (layer.captured[cellIndex])
             return;
         lastCaptureTick = gameTick;
-        captureOneCell(entry, pendingYawIndex, pendingPitchIndex, cellIndex);
+        captureOneCell(entry, layer, pendingYawIndex, pendingPitchIndex, cellIndex);
     }
 
-    private static void captureOneCell(Entry entry, int yawIndex, int pitchIndex, int cellIndex)
+    private static void captureOneCell(Entry entry, Layer layer, int yawIndex, int pitchIndex, int cellIndex)
     {
         try
         {
-            ensureAtlas(entry, yawIndex, pitchIndex);
+            ensureAtlas(layer, yawIndex, pitchIndex);
             ensureCaptureTarget();
-            capture(entry, yawIndex, pitchIndex);
-            entry.captured[cellIndex] = true;
+            capture(entry, layer, yawIndex, pitchIndex);
+            layer.captured[cellIndex] = true;
         }
         catch (Exception | LinkageError e)
         {
@@ -477,7 +625,7 @@ public final class DriveableImpostorCache
         }
     }
 
-    private static void capture(Entry entry, int yawIndex, int pitchIndex)
+    private static void capture(Entry entry, Layer layer, int yawIndex, int pitchIndex)
     {
         int restoreDrawFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int restoreReadFramebuffer = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
@@ -489,7 +637,7 @@ public final class DriveableImpostorCache
 
         try
         {
-            float halfExtent = entry.bounds.halfExtent();
+            float halfExtent = layer.bounds.halfExtent();
             Matrix4f projection = new Matrix4f().setOrtho(-halfExtent, halfExtent, -halfExtent, halfExtent, -halfExtent * 4F, halfExtent * 4F);
 
             captureTarget.setClearColor(0F, 0F, 0F, 0F);
@@ -505,7 +653,7 @@ public final class DriveableImpostorCache
             PoseStack capturePose = new PoseStack();
             capturePose.mulPose(Axis.XP.rotationDegrees(capturePitch(pitchIndex)));
             capturePose.mulPose(Axis.YP.rotationDegrees(360F * yawIndex / settings.yawAngles()));
-            capturePose.translate(-entry.bounds.centerX(), -entry.bounds.centerY(), -entry.bounds.centerZ());
+            capturePose.translate(-layer.bounds.centerX(), -layer.bounds.centerY(), -layer.bounds.centerZ());
             // Light every cell from above as in the level, rotated into this view, and without fog.
             Matrix4f view = capturePose.last().pose();
             RenderSystem.setShaderLights(view.transformDirection(new Vector3f(LEVEL_LIGHT_0)), view.transformDirection(new Vector3f(LEVEL_LIGHT_1)));
@@ -517,13 +665,13 @@ public final class DriveableImpostorCache
             {
                 PoseStack layerPose = new PoseStack();
                 VertexPlatform.mulPose(layerPose, capturePose.last().pose());
-                renderNeutralModel(entry.model, entry.type, layerPose, captureBuffer.getBuffer(renderPass.getRenderType(entry.sourceTexture, entry.translucent, entry.cull)), LightTexture.FULL_BRIGHT,
-                    entry.red, entry.green, entry.blue, List.of(renderPass));
+                renderNeutralModel(entry.model, entry.type, layer.kind, layerPose, captureBuffer.getBuffer(renderPass.getRenderType(entry.sourceTexture, entry.translucent, entry.cull)),
+                    LightTexture.FULL_BRIGHT, entry.red, entry.green, entry.blue, List.of(renderPass));
                 captureBuffer.endBatch();
             }
 
             AtlasCell cell = atlasCell(yawIndex, pitchIndex, settings.yawAngles());
-            AtlasPage page = entry.pages[cell.pageIndex()];
+            AtlasPage page = layer.pages[cell.pageIndex()];
             atlasBlitter.copyFlipped(captureTarget.frameBufferId, page.texture.getId(), settings.resolution(), cell.column(), cell.row());
         }
         finally
@@ -540,26 +688,34 @@ public final class DriveableImpostorCache
         }
     }
 
-    private static void renderNeutralModel(ModelDriveable model, DriveableType type, PoseStack poseStack, VertexConsumer vertices, int packedLight, float red, float green, float blue,
-        List<EnumRenderPass> passes)
+    private static void renderNeutralModel(ModelDriveable model, DriveableType type, LayerKind kind, PoseStack poseStack, VertexConsumer vertices, int packedLight, float red, float green,
+        float blue, List<EnumRenderPass> passes)
     {
         poseStack.pushPose();
         LegacyTransformApplier.applyModelTransform(model, type, poseStack);
         float scale = type.getModelScale();
         poseStack.scale(scale, scale, scale);
         for (EnumRenderPass renderPass : passes)
-            model.render(type, poseStack, vertices, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1F, 1F, renderPass);
+        {
+            // Only a vehicle model is ever split into a hull and a turret
+            if (kind == LayerKind.HULL && model instanceof ModelVehicle vehicle)
+                vehicle.renderHullPreview(type, poseStack, vertices, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1F, 1F, renderPass);
+            else if (kind == LayerKind.TURRET && model instanceof ModelVehicle vehicle)
+                vehicle.renderTurretPreview(type, poseStack, vertices, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1F, 1F, renderPass);
+            else
+                model.render(type, poseStack, vertices, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1F, 1F, renderPass);
+        }
         poseStack.popPose();
     }
 
-    private static void ensureAtlas(Entry entry, int yawIndex, int pitchIndex)
+    private static void ensureAtlas(Layer layer, int yawIndex, int pitchIndex)
     {
         int pageIndex = atlasCell(yawIndex, pitchIndex, settings.yawAngles()).pageIndex();
-        if (entry.pages[pageIndex] != null)
+        if (layer.pages[pageIndex] != null)
             return;
         AtlasPage page = new AtlasPage();
         // Install first so the failure path also releases a partially created page.
-        entry.pages[pageIndex] = page;
+        layer.pages[pageIndex] = page;
         int width = settings.resolution() * PAGE_COLUMNS;
         int height = settings.resolution() * PAGE_ROWS;
         page.texture = new DynamicTexture(new NativeImage(width, height, true));
@@ -576,28 +732,29 @@ public final class DriveableImpostorCache
         captureTarget = new TextureTarget(settings.resolution(), settings.resolution(), true, Minecraft.ON_OSX);
     }
 
-    private static void renderBillboard(Entry entry, ViewSelection view, Quaternionf entityRotation, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int overlay, float red,
-        float green, float blue, float alpha)
+    /** Draws one layer's billboard, in a pose whose origin is the layer's. */
+    private static void renderBillboard(Layer layer, LayerPose layerPose, PoseStack poseStack, MultiBufferSource buffer, Tint tint)
     {
+        ViewSelection view = layerPose.view;
         AtlasCell cell = atlasCell(view.yawIndex(), view.pitchIndex(), settings.yawAngles());
-        AtlasPage page = entry.pages[cell.pageIndex()];
+        AtlasPage page = layer.pages[cell.pageIndex()];
         float[] uvs = cellUvs(cell);
         float u0 = uvs[0];
         float u1 = uvs[1];
         float v0 = uvs[2];
         float v1 = uvs[3];
 
-        Vector3f offset = new Vector3f(entry.bounds.centerX(), entry.bounds.centerY(), entry.bounds.centerZ()).rotate(entityRotation);
-        float halfExtent = entry.bounds.halfExtent();
+        Vector3f offset = new Vector3f(layer.bounds.centerX(), layer.bounds.centerY(), layer.bounds.centerZ()).rotate(layerPose.rotation);
+        float halfExtent = layer.bounds.halfExtent();
         poseStack.pushPose();
         poseStack.translate(offset.x(), offset.y(), offset.z());
-        poseStack.mulPose(view.billboardRotation(entityRotation));
+        poseStack.mulPose(view.billboardRotation(layerPose.rotation));
         PoseStack.Pose pose = poseStack.last();
         VertexConsumer vertices = buffer.getBuffer(EnumRenderPass.DEFAULT.getRenderType(page.location, true, false));
-        vertex(pose, vertices, -halfExtent, -halfExtent, u0, v1, packedLight, overlay, red, green, blue, alpha);
-        vertex(pose, vertices, halfExtent, -halfExtent, u1, v1, packedLight, overlay, red, green, blue, alpha);
-        vertex(pose, vertices, halfExtent, halfExtent, u1, v0, packedLight, overlay, red, green, blue, alpha);
-        vertex(pose, vertices, -halfExtent, halfExtent, u0, v0, packedLight, overlay, red, green, blue, alpha);
+        vertex(pose, vertices, -halfExtent, -halfExtent, u0, v1, tint);
+        vertex(pose, vertices, halfExtent, -halfExtent, u1, v1, tint);
+        vertex(pose, vertices, halfExtent, halfExtent, u1, v0, tint);
+        vertex(pose, vertices, -halfExtent, halfExtent, u0, v0, tint);
         poseStack.popPose();
     }
 
@@ -615,9 +772,9 @@ public final class DriveableImpostorCache
             ((cell.row() + 1) * resolution - inset) / atlasHeight};
     }
 
-    private static void vertex(PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float u, float v, int packedLight, int overlay, float red, float green, float blue, float alpha)
+    private static void vertex(PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float u, float v, Tint tint)
     {
-        VertexPlatform.vertex(vertices, pose, x, y, 0F, red, green, blue, alpha, u, v, overlay, packedLight, 0F, 1F, 0F);
+        VertexPlatform.vertex(vertices, pose, x, y, 0F, tint.red(), tint.green(), tint.blue(), tint.alpha(), u, v, tint.overlay(), tint.light(), 0F, 1F, 0F);
     }
 
     private static int yawIndex(float viewYaw, int yawAngles)
@@ -714,16 +871,19 @@ public final class DriveableImpostorCache
 
     private static void release(Entry entry)
     {
-        for (int index = 0; index < entry.pages.length; index++)
+        for (Layer layer : entry.layers)
         {
-            AtlasPage page = entry.pages[index];
-            if (page == null)
-                continue;
-            if (page.location != null)
-                Minecraft.getInstance().getTextureManager().release(page.location);
-            else if (page.texture != null)
-                page.texture.close();
-            entry.pages[index] = null;
+            for (int index = 0; index < layer.pages.length; index++)
+            {
+                AtlasPage page = layer.pages[index];
+                if (page == null)
+                    continue;
+                if (page.location != null)
+                    Minecraft.getInstance().getTextureManager().release(page.location);
+                else if (page.texture != null)
+                    page.texture.close();
+                layer.pages[index] = null;
+            }
         }
     }
 
@@ -756,14 +916,13 @@ public final class DriveableImpostorCache
         private final float red;
         private final float green;
         private final float blue;
-        private final ModelBounds bounds;
-        private final boolean[] captured;
-        private final AtlasPage[] pages;
+        private final ModelShape shape;
+        private final Layer[] layers;
         private boolean failed;
         private long lastUsedMillis;
 
-        private Entry(ModelDriveable model, DriveableType type, ResourceLocation sourceTexture, boolean translucent, boolean cull, float red, float green, float blue, ModelBounds bounds,
-            int cellCount, long lastUsedMillis)
+        private Entry(ModelDriveable model, DriveableType type, ResourceLocation sourceTexture, boolean translucent, boolean cull, float red, float green, float blue, ModelShape shape,
+            long lastUsedMillis)
         {
             this.model = model;
             this.type = type;
@@ -773,9 +932,10 @@ public final class DriveableImpostorCache
             this.red = red;
             this.green = green;
             this.blue = blue;
-            this.bounds = bounds;
-            this.captured = new boolean[cellCount];
-            this.pages = new AtlasPage[settings.pageCount()];
+            this.shape = shape;
+            this.layers = new Layer[shape.kinds.length];
+            for (int layer = 0; layer < layers.length; layer++)
+                layers[layer] = new Layer(shape.kinds[layer], shape.bounds[layer], settings.cellCount(), settings.pageCount());
             this.lastUsedMillis = lastUsedMillis;
         }
 
@@ -787,6 +947,134 @@ public final class DriveableImpostorCache
                 && Float.floatToIntBits(blue) == Float.floatToIntBits(otherBlue);
         }
     }
+
+    /** What a layer of an atlas pictures: the whole model, or the hull or the turret of one whose turret turns. */
+    private enum LayerKind
+    {
+        WHOLE, HULL, TURRET
+    }
+
+    /** The views of one layer of a model, with the bounds they are captured about. */
+    private static final class Layer
+    {
+        private final LayerKind kind;
+        private final ModelBounds bounds;
+        private final boolean[] captured;
+        private final AtlasPage[] pages;
+
+        private Layer(LayerKind kind, ModelBounds bounds, int cellCount, int pageCount)
+        {
+            this.kind = kind;
+            this.bounds = bounds;
+            this.captured = new boolean[cellCount];
+            this.pages = new AtlasPage[pageCount];
+        }
+    }
+
+    /** How a model is pictured, measured once per model and type: its whole bounds, and the layers of its atlas. */
+    private static final class ModelShape
+    {
+        private final ModelBounds whole;
+        private final LayerKind[] kinds;
+        private final ModelBounds[] bounds;
+        @Nullable
+        private final TurretFrame turret;
+
+        private ModelShape(ModelBounds whole, LayerKind[] kinds, ModelBounds[] bounds, @Nullable TurretFrame turret)
+        {
+            this.whole = whole;
+            this.kinds = kinds;
+            this.bounds = bounds;
+            this.turret = turret;
+        }
+    }
+
+    /** Where one layer of a shape is drawn this frame, and the view of it that is drawn. */
+    private static final class LayerPose
+    {
+        /** The layer's origin relative to the camera. */
+        private final Vector3f origin = new Vector3f();
+        private final Quaternionf rotation = new Quaternionf();
+        @Nullable
+        private ViewSelection view;
+
+        private Vec3 cameraOffset()
+        {
+            return new Vec3(-origin.x, -origin.y, -origin.z);
+        }
+    }
+
+    /** How a billboard is lit and coloured. */
+    private record Tint(int light, int overlay, float red, float green, float blue, float alpha)
+    {}
+
+    /**
+     * Turns the turret layer of a model about the turret's pivot, as {@code ModelVehicle#renderTurret} turns the
+     * turret inside the model's own transform, but about the model origin the layers are pictured from.
+     */
+    static final class TurretFrame
+    {
+        private final Matrix4f model;
+        private final Matrix4f inverse;
+        private final float originX;
+        private final float originY;
+        private final float originZ;
+
+        /**
+         * @param model
+         *            the transform from the model's own frame, which the turret turns in, to the frame it is pictured in
+         */
+        TurretFrame(Matrix4f model, float originX, float originY, float originZ)
+        {
+            this.model = new Matrix4f(model);
+            this.inverse = new Matrix4f(model).invert();
+            this.originX = originX;
+            this.originY = originY;
+            this.originZ = originZ;
+        }
+
+        /** The turret frame of a model as the driveable renderer transforms it, or null when it cannot be turned. */
+        @Nullable
+        static TurretFrame of(ModelDriveable model, DriveableType type)
+        {
+            PoseStack pose = new PoseStack();
+            LegacyTransformApplier.applyModelTransform(model, type, pose);
+            float scale = type.getModelScale();
+            pose.scale(scale, scale, scale);
+            Matrix4f transform = pose.last().pose();
+            // A flattened transform has no inverse to turn the turret within
+            if (!transform.isFinite() || Math.abs(transform.determinant()) <= 1.0E-9F)
+                return null;
+            com.flansmod.common.vector.Vector3f origin = type.getTurretOrigin();
+            return origin == null ? new TurretFrame(transform, 0F, 0F, 0F) : new TurretFrame(transform, origin.x, origin.y, origin.z);
+        }
+
+        /**
+         * Puts the turn of the turret by {@code turretYaw} degrees into {@code rotation} and {@code translation}: a
+         * point of the turret at rest is then drawn at {@code rotation * point + translation}.
+         */
+        void turn(float turretYaw, Quaternionf rotation, Vector3f translation)
+        {
+            Matrix4f turned = new Matrix4f(model).translate(originX, originY, originZ).rotateY(-turretYaw * Mth.DEG_TO_RAD).translate(-originX, -originY, -originZ).mul(inverse);
+            turned.getNormalizedRotation(rotation);
+            turned.getTranslation(translation);
+        }
+    }
+
+    /**
+     * Where a distant shape is drawn this frame.
+     *
+     * @param offset
+     *            the shape's origin minus the camera position
+     * @param rotation
+     *            the model's rotation about its origin, built as {@link #renderOrPrepare} builds it
+     * @param turretYaw
+     *            the yaw in degrees the model turns its turret by, as the driveable renderer turns it
+     * @param pull
+     *            blocks by which its billboards are pulled towards the camera
+     */
+    public record DistantPose(Vec3 offset, Quaternionf rotation, float turretYaw, float pull)
+    {}
 
     /**
      * The atlas of one model and skin that a distant shape is drawn from. A clear or an eviction may release it at
@@ -803,13 +1091,16 @@ public final class DriveableImpostorCache
     }
 
     /**
-     * A camera-facing billboard of a distant shape relative to the camera, filled by {@link #fillDistantBillboard}.
+     * A camera-facing billboard of a distant shape relative to the camera, filled by {@link #fillDistantBillboards}.
      * Its corners are {@code center} plus or minus {@code right} and {@code up}; the lower left one shows
      * {@code u0, v1} and the upper right one {@code u1, v0}. The vectors belong to the billboard and change with it.
      */
     @Getter
     public static final class DistantBillboard
     {
+        /** Most billboards a distant shape is drawn as: a hull and its turret. */
+        public static final int MAX_LAYERS = 2;
+
         private final Vector3f center = new Vector3f();
         private final Vector3f right = new Vector3f();
         private final Vector3f up = new Vector3f();

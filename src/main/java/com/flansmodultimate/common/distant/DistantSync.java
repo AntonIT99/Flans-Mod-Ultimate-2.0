@@ -195,7 +195,7 @@ public final class DistantSync
         PartBodyPose pose = body.getPose();
         // Paintjob 0: the server does not know the skin a stand-in is drawn with.
         return new PacketDistantContacts.Contact(entity.getId(), type.getShortName(), 0, origin.x, origin.y, origin.z, (float) velocity.x, (float) velocity.y, (float) velocity.z, pose.yaw(),
-            pose.pitch(), pose.roll(), body.missingParts().stream().mapToInt(Enum::ordinal).toArray(), true, pose.scale());
+            pose.pitch(), pose.roll(), 0F, body.missingParts().stream().mapToInt(Enum::ordinal).toArray(), true, pose.scale());
     }
 
     private static PacketDistantContacts.Contact toContact(Driveable driveable, Vec3 velocity)
@@ -213,7 +213,7 @@ public final class DistantSync
         }
 
         return new PacketDistantContacts.Contact(driveable.getId(), driveable.getShortName(), driveable.getPaintjobId(), position.x, position.y, position.z, (float) velocity.x, (float) velocity.y,
-            (float) velocity.z, driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), destroyed.stream().mapToInt(Integer::intValue).toArray(), false, 1F);
+            (float) velocity.z, driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), driveable.getTurretYaw(), destroyed.stream().mapToInt(Integer::intValue).toArray(), false, 1F);
     }
 
     /**

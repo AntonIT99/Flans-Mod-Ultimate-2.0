@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public final class DistantHorizonsClient
 {
     public static final String MOD_ID = "distanthorizons";
-    /** The vanilla chunks end about here short of the render distance, where the far terrain takes over. */
+    /** Driveables stay entities to this far short of the render distance, which keeps them on the vanilla terrain on every side. */
     private static final double HANDOFF_MARGIN = 16D;
     private static final double MIN_HANDOFF_DISTANCE = 64D;
 
@@ -95,8 +95,9 @@ public final class DistantHorizonsClient
     }
 
     /**
-     * Camera distance in blocks from which shapes are left to the far-terrain renderer. Nearer, vanilla
-     * terrain is drawn over whatever the far-terrain renderer drew, so shapes there are drawn by the mod.
+     * Camera distance in blocks within which driveables are drawn as entities and distant shapes always by the
+     * mod. Beyond it, {@link DistantHandoff} leaves a shape to the far-terrain renderer once it lies past the
+     * vanilla terrain, which would otherwise be drawn over it.
      */
     public static double handoffDistance()
     {
@@ -121,8 +122,9 @@ public final class DistantHorizonsClient
         if (level == null || minecraft.player == null)
             return;
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
-        DistantContactsClient.tick(level, camera, active, contactsEnabled(), handoff);
-        DistantExplosionCues.tick(camera, active, explosionsEnabled(), handoff);
+        DistantHandoff near = DistantHandoff.of(minecraft, level, camera, handoff);
+        DistantContactsClient.tick(level, camera, active, contactsEnabled(), near);
+        DistantExplosionCues.tick(active, explosionsEnabled(), near);
         DistantRangefinder.poll();
     }
 

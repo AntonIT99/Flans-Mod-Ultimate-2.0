@@ -16,6 +16,9 @@ public interface IDistantImpostor
     /** Writes the model's rotation about its origin at this point of the current tick into {@code out}, and returns it. */
     Quaternionf rotation(float partialTick, Quaternionf out);
 
+    /** The yaw in degrees the model turns its turret by at this point of the current tick. */
+    float turretYaw(float partialTick);
+
     /** Blocks by which the billboard is pulled towards the camera, so that the ground it stands on does not cut into it. */
     float pull();
 }

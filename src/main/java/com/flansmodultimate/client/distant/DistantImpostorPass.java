@@ -122,7 +122,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         """;
 
     private final List<Quad> quads = new ArrayList<>();
-    private final DriveableImpostorCache.DistantBillboard billboard = new DriveableImpostorCache.DistantBillboard();
+    private final DriveableImpostorCache.DistantBillboard[] billboards = new DriveableImpostorCache.DistantBillboard[DriveableImpostorCache.DistantBillboard.MAX_LAYERS];
     private final Quaternionf rotation = new Quaternionf();
     private final float[] light = new float[3];
     private final float[] thermalColor = {(DistantContactsClient.THERMAL_COLOR >> 16 & 0xFF) / 255F, (DistantContactsClient.THERMAL_COLOR >> 8 & 0xFF) / 255F,
@@ -141,7 +141,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private boolean failed;
 
     DistantImpostorPass()
-    {}
+    {
+        for (int layer = 0; layer < billboards.length; layer++)
+            billboards[layer] = new DriveableImpostorCache.DistantBillboard();
+    }
 
     /**
      * The product {@code left * right} of two matrices given in row-major order, rows then columns, as the far
@@ -191,8 +194,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private void collect(IDistantImpostor impostor, Vec3 camera, float partialTick)
     {
         Vec3 offset = impostor.at(partialTick).subtract(camera);
-        if (DriveableImpostorCache.fillDistantBillboard(impostor.atlas(), offset, impostor.rotation(partialTick, rotation), impostor.pull(), billboard))
-            quads.add(Quad.of(billboard));
+        var shape = new DriveableImpostorCache.DistantPose(offset, impostor.rotation(partialTick, rotation), impostor.turretYaw(partialTick), impostor.pull());
+        int filled = DriveableImpostorCache.fillDistantBillboards(impostor.atlas(), shape, billboards);
+        for (int layer = 0; layer < filled; layer++)
+            quads.add(Quad.of(billboards[layer]));
     }
 
     /** The lightmap's colour for full sky light, as Distant Horizons lights its own boxes. */

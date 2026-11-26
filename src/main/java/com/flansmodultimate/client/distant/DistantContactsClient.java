@@ -5,6 +5,7 @@ import com.flansmodultimate.api.driveables.MountAim;
 import com.flansmodultimate.api.parts.PartBodyPose;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.model.ModelPreloader;
+import com.flansmodultimate.client.render.entity.DriveableAnimationHistory;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
@@ -76,7 +77,7 @@ public final class DistantContactsClient
             reported.put(contact.entityId(), new Reported(contact, ticks));
     }
 
-    static void tick(ClientLevel level, Vec3 camera, IDistantTerrain terrain, boolean enabled, double handoff)
+    static void tick(ClientLevel level, Vec3 camera, IDistantTerrain terrain, boolean enabled, DistantHandoff handoff)
     {
         ticks++;
         if (!enabled)
@@ -290,6 +291,15 @@ public final class DistantContactsClient
         }
 
         @Override
+        public float turretYaw(float partialTick)
+        {
+            if (entity instanceof Vehicle vehicle)
+                return DriveableAnimationHistory.turretYaw(vehicle, partialTick);
+            // Only a vehicle's turret turns apart from its hull in an impostor
+            return entity == null && report != null ? report.contact().turretYaw() : 0F;
+        }
+
+        @Override
         public float pull()
         {
             return pull;
@@ -317,13 +327,13 @@ public final class DistantContactsClient
             if (ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadTypeModel(type) instanceof ModelDriveable model))
                 return null;
             DriveableImpostorCache.DistantAtlas requested = DriveableImpostorCache.requestDistant(model, type, DriveableRenderer.skin(type, paintjob), camera.subtract(at(1F)),
-                rotation(1F, rotationScratch));
+                rotation(1F, rotationScratch), turretYaw(1F));
             if (requested != null)
                 pull = type.isFloatOnWater() ? 0F : DriveableImpostorCache.distantRadius(requested);
             return requested;
         }
 
-        private void update(IDistantTerrain terrain, Vec3 camera, double handoff, boolean thermal, boolean impostors)
+        private void update(IDistantTerrain terrain, Vec3 camera, DistantHandoff handoff, boolean thermal, boolean impostors)
         {
             atlas = null;
             farImpostor = false;
@@ -331,7 +341,7 @@ public final class DistantContactsClient
                 return;
 
             refreshBoxes(type, thermal);
-            near = at(1F).distanceTo(camera) < handoff;
+            near = handoff.near(at(1F), DistantProxyShapes.reach(boxes));
             // Views are only worth capturing where an impostor can be drawn
             boolean farImpostors = terrain.drawsImpostors();
             if (impostors && (near || farImpostors))

@@ -34,7 +34,7 @@ public final class DistantExplosionCues
         cues.add(new Cue(packet.getCenter(), packet.getExplosionRadius(), packet.isFiery()));
     }
 
-    static void tick(Vec3 camera, IDistantTerrain terrain, boolean enabled, double handoff)
+    static void tick(IDistantTerrain terrain, boolean enabled, DistantHandoff handoff)
     {
         if (!enabled)
         {
@@ -53,7 +53,7 @@ public final class DistantExplosionCues
                 iterator.remove();
             }
             else
-                cue.update(terrain, camera, handoff);
+                cue.update(terrain, handoff);
         }
     }
 
@@ -112,10 +112,10 @@ public final class DistantExplosionCues
             return center;
         }
 
-        private void update(IDistantTerrain terrain, Vec3 camera, double handoff)
+        private void update(IDistantTerrain terrain, DistantHandoff handoff)
         {
             buildShapes();
-            near = center.distanceTo(camera) < handoff;
+            near = handoff.near(center, radius);
             boolean far = !near && terrain.drawsBoxes();
             fireGroup = show(terrain, fireGroup, far && age < fireTicks, "explosion_fire", DistantBoxStyle.GLOW, fire);
             smokeGroup = show(terrain, smokeGroup, far, "explosion_smoke", DistantBoxStyle.SMOKE, smoke);

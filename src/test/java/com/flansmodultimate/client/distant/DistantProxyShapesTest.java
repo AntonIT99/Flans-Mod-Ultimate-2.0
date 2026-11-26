@@ -129,4 +129,13 @@ class DistantProxyShapesTest
         assertEquals(4, DistantProxyShapes.segmentsFor(3D, 0.1D));
         assertEquals(DistantProxyShapes.MAX_SEGMENTS, DistantProxyShapes.segmentsFor(100D, 1D));
     }
+
+    @Test
+    void reachIsTheFarthestCornerFromTheOrigin()
+    {
+        assertEquals(0D, DistantProxyShapes.reach(List.of()));
+        List<DistantBox> boxes = List.of(new DistantBox(-1F, -2F, -3F, 1F, 0.5F, 1F, COLOR), new DistantBox(0F, 0F, 0F, 4F, 0.5F, 0.5F, COLOR));
+        assertEquals(Math.sqrt(4D * 4D + 0.5D * 0.5D + 0.5D * 0.5D), DistantProxyShapes.reach(boxes), 1.0E-6D);
+        assertEquals(Math.sqrt(1D + 4D + 9D), DistantProxyShapes.reach(boxes.subList(0, 1)), 1.0E-6D);
+    }
 }

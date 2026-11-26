@@ -207,7 +207,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
             poseStack.pushPose();
             poseStack.translate(0D, -wreckSettleOffset(driveable, partialTick), 0D);
             lodResult = DriveableImpostorCache.renderOrPrepare(model, type, texture, translucent, cull, red, green, blue, poseStack, buffer, packedLight, projectionPixels, cameraDistance,
-                cameraOffset, entityYawRotation, pitch, roll, !shadowPass && !(driveable instanceof Mecha) && intact, history.usingImpostor, impostorTint);
+                cameraOffset, entityYawRotation, pitch, roll, DriveableAnimationHistory.turretYaw(driveable, partialTick), !shadowPass && !(driveable instanceof Mecha) && intact,
+                history.usingImpostor, impostorTint);
             poseStack.popPose();
             if (!shadowPass)
                 history.usingImpostor = lodResult.usingImpostor();

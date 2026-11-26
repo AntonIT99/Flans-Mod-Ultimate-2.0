@@ -478,7 +478,38 @@ public class ModelVehicle extends ModelDriveable
     public void render(DriveableType driveableType, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
         float scale, EnumRenderPass renderPass)
     {
-        super.render(driveableType, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderHullPreview(driveableType, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderTurretPreview(driveableType, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+    }
+
+    /**
+     * Whether the neutral preview can be drawn as a hull and a turret apart, so that a picture of the turret can be
+     * turned the way {@link #renderTurret} turns the turret. Not when a subclass draws either its own way.
+     */
+    public boolean hasSeparableTurret()
+    {
+        try
+        {
+            Class<?> modelClass = getClass();
+            return modelClass.getMethod("render", DriveableType.class, PoseStack.class, VertexConsumer.class, int.class, int.class, float.class, float.class, float.class, float.class,
+                float.class, EnumRenderPass.class).getDeclaringClass() == ModelVehicle.class
+                && modelClass.getMethod("renderTurret", DriveableVisual.class, RenderState.class, PoseStack.class, VertexConsumer.class, int.class, int.class, float.class, float.class,
+                    float.class, float.class, float.class, EnumRenderPass.class).getDeclaringClass() == ModelVehicle.class;
+        }
+        catch (NoSuchMethodException | SecurityException exception)
+        {
+            return false;
+        }
+    }
+
+    /** The neutral preview without what {@link #renderTurretPreview} draws. */
+    @SuppressWarnings("java:S107") // The parameters every legacy model render method takes
+    public void renderHullPreview(DriveableType driveableType, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue,
+        float alpha, float scale, EnumRenderPass renderPass)
+    {
+        renderPart(bodyModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPart(bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPreviewGuns(driveableType, GunMountFilter.BODY, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(leftBackWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(rightBackWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(leftFrontWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
@@ -499,6 +530,25 @@ public class ModelVehicle extends ModelDriveable
         renderPart(bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(steeringWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(drillHeadModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPartAt(doorAnimModel, doorAttach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPartAt(door2AnimModel, door2Attach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderTrackPreview(driveableType, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        if (driveableType instanceof VehicleType vehicleType)
+        {
+            ensureTrackPaths(vehicleType);
+            renderFancyTrackPath(vehicleType, leftTrackPath, false, 0F, null, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            renderFancyTrackPath(vehicleType, rightTrackPath, flipLeftFancyTrack, 0F, null, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        }
+    }
+
+    /**
+     * What turns with the turret in the neutral preview, facing forward: the turret, its gun and the seat guns it
+     * carries, which {@link #renderTurret} draws inside the same transform.
+     */
+    @SuppressWarnings("java:S107") // The parameters every legacy model render method takes
+    public void renderTurretPreview(DriveableType driveableType, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue,
+        float alpha, float scale, EnumRenderPass renderPass)
+    {
         poseStack.pushPose();
         poseStack.scale(turretScale.x, turretScale.y, turretScale.z);
         poseStack.translate(turretTrans.x, turretTrans.y, turretTrans.z);
@@ -510,16 +560,8 @@ public class ModelVehicle extends ModelDriveable
         renderPartAt(barrelSpecModel, barrelAttach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPartAt(animBarrelModel, barrelAttach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderIT1Preview(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPreviewGuns(driveableType, GunMountFilter.TURRET, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         poseStack.popPose();
-        renderPartAt(doorAnimModel, doorAttach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        renderPartAt(door2AnimModel, door2Attach, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        renderTrackPreview(driveableType, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        if (driveableType instanceof VehicleType vehicleType)
-        {
-            ensureTrackPaths(vehicleType);
-            renderFancyTrackPath(vehicleType, leftTrackPath, false, 0F, null, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-            renderFancyTrackPath(vehicleType, rightTrackPath, flipLeftFancyTrack, 0F, null, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        }
     }
 
     private void renderTinted(DriveableVisual driveable, EnumDriveablePart part, ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay,

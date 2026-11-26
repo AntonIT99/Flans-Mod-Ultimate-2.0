@@ -60,8 +60,8 @@ public final class DistantBoxRenderer
         Predicate<IDistantImpostor> impostors = ThermalVision.active() ? null : impostor -> {
             Vec3 position = impostor.at(partialTick);
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(position));
-            return DriveableImpostorCache.renderDistantBillboard(impostor.atlas(), position.subtract(cameraPosition), impostor.rotation(partialTick, rotation), impostor.pull(), poseStack, buffers,
-                light);
+            var shape = new DriveableImpostorCache.DistantPose(position.subtract(cameraPosition), impostor.rotation(partialTick, rotation), impostor.turretYaw(partialTick), impostor.pull());
+            return DriveableImpostorCache.renderDistantBillboard(impostor.atlas(), shape, poseStack, buffers, light);
         };
         DistantContactsClient.forEachNear(impostors, draw);
         DistantExplosionCues.forEachNear(draw);
