@@ -171,6 +171,7 @@ public final class DistantHorizonsClient
         DistantExplosionCues.reset();
         DistantRangefinder.reset();
         DistantTextureColors.clear();
+        DistantVoxelCache.clear();
         terrain.reset();
     }
 }

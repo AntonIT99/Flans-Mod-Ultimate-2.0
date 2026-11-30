@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.entity;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -197,6 +198,29 @@ class DriveableImpostorCacheTest
         assertEquals(998F / 1000F, DriveableImpostorCache.turretScale(1000F, 1000F, 0F), 1E-6F);
         assertEquals(1F, DriveableImpostorCache.turretScale(100F, 150F, 0F));
         assertEquals(1F, DriveableImpostorCache.turretScale(Float.NaN, 150F, 5F));
+    }
+
+    @Test
+    void normalsAreTurnedByThePoseAndTheModelFromTheVectorPartAlone()
+    {
+        // A camera looking down and to the side, and an aircraft banked hard: together more than a half turn
+        Quaternionf view = new Quaternionf().rotateX(1.1F).rotateY(2.6F);
+        Quaternionf model = new Quaternionf().rotateY(2.9F).rotateZ(0.4F).rotateX(-1.3F);
+        Quaternionf turn = DriveableImpostorCache.lightTurn(new Matrix3f().rotation(view), model);
+        assertTrue(turn.w() >= 0F);
+
+        // As the shader rebuilds it from the three values a vertex normal holds
+        float w = (float) Math.sqrt(Math.max(0D, 1D - turn.x() * turn.x() - turn.y() * turn.y() - turn.z() * turn.z()));
+        Vector3f turned = new Quaternionf(turn.x(), turn.y(), turn.z(), w).transform(new Vector3f(0.3F, 0.9F, -0.3F));
+        Vector3f expected = view.transform(model.transform(new Vector3f(0.3F, 0.9F, -0.3F)));
+        assertEquals(expected.x(), turned.x(), 1.0E-4F);
+        assertEquals(expected.y(), turned.y(), 1.0E-4F);
+        assertEquals(expected.z(), turned.z(), 1.0E-4F);
+
+        // A uniformly scaled pose turns normals no differently
+        Quaternionf scaled = DriveableImpostorCache.lightTurn(new Matrix3f().rotation(view).scale(0.25F), model);
+        assertEquals(turn.x(), scaled.x(), 1.0E-4F);
+        assertEquals(turn.w(), scaled.w(), 1.0E-4F);
     }
 
     @Test

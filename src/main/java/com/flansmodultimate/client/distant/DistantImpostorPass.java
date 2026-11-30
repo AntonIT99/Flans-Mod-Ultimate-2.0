@@ -47,12 +47,16 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 {
     public static final DistantImpostorPass INSTANCE = new DistantImpostorPass();
 
-    /** Position 3, texture coordinates 2, the cell's texture coordinate bounds 4. */
-    static final int FLOATS_PER_VERTEX = 9;
+    /** Position 3, texture coordinates 2, the cell's texture coordinate bounds 4, the turn of its normals 4. */
+    static final int FLOATS_PER_VERTEX = 13;
     private static final int VERTICES_PER_IMPOSTOR = 6;
     private static final int POSITION_ATTRIBUTE = 0;
     private static final int UV_ATTRIBUTE = 1;
     private static final int CELL_ATTRIBUTE = 2;
+    private static final int TURN_ATTRIBUTE = 3;
+    /** Vanilla's two level lights in the world, as a level with a sky has them and as one with constant ambient light has them. */
+    private static final float[] SKY_LEVEL_LIGHTS = {0.2F, 1F, -0.7F, -0.2F, 1F, 0.7F};
+    private static final float[] AMBIENT_LEVEL_LIGHTS = {0.2F, 1F, -0.7F, -0.2F, -1F, 0.7F};
     private static final float[] WHITE = {1F, 1F, 1F};
     /** Lightmap texel of full sky light and no block light, which lights distant boxes too. */
     private static final int SKY_LIGHT_X = 0;
@@ -66,14 +70,17 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         in vec3 aPosition;
         in vec2 aUv;
         in vec4 aCell;
+        in vec4 aTurn;
 
         out vec2 vUv;
         flat out vec4 vCell;
+        flat out vec4 vTurn;
 
         void main()
         {
             vUv = aUv;
             vCell = aCell;
+            vTurn = aTurn;
             gl_Position = uViewProjection * vec4(aPosition, 1.0);
         }
         """;
@@ -84,6 +91,12 @@ public final class DistantImpostorPass implements IDistantImpostorPass
      * from shimmering. Taps stay inside the cell. The atlas holds colour already weighted by coverage over a clear
      * background, so the average is divided by its coverage again before the cut-out test. A dot is a quad of one
      * colour, which needs no atlas.
+     *
+     * <p>
+     * A picture holds its model as the level lights it when it is not turned. Where a second page tells which way
+     * each texel faces in the model's frame, that light is taken out again and the light the model has as it is
+     * turned now is put in its place, as vanilla lights an entity.
+     * </p>
      */
     private static final String FRAGMENT_SHADER = """
         #version 150 core
@@ -95,11 +108,24 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         uniform vec3 uThermalColor;
         uniform float uTint;
         uniform vec4 uDot;
+        uniform sampler2D uNormals;
+        uniform float uRelight;
+        uniform vec3 uLevelLight0;
+        uniform vec3 uLevelLight1;
 
         in vec2 vUv;
         flat in vec4 vCell;
+        flat in vec4 vTurn;
 
         out vec4 fragColor;
+
+        const vec3 CAPTURE_LIGHT_0 = vec3(0.2, 1.0, -0.7);
+        const vec3 CAPTURE_LIGHT_1 = vec3(-0.2, 1.0, 0.7);
+
+        float shade(vec3 light0, vec3 light1, vec3 normal)
+        {
+            return min(1.0, (max(0.0, dot(normalize(light0), normal)) + max(0.0, dot(normalize(light1), normal))) * 0.6 + 0.4);
+        }
 
         void main()
         {
@@ -113,6 +139,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             float span = max(length(dx * uAtlasTexels), length(dy * uAtlasTexels));
             int taps = max(int(clamp(ceil(span), 1.0, 4.0)), 1);
             vec4 sum = vec4(0.0);
+            vec4 facing = vec4(0.0);
             for (int i = 0; i < taps; i++)
             {
                 for (int j = 0; j < taps; j++)
@@ -120,12 +147,26 @@ public final class DistantImpostorPass implements IDistantImpostorPass
                     vec2 offset = (vec2(float(i), float(j)) + 0.5) / float(taps) - 0.5;
                     vec2 uv = clamp(vUv + dx * offset.x + dy * offset.y, vCell.xy, vCell.zw);
                     sum += textureLod(uAtlas, uv, 0.0);
+                    if (uRelight > 0.5)
+                        facing += textureLod(uNormals, uv, 0.0);
                 }
             }
             vec4 colour = sum / float(taps * taps);
             if (colour.a < 0.5)
                 discard;
-            vec3 rgb = uThermal > 0.5 ? uThermalColor : min(colour.rgb / colour.a, vec3(1.0)) * uTint * uLight;
+            float relight = 1.0;
+            if (facing.a > 0.0)
+            {
+                vec3 normal = facing.rgb / facing.a * 2.0 - 1.0;
+                float size = length(normal);
+                if (size > 0.5)
+                {
+                    normal /= size;
+                    vec3 turned = normal + 2.0 * cross(vTurn.xyz, cross(vTurn.xyz, normal) + vTurn.w * normal);
+                    relight = shade(uLevelLight0, uLevelLight1, turned) / shade(CAPTURE_LIGHT_0, CAPTURE_LIGHT_1, normal);
+                }
+            }
+            vec3 rgb = uThermal > 0.5 ? uThermalColor : min(colour.rgb / colour.a * relight, vec3(1.0)) * uTint * uLight;
             fragColor = vec4(rgb, 1.0);
         }
         """;
@@ -135,6 +176,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private final DriveableImpostorCache.DistantBillboard[] billboards = new DriveableImpostorCache.DistantBillboard[DriveableImpostorCache.DistantBillboard.MAX_LAYERS];
     private final Quaternionf rotation = new Quaternionf();
     private final float[] light = new float[3];
+    /** The level's two lights in the world, three values each, as pictures lit from their normals take them. */
+    private float[] levelLights = SKY_LEVEL_LIGHTS;
     private final float[] thermalColor = {(DistantContactsClient.THERMAL_COLOR >> 16 & 0xFF) / 255F, (DistantContactsClient.THERMAL_COLOR >> 8 & 0xFF) / 255F,
         (DistantContactsClient.THERMAL_COLOR & 0xFF) / 255F};
     private int program;
@@ -145,6 +188,9 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private int thermalColorUniform;
     private int tintUniform;
     private int dotUniform;
+    private int relightUniform;
+    private int levelLight0Uniform;
+    private int levelLight1Uniform;
     private int vertexArray;
     private int vertexBuffer;
     private int framebuffer;
@@ -201,6 +247,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             if (quads.isEmpty() && dots.isEmpty())
                 return;
             boolean thermal = ThermalVision.active();
+            levelLights = minecraft.level != null && minecraft.level.effects().constantAmbientLight() ? AMBIENT_LEVEL_LIGHTS : SKY_LEVEL_LIGHTS;
             draw(frame, quads, dots, thermal ? WHITE : skyLight(), thermal);
         }
         catch (RuntimeException | LinkageError exception)
@@ -222,7 +269,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         {
             float half = DistantContactOptics.dotHalfSize(minPixels, distance, pixelsPerBlock);
             Vector3f center = new Vector3f((float) offset.x, (float) offset.y, (float) offset.z);
-            dots.add(new Dot(new Quad(0, 1F, 1F, center, new Vector3f(camera.getLeftVector()).mul(-half), new Vector3f(camera.getUpVector()).mul(half), 0F, 0F, 0F, 0F, 1F), impostor.color()));
+            dots.add(new Dot(Quad.plain(0, 1F, 1F, center, new Vector3f(camera.getLeftVector()).mul(-half), new Vector3f(camera.getUpVector()).mul(half), 0F, 0F, 0F, 0F, 1F), impostor.color()));
             if (DistantContactOptics.fitsInDot(impostor.reach(), distance, pixelsPerBlock, minPixels))
                 return;
         }
@@ -297,7 +344,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             GL11.glDisable(GL11.GL_STENCIL_TEST);
             GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
             if (saved.sampler >= 0)
+            {
                 GL33.glBindSampler(0, 0);
+                GL33.glBindSampler(1, 0);
+            }
 
             GL20.glUseProgram(program);
             try (MemoryStack stack = MemoryStack.stackPush())
@@ -309,7 +359,9 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             GL20.glUniform3f(thermalColorUniform, thermalColor[0], thermalColor[1], thermalColor[2]);
 
             GL20.glUniform4f(dotUniform, 0F, 0F, 0F, 0F);
-            drawn.sort(Comparator.comparingInt(Quad::texture).thenComparingDouble(Quad::tint));
+            GL20.glUniform3f(levelLight0Uniform, levelLights[0], levelLights[1], levelLights[2]);
+            GL20.glUniform3f(levelLight1Uniform, levelLights[3], levelLights[4], levelLights[5]);
+            drawn.sort(Comparator.comparingInt(Quad::texture).thenComparingInt(Quad::normals).thenComparingDouble(Quad::tint));
             FloatBuffer buffer = fill(drawn, dotted);
             GL30.glBindVertexArray(vertexArray);
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vertexBuffer);
@@ -317,19 +369,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
             int first = 0;
             while (first < drawn.size())
-            {
-                Quad batch = drawn.get(first);
-                int end = first + 1;
-                while (end < drawn.size() && drawn.get(end).texture() == batch.texture() && Float.compare(drawn.get(end).tint(), batch.tint()) == 0)
-                    end++;
-                GL11.glBindTexture(GL11.GL_TEXTURE_2D, batch.texture());
-                GL20.glUniform2f(atlasTexelsUniform, batch.atlasWidth(), batch.atlasHeight());
-                GL20.glUniform1f(tintUniform, batch.tint());
-                GL11.glDrawArrays(GL11.GL_TRIANGLES, first * VERTICES_PER_IMPOSTOR, (end - first) * VERTICES_PER_IMPOSTOR);
-                first = end;
-            }
+                first = drawBatch(drawn, first);
 
             // A dot samples nothing, so whatever texture is bound stays
+            GL20.glUniform1f(relightUniform, 0F);
             for (int dot = 0; dot < dotted.size(); dot++)
             {
                 int argb = dotted.get(dot).argb();
@@ -348,6 +391,28 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             }
             saved.restore();
         }
+    }
+
+    /** Draws the quads from {@code first} on that share their pages and tint, and returns the index of the first one left. */
+    private int drawBatch(List<Quad> drawn, int first)
+    {
+        Quad batch = drawn.get(first);
+        int end = first + 1;
+        while (end < drawn.size() && drawn.get(end).texture() == batch.texture() && drawn.get(end).normals() == batch.normals() && Float.compare(drawn.get(end).tint(), batch.tint()) == 0)
+            end++;
+        // A picture without normals samples none, so whatever is bound there stays
+        if (batch.normals() != 0)
+        {
+            GL13.glActiveTexture(GL13.GL_TEXTURE1);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, batch.normals());
+            GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        }
+        GL20.glUniform1f(relightUniform, batch.normals() != 0 ? 1F : 0F);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, batch.texture());
+        GL20.glUniform2f(atlasTexelsUniform, batch.atlasWidth(), batch.atlasHeight());
+        GL20.glUniform1f(tintUniform, batch.tint());
+        GL11.glDrawArrays(GL11.GL_TRIANGLES, first * VERTICES_PER_IMPOSTOR, (end - first) * VERTICES_PER_IMPOSTOR);
+        return end;
     }
 
     private static boolean hasStencil(int internalFormat)
@@ -388,6 +453,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         GL20.glBindAttribLocation(linked, POSITION_ATTRIBUTE, "aPosition");
         GL20.glBindAttribLocation(linked, UV_ATTRIBUTE, "aUv");
         GL20.glBindAttribLocation(linked, CELL_ATTRIBUTE, "aCell");
+        GL20.glBindAttribLocation(linked, TURN_ATTRIBUTE, "aTurn");
         GL30.glBindFragDataLocation(linked, 0, "fragColor");
         GL20.glLinkProgram(linked);
         GL20.glDetachShader(linked, vertexShader);
@@ -408,8 +474,12 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         thermalColorUniform = GL20.glGetUniformLocation(linked, "uThermalColor");
         tintUniform = GL20.glGetUniformLocation(linked, "uTint");
         dotUniform = GL20.glGetUniformLocation(linked, "uDot");
+        relightUniform = GL20.glGetUniformLocation(linked, "uRelight");
+        levelLight0Uniform = GL20.glGetUniformLocation(linked, "uLevelLight0");
+        levelLight1Uniform = GL20.glGetUniformLocation(linked, "uLevelLight1");
         GL20.glUseProgram(linked);
         GL20.glUniform1i(GL20.glGetUniformLocation(linked, "uAtlas"), 0);
+        GL20.glUniform1i(GL20.glGetUniformLocation(linked, "uNormals"), 1);
 
         vertexArray = GL30.glGenVertexArrays();
         vertexBuffer = GL15.glGenBuffers();
@@ -422,6 +492,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         GL20.glVertexAttribPointer(UV_ATTRIBUTE, 2, GL11.GL_FLOAT, false, stride, 3L * Float.BYTES);
         GL20.glEnableVertexAttribArray(CELL_ATTRIBUTE);
         GL20.glVertexAttribPointer(CELL_ATTRIBUTE, 4, GL11.GL_FLOAT, false, stride, 5L * Float.BYTES);
+        GL20.glEnableVertexAttribArray(TURN_ATTRIBUTE);
+        GL20.glVertexAttribPointer(TURN_ATTRIBUTE, 4, GL11.GL_FLOAT, false, stride, 9L * Float.BYTES);
         framebuffer = GL30.glGenFramebuffers();
         // Set last: a failure above leaves the program unset, so nothing half made is ever drawn with
         program = linked;
@@ -469,14 +541,26 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
     /**
      * One billboard, relative to the camera: corners {@code center} plus or minus {@code right} and {@code up}, the
-     * lower left showing {@code u0, v1}. It keeps {@code tint} of its picture's colour.
+     * lower left showing {@code u0, v1}. It keeps {@code tint} of its picture's colour. With {@code normals}, the
+     * OpenGL name of the page that holds which way its texels face, it is lit as {@code turn} turns those into the
+     * world; with 0 it keeps the light it was captured under.
      */
-    record Quad(int texture, float atlasWidth, float atlasHeight, Vector3f center, Vector3f right, Vector3f up, float u0, float u1, float v0, float v1, float tint)
+    record Quad(int texture, float atlasWidth, float atlasHeight, Vector3f center, Vector3f right, Vector3f up, float u0, float u1, float v0, float v1, float tint, int normals,
+        Quaternionf turn)
     {
         static Quad of(DriveableImpostorCache.DistantBillboard billboard, float tint)
         {
             return new Quad(billboard.getTexture(), billboard.getAtlasWidth(), billboard.getAtlasHeight(), new Vector3f(billboard.getCenter()), new Vector3f(billboard.getRight()),
-                new Vector3f(billboard.getUp()), billboard.getU0(), billboard.getU1(), billboard.getV0(), billboard.getV1(), tint);
+                new Vector3f(billboard.getUp()), billboard.getU0(), billboard.getU1(), billboard.getV0(), billboard.getV1(), tint, billboard.getNormalTexture(),
+                new Quaternionf(billboard.getRotation()));
+        }
+
+        /** A billboard that keeps the light it was captured under. */
+        // One argument per value of the billboard.
+        @SuppressWarnings("java:S107")
+        static Quad plain(int texture, float atlasWidth, float atlasHeight, Vector3f center, Vector3f right, Vector3f up, float u0, float u1, float v0, float v1, float tint)
+        {
+            return new Quad(texture, atlasWidth, atlasHeight, center, right, up, u0, u1, v0, v1, tint, 0, new Quaternionf());
         }
 
         private void put(FloatBuffer buffer)
@@ -496,6 +580,7 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             buffer.put(center.z() + right.z() * alongRight + up.z() * alongUp);
             buffer.put(u).put(v);
             buffer.put(u0).put(v0).put(u1).put(v1);
+            buffer.put(turn.x()).put(turn.y()).put(turn.z()).put(turn.w());
         }
     }
 
@@ -515,8 +600,11 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         private int arrayBuffer;
         private int activeTexture;
         private int texture;
+        /** Texture on unit 1, which holds the normals. */
+        private int normalTexture;
         /** Sampler on unit 0, or -1 without sampler objects. */
         private int sampler;
+        private int normalSampler;
         private int depthFunc;
         private boolean depthTest;
         private boolean depthMask;
@@ -537,9 +625,13 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             state.vertexArray = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
             state.arrayBuffer = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
             state.activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+            boolean samplers = GL.getCapabilities().OpenGL33;
+            GL13.glActiveTexture(GL13.GL_TEXTURE1);
+            state.normalTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+            state.normalSampler = samplers ? GL11.glGetInteger(GL33.GL_SAMPLER_BINDING) : -1;
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
             state.texture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-            state.sampler = GL.getCapabilities().OpenGL33 ? GL11.glGetInteger(GL33.GL_SAMPLER_BINDING) : -1;
+            state.sampler = samplers ? GL11.glGetInteger(GL33.GL_SAMPLER_BINDING) : -1;
             state.depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
             state.depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
             state.depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
@@ -563,6 +655,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             GL20.glUseProgram(program);
             GL30.glBindVertexArray(vertexArray);
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, arrayBuffer);
+            GL13.glActiveTexture(GL13.GL_TEXTURE1);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, normalTexture);
+            if (normalSampler >= 0)
+                GL33.glBindSampler(1, normalSampler);
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
             if (sampler >= 0)

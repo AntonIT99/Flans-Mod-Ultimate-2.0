@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.distant;
 
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -41,7 +42,7 @@ class DistantImpostorPassGlTest
         assertTrue(GLFW.glfwInit());
         long window = 0;
         DistantImpostorPass pass = new DistantImpostorPass();
-        int color = 0, depth = 0, atlas = 0, target = 0, sentinelFramebuffer = 0, sentinelVertexArray = 0, sentinelTexture = 0;
+        int color = 0, depth = 0, atlas = 0, normals = 0, target = 0, sentinelFramebuffer = 0, sentinelVertexArray = 0, sentinelTexture = 0;
         try
         {
             GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, GLFW.GLFW_FALSE);
@@ -106,10 +107,10 @@ class DistantImpostorPassGlTest
             Matrix4f projection = new Matrix4f().perspective((float) Math.toRadians(90D), 1F, 0.1F, 100F);
             if (reverseZ)
                 projection = new Matrix4f().scale(1F, 1F, -1F).mul(projection);
-            List<DistantImpostorPass.Quad> quads = new ArrayList<>(List.of(new DistantImpostorPass.Quad(atlas, 8F, 8F, new Vector3f(0F, 0F, -5F), new Vector3f(2F, 0F, 0F),
+            List<DistantImpostorPass.Quad> quads = new ArrayList<>(List.of(DistantImpostorPass.Quad.plain(atlas, 8F, 8F, new Vector3f(0F, 0F, -5F), new Vector3f(2F, 0F, 0F),
                 new Vector3f(0F, 2F, 0F), 0.0625F, 0.9375F, 0.0625F, 0.9375F, 1F)));
             // A red dot one block across in the lower left corner
-            List<DistantImpostorPass.Dot> dots = List.of(new DistantImpostorPass.Dot(new DistantImpostorPass.Quad(0, 1F, 1F, new Vector3f(-4F, -4F, -5F), new Vector3f(0.5F, 0F, 0F),
+            List<DistantImpostorPass.Dot> dots = List.of(new DistantImpostorPass.Dot(DistantImpostorPass.Quad.plain(0, 1F, 1F, new Vector3f(-4F, -4F, -5F), new Vector3f(0.5F, 0F, 0F),
                 new Vector3f(0F, 0.5F, 0F), 0F, 0F, 0F, 0F, 1F), 0xFFFF0000));
             pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), quads, dots, new float[]{0.5F, 1F, 1F}, false);
             assertEquals(GL_NO_ERROR, glGetError());
@@ -144,6 +145,26 @@ class DistantImpostorPassGlTest
             float drawnDepth = depthAt(40, 30);
             assertTrue(reverseZ ? drawnDepth > 0F : drawnDepth < 1F, "depth " + drawnDepth);
             assertEquals(GL_NO_ERROR, glGetError());
+
+            // The same picture nearer, with normals that face up in its model's frame: turned upside down it faces away
+            // from both of the level's lights and keeps their ambient share of the full light it was captured under
+            ByteBuffer up = BufferUtils.createByteBuffer(8 * 8 * 4);
+            for (int texel = 0; texel < 8 * 8; texel++)
+                up.put((byte) 128).put((byte) 255).put((byte) 128).put((byte) 255);
+            up.flip();
+            normals = texture(GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, 8, 8, up);
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, target);
+            List<DistantImpostorPass.Quad> lit = new ArrayList<>(List.of(new DistantImpostorPass.Quad(atlas, 8F, 8F, new Vector3f(0F, 0F, -4F), new Vector3f(1.6F, 0F, 0F),
+                new Vector3f(0F, 1.6F, 0F), 0.0625F, 0.9375F, 0.0625F, 0.9375F, 1F, normals, new Quaternionf().rotateX((float) Math.PI))));
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), lit, List.of(), new float[]{0.5F, 1F, 1F}, false);
+            assertEquals(GL_NO_ERROR, glGetError());
+            assertPixel(40, 30, 51, 255);
+            // Upright it keeps the light it was captured under
+            lit = new ArrayList<>(List.of(new DistantImpostorPass.Quad(atlas, 8F, 8F, new Vector3f(0F, 0F, -3F), new Vector3f(1.2F, 0F, 0F), new Vector3f(0F, 1.2F, 0F), 0.0625F, 0.9375F, 0.0625F,
+                0.9375F, 1F, normals, new Quaternionf())));
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), lit, List.of(), new float[]{0.5F, 1F, 1F}, false);
+            assertEquals(GL_NO_ERROR, glGetError());
+            assertPixel(40, 30, 128, 255);
         }
         finally
         {
@@ -154,7 +175,7 @@ class DistantImpostorPassGlTest
                 glDeleteFramebuffers(target);
                 glDeleteFramebuffers(sentinelFramebuffer);
                 glDeleteVertexArrays(sentinelVertexArray);
-                glDeleteTextures(new int[]{color, depth, atlas, sentinelTexture});
+                glDeleteTextures(new int[]{color, depth, atlas, normals, sentinelTexture});
                 GLFW.glfwDestroyWindow(window);
             }
             GLFW.glfwTerminate();

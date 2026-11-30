@@ -3,12 +3,15 @@ package com.flansmodultimate.client.render.entity;
 import com.flansmod.client.model.ModelDriveable;
 import com.flansmod.client.model.ModelVehicle;
 import com.flansmodultimate.client.model.ModelCache;
+import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.VehicleType;
 import com.flansmodultimate.config.ModClientConfig;
+import com.flansmodultimate.platform.render.ImpostorShaders;
 import com.flansmodultimate.platform.render.PositionCollector;
+import com.flansmodultimate.platform.render.SurfaceCollector;
 import com.flansmodultimate.platform.render.VertexPlatform;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -20,6 +23,7 @@ import com.mojang.math.Axis;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -48,6 +52,13 @@ import java.util.*;
  * deliberately excludes entity state:
  * captures use the existing neutral preview renderer so damaged or animated entities
  * cannot contaminate other instances of the same model and paintjob.
+ * </p>
+ *
+ * <p>
+ * Every view is captured under the level's lights as they fall on the model when it is not
+ * turned. Where the mod's own shaders draw, a second page holds which way each texel of a view
+ * faces, and a picture is drawn with the light its model has as it is turned now; under a shader
+ * mod it keeps the light it was captured under.
  * </p>
  *
  * <p>
@@ -178,10 +189,11 @@ public final class DriveableImpostorCache
             ModelBounds layerBounds = entry.layers[layer].bounds;
             pose.view = selectView(pose.cameraOffset(), pose.rotation, layerBounds.centerX(), layerBounds.centerY(), layerBounds.centerZ(), settings.yawAngles());
             poses[layer] = pose;
-            if (entry.layers[layer].captured[pose.view.pitchIndex() * settings.yawAngles() + pose.view.yawIndex()])
-                continue;
-            captured = false;
-            if (withinPrewarmRange && pendingEntry == null)
+            int cell = pose.view.pitchIndex() * settings.yawAngles() + pose.view.yawIndex();
+            boolean pictured = entry.layers[layer].captured[cell];
+            if (!pictured)
+                captured = false;
+            if ((!pictured || needsNormals(entry.layers[layer], cell)) && withinPrewarmRange && pendingEntry == null)
                 request(entry, layer, pose.view);
         }
 
@@ -293,6 +305,39 @@ public final class DriveableImpostorCache
     }
 
     /**
+     * The surface of each layer the model is pictured in, as quads of four corners with a position in blocks and a
+     * texture coordinate each, in the frame the model's rotation turns: the whole model, or its hull followed by its
+     * turret when {@link #turnTurret} turns that apart. Empty for a model that cannot be measured.
+     */
+    public static float[][] surfaceQuads(ModelDriveable model, DriveableType type)
+    {
+        ModelShape shape = shape(model, type);
+        if (!shape.whole.valid())
+            return new float[0][];
+        float[][] layers = new float[shape.kinds.length][];
+        for (int layer = 0; layer < layers.length; layer++)
+        {
+            SurfaceConsumer surface = new SurfaceConsumer();
+            renderNeutralModel(model, type, shape.kinds[layer], new PoseStack(), surface, LightTexture.FULL_BRIGHT, 1F, 1F, 1F, ModelCache.getRenderPasses(model));
+            layers[layer] = surface.toArray();
+        }
+        return layers;
+    }
+
+    /**
+     * Puts the turn of the model's turret by {@code turretYaw} degrees into {@code rotation} and {@code translation},
+     * for the second layer of {@link #surfaceQuads}. False for a model whose turret does not turn apart from its hull.
+     */
+    public static boolean turnTurret(ModelDriveable model, DriveableType type, float turretYaw, Quaternionf rotation, Vector3f translation)
+    {
+        TurretFrame turret = shape(model, type).turret;
+        if (turret == null)
+            return false;
+        turret.turn(turretYaw, rotation, translation);
+        return true;
+    }
+
+    /**
      * The atlas a distant shape of this model and skin is drawn from, after asking for the views the camera has
      * of it. Null while some layer of it holds no captured view yet, while the cache holds no room for it, or when
      * the model cannot be pictured; the shape is then drawn another way. Unlike {@link #renderOrPrepare}, this does
@@ -379,7 +424,10 @@ public final class DriveableImpostorCache
             LayerPose pose = poses[layer];
             DistantBillboard billboard = out[layer];
             float[] uvs = cellUvs(cells[layer]);
-            billboard.texture = pictured.pages[cells[layer].pageIndex()].texture.getId();
+            AtlasPage page = pictured.pages[cells[layer].pageIndex()];
+            billboard.texture = page.texture.getId();
+            billboard.normalTexture = page.normals != null && pictured.lit[poses[layer].view.pitchIndex() * settings.yawAngles() + poses[layer].view.yawIndex()] ? page.normals.getId() : 0;
+            billboard.rotation.set(pose.rotation);
             billboard.atlasWidth = (float) settings.resolution() * PAGE_COLUMNS;
             billboard.atlasHeight = (float) settings.resolution() * PAGE_ROWS;
             billboard.u0 = uvs[0];
@@ -435,12 +483,19 @@ public final class DriveableImpostorCache
         Layer layer = entry.layers[layerIndex];
         int yawAngles = settings.yawAngles();
         ViewSelection view = selectView(pose.cameraOffset(), pose.rotation, layer.bounds.centerX(), layer.bounds.centerY(), layer.bounds.centerZ(), yawAngles);
-        if (!layer.captured[view.pitchIndex() * yawAngles + view.yawIndex()] && pendingEntry == null)
+        int wanted = view.pitchIndex() * yawAngles + view.yawIndex();
+        if ((!layer.captured[wanted] || needsNormals(layer, wanted)) && pendingEntry == null)
             request(entry, layerIndex, view);
         int cell = nearestCaptured(layer.captured, yawAngles, view.yawIndex(), view.pitchIndex());
         if (cell < 0)
             return null;
         return new ViewSelection(cell % yawAngles, cell / yawAngles, view.viewYaw(), view.viewPitch());
+    }
+
+    /** Whether a captured view still lacks the normals it could be lit from. */
+    private static boolean needsNormals(Layer layer, int cell)
+    {
+        return layer.captured[cell] && !layer.lit[cell] && ImpostorShaders.usable();
     }
 
     /** Asks for a view of a layer to be captured before the next frame. */
@@ -599,7 +654,7 @@ public final class DriveableImpostorCache
             return;
         Layer layer = entry.layers[pendingLayer];
         int cellIndex = pendingPitchIndex * settings.yawAngles() + pendingYawIndex;
-        if (layer.captured[cellIndex])
+        if (layer.captured[cellIndex] && !needsNormals(layer, cellIndex))
             return;
         lastCaptureTick = gameTick;
         captureOneCell(entry, layer, pendingYawIndex, pendingPitchIndex, cellIndex);
@@ -611,8 +666,17 @@ public final class DriveableImpostorCache
         {
             ensureAtlas(layer, yawIndex, pitchIndex);
             ensureCaptureTarget();
-            capture(entry, layer, yawIndex, pitchIndex);
-            layer.captured[cellIndex] = true;
+            if (!layer.captured[cellIndex])
+            {
+                capture(entry, layer, yawIndex, pitchIndex, false);
+                layer.captured[cellIndex] = true;
+            }
+            if (needsNormals(layer, cellIndex))
+            {
+                ensureNormals(layer.pages[atlasCell(yawIndex, pitchIndex, settings.yawAngles()).pageIndex()]);
+                capture(entry, layer, yawIndex, pitchIndex, true);
+                layer.lit[cellIndex] = true;
+            }
         }
         catch (Exception | LinkageError e)
         {
@@ -625,7 +689,11 @@ public final class DriveableImpostorCache
         }
     }
 
-    private static void capture(Entry entry, Layer layer, int yawIndex, int pitchIndex)
+    /**
+     * Draws one view of a layer into its cell: its picture, or with {@code normals} which way each texel of that
+     * picture faces in the model's frame.
+     */
+    private static void capture(Entry entry, Layer layer, int yawIndex, int pitchIndex, boolean normals)
     {
         int restoreDrawFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int restoreReadFramebuffer = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
@@ -664,15 +732,29 @@ public final class DriveableImpostorCache
             for (EnumRenderPass renderPass : ModelCache.getRenderPasses(entry.model))
             {
                 PoseStack layerPose = new PoseStack();
-                VertexPlatform.mulPose(layerPose, capturePose.last().pose());
-                renderNeutralModel(entry.model, entry.type, layer.kind, layerPose, captureBuffer.getBuffer(renderPass.getRenderType(entry.sourceTexture, entry.translucent, entry.cull)),
-                    LightTexture.FULL_BRIGHT, entry.red, entry.green, entry.blue, List.of(renderPass));
+                layerPose.last().pose().mul(capturePose.last().pose());
+                RenderType renderType;
+                if (normals)
+                {
+                    // Only positions are turned into the view, so that normals arrive in the model's frame; what lights itself gets none
+                    if (renderPass != EnumRenderPass.DEFAULT)
+                        layerPose.last().normal().zero();
+                    renderType = CustomRenderType.impostorNormals(entry.sourceTexture);
+                }
+                else
+                {
+                    // Normals are turned with the positions, towards the lights turned the same way above
+                    layerPose.last().normal().mul(capturePose.last().normal());
+                    renderType = renderPass.getRenderType(entry.sourceTexture, entry.translucent, entry.cull);
+                }
+                renderNeutralModel(entry.model, entry.type, layer.kind, layerPose, captureBuffer.getBuffer(renderType), LightTexture.FULL_BRIGHT, entry.red, entry.green, entry.blue,
+                    List.of(renderPass));
                 captureBuffer.endBatch();
             }
 
             AtlasCell cell = atlasCell(yawIndex, pitchIndex, settings.yawAngles());
             AtlasPage page = layer.pages[cell.pageIndex()];
-            atlasBlitter.copyFlipped(captureTarget.frameBufferId, page.texture.getId(), settings.resolution(), cell.column(), cell.row());
+            atlasBlitter.copyFlipped(captureTarget.frameBufferId, (normals ? page.normals : page.texture).getId(), settings.resolution(), cell.column(), cell.row());
         }
         finally
         {
@@ -723,6 +805,16 @@ public final class DriveableImpostorCache
         page.location = Minecraft.getInstance().getTextureManager().register("flans_driveable_impostor", page.texture);
     }
 
+    /** Makes the page that holds which way the texels of a page of pictures face. */
+    private static void ensureNormals(AtlasPage page)
+    {
+        if (page.normals != null)
+            return;
+        page.normals = new DynamicTexture(new NativeImage(settings.resolution() * PAGE_COLUMNS, settings.resolution() * PAGE_ROWS, true));
+        page.normals.setFilter(false, false);
+        page.normalLocation = Minecraft.getInstance().getTextureManager().register("flans_driveable_impostor_normals", page.normals);
+    }
+
     private static void ensureCaptureTarget()
     {
         if (captureTarget != null && captureTarget.width == settings.resolution() && captureTarget.height == settings.resolution())
@@ -746,16 +838,55 @@ public final class DriveableImpostorCache
 
         Vector3f offset = new Vector3f(layer.bounds.centerX(), layer.bounds.centerY(), layer.bounds.centerZ()).rotate(layerPose.rotation);
         float halfExtent = layer.bounds.halfExtent();
+        // The pose so far turns the model's frame, turned as the model is, into the space the level's lights are given in
+        Quaternionf turn = page.normalLocation != null && layer.lit[view.pitchIndex() * settings.yawAngles() + view.yawIndex()] && ImpostorShaders.usable()
+            ? lightTurn(poseStack.last().normal(), layerPose.rotation)
+            : null;
         poseStack.pushPose();
         poseStack.translate(offset.x(), offset.y(), offset.z());
         poseStack.mulPose(view.billboardRotation(layerPose.rotation));
         PoseStack.Pose pose = poseStack.last();
-        VertexConsumer vertices = buffer.getBuffer(EnumRenderPass.DEFAULT.getRenderType(page.location, true, false));
-        vertex(pose, vertices, -halfExtent, -halfExtent, u0, v1, tint);
-        vertex(pose, vertices, halfExtent, -halfExtent, u1, v1, tint);
-        vertex(pose, vertices, halfExtent, halfExtent, u1, v0, tint);
-        vertex(pose, vertices, -halfExtent, halfExtent, u0, v0, tint);
+        if (turn == null)
+        {
+            VertexConsumer vertices = buffer.getBuffer(EnumRenderPass.DEFAULT.getRenderType(page.location, true, false));
+            vertex(pose, vertices, -halfExtent, -halfExtent, u0, v1, tint);
+            vertex(pose, vertices, halfExtent, -halfExtent, u1, v1, tint);
+            vertex(pose, vertices, halfExtent, halfExtent, u1, v0, tint);
+            vertex(pose, vertices, -halfExtent, halfExtent, u0, v0, tint);
+        }
+        else
+        {
+            if (page.litType == null)
+                page.litType = CustomRenderType.impostorLit(page.location, page.normalLocation);
+            VertexConsumer vertices = buffer.getBuffer(page.litType);
+            litVertex(pose, vertices, -halfExtent, -halfExtent, u0, v1, tint, turn);
+            litVertex(pose, vertices, halfExtent, -halfExtent, u1, v1, tint, turn);
+            litVertex(pose, vertices, halfExtent, halfExtent, u1, v0, tint, turn);
+            litVertex(pose, vertices, -halfExtent, halfExtent, u0, v0, tint, turn);
+        }
         poseStack.popPose();
+    }
+
+    /**
+     * The unit quaternion that turns a normal in the frame of a model into the space of {@code normalMatrix}, with a
+     * scalar part that is not negative, so that its vector part alone tells it.
+     */
+    static Quaternionf lightTurn(Matrix3f normalMatrix, Quaternionf modelRotation)
+    {
+        Quaternionf turn = new Quaternionf().setFromUnnormalized(normalMatrix).mul(modelRotation).normalize();
+        if (turn.w() < 0F)
+            turn.set(-turn.x(), -turn.y(), -turn.z(), -turn.w());
+        return turn;
+    }
+
+    /** A corner of a billboard lit from its normals, which carries the turn of those normals where its own normal would be. */
+    // One argument per value of the corner, as its unlit counterpart, and the turn.
+    @SuppressWarnings("java:S107")
+    private static void litVertex(PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float u, float v, Tint tint, Quaternionf turn)
+    {
+        Vector3f position = pose.pose().transformPosition(x, y, 0F, new Vector3f());
+        VertexPlatform.vertex(vertices, position.x(), position.y(), position.z(), tint.red(), tint.green(), tint.blue(), tint.alpha(), u, v, tint.overlay(), tint.light(), turn.x(), turn.y(),
+            turn.z());
     }
 
     /**
@@ -882,6 +1013,10 @@ public final class DriveableImpostorCache
                     Minecraft.getInstance().getTextureManager().release(page.location);
                 else if (page.texture != null)
                     page.texture.close();
+                if (page.normalLocation != null)
+                    Minecraft.getInstance().getTextureManager().release(page.normalLocation);
+                else if (page.normals != null)
+                    page.normals.close();
                 layer.pages[index] = null;
             }
         }
@@ -904,6 +1039,14 @@ public final class DriveableImpostorCache
     {
         private DynamicTexture texture;
         private ResourceLocation location;
+        /** Which way the texels of the views lit from their normals face, or null while none is. */
+        @Nullable
+        private DynamicTexture normals;
+        @Nullable
+        private ResourceLocation normalLocation;
+        /** Draws the page lit from its normals; made on first use. */
+        @Nullable
+        private RenderType litType;
     }
 
     private static final class Entry
@@ -960,6 +1103,8 @@ public final class DriveableImpostorCache
         private final LayerKind kind;
         private final ModelBounds bounds;
         private final boolean[] captured;
+        /** The views whose normals are captured too, which can be lit as the model is turned. */
+        private final boolean[] lit;
         private final AtlasPage[] pages;
 
         private Layer(LayerKind kind, ModelBounds bounds, int cellCount, int pageCount)
@@ -967,6 +1112,7 @@ public final class DriveableImpostorCache
             this.kind = kind;
             this.bounds = bounds;
             this.captured = new boolean[cellCount];
+            this.lit = new boolean[cellCount];
             this.pages = new AtlasPage[pageCount];
         }
     }
@@ -1106,8 +1252,12 @@ public final class DriveableImpostorCache
         private final Vector3f center = new Vector3f();
         private final Vector3f right = new Vector3f();
         private final Vector3f up = new Vector3f();
+        /** The model's rotation, which turns the normals of {@link #normalTexture} into the world. */
+        private final Quaternionf rotation = new Quaternionf();
         /** OpenGL name of the atlas page. */
         private int texture;
+        /** OpenGL name of the page that holds which way the texels of the atlas page face, or 0 when this view has none. */
+        private int normalTexture;
         private float atlasWidth;
         private float atlasHeight;
         private float u0;
@@ -1119,6 +1269,29 @@ public final class DriveableImpostorCache
     private record ModelBounds(float centerX, float centerY, float centerZ, float radius, float halfExtent, boolean valid)
     {
         private static final ModelBounds INVALID = new ModelBounds(0F, 0F, 0F, 0F, 0F, false);
+    }
+
+    private static final class SurfaceConsumer extends SurfaceCollector
+    {
+        private float[] values = new float[4096];
+        private int size;
+
+        @Override
+        public void surfaceVertex(float x, float y, float z, float u, float v)
+        {
+            if (size + 5 > values.length)
+                values = Arrays.copyOf(values, values.length * 2);
+            values[size++] = x;
+            values[size++] = y;
+            values[size++] = z;
+            values[size++] = u;
+            values[size++] = v;
+        }
+
+        private float[] toArray()
+        {
+            return Arrays.copyOf(values, size);
+        }
     }
 
     private static final class BoundsConsumer extends PositionCollector

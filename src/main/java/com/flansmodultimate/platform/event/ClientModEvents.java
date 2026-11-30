@@ -7,6 +7,7 @@ import com.flansmodultimate.client.gui.options.FlansSettingsHubScreen;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.hud.ClientHudOverlays;
 import com.flansmodultimate.platform.client.HudOverlayPlatform;
+import com.flansmodultimate.platform.render.ImpostorShaders;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraftforge.api.distmarker.Dist;
@@ -52,5 +53,6 @@ public final class ClientModEvents
     public static void registerGpuModelShader(RegisterShadersEvent event)
     {
         GpuModelCache.registerShader(event);
+        ImpostorShaders.register(event);
     }
 }

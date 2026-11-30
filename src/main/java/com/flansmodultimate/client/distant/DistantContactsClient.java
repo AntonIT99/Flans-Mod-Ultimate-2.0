@@ -65,6 +65,8 @@ public final class DistantContactsClient
     private static final double HANDOFF_HYSTERESIS = 8D;
     /** Share of the aircraft range by which one drawn against the sky may leave it before it is dropped. */
     private static final double SKY_RANGE_HYSTERESIS = 1.05D;
+    /** Pixels the smallest cube of a voxel shape should span. */
+    private static final double VOXEL_MIN_PIXELS = 1.5D;
 
     /** A distant driveable that {@link DistantBoxRenderer} draws this tick. */
     interface Shape extends IDistantBoxGroup.Origin, IDistantImpostor
@@ -119,6 +121,7 @@ public final class DistantContactsClient
     static void tick(ClientLevel level, Vec3 camera, IDistantTerrain terrain, boolean enabled, DistantHandoff handoff, double skyRange)
     {
         ticks++;
+        DistantVoxelCache.tick();
         if (!enabled)
         {
             reset();
@@ -220,6 +223,7 @@ public final class DistantContactsClient
     {
         private final int id;
         private final Quaternionf rotationScratch = new Quaternionf();
+        private final float[] anglesScratch = new float[3];
         /** The tracked entity: a driveable, or the wearer of {@link #worn}. */
         @Nullable
         private Entity entity;
@@ -314,27 +318,30 @@ public final class DistantContactsClient
         @Override
         public Quaternionf rotation(float partialTick, Quaternionf out)
         {
-            float modelYaw;
-            float pitch;
-            float roll;
-            if (entity instanceof Driveable driveable)
-            {
-                modelYaw = DriveableRenderer.modelYaw(driveable, Mth.rotLerp(partialTick, driveable.getPrevYaw(), driveable.getYaw()));
-                pitch = Mth.rotLerp(partialTick, driveable.getPrevPitch(), driveable.getPitch());
-                roll = Mth.rotLerp(partialTick, driveable.getPrevRoll(), driveable.getRoll());
-            }
-            else if (report != null)
-            {
-                // Only planes and vehicles are drawn as impostors, and both turn their models this way
-                double age = age(report, partialTick);
-                modelYaw = 180F - report.yaw(age, updateInterval);
-                pitch = report.pitch(age, updateInterval);
-                roll = report.roll(age, updateInterval);
-            }
-            else
+            if (!modelAngles(partialTick, anglesScratch))
                 return out.identity();
             // As the driveable renderer turns the model it pictures
-            return out.identity().rotateY(modelYaw * Mth.DEG_TO_RAD).rotateZ(pitch * Mth.DEG_TO_RAD).rotateX(roll * Mth.DEG_TO_RAD);
+            return out.identity().rotateY(anglesScratch[0] * Mth.DEG_TO_RAD).rotateZ(anglesScratch[1] * Mth.DEG_TO_RAD).rotateX(anglesScratch[2] * Mth.DEG_TO_RAD);
+        }
+
+        /** Writes the yaw, pitch and roll in degrees the model is turned by at this point of the current tick; false when they are not known. */
+        private boolean modelAngles(float partialTick, float[] out)
+        {
+            if (entity instanceof Driveable driveable)
+            {
+                out[0] = DriveableRenderer.modelYaw(driveable, Mth.rotLerp(partialTick, driveable.getPrevYaw(), driveable.getYaw()));
+                out[1] = Mth.rotLerp(partialTick, driveable.getPrevPitch(), driveable.getPitch());
+                out[2] = Mth.rotLerp(partialTick, driveable.getPrevRoll(), driveable.getRoll());
+                return true;
+            }
+            if (report == null)
+                return false;
+            // Only planes and vehicles are drawn from their models, and both turn them this way
+            double age = age(report, partialTick);
+            out[0] = 180F - report.yaw(age, updateInterval);
+            out[1] = report.pitch(age, updateInterval);
+            out[2] = report.roll(age, updateInterval);
+            return true;
         }
 
         @Override
@@ -417,6 +424,54 @@ public final class DistantContactsClient
         }
 
         /**
+         * The paintjob of a plane or vehicle that its model at rest stands for, or -1: for mechas, and for the entities
+         * standing in for driveables, whose pose that model does not show.
+         */
+        private int modelPaintjob()
+        {
+            if (type == null || worn != null)
+                return -1;
+            if (entity instanceof Driveable driveable && (driveable instanceof Plane || driveable instanceof Vehicle))
+                return driveable.getPaintjobId();
+            if (entity == null && report != null && !report.contact().standIn() && (type instanceof PlaneType || type instanceof VehicleType))
+                return report.contact().paintjobId();
+            return -1;
+        }
+
+        /** The model at rest that stands for the driveable from afar, or null: when none does, or while it still loads. */
+        @Nullable
+        private ModelDriveable neutralModel()
+        {
+            if (type == null || modelPaintjob() < 0)
+                return null;
+            // A first sighting waits for its model's background load rather than stalling the tick
+            if (ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadTypeModel(type) instanceof ModelDriveable model))
+                return null;
+            return model;
+        }
+
+        /**
+         * The boxes of the driveable's own model, which show far more of it than those of its parts, or null where
+         * that model does not stand for it or its shape is not ready.
+         */
+        @Nullable
+        private List<DistantBox> voxelBoxes(boolean thermal, double distance)
+        {
+            ModelDriveable model = neutralModel();
+            if (model == null || type == null || !modelAngles(1F, anglesScratch))
+                return null;
+            DistantVoxelCache.Look look;
+            if (thermal)
+                look = DistantVoxelCache.Look.THERMAL;
+            else
+                look = wreck() ? DistantVoxelCache.Look.WRECK : DistantVoxelCache.Look.SKIN;
+            // A cube smaller than a pixel and a half shows nothing a larger one would not
+            float pixelsPerBlock = DistantBoxRenderer.pixelsPerBlock();
+            float smallest = pixelsPerBlock > 0F ? (float) (VOXEL_MIN_PIXELS * distance / pixelsPerBlock) : 0F;
+            return DistantVoxelCache.boxes(model, type, modelPaintjob(), anglesScratch[0], anglesScratch[1], anglesScratch[2], turretYaw(1F), smallest, look);
+        }
+
+        /**
          * The atlas a plane or vehicle is drawn from as an impostor, asking for the view the camera now has of it, or
          * null for boxes: until a view is captured, for mechas, and for the entities standing in for driveables, whose
          * pose the neutral model in the atlas does not show.
@@ -424,20 +479,10 @@ public final class DistantContactsClient
         @Nullable
         private DriveableImpostorCache.DistantAtlas requestAtlas(Vec3 camera)
         {
-            if (type == null || worn != null)
+            ModelDriveable model = neutralModel();
+            if (model == null || type == null)
                 return null;
-            int paintjob;
-            if (entity instanceof Driveable driveable && (driveable instanceof Plane || driveable instanceof Vehicle))
-                paintjob = driveable.getPaintjobId();
-            else if (entity == null && report != null && !report.contact().standIn() && (type instanceof PlaneType || type instanceof VehicleType))
-                paintjob = report.contact().paintjobId();
-            else
-                return null;
-
-            // A first sighting waits for its model's background load rather than stalling the tick
-            if (ModelPreloader.isLoadPending(type) || !(ModelCache.getOrLoadTypeModel(type) instanceof ModelDriveable model))
-                return null;
-            DriveableImpostorCache.DistantAtlas requested = DriveableImpostorCache.requestDistant(model, type, DriveableRenderer.skin(type, paintjob), camera.subtract(at(1F)),
+            DriveableImpostorCache.DistantAtlas requested = DriveableImpostorCache.requestDistant(model, type, DriveableRenderer.skin(type, modelPaintjob()), camera.subtract(at(1F)),
                 rotation(1F, rotationScratch), turretYaw(1F));
             if (requested != null)
                 pull = type.isFloatOnWater() ? 0F : DriveableImpostorCache.distantRadius(requested);
@@ -466,6 +511,9 @@ public final class DistantContactsClient
             if (impostors && (near || sky || farImpostors))
                 atlas = requestAtlas(camera);
             farImpostor = !near && farImpostors && atlas != null;
+            // Without a picture the shape is its boxes, drawn by the mod on the vanilla terrain and by the far terrain beyond
+            if (atlas == null && (near || farTerrain))
+                boxes = Objects.requireNonNullElse(voxelBoxes(thermal, position.distanceTo(camera)), boxes);
             if (near || sky || farImpostor || !farTerrain)
             {
                 if (group != null)
