@@ -1,6 +1,7 @@
 package com.flansmodultimate.content;
 
 import com.flansmodultimate.util.*;
+import com.google.gson.JsonObject;
 import org.apache.commons.io.FilenameUtils;
 
 import javax.imageio.ImageIO;
@@ -12,6 +13,7 @@ import java.nio.file.*;
 import java.nio.file.FileSystem;
 import java.security.MessageDigest;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static com.flansmodultimate.content.ContentPackPaths.*;
@@ -63,9 +65,13 @@ final class PackAssetIndex
     {
         if (!provider.isArchive())
             return null;
-        String assets = provider instanceof PackagedContentProvider packaged ? packaged.getArchiveAssetsRoot() : "/assets/flansmod";
-        Data previous = readData(key(assets, provider.getPath()));
-        return previous != null && ContentFileCache.fingerprint(Map.of("archive", ContentFileCache.stamp(provider.getPath()))).equals(previous.files()) ? previous : null;
+        return cachedArchive(provider.getPath(), provider instanceof PackagedContentProvider packaged ? packaged.getArchiveAssetsRoot() : "/assets/flansmod");
+    }
+
+    private static Data cachedArchive(Path archive, String assets) throws IOException
+    {
+        Data previous = readData(key(assets, archive));
+        return previous != null && ContentFileCache.fingerprint(Map.of("archive", ContentFileCache.stamp(archive))).equals(previous.files()) ? previous : null;
     }
 
     private static Data readData(String key)
@@ -103,6 +109,8 @@ final class PackAssetIndex
 
     static Map<String, Map<String, Map<String, String>>> legacy(IContentProvider provider, Map<String, Set<String>> signatureNames) throws IOException
     {
+        if (provider instanceof PackagedContentProvider packaged && packaged.hasLocalAssets())
+            return legacy(packaged, signatureNames);
         Data cached = cachedArchive(provider);
         if (cached != null && !needsSignatures(cached.legacy(), signatureNames))
             return cached.legacy();
@@ -119,6 +127,8 @@ final class PackAssetIndex
 
     static ModernAssetAliases.Assets modern(IContentProvider provider) throws IOException
     {
+        if (provider instanceof PackagedContentProvider packaged && packaged.hasLocalAssets())
+            return modern(packaged);
         Data cached = cachedArchive(provider);
         if (cached != null && cached.modern() != null)
             return cached.modern();
@@ -146,13 +156,100 @@ final class PackAssetIndex
 
     private static Map<String, Map<String, Map<String, String>>> legacy(IContentProvider provider, FileSystem fs, Map<String, Set<String>> signatureNames) throws IOException
     {
-        PackAssetIndex index = new PackAssetIndex(provider, fs);
+        return legacy(new PackAssetIndex(provider, fs), provider.getTextureSourcePath(fs), provider.getName(), signatureNames);
+    }
+
+    /**
+     * Indexes each asset tree of a bundled pack with assets of its own separately, so the module's
+     * shared tree keeps one cache entry for every pack, then merges them with the shared names first.
+     */
+    private static Map<String, Map<String, Map<String, String>>> legacy(PackagedContentProvider provider, Map<String, Set<String>> signatureNames) throws IOException
+    {
+        List<Map<String, Map<String, Map<String, String>>>> trees = new ArrayList<>();
+        forEachIndexedTree(provider, (fs, tree) ->
+        {
+            Data cached = provider.isArchive() ? cachedArchive(provider.getPath(), provider.getIndexedArchiveAssetsRoots().get(tree)) : null;
+            if (cached != null && !needsSignatures(cached.legacy(), signatureNames))
+                trees.add(cached.legacy());
+            else
+            {
+                Path assets = provider.getIndexedAssetsPaths(fs.get()).get(tree);
+                trees.add(legacy(new PackAssetIndex(assets, provider.isArchive() ? provider.getPath() : null, provider.getPath()), assets.resolve(FOLDER_TEXTURES), provider.getName(),
+                    signatureNames));
+            }
+        });
+        Map<String, Map<String, Map<String, String>>> merged = new LinkedHashMap<>();
+        for (Map<String, Map<String, Map<String, String>>> tree : trees)
+            tree.forEach((folder, groups) -> groups.forEach((name, layers) -> merged.computeIfAbsent(folder, ignored -> new TreeMap<>()).putIfAbsent(name, layers)));
+        for (String folder : LEGACY_FOLDERS)
+            merged.putIfAbsent(folder, new TreeMap<>());
+        return merged;
+    }
+
+    private static ModernAssetAliases.Assets modern(PackagedContentProvider provider) throws IOException
+    {
+        List<ModernAssetAliases.Assets> trees = new ArrayList<>();
+        forEachIndexedTree(provider, (fs, tree) ->
+        {
+            Data cached = provider.isArchive() ? cachedArchive(provider.getPath(), provider.getIndexedArchiveAssetsRoots().get(tree)) : null;
+            if (cached != null && cached.modern() != null)
+                trees.add(cached.modern());
+            else
+                trees.add(modern(provider.getIndexedAssetsPaths(fs.get()).get(tree), provider.isArchive() ? provider.getPath() : null, provider.getPath()));
+        });
+        Map<String, String> textures = new LinkedHashMap<>();
+        Map<String, JsonObject> models = new LinkedHashMap<>();
+        Map<String, JsonObject> blockstates = new LinkedHashMap<>();
+        Set<String> metadata = new HashSet<>();
+        for (ModernAssetAliases.Assets tree : trees)
+        {
+            tree.textures().forEach(textures::putIfAbsent);
+            tree.models().forEach(models::putIfAbsent);
+            tree.blockstates().forEach(blockstates::putIfAbsent);
+            metadata.addAll(tree.metadata());
+        }
+        return new ModernAssetAliases.Assets(textures, models, blockstates, metadata);
+    }
+
+    @FunctionalInterface
+    private interface TreeAction
+    {
+        void accept(Supplier<FileSystem> fs, int tree) throws IOException;
+    }
+
+    /** Visits each indexed tree, opening the provider's archive only once a tree is not cached. */
+    private static void forEachIndexedTree(PackagedContentProvider provider, TreeAction action) throws IOException
+    {
+        FileSystem[] fs = new FileSystem[1];
+        boolean[] opened = new boolean[1];
+        Supplier<FileSystem> open = () ->
+        {
+            if (!opened[0])
+            {
+                fs[0] = FileUtils.createFileSystem(provider);
+                opened[0] = true;
+            }
+            return fs[0];
+        };
+        try
+        {
+            for (int tree = 0; tree < provider.getIndexedArchiveAssetsRoots().size(); tree++)
+                action.accept(open, tree);
+        }
+        finally
+        {
+            if (opened[0])
+                FileUtils.closeFileSystem(fs[0], provider);
+        }
+    }
+
+    private static Map<String, Map<String, Map<String, String>>> legacy(PackAssetIndex index, Path root, String name, Map<String, Set<String>> signatureNames) throws IOException
+    {
         if (needsSignatures(index.legacy, signatureNames))
         {
-            FlansLog.log.debug("{}: Rebuilding legacy texture index", provider.getName());
+            FlansLog.log.debug("{}: Rebuilding legacy texture index", name);
             index.legacy = new LinkedHashMap<>();
             Map<String, String> signed = new TreeMap<>();
-            Path root = provider.getTextureSourcePath(fs);
             for (String folder : LEGACY_FOLDERS)
                 index.legacy.put(folder,
                     index.readLegacy(root.resolve(folder), folder.equals(FOLDER_TEXTURES_ARMOR), signatureNames == null ? null : signatureNames.getOrDefault(folder, Set.of()), signed));

@@ -451,6 +451,19 @@ tasks.register('shootPointSync', JavaExec) {
     args '--report', file(findProperty('reportFile') ?: layout.buildDirectory.file('reports/shootPointSync/shoot-point-sync.md').get().asFile).absolutePath
 }
 
+// Developer tooling: lists what the bundled-asset collision test (BundledAssetsTest) allows, namely sounds
+// that differ between modules and files several modules ship identically. Never fails.
+// gradlew assetConflictReport [-PreportFile=<path>]
+tasks.register('assetConflictReport', JavaExec) {
+    group = 'flans tooling'
+    description = 'Reports sounds that differ between bundled modules and files several modules ship identically.'
+    dependsOn sourceSets.test.classesTaskName
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.flansmodultimate.tooling.assets.AssetConflictReport'
+    args projectDir.absolutePath,
+            file(findProperty('reportFile') ?: layout.buildDirectory.file('reports/assetConflicts/asset-conflict-report.md').get().asFile).absolutePath
+}
+
 tasks.named('processResources', ProcessResources) {
     def replaceProperties = [
             minecraft_version      : minecraft_version,

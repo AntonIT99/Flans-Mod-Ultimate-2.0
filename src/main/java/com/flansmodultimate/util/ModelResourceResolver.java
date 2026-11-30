@@ -62,7 +62,13 @@ public final class ModelResourceResolver
         boolean retained = false;
         try
         {
-            Path path = find(provider.getAssetsPath(fs), assetRelative, extensions);
+            Path path = null;
+            for (Path assets : provider.getAssetsPaths(fs))
+            {
+                path = find(assets, assetRelative, extensions);
+                if (path != null)
+                    break;
+            }
             if (path == null)
                 return null;
             retained = true;

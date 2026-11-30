@@ -132,6 +132,28 @@ class SoundPriorityTest
     }
 
     @Test
+    void packSoundsFollowTheirModuleAndAreReadFromTheirArchiveFolder() throws Exception
+    {
+        ContentFileCache.configure(root.resolve("cache"));
+        var shared = new SoundPriority.Source("mod:m", root.resolve("m"), null);
+        var other = new SoundPriority.Source("mod:n", root.resolve("n"), null);
+        var directory = source("mod:m/ww2", root.resolve("ww2"), 40);
+        assertEquals(List.of(other, shared, directory), SoundPriority.withPackSources(List.of(other, shared), Map.of(shared.id(), List.of(directory))));
+
+        Path archive = root.resolve("module.jar");
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(archive)); var files = Files.walk(directory.root()))
+        {
+            for (Path file : files.filter(Files::isRegularFile).toList())
+            {
+                zip.putNextEntry(new ZipEntry("flans_content/ww2/" + directory.root().relativize(file).toString().replace('\\', '/')));
+                zip.write(Files.readAllBytes(file)); zip.closeEntry();
+            }
+        }
+        var packed = new SoundPriority.Source("mod:m/ww2", directory.root(), archive, "/flans_content/ww2/assets/flansmod");
+        assertEquals(40, SoundAssetIndex.read(packed).files().get("engine"));
+    }
+
+    @Test
     void overlayProvidesTheChosenAudioAndDefinitionsAndDoesNotExposeOtherResources() throws Exception
     {
         var high = source("pack:high", root.resolve("high"), 80);

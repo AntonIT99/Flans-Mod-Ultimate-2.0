@@ -190,6 +190,14 @@ def find_resources_dir(definitions_dir: Path) -> Optional[Path]:
     return None
 
 
+def find_bundled_pack_dir(definitions_dir: Path) -> Optional[Path]:
+    """Returns the flans_content/<pack> folder of a bundled pack, which may ship assets of its own."""
+    for folder in (definitions_dir, *definitions_dir.parents):
+        if folder.parent.name.lower() == "flans_content":
+            return folder
+    return None
+
+
 def read_loose_localized_names(definitions_dir: Path) -> Dict[str, str]:
     resources_dir = find_resources_dir(definitions_dir)
     if resources_dir is None:
@@ -210,6 +218,12 @@ def read_loose_localized_names(definitions_dir: Path) -> Dict[str, str]:
                 localized_names[sanitize_shortname(shortname)] = value
     if lang_path.is_file():
         localized_names.update(extract_localized_names(decode_pack_text(lang_path.read_bytes()), str(lang_path)))
+    # A bundled pack's own assets only add names: the module's shared assets win.
+    pack_dir = find_bundled_pack_dir(definitions_dir)
+    pack_lang_path = pack_dir / LANG_FILE_SUFFIX if pack_dir is not None else None
+    if pack_lang_path is not None and pack_lang_path.is_file():
+        for shortname, name in extract_localized_names(decode_pack_text(pack_lang_path.read_bytes()), str(pack_lang_path)).items():
+            localized_names.setdefault(shortname, name)
     return localized_names
 
 

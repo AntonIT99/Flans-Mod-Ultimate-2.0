@@ -350,10 +350,11 @@ final class MuzzleMeasurementCache
             if (models != null)
                 shared.put("models " + models, modelInput(models, modelDigests, state));
             if (!pack.isArchive())
-            {
-                Path resources = pack.getAssetsPath().resolve("models");
-                shared.put("model resources " + resources, modelInput(resources, modelDigests, state));
-            }
+                for (Path assets : pack.getAssetsPaths(null))
+                {
+                    Path resources = assets.resolve("models");
+                    shared.put("model resources " + resources, modelInput(resources, modelDigests, state));
+                }
         }
         // Legacy imported models may also read loose OBJ files outside their pack.
         for (String root : List.of("resources/models", "resources/mod/models", "Flan", "flan"))

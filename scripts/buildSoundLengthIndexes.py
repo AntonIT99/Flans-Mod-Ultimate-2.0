@@ -2,7 +2,8 @@
 
 Content packs in the flan folder get their index written while they are reprocessed at runtime.
 The packs bundled in this repository are never reprocessed, so their index is generated here and
-committed alongside the sound files.
+committed alongside the sound files: one per module's shared assets and one per pack shipping
+assets of its own below flans_content/<pack>/assets.
 
 The output must stay identical to what com.flansmodultimate.util.SoundLengthIndex writes, so the
 parsing, the tick arithmetic and the JSON layout below mirror that class.
@@ -20,7 +21,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ASSETS_GLOB = "src/*/resources/assets/flansmod"
+ASSETS_GLOBS = ("src/*/resources/assets/flansmod", "src/*/resources/flans_content/*/assets/flansmod")
 SOUNDS_FOLDER_NAME = "sounds"
 INDEX_FILE_NAME = "sound-lengths.json"
 
@@ -169,9 +170,9 @@ def main() -> int:
                         help="report outdated indexes and exit non-zero instead of writing them")
     arguments = parser.parse_args()
 
-    assets_dirs = sorted(PROJECT_ROOT.glob(ASSETS_GLOB))
+    assets_dirs = sorted(path for pattern in ASSETS_GLOBS for path in PROJECT_ROOT.glob(pattern))
     if not assets_dirs:
-        print(f"No asset folders matched {ASSETS_GLOB} under {PROJECT_ROOT}")
+        print(f"No asset folders matched {' or '.join(ASSETS_GLOBS)} under {PROJECT_ROOT}")
         return 1
 
     outdated = [assets_dir for assets_dir in assets_dirs if not process(assets_dir, arguments.check)]
