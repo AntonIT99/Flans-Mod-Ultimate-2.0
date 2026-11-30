@@ -158,7 +158,10 @@ public class PlayerHitbox
         return switch (type)
         {
             case HEAD -> ModCommonConfig.get().headshotDamageModifier();
+            case FACE -> ModCommonConfig.get().faceshotDamageModifier();
+            case NAPE -> ModCommonConfig.get().napeshotDamageModifier();
             case BODY -> ModCommonConfig.get().chestshotDamageModifier();
+            case BACK -> ModCommonConfig.get().backshotDamageModifier();
             case LEGS -> ModCommonConfig.get().legshotModifier();
             case LEFTARM, RIGHTARM -> ModCommonConfig.get().armshotDamageModifier();
             default -> 1F;
@@ -171,7 +174,7 @@ public class PlayerHitbox
      */
     public static float getArmorPenetrationResistance(LivingEntity entity, EnumHitboxType type)
     {
-        if (type == EnumHitboxType.HEAD)
+        if (type.isHead())
             return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.HEAD), ArmorType.UNARMORED_HELMET_PENETRATION_RESISTANCE);
         if (type == EnumHitboxType.LEGS)
             return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.LEGS), ArmorType.UNARMORED_LEGGINGS_PENETRATION_RESISTANCE)
@@ -186,7 +189,7 @@ public class PlayerHitbox
 
     /**
      * @return the zone struck by a round at the wound travelling along the direction: the back when it arrives from behind,
-     *         the face or nape when it strikes the head below eye level
+     *         the face or nape when it strikes the head below eye level. Split head and torso boxes name their zone themselves.
      */
     @Nullable
     public static ArmorZone zoneOf(LivingEntity entity, EnumHitboxType type, Vec3 wound, Vec3 direction)
@@ -263,12 +266,12 @@ public class PlayerHitbox
 
         damageModifier *= zoneArmorDamageFactor(shot, bullet, wound, direction);
         damageModifier *= bodyPartDamageModifier(type);
-        if (type == EnumHitboxType.HEAD)
+        if (type.isHead())
             lastHitHeadshot = true;
 
         switch (type)
         {
-            case LEGS, BODY, HEAD, LEFTARM, RIGHTARM :
+            case LEGS, BODY, BACK, HEAD, NAPE, FACE, LEFTARM, RIGHTARM :
             {
                 Vec3 motBefore = entity.getDeltaMovement();
 
@@ -277,7 +280,7 @@ public class PlayerHitbox
                     // Calculate the hit damage
                     float hitDamage = ShootingHelper.getDamage(entity, bullet, shot) * damageModifier;
                     // Create a damage source object
-                    DamageSource damagesource = shot.getDamageSource(type.equals(EnumHitboxType.HEAD), entity.level(), bullet);
+                    DamageSource damagesource = shot.getDamageSource(type.isHead(), entity.level(), bullet);
 
                     // When the damage is 0 (such as with Nerf guns) the entityHurt Forge hook is not called, so this hacky thing is here
                     Optional<TeamsRound> currentRound = FlansMod.teamsManager.getCurrentRound();

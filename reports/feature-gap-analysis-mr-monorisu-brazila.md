@@ -226,8 +226,8 @@ Reference: `R/common/teams/ArmourType` (`headArmor`, `faceArmor`, `neckArmor`, `
 Each armour piece protects specific hitbox zones, and each round has its own penetration per zone.
 
 Target checked: `T/common/types/ArmorType`, `T/common/guns/ShootingHelper`
-**Present (2026-11-22):** zone ratings (`headArmor`/`faceArmor`/`neckArmor`/`bodyArmor`/`backArmor`/`armArmor`/`legArmor` and aliases) on any worn piece, round `bodyArmorPen` (and `armPen`/`headPen`/`bodyPen`, which the reference folds into one value), long-range `dynamicBodyArmorPen`, `nonPenPenalty` / `barelyPenPenalty` (`ZoneArmor`, `PlayerHitbox`). The target's hitboxes have no separate face, nape or back boxes: hits on the head below eye level count as face or nape by direction, and body hits from behind as back. A missing `dynamicBodyArmorPen` keeps the round's own value instead of the fork's fixed 250.
-Missing: the reference's separate zone damage multipliers (nape 3.5×, cranium 2×, face 1.5×) beyond the target's configured body-part modifiers, and grenade zone penetration.
+**Present (2026-11-22):** zone ratings (`headArmor`/`faceArmor`/`neckArmor`/`bodyArmor`/`backArmor`/`armArmor`/`legArmor` and aliases) on any worn piece, round `bodyArmorPen` (and `armPen`/`headPen`/`bodyPen`, which the reference folds into one value), long-range `dynamicBodyArmorPen`, `nonPenPenalty` / `barelyPenPenalty` (`ZoneArmor`, `PlayerHitbox`). By default hits on the head below eye level count as face or nape by direction, and body hits from behind as back; the opt-in `splitHeadAndTorsoHitboxes` setting (2026-11-30) adds the reference's separate cranium, face, nape and back boxes, scaled onto the model's head and torso, and a round passing through a split part strikes only the box it enters first. With it, `faceshotDamageModifier` (1.5), `napeshotDamageModifier` (3.5) and `backshotDamageModifier` (1.0) port the reference's zone multipliers; the cranium keeps `headshotDamageModifier` (2.0). A missing `dynamicBodyArmorPen` keeps the round's own value instead of the fork's fixed 250.
+Missing: grenade zone penetration. The reference's zone damage multipliers (nape 3.5×, cranium 2×, face 1.5×) apply only with `splitHeadAndTorsoHitboxes`.
 
 ### Reserve armour plates and energy shields — MISSING
 
@@ -729,7 +729,7 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
 
 What each port leaves out compared with the reference, and where it behaves differently. None of these ports has been exercised in a running game.
 
-- **Per-zone body armour:** no separate zone damage multipliers (nape 3.5×, cranium 2×, face 1.5×) beyond the configured body-part modifiers; no grenade zone penetration. Face, nape and back are inferred from where and from which side the head or body is hit, since the target's hitboxes have no boxes of their own for them.
+- **Per-zone body armour:** no grenade zone penetration; the zone damage multipliers (nape 3.5×, cranium 2×, face 1.5×) apply only with `splitHeadAndTorsoHitboxes`. Face, nape and back are inferred from where and from which side the head or body is hit unless `splitHeadAndTorsoHitboxes` gives them boxes of their own.
 - **Destroyed-vehicle wrecks:** no custom `WreckModel` / `WreckTexture` (TaP sets both to `None`).
 - **Proportional navigation:** no debug flight-path trail (`ProNavDebugTrail*`). An unset `ProNavMaxTurnRate` keeps the `LockOnForce` turn budget, where the fork defaults to 6° per tick.
 - **Guidance wire (`HasLine`):** client-side only, so a wire exists only while that client tracks the missile and starts where the client first saw it rather than at the launcher. No launch curl, no rear beacon, and no separately tracked wire entity that outlives the missile's tracking range.

@@ -112,13 +112,16 @@ public final class PlayerHitboxRenderer
         }
     }
 
-    /** RGB per hitbox type, roughly following damage severity: red head, orange body, yellow arms, green legs, blue items. */
+    /** RGB per hitbox type, roughly following damage severity: red head (pink face, crimson nape), orange body (darker back), yellow arms, green legs, blue items. */
     private static float[] color(EnumHitboxType type)
     {
         return switch (type)
         {
             case HEAD -> new float[]{1F, 0.15F, 0.15F};
+            case FACE -> new float[]{1F, 0.4F, 0.7F};
+            case NAPE -> new float[]{0.7F, 0F, 0.3F};
             case BODY -> new float[]{1F, 0.55F, 0F};
+            case BACK -> new float[]{0.75F, 0.35F, 0F};
             case LEFTARM, RIGHTARM -> new float[]{1F, 0.9F, 0.1F};
             case LEGS -> new float[]{0.2F, 0.9F, 0.2F};
             case LEFTITEM, RIGHTITEM -> new float[]{0.2F, 0.6F, 1F};

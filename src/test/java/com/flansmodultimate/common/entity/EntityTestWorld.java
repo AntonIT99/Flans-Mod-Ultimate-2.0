@@ -43,6 +43,9 @@ final class EntityTestWorld implements AutoCloseable
         when(values.chestshotDamageModifier()).thenReturn(1F);
         when(values.armshotDamageModifier()).thenReturn(0.7F);
         when(values.legshotModifier()).thenReturn(0.8F);
+        when(values.faceshotDamageModifier()).thenReturn(1.5F);
+        when(values.napeshotDamageModifier()).thenReturn(3.5F);
+        when(values.backshotDamageModifier()).thenReturn(1F);
         config.when(ModCommonConfig::get).thenReturn(values);
         when(level.dimension()).thenReturn(Level.OVERWORLD);
         MappedRegistry<DamageType> damageTypes = new MappedRegistry<>(Registries.DAMAGE_TYPE, Lifecycle.stable());

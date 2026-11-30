@@ -37,11 +37,18 @@ class PlayerHitboxDamageTest
             when(config.chestshotDamageModifier()).thenReturn(1.1F);
             when(config.armshotDamageModifier()).thenReturn(0.75F);
             when(config.legshotModifier()).thenReturn(0.5F);
+            when(config.faceshotDamageModifier()).thenReturn(1.5F);
+            when(config.napeshotDamageModifier()).thenReturn(3.5F);
+            when(config.backshotDamageModifier()).thenReturn(1.2F);
             assertEquals(ModCommonConfig.get().headshotDamageModifier(), PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.HEAD));
             assertEquals(ModCommonConfig.get().chestshotDamageModifier(), PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.BODY));
             assertEquals(ModCommonConfig.get().armshotDamageModifier(), PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.LEFTARM));
             assertEquals(ModCommonConfig.get().armshotDamageModifier(), PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.RIGHTARM));
             assertEquals(ModCommonConfig.get().legshotModifier(), PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.LEGS));
+            // Split boxes have modifiers of their own
+            assertEquals(3.5F, PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.NAPE));
+            assertEquals(1.5F, PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.FACE));
+            assertEquals(1.2F, PlayerHitbox.bodyPartDamageModifier(EnumHitboxType.BACK));
             verify(manager, never()).isRoundRunning();
         }
     }

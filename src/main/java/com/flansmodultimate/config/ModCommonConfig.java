@@ -175,6 +175,10 @@ public final class ModCommonConfig
     private static final Supplier<Double> CHESTSHOT_DAMAGE_MODIFIER;
     private static final Supplier<Double> ARMSHOT_DAMAGE_MODIFIER;
     private static final Supplier<Double> LEGSHOT_MODIFIER;
+    private static final BooleanValue SPLIT_HEAD_AND_TORSO_HITBOXES;
+    private static final Supplier<Double> FACESHOT_DAMAGE_MODIFIER;
+    private static final Supplier<Double> NAPESHOT_DAMAGE_MODIFIER;
+    private static final Supplier<Double> BACKSHOT_DAMAGE_MODIFIER;
     private static final Supplier<Double> VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER;
     private static final BooleanValue DRIVEABLE_COLLISIONS_BREAK_BLOCKS;
     private static final Supplier<Boolean> AUTO_REFILL_VEHICLE_AMMO;
@@ -453,6 +457,18 @@ public final class ModCommonConfig
         CHESTSHOT_DAMAGE_MODIFIER = builder.comment("All chest shot damage will be modified by this amount").defineInRange("chestshotDamageModifier", 1.0, 0.0, 1000.0);
         ARMSHOT_DAMAGE_MODIFIER = builder.comment("All arm shot damage will be modified by this amount").defineInRange("armshotDamageModifier", 0.7, 0.0, 1000.0);
         LEGSHOT_MODIFIER = builder.comment("All leg shot damage will be modified by this amount").defineInRange("legshotModifier", 0.8, 0.0, 1000.0);
+        SPLIT_HEAD_AND_TORSO_HITBOXES = builder
+            .comment("Split the head and torso hitboxes of players and humanoid NPCs as in the Labjac Edition: the head into cranium, face and nape, the torso into front and back.",
+                "Per-zone body armour then protects the box that was actually struck instead of guessing the zone from the round's direction.",
+                "The cranium uses headshotDamageModifier and the front of the torso chestshotDamageModifier; the face, nape and back have modifiers of their own.",
+                "Disabled by default.")
+            .define("splitHeadAndTorsoHitboxes", false);
+        FACESHOT_DAMAGE_MODIFIER = builder.comment("Face hit damage will be modified by this amount when splitHeadAndTorsoHitboxes is enabled")
+            .defineInRange("faceshotDamageModifier", 1.5, 0.0, 1000.0);
+        NAPESHOT_DAMAGE_MODIFIER = builder.comment("Nape (back of the neck) hit damage will be modified by this amount when splitHeadAndTorsoHitboxes is enabled")
+            .defineInRange("napeshotDamageModifier", 3.5, 0.0, 1000.0);
+        BACKSHOT_DAMAGE_MODIFIER = builder.comment("Back hit damage will be modified by this amount when splitHeadAndTorsoHitboxes is enabled")
+            .defineInRange("backshotDamageModifier", 1.0, 0.0, 1000.0);
         VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER = builder.comment("Proportion of damage from an explosion when it has hit a wheel or seat").defineInRange("vehicleWheelSeatExplosionModifier", 1.0, 0.0,
             1.0);
         DRIVEABLE_COLLISIONS_BREAK_BLOCKS = builder
@@ -846,7 +862,8 @@ public final class ModCommonConfig
             SHOW_DISTANCE_IN_KILL_MESSAGE.get(), DEFAULT_FLAGPOLE_HEIGHT_VALUE.get(), BULLET_SNAPSHOT_MIN.get(), BULLET_SNAPSHOT_DIVISOR.get(), BULLET_TRACKING_RANGE.get(),
             GRENADE_TRACKING_RANGE.get(), DEPLOYED_GUN_TRACKING_RANGE.get(), AA_GUN_TRACKING_RANGE.get(), DRIVEABLE_TRACKING_RANGE.get(), FLAN_NPC_TRACKING_RANGE.get(), LOAD_CHUNKS_TO_SIMULATION_DISTANCE.get(),
 
-            HEADSHOT_DAMAGE_MODIFIER.get().floatValue(), CHESTSHOT_DAMAGE_MODIFIER.get().floatValue(), ARMSHOT_DAMAGE_MODIFIER.get().floatValue(), LEGSHOT_MODIFIER.get().floatValue(),
+            HEADSHOT_DAMAGE_MODIFIER.get().floatValue(), CHESTSHOT_DAMAGE_MODIFIER.get().floatValue(), ARMSHOT_DAMAGE_MODIFIER.get().floatValue(), LEGSHOT_MODIFIER.get().floatValue(), SPLIT_HEAD_AND_TORSO_HITBOXES.get(),
+            FACESHOT_DAMAGE_MODIFIER.get().floatValue(), NAPESHOT_DAMAGE_MODIFIER.get().floatValue(), BACKSHOT_DAMAGE_MODIFIER.get().floatValue(),
             VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER.get().floatValue(), DRIVEABLE_COLLISIONS_BREAK_BLOCKS.get(), AUTO_REFILL_VEHICLE_AMMO.get(), GUNS_IN_DESTROYED_PARTS_WORK.get(),
 
             BREAKABLE_ARMOR.get(), DEFAULT_ARMOR_DURABILITY.get(), DEFAULT_ARMOR_ENCHANTABILITY.get(), FORCE_DEFENSE_AS_MODERN_ARMOR.get(), AMBIENT_MOB_ARMOR_SPAWN_RATE.get(),
@@ -1266,6 +1283,12 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null || config.autoRefillVehicleAmmo();
+    }
+
+    public static boolean splitHeadAndTorsoHitboxes()
+    {
+        CommonConfigSnapshot config = get();
+        return config != null && config.splitHeadAndTorsoHitboxes();
     }
 
     public static boolean gunsInDestroyedPartsWork()

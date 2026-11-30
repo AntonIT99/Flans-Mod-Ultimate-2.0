@@ -91,6 +91,10 @@ class LabjacZoneArmorTest
         assertEquals(ArmorZone.ARM, ArmorZone.of(EnumHitboxType.LEFTARM, false, false));
         assertEquals(ArmorZone.LEG, ArmorZone.of(EnumHitboxType.LEGS, true, false));
         assertNull(ArmorZone.of(EnumHitboxType.RIGHTITEM, false, false));
+        // Split boxes are their own zone, whatever the direction
+        assertEquals(ArmorZone.NAPE, ArmorZone.of(EnumHitboxType.NAPE, false, true));
+        assertEquals(ArmorZone.FACE, ArmorZone.of(EnumHitboxType.FACE, true, true));
+        assertEquals(ArmorZone.BACK, ArmorZone.of(EnumHitboxType.BACK, false, false));
     }
 
     @Test

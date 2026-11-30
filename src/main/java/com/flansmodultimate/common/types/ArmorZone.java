@@ -23,7 +23,8 @@ public enum ArmorZone
      * @param hitbox     the struck hitbox
      * @param fromBehind whether the round arrived from behind the target
      * @param belowEyes  whether the round struck the head below eye level
-     * @return the zone the hit lands on, or null for hitboxes that are not body parts
+     * @return the zone the hit lands on, or null for hitboxes that are not body parts. Split head and torso boxes are
+     *         their own zone whatever the direction.
      */
     public static ArmorZone of(EnumHitboxType hitbox, boolean fromBehind, boolean belowEyes)
     {
@@ -31,6 +32,9 @@ public enum ArmorZone
         {
             case HEAD -> belowEyes ? (fromBehind ? NAPE : FACE) : HEAD;
             case BODY -> fromBehind ? BACK : BODY;
+            case NAPE -> NAPE;
+            case FACE -> FACE;
+            case BACK -> BACK;
             case LEFTARM, RIGHTARM -> ARM;
             case LEGS -> LEG;
             default -> null;

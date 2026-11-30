@@ -267,7 +267,7 @@ public class Raytracer
                 hitbox.transform.transformPosition(corner);
                 corners[i] = base.add(corner.x, corner.y, corner.z);
             }
-            float green = hitbox.type == EnumHitboxType.HEAD ? 1F : 0F;
+            float green = hitbox.type.isHead() ? 1F : 0F;
             for (int i = 0; i < 8; i++)
             {
                 // Each edge joins corners that differ in one axis
