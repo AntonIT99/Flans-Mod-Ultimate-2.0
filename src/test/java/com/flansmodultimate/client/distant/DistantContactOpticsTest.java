@@ -43,6 +43,20 @@ class DistantContactOpticsTest
     }
 
     @Test
+    void aShapeGetsADotOnceItsThinnestSideIsBelowTheLeastSize()
+    {
+        float pixelsPerBlock = DistantContactOptics.pixelsPerBlock(FOV_70, 1080);
+        // A bomber 6 blocks high: 3.9 pixels at 1200 blocks, 1.6 at 2900
+        assertFalse(DistantContactOptics.needsDot(6D, 1200D, pixelsPerBlock, 2F));
+        assertTrue(DistantContactOptics.needsDot(6D, 2900D, pixelsPerBlock, 2F));
+        assertFalse(DistantContactOptics.needsDot(6D, 2900D, pixelsPerBlock, 0F));
+        assertFalse(DistantContactOptics.needsDot(6D, 2900D, 0F, 2F));
+        // Its wings still reach past the dot there, and no longer do from much farther away
+        assertFalse(DistantContactOptics.fitsInDot(20D, 2900D, pixelsPerBlock, 2F));
+        assertTrue(DistantContactOptics.fitsInDot(20D, 16000D, pixelsPerBlock, 2F));
+    }
+
+    @Test
     void anAircraftIsDrawnBehindTheVanillaTerrainAndWithinTheFarPlane()
     {
         // Near enough already

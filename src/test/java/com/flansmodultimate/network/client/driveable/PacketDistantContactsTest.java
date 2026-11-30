@@ -18,8 +18,8 @@ class PacketDistantContactsTest
     @Test
     void contactsSurviveARoundTrip()
     {
-        PacketDistantContacts.Contact plane = new PacketDistantContacts.Contact(42, "spitfire", 3, 1500.25D, 180D, -320.5D, 2.5F, -0.125F, 0.75F, 91F, -12.5F, 30F, 0F, new int[]{4, 9}, false, 1F, true);
-        PacketDistantContacts.Contact tank = new PacketDistantContacts.Contact(7, "tiger", 0, -800D, 64D, 2048D, 0F, 0F, 0F, 180F, 0F, 0F, -47.5F, new int[0], true, 1.5F, false);
+        PacketDistantContacts.Contact plane = new PacketDistantContacts.Contact(42, "spitfire", 3, 1500.25D, 180D, -320.5D, 2.5F, -0.125F, 0.75F, 91F, -12.5F, 30F, 0F, new int[]{4, 9}, false, 1F, true, false);
+        PacketDistantContacts.Contact tank = new PacketDistantContacts.Contact(7, "tiger", 0, -800D, 64D, 2048D, 0F, 0F, 0F, 180F, 0F, 0F, -47.5F, new int[0], true, 1.5F, false, true);
         PacketDistantContacts original = new PacketDistantContacts(5, List.of(plane, tank));
 
         byte[] bytes = encode(original);
@@ -39,12 +39,14 @@ class PacketDistantContactsTest
         assertFalse(first.standIn());
         assertEquals(1F, first.scale());
         assertTrue(first.airborne());
+        assertFalse(first.wreck());
         PacketDistantContacts.Contact second = decoded.getContacts().get(1);
         assertEquals(-47.5F, second.turretYaw());
         assertEquals(0, second.destroyedParts().length);
         assertTrue(second.standIn());
         assertEquals(1.5F, second.scale());
         assertFalse(second.airborne());
+        assertTrue(second.wreck());
         assertArrayEquals(bytes, encode(decoded));
     }
 

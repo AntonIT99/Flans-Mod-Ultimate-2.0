@@ -37,6 +37,30 @@ final class DistantContactOptics
         return Float.POSITIVE_INFINITY;
     }
 
+    /**
+     * Whether a shape is too thin on screen to be sure of a pixel, and so gets a dot of the least size.
+     *
+     * @param thickness
+     *            the least of the shape's three extents, in blocks
+     * @param minPixels
+     *            the least size on screen in pixels; 0 for no dots
+     */
+    static boolean needsDot(double thickness, double distance, float pixelsPerBlock, float minPixels)
+    {
+        return minPixels > 0F && spanPixels(thickness, distance, pixelsPerBlock) < minPixels;
+    }
+
+    /**
+     * Whether nothing of a shape reaches past its dot, so that the dot is all there is to draw of it.
+     *
+     * @param reach
+     *            how far the shape reaches from its origin, in blocks
+     */
+    static boolean fitsInDot(double reach, double distance, float pixelsPerBlock, float minPixels)
+    {
+        return spanPixels(2D * reach, distance, pixelsPerBlock) <= minPixels;
+    }
+
     /** Half the width in blocks of a dot that spans {@code pixels} on screen at the given distance. */
     static float dotHalfSize(float pixels, double distance, float pixelsPerBlock)
     {

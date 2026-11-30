@@ -10,6 +10,7 @@ import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
+import com.flansmodultimate.common.driveables.damage.DamageVisualCurves;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.Driveable;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
@@ -42,7 +44,9 @@ import java.util.function.Consumer;
  * that wears the part boxes of a driveable type, as an NPC drawn as one does, is shown the same way. Each is
  * drawn by the far-terrain renderer beyond the vanilla chunks and by {@link DistantBoxRenderer} within them.
  * Without a far-terrain renderer, {@link DistantBoxRenderer} also draws the aircraft in flight beyond the vanilla
- * chunks, which have the sky behind them rather than terrain nobody draws.
+ * chunks, which have the sky behind them rather than terrain nobody draws. It does the same where the far terrain
+ * can only take boxes, as under a shader pack, for as long as that terrain leaves the sightline to an aircraft open,
+ * so that an aircraft is never a box with far terrain where it is a picture without.
  *
  * <p>
  * Planes and vehicles are drawn as impostors of their models once the atlas of {@link DriveableImpostorCache}
@@ -58,6 +62,12 @@ public final class DistantContactsClient
     static final int THERMAL_COLOR = 0xFFF2F2F2;
     /** Ticks a reported contact outlives the update that should have replaced it. */
     private static final int STALE_MARGIN_TICKS = 20;
+    /** Blocks a shape on the vanilla terrain may move past its edge before the far terrain takes it over, so that one at the edge does not flicker between the two. */
+    private static final double HANDOFF_HYSTERESIS = 8D;
+    /** Share of the aircraft range by which one drawn against the sky may leave it before it is dropped. */
+    private static final double SKY_RANGE_HYSTERESIS = 1.05D;
+    /** Ticks between two looks at whether the far terrain hides an aircraft, which are measured off the render thread. */
+    private static final int SIGHTLINE_INTERVAL_TICKS = 10;
 
     /** A distant driveable that {@link DistantBoxRenderer} draws this tick. */
     interface Shape extends IDistantBoxGroup.Origin, IDistantImpostor
@@ -80,10 +90,7 @@ public final class DistantContactsClient
         boolean sky();
     }
 
-    private record Reported(PacketDistantContacts.Contact contact, long receivedTick)
-    {}
-
-    private static final Map<Integer, Reported> reported = new HashMap<>();
+    private static final Map<Integer, DistantContactTrack> reported = new HashMap<>();
     private static final Map<Integer, Proxy> proxies = new HashMap<>();
     private static int updateInterval = 5;
     private static long ticks;
@@ -91,12 +98,20 @@ public final class DistantContactsClient
     /** Replaces the reported contacts with a new update from the server. */
     public static void accept(PacketDistantContacts packet)
     {
+        Map<Integer, DistantContactTrack> previous = new HashMap<>(reported);
+        int previousInterval = updateInterval;
+        long staleAfter = previousInterval * 2L + STALE_MARGIN_TICKS;
         updateInterval = Math.max(1, packet.getUpdateInterval());
         reported.clear();
         if (!DistantHorizonsClient.contactsEnabled())
             return;
         for (PacketDistantContacts.Contact contact : packet.getContacts())
-            reported.put(contact.entityId(), new Reported(contact, ticks));
+        {
+            // A contact shown until now carries on from where it is shown, rather than jumping to where it is reported
+            DistantContactTrack shown = previous.get(contact.entityId());
+            boolean followed = shown != null && ticks - shown.receivedTick() <= staleAfter;
+            reported.put(contact.entityId(), followed ? shown.next(contact, ticks, previousInterval) : DistantContactTrack.first(contact, ticks));
+        }
     }
 
     /**
@@ -124,7 +139,7 @@ public final class DistantContactsClient
                 continue;
             if (entity instanceof Driveable driveable)
             {
-                if (driveable.isWreck() || driveable.getConfigType() == null)
+                if (driveable.getConfigType() == null)
                     continue;
                 proxies.computeIfAbsent(driveable.getId(), Proxy::new).follow(driveable);
                 live.add(driveable.getId());
@@ -141,7 +156,7 @@ public final class DistantContactsClient
 
         // Only reported by the server; one the client tracks is drawn by the loop above or as itself
         long staleAfter = updateInterval * 2L + STALE_MARGIN_TICKS;
-        for (Reported entry : reported.values())
+        for (DistantContactTrack entry : reported.values())
         {
             int id = entry.contact().entityId();
             if (ticks - entry.receivedTick() > staleAfter || live.contains(id) || level.getEntity(id) != null)
@@ -187,7 +202,7 @@ public final class DistantContactsClient
     }
 
     /** Visits every impostor drawn into the far terrain this tick, in place of its boxes there. */
-    static void forEachFarImpostor(Consumer<IDistantImpostor> action)
+    static void forEachFarImpostor(Consumer<Shape> action)
     {
         for (Proxy proxy : proxies.values())
         {
@@ -221,7 +236,7 @@ public final class DistantContactsClient
         @Nullable
         private PartBody reportedBody;
         @Nullable
-        private Reported report;
+        private DistantContactTrack report;
         @Nullable
         private DriveableType type;
         private List<DistantBox> boxes = List.of();
@@ -240,6 +255,12 @@ public final class DistantContactsClient
         private float pull;
         /** Whether the shape is drawn as an impostor into the far terrain this tick, rather than as boxes. */
         private boolean farImpostor;
+        /** The look under way at whether the far terrain hides the shape from the camera, or null for none. */
+        @Nullable
+        private CompletableFuture<OptionalDouble> sightline;
+        /** Whether the last such look found nothing in the way. */
+        private boolean sightClear;
+        private long nextSightlineTick;
 
         private Proxy(int id)
         {
@@ -264,7 +285,7 @@ public final class DistantContactsClient
             type = wornType;
         }
 
-        private void follow(Reported reported, DriveableType reportedType)
+        private void follow(DistantContactTrack reported, DriveableType reportedType)
         {
             entity = null;
             worn = null;
@@ -289,10 +310,7 @@ public final class DistantContactsClient
             if (report == null)
                 return Vec3.ZERO;
 
-            // Carry on along the last reported velocity until the next update, but not indefinitely
-            PacketDistantContacts.Contact contact = report.contact();
-            double age = Math.min(ticks - report.receivedTick() + partialTick, updateInterval * 2D);
-            return new Vec3(contact.x() + contact.velocityX() * age, contact.y() + contact.velocityY() * age, contact.z() + contact.velocityZ() * age);
+            return report.position(age(report, partialTick), updateInterval);
         }
 
         /** Never null while visited as an impostor, which only happens while it holds an atlas. */
@@ -317,10 +335,10 @@ public final class DistantContactsClient
             else if (report != null)
             {
                 // Only planes and vehicles are drawn as impostors, and both turn their models this way
-                PacketDistantContacts.Contact contact = report.contact();
-                modelYaw = 180F - contact.yaw();
-                pitch = contact.pitch();
-                roll = contact.roll();
+                double age = age(report, partialTick);
+                modelYaw = 180F - report.yaw(age, updateInterval);
+                pitch = report.pitch(age, updateInterval);
+                roll = report.roll(age, updateInterval);
             }
             else
                 return out.identity();
@@ -334,7 +352,27 @@ public final class DistantContactsClient
             if (entity instanceof Vehicle vehicle)
                 return DriveableAnimationHistory.turretYaw(vehicle, partialTick);
             // Only a vehicle's turret turns apart from its hull in an impostor
-            return entity == null && report != null ? report.contact().turretYaw() : 0F;
+            return entity == null && report != null ? report.turretYaw(age(report, partialTick), updateInterval) : 0F;
+        }
+
+        /** Ticks since an update arrived, at this point of the current tick. */
+        private static double age(DistantContactTrack track, float partialTick)
+        {
+            return ticks - track.receivedTick() + (double) partialTick;
+        }
+
+        /** Whether the driveable is a wreck, which is drawn charred. */
+        private boolean wreck()
+        {
+            if (entity instanceof Driveable driveable)
+                return driveable.isWreck();
+            return entity == null && report != null && report.contact().wreck();
+        }
+
+        @Override
+        public float tint()
+        {
+            return wreck() ? DamageVisualCurves.WRECK_TINT : 1F;
         }
 
         @Override
@@ -419,27 +457,88 @@ public final class DistantContactsClient
         {
             atlas = null;
             farImpostor = false;
+            boolean wasSky = sky;
             sky = false;
             if (type == null)
                 return;
 
             refreshBoxes(type, thermal);
             Vec3 position = at(1F);
-            near = handoff.near(position, DistantProxyShapes.reach(boxes));
-            // Where far terrain is drawn, it hides and fogs what lies on it; without it only the sky is a fitting background
-            sky = !near && !terrain.drawsBoxes() && airborne() && position.distanceToSqr(camera) <= skyRange * skyRange;
-            // Views are only worth capturing where an impostor can be drawn
+            // A shape the mod already draws stays its own a little past either edge, so that one at the edge does not flicker
+            near = handoff.near(position, DistantProxyShapes.reach(boxes) + (near ? HANDOFF_HYSTERESIS : 0D));
+            double range = wasSky ? skyRange * SKY_RANGE_HYSTERESIS : skyRange;
+            boolean farTerrain = terrain.drawsBoxes();
             boolean farImpostors = terrain.drawsImpostors();
+            boolean candidate = !near && airborne() && position.distanceToSqr(camera) <= range * range;
+            // Only a picture is worth taking from far terrain that hides and fogs its boxes itself; a thermal sight shows boxes
+            boolean watched = candidate && farTerrain && !farImpostors && impostors && !thermal;
+            sky = DistantHandoff.againstSky(candidate, farTerrain, farImpostors, watchSightline(watched, terrain, camera, position));
+            // Views are only worth capturing where an impostor can be drawn
             if (impostors && (near || sky || farImpostors))
                 atlas = requestAtlas(camera);
+            // Until its picture is ready, the far terrain draws the boxes of an aircraft better than the mod can over it
+            if (sky && farTerrain && atlas == null)
+                sky = false;
             farImpostor = !near && farImpostors && atlas != null;
-            if (near || farImpostor || !terrain.drawsBoxes())
+            if (near || sky || farImpostor || !farTerrain)
             {
                 if (group != null)
                     group.setActive(false);
                 return;
             }
-            showGroup(terrain, thermal);
+            showGroup(terrain, thermal, withDot(position.distanceTo(camera)));
+        }
+
+        /**
+         * Whether the far terrain was last found to leave the sightline from the camera to the shape open. While
+         * {@code watched}, it is looked at again every few ticks; the answer comes from another thread some ticks
+         * later, and until the first one the sightline counts as blocked.
+         */
+        private boolean watchSightline(boolean watched, IDistantTerrain terrain, Vec3 camera, Vec3 position)
+        {
+            if (!watched)
+            {
+                sightline = null;
+                sightClear = false;
+                return false;
+            }
+            if (sightline != null && sightline.isDone())
+            {
+                sightClear = sightline.getNow(OptionalDouble.empty()).isEmpty();
+                sightline = null;
+            }
+            if (sightline == null && ticks >= nextSightlineTick && terrain.canRaycast())
+            {
+                Vec3 toShape = position.subtract(camera);
+                double clear = toShape.length() - reach();
+                if (clear > 0D)
+                {
+                    sightline = terrain.raycast(camera, toShape, clear);
+                    // Spread over the ticks, so that many aircraft are not all looked at in the same one
+                    nextSightlineTick = ticks + SIGHTLINE_INTERVAL_TICKS + Math.floorMod(id, 3);
+                }
+            }
+            return sightClear;
+        }
+
+        /**
+         * The boxes the far terrain draws: those of the shape, with the dot of a shape too thin on screen to be sure
+         * of a pixel, as {@link DistantBoxRenderer} gives the shapes it draws itself.
+         */
+        private List<DistantBox> withDot(double distance)
+        {
+            float pixelsPerBlock = DistantBoxRenderer.pixelsPerBlock();
+            float minPixels = DistantBoxRenderer.minPixels();
+            if (!DistantContactOptics.needsDot(thickness(), distance, pixelsPerBlock, minPixels))
+                return boxes;
+            float half = DistantContactOptics.dotHalfSize(minPixels, distance, pixelsPerBlock);
+            DistantBox dot = new DistantBox(-half, -half, -half, half, half, half, color);
+            if (DistantContactOptics.fitsInDot(reach(), distance, pixelsPerBlock, minPixels))
+                return List.of(dot);
+            List<DistantBox> shown = new ArrayList<>(boxes.size() + 1);
+            shown.addAll(boxes);
+            shown.add(dot);
+            return shown;
         }
 
         /** Rebuilds the boxes from what is known of the driveable this tick. */
@@ -447,18 +546,18 @@ public final class DistantContactsClient
         {
             if (entity instanceof Driveable driveable)
             {
-                color = tint(thermal, DistantTextureColors.of(shown, driveable.getPaintjobId()));
+                color = shade(thermal, DistantTextureColors.of(shown, driveable.getPaintjobId()));
                 boxes = DistantProxyShapes.forEntity(driveable, color);
             }
             else if (entity != null && worn != null)
             {
-                color = tint(thermal, DistantTextureColors.of(shown, skin));
+                color = shade(thermal, DistantTextureColors.of(shown, skin));
                 boxes = DistantProxyShapes.forBody(worn, worn.originOffset(), Set.of(), color);
             }
             else if (report != null && report.contact().standIn())
             {
                 PacketDistantContacts.Contact contact = report.contact();
-                color = tint(thermal, DistantTextureColors.of(shown, skin));
+                color = shade(thermal, DistantTextureColors.of(shown, skin));
                 if (reportedBody == null || reportedBody.getType() != shown)
                     reportedBody = PartBody.of(shown);
                 reportedBody.setPose(new PartBodyPose(Vec3.ZERO, contact.yaw(), contact.pitch(), contact.roll(), contact.scale(), MountAim.REST));
@@ -467,19 +566,30 @@ public final class DistantContactsClient
             else if (report != null)
             {
                 PacketDistantContacts.Contact contact = report.contact();
-                color = tint(thermal, DistantTextureColors.of(shown, contact.paintjobId()));
+                color = shade(thermal, DistantTextureColors.of(shown, contact.paintjobId()));
                 boxes = DistantProxyShapes.forType(shown, contact.yaw(), contact.pitch(), contact.roll(), destroyedParts(contact), color);
             }
         }
 
         /** The colour of the boxes: the skin's, or a thermal sight's heat. */
-        private static int tint(boolean thermal, int skinColor)
+        private int shade(boolean thermal, int skinColor)
         {
-            return thermal ? THERMAL_COLOR : skinColor;
+            if (thermal)
+                return THERMAL_COLOR;
+            return wreck() ? darkened(skinColor, DamageVisualCurves.WRECK_TINT) : skinColor;
+        }
+
+        /** An ARGB colour with its red, green and blue scaled. */
+        static int darkened(int argb, float share)
+        {
+            int red = Math.round((argb >> 16 & 0xFF) * share);
+            int green = Math.round((argb >> 8 & 0xFF) * share);
+            int blue = Math.round((argb & 0xFF) * share);
+            return argb & 0xFF000000 | red << 16 | green << 8 | blue;
         }
 
         /** Has the far terrain draw the boxes, making their group again after the terrain dropped it. */
-        private void showGroup(IDistantTerrain terrain, boolean thermal)
+        private void showGroup(IDistantTerrain terrain, boolean thermal, List<DistantBox> shown)
         {
             if (group != null && !group.isValid())
             {
@@ -493,7 +603,7 @@ public final class DistantContactsClient
                     return;
                 group.setOrigin(this);
             }
-            group.setBoxes(boxes);
+            group.setBoxes(shown);
             group.setGlowing(thermal);
             group.setActive(true);
         }
@@ -520,6 +630,8 @@ public final class DistantContactsClient
             atlas = null;
             farImpostor = false;
             sky = false;
+            sightline = null;
+            sightClear = false;
         }
     }
 }

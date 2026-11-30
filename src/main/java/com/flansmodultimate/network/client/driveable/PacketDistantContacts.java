@@ -40,11 +40,13 @@ public class PacketDistantContacts implements IClientPacket
      * @param airborne
      *            whether this is an aircraft off the ground and out of the water, which a client without far terrain
      *            can show against the sky
+     * @param wreck
+     *            whether a driveable is a wreck, which is shown charred
      */
     // Plain data carrier that is never compared or used as a key.
     @SuppressWarnings("java:S6218")
     public record Contact(int entityId, String shortName, int paintjobId, double x, double y, double z, float velocityX, float velocityY, float velocityZ, float yaw, float pitch, float roll,
-        float turretYaw, int[] destroyedParts, boolean standIn, float scale, boolean airborne)
+        float turretYaw, int[] destroyedParts, boolean standIn, float scale, boolean airborne, boolean wreck)
     {}
 
     /** Ticks until the server sends the next update, which bounds how far the client extrapolates. */
@@ -85,6 +87,7 @@ public class PacketDistantContacts implements IClientPacket
             data.writeBoolean(contact.standIn());
             data.writeFloat(contact.scale());
             data.writeBoolean(contact.airborne());
+            data.writeBoolean(contact.wreck());
         }
     }
 
@@ -121,7 +124,8 @@ public class PacketDistantContacts implements IClientPacket
             boolean standIn = data.readBoolean();
             float scale = data.readFloat();
             boolean airborne = data.readBoolean();
-            decoded.add(new Contact(entityId, shortName, paintjobId, x, y, z, velocityX, velocityY, velocityZ, yaw, pitch, roll, turretYaw, destroyed, standIn, scale, airborne));
+            boolean wreck = data.readBoolean();
+            decoded.add(new Contact(entityId, shortName, paintjobId, x, y, z, velocityX, velocityY, velocityZ, yaw, pitch, roll, turretYaw, destroyed, standIn, scale, airborne, wreck));
         }
         contacts = List.copyOf(decoded);
     }

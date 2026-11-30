@@ -107,8 +107,11 @@ class DistantImpostorPassGlTest
             if (reverseZ)
                 projection = new Matrix4f().scale(1F, 1F, -1F).mul(projection);
             List<DistantImpostorPass.Quad> quads = new ArrayList<>(List.of(new DistantImpostorPass.Quad(atlas, 8F, 8F, new Vector3f(0F, 0F, -5F), new Vector3f(2F, 0F, 0F),
-                new Vector3f(0F, 2F, 0F), 0.0625F, 0.9375F, 0.0625F, 0.9375F)));
-            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), quads, new float[]{0.5F, 1F, 1F}, false);
+                new Vector3f(0F, 2F, 0F), 0.0625F, 0.9375F, 0.0625F, 0.9375F, 1F)));
+            // A red dot one block across in the lower left corner
+            List<DistantImpostorPass.Dot> dots = List.of(new DistantImpostorPass.Dot(new DistantImpostorPass.Quad(0, 1F, 1F, new Vector3f(-4F, -4F, -5F), new Vector3f(0.5F, 0F, 0F),
+                new Vector3f(0F, 0.5F, 0F), 0F, 0F, 0F, 0F, 1F), 0xFFFF0000));
+            pass.draw(new IDistantImpostorPass.Frame(projection, color, depth, reverseZ, 0F), quads, dots, new float[]{0.5F, 1F, 1F}, false);
             assertEquals(GL_NO_ERROR, glGetError());
 
             assertEquals(sentinelFramebuffer, glGetInteger(GL_DRAW_FRAMEBUFFER_BINDING));
@@ -137,6 +140,7 @@ class DistantImpostorPassGlTest
             assertPixel(24, 30, 0, 0); // Transparent half, cut out
             assertPixel(40, 44, 0, 0); // Behind the nearer far terrain
             assertPixel(2, 2, 0, 0); // Outside the billboard
+            assertPixel(6, 6, 128, 255); // The dot, lit like the billboard
             float drawnDepth = depthAt(40, 30);
             assertTrue(reverseZ ? drawnDepth > 0F : drawnDepth < 1F, "depth " + drawnDepth);
             assertEquals(GL_NO_ERROR, glGetError());

@@ -33,8 +33,9 @@ import java.util.List;
  * instead, depth tested against the vanilla terrain like any entity.
  *
  * <p>
- * Without a far-terrain renderer, the aircraft in flight beyond the vanilla chunks are drawn here too, against the
- * sky. Each is brought within the far clip plane by a scale about the camera, which leaves it where and as large as
+ * The aircraft in flight beyond the vanilla chunks that the far terrain does not draw as pictures itself are drawn
+ * here too, against the sky: all of them without a far-terrain renderer, and under one that only takes boxes those
+ * it leaves in plain sight. Each is brought within the far clip plane by a scale about the camera, which leaves it where and as large as
  * it was on screen and still behind all of the vanilla terrain, and is covered by a haze of the fog's colour that
  * thickens with its distance in place of the vanilla fog, which would hide it altogether out there.
  * </p>
@@ -51,6 +52,9 @@ public final class DistantBoxRenderer
     private static final int SKY_LIGHT = LightTexture.pack(0, 15);
     /** Blocks between the start and the end of the fog that hazes an aircraft, far more than any vertex is away, so that every one is hazed alike. */
     private static final float HAZE_FOG_SPAN = 1.0E6F;
+
+    /** Pixels a block one block away covered in the last frame drawn, for what is laid out between frames. */
+    private static float lastPixelsPerBlock;
 
     /** Receives one shape: boxes relative to an origin, drawn in a style. */
     @FunctionalInterface
@@ -75,9 +79,8 @@ public final class DistantBoxRenderer
                 : LevelRenderer.getLightColor(level, BlockPos.containing(position));
             emit(poseStack, buffers.getBuffer(renderType(style)), position.subtract(cameraPosition), boxes, light);
         };
-        ModClientConfig config = ModClientConfig.get();
-        View view = new View(poseStack, buffers, camera, partialTick, config == null ? 0F : (float) config.distantContactMinPixelSize,
-            DistantContactOptics.pixelsPerBlock(RenderSystem.getProjectionMatrix().m11(), minecraft.getWindow().getHeight()),
+        lastPixelsPerBlock = DistantContactOptics.pixelsPerBlock(RenderSystem.getProjectionMatrix().m11(), minecraft.getWindow().getHeight());
+        View view = new View(poseStack, buffers, camera, partialTick, minPixels(), lastPixelsPerBlock,
             // A thermal sight shows heat, which the boxes carry and an impostor's picture of the skin does not
             !ThermalVision.active());
         List<DistantContactsClient.Shape> sky = new ArrayList<>();
@@ -98,6 +101,19 @@ public final class DistantBoxRenderer
     {
         DistantContactsClient.forEachNear((origin, boxes, style) ->
             emit(poseStack, mask, origin.at(partialTick).subtract(camera), boxes, LightTexture.FULL_BRIGHT));
+    }
+
+    /** Pixels a block one block away from the camera covered in the last frame drawn; 0 before the first. */
+    static float pixelsPerBlock()
+    {
+        return lastPixelsPerBlock;
+    }
+
+    /** The least size on screen of a distant driveable, in pixels; 0 for none. */
+    static float minPixels()
+    {
+        ModClientConfig config = ModClientConfig.get();
+        return config == null ? 0F : (float) config.distantContactMinPixelSize;
     }
 
     /** What one frame's contacts are drawn with. */
@@ -162,14 +178,14 @@ public final class DistantBoxRenderer
         poseStack.pushPose();
         // The pose's origin is the camera
         poseStack.scale(depthScale, depthScale, depthScale);
-        boolean dot = view.minPixels() > 0F && DistantContactOptics.spanPixels(shape.thickness(), distance, view.pixelsPerBlock()) < view.minPixels();
+        boolean dot = DistantContactOptics.needsDot(shape.thickness(), distance, view.pixelsPerBlock(), view.minPixels());
         if (dot)
             emitDot(poseStack, view.buffers().getBuffer(renderType(DistantBoxStyle.SOLID)), view.camera(), offset, DistantContactOptics.dotHalfSize(view.minPixels(), distance, view.pixelsPerBlock()),
                 shape.color(), light);
         // Nothing of a shape that fits inside its dot is left to draw
-        boolean hidden = dot && DistantContactOptics.spanPixels(2D * shape.reach(), distance, view.pixelsPerBlock()) <= view.minPixels();
+        boolean hidden = dot && DistantContactOptics.fitsInDot(shape.reach(), distance, view.pixelsPerBlock(), view.minPixels());
         if (!hidden && (!view.impostors() || !shape.hasImpostor() || !DriveableImpostorCache.renderDistantBillboard(shape.atlas(),
-            new DriveableImpostorCache.DistantPose(offset, shape.rotation(view.partialTick(), new Quaternionf()), shape.turretYaw(view.partialTick()), shape.pull()), poseStack, view.buffers(), light)))
+            new DriveableImpostorCache.DistantPose(offset, shape.rotation(view.partialTick(), new Quaternionf()), shape.turretYaw(view.partialTick()), shape.pull(), shape.tint()), poseStack, view.buffers(), light)))
             emit(poseStack, view.buffers().getBuffer(renderType(DistantBoxStyle.SOLID)), offset, shape.boxes(), light);
         poseStack.popPose();
     }

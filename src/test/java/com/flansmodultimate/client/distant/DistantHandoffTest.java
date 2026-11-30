@@ -29,6 +29,21 @@ class DistantHandoffTest
     }
 
     @Test
+    void anAircraftIsNeverABoxWithFarTerrainWhereItIsAPictureWithout()
+    {
+        // Without far terrain the mod draws every aircraft in flight within range
+        assertTrue(DistantHandoff.againstSky(true, false, false, false));
+        // Far terrain that draws pictures hides and fogs them itself
+        assertFalse(DistantHandoff.againstSky(true, true, true, true));
+        // One that only takes boxes leaves the aircraft in plain sight to the mod, and keeps those its hills hide
+        assertTrue(DistantHandoff.againstSky(true, true, false, true));
+        assertFalse(DistantHandoff.againstSky(true, true, false, false));
+        // What is on the ground, on the vanilla terrain or out of range is never drawn against the sky
+        assertFalse(DistantHandoff.againstSky(false, false, false, true));
+        assertFalse(DistantHandoff.againstSky(false, true, false, true));
+    }
+
+    @Test
     void sectionsAreCountedFromTheCamerasOwn()
     {
         Vec3 camera = new Vec3(-1D, 64D, -1D);

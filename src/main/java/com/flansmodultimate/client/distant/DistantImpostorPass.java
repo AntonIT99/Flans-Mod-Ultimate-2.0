@@ -20,6 +20,7 @@ import org.lwjgl.opengl.GL33;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec3;
@@ -81,7 +82,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
      * An atlas cell is far larger on screen near the vanilla chunks than at the far clip, and the atlas has no
      * mipmaps, so each pixel averages up to 4 by 4 taps across the texels it covers, which keeps a moving billboard
      * from shimmering. Taps stay inside the cell. The atlas holds colour already weighted by coverage over a clear
-     * background, so the average is divided by its coverage again before the cut-out test.
+     * background, so the average is divided by its coverage again before the cut-out test. A dot is a quad of one
+     * colour, which needs no atlas.
      */
     private static final String FRAGMENT_SHADER = """
         #version 150 core
@@ -91,6 +93,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         uniform vec3 uLight;
         uniform float uThermal;
         uniform vec3 uThermalColor;
+        uniform float uTint;
+        uniform vec4 uDot;
 
         in vec2 vUv;
         flat in vec4 vCell;
@@ -99,6 +103,11 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
         void main()
         {
+            if (uDot.a > 0.5)
+            {
+                fragColor = vec4(uThermal > 0.5 ? uThermalColor : uDot.rgb * uLight, 1.0);
+                return;
+            }
             vec2 dx = dFdx(vUv);
             vec2 dy = dFdy(vUv);
             float span = max(length(dx * uAtlasTexels), length(dy * uAtlasTexels));
@@ -116,12 +125,13 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             vec4 colour = sum / float(taps * taps);
             if (colour.a < 0.5)
                 discard;
-            vec3 rgb = uThermal > 0.5 ? uThermalColor : min(colour.rgb / colour.a, vec3(1.0)) * uLight;
+            vec3 rgb = uThermal > 0.5 ? uThermalColor : min(colour.rgb / colour.a, vec3(1.0)) * uTint * uLight;
             fragColor = vec4(rgb, 1.0);
         }
         """;
 
     private final List<Quad> quads = new ArrayList<>();
+    private final List<Dot> dots = new ArrayList<>();
     private final DriveableImpostorCache.DistantBillboard[] billboards = new DriveableImpostorCache.DistantBillboard[DriveableImpostorCache.DistantBillboard.MAX_LAYERS];
     private final Quaternionf rotation = new Quaternionf();
     private final float[] light = new float[3];
@@ -133,6 +143,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
     private int lightUniform;
     private int thermalUniform;
     private int thermalColorUniform;
+    private int tintUniform;
+    private int dotUniform;
     private int vertexArray;
     private int vertexBuffer;
     private int framebuffer;
@@ -176,13 +188,20 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
         try
         {
-            Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            Minecraft minecraft = Minecraft.getInstance();
+            Camera camera = minecraft.gameRenderer.getMainCamera();
+            // The view only turns, so a row of the two together is as long as the projection's own scale
+            Matrix4f viewProjection = frame.viewProjection();
+            float scaleY = (float) Math.sqrt(viewProjection.m01() * viewProjection.m01() + viewProjection.m11() * viewProjection.m11() + viewProjection.m21() * viewProjection.m21());
+            float pixelsPerBlock = DistantContactOptics.pixelsPerBlock(scaleY, minecraft.getWindow().getHeight());
+            float minPixels = DistantBoxRenderer.minPixels();
             quads.clear();
-            DistantContactsClient.forEachFarImpostor(impostor -> collect(impostor, camera, frame.partialTick()));
-            if (quads.isEmpty())
+            dots.clear();
+            DistantContactsClient.forEachFarImpostor(shape -> collect(shape, camera, frame.partialTick(), pixelsPerBlock, minPixels));
+            if (quads.isEmpty() && dots.isEmpty())
                 return;
             boolean thermal = ThermalVision.active();
-            draw(frame, quads, thermal ? WHITE : skyLight(), thermal);
+            draw(frame, quads, dots, thermal ? WHITE : skyLight(), thermal);
         }
         catch (RuntimeException | LinkageError exception)
         {
@@ -191,13 +210,26 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         }
     }
 
-    private void collect(IDistantImpostor impostor, Vec3 camera, float partialTick)
+    /**
+     * Adds the billboards of one distant driveable, and the dot of one too thin on screen to be sure of a pixel, as
+     * {@link DistantBoxRenderer} gives the driveables it draws itself.
+     */
+    private void collect(DistantContactsClient.Shape impostor, Camera camera, float partialTick, float pixelsPerBlock, float minPixels)
     {
-        Vec3 offset = impostor.at(partialTick).subtract(camera);
-        var shape = new DriveableImpostorCache.DistantPose(offset, impostor.rotation(partialTick, rotation), impostor.turretYaw(partialTick), impostor.pull());
+        Vec3 offset = impostor.at(partialTick).subtract(camera.getPosition());
+        double distance = offset.length();
+        if (DistantContactOptics.needsDot(impostor.thickness(), distance, pixelsPerBlock, minPixels))
+        {
+            float half = DistantContactOptics.dotHalfSize(minPixels, distance, pixelsPerBlock);
+            Vector3f center = new Vector3f((float) offset.x, (float) offset.y, (float) offset.z);
+            dots.add(new Dot(new Quad(0, 1F, 1F, center, new Vector3f(camera.getLeftVector()).mul(-half), new Vector3f(camera.getUpVector()).mul(half), 0F, 0F, 0F, 0F, 1F), impostor.color()));
+            if (DistantContactOptics.fitsInDot(impostor.reach(), distance, pixelsPerBlock, minPixels))
+                return;
+        }
+        var shape = new DriveableImpostorCache.DistantPose(offset, impostor.rotation(partialTick, rotation), impostor.turretYaw(partialTick), impostor.pull(), impostor.tint());
         int filled = DriveableImpostorCache.fillDistantBillboards(impostor.atlas(), shape, billboards);
         for (int layer = 0; layer < filled; layer++)
-            quads.add(Quad.of(billboards[layer]));
+            quads.add(Quad.of(billboards[layer], impostor.tint()));
     }
 
     /** The lightmap's colour for full sky light, as Distant Horizons lights its own boxes. */
@@ -221,6 +253,12 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
     /** Draws the quads into the frame's textures. Package-private for the optional GPU test. */
     void draw(Frame frame, List<Quad> drawn, float[] lightColor, boolean thermal)
+    {
+        draw(frame, drawn, List.of(), lightColor, thermal);
+    }
+
+    /** Draws the quads and then the dots into the frame's textures. Package-private for the optional GPU test. */
+    void draw(Frame frame, List<Quad> drawn, List<Dot> dotted, float[] lightColor, boolean thermal)
     {
         GlState saved = GlState.capture();
         int depthAttachment = 0;
@@ -270,8 +308,9 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             GL20.glUniform1f(thermalUniform, thermal ? 1F : 0F);
             GL20.glUniform3f(thermalColorUniform, thermalColor[0], thermalColor[1], thermalColor[2]);
 
-            drawn.sort(Comparator.comparingInt(Quad::texture));
-            FloatBuffer buffer = fill(drawn);
+            GL20.glUniform4f(dotUniform, 0F, 0F, 0F, 0F);
+            drawn.sort(Comparator.comparingInt(Quad::texture).thenComparingDouble(Quad::tint));
+            FloatBuffer buffer = fill(drawn, dotted);
             GL30.glBindVertexArray(vertexArray);
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vertexBuffer);
             GL15.glBufferData(GL15.GL_ARRAY_BUFFER, buffer, GL15.GL_STREAM_DRAW);
@@ -281,12 +320,21 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             {
                 Quad batch = drawn.get(first);
                 int end = first + 1;
-                while (end < drawn.size() && drawn.get(end).texture() == batch.texture())
+                while (end < drawn.size() && drawn.get(end).texture() == batch.texture() && Float.compare(drawn.get(end).tint(), batch.tint()) == 0)
                     end++;
                 GL11.glBindTexture(GL11.GL_TEXTURE_2D, batch.texture());
                 GL20.glUniform2f(atlasTexelsUniform, batch.atlasWidth(), batch.atlasHeight());
+                GL20.glUniform1f(tintUniform, batch.tint());
                 GL11.glDrawArrays(GL11.GL_TRIANGLES, first * VERTICES_PER_IMPOSTOR, (end - first) * VERTICES_PER_IMPOSTOR);
                 first = end;
+            }
+
+            // A dot samples nothing, so whatever texture is bound stays
+            for (int dot = 0; dot < dotted.size(); dot++)
+            {
+                int argb = dotted.get(dot).argb();
+                GL20.glUniform4f(dotUniform, (argb >> 16 & 0xFF) / 255F, (argb >> 8 & 0xFF) / 255F, (argb & 0xFF) / 255F, 1F);
+                GL11.glDrawArrays(GL11.GL_TRIANGLES, (drawn.size() + dot) * VERTICES_PER_IMPOSTOR, VERTICES_PER_IMPOSTOR);
             }
         }
         finally
@@ -307,10 +355,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         return internalFormat == GL30.GL_DEPTH_STENCIL || internalFormat == GL30.GL_DEPTH24_STENCIL8 || internalFormat == GL30.GL_DEPTH32F_STENCIL8;
     }
 
-    /** Two triangles per quad, in the order the quads are drawn. */
-    private FloatBuffer fill(List<Quad> drawn)
+    /** Two triangles per quad, in the order the quads are drawn, and then per dot. */
+    private FloatBuffer fill(List<Quad> drawn, List<Dot> dotted)
     {
-        int needed = drawn.size() * VERTICES_PER_IMPOSTOR * FLOATS_PER_VERTEX;
+        int needed = (drawn.size() + dotted.size()) * VERTICES_PER_IMPOSTOR * FLOATS_PER_VERTEX;
         if (vertices == null || vertices.capacity() < needed)
         {
             int capacity = Math.max(needed, vertices == null ? 64 * VERTICES_PER_IMPOSTOR * FLOATS_PER_VERTEX : vertices.capacity() * 2);
@@ -320,6 +368,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         buffer.clear();
         for (Quad quad : drawn)
             quad.put(buffer);
+        for (Dot dot : dotted)
+            dot.quad().put(buffer);
         buffer.flip();
         return buffer;
     }
@@ -356,6 +406,8 @@ public final class DistantImpostorPass implements IDistantImpostorPass
         lightUniform = GL20.glGetUniformLocation(linked, "uLight");
         thermalUniform = GL20.glGetUniformLocation(linked, "uThermal");
         thermalColorUniform = GL20.glGetUniformLocation(linked, "uThermalColor");
+        tintUniform = GL20.glGetUniformLocation(linked, "uTint");
+        dotUniform = GL20.glGetUniformLocation(linked, "uDot");
         GL20.glUseProgram(linked);
         GL20.glUniform1i(GL20.glGetUniformLocation(linked, "uAtlas"), 0);
 
@@ -417,14 +469,14 @@ public final class DistantImpostorPass implements IDistantImpostorPass
 
     /**
      * One billboard, relative to the camera: corners {@code center} plus or minus {@code right} and {@code up}, the
-     * lower left showing {@code u0, v1}.
+     * lower left showing {@code u0, v1}. It keeps {@code tint} of its picture's colour.
      */
-    record Quad(int texture, float atlasWidth, float atlasHeight, Vector3f center, Vector3f right, Vector3f up, float u0, float u1, float v0, float v1)
+    record Quad(int texture, float atlasWidth, float atlasHeight, Vector3f center, Vector3f right, Vector3f up, float u0, float u1, float v0, float v1, float tint)
     {
-        static Quad of(DriveableImpostorCache.DistantBillboard billboard)
+        static Quad of(DriveableImpostorCache.DistantBillboard billboard, float tint)
         {
             return new Quad(billboard.getTexture(), billboard.getAtlasWidth(), billboard.getAtlasHeight(), new Vector3f(billboard.getCenter()), new Vector3f(billboard.getRight()),
-                new Vector3f(billboard.getUp()), billboard.getU0(), billboard.getU1(), billboard.getV0(), billboard.getV1());
+                new Vector3f(billboard.getUp()), billboard.getU0(), billboard.getU1(), billboard.getV0(), billboard.getV1(), tint);
         }
 
         private void put(FloatBuffer buffer)
@@ -446,6 +498,10 @@ public final class DistantImpostorPass implements IDistantImpostorPass
             buffer.put(u0).put(v0).put(u1).put(v1);
         }
     }
+
+    /** A square of one colour facing the camera, placed by a quad whose texture is not used. */
+    record Dot(Quad quad, int argb)
+    {}
 
     /** The raw OpenGL state the pass changes, read before and written back after. */
     private static final class GlState

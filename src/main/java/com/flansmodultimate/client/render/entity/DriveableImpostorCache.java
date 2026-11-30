@@ -346,7 +346,7 @@ public final class DriveableImpostorCache
             if (page == null || page.location == null)
                 return false;
         }
-        renderLayers(atlas.entry, poses, shape.pull(), Vec3.ZERO, poseStack, buffers, new Tint(light, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F));
+        renderLayers(atlas.entry, poses, shape.pull(), Vec3.ZERO, poseStack, buffers, new Tint(light, OverlayTexture.NO_OVERLAY, shape.tint(), shape.tint(), shape.tint(), 1F));
         return true;
     }
 
@@ -1072,8 +1072,10 @@ public final class DriveableImpostorCache
      *            the yaw in degrees the model turns its turret by, as the driveable renderer turns it
      * @param pull
      *            blocks by which its billboards are pulled towards the camera
+     * @param tint
+     *            how much of its colour the picture keeps, between none and all
      */
-    public record DistantPose(Vec3 offset, Quaternionf rotation, float turretYaw, float pull)
+    public record DistantPose(Vec3 offset, Quaternionf rotation, float turretYaw, float pull, float tint)
     {}
 
     /**

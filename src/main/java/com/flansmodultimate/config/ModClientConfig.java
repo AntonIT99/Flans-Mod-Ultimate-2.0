@@ -761,11 +761,12 @@ public final class ModClientConfig
 
         builder.push("Distant Driveables");
         DISTANT_AIRCRAFT_RANGE = builder.comment("How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze.",
-            "Only applies while no far terrain is drawn by Distant Horizons, which shows them itself. The server's distantContactRange also limits it. 0 turns it off.")
+            "With Distant Horizons this only applies where it cannot draw their pictures itself, as under a shader pack, and to aircraft its terrain",
+            "does not hide. The server's distantContactRange also limits it. 0 turns it off.")
             .defineInRange("distantAircraftRange", 2048, 0, 8192);
         DISTANT_CONTACT_MIN_PIXEL_SIZE = builder.comment("Least size on screen, in pixels, of a distant driveable drawn by the mod. One whose thinnest side would be smaller, as an aircraft's",
-            "soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing. Does not apply to what Distant Horizons draws",
-            "on its far terrain. 0 turns it off.")
+            "soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing, on Distant Horizons' far terrain as well.",
+            "0 turns it off.")
             .defineInRange("distantContactMinPixelSize", 2D, 0D, 8D);
         builder.pop();
 

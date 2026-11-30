@@ -19,6 +19,9 @@ public interface IDistantImpostor
     /** The yaw in degrees the model turns its turret by at this point of the current tick. */
     float turretYaw(float partialTick);
 
+    /** How much of its colour the picture keeps, between none and all: a wreck is charred dark. */
+    float tint();
+
     /** Blocks by which the billboard is pulled towards the camera, so that the ground it stands on does not cut into it. */
     float pull();
 }
