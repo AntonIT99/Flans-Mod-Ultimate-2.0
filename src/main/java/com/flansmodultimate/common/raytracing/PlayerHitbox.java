@@ -3,6 +3,7 @@ package com.flansmodultimate.common.raytracing;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.entity.BloodEffects;
 import com.flansmodultimate.common.entity.Bullet;
+import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.guns.FiredShot;
 import com.flansmodultimate.common.guns.LongRangeDamage;
 import com.flansmodultimate.common.guns.ShootingHelper;
@@ -242,6 +243,12 @@ public class PlayerHitbox
         return hitByBullet(shot, hitData, bullet, entity.position().add(0D, entity.getBbHeight() * 0.6D, 0D), Vec3.ZERO);
     }
 
+    /** The share of a round's damage a content-pack soldier's own protection lets through; everyone else takes it all. */
+    private float soldierProtection(FiredShot shot, Vec3 wound)
+    {
+        return entity instanceof FlanBot bot ? bot.armourDamageFactor(shot.getPenetrationAt(entity.level(), wound), wound) : 1F;
+    }
+
     public ShootingHelper.HitData hitByBullet(FiredShot shot, ShootingHelper.HitData hitData, @Nullable Bullet bullet, Vec3 wound, Vec3 direction)
     {
         float lastHitPenAmount;
@@ -278,7 +285,7 @@ public class PlayerHitbox
                 if (!entity.level().isClientSide)
                 {
                     // Calculate the hit damage
-                    float hitDamage = ShootingHelper.getDamage(entity, bullet, shot) * damageModifier;
+                    float hitDamage = ShootingHelper.getDamage(entity, bullet, shot) * damageModifier * soldierProtection(shot, wound);
                     // Create a damage source object
                     DamageSource damagesource = shot.getDamageSource(type.isHead(), entity.level(), bullet);
 

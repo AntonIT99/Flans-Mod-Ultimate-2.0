@@ -25,7 +25,7 @@ public record SoldierNamePacket(int entityId, String team, String playerClass, b
 
     public static SoldierNamePacket request(int entityId, FlanSoldierSelection selection, int gender)
     {
-        return new SoldierNamePacket(entityId, selection.team() == null ? "" : selection.team().getShortName(), selection.playerClass().getShortName(), false, "", "", gender);
+        return new SoldierNamePacket(entityId, selection.teamKey(), selection.playerClass().getShortName(), false, "", "", gender);
     }
 
     public void write(FriendlyByteBuf buffer)

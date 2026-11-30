@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.client;
 import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.content.IContentPack;
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.teams.*;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.wolffsmod.npcs.NpcsMod;
@@ -24,7 +25,8 @@ import java.io.InputStream;
 import java.util.*;
 
 /**
- * The "Flan's Soldier" folder of the Custom NPCs model picker: content packs, their teams, then a team's classes.
+ * The "Flan's Soldier" folder of the Custom NPCs model picker: content packs, their teams, then a team's classes. A pack
+ * also lists its classes without a team and its bot types, the soldiers of its {@code bots} folder, each as a class.
  * Choosing a class gives the NPC the human model and, unless the builder turned the class skin off, the class skin, and
  * remembers the choice. A toggle applies the class loadout; the naming controls generate a name on explicit request.
  */
@@ -53,6 +55,8 @@ public final class FlanSoldierBrowser
     private IPlayerClass variantClass;
     private List<SkinOverrideVariant> skins = List.of();
     private boolean unassigned;
+    /** Whether the level lists the bot types of {@link #pack}. */
+    private boolean botTypes;
 
     /** How a class skin is laid out, which decides the human model it fits. */
     enum SkinLayout
@@ -70,6 +74,11 @@ public final class FlanSoldierBrowser
     {
         if (variantClass != null)
             return skins.stream().map(SkinOverrideVariant::name).toList();
+        if (botTypes)
+        {
+            classes = botTypes(pack);
+            return classes.stream().map(type -> type.getNameComponent().getString()).toList();
+        }
         if (unassigned)
         {
             classes = FlansModApi.getPlayerClasses().stream().filter(candidate -> Objects.equals(candidate.getContentPack(), pack))
@@ -89,11 +98,13 @@ public final class FlanSoldierBrowser
             List<String> labels = new ArrayList<>(teams.stream().map(type -> type.getNameComponent().getString()).toList());
             if (hasUnassigned(pack))
                 labels.add(net.minecraft.network.chat.Component.translatable("wolffsmodnpcs.soldier.unassigned_classes").getString());
+            if (!botTypes(pack).isEmpty())
+                labels.add(net.minecraft.network.chat.Component.translatable("wolffsmodnpcs.soldier.bot_types").getString());
             return List.copyOf(labels);
         }
         packs = java.util.stream.Stream
             .concat(FlansModApi.getTeams().stream().filter(candidate -> !candidate.getClasses().isEmpty()).map(IContentType::getContentPack),
-                FlansModApi.getPlayerClasses().stream().map(IContentType::getContentPack))
+                java.util.stream.Stream.concat(FlansModApi.getPlayerClasses().stream(), FlansModApi.getBotTypes().stream()).map(IContentType::getContentPack))
             .filter(Objects::nonNull).distinct().sorted(Comparator.comparing(IContentPack::getName, String.CASE_INSENSITIVE_ORDER).thenComparing(candidate -> candidate.getPath().toString())).toList();
         return packs.stream().map(IContentPack::getName).toList();
     }
@@ -103,6 +114,8 @@ public final class FlanSoldierBrowser
     {
         if (variantClass != null)
             variantClass = null;
+        else if (botTypes)
+            botTypes = false;
         else if (unassigned)
             unassigned = false;
         else if (team != null)
@@ -127,7 +140,7 @@ public final class FlanSoldierBrowser
             return Optional.empty();
         if (variantClass != null)
             return row < skins.size() ? Optional.of(new FlanSoldierSelection(team, variantClass, row)) : Optional.empty();
-        if (team != null || unassigned)
+        if (team != null || unassigned || botTypes)
         {
             if (row >= classes.size())
                 return Optional.empty();
@@ -140,21 +153,38 @@ public final class FlanSoldierBrowser
             return Optional.of(new FlanSoldierSelection(team, selected));
         }
         if (pack != null)
-        {
-            if (row < teams.size())
-                team = teams.get(row);
-            else if (row == teams.size() && hasUnassigned(pack))
-                unassigned = true;
-        }
+            openPackRow(pack, row);
         else if (row < packs.size())
             pack = packs.get(row);
         return Optional.empty();
     }
 
+    /** Enters a team of the pack, then its classes without a team, then its bot types, in the order the rows list them. */
+    private void openPackRow(IContentPack opened, int row)
+    {
+        int nextRow = teams.size();
+        if (row < nextRow)
+        {
+            team = teams.get(row);
+            return;
+        }
+        if (hasUnassigned(opened))
+        {
+            if (row == nextRow)
+            {
+                unassigned = true;
+                return;
+            }
+            nextRow++;
+        }
+        if (row == nextRow && !botTypes(opened).isEmpty())
+            botTypes = true;
+    }
+
     /** @return the row of the selected class at the level listing it, or -1 */
     public int selectedRow(@Nullable FlanSoldierSelection selection)
     {
-        if ((!unassigned && team == null) || selection == null || selection.team() != team)
+        if ((!unassigned && !botTypes && team == null) || selection == null || selection.team() != team)
             return -1;
         if (variantClass == null)
             return classes.indexOf(selection.playerClass());
@@ -165,6 +195,13 @@ public final class FlanSoldierBrowser
     public boolean browsingSkins()
     {
         return variantClass != null;
+    }
+
+    /** @return the pack's bot types by name */
+    private static List<IBotType> botTypes(@Nullable IContentPack pack)
+    {
+        return FlansModApi.getBotTypes().stream().filter(candidate -> Objects.equals(candidate.getContentPack(), pack))
+            .sorted(Comparator.comparing(IBotType::getName, String.CASE_INSENSITIVE_ORDER).thenComparing(IBotType::getShortName)).toList();
     }
 
     private static boolean hasUnassigned(IContentPack pack)

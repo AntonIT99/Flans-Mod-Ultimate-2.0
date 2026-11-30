@@ -16,6 +16,7 @@ import com.flansmodultimate.common.entity.TeamItemEntity;
 import com.flansmodultimate.common.entity.ThrownGun;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.entity.Wheel;
+import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -83,6 +84,11 @@ public final class FlansModEntities
     public static final Supplier<? extends EntityType<Flag>> flagEntity = FlansModRegistries.entityRegistry.register("flag",
         () -> EntityType.Builder.<Flag>of(Flag::new, MobCategory.MISC).sized(0.75F, 0.75F).clientTrackingRange(64).updateInterval(2)
             .build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "flag").toString()));
+
+    /** Content-pack soldiers, tracked as far as the Labjac Edition did: 160 blocks. */
+    public static final Supplier<? extends EntityType<FlanBot>> botEntity = FlansModRegistries.entityRegistry.register("bot",
+        () -> EntityType.Builder.<FlanBot>of(FlanBot::new, MobCategory.MONSTER).sized(0.6F, 1.8F).clientTrackingRange(10).updateInterval(3)
+            .build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "bot").toString()));
 
     /** Forces supplier registration without resolving any registry entries. */
     static void initialize()

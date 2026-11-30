@@ -1,0 +1,64 @@
+package com.flansmodultimate.client.render.entity;
+
+import com.flansmodultimate.api.entity.HumanoidBody;
+import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
+import com.flansmodultimate.common.entity.bot.FlanBot;
+import com.flansmodultimate.common.types.BotType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import org.jetbrains.annotations.NotNull;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Draws a content-pack soldier as a player is drawn: the player model at player scale, wearing the type's skin, its armour
+ * and the gun in its hands. A legacy 2:1 skin is rebuilt into the modern layout. A texture that exists but is no skin, such
+ * as the transparent sheet of a soldier that is all armour, is drawn as it is; without a texture the default player skin is
+ * used.
+ */
+public class BotRenderer extends HumanoidMobRenderer<FlanBot, PlayerModel<FlanBot>>
+{
+    /** Renderers are rebuilt on every resource reload, so these choices never outlive the textures they name. */
+    private final Map<ResourceLocation, ResourceLocation> skins = new HashMap<>();
+
+    public BotRenderer(EntityRendererProvider.Context context)
+    {
+        super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
+            context.getModelManager()));
+    }
+
+    @Override
+    protected void scale(@NotNull FlanBot bot, @NotNull PoseStack poseStack, float partialTick)
+    {
+        poseStack.scale(HumanoidBody.PLAYER_SCALE, HumanoidBody.PLAYER_SCALE, HumanoidBody.PLAYER_SCALE);
+    }
+
+    @Override
+    @NotNull
+    public ResourceLocation getTextureLocation(@NotNull FlanBot bot)
+    {
+        ResourceLocation texture = bot.getBotType().map(BotType::getSkinOverrideTexture).orElse(null);
+        if (texture == null)
+            return DefaultPlayerSkin.getDefaultSkin();
+        return skins.computeIfAbsent(texture, BotRenderer::resolve);
+    }
+
+    private static ResourceLocation resolve(ResourceLocation texture)
+    {
+        ResourceLocation skin = PlayerSkinOverrides.entityTexture(texture, "bot skin");
+        if (skin != null)
+            return skin;
+        return Minecraft.getInstance().getResourceManager().getResource(texture).isPresent() ? texture : DefaultPlayerSkin.getDefaultSkin();
+    }
+}

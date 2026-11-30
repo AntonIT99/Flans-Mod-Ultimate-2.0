@@ -1,7 +1,9 @@
 package com.flansmodultimate.platform.event;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
+import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.recipe.GunpowderRecipeCondition;
 import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
@@ -14,6 +16,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.event.AddPackFindersEvent;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
@@ -24,7 +27,7 @@ import net.minecraft.server.packs.PackType;
 import java.nio.file.Files;
 
 /**
- * Forge mod-bus lifecycle subscribers: common setup, pack sources in loader insertion order and config baking.
+ * Forge mod-bus lifecycle subscribers: common setup, entity attributes, pack sources in loader insertion order and config baking.
  * NeoForge registers payloads, recipe conditions and capabilities through dedicated events instead of common setup.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,6 +39,12 @@ public final class CommonModEvents
     {
         NetworkPlatform.register();
         event.enqueueWork(() -> CraftingHelper.register(GunpowderRecipeCondition.SERIALIZER));
+    }
+
+    @SubscribeEvent
+    public static void registerAttributes(EntityAttributeCreationEvent event)
+    {
+        event.put(FlansModEntities.botEntity.get(), FlanBot.createAttributes().build());
     }
 
     @SubscribeEvent

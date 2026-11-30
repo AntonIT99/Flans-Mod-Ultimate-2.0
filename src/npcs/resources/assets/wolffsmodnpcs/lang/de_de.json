@@ -1694,6 +1694,7 @@
   "wolffsmodnpcs.soldier.apply_loadout": "Klassenausrüstung anwenden",
   "wolffsmodnpcs.soldier.apply_name": "Klassennamen anwenden",
   "wolffsmodnpcs.soldier.apply_skin": "Klassen-Skin anwenden",
+  "wolffsmodnpcs.soldier.bot_types": "Bot-Soldaten",
   "wolffsmodnpcs.soldier.loadout.denied": "Du darfst die Ausrüstung dieses NPCs nicht ändern.",
   "wolffsmodnpcs.soldier.loadout.unknown": "Dieses Team oder diese Klasse ist auf dem Server nicht geladen.",
   "wolffsmodnpcs.soldier.name.class_name": "Klassenname",

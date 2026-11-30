@@ -142,6 +142,20 @@ public final class PlayerSkinOverrides
         return texture == null ? null : PREVIEWS.computeIfAbsent(texture, location -> validateTexture(location, "editor preview", location.toString())).orElse(null);
     }
 
+    /**
+     * The sheet the modern player model draws a content-pack entity's skin with, through the same checks and legacy
+     * conversion as class skins.
+     *
+     * @param owner
+     *            what the skin belongs to, for the warning about an unusable one
+     * @return the usable sheet, or null when the texture is missing or not laid out as a skin
+     */
+    @Nullable
+    public static ResourceLocation entityTexture(@Nullable ResourceLocation texture, String owner)
+    {
+        return texture == null ? null : PREVIEWS.computeIfAbsent(texture, location -> validateTexture(location, owner, location.toString())).orElse(null);
+    }
+
     private static Optional<ResourceLocation> validateTexture(ResourceLocation texture, String playerClassName, String skinName)
     {
 

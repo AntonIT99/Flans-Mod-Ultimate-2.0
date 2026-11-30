@@ -73,7 +73,7 @@ public final class FlansModCreativeTabs
             generalItemList.add(ApocalypseContent.BLOCK_POWER_CUBE_ITEM);
             generalItemList.add(ApocalypseContent.SULPHURIC_ACID_BUCKET);
         }
-        generalItemList.addAll(FlansMod.getItems(EnumSet.of(EnumType.ITEM_HOLDER, EnumType.ARMOR_BOX, EnumType.GUN_BOX)));
+        generalItemList.addAll(FlansMod.getItems(EnumSet.of(EnumType.ITEM_HOLDER, EnumType.ARMOR_BOX, EnumType.GUN_BOX, EnumType.BOT)));
 
         BiConsumer<String, Supplier<CreativeModeTab>> registerTab = FlansModRegistries.creativeModeTabRegistry::register;
         registerCreativeTab(registerTab, TAB_GENERAL, generalItemList, Collections.emptyList(), CreativeModeTabs.SPAWN_EGGS, creativeTabsFlansModReloadedKey);
