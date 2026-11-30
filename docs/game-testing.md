@@ -79,6 +79,8 @@ not a source set loads when its archive is copied into the run's `run/gametest/f
 one fails with a message naming it. Reach protected physics stages through reflection only while
 diagnosing, and assert the settled outcome in the kept test.
 
+For a moving-hull strike, place only the outer wing collision point in the path of a solid block. Compare requested and actual travel and the health of every part. In the tied-down control, verify the aircraft follows its anchor through the bank as well as retaining its health.
+
 For Aeronautics assembly tests, place equipment on distinct off-center support blocks. Rotate the deck a quarter turn and disassemble at a different dock. Compare entity UUIDs, support positions, facing and consumables after several ticks.
 
 Assert the real behavior over sufficient ticks with a timeout. For example,

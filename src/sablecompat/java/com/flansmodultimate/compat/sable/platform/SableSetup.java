@@ -26,6 +26,7 @@ public final class SableSetup
             event.enqueueWork(() ->
             {
                 VehicleDeckContact.setReleaseMotion(SableVehicleContact::release);
+                VehicleDeckContact.setHullClipper(SableVehicleContact::clip);
                 VehicleDeckContact.setResolver(SableVehicleContact::apply);
                 Raytracer.setMovingBlockClipper(SableShotClipper::nearest);
                 EmplacementFrame.Lookup.setReleaseVelocity(SableEmplacementFrame::releaseVelocity);

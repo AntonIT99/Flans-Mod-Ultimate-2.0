@@ -7080,6 +7080,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             velocity = DriveableTerrainProbes.clampHorizontal(velocity, terrainProbes(), this::probeInTerrain, (probe, motion) -> Entity.collideBoundingBox(this, motion, probe, level(), List.of()));
             extremityContact = DriveableTerrainProbes.blocked(requested, velocity);
         }
+        double hullTravel = clipMovingHull(velocity);
+        if (hullTravel < 1D)
+        {
+            extremityContact = true;
+            velocity = velocity.scale(hullTravel);
+        }
         setDeltaMovement(velocity);
         // Vanilla only steps a collision body that rests on the ground itself,
         // which one held clear of the terrain by its suspension never does. The
@@ -7759,6 +7765,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             if (hit.getType() != HitResult.Type.BLOCK)
                 continue;
             BlockPos blockPos = hit.getBlockPos();
+            if (EmplacementFrame.at(level(), blockPos) != EmplacementFrame.TERRAIN)
+                continue;
             BlockState state = level().getBlockState(blockPos);
             float fraction = DriveableImpactDamage.blockStrikeHealthFraction(state.getDestroySpeed(level(), blockPos), speed);
             if (fraction <= 0F)
@@ -7780,6 +7788,51 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                     return;
             }
         }
+    }
+
+    private double clipMovingHull(Vec3 motion)
+    {
+        var clipper = VehicleDeckContact.getHullClipper();
+        if (clipper == null || destroyed || configType == null || driveableData == null || tieDown != null)
+            return 1D;
+        VehicleDeckContact.Strike nearest = null;
+        DriveablePart struck = null;
+        for (DriveablePosition point : configType.getCollisionPoints())
+        {
+            if (point == null)
+                continue;
+            DriveablePart part = driveableData.getPart(point.getPart());
+            if (part == null || part.isDestroyed() || part.getMaxHealth() <= 0F)
+                continue;
+            Vec3 local = LegacyDriveableCoordinates.toLocal(point.getPosition());
+            var hit = clipper.clip(this, previousLocalToWorld(local), localToWorld(local.x, local.y, local.z), motion);
+            if (hit != null && (nearest == null || hit.fraction() < nearest.fraction()))
+            {
+                nearest = hit;
+                struck = part;
+            }
+        }
+        if (nearest == null)
+            return 1D;
+        if (!level().isClientSide)
+        {
+            BlockPos pos = nearest.block();
+            float fraction = DriveableImpactDamage.blockStrikeHealthFraction(level().getBlockState(pos).getDestroySpeed(level(), pos), nearest.closingSpeed());
+            if (fraction > 0F)
+            {
+                float damage = struck.getMaxHealth() * fraction;
+                boolean survives = damage < struck.getHealth();
+                damagePart(struck.getType(), damage, level().damageSources().flyIntoWall());
+                if (survives)
+                    breakCollisionBlock(pos, nearest.closingSpeed());
+                else
+                {
+                    Vec3 centre = nearest.worldPoint();
+                    level().explode(this, centre.x, centre.y, centre.z, 1F, false, Level.ExplosionInteraction.NONE);
+                }
+            }
+        }
+        return nearest.fraction();
     }
 
     /** The world position a hull-local point occupied at the start of this tick. */
