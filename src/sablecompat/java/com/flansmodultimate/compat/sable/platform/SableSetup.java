@@ -28,6 +28,7 @@ public final class SableSetup
                 VehicleDeckContact.setReleaseMotion(SableVehicleContact::release);
                 VehicleDeckContact.setResolver(SableVehicleContact::apply);
                 Raytracer.setMovingBlockClipper(SableShotClipper::nearest);
+                EmplacementFrame.Lookup.setReleaseVelocity(SableEmplacementFrame::releaseVelocity);
                 EmplacementFrame.Lookup.setResolver(SableEmplacementFrame::at);
             });
     }

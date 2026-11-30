@@ -3,6 +3,7 @@ package com.flansmodultimate.common.entity;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.projectiles.DetonationRadii;
 import com.flansmodultimate.api.projectiles.GrenadeDeviceProperties;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.types.GrenadeType;
@@ -94,16 +95,21 @@ public final class GrenadeDeviceSupport
         var state = level.getBlockState(support);
         if (!state.isFaceSturdy(level, support, Direction.UP) || !level.getFluidState(support.above()).isEmpty())
             return Optional.empty();
-        Vec3 point = Vec3.atBottomCenterOf(support.above()).add(0D, 0.02D, 0D);
+        EmplacementFrame frame = type.get().isDeployableBag() ? EmplacementFrame.at(level, support) : EmplacementFrame.TERRAIN;
+        Vec3 localPoint = Vec3.atBottomCenterOf(support.above()).add(0D, 0.02D, 0D);
+        Vec3 point = frame.worldPosition(localPoint);
         double size = Math.max(0.5D, type.get().getHitBoxSize());
         if (operator.position().distanceToSqr(point) > PLACEMENT_REACH * PLACEMENT_REACH || !level.noCollision(new AABB(point.add(-size / 2D, 0D, -size / 2D), point.add(size / 2D, size, size / 2D))))
             return Optional.empty();
-        Grenade grenade = new Grenade(level, type.get(), point, facing, operator, sound);
+        Grenade grenade = new Grenade(level, type.get(), point, frame.localDirection(facing), operator, sound);
         grenade.setDeltaMovement(Vec3.ZERO);
         grenade.angularVelocity = Vec3.ZERO;
         grenade.stuck = true;
         grenade.stuckPos = support.immutable();
-        grenade.setStationaryPlacement(true);
+        if (frame.deckId() != null)
+            grenade.attachToDeck(frame, support, localPoint);
+        else
+            grenade.setStationaryPlacement(true);
         // A soldier lays its mines under the friendly fire rules of its own side, not under what a server permits players.
         grenade.setSparesAllies(!(operator instanceof Player));
         return level.addFreshEntity(grenade) ? Optional.of(grenade) : Optional.empty();

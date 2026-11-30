@@ -20,12 +20,20 @@ public interface EmplacementFrame
         @Setter
         private static BiFunction<Level, BlockPos, EmplacementFrame> resolver = (level, pos) -> TERRAIN;
 
+        @Setter
+        private static BiFunction<LivingEntity, Vec3, Vec3> releaseVelocity = (entity, point) -> Vec3.ZERO;
+
         private Lookup() {}
     }
 
     static EmplacementFrame at(Level level, BlockPos pos)
     {
         return Lookup.resolver.apply(level, pos);
+    }
+
+    static Vec3 releaseVelocity(LivingEntity thrower, Vec3 point)
+    {
+        return Lookup.releaseVelocity.apply(thrower, point);
     }
 
     @Nullable

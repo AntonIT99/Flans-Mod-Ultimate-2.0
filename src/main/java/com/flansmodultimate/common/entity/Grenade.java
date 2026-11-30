@@ -5,6 +5,8 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.entity.geometry.DeckAttachment;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
@@ -28,6 +30,7 @@ import org.joml.Vector3f;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -55,6 +58,9 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     public static final int RENDER_DISTANCE = 64;
     private static final EntityDataAccessor<Boolean> DATA_STATIONARY_PLACEMENT = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<CompoundTag> DATA_DECK_ATTACHMENT = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final String NBT_DECK_ATTACHMENT = "deck_attachment";
+
     public static final String NBT_THROWER = "thrower_uuid";
     public static final String NBT_PITCH = "rotation_pitch";
     public static final String NBT_YAW = "rotation_yaw";
@@ -74,7 +80,8 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     public Vec3 getFragmentDirection()
     {
         var axis = axes.getXAxis();
-        return new Vec3(axis.x, axis.y, axis.z);
+        Vec3 forward = new Vec3(axis.x, axis.y, axis.z);
+        return attachmentFrame().worldDirection(forward);
     }
     protected Vec3 angularVelocity = new Vec3(0, 0, 0);
     @Getter
@@ -84,6 +91,8 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     protected boolean stuck;
     /** Stores the position of the block this grenade is stuck to. Used to determine when to unstick */
     protected BlockPos stuckPos;
+    @Nullable
+    private DeckAttachment deckAttachment;
     /** For deployable bags */
     protected int numUsesRemaining;
     @Nullable
@@ -105,12 +114,27 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     {
         super.defineEntityData(data);
         data.define(DATA_STATIONARY_PLACEMENT, false);
+        data.define(DATA_DECK_ATTACHMENT, new CompoundTag());
     }
 
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key)
     {
         super.onSyncedDataUpdated(key);
+        if (DATA_DECK_ATTACHMENT.equals(key))
+        {
+            CompoundTag tag = entityData.get(DATA_DECK_ATTACHMENT);
+            deckAttachment = tag.isEmpty() ? null : DeckAttachment.CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(null);
+            stuck = deckAttachment != null;
+            stuckPos = stuck ? deckAttachment.support() : null;
+            if (deckAttachment != null)
+            {
+                Vec3 angles = deckAttachment.angles();
+                axes.setAngles((float) angles.x, (float) angles.y, (float) angles.z);
+                angularVelocity = Vec3.ZERO;
+                setDeltaMovement(Vec3.ZERO);
+            }
+        }
         if (DATA_STATIONARY_PLACEMENT.equals(key))
         {
             stuck = entityData.get(DATA_STATIONARY_PLACEMENT);
@@ -142,6 +166,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     public Grenade(Level level, GrenadeType grenadeType, @NotNull LivingEntity livingEntity)
     {
         this(level, grenadeType, livingEntity.getEyePosition(), livingEntity.getXRot(), livingEntity.getYRot(), livingEntity);
+        inheritDeckMotion(livingEntity);
     }
 
     public Grenade(Level level, GrenadeType grenadeType, Vec3 position, float rotationPitch, float rotationYaw, @Nullable LivingEntity entity)
@@ -199,9 +224,16 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
      */
     public static Grenade thrownByHand(Level level, GrenadeType grenadeType, @NotNull LivingEntity thrower, boolean underhand, float charge)
     {
-        Grenade grenade = new Grenade(level, grenadeType, thrower);
+        Grenade grenade = new Grenade(level, grenadeType, thrower.getEyePosition(), thrower.getXRot(), thrower.getYRot(), thrower);
         grenade.setDeltaMovement(grenadeType.handThrowVelocity(grenade.getDeltaMovement(), underhand, charge));
+        grenade.inheritDeckMotion(thrower);
         return grenade;
+    }
+
+    private void inheritDeckMotion(LivingEntity thrower)
+    {
+        if (!level().isClientSide)
+            setDeltaMovement(getDeltaMovement().add(EmplacementFrame.releaseVelocity(thrower, position())));
     }
 
     @Override
@@ -325,7 +357,9 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         {
             configType = gType;
             numUsesRemaining = tag.contains(NBT_USES) ? Math.max(0, Math.min(gType.getNumUses(), tag.getInt(NBT_USES))) : gType.getNumUses();
-            if (tag.contains(NBT_SUPPORT))
+            if (tag.contains(NBT_DECK_ATTACHMENT))
+                entityData.set(DATA_DECK_ATTACHMENT, tag.getCompound(NBT_DECK_ATTACHMENT));
+            else if (tag.contains(NBT_SUPPORT))
             {
                 stuck = true;
                 stuckPos = BlockPos.of(tag.getLong(NBT_SUPPORT));
@@ -365,7 +399,9 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
             tag.putUUID(NBT_THROWER, throwerUUID);
 
         tag.putInt(NBT_USES, numUsesRemaining);
-        if (stuck && stuckPos != null)
+        if (deckAttachment != null)
+            tag.put(NBT_DECK_ATTACHMENT, entityData.get(DATA_DECK_ATTACHMENT).copy());
+        else if (stuck && stuckPos != null)
             tag.putLong(NBT_SUPPORT, stuckPos.asLong());
         tag.putFloat(NBT_YAW, axes.getYaw());
         tag.putFloat(NBT_PITCH, axes.getPitch());
@@ -418,12 +454,12 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
 
             resolveUUID(level);
             decrementMotionTime();
+            updateStuckState(level);
             spawnTrailParticles(level);
             handleSmoke(level);
             if (isRemoved())
                 return;
             handleDetonationConditions(level);
-            updateStuckState(level);
             Vec3 impactMotion = getDeltaMovement();
             handlePhysicsAndMotion(level);
             updateStickToThrower();
@@ -431,7 +467,8 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
             handleStickToDriveable(level);
             handleStickToEntityAfter(level);
             handleImpactDamage(level, impactMotion);
-            applyDragAndGravity();
+            if (deckAttachment == null)
+                applyDragAndGravity();
 
             // Fire glitch fix
             if (level.isClientSide)
@@ -508,11 +545,28 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
 
     protected void updateStuckState(Level level)
     {
+        if (deckAttachment != null)
+        {
+            EmplacementFrame frame = attachmentFrame();
+            if (frame != EmplacementFrame.TERRAIN && !level.isEmptyBlock(stuckPos))
+                setPos(frame.worldPosition(deckAttachment.position()));
+            else if (!level.isClientSide)
+                entityData.set(DATA_DECK_ATTACHMENT, new CompoundTag());
+            return;
+        }
         if (stuck && stuckPos != null && level.isEmptyBlock(stuckPos))
         {
             stuck = false;
             setStationaryPlacement(false);
         }
+    }
+
+    public EmplacementFrame attachmentFrame()
+    {
+        if (deckAttachment == null)
+            return EmplacementFrame.TERRAIN;
+        EmplacementFrame frame = EmplacementFrame.at(level(), deckAttachment.support());
+        return deckAttachment.deck().equals(frame.deckId()) ? frame : EmplacementFrame.TERRAIN;
     }
 
     protected void handlePhysicsAndMotion(Level level)
@@ -575,13 +629,22 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
 
     protected void handleBounceAndSticky(Vec3 posVec, Vec3 motionVec, BlockHitResult hit)
     {
-        Vector3f posVecF = JomlUtils.fromVec3(posVec);
-        Vector3f motVecF = JomlUtils.fromVec3(motionVec);
-        Vector3f hitVecF = JomlUtils.fromVec3(hit.getLocation());
+        EmplacementFrame frame = EmplacementFrame.at(level(), hit.getBlockPos());
+        if (frame.deckId() != null && (configType.isSticky() || configType.isDeployableBag() && hit.getDirection() == Direction.UP))
+        {
+            if (!level().isClientSide)
+            {
+                alignToFace(hit.getDirection());
+                attachToDeck(frame, hit.getBlockPos(), hit.getLocation());
+            }
+            return;
+        }
 
-        // Motion pre- / post-hit
-        Vector3f preHitMotVec = new Vector3f(hitVecF).sub(posVecF);
-        Vector3f postHitMotVec = new Vector3f(motVecF).sub(preHitMotVec);
+        // The hit and its face are in the support's coordinates. Subtract before converting to float to preserve precision in distant Sable plots.
+        Vec3 start = frame.localPosition(posVec);
+        Vec3 travel = frame == EmplacementFrame.TERRAIN ? motionVec : frame.localPosition(posVec.add(motionVec)).subtract(start);
+        Vector3f motVecF = JomlUtils.fromVec3(travel);
+        Vector3f postHitMotVec = JomlUtils.fromVec3(travel.subtract(hit.getLocation().subtract(start)));
 
         // Reflect based on side hit
         Direction sideHit = hit.getDirection();
@@ -613,10 +676,11 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
             postHitMotVec.mul(configType.getGrenadeAirDrag());
 
         // Move grenade along path including reflection
-        setPos(getX() + preHitMotVec.x + postHitMotVec.x, getY() + preHitMotVec.y + postHitMotVec.y, getZ() + preHitMotVec.z + postHitMotVec.z);
+        Vec3 rebound = new Vec3(postHitMotVec);
+        setPos(frame.worldPosition(hit.getLocation().add(rebound)));
 
-        // Set motion
-        velocity = new Vec3(postHitMotVec.x / lambda, postHitMotVec.y / lambda, postHitMotVec.z / lambda);
+        Vec3 outgoing = lambda > 0F ? rebound.scale(1D / lambda) : Vec3.ZERO;
+        velocity = frame == EmplacementFrame.TERRAIN || outgoing.lengthSqr() == 0D ? outgoing : frame.worldDirection(outgoing).scale(outgoing.length());
         setDeltaMovement(velocity);
 
         // A slow enough bounce comes to rest
@@ -651,35 +715,46 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
             setDeltaMovement(velocity);
             angularVelocity = new Vec3(0, 0, 0);
 
-            float yaw = axes.getYaw();
-            switch (hit.getDirection())
-            {
-                case DOWN :
-                    axes.setAngles(yaw, 180F, 0F);
-                    break;
-                case UP :
-                    axes.setAngles(yaw, 0F, 0F);
-                    break;
-                case NORTH :
-                    axes.setAngles(270F, 90F, 0F);
-                    axes.rotateLocalYaw(yaw);
-                    break;
-                case SOUTH :
-                    axes.setAngles(90F, 90F, 0F);
-                    axes.rotateLocalYaw(yaw);
-                    break;
-                case WEST :
-                    axes.setAngles(180F, 90F, 0F);
-                    axes.rotateLocalYaw(yaw);
-                    break;
-                case EAST :
-                    axes.setAngles(0F, 90F, 0F);
-                    axes.rotateLocalYaw(yaw);
-                    break;
-            }
-
+            alignToFace(hit.getDirection());
             stuck = true;
             stuckPos = hit.getBlockPos();
+        }
+    }
+
+    void attachToDeck(EmplacementFrame frame, BlockPos support, Vec3 localPoint)
+    {
+        var attachment = new DeckAttachment(frame.deckId(), support, localPoint, new Vec3(axes.getYaw(), axes.getPitch(), axes.getRoll()));
+        entityData.set(DATA_DECK_ATTACHMENT, (CompoundTag) DeckAttachment.CODEC.encodeStart(NbtOps.INSTANCE, attachment).getOrThrow());
+        setPos(frame.worldPosition(localPoint));
+    }
+
+    private void alignToFace(Direction face)
+    {
+        float yaw = axes.getYaw();
+        switch (face)
+        {
+            case DOWN :
+                axes.setAngles(yaw, 180F, 0F);
+                break;
+            case UP :
+                axes.setAngles(yaw, 0F, 0F);
+                break;
+            case NORTH :
+                axes.setAngles(270F, 90F, 0F);
+                axes.rotateLocalYaw(yaw);
+                break;
+            case SOUTH :
+                axes.setAngles(90F, 90F, 0F);
+                axes.rotateLocalYaw(yaw);
+                break;
+            case WEST :
+                axes.setAngles(180F, 90F, 0F);
+                axes.rotateLocalYaw(yaw);
+                break;
+            case EAST :
+                axes.setAngles(0F, 90F, 0F);
+                axes.rotateLocalYaw(yaw);
+                break;
         }
     }
 
@@ -781,6 +856,8 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         if (level.isClientSide || detonated || isRemoved() || tickCount < configType.getPrimeDelay())
             return;
 
+        if (deckAttachment != null)
+            updateStuckState(level);
         detonate(level, thrower);
         startSmokeCounter();
         handleFlashbang(level);

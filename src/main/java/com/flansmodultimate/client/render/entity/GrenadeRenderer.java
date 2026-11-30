@@ -1,15 +1,19 @@
 package com.flansmodultimate.client.render.entity;
 
 import com.flansmodultimate.common.entity.Grenade;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 public class GrenadeRenderer extends FlanEntityRenderer<Grenade>
 {
@@ -32,6 +36,12 @@ public class GrenadeRenderer extends FlanEntityRenderer<Grenade>
 
         if (grenade.isStuck())
         {
+            EmplacementFrame frame = grenade.attachmentFrame();
+            if (frame != EmplacementFrame.TERRAIN)
+            {
+                Matrix3f basis = new Matrix3f(frame.worldDirection(new Vec3(1, 0, 0)).toVector3f(), frame.worldDirection(new Vec3(0, 1, 0)).toVector3f(), frame.worldDirection(new Vec3(0, 0, 1)).toVector3f());
+                poseStack.mulPose(new Quaternionf().setFromNormalized(basis));
+            }
             poseStack.mulPose(Axis.YP.rotationDegrees(180F - grenade.getAxes().getYaw()));
             poseStack.mulPose(Axis.ZP.rotationDegrees(grenade.getAxes().getPitch()));
             poseStack.mulPose(Axis.XP.rotationDegrees(grenade.getAxes().getRoll()));

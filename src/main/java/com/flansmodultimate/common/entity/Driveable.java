@@ -1274,8 +1274,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         setThrottle(tag.getFloat(NBT_THROTTLE));
         setTurretAim(tag.getFloat(NBT_TURRET_YAW), tag.getFloat(NBT_TURRET_PITCH));
         entityData.set(DATA_FLAGS, tag.contains(NBT_FLAGS) ? tag.getInt(NBT_FLAGS) : FLAG_GEAR);
-        tieDown = tag.contains(NBT_TIE_DOWN) ? DeckTieDown.CODEC.parse(NbtOps.INSTANCE, tag.get(NBT_TIE_DOWN)).result().orElse(null) : null;
-        setFlag(FLAG_TIED_DOWN, tieDown != null);
+        // Clients follow the synchronized flag and server poses while secured. Replaying a spawn-time anchor during driver prediction would pin the vehicle after release.
+        if (!level().isClientSide)
+        {
+            tieDown = tag.contains(NBT_TIE_DOWN) ? DeckTieDown.CODEC.parse(NbtOps.INSTANCE, tag.get(NBT_TIE_DOWN)).result().orElse(null) : null;
+            setFlag(FLAG_TIED_DOWN, tieDown != null);
+        }
         // Spawn data can describe an engine which was already running before this client began
         // tracking it. Seed the edge detector so joining the area does not replay its startup.
         wasEngineActive = isEngineActive();

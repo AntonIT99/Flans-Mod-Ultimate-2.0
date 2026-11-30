@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.api.equipment.FlansEquipment;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
@@ -25,6 +26,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -107,6 +109,77 @@ class GrenadeDeviceSupportTest
         finally
         {
             bytes.release();
+        }
+    }
+
+    @Test
+    void stickyWallContactFollowsDeckAfterSyncAndReloadAndReleasesWhenSupportBreaks()
+    {
+        Grenade source = savedGrenade();
+        Grenade tracked = savedGrenade();
+        Grenade restored = savedGrenade();
+        GrenadeType type = mock(GrenadeType.class);
+        when(type.isSticky()).thenReturn(true);
+        source.configType = type;
+        source.shortname = "sticky";
+        BlockPos support = new BlockPos(20480000, 128, 20480000);
+        Vec3 localHit = Vec3.atLowerCornerOf(support).add(0, 0.75, 0.25);
+        EmplacementFrame frame = mock(EmplacementFrame.class);
+        when(frame.deckId()).thenReturn(UUID.randomUUID());
+        Vec3 first = new Vec3(3, 4, 5);
+        Vec3 second = new Vec3(-12, 8, 4);
+        when(frame.worldPosition(localHit)).thenReturn(first);
+        when(frame.worldDirection(any())).thenAnswer(invocation -> ((Vec3) invocation.getArgument(0)).yRot((float) (Math.PI / 2)));
+        try (var frames = mockStatic(EmplacementFrame.class); var types = mockStatic(InfoType.class))
+        {
+            frames.when(() -> EmplacementFrame.at(any(), eq(support))).thenReturn(frame);
+            types.when(() -> InfoType.getInfoType("sticky")).thenReturn(type);
+            source.handleBounceAndSticky(first, new Vec3(1, 0, 0), new BlockHitResult(localHit, Direction.WEST, support, false));
+            assertEquals(first, source.position());
+            tracked.getEntityData().assignValues(source.getEntityData().packDirty());
+            CompoundTag saved = new CompoundTag();
+            source.addAdditionalSaveData(saved);
+            restored.readAdditionalSaveData(saved);
+
+            when(frame.worldPosition(localHit)).thenReturn(second);
+            for (Grenade grenade : List.of(source, tracked, restored))
+            {
+                grenade.updateStuckState(grenade.level());
+                assertTrue(grenade.isStuck());
+                assertEquals(second, grenade.position());
+                assertEquals(frame, grenade.attachmentFrame());
+                Vec3 forward = new Vec3(grenade.getAxes().getXAxis());
+                assertEquals(frame.worldDirection(forward), grenade.getFragmentDirection());
+            }
+            when(source.level().isEmptyBlock(support)).thenReturn(true);
+            source.updateStuckState(source.level());
+            tracked.getEntityData().assignValues(source.getEntityData().packDirty());
+            assertFalse(source.isStuck());
+            assertFalse(tracked.isStuck());
+            assertEquals(second, source.position());
+        }
+    }
+
+    @Test
+    void smokeGrenadeBouncesAtTheWorldSurfaceOfADistantPlot()
+    {
+        Grenade grenade = savedGrenade();
+        grenade.configType = mock(GrenadeType.class);
+        when(grenade.configType.getBounciness()).thenReturn(1F);
+        BlockPos support = new BlockPos(20480000, 128, 20480000);
+        Vec3 hit = Vec3.atBottomCenterOf(support.above());
+        Vec3 world = new Vec3(8.25, 62, -17.5);
+        EmplacementFrame frame = mock(EmplacementFrame.class);
+        when(frame.deckId()).thenReturn(UUID.randomUUID());
+        when(frame.localPosition(any())).thenAnswer(c -> hit.add(c.getArgument(0, Vec3.class).subtract(world)));
+        when(frame.worldPosition(any())).thenAnswer(c -> world.add(c.getArgument(0, Vec3.class).subtract(hit)));
+        when(frame.worldDirection(any())).thenAnswer(c -> c.getArgument(0, Vec3.class).normalize());
+        try (var frames = mockStatic(EmplacementFrame.class))
+        {
+            frames.when(() -> EmplacementFrame.at(grenade.level(), support)).thenReturn(frame);
+            grenade.handleBounceAndSticky(world.add(0, 0.05, 0), new Vec3(0, -0.1, 0), new BlockHitResult(hit, Direction.UP, support, false));
+            assertEquals(0D, world.add(0, 0.025, 0).distanceTo(grenade.position()), 1e-6);
+            assertEquals(0.05, grenade.getDeltaMovement().y, 1e-6);
         }
     }
 

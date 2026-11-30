@@ -22,6 +22,15 @@ public record SableEmplacementFrame(Pose3dc pose, java.util.UUID deckId) impleme
         this(pose, null);
     }
 
+    public static Vec3 releaseVelocity(LivingEntity thrower, Vec3 point)
+    {
+        var deck = Sable.HELPER.getTrackingSubLevel(thrower);
+        if (deck == null || deck.isRemoved())
+            return Vec3.ZERO;
+        // Sable takes a point in plot coordinates and reports world velocity in blocks per second.
+        return Sable.HELPER.getVelocity(thrower.level(), deck, deck.logicalPose().transformPositionInverse(point)).scale(1D / 20D);
+    }
+
     public static EmplacementFrame at(Level level, BlockPos pos)
     {
         var structure = Sable.HELPER.getContaining(level, pos);
