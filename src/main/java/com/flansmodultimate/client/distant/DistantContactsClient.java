@@ -35,18 +35,19 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 /**
  * Driveables shown as simplified shapes because they are too far away to be drawn as entities: those the
  * client tracks but no longer draws, and those only the server reports, beyond the tracking range. An entity
  * that wears the part boxes of a driveable type, as an NPC drawn as one does, is shown the same way. Each is
  * drawn by the far-terrain renderer beyond the vanilla chunks and by {@link DistantBoxRenderer} within them.
+ * Without a far-terrain renderer, {@link DistantBoxRenderer} also draws the aircraft in flight beyond the vanilla
+ * chunks, which have the sky behind them rather than terrain nobody draws.
  *
  * <p>
  * Planes and vehicles are drawn as impostors of their models once the atlas of {@link DriveableImpostorCache}
  * holds a view of them: by {@link DistantImpostorPass} into the far terrain, and by {@link DistantBoxRenderer}
- * within the vanilla chunks. Until then, and for mechas and the entities standing in for driveables, which the
+ * wherever it draws them. Until then, and for mechas and the entities standing in for driveables, which the
  * atlas cannot picture in their pose, they are drawn as boxes. Render thread.
  * </p>
  */
@@ -57,6 +58,27 @@ public final class DistantContactsClient
     static final int THERMAL_COLOR = 0xFFF2F2F2;
     /** Ticks a reported contact outlives the update that should have replaced it. */
     private static final int STALE_MARGIN_TICKS = 20;
+
+    /** A distant driveable that {@link DistantBoxRenderer} draws this tick. */
+    interface Shape extends IDistantBoxGroup.Origin, IDistantImpostor
+    {
+        List<DistantBox> boxes();
+
+        /** Whether {@link #atlas()} holds a picture to draw the shape from, rather than its boxes. */
+        boolean hasImpostor();
+
+        /** How far the shape reaches from its origin, in blocks. */
+        double reach();
+
+        /** The least of the three extents of the shape, in blocks. */
+        double thickness();
+
+        /** The colour the shape has from too far away to make out, as ARGB. */
+        int color();
+
+        /** Whether the shape is an aircraft beyond the vanilla chunks, drawn against the sky. */
+        boolean sky();
+    }
 
     private record Reported(PacketDistantContacts.Contact contact, long receivedTick)
     {}
@@ -77,7 +99,12 @@ public final class DistantContactsClient
             reported.put(contact.entityId(), new Reported(contact, ticks));
     }
 
-    static void tick(ClientLevel level, Vec3 camera, IDistantTerrain terrain, boolean enabled, DistantHandoff handoff)
+    /**
+     * @param skyRange
+     *            how far away aircraft in flight are drawn beyond the vanilla chunks without a far-terrain renderer, in
+     *            blocks; 0 for none
+     */
+    static void tick(ClientLevel level, Vec3 camera, IDistantTerrain terrain, boolean enabled, DistantHandoff handoff, double skyRange)
     {
         ticks++;
         if (!enabled)
@@ -136,18 +163,25 @@ public final class DistantContactsClient
         boolean thermal = ThermalVision.active();
         boolean impostors = DistantHorizonsClient.impostorsEnabled();
         for (Proxy proxy : proxies.values())
-            proxy.update(terrain, camera, handoff, thermal, impostors);
+            proxy.update(terrain, camera, handoff, thermal, impostors, skyRange);
     }
 
-    /**
-     * Visits every shape that {@link DistantBoxRenderer} draws this tick. Those with an impostor are first offered
-     * to {@code impostors}, when given, and passed to {@code boxes} only when it did not draw them.
-     */
-    static void forEachNear(@Nullable Predicate<IDistantImpostor> impostors, DistantBoxRenderer.ShapeConsumer boxes)
+    /** Visits every shape that {@link DistantBoxRenderer} draws this tick: those on the vanilla terrain and those against the sky. */
+    static void forEachDrawn(Consumer<Shape> action)
     {
         for (Proxy proxy : proxies.values())
         {
-            if (proxy.near && (impostors == null || proxy.atlas == null || !impostors.test(proxy)))
+            if (proxy.near || proxy.sky)
+                action.accept(proxy);
+        }
+    }
+
+    /** Visits the boxes of every shape that lies on the vanilla terrain this tick. */
+    static void forEachNear(DistantBoxRenderer.ShapeConsumer boxes)
+    {
+        for (Proxy proxy : proxies.values())
+        {
+            if (proxy.near)
                 boxes.accept(proxy, proxy.boxes, DistantBoxStyle.SOLID);
         }
     }
@@ -170,7 +204,7 @@ public final class DistantContactsClient
         reported.clear();
     }
 
-    private static final class Proxy implements IDistantBoxGroup.Origin, IDistantImpostor
+    private static final class Proxy implements Shape
     {
         private final int id;
         private final Quaternionf rotationScratch = new Quaternionf();
@@ -195,6 +229,10 @@ public final class DistantContactsClient
         private IDistantBoxGroup group;
         /** Whether the mod draws this shape itself this tick, rather than the far-terrain renderer. */
         private boolean near;
+        /** Whether the mod draws this shape against the sky this tick, beyond the vanilla chunks. */
+        private boolean sky;
+        /** The colour of the boxes. */
+        private int color;
         /** The atlas the shape is drawn from as an impostor, or null for boxes; asked for again every tick. */
         @Nullable
         private DriveableImpostorCache.DistantAtlas atlas;
@@ -305,6 +343,50 @@ public final class DistantContactsClient
             return pull;
         }
 
+        @Override
+        public List<DistantBox> boxes()
+        {
+            return boxes;
+        }
+
+        @Override
+        public boolean hasImpostor()
+        {
+            return atlas != null;
+        }
+
+        @Override
+        public double reach()
+        {
+            return DistantProxyShapes.reach(boxes);
+        }
+
+        @Override
+        public double thickness()
+        {
+            return DistantProxyShapes.thickness(boxes);
+        }
+
+        @Override
+        public int color()
+        {
+            return color;
+        }
+
+        @Override
+        public boolean sky()
+        {
+            return sky;
+        }
+
+        /** Whether this is an aircraft off the ground and out of the water, which has the sky behind it from afar. */
+        private boolean airborne()
+        {
+            if (entity instanceof Plane plane)
+                return !plane.isSupportedByGround() && !plane.isInWater();
+            return entity == null && report != null && report.contact().airborne();
+        }
+
         /**
          * The atlas a plane or vehicle is drawn from as an impostor, asking for the view the camera now has of it, or
          * null for boxes: until a view is captured, for mechas, and for the entities standing in for driveables, whose
@@ -333,18 +415,22 @@ public final class DistantContactsClient
             return requested;
         }
 
-        private void update(IDistantTerrain terrain, Vec3 camera, DistantHandoff handoff, boolean thermal, boolean impostors)
+        private void update(IDistantTerrain terrain, Vec3 camera, DistantHandoff handoff, boolean thermal, boolean impostors, double skyRange)
         {
             atlas = null;
             farImpostor = false;
+            sky = false;
             if (type == null)
                 return;
 
             refreshBoxes(type, thermal);
-            near = handoff.near(at(1F), DistantProxyShapes.reach(boxes));
+            Vec3 position = at(1F);
+            near = handoff.near(position, DistantProxyShapes.reach(boxes));
+            // Where far terrain is drawn, it hides and fogs what lies on it; without it only the sky is a fitting background
+            sky = !near && !terrain.drawsBoxes() && airborne() && position.distanceToSqr(camera) <= skyRange * skyRange;
             // Views are only worth capturing where an impostor can be drawn
             boolean farImpostors = terrain.drawsImpostors();
-            if (impostors && (near || farImpostors))
+            if (impostors && (near || sky || farImpostors))
                 atlas = requestAtlas(camera);
             farImpostor = !near && farImpostors && atlas != null;
             if (near || farImpostor || !terrain.drawsBoxes())
@@ -361,18 +447,18 @@ public final class DistantContactsClient
         {
             if (entity instanceof Driveable driveable)
             {
-                int color = tint(thermal, DistantTextureColors.of(shown, driveable.getPaintjobId()));
+                color = tint(thermal, DistantTextureColors.of(shown, driveable.getPaintjobId()));
                 boxes = DistantProxyShapes.forEntity(driveable, color);
             }
             else if (entity != null && worn != null)
             {
-                int color = tint(thermal, DistantTextureColors.of(shown, skin));
+                color = tint(thermal, DistantTextureColors.of(shown, skin));
                 boxes = DistantProxyShapes.forBody(worn, worn.originOffset(), Set.of(), color);
             }
             else if (report != null && report.contact().standIn())
             {
                 PacketDistantContacts.Contact contact = report.contact();
-                int color = tint(thermal, DistantTextureColors.of(shown, skin));
+                color = tint(thermal, DistantTextureColors.of(shown, skin));
                 if (reportedBody == null || reportedBody.getType() != shown)
                     reportedBody = PartBody.of(shown);
                 reportedBody.setPose(new PartBodyPose(Vec3.ZERO, contact.yaw(), contact.pitch(), contact.roll(), contact.scale(), MountAim.REST));
@@ -381,7 +467,7 @@ public final class DistantContactsClient
             else if (report != null)
             {
                 PacketDistantContacts.Contact contact = report.contact();
-                int color = tint(thermal, DistantTextureColors.of(shown, contact.paintjobId()));
+                color = tint(thermal, DistantTextureColors.of(shown, contact.paintjobId()));
                 boxes = DistantProxyShapes.forType(shown, contact.yaw(), contact.pitch(), contact.roll(), destroyedParts(contact), color);
             }
         }
@@ -433,6 +519,7 @@ public final class DistantContactsClient
             group = null;
             atlas = null;
             farImpostor = false;
+            sky = false;
         }
     }
 }

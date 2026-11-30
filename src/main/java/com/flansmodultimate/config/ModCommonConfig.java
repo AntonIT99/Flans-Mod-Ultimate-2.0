@@ -835,8 +835,8 @@ public final class ModCommonConfig
         builder.pop();
 
         builder.push("Distant Horizons Settings");
-        DISTANT_CONTACTS_ENABLED = builder.comment("Send players who draw far terrain with Distant Horizons the driveables beyond their entity tracking range, so they can see",
-            "them as simplified shapes. Only players whose client asks for them receive them. The positions sent could be read",
+        DISTANT_CONTACTS_ENABLED = builder.comment("Send players the driveables beyond their entity tracking range, so they can see them as simplified shapes: on the far terrain",
+            "of Distant Horizons, or without it as aircraft against the sky. Only players whose client asks for them receive them. The positions sent could be read",
             "by a modified client as a radar, so disable this on servers where that matters.").define("distantContactsEnabled", DEFAULT_DISTANT_CONTACTS_ENABLED);
         DISTANT_CONTACT_RANGE = builder
             .comment("Maximum distance in blocks at which those players are sent driveables. Driveables only exist in loaded chunks, so this", "mostly shows the vehicles of other players.")

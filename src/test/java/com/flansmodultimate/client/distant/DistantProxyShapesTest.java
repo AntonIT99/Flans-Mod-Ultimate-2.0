@@ -131,6 +131,18 @@ class DistantProxyShapesTest
     }
 
     @Test
+    void thicknessIsTheLeastExtentOfAllTheBoxesTogether()
+    {
+        assertEquals(0D, DistantProxyShapes.thickness(List.of()));
+        // A fuselage 20 long and 2 wide and high, with wings 30 across and half a block thick
+        List<DistantBox> plane = List.of(new DistantBox(-10F, 0F, -1F, 10F, 2F, 1F, 0), new DistantBox(-2F, 0.5F, -15F, 2F, 1F, 15F, 0));
+        assertEquals(2D, DistantProxyShapes.thickness(plane), 1.0E-6D);
+        assertEquals(0.5D, DistantProxyShapes.thickness(plane.subList(1, 2)), 1.0E-6D);
+        // A box turned inside out takes up no space
+        assertEquals(0D, DistantProxyShapes.thickness(List.of(new DistantBox(1F, 0F, 0F, 0F, 1F, 1F, 0))));
+    }
+
+    @Test
     void reachIsTheFarthestCornerFromTheOrigin()
     {
         assertEquals(0D, DistantProxyShapes.reach(List.of()));

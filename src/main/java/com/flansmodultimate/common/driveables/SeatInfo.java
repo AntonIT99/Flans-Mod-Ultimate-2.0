@@ -61,6 +61,15 @@ public final class SeatInfo
     /** Labjac {@code AddHeliStabilizerToSeat}: an aircraft gunner seat whose sight can hold its world heading. */
     @Setter
     private boolean heliStabilizer;
+    /** Labjac {@code carrier}: a deck spot where any carrier, helipad or parasite aircraft can park. */
+    @Setter
+    private boolean carrierSpot;
+    /** Labjac {@code helipad}: a spot where only aircraft that land vertically can park. */
+    @Setter
+    private boolean helipad;
+    /** Labjac {@code hardpoint}: a mothership's spot where only parasite fighters can hang. */
+    @Setter
+    private boolean hardpoint;
     @Setter
     private boolean yawBeforePitch;
     @Setter

@@ -1117,6 +1117,14 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         player.displayClientMessage(Component.translatable(passive ? "message.flansmodultimate.driveable.radar.passive" : "message.flansmodultimate.driveable.radar.active"), true);
     }
 
+    /** The pilot parks the aircraft on a nearby carrier spot, or leaves the spot it is parked on. Only aircraft dock. */
+    // Base implementation of a hook; the aircraft override uses the parameter.
+    @SuppressWarnings("java:S1172")
+    protected void toggleDocking(@NotNull Player player)
+    {
+        // Nothing but an aircraft parks on a carrier.
+    }
+
     /** Whether an afterburner is simulated, so its switch decides when afterburn exhaust shows. Only aircraft carry one. */
     public boolean hasAfterburner()
     {
@@ -4844,6 +4852,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             startRepair();
         if (DriveableInput.isDown(rising, DriveableInput.TOGGLE_RADAR) && seat.isDriverSeat())
             toggleRadar(player);
+        if (DriveableInput.isDown(rising, DriveableInput.DOCK) && seat.isDriverSeat())
+            toggleDocking(player);
         if (DriveableInput.isDown(rising, DriveableInput.FLARE))
             deployFlare();
         if (DriveableInput.isDown(rising, DriveableInput.SWITCH_AMMO))

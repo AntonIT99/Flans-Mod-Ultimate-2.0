@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * The driveables a player is too far away to track, and the entities standing in for one, sent every few ticks to
- * players who draw far terrain, so their client can show them as simplified shapes. Display data only: it carries no state the client may
+ * players who ask for them, so their client can show them as simplified shapes. Display data only: it carries no state the client may
  * act on, and every send replaces the previous one.
  */
 @NoArgsConstructor
@@ -37,11 +37,14 @@ public class PacketDistantContacts implements IClientPacket
      *            whether this is an entity wearing the parts rather than a driveable
      * @param scale
      *            factor a stand-in's model is drawn larger or smaller by; 1 for a driveable
+     * @param airborne
+     *            whether this is an aircraft off the ground and out of the water, which a client without far terrain
+     *            can show against the sky
      */
     // Plain data carrier that is never compared or used as a key.
     @SuppressWarnings("java:S6218")
     public record Contact(int entityId, String shortName, int paintjobId, double x, double y, double z, float velocityX, float velocityY, float velocityZ, float yaw, float pitch, float roll,
-        float turretYaw, int[] destroyedParts, boolean standIn, float scale)
+        float turretYaw, int[] destroyedParts, boolean standIn, float scale, boolean airborne)
     {}
 
     /** Ticks until the server sends the next update, which bounds how far the client extrapolates. */
@@ -81,6 +84,7 @@ public class PacketDistantContacts implements IClientPacket
                 data.writeVarInt(part);
             data.writeBoolean(contact.standIn());
             data.writeFloat(contact.scale());
+            data.writeBoolean(contact.airborne());
         }
     }
 
@@ -116,7 +120,8 @@ public class PacketDistantContacts implements IClientPacket
                 destroyed[part] = data.readVarInt();
             boolean standIn = data.readBoolean();
             float scale = data.readFloat();
-            decoded.add(new Contact(entityId, shortName, paintjobId, x, y, z, velocityX, velocityY, velocityZ, yaw, pitch, roll, turretYaw, destroyed, standIn, scale));
+            boolean airborne = data.readBoolean();
+            decoded.add(new Contact(entityId, shortName, paintjobId, x, y, z, velocityX, velocityY, velocityZ, yaw, pitch, roll, turretYaw, destroyed, standIn, scale, airborne));
         }
         contacts = List.copyOf(decoded);
     }

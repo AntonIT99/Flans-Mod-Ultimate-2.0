@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.PlaneVisual;
+import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.types.PlaneType;
@@ -34,6 +35,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -86,6 +89,12 @@ public class Plane extends Driveable implements PlaneVisual
     private static final String NBT_HOVER_ALTITUDE = "hover_altitude";
     /** Height a helicopter's hover hold keeps it at, or NaN while the hold is off. Synced so the predicting client holds it too. */
     private static final EntityDataAccessor<Float> DATA_HOVER_ALTITUDE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.FLOAT);
+    /** Ticks left of a catapult launch, synced so the pilot's client leaves the launch to the server. */
+    private static final EntityDataAccessor<Integer> DATA_CATAPULT_TICKS = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.INT);
+    /** Ticks between two refusals to land on a deck that is too weak for the aircraft. */
+    private static final int DOCK_REFUSAL_INTERVAL = 60;
+    /** Steam puffs the catapult blows out each tick of its stroke. */
+    private static final int CATAPULT_STEAM_PUFFS = 3;
 
     @Getter
     protected float propellerAngle;
@@ -132,6 +141,16 @@ public class Plane extends Driveable implements PlaneVisual
     private Vec3 crashRotation = Vec3.ZERO;
     /** Downward velocity this tick's flight step applied as weight, which the water carries while the hull floats. */
     private double flightWeight;
+    /** Catapult charge wound up while parked on a carrier spot. Server side and transient, as in the fork. */
+    private int catapultCharge;
+    /** Rendered heading of the aircraft relative to the machine it is parked on, in degrees. Server side. */
+    private float parkedYawOffset;
+    /** Set for an aircraft just placed, which looks for a carrier spot beside it once, as in the fork. Transient. */
+    private boolean placedFresh;
+    /** Game time before which a refusal to land on a deck is not repeated. Server side. */
+    private long nextDockRefusal;
+    /** Whether the pilot has been told the dock key reaches a free spot, so the hint shows once per approach. Server side. */
+    private boolean dockHintShown;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -151,6 +170,7 @@ public class Plane extends Driveable implements PlaneVisual
         setDriveableMode(type.getMode() == EnumPlaneMode.VTOL ? 0 : type.getMode().ordinal());
         // HasGear means retractable gear. Fixed landing gear is still always down.
         setGearDeployed(true);
+        placedFresh = true;
     }
 
     @Override
@@ -158,6 +178,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         super.defineEntityData(data);
         data.define(DATA_HOVER_ALTITUDE, Float.NaN);
+        data.define(DATA_CATAPULT_TICKS, 0);
     }
 
     @Override
@@ -526,7 +547,14 @@ public class Plane extends Driveable implements PlaneVisual
         PlaneType type = getPlaneType();
         if (type == null)
             return;
+        Seat parkingSpot = getParkingSpot();
+        if (parkingSpot != null)
+        {
+            tickParked(type, parkingSpot);
+            return;
+        }
         tickStukaSound(type);
+        int catapult = getCatapultTicks();
         Vec3 startVelocity = getDeltaMovement();
         if (crashImpactCooldown > 0)
             --crashImpactCooldown;
@@ -538,17 +566,15 @@ public class Plane extends Driveable implements PlaneVisual
         if (!level().isClientSide)
             updateLandingAutomation(type);
 
+        openThrottleOnCatapult(catapult);
         Vec3 velocity = flightVelocity(type);
         // Flotation belongs to every flight path, including model-plane ships
         // whose marine propulsion returns before the aerodynamic drag path.
         velocity = applyGravityAndBuoyancy(velocity, 0D, flightWeight);
+        velocity = holdOnCatapult(velocity, catapult);
         Vec3 impactVelocity = velocity;
-        ResolvedVehiclePhysics resolvedPhysics = type.getResolvedPhysics();
-        boolean derivedAircraft = !ModCommonConfig.forceLegacyPlanePhysics() && resolvedPhysics.hasAircraftProfile();
-        double requiredTakeoffSpeed = derivedAircraft
-            ? VehiclePhysicsUnits.metresPerSecondToBlocksPerTick(
-                resolvedPhysics.referenceSpeedMs(ModCommonConfig.realisticSpeedScale(resolvedPhysics.category()), ModCommonConfig.realisticAircraftReferenceSpeedScale()), 1D)
-            : type.getTakeoffSpeed();
+        boolean derivedAircraft = usesDerivedAircraftPhysics(type);
+        double requiredTakeoffSpeed = requiredTakeoffSpeed(type);
         double measuredTakeoffSpeed = derivedAircraft ? velocity.length() : velocity.horizontalDistance();
         boolean liftingOff = LegacyPlanePhysics.isLiftingOff(getPlaneMode(), measuredTakeoffSpeed, requiredTakeoffSpeed, flightForwardVector().y, velocity.y);
         if (getPlaneMode() == EnumPlaneMode.HELI || getPlaneMode() == EnumPlaneMode.VTOL)
@@ -578,6 +604,303 @@ public class Plane extends Driveable implements PlaneVisual
         if (isEngineActive() && hasWorkingPropeller(type))
             consumeFuel(DriveableControlPhysics.aircraftFuelLoad(getThrottle(), configuredThrottlePower(type), getEngineSpeed()));
         leakFuel(type);
+        tickCarrierOperations(type, catapult);
+    }
+
+    /** The catapult opens the throttle through its stroke, as in the fork. */
+    private void openThrottleOnCatapult(int catapult)
+    {
+        if (catapult > 0)
+            setThrottle(getThrottle() + CarrierDocking.CATAPULT_THROTTLE_STEP);
+    }
+
+    /** Nothing holds a launched aircraft up but its catapult until it flies, as no deck carries a driveable. */
+    private static Vec3 holdOnCatapult(Vec3 velocity, int catapult)
+    {
+        return catapult > 0 && velocity.y < 0D ? new Vec3(velocity.x, 0D, velocity.z) : velocity;
+    }
+
+    private static boolean usesDerivedAircraftPhysics(PlaneType type)
+    {
+        return !ModCommonConfig.forceLegacyPlanePhysics() && type.getResolvedPhysics().hasAircraftProfile();
+    }
+
+    /** The speed the aircraft lifts off at, in blocks per tick. */
+    private static double requiredTakeoffSpeed(PlaneType type)
+    {
+        ResolvedVehiclePhysics resolvedPhysics = type.getResolvedPhysics();
+        return usesDerivedAircraftPhysics(type)
+            ? VehiclePhysicsUnits.metresPerSecondToBlocksPerTick(
+                resolvedPhysics.referenceSpeedMs(ModCommonConfig.realisticSpeedScale(resolvedPhysics.category()), ModCommonConfig.realisticAircraftReferenceSpeedScale()), 1D)
+            : type.getTakeoffSpeed();
+    }
+
+    /** @return the carrier spot this aircraft is parked on, or null while it is not parked */
+    @Nullable
+    public Seat getParkingSpot()
+    {
+        return getVehicle() instanceof Seat seat && seat.isAircraftSpot() ? seat : null;
+    }
+
+    /** @return ticks left of the catapult launch in progress, 0 when none is */
+    public int getCatapultTicks()
+    {
+        return entityData.get(DATA_CATAPULT_TICKS);
+    }
+
+    @Override
+    public boolean startRiding(@NotNull Entity vehicle, boolean force)
+    {
+        if (!super.startRiding(vehicle, force))
+            return false;
+        Seat spot = getParkingSpot();
+        if (spot != null && spot.getDriveable() != null)
+        {
+            // A carrier deck faces its aircraft down the deck for the catapult; other spots keep the heading they were landed at.
+            SeatInfo info = spot.getSeatInfo();
+            parkedYawOffset = info != null && info.isCarrierSpot() ? 0F : Mth.wrapDegrees(getEntityFacingYaw() - spot.getDriveable().getEntityFacingYaw());
+            catapultCharge = 0;
+            entityData.set(DATA_CATAPULT_TICKS, 0);
+            dockHintShown = false;
+        }
+        return true;
+    }
+
+    /**
+     * A parked aircraft rides its spot: no flight, the gear down, the wings folded while it idles, its throttle spooling
+     * down unless a helicopter keeps its rotor ready, and the catapult winding up for a fixed-wing launch.
+     */
+    private void tickParked(PlaneType type, Seat spot)
+    {
+        advanceAnimations();
+        updateThrottle(type);
+        boolean fixedWing = getPlaneMode() == EnumPlaneMode.PLANE;
+        setThrottle(CarrierDocking.parkedThrottle(getThrottle(), !fixedWing));
+        if (level().isClientSide)
+            return;
+        setGearDeployed(true);
+        catapultCharge = CarrierDocking.chargeCatapult(catapultCharge, fixedWing);
+        if (foldsWingsOnDeck(type))
+            setWingFolded(getThrottle() <= CarrierDocking.WING_FOLD_THROTTLE);
+        Driveable carrier = spot.getDriveable();
+        if (carrier != null)
+        {
+            float yaw = LegacyDriveableCoordinates.driveableYawFromRenderedForward(carrier.getEntityFacingYaw() + parkedYawOffset, true);
+            setOrientation(yaw, getInitialPlacementPitch(), 0F);
+        }
+    }
+
+    private static boolean foldsWingsOnDeck(PlaneType type)
+    {
+        return type.isHasWing() && !type.isValkyrie() && !type.isAfterburnWing() && !type.isAfterburnWingFlipped();
+    }
+
+    /** The catapult stroke, a landing on a deck, loading a freshly placed aircraft, and the dock key hint. Server side. */
+    private void tickCarrierOperations(PlaneType type, int catapult)
+    {
+        if (level().isClientSide)
+            return;
+        if (catapult > 0)
+        {
+            entityData.set(DATA_CATAPULT_TICKS, catapult - 1);
+            if (level() instanceof ServerLevel server)
+                server.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), CATAPULT_STEAM_PUFFS, 0.4D, 0.2D, 0.4D, 0.02D);
+            return;
+        }
+        CarrierDocking.Aircraft traits = type.getDockingTraits();
+        if (placedFresh && tickCount >= CarrierDocking.PLACED_LOAD_TICK)
+        {
+            placedFresh = false;
+            loadOntoNearbySpot(traits);
+            if (isPassenger())
+                return;
+        }
+        if (getPlaneMode() == EnumPlaneMode.PLANE && traits.carrierLandable() && getThrottle() < CarrierDocking.LANDING_THROTTLE && isGearDeployed())
+            landOnDeck(traits);
+        updateDockHint(traits);
+    }
+
+    /** A carrier aircraft that touches down slowly, gear out, beside a free deck spot parks on it. */
+    private void landOnDeck(CarrierDocking.Aircraft traits)
+    {
+        SpotSearch search = findSpot(traits, CarrierDocking.LANDING_REACH, CarrierDocking.LANDING_HEIGHT, false);
+        if (search.spot() != null)
+            park(search.spot());
+        else if (search.tooHeavy() != null && level().getGameTime() >= nextDockRefusal)
+        {
+            nextDockRefusal = level().getGameTime() + DOCK_REFUSAL_INTERVAL;
+            tellPilot(tooHeavyMessage(traits, search.tooHeavy()));
+        }
+    }
+
+    /**
+     * An aircraft placed beside a carrier spot is loaded onto it, as in the fork: a carrier aircraft from right beside it, and
+     * a land aircraft up to half again too heavy from further away, for a launch it cannot land back from.
+     */
+    private void loadOntoNearbySpot(CarrierDocking.Aircraft traits)
+    {
+        double reach = traits.dockable() ? CarrierDocking.PLACED_REACH : CarrierDocking.PLACED_LAUNCH_ONLY_REACH;
+        SpotSearch search = findSpot(traits, reach, reach, true);
+        if (search.spot() == null)
+            return;
+        boolean launchOnly = search.fit() == CarrierDocking.Fit.LAUNCH_ONLY;
+        Player owner = ownerId == null ? null : level().getPlayerByUUID(ownerId);
+        if (startRiding(search.spot(), true) && launchOnly && owner != null)
+            owner.displayClientMessage(Component.translatable("message.flansmodultimate.carrier.loaded_launch_only"), false);
+    }
+
+    /** Tells the pilot once per approach that the dock key reaches a free spot. */
+    private void updateDockHint(CarrierDocking.Aircraft traits)
+    {
+        if (!traits.dockable() || !(getControllingEntity() instanceof Player) || tickCount % 20 != 0)
+            return;
+        boolean inReach = findSpot(traits, CarrierDocking.KEY_RANGE, CarrierDocking.KEY_RANGE, false).spot() != null;
+        if (inReach && !dockHintShown)
+            tellPilot(Component.translatable("message.flansmodultimate.carrier.dock_hint", Component.keybind("key.flansmodultimate.plane.dock")));
+        dockHintShown = inReach;
+    }
+
+    /** The pilot parks on the nearest free spot within reach, or leaves the spot by catapult. */
+    @Override
+    protected void toggleDocking(@NotNull Player player)
+    {
+        PlaneType type = getPlaneType();
+        if (type == null)
+            return;
+        Seat spot = getParkingSpot();
+        if (spot != null)
+        {
+            undock(type, spot);
+            return;
+        }
+        CarrierDocking.Aircraft traits = type.getDockingTraits();
+        if (!traits.dockable())
+        {
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.carrier.not_carrier_aircraft"), true);
+            return;
+        }
+        SpotSearch search = findSpot(traits, CarrierDocking.KEY_RANGE, CarrierDocking.KEY_RANGE, false);
+        if (search.spot() != null)
+            park(search.spot());
+        else if (search.tooHeavy() != null)
+            player.displayClientMessage(tooHeavyMessage(traits, search.tooHeavy()), true);
+        else
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.carrier.no_spot"), true);
+    }
+
+    private void park(Seat spot)
+    {
+        if (startRiding(spot, true))
+            tellPilot(Component.translatable("message.flansmodultimate.carrier.docked"));
+    }
+
+    /** Leaves the spot. A fixed-wing aircraft is thrown off the deck by its wound catapult, up to past its takeoff speed. */
+    private void undock(PlaneType type, Seat spot)
+    {
+        Driveable carrier = spot.getDriveable();
+        Vec3 carrierVelocity = carrier == null ? Vec3.ZERO : carrier.getDeltaMovement();
+        int charge = catapultCharge;
+        stopRiding();
+        catapultCharge = 0;
+        if (foldsWingsOnDeck(type))
+            setWingFolded(false);
+        double speed = getPlaneMode() == EnumPlaneMode.PLANE ? CarrierDocking.launchSpeed(charge, requiredTakeoffSpeed(type)) : 0D;
+        if (speed > 0D)
+        {
+            setDeltaMovement(carrierVelocity.add(Vec3.directionFromRotation(0F, getEntityFacingYaw()).scale(speed)));
+            entityData.set(DATA_CATAPULT_TICKS, charge);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.PISTON_EXTEND, SoundSource.NEUTRAL, 1.5F, 0.6F);
+        }
+        else
+            setDeltaMovement(carrierVelocity);
+        tellPilot(Component.translatable(speed > 0D ? "message.flansmodultimate.carrier.launched" : "message.flansmodultimate.carrier.undocked"));
+    }
+
+    /** The nearest free spot around the aircraft that it may use, and the nearest one that would take it but for its weight. */
+    private record SpotSearch(@Nullable Seat spot, @Nullable CarrierDocking.Fit fit, @Nullable Seat tooHeavy) {}
+
+    private SpotSearch findSpot(CarrierDocking.Aircraft traits, double horizontalReach, double verticalReach, boolean allowLaunchOnly)
+    {
+        Seat best = null;
+        CarrierDocking.Fit bestFit = null;
+        Seat tooHeavy = null;
+        double bestDistance = Double.MAX_VALUE;
+        double tooHeavyDistance = Double.MAX_VALUE;
+        AABB reach = new AABB(position(), position()).inflate(horizontalReach, verticalReach, horizontalReach);
+        for (Seat seat : level().getEntitiesOfClass(Seat.class, reach, candidate -> candidate.isAlive() && candidate.isAircraftSpot() && candidate.getPassengers().isEmpty()))
+        {
+            Driveable carrier = seat.getDriveable();
+            if (carrier == null || carrier == this || carrier.isWreck() || carrier.isPassenger() || carrier.getConfigType() == null)
+                continue;
+            CarrierDocking.Fit fit = CarrierDocking.fit(seat.getSeatInfo(), carrier.getConfigType().getWeightLimit(), traits);
+            double distance = seat.distanceToSqr(this);
+            boolean usable = fit == CarrierDocking.Fit.FITS || allowLaunchOnly && fit == CarrierDocking.Fit.LAUNCH_ONLY;
+            if (usable && distance < bestDistance)
+            {
+                best = seat;
+                bestFit = fit;
+                bestDistance = distance;
+            }
+            else if (!usable && fit != CarrierDocking.Fit.WRONG_SPOT && distance < tooHeavyDistance)
+            {
+                tooHeavy = seat;
+                tooHeavyDistance = distance;
+            }
+        }
+        return new SpotSearch(best, bestFit, tooHeavy);
+    }
+
+    private static Component tooHeavyMessage(CarrierDocking.Aircraft traits, Seat spot)
+    {
+        Driveable carrier = spot.getDriveable();
+        int limit = carrier == null || carrier.getConfigType() == null ? 0 : carrier.getConfigType().getWeightLimit();
+        return Component.translatable("message.flansmodultimate.carrier.too_heavy", Math.round(traits.mass()), limit);
+    }
+
+    private void tellPilot(Component message)
+    {
+        if (getControllingEntity() instanceof Player pilot)
+            pilot.displayClientMessage(message, true);
+    }
+
+    /**
+     * A player sets an aircraft down on a carrier spot. It is parked there when it fits; otherwise the player is told why, and
+     * whether it can still be loaded from land for a one-way launch. Server side.
+     */
+    public static void parkFromItem(@NotNull Seat spot, @NotNull Player player, @NotNull InteractionHand hand, @NotNull PlaneItem item)
+    {
+        Driveable carrier = spot.getDriveable();
+        PlaneType type = item.getConfigType();
+        if (carrier == null || carrier.getConfigType() == null || type == null || !spot.getPassengers().isEmpty())
+            return;
+        CarrierDocking.Aircraft traits = type.getDockingTraits();
+        int limit = carrier.getConfigType().getWeightLimit();
+        CarrierDocking.Fit fit = CarrierDocking.fit(spot.getSeatInfo(), limit, traits);
+        if (fit == CarrierDocking.Fit.FITS)
+        {
+            ItemStack stack = player.getItemInHand(hand);
+            float yaw = LegacyDriveableCoordinates.driveableYawFromRenderedForward(carrier.getEntityFacingYaw(), true);
+            Plane plane = item.spawnDriveable(player.level(), spot.getX(), spot.getY(), spot.getZ(), yaw, player, stack);
+            if (plane == null)
+                return;
+            plane.placedFresh = false;
+            plane.startRiding(spot, true);
+            if (!player.getAbilities().instabuild)
+                stack.shrink(1);
+            return;
+        }
+        player.displayClientMessage(Component.translatable(placementRefusal(fit, traits, spot.getSeatInfo()), Math.round(traits.mass()), limit), false);
+    }
+
+    /** Why an aircraft cannot be set down on a spot, as a translation key. */
+    private static String placementRefusal(CarrierDocking.Fit fit, CarrierDocking.Aircraft traits, @Nullable SeatInfo info)
+    {
+        if (fit == CarrierDocking.Fit.LAUNCH_ONLY)
+            return traits.dockable() ? "message.flansmodultimate.carrier.place_launch_only" : "message.flansmodultimate.carrier.place_land_aircraft";
+        boolean carrierSpot = info != null && info.isCarrierSpot();
+        if (fit == CarrierDocking.Fit.TOO_HEAVY || traits.dockable() && carrierSpot)
+            return "message.flansmodultimate.carrier.place_too_heavy";
+        return info != null && info.isHardpoint() ? "message.flansmodultimate.carrier.parasite_only" : "message.flansmodultimate.carrier.vertical_only";
     }
 
     /** The velocity this tick's flight path gives: the crash of an aircraft that can no longer be flown, or its mode's own physics. */
@@ -934,10 +1257,11 @@ public class Plane extends Driveable implements PlaneVisual
         tickValkyrieAnimation();
     }
 
+    /** A parked aircraft moves with its spot, and a catapult launch is the server's to run, so neither is predicted. */
     @Override
     public boolean supportsClientPrediction()
     {
-        return true;
+        return !isPassenger() && getCatapultTicks() == 0;
     }
 
     /**

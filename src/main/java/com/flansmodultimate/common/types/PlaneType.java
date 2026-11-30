@@ -27,6 +27,20 @@ public class PlaneType extends DriveableType
     protected float stukaSpeed = 9000F;
     /** Labjac {@code flightCeiling}: blocks above sea level the aircraft levels off at. 0 means none. */
     protected float flightCeiling;
+    /** Labjac {@code carrierLandable}: the aircraft can park on, take off from and land on carrier decks. */
+    protected boolean carrierLandable;
+    /** Labjac {@code helipadLandable}: the aircraft lands vertically and can also use helipads. */
+    protected boolean helipadLandable;
+    /** Labjac {@code parasitePlane}: a fighter that hangs from a mothership's hardpoint. */
+    protected boolean parasitePlane;
+    /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
+    protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
+
+    /** @return the traits the carrier rules read */
+    public CarrierDocking.Aircraft getDockingTraits()
+    {
+        return new CarrierDocking.Aircraft(dockingMass, carrierLandable, helipadLandable, parasitePlane);
+    }
 
     @Override
     public DriveableKind getDriveableKind()
@@ -222,6 +236,10 @@ public class PlaneType extends DriveableType
         supersonic = readValue("Supersonic", supersonic, file);
         maxThrust = readValue("MaxThrust", maxThrust, file);
         mass = Math.max(1F, readValue("Mass", mass, file));
+        dockingMass = file.hasConfigLine("Mass") ? mass : CarrierDocking.DEFAULT_AIRCRAFT_MASS;
+        carrierLandable = readValue("carrierLandable", carrierLandable, file);
+        helipadLandable = readValue("helipadLandable", helipadLandable, file);
+        parasitePlane = readValue("parasitePlane", parasitePlane, file);
         wingArea = Math.max(0F, readValue("WingArea", wingArea, file));
         heliThrottlePull = readValue("HeliThrottlePull", heliThrottlePull, file);
         emptyDrag = Math.max(0F, readValue("EmptyDrag", emptyDrag, file));

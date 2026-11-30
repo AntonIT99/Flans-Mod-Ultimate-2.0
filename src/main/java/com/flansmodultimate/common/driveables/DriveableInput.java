@@ -63,8 +63,10 @@ public final class DriveableInput
     public static final int SURFACE = 1 << 29;
     /** Switch the driver's radar between active and passive. The server owns the resulting state. */
     public static final int TOGGLE_RADAR = 1 << 30;
-    /** Every bit but the sign bit, which no input uses. */
-    public static final int VALID_MASK = Integer.MAX_VALUE;
+    /** Park an aircraft on a nearby carrier spot, or leave the one it is parked on. The last free bit, the sign bit. */
+    public static final int DOCK = 1 << 31;
+    /** Every bit is an input. */
+    public static final int VALID_MASK = -1;
     public static final int CONTINUOUS_MASK = FORWARD | BACKWARD | LEFT | RIGHT | ASCEND | DESCEND | PRIMARY_FIRE | SECONDARY_FIRE | ROLL_LEFT | ROLL_RIGHT | BRAKE | THROTTLE_INCREASE
         | THROTTLE_DECREASE | SURFACE;
     public static final int EDGE_TRIGGERED_MASK = VALID_MASK & ~CONTINUOUS_MASK;

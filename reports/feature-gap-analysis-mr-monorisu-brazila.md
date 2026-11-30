@@ -333,13 +333,14 @@ Target checked: `T/common/types/BulletType` (`VLS`, `HasDeadZone`)
 **Checked 2026-11-22:** the `slbm*` keys (17 Tyrants and Plebeians submarines) are copied onto the entity and never read; the fork has no SLBM launch profile to port.
 Missing: `VLSTime`, not re-checked.
 
-### Hardpoints, ordnance weight and carrier operations — MISSING
+### Hardpoints, ordnance weight and carrier operations — PARTIAL
 
 Reference: `DriveableType` (`hardpoint`, `weightLimit`, `parkingSpot`, `helipad`), `PlaneType` (`carrierLandable`, `helipadLandable`, `carrierWingFlip`, `needsGear`, `parasitePlane`), `BulletType.missileWeight`, `R/common/network/PacketMissileWeight`, `R/common/guns/ItemBullet` (weight tooltip)
 The weight of loaded ordnance affects aircraft performance. Aircraft can dock on carriers or helipads within a weight limit, and parasite planes are supported.
 
-Target checked: `T/common/entity/Plane`, `T/common/types/PlaneType`
-Missing: ordnance weight, carrier and helipad docking, and parasite aircraft.
+Target checked: `T/common/entity/Plane`, `T/common/types/PlaneType`, `T/common/entity/Seat`, `T/common/driveables/CarrierDocking`
+Implemented on 2026-11-30: carrier, helipad and hardpoint spots, `weightLimit`, `carrierLandable`, `helipadLandable` and `parasitePlane`; see the pack-driven ports.
+Missing: ordnance weight, `parkingSpot` (no TaP use), `carrierWingFlip` (no TaP use) and `needsGear`.
 
 ### Altitude-dependent aircraft performance and Labjac flight tuning — PARTIAL
 
@@ -576,7 +577,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Vehicles | Troop transport | MISSING | HIGH |
 | Vehicles | Submarine diving and oxygen | PARTIAL | HIGH |
 | Vehicles | SLBM and VLS timing | MISSING | MEDIUM |
-| Vehicles | Hardpoints, ordnance weight and carriers | MISSING | HIGH |
+| Vehicles | Hardpoints, ordnance weight and carriers | PARTIAL | HIGH |
 | Vehicles | Altitude performance and flight tuning | PARTIAL | MEDIUM |
 | Vehicles | Helicopter and aircraft crash presentation | PARTIAL | HIGH |
 | Vehicles | Distant and situational vehicle audio | PARTIAL | HIGH |
@@ -599,7 +600,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Integration | Flan's Horizons distant terrain | UNCERTAIN | LOW |
 | Bundled | HFR/Clowder faction and industry mod | MISSING | HIGH |
 
-**Current tracked gaps:** 14 MISSING, 33 PARTIAL, 6 UNCERTAIN. Remaining rows retain their original audit classifications unless noted; this update is not a fresh audit of every subsystem.
+**Current tracked gaps:** 13 MISSING, 34 PARTIAL, 6 UNCERTAIN. Remaining rows retain their original audit classifications unless noted; this update is not a fresh audit of every subsystem.
 
 ## Completed ports (verified 2026-10-11)
 
@@ -722,6 +723,7 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
 - **Death blasts, wrecks, hover hold, soft-kill APS and TV guidance (ninth batch):** `Death` (153 TaP driveables), `bigDeath` (144) and `nuclearDeath` (12) play the fork's death sounds (`explcls6`, `battleshipgun`, `yamatogun`, which TaP ships) out to 250 blocks, its screen shakes (88/69, 120/80, 250/120 strength and blocks) and a fiery visual-only explosion (`DeathBlast`); damage still comes from the death explosion alone, as in the fork. `WreckLifetime` (913, all 2000 ticks) shortens the server's wreck lifetime, and `WreckSmoke false` leaves a wreck that neither burns nor smokes. Helicopters get the hover hold (see the optics section). `HasPassiveAPS` vehicles jam SACLOS and manually guided missiles that do not bypass them: every second tick from the third, a missile within 80 blocks, beyond 10, flying within about 70° of the vehicle and passing within its hitbox reach plus 4 blocks, with a clear line and from the hull's front half (any side with `PassiveAPSCanForceAim`), drops its guidance and corkscrews away by a shared seed (`PassiveAps`, `PacketPassiveAps`). `TVguided` rounds show their flight to the operator (see the optics section).
 - **Morale, shell camera and scout rounds (tenth batch):** mount morale (see the mechas section), the magic artillery shell camera (see the optics section), and `scoutBullet` (7 TaP rounds), which tells the player who fired it the round's X, Y and Z and its distance from them in chat when it detonates or dies.
 - **Fighter HUD and gunner stabiliser (eleventh batch):** `hasHUD` with `hudColorR/G/B` (90 TaP aircraft seats) draws the fork's fighter head-up display in first person: heading tape with large cardinal points, a pitch ladder every ten degrees that turns with the bank, a bank scale, and speed (in the HUD's speed unit) and altitude (above sea level) tapes with boxed values and the throttle, laid out in the fork's units of 353 to the screen height (`FighterHud`). Also the gunner-seat sight stabiliser (see the optics section). Checked and left alone: `swapInitialWing` (12 planes) only sets an F-14 sweep animation state these piston aircraft do not use; `RecoilDistance` and driveable `maxLockOnAngle` are parsed by the fork's driveables but never read there.
+- **Carrier operations (twelfth batch, 2026-11-30):** the most used Labjac keys TaP authors that the target still ignored (about 160 files: `helipad` 82 vehicles, `carrier` spots on the carriers, `carrierLandable` 42 and `helipadLandable` 40 aircraft, `weightLimit` 26, `hardpoint` 3, `parasitePlane` 2). A parked aircraft rides its spot's seat entity as a vanilla passenger, so the existing seat-rider save and recall keeps it parked across saves; flight physics stop while it is parked (`CarrierDocking`, `Plane.tickParked`). It parks when set down on a spot from its item, when a `carrierLandable` aircraft comes in below 0.2 throttle with its gear out within 3 blocks of a free deck spot, or on the dock key (M, the last free input bit) within 20 blocks; a just-placed aircraft loads onto a spot beside it, or a land aircraft up to 1.5 times the weight limit onto a `carrier` spot within 20 blocks for a one-way launch, as in the fork. Pressing M again undocks; a fixed-wing aircraft parked for at least a second leaves at up to 1.1 times its takeoff speed, opens its throttle and is kept from sinking for the catapult's 44 ticks. Parked fixed-wing aircraft spool down and fold their wings, helicopters keep up to half throttle. Tooltips list a ship's spots and weight limit and mark carrier aircraft.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model; `AccelerationSpeed` / `DecelerationSpeed` / `BrakeMultiplier` need the driving-model comparison listed under deeper audit.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 
@@ -744,4 +746,5 @@ What each port leaves out compared with the reference, and where it behaves diff
 - **Fighter HUD and gunner stabiliser:** the HUD reads the composed camera view rather than the fork's blend of airframe and head angles, hides while the seat's optics or third person are in use, labels every ten degrees of heading instead of every five, and draws no flight path marker. The sight stabiliser holds heading only and ignores the seat's own aim frame, so a gunner seat on a turning mount is not compensated for it.
 - **Classified as needing nothing:** `firstShotRecoil` and the other dormant recoil keys, `starShell`, `alwaysShowTurret`, vehicle `hasSmoke`, the hard-kill `hasAPS`, `CIWSable` / `ciwsBullet` / `CIWSer`.
 - **Checked and left alone:** `HeliCrashEffects` / `HeliCrashSpin` were re-checked on 2026-11-22: the fork's doomed-helicopter pitch-and-roll, extra sink and flame and smoke overlap the target's realistic aircraft damage, autorotation and wreck crash modes. `turretTossTrue` (cosmetic turret throw-off already present), `damageVsCrew` / `SetupCrewedPart` crews (the target counts seat occupants), `bleedMultiplier` (no TaP medical tools), `HeliCrashEffects` / `HeliCrashSpin` (overlap the target's crash physics), `labjacFuel` (duplicates the target's fuel), vehicle `armorPen` / `penDecay` (conflict with millimetre armour) and `AccelerationSpeed` / `DecelerationSpeed` / `BrakeMultiplier` (need the driving-model comparison).
-- **Large TaP-used gaps not started:** troop transport and the content-pack bots it carries (50 vehicles, 33 bots), carrier operations and `weightLimit` (26), and the tier experience economy.
+- **Carrier operations:** the catapult throws the aircraft off at a share of its takeoff speed instead of the fork's small thrust bonus, because no driveable stands on another's deck here: a launched aircraft is held level only for the stroke, and an aircraft undocked before the catapult is wound falls through the deck. A carrier spot turns its aircraft to face the bow; helipads and hardpoints keep the landing heading. Parked aircraft keep the resting pitch instead of following the ship's pitch and roll. The dock key picks the nearest free spot instead of the fork's last one found, and the dock hint shows once per approach in the action bar instead of in chat. Placement auto-loading runs only for aircraft placed in this session, not for every aircraft ten ticks after its chunk loads. No `needsGear` belly landings, no mid-air collision exemption (the target has no driveable mid-air collision to exempt from) and no mothership safety window on undocking. Not exercised in a running game.
+- **Large TaP-used gaps not started:** troop transport and the content-pack bots it carries (50 vehicles, 33 bots), and the tier experience economy.

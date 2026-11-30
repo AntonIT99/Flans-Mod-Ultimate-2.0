@@ -11,6 +11,7 @@ import com.flansmodultimate.common.FlanEntityPermissions;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.optics.*;
 import com.flansmodultimate.common.driveables.visual.SeatVisual;
+import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.item.ToolItem;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -181,6 +182,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
      * before its torso follows, as a player's does.
      */
     private static final float RIDER_HEAD_TURN = 75F;
+    /** An empty aircraft spot is this big, so it can be found on a wide deck to set an aircraft down on, as in the fork. */
+    private static final EntityDimensions OPEN_AIRCRAFT_SPOT = EntityDimensions.scalable(4F, 2F);
 
     @Getter @Nullable
     protected Driveable driveable;
@@ -219,6 +222,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     /** The occupant that last aimed the seat by automation, so a new one starts with a fresh budget. */
     @Nullable
     private Entity automatedOccupant;
+    /** Whether the seat last sized itself as an empty aircraft spot. */
+    private boolean sizedAsOpenSpot;
 
     public Seat(EntityType<?> entityType, Level level)
     {
@@ -572,6 +577,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
 
         driveable.registerSeatProxy(this);
         snapToParent();
+        resizeAircraftSpot();
 
         EnumDriveablePart part = seatInfo == null ? EnumDriveablePart.CORE : seatInfo.getPart();
         boolean keepDestroyedPassengerGun = ModCommonConfig.gunsInDestroyedPartsWork() && !isDriverSeat() && seatInfo != null && seatInfo.getGunType() != null;
@@ -694,6 +700,34 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         return isAlive();
     }
 
+    /** @return whether this seat is a spot where aircraft park */
+    public boolean isAircraftSpot()
+    {
+        return CarrierDocking.isSpot(seatInfo);
+    }
+
+    private boolean isOpenAircraftSpot()
+    {
+        return isAircraftSpot() && getPassengers().isEmpty();
+    }
+
+    /** Grows an empty aircraft spot and shrinks it again once an aircraft or a player takes it. */
+    private void resizeAircraftSpot()
+    {
+        if (sizedAsOpenSpot != isOpenAircraftSpot())
+        {
+            sizedAsOpenSpot = !sizedAsOpenSpot;
+            refreshDimensions();
+        }
+    }
+
+    @Override
+    @NotNull
+    public EntityDimensions getDimensions(@NotNull Pose pose)
+    {
+        return sizedAsOpenSpot ? OPEN_AIRCRAFT_SPOT : super.getDimensions(pose);
+    }
+
     @Override
     public ItemStack getPickedResult(HitResult target)
     {
@@ -721,6 +755,13 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     {
         if (driveable == null || !driveable.canPlayerAccess(player) || ToolItem.isHoldingRepairTool(player))
             return InteractionResult.PASS;
+        // An aircraft set down on a deck spot is parked there instead of being placed on the ground.
+        if (isAircraftSpot() && player.getItemInHand(hand).getItem() instanceof PlaneItem planeItem)
+        {
+            if (!level().isClientSide)
+                Plane.parkFromItem(this, player, hand, planeItem);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!SeatOccupants.canEnter(this, player, false))
             return InteractionResult.sidedSuccess(level().isClientSide);
         if (level().isClientSide)
@@ -761,6 +802,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     @Override
     protected boolean canAddPassenger(@NotNull Entity passenger)
     {
+        // An aircraft parks only on a spot, of a machine that is not itself parked on another.
+        if (passenger instanceof Plane plane)
+            return getPassengers().isEmpty() && isAircraftSpot() && driveable != null && driveable != plane && !driveable.isWreck() && !driveable.isPassenger();
         // Nobody boards a wreck, NPC gunners included.
         return getPassengers().isEmpty() && (driveable == null || !driveable.isWreck()) && passenger instanceof LivingEntity
             && (!(passenger instanceof Player player) || FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER)) && EraEntities.mayBoard(passenger, this);
@@ -779,6 +823,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         move.accept(passenger, riderPosition.x, riderPosition.y, riderPosition.z);
         passenger.setDeltaMovement(driveable == null ? Vec3.ZERO : driveable.getDeltaMovement());
         passenger.fallDistance = 0F;
+        // A parked aircraft ticked before it was moved here, so its own seats and wheels follow it now.
+        if (passenger instanceof Driveable parked)
+            parked.updateProxyPositions();
         if (driveable != null && passenger instanceof LivingEntity living && !(passenger instanceof Player))
             alignRider(living, driveable);
     }

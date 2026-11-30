@@ -184,6 +184,8 @@ public final class ModClientConfig
     public final boolean distantHorizonsImpostors;
     public final boolean distantHorizonsExplosions;
     public final boolean distantHorizonsDriveableRendering;
+    public final int distantAircraftRange;
+    public final double distantContactMinPixelSize;
 
     private static final Supplier<Boolean> SHOW_PACK_NAME_IN_ITEM_DESCRIPTIONS;
     private static final Supplier<Boolean> SHOW_DETAILED_ITEM_DESCRIPTIONS;
@@ -345,6 +347,8 @@ public final class ModClientConfig
     public static final BooleanValue DISTANT_HORIZONS_IMPOSTORS;
     public static final BooleanValue DISTANT_HORIZONS_EXPLOSIONS;
     public static final BooleanValue DISTANT_HORIZONS_DRIVEABLE_RENDERING;
+    public static final IntValue DISTANT_AIRCRAFT_RANGE;
+    public static final DoubleValue DISTANT_CONTACT_MIN_PIXEL_SIZE;
 
     private static final Builder builder = new Builder();
     private static final AtomicReference<ModClientConfig> instance = new AtomicReference<>();
@@ -743,15 +747,26 @@ public final class ModClientConfig
             .define("distantHorizonsIntegration", true);
         DISTANT_HORIZONS_RANGEFINDER = builder.comment("Let vehicle rangefinders measure the far terrain beyond the loaded chunks. Such ranges are approximate and shown with a ~.")
             .define("distantHorizonsRangefinder", true);
-        DISTANT_HORIZONS_CONTACTS = builder.comment("Show driveables beyond the entity render distance as simplified shapes on the far terrain, including those the server",
-            "only reports from beyond the tracking range, when the server allows it.").define("distantHorizonsContacts", true);
+        DISTANT_HORIZONS_CONTACTS = builder.comment("Show driveables beyond the entity render distance as simplified shapes: inside the loaded chunks, on Distant Horizons' far terrain,",
+            "and as aircraft against the sky (see distantAircraftRange). Includes those the server only reports from beyond the tracking range, when it allows it.",
+            "Works without Distant Horizons; with it installed, it also needs distantHorizonsIntegration.").define("distantHorizonsContacts", true);
         DISTANT_HORIZONS_IMPOSTORS = builder.comment("Draw distant planes and vehicles as pictures of their models instead of boxes, once a picture of them is ready.",
-            "Mechas and entities drawn as driveables stay boxes. Beyond the vanilla chunks, pictures need Distant Horizons API 7.2 or newer and no shader pack.")
+            "Mechas and entities drawn as driveables stay boxes. On Distant Horizons' far terrain, pictures need its API 7.2 or newer and no shader pack.")
             .define("distantHorizonsImpostors", true);
         DISTANT_HORIZONS_EXPLOSIONS = builder.comment("Show large explosions beyond the particle range as a flash, a fireball and a smoke column, when the server allows it.")
             .define("distantHorizonsExplosions", true);
         DISTANT_HORIZONS_DRIVEABLE_RENDERING = builder.comment("Keep drawing driveables as entities up to the edge of the vanilla chunks, where their far-terrain shapes take over,",
             "This explicitly extends the configured size-based render cutoff. Off keeps that cutoff and uses distant contact shapes beyond it.").define("distantHorizonsDriveableRendering", false);
+        builder.pop();
+
+        builder.push("Distant Driveables");
+        DISTANT_AIRCRAFT_RANGE = builder.comment("How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze.",
+            "Only applies while no far terrain is drawn by Distant Horizons, which shows them itself. The server's distantContactRange also limits it. 0 turns it off.")
+            .defineInRange("distantAircraftRange", 2048, 0, 8192);
+        DISTANT_CONTACT_MIN_PIXEL_SIZE = builder.comment("Least size on screen, in pixels, of a distant driveable drawn by the mod. One whose thinnest side would be smaller, as an aircraft's",
+            "soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing. Does not apply to what Distant Horizons draws",
+            "on its far terrain. 0 turns it off.")
+            .defineInRange("distantContactMinPixelSize", 2D, 0D, 8D);
         builder.pop();
 
         configSpec = builder.build();
@@ -912,6 +927,8 @@ public final class ModClientConfig
         distantHorizonsImpostors = DISTANT_HORIZONS_IMPOSTORS.get();
         distantHorizonsExplosions = DISTANT_HORIZONS_EXPLOSIONS.get();
         distantHorizonsDriveableRendering = DISTANT_HORIZONS_DRIVEABLE_RENDERING.get();
+        distantAircraftRange = DISTANT_AIRCRAFT_RANGE.get();
+        distantContactMinPixelSize = DISTANT_CONTACT_MIN_PIXEL_SIZE.get();
     }
 
     public static ModClientConfig get()

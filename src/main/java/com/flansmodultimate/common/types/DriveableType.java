@@ -367,6 +367,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean radar;
     /** Labjac {@code hasMagicArtilleryMode}: the crew can switch to a camera that follows the shells, missiles and bombs they fire. */
     protected boolean magicArtilleryMode;
+    /** Labjac {@code weightLimit}: the heaviest aircraft, in kilograms, that can land on this machine's aircraft spots. */
+    protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
 
     protected String lockedOnSound = StringUtils.EMPTY;
     protected int soundTime;
@@ -618,6 +620,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatBooleanLines("invincible", file, SeatInfo::setInvincible);
         readSeatBooleanLines("hasHUD", file, SeatInfo::setHasHud);
         readSeatBooleanLines("AddHeliStabilizerToSeat", file, SeatInfo::setHeliStabilizer);
+        readSeatBooleanLines("carrier", file, SeatInfo::setCarrierSpot);
+        readSeatBooleanLines("helipad", file, SeatInfo::setHelipad);
+        readSeatBooleanLines("hardpoint", file, SeatInfo::setHardpoint);
         readSeatIntLines("hudColorR", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 16, value)));
         readSeatIntLines("hudColorG", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 8, value)));
         readSeatIntLines("hudColorB", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 0, value)));
@@ -932,6 +937,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         radar = readValue("hasRadar", radar, file);
         radar = readValue("hasPlaneRadar", radar, file);
         magicArtilleryMode = readValue("hasMagicArtilleryMode", magicArtilleryMode, file);
+        weightLimit = Math.max(0, readValue("weightLimit", weightLimit, file));
         float explosionPush = readValue("explosionPush", -1F, file);
         if (Float.isFinite(explosionPush) && explosionPush >= 0F)
             explosionPushFactor = Math.min(8F, explosionPush / LABJAC_DEFAULT_EXPLOSION_PUSH);
@@ -1371,6 +1377,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public SeatInfo getSeat(int id)
     {
         return id >= 0 && id < seats.size() ? seats.get(id) : null;
+    }
+
+    /** @return how many of this machine's seats are spots where aircraft park */
+    public int countAircraftSpots()
+    {
+        return (int) seats.stream().filter(CarrierDocking::isSpot).count();
     }
 
     @Nullable
