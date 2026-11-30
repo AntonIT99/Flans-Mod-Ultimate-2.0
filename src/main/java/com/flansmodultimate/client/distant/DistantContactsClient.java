@@ -35,7 +35,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
@@ -44,9 +43,9 @@ import java.util.function.Consumer;
  * that wears the part boxes of a driveable type, as an NPC drawn as one does, is shown the same way. Each is
  * drawn by the far-terrain renderer beyond the vanilla chunks and by {@link DistantBoxRenderer} within them.
  * Without a far-terrain renderer, {@link DistantBoxRenderer} also draws the aircraft in flight beyond the vanilla
- * chunks, which have the sky behind them rather than terrain nobody draws. It does the same where the far terrain
- * can only take boxes, as under a shader pack, for as long as that terrain leaves the sightline to an aircraft open,
- * so that an aircraft is never a box with far terrain where it is a picture without.
+ * chunks, which have the sky behind them rather than terrain nobody draws. Where far terrain is drawn, it replaces
+ * whatever the vanilla pipeline draws beyond the vanilla chunks with its own picture, so everything out there is left
+ * to it.
  *
  * <p>
  * Planes and vehicles are drawn as impostors of their models once the atlas of {@link DriveableImpostorCache}
@@ -66,8 +65,6 @@ public final class DistantContactsClient
     private static final double HANDOFF_HYSTERESIS = 8D;
     /** Share of the aircraft range by which one drawn against the sky may leave it before it is dropped. */
     private static final double SKY_RANGE_HYSTERESIS = 1.05D;
-    /** Ticks between two looks at whether the far terrain hides an aircraft, which are measured off the render thread. */
-    private static final int SIGHTLINE_INTERVAL_TICKS = 10;
 
     /** A distant driveable that {@link DistantBoxRenderer} draws this tick. */
     interface Shape extends IDistantBoxGroup.Origin, IDistantImpostor
@@ -255,12 +252,6 @@ public final class DistantContactsClient
         private float pull;
         /** Whether the shape is drawn as an impostor into the far terrain this tick, rather than as boxes. */
         private boolean farImpostor;
-        /** The look under way at whether the far terrain hides the shape from the camera, or null for none. */
-        @Nullable
-        private CompletableFuture<OptionalDouble> sightline;
-        /** Whether the last such look found nothing in the way. */
-        private boolean sightClear;
-        private long nextSightlineTick;
 
         private Proxy(int id)
         {
@@ -469,16 +460,11 @@ public final class DistantContactsClient
             double range = wasSky ? skyRange * SKY_RANGE_HYSTERESIS : skyRange;
             boolean farTerrain = terrain.drawsBoxes();
             boolean farImpostors = terrain.drawsImpostors();
-            boolean candidate = !near && airborne() && position.distanceToSqr(camera) <= range * range;
-            // Only a picture is worth taking from far terrain that hides and fogs its boxes itself; a thermal sight shows boxes
-            boolean watched = candidate && farTerrain && !farImpostors && impostors && !thermal;
-            sky = DistantHandoff.againstSky(candidate, farTerrain, farImpostors, watchSightline(watched, terrain, camera, position));
+            // Where far terrain is drawn, it hides and fogs what lies on it; without it only the sky is a fitting background
+            sky = !near && !farTerrain && airborne() && position.distanceToSqr(camera) <= range * range;
             // Views are only worth capturing where an impostor can be drawn
             if (impostors && (near || sky || farImpostors))
                 atlas = requestAtlas(camera);
-            // Until its picture is ready, the far terrain draws the boxes of an aircraft better than the mod can over it
-            if (sky && farTerrain && atlas == null)
-                sky = false;
             farImpostor = !near && farImpostors && atlas != null;
             if (near || sky || farImpostor || !farTerrain)
             {
@@ -487,38 +473,6 @@ public final class DistantContactsClient
                 return;
             }
             showGroup(terrain, thermal, withDot(position.distanceTo(camera)));
-        }
-
-        /**
-         * Whether the far terrain was last found to leave the sightline from the camera to the shape open. While
-         * {@code watched}, it is looked at again every few ticks; the answer comes from another thread some ticks
-         * later, and until the first one the sightline counts as blocked.
-         */
-        private boolean watchSightline(boolean watched, IDistantTerrain terrain, Vec3 camera, Vec3 position)
-        {
-            if (!watched)
-            {
-                sightline = null;
-                sightClear = false;
-                return false;
-            }
-            if (sightline != null && sightline.isDone())
-            {
-                sightClear = sightline.getNow(OptionalDouble.empty()).isEmpty();
-                sightline = null;
-            }
-            if (sightline == null && ticks >= nextSightlineTick && terrain.canRaycast())
-            {
-                Vec3 toShape = position.subtract(camera);
-                double clear = toShape.length() - reach();
-                if (clear > 0D)
-                {
-                    sightline = terrain.raycast(camera, toShape, clear);
-                    // Spread over the ticks, so that many aircraft are not all looked at in the same one
-                    nextSightlineTick = ticks + SIGHTLINE_INTERVAL_TICKS + Math.floorMod(id, 3);
-                }
-            }
-            return sightClear;
         }
 
         /**
@@ -630,8 +584,6 @@ public final class DistantContactsClient
             atlas = null;
             farImpostor = false;
             sky = false;
-            sightline = null;
-            sightClear = false;
         }
     }
 }

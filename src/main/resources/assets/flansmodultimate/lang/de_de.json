@@ -950,7 +950,7 @@
   "options.flansmodultimate.distance.blocks": "%s Blöcke",
   "options.flansmodultimate.distance.tracking_limit": "Server-Trackingwert: %s Blöcke. Server-Sichtweite und Tracking-Skalierung können die Sichtbarkeit begrenzen.",
   "options.flansmodultimate.distantAircraftRange": "Reichweite entfernter Flugzeuge",
-  "options.flansmodultimate.distantAircraftRange.tooltip": "Bis zu welcher Entfernung in Blöcken fliegende Flugzeuge jenseits der geladenen Chunks noch gezeichnet werden, vor dem Himmel und im Dunst verblassend. Mit Distant Horizons gilt das nur dort, wo es die Bilder nicht selbst zeichnen kann, etwa mit einem Shaderpack; die Reichweite des Servers begrenzt es ebenfalls. 0 schaltet es ab.",
+  "options.flansmodultimate.distantAircraftRange.tooltip": "Bis zu welcher Entfernung in Blöcken fliegende Flugzeuge jenseits der geladenen Chunks noch gezeichnet werden, vor dem Himmel und im Dunst verblassend. Gilt nur, solange Distant Horizons kein fernes Terrain zeichnet; die Reichweite des Servers begrenzt es ebenfalls. 0 schaltet es ab.",
   "options.flansmodultimate.distantContactMaxCount": "Max. entfernte Fahrzeuge",
   "options.flansmodultimate.distantContactMinPixelSize": "Mindestgröße entfernter Fahrzeuge",
   "options.flansmodultimate.distantContactMinPixelSize.tooltip": "Kleinste Größe eines entfernten Fahrzeugs auf dem Bildschirm in Pixeln. Ein kleineres wird als Punkt in der Farbe seines Skins gezeichnet, statt zu flimmern oder zu verschwinden. 0 schaltet es ab.",

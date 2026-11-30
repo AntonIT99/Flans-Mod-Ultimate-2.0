@@ -629,7 +629,7 @@
   "options.flansmodultimate.distance.blocks": "%s блоков",
   "options.flansmodultimate.distance.tracking_limit": "Отслеживание сервера: %s блоков. Дальность обзора и масштаб отслеживания сервера могут ограничивать видимость.",
   "options.flansmodultimate.distantAircraftRange": "Дальность дальней авиации",
-  "options.flansmodultimate.distantAircraftRange.tooltip": "До какого расстояния в блоках летящие летательные аппараты ещё рисуются за пределами загруженных чанков, на фоне неба и растворяясь в дымке. С Distant Horizons действует только там, где он не может рисовать изображения сам, например с шейдерпаком; дальность сервера тоже ограничивает это. 0 отключает.",
+  "options.flansmodultimate.distantAircraftRange.tooltip": "До какого расстояния в блоках летящие летательные аппараты ещё рисуются за пределами загруженных чанков, на фоне неба и растворяясь в дымке. Действует, только пока Distant Horizons не рисует дальний ландшафт; дальность сервера тоже ограничивает это. 0 отключает.",
   "options.flansmodultimate.distantContactMaxCount": "Макс. дальней техники",
   "options.flansmodultimate.distantContactMinPixelSize": "Минимальный размер дальней техники",
   "options.flansmodultimate.distantContactMinPixelSize.tooltip": "Наименьший размер дальней техники на экране в пикселях. Более мелкая рисуется точкой цвета её скина, вместо того чтобы мерцать или исчезать. 0 отключает.",

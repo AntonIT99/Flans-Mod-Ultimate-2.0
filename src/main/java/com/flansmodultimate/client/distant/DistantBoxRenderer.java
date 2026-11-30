@@ -33,9 +33,8 @@ import java.util.List;
  * instead, depth tested against the vanilla terrain like any entity.
  *
  * <p>
- * The aircraft in flight beyond the vanilla chunks that the far terrain does not draw as pictures itself are drawn
- * here too, against the sky: all of them without a far-terrain renderer, and under one that only takes boxes those
- * it leaves in plain sight. Each is brought within the far clip plane by a scale about the camera, which leaves it where and as large as
+ * Without a far-terrain renderer, the aircraft in flight beyond the vanilla chunks are drawn here too, against the
+ * sky. Each is brought within the far clip plane by a scale about the camera, which leaves it where and as large as
  * it was on screen and still behind all of the vanilla terrain, and is covered by a haze of the fog's colour that
  * thickens with its distance in place of the vanilla fog, which would hide it altogether out there.
  * </p>

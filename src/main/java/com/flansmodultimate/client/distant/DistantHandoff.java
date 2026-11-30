@@ -67,26 +67,6 @@ final class DistantHandoff
         return withinSections(nearest, camera, range, minY, maxY) && built(nearest);
     }
 
-    /**
-     * Whether the mod draws an aircraft beyond the vanilla chunks itself, against the sky. Without far terrain it
-     * always does. Far terrain that can take pictures hides and fogs an aircraft better than the mod can, and keeps
-     * it; one that can only take boxes, as under a shader pack, leaves the aircraft to the mod while nothing of that
-     * terrain stands between it and the camera, so that it is a picture there as it is without far terrain.
-     *
-     * @param candidate
-     *            whether this is an aircraft in flight beyond the vanilla chunks and within the aircraft range
-     * @param farTerrain
-     *            whether far terrain is drawn
-     * @param farPictures
-     *            whether that far terrain draws pictures itself
-     * @param sightClear
-     *            whether the far terrain was last found to leave the sightline to the aircraft open
-     */
-    static boolean againstSky(boolean candidate, boolean farTerrain, boolean farPictures, boolean sightClear)
-    {
-        return candidate && (!farTerrain || !farPictures && sightClear);
-    }
-
     /** The point of a sphere about {@code position} nearest the camera, or the camera itself when the sphere holds it. */
     static Vec3 nearestPoint(Vec3 position, double radius, Vec3 camera)
     {

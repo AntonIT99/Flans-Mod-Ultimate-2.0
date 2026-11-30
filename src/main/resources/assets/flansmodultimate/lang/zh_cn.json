@@ -629,7 +629,7 @@
   "options.flansmodultimate.distance.blocks": "%s 格",
   "options.flansmodultimate.distance.tracking_limit": "服务器追踪设置：%s 格。服务器视距和追踪缩放可能限制实际可见距离。",
   "options.flansmodultimate.distantAircraftRange": "远处飞行器显示距离",
-  "options.flansmodultimate.distantAircraftRange.tooltip": "飞行中的飞行器在已加载区块之外仍以天空为背景绘制并逐渐隐入雾霭的最远距离（方块）。使用 Distant Horizons 时，仅在其无法自行绘制图像的情况下生效（例如使用光影包时），同时受服务器范围限制。0 为关闭。",
+  "options.flansmodultimate.distantAircraftRange.tooltip": "飞行中的飞行器在已加载区块之外仍以天空为背景绘制并逐渐隐入雾霭的最远距离（方块）。仅在 Distant Horizons 未绘制远景地形时生效，同时受服务器范围限制。0 为关闭。",
   "options.flansmodultimate.distantContactMaxCount": "远处载具最大数量",
   "options.flansmodultimate.distantContactMinPixelSize": "远处载具最小尺寸",
   "options.flansmodultimate.distantContactMinPixelSize.tooltip": "远处载具在屏幕上的最小尺寸（像素）。小于该尺寸的载具会绘制为其皮肤颜色的圆点，而不是闪烁或消失。0 为关闭。",

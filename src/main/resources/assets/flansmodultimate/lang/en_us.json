@@ -950,7 +950,7 @@
   "options.flansmodultimate.distance.blocks": "%s blocks",
   "options.flansmodultimate.distance.tracking_limit": "Server tracking setting: %s blocks. Server view distance and tracking scaling may limit actual visibility.",
   "options.flansmodultimate.distantAircraftRange": "Distant Aircraft Range",
-  "options.flansmodultimate.distantAircraftRange.tooltip": "How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze. With Distant Horizons, this only applies where it cannot draw the pictures itself, as under a shader pack; the server's range also limits it. 0 turns it off.",
+  "options.flansmodultimate.distantAircraftRange.tooltip": "How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze. Only applies while Distant Horizons draws no far terrain; the server's range also limits it. 0 turns it off.",
   "options.flansmodultimate.distantContactMaxCount": "Max Distant Driveables",
   "options.flansmodultimate.distantContactMinPixelSize": "Minimum Distant Driveable Size",
   "options.flansmodultimate.distantContactMinPixelSize.tooltip": "Least size on screen, in pixels, of a distant driveable. One that would be smaller is drawn as a dot of its skin's colour instead of flickering or vanishing. 0 turns it off.",

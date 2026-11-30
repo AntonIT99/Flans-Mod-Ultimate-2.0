@@ -629,7 +629,7 @@
   "options.flansmodultimate.distance.blocks": "%s blocos",
   "options.flansmodultimate.distance.tracking_limit": "Rastreamento do servidor: %s blocos. A distância de visão e a escala de rastreamento podem limitar a visibilidade.",
   "options.flansmodultimate.distantAircraftRange": "Alcance de aeronaves distantes",
-  "options.flansmodultimate.distantAircraftRange.tooltip": "Até que distância, em blocos, as aeronaves em voo ainda são desenhadas além dos chunks carregados, contra o céu e sumindo na névoa. Com o Distant Horizons, só se aplica onde ele não consegue desenhar as imagens por conta própria, como com um pacote de shaders; o alcance do servidor também o limita. 0 desativa.",
+  "options.flansmodultimate.distantAircraftRange.tooltip": "Até que distância, em blocos, as aeronaves em voo ainda são desenhadas além dos chunks carregados, contra o céu e sumindo na névoa. Só se aplica enquanto o Distant Horizons não desenha terreno distante; o alcance do servidor também o limita. 0 desativa.",
   "options.flansmodultimate.distantContactMaxCount": "Máx. de veículos distantes",
   "options.flansmodultimate.distantContactMinPixelSize": "Tamanho mínimo de veículos distantes",
   "options.flansmodultimate.distantContactMinPixelSize.tooltip": "Menor tamanho na tela, em pixels, de um veículo distante. Um menor é desenhado como um ponto da cor de sua skin em vez de cintilar ou sumir. 0 desativa.",
