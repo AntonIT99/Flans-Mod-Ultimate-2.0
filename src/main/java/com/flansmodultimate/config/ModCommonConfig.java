@@ -192,6 +192,9 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> FORCE_DEFENSE_AS_MODERN_ARMOR;
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_SPAWN_RATE;
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_RATE;
+    private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN;
+    private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX;
+    private static final Supplier<Boolean> ADD_CHEST_LOOT;
 
     private static final Supplier<Boolean> GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE;
     private static final Supplier<Boolean> FORCE_ALLOW_ALL_ATTACHMENTS;
@@ -411,6 +414,8 @@ public final class ModCommonConfig
             "When disabled, the kill feed stays empty and deaths use the plain vanilla-style death messages.").define("enableKillMessages", true);
         SHOW_BOT_KILLS_IN_KILL_FEED = builder.comment("Include kills where neither the killer nor the victim is a player in the battle kill feed.",
             "When false, only kills involving a player as killer or victim appear. Requires enableKillMessages.").define("showBotKillsInKillFeed", true);
+        ADD_CHEST_LOOT = builder.comment("Add content-pack items to vanilla structure chest loot (mineshafts, weaponsmiths, desert pyramids, Nether fortresses, End cities, Lost Cities).",
+            "Applies when loot tables load: on world start or /reload.").define("addChestLoot", true);
         SHOW_DISTANCE_IN_KILL_MESSAGE = builder.comment("Include the distance between the killer and the victim in Flan's Mod death messages.").define("showDistanceInKillMessage", true);
         builder.pop();
 
@@ -500,6 +505,10 @@ public final class ModCommonConfig
             .defineInRange("ambientMobArmorSpawnRate", 20, 0, 100);
         AMBIENT_MOB_ARMOR_DROP_RATE = builder.comment("Percentage chance for each armor piece worn by ambient armored mobs to drop on death. 0 disables the drops.")
             .defineInRange("ambientMobArmorDropRate", 100, 0, 100);
+        AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN = builder.comment("Minimum durability left, in percent, on armor dropped by ambient armored mobs. Only affects armor that can break.")
+            .defineInRange("ambientMobArmorDropDurabilityMin", 100, 1, 100);
+        AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX = builder.comment("Maximum durability left, in percent, on armor dropped by ambient armored mobs. Only affects armor that can break.",
+            "Each dropped piece rolls a value between the minimum and the maximum.").defineInRange("ambientMobArmorDropDurabilityMax", 100, 1, 100);
         builder.pop();
 
         builder.push("Gun Settings");
@@ -867,7 +876,7 @@ public final class ModCommonConfig
             VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER.get().floatValue(), DRIVEABLE_COLLISIONS_BREAK_BLOCKS.get(), AUTO_REFILL_VEHICLE_AMMO.get(), GUNS_IN_DESTROYED_PARTS_WORK.get(),
 
             BREAKABLE_ARMOR.get(), DEFAULT_ARMOR_DURABILITY.get(), DEFAULT_ARMOR_ENCHANTABILITY.get(), FORCE_DEFENSE_AS_MODERN_ARMOR.get(), AMBIENT_MOB_ARMOR_SPAWN_RATE.get(),
-            AMBIENT_MOB_ARMOR_DROP_RATE.get(),
+            AMBIENT_MOB_ARMOR_DROP_RATE.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX.get(), ADD_CHEST_LOOT.get(),
 
             GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE.get(), FORCE_ALLOW_ALL_ATTACHMENTS.get(), DISABLE_DUAL_WIELDING.get(), RELOAD_ON_EMPTY_FIRE.get(), GUN_DEV_MODE.get(),
             GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_DISPERSION_MODIFIER.get().floatValue(), GUN_ACCURACY_SPREAD_MODIFIER.get().floatValue(),

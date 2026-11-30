@@ -152,7 +152,7 @@ public final class CommonEventHandler
     @SubscribeEvent
     public static void registerLoot(LootTableLoadEvent event)
     {
-        if (!FLANS_LOOT_TABLES.contains(event.getName()))
+        if (!ModCommonConfig.get().addChestLoot() || !FLANS_LOOT_TABLES.contains(event.getName()))
             return;
 
         LootTable table = event.getTable();

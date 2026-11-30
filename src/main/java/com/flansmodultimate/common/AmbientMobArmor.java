@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.Team;
+import com.flansmodultimate.config.CommonConfigSnapshot;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import com.flansmodultimate.platform.registry.RegistryEntry;
@@ -78,7 +79,10 @@ public final class AmbientMobArmor
     public static void dropArmor(Mob mob, Collection<ItemEntity> drops)
     {
         int slots = mob.getPersistentData().getByte(NBT_ARMOR_SLOTS);
-        int dropRate = ModCommonConfig.get().ambientMobArmorDropRate();
+        CommonConfigSnapshot config = ModCommonConfig.get();
+        int dropRate = config.ambientMobArmorDropRate();
+        int minDurability = Math.min(config.ambientMobArmorDropDurabilityMin(), config.ambientMobArmorDropDurabilityMax());
+        int maxDurability = Math.max(config.ambientMobArmorDropDurabilityMin(), config.ambientMobArmorDropDurabilityMax());
         if (slots == 0 || dropRate <= 0)
             return;
 
@@ -87,10 +91,21 @@ public final class AmbientMobArmor
             ItemStack armor = mob.getItemBySlot(slot);
             if ((slots & 1 << slot.getIndex()) == 0 || armor.isEmpty() || mob.getRandom().nextInt(100) >= dropRate)
                 continue;
-            ItemEntity drop = new ItemEntity(mob.level(), mob.getX(), mob.getY(), mob.getZ(), armor.copy());
+            ItemEntity drop = new ItemEntity(mob.level(), mob.getX(), mob.getY(), mob.getZ(), wear(armor.copy(), minDurability, maxDurability, mob.getRandom()));
             drop.setDefaultPickUpDelay();
             drops.add(drop);
         }
+    }
+
+    /** Leaves a breakable dropped piece with a random share of its durability between the percentages; at least one point always remains. */
+    private static ItemStack wear(ItemStack armor, int minPercent, int maxPercent, RandomSource random)
+    {
+        if (!armor.isDamageableItem() || minPercent >= 100)
+            return armor;
+        int max = armor.getMaxDamage();
+        int remaining = Math.max(1, Math.round(max * (minPercent + random.nextInt(maxPercent - minPercent + 1)) / 100F));
+        armor.setDamageValue(Math.max(armor.getDamageValue(), max - remaining));
+        return armor;
     }
 
     private static EquipmentPool getEquipmentPool()

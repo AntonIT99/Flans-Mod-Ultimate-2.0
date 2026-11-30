@@ -61,6 +61,9 @@ public record CommonConfigSnapshot(
     boolean forceDefenseAsModernArmor,
     int ambientMobArmorSpawnRate,
     int ambientMobArmorDropRate,
+    int ambientMobArmorDropDurabilityMin,
+    int ambientMobArmorDropDurabilityMax,
+    boolean addChestLoot,
 
     boolean gunsAlwaysUsableByPlayersInCreativeMode,
     boolean forceAllowAllAttachments,
@@ -263,6 +266,9 @@ public record CommonConfigSnapshot(
         buf.writeBoolean(s.forceDefenseAsModernArmor);
         buf.writeVarInt(s.ambientMobArmorSpawnRate);
         buf.writeVarInt(s.ambientMobArmorDropRate);
+        buf.writeVarInt(s.ambientMobArmorDropDurabilityMin);
+        buf.writeVarInt(s.ambientMobArmorDropDurabilityMax);
+        buf.writeBoolean(s.addChestLoot);
 
         buf.writeBoolean(s.gunsAlwaysUsableByPlayersInCreativeMode);
         buf.writeBoolean(s.forceAllowAllAttachments);
@@ -474,6 +480,9 @@ public record CommonConfigSnapshot(
             buf.readBoolean(),
             buf.readVarInt(),
             buf.readVarInt(),
+            buf.readVarInt(),
+            buf.readVarInt(),
+            buf.readBoolean(),
 
             buf.readBoolean(),
             buf.readBoolean(),
