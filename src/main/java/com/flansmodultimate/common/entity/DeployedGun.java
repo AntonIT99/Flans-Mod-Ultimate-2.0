@@ -172,6 +172,19 @@ public class DeployedGun extends FlanEntity implements SpawnDataEntity, IFlanEnt
         return entityData.get(DATA_GUN_DIRECTION);
     }
 
+    public BlockPos assemblySupport()
+    {
+        return (blockPos == null ? blockPosition() : blockPos).below();
+    }
+
+    public void moveMount(BlockPos support, net.minecraft.world.level.block.Rotation rotation)
+    {
+        blockPos = support.above();
+        setPos(Vec3.atBottomCenterOf(blockPos));
+        setGunDirection(rotation.rotate(Direction.from2DDataValue(getGunDirection())).get2DDataValue());
+        resetToPlacementFacing();
+    }
+
     private void setGunDirection(int d)
     {
         entityData.set(DATA_GUN_DIRECTION, Direction.from2DDataValue(d).get2DDataValue());

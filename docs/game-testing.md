@@ -79,6 +79,8 @@ not a source set loads when its archive is copied into the run's `run/gametest/f
 one fails with a message naming it. Reach protected physics stages through reflection only while
 diagnosing, and assert the settled outcome in the kept test.
 
+For Aeronautics assembly tests, place equipment on distinct off-center support blocks. Rotate the deck a quarter turn and disassemble at a different dock. Compare entity UUIDs, support positions, facing and consumables after several ticks.
+
 Assert the real behavior over sufficient ticks with a timeout. For example,
 starting a retreat goal is different from reaching a safer position while
 retaining the target. Control random inputs and starting geometry where the

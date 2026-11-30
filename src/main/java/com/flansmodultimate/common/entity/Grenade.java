@@ -721,11 +721,51 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         }
     }
 
+    @Nullable
+    public BlockPos supplyBagSupport()
+    {
+        if (configType == null || !configType.isDeployableBag())
+            return null;
+        if (stuck && stuckPos != null)
+            return stuckPos;
+        // Thrown bags resting on ordinary terrain can still have a small downward gravity step.
+        BlockPos below = BlockPos.containing(position().subtract(0, 0.05D, 0));
+        return getDeltaMovement().lengthSqr() < 0.01D && !level().isEmptyBlock(below) ? below : null;
+    }
+
+    public Vec3 supplyBagLocalPosition()
+    {
+        return deckAttachment == null ? position() : deckAttachment.position();
+    }
+
+    public void moveSupplyBag(BlockPos support, Vec3 point, float yawOffset)
+    {
+        axes.setAngles(axes.getYaw() + yawOffset, axes.getPitch(), axes.getRoll());
+        EmplacementFrame destination = EmplacementFrame.at(level(), support);
+        if (destination.deckId() != null)
+        {
+            setStationaryPlacement(false);
+            setDeckAttachment(destination, support, point);
+        }
+        else
+        {
+            entityData.set(DATA_DECK_ATTACHMENT, new CompoundTag());
+            stuckPos = support;
+            setStationaryPlacement(true);
+            setPos(point);
+        }
+    }
+
     void attachToDeck(EmplacementFrame frame, BlockPos support, Vec3 localPoint)
+    {
+        setDeckAttachment(frame, support, localPoint);
+        setPos(frame.worldPosition(localPoint));
+    }
+
+    private void setDeckAttachment(EmplacementFrame frame, BlockPos support, Vec3 localPoint)
     {
         var attachment = new DeckAttachment(frame.deckId(), support, localPoint, new Vec3(axes.getYaw(), axes.getPitch(), axes.getRoll()));
         entityData.set(DATA_DECK_ATTACHMENT, (CompoundTag) DeckAttachment.CODEC.encodeStart(NbtOps.INSTANCE, attachment).getOrThrow());
-        setPos(frame.worldPosition(localPoint));
     }
 
     private void alignToFace(Direction face)

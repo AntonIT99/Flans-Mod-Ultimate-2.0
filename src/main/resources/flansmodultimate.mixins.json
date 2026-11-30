@@ -17,6 +17,7 @@
     "ProjectileUtilAAGunHullMixin",
     "ServerGamePacketListenerDriveableMixin",
     "ServerPlayerMixin",
+    "SubLevelAssemblyHelperMixin",
     "SyncRegistriesMixin"
   ],
   "client": [
