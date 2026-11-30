@@ -33,6 +33,10 @@ public class PlaneType extends DriveableType
     protected boolean helipadLandable;
     /** Labjac {@code parasitePlane}: a fighter that hangs from a mothership's hardpoint. */
     protected boolean parasitePlane;
+    /** Labjac {@code projectileMass}: kilograms per cannon round, whose recoil slows the aircraft; 0 for none. */
+    protected float projectileMass;
+    /** Labjac {@code muzzleVelocity}: metres per second of the aircraft's cannon rounds, for their recoil. */
+    protected float gunMuzzleVelocity = 1000F;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
     protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
 
@@ -255,6 +259,11 @@ public class PlaneType extends DriveableType
 
         hasGear = readValue("HasGear", hasGear, file);
         hasGear = readValue("HasLandingGear", hasGear, file);
+        // Labjac needsGear false: primitive gear that is always out, so neither retracts nor drags differently.
+        if (file.hasConfigLine("needsGear") && !readValue("needsGear", true, file))
+            hasGear = false;
+        projectileMass = Math.max(0F, readValue("projectileMass", projectileMass, file));
+        gunMuzzleVelocity = Math.max(0F, readValue("muzzleVelocity", gunMuzzleVelocity, file));
         hasDoor = readValue("HasDoor", hasDoor, file);
         hasAirBrake = readValue("HasAirBrake", mode != EnumPlaneMode.HELI, file);
         hasAirBrake = readValue("AirBrake", hasAirBrake, file);

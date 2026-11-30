@@ -255,7 +255,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
         for (Entity entity : ModUtils.queryEntitiesInRange(level, this, ModCommonConfig.lockOnRange(), null))
         {
-            if (canLockOnEntity(entity) && isUsableLockOnTarget(entity))
+            if (canLockOnEntity(entity) && isUsableLockOnTarget(entity) && (!configType.isEarlyInfrared() || InfraredSeeker.seesExhaust(motionDir, entity.getDeltaMovement())))
             {
                 Vec3 relDir = entity.position().subtract(position()).normalize();
                 double cos = motionDir.dot(relDir);

@@ -368,6 +368,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean radar;
     /** Labjac {@code hasMagicArtilleryMode}: the crew can switch to a camera that follows the shells, missiles and bombs they fire. */
     protected boolean magicArtilleryMode;
+    /** Labjac {@code primaryRecoilStrength}: degrees the hull rocks back when the main gun fires; 0 for none. */
+    protected float primaryRecoilStrength;
+    /** Labjac {@code artilleryCalculator}, {@code walterCalculator} or {@code walterMortar}: the driver sees the gun's elevation and range. */
+    protected boolean artilleryCalculator;
+    /** Labjac {@code loudCannon} (1) and {@code earRape} (2): how many times over the driver's guns are heard further. */
+    protected int loudCannonLevel;
     /** Labjac {@code weightLimit}: the heaviest aircraft, in kilograms, that can land on this machine's aircraft spots. */
     protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
     /** Labjac {@code troopCapacity}: soldiers the troop hold carries, each in a hidden hold seat after the authored seats. */
@@ -955,6 +961,13 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         radar = readValue("hasRadar", radar, file);
         radar = readValue("hasPlaneRadar", radar, file);
         magicArtilleryMode = readValue("hasMagicArtilleryMode", magicArtilleryMode, file);
+        float recoilStrength = readValue("primaryRecoilStrength", primaryRecoilStrength, file);
+        primaryRecoilStrength = Float.isFinite(recoilStrength) ? Math.max(0F, Math.min(45F, recoilStrength)) : 0F;
+        artilleryCalculator = readValue("artilleryCalculator", false, file) || readValue("walterCalculator", false, file) || readValue("walterMortar", false, file);
+        if (readValue("earRape", false, file))
+            loudCannonLevel = 2;
+        else if (readValue("loudCannon", false, file))
+            loudCannonLevel = 1;
         weightLimit = Math.max(0, readValue("weightLimit", weightLimit, file));
         evilGolem = readValue("evilGolem", evilGolem, file);
         evilRange = Math.max(1, readValue("evilRange", evilRange, file));

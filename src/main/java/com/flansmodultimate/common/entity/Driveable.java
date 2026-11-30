@@ -12,6 +12,7 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.damage.*;
+import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
@@ -196,6 +197,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected static final EntityDataAccessor<Integer> DATA_WRECK_LOAD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     /** Soldiers aboard the troop hold, for the driver's HUD. */
     protected static final EntityDataAccessor<Integer> DATA_TROOPS_ABOARD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** Main gun shells fired so far, counted so clients see each shot and rock the hull. */
+    protected static final EntityDataAccessor<Integer> DATA_SHELL_SHOTS = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** How far the driver's gun throws a shell at its elevation, in blocks, or NaN; for an artillery calculator. */
+    protected static final EntityDataAccessor<Float> DATA_ARTILLERY_RANGE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
+    /** Ticks between two estimates of an artillery calculator's range. */
+    private static final int ARTILLERY_RANGE_INTERVAL = 5;
 
     private static final int INPUT_TIMEOUT_TICKS = 12;
     private static final int CHILD_REPAIR_INTERVAL = 20;
@@ -230,6 +237,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     private final TroopHold troopHold = new TroopHold();
     /** The target of an evil machine's crew. Server side and transient. */
     private final EvilCrew.Command evilCommand = new EvilCrew.Command();
+    /** The shell count last seen on this client, and the tick of the latest shot, for the hull's rock. Client side. */
+    private int seenShellShots;
+    private int lastShellShotTick = Integer.MIN_VALUE;
     protected String shortname = StringUtils.EMPTY;
 
     @Getter
@@ -1232,6 +1242,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         data.define(DATA_WRECK_AGE, -1);
         data.define(DATA_WRECK_LOAD, WreckLoad.UNKNOWN.pack());
         data.define(DATA_TROOPS_ABOARD, 0);
+        data.define(DATA_SHELL_SHOTS, 0);
+        data.define(DATA_ARTILLERY_RANGE, Float.NaN);
     }
 
     @Override
@@ -1594,6 +1606,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
         if (level().isClientSide)
         {
+            noteShellShots();
             tickEngineSounds();
             if (prediction != null && tickPredictedMovement(prediction))
                 tickPredictedClientDriveable();
@@ -1659,6 +1672,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (configType.isEvilGolem())
             evilCommand.tick(this);
         tickWeapons();
+        tickArtilleryRange();
         tickTroopHold();
         updateCurrentAmmoNames();
         tickWeaponAnimations();
@@ -1681,6 +1695,60 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      * messages or effects on other entities, must be limited to the server.
      */
     protected abstract void tickDriveable();
+
+    /** Called on the server each time the driver's main gun fires a shell. */
+    protected void onShellFired()
+    {
+        // Only aircraft feel their cannon's recoil in their speed; a hull's rock is drawn by its clients.
+    }
+
+    private void noteShellShots()
+    {
+        int shots = entityData.get(DATA_SHELL_SHOTS);
+        if (shots != seenShellShots)
+        {
+            if (shots > seenShellShots && tickCount > 1)
+                lastShellShotTick = tickCount;
+            seenShellShots = shots;
+        }
+    }
+
+    /**
+     * @return how far the hull tips away from its main gun after a shot, in degrees, as Labjac {@code primaryRecoilStrength}
+     *         rocks it; 0 for a ship, a diving boat or a vehicle without it. Client side.
+     */
+    public float getHullRecoilDegrees(float partialTick)
+    {
+        if (configType == null || configType.getPrimaryRecoilStrength() <= 0F || configType.isShip() || lastShellShotTick == Integer.MIN_VALUE)
+            return 0F;
+        return VehicleRecoil.hullRockDegrees(configType.getPrimaryRecoilStrength(), tickCount - lastShellShotTick + partialTick);
+    }
+
+    /** The range an artillery calculator shows the driver for the gun's elevation, worked out on the server, which knows the shell. */
+    private void tickArtilleryRange()
+    {
+        if (!configType.isArtilleryCalculator() || tickCount % ARTILLERY_RANGE_INTERVAL != 0)
+            return;
+        float range = Float.NaN;
+        if (getControllingEntity() != null)
+        {
+            boolean secondary = configType.weaponType(true) == EnumWeaponType.SHELL && configType.weaponType(false) != EnumWeaponType.SHELL;
+            WeaponBallistics ballistics = getDriverWeaponBallistics(secondary);
+            Vec3 direction = getDriverWeaponDirection(secondary);
+            if (ballistics != null && direction != null && direction.lengthSqr() > 1.0E-6D)
+            {
+                float elevation = (float) Math.toDegrees(Math.asin(Mth.clamp(direction.normalize().y, -1D, 1D)));
+                range = (float) FireControlSolution.groundRange(elevation, ballistics);
+            }
+        }
+        entityData.set(DATA_ARTILLERY_RANGE, range);
+    }
+
+    /** @return how far the driver's gun throws its shell at its present elevation, in blocks, or NaN when unknown */
+    public float getArtilleryRange()
+    {
+        return entityData.get(DATA_ARTILLERY_RANGE);
+    }
 
     private void tickTroopHold()
     {
@@ -2899,7 +2967,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             if (shake != null)
                 PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
             if (weapon == EnumWeaponType.SHELL)
+            {
                 beginRecoil();
+                entityData.set(DATA_SHELL_SHOTS, entityData.get(DATA_SHELL_SHOTS) + 1);
+                onShellFired();
+            }
             if (type.isIt1() && weapon == EnumWeaponType.MISSILE)
                 beginIT1Reload();
         }
@@ -3503,7 +3575,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             }
         }
         if (StringUtils.isNotBlank(sound))
+        {
             PacketPlaySound.sendSoundPacket(this, soundRange, sound, true);
+            // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
+            for (int copy = 1; copy <= 2 * type.getLoudCannonLevel(); copy++)
+                PacketPlaySound.sendSoundPacket(this, soundRange + 5D * copy, sound, false);
+        }
         if (fired.isEmpty())
             return;
         // The same shot event drives both authored particles and the flash at each fired barrel.
@@ -4167,6 +4244,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         Vec3 origin = getSeatWorldPosition(0);
         Vec3 look = getDriverAimDirection();
         double minimumDot = Math.cos(Math.toRadians(Mth.clamp(configType.getCanLockOnAngle(), 0, 180)));
+        boolean earlyInfrared = loadsEarlyInfraredMissile();
         Entity best = null;
         double bestScore = -Double.MAX_VALUE;
         for (Entity candidate : level().getEntities(this, getBoundingBox().inflate(range), entity -> entity.isAlive() && !isPartOfThis(entity) && matchesLockOnCategory(entity)))
@@ -4178,7 +4256,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             if (distanceSquared < 1.0E-6D || distanceSquared > range * range)
                 continue;
             double dot = look.dot(toTarget.normalize());
-            if (dot < minimumDot)
+            if (dot < minimumDot || earlyInfrared && !InfraredSeeker.seesExhaust(look, candidate.getDeltaMovement()))
                 continue;
             double score = dot * 4D - Math.sqrt(distanceSquared) / range;
             if (score > bestScore)
@@ -4202,6 +4280,18 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 PacketPlaySound.sendSoundPacket(target, Math.max(1, target.getConfigType().getLockedOnSoundRange()), target.getConfigType().getLockingOnSound(), false);
             lockOnSoundDelay = Math.max(1, configType.getLockOnSoundTime());
         }
+    }
+
+    /** Whether either bank has an early heat seeker loaded, which only locks on from behind, as in the Labjac fork. */
+    private boolean loadsEarlyInfraredMissile()
+    {
+        for (boolean secondary : new boolean[]{false, true})
+        {
+            AmmoSelection selection = selectDriverWeaponAmmo(secondary);
+            if (selection != null && selection.stack().getItem() instanceof ShootableItem item && item.getConfigType() instanceof BulletType bullet && bullet.isEarlyInfrared())
+                return true;
+        }
+        return false;
     }
 
     protected boolean hasLockOnCapability()

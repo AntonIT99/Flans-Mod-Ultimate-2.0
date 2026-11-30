@@ -5,6 +5,8 @@ import com.flansmodultimate.client.gui.OpticsHudEditorScreen;
 import com.flansmodultimate.common.driveables.optics.OpticsHud;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.Vehicle;
+import com.flansmodultimate.common.driveables.optics.FcsReadout;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -62,6 +64,32 @@ public final class VehicleOpticsHud
             Minecraft.getInstance().setScreen(new OpticsHudEditorScreen(seat));
     }
 
+    /** The lased range, and the fire control's label, where the Labjac fork drew them in the sight. */
+    private static void drawFireControlReadout(GuiGraphics graphics, Seat seat, int sight, int width, int height)
+    {
+        if (FireControlClient.fireControlSeat() != seat || !(seat.getDriveable() instanceof Vehicle vehicle) || vehicle.getVehicleType() == null)
+            return;
+        FcsReadout readout = vehicle.getVehicleType().getFcsReadout();
+        float screen = FcsReadout.screenScale(width, height);
+        double range = FireControlClient.range();
+        int[] rangePos = readout.rangePos(sight);
+        drawCentred(graphics, range < 0D ? "----" : String.format(Locale.ROOT, "%.0f", range), width / 2F + rangePos[0] * screen, height / 2F + rangePos[1] * screen,
+            readout.rangeScale(sight) * screen, readout.color(sight));
+        int[] labelPos = readout.labelPos(sight);
+        if (!readout.label().isBlank())
+            drawCentred(graphics, readout.label(), width / 2F + labelPos[0] * screen, height / 2F + labelPos[1] * screen, readout.labelScale(sight) * screen, readout.color(sight));
+    }
+
+    private static void drawCentred(GuiGraphics graphics, String text, float x, float y, float scale, int color)
+    {
+        Minecraft mc = Minecraft.getInstance();
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0F);
+        graphics.pose().scale(scale, scale, 1F);
+        graphics.drawString(mc.font, text, -mc.font.width(text) / 2, 0, color | 0xFF000000, false);
+        graphics.pose().popPose();
+    }
+
     public static boolean render(GuiGraphics graphics, float partialTick, int width, int height)
     {
         Seat seat = VehicleOpticsClient.activeSeat();
@@ -77,6 +105,7 @@ public final class VehicleOpticsHud
         Minecraft mc = Minecraft.getInstance();
         String channel = (seat.isThermalScoped() ? "FLIR" : "TV") + String.format(Locale.ROOT, "  %.1fx", seat.getScopeZoom());
         graphics.drawString(mc.font, channel, width - mc.font.width(channel) - 8, 8, 0xFFFFFF);
+        drawFireControlReadout(graphics, seat, sight, width, height);
         OpticsHud hud = seat.getOpticsHud();
         if (hud == null || !hud.isEnabled())
             return true;

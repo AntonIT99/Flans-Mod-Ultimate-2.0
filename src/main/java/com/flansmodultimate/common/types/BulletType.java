@@ -254,6 +254,9 @@ public class BulletType extends ShootableType
     /** Labjac anti-radiation seeker: it locks on to a driveable whose radar is emitting and follows it past its seeker cone. */
     @Getter
     protected boolean antiRadiation;
+    /** Labjac {@code earlyInfrared}: an early heat seeker that locks on only to a target flying away from it. */
+    @Getter
+    protected boolean earlyInfrared;
     /** Labjac {@code BypassPassiveAPS} (or {@code PassiveAPSECCM}): soft-kill protection systems cannot throw the missile off. */
     @Getter
     protected boolean bypassPassiveAPS;
@@ -569,6 +572,7 @@ public class BulletType extends ShootableType
         aswMinRange = nonNegative(readValue("ASWminRange", aswMinRange, file), 5F);
         seekerRange = nonNegative(readValue("seekerRange", seekerRange, file), 250F);
         antiRadiation = readValue("antiRadiation", antiRadiation, file);
+        earlyInfrared = readValue("earlyInfrared", earlyInfrared, file);
         bypassPassiveAPS = readValue("BypassPassiveAPS", bypassPassiveAPS, file);
         bypassPassiveAPS = readValue("PassiveAPSECCM", bypassPassiveAPS, file);
         tvGuided = readValue("TVguided", tvGuided, file);

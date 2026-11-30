@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
+import com.flansmodultimate.common.driveables.optics.FcsReadout;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.driveables.physics.LegacyPhysicsHints;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -86,6 +87,8 @@ public class VehicleType extends DriveableType
     protected float fireControlMaxCorrection = 20F;
     /** Share of the computed correction applied, as the fork's {@code FCSDropScale}. */
     protected float fireControlDropScale = 1F;
+    /** Where the fire control's range and label are drawn in the gunner's sight. */
+    protected FcsReadout fcsReadout = new FcsReadout();
     /** Whether the driver can dive and surface the vehicle in water, as the Labjac fork's submarines; {@code MaxDepth} is then its crush depth. */
     protected boolean canDive;
     /** Authored dive and surface speeds; the hull moves by half of them per tick at full depth rate. */
@@ -128,6 +131,7 @@ public class VehicleType extends DriveableType
     private void readFireControl(TypeFile file)
     {
         String mode = readValue("FCSMode", "Off", file);
+        fcsReadout = FcsReadout.read(key -> readValuesInLines(key, file).orElse(List.of()), warning -> logError(warning, file));
         fireControlAdjustsBarrel = "AdjustingBarrel".equalsIgnoreCase(mode) || "Barrel".equalsIgnoreCase(mode) || "AutoBarrel".equalsIgnoreCase(mode);
         float maxRange = readValue("FCSMaxRange", fireControlMaxRange, file);
         if (Float.isFinite(maxRange) && maxRange > 0F)

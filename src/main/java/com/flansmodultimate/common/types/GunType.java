@@ -457,6 +457,16 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     protected String actionSound;
     @Getter
     protected String actionEndSound;
+    /** Labjac {@code muzzleParticleHave}: a puff of {@code muzzleParticle} in front of the shooter with every primary shot. */
+    @Getter
+    protected boolean muzzleParticleHave;
+    @Getter
+    protected String muzzleParticle = "smallSmoke";
+    @Getter
+    protected int muzzleParticleCount = 7;
+    /** Blocks ahead of the shooter's eyes the puff appears at. */
+    @Getter
+    protected float muzzleOffset = 5F;
     /**
      * The sound to play upon shooting on last round
      */
@@ -1059,6 +1069,11 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         bulletInsert = readSound("BulletInsertSound", bulletInsert, file);
         actionSound = readSound("ActionSound", actionSound, file);
         actionEndSound = readSound("ActionEndSound", actionEndSound, file);
+        muzzleParticleHave = readValue("muzzleParticleHave", muzzleParticleHave, file);
+        muzzleParticle = readValue("muzzleParticle", muzzleParticle, file).trim();
+        muzzleParticleCount = Math.max(0, Math.min(64, readValue("muzzleParticleCount", muzzleParticleCount, file)));
+        float offset = readValue("muzzleOffset", muzzleOffset, file);
+        muzzleOffset = Float.isFinite(offset) ? Math.max(0F, Math.min(16F, offset)) : 5F;
         lastShootSound = readSound("LastShootSound", lastShootSound, file);
         suppressedShootSound = readSound("SuppressedShootSound", suppressedShootSound, file);
         lastShootSoundSuppressed = readSound("LastSuppressedShootSound", lastShootSoundSuppressed, file);

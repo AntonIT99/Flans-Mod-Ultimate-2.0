@@ -63,6 +63,38 @@ public final class FireControlSolution
     }
 
     /**
+     * How far a round launched at an elevation flies before it comes back down to the height it left the muzzle at, as an
+     * artillery calculator estimates the range for the gun's elevation.
+     *
+     * @param elevation
+     *            launch elevation in degrees above the horizon
+     * @return the horizontal distance in blocks, or NaN when the round has no speed or does not come back down within a minute
+     */
+    public static double groundRange(float elevation, WeaponBallistics ballistics)
+    {
+        if (ballistics == null || ballistics.dropped() || !(ballistics.speed() > 0D) || !Float.isFinite(elevation))
+            return Double.NaN;
+        double radians = Math.toRadians(elevation);
+        double vx = ballistics.speed() * Math.cos(radians);
+        double vy = ballistics.speed() * Math.sin(radians);
+        double x = 0D;
+        double y = 0D;
+        for (int tick = 0; tick < MAX_TICKS; tick++)
+        {
+            double nextX = x + vx;
+            double nextY = y + vy;
+            if (tick > 0 && nextY < 0D && vy < 0D)
+                return x + vx * (y / (y - nextY));
+            x = nextX;
+            y = nextY;
+            double retention = ballistics.drag() * BallisticDrag.retention(ballistics.quadraticDrag(), Math.sqrt(vx * vx + vy * vy));
+            vx *= retention;
+            vy = vy * retention - ballistics.gravity();
+        }
+        return Double.NaN;
+    }
+
+    /**
      * @return the height, relative to the muzzle, at which a round launched at an elevation crosses a horizontal distance,
      *         or NaN when it never gets that far
      */

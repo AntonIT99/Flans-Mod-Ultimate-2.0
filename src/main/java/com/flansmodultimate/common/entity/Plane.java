@@ -635,6 +635,21 @@ public class Plane extends Driveable implements PlaneVisual
             : type.getTakeoffSpeed();
     }
 
+    /** A cannon round's recoil takes a little of the aircraft's speed, as Labjac {@code projectileMass} sets it. */
+    @Override
+    protected void onShellFired()
+    {
+        PlaneType type = getPlaneType();
+        if (type == null || type.getProjectileMass() <= 0F)
+            return;
+        double loss = VehiclePhysicsUnits.metresPerSecondToBlocksPerTick(
+            VehicleRecoil.gunRecoilSpeedLoss(type.getProjectileMass(), type.getGunMuzzleVelocity(), type.getResolvedPhysics().massKg() > 0F ? type.getResolvedPhysics().massKg() : type.getMass()), 1D);
+        Vec3 velocity = getDeltaMovement();
+        double speed = velocity.length();
+        if (speed > 1.0E-6D)
+            setDeltaMovement(velocity.scale(Math.max(0D, speed - loss) / speed));
+    }
+
     /** @return the carrier spot this aircraft is parked on, or null while it is not parked */
     @Nullable
     public Seat getParkingSpot()

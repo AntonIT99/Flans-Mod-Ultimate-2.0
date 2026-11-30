@@ -53,6 +53,8 @@ public final class ClientHudOverlays
     private static final int ARMOR_HALF_U = 25;
     private static final int ARMOR_FULL_U = 34;
     private static final int ARMOR_V = 9;
+    /** Milliradians in a degree, the unit gunners read an artillery calculator in. */
+    private static final float MILS_PER_DEGREE = 1000F * Mth.PI / 180F;
     private static final int ARMOR_ICON_SIZE = 9;
     private static final float ABSORPTION_ICON_RED = 0.25F;
     private static final float ABSORPTION_ICON_GREEN = 0.95F;
@@ -130,6 +132,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("hover_hold", HOVER_HOLD);
         registrar.aboveHotbar("mecha_morale", MECHA_MORALE);
         registrar.aboveHotbar("troops", TROOPS);
+        registrar.aboveHotbar("artillery_calculator", ARTILLERY_CALCULATOR);
         registrar.aboveCameraOverlays("fighter_hud", FighterHud.LAYER);
         registrar.aboveHotbar("teams_rank_up", (g, partialTick, sw, sh) -> TeamsRankUpPopup.render(g, sw));
         registrar.aboveHotbar("debug_armor", (g, partialTick, sw, sh) -> DriveableArmorDebugHud.render(g, sw, sh));
@@ -204,6 +207,28 @@ public final class ClientHudOverlays
     };
 
     /** Soldiers aboard a troop transport's hold, out of its capacity, for its driver. */
+    /**
+     * Labjac artillery calculators: the gun's elevation and traverse, in degrees and mils, and how far it throws its shell at
+     * that elevation, as the server works it out for the shell loaded.
+     */
+    public static final HudOverlayPlatform.HudLayer ARTILLERY_CALCULATOR = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || seat.getDriveable() == null
+            || seat.getDriveable().getConfigType() == null || !seat.getDriveable().getConfigType().isArtilleryCalculator())
+            return;
+        float elevation = -seat.getAimPitch();
+        float traverse = seat.getAimYaw();
+        Component aim = Component.translatable("gui.flansmodultimate.artillery.aim", String.format(Locale.ROOT, "%.1f", elevation), Math.round(elevation * MILS_PER_DEGREE),
+            String.format(Locale.ROOT, "%.1f", traverse), Math.round(traverse * MILS_PER_DEGREE));
+        float range = seat.getDriveable().getArtilleryRange();
+        Component estimate = Float.isFinite(range) && range > 0F ? Component.translatable("gui.flansmodultimate.artillery.range", Math.round(range))
+            : Component.translatable("gui.flansmodultimate.artillery.no_range");
+        g.drawString(mc.font, aim, sw / 2 + 96, sh - 92, 0xFFFFFF);
+        g.drawString(mc.font, estimate, sw / 2 + 96, sh - 81, 0xFFFFFF);
+    };
+
     public static final HudOverlayPlatform.HudLayer TROOPS = (g, partialTick, sw, sh) ->
     {
         Minecraft mc = Minecraft.getInstance();
