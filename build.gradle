@@ -395,6 +395,8 @@ dependencies {
     // Modrinth file ID selects the NeoForge build of Sable 2.0.6 for Minecraft 1.21.1.
     def sableDependency = 'maven.modrinth:sable:fg9dTRz9'
     sablecompatCompileOnly sableDependency
+    // The mixin target check reads Sable's bytecode even when the dev run omits the mod.
+    testRuntimeOnly sableDependency
     def sableCompanion = 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
     sablecompatCompileOnly sableCompanion
     testImplementation sableCompanion

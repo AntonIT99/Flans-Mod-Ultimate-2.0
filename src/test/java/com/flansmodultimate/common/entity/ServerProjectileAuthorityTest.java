@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.common.entity.geometry.AAGunBarrelGeometry;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.guns.FiredShot;
 import com.flansmodultimate.common.types.AAGunType;
 import com.flansmodultimate.common.types.BulletType;
@@ -29,6 +30,7 @@ class ServerProjectileAuthorityTest
         AAGunType type = mock(AAGunType.class);
         when(gun.getConfigType()).thenReturn(type);
         when(gun.position()).thenReturn(Vec3.ZERO);
+        when(gun.mountFrame()).thenReturn(EmplacementFrame.TERRAIN);
         when(type.getNumBarrels()).thenReturn(1);
         when(type.getBarrelX()).thenReturn(new float[]{16});
         when(type.getBarrelY()).thenReturn(new float[]{24});
