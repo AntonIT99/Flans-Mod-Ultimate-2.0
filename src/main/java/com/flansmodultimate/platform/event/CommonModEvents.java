@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
 import com.flansmodultimate.common.entity.bot.FlanBot;
+import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.recipe.GunpowderRecipeCondition;
 import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
@@ -45,6 +46,7 @@ public final class CommonModEvents
     public static void registerAttributes(EntityAttributeCreationEvent event)
     {
         event.put(FlansModEntities.botEntity.get(), FlanBot.createAttributes().build());
+        event.put(FlansModEntities.evilCrewEntity.get(), EvilCrew.createAttributes().build());
     }
 
     @SubscribeEvent

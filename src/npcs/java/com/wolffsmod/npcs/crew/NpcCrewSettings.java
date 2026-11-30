@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
@@ -104,6 +105,18 @@ public final class NpcCrewSettings
         return seats.getOrDefault(seat, source(post));
     }
 
+    /**
+     * @param holdDefault
+     *            who crews a hold seat for which nothing is chosen, as {@link CrewHold#defaultSource} gives it
+     * @return the seat's own source, else its post's, else for a seat of the troop hold the given default
+     */
+    public CrewSource source(int seat, CrewPost post, CrewSource holdDefault)
+    {
+        if (post == CrewPost.HOLD && !seats.containsKey(seat) && !sources.containsKey(post))
+            return holdDefault;
+        return source(seat, post);
+    }
+
     public void setSource(int seat, CrewSource source)
     {
         if (seat >= 0)
@@ -135,10 +148,13 @@ public final class NpcCrewSettings
             hiddenSeats.add(seat);
     }
 
-    /** @return whether the crew member in a seat gets out to fight: as its own seat says, or else whether it is a passenger seat and passengers do */
+    /**
+     * @return whether the crew member in a seat gets out to fight: as its own seat says, or else whether it is a passenger or
+     *         hold seat and passengers do
+     */
     public boolean disembarks(int seat, CrewPost post)
     {
-        return seatDisembarks(seat).orElse(post == CrewPost.PASSENGER && passengersDisembark);
+        return seatDisembarks(seat).orElse(post.carried() && passengersDisembark);
     }
 
     /** @return the seat's own choice whether its crew member gets out to fight; empty when the seat follows its post */
@@ -165,6 +181,18 @@ public final class NpcCrewSettings
     public boolean namesAnyone()
     {
         return sources.values().stream().anyMatch(CrewSource::names) || seats.values().stream().anyMatch(CrewSource::names);
+    }
+
+    /**
+     * @param holdSeats
+     *            the seats of the vehicle's troop hold
+     * @param holdDefault
+     *            who crews a hold seat for which nothing is chosen
+     * @return whether any post names someone to crew with, counting the default of a hold seat left unchosen
+     */
+    public boolean namesAnyone(Collection<Integer> holdSeats, CrewSource holdDefault)
+    {
+        return namesAnyone() || holdDefault.names() && !sources.containsKey(CrewPost.HOLD) && holdSeats.stream().anyMatch(seat -> !seats.containsKey(seat));
     }
 
     /** @return how many settings differ from those of a new NPC */

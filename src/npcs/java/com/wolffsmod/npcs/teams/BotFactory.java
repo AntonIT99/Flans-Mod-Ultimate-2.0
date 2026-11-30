@@ -1,8 +1,10 @@
 package com.wolffsmod.npcs.teams;
 
+import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.teams.*;
 import com.wolffsmod.npcs.NpcsMod;
@@ -134,6 +136,9 @@ public final class BotFactory
     private static Optional<EntityNPCInterface> soldier(ServerLevel level, Order order, String className, Vec3 position, RandomGenerator random, Consumer<EntityNPCInterface> enlist)
     {
         IPlayerClass asked = order.team().getClasses().stream().filter(candidate -> candidate.getShortName().equals(className)).findFirst().map(IPlayerClass.class::cast).orElse(null);
+        // The soldiers a troop transport carries are of its bot type, which belongs to no team.
+        if (asked == null && order.slot().getSource() == BotSlot.Source.CARGO)
+            asked = FlansModApi.getBotType(className).orElse(null);
         // An era window swaps a blocked class for one the team may play; with none left, the bot does not come.
         IPlayerClass playerClass = BattleEras.allowedClass(BattleEras.contextFor(level, order), order.team(), asked);
         if (playerClass == null)
@@ -147,7 +152,7 @@ public final class BotFactory
             NpcDisplayNames.literalTitle(plain.display, "");
             npc = plain;
         }
-        FlanSoldierSelection selection = new FlanSoldierSelection(order.team(), playerClass);
+        FlanSoldierSelection selection = new FlanSoldierSelection(playerClass instanceof IBotType ? null : order.team(), playerClass);
         // A clone may keep the weapons and armour its maker gave it instead of the class's loadout.
         if (!added || !order.force().isKeepCloneEquipment())
             FlanSoldierLoadout.apply(npc, selection);

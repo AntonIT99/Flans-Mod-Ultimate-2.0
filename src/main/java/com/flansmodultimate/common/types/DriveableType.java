@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.api.driveables.IDriveableType;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.parts.PartArmor;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
@@ -369,6 +370,22 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean magicArtilleryMode;
     /** Labjac {@code weightLimit}: the heaviest aircraft, in kilograms, that can land on this machine's aircraft spots. */
     protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
+    /** Labjac {@code troopCapacity}: soldiers the troop hold carries, each in a hidden hold seat after the authored seats. */
+    protected int troopCapacity;
+    /** Labjac {@code troopType}: short name of the bot type the hold comes full of; blank for an empty hold. */
+    protected String troopType = StringUtils.EMPTY;
+    /** Labjac {@code DeploymentPoint}: where troops get in and out, in blocks in the model frame. */
+    protected Vector3f deploymentPoint = new Vector3f();
+    protected String deployTroopSound = StringUtils.EMPTY;
+    protected String remountTroopSound = StringUtils.EMPTY;
+    /** Index of the first troop hold seat, or the seat count when there is no hold. */
+    protected int firstTroopHoldSeat;
+    /** Labjac {@code evilGolem}: a crewless AI machine that fights everyone but its own kind. */
+    protected boolean evilGolem;
+    /** Labjac {@code evilRange}: how far, in blocks, an evil machine looks for targets. */
+    protected int evilRange = TroopHold.DEFAULT_EVIL_RANGE;
+    /** Labjac {@code evilGravity}: extra degrees of elevation an evil machine allows for drop at 230 blocks. */
+    protected int evilGravity;
 
     protected String lockedOnSound = StringUtils.EMPTY;
     protected int soundTime;
@@ -486,6 +503,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         super.read(file);
         engine = readValue("Engine", engine, file).trim();
         readSeats(file);
+        readTroopHold(file);
         optics = VehicleOpticsReader.read(file, seats, warning -> logError(warning, file), issue -> logRecoverable(issue, file));
         readWheels(file);
         readPartsAndRecipes(file);
@@ -938,6 +956,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         radar = readValue("hasPlaneRadar", radar, file);
         magicArtilleryMode = readValue("hasMagicArtilleryMode", magicArtilleryMode, file);
         weightLimit = Math.max(0, readValue("weightLimit", weightLimit, file));
+        evilGolem = readValue("evilGolem", evilGolem, file);
+        evilRange = Math.max(1, readValue("evilRange", evilRange, file));
+        evilGravity = readValue("evilGravity", evilGravity, file);
         float explosionPush = readValue("explosionPush", -1F, file);
         if (Float.isFinite(explosionPush) && explosionPush >= 0F)
             explosionPushFactor = Math.min(8F, explosionPush / LABJAC_DEFAULT_EXPLOSION_PUSH);
@@ -1377,6 +1398,58 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public SeatInfo getSeat(int id)
     {
         return id >= 0 && id < seats.size() ? seats.get(id) : null;
+    }
+
+    /**
+     * Appends the troop hold: one hidden, shielded seat per soldier of {@code troopCapacity} at the {@code DeploymentPoint},
+     * after every authored seat, so the authored seat numbers keep their meaning.
+     */
+    private void readTroopHold(TypeFile file)
+    {
+        troopCapacity = Math.max(0, Math.min(TroopHold.MAX_CAPACITY, readValue("troopCapacity", troopCapacity, file)));
+        troopType = readValue("troopType", troopType, file).trim();
+        readValuesInLines("DeploymentPoint", file).flatMap(lines -> lines.stream().filter(values -> values != null && values.length >= 3).findFirst()).ifPresent(values ->
+        {
+            try
+            {
+                deploymentPoint = modelVector(values, 0);
+            }
+            catch (RuntimeException ex)
+            {
+                logError("DeploymentPoint requires: x y z", file, ex);
+            }
+        });
+        deployTroopSound = readSound("deployTroopSound", deployTroopSound, file);
+        remountTroopSound = readSound("remountTroopSound", remountTroopSound, file);
+        firstTroopHoldSeat = seats.size();
+        for (int slot = 0; slot < troopCapacity; slot++)
+        {
+            SeatInfo hold = new SeatInfo(seats.size(), new Vector3f(deploymentPoint.x, deploymentPoint.y, deploymentPoint.z), EnumDriveablePart.CORE, false, -360F, 360F, -89F, 89F, null, null,
+                contentPack);
+            hold.setTroopHold(true);
+            hold.setInvisiblePassenger(true);
+            hold.setInvincible(true);
+            seats.add(hold);
+        }
+    }
+
+    @Override
+    public Optional<IBotType> getTroopBotType()
+    {
+        return Optional.ofNullable(BotType.getBotType(troopType));
+    }
+
+    @Override
+    public boolean isEvil()
+    {
+        return evilGolem;
+    }
+
+    /** @return whether the seat at this index is a troop hold seat */
+    public boolean isTroopHoldSeat(int id)
+    {
+        SeatInfo seat = getSeat(id);
+        return seat != null && seat.isTroopHold();
     }
 
     /** @return how many of this machine's seats are spots where aircraft park */

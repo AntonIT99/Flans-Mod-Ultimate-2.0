@@ -5,6 +5,7 @@ import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.api.entity.IFlanHumanoidBody;
 import com.flansmodultimate.apocalyse.common.util.ApocalypseGunCombat;
 import com.flansmodultimate.apocalyse.common.util.ApocalypseGunHelper;
+import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.BotType;
@@ -240,6 +241,12 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         if (!armed)
             arm();
         gun.tick();
+        // Carried in a troop hold, a soldier sits still and fights nobody until it gets out.
+        if (isInTroopHold())
+        {
+            setTarget(null);
+            return;
+        }
         if (hesitation > 0F)
             hesitation -= 1F;
         LivingEntity target = getTarget();
@@ -320,7 +327,13 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     @Override
     public boolean canAttack(@NotNull LivingEntity target)
     {
-        return super.canAttack(target) && (level().isClientSide || mayAttack(target));
+        return super.canAttack(target) && !isInTroopHold() && (level().isClientSide || mayAttack(target));
+    }
+
+    /** @return whether the soldier rides in a driveable's troop hold */
+    public boolean isInTroopHold()
+    {
+        return getVehicle() instanceof Seat seat && seat.isTroopHold();
     }
 
     /**

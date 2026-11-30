@@ -307,13 +307,13 @@ A controller item flies a real aircraft remotely while the operator stays on foo
 Target checked: `T/apocalyse/common/entity/SkullDroneEntity` (a hostile mob), the target tool types
 Missing: remote piloting, the drone flight model and FPV drone munitions.
 
-### Troop transport — MISSING
+### Troop transport — PARTIAL
 
 Reference: `DriveableType` (`transport`, `troopType`, `troopCapacity`, `deployTroopSound`, `remountTroopSound`, `mobileInfantry`)
 Vehicles carry and deploy NPC troops.
 
-Target checked: `T/common/entity/Driveable`
-Missing: troop transport.
+Target checked: `T/common/entity/Driveable`, `T/common/driveables/TroopHold`, `T/common/entity/Seat`
+Implemented on 2026-11-30; see the pack-driven ports. Missing: `transport`, which only registers the vehicle with the bundled faction mod's warp.
 
 ### Submarine diving and crew oxygen — PARTIAL
 
@@ -574,7 +574,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Vehicles | Radar, stealth and designation | PARTIAL | HIGH |
 | Vehicles | APS and CIWS | PARTIAL | HIGH |
 | Vehicles | Remote drones and quadcopters | MISSING | HIGH |
-| Vehicles | Troop transport | MISSING | HIGH |
+| Vehicles | Troop transport | PARTIAL | HIGH |
 | Vehicles | Submarine diving and oxygen | PARTIAL | HIGH |
 | Vehicles | SLBM and VLS timing | MISSING | MEDIUM |
 | Vehicles | Hardpoints, ordnance weight and carriers | PARTIAL | HIGH |
@@ -600,7 +600,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Integration | Flan's Horizons distant terrain | UNCERTAIN | LOW |
 | Bundled | HFR/Clowder faction and industry mod | MISSING | HIGH |
 
-**Current tracked gaps:** 13 MISSING, 34 PARTIAL, 6 UNCERTAIN. Remaining rows retain their original audit classifications unless noted; this update is not a fresh audit of every subsystem.
+**Current tracked gaps:** 12 MISSING, 35 PARTIAL, 6 UNCERTAIN. Remaining rows retain their original audit classifications unless noted; this update is not a fresh audit of every subsystem.
 
 ## Completed ports (verified 2026-10-11)
 
@@ -747,4 +747,6 @@ What each port leaves out compared with the reference, and where it behaves diff
 - **Classified as needing nothing:** `firstShotRecoil` and the other dormant recoil keys, `starShell`, `alwaysShowTurret`, vehicle `hasSmoke`, the hard-kill `hasAPS`, `CIWSable` / `ciwsBullet` / `CIWSer`.
 - **Checked and left alone:** `HeliCrashEffects` / `HeliCrashSpin` were re-checked on 2026-11-22: the fork's doomed-helicopter pitch-and-roll, extra sink and flame and smoke overlap the target's realistic aircraft damage, autorotation and wreck crash modes. `turretTossTrue` (cosmetic turret throw-off already present), `damageVsCrew` / `SetupCrewedPart` crews (the target counts seat occupants), `bleedMultiplier` (no TaP medical tools), `HeliCrashEffects` / `HeliCrashSpin` (overlap the target's crash physics), `labjacFuel` (duplicates the target's fuel), vehicle `armorPen` / `penDecay` (conflict with millimetre armour) and `AccelerationSpeed` / `DecelerationSpeed` / `BrakeMultiplier` (need the driving-model comparison).
 - **Carrier operations:** the catapult throws the aircraft off at a share of its takeoff speed instead of the fork's small thrust bonus, because no driveable stands on another's deck here: a launched aircraft is held level only for the stroke, and an aircraft undocked before the catapult is wound falls through the deck. A carrier spot turns its aircraft to face the bow; helipads and hardpoints keep the landing heading. Parked aircraft keep the resting pitch instead of following the ship's pitch and roll. The dock key picks the nearest free spot instead of the fork's last one found, and the dock hint shows once per approach in the action bar instead of in chat. Placement auto-loading runs only for aircraft placed in this session, not for every aircraft ten ticks after its chunk loads. No `needsGear` belly landings, no mid-air collision exemption (the target has no driveable mid-air collision to exempt from) and no mothership safety window on undocking. Not exercised in a running game.
-- **Large TaP-used gaps not started:** troop transport and the content-pack bots it carries (50 vehicles, 33 bots), and the tier experience economy.
+- **Troop transports and evil machines (thirteenth batch, 2026-11-30):** `troopCapacity`, `troopType`, `DeploymentPoint`, `deployTroopSound` and `remountTroopSound` (50 TaP vehicles, every `troopType` a TaP bot) give a driveable a troop hold: hidden, shielded seats after the authored ones, at the deployment point (`TroopHold`). The fork's crew counter becomes a saved stock of `troopType` soldiers the hold starts full of; the driver holds M to put out the hold's riders first, then new soldiers from the stock, owned by the driver (at most 10 out per player, as in the fork), and Comma to have their soldiers of any type, or entities an API rule accepts, board from within 4 blocks. Boarded soldiers ride as themselves rather than being deleted into the counter, so they keep their health and weapons, and the existing seat-rider save keeps them aboard. `evilGolem`, `evilRange` and `evilGravity` (22 TaP machines) seat a hidden AI crew (`EvilCrew`) in the driver and gun seats, which aims through the seat automation NPC crews use at the nearest player, non-evil driveable or fighting mob in sight, raised for drop as the fork's ships allowed for it; ammunition is topped up from the default rounds, and evil rounds and blasts spare evil machines. The API exposes the hold, the deployment point and evil machines, and the NPC module builds on them.
+- **Troop transports and evil machines, known gaps:** `transport` (68 TaP vehicles) is the bundled faction mod's warp and is not ported; `mobileInfantry` is accepted and ignored. Troops recalled are not limited to the hold's own `troopType`. Evil machines do not drive, and their crew fires as soon as a seat starts turning towards the target rather than once it bears. None of this has been exercised in a running game.
+- **Large TaP-used gaps not started:** the tier experience economy.

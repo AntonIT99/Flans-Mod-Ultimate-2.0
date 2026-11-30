@@ -16,6 +16,7 @@ import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import com.wolffsmod.npcs.teams.BotDriveables;
 import com.wolffsmod.npcs.teams.SquadTransports;
 import com.wolffsmod.npcs.teams.BotTag;
+import com.wolffsmod.npcs.teams.EvilMachines;
 import com.wolffsmod.npcs.teams.FactionRelations;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -80,6 +81,12 @@ public final class NpcDrivers
     public record PathSize(int width, int height)
     {}
 
+    /** Lets NPCs following a player board the troop hold of a driveable that player drives with the recall key. While the mod loads. */
+    public static void register()
+    {
+        FlansDriveables.addTroopBoardingRule(DriveableCrew::boardsHold);
+    }
+
     public static boolean enabled(EntityNPCInterface npc)
     {
         return NpcEquipment.enabled(npc, Feature.DRIVE_DRIVEABLES);
@@ -133,11 +140,11 @@ public final class NpcDrivers
         return enabled(npc) && permitted(npc, vehicle) && BotDriveables.allowedPassenger(npc);
     }
 
-    /** Renews a passenger-seat lease for a squad pickup, shared with ordinary automatic boarding. */
+    /** Renews a passenger or troop hold seat lease for a squad pickup, shared with ordinary automatic boarding. */
     public static boolean reserveTransportSeat(EntityNPCInterface npc, Entity entity)
     {
         return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isPassenger() && entity instanceof ISeat seat && !seat.isDriverSeat()
-            && seat.getGunType().isEmpty() && seat.getRiddenByEntity() == null && seat.getDriveable() != null && transportPermitted(npc, seat.getDriveable()) && reserve(npc, entity);
+            && (seat.isTroopHold() || seat.getGunType().isEmpty()) && seat.getRiddenByEntity() == null && seat.getDriveable() != null && transportPermitted(npc, seat.getDriveable()) && reserve(npc, entity);
     }
 
     /** Releases a pickup lease without affecting the soldier's identity or inventory. */
@@ -317,7 +324,7 @@ public final class NpcDrivers
         driver.stopDriving();
     }
 
-    /** Releases a player's requested seat, moving to a free gunner/passenger seat or safely dismounting. Server thread. */
+    /** Releases a player's requested seat, moving to a free gunner, passenger or else troop hold seat, or safely dismounting. Server thread. */
     static boolean yieldSeat(EntityNPCInterface npc)
     {
         if (!(npc.getVehicle() instanceof ISeat current) || current.getDriveable() == null)
@@ -327,7 +334,7 @@ public final class NpcDrivers
         release(current, driver);
         List<Entity> alternatives = seatsOf(driveable).stream()
             .filter(entity -> entity.isAlive() && entity != npc.getVehicle() && entity instanceof ISeat seat && !seat.isDriverSeat() && seat.getRiddenByEntity() == null)
-            .sorted(Comparator.comparingInt(entity -> ((ISeat) entity).getGunType().isPresent() ? 0 : 1)).toList();
+            .sorted(Comparator.comparingInt(entity -> DriveableCrew.seatOrder((ISeat) entity))).toList();
         npc.stopRiding();
         boolean reseated = alternatives.stream().anyMatch(entity -> npc.startRiding(entity, true));
         long now = npc.level().getGameTime();
@@ -593,11 +600,17 @@ public final class NpcDrivers
         return true;
     }
 
-    /** Whether the NPC and another entity are enemies, by the NPC's faction or the other NPC's, or because it is a monster. */
+    /**
+     * Whether the NPC and another entity are enemies, by the NPC's faction or the other NPC's, because it is a monster, or
+     * because it is an evil machine or its crew, whom only the aggressive faction sides with.
+     */
     public static boolean hostile(EntityNPCInterface npc, Entity other)
     {
         if (FlansTeams.getTeam(npc).isPresent() && FlansTeams.getTeam(other).isPresent())
             return FlansTeams.areEnemies(npc, other);
+        Optional<Boolean> evil = EvilMachines.hostile(npc, other);
+        if (evil.isPresent())
+            return evil.get();
         if (other == npc.getTarget())
             return true;
         if (other instanceof Player player)

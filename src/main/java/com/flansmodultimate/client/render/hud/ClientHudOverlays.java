@@ -129,6 +129,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("radar", RADAR);
         registrar.aboveHotbar("hover_hold", HOVER_HOLD);
         registrar.aboveHotbar("mecha_morale", MECHA_MORALE);
+        registrar.aboveHotbar("troops", TROOPS);
         registrar.aboveCameraOverlays("fighter_hud", FighterHud.LAYER);
         registrar.aboveHotbar("teams_rank_up", (g, partialTick, sw, sh) -> TeamsRankUpPopup.render(g, sw));
         registrar.aboveHotbar("debug_armor", (g, partialTick, sw, sh) -> DriveableArmorDebugHud.render(g, sw, sh));
@@ -200,6 +201,19 @@ public final class ClientHudOverlays
         boolean engaged = plane.isHoverHoldEngaged();
         Component label = engaged ? Component.translatable("gui.flansmodultimate.hover_hold.on") : Component.translatable("gui.flansmodultimate.hover_hold.off", KeyInputHandler.getModeKeyName());
         g.drawString(mc.font, label, sw / 2 + 96, sh - 59, engaged ? 0x55FF55 : 0xFFFFFF);
+    };
+
+    /** Soldiers aboard a troop transport's hold, out of its capacity, for its driver. */
+    public static final HudOverlayPlatform.HudLayer TROOPS = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || seat.getDriveable() == null
+            || seat.getDriveable().getConfigType() == null || seat.getDriveable().getConfigType().getTroopCapacity() <= 0)
+            return;
+        int capacity = seat.getDriveable().getConfigType().getTroopCapacity();
+        Component label = Component.translatable("gui.flansmodultimate.troops", seat.getDriveable().getTroopsAboard(), capacity);
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 70, 0xFFFFFF);
     };
 
     /** A panicking mount's morale for its rider, or a red warning while it bolts. */

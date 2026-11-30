@@ -147,7 +147,7 @@ final class TeamForceCommands
     private static LiteralArgumentBuilder<CommandSourceStack> crewSettings(Target target, SuggestionProvider<CommandSourceStack> classes)
     {
         LiteralArgumentBuilder<CommandSourceStack> crew = Commands.literal("crew");
-        for (CrewPost post : CrewPost.values())
+        for (CrewPost post : CrewPost.ROLES)
         {
             crew.then(Commands.literal(post.id())
                 .then(Commands.literal(BotSettingsText.ANY_CLASS).executes(context -> target.edit(context, force -> force.setCrewClass(post, ""), text("crew_any", post.id()))))

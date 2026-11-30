@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.properties;
 
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.driveables.IDriveableType;
 import com.flansmodultimate.api.driveables.ReloadCycle;
 import com.flansmodultimate.api.driveables.WeaponMuzzle;
 import com.flansmodultimate.api.entity.EntityTypeProperties;
@@ -102,7 +103,7 @@ public final class NpcTypeProperties
             nextInspection = npc.tickCount + 20;
             double modelHealth = model != null && !(model instanceof FlanModelEntity) ? ((NpcModelHealth) ((EntityCustomNpc) npc).modelData).wolffsmodnpcsModelMaxHealth() : Double.NaN;
             ItemStack reference = selected == null ? ammunition : NpcAmmunition.modelReference(npc, ammunition);
-            inspect(options, combat, selected, reference, modelHealth, new ModelRanges(NpcModelRanges.aggro(npc), NpcModelRanges.firing(npc), secondary));
+            inspect(options, combat, selected, reference, modelHealth, ModelRanges.of(selected, NpcModelRanges.aggro(npc), NpcModelRanges.firing(npc), secondary));
         }
         boolean server = !npc.level().isClientSide;
         boolean changed = server && carryOutImports(npc, combat);
@@ -414,6 +415,20 @@ public final class NpcTypeProperties
     }
 
     /** The aggro and firing ranges, in blocks, a model lends the NPC. */
-    private record ModelRanges(int aggro, int firing, boolean secondary)
-    {}
+    record ModelRanges(int aggro, int firing, boolean secondary)
+    {
+        /**
+         * @param aggro
+         *            the server's aggro range for models
+         * @param firing
+         *            the server's firing range for models
+         * @return the ranges a model lends: an evil machine's own search range for both, else the server's
+         */
+        static ModelRanges of(@Nullable IContentType selected, int aggro, int firing, boolean secondary)
+        {
+            if (selected instanceof IDriveableType driveable && driveable.isEvil())
+                return new ModelRanges(driveable.getEvilRange(), driveable.getEvilRange(), secondary);
+            return new ModelRanges(aggro, firing, secondary);
+        }
+    }
 }

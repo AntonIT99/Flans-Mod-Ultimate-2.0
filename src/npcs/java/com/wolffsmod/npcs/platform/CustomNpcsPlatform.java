@@ -4,14 +4,22 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomNpcs;
 import noppes.npcs.client.CustomNpcResourceListener;
+import noppes.npcs.controllers.FactionController;
+import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataDisplay;
 import noppes.npcs.entity.data.DataMelee;
+
+import java.util.Optional;
 
 /** Version boundary for the API differences between the Forge and NeoForge Custom NPCs builds. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CustomNpcsPlatform
 {
+    /** Id and name of the aggressive faction Custom NPCs creates in every new world. */
+    private static final int AGGRESSIVE_FACTION_ID = 2;
+    private static final String AGGRESSIVE_FACTION_NAME = "Aggressive";
+
     /** The editor's default label colour. */
     public static int defaultTextColor()
     {
@@ -57,5 +65,18 @@ public final class CustomNpcsPlatform
     public static void setFrozen(boolean frozen)
     {
         CustomNpcs.FreezeNPCs = frozen;
+    }
+
+    /**
+     * @return Custom NPCs' default aggressive faction, which attacks players and other factions: the faction with its id, else
+     *         one with its name; empty when the world has neither. Server thread.
+     */
+    public static Optional<Faction> aggressiveFaction()
+    {
+        FactionController factions = FactionController.instance;
+        if (factions == null)
+            return Optional.empty();
+        Faction faction = factions.getFaction(AGGRESSIVE_FACTION_ID);
+        return Optional.ofNullable(faction == null ? factions.getFactionFromName(AGGRESSIVE_FACTION_NAME) : faction);
     }
 }

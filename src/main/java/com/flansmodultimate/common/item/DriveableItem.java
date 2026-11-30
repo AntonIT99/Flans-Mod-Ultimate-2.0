@@ -123,9 +123,11 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         return null;
     }
 
-    /** A ship's aircraft spots and weight limit, or that an aircraft can park on them. */
+    /** A ship's aircraft spots and weight limit, or that an aircraft can park on them, and a transport's troop hold. */
     private void appendCarrierLines(List<Component> tooltip)
     {
+        if (configType.getTroopCapacity() > 0)
+            tooltip.add(Component.translatable(TooltipKeys.TROOP_CAPACITY, configType.getTroopCapacity()).withStyle(ChatFormatting.DARK_GREEN));
         int aircraftSpots = configType.countAircraftSpots();
         if (aircraftSpots > 0)
             tooltip.add(Component.translatable(TooltipKeys.AIRCRAFT_SPOTS, aircraftSpots, configType.getWeightLimit()).withStyle(ChatFormatting.GOLD));

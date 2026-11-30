@@ -194,6 +194,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected static final EntityDataAccessor<Integer> DATA_WRECK_AGE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     /** What the wreck had aboard, packed by {@link WreckLoad#pack()}. */
     protected static final EntityDataAccessor<Integer> DATA_WRECK_LOAD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** Soldiers aboard the troop hold, for the driver's HUD. */
+    protected static final EntityDataAccessor<Integer> DATA_TROOPS_ABOARD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
 
     private static final int INPUT_TIMEOUT_TICKS = 12;
     private static final int CHILD_REPAIR_INTERVAL = 20;
@@ -224,6 +226,10 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     private DriveableCollisionHelper collisionHelper;
     @Getter @Nullable
     protected DriveableData driveableData;
+    /** The driver's standing order to the troop hold. Server side and transient. */
+    private final TroopHold troopHold = new TroopHold();
+    /** The target of an evil machine's crew. Server side and transient. */
+    private final EvilCrew.Command evilCommand = new EvilCrew.Command();
     protected String shortname = StringUtils.EMPTY;
 
     @Getter
@@ -1117,6 +1123,19 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         player.displayClientMessage(Component.translatable(passive ? "message.flansmodultimate.driveable.radar.passive" : "message.flansmodultimate.driveable.radar.active"), true);
     }
 
+    /** The driver has the troop hold put its soldiers out, or take soldiers aboard, while the key is held. Server side. */
+    public void orderTroops(@NotNull Player driver, @NotNull TroopHold.Order order, boolean held)
+    {
+        if (configType != null && configType.getTroopCapacity() > 0 && getControllingEntity() == driver)
+            troopHold.setOrder(driver, order, held);
+    }
+
+    /** @return soldiers aboard the troop hold, as the server last reported them */
+    public int getTroopsAboard()
+    {
+        return entityData.get(DATA_TROOPS_ABOARD);
+    }
+
     /** The pilot parks the aircraft on a nearby carrier spot, or leaves the spot it is parked on. Only aircraft dock. */
     // Base implementation of a hook; the aircraft override uses the parameter.
     @SuppressWarnings("java:S1172")
@@ -1212,6 +1231,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         data.define(DATA_SECONDARY_MAGAZINE_SIZE, 0);
         data.define(DATA_WRECK_AGE, -1);
         data.define(DATA_WRECK_LOAD, WreckLoad.UNKNOWN.pack());
+        data.define(DATA_TROOPS_ABOARD, 0);
     }
 
     @Override
@@ -1636,7 +1656,10 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (collisionHelper != null)
             collisionHelper.tick(this);
         externalImpulses.settle(getDeltaMovement());
+        if (configType.isEvilGolem())
+            evilCommand.tick(this);
         tickWeapons();
+        tickTroopHold();
         updateCurrentAmmoNames();
         tickWeaponAnimations();
         previousInputMask = getInputMask();
@@ -1658,6 +1681,14 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      * messages or effects on other entities, must be limited to the server.
      */
     protected abstract void tickDriveable();
+
+    private void tickTroopHold()
+    {
+        if (configType == null || configType.getTroopCapacity() <= 0)
+            return;
+        troopHold.tick(this);
+        entityData.set(DATA_TROOPS_ABOARD, TroopHold.aboard(this));
+    }
 
     /** Lightweight visual state update; world simulation remains server-owned. */
     protected void tickClientDriveable()
@@ -4523,6 +4554,13 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      */
     public Vec3 getSafeDismountPosition(@NotNull LivingEntity passenger, int seatIndex)
     {
+        // Troops get out at the deployment point, the ramp or doors of the hold, as in the Labjac fork.
+        if (configType != null && configType.isTroopHoldSeat(seatIndex))
+        {
+            Vec3 ramp = findDismountSpot(passenger, getSeatWorldPosition(seatIndex));
+            if (ramp != null)
+                return ramp;
+        }
         Vec3 origin = position();
         if (configType != null && configType.isShip())
             return getShipDismountPosition(passenger, seatIndex);
@@ -5200,6 +5238,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     {
         if (bulletType == null || hit == null || driveableData == null || configType == null)
             return hitData;
+        // The rounds of evil machines spare each other, as in the Labjac fork.
+        if (configType.isEvilGolem() && shot != null && shot.getOwnerEntities().stream().anyMatch(EvilCrew::isEvilSource))
+            return hitData;
         return VehicleProjectileImpact.hit(new ProjectileTarget(shot, bulletType), shot, bulletType, hit, hitData);
     }
 
@@ -5385,6 +5426,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     public boolean damagePart(@Nullable EnumDriveablePart partType, float amount, @Nullable DamageSource source)
     {
+        if (configType != null && configType.isEvilGolem() && source != null && EvilCrew.isEvilSource(source.getEntity()))
+            return false;
         if (source != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && VehicleMeleeDamage.isMelee(source))
         {
             amount = VehicleMeleeDamage.againstVehicle(source, amount);

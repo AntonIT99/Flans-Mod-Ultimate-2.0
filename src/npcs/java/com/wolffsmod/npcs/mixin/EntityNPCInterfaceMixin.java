@@ -112,7 +112,7 @@ import java.util.*;
  * vehicle's target. Optional driver guns fire beside the main weapon using compatible inventory ammunition or their defaults.
  * Crew whose seats let them get out to fight do so near the vehicle's target, jumping by parachute from an aircraft above it.
  * A player on the vehicle's side who uses it without sneaking gets into the empty seat they click or another free seat when using the body, and mans the
- * gun of a gunner's seat.</li>
+ * gun of a gunner's seat. A vehicle NPC drawn as an evil machine joins the aggressive faction once when its model is chosen.</li>
  * <li>Soldiers deploy carried guns and man free deployable and AA emplacements, using their own ammunition policy and native mount timing.</li>
  * <li>Driving Flan's driveables: an NPC with the switch on walks to a free vehicle, mecha or aircraft nearby, before any other goal
  * moves it, gets in at the controls and drives or flies it where it would walk. It fights with the driveable's weapons, never with
@@ -1307,6 +1307,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             state.getParts().body().ifPresent(body -> state.getParts().repairs().shipMotion(npc, body));
             NpcPathDebug.tick(npc, state);
             NpcAimDebug.tick(npc, state);
+            EvilMachines.tick(npc);
         }
         if (acting)
         {

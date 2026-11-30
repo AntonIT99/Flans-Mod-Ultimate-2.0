@@ -257,6 +257,8 @@ class SquadTransportsTest
                 riding.set(null);
                 return null;
             });
+            seats.when(() -> SquadTransportSeats.holdExit(level, vehicle, soldier)).thenReturn(Optional.empty());
+            seats.when(() -> SquadTransportSeats.unload(level, vehicle, soldier)).thenCallRealMethod();
             BotBattles.add(battle);
         }
 

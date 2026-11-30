@@ -3,6 +3,8 @@ package com.wolffsmod.npcs.drivers;
 import com.flansmodultimate.api.driveables.ISeat;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import com.wolffsmod.npcs.combat.NpcVehicleCombat;
+import com.wolffsmod.npcs.crew.NpcCrew;
+import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.teams.BotDriveables;
 import com.wolffsmod.npcs.teams.SquadTransports;
 import lombok.AccessLevel;
@@ -12,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -21,7 +24,8 @@ import java.util.Optional;
 
 /**
  * NPCs that drive Flan's driveables crew them too. An NPC that follows a player gets into the driveable its owner rides,
- * a gun seat before a passenger seat, and gets out again when its owner does. Any other takes a free gun seat of a
+ * a gun seat before a passenger seat and a troop hold seat last, and gets out again when its owner does; holding the recall
+ * key, a player driving a troop transport also takes the NPCs following them aboard its hold. Any other takes a free gun seat of a
  * driveable an ally of it drives, and gets out once the driveable has gone without a driver for a while. A gunner mans
  * its seat's gun against its target and leaves its own weapons be; a passenger fights on with its own. Teams bots use the same gun controller, with battle rules for recruitment and transport
  * unloading. Crew of an aircraft about to be lost get out of it while there is height left to open a parachute, as its
@@ -40,15 +44,32 @@ final class DriveableCrew
     private static final int TRIGGER_RELEASE = 30;
 
     /**
-     * @return the seat the NPC crews: the free seat of the driveable its owner rides, a gun seat first, or else, for an NPC
-     *         without an owner, the nearest free gun seat of a driveable an ally drives
+     * @return the seat the NPC crews: the free seat of the driveable its owner rides, a gun seat first and a troop hold seat
+     *         last, or else, for an NPC without an owner, the nearest free gun seat of a driveable an ally drives
      */
     static Optional<Entity> findSeat(EntityNPCInterface npc, double range, long now)
     {
         return npc.level()
             .getEntities(npc, npc.getBoundingBox().inflate(range),
                 entity -> entity instanceof ISeat seat && crewable(npc, seat, now) && BotDriveables.mayRecruit(npc, seat) && NpcDrivers.available(npc, entity))
-            .stream().min(Comparator.<Entity>comparingInt(entity -> ((ISeat) entity).getGunType().isPresent() ? 0 : 1).thenComparingDouble(npc::distanceToSqr));
+            .stream().min(Comparator.<Entity>comparingInt(entity -> seatOrder((ISeat) entity)).thenComparingDouble(npc::distanceToSqr));
+    }
+
+    /** @return how readily a crew member takes a seat, lowest first: a gun seat, then a passenger seat, a troop hold seat last */
+    static int seatOrder(ISeat seat)
+    {
+        if (seat.isTroopHold())
+            return 2;
+        return seat.getGunType().isPresent() ? 0 : 1;
+    }
+
+    /**
+     * Whether an entity may board the troop hold of a driveable the player drives: an NPC that follows that player, on foot
+     * and neither a vehicle NPC nor a vehicle NPC's crew.
+     */
+    static boolean boardsHold(LivingEntity entity, Player driver)
+    {
+        return entity instanceof EntityNPCInterface npc && npc.getOwner() == driver && npc.isAlive() && !npc.isKilled() && NpcModels.flan(npc) == null && NpcCrew.seat(npc) < 0;
     }
 
     /**

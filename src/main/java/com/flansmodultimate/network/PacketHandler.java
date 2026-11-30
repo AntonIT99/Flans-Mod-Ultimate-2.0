@@ -78,7 +78,7 @@ public final class PacketHandler
         addServerPackets(PacketAimPosePreference.class, PacketBaseEditAction.class, ArmorBoxBuyPacket.class, PacketDeployedGunInput.class, PacketDistantSubscription.class, PacketDriveableInput.class, PacketFireControlRange.class,
             PacketBuyWeapon.class, PacketGrenadeThrow.class, PacketGunFireMode.class, PacketGunInput.class, PacketGunPreferredAmmo.class, PacketGunReload.class, PacketGunScopedState.class,
             PacketGunSecondaryMode.class, PacketGunToggle.class, PacketGunVariableZoom.class, PacketRequestPlaySound.class, PacketProneRequest.class, PacketReloadPreferences.class,
-            PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketSelectPaintjob.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
+            PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketTroopOrder.class, PacketSelectPaintjob.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
             PacketLoadoutAction.class, PacketCapturePointEditAction.class, PacketDeployLayoutSave.class, PacketDeploySpawnSelect.class, PacketEditorAction.class, PacketCommandCentreAction.class,
             PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class);
 

@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.crew;
 
+import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.FlansDriveables;
 import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.equipment.FlansEquipment;
@@ -62,6 +63,8 @@ import java.util.*;
 public final class NpcCrew
 {
     public static final int NO_SEAT = -1;
+    /** Rank of a seat a rider never takes. */
+    static final int NEVER = Integer.MAX_VALUE;
     /** Custom NPCs' respawn setting for an NPC that stays dead. */
     private static final int STAYS_DEAD = 3;
     /** Custom NPCs' moving type (not its navigation type) for an NPC that stands where it is when idle. */
@@ -98,7 +101,9 @@ public final class NpcCrew
     /** @return the seats of the vehicle's model in seat order; none for an NPC that is no vehicle, plane or mecha */
     public static List<Seat> seats(EntityNPCInterface vehicle)
     {
-        return NpcVehicleState.of(vehicle).crewSeats(vehicle).stream().map(mount -> new Seat(mount, CrewPost.of(mount))).toList();
+        NpcVehicleState state = NpcVehicleState.of(vehicle);
+        IContentType model = state.crewModel(vehicle);
+        return state.crewSeats(vehicle).stream().map(mount -> new Seat(mount, CrewPost.of(model, mount))).toList();
     }
 
     /** @return the seat a crew member was given, or -1 */
@@ -110,7 +115,8 @@ public final class NpcCrew
     /**
      * @return the seat a rider of the vehicle sits in: the one it was given or moved to, unless an earlier rider holds it,
      *         or else the first seat no rider holds that it may take, the driver's first, in the order the riders got on. A
-     *         player takes a gunner's seat before a passenger seat, and the driver's seat last.
+     *         player takes a gunner's seat before a passenger seat, and the driver's seat last, but never a seat of the troop
+     *         hold, which anyone else takes last.
      */
     public static Optional<WeaponMount> seatOf(EntityNPCInterface vehicle, Entity rider)
     {
@@ -123,7 +129,9 @@ public final class NpcCrew
      */
     public static Map<Entity, WeaponMount> seating(EntityNPCInterface vehicle)
     {
-        List<WeaponMount> mounts = NpcVehicleState.of(vehicle).crewSeats(vehicle);
+        NpcVehicleState state = NpcVehicleState.of(vehicle);
+        List<WeaponMount> mounts = state.crewSeats(vehicle);
+        IContentType model = state.crewModel(vehicle);
         List<Entity> passengers = vehicle.getPassengers();
         if (mounts.isEmpty() || passengers.isEmpty())
             return Map.of();
@@ -145,7 +153,8 @@ public final class NpcCrew
                 seating.put(passenger, mount(mounts, held[index]));
                 continue;
             }
-            WeaponMount next = free.stream().min(Comparator.comparingInt(mount -> rank(passenger, mount))).orElse(null);
+            WeaponMount next = free.stream().filter(mount -> rank(passenger, CrewPost.of(model, mount)) < NEVER)
+                .min(Comparator.comparingInt(mount -> rank(passenger, CrewPost.of(model, mount)))).orElse(null);
             if (next != null)
             {
                 free.remove(next);
@@ -203,7 +212,7 @@ public final class NpcCrew
         if (member.getVehicle() != vehicle || !(member instanceof NpcCrewHolder holder))
             return false;
         WeaponMount replacement = NpcVehicleState.of(vehicle).crewSeats(vehicle).stream().filter(mount -> !occupied(vehicle, mount.seat()) && !seatDestroyed(vehicle, mount))
-            .min(Comparator.comparingInt(mount -> CrewPost.of(mount) == CrewPost.PASSENGER ? 0 : 1)).orElse(null);
+            .min(Comparator.comparingInt(mount -> yieldRank(CrewPost.of(vehicle, mount)))).orElse(null);
         if (replacement == null)
             bailOut(vehicle, member);
         else
@@ -211,9 +220,20 @@ public final class NpcCrew
         return true;
     }
 
+    /** @return how readily a crew member making way takes another seat, lowest first: a passenger seat, then any but the hold's, the hold's last */
+    static int yieldRank(CrewPost post)
+    {
+        return switch (post)
+        {
+            case PASSENGER -> 0;
+            case DRIVER, GUNNER -> 1;
+            case HOLD -> 2;
+        };
+    }
+
     private static boolean availableTo(EntityNPCInterface vehicle, Player player, int seat)
     {
-        if (!seatOpen(vehicle, seat))
+        if (!seatOpen(vehicle, seat) || holdSeat(vehicle, seat))
             return false;
         Entity occupant = seating(vehicle).entrySet().stream().filter(entry -> entry.getValue().seat() == seat).map(Map.Entry::getKey).findFirst().orElse(null);
         return occupant == null || occupant == player || occupant instanceof EntityNPCInterface npc && NpcSeatPriority.mayYield(npc, player, false);
@@ -221,25 +241,34 @@ public final class NpcCrew
 
     private static boolean makeRoom(EntityNPCInterface vehicle, Player player, int seat)
     {
-        if (!seatOpen(vehicle, seat))
+        if (!seatOpen(vehicle, seat) || holdSeat(vehicle, seat))
             return false;
         Entity occupant = seating(vehicle).entrySet().stream().filter(entry -> entry.getValue().seat() == seat).map(Map.Entry::getKey).findFirst().orElse(null);
         return occupant == null || occupant == player || occupant instanceof EntityNPCInterface npc && NpcSeatPriority.giveWay(npc, player, false);
     }
 
+    /** @return whether a seat of the vehicle belongs to its troop hold, which players never take */
+    private static boolean holdSeat(EntityNPCInterface vehicle, int seat)
+    {
+        WeaponMount mount = mount(NpcVehicleState.of(vehicle).crewSeats(vehicle), seat);
+        return mount != null && CrewPost.of(vehicle, mount) == CrewPost.HOLD;
+    }
+
     /**
-     * @return how readily a rider without a seat of its own takes a seat, lowest first: a player takes a gunner's seat
-     *         before a passenger seat and the driver's last, anyone else any seat alike
+     * @return how readily a rider without a seat of its own takes a seat of a post, lowest first: a player takes a gunner's
+     *         seat before a passenger seat and the driver's last, and never one of the hold ({@link #NEVER}); anyone else
+     *         takes any seat alike but those of the hold, which it takes last
      */
-    private static int rank(Entity rider, WeaponMount mount)
+    static int rank(Entity rider, CrewPost post)
     {
         if (!(rider instanceof Player))
-            return 0;
-        return switch (CrewPost.of(mount))
+            return post == CrewPost.HOLD ? 1 : 0;
+        return switch (post)
         {
             case DRIVER -> 2;
             case GUNNER -> 0;
             case PASSENGER -> 1;
+            case HOLD -> NEVER;
         };
     }
 
@@ -351,8 +380,8 @@ public final class NpcCrew
     @Nullable
     private static WeaponMount preferredSeat(EntityNPCInterface vehicle, Player player)
     {
-        return NpcVehicleState.of(vehicle).crewSeats(vehicle).stream().filter(mount -> availableTo(vehicle, player, mount.seat())).min(Comparator.comparingInt(mount -> rank(player, mount)))
-            .orElse(null);
+        return NpcVehicleState.of(vehicle).crewSeats(vehicle).stream().filter(mount -> availableTo(vehicle, player, mount.seat()))
+            .min(Comparator.comparingInt(mount -> rank(player, CrewPost.of(vehicle, mount)))).orElse(null);
     }
 
     /** Keeps riders without an assigned crew seat at their current positions before another rider chooses a seat. */
@@ -423,20 +452,34 @@ public final class NpcCrew
 
     // Conduct aboard
 
-    /** Whether a crew member leaves the fighting to its vehicle: a driver or gunner, or a passenger the vehicle keeps quiet. */
+    /**
+     * Whether a crew member leaves the fighting to its vehicle: a driver or gunner, a soldier in the hold, or a passenger the
+     * vehicle keeps quiet.
+     */
     public static boolean holdsFire(Entity entity)
     {
         Optional<EntityNPCInterface> vehicle = vehicleOf(entity);
         if (vehicle.isEmpty())
             return false;
-        boolean passenger = seatOf(vehicle.get(), entity).map(mount -> CrewPost.of(mount) == CrewPost.PASSENGER).orElse(false);
+        boolean passenger = seatOf(vehicle.get(), entity).map(mount -> CrewPost.of(vehicle.get(), mount) == CrewPost.PASSENGER).orElse(false);
         return !passenger || !NpcCrewSettings.of(vehicle.get()).isPassengersFire();
     }
 
-    /** @return the vehicle a shielded crew member rides, which attackers aim at instead; empty for anyone else */
+    /**
+     * @return the vehicle a shielded crew member rides, which attackers aim at instead: one whose crew are shielded, or any
+     *         for a soldier in its hold; empty for anyone else
+     */
     public static Optional<EntityNPCInterface> shieldingVehicle(@Nullable Entity entity)
     {
-        return entity == null ? Optional.empty() : vehicleOf(entity).filter(vehicle -> NpcCrewSettings.of(vehicle).isProtectedCrew() && vehicle.isAlive() && !vehicle.isKilled());
+        return entity == null
+            ? Optional.empty()
+            : vehicleOf(entity).filter(vehicle -> vehicle.isAlive() && !vehicle.isKilled() && (NpcCrewSettings.of(vehicle).isProtectedCrew() || inHold(vehicle, entity)));
+    }
+
+    /** @return whether a rider of the vehicle sits in a seat of its troop hold. Either side. */
+    public static boolean inHold(EntityNPCInterface vehicle, Entity rider)
+    {
+        return seatOf(vehicle, rider).map(mount -> CrewPost.of(vehicle, mount) == CrewPost.HOLD).orElse(false);
     }
 
     /** Whether a crew member takes no harm from a hit: it is shielded and the hit is not one that ignores invulnerability. */
@@ -553,16 +596,18 @@ public final class NpcCrew
             return;
         NpcCrewSettings settings = NpcCrewSettings.of(vehicle);
         NpcCrewHolder holder = (NpcCrewHolder) vehicle;
-        if (!settings.isAutoCrew() || !settings.namesAnyone() || vehicle.getUUID().equals(holder.wolffsmodnpcsCrewedAs()) || seats(vehicle).isEmpty())
+        if (!settings.isAutoCrew() || vehicle.getUUID().equals(holder.wolffsmodnpcsCrewedAs()) || seats(vehicle).isEmpty()
+            || !settings.namesAnyone(CrewHold.seats(vehicle), CrewHold.defaultSource(vehicle)))
             return;
         holder.wolffsmodnpcsCrewedAs(vehicle.getUUID());
         fill(level, vehicle, recruiter(settings));
     }
 
-    /** @return the recruiter that makes crew from the vehicle's own settings */
+    /** @return the recruiter that makes crew from the vehicle's own settings, and soldiers of its hold's bot type for hold seats left unchosen */
     public static Recruiter recruiter(NpcCrewSettings settings)
     {
-        return (level, vehicle, seat) -> recruit(level, vehicle, settings.source(seat.index(), seat.post()));
+        return (level, vehicle, seat) -> recruit(level, vehicle,
+            settings.source(seat.index(), seat.post(), seat.post() == CrewPost.HOLD ? CrewHold.defaultSource(vehicle) : CrewSource.NONE));
     }
 
     /** Makes a crew member from a source beside the vehicle, of the vehicle's faction and staying dead once killed. */
@@ -751,8 +796,9 @@ public final class NpcCrew
     }
 
     /**
-     * Gets a crew member out beside the vehicle, on the side its seat is, or by parachute from an aircraft in the air: one it
-     * carries, else the first the content packs load; without any, it floats down.
+     * Gets a crew member out beside the vehicle, on the side its seat is, or at the deployment point from a seat of the troop
+     * hold, or by parachute from an aircraft in the air: one it carries, else the first the content packs load; without any,
+     * it floats down.
      */
     static void bailOut(EntityNPCInterface vehicle, EntityNPCInterface crew)
     {
@@ -764,15 +810,18 @@ public final class NpcCrew
     {
         NpcVehicleState state = NpcVehicleState.of(vehicle);
         Vec3 seat = seatOf(vehicle, crew).flatMap(mount -> state.seatOffset(vehicle, mount)).orElse(Vec3.ZERO);
+        // Soldiers in the hold get out by its ramp or doors rather than over the side.
+        Vec3 ramp = inHold(vehicle, crew) ? CrewHold.deploymentPoint(vehicle).orElse(null) : null;
         crew.stopRiding();
         ((NpcCrewHolder) crew).wolffsmodnpcsCrewSeat(NO_SEAT);
         Vec3 side = new Vec3(seat.x, 0D, seat.z);
         if (side.lengthSqr() < 1.0E-4D)
             side = Vec3.directionFromRotation(0F, state.getHullYaw() + 90F);
-        Vec3 spot = vehicle.position().add(side.normalize().scale(state.reach(vehicle) + BAIL_OUT_MARGIN));
+        Vec3 spot = ramp == null ? vehicle.position().add(side.normalize().scale(state.reach(vehicle) + BAIL_OUT_MARGIN)) : ramp;
         double ground = vehicle.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(spot.x), Mth.floor(spot.z));
         boolean jump = vehicle.getY() - ground > JUMP_HEIGHT;
-        crew.teleportTo(spot.x, jump ? vehicle.getY() + seat.y : Math.max(ground, vehicle.getY()), spot.z);
+        double jumpHeight = ramp == null ? vehicle.getY() + seat.y : ramp.y;
+        crew.teleportTo(spot.x, jump ? jumpHeight : Math.max(ground, vehicle.getY()), spot.z);
         if (jump && !NpcParachutes.open(crew) && fallback && !FlansEquipment.deployParachute(crew))
             crew.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FALL_TICKS));
         crew.ais.setStartPos(BlockPos.containing(spot.x, ground, spot.z));

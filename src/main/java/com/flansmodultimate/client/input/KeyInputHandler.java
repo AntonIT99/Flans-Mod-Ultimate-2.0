@@ -9,6 +9,7 @@ import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.hud.VehicleOpticsHud;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.DriveableInput;
+import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.physics.DriveablePrediction;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
@@ -16,6 +17,7 @@ import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
+import com.flansmodultimate.network.server.driveable.PacketTroopOrder;
 import com.flansmodultimate.network.server.gun.*;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
 import com.flansmodultimate.platform.client.KeyContexts;
@@ -102,6 +104,9 @@ public final class KeyInputHandler
     private static final KeyMapping turretStabilizerKey = key("vehicle.turret_stabilizer", InputConstants.KEY_O, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping diveKey = key("vehicle.dive", InputConstants.KEY_V, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping surfaceKey = key("vehicle.surface", InputConstants.KEY_G, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    // M docks an aircraft; in a ground vehicle it puts the troops out. Neither context is live with the other.
+    private static final KeyMapping deployTroopsKey = key("vehicle.deploy_troops", InputConstants.KEY_M, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    private static final KeyMapping recallTroopsKey = key("vehicle.recall_troops", InputConstants.KEY_COMMA, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping vehicleZoomKey = mouseKey("vehicle.zoom", GLFW.GLFW_MOUSE_BUTTON_MIDDLE, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping cycleSightKey = key("driveable.cycle_sight", InputConstants.KEY_B, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping rangefinderKey = key("driveable.rangefinder", InputConstants.KEY_Y, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
@@ -150,7 +155,7 @@ public final class KeyInputHandler
     /** Ground binds plus the persistent throttle lever that only vehicles answer. */
     private static final List<KeyMapping> VEHICLE_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, decreaseVehicleThrottleKey, increaseVehicleThrottleKey,
         vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey,
-        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, radarKey, shellCameraKey);
+        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, shellCameraKey);
     /**
      * Binds read with consumeClick. Forge gates isDown on the conflict context
      * but not consumeClick, so a press made outside the context stays queued and
@@ -171,6 +176,9 @@ public final class KeyInputHandler
     private static float lastFlightRoll;
     private static boolean lastMouseControl;
     private static boolean wasSneaking;
+    /** Whether the troop keys were down last tick, so the server hears of each press and release once. */
+    private static boolean wasDeployingTroops;
+    private static boolean wasRecallingTroops;
     private static List<KeyMapping> claimableVanillaActions;
 
     /** The key currently bound to open and close driveable doors, as shown on the HUD. */
@@ -259,6 +267,8 @@ public final class KeyInputHandler
         register.accept(turretStabilizerKey);
         register.accept(diveKey);
         register.accept(surfaceKey);
+        register.accept(deployTroopsKey);
+        register.accept(recallTroopsKey);
         register.accept(vehicleZoomKey);
         register.accept(cycleSightKey);
         register.accept(rangefinderKey);
@@ -555,6 +565,8 @@ public final class KeyInputHandler
                         mask |= DriveableInput.THROTTLE_INCREASE;
                     if (decreaseVehicleThrottleKey.isDown())
                         mask |= DriveableInput.THROTTLE_DECREASE;
+                    if (driveable.getConfigType() != null && driveable.getConfigType().getTroopCapacity() > 0)
+                        updateTroopOrders(deployTroopsKey.isDown(), recallTroopsKey.isDown());
                 }
             }
 
@@ -721,8 +733,21 @@ public final class KeyInputHandler
         }
     }
 
+    /** Tells the server when the driver presses or releases a troop key; the server stops the order once they leave the seat. */
+    private static void updateTroopOrders(boolean deploying, boolean recalling)
+    {
+        if (deploying != wasDeployingTroops)
+            PacketHandler.sendToServer(new PacketTroopOrder(TroopHold.Order.DEPLOY, deploying));
+        if (recalling != wasRecallingTroops)
+            PacketHandler.sendToServer(new PacketTroopOrder(TroopHold.Order.RECALL, recalling));
+        wasDeployingTroops = deploying;
+        wasRecallingTroops = recalling;
+    }
+
     private static void resetDriveableInputState()
     {
+        wasDeployingTroops = false;
+        wasRecallingTroops = false;
         lastControlEntityId = -1;
         lastInputMask = 0;
         lastAimYaw = 0F;

@@ -697,7 +697,15 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     @Override
     public boolean isPickable()
     {
-        return isAlive();
+        // The hold is out of reach: clicks there belong to the vehicle around it.
+        return isAlive() && !isTroopHold();
+    }
+
+    /** @return whether this seat is one of the hidden seats of a troop hold */
+    @Override
+    public boolean isTroopHold()
+    {
+        return seatInfo != null && seatInfo.isTroopHold();
     }
 
     /** @return whether this seat is a spot where aircraft park */
@@ -805,6 +813,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         // An aircraft parks only on a spot, of a machine that is not itself parked on another.
         if (passenger instanceof Plane plane)
             return getPassengers().isEmpty() && isAircraftSpot() && driveable != null && driveable != plane && !driveable.isWreck() && !driveable.isPassenger();
+        // The troop hold takes soldiers, never players, while the hold has room beside the soldiers it counts.
+        if (isTroopHold() && (passenger instanceof Player || driveable == null || !TroopHold.hasRoom(driveable)))
+            return false;
         // Nobody boards a wreck, NPC gunners included.
         return getPassengers().isEmpty() && (driveable == null || !driveable.isWreck()) && passenger instanceof LivingEntity
             && (!(passenger instanceof Player player) || FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER)) && EraEntities.mayBoard(passenger, this);

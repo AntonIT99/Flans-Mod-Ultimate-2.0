@@ -59,6 +59,7 @@ public final class TooltipKeys
     public static final String FLASHLIGHT_RANGE = "tooltip.flansmodultimate.flashlight_range";
     public static final String FLASHLIGHT_STRENGTH = "tooltip.flansmodultimate.flashlight_strength";
     public static final String FUEL = "tooltip.flansmodultimate.fuel";
+    public static final String TROOP_CAPACITY = "tooltip.flansmodultimate.troop_capacity";
     public static final String FUEL_STORED = "tooltip.flansmodultimate.fuel_stored";
     public static final String GLOVE_HANDLING = "tooltip.flansmodultimate.glove.handling";
     public static final String GLOVE_TWO_HANDED = "tooltip.flansmodultimate.glove.two_handed";

@@ -1401,6 +1401,13 @@ public final class NpcVehicleState
         return current.kind() == FlanModelKind.AA_GUN ? List.of() : current.mounts();
     }
 
+    /** @return the definition the seats of {@link #crewSeats} belong to; null while the NPC has none */
+    @Nullable
+    public IContentType crewModel(EntityNPCInterface npc)
+    {
+        return crewSeats(npc).isEmpty() ? null : layout.model();
+    }
+
     /**
      * @return where the occupant of a seat sits, relative to the NPC's feet, as the hull, turret and the seat's own gun
      *         stand now

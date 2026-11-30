@@ -34,7 +34,10 @@ public final class BotSquad
     private SquadTask task;
     /** Index of the next route point, for a squad that follows a patrol of several points. */
     private int patrolIndex;
-    /** The squad template a transport still carries to the front; empty when it carries nobody or has unloaded. */
+    /**
+     * The squad template a transport still carries to the front, or {@link BotTransports#TROOP_CARGO} for a full troop hold;
+     * empty when it carries nobody or has unloaded.
+     */
     private String cargo = "";
     /** Reusable transport of the existing soldiers; independent of the initial cargo template. */
     @Nullable

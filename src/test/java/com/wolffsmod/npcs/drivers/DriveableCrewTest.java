@@ -87,4 +87,18 @@ class DriveableCrewTest
             assertFalse(NpcDrivers.abandons(npc, seat, plane), "a ground vehicle's crew ride it out");
         }
     }
+
+    @Test
+    void followersTakeAGunSeatFirstAndATroopHoldSeatLast()
+    {
+        ISeat gunner = mock(ISeat.class);
+        when(gunner.getGunType()).thenReturn(Optional.of(mock(IContentType.class)));
+        ISeat passenger = mock(ISeat.class);
+        when(passenger.getGunType()).thenReturn(Optional.empty());
+        ISeat hold = mock(ISeat.class);
+        when(hold.getGunType()).thenReturn(Optional.empty());
+        when(hold.isTroopHold()).thenReturn(true);
+        assertTrue(DriveableCrew.seatOrder(gunner) < DriveableCrew.seatOrder(passenger));
+        assertTrue(DriveableCrew.seatOrder(passenger) < DriveableCrew.seatOrder(hold));
+    }
 }

@@ -1,8 +1,10 @@
 package com.wolffsmod.npcs.client;
 
+import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
+import com.wolffsmod.npcs.crew.CrewHold;
 import com.wolffsmod.npcs.crew.CrewPost;
 import com.wolffsmod.npcs.crew.CrewSource;
 import com.wolffsmod.npcs.crew.NpcCrewSettings;
@@ -13,6 +15,7 @@ import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.shared.client.gui.components.*;
 import noppes.npcs.shared.client.gui.listeners.ICustomScrollListener;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -62,6 +65,9 @@ final class CrewPage implements ICustomScrollListener
     private final EntityNPCInterface npc;
     private final GuiCustomScrollNop seatList;
     private List<WeaponMount> seats = List.of();
+    /** The definition the NPC is drawn as, whose troop hold decides which seats are hold seats. */
+    @Nullable
+    private IContentType model;
     private int selectedSeat;
     /** The seat that opened the picker, retained even if a server update rebuilds the page. */
     private int pickingSeat;
@@ -94,7 +100,8 @@ final class CrewPage implements ICustomScrollListener
         ready = loaded;
         int left = gui.guiLeft + 8;
         int y = gui.guiTop + top;
-        seats = NpcKind.model(npc).map(FlansEntityTypes::getMounts).orElse(List.of());
+        model = NpcKind.model(npc).orElse(null);
+        seats = model == null ? List.of() : FlansEntityTypes.getMounts(model);
         if (TAB.equals(tab))
             initSeats(left, y);
         else
@@ -123,7 +130,7 @@ final class CrewPage implements ICustomScrollListener
         seatList.guiLeft = left;
         seatList.guiTop = y;
         seatList.setUnsortedList(
-            seats.stream().map(seat -> Component.translatable(PREFIX + "seat", seat.seat() + 1, Component.translatable(PREFIX + "post." + CrewPost.of(seat).id())).getString()).toList());
+            seats.stream().map(seat -> Component.translatable(PREFIX + "seat", seat.seat() + 1, Component.translatable(PREFIX + "post." + CrewPost.of(model, seat).id())).getString()).toList());
         seatList.setSelectedIndex(seatIndex());
         gui.addScroll(seatList);
         CrewSource source = source();
@@ -147,7 +154,7 @@ final class CrewPage implements ICustomScrollListener
         if (own != null)
             value = Boolean.TRUE.equals(own) ? 1 : 2;
         GuiButtonNop button = button(DISEMBARK_ID, x, y, 232, DISEMBARK_CHOICES, value);
-        boolean byPost = index >= 0 && settings().disembarks(selectedSeat, CrewPost.of(seats.get(index)));
+        boolean byPost = index >= 0 && settings().disembarks(selectedSeat, CrewPost.of(model, seats.get(index)));
         String byPostLabel = NO_YES[byPost ? 1 : 0];
         Component choice = own == null ? Component.translatable(DISEMBARK_CHOICES[0], Component.translatable(byPostLabel)) : Component.translatable(DISEMBARK_CHOICES[value]);
         button.setMessage(Component.translatable(PREFIX + "disembark", choice));
@@ -168,10 +175,11 @@ final class CrewPage implements ICustomScrollListener
         toggle(PASSENGERS_DISEMBARK_ID, left + HALF_WIDTH + 4, y + 2 * ROW_HEIGHT, HALF_WIDTH, "passengers_disembark", settings().isPassengersDisembark());
     }
 
+    /** @return the selected seat's source, showing the soldiers of the transport's bot type a hold seat left unchosen is crewed with */
     private CrewSource source()
     {
         int index = seatIndex();
-        return index < 0 ? CrewSource.NONE : settings().source(selectedSeat, CrewPost.of(seats.get(index)));
+        return index < 0 ? CrewSource.NONE : settings().source(selectedSeat, CrewPost.of(model, seats.get(index)), CrewHold.defaultSource(model));
     }
 
     private int seatIndex()
@@ -184,7 +192,7 @@ final class CrewPage implements ICustomScrollListener
 
     private List<WeaponMount> roleTargets(CrewPost post)
     {
-        return seats.stream().filter(seat -> seat.seat() != selectedSeat && CrewPost.of(seat) == post).toList();
+        return seats.stream().filter(seat -> seat.seat() != selectedSeat && CrewPost.of(model, seat) == post).toList();
     }
 
     private EnumSet<CrewCopyMenu.Target> copyTargets()

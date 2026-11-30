@@ -41,6 +41,16 @@ public interface ISeat
     boolean isDriverSeat();
 
     /**
+     * @return whether the seat is one of the hidden, shielded seats of a troop hold (see
+     *         {@link IDriveableType#getTroopCapacity()}): players never take it, and its rider gets out at the driveable's
+     *         deployment point. Either side.
+     */
+    default boolean isTroopHold()
+    {
+        return false;
+    }
+
+    /**
      * @return the entity sitting in this seat, if any
      */
     @Nullable

@@ -870,6 +870,7 @@
   "wolffsmodnpcs.crew.passengers_fire.help": "Crew in seats without a gun fight with their own weapons. Drivers and gunners never do: the vehicle drives and fires by itself.",
   "wolffsmodnpcs.crew.post.driver": "Driver",
   "wolffsmodnpcs.crew.post.gunner": "Gunner",
+  "wolffsmodnpcs.crew.post.hold": "Troop hold",
   "wolffsmodnpcs.crew.post.passenger": "Passenger",
   "wolffsmodnpcs.crew.remove": "Remove crew",
   "wolffsmodnpcs.crew.remove.help": "Removes the crew aboard. Needs the permissions to edit statistics and delete NPCs.",

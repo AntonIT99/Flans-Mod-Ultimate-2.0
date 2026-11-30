@@ -70,6 +70,9 @@ public final class SeatInfo
     /** Labjac {@code hardpoint}: a mothership's spot where only parasite fighters can hang. */
     @Setter
     private boolean hardpoint;
+    /** A seat of the troop hold: hidden, shielded, closed to players, left at the deployment point. */
+    @Setter
+    private boolean troopHold;
     @Setter
     private boolean yawBeforePitch;
     @Setter

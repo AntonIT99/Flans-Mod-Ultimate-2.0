@@ -853,6 +853,7 @@
   "wolffsmodnpcs.crew.passengers_fire.help": "Besatzung auf Sitzen ohne Waffe kämpft mit ihren eigenen Waffen. Fahrer und Schützen nie: Das Fahrzeug fährt und feuert selbst.",
   "wolffsmodnpcs.crew.post.driver": "Fahrer",
   "wolffsmodnpcs.crew.post.gunner": "Richtschütze",
+  "wolffsmodnpcs.crew.post.hold": "Truppenraum",
   "wolffsmodnpcs.crew.post.passenger": "Passagier",
   "wolffsmodnpcs.crew.remove": "Besatzung entfernen",
   "wolffsmodnpcs.crew.remove.help": "Entfernt die Besatzung an Bord. Erfordert die Berechtigungen, Werte zu bearbeiten und NPCs zu löschen.",
