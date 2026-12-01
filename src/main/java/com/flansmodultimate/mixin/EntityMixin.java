@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.common.distant.DistantSync;
 import com.flansmodultimate.common.driveables.SeatRiderEntity;
 import com.flansmodultimate.common.driveables.SeatRiders;
 import com.flansmodultimate.common.driveables.collision.*;
@@ -11,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.phys.*;
 
@@ -34,6 +36,11 @@ import net.minecraft.world.phys.*;
  * <p>
  * Saves an entity riding a driveable seat as an entity of its own, with the seat to return to. Seats are never saved,
  * and vanilla saves a passenger only inside its vehicle, so the rider would otherwise be dropped from the save.
+ * </p>
+ *
+ * <p>
+ * Tells {@link DistantSync} when a driveable is removed on the server, so that one whose chunk unloads is still shown
+ * far away, parked where it stands, and one removed otherwise no longer is.
  * </p>
  *
  * <p>
@@ -123,6 +130,17 @@ public abstract class EntityMixin implements HullCarriedEntity, SeatRiderEntity
     {
         Entity entity = (Entity) (Object) this;
         flansmodultimateSavedSeat = entity.level().isClientSide ? null : SeatRiders.SavedSeat.load(tag, entity.level().getGameTime());
+    }
+
+    // Parked distant driveables
+
+    /** Every removal of an entity ends here, an unloading chunk's too, which leaves a driveable parked where it stands. */
+    @Inject(method = "setRemoved", at = @At("TAIL"))
+    @SuppressWarnings("java:S1905") // The cast to Object is required to test the mixin target's type.
+    private void flansmodultimateParkDistantDriveable(Entity.RemovalReason reason, CallbackInfo callback)
+    {
+        if ((Object) this instanceof Driveable driveable && driveable.level() instanceof ServerLevel level)
+            DistantSync.onDriveableRemoved(level, driveable);
     }
 
     // Rendering

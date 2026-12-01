@@ -14,6 +14,7 @@ import com.flansmodultimate.common.driveables.damage.DamageVisualCurves;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.types.DriveableType;
@@ -29,6 +30,7 @@ import org.joml.Quaternionf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -135,7 +137,7 @@ public final class DistantContactsClient
         // Tracked, but too far away to be drawn as entities
         for (Entity entity : level.entitiesForRendering())
         {
-            if (entity == ownVehicle || !entity.isAlive() || entity.shouldRender(camera.x, camera.y, camera.z))
+            if (entity == ownVehicle || !entity.isAlive() || drawnAsEntity(minecraft, level, entity, camera))
                 continue;
             if (entity instanceof Driveable driveable)
             {
@@ -179,6 +181,29 @@ public final class DistantContactsClient
         boolean impostors = DistantHorizonsClient.impostorsEnabled();
         for (Proxy proxy : proxies.values())
             proxy.update(terrain, camera, handoff, thermal, impostors, skyRange);
+    }
+
+    /**
+     * Whether the world renderer draws a tracked entity itself: within its render distance, and in a chunk it has built,
+     * as it skips entities elsewhere unless they are drawn beyond the chunks. A driveable large enough to be drawn
+     * farther than the built chunks reach is otherwise drawn by nobody there.
+     */
+    private static boolean drawnAsEntity(Minecraft minecraft, ClientLevel level, Entity entity, Vec3 camera)
+    {
+        if (!entity.shouldRender(camera.x, camera.y, camera.z))
+            return false;
+        BlockPos position = entity.blockPosition();
+        if (level.isOutsideBuildHeight(position.getY()) || EntityDistancePolicy.rendersBeyondChunks(entity))
+            return true;
+        try
+        {
+            return minecraft.levelRenderer.isChunkCompiled(position);
+        }
+        catch (RuntimeException exception)
+        {
+            // A renderer another mod replaced may keep no sections of its own here; its terrain is taken to be drawn
+            return true;
+        }
     }
 
     /** Visits every shape that {@link DistantBoxRenderer} draws this tick: those on the vanilla terrain and those against the sky. */
