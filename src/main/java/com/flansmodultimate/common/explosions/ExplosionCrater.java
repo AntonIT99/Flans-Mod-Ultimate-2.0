@@ -15,10 +15,12 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -33,6 +35,9 @@ import java.util.function.Consumer;
  * <p>
  * The second pass works one chunk section at a time, so a large crater can be carved over
  * several ticks by {@link CraterCarver} without holding millions of positions in memory.
+ * <p>
+ * Moving structures within reach share the rays: their blocks shield whatever lies behind them
+ * and break by the same rule. They are bounded, so {@link #collectStructures} carves them at once.
  */
 public final class ExplosionCrater
 {
@@ -53,6 +58,8 @@ public final class ExplosionCrater
     /** Spread of each ray's maximum reach below the crater radius, for the same reason. */
     static final float RAY_REACH_JITTER = 0.08F;
 
+    private static CraterStructure.Lookup structureLookup = (level, center, radius) -> List.of();
+
     private final ServerLevel level;
     private final Explosion explosion;
     private final ExplosionDamageCalculator damageCalculator;
@@ -62,9 +69,12 @@ public final class ExplosionCrater
     private final CraterReachMap reachMap;
     /** First block each ray broke; a representative sample of the crater. */
     private final List<BlockPos> firstHits;
+    private final List<CraterStructure> structures;
+    /** Blocks {@link #collectStructures} found, in their structures' grids. */
+    private final Set<BlockPos> structureBlocks = new HashSet<>();
 
     private ExplosionCrater(ServerLevel level, Explosion explosion, ExplosionDamageCalculator damageCalculator,
-                            Vec3 center, float radius, float rayStartBudget, CraterReachMap reachMap, List<BlockPos> firstHits)
+                            Vec3 center, float radius, float rayStartBudget, CraterReachMap reachMap, List<BlockPos> firstHits, List<CraterStructure> structures)
     {
         this.level = level;
         this.explosion = explosion;
@@ -74,6 +84,12 @@ public final class ExplosionCrater
         this.rayStartBudget = rayStartBudget;
         this.reachMap = reachMap;
         this.firstHits = firstHits;
+        this.structures = structures;
+    }
+
+    public static void setStructureLookup(CraterStructure.Lookup lookup)
+    {
+        structureLookup = Objects.requireNonNull(lookup);
     }
 
     /**
@@ -83,7 +99,12 @@ public final class ExplosionCrater
     public static ExplosionCrater trace(ServerLevel level, Explosion explosion, ExplosionDamageCalculator damageCalculator,
                                         Vec3 center, float radius, float power)
     {
-        RandomSource random = level.random;
+        return trace(level, level.random, explosion, damageCalculator, center, radius, power, structureLookup.near(level, center, radius));
+    }
+
+    static ExplosionCrater trace(ServerLevel level, RandomSource random, Explosion explosion, ExplosionDamageCalculator damageCalculator,
+                                 Vec3 center, float radius, float power, List<CraterStructure> structures)
+    {
         float rayStartBudget = power * (0.7F + random.nextFloat() * 0.6F);
 
         // About one ray per block of radius across each cube face keeps the rays roughly a block
@@ -94,6 +115,7 @@ public final class ExplosionCrater
         float step = Math.max(BASE_STEP, radius / MAX_RAY_STEPS);
         Set<BlockPos> firstHits = new LinkedHashSet<>();
         BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos structurePos = new BlockPos.MutableBlockPos();
         double[] dir = new double[3];
 
         for (int cell = 0; cell < reachMap.cellCount(); cell++)
@@ -106,16 +128,32 @@ public final class ExplosionCrater
 
             for (float traveled = 0F; traveled < maxReach; traveled += step)
             {
-                mpos.set(Mth.floor(center.x + dir[0] * traveled), Mth.floor(center.y + dir[1] * traveled), Mth.floor(center.z + dir[2] * traveled));
+                double x = center.x + dir[0] * traveled;
+                double y = center.y + dir[1] * traveled;
+                double z = center.z + dir[2] * traveled;
+                mpos.set(Mth.floor(x), Mth.floor(y), Mth.floor(z));
                 BlockState state = level.getBlockState(mpos);
                 FluidState fluid = level.getFluidState(mpos);
 
                 budget -= FREE_SPACE_ATTENUATION * step;
                 boolean solid = !(state.isAir() && fluid.isEmpty());
+                boolean terrain = solid;
                 if (solid)
                 {
                     float resistance = damageCalculator.getBlockExplosionResistance(explosion, level, mpos, state, fluid).orElse(0F);
                     budget -= (resistance + 0.3F) * MATERIAL_ATTENUATION * step;
+                }
+                for (CraterStructure structure : structures)
+                {
+                    if (!structure.locate(x, y, z, structurePos))
+                        continue;
+                    BlockState carried = level.getBlockState(structurePos);
+                    FluidState carriedFluid = carried.getFluidState();
+                    if (carried.isAir() && carriedFluid.isEmpty())
+                        continue;
+                    float resistance = damageCalculator.getBlockExplosionResistance(explosion, level, structurePos, carried, carriedFluid).orElse(0F);
+                    budget -= (resistance + 0.3F) * MATERIAL_ATTENUATION * step;
+                    solid = true;
                 }
 
                 if (budget <= 0F)
@@ -126,14 +164,15 @@ public final class ExplosionCrater
                 if (solid && !hitSolid)
                 {
                     hitSolid = true;
-                    if (damageCalculator.shouldBlockExplode(explosion, level, mpos, state, budget))
+                    // Structure blocks are all listed by collectStructures, so they need no sample here.
+                    if (terrain && damageCalculator.shouldBlockExplode(explosion, level, mpos, state, budget))
                         firstHits.add(mpos.immutable());
                 }
             }
             reachMap.setReach(cell, reach);
         }
 
-        return new ExplosionCrater(level, explosion, damageCalculator, center, radius, rayStartBudget, reachMap, new ArrayList<>(firstHits));
+        return new ExplosionCrater(level, explosion, damageCalculator, center, radius, rayStartBudget, reachMap, new ArrayList<>(firstHits), structures);
     }
 
     public float radius()
@@ -232,18 +271,72 @@ public final class ExplosionCrater
                         continue;
 
                     mpos.set(baseX + lx, baseY + ly, baseZ + lz);
-                    // A block too tough for even a fresh ray to break survives inside the
-                    // crater, the way obsidian or bedrock always did.
-                    float resistance = damageCalculator.getBlockExplosionResistance(explosion, level, mpos, state, fluid).orElse(0F);
-                    float toughness = (resistance + 0.3F) * MATERIAL_ATTENUATION * BASE_STEP + FREE_SPACE_ATTENUATION * BASE_STEP;
-                    if (toughness >= rayStartBudget)
-                        continue;
-                    if (damageCalculator.shouldBlockExplode(explosion, level, mpos, state, rayStartBudget - toughness))
+                    if (breaks(mpos, state, fluid))
                         sink.accept(mpos.immutable());
                 }
             }
         }
         return 4096;
+    }
+
+    /** A block too tough for even a fresh ray to break survives inside the crater, the way obsidian or bedrock always did. */
+    private boolean breaks(BlockPos pos, BlockState state, FluidState fluid)
+    {
+        float resistance = damageCalculator.getBlockExplosionResistance(explosion, level, pos, state, fluid).orElse(0F);
+        float toughness = (resistance + 0.3F) * MATERIAL_ATTENUATION * BASE_STEP + FREE_SPACE_ATTENUATION * BASE_STEP;
+        return toughness < rayStartBudget && damageCalculator.shouldBlockExplode(explosion, level, pos, state, rayStartBudget - toughness);
+    }
+
+    /** Finds every block of the moving structures that the crater destroys, addressed in its structure's grid. */
+    public void collectStructures(Consumer<BlockPos> sink)
+    {
+        double radiusSqr = (double) radius * radius;
+        int reach = Mth.ceil(radius);
+        BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
+        for (CraterStructure structure : structures)
+        {
+            BlockPos middle = BlockPos.containing(structure.frame().localPosition(center));
+            var bounds = structure.bounds();
+            for (int y = Math.max(bounds.minY(), middle.getY() - reach); y <= Math.min(bounds.maxY(), middle.getY() + reach); y++)
+                for (int z = Math.max(bounds.minZ(), middle.getZ() - reach); z <= Math.min(bounds.maxZ(), middle.getZ() + reach); z++)
+                    for (int x = Math.max(bounds.minX(), middle.getX() - reach); x <= Math.min(bounds.maxX(), middle.getX() + reach); x++)
+                    {
+                        BlockState state = level.getBlockState(mpos.set(x, y, z));
+                        FluidState fluid = state.getFluidState();
+                        if (state.isAir() && fluid.isEmpty())
+                            continue;
+                        Vec3 offset = structure.frame().worldPosition(Vec3.atCenterOf(mpos)).subtract(center);
+                        double distSqr = offset.lengthSqr();
+                        float rayReach = reachMap.reachTowards(offset.x, offset.y, offset.z);
+                        if (distSqr > radiusSqr || distSqr >= (double) rayReach * rayReach || !breaks(mpos, state, fluid))
+                            continue;
+                        BlockPos broken = mpos.immutable();
+                        structureBlocks.add(broken);
+                        sink.accept(broken);
+                    }
+        }
+    }
+
+    /** Whether {@link #collectStructures} found this block, which then lies in a structure's grid rather than the world. */
+    public boolean inStructure(BlockPos pos)
+    {
+        return structureBlocks.contains(pos);
+    }
+
+    /** Pushes each structure away from the blast by the blocks it is about to lose; {@code allowed} is what event handlers left. */
+    public void pushStructures(Collection<BlockPos> allowed)
+    {
+        if (structureBlocks.isEmpty())
+            return;
+        for (CraterStructure structure : structures)
+        {
+            List<BlockPos> lost = new ArrayList<>();
+            for (BlockPos pos : allowed)
+                if (structureBlocks.contains(pos) && structure.bounds().isInside(pos))
+                    lost.add(pos);
+            if (!lost.isEmpty())
+                structure.push().accept(structure.frame().localPosition(center), lost);
+        }
     }
 
     /** Chunks in which an event handler refused one of the representative {@link #firstHits}. */

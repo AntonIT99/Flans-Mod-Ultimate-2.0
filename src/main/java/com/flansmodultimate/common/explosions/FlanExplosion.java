@@ -81,6 +81,8 @@ public class FlanExplosion extends Explosion
     /** Set when the crater is too big for one tick; {@link #affectedBlockPositions} then only holds a sample of it. */
     @Nullable
     protected ExplosionCrater deferredCrater;
+    @Nullable
+    protected ExplosionCrater crater;
 
     /** How far an explosion is heard per block of blast radius. */
     public static final float SOUND_RANGE_PER_BLAST_BLOCK = 6F;
@@ -256,6 +258,9 @@ public class FlanExplosion extends Explosion
 
         if (interactsWithBlocks())
         {
+            // While the blocks still count towards the structure they are torn from.
+            if (crater != null)
+                crater.pushStructures(getToBlow());
             for (BlockPos pos : getToBlow())
                 blowUpBlock(pos);
             for (BlockPos pos : getToBlow())
@@ -268,7 +273,7 @@ public class FlanExplosion extends Explosion
 
         if (spawnParticles)
         {
-            PacketHandler.sendToAllAround(new PacketFlanExplosionBlockParticles(center, stats.explosionRadius, sampleBlockBurstPositions(affectedBlockPositions)), center,
+            PacketHandler.sendToAllAround(new PacketFlanExplosionBlockParticles(center, stats.explosionRadius, sampleBlockBurstPositions(worldBlockPositions())), center,
                 Math.max(EXPLOSION_PARTICLE_RANGE, stats.explosionRadius), level.dimension());
             float visualRadius = ExplosionVisuals.visualRadius(stats.explosionRadius, stats.explosiveMassKg);
             // Heavy charges are drawn as landmarks, so they are sent as far as they can be seen.
@@ -296,6 +301,15 @@ public class FlanExplosion extends Explosion
         for (int i = 0; i < MAX_BLOCK_BURST_PARTICLES; i++)
             sampled.add(positions.get(Mth.floor(i * stride)));
         return sampled;
+    }
+
+    /** Bursts are placed by world position, which a block of a moving structure does not have. */
+    private List<BlockPos> worldBlockPositions()
+    {
+        ExplosionCrater traced = crater;
+        if (traced == null || affectedBlockPositions.stream().noneMatch(traced::inStructure))
+            return affectedBlockPositions;
+        return affectedBlockPositions.stream().filter(pos -> !traced.inStructure(pos)).toList();
     }
 
     @Override
@@ -354,10 +368,11 @@ public class FlanExplosion extends Explosion
     {
         affectedBlockPositions.clear();
         deferredCrater = null;
+        crater = null;
         if (!breaksBlocks || !(level instanceof ServerLevel serverLevel) || stats.explosionRadius <= 0F)
             return;
 
-        ExplosionCrater crater = ExplosionCrater.trace(serverLevel, this, damageCalculator, center, stats.explosionRadius, stats.explosionPower);
+        crater = ExplosionCrater.trace(serverLevel, this, damageCalculator, center, stats.explosionRadius, stats.explosionPower);
         if (stats.explosionRadius <= MAX_IMMEDIATE_CRATER_RADIUS)
         {
             for (SectionPos section : crater.sectionsByDistance())
@@ -368,6 +383,7 @@ public class FlanExplosion extends Explosion
             affectedBlockPositions.addAll(crater.firstHits());
             deferredCrater = crater;
         }
+        crater.collectStructures(affectedBlockPositions::add);
     }
 
     protected void doHurtEntities()
