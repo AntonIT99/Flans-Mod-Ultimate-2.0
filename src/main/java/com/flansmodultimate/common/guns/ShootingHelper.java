@@ -499,7 +499,7 @@ public final class ShootingHelper
         BlockState state = level.getBlockState(pos);
 
         playImpactSound(level, pos, hitVec, state, shot.getBulletType());
-        spawnBlockHitParticles(level, hitResult, hitVec, shootingMotion, shot.getBulletType(), bullet);
+        spawnBlockHitParticles(level, blockHit, hitVec, shootingMotion, shot.getBulletType(), bullet);
 
         boolean penetrationEnabled = ModCommonConfig.get().enableBlockPenetration();
         float hardness = penetrationEnabled ? getBlockPenetrationDecrease(level, state, pos, shot.getBulletType()) : 0F;
@@ -587,18 +587,20 @@ public final class ShootingHelper
         return Optional.empty();
     }
 
-    private static void spawnBlockHitParticles(Level level, BlockHitResult hitResult, Vec3 hitVec, Vec3 shootingMotion, BulletType type, @Nullable Bullet bullet)
+    private static void spawnBlockHitParticles(Level level, BlockHit blockHit, Vec3 hitVec, Vec3 shootingMotion, BulletType type, @Nullable Bullet bullet)
     {
         if (level.isClientSide)
             return;
 
-        BlockPos pos = hitResult.getBlockPos();
+        BlockPos pos = blockHit.getHitResult().getBlockPos();
         BlockState state = level.getBlockState(pos);
 
         if (state.isAir())
             return;
 
-        Direction direction = hitResult.getDirection();
+        // The struck face as it points in the world, which on a turned structure is not the block's own side.
+        Vec3 normal = blockHit.getWorldNormal();
+        Direction direction = Direction.getNearest(normal.x, normal.y, normal.z);
         PacketHandler.sendToAllAround(new PacketBlockHitEffect(hitVec, shootingMotion, pos, direction, type.getExplosionStats(bullet).explosionRadius(), type.getBlockHitFXScale(),
             bullet != null ? bullet.getBbWidth() : Shootable.DEFAULT_HITBOX_SIZE), hitVec, ModCommonConfig.blockHitParticleRange(), level.dimension());
     }

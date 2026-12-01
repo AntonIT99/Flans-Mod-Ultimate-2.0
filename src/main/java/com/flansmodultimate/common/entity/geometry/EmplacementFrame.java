@@ -31,6 +31,12 @@ public interface EmplacementFrame
         return Lookup.resolver.apply(level, pos);
     }
 
+    /** Where a point stands in the world when it is given in the grid of the block it lies in, as a block on a moving structure is. */
+    static Vec3 worldPoint(Level level, Vec3 point)
+    {
+        return at(level, BlockPos.containing(point)).worldPosition(point);
+    }
+
     static Vec3 releaseVelocity(LivingEntity thrower, Vec3 point)
     {
         return Lookup.releaseVelocity.apply(thrower, point);

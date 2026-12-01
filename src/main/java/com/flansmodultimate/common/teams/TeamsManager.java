@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.*;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.block.entity.TeamSpawnerBlockEntity;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.item.GunItem;
@@ -2173,7 +2174,11 @@ public final class TeamsManager
             TeamsMap map = getCurrentRound().flatMap(round -> getMap(round.getMapId())).orElse(null);
             ServerLevel level = map == null ? null : getServer().getLevel(map.getDimension());
             if (level != null)
-                player.teleportTo(level, position.x, position.y, position.z, player.getYRot(), player.getXRot());
+            {
+                // A spawner on a moving structure names a point in that structure's grid.
+                Vec3 arrival = EmplacementFrame.worldPoint(level, position);
+                player.teleportTo(level, arrival.x, arrival.y, arrival.z, player.getYRot(), player.getXRot());
+            }
         });
     }
 

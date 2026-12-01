@@ -4,6 +4,7 @@ import com.flansmodultimate.api.teams.ITeamsRespawnRule;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.types.Team;
 import lombok.Getter;
 
@@ -401,7 +402,7 @@ public final class RoundRuleRuntime
         if (outward.lengthSqr() < 0.01D)
             outward = new Vec3(1D, 0D, 0D);
         Vec3 outside = centre.add(outward.normalize().scale(rules().number(RoundRule.HOME_BASE_RADIUS) + 1D));
-        Vec3 destination = manager.findHeadquartersSpawn(teamId).orElse(new Vec3(outside.x, fighter.getY(), outside.z));
+        Vec3 destination = EmplacementFrame.worldPoint(fighter.level(), manager.findHeadquartersSpawn(teamId).orElse(new Vec3(outside.x, fighter.getY(), outside.z)));
         fighter.stopRiding();
         fighter.teleportTo(destination.x, destination.y, destination.z);
         if (fighter instanceof ServerPlayer player)
@@ -477,7 +478,8 @@ public final class RoundRuleRuntime
         if (ally == null)
         {
             ServerLevel level = manager.getCurrentLevel();
-            Vec3 anchor = manager.findHeadquartersSpawn(teamIdOf(player)).orElseGet(() -> level == null ? player.position() : Vec3.atCenterOf(level.getSharedSpawnPos()));
+            Vec3 spawn = manager.findHeadquartersSpawn(teamIdOf(player)).orElseGet(() -> level == null ? player.position() : Vec3.atCenterOf(level.getSharedSpawnPos()));
+            Vec3 anchor = level == null ? spawn : EmplacementFrame.worldPoint(level, spawn);
             if (level != null && (player.level() != level || player.position().distanceToSqr(anchor) > 0.01D))
                 player.teleportTo(level, anchor.x, anchor.y, anchor.z, player.getYRot(), player.getXRot());
         }

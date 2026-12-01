@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.api.teams.SpawnerNpcPolicy;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.entity.TeamItemEntity;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.DriveableItem;
 import com.flansmodultimate.common.teams.*;
@@ -36,6 +37,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public final class TeamSpawnerBlockEntity extends FlanBlockEntity implements ITeamObject
 {
@@ -213,7 +215,8 @@ public final class TeamSpawnerBlockEntity extends FlanBlockEntity implements ITe
     {
         if (template.getItem() instanceof DriveableItem<?, ?> driveableItem)
         {
-            Vec3 spawnPosition = Vec3.atBottomCenterOf(pos.above());
+            // Vehicles stand in the world, also when the spawner rides a moving structure.
+            Vec3 spawnPosition = EmplacementFrame.worldPoint(level, Vec3.atBottomCenterOf(pos.above()));
             if (driveableItem.getConfigType().isShip())
             {
                 spawnPosition = TeamsShipSpawns.find(level, spawnPosition).orElse(null);
@@ -242,9 +245,15 @@ public final class TeamSpawnerBlockEntity extends FlanBlockEntity implements ITe
             TeamsMap map = base == null ? null : manager.getMap(base.getMapId()).orElse(null);
             return SpawnerVehicles.get(level).exists(level, objectId, map);
         }
-        AABB nearby = new AABB(pos).inflate(mode == Mode.VEHICLE ? 8D : 1.5D);
-        return !level.getEntities((Entity) null, nearby, entity -> (mode != Mode.VEHICLE || SpawnerVehicles.operational(entity)) && entity.getPersistentData().hasUUID(NBT_SPAWNER)
-            && objectId.equals(entity.getPersistentData().getUUID(NBT_SPAWNER))).isEmpty();
+        double reach = mode == Mode.VEHICLE ? 8D : 1.5D;
+        Predicate<Entity> spawned = entity -> (mode != Mode.VEHICLE || SpawnerVehicles.operational(entity)) && entity.getPersistentData().hasUUID(NBT_SPAWNER)
+            && objectId.equals(entity.getPersistentData().getUUID(NBT_SPAWNER));
+        if (!level.getEntities((Entity) null, new AABB(pos).inflate(reach), spawned).isEmpty())
+            return true;
+        // On a moving structure the spawner's own address is in the structure's grid and its vehicles are in the world.
+        Vec3 centre = Vec3.atCenterOf(pos);
+        Vec3 world = EmplacementFrame.worldPoint(level, centre);
+        return !world.equals(centre) && !level.getEntities((Entity) null, AABB.ofSize(world, 1D, 1D, 1D).inflate(reach), spawned).isEmpty();
     }
 
     @Override
