@@ -3,9 +3,11 @@ package com.flansmodultimate.common.raytracing;
 import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.PlayerBulletHit;
+import com.flansmodultimate.config.ModCommonConfig;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -70,6 +72,53 @@ class HumanoidBodySnapshotTest
     }
 
     @Test
+    void theUnsplitModelHasNoLabjacBoxes()
+    {
+        PlayerSnapshot snapshot = new PlayerSnapshot(humanoid(LivingEntity.class), 1F, PLAYER);
+        assertTrue(snapshot.hitboxes.stream().noneMatch(hitbox -> hitbox.type != hitbox.type.part()));
+    }
+
+    /** The entity faces +z, so rays travelling +z arrive from behind */
+    @Test
+    void splitBoxesNameTheStruckZone()
+    {
+        try (MockedStatic<ModCommonConfig> config = mockStatic(ModCommonConfig.class, CALLS_REAL_METHODS))
+        {
+            config.when(ModCommonConfig::splitHeadAndTorsoHitboxes).thenReturn(true);
+            PlayerSnapshot snapshot = new PlayerSnapshot(humanoid(LivingEntity.class), 1F, PLAYER);
+            // The head splits at half height, level with the eyes
+            float neck = top(snapshot, EnumHitboxType.BODY);
+            assertEquals((neck + top(snapshot, EnumHitboxType.HEAD)) / 2F, top(snapshot, EnumHitboxType.NAPE), 0.001F);
+            assertEquals(top(snapshot, EnumHitboxType.NAPE), top(snapshot, EnumHitboxType.FACE), EPSILON);
+
+            assertEquals(EnumHitboxType.HEAD, first(snapshot, new Vector3f(0F, 1.8F, 2F), new Vector3f(0F, 0F, -4F)));
+            assertEquals(EnumHitboxType.FACE, first(snapshot, new Vector3f(0F, 1.5F, 2F), new Vector3f(0F, 0F, -4F)));
+            assertEquals(EnumHitboxType.NAPE, first(snapshot, new Vector3f(0F, 1.5F, -2F), new Vector3f(0F, 0F, 4F)));
+            // From the side, below the eyes: the nape takes most of the depth, the face only its front
+            assertEquals(EnumHitboxType.NAPE, first(snapshot, new Vector3f(-2F, 1.5F, 0F), new Vector3f(4F, 0F, 0F)));
+            assertEquals(EnumHitboxType.FACE, first(snapshot, new Vector3f(-2F, 1.5F, 0.2F), new Vector3f(4F, 0F, 0F)));
+            assertEquals(EnumHitboxType.BODY, first(snapshot, new Vector3f(0F, 1.1F, 2F), new Vector3f(0F, 0F, -4F)));
+            assertEquals(EnumHitboxType.BACK, first(snapshot, new Vector3f(0F, 1.1F, -2F), new Vector3f(0F, 0F, 4F)));
+        }
+    }
+
+    @Test
+    void aRoundThroughASplitPartStrikesItOnce()
+    {
+        try (MockedStatic<ModCommonConfig> config = mockStatic(ModCommonConfig.class, CALLS_REAL_METHODS))
+        {
+            config.when(ModCommonConfig::splitHeadAndTorsoHitboxes).thenReturn(true);
+            PlayerSnapshot snapshot = new PlayerSnapshot(humanoid(LivingEntity.class), 1F, PLAYER);
+            List<BulletHit> head = snapshot.raytrace(new Vector3f(0F, 1.5F, -2F), new Vector3f(0F, 0F, 4F));
+            assertEquals(1, head.size());
+            assertEquals(EnumHitboxType.NAPE, ((PlayerBulletHit) head.get(0)).getHitbox().type);
+            List<BulletHit> torso = snapshot.raytrace(new Vector3f(0F, 1.1F, 2F), new Vector3f(0F, 0F, -4F));
+            assertEquals(1, torso.size());
+            assertEquals(EnumHitboxType.BODY, ((PlayerBulletHit) torso.get(0)).getHitbox().type);
+        }
+    }
+
+    @Test
     void theWholeModelScalesAndRises()
     {
         LivingEntity npc = humanoid(LivingEntity.class);
@@ -122,6 +171,13 @@ class HumanoidBodySnapshotTest
         when(entity.getItemInHand(any())).thenReturn(ItemStack.EMPTY);
         when(entity.getDeltaMovement()).thenReturn(Vec3.ZERO);
         return entity;
+    }
+
+    /** @return the box a ray enters first */
+    private static EnumHitboxType first(PlayerSnapshot snapshot, Vector3f origin, Vector3f motion)
+    {
+        return snapshot.raytrace(origin, motion).stream().map(PlayerBulletHit.class::cast).min((a, b) -> Float.compare(a.getIntersectTime(), b.getIntersectTime())).orElseThrow()
+            .getHitbox().type;
     }
 
     private static PlayerHitbox box(PlayerSnapshot snapshot, EnumHitboxType type)

@@ -3,21 +3,29 @@ package com.flansmodultimate.common.raytracing;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.entity.BloodEffects;
 import com.flansmodultimate.common.entity.Bullet;
+import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.guns.FiredShot;
+import com.flansmodultimate.common.guns.LongRangeDamage;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.hits.PlayerBulletHit;
 import com.flansmodultimate.common.teams.TeamsRound;
 import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.ArmorZone;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.entity.EntityPlatform;
+import com.flansmodultimate.platform.item.ItemStackData;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -151,7 +159,10 @@ public class PlayerHitbox
         return switch (type)
         {
             case HEAD -> ModCommonConfig.get().headshotDamageModifier();
+            case FACE -> ModCommonConfig.get().faceshotDamageModifier();
+            case NAPE -> ModCommonConfig.get().napeshotDamageModifier();
             case BODY -> ModCommonConfig.get().chestshotDamageModifier();
+            case BACK -> ModCommonConfig.get().backshotDamageModifier();
             case LEGS -> ModCommonConfig.get().legshotModifier();
             case LEFTARM, RIGHTARM -> ModCommonConfig.get().armshotDamageModifier();
             default -> 1F;
@@ -164,7 +175,7 @@ public class PlayerHitbox
      */
     public static float getArmorPenetrationResistance(LivingEntity entity, EnumHitboxType type)
     {
-        if (type == EnumHitboxType.HEAD)
+        if (type.isHead())
             return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.HEAD), ArmorType.UNARMORED_HELMET_PENETRATION_RESISTANCE);
         if (type == EnumHitboxType.LEGS)
             return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.LEGS), ArmorType.UNARMORED_LEGGINGS_PENETRATION_RESISTANCE)
@@ -177,9 +188,65 @@ public class PlayerHitbox
         return stack.getItem() instanceof CustomArmorItem armour && !armour.isDepleted(stack) ? armour.getConfigType().getPenetrationResistance() : unarmored;
     }
 
+    /**
+     * @return the zone struck by a round at the wound travelling along the direction: the back when it arrives from behind,
+     *         the face or nape when it strikes the head below eye level. Split head and torso boxes name their zone themselves.
+     */
+    @Nullable
+    public static ArmorZone zoneOf(LivingEntity entity, EnumHitboxType type, Vec3 wound, Vec3 direction)
+    {
+        Vec3 facing = Vec3.directionFromRotation(0F, entity.getYRot());
+        boolean fromBehind = direction.x * facing.x + direction.z * facing.z > 0D;
+        return ArmorZone.of(type, fromBehind, wound.y < entity.getEyeY());
+    }
+
+    /**
+     * Applies the per-zone ratings of every worn piece to the round, playing a deflection and wearing the piece when it is
+     * not penetrated. Server side only has effects.
+     *
+     * @return the share of damage that gets through
+     */
+    private float zoneArmorDamageFactor(FiredShot shot, @Nullable Bullet bullet, Vec3 wound, Vec3 direction)
+    {
+        ArmorZone zone = zoneOf(entity, type, wound, direction);
+        if (zone == null)
+            return 1F;
+        BulletType bulletType = shot.getBulletType();
+        float penetration = bulletType.getBodyArmorPenetration(LongRangeDamage.flightTicks(bullet, shot, entity));
+        float factor = 1F;
+        boolean deflected = false;
+        for (EquipmentSlot slot : EquipmentSlot.values())
+        {
+            if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR)
+                continue;
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (!(stack.getItem() instanceof CustomArmorItem armour) || armour.isDepleted(stack) || !armour.getConfigType().isHasZoneArmor())
+                continue;
+            ZoneArmor.Result result = ZoneArmor.resolve(penetration, armour.getConfigType().getZoneArmor(zone));
+            if (result == ZoneArmor.Result.PENETRATED)
+                continue;
+            factor *= ZoneArmor.damageFactor(result, bulletType.getNonPenPenalty(), bulletType.getBarelyPenPenalty());
+            deflected = true;
+            if (result == ZoneArmor.Result.NOT_PENETRATED && !entity.level().isClientSide)
+                ItemStackData.hurtAndBreak(stack, 1, entity, slot);
+        }
+        if (deflected && entity.level() instanceof ServerLevel level)
+        {
+            level.playSound(null, wound.x, wound.y, wound.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.6F, 1.3F + level.random.nextFloat() * 0.3F);
+            level.sendParticles(ParticleTypes.CRIT, wound.x, wound.y, wound.z, 8, 0.1D, 0.1D, 0.1D, 0.2D);
+        }
+        return factor;
+    }
+
     public ShootingHelper.HitData hitByBullet(FiredShot shot, ShootingHelper.HitData hitData, @Nullable Bullet bullet)
     {
         return hitByBullet(shot, hitData, bullet, entity.position().add(0D, entity.getBbHeight() * 0.6D, 0D), Vec3.ZERO);
+    }
+
+    /** The share of a round's damage a content-pack soldier's own protection lets through; everyone else takes it all. */
+    private float soldierProtection(FiredShot shot, Vec3 wound)
+    {
+        return entity instanceof FlanBot bot ? bot.armourDamageFactor(shot.getPenetrationAt(entity.level(), wound), wound) : 1F;
     }
 
     public ShootingHelper.HitData hitByBullet(FiredShot shot, ShootingHelper.HitData hitData, @Nullable Bullet bullet, Vec3 wound, Vec3 direction)
@@ -204,22 +271,23 @@ public class PlayerHitbox
 
         lastHitPenAmount = Math.max(hitData.lastHitPenAmount(), damageModifier);
 
+        damageModifier *= zoneArmorDamageFactor(shot, bullet, wound, direction);
         damageModifier *= bodyPartDamageModifier(type);
-        if (type == EnumHitboxType.HEAD)
+        if (type.isHead())
             lastHitHeadshot = true;
 
         switch (type)
         {
-            case LEGS, BODY, HEAD, LEFTARM, RIGHTARM :
+            case LEGS, BODY, BACK, HEAD, NAPE, FACE, LEFTARM, RIGHTARM :
             {
                 Vec3 motBefore = entity.getDeltaMovement();
 
                 if (!entity.level().isClientSide)
                 {
                     // Calculate the hit damage
-                    float hitDamage = ShootingHelper.getDamage(entity, bullet, shot) * damageModifier;
+                    float hitDamage = ShootingHelper.getDamage(entity, bullet, shot) * damageModifier * soldierProtection(shot, wound);
                     // Create a damage source object
-                    DamageSource damagesource = shot.getDamageSource(type.equals(EnumHitboxType.HEAD), entity.level(), bullet);
+                    DamageSource damagesource = shot.getDamageSource(type.isHead(), entity.level(), bullet);
 
                     // When the damage is 0 (such as with Nerf guns) the entityHurt Forge hook is not called, so this hacky thing is here
                     Optional<TeamsRound> currentRound = FlansMod.teamsManager.getCurrentRound();

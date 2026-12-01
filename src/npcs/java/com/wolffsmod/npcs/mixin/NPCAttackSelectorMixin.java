@@ -1,6 +1,8 @@
 package com.wolffsmod.npcs.mixin;
 
+import com.flansmodultimate.api.driveables.FlansDriveables;
 import com.wolffsmod.npcs.tactics.NpcWeaponRange;
+import com.wolffsmod.npcs.teams.EvilMachines;
 import com.wolffsmod.npcs.teams.FactionMobSettings;
 import noppes.npcs.ai.selector.NPCAttackSelector;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -22,7 +24,7 @@ import net.minecraft.world.entity.monster.Enemy;
  * <li>Hostile mobs: allows faction aggression toward hostile mobs after the selector's normal range and home-distance
  * checks. Every hostile mob counts, not only those extending {@code Monster}: slimes, magma cubes, ghasts, phantoms,
  * shulkers and hoglins carry the {@link Enemy} marker without being {@code Monster}s, as do hostile mobs added by other
- * mods.</li>
+ * mods. NPCs of the aggressive faction, which sides with evil machines, never pick the hidden crew of one.</li>
  * <li>Weapon ranges: an NPC whose firing range comes from its weapon picks targets as far as that weapon reaches.</li>
  * </ul>
  */
@@ -37,7 +39,9 @@ public abstract class NPCAttackSelectorMixin
     @Inject(method = "isEntityApplicable", at = @At(value = "INVOKE", target = "Lnoppes/npcs/roles/JobInterface;getType()I"), cancellable = true)
     private void wolffsmodnpcsAttackHostileMobs(LivingEntity entity, CallbackInfoReturnable<Boolean> callback)
     {
-        if (entity instanceof Enemy && ((FactionMobSettings) npc.faction).wolffsmodnpcsAttackMobs())
+        if (entity instanceof Enemy && FlansDriveables.isEvil(entity) && EvilMachines.sides(npc))
+            callback.setReturnValue(false);
+        else if (entity instanceof Enemy && ((FactionMobSettings) npc.faction).wolffsmodnpcsAttackMobs())
             callback.setReturnValue(!npc.ais.directLOS || npc.getSensing().hasLineOfSight(entity));
     }
 

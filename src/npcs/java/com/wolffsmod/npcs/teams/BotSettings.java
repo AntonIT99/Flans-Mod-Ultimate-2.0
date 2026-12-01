@@ -351,13 +351,13 @@ public final class BotSettings
             for (Tag entry : tag.getList(NBT_VEHICLES, Tag.TAG_COMPOUND))
                 force.vehicles.add(VehicleEntry.load((CompoundTag) entry));
             CompoundTag crew = tag.getCompound(NBT_CREW);
-            for (CrewPost post : CrewPost.values())
+            for (CrewPost post : CrewPost.ROLES)
                 force.setCrewClass(post, crew.getString(post.id()));
             CompoundTag overrides = tag.getCompound(NBT_CREW_OVERRIDES);
             for (String scope : overrides.getAllKeys())
             {
                 CompoundTag values = overrides.getCompound(scope);
-                for (CrewPost post : CrewPost.values())
+                for (CrewPost post : CrewPost.ROLES)
                     if (values.contains(post.id(), Tag.TAG_STRING))
                         force.setCrewClass(scope, post, values.getString(post.id()));
             }

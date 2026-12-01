@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
+import com.flansmodultimate.common.driveables.optics.FcsReadout;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.driveables.physics.LegacyPhysicsHints;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -74,11 +75,74 @@ public class VehicleType extends DriveableType
     /** The door arms the weapons: they fire only while it is open, as in 1.7.10. */
     protected boolean shootWithOpenDoor;
     protected int trackLinkFix = 5;
+    /** Seconds, doubled as in the Labjac fork, that a destroyed ammunition rack takes to burn its core or turret down. */
+    protected float weakspotCookTime = 3F;
+    /** The driver's turret aim stays fixed in world space while the hull turns, as the Labjac fork's stabiliser. */
+    protected boolean turretStabilization;
+    /** Whether the fire control raises the driver's gun shots to the ballistic solution for the lased range ({@code FCSMode AdjustingBarrel}). */
+    protected boolean fireControlAdjustsBarrel;
+    /** Farthest the fire control lases, in blocks. */
+    protected float fireControlMaxRange = 400F;
+    /** Largest elevation correction the fire control applies, in degrees. */
+    protected float fireControlMaxCorrection = 20F;
+    /** Share of the computed correction applied, as the fork's {@code FCSDropScale}. */
+    protected float fireControlDropScale = 1F;
+    /** Where the fire control's range and label are drawn in the gunner's sight. */
+    protected FcsReadout fcsReadout = new FcsReadout();
+    /** Whether the driver can dive and surface the vehicle in water, as the Labjac fork's submarines; {@code MaxDepth} is then its crush depth. */
+    protected boolean canDive;
+    /** Authored dive and surface speeds; the hull moves by half of them per tick at full depth rate. */
+    protected float diveSpeed = 1F;
+    protected float surfaceSpeed = 1F;
+    /** Ticks of oxygen the crew has while submerged. */
+    protected float maxOxygen = 9001F;
+    protected boolean unlimitedOxygen;
+    /** Labjac {@code HasPassiveAPS}: a soft-kill protection system that throws incoming wire- and beam-guided missiles off course. */
+    protected boolean hasPassiveAPS;
+    /** Labjac {@code PassiveAPSCanForceAim}: the system covers every side, not just the vehicle's front. */
+    protected boolean passiveAPSCanForceAim;
     protected final List<SmokePoint> smokers = new ArrayList<>();
     protected String stompSoundFrontRight = StringUtils.EMPTY;
     protected String stompSoundFrontLeft = StringUtils.EMPTY;
     protected String stompSoundBackRight = StringUtils.EMPTY;
     protected String stompSoundBackLeft = StringUtils.EMPTY;
+
+    private void readPassiveAps(TypeFile file)
+    {
+        hasPassiveAPS = readValue("HasPassiveAPS", hasPassiveAPS, file);
+        passiveAPSCanForceAim = readValue("PassiveAPSCanForceAim", passiveAPSCanForceAim, file);
+    }
+
+    private void readDiving(TypeFile file)
+    {
+        canDive = readValue("CanDive", canDive, file);
+        float dive = readValue("DiveSpeed", diveSpeed, file);
+        if (Float.isFinite(dive) && dive >= 0F)
+            diveSpeed = dive;
+        float surface = readValue("SurfaceSpeed", surfaceSpeed, file);
+        if (Float.isFinite(surface) && surface >= 0F)
+            surfaceSpeed = surface;
+        float oxygen = readValue("MaxOxygen", maxOxygen, file);
+        if (Float.isFinite(oxygen) && oxygen > 0F)
+            maxOxygen = oxygen;
+        unlimitedOxygen = readValue("UnlimitedOxygen", unlimitedOxygen, file);
+    }
+
+    private void readFireControl(TypeFile file)
+    {
+        String mode = readValue("FCSMode", "Off", file);
+        fcsReadout = FcsReadout.read(key -> readValuesInLines(key, file).orElse(List.of()), warning -> logError(warning, file));
+        fireControlAdjustsBarrel = "AdjustingBarrel".equalsIgnoreCase(mode) || "Barrel".equalsIgnoreCase(mode) || "AutoBarrel".equalsIgnoreCase(mode);
+        float maxRange = readValue("FCSMaxRange", fireControlMaxRange, file);
+        if (Float.isFinite(maxRange) && maxRange > 0F)
+            fireControlMaxRange = maxRange;
+        float maxCorrection = readValue("FCSBarrelMaxCorrection", fireControlMaxCorrection, file);
+        if (Float.isFinite(maxCorrection) && maxCorrection >= 0F)
+            fireControlMaxCorrection = Math.min(45F, maxCorrection);
+        float dropScale = readValue("FCSDropScale", fireControlDropScale, file);
+        if (Float.isFinite(dropScale) && dropScale >= 0F)
+            fireControlDropScale = dropScale;
+    }
 
     @Override
     public boolean isTracked()
@@ -97,6 +161,13 @@ public class VehicleType extends DriveableType
         float configuredTurnRate = readValue(turnRateKey, 0F, file);
         realTurnRateDegPerSec = Float.isFinite(configuredTurnRate) && configuredTurnRate > 0F ? configuredTurnRate : 0F;
         squashMobs = readValue("SquashMobs", squashMobs, file);
+        float cookTime = readValue("WeakspotCookTime", weakspotCookTime, file);
+        if (Float.isFinite(cookTime) && cookTime > 0F)
+            weakspotCookTime = cookTime;
+        turretStabilization = readValue("TurretStabilization", turretStabilization, file);
+        readFireControl(file);
+        readDiving(file);
+        readPassiveAps(file);
         fourWheelDrive = readValue("FourWheelDrive", fourWheelDrive, file);
         tank = readValue("Tank", tank, file);
         tank = readValue("TankMode", tank, file);

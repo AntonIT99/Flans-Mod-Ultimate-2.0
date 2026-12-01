@@ -3,26 +3,52 @@ package com.flansmodultimate.common.entity;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
+import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.VehicleVisual;
 import com.flansmodultimate.common.physics.ModPhysics;
+import com.flansmodultimate.api.equipment.WeaponBallistics;
+import com.flansmodultimate.common.guns.FireableGun;
+import com.flansmodultimate.common.guns.FiredShot;
+import com.flansmodultimate.common.item.ShootableItem;
+import com.flansmodultimate.common.types.BulletType;
+import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.common.types.VehicleType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.*;
+import com.flansmodultimate.platform.PlatformSounds;
+import com.flansmodultimate.platform.entity.SynchedDataDefinition;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
 
 /** Wheel-, track- and water-capable server vehicle simulation. */
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
@@ -55,6 +81,34 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** Hull yaw seen by the previous engine-sound tick, and the ticks left before a pivot turn counts as stopped. Client side. */
     private float engineSoundYaw = Float.NaN;
     private int pivotSoundTicks;
+    /** Whether a burning ammunition rack has already killed the driver. Transient and server-side, as in the Labjac fork. */
+    private boolean ammoRackDriverKilled;
+    /** Degrees per tick the drawn barrel moves toward its fire-control elevation. */
+    private static final float FIRE_CONTROL_LAYING_RATE = 1F;
+    /** Elevation in degrees the fire control adds to the driver's main gun, which clients raise the drawn barrel by. */
+    private static final EntityDataAccessor<Float> DATA_FIRE_CONTROL_ELEVATION = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+
+    /** Oxygen ticks a diving vehicle's crew has left, for its HUD and for predicting whether it is forced up. */
+    private static final EntityDataAccessor<Float> DATA_OXYGEN = SynchedEntityData.defineId(Vehicle.class, EntityDataSerializers.FLOAT);
+    private static final String NBT_OXYGEN = "Oxygen";
+    /** Hull damage per tick below a diving vehicle's crush depth, as in the Labjac fork. */
+    private static final float CRUSH_DAMAGE_PER_TICK = 10F;
+    /** Most blocks of water above a diving hull that are counted for its depth. */
+    private static final int MAX_DEPTH_PROBE_BLOCKS = 160;
+
+    /** Range the driver last lased for the fire control, in blocks, or negative for none. Transient and server-side. */
+    private double fireControlRange = -1D;
+    /** The driver who lased {@link #fireControlRange}; a new driver has to lase again. */
+    @Nullable
+    private Entity fireControlRangedBy;
+    /** Depth rate of a diving vehicle, from -1 (diving) to 1 (surfacing). Transient; the predicting client steps its own. */
+    private float divingRate;
+    /** Depth of the hull below the water surface measured this tick, or NaN out of water, and the tick it was measured. */
+    private double diveDepth = Double.NaN;
+    private int diveDepthTick = -1;
+    /** Fire-control elevation the barrel is drawn with this tick and the last one. Client side. */
+    private float clientFireControlElevation;
+    private float prevClientFireControlElevation;
 
     public Vehicle(EntityType<?> entityType, Level level)
     {
@@ -115,6 +169,256 @@ public class Vehicle extends Driveable implements VehicleVisual
         float previousRightPhase = rightTrackProgress;
         advanceAnimations(type, getX() - previousX, getZ() - previousZ, Mth.wrapDegrees(getYaw() - previousYaw));
         tickWalkerStompSounds(type, previousLeftPhase, previousRightPhase);
+        tickAmmoRackCookOff(type);
+        if (level().isClientSide)
+            tickClientFireControlElevation();
+        else
+        {
+            if (tickCount % 5 == 0)
+                updateFireControlElevation();
+            tickDivingSupplies(type);
+        }
+    }
+
+    @Override
+    protected void defineEntityData(SynchedDataDefinition data)
+    {
+        super.defineEntityData(data);
+        data.define(DATA_FIRE_CONTROL_ELEVATION, 0F);
+        data.define(DATA_OXYGEN, -1F);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(@NotNull CompoundTag tag)
+    {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains(NBT_OXYGEN, Tag.TAG_ANY_NUMERIC))
+            entityData.set(DATA_OXYGEN, tag.getFloat(NBT_OXYGEN));
+    }
+
+    @Override
+    protected void addAdditionalSaveData(@NotNull CompoundTag tag)
+    {
+        super.addAdditionalSaveData(tag);
+        if (entityData.get(DATA_OXYGEN) >= 0F)
+            tag.putFloat(NBT_OXYGEN, entityData.get(DATA_OXYGEN));
+    }
+
+    /** @return the oxygen ticks a diving vehicle's crew has left: a fresh one has its full supply */
+    public float getOxygen()
+    {
+        VehicleType type = getVehicleType();
+        float oxygen = entityData.get(DATA_OXYGEN);
+        return oxygen >= 0F || type == null ? Math.max(0F, oxygen) : type.getMaxOxygen();
+    }
+
+    /** @return how deep the hull is below the water surface, in blocks, or NaN out of water. Measured once per tick. */
+    public double getDiveDepth()
+    {
+        if (diveDepthTick != tickCount)
+        {
+            diveDepthTick = tickCount;
+            diveDepth = measureDiveDepth();
+        }
+        return diveDepth;
+    }
+
+    private double measureDiveDepth()
+    {
+        int baseY = Mth.floor(getY());
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(Mth.floor(getX()), baseY, Mth.floor(getZ()));
+        if (!level().isLoaded(cursor) || !level().getFluidState(cursor).is(FluidTags.WATER))
+            return Double.NaN;
+        double surface = Double.NaN;
+        for (int offset = 0; offset <= MAX_DEPTH_PROBE_BLOCKS; offset++)
+        {
+            cursor.setY(baseY + offset);
+            if (!level().isLoaded(cursor))
+                break;
+            FluidState fluid = level().getFluidState(cursor);
+            if (!fluid.is(FluidTags.WATER))
+                break;
+            surface = cursor.getY() + fluid.getHeight(level(), cursor);
+        }
+        return Double.isFinite(surface) ? Math.max(0D, surface - getY()) : Double.NaN;
+    }
+
+    /** Steps the driver's depth rate of a diving vehicle from this tick's controls. Server and predicting client. */
+    private void stepDivingRate(VehicleType type)
+    {
+        if (!type.isCanDive())
+        {
+            divingRate = 0F;
+            return;
+        }
+        int mask = getInputMask();
+        boolean driven = getControllingEntity() instanceof Player;
+        divingRate = SubmarineDiving.stepRate(divingRate, driven && DriveableInput.isDown(mask, DriveableInput.DESCEND), driven && DriveableInput.isDown(mask, DriveableInput.SURFACE),
+            DriveableInput.isDown(mask, DriveableInput.BRAKE | DriveableInput.ASCEND), getOxygen() > 0.1F);
+    }
+
+    /**
+     * Moves a diving vehicle at its depth rate instead of letting it float, once it is submerged or diving.
+     *
+     * @return the velocity, or null to leave a surfaced or dry vehicle to the ordinary physics
+     */
+    @Nullable
+    private Vec3 applyDiving(Vec3 velocity, VehicleType type)
+    {
+        if (!type.isCanDive())
+            return null;
+        double depth = getDiveDepth();
+        if (!Double.isFinite(depth) || divingRate >= 0F && depth <= SubmarineDiving.SUBMERGED_DEPTH)
+            return null;
+        return new Vec3(velocity.x, SubmarineDiving.verticalVelocity(divingRate, type.getDiveSpeed(), type.getSurfaceSpeed()), velocity.z);
+    }
+
+    /** Uses up and refills a diving vehicle's oxygen and crushes a hull below its crush depth. Server side. */
+    private void tickDivingSupplies(VehicleType type)
+    {
+        if (!type.isCanDive() || destroyed || isWreck())
+            return;
+        double depth = getDiveDepth();
+        float oxygen = SubmarineDiving.stepOxygen(getOxygen(), Double.isFinite(depth) ? depth : 0D, type.getMaxOxygen(), type.isUnlimitedOxygen());
+        if (Float.floatToIntBits(entityData.get(DATA_OXYGEN)) != Float.floatToIntBits(oxygen))
+            entityData.set(DATA_OXYGEN, oxygen);
+        DriveablePart core = driveableData == null ? null : driveableData.getPart(EnumDriveablePart.CORE);
+        if (core != null && Double.isFinite(depth) && depth > type.getMaxDepth())
+            core.damage(CRUSH_DAMAGE_PER_TICK, false);
+    }
+
+    /**
+     * Takes the range the driver lased for the fire control, or clears it with a negative or non-finite one. Ranges beyond
+     * the fire control's reach are not kept. Server side.
+     */
+    public void setFireControlRange(Entity driver, double range)
+    {
+        VehicleType type = getVehicleType();
+        boolean valid = type != null && type.isFireControlAdjustsBarrel() && Double.isFinite(range) && range > 0D && range <= type.getFireControlMaxRange();
+        fireControlRange = valid ? range : -1D;
+        fireControlRangedBy = valid ? driver : null;
+    }
+
+    /**
+     * Raises the driver's gun and shell shots to the ballistic solution for the lased range, within the fire control's
+     * largest correction and the driver seat's pitch limits, as the Labjac fork's adjusting-barrel fire control. Guided
+     * rounds, bombs and mines fly as aimed.
+     */
+    @Override
+    protected Vec3 applyFireControl(Vec3 direction, FireableGun fireable, BulletType bullet, @Nullable LivingEntity attacker, ItemStack ammo, EnumWeaponType weapon)
+    {
+        double horizontal = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+        float correction = fireControlCorrection(direction, fireable, bullet, attacker, ammo, weapon);
+        if (correction == 0F || horizontal < 1.0E-6D)
+            return direction;
+        double elevation = Math.atan2(direction.y, horizontal) + Math.toRadians(correction);
+        return new Vec3(direction.x / horizontal * Math.cos(elevation), Math.sin(elevation), direction.z / horizontal * Math.cos(elevation)).scale(direction.length());
+    }
+
+    /** @return the elevation in degrees the fire control adds to a shot fired along a direction, or 0 for none. Server side. */
+    private float fireControlCorrection(Vec3 direction, FireableGun fireable, BulletType bullet, @Nullable LivingEntity attacker, ItemStack ammo, EnumWeaponType weapon)
+    {
+        VehicleType type = getVehicleType();
+        if (type == null || !type.isFireControlAdjustsBarrel() || fireControlRange <= 0D || weapon != EnumWeaponType.SHELL && weapon != EnumWeaponType.GUN || isGuided(bullet))
+            return 0F;
+        Entity controller = getControllingEntity();
+        if (controller == null || controller != fireControlRangedBy)
+            return 0F;
+        FiredShot shot = new FiredShot(fireable, bullet, this, attacker, ShootableItem.getRoundsFired(ammo));
+        float speed = shot.getMuzzleVelocity(false);
+        double horizontal = Math.sqrt(direction.x * direction.x + direction.z * direction.z);
+        if (speed <= 0F || horizontal < 1.0E-6D)
+            return 0F;
+        double gravity = ModPhysics.gravity(ShootableType.FALL_SPEED_COEFFICIENT * bullet.getFallSpeed(), level());
+        double quadraticDrag = shot.getQuadraticDrag(level());
+        double drag = quadraticDrag > 0D ? 1D : ModPhysics.dragRetention(bullet.getDragInAir(), level());
+        float lineElevation = (float) Math.toDegrees(Math.atan2(direction.y, horizontal));
+        float maximum = type.getFireControlMaxCorrection();
+        float correction = FireControlSolution.elevationCorrection(fireControlRange, lineElevation, new WeaponBallistics(speed, gravity, drag, false, quadraticDrag), maximum);
+        correction = Mth.clamp(correction * type.getFireControlDropScale(), -maximum, maximum);
+        // The gun cannot be raised past the elevation its seat allows; aim pitch is positive downwards
+        Seat driver = getDriverSeat();
+        SeatInfo info = driver == null ? null : driver.getSeatInfo();
+        if (info != null)
+        {
+            float aimPitch = getTurretPitch();
+            correction = aimPitch - info.clampPitch(aimPitch - correction);
+        }
+        return correction;
+    }
+
+    /** Keeps the correction of the driver's main gun in step with its lased range, for clients to raise the barrel by. Server side. */
+    private void updateFireControlElevation()
+    {
+        float elevation = 0F;
+        AmmoSelection selection = fireControlRange > 0D && configType != null && !destroyed && !isWreck() ? selectDriverWeaponAmmo(false) : null;
+        Vec3 direction = selection == null ? null : getDriverWeaponDirection(false);
+        if (direction != null && selection.stack().getItem() instanceof ShootableItem item && item.getConfigType() instanceof BulletType bullet)
+            elevation = fireControlCorrection(direction, resolveFireableGun(selection, false), bullet, getControllingEntity() instanceof LivingEntity living ? living : null, selection.stack(),
+                configType.weaponType(false));
+        if (Float.floatToIntBits(entityData.get(DATA_FIRE_CONTROL_ELEVATION)) != Float.floatToIntBits(elevation))
+            entityData.set(DATA_FIRE_CONTROL_ELEVATION, elevation);
+    }
+
+    /** Moves the drawn barrel toward the synced fire-control elevation at the rate a gun is laid. Client side. */
+    private void tickClientFireControlElevation()
+    {
+        prevClientFireControlElevation = clientFireControlElevation;
+        float target = entityData.get(DATA_FIRE_CONTROL_ELEVATION);
+        clientFireControlElevation += Mth.clamp(target - clientFireControlElevation, -FIRE_CONTROL_LAYING_RATE, FIRE_CONTROL_LAYING_RATE);
+    }
+
+    @Override
+    public float getFireControlElevation(float partialTick)
+    {
+        return Mth.lerp(partialTick, prevClientFireControlElevation, clientFireControlElevation);
+    }
+
+    private static boolean isGuided(BulletType bullet)
+    {
+        return bullet.isLockOnToPlanes() || bullet.isLockOnToVehicles() || bullet.isLockOnToMechas() || bullet.isLockOnToPlayers() || bullet.isLockOnToLivings()
+            || bullet.isEnableSACLOS() || bullet.isManualGuidance() || bullet.isLaserGuidance();
+    }
+
+    /** A destroyed ammunition rack kills the driver once, then burns its core or turret down with small blasts. Server side. */
+    private void tickAmmoRackCookOff(VehicleType type)
+    {
+        if (level().isClientSide || destroyed || isWreck() || tickCount % AmmoRackCookOff.PULSE_TICKS != 0)
+            return;
+        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts());
+        if (burning == null)
+            return;
+        DriveablePart part = driveableData.getPart(burning);
+        killDriverForAmmoRack();
+        part.damage(AmmoRackCookOff.damagePerPulse(part.getMaxHealth(), type.getWeakspotCookTime()), false);
+        if (level() instanceof ServerLevel serverLevel)
+        {
+            Vec3 centre = getPartWorldCentre(burning);
+            serverLevel.sendParticles(ParticleTypes.LAVA, centre.x, centre.y + 0.5D, centre.z, 6, 0.4D, 0.3D, 0.4D, 0.1D);
+            serverLevel.sendParticles(ParticleTypes.FLAME, centre.x, centre.y + 0.5D, centre.z, 8, 0.3D, 0.6D, 0.3D, 0.08D);
+            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, centre.x, centre.y + 1D, centre.z, 4, 0.3D, 0.5D, 0.3D, 0.04D);
+            serverLevel.sendParticles(ParticleTypes.EXPLOSION, centre.x, centre.y + 0.5D, centre.z, 1, 0.2D, 0.2D, 0.2D, 0D);
+            level().playSound(null, centre.x, centre.y, centre.z, PlatformSounds.genericExplode(), SoundSource.BLOCKS, 1.5F, 0.9F + random.nextFloat() * 0.3F);
+        }
+    }
+
+    private void killDriverForAmmoRack()
+    {
+        if (ammoRackDriverKilled)
+            return;
+        Seat driver = getDriverSeat();
+        if (driver == null)
+            return;
+        for (Entity passenger : List.copyOf(driver.getPassengers()))
+        {
+            if (!(passenger instanceof LivingEntity living))
+                continue;
+            living.stopRiding();
+            DamageSource source = lastAtkEntity instanceof Player attacker ? level().damageSources().playerAttack(attacker)
+                : lastAtkEntity instanceof LivingEntity attacker ? level().damageSources().mobAttack(attacker) : level().damageSources().generic();
+            living.hurt(source, Float.MAX_VALUE);
+            ammoRackDriverKilled = true;
+        }
     }
 
     @Override
@@ -131,6 +435,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         // injecting an upward suspension impulse.
         updateThrottleAndSteering(type);
         applyEpicShipThrottleLimits();
+        stepDivingRate(type);
 
         boolean pushed = type.getPushSpeedKmh() > 0F;
         float traction = traction();
@@ -583,6 +888,9 @@ public class Vehicle extends Driveable implements VehicleVisual
 
     private Vec3 applyVehicleVerticalPhysics(Vec3 velocity, VehicleType type)
     {
+        Vec3 diving = applyDiving(velocity, type);
+        if (diving != null)
+            return diving;
         if (isFloatingOnWater())
         {
             if (!type.isEpicShip())

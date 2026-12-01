@@ -218,8 +218,32 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
     {
         renderPart(bodyModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        for (ModelRendererTurbo[][] gun : gunModels.values())
-            renderPartMatrix(gun, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPreviewGuns(driveableType, GunMountFilter.ALL, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+    }
+
+    /** Draws the registered seat guns of the neutral preview, at rest, that the filter selects by what carries them. */
+    @SuppressWarnings("java:S107") // The parameters every legacy model render method takes, and the filter
+    protected void renderPreviewGuns(@Nullable DriveableType driveableType, GunMountFilter mountFilter, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay,
+        float red, float green, float blue, float alpha, float scale, EnumRenderPass renderPass)
+    {
+        for (Map.Entry<String, ModelRendererTurbo[][]> gun : gunModels.entrySet())
+        {
+            if (mountFilter == GunMountFilter.ALL || carriedByTurret(driveableType, gun.getKey()) == (mountFilter == GunMountFilter.TURRET))
+                renderPartMatrix(gun.getValue(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        }
+    }
+
+    /** Whether a seat that the renderer draws inside the turret transform carries the registered gun of this name. */
+    private boolean carriedByTurret(@Nullable DriveableType driveableType, String gunName)
+    {
+        if (driveableType == null)
+            return false;
+        for (SeatInfo seatInfo : driveableType.getSeats())
+        {
+            if (seatInfo != null && gunName.equals(seatInfo.getGunName()) && isTurretMountedGun(seatInfo))
+                return true;
+        }
+        return false;
     }
 
     /** @return the colour multiplier the visual draws the part with, scorched or burnt */

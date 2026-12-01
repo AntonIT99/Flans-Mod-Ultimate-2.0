@@ -8,6 +8,7 @@ package com.flansmodultimate.api;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.content.IContentPack;
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
 import com.flansmodultimate.common.types.*;
@@ -154,6 +155,25 @@ public final class FlansModApi
     public static Optional<IPlayerClass> getPlayerClass(String shortName)
     {
         return Optional.ofNullable(PlayerClass.getPlayerClass(shortName));
+    }
+
+    /**
+     * @return the loaded bot types, the soldiers of the content packs' {@code bots} folders, in loading order;
+     *         unmodifiable. Either side after content loading.
+     */
+    public static List<IBotType> getBotTypes()
+    {
+        return List.copyOf(BotType.values());
+    }
+
+    /**
+     * @param shortName
+     *            the bot type's short name, which is also the path of its item id
+     * @return the bot type, or empty for an unknown name or one that names another kind of definition; either side
+     */
+    public static Optional<IBotType> getBotType(String shortName)
+    {
+        return Optional.ofNullable(BotType.getBotType(shortName));
     }
 
     /**

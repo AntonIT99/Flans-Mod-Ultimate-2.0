@@ -11,6 +11,7 @@ import com.flansmodultimate.common.FlanEntityPermissions;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.optics.*;
 import com.flansmodultimate.common.driveables.visual.SeatVisual;
+import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.item.ToolItem;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -181,6 +182,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
      * before its torso follows, as a player's does.
      */
     private static final float RIDER_HEAD_TURN = 75F;
+    /** An empty aircraft spot is this big, so it can be found on a wide deck to set an aircraft down on, as in the fork. */
+    private static final EntityDimensions OPEN_AIRCRAFT_SPOT = EntityDimensions.scalable(4F, 2F);
 
     @Getter @Nullable
     protected Driveable driveable;
@@ -195,6 +198,10 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     private float clientViewAimYaw;
     private float clientViewAimPitch;
     private float clientViewWorldYaw;
+    /** Whether the local driver keeps the turret stabiliser engaged, for vehicles that have one. Client side and transient. */
+    private boolean turretStabilizerEngaged = true;
+    /** An aircraft gunner's sight stabiliser, released by default as in the fork. Client side. */
+    private boolean heliStabilizerEngaged;
 
     private int orphanTicks;
     private int yawSoundDelay;
@@ -215,6 +222,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     /** The occupant that last aimed the seat by automation, so a new one starts with a fresh budget. */
     @Nullable
     private Entity automatedOccupant;
+    /** Whether the seat last sized itself as an empty aircraft spot. */
+    private boolean sizedAsOpenSpot;
 
     public Seat(EntityType<?> entityType, Level level)
     {
@@ -307,14 +316,69 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         // reintroduced the same one-tick sawtooth on top of an otherwise perfectly smooth,
         // continuously mouse-driven view whenever the torso was actually turning.
         if (usesAbsoluteViewYaw())
-            return Mth.wrapDegrees(clientViewWorldYaw - Mth.rotLerp(partialTick, Objects.requireNonNull(driveable).getPrevYaw(), driveable.getYaw()));
+        {
+            float relative = Mth.wrapDegrees(clientViewWorldYaw - Mth.rotLerp(partialTick, Objects.requireNonNull(driveable).getPrevYaw(), driveable.getYaw()));
+            // A stabilised turret still stops at its traverse limits; a mecha torso is free to spin.
+            return driveable instanceof Mecha || seatInfo == null ? relative : seatInfo.clampYaw(relative);
+        }
         return clientViewAimYaw;
     }
 
-    /** Whether this seat stores its look as a world yaw instead of a driveable relative aim. */
+    /**
+     * Whether this seat stores its look as a world yaw instead of a driveable relative aim: a mecha driver, whose torso
+     * follows the look, and the driver of a vehicle whose engaged turret stabiliser holds the aim while the hull turns.
+     */
     private boolean usesAbsoluteViewYaw()
     {
-        return level().isClientSide && driveable instanceof Mecha && isDriverSeat();
+        return level().isClientSide && (isDriverSeat() && (driveable instanceof Mecha || isTurretStabilizerEngaged()) || isHeliStabilizerEngaged());
+    }
+
+    /**
+     * Whether this is an aircraft gunner seat authored with {@code AddHeliStabilizerToSeat}, whose sight can hold its world
+     * heading while the airframe turns. The fork also stabilises the pilot's optics, which this does not.
+     */
+    public boolean supportsHeliStabilization()
+    {
+        return !isDriverSeat() && driveable instanceof Plane && seatInfo != null && seatInfo.isHeliStabilizer();
+    }
+
+    public boolean isHeliStabilizerEngaged()
+    {
+        return heliStabilizerEngaged && supportsHeliStabilization();
+    }
+
+    /** Whether this is the driver seat of a vehicle authored with {@code TurretStabilization}. */
+    public boolean supportsTurretStabilization()
+    {
+        return isDriverSeat() && driveable instanceof Vehicle vehicle && vehicle.getVehicleType() != null && vehicle.getVehicleType().isTurretStabilization();
+    }
+
+    public boolean isTurretStabilizerEngaged()
+    {
+        return turretStabilizerEngaged && supportsTurretStabilization();
+    }
+
+    /**
+     * Engages or releases the turret stabiliser, keeping the current view direction. Client side: the server only follows
+     * the aim the client requests, at the turret's own traverse speed.
+     *
+     * @return whether the stabiliser is now engaged
+     */
+    public boolean toggleTurretStabilizer()
+    {
+        boolean turret = supportsTurretStabilization();
+        if (!turret && !supportsHeliStabilization())
+            return false;
+        initializeClientViewAim();
+        float viewYaw = getViewAimYaw();
+        boolean engaged;
+        if (turret)
+            engaged = turretStabilizerEngaged = !turretStabilizerEngaged;
+        else
+            engaged = heliStabilizerEngaged = !heliStabilizerEngaged;
+        clientViewAimYaw = viewYaw;
+        clientViewWorldYaw = Mth.wrapDegrees(Objects.requireNonNull(driveable).getYaw() + viewYaw);
+        return engaged;
     }
 
     public float getViewAimPitch()
@@ -513,6 +577,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
 
         driveable.registerSeatProxy(this);
         snapToParent();
+        resizeAircraftSpot();
 
         EnumDriveablePart part = seatInfo == null ? EnumDriveablePart.CORE : seatInfo.getPart();
         boolean keepDestroyedPassengerGun = ModCommonConfig.gunsInDestroyedPartsWork() && !isDriverSeat() && seatInfo != null && seatInfo.getGunType() != null;
@@ -632,7 +697,43 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     @Override
     public boolean isPickable()
     {
-        return isAlive();
+        // The hold is out of reach: clicks there belong to the vehicle around it.
+        return isAlive() && !isTroopHold();
+    }
+
+    /** @return whether this seat is one of the hidden seats of a troop hold */
+    @Override
+    public boolean isTroopHold()
+    {
+        return seatInfo != null && seatInfo.isTroopHold();
+    }
+
+    /** @return whether this seat is a spot where aircraft park */
+    public boolean isAircraftSpot()
+    {
+        return CarrierDocking.isSpot(seatInfo);
+    }
+
+    private boolean isOpenAircraftSpot()
+    {
+        return isAircraftSpot() && getPassengers().isEmpty();
+    }
+
+    /** Grows an empty aircraft spot and shrinks it again once an aircraft or a player takes it. */
+    private void resizeAircraftSpot()
+    {
+        if (sizedAsOpenSpot != isOpenAircraftSpot())
+        {
+            sizedAsOpenSpot = !sizedAsOpenSpot;
+            refreshDimensions();
+        }
+    }
+
+    @Override
+    @NotNull
+    public EntityDimensions getDimensions(@NotNull Pose pose)
+    {
+        return sizedAsOpenSpot ? OPEN_AIRCRAFT_SPOT : super.getDimensions(pose);
     }
 
     @Override
@@ -662,6 +763,13 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     {
         if (driveable == null || !driveable.canPlayerAccess(player) || ToolItem.isHoldingRepairTool(player))
             return InteractionResult.PASS;
+        // An aircraft set down on a deck spot is parked there instead of being placed on the ground.
+        if (isAircraftSpot() && player.getItemInHand(hand).getItem() instanceof PlaneItem planeItem)
+        {
+            if (!level().isClientSide)
+                Plane.parkFromItem(this, player, hand, planeItem);
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (driveable.toggleTieDown(player, hand))
             return InteractionResult.CONSUME;
         if (!SeatOccupants.canEnter(this, player, false))
@@ -704,6 +812,12 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     @Override
     protected boolean canAddPassenger(@NotNull Entity passenger)
     {
+        // An aircraft parks only on a spot, of a machine that is not itself parked on another.
+        if (passenger instanceof Plane plane)
+            return getPassengers().isEmpty() && isAircraftSpot() && driveable != null && driveable != plane && !driveable.isWreck() && !driveable.isPassenger();
+        // The troop hold takes soldiers, never players, while the hold has room beside the soldiers it counts.
+        if (isTroopHold() && (passenger instanceof Player || driveable == null || !TroopHold.hasRoom(driveable)))
+            return false;
         // Nobody boards a wreck, NPC gunners included.
         return getPassengers().isEmpty() && (driveable == null || !driveable.isWreck()) && passenger instanceof LivingEntity
             && (!(passenger instanceof Player player) || FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER)) && EraEntities.mayBoard(passenger, this);
@@ -722,6 +836,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         move.accept(passenger, riderPosition.x, riderPosition.y, riderPosition.z);
         passenger.setDeltaMovement(driveable == null ? Vec3.ZERO : driveable.getDeltaMovement());
         passenger.fallDistance = 0F;
+        // A parked aircraft ticked before it was moved here, so its own seats and wheels follow it now.
+        if (passenger instanceof Driveable parked)
+            parked.updateProxyPositions();
         if (driveable != null && passenger instanceof LivingEntity living && !(passenger instanceof Player))
             alignRider(living, driveable);
     }
@@ -1047,8 +1164,11 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         initializeClientViewAim();
         if (usesAbsoluteViewYaw())
         {
-            // The torso is free to spin, so only the pitch keeps its seat limits.
+            // The torso is free to spin, so only the pitch keeps its seat limits. A stabilised turret
+            // keeps its traverse limits too, measured from where the hull points now.
             clientViewWorldYaw = Mth.wrapDegrees(clientViewWorldYaw + yawDelta);
+            if (!(driveable instanceof Mecha) && seatInfo != null && driveable != null)
+                clientViewWorldYaw = Mth.wrapDegrees(driveable.getYaw() + seatInfo.clampYaw(Mth.wrapDegrees(clientViewWorldYaw - driveable.getYaw())));
             float pitched = clientViewAimPitch + pitchDelta;
             clientViewAimPitch = Mth.clamp(seatInfo == null ? pitched : seatInfo.clampPitch(pitched), -89.9F, 89.9F);
             return;

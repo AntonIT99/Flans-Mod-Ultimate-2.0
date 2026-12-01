@@ -175,6 +175,10 @@ public final class ModCommonConfig
     private static final Supplier<Double> CHESTSHOT_DAMAGE_MODIFIER;
     private static final Supplier<Double> ARMSHOT_DAMAGE_MODIFIER;
     private static final Supplier<Double> LEGSHOT_MODIFIER;
+    private static final BooleanValue SPLIT_HEAD_AND_TORSO_HITBOXES;
+    private static final Supplier<Double> FACESHOT_DAMAGE_MODIFIER;
+    private static final Supplier<Double> NAPESHOT_DAMAGE_MODIFIER;
+    private static final Supplier<Double> BACKSHOT_DAMAGE_MODIFIER;
     private static final Supplier<Double> VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER;
     private static final BooleanValue DRIVEABLE_COLLISIONS_BREAK_BLOCKS;
     private static final Supplier<Boolean> AUTO_REFILL_VEHICLE_AMMO;
@@ -188,6 +192,9 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> FORCE_DEFENSE_AS_MODERN_ARMOR;
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_SPAWN_RATE;
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_RATE;
+    private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN;
+    private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX;
+    private static final Supplier<Boolean> ADD_CHEST_LOOT;
 
     private static final Supplier<Boolean> GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE;
     private static final Supplier<Boolean> FORCE_ALLOW_ALL_ATTACHMENTS;
@@ -237,6 +244,12 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> SHOOTABLE_PROXIMITY_TRIGGER_FRIENDLY_FIRE;
     private static final Supplier<Double> LOCK_ON_RANGE;
     private static final Supplier<Integer> RICOCHET_SPARK_COUNT;
+    private static final Supplier<Boolean> PROJECTILE_CHUNK_LOADING;
+    private static final Supplier<Boolean> REALISTIC_PROJECTILE_DRAG;
+    private static final Supplier<Double> PROJECTILE_DRAG_SCALE;
+    private static final Supplier<Integer> PROJECTILE_CHUNK_TICKETS_PER_PLAYER;
+    private static final Supplier<Integer> PROJECTILE_CHUNK_TICKETS_PER_SERVER;
+    private static final Supplier<Integer> PROJECTILE_CHUNK_LOADING_DISTANCE;
     private static final Supplier<Integer> FLAK_PARTICLES_RANGE;
     private static final Supplier<Double> ENTITY_HIT_PARTICLE_RANGE;
     private static final Supplier<Double> BLOCK_HIT_PARTICLE_RANGE;
@@ -401,6 +414,8 @@ public final class ModCommonConfig
             "When disabled, the kill feed stays empty and deaths use the plain vanilla-style death messages.").define("enableKillMessages", true);
         SHOW_BOT_KILLS_IN_KILL_FEED = builder.comment("Include kills where neither the killer nor the victim is a player in the battle kill feed.",
             "When false, only kills involving a player as killer or victim appear. Requires enableKillMessages.").define("showBotKillsInKillFeed", true);
+        ADD_CHEST_LOOT = builder.comment("Add content-pack items to vanilla structure chest loot (mineshafts, weaponsmiths, desert pyramids, Nether fortresses, End cities, Lost Cities).",
+            "Applies when loot tables load: on world start or /reload.").define("addChestLoot", true);
         SHOW_DISTANCE_IN_KILL_MESSAGE = builder.comment("Include the distance between the killer and the victim in Flan's Mod death messages.").define("showDistanceInKillMessage", true);
         builder.pop();
 
@@ -447,6 +462,18 @@ public final class ModCommonConfig
         CHESTSHOT_DAMAGE_MODIFIER = builder.comment("All chest shot damage will be modified by this amount").defineInRange("chestshotDamageModifier", 1.0, 0.0, 1000.0);
         ARMSHOT_DAMAGE_MODIFIER = builder.comment("All arm shot damage will be modified by this amount").defineInRange("armshotDamageModifier", 0.7, 0.0, 1000.0);
         LEGSHOT_MODIFIER = builder.comment("All leg shot damage will be modified by this amount").defineInRange("legshotModifier", 0.8, 0.0, 1000.0);
+        SPLIT_HEAD_AND_TORSO_HITBOXES = builder
+            .comment("Split the head and torso hitboxes of players and humanoid NPCs as in the Labjac Edition: the head into cranium, face and nape, the torso into front and back.",
+                "Per-zone body armour then protects the box that was actually struck instead of guessing the zone from the round's direction.",
+                "The cranium uses headshotDamageModifier and the front of the torso chestshotDamageModifier; the face, nape and back have modifiers of their own.",
+                "Disabled by default.")
+            .define("splitHeadAndTorsoHitboxes", false);
+        FACESHOT_DAMAGE_MODIFIER = builder.comment("Face hit damage will be modified by this amount when splitHeadAndTorsoHitboxes is enabled")
+            .defineInRange("faceshotDamageModifier", 1.5, 0.0, 1000.0);
+        NAPESHOT_DAMAGE_MODIFIER = builder.comment("Nape (back of the neck) hit damage will be modified by this amount when splitHeadAndTorsoHitboxes is enabled")
+            .defineInRange("napeshotDamageModifier", 3.5, 0.0, 1000.0);
+        BACKSHOT_DAMAGE_MODIFIER = builder.comment("Back hit damage will be modified by this amount when splitHeadAndTorsoHitboxes is enabled")
+            .defineInRange("backshotDamageModifier", 1.0, 0.0, 1000.0);
         VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER = builder.comment("Proportion of damage from an explosion when it has hit a wheel or seat").defineInRange("vehicleWheelSeatExplosionModifier", 1.0, 0.0,
             1.0);
         DRIVEABLE_COLLISIONS_BREAK_BLOCKS = builder
@@ -478,6 +505,10 @@ public final class ModCommonConfig
             .defineInRange("ambientMobArmorSpawnRate", 20, 0, 100);
         AMBIENT_MOB_ARMOR_DROP_RATE = builder.comment("Percentage chance for each armor piece worn by ambient armored mobs to drop on death. 0 disables the drops.")
             .defineInRange("ambientMobArmorDropRate", 100, 0, 100);
+        AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN = builder.comment("Minimum durability left, in percent, on armor dropped by ambient armored mobs. Only affects armor that can break.")
+            .defineInRange("ambientMobArmorDropDurabilityMin", 100, 1, 100);
+        AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX = builder.comment("Maximum durability left, in percent, on armor dropped by ambient armored mobs. Only affects armor that can break.",
+            "Each dropped piece rolls a value between the minimum and the maximum.").defineInRange("ambientMobArmorDropDurabilityMax", 100, 1, 100);
         builder.pop();
 
         builder.push("Gun Settings");
@@ -584,6 +615,22 @@ public final class ModCommonConfig
         SHOOTABLE_DEFAULT_RESPAWN_TIME = builder.comment("Max despawn time in ticks (0.05s). 0 means no despawn time.").defineInRange("shootableDefaultRespawnTime", 0, 0, Integer.MAX_VALUE);
         LOCK_ON_RANGE = builder.comment("Range in blocks used by lock-on missiles when searching for targets.").defineInRange("lockOnRange", 128.0, 1.0, 4096.0);
         RICOCHET_SPARK_COUNT = builder.comment("Base number of star particles spawned by a ricochet, scaled by projectile size.").defineInRange("ricochetSparkCount", 4, 0, 64);
+        REALISTIC_PROJECTILE_DRAG = builder
+            .comment("Give rounds with a projectile mass air drag that grows with their speed and falls with their mass, instead of losing the same share of their speed every tick.",
+                "Their kinetic damage and armour penetration then follow the speed they keep at the target's range. Off keeps the constant drag for every round.")
+            .define("realisticProjectileDrag", true);
+        PROJECTILE_DRAG_SCALE = builder.comment("Multiplies the speed-dependent drag of every round. At 1, a 4 g rifle bullet keeps 70% of its speed over 300 m.")
+            .defineInRange("projectileDragScale", 1.0, 0.0, 10.0);
+        PROJECTILE_CHUNK_LOADING = builder
+            .comment("Let ammunition with ProjectileChunkLoading true keep the chunks ahead of it loaded while it flies, so long-range missiles and shells are not lost",
+                "when they leave the area around players. Other ammunition is unaffected.")
+            .define("projectileChunkLoading", true);
+        PROJECTILE_CHUNK_TICKETS_PER_PLAYER = builder.comment("Chunk-loading projectiles one player may have in flight at once. Further rounds fly without loading chunks.")
+            .defineInRange("projectileChunkTicketsPerPlayer", 4, 0, 64);
+        PROJECTILE_CHUNK_TICKETS_PER_SERVER = builder.comment("Chunk-loading projectiles the whole server may have in flight at once. Further rounds fly without loading chunks.")
+            .defineInRange("projectileChunkTicketsPerServer", 64, 0, 1024);
+        PROJECTILE_CHUNK_LOADING_DISTANCE = builder.comment("Distance in blocks from its launch point beyond which a projectile stops loading chunks.")
+            .defineInRange("projectileChunkLoadingDistance", 4096, 16, 30000);
         FLAK_PARTICLES_RANGE = builder.comment("Range in blocks for sending flak particle packets to clients.").defineInRange("flakParticlesRange", 256, 1, 4096);
         ENTITY_HIT_PARTICLE_RANGE = builder.comment("Range in blocks for sending entity-hit particle packets to clients.").defineInRange("entityHitParticleRange", 64.0, 1.0, 4096.0);
         BLOCK_HIT_PARTICLE_RANGE = builder.comment("Range in blocks for sending block-hit particle packets to clients.").defineInRange("blockHitParticleRange", 64.0, 1.0, 4096.0);
@@ -788,8 +835,8 @@ public final class ModCommonConfig
         builder.pop();
 
         builder.push("Distant Horizons Settings");
-        DISTANT_CONTACTS_ENABLED = builder.comment("Send players who draw far terrain with Distant Horizons the driveables beyond their entity tracking range, so they can see",
-            "them as simplified shapes. Only players whose client asks for them receive them. The positions sent could be read",
+        DISTANT_CONTACTS_ENABLED = builder.comment("Send players the driveables beyond their entity tracking range, so they can see them as simplified shapes: on the far terrain",
+            "of Distant Horizons, or without it as aircraft against the sky. Only players whose client asks for them receive them. The positions sent could be read",
             "by a modified client as a radar, so disable this on servers where that matters.").define("distantContactsEnabled", DEFAULT_DISTANT_CONTACTS_ENABLED);
         DISTANT_CONTACT_RANGE = builder
             .comment("Maximum distance in blocks at which those players are sent driveables. Driveables only exist in loaded chunks, so this", "mostly shows the vehicles of other players.")
@@ -824,11 +871,12 @@ public final class ModCommonConfig
             SHOW_DISTANCE_IN_KILL_MESSAGE.get(), DEFAULT_FLAGPOLE_HEIGHT_VALUE.get(), BULLET_SNAPSHOT_MIN.get(), BULLET_SNAPSHOT_DIVISOR.get(), BULLET_TRACKING_RANGE.get(),
             GRENADE_TRACKING_RANGE.get(), DEPLOYED_GUN_TRACKING_RANGE.get(), AA_GUN_TRACKING_RANGE.get(), DRIVEABLE_TRACKING_RANGE.get(), FLAN_NPC_TRACKING_RANGE.get(), LOAD_CHUNKS_TO_SIMULATION_DISTANCE.get(),
 
-            HEADSHOT_DAMAGE_MODIFIER.get().floatValue(), CHESTSHOT_DAMAGE_MODIFIER.get().floatValue(), ARMSHOT_DAMAGE_MODIFIER.get().floatValue(), LEGSHOT_MODIFIER.get().floatValue(),
+            HEADSHOT_DAMAGE_MODIFIER.get().floatValue(), CHESTSHOT_DAMAGE_MODIFIER.get().floatValue(), ARMSHOT_DAMAGE_MODIFIER.get().floatValue(), LEGSHOT_MODIFIER.get().floatValue(), SPLIT_HEAD_AND_TORSO_HITBOXES.get(),
+            FACESHOT_DAMAGE_MODIFIER.get().floatValue(), NAPESHOT_DAMAGE_MODIFIER.get().floatValue(), BACKSHOT_DAMAGE_MODIFIER.get().floatValue(),
             VEHICLE_WHEEL_SEAT_EXPLOSION_MODIFIER.get().floatValue(), DRIVEABLE_COLLISIONS_BREAK_BLOCKS.get(), AUTO_REFILL_VEHICLE_AMMO.get(), GUNS_IN_DESTROYED_PARTS_WORK.get(),
 
             BREAKABLE_ARMOR.get(), DEFAULT_ARMOR_DURABILITY.get(), DEFAULT_ARMOR_ENCHANTABILITY.get(), FORCE_DEFENSE_AS_MODERN_ARMOR.get(), AMBIENT_MOB_ARMOR_SPAWN_RATE.get(),
-            AMBIENT_MOB_ARMOR_DROP_RATE.get(),
+            AMBIENT_MOB_ARMOR_DROP_RATE.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX.get(), ADD_CHEST_LOOT.get(),
 
             GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE.get(), FORCE_ALLOW_ALL_ATTACHMENTS.get(), DISABLE_DUAL_WIELDING.get(), RELOAD_ON_EMPTY_FIRE.get(), GUN_DEV_MODE.get(),
             GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_DISPERSION_MODIFIER.get().floatValue(), GUN_ACCURACY_SPREAD_MODIFIER.get().floatValue(),
@@ -1246,6 +1294,12 @@ public final class ModCommonConfig
         return config == null || config.autoRefillVehicleAmmo();
     }
 
+    public static boolean splitHeadAndTorsoHitboxes()
+    {
+        CommonConfigSnapshot config = get();
+        return config != null && config.splitHeadAndTorsoHitboxes();
+    }
+
     public static boolean gunsInDestroyedPartsWork()
     {
         CommonConfigSnapshot config = get();
@@ -1588,6 +1642,36 @@ public final class ModCommonConfig
     public static int ricochetSparkCount()
     {
         return RICOCHET_SPARK_COUNT.get();
+    }
+
+    public static boolean realisticProjectileDrag()
+    {
+        return REALISTIC_PROJECTILE_DRAG.get();
+    }
+
+    public static double projectileDragScale()
+    {
+        return PROJECTILE_DRAG_SCALE.get();
+    }
+
+    public static boolean projectileChunkLoading()
+    {
+        return PROJECTILE_CHUNK_LOADING.get();
+    }
+
+    public static int projectileChunkTicketsPerPlayer()
+    {
+        return PROJECTILE_CHUNK_TICKETS_PER_PLAYER.get();
+    }
+
+    public static int projectileChunkTicketsPerServer()
+    {
+        return PROJECTILE_CHUNK_TICKETS_PER_SERVER.get();
+    }
+
+    public static int projectileChunkLoadingDistance()
+    {
+        return PROJECTILE_CHUNK_LOADING_DISTANCE.get();
     }
 
     public static int flakParticlesRange()

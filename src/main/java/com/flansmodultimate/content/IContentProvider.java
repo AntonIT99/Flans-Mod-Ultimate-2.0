@@ -7,6 +7,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.*;
+import java.util.List;
 import java.util.Locale;
 
 /** Internal side of a content pack: where and how it is loaded. */
@@ -50,7 +51,8 @@ public interface IContentProvider extends IContentPack
     }
 
     /**
-     * A packaged module may share one merged asset tree across several logical content providers.
+     * A packaged module may share one merged asset tree across several logical content providers;
+     * only one of them indexes it, while each indexes assets of its own.
      */
     default boolean shouldIndexAssetsForConflicts()
     {
@@ -88,6 +90,15 @@ public interface IContentProvider extends IContentPack
             return (fs != null) ? fs.getPath("/assets").resolve(FlansMod.FLANSMOD_ID) : getExtractedPath().resolve("assets").resolve(FlansMod.FLANSMOD_ID);
         }
         return getPath().resolve("assets").resolve(FlansMod.FLANSMOD_ID);
+    }
+
+    /**
+     * Every asset tree of this provider in lookup order: the first tree holding a file supplies it.
+     * Bundled packs list their module's shared assets before their own.
+     */
+    default List<Path> getAssetsPaths(@Nullable FileSystem fs)
+    {
+        return List.of(getAssetsPath(fs));
     }
 
     /**

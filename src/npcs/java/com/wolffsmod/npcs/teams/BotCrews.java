@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.teams;
 
 import com.flansmodultimate.api.content.IContentType;
+import com.wolffsmod.npcs.crew.CrewPost;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.model.FlanModelEntityType;
 import com.wolffsmod.npcs.model.FlanModelNpcs;
@@ -31,9 +32,15 @@ final class BotCrews
         var kind = FlanModelNpcs.type(definition).map(FlanModelEntityType::getKind).orElse(null);
         NpcCrew.fill(level, vehicle, (crewLevel, crewed, seat) ->
         {
-            String playerClass = playerClass(battle, order, order.force().effectiveCrewClass(definition, kind, seat.post()), random);
+            String playerClass = playerClass(battle, order, order.force().effectiveCrewClass(definition, kind, classPost(seat.post())), random);
             return playerClass.isEmpty() ? Optional.empty() : BotFactory.crewman(crewLevel, order, playerClass, crewed.position(), random);
         });
+    }
+
+    /** @return the post whose class crews a seat: hold seats are crewed as passenger seats are */
+    static CrewPost classPost(CrewPost post)
+    {
+        return post == CrewPost.HOLD ? CrewPost.PASSENGER : post;
     }
 
     /**

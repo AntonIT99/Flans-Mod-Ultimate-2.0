@@ -7,6 +7,7 @@ import com.flansmodultimate.common.block.ItemHolderBlock;
 import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.ArmorBoxItem;
 import com.flansmodultimate.common.item.AttachmentItem;
+import com.flansmodultimate.common.item.BotItem;
 import com.flansmodultimate.common.item.BulletItem;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GloveItem;
@@ -54,7 +55,8 @@ public enum EnumType
                                             "player_class", "classes", ContentPackPaths.FOLDER_TEXTURES_SKINS, PlayerClass.class, null, null, false,
                                             12), TEAM("team", "teams", ContentPackPaths.FOLDER_TEXTURES_SKINS, Team.class, null, null, false, 13), REWARD_BOX("reward_box",
                                                 "rewardBoxes", ContentPackPaths.FOLDER_TEXTURES_SKINS, RewardBox.class, RewardBoxItem.class, null, false,
-                                                14), LOADOUT_POOL("loadout_pool", "loadouts", ContentPackPaths.FOLDER_TEXTURES_SKINS, LoadoutPool.class, null, null, false, 15);
+                                                14), LOADOUT_POOL("loadout_pool", "loadouts", ContentPackPaths.FOLDER_TEXTURES_SKINS, LoadoutPool.class, null, null, false, 15),
+    BOT("bot", "bots", ContentPackPaths.FOLDER_TEXTURES_SKINS, BotType.class, BotItem.class, null, false, 16);
 
     private final String identifier;
     private final String configFolderName;

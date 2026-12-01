@@ -7,6 +7,7 @@ import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
+import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -26,10 +27,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 /**
- * Server side of the far-terrain integration. Players whose client draws far terrain with Distant Horizons
- * ask for it with a {@link com.flansmodultimate.network.server.driveable.PacketDistantSubscription}; they are then sent
- * the driveables beyond their entity tracking range, the entities standing in for one, and the large explosions beyond the range of explosion
- * particles, so their client can show them on the far terrain. Display data only: nothing here changes
+ * Server side of what clients show beyond their entity tracking range. Players whose client can show it, on the far
+ * terrain of Distant Horizons or as aircraft against the sky, ask for it with a
+ * {@link com.flansmodultimate.network.server.driveable.PacketDistantSubscription}; they are then sent the driveables
+ * beyond their entity tracking range, the entities standing in for one, and the large explosions beyond the range of
+ * explosion particles. Display data only: nothing here changes
  * gameplay. Runs on the server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -119,7 +121,7 @@ public final class DistantSync
     {
         Map<Entity, Double> shown = new LinkedHashMap<>();
         double driveableRadius = Math.max(0D, viewRadius - TRACKING_OVERLAP);
-        for (Driveable driveable : level.getEntities(EntityTypeTest.forClass(Driveable.class), driveable -> driveable.isAlive() && !driveable.isWreck() && driveable.getConfigType() != null))
+        for (Driveable driveable : level.getEntities(EntityTypeTest.forClass(Driveable.class), driveable -> driveable.isAlive() && driveable.getConfigType() != null))
             shown.put(driveable, driveableRadius);
         for (Entity wearer : PartBodies.wearers(level))
         {
@@ -195,7 +197,7 @@ public final class DistantSync
         PartBodyPose pose = body.getPose();
         // Paintjob 0: the server does not know the skin a stand-in is drawn with.
         return new PacketDistantContacts.Contact(entity.getId(), type.getShortName(), 0, origin.x, origin.y, origin.z, (float) velocity.x, (float) velocity.y, (float) velocity.z, pose.yaw(),
-            pose.pitch(), pose.roll(), body.missingParts().stream().mapToInt(Enum::ordinal).toArray(), true, pose.scale());
+            pose.pitch(), pose.roll(), 0F, body.missingParts().stream().mapToInt(Enum::ordinal).toArray(), true, pose.scale(), false, false);
     }
 
     private static PacketDistantContacts.Contact toContact(Driveable driveable, Vec3 velocity)
@@ -213,7 +215,13 @@ public final class DistantSync
         }
 
         return new PacketDistantContacts.Contact(driveable.getId(), driveable.getShortName(), driveable.getPaintjobId(), position.x, position.y, position.z, (float) velocity.x, (float) velocity.y,
-            (float) velocity.z, driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), destroyed.stream().mapToInt(Integer::intValue).toArray(), false, 1F);
+            (float) velocity.z, driveable.getYaw(), driveable.getPitch(), driveable.getRoll(), driveable.getTurretYaw(), destroyed.stream().mapToInt(Integer::intValue).toArray(), false, 1F, airborne(driveable), driveable.isWreck());
+    }
+
+    /** Whether a driveable is an aircraft off the ground and out of the water. */
+    private static boolean airborne(Driveable driveable)
+    {
+        return driveable instanceof Plane && !driveable.isSupportedByGround() && !driveable.isInWater();
     }
 
     /**

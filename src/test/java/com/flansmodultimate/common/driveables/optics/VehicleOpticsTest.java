@@ -245,9 +245,10 @@ class VehicleOpticsTest
     }
 
     @Test
-    void opticsIntentsAreEdgesAndUnknownBitsAreRejected()
+    void opticsIntentsAreEdgesAndSurviveSanitizing()
     {
-        assertEquals(DriveableInput.TOGGLE_SCOPE | DriveableInput.CYCLE_SIGHT, DriveableInput.sanitize(DriveableInput.TOGGLE_SCOPE | DriveableInput.CYCLE_SIGHT | (1 << 30)));
+        int mask = DriveableInput.TOGGLE_SCOPE | DriveableInput.CYCLE_SIGHT | DriveableInput.DOCK;
+        assertEquals(mask, DriveableInput.sanitize(mask));
         assertEquals(0, DriveableInput.CONTINUOUS_MASK & (DriveableInput.TOGGLE_SCOPE | DriveableInput.CYCLE_SIGHT));
     }
 

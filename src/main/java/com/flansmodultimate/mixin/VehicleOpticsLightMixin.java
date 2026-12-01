@@ -1,7 +1,11 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.client.render.LightmapPixels;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
+import com.mojang.blaze3d.platform.NativeImage;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -13,10 +17,20 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Optical night vision affects only this client's lightmap and never grants/removes a potion effect. */
+/**
+ * Hooks into the lightmap:
+ * <ul>
+ * <li>Optical night vision affects only this client's lightmap and never grants/removes a potion effect.</li>
+ * <li>Exposes the lightmap pixels, which light distant driveable pictures drawn outside the vanilla shaders.</li>
+ * </ul>
+ */
 @Mixin(LightTexture.class)
-public abstract class VehicleOpticsLightMixin
+public abstract class VehicleOpticsLightMixin implements LightmapPixels
 {
+    @Shadow
+    @Final
+    private NativeImage lightPixels;
+
     @Redirect(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z"))
     private boolean flansmodultimateOpticalNightVision(LocalPlayer player, Holder<MobEffect> effect)
     {
@@ -27,5 +41,11 @@ public abstract class VehicleOpticsLightMixin
     private float flansmodultimateOpticalNightVisionStrength(LivingEntity player, float partialTick)
     {
         return ThermalVision.opticalNightVision() ? 1F : GameRenderer.getNightVisionScale(player, partialTick);
+    }
+
+    @Override
+    public NativeImage flansmodultimateLightPixels()
+    {
+        return lightPixels;
     }
 }

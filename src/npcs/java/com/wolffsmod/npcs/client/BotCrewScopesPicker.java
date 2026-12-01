@@ -80,7 +80,7 @@ final class BotCrewScopesPicker extends BotPickerScreen
     {
         if (choice.id().isEmpty())
             return Component.empty();
-        long count = Arrays.stream(CrewPost.values()).filter(post -> draft.crewClass(choice.id(), post) != null).count();
+        long count = CrewPost.ROLES.stream().filter(post -> draft.crewClass(choice.id(), post) != null).count();
         return Component.translatable(PREFIX + "crew.scopes.count", count);
     }
 

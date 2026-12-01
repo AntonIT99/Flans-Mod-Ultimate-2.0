@@ -20,16 +20,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.function.DoubleSupplier;
 
 /**
- * Gun handling for the Apocalypse's autonomous shooters, ported from the 1.12.2
- * {@code EntityFlansModShooter} and {@code EntitySkullDrone}.
+ * Gun handling for autonomous shooters: the Apocalypse's, ported from the 1.12.2
+ * {@code EntityFlansModShooter} and {@code EntitySkullDrone}, and the content-pack bots of the
+ * Labjac Edition, which descend from the former.
  *
  * <p>
  * Each call to {@link #tryFire} is one trigger pull. Automatic guns may fire several rounds
  * in that tick, carrying fractional cooldowns through {@link ShotCooldown}. When the gun runs dry it
  * reloads from the shooter's reserve magazines, waiting out the weapon's reload time before the next shot.
- * The two legacy shooters differed in their timings and aim, which {@link Profile} captures.
+ * The legacy shooters differed in their timings, aim and ammunition use, which {@link Profile} captures.
  * </p>
  */
 public final class ApocalypseGunCombat
@@ -51,7 +53,13 @@ public final class ApocalypseGunCombat
          * five times the gun's spread plus ten, never faster than every five ticks on semi-auto,
          * and takes three times the gun's reload time to reload.
          */
-        DRONE
+        DRONE,
+        /**
+         * The Labjac Edition's {@code EntityFlansBot}: aims as {@link #SURVIVOR} does with a lean its owner
+         * supplies, waits twice the shoot delay between automatic shots, three times between semi-automatic
+         * ones and four times after every third burst round, and never uses up its reserve magazines.
+         */
+        BOT
     }
 
     private static final float SURVIVOR_AIM_LEAN = 0.5F;
@@ -59,15 +67,27 @@ public final class ApocalypseGunCombat
     private final Mob owner;
     private final Profile profile;
     private final int reserveSlots;
+    /** How far {@link Profile#BOT} shots lean away from the target, as a share of each aim component. */
+    private final DoubleSupplier aimLean;
     private final List<ItemStack> reserve = new ArrayList<>();
     private float shootDelay;
     private int soundDelay;
 
     public ApocalypseGunCombat(Mob owner, Profile profile, int reserveSlots)
     {
+        this(owner, profile, reserveSlots, () -> SURVIVOR_AIM_LEAN);
+    }
+
+    /**
+     * @param aimLean
+     *            the current aim lean of a {@link Profile#BOT} shooter; other profiles keep their legacy aim
+     */
+    public ApocalypseGunCombat(Mob owner, Profile profile, int reserveSlots, DoubleSupplier aimLean)
+    {
         this.owner = owner;
         this.profile = profile;
         this.reserveSlots = reserveSlots;
+        this.aimLean = aimLean;
     }
 
     /** Counts the weapon's delays down. Call once per server tick. */
@@ -81,6 +101,13 @@ public final class ApocalypseGunCombat
     public boolean isReady()
     {
         return ShotCooldown.isReady(shootDelay);
+    }
+
+    /** Holds the next shot back by that many more ticks. */
+    public void addDelay(float ticks)
+    {
+        if (ticks > 0F)
+            shootDelay = Math.max(shootDelay, 0F) + ticks;
     }
 
     public boolean hasGun()
@@ -102,7 +129,7 @@ public final class ApocalypseGunCombat
             return;
         for (int i = 0; i < count; i++)
         {
-            ApocalypseGunHelper.spareAmmoFor(gunItem.getConfigType(), random, profile == Profile.SURVIVOR).ifPresent(stack ->
+            ApocalypseGunHelper.spareAmmoFor(gunItem.getConfigType(), random, profile != Profile.DRONE).ifPresent(stack ->
             {
                 stack.setCount(1);
                 addReserve(stack);
@@ -190,7 +217,7 @@ public final class ApocalypseGunCombat
         }))
             return false;
 
-        if (profile == Profile.SURVIVOR)
+        if (profile != Profile.DRONE)
         {
             ModUtils.dropItem(owner.level(), owner, shootableType.getDropItemOnShoot(), shootableType.getContentPack());
             ModUtils.dropItem(owner.level(), owner, gunType.getDropItemOnShoot(), gunType.getContentPack());
@@ -221,7 +248,8 @@ public final class ApocalypseGunCombat
         {
             origin = owner.getEyePosition();
             direction = target.getEyePosition().subtract(origin).normalize();
-            direction = direction.add(random.nextFloat() * direction.x * SURVIVOR_AIM_LEAN, random.nextFloat() * direction.y * SURVIVOR_AIM_LEAN, random.nextFloat() * direction.z * SURVIVOR_AIM_LEAN);
+            float lean = profile == Profile.BOT ? (float) Math.max(0D, aimLean.getAsDouble()) : SURVIVOR_AIM_LEAN;
+            direction = direction.add(random.nextFloat() * direction.x * lean, random.nextFloat() * direction.y * lean, random.nextFloat() * direction.z * lean);
             fireableGun = new FireableGun(gunType, gunStack, owner, null, EnumMovement.NONE, !owner.onGround());
         }
         if (direction.lengthSqr() < 1.0E-6D)
@@ -238,6 +266,13 @@ public final class ApocalypseGunCombat
         EnumFireMode mode = gunType.getFireMode(gunStack);
         if (profile == Profile.DRONE)
             return mode == EnumFireMode.SEMIAUTO ? Math.max(delay, 5F) : delay;
+        if (profile == Profile.BOT)
+            return switch (mode)
+            {
+                case SEMIAUTO -> 3F * delay;
+                case BURST -> roundsFired % 3 == 0 ? 4F * delay : 2F * delay;
+                default -> 2F * delay;
+            };
         return switch (mode)
         {
             case SEMIAUTO -> 2F * delay;
@@ -290,11 +325,11 @@ public final class ApocalypseGunCombat
     private void replaceMagazine(GunItem gunItem, ItemStack gunStack, int slot, int best)
     {
         ItemStack spent = gunItem.getAmmoItemStack(gunStack, slot, owner.level().registryAccess());
-        if (profile == Profile.SURVIVOR && spent.getItem() instanceof ShootableItem shootable)
+        if (profile != Profile.DRONE && spent.getItem() instanceof ShootableItem shootable)
             ModUtils.dropItem(owner.level(), owner, shootable.getConfigType().getDropItemOnReload(), shootable.getConfigType().getContentPack());
         ItemStack magazine = reserve.get(best);
         gunItem.setBulletItemStack(gunStack, magazine.copyWithCount(1), slot, owner.level().registryAccess());
-        // Legacy drones reloaded in creative mode; the one reserve stack was reusable.
+        // Legacy drones reloaded in creative mode and bots never run dry; their reserve stacks are reusable.
         if (profile == Profile.SURVIVOR)
         {
             magazine.shrink(1);

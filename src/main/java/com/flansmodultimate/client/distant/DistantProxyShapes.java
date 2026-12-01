@@ -118,6 +118,48 @@ public final class DistantProxyShapes
             (float) (box.maxY() * scale + offset.y), (float) (box.maxZ() * scale + offset.z), box.argb());
     }
 
+    /**
+     * The least of the three extents in blocks of the space the boxes take up together; 0 for none. This is how thin
+     * the shape can look: an aircraft is far thinner than it is long or wide.
+     */
+    static double thickness(List<DistantBox> boxes)
+    {
+        float minX = Float.POSITIVE_INFINITY;
+        float minY = Float.POSITIVE_INFINITY;
+        float minZ = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float maxY = Float.NEGATIVE_INFINITY;
+        float maxZ = Float.NEGATIVE_INFINITY;
+        for (DistantBox box : boxes)
+        {
+            minX = Math.min(minX, box.minX());
+            minY = Math.min(minY, box.minY());
+            minZ = Math.min(minZ, box.minZ());
+            maxX = Math.max(maxX, box.maxX());
+            maxY = Math.max(maxY, box.maxY());
+            maxZ = Math.max(maxZ, box.maxZ());
+        }
+        float thinnest = Math.min(maxX - minX, Math.min(maxY - minY, maxZ - minZ));
+        return thinnest > 0F && Float.isFinite(thinnest) ? thinnest : 0D;
+    }
+
+    /** How far in blocks the farthest corner of any of the boxes lies from their origin; 0 for none. */
+    static double reach(List<DistantBox> boxes)
+    {
+        double farthest = 0D;
+        for (DistantBox box : boxes)
+        {
+            double x = Math.max(Math.abs(box.minX()), Math.abs(box.maxX()));
+            double y = Math.max(Math.abs(box.minY()), Math.abs(box.maxY()));
+            double z = Math.max(Math.abs(box.minZ()), Math.abs(box.maxZ()));
+            double corner = Math.sqrt(x * x + y * y + z * z);
+            // Written so that a box with a NaN corner adds nothing
+            if (corner > farthest)
+                farthest = corner;
+        }
+        return farthest;
+    }
+
     /** Adds the pieces of one part, given in the model-local frame, until the shape holds {@link #MAX_BOXES}. */
     public static void appendPart(List<DistantBox> out, EnumDriveablePart part, AABB modelLocal, PartTransform transform, int argb)
     {

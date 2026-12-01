@@ -1,6 +1,8 @@
 package com.flansmodultimate;
 
 import com.flansmodultimate.apocalyse.ApocalypseContent;
+import com.flansmodultimate.common.entity.FriendlyFireRules;
+import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.eras.IssueDates;
 import com.flansmodultimate.common.teams.TeamsEraScope;
@@ -69,6 +71,7 @@ public class FlansMod
         // Register Everything
         IssueDates.loadAll();
         EraRestrictions.addProvider(new TeamsEraScope());
+        FriendlyFireRules.add(FlanBot::sparesFriendly);
         CategoryManager.loadAll();
         ContentManager.reconcileContentPackLocations();
         ContentManager.findContentInFlanFolder();

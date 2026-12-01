@@ -3,10 +3,12 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.api.driveables.IDriveableType;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.parts.PartArmor;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.*;
+import com.flansmodultimate.common.driveables.damage.DeathBlast;
 import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.damage.PartDamageKind;
 import com.flansmodultimate.common.driveables.optics.VehicleOptics;
@@ -24,6 +26,7 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
@@ -51,6 +54,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** Legacy default rate applied when a weapon bank states neither a rate nor a delay. */
     private static final float DEFAULT_ROUNDS_PER_MIN = 60F;
     private static final float DEFAULT_WHEEL_GROUND_CLEARANCE = 0.375F;
+    /** The Labjac fork's default {@code explosionPush}, against which an authored value scales the push. */
+    private static final float LABJAC_DEFAULT_EXPLOSION_PUSH = 0.25F;
 
     protected final Map<EnumDriveablePart, CollisionBox> health = new EnumMap<>(EnumDriveablePart.class);
     /** Runtime baseline kept separately from authored HP weights and shoot-point overrides. */
@@ -343,6 +348,50 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float turretTossChance = -1F;
     /** Whether the machine leaves no wreck when destroyed, whatever the server allows. */
     protected boolean noWreck;
+    /** Labjac {@code WreckLifetime}: ticks the wreck lasts, within the server's wreck lifetime; 0 keeps the server's. */
+    protected int wreckLifetime;
+    /** Labjac {@code WreckSmoke}: false leaves a wreck that neither burns nor smokes. */
+    protected boolean wreckSmoke = true;
+    /** Labjac {@code Death}, {@code bigDeath} and {@code nuclearDeath}: the blasts played when the machine is destroyed. */
+    protected Set<DeathBlast> deathBlasts = EnumSet.noneOf(DeathBlast.class);
+    /** Multiplier on the explosive damage the machine's parts take. */
+    protected float explosionResistance = 1F;
+    /**
+     * Multiplier on how hard blasts shove the driveable, from the Labjac fork's {@code explosionPush}: the authored value
+     * against the fork's default of 0.25, so 0.5 pushes twice as hard. 1 when not authored.
+     */
+    protected float explosionPushFactor = 1F;
+    /**
+     * Carries a search radar (Labjac {@code hasRadar}, {@code hasPlaneRadar}) that the driver switches between active and
+     * passive. While active it emits, and anti-radiation rounds can home on it.
+     */
+    protected boolean radar;
+    /** Labjac {@code hasMagicArtilleryMode}: the crew can switch to a camera that follows the shells, missiles and bombs they fire. */
+    protected boolean magicArtilleryMode;
+    /** Labjac {@code primaryRecoilStrength}: degrees the hull rocks back when the main gun fires; 0 for none. */
+    protected float primaryRecoilStrength;
+    /** Labjac {@code artilleryCalculator}, {@code walterCalculator} or {@code walterMortar}: the driver sees the gun's elevation and range. */
+    protected boolean artilleryCalculator;
+    /** Labjac {@code loudCannon} (1) and {@code earRape} (2): how many times over the driver's guns are heard further. */
+    protected int loudCannonLevel;
+    /** Labjac {@code weightLimit}: the heaviest aircraft, in kilograms, that can land on this machine's aircraft spots. */
+    protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
+    /** Labjac {@code troopCapacity}: soldiers the troop hold carries, each in a hidden hold seat after the authored seats. */
+    protected int troopCapacity;
+    /** Labjac {@code troopType}: short name of the bot type the hold comes full of; blank for an empty hold. */
+    protected String troopType = StringUtils.EMPTY;
+    /** Labjac {@code DeploymentPoint}: where troops get in and out, in blocks in the model frame. */
+    protected Vector3f deploymentPoint = new Vector3f();
+    protected String deployTroopSound = StringUtils.EMPTY;
+    protected String remountTroopSound = StringUtils.EMPTY;
+    /** Index of the first troop hold seat, or the seat count when there is no hold. */
+    protected int firstTroopHoldSeat;
+    /** Labjac {@code evilGolem}: a crewless AI machine that fights everyone but its own kind. */
+    protected boolean evilGolem;
+    /** Labjac {@code evilRange}: how far, in blocks, an evil machine looks for targets. */
+    protected int evilRange = TroopHold.DEFAULT_EVIL_RANGE;
+    /** Labjac {@code evilGravity}: extra degrees of elevation an evil machine allows for drop at 230 blocks. */
+    protected int evilGravity;
 
     protected String lockedOnSound = StringUtils.EMPTY;
     protected int soundTime;
@@ -460,6 +509,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         super.read(file);
         engine = readValue("Engine", engine, file).trim();
         readSeats(file);
+        readTroopHold(file);
         optics = VehicleOpticsReader.read(file, seats, warning -> logError(warning, file), issue -> logRecoverable(issue, file));
         readWheels(file);
         readPartsAndRecipes(file);
@@ -589,6 +639,17 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatVectorLines("GunOrigin", file, SeatInfo::setGunOrigin, true);
         readSeatBooleanLines("invisiblePassenger", file, SeatInfo::setInvisiblePassenger);
         readSeatBooleanLines("SetPassengerInvisible", file, SeatInfo::setInvisiblePassenger);
+        if (readValue("SetDriverInvincible", false, file))
+            driver.setInvincible(true);
+        readSeatBooleanLines("invincible", file, SeatInfo::setInvincible);
+        readSeatBooleanLines("hasHUD", file, SeatInfo::setHasHud);
+        readSeatBooleanLines("AddHeliStabilizerToSeat", file, SeatInfo::setHeliStabilizer);
+        readSeatBooleanLines("carrier", file, SeatInfo::setCarrierSpot);
+        readSeatBooleanLines("helipad", file, SeatInfo::setHelipad);
+        readSeatBooleanLines("hardpoint", file, SeatInfo::setHardpoint);
+        readSeatIntLines("hudColorR", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 16, value)));
+        readSeatIntLines("hudColorG", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 8, value)));
+        readSeatIntLines("hudColorB", file, (seat, value) -> seat.setHudColor(withChannel(seat.getHudColor(), 0, value)));
         readSeatIntLines("barrels", file, (seat, count) -> seat.setAuthoredBarrels(Math.max(1, Math.min(64, count))));
         readSeatIntLines("SeatGuns", file, (seat, count) -> seat.setAuthoredBarrels(Math.max(1, Math.min(64, count))));
         readSeatBooleanLines("PassengerHasParticles", file, SeatInfo::setPassengerHasParticles);
@@ -866,7 +927,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         reloadSoundTick = readValue("VehicleGunReloadTick", reloadSoundTick, file);
         explosionWhenDestroyed = readValue("IsExplosionWhenDestroyed", explosionWhenDestroyed, file);
         deathFireRadius = aliasFloat(deathFireRadius, file, "DeathFireRadius", "DeathFire");
-        deathExplosionRadius = aliasFloat(deathExplosionRadius, file, "DeathExplosionRadius", "DeathExplosion");
+        deathExplosionRadius = aliasFloat(deathExplosionRadius, file, "isExplosionWhenDestroyedRadius", "DeathExplosionRadius", "DeathExplosion");
+        // Labjac: a positive radius alone turns the death explosion on.
+        if (readOptionalValue("isExplosionWhenDestroyedRadius", 0F, file) > 0F)
+            explosionWhenDestroyed = true;
         deathExplosionPower = readValue("DeathExplosionPower", deathExplosionPower, file);
         deathExplosionBreaksBlocks = readValue("DeathExplosionBreaksBlocks", deathExplosionBreaksBlocks, file);
         deathExplosionDamageVsLiving = readValue("DeathExplosionDamageVsLiving", deathExplosionDamageVsLiving, file);
@@ -875,7 +939,42 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         deathExplosionDamageVsVehicle = readValue("DeathExplosionDamageVsVehicle", deathExplosionDamageVsVehicle, file);
         cookOff = readValue("CookOff", cookOff, file);
         turretTossChance = readValue("TurretTossChance", turretTossChance, file);
+        // Labjac LeaveWreck is the inverse of NoWreck; the fork's wrecks are opt-in, ours are on unless a type opts out.
+        noWreck = !readValue("LeaveWreck", !noWreck, file);
         noWreck = readValue("NoWreck", noWreck, file);
+        wreckLifetime = Math.max(0, readValue("WreckLifetime", wreckLifetime, file));
+        wreckSmoke = readValue("WreckSmoke", wreckSmoke, file);
+        for (DeathBlast blast : DeathBlast.values())
+        {
+            if (readValue(blast.getKey(), false, file))
+            {
+                deathBlasts.add(blast);
+                registerConfiguredSound(blast.getSound(), file);
+            }
+        }
+        explosionResistance = readValue("explosionResistance", explosionResistance, file);
+        if (!Float.isFinite(explosionResistance) || explosionResistance < 0F)
+        {
+            logError("explosionResistance must be a finite non-negative multiplier; using 1", file);
+            explosionResistance = 1F;
+        }
+        radar = readValue("hasRadar", radar, file);
+        radar = readValue("hasPlaneRadar", radar, file);
+        magicArtilleryMode = readValue("hasMagicArtilleryMode", magicArtilleryMode, file);
+        float recoilStrength = readValue("primaryRecoilStrength", primaryRecoilStrength, file);
+        primaryRecoilStrength = Float.isFinite(recoilStrength) ? Math.max(0F, Math.min(45F, recoilStrength)) : 0F;
+        artilleryCalculator = readValue("artilleryCalculator", false, file) || readValue("walterCalculator", false, file) || readValue("walterMortar", false, file);
+        if (readValue("earRape", false, file))
+            loudCannonLevel = 2;
+        else if (readValue("loudCannon", false, file))
+            loudCannonLevel = 1;
+        weightLimit = Math.max(0, readValue("weightLimit", weightLimit, file));
+        evilGolem = readValue("evilGolem", evilGolem, file);
+        evilRange = Math.max(1, readValue("evilRange", evilRange, file));
+        evilGravity = readValue("evilGravity", evilGravity, file);
+        float explosionPush = readValue("explosionPush", -1F, file);
+        if (Float.isFinite(explosionPush) && explosionPush >= 0F)
+            explosionPushFactor = Math.min(8F, explosionPush / LABJAC_DEFAULT_EXPLOSION_PUSH);
         fallDamageFactor = readValue("FallDamageFactor", fallDamageFactor, file);
 
         maxThrottle = readValue("MaxThrottle", maxThrottle, file);
@@ -1314,6 +1413,64 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         return id >= 0 && id < seats.size() ? seats.get(id) : null;
     }
 
+    /**
+     * Appends the troop hold: one hidden, shielded seat per soldier of {@code troopCapacity} at the {@code DeploymentPoint},
+     * after every authored seat, so the authored seat numbers keep their meaning.
+     */
+    private void readTroopHold(TypeFile file)
+    {
+        troopCapacity = Math.max(0, Math.min(TroopHold.MAX_CAPACITY, readValue("troopCapacity", troopCapacity, file)));
+        troopType = readValue("troopType", troopType, file).trim();
+        readValuesInLines("DeploymentPoint", file).flatMap(lines -> lines.stream().filter(values -> values != null && values.length >= 3).findFirst()).ifPresent(values ->
+        {
+            try
+            {
+                deploymentPoint = modelVector(values, 0);
+            }
+            catch (RuntimeException ex)
+            {
+                logError("DeploymentPoint requires: x y z", file, ex);
+            }
+        });
+        deployTroopSound = readSound("deployTroopSound", deployTroopSound, file);
+        remountTroopSound = readSound("remountTroopSound", remountTroopSound, file);
+        firstTroopHoldSeat = seats.size();
+        for (int slot = 0; slot < troopCapacity; slot++)
+        {
+            SeatInfo hold = new SeatInfo(seats.size(), new Vector3f(deploymentPoint.x, deploymentPoint.y, deploymentPoint.z), EnumDriveablePart.CORE, false, -360F, 360F, -89F, 89F, null, null,
+                contentPack);
+            hold.setTroopHold(true);
+            hold.setInvisiblePassenger(true);
+            hold.setInvincible(true);
+            seats.add(hold);
+        }
+    }
+
+    @Override
+    public Optional<IBotType> getTroopBotType()
+    {
+        return Optional.ofNullable(BotType.getBotType(troopType));
+    }
+
+    @Override
+    public boolean isEvil()
+    {
+        return evilGolem;
+    }
+
+    /** @return whether the seat at this index is a troop hold seat */
+    public boolean isTroopHoldSeat(int id)
+    {
+        SeatInfo seat = getSeat(id);
+        return seat != null && seat.isTroopHold();
+    }
+
+    /** @return how many of this machine's seats are spots where aircraft park */
+    public int countAircraftSpots()
+    {
+        return (int) seats.stream().filter(CarrierDocking::isSpot).count();
+    }
+
     @Nullable
     public DriveablePosition getWheelPosition(int id)
     {
@@ -1729,6 +1886,23 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         return null;
     }
 
+    /**
+     * @param serverLifetime the server's wreck lifetime in ticks, 0 when wrecks are off
+     * @return ticks this machine's wreck lasts: its own lifetime when shorter than the server's, which also turns wrecks off
+     */
+    public int wreckLifetimeTicks(int serverLifetime)
+    {
+        return resolveWreckLifetime(serverLifetime, wreckLifetime);
+    }
+
+    /** @return the authored wreck lifetime capped by the server's, the server's when none is authored, 0 when wrecks are off */
+    public static int resolveWreckLifetime(int serverLifetime, int authoredLifetime)
+    {
+        if (serverLifetime <= 0)
+            return 0;
+        return authoredLifetime > 0 ? Math.min(serverLifetime, authoredLifetime) : serverLifetime;
+    }
+
     public boolean hidesOccupants(boolean doorsOpen)
     {
         return setPlayerInvisible || (doorsOpen ? setPlayerInvisibleOnDoorOpen : setPlayerInvisibleOnDoorClose);
@@ -2087,6 +2261,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
                 setter.set(seat, vector);
             }
         });
+    }
+
+    /** @return the colour with one 8-bit channel, at this bit shift, replaced by the value clamped to 0-255 */
+    static int withChannel(int rgb, int shift, int value)
+    {
+        return (rgb & ~(0xFF << shift)) | (Mth.clamp(value, 0, 255) << shift);
     }
 
     private void readSeatBooleanLines(String key, TypeFile file, SeatBooleanSetter setter)

@@ -3,8 +3,10 @@ package com.flansmodultimate.common.entity;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.projectiles.BallisticDrag;
 import com.flansmodultimate.api.projectiles.IBullet;
 import com.flansmodultimate.common.driveables.DriveablePart;
+import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.guns.penetration.PenetrationLoss;
@@ -23,6 +25,7 @@ import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.ParticleNameCodec;
 import com.flansmodultimate.network.client.effects.PacketBulletDeflect;
+import com.flansmodultimate.network.client.effects.PacketPassiveAps;
 import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.platform.PlatformEvents;
 import com.flansmodultimate.platform.network.PacketBuffer;
@@ -38,12 +41,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 
@@ -106,12 +111,26 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     /** Ticks the raytrace looks back in time, to where the shooting player saw its targets; 0 for a shot aimed on the server */
     protected int rewindTicks;
 
+    /** Speed-dependent air drag in inverse blocks, decided by the server at launch and sent with the spawn data */
+    @Getter
+    protected double quadraticDrag;
+
     /** For homing missiles */
     protected Entity lockedOnTo; // For homing missiles
     protected double prevDistanceToEntity;
     protected boolean toggleLock;
     protected int closeCount;
     protected double prevDistanceToTarget;
+    /** A modern torpedo listens for a target only once, on its first tick in water. */
+    protected boolean listenedForTarget;
+    /** Thrown off course by a vehicle's soft-kill protection: no longer guided, the missile corkscrews away. */
+    protected boolean passiveApsJammed;
+    protected int passiveApsSeed;
+    protected int passiveApsTicks;
+    /** Whether a TV-guided round has offered its camera to the player who fired it. Client side. */
+    protected boolean tvCameraOffered;
+    /** Whether a scout round has told its shooter where it came down. Server side. */
+    protected boolean scoutReported;
 
     /** Submunitions */
     protected int submunitionDelay = 20;
@@ -145,6 +164,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         initialPenetratingPower = ShootingHelper.getInitialPenetratingPower(firedShot);
         penetratingPower = initialPenetratingPower;
         setPos(origin);
+        if (firedShot.getLaunchOrigin() == null)
+            firedShot.setLaunchOrigin(origin);
+        quadraticDrag = level.isClientSide ? 0D : firedShot.getQuadraticDrag(level);
         // The ammunition's own muzzle velocity decides how fast the round flies, exactly as it decides
         // the kinetic damage it lands with. The weapon is only the fallback.
         setArrowHeading(direction, firedShot.getSpread(), firedShot.getMuzzleVelocity(), firedShot.getSpreadPattern());
@@ -179,7 +201,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         velocity = ShootingHelper.calculateShootingMotionVector(random, direction, spread, speed, spreadPattern);
         setDeltaMovement(velocity);
         setOrientation(velocity);
-        getLockOnTarget(level());
+        // A modern torpedo finds its target by listening once it is in the water, not along its launch heading.
+        if (!configType.isModernTorpedo())
+            getLockOnTarget(level());
     }
 
     protected void setOrientation(Vec3 velocity)
@@ -231,7 +255,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
         for (Entity entity : ModUtils.queryEntitiesInRange(level, this, ModCommonConfig.lockOnRange(), null))
         {
-            if (canLockOnEntity(entity) && isUsableLockOnTarget(entity))
+            if (canLockOnEntity(entity) && isUsableLockOnTarget(entity) && (!configType.isEarlyInfrared() || InfraredSeeker.seesExhaust(motionDir, entity.getDeltaMovement())))
             {
                 Vec3 relDir = entity.position().subtract(position()).normalize();
                 double cos = motionDir.dot(relDir);
@@ -244,6 +268,11 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             }
         }
 
+        // An anti-radiation seeker prefers whatever radar it can see emitting, wherever it is, as in the fork.
+        Entity emitter = configType.isAntiRadiation() ? nearestEmittingRadar(level) : null;
+        if (emitter != null)
+            closestEntity = emitter;
+
         if (closestEntity != null)
         {
             BulletLockOnEvent bulletLockOnEvent = new BulletLockOnEvent(this, closestEntity);
@@ -253,8 +282,119 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         }
     }
 
+    @Nullable
+    private Driveable nearestEmittingRadar(Level level)
+    {
+        Driveable nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Driveable driveable : ModUtils.queryEntitiesInRange(level, this, ModCommonConfig.lockOnRange(), Driveable.class, Driveable::isRadarEmitting))
+        {
+            double distance = distanceToSqr(driveable);
+            if (distance < nearestDistance && canLockOnEntity(driveable) && isUsableLockOnTarget(driveable))
+            {
+                nearest = driveable;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    /**
+     * A modern torpedo listens once, on its first tick in water, for the nearest driveable loud enough to hear. The usual
+     * lock along its heading still applies first, as in the fork, and a driveable it hears replaces it.
+     */
+    protected void listenForTarget(Level level)
+    {
+        if (!configType.isModernTorpedo() || listenedForTarget || lockedOnTo != null || !isInWater())
+            return;
+        listenedForTarget = true;
+        getLockOnTarget(level);
+        float minRange = configType.getAswMinRange();
+        float seekerRange = configType.getSeekerRange();
+        Entity heard = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Driveable driveable : ModUtils.queryEntitiesInRange(level, this, (double) minRange + seekerRange, Driveable.class, null))
+        {
+            double distance = distanceToSqr(driveable);
+            if (distance < nearestDistance && PassiveSeekers.hears(distance, minRange, seekerRange, driveable.getThrottle()) && canLockOnEntity(driveable)
+                && isUsableLockOnTarget(driveable) && !isLaunchersMount(driveable))
+            {
+                heard = driveable;
+                nearestDistance = distance;
+            }
+        }
+        if (heard == null)
+            return;
+        BulletLockOnEvent event = new BulletLockOnEvent(this, heard);
+        PlatformEvents.post(event);
+        if (!event.isCanceled())
+            lockedOnTo = event.getLockedOnTo();
+    }
+
+    /**
+     * A vehicle with soft-kill protection in reach throws an operator-guided missile flying at it off course, as the
+     * fork's passive APS does; once jammed, the missile corkscrews away for the rest of its flight. Detection is server side
+     * and sent to the clients tracking the missile, which then corkscrew it the same way.
+     */
+    protected void updatePassiveAps(Level level)
+    {
+        if (passiveApsJammed)
+        {
+            velocity = PassiveAps.spiral(velocity, passiveApsSeed, passiveApsTicks++);
+            setDeltaMovement(velocity);
+            return;
+        }
+        if (level.isClientSide || tickCount <= 2 || (tickCount & 1) != 0 || !canBeJammedByPassiveAps())
+            return;
+        for (Vehicle vehicle : ModUtils.queryEntitiesInRange(level, this, PassiveAps.SCAN_RANGE, Vehicle.class, null))
+        {
+            VehicleType type = vehicle.getVehicleType();
+            if (type == null || !type.isHasPassiveAPS() || vehicle.isWreck() || !vehicle.isPartIntact(EnumDriveablePart.CORE) || isLaunchersMount(vehicle))
+                continue;
+            Vec3 middle = vehicle.position().add(0D, vehicle.getBbHeight() * 0.5D, 0D);
+            Vec3 toVehicle = middle.subtract(position());
+            if (!PassiveAps.threatens(toVehicle, velocity, type.getBulletDetectionRadius()) || !PassiveAps.covers(vehicle.getForwardVector(), toVehicle.reverse(), type.isPassiveAPSCanForceAim())
+                || level.clip(new ClipContext(position(), middle, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS)
+                continue;
+            jamByPassiveAps(position(), velocity, PassiveAps.seed(getId(), vehicle.getId()));
+            PacketHandler.sendToTracking(new PacketPassiveAps(getId(), position(), velocity, passiveApsSeed), this);
+            return;
+        }
+    }
+
+    /** @return whether soft-kill protection can throw this round off: an operator-guided missile, SACLOS or manual, that does not bypass it */
+    private boolean canBeJammedByPassiveAps()
+    {
+        if (configType.isBypassPassiveAPS() || configType.getWeaponType() != EnumWeaponType.MISSILE)
+            return false;
+        if (configType.isEnableSACLOS())
+            return true;
+        boolean homes = lockedOnTo != null || configType.isLockOnToPlanes() || configType.isLockOnToVehicles() || configType.isLockOnToMechas() || configType.isLockOnToPlayers()
+            || configType.isLockOnToLivings();
+        return !homes && configType.isManualGuidance();
+    }
+
+    /** Jams the missile from this position and velocity on: it drops its guidance and corkscrews by the seed. Either side. */
+    public void jamByPassiveAps(Vec3 position, Vec3 newVelocity, int seed)
+    {
+        passiveApsJammed = true;
+        passiveApsSeed = seed;
+        passiveApsTicks = 0;
+        lockedOnTo = null;
+        applyDeflection(position, newVelocity);
+    }
+
+    /** @return whether the one who fired this round rides the given driveable, which a torpedo must not hunt */
+    private boolean isLaunchersMount(Driveable driveable)
+    {
+        LivingEntity attacker = firedShot.getAttacker().orElse(null);
+        return attacker != null && attacker.getRootVehicle() == driveable;
+    }
+
     private void useDesignatedDriveableTarget()
     {
+        if (configType.isModernTorpedo())
+            return;
         Entity shooter = firedShot == null ? null : firedShot.getCausingEntity().orElse(null);
         if (!(shooter instanceof Driveable driveable))
             return;
@@ -313,6 +453,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         buf.writeInt(impactY);
         buf.writeInt(impactZ);
         ParticleNameCodec.write(buf, roundTracerParticle);
+        buf.writeDouble(quadraticDrag);
     }
 
     @Override
@@ -329,6 +470,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             impactY = buf.readInt();
             impactZ = buf.readInt();
             roundTracerParticle = ParticleNameCodec.read(buf);
+            quadraticDrag = buf.readDouble();
 
             Level level = level();
             Entity shooter = null;
@@ -446,6 +588,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         Level level = level();
         try
         {
+            if (configType != null && configType.isProjectileChunkLoading() && level instanceof ServerLevel serverLevel)
+                ProjectileChunkLoader.tick(serverLevel, this, velocity, chunkLoadingOwner());
             if (isLeavingEntityTickingArea(level))
             {
                 discard();
@@ -489,6 +633,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
                 return;
             applyDragAndGravity();
             updatePenetrationPower();
+            updatePassiveAps(level);
+            listenForTarget(level);
             applyHomingIfLocked(level);
             updateShootForSettingPos();
             updateManualGuidance();
@@ -505,6 +651,15 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         }
     }
 
+    /** The player a chunk-loading round counts against: the one who fired it, or the one controlling what fired it. */
+    @Nullable
+    private UUID chunkLoadingOwner()
+    {
+        if (firedShot.getAttacker().orElse(null) instanceof Player player)
+            return player.getUUID();
+        return firedShot.getCausingEntity().map(Entity::getControllingPassenger).filter(Player.class::isInstance).map(Entity::getUUID).orElse(null);
+    }
+
     /**
      * Entities outside the simulation distance stop ticking, which would leave the bullet frozen in mid-air
      * with no drag, gravity, hit detection or lifetime. Remove it before it gets stuck there.
@@ -512,6 +667,12 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     protected boolean isLeavingEntityTickingArea(Level level)
     {
         return level instanceof ServerLevel serverLevel && !serverLevel.isPositionEntityTicking(BlockPos.containing(position().add(velocity)));
+    }
+
+    /** Whether the round is homing on a target; on the client, as far as spawn data told it. */
+    public boolean hasLockOnTarget()
+    {
+        return lockedOnTo != null;
     }
 
     /** Bullets are transient: never write them to chunk data, where they would come back frozen after a reload */
@@ -754,9 +915,32 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         nearMissRecipients = NearMissHandler.dispatch(level, firedShot, origin, origin.add(traceMotion.scale(feedbackProgress)), directHitPlayers, nearMissRecipients);
     }
 
-    /** Posts the hit event, and leaves the deflection of a raised block to the server, which decides and tells the clients */
+    /**
+     * A guided round flown level just above natural ground skims over it instead of striking it: the descent is cancelled and
+     * the block hit dropped. Both sides trace the same hit, so they agree without a packet.
+     */
+    private boolean trySkimGround(BulletHit bulletHit)
+    {
+        float tolerance = configType.getMissileGroundSkimTolerance();
+        if (!(bulletHit instanceof BlockHit hit) || tolerance <= 0F || !MissileFlightProfile.isGuided(configType, lockedOnTo != null))
+            return false;
+        BlockHitResult result = hit.getHitResult();
+        double heightAboveSurface = getY() - (result.getBlockPos().getY() + 1D);
+        if (!MissileFlightProfile.shouldSkim(tolerance, result.getDirection(), MissileFlightProfile.isSkimmableGround(hit.getBlockstate()), heightAboveSurface, velocity))
+            return false;
+        velocity = MissileFlightProfile.skimVelocity(velocity, tolerance);
+        setDeltaMovement(velocity);
+        return true;
+    }
+
+    /**
+     * Skips a block the round skims over, posts the hit event, and leaves the deflection of a raised block to the server, which
+     * decides and tells the clients
+     */
     private boolean isHitIgnored(Level level, BulletHit bulletHit)
     {
+        if (trySkimGround(bulletHit))
+            return true;
         BulletHitEvent bulletHitEvent = new BulletHitEvent(this, bulletHit);
         PlatformEvents.post(bulletHitEvent);
         return bulletHitEvent.isCanceled() || level.isClientSide && isDeflectingBlockHit(bulletHit);
@@ -876,7 +1060,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             return;
 
         double gravity = ModPhysics.gravity(ShootableType.FALL_SPEED_COEFFICIENT * configType.getFallSpeed(), level());
-        float drag = ProjectileDrag.factor(this, configType.getDragInAir(), configType.getDragInWater());
+        // In air a round with speed-dependent drag loses it instead of a constant share; water and lava keep theirs.
+        double drag = quadraticDrag > 0D && !isInWater() && !isInLava() ? BallisticDrag.retention(quadraticDrag, velocity.length())
+            : ProjectileDrag.factor(this, configType.getDragInAir(), configType.getDragInWater());
         velocity = velocity.scale(drag).add(0, -gravity, 0);
         setDeltaMovement(velocity);
     }
@@ -885,11 +1071,15 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     {
         if (!configType.isTorpedo() || configType.isDepthCharge())
             return;
+        // A modern torpedo that has a target is steered by its seeker alone, in depth as well.
+        if (configType.isModernTorpedo() && lockedOnTo != null)
+            return;
 
         if (isInWater())
         {
             Vec3 direction = velocity.normalize();
-            velocity = new Vec3(direction.x, velocity.y * 0.3, direction.z);
+            // An old torpedo settles towards a running depth; a modern one keeps the depth it is at.
+            velocity = new Vec3(direction.x, configType.isModernTorpedo() ? velocity.y : velocity.y * 0.3, direction.z);
         }
         else
         {
@@ -940,17 +1130,20 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             penetrationLosses.add(new PenetrationLoss((prevPenetratingPower - penetratingPower), PenetrationLoss.EnumType.DECAY));
     }
 
-    /** PN is server-steered; accept its vanilla tracked velocity updates instead of predicting pursuit. */
+    /**
+     * PN is server-steered; accept its vanilla tracked velocity updates instead of predicting pursuit. A modern torpedo
+     * picks its target on its own mid-run, so it takes the server's motion too.
+     */
     @Override
     public void lerpMotion(double x, double y, double z)
     {
-        if (configType != null && configType.isProportionalNavigation() && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z))
+        if (configType != null && (configType.isProportionalNavigation() || configType.isModernTorpedo()) && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z))
             setDeltaMovement(x, y, z);
     }
 
     protected void applyHomingIfLocked(Level level)
     {
-        if (isRemoved())
+        if (isRemoved() || passiveApsJammed)
             return;
 
         LivingEntity owner = firedShot.getAttacker().orElse(null);
@@ -1083,8 +1276,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         // Angle between current and desired directions (radians)
         float angle = (float) Math.abs(angleBetween(currentDirection, desiredDirection));
 
-        // FOV / seeker cone: if target too far off boresight, lose lock
-        if (angle > Math.toRadians(configType.getMaxDegreeOfMissile()))
+        // FOV / seeker cone: if target too far off boresight, lose lock. Acoustic and anti-radiation seekers have none.
+        if (angle > Math.toRadians(configType.getMaxDegreeOfMissile()) && !configType.isModernTorpedo() && !configType.isAntiRadiation())
         {
             lockedOnTo = null;
             return;
@@ -1095,8 +1288,12 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             if (!level().isClientSide)
             {
                 Vec3 targetVelocity = lockedOnTo == null ? Vec3.ZERO : lockedOnTo.getDeltaMovement();
-                setDeltaMovement(com.flansmodultimate.common.guns.ProportionalNavigation.steer(velocity, new Vec3(dX, dY, dZ), targetVelocity,
-                    configType.getProNavGain(), Math.toRadians(configType.getLockOnForce() * 28.10 / 60)));
+                Vec3 relativePosition = new Vec3(dX, dY, dZ);
+                double gain = ProportionalNavigation.gainAtRange(relativePosition.length(), configType.getProNavGain(), configType.getProNavTerminalRange(),
+                    configType.getProNavTerminalGain());
+                // An authored ProNavMaxTurnRate (degrees per tick) replaces the LockOnForce turn budget
+                double maxTurn = configType.getProNavMaxTurnRate() >= 0F ? Math.toRadians(configType.getProNavMaxTurnRate()) : Math.toRadians(configType.getLockOnForce() * 28.10 / 60);
+                setDeltaMovement(ProportionalNavigation.steer(velocity, relativePosition, targetVelocity, gain, maxTurn));
             }
             return;
         }
@@ -1189,7 +1386,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     {
         LivingEntity owner = firedShot.getAttacker().orElse(null);
 
-        if (owner != null && configType.isManualGuidance() && vlsDelay <= 0 && lockedOnTo == null)
+        if (owner != null && configType.isManualGuidance() && vlsDelay <= 0 && lockedOnTo == null && !passiveApsJammed)
         {
             // On the server these are the authoritative owner coordinates and rotation.
             Vec3 lookVec = owner.getLookAngle();
@@ -1233,6 +1430,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (level.isClientSide || detonated || isRemoved() || tickCount < configType.getPrimeDelay())
             return;
 
+        reportScoutImpact();
         detonate(level, firedShot.getAttacker().orElse(null));
         if (startSmoke())
             setDeltaMovement(Vec3.ZERO);
@@ -1245,6 +1443,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (isRemoved())
             return;
 
+        if (!level.isClientSide)
+            reportScoutImpact();
         ShootingHelper.onBulletDeath(level, configType, position(), this, Optional.ofNullable(firedShot).flatMap(FiredShot::getAttacker).orElse(null));
         detonated = true;
         if (startSmoke())
@@ -1253,8 +1453,22 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             discard();
     }
 
+    /** A scout round tells the player who fired it where it came down and how far that is from them, once. Server side. */
+    protected void reportScoutImpact()
+    {
+        if (scoutReported || configType == null || !configType.isScoutBullet() || firedShot == null || !(firedShot.getAttacker().orElse(null) instanceof Player player))
+            return;
+        scoutReported = true;
+        player.displayClientMessage(Component.translatable("message.flansmodultimate.scout.impact", Math.round(getX()), Math.round(getY()), Math.round(getZ()), Math.round(player.distanceTo(this))), false);
+    }
+
     protected void clientTick(Level level)
     {
+        if (configType.isTvGuided() && !tvCameraOffered)
+        {
+            tvCameraOffered = true;
+            ClientHooks.RENDER.followGuidedProjectile(this, firedShot.getAttacker().orElse(null));
+        }
         if (level.getFluidState(blockPosition()).is(FluidTags.WATER) && !level.getFluidState(BlockPos.containing(xo, yo, zo)).is(FluidTags.WATER))
             ClientHooks.RENDER.waterImpact(position(), configType.getWeaponType() == EnumWeaponType.SHELL ? 1.5F : 0.35F);
         spawnWaterBubbles(level);

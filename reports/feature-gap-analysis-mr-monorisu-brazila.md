@@ -24,9 +24,11 @@ The rangefinder lases the nearest block or hitbox and ignores the operator's own
 
 Target checked: `T/client/render/VehicleOpticsHud` (`measureRange`, `requestRange`), `T/common/driveables/OpticsHud` (Range/Speed/Traverse/Compass/Elevation elements, `requireRangeKey`, `maxRange`), `T/client/gui/OpticsHudEditorScreen`, `T/client/distant/DistantRangefinder`
 **Present:** manual or automatic range display (it can also measure Distant Horizons terrain), configurable optics-HUD elements, per-sight colour and scale, and a live HUD editor.
-**Missing:** any ballistic computation, the adjusting-sight impact marker, adjusting-barrel correction, separate coax solutions, `FCSDebug` ballistic readouts, and the reference's `Rangefinder`/`FCS*` key names. None of the reference's FCS keys parse.
+**Present (2026-11-22):** `FCSMode AdjustingBarrel` with `FCSMaxRange`, `FCSBarrelMaxCorrection` and `FCSDropScale` (40 Tyrants and Plebeians vehicles). The client lases along the driver's first-person view every five ticks (`FireControlClient`) and sends the range; the server raises each gun and shell shot of the driver's banks to the solution for that shot's own speed, gravity and drag (`FireControlSolution`, `Vehicle.applyFireControl`), so main gun and coax are solved separately. The lased range shows beside the hotbar.
+The drawn main gun rises by the main bank's correction, synced from the server every five ticks and laid at 1° per tick; the shot itself is corrected when it leaves the muzzle, so a gun still rising fires on the solution anyway. Corrections stop at the driver seat's pitch limits.
+**Missing:** see the fire-control entry under Known gaps of the 2026-11-22 ports.
 
-### Tank turret and sight stabilisation — MISSING
+### Tank turret and sight stabilisation — PARTIAL
 
 Reference: `R/common/driveables/EntitySeat` (`turretStabilization`, `playerLookingStabilized`, `toggleTurretStabilizer`, `stabilizedRenderView`), `R/common/driveables/VehicleType` (`TurretStabilization`), `R/client/KeyInputHandler` (toggle key H), `FCSStabilizerPos/Scale[Sight]`, `config_txt/fcs_stabilizer_configs.txt`
 A stabilised seat keeps the gunner's intended aim fixed in world space while the hull turns and pitches. The physical turret catches up at its traverse speed and the sight stays on target. The feature can be toggled and shows a green or red `STA` indicator. Turret and barrel rendering is interpolated for display only, and an F10 diagnostic is available.
@@ -34,9 +36,10 @@ A stabilised seat keeps the gunner's intended aim fixed in world space while the
 Target checked: `T/common/entity/Seat` (`applyClientAimDelta`, `getHullAimYaw`, `usesAbsoluteViewYaw`)
 Vehicle seat aim is stored relative to the hull or turret, so it turns with the vehicle. World-yaw aim is used only for a mecha driver's torso (`usesAbsoluteViewYaw`). There is no stabiliser key, toggle or indicator.
 
-Missing: world-space stabilised aim for vehicle turret seats, its toggle key and STA HUD, and the `TurretStabilization` definition key.
+**Present (2026-11-22):** `TurretStabilization` (44 Tyrants and Plebeians vehicles) holds the vehicle driver's view in world yaw, reusing the mecha driver's world-yaw view, with the turret following at its traverse speed and within its traverse limits. A client-side toggle key (O by default; the fork uses H, which the target binds to the optics range reset) and a green/red STA label beside the hotbar. The server needs no change: it already turns the turret toward the aim the client requests.
+Missing: hull-pitch compensation, stabilised passenger turret seats, the fork's display-only turret interpolation and FCS stabiliser sight settings.
 
-### Helicopter seat stabiliser and hover hold — MISSING
+### Helicopter seat stabiliser and hover hold — PARTIAL
 
 Reference: `R/common/driveables/DriveableType` (`AddHeliStabilizerToSeat`), `R/common/driveables/EntitySeat.isHeliStabilizerEnabled`, `R/common/driveables/EntityPlane.heliHoverMode`, `R/common/driveables/FlightController` (hover-hold block near line 1397), `R/client/TickHandlerClient` ("HOVER ON")
 In a helicopter, stabilised gunner and pilot optics keep their world aim within the gun's yaw and pitch limits. The pilot can toggle hover hold with the mode key: the helicopter holds the altitude it had when hold was engaged (vertical-speed command clamped to ±0.22) and damps horizontal drift. The HUD shows the state.
@@ -44,7 +47,9 @@ In a helicopter, stabilised gunner and pilot optics keep their world aim within 
 Target checked: `T/common/driveables/physics/HelicopterPhysics` (half-collective hover convention), `T/common/entity/Plane`, `T/common/entity/Seat`
 Helicopters hover at mid collective, but nothing holds a target altitude and there is no toggle. Seat stabilisation is absent, as above.
 
-Missing: the altitude-hold hover mode with its HUD text, and per-seat helicopter optics stabilisation.
+**Present (2026-11-22):** the hover hold on the mode key (J) for `Mode HELI` helicopters without folding wings (41 Tyrants and Plebeians helicopters, one of which folds wings and keeps that on the key), with the fork's ±0.22 climb cap, gain and drift damping (`HoverHold`), a synced and saved hold height and a HUD line.
+**Present (2026-11-22):** `AddHeliStabilizerToSeat` on gunner seats (13 TaP helicopters): O toggles a sight stabiliser, released by default as in the fork, that holds the sight's world heading within the seat's traverse limits, reusing the turret stabiliser's world-yaw aim and STA label.
+Missing: the pilot's stabilised optics (the other 13 TaP seats), and pitch: the fork holds a world point, the target only the heading.
 
 ### Picture-in-picture scopes — MISSING
 
@@ -56,7 +61,7 @@ Scopes only use full-screen FOV zoom with overlays.
 
 Missing: rendering the lens from a secondary camera, the PiP reticle and scale keys, and the calibration command.
 
-### Missile and shell camera views — MISSING
+### Missile and shell camera views — PARTIAL
 
 Reference: `R/client/EntityCamera` (TV-guided and "magic artillery" views, `bullet.type.TVguided`, `bullet.type.starShell`), `R/common/guns/BulletType` (`TVguided`, `TPVdrone`, `manualSensitivity`), `R/common/driveables/DriveableType` (`hasMagicArtilleryMode`, `artilleryCalculator`, `walterCalculator`)
 Firing a TV-guided missile or a TPV drone round moves the player's camera onto the projectile, which they steer from its own viewpoint. Artillery vehicles can switch to an overhead aiming view with range calculators.
@@ -64,7 +69,9 @@ Firing a TV-guided missile or a TPV drone round moves the player's camera onto t
 Target checked: `T/network/server/PacketManualGuidance`, `T/common/entity/Bullet` (manual and laser guidance by the shooter's look ray), `T/client/ModClient` (`setCameraEntity` only restores the player)
 Manual guidance steers along the shooter's line of sight, and the camera stays with the shooter.
 
-Missing: projectile-mounted cameras (TV-guided and TPV drone views), the steering sensitivity setting, and the artillery camera and calculator modes.
+**Present (2026-11-22):** the TV-guided view (`TVguided`, 7 Tyrants and Plebeians rounds): a player firing one from a driveable seat watches from the round, looking along its flight, until it is gone or they leave the seat. Steering keeps the operator's line of sight, as the target's manual guidance does.
+**Present (2026-11-22):** the magic artillery view (`hasMagicArtilleryMode`, 35 TaP vehicles): F6 (the fork's U is the teams menu here) switches on a camera that follows, in third person, the newest shell, missile or bomb fired by anyone aboard within 200 blocks across and 500 up or down, until it is gone. Client side, like the fork's camera.
+Missing: TPV drone views, the steering sensitivity setting, and the range calculators (`artilleryCalculator`, `walterCalculator`).
 
 ---
 
@@ -78,18 +85,19 @@ This recoil model gives the first shot its own kick and makes recoil grow over a
 Target checked: `T/common/types/GunType` (`Recoil`, `RecoilYaw`, `RandomRecoil*`, `DecreaseRecoil*`, stance multipliers, `FancyRecoil`)
 Both legacy recoil and FancyRecoil exist. The first-shot and sustained parameters do not.
 
-Missing: first-shot recoil, sustained per-burst recoil growth, and the elevator and zoom modifiers.
+Missing: sustained per-burst recoil growth (`sustainedRecoilPitch` / `sustainedRecoilYaw`).
+**Dormant in the reference (checked 2026-11-22):** `firstShotRecoil`, `recoilElevator`, `sustainedelevator`, `dillElevator` and `dillZoomModifier` are parsed into fields that nothing reads, so packs authoring them (Tyrants and Plebeians: 100–220 guns each) lose nothing in the target.
 
 ### Directional melee and bayonets — PARTIAL
 
 Reference: `R/common/guns/GunType` (`meleeLeft/Right/Up`, `Melee{Left,Right,Up}{Time,DamagePoint,DamageOffset}`, `AddLeftNode`/`AddRightNode`/`AddUpNode`, `spear`, `lance`, `canBlock`, `shootMelee`, `swordArmorPen`), `R/common/guns/AttachmentType` (`Bayonet`, `BayonetMeleeTime`), `R/common/network/PacketBlockerino`, `PacketBolterino`
 A melee swing goes left, right or up depending on input. Each direction has its own path, timing and damage point. Some weapons can block, and a bayonet attachment turns a gun into a stabbing weapon.
 
-Target checked: `T/common/types/GunType` (`MeleeDamage`, single `AddNode` melee path), `T/network/client/PacketGunMeleeClient`
-There is one melee path only.
+Target checked: `T/common/types/GunType` (`MeleeDamage`, `AddNode`, `readDirectionalMeleeSwing`, `CanBlock`), `T/network/client/PacketGunMeleeClient`
+**Rechecked 2026-11-22:** directional `MeleeLeft` / `MeleeRight` / `MeleeUp` swings with their own nodes, time and damage points, `ShootMelee`, `CanBlock` blocking and `SwordArmorPen` were ported in `0c1dee2de` (2026-11-10).
 
 Present: grip `Bayonet` mode uses the existing secondary-mode toggle, `AddNode` stabbing animation and attachment `BayonetMeleeTime`. The grip's short-lived `SecondaryAmmo` supplies damage through the shared projectile path with virtual ammunition; cartridges and magazines are not consumed.
-Missing: directional swings, blocking, and spear/lance behaviour.
+Missing: spear and lance behaviour (`spear`, `lance`; TaP sets `spear true` on one gun).
 
 ### Ricochet, over-penetration and penetration feedback — PARTIAL
 
@@ -110,15 +118,7 @@ No matching sensor mechanic exists, but parsed reference fields alone do not est
 
 Missing: unconfirmed; do not treat this as an active gameplay gap without evidence of reference detection and triggering.
 
-### Projectile chunk loading — MISSING
-
-Reference: `R/common/guns/ProjectileChunkManager`, `ShootableType.ProjectileChunkLoading`
-Long-range projectiles take chunk tickets so they keep simulating beyond players' loaded areas.
-
-Target checked: `T/platform/world/ChunkTicketPlatform` (used only by `TeamsManager`)
-Missing: chunk tickets for projectiles in flight.
-
-### Seekers: self-guided, radar-guided, anti-radiation and homing torpedoes — MISSING
+### Seekers: self-guided, radar-guided, anti-radiation and homing torpedoes — PARTIAL
 
 Reference: `R/common/guns/EntityBullet` (around lines 418–500 and 656–690), `BulletType` (`selfGuided`, `seekerRange`, `radarGuided`, `antiRadiation`, `modernTorpedo`, `ASWminRange`, `scoutBullet`, `infiniteAngle`, `LockOnFuse`)
 Fire-and-forget missiles find their own target after launch. Anti-radiation missiles home on radar emitters. Radar-guided missiles depend on the launcher. Modern torpedoes acquire a target only once they are in the water, can change depth, and use a seeker range scaled by the target's noise.
@@ -126,7 +126,8 @@ Fire-and-forget missiles find their own target after launch. Anti-radiation miss
 Target checked: `T/common/types/BulletType` (`LockOnTo*`, `MaxLockOnAngle`, `EnableSACLOS`, `ManualGuidance`, `LaserGuidance`, `Torpedo`)
 Missiles lock on at the launcher, or are steered by SACLOS, manual or laser guidance. Legacy torpedoes run straight.
 
-Missing: post-launch seeker acquisition, anti-radiation and radar-guided seekers, and torpedo homing and depth control.
+**Present (2026-11-22):** `modernTorpedo` acoustic homing with `ASWminRange` / `seekerRange` (13 Tyrants and Plebeians rounds) and `antiRadiation` (2), see the eighth batch under Pack-driven ports. `selfGuided`, `seekerRange` outside torpedoes and `radarGuided` are not authored by TaP.
+Missing: delayed post-launch acquisition for other missiles (`selfGuided`, `lockonDelay`), radar-guided seekers, `infiniteAngle`, `scoutBullet` and `LockOnFuse`.
 
 ### Proportional-navigation guidance — PARTIAL
 
@@ -135,15 +136,8 @@ This is opt-in interception guidance for MISSILE rounds. PN commands the turn ra
 
 Target checked: `T/common/entity/Bullet` homing (pursuit using `TurningForce`/`LockOnForce`)
 Present: server-authoritative `ProportionalNavigation` / `ProNavGain` steering, preserving speed and the existing seeker, delay and `LockOnForce` turn budget. PN projectiles accept vanilla tracked velocity corrections; the existing entity tracking carries motion to clients.
-Missing: separate `ProNavMaxTurnRate`, terminal gain/range controls, and the optional debug trail.
-
-### Missile twirl and ground-skim profiles — MISSING
-
-Reference: `BulletType` (`ATGMTwirl`, `ATGMTwirlSpeed`, `ATGMTwirlWobble`, `MissileTwirl*`, `ATGMGroundSkimTolerance`, `MissileGroundSkimTolerance`)
-ATGMs and missiles spin around their flight axis with a wobble, and can fly close to the ground within a set tolerance.
-
-Target checked: `T/common/entity/Bullet`
-Missing: the visual and flight twirl, and the ground-skim height profile.
+**Present (2026-11-22):** `ProNavMaxTurnRate`, `ProNavTerminalRange` and `ProNavTerminalGain` (21 Tyrants and Plebeians missiles). An unset turn rate keeps the `LockOnForce` budget instead of the fork's 6° default.
+Missing: the optional debug trail.
 
 ### Fly-over top attack — PARTIAL
 
@@ -154,30 +148,31 @@ Target checked: `T/common/types/BulletType.isDoTopAttack` (`IsDoTopAttack`), `T/
 **Present:** Javelin-style dive top attack.
 **Missing:** the fly-over-and-shoot-down mode and its parameters.
 
-### Wire-guided missiles and the visible wire — MISSING
+### Wire-guided missiles and the visible wire — PARTIAL
 
 Reference: `R/common/guns/EntityGuidanceWire`, `BulletType.HasLine`
 Wire-guided missiles draw a wire from the launcher to the missile, and guidance depends on it.
 
 Target checked: `T/common/entity/Driveable.hasLineOfSight` (an unrelated LOS check)
-Missing: the guidance-wire entity and its rendering.
+**Present (2026-11-22):** `HasLine` draws a client-side wire along the recorded flight path that sags to loaded terrain and fades after the missile is gone (`GuidanceWireRenderer`, 17 Tyrants and Plebeians missiles). Guidance never depended on the wire in the reference either.
+Missing: the separately tracked wire entity (a wire appears only while the client tracks the missile, anchored at its first seen position rather than the launcher), the launch curl and the rear beacon.
 
-### Illumination (star) shells — MISSING
+### Illumination (star) shells — DORMANT
 
 Reference: `BulletType.starShell`, `R/client/FlansModClient` (around line 1118), `R/client/EntityCamera`
 Star shells light up the area below them while they descend.
 
 Target checked: `T/client/ModClient` dynamic lights (`HasDynamicLight` projectiles at a flat level)
-Missing: a dedicated slow-falling illumination round.
+**Dormant in the reference (checked 2026-11-22):** `starShell` only raises a client counter that sets `starStruck`, which nothing reads, and admits the round to the artillery shell camera. There is no lighting effect to port.
 
-### Soft-target and vanilla-damage modifiers — MISSING
+### Soft-target and vanilla-damage modifiers — PARTIAL
 
-Reference: `BulletType` (`dynamicDamage`, `dynamicBulletDelay`, `vanillaDamage`), `R/common/guns/raytracing/PlayerHitbox` (line 604), `R/common/guns/ItemBullet` ("Soft-Target Damage")
-Damage against living targets has its own multiplier, which the tooltip shows. `vanillaDamage` controls whether vanilla damage sources can hurt driveables.
+Reference: `BulletType` (`dynamicBodyarmorPen`, `vanillaDamage`), `R/common/guns/raytracing/PlayerHitbox` (line 172), `EntityVehicle`/`EntityPlane`/`EntityMecha.attackEntityFrom`
+After `dynamicBulletDelay` a round also switches to a separate body-armour penetration. `vanillaDamage false` (the fork default) makes crewed driveables ignore direct player melee.
 
-Target checked: `T/common/types/BulletType`, `T/common/types/ShootableType`
-Missing: the soft-target damage multiplier and the per-driveable vanilla-damage gate.
-
+Target checked: `T/common/guns/LongRangeDamage`, `T/common/entity/Driveable.hurt`
+**Note:** `DynamicBulletDelay` / `DynamicDamage` are present (see Projectile ports, 2026-11-21).
+Missing: long-range body-armour penetration, which has no target counterpart because the target has no Labjac body-armour model, and the per-driveable melee gate; target driveables always take player melee damage, as in 1.7.10.
 ### glTF skeletal gun animation — MISSING
 
 Reference: `GunType` (`UseGLTFAnimation`, `GLTFAnimation`, `Use{Left,Right}ArmGLTFAnimation`, `TacticalReloadGLTFAnimation`, `Start/End/LoopReloadAnimation`, `ShootAnimation`, `AimingShootAnimation`, `SwitchAnimation`, `Secondary*Animation`, `ActionAnimation`)
@@ -194,13 +189,14 @@ Reference: `GunType` (`TacticalReloadTime`, `StagedReloadTime`, `ForceStagedRelo
 
 **Missing:** glTF switch clips, ammo refund, empty-secondary unswitch-animation policy, the fork's forced/staged reload behavior and run/crouch timing keys. Existing legacy staged-reload rendering remains available but is not the fork's full staged-reload mechanic.
 
-### Gun carry limits and gun tiers — MISSING
+### Gun carry limits and gun tiers — PARTIAL
 
 Reference: `GunType` (`Heavy`, `sidearm`, `OldGun`, `RepeatingGun`, `labigunLimit`, `hasLabigunDelay`, `Tier`), `ArmourType` pouches (`hasGunPouch`, `hasHeavyPouch`, `hasOldGunPouch`, …)
-Players may carry only a limited number of guns per class (heavy, sidearm, old). Armour pouches raise those limits, and tiers drive the gun economy.
+**Corrected 2026-11-22:** the current reference has no carry limits. `sidearm` decides which mouse button and timer fire the gun, `labigunLimit` with `hasLabigunDelay` caps a firing timer, and `OldGun` only matches `hasOldGunPouch` for reload pouches. `Tier` is shown in every item's tooltip and sets a base `expValue` for the fork's experience bonus when a lower-tier weapon kills a higher-tier vehicle.
 
 Target checked: `T/common/item/GunItem`, `T/common/types/GunType`, `ArmorType`
-Missing: carry-limit enforcement, pouch-based carrying allowances and the tier field. Reload-duration pouch effects are now implemented separately.
+**Present (2026-11-22):** `Tier` on any definition (2047 Tyrants and Plebeians items) as a tooltip line; reload-duration pouches were implemented earlier.
+Missing: the tier-gap experience bonus (the target has no experience economy), the fork's `sidearm` firing input and the `labigunLimit` firing timer.
 
 ### Ammunition evolution — MISSING
 
@@ -210,26 +206,28 @@ Ammunition items can be upgraded into a linked type.
 Target checked: `T/common/types/BulletType`
 Missing: the evolution chain.
 
-### Muzzle and chamber smoke models — PARTIAL
+### Muzzle and chamber smoke models — PARTIAL (smoke models present)
 
 Reference: `GunType` (`MuzzleSmokeModel`/`Texture`, `ChamberSmokeModel`/`Texture`, `muzzleParticle`, `muzzleParticleCount`, `muzzleOffset`)
 Guns can draw 3D smoke models at the muzzle and chamber, and spawn named particles at the muzzle.
 
 Target checked: `T/network/client/PacketGunMuzzleFlash`, `T/client/render/item/GunItemRenderer`, the flash-model support in `GunType`
 **Present:** muzzle flash models and particles.
-**Missing:** the muzzle and chamber smoke model and texture keys.
+**Corrected 2026-11-22:** the muzzle and chamber smoke model and texture keys were ported with the keyframe gun animations in `4146dc0fa` (`GunType`, `FirstPersonGunEffects`), including the fork's swapped key meaning that TaP's 50 guns rely on.
+**Missing:** not re-checked beyond the smoke models.
 
 ---
 
 ## Armour and the player damage model
 
-### Per-zone armour and armour penetration — MISSING
+### Per-zone armour and armour penetration — PARTIAL
 
 Reference: `R/common/teams/ArmourType` (`headArmor`, `faceArmor`, `neckArmor`, `napeArmor`, `chestArmor`, `backArmor`, `armArmor`, `legArmor`, `bodyArmor`, …), `ShootableType` (`headPen`, `bodyPen`, `armPen`, `bodyArmorPen`, `dynamicBodyArmorPen`), `R/common/guns/raytracing/PlayerHitbox`
 Each armour piece protects specific hitbox zones, and each round has its own penetration per zone.
 
 Target checked: `T/common/types/ArmorType`, `T/common/guns/ShootingHelper`
-Missing: zone coefficients and per-zone penetration.
+**Present (2026-11-22):** zone ratings (`headArmor`/`faceArmor`/`neckArmor`/`bodyArmor`/`backArmor`/`armArmor`/`legArmor` and aliases) on any worn piece, round `bodyArmorPen` (and `armPen`/`headPen`/`bodyPen`, which the reference folds into one value), long-range `dynamicBodyArmorPen`, `nonPenPenalty` / `barelyPenPenalty` (`ZoneArmor`, `PlayerHitbox`). By default hits on the head below eye level count as face or nape by direction, and body hits from behind as back; the opt-in `splitHeadAndTorsoHitboxes` setting (2026-11-30) adds the reference's separate cranium, face, nape and back boxes, scaled onto the model's head and torso, and a round passing through a split part strikes only the box it enters first. With it, `faceshotDamageModifier` (1.5), `napeshotDamageModifier` (3.5) and `backshotDamageModifier` (1.0) port the reference's zone multipliers; the cranium keeps `headshotDamageModifier` (2.0). A missing `dynamicBodyArmorPen` keeps the round's own value instead of the fork's fixed 250.
+Missing: grenade zone penetration. The reference's zone damage multipliers (nape 3.5×, cranium 2×, face 1.5×) apply only with `splitHeadAndTorsoHitboxes`.
 
 ### Reserve armour plates and energy shields — MISSING
 
@@ -261,13 +259,15 @@ Missing: weapon mounts and gas or smoke protection.
 
 ## Vehicles, aircraft and mechas
 
-### Destroyed-vehicle wrecks — MISSING
+### Destroyed-vehicle wrecks — PARTIAL
 
 Reference: `R/common/driveables/EntityDriveableWreck`, `DriveableType` (`LeaveWreck`, `WreckModel`, `WreckTexture`, `WreckSmoke`, `WreckLifetime`, `WreckRendersFancyTracks`)
 A destroyed vehicle leaves a smoking wreck entity, with its own model and texture, that lasts for a set time.
 
-Target checked: `T/common/driveables/DriveableCrashExplosion`, `T/common/entity/Driveable` (death sequence)
-Missing: a persistent wreck entity.
+Target checked: `T/common/entity/Driveable` (`becomeWreck`, wreck physics, burn-out, blast break-up)
+**Present (rechecked 2026-11-22):** destroyed driveables stay as burning, collidable wrecks for the server-configured lifetime; `NoWreck` and now `LeaveWreck false` opt out.
+**Present (2026-11-22):** per-type `WreckLifetime` within the server's wreck lifetime and `WreckSmoke false`.
+Missing: custom `WreckModel` / `WreckTexture` (the target renders the damaged original model); TaP authors `None` for both.
 
 ### Ammo-rack and weak-spot cook-off — PARTIAL
 
@@ -276,23 +276,28 @@ When a `turretWeak`/`weakSpot` hitbox is destroyed while the turret or core stil
 
 Target checked: `T/common/driveables/EnumDriveablePart` (`TURRET_WEAK`, `TURRET_WEAK_2`, `WEAK_SPOT`…`WEAK_SPOT_3`)
 **Present:** the weak-spot part names parse as damageable parts.
-**Missing:** the cook-off sequence (killing the driver, timed turret or core burn-down, effects), plus `WeakspotCookTime` and `fancyAmmoRackCookoff`.
+**Present (2026-11-22):** the cook-off sequence (`AmmoRackCookOff`, `Vehicle`): a destroyed hull or turret weak spot kills the driver once, then burns the core or turret down every five ticks over twice `WeakspotCookTime` (121 Tyrants and Plebeians vehicles, 77 of them with weak-spot parts). The core's or turret's own destruction then runs the target's normal death and cook-off effects. Effects are vanilla flame, lava, smoke and explosion particles instead of the fork's flak flares, and there is no vanilla explosion.
+**Missing:** `fancyAmmoRackCookoff`, the fork's turret-death hull cook for `needsTurret` tanks, and troop survivors escaping a burning transport.
 
-### Radar, stealth and target designation — MISSING
+### Radar, stealth and target designation — PARTIAL
 
 Reference: `DriveableType` (`hasRadar`, `hasPlaneRadar`, `digitalRadar`, `radarRange`, `radarRefreshDelay`, `radarPositionOffset`, `RadarDetectableAltitude`, `radarVisible`, `OnRadar`, `Stealth`, `radarDetectionRangeMultiplier`), `BulletType.missileRadarVisible`
 Vehicles with radar see contacts on a radar HUD. Stealth, altitude and terrain reduce how far a vehicle can be detected.
 
 Target checked: `T/common/driveables/EnumDriveablePart` (radar hitbox parts only), `T/client/distant/DistantContactsClient`
-Missing: a radar HUD and detection model.
+**Checked 2026-11-22:** in the current reference the radar has no contact display or detection model. `radarRange`, `radarRefreshDelay`, `radarPositionOffset`, `digitalRadar`, `radarVisible` and `radarDetectionRangeMultiplier` are copied onto the entity and never read (196 Tyrants and Plebeians driveables author them). The live part is the active/passive radar toggle (`hasRadar`, `hasPlaneRadar`, the F8 key) and its HUD line, which `antiRadiation` missiles (2 TaP rounds) use to lock onto vehicles radiating with an active radar.
+**Present (2026-11-22):** the active/passive toggle for `hasRadar` and `hasPlaneRadar` driveables with a HUD line, and anti-radiation lock-on; see the eighth batch under Pack-driven ports.
+Missing: stealth (`Stealth`, `RadarDetectableAltitude`, `OnRadar`), not re-checked.
 
-### Active protection systems and CIWS — MISSING
+### Active protection systems and CIWS — PARTIAL
 
 Reference: `DriveableType` (`hasAPS`, `APSdelayMax`), `VehicleType` (`HasPassiveAPS`, `PassiveAPSCanForceAim`), `BulletType` (`BypassPassiveAPS`, `PassiveAPSECCM`, `CIWSable`, `CIWSer`, `ciwsBullet`, `APSsound`), `R/common/network/PacketPassiveAPS`, `R/client/particle/EntityAPSGrenade`
 Hard-kill APS destroys incoming missiles and then needs time to reload. Soft-kill APS can throw off a missile's aim. CIWS rounds shoot down munitions marked `CIWSable`.
 
 Target checked: whole target
-Missing: all of these.
+**Checked 2026-11-22:** the hard-kill `hasAPS` only starts the `APSdelayMax` timer, plays `APSsound` and shows a HUD readout; it never stops the round (7 Tyrants and Plebeians vehicles). `CIWSable` lets a round collide with other projectiles, which take no damage from it, and `ciwsBullet` / `CIWSer` are parsed but never read (141 and 48 TaP rounds). Neither has a gameplay effect to port.
+**Present (2026-11-22):** the passive soft-kill APS (`HasPassiveAPS`, `PassiveAPSCanForceAim`, `BypassPassiveAPS` / `PassiveAPSECCM`; 2 TaP vehicles, 71 rounds), see the ninth batch under Pack-driven ports.
+Missing: the forced-aim turret slew toward the launcher and the smoke it discharges.
 
 ### Remote-controlled drones and quadcopters — MISSING
 
@@ -302,21 +307,22 @@ A controller item flies a real aircraft remotely while the operator stays on foo
 Target checked: `T/apocalyse/common/entity/SkullDroneEntity` (a hostile mob), the target tool types
 Missing: remote piloting, the drone flight model and FPV drone munitions.
 
-### Troop transport — MISSING
+### Troop transport — PARTIAL
 
 Reference: `DriveableType` (`transport`, `troopType`, `troopCapacity`, `deployTroopSound`, `remountTroopSound`, `mobileInfantry`)
 Vehicles carry and deploy NPC troops.
 
-Target checked: `T/common/entity/Driveable`
-Missing: troop transport.
+Target checked: `T/common/entity/Driveable`, `T/common/driveables/TroopHold`, `T/common/entity/Seat`
+Implemented on 2026-11-30; see the pack-driven ports. Missing: `transport`, which only registers the vehicle with the bundled faction mod's warp.
 
-### Submarine diving and crew oxygen — MISSING
+### Submarine diving and crew oxygen — PARTIAL
 
 Reference: `VehicleType` (`canDive`, `DiveSpeed`, `SurfaceSpeed`, `seaLevel`), `DriveableType` (`oxygen`, `maxOxygen`, `unlimitedOxygen`), `R/common/driveables/EntityVehicle` (around line 2170), `R/client/TickHandlerClient` (oxygen HUD)
 Submarines control their depth and use up oxygen while submerged, which the HUD shows.
 
 Target checked: `T/common/entity/Driveable` (`MaxDepth`, `WorksUnderWater`), `T/common/driveables/physics/EpicShipPhysics`
-Missing: controlled diving and surfacing, and the oxygen budget.
+**Present (2026-11-22):** `CanDive`, `DiveSpeed`, `SurfaceSpeed`, `MaxOxygen`, `UnlimitedOxygen` and `MaxDepth` as crush depth (32 Tyrants and Plebeians submarines), with the fork's depth-rate model, oxygen budget, forced surfacing, 10-per-tick crush damage and a depth and oxygen readout (`SubmarineDiving`, `Vehicle`). Dive and Surface are new vehicle keys (V and G) and a new `SURFACE` input bit; the brake damps the rate.
+Missing: see the submarine entry under Known gaps of the 2026-11-22 ports.
 
 ### Submarine-launched ballistic missiles and VLS timing — MISSING
 
@@ -324,39 +330,26 @@ Reference: `DriveableType` (`slbmDelay`, `slbmFlightType`, `slbmRange`, `slbmStr
 Ballistic missiles launched from submarines follow a configured flight profile.
 
 Target checked: `T/common/types/BulletType` (`VLS`, `HasDeadZone`)
-Missing: SLBM launch profiles and `VLSTime`.
+**Checked 2026-11-22:** the `slbm*` keys (17 Tyrants and Plebeians submarines) are copied onto the entity and never read; the fork has no SLBM launch profile to port.
+Missing: `VLSTime`, not re-checked.
 
-### Hardpoints, ordnance weight and carrier operations — MISSING
+### Hardpoints, ordnance weight and carrier operations — PARTIAL
 
 Reference: `DriveableType` (`hardpoint`, `weightLimit`, `parkingSpot`, `helipad`), `PlaneType` (`carrierLandable`, `helipadLandable`, `carrierWingFlip`, `needsGear`, `parasitePlane`), `BulletType.missileWeight`, `R/common/network/PacketMissileWeight`, `R/common/guns/ItemBullet` (weight tooltip)
 The weight of loaded ordnance affects aircraft performance. Aircraft can dock on carriers or helipads within a weight limit, and parasite planes are supported.
 
-Target checked: `T/common/entity/Plane`, `T/common/types/PlaneType`
-Missing: ordnance weight, carrier and helipad docking, and parasite aircraft.
+Target checked: `T/common/entity/Plane`, `T/common/types/PlaneType`, `T/common/entity/Seat`, `T/common/driveables/CarrierDocking`
+Implemented on 2026-11-30: carrier, helipad and hardpoint spots, `weightLimit`, `carrierLandable`, `helipadLandable` and `parasitePlane`; see the pack-driven ports.
+Missing: ordnance weight, `parkingSpot` (no TaP use), `carrierWingFlip` (no TaP use) and `needsGear`.
 
-### Animated wing flaps and wheel covers — MISSING
-
-Reference: `PlaneType` (`WingFlapPosition1/2`, `WingFlapRotation1/2`, `WingFlapRate`, `WingFlapRotRate`, `WheelCover*`, `GearCoverPriority`)
-Extra animation channels move flaps and gear-bay covers between two poses.
-
-Target checked: `T/common/types/PlaneType` (wings, gear and doors)
-Missing: the flap and wheel-cover channels.
-
-### Afterburner — MISSING
-
-Reference: `R/common/driveables/EntityPlane` (lines 537, 2086 and 3039; `hasAfterBurner`, `afterBurnFuelPenalty`, `afterburnOffBonus`, `AfterburnWing`/`AfterburnWingFlipped`, `particleAfterBurn`, `afterBurnName`)
-The pilot toggles an afterburner, which adds thrust, burns extra fuel, can sweep the wings and emits afterburner particles.
-
-Target checked: `T/common/entity/Plane` (afterburn particles only for Valkyrie foot exhaust)
-Missing: the afterburner toggle and its thrust and fuel effects.
-
-### Altitude-dependent aircraft performance and Labjac flight tuning — MISSING
+### Altitude-dependent aircraft performance and Labjac flight tuning — PARTIAL
 
 Reference: `PlaneType` (`flightCeiling`, `highAltMax`, `highAltMaxDry`, `maxSpeedDry`, `cruiseSpeed`, `climbRate`, `maxG`, `turnTime`, `pitch/roll/yaw{Bonus,Boost,Stall}`, `stallSuffering`, `planeDiveFactor`, `heliSpeedLimit`), `VehicleType.maxAltitude`
 Aircraft have a service ceiling, an altitude-dependent top speed, G and turn limits, and stall penalties on each axis.
 
 Target checked: `T/common/driveables/physics/AircraftPerformancePhysics` (constant `AIR_DENSITY`, soft stall)
-Missing: an altitude or ceiling model, and those tuning keys.
+**Present (2026-11-22):** the `flightCeiling` service ceiling and its HUD readout (280 Tyrants and Plebeians aircraft); see the eighth batch under Pack-driven ports.
+Missing: altitude-dependent top speed and the other tuning keys.
 
 ### Helicopter and aircraft crash presentation — PARTIAL
 
@@ -407,13 +400,14 @@ Target checked: `T/client/particle/SmokeGrenadeParticle`, `T/network/client/Pack
 **Note:** smoke shell particles exist.
 Missing: vehicle-mounted grenade launchers and automatic smoke.
 
-### Mecha morale — MISSING
+### Mecha morale — PARTIAL
 
 Reference: `MechaType` (`morale`, `panicSound`, `panicTime`, `runAmokSound`, `unpunchable`)
 Mecha pilots can panic or run amok.
 
 Target checked: `T/common/types/MechaType`
-Missing: the morale system.
+**Present (2026-11-22):** `canPanic`, `morale`, `panicTime`, `panicSound` and `runAmokSound` (4 Tyrants and Plebeians mounts: horse, camels, elephant) with the fork's once-a-second model: core damage costs morale, which recovers one a second; at none the mount panics, bolts forward along its legs with random swerves whatever its rider does, its timer running down two a second and growing by a quarter of further damage (`MechaMorale`, `Mecha`). Morale or PANIC! shows beside the hotbar.
+Missing: `unpunchable`; the fork also stops a panicking mount's rider from turning it with the view, which the target gets by steering along the legs instead.
 
 ### Vehicle repair costs and new driving model — UNCERTAIN
 
@@ -474,13 +468,14 @@ The player's own body is drawn in first person, and hidden while looking through
 Target checked: whole target
 Missing: first-person body rendering.
 
-### Iron-sight alignment tool — MISSING
+### Iron-sight alignment tool — PARTIAL
 
 Reference: `R/client/IronSightCalibrationCommand`, `GunType` (`IronSightOffset`, `IronSightPitch`, `ScopeAlignment`, `Xoffset`/`Zoffset`)
 A client command adjusts first-person iron-sight alignment live, and per-gun keys store the offsets.
 
-Target checked: `T/client/render/item/GunItemRenderer`
-Missing: the alignment tool and the offset keys.
+Target checked: `T/client/render/item/GunItemRenderer`, `T/client/debug/AimOffsetDebugCommand`
+**Corrected 2026-11-22:** `IronSightOffset` and `IronSightPitch` (33 Tyrants and Plebeians guns) are read and applied in the first-person frame, and `/flansdebug aimoffset` previews aim offsets live, with a Tyrants and Plebeians first-person frame (`/flansdebug viewFrame tap`).
+Missing: per-optic `ScopeAlignment` (1 TaP gun) and the fork's calibration command that exports the offsets as config lines.
 
 ### Client performance governor and shot prediction — PARTIAL
 
@@ -551,48 +546,44 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Subsystem | Feature | Status | Confidence |
 | --------- | ------- | ------ | ---------- |
 | Optics | Ballistic fire-control solution | PARTIAL | HIGH |
-| Optics | Turret and sight stabilisation | MISSING | HIGH |
-| Optics | Helicopter seat stabiliser and hover hold | MISSING | HIGH |
+| Optics | Turret and sight stabilisation | PARTIAL | HIGH |
+| Optics | Helicopter seat stabiliser and hover hold | PARTIAL | HIGH |
 | Optics | Picture-in-picture scopes | MISSING | HIGH |
-| Optics | Missile and shell camera views | MISSING | HIGH |
-| Weapons | Battlefield and sustained recoil | MISSING | HIGH |
+| Optics | Missile and shell camera views | PARTIAL | HIGH |
+| Weapons | Sustained recoil | MISSING | HIGH |
 | Weapons | Directional melee and bayonets | PARTIAL | HIGH |
 | Weapons | Ricochet and penetration feedback | PARTIAL | MEDIUM |
 | Weapons | Motion-sensor grenades | UNCERTAIN | LOW |
-| Weapons | Projectile chunk loading | MISSING | HIGH |
-| Weapons | Self-guided, radar and ARM seekers, homing torpedoes | MISSING | HIGH |
+| Weapons | Self-guided, radar and ARM seekers, homing torpedoes | PARTIAL | HIGH |
 | Weapons | Proportional navigation | PARTIAL | HIGH |
-| Weapons | Missile twirl and ground skim | MISSING | HIGH |
 | Weapons | Fly-over top attack | PARTIAL | HIGH |
-| Weapons | Wire-guided missile and wire | MISSING | HIGH |
-| Weapons | Illumination star shells | MISSING | HIGH |
-| Weapons | Soft-target and vanilla-damage modifiers | MISSING | MEDIUM |
+| Weapons | Wire-guided missile and wire | PARTIAL | HIGH |
+| Weapons | Illumination star shells | DORMANT | HIGH |
+| Weapons | Long-range armour penetration and vanilla-damage gate | PARTIAL | MEDIUM |
 | Weapons | glTF gun animation | MISSING | HIGH |
 | Weapons | Tactical reload and secondary switch timing | PARTIAL | HIGH |
-| Weapons | Gun carry limits and tiers | MISSING | HIGH |
+| Weapons | Gun carry limits and tiers | PARTIAL | HIGH |
 | Weapons | Ammunition evolution | MISSING | MEDIUM |
 | Weapons | Muzzle and chamber smoke models | PARTIAL | MEDIUM |
-| Armour | Per-zone armour and penetration | MISSING | HIGH |
+| Armour | Per-zone armour and penetration | PARTIAL | HIGH |
 | Armour | Reserve plates and energy shields | MISSING | HIGH |
 | Armour | Bleeding and field medicine | PARTIAL | HIGH |
 | Armour | Weapon mounts, pouches and attributes | PARTIAL | HIGH |
-| Vehicles | Destroyed-vehicle wrecks | MISSING | HIGH |
+| Vehicles | Destroyed-vehicle wrecks | PARTIAL | HIGH |
 | Vehicles | Ammo-rack and weak-spot cook-off | PARTIAL | HIGH |
-| Vehicles | Radar, stealth and designation | MISSING | HIGH |
-| Vehicles | APS and CIWS | MISSING | HIGH |
+| Vehicles | Radar, stealth and designation | PARTIAL | HIGH |
+| Vehicles | APS and CIWS | PARTIAL | HIGH |
 | Vehicles | Remote drones and quadcopters | MISSING | HIGH |
-| Vehicles | Troop transport | MISSING | HIGH |
-| Vehicles | Submarine diving and oxygen | MISSING | HIGH |
+| Vehicles | Troop transport | PARTIAL | HIGH |
+| Vehicles | Submarine diving and oxygen | PARTIAL | HIGH |
 | Vehicles | SLBM and VLS timing | MISSING | MEDIUM |
-| Vehicles | Hardpoints, ordnance weight and carriers | MISSING | HIGH |
-| Vehicles | Wing-flap and wheel-cover animation | MISSING | HIGH |
-| Vehicles | Afterburner | MISSING | HIGH |
-| Vehicles | Altitude performance and flight tuning | MISSING | MEDIUM |
+| Vehicles | Hardpoints, ordnance weight and carriers | PARTIAL | HIGH |
+| Vehicles | Altitude performance and flight tuning | PARTIAL | MEDIUM |
 | Vehicles | Helicopter and aircraft crash presentation | PARTIAL | HIGH |
 | Vehicles | Distant and situational vehicle audio | PARTIAL | HIGH |
 | Vehicles | Door-state passenger visibility | PARTIAL | HIGH |
 | Vehicles | Vehicle smoke and turret grenades | MISSING | HIGH |
-| Mechas | Mecha morale | MISSING | HIGH |
+| Mechas | Mecha morale | PARTIAL | HIGH |
 | Vehicles | Multi-barrel seat guns | UNCERTAIN | LOW |
 | Vehicles | Crew damage and part-loss effects | UNCERTAIN | LOW |
 | Vehicles | Repair costs and alternative driving model | UNCERTAIN | LOW |
@@ -600,7 +591,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | AI | Armed bot NPCs | PARTIAL | MEDIUM |
 | AI | AI target aircraft | PARTIAL | MEDIUM |
 | Client | First-person body rendering | MISSING | HIGH |
-| Client | Iron-sight alignment tool | MISSING | HIGH |
+| Client | Iron-sight alignment tool | PARTIAL | HIGH |
 | Client | Performance governor and shot prediction | PARTIAL | MEDIUM |
 | Client | Tab-list ping display | PARTIAL | MEDIUM |
 | Client | Offhand gun selection | UNCERTAIN | LOW |
@@ -609,7 +600,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Integration | Flan's Horizons distant terrain | UNCERTAIN | LOW |
 | Bundled | HFR/Clowder faction and industry mod | MISSING | HIGH |
 
-**Current tracked gaps:** 40 MISSING, 13 PARTIAL, 6 UNCERTAIN. Remaining rows retain their original audit classifications unless noted; this update is not a fresh audit of every subsystem.
+**Current tracked gaps:** 12 MISSING, 35 PARTIAL, 6 UNCERTAIN. Remaining rows retain their original audit classifications unless noted; this update is not a fresh audit of every subsystem.
 
 ## Completed ports (verified 2026-10-11)
 
@@ -705,3 +696,58 @@ Compatibility follow-up (2026-11-04): gun `IronSightOffset` (raw legacy render t
 Additional rate/audio compatibility (2026-11-04): gun `RPM` aliases canonical/category `RoundsPerMin` at lower priority, `Descriptions` aliases `Description`, and native player bolt/pump closing supports optional `ActionEndSound` with server-validated per-shot/reload permissions. This is a timing adaptation to native animations, not glTF clip playback.
 
 Impact/scatter follow-up (2026-11-04): ammunition `DynamicHitSoundEnable` can layer material feedback with the authored hit sound, with explicit false and unset fallback handled separately. Grenade `RandomDirection` chooses the fork-style scatter direction and speed on the server; spawn and saved orientation now include roll. Shared impact metadata carries both sound layers for native NPC equipment.
+
+## Projectile ports (2026-11-21)
+
+- **Long-range soft-target damage:** `DynamicBulletDelay` / `DynamicDamage` (`LongRangeDamage`, `ShootingHelper.getDamage`). After the delay, the long-range value replaces damage against living targets other than driveables and their stand-ins. Raytraced shots use shooter distance over muzzle velocity as flight time. Mass-based rounds are scaled by `DynamicDamage` over their authored damage against the target, since kinetic damage uses muzzle velocity and has no falloff of its own. The fork's delay of 9000 or more counts as unused. Ammunition tooltips show the long-range value or factor.
+- **Missile twirl and ground skim:** `MissileTwirl*` / `ATGMTwirl*` and `*GroundSkimTolerance` (`MissileFlightProfile`, `BulletRenderer`, `Bullet.trySkimGround`), on by default for guided rounds as in the fork. Skim surfaces are block tags and blocks standing in for the 1.7.10 grass/ground/sand/clay/snow materials, plus gravel, farmland and paths.
+- **Projectile chunk loading:** `ProjectileChunkLoading` (`ProjectileChunkLoader`). Instead of persistent Forge tickets, the round renews short-lived vanilla region tickets along the next ten ticks of its path; nothing is saved and nothing outlives it. Server settings cap rounds per player and per server and the distance from launch; rounds over a cap fly normally instead of being refused at launch as in the fork. There is no per-dimension cap and no check that chunks are already generated, so a round flying into unexplored terrain generates it.
+- **Stale findings removed:** the afterburner (`Plane`, `PlaneType`; the fork's `afterburnOffBonus` is parsed but never used) and wing-flap and wheel-cover animation (`PlaneType`, `ModelPlane`) already existed.
+- Validation: Analysis profile, with scoped Spotless, compilation, parser and behaviour tests and SonarLint; no new findings remain. Not exercised in a running game.
+
+## Pack-driven ports (2026-11-22)
+
+Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`run/flan`) authors and the target ignored, after checking each against reference call sites; keys whose reference fields are never read were classified dormant instead.
+
+- **Per-zone body armour:** see the armour section above. TaP authors zone ratings on about 440 armour files and penetration on about 300 rounds.
+- **Driveable death explosions:** `isExplosionWhenDestroyedRadius` (290 TaP driveables) sets the death-explosion radius at the lowest priority of its aliases and, as in the reference, a positive value turns the explosion on.
+- **Explosion resistance:** `explosionResistance` multiplies the blast damage a driveable's parts take (`FlanExplosion`).
+- **Seat invincibility:** `invincible <seat> <bool>` and `SetDriverInvincible` cancel damage to that seat's rider except damage that bypasses invulnerability; destroying the driveable still kills them.
+- **Missile guidance (second batch):** `ProNavMaxTurnRate` / `ProNavTerminalRange` / `ProNavTerminalGain` (21 TaP missiles) and the `HasLine` guidance wire (17); see the weapons section. `starShell` (3) is dormant in the reference.
+- **Ammo-rack cook-off (third batch):** `WeakspotCookTime`; see the vehicles section. `alwaysShowTurret` (167 TaP vehicles) needs nothing: the fork hides the turret from a first-person driver unless it is set, and the target never hides it. Vehicle `hasSmoke` (274) is not read by the fork's driveable code.
+- **Turret stabiliser (fourth batch):** `TurretStabilization`; see the optics section. Also checked and left alone: `bleedMultiplier` (198 rounds) needs the fork's bleeding state, which is off by default there, and TaP ships none of its bandage, surgery or transfusion tools; `HeliCrashEffects` / `HeliCrashSpin` (20 helicopters) would overlap the target's own crash-mode physics; `labjacFuel` (265 aircraft) duplicates the target's fuel system.
+- **Fire control (fifth batch):** `FCSMode AdjustingBarrel`; see the optics section. Also checked: `CIWSable` (141 rounds) only lets a round collide with other projectiles, which take no damage, and `ciwsBullet` / `CIWSer` are never read; `hasAPS` (7 vehicles true) only starts a reload timer, a sound and a HUD readout without stopping the hit. Neither has a gameplay effect to port.
+- **Submarines (sixth batch):** `CanDive` and its oxygen and depth keys; see the vehicles section. The radar keys were checked and found mostly dormant in the reference; see the radar section.
+- **Tier and explosion push (seventh batch):** `Tier` as a tooltip line on every type, and `explosionPush` (8 TaP submarines) scaling how hard blasts shove a driveable against the fork's default. Also checked: the `slbm*` keys are dormant; directional melee and blocking were already ported; `sidearm` / `labigunLimit` are firing-input keys, not carry limits; the `seatOptics*` HUD keys parse by prefix and already work.
+- **Seekers, radar and ceiling (eighth batch):** `modernTorpedo` (13 TaP rounds) runs as a torpedo that keeps its depth instead of settling, and on its first tick in water listens once: the usual lock along its heading applies first, as in the fork, then the nearest driveable it hears replaces it, heard within `ASWminRange` (5) plus `seekerRange` (250) times its throttle, half for astern, never the launcher's own mount (`PassiveSeekers`, `Bullet.listenForTarget`). Locked, it is steered by the seeker alone with no boresight limit. `hasRadar` (114 TaP vehicles) and `hasPlaneRadar` (78 aircraft) give the driver an active/passive toggle (F7, a new `TOGGLE_RADAR` input bit, a saved driveable flag) and a HUD line; radars start active as in the fork. `antiRadiation` rounds (2) lock on to the nearest emitting driveable their lock flags allow, preferring it to the heading lock, and keep it past their seeker cone. `flightCeiling` (280 aircraft) pitches a nose-up aircraft down a degree a tick within 10 blocks of it, and the plane HUD shows the ceiling beside the altitude (`FlightCeiling`). Also checked: `turretTossTrue` (139 vehicles) throws the turret as a damaging grenade with the vehicle's turret model; the target already throws destroyed turrets off as cosmetic pieces (`DestructionSequences.partsLost`), so only the grenade's blast and impact damage are missing. `damageVsCrew` and `SetupCrewedPart` crews (159 / 211) drive the fork's ship rate of fire and flooding repair, where the target deliberately counts real seat occupants (`DriveableRepairs`).
+- **Death blasts, wrecks, hover hold, soft-kill APS and TV guidance (ninth batch):** `Death` (153 TaP driveables), `bigDeath` (144) and `nuclearDeath` (12) play the fork's death sounds (`explcls6`, `battleshipgun`, `yamatogun`, which TaP ships) out to 250 blocks, its screen shakes (88/69, 120/80, 250/120 strength and blocks) and a fiery visual-only explosion (`DeathBlast`); damage still comes from the death explosion alone, as in the fork. `WreckLifetime` (913, all 2000 ticks) shortens the server's wreck lifetime, and `WreckSmoke false` leaves a wreck that neither burns nor smokes. Helicopters get the hover hold (see the optics section). `HasPassiveAPS` vehicles jam SACLOS and manually guided missiles that do not bypass them: every second tick from the third, a missile within 80 blocks, beyond 10, flying within about 70° of the vehicle and passing within its hitbox reach plus 4 blocks, with a clear line and from the hull's front half (any side with `PassiveAPSCanForceAim`), drops its guidance and corkscrews away by a shared seed (`PassiveAps`, `PacketPassiveAps`). `TVguided` rounds show their flight to the operator (see the optics section).
+- **Morale, shell camera and scout rounds (tenth batch):** mount morale (see the mechas section), the magic artillery shell camera (see the optics section), and `scoutBullet` (7 TaP rounds), which tells the player who fired it the round's X, Y and Z and its distance from them in chat when it detonates or dies.
+- **Fighter HUD and gunner stabiliser (eleventh batch):** `hasHUD` with `hudColorR/G/B` (90 TaP aircraft seats) draws the fork's fighter head-up display in first person: heading tape with large cardinal points, a pitch ladder every ten degrees that turns with the bank, a bank scale, and speed (in the HUD's speed unit) and altitude (above sea level) tapes with boxed values and the throttle, laid out in the fork's units of 353 to the screen height (`FighterHud`). Also the gunner-seat sight stabiliser (see the optics section). Checked and left alone: `swapInitialWing` (12 planes) only sets an F-14 sweep animation state these piston aircraft do not use; `RecoilDistance` and driveable `maxLockOnAngle` are parsed by the fork's driveables but never read there.
+- **Carrier operations (twelfth batch, 2026-11-30):** the most used Labjac keys TaP authors that the target still ignored (about 160 files: `helipad` 82 vehicles, `carrier` spots on the carriers, `carrierLandable` 42 and `helipadLandable` 40 aircraft, `weightLimit` 26, `hardpoint` 3, `parasitePlane` 2). A parked aircraft rides its spot's seat entity as a vanilla passenger, so the existing seat-rider save and recall keeps it parked across saves; flight physics stop while it is parked (`CarrierDocking`, `Plane.tickParked`). It parks when set down on a spot from its item, when a `carrierLandable` aircraft comes in below 0.2 throttle with its gear out within 3 blocks of a free deck spot, or on the dock key (M, the last free input bit) within 20 blocks; a just-placed aircraft loads onto a spot beside it, or a land aircraft up to 1.5 times the weight limit onto a `carrier` spot within 20 blocks for a one-way launch, as in the fork. Pressing M again undocks; a fixed-wing aircraft parked for at least a second leaves at up to 1.1 times its takeoff speed, opens its throttle and is kept from sinking for the catapult's 44 ticks. Parked fixed-wing aircraft spool down and fold their wings, helicopters keep up to half throttle. Tooltips list a ship's spots and weight limit and mark carrier aircraft.
+- **Small features (fourteenth batch, 2026-11-30):** `primaryRecoilStrength` (42 TaP vehicles; 25 author 0) rocks the hull back from the turret after each main gun shell, drawn on clients from a synced shot count with the fork's rise and decay; unlike the fork's default of 2 degrees it is off unless authored. `projectileMass` with `muzzleVelocity` (63 aircraft) takes each shell's momentum off an aircraft's speed. `artilleryCalculator`, `walterCalculator` and `walterMortar` (75) show the driver the gun's elevation and traverse in degrees and mils and a range the server flies the loaded shell for (`FireControlSolution.groundRange`), instead of the fork's curve fits to its own physics, which a bug always replaced with the Walter field-gun fit. The `FCSColor`/`FCSLabel`/`FCSRangePos`/`FCSLabelPos`/scale keys and their `*Sight` forms (41) place the lased range and label inside the sight (`FcsReadout`). `needsGear false` (33 aircraft) makes the gear fixed. `muzzleParticleHave` (17 guns) puffs particles ahead of the shooter on primary shots. `earlyInfrared` (11 rounds) locks only on targets flying away from the seeker, for the round and for an aircraft with one loaded (`InfraredSeeker`). `earRape`/`loudCannon` (11) replay the driver's shot sound two or four times further out. Classified as needing nothing: `exitTimer` (TaP only shortens the fork's hold-to-exit, and exits here are immediate), `spear` (shoot-melee weapons keep the bow pose here already), `secondaryRecoilStrength`, `hasTopMount`/`hasFrontMount`/`topMount*` and `MechStomp` (dormant in the fork). Not exercised in a running game; the hull rock's direction relative to the turret is unverified.
+- **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model; `AccelerationSpeed` / `DecelerationSpeed` / `BrakeMultiplier` need the driving-model comparison listed under deeper audit.
+- Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
+
+### Known gaps of the 2026-11-22 ports
+
+What each port leaves out compared with the reference, and where it behaves differently. None of these ports has been exercised in a running game.
+
+- **Per-zone body armour:** no grenade zone penetration; the zone damage multipliers (nape 3.5×, cranium 2×, face 1.5×) apply only with `splitHeadAndTorsoHitboxes`. Face, nape and back are inferred from where and from which side the head or body is hit unless `splitHeadAndTorsoHitboxes` gives them boxes of their own.
+- **Destroyed-vehicle wrecks:** no custom `WreckModel` / `WreckTexture` (TaP sets both to `None`).
+- **Proportional navigation:** no debug flight-path trail (`ProNavDebugTrail*`). An unset `ProNavMaxTurnRate` keeps the `LockOnForce` turn budget, where the fork defaults to 6° per tick.
+- **Guidance wire (`HasLine`):** client-side only, so a wire exists only while that client tracks the missile and starts where the client first saw it rather than at the launcher. No launch curl, no rear beacon, and no separately tracked wire entity that outlives the missile's tracking range.
+- **Ammo-rack cook-off:** no `fancyAmmoRackCookoff` column; no hull cook-off after the turret is lost on `needsTurret` tanks; no troops escaping a burning transport. Flames, smoke and blasts are vanilla particles and sound instead of the fork's flak flares, and there is no vanilla explosion, so nothing nearby is damaged. The driver-killed flag is not saved, so a vehicle reloaded with a destroyed rack can kill one more driver.
+- **Turret stabiliser:** yaw only, without hull-pitch compensation; driver seat only, no stabilised passenger turrets; no display-only turret interpolation and no FCS stabiliser sight settings. The toggle is client-side and per seat entity, defaults to engaged and is bound to O (the fork's H resets the optics range here).
+- **Adjusting-barrel fire control:** lases loaded terrain and entities only, not Distant Horizons terrain, and only in first person; the server trusts the client's range, capped at `FCSMaxRange`, because it cannot see far or unloaded terrain itself. Coax and other banks have their shots corrected but only the main bank raises the drawn barrel, and the shoot origin is not moved with it. No `AdjustingSight` impact marker (no TaP vehicle uses it; one authors the typo `AdjustingBarrek`, which the fork ignores too), no `FCSDebug` readouts, no `Rangefinder` key, and of the `FCS*` HUD family only the range and label layout (no marker, debug or stabiliser readouts). The drawn barrel's direction follows the aim-pitch convention (positive down) and has not been checked in game.
+- **Submarine diving:** depth is measured from the hull's position to the water surface above it, not from the fork's fixed `TeamsManager.seaLevel`, and counts up to 160 blocks of water. The depth rate is not saved and is stepped separately on the server and the predicting client. There are no `seaLevel` server setting, airship lift (`airship`, `maxAltitude`) or SLBM launch timing, which TaP also authors. `MaxDepth` also keeps its target meaning, so a diving hull's engine floods below its crush depth. The crush damage bypasses armour and hits only the core.
+- **Tier and explosion push:** the tier is display only, without the fork's tier-gap experience bonus; a missing `Tier` shows nothing rather than the fork's "Reserve Tier". `explosionPush` scales the target's own knockback, which pushes every driveable as hard as a player, so it is relative to the fork's default of 0.25 rather than its absolute value; unauthored driveables, epic ships included, keep the target's push instead of the fork's 0.25 and 0.
+- **Seekers, radar and ceiling:** a modern torpedo hears only Flan's driveables, whose throttle is their noise, not vehicles of other mods. The fork's lock scan covers all loaded entities; the target's covers the server lock-on range, also for anti-radiation rounds. The torpedo listens on the client as well and takes the server's tracked motion, so a client that hears differently is corrected. An anti-radiation round keeps a lock made before its target goes passive, as in the fork, and aircraft radars emit too, where the fork's seeker reads only `hasRadar`; no TaP anti-radiation round locks on to planes. The flight ceiling counts from sea level like the HUD altitude rather than from Y 0, unauthored aircraft have none instead of the fork's 800, and the push never takes the nose past level. No radar contact display, stealth or SLBM keys.
+- **Death blasts, wrecks, hover hold, soft-kill APS and TV guidance:** the fork's tank, ship and nuke flash particles are drawn with the target's explosion visuals. The wreck lifetime is capped by the server's `driveableWreckLifetime`, so a pack cannot make wrecks outlast what the server allows, and an unauthored or 0 lifetime keeps the server's where the fork's 0 means a permanent wreck. The hover hold needs a pilot, a running engine and intact blades, and is not on the mode key of helicopters whose wings fold. The soft-kill APS covers all sides with `PassiveAPSCanForceAim` instead of slewing the turret toward the launcher and waiting until it faces within 8°, and discharges no smoke; its 20-tick response cooldown is not modelled. The TV-guided camera keeps the player's first- or third-person setting; seat HUD overlays still draw over it.
+- **Morale, shell camera and scout rounds:** morale and the panic timer are not saved and start full for a reloaded mount, as in the fork; the panicking mount needs its engine and hips like any walk, and nothing stops its rider dismounting. The shell camera's on/off state is per player, not per driveable, and is dropped on leaving the driveable; it forces third person while it follows a round and restores the previous view after. A scout round reports once, in one chat line instead of the fork's five.
+- **Fighter HUD and gunner stabiliser:** the HUD reads the composed camera view rather than the fork's blend of airframe and head angles, hides while the seat's optics or third person are in use, labels every ten degrees of heading instead of every five, and draws no flight path marker. The sight stabiliser holds heading only and ignores the seat's own aim frame, so a gunner seat on a turning mount is not compensated for it.
+- **Classified as needing nothing:** `firstShotRecoil` and the other dormant recoil keys, `starShell`, `alwaysShowTurret`, vehicle `hasSmoke`, the hard-kill `hasAPS`, `CIWSable` / `ciwsBullet` / `CIWSer`.
+- **Checked and left alone:** `HeliCrashEffects` / `HeliCrashSpin` were re-checked on 2026-11-22: the fork's doomed-helicopter pitch-and-roll, extra sink and flame and smoke overlap the target's realistic aircraft damage, autorotation and wreck crash modes. `turretTossTrue` (cosmetic turret throw-off already present), `damageVsCrew` / `SetupCrewedPart` crews (the target counts seat occupants), `bleedMultiplier` (no TaP medical tools), `HeliCrashEffects` / `HeliCrashSpin` (overlap the target's crash physics), `labjacFuel` (duplicates the target's fuel), vehicle `armorPen` / `penDecay` (conflict with millimetre armour) and `AccelerationSpeed` / `DecelerationSpeed` / `BrakeMultiplier` (need the driving-model comparison).
+- **Carrier operations:** the catapult throws the aircraft off at a share of its takeoff speed instead of the fork's small thrust bonus, because no driveable stands on another's deck here: a launched aircraft is held level only for the stroke, and an aircraft undocked before the catapult is wound falls through the deck. A carrier spot turns its aircraft to face the bow; helipads and hardpoints keep the landing heading. Parked aircraft keep the resting pitch instead of following the ship's pitch and roll. The dock key picks the nearest free spot instead of the fork's last one found, and the dock hint shows once per approach in the action bar instead of in chat. Placement auto-loading runs only for aircraft placed in this session, not for every aircraft ten ticks after its chunk loads. No `needsGear` belly landings, no mid-air collision exemption (the target has no driveable mid-air collision to exempt from) and no mothership safety window on undocking. Not exercised in a running game.
+- **Troop transports and evil machines (thirteenth batch, 2026-11-30):** `troopCapacity`, `troopType`, `DeploymentPoint`, `deployTroopSound` and `remountTroopSound` (50 TaP vehicles, every `troopType` a TaP bot) give a driveable a troop hold: hidden, shielded seats after the authored ones, at the deployment point (`TroopHold`). The fork's crew counter becomes a saved stock of `troopType` soldiers the hold starts full of; the driver holds M to put out the hold's riders first, then new soldiers from the stock, owned by the driver (at most 10 out per player, as in the fork), and Comma to have their soldiers of any type, or entities an API rule accepts, board from within 4 blocks. Boarded soldiers ride as themselves rather than being deleted into the counter, so they keep their health and weapons, and the existing seat-rider save keeps them aboard. `evilGolem`, `evilRange` and `evilGravity` (22 TaP machines) seat a hidden AI crew (`EvilCrew`) in the driver and gun seats, which aims through the seat automation NPC crews use at the nearest player, non-evil driveable or fighting mob in sight, raised for drop as the fork's ships allowed for it; ammunition is topped up from the default rounds, and evil rounds and blasts spare evil machines. The API exposes the hold, the deployment point and evil machines, and the NPC module builds on them.
+- **Troop transports and evil machines, known gaps:** `transport` (68 TaP vehicles) is the bundled faction mod's warp and is not ported; `mobileInfantry` is accepted and ignored. Troops recalled are not limited to the hold's own `troopType`. Evil machines do not drive, and their crew fires as soon as a seat starts turning towards the target rather than once it bears. None of this has been exercised in a running game.
+- **Large TaP-used gaps not started:** the tier experience economy.

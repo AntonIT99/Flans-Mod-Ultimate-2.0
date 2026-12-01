@@ -25,6 +25,29 @@ public class PlaneType extends DriveableType
     protected int stukaSoundLength = 1;
     protected int stukaSoundRange = 50;
     protected float stukaSpeed = 9000F;
+    /** Labjac {@code flightCeiling}: blocks above sea level the aircraft levels off at. 0 means none. */
+    protected float flightCeiling;
+    /**
+     * Labjac {@code carrierLandable}: the aircraft can park on, take off from and land on carrier decks, including moving
+     * Sable decks, which arrest it on landing and launch it by catapult.
+     */
+    protected boolean carrierLandable;
+    /** Labjac {@code helipadLandable}: the aircraft lands vertically and can also use helipads. */
+    protected boolean helipadLandable;
+    /** Labjac {@code parasitePlane}: a fighter that hangs from a mothership's hardpoint. */
+    protected boolean parasitePlane;
+    /** Labjac {@code projectileMass}: kilograms per cannon round, whose recoil slows the aircraft; 0 for none. */
+    protected float projectileMass;
+    /** Labjac {@code muzzleVelocity}: metres per second of the aircraft's cannon rounds, for their recoil. */
+    protected float gunMuzzleVelocity = 1000F;
+    /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
+    protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
+
+    /** @return the traits the carrier rules read */
+    public CarrierDocking.Aircraft getDockingTraits()
+    {
+        return new CarrierDocking.Aircraft(dockingMass, carrierLandable, helipadLandable, parasitePlane);
+    }
 
     @Override
     public DriveableKind getDriveableKind()
@@ -165,8 +188,6 @@ public class PlaneType extends DriveableType
      * {@code RealAirBrakeAreaM2}, or from wing area when that is not researched.
      */
     protected boolean hasAirBrake = true;
-    /** Built for carrier decks: arrested on landing and launched by catapult where a moving deck provides them. */
-    protected boolean carrierLandable;
     private static final float KILOWATTS_PER_HORSEPOWER = 0.7457F;
     private static final float KILOWATTS_PER_PS = 0.7355F;
 
@@ -198,6 +219,12 @@ public class PlaneType extends DriveableType
         stukaSoundLength = Math.max(1, readValue("StukaSoundLength", stukaSoundLength, file));
         stukaSoundRange = Math.max(0, readValue("StukaSoundRange", stukaSoundRange, file));
         stukaSpeed = Math.max(0F, readValue("StukaSpeed", stukaSpeed, file));
+        flightCeiling = readValue("flightCeiling", flightCeiling, file);
+        if (!Float.isFinite(flightCeiling) || flightCeiling < 0F)
+        {
+            logError("flightCeiling must be a finite non-negative altitude; ignoring it", file);
+            flightCeiling = 0F;
+        }
         mode = EnumPlaneMode.parse(readValue("Mode", mode.name(), file));
         newFlightControl = readValue("NewFlightControl", newFlightControl, file);
         turnLeftModifier = readOptionalValue("TurnLeftSpeed", turnLeftModifier, file);
@@ -216,6 +243,10 @@ public class PlaneType extends DriveableType
         supersonic = readValue("Supersonic", supersonic, file);
         maxThrust = readValue("MaxThrust", maxThrust, file);
         mass = Math.max(1F, readValue("Mass", mass, file));
+        dockingMass = file.hasConfigLine("Mass") ? mass : CarrierDocking.DEFAULT_AIRCRAFT_MASS;
+        carrierLandable = readValue("carrierLandable", carrierLandable, file);
+        helipadLandable = readValue("helipadLandable", helipadLandable, file);
+        parasitePlane = readValue("parasitePlane", parasitePlane, file);
         wingArea = Math.max(0F, readValue("WingArea", wingArea, file));
         heliThrottlePull = readValue("HeliThrottlePull", heliThrottlePull, file);
         emptyDrag = Math.max(0F, readValue("EmptyDrag", emptyDrag, file));
@@ -231,10 +262,14 @@ public class PlaneType extends DriveableType
 
         hasGear = readValue("HasGear", hasGear, file);
         hasGear = readValue("HasLandingGear", hasGear, file);
+        // Labjac needsGear false: primitive gear that is always out, so neither retracts nor drags differently.
+        if (file.hasConfigLine("needsGear") && !readValue("needsGear", true, file))
+            hasGear = false;
+        projectileMass = Math.max(0F, readValue("projectileMass", projectileMass, file));
+        gunMuzzleVelocity = Math.max(0F, readValue("muzzleVelocity", gunMuzzleVelocity, file));
         hasDoor = readValue("HasDoor", hasDoor, file);
         hasAirBrake = readValue("HasAirBrake", mode != EnumPlaneMode.HELI, file);
         hasAirBrake = readValue("AirBrake", hasAirBrake, file);
-        carrierLandable = readValue("CarrierLandable", carrierLandable, file);
         hasAfterBurner = readValue("HasAfterBurner", hasAfterBurner, file);
         afterBurnName = readValue("AfterBurnName", afterBurnName, file);
         afterBurnFuelPenalty = Math.max(0F, readValue("AfterBurnFuelPenalty", afterBurnFuelPenalty, file));

@@ -53,6 +53,8 @@ public final class ClientHudOverlays
     private static final int ARMOR_HALF_U = 25;
     private static final int ARMOR_FULL_U = 34;
     private static final int ARMOR_V = 9;
+    /** Milliradians in a degree, the unit gunners read an artillery calculator in. */
+    private static final float MILS_PER_DEGREE = 1000F * Mth.PI / 180F;
     private static final int ARMOR_ICON_SIZE = 9;
     private static final float ABSORPTION_ICON_RED = 0.25F;
     private static final float ABSORPTION_ICON_GREEN = 0.95F;
@@ -123,9 +125,134 @@ public final class ClientHudOverlays
         registrar.aboveCameraOverlays("flash_bang", FLASH_BANG);
         registrar.aboveArmorLevel("damage_absorption", DAMAGE_ABSORPTION);
         registrar.aboveHotbar("hud", HUD);
+        registrar.aboveHotbar("turret_stabilizer", TURRET_STABILIZER);
+        registrar.aboveHotbar("fire_control", FIRE_CONTROL);
+        registrar.aboveHotbar("submarine", SUBMARINE);
+        registrar.aboveHotbar("radar", RADAR);
+        registrar.aboveHotbar("hover_hold", HOVER_HOLD);
+        registrar.aboveHotbar("mecha_morale", MECHA_MORALE);
+        registrar.aboveHotbar("troops", TROOPS);
+        registrar.aboveHotbar("artillery_calculator", ARTILLERY_CALCULATOR);
+        registrar.aboveCameraOverlays("fighter_hud", FighterHud.LAYER);
         registrar.aboveHotbar("teams_rank_up", (g, partialTick, sw, sh) -> TeamsRankUpPopup.render(g, sw));
         registrar.aboveHotbar("debug_armor", (g, partialTick, sw, sh) -> DriveableArmorDebugHud.render(g, sw, sh));
     }
+
+    /** The driver's turret stabiliser state, green while engaged and red while released. */
+    public static final HudOverlayPlatform.HudLayer TURRET_STABILIZER = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.supportsTurretStabilization() && !seat.supportsHeliStabilization())
+            return;
+        Component label = Component.translatable("gui.flansmodultimate.turret_stabilizer.indicator");
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 15, seat.isTurretStabilizerEngaged() || seat.isHeliStabilizerEngaged() ? 0x55FF55 : 0xFF5555);
+    };
+
+    /** The range the adjusting-barrel fire control works with, beside the hotbar. */
+    public static final HudOverlayPlatform.HudLayer FIRE_CONTROL = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || FireControlClient.fireControlSeat() == null)
+            return;
+        double range = FireControlClient.range();
+        Component label = range < 0D ? Component.translatable("gui.flansmodultimate.fire_control.no_range")
+            : Component.translatable("gui.flansmodultimate.fire_control.range", String.format(Locale.ROOT, "%.0f", range));
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 26, range < 0D ? 0xAAAAAA : 0xFFFFFF);
+    };
+
+    /** Depth and oxygen of a diving vehicle, for its driver. */
+    public static final HudOverlayPlatform.HudLayer SUBMARINE = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Vehicle vehicle))
+            return;
+        VehicleType type = vehicle.getVehicleType();
+        if (type == null || !type.isCanDive())
+            return;
+        double depth = vehicle.getDiveDepth();
+        String depthText = Double.isFinite(depth) ? String.format(Locale.ROOT, "%.0f", depth) : "-";
+        float oxygen = vehicle.getOxygen();
+        int share = type.isUnlimitedOxygen() ? 100 : Math.round(100F * oxygen / Math.max(1F, type.getMaxOxygen()));
+        boolean empty = !type.isUnlimitedOxygen() && oxygen <= 0.1F;
+        Component label = empty ? Component.translatable("gui.flansmodultimate.submarine.no_oxygen")
+            : Component.translatable("gui.flansmodultimate.submarine.status", depthText, share);
+        boolean crushing = Double.isFinite(depth) && depth > type.getMaxDepth();
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 37, empty || crushing ? 0xFF5555 : share < 25 ? 0xFFAA00 : 0xFFFFFF);
+    };
+
+    /** Whether the driver's radar is emitting, green while active and red while passive, with the key that switches it. */
+    public static final HudOverlayPlatform.HudLayer RADAR = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || seat.getDriveable() == null || !seat.getDriveable().hasRadar())
+            return;
+        boolean emitting = seat.getDriveable().isRadarEmitting();
+        Component label = Component.translatable(emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive", KeyInputHandler.getRadarKeyName());
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 48, emitting ? 0x55FF55 : 0xFF5555);
+    };
+
+    /** A helicopter pilot's hover hold, green while it holds the height and white with the key that engages it. */
+    public static final HudOverlayPlatform.HudLayer HOVER_HOLD = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Plane plane) || !plane.hasHoverHold())
+            return;
+        boolean engaged = plane.isHoverHoldEngaged();
+        Component label = engaged ? Component.translatable("gui.flansmodultimate.hover_hold.on") : Component.translatable("gui.flansmodultimate.hover_hold.off", KeyInputHandler.getModeKeyName());
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 59, engaged ? 0x55FF55 : 0xFFFFFF);
+    };
+
+    /** Soldiers aboard a troop transport's hold, out of its capacity, for its driver. */
+    /**
+     * Labjac artillery calculators: the gun's elevation and traverse, in degrees and mils, and how far it throws its shell at
+     * that elevation, as the server works it out for the shell loaded.
+     */
+    public static final HudOverlayPlatform.HudLayer ARTILLERY_CALCULATOR = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || seat.getDriveable() == null
+            || seat.getDriveable().getConfigType() == null || !seat.getDriveable().getConfigType().isArtilleryCalculator())
+            return;
+        float elevation = -seat.getAimPitch();
+        float traverse = seat.getAimYaw();
+        Component aim = Component.translatable("gui.flansmodultimate.artillery.aim", String.format(Locale.ROOT, "%.1f", elevation), Math.round(elevation * MILS_PER_DEGREE),
+            String.format(Locale.ROOT, "%.1f", traverse), Math.round(traverse * MILS_PER_DEGREE));
+        float range = seat.getDriveable().getArtilleryRange();
+        Component estimate = Float.isFinite(range) && range > 0F ? Component.translatable("gui.flansmodultimate.artillery.range", Math.round(range))
+            : Component.translatable("gui.flansmodultimate.artillery.no_range");
+        g.drawString(mc.font, aim, sw / 2 + 96, sh - 92, 0xFFFFFF);
+        g.drawString(mc.font, estimate, sw / 2 + 96, sh - 81, 0xFFFFFF);
+    };
+
+    public static final HudOverlayPlatform.HudLayer TROOPS = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || seat.getDriveable() == null
+            || seat.getDriveable().getConfigType() == null || seat.getDriveable().getConfigType().getTroopCapacity() <= 0)
+            return;
+        int capacity = seat.getDriveable().getConfigType().getTroopCapacity();
+        Component label = Component.translatable("gui.flansmodultimate.troops", seat.getDriveable().getTroopsAboard(), capacity);
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 70, 0xFFFFFF);
+    };
+
+    /** A panicking mount's morale for its rider, or a red warning while it bolts. */
+    public static final HudOverlayPlatform.HudLayer MECHA_MORALE = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Mecha mecha) || mecha.getMechaType() == null
+            || !mecha.getMechaType().isCanPanic())
+            return;
+        int morale = mecha.getMoraleDisplay();
+        Component label = morale < 0 ? Component.translatable("gui.flansmodultimate.mecha.panic") : Component.translatable("gui.flansmodultimate.mecha.morale", morale);
+        g.drawString(mc.font, label, sw / 2 + 96, sh - 15, morale < 0 ? 0xFF5555 : 0xFFFFFF);
+    };
 
     public static final HudOverlayPlatform.HudLayer SCOPE = (g, partialTick, sw, sh) ->
     {
@@ -1362,7 +1489,10 @@ public final class ClientHudOverlays
         int idleSmokeColor = driveable.isCountermeasureReloading() ? HUD_GOLD : HUD_GREEN;
         int smokeColor = driveable.isVarFlare() ? HUD_RED : idleSmokeColor;
         Component rollText = Component.translatable("hud.flansmodultimate.driveable.roll", Math.round(driveable.getRoll()));
-        Component altitudeText = Component.translatable("hud.flansmodultimate.driveable.altitude", Math.round(driveable.getY() - driveable.level().getSeaLevel()));
+        long altitude = Math.round(driveable.getY() - driveable.level().getSeaLevel());
+        float ceiling = driveable instanceof Plane plane && plane.getPlaneType() != null ? plane.getPlaneType().getFlightCeiling() : 0F;
+        Component altitudeText = ceiling > 0F ? Component.translatable("hud.flansmodultimate.driveable.altitude_ceiling", altitude, Math.round(ceiling))
+            : Component.translatable("hud.flansmodultimate.driveable.altitude", altitude);
         Component compassText = Component.translatable("hud.flansmodultimate.driveable.compass", compassDirection(driveable.getYaw()));
         // Vehicles marked ShootWithOpenDoor arm their weapons with the door key, which the HUD reminds of
         String weaponArmingKey = driveable.isDoorOpen() ? "hud.flansmodultimate.driveable.weapon.ready" : "hud.flansmodultimate.driveable.weapon.disabled";

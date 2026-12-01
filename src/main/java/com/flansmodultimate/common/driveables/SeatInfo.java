@@ -49,6 +49,30 @@ public final class SeatInfo
     private boolean legacyAiming;
     @Setter
     private boolean invisiblePassenger;
+    /** Whether the rider takes no damage while seated here; destroying the driveable still kills them. */
+    @Setter
+    private boolean invincible;
+    /** Labjac {@code hasHUD}: an aircraft seat that shows the fighter head-up display. */
+    @Setter
+    private boolean hasHud;
+    /** Labjac {@code hudColorR/G/B}: the head-up display's colour, green by default as in the fork. */
+    @Setter
+    private int hudColor = 0x00FF00;
+    /** Labjac {@code AddHeliStabilizerToSeat}: an aircraft gunner seat whose sight can hold its world heading. */
+    @Setter
+    private boolean heliStabilizer;
+    /** Labjac {@code carrier}: a deck spot where any carrier, helipad or parasite aircraft can park. */
+    @Setter
+    private boolean carrierSpot;
+    /** Labjac {@code helipad}: a spot where only aircraft that land vertically can park. */
+    @Setter
+    private boolean helipad;
+    /** Labjac {@code hardpoint}: a mothership's spot where only parasite fighters can hang. */
+    @Setter
+    private boolean hardpoint;
+    /** A seat of the troop hold: hidden, shielded, closed to players, left at the deployment point. */
+    @Setter
+    private boolean troopHold;
     @Setter
     private boolean yawBeforePitch;
     @Setter

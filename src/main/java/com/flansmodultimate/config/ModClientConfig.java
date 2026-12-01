@@ -52,6 +52,7 @@ public final class ModClientConfig
     public final boolean loadAllModelsInCache;
     public final boolean searchModelsInOtherContentPacks;
     public final boolean preferBuiltInModelClasses;
+    public final EnumItemIconSizeLimit itemIconSizeLimit;
     public final boolean showShootableDurabilityBars;
     public final boolean showArmorDamageAbsorptionBar;
     public final boolean showAmmoHud;
@@ -180,8 +181,11 @@ public final class ModClientConfig
     public final boolean distantHorizonsIntegration;
     public final boolean distantHorizonsRangefinder;
     public final boolean distantHorizonsContacts;
+    public final boolean distantHorizonsImpostors;
     public final boolean distantHorizonsExplosions;
     public final boolean distantHorizonsDriveableRendering;
+    public final int distantAircraftRange;
+    public final double distantContactMinPixelSize;
 
     private static final Supplier<Boolean> SHOW_PACK_NAME_IN_ITEM_DESCRIPTIONS;
     private static final Supplier<Boolean> SHOW_DETAILED_ITEM_DESCRIPTIONS;
@@ -193,6 +197,7 @@ public final class ModClientConfig
     private static final Supplier<Boolean> LOAD_ALL_MODELS_IN_CACHE;
     private static final Supplier<Boolean> SEARCH_MODELS_IN_OTHER_CONTENT_PACKS;
     private static final Supplier<Boolean> PREFER_BUILT_IN_MODEL_CLASSES;
+    public static final EnumValue<EnumItemIconSizeLimit> ITEM_ICON_SIZE_LIMIT;
     public static final BooleanValue SHOW_SHOOTABLE_DURABILITY_BARS;
     public static final BooleanValue SHOW_ARMOR_DAMAGE_ABSORPTION_BAR;
     public static final BooleanValue SHOW_AMMO_HUD;
@@ -339,8 +344,11 @@ public final class ModClientConfig
     public static final BooleanValue DISTANT_HORIZONS_INTEGRATION;
     public static final BooleanValue DISTANT_HORIZONS_RANGEFINDER;
     public static final BooleanValue DISTANT_HORIZONS_CONTACTS;
+    public static final BooleanValue DISTANT_HORIZONS_IMPOSTORS;
     public static final BooleanValue DISTANT_HORIZONS_EXPLOSIONS;
     public static final BooleanValue DISTANT_HORIZONS_DRIVEABLE_RENDERING;
+    public static final IntValue DISTANT_AIRCRAFT_RANGE;
+    public static final DoubleValue DISTANT_CONTACT_MIN_PIXEL_SIZE;
 
     private static final Builder builder = new Builder();
     private static final AtomicReference<ModClientConfig> instance = new AtomicReference<>();
@@ -409,6 +417,11 @@ public final class ModClientConfig
             shipping its own version of a model that also exists in the mod renders with its own version.
             Content packs keep loading the model classes the mod does not provide either way.
             """).define("preferBuiltInModelClasses", false);
+        ITEM_ICON_SIZE_LIMIT = builder.comment("""
+            Largest width and height content-pack item icons keep in the item icon atlas.
+            Larger icons are halved until they fit. Icons are drawn at 16 GUI pixels, so a lower limit saves video memory
+            and lets more content packs fit the graphics card's texture size limit. Changing it reloads resources.
+            """).defineEnum("itemIconSizeLimit", EnumItemIconSizeLimit.UNLIMITED);
         builder.pop();
         builder.push("Hit Markers");
         HIT_MARKER_STYLE = builder.comment("""
@@ -734,12 +747,26 @@ public final class ModClientConfig
             .define("distantHorizonsIntegration", true);
         DISTANT_HORIZONS_RANGEFINDER = builder.comment("Let vehicle rangefinders measure the far terrain beyond the loaded chunks. Such ranges are approximate and shown with a ~.")
             .define("distantHorizonsRangefinder", true);
-        DISTANT_HORIZONS_CONTACTS = builder.comment("Show driveables beyond the entity render distance as simplified shapes on the far terrain, including those the server",
-            "only reports from beyond the tracking range, when the server allows it.").define("distantHorizonsContacts", true);
+        DISTANT_HORIZONS_CONTACTS = builder.comment("Show driveables beyond the entity render distance as simplified shapes: inside the loaded chunks, on Distant Horizons' far terrain,",
+            "and as aircraft against the sky (see distantAircraftRange). Includes those the server only reports from beyond the tracking range, when it allows it.",
+            "Works without Distant Horizons; with it installed, it also needs distantHorizonsIntegration.").define("distantHorizonsContacts", true);
+        DISTANT_HORIZONS_IMPOSTORS = builder.comment("Draw distant planes and vehicles as pictures of their models instead of boxes, once a picture of them is ready.",
+            "Mechas and entities drawn as driveables stay boxes. On Distant Horizons' far terrain, pictures need its API 7.2 or newer and no shader pack.")
+            .define("distantHorizonsImpostors", true);
         DISTANT_HORIZONS_EXPLOSIONS = builder.comment("Show large explosions beyond the particle range as a flash, a fireball and a smoke column, when the server allows it.")
             .define("distantHorizonsExplosions", true);
         DISTANT_HORIZONS_DRIVEABLE_RENDERING = builder.comment("Keep drawing driveables as entities up to the edge of the vanilla chunks, where their far-terrain shapes take over,",
             "This explicitly extends the configured size-based render cutoff. Off keeps that cutoff and uses distant contact shapes beyond it.").define("distantHorizonsDriveableRendering", false);
+        builder.pop();
+
+        builder.push("Distant Driveables");
+        DISTANT_AIRCRAFT_RANGE = builder.comment("How far away, in blocks, aircraft in flight are still drawn beyond the loaded chunks, against the sky and fading into haze.",
+            "Only applies while no far terrain is drawn by Distant Horizons, which shows them itself. The server's distantContactRange also limits it. 0 turns it off.")
+            .defineInRange("distantAircraftRange", 2048, 0, 8192);
+        DISTANT_CONTACT_MIN_PIXEL_SIZE = builder.comment("Least size on screen, in pixels, of a distant driveable drawn by the mod. One whose thinnest side would be smaller, as an aircraft's",
+            "soon is, gets a dot of this size in its skin's colour instead of flickering or vanishing, on Distant Horizons' far terrain as well.",
+            "0 turns it off.")
+            .defineInRange("distantContactMinPixelSize", 2D, 0D, 8D);
         builder.pop();
 
         configSpec = builder.build();
@@ -769,6 +796,7 @@ public final class ModClientConfig
         loadAllModelsInCache = LOAD_ALL_MODELS_IN_CACHE.get();
         searchModelsInOtherContentPacks = SEARCH_MODELS_IN_OTHER_CONTENT_PACKS.get();
         preferBuiltInModelClasses = PREFER_BUILT_IN_MODEL_CLASSES.get();
+        itemIconSizeLimit = ITEM_ICON_SIZE_LIMIT.get();
         showShootableDurabilityBars = SHOW_SHOOTABLE_DURABILITY_BARS.get();
         showArmorDamageAbsorptionBar = SHOW_ARMOR_DAMAGE_ABSORPTION_BAR.get();
         showAmmoHud = SHOW_AMMO_HUD.get();
@@ -896,8 +924,11 @@ public final class ModClientConfig
         distantHorizonsIntegration = DISTANT_HORIZONS_INTEGRATION.get();
         distantHorizonsRangefinder = DISTANT_HORIZONS_RANGEFINDER.get();
         distantHorizonsContacts = DISTANT_HORIZONS_CONTACTS.get();
+        distantHorizonsImpostors = DISTANT_HORIZONS_IMPOSTORS.get();
         distantHorizonsExplosions = DISTANT_HORIZONS_EXPLOSIONS.get();
         distantHorizonsDriveableRendering = DISTANT_HORIZONS_DRIVEABLE_RENDERING.get();
+        distantAircraftRange = DISTANT_AIRCRAFT_RANGE.get();
+        distantContactMinPixelSize = DISTANT_CONTACT_MIN_PIXEL_SIZE.get();
     }
 
     public static ModClientConfig get()
@@ -1314,7 +1345,7 @@ public final class ModClientConfig
         ModClientConfig old = instance.get();
         instance.set(new ModClientConfig());
 
-        if (old != null && old.enableUncensoredContent != get().enableUncensoredContent && PlatformEnvironment.isClient())
+        if (old != null && (old.enableUncensoredContent != get().enableUncensoredContent || old.itemIconSizeLimit != get().itemIconSizeLimit) && PlatformEnvironment.isClient())
         {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.execute(minecraft::reloadResourcePacks);

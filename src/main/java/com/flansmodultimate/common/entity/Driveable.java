@@ -12,6 +12,7 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.damage.*;
+import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.entity.geometry.DeckTieDown;
@@ -143,6 +144,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected static final String SOUND_CHANNEL_REVERSE = "reverse";
     /** Ticks the driving loop outlasts a closed throttle, so a brief dip does not restart the engine sound twice. */
     protected static final int ENGINE_LOOP_HOLD_TICKS = 10;
+    /** How far a player outside the driveable may stand from its origin and still use its inventory. */
+    private static final double INVENTORY_REACH_SQUARED = 64D;
     protected static final int FLAG_IT1_CAN_FIRE = 1 << 5;
     protected static final int FLAG_IT1_RELOADING = 1 << 6;
     /** Countermeasures have finished deploying but are not ready to fire again. */
@@ -159,6 +162,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     @Nullable
     private DeckTieDown tieDown;
     protected static final int FLAG_AFTERBURNER = 1 << 11;
+    /** The radar is switched to passive: it no longer emits. Clear by default, so a radar starts active as in the fork. */
+    protected static final int FLAG_RADAR_PASSIVE = 1 << 12;
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> DATA_WEAPON_OVERHEATED = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.BOOLEAN);
@@ -201,6 +206,14 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected static final EntityDataAccessor<Integer> DATA_WRECK_AGE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     /** What the wreck had aboard, packed by {@link WreckLoad#pack()}. */
     protected static final EntityDataAccessor<Integer> DATA_WRECK_LOAD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** Soldiers aboard the troop hold, for the driver's HUD. */
+    protected static final EntityDataAccessor<Integer> DATA_TROOPS_ABOARD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** Main gun shells fired so far, counted so clients see each shot and rock the hull. */
+    protected static final EntityDataAccessor<Integer> DATA_SHELL_SHOTS = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** How far the driver's gun throws a shell at its elevation, in blocks, or NaN; for an artillery calculator. */
+    protected static final EntityDataAccessor<Float> DATA_ARTILLERY_RANGE = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.FLOAT);
+    /** Ticks between two estimates of an artillery calculator's range. */
+    private static final int ARTILLERY_RANGE_INTERVAL = 5;
 
     private static final int INPUT_TIMEOUT_TICKS = 12;
     private static final int CHILD_REPAIR_INTERVAL = 20;
@@ -231,6 +244,13 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     private DriveableCollisionHelper collisionHelper;
     @Getter @Nullable
     protected DriveableData driveableData;
+    /** The driver's standing order to the troop hold. Server side and transient. */
+    private final TroopHold troopHold = new TroopHold();
+    /** The target of an evil machine's crew. Server side and transient. */
+    private final EvilCrew.Command evilCommand = new EvilCrew.Command();
+    /** The shell count last seen on this client, and the tick of the latest shot, for the hull's rock. Client side. */
+    private int seenShellShots;
+    private int lastShellShotTick = Integer.MIN_VALUE;
     protected String shortname = StringUtils.EMPTY;
 
     @Getter
@@ -1104,6 +1124,49 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         setFlag(FLAG_AFTERBURNER, value);
     }
 
+    /** @return whether this driveable carries a radar its driver can switch between active and passive */
+    public boolean hasRadar()
+    {
+        return configType != null && configType.isRadar();
+    }
+
+    /** @return whether this driveable's radar is active and emitting, so anti-radiation rounds can home on it */
+    public boolean isRadarEmitting()
+    {
+        return hasRadar() && !getFlag(FLAG_RADAR_PASSIVE) && !isWreck();
+    }
+
+    /** The driver switches the radar between active and passive. */
+    protected void toggleRadar(@NotNull Player player)
+    {
+        if (!hasRadar())
+            return;
+        boolean passive = !getFlag(FLAG_RADAR_PASSIVE);
+        setFlag(FLAG_RADAR_PASSIVE, passive);
+        player.displayClientMessage(Component.translatable(passive ? "message.flansmodultimate.driveable.radar.passive" : "message.flansmodultimate.driveable.radar.active"), true);
+    }
+
+    /** The driver has the troop hold put its soldiers out, or take soldiers aboard, while the key is held. Server side. */
+    public void orderTroops(@NotNull Player driver, @NotNull TroopHold.Order order, boolean held)
+    {
+        if (configType != null && configType.getTroopCapacity() > 0 && getControllingEntity() == driver)
+            troopHold.setOrder(driver, order, held);
+    }
+
+    /** @return soldiers aboard the troop hold, as the server last reported them */
+    public int getTroopsAboard()
+    {
+        return entityData.get(DATA_TROOPS_ABOARD);
+    }
+
+    /** The pilot parks the aircraft on a nearby carrier spot, or leaves the spot it is parked on. Only aircraft dock. */
+    // Base implementation of a hook; the aircraft override uses the parameter.
+    @SuppressWarnings("java:S1172")
+    protected void toggleDocking(@NotNull Player player)
+    {
+        // Nothing but an aircraft parks on a carrier.
+    }
+
     /** Whether an afterburner is simulated, so its switch decides when afterburn exhaust shows. Only aircraft carry one. */
     public boolean hasAfterburner()
     {
@@ -1191,6 +1254,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         data.define(DATA_SECONDARY_MAGAZINE_SIZE, 0);
         data.define(DATA_WRECK_AGE, -1);
         data.define(DATA_WRECK_LOAD, WreckLoad.UNKNOWN.pack());
+        data.define(DATA_TROOPS_ABOARD, 0);
+        data.define(DATA_SHELL_SHOTS, 0);
+        data.define(DATA_ARTILLERY_RANGE, Float.NaN);
     }
 
     @Override
@@ -1561,6 +1627,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
         if (level().isClientSide)
         {
+            noteShellShots();
             tickEngineSounds();
             if (prediction != null && tickPredictedMovement(prediction))
                 tickPredictedClientDriveable();
@@ -1623,7 +1690,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (collisionHelper != null)
             collisionHelper.tick(this);
         externalImpulses.settle(getDeltaMovement());
+        if (configType.isEvilGolem())
+            evilCommand.tick(this);
         tickWeapons();
+        tickArtilleryRange();
+        tickTroopHold();
         updateCurrentAmmoNames();
         tickWeaponAnimations();
         previousInputMask = getInputMask();
@@ -1645,6 +1716,68 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      * messages or effects on other entities, must be limited to the server.
      */
     protected abstract void tickDriveable();
+
+    /** Called on the server each time the driver's main gun fires a shell. */
+    protected void onShellFired()
+    {
+        // Only aircraft feel their cannon's recoil in their speed; a hull's rock is drawn by its clients.
+    }
+
+    private void noteShellShots()
+    {
+        int shots = entityData.get(DATA_SHELL_SHOTS);
+        if (shots != seenShellShots)
+        {
+            if (shots > seenShellShots && tickCount > 1)
+                lastShellShotTick = tickCount;
+            seenShellShots = shots;
+        }
+    }
+
+    /**
+     * @return how far the hull tips away from its main gun after a shot, in degrees, as Labjac {@code primaryRecoilStrength}
+     *         rocks it; 0 for a ship, a diving boat or a vehicle without it. Client side.
+     */
+    public float getHullRecoilDegrees(float partialTick)
+    {
+        if (configType == null || configType.getPrimaryRecoilStrength() <= 0F || configType.isShip() || lastShellShotTick == Integer.MIN_VALUE)
+            return 0F;
+        return VehicleRecoil.hullRockDegrees(configType.getPrimaryRecoilStrength(), tickCount - lastShellShotTick + partialTick);
+    }
+
+    /** The range an artillery calculator shows the driver for the gun's elevation, worked out on the server, which knows the shell. */
+    private void tickArtilleryRange()
+    {
+        if (!configType.isArtilleryCalculator() || tickCount % ARTILLERY_RANGE_INTERVAL != 0)
+            return;
+        float range = Float.NaN;
+        if (getControllingEntity() != null)
+        {
+            boolean secondary = configType.weaponType(true) == EnumWeaponType.SHELL && configType.weaponType(false) != EnumWeaponType.SHELL;
+            WeaponBallistics ballistics = getDriverWeaponBallistics(secondary);
+            Vec3 direction = getDriverWeaponDirection(secondary);
+            if (ballistics != null && direction != null && direction.lengthSqr() > 1.0E-6D)
+            {
+                float elevation = (float) Math.toDegrees(Math.asin(Mth.clamp(direction.normalize().y, -1D, 1D)));
+                range = (float) FireControlSolution.groundRange(elevation, ballistics);
+            }
+        }
+        entityData.set(DATA_ARTILLERY_RANGE, range);
+    }
+
+    /** @return how far the driver's gun throws its shell at its present elevation, in blocks, or NaN when unknown */
+    public float getArtilleryRange()
+    {
+        return entityData.get(DATA_ARTILLERY_RANGE);
+    }
+
+    private void tickTroopHold()
+    {
+        if (configType == null || configType.getTroopCapacity() <= 0)
+            return;
+        troopHold.tick(this);
+        entityData.set(DATA_TROOPS_ABOARD, TroopHold.aboard(this));
+    }
 
     /** Lightweight visual state update; world simulation remains server-owned. */
     protected void tickClientDriveable()
@@ -2855,7 +2988,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             if (shake != null)
                 PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
             if (weapon == EnumWeaponType.SHELL)
+            {
                 beginRecoil();
+                entityData.set(DATA_SHELL_SHOTS, entityData.get(DATA_SHELL_SHOTS) + 1);
+                onShellFired();
+            }
             if (type.isIt1() && weapon == EnumWeaponType.MISSILE)
                 beginIT1Reload();
         }
@@ -2902,6 +3039,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
         Vec3 origin = getShootOrigin(point, barrel);
         Vec3 direction = getShootDirection(point, secondary);
+        if (shootableType instanceof BulletType bullet)
+            direction = applyFireControl(direction, fireable, bullet, attacker, selection.stack(), weapon);
         boolean creative = attacker instanceof Player player && player.getAbilities().instabuild;
         ShootingHandler handler = () ->
         {
@@ -2917,6 +3056,16 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         else
             countOrdnanceRound(secondary);
         return true;
+    }
+
+    /**
+     * Fire-control correction of a weapon bank's launch direction for the shot about to leave it. Server side.
+     *
+     * @return the direction to fire along: unchanged unless the driveable has a fire control that corrects it
+     */
+    protected Vec3 applyFireControl(Vec3 direction, FireableGun fireable, BulletType bullet, @Nullable LivingEntity attacker, ItemStack ammo, EnumWeaponType weapon)
+    {
+        return direction;
     }
 
     /**
@@ -3447,7 +3596,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             }
         }
         if (StringUtils.isNotBlank(sound))
+        {
             PacketPlaySound.sendSoundPacket(this, soundRange, sound, true);
+            // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
+            for (int copy = 1; copy <= 2 * type.getLoudCannonLevel(); copy++)
+                PacketPlaySound.sendSoundPacket(this, soundRange + 5D * copy, sound, false);
+        }
         if (fired.isEmpty())
             return;
         // The same shot event drives both authored particles and the flash at each fired barrel.
@@ -4111,6 +4265,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         Vec3 origin = getSeatWorldPosition(0);
         Vec3 look = getDriverAimDirection();
         double minimumDot = Math.cos(Math.toRadians(Mth.clamp(configType.getCanLockOnAngle(), 0, 180)));
+        boolean earlyInfrared = loadsEarlyInfraredMissile();
         Entity best = null;
         double bestScore = -Double.MAX_VALUE;
         for (Entity candidate : level().getEntities(this, getBoundingBox().inflate(range), entity -> entity.isAlive() && !isPartOfThis(entity) && matchesLockOnCategory(entity)))
@@ -4122,7 +4277,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             if (distanceSquared < 1.0E-6D || distanceSquared > range * range)
                 continue;
             double dot = look.dot(toTarget.normalize());
-            if (dot < minimumDot)
+            if (dot < minimumDot || earlyInfrared && !InfraredSeeker.seesExhaust(look, candidate.getDeltaMovement()))
                 continue;
             double score = dot * 4D - Math.sqrt(distanceSquared) / range;
             if (score > bestScore)
@@ -4146,6 +4301,18 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 PacketPlaySound.sendSoundPacket(target, Math.max(1, target.getConfigType().getLockedOnSoundRange()), target.getConfigType().getLockingOnSound(), false);
             lockOnSoundDelay = Math.max(1, configType.getLockOnSoundTime());
         }
+    }
+
+    /** Whether either bank has an early heat seeker loaded, which only locks on from behind, as in the Labjac fork. */
+    private boolean loadsEarlyInfraredMissile()
+    {
+        for (boolean secondary : new boolean[]{false, true})
+        {
+            AmmoSelection selection = selectDriverWeaponAmmo(secondary);
+            if (selection != null && selection.stack().getItem() instanceof ShootableItem item && item.getConfigType() instanceof BulletType bullet && bullet.isEarlyInfrared())
+                return true;
+        }
+        return false;
     }
 
     protected boolean hasLockOnCapability()
@@ -4498,6 +4665,13 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      */
     public Vec3 getSafeDismountPosition(@NotNull LivingEntity passenger, int seatIndex)
     {
+        // Troops get out at the deployment point, the ramp or doors of the hold, as in the Labjac fork.
+        if (configType != null && configType.isTroopHoldSeat(seatIndex))
+        {
+            Vec3 ramp = findDismountSpot(passenger, getSeatWorldPosition(seatIndex));
+            if (ramp != null)
+                return ramp;
+        }
         Vec3 origin = position();
         if (configType != null && configType.isShip())
             return getShipDismountPosition(passenger, seatIndex);
@@ -4744,8 +4918,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (weapon == EnumWeaponType.BOMB)
             return new WeaponBallistics(0D, gravity, drag, true);
         LivingEntity attacker = getControllingEntity() instanceof LivingEntity living ? living : null;
-        float speed = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, attacker, ShootableItem.getRoundsFired(selection.stack())).getMuzzleVelocity(false);
-        return new WeaponBallistics(Math.max(0F, speed), gravity, drag, false);
+        FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, attacker, ShootableItem.getRoundsFired(selection.stack()));
+        float speed = shot.getMuzzleVelocity(false);
+        // A round with speed-dependent drag has no constant air drag besides it, as Bullet.applyDragAndGravity flies it.
+        double quadraticDrag = shot.getQuadraticDrag(level());
+        return new WeaponBallistics(Math.max(0F, speed), gravity, quadraticDrag > 0D ? 1D : drag, false, quadraticDrag);
     }
 
     /**
@@ -4790,7 +4967,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     /** @return the round the bank of the driver's trigger would fire now, or null with none loaded. Server side. */
     @Nullable
-    private AmmoSelection selectDriverWeaponAmmo(boolean secondary)
+    protected AmmoSelection selectDriverWeaponAmmo(boolean secondary)
     {
         List<ShootPoint> points = configType == null ? List.of() : configType.shootPoints(secondary);
         EnumWeaponType weapon = configType == null ? EnumWeaponType.NONE : configType.weaponType(secondary);
@@ -4827,6 +5004,10 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             setOrientation(getYaw(), 0F, 0F);
         if (DriveableInput.isDown(rising, DriveableInput.REPAIR) && seat.isDriverSeat())
             startRepair();
+        if (DriveableInput.isDown(rising, DriveableInput.TOGGLE_RADAR) && seat.isDriverSeat())
+            toggleRadar(player);
+        if (DriveableInput.isDown(rising, DriveableInput.DOCK) && seat.isDriverSeat())
+            toggleDocking(player);
         if (DriveableInput.isDown(rising, DriveableInput.FLARE))
             deployFlare();
         if (DriveableInput.isDown(rising, DriveableInput.SWITCH_AMMO))
@@ -5173,6 +5354,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     {
         if (bulletType == null || hit == null || driveableData == null || configType == null)
             return hitData;
+        // The rounds of evil machines spare each other, as in the Labjac fork.
+        if (configType.isEvilGolem() && shot != null && shot.getOwnerEntities().stream().anyMatch(EvilCrew::isEvilSource))
+            return hitData;
         return VehicleProjectileImpact.hit(new ProjectileTarget(shot, bulletType), shot, bulletType, hit, hitData);
     }
 
@@ -5358,6 +5542,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     public boolean damagePart(@Nullable EnumDriveablePart partType, float amount, @Nullable DamageSource source)
     {
+        if (configType != null && configType.isEvilGolem() && source != null && EvilCrew.isEvilSource(source.getEntity()))
+            return false;
         if (source != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && VehicleMeleeDamage.isMelee(source))
         {
             amount = VehicleMeleeDamage.againstVehicle(source, amount);
@@ -5945,7 +6131,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     public boolean canPlayerAccessInventory(@NotNull Player player)
     {
-        if (!player.isAlive() || player.distanceToSqr(this) > 64D || !canPlayerAccess(player))
+        if (!player.isAlive() || !canPlayerAccess(player))
+            return false;
+        // Seats of large driveables, such as a titan's cockpit, sit far beyond reach
+        // of the hull origin, so the reach limit only applies to players outside.
+        if (getSeat(player) == null && player.distanceToSqr(this) > INVENTORY_REACH_SQUARED)
             return false;
         // An aircraft without in-flight inventory access only opens parked on the ground.
         return !(configType instanceof PlaneType plane && !plane.isInvInflight() && (!onGround() || Math.abs(getThrottle()) >= 0.1F));
@@ -6245,6 +6435,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 configType.getDeathExplosionDamageVsLiving(), configType.getDeathExplosionDamageVsPlayer(), configType.getDeathExplosionDamageVsPlane(), configType.getDeathExplosionDamageVsVehicle()),
                 position());
         }
+        if (configType != null && level() instanceof ServerLevel serverLevel)
+            configType.getDeathBlasts().forEach(blast -> blast.play(serverLevel, position()));
         for (Seat seat : seats)
         {
             if (seat == null)
@@ -6297,7 +6489,20 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     /** @return whether this driveable stays as a wreck once destroyed: wrecks are on and its type does not opt out */
     protected boolean leavesWreck()
     {
-        return ModCommonConfig.driveableWreckLifetimeTicks() > 0 && (configType == null || !configType.isNoWreck());
+        return getWreckLifetimeTicks() > 0 && (configType == null || !configType.isNoWreck());
+    }
+
+    /** @return ticks this driveable's wreck lasts: the server's wreck lifetime, shortened by its type's own; 0 when wrecks are off */
+    public int getWreckLifetimeTicks()
+    {
+        int serverLifetime = ModCommonConfig.driveableWreckLifetimeTicks();
+        return configType == null ? serverLifetime : configType.wreckLifetimeTicks(serverLifetime);
+    }
+
+    /** @return whether this driveable's wreck burns and smokes, which its type can turn off */
+    public boolean hasWreckSmoke()
+    {
+        return configType == null || configType.isWreckSmoke();
     }
 
     /**
@@ -6333,7 +6538,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         clearLockOnTarget();
         entityData.set(DATA_WRECK_LOAD, wreckLoad.pack());
         entityData.set(DATA_WRECK_AGE, 0);
-        wreckStageSent = DamageVisualCurves.fireStage(0, ModCommonConfig.driveableWreckLifetimeTicks());
+        wreckStageSent = DamageVisualCurves.fireStage(0, getWreckLifetimeTicks());
         return true;
     }
 
@@ -6525,7 +6730,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected void tickWreck()
     {
         ++wreckTicks;
-        int lifetime = ModCommonConfig.driveableWreckLifetimeTicks();
+        int lifetime = getWreckLifetimeTicks();
         syncWreckAge(lifetime);
         // A wreck that has burnt out is gone. One lying on the sea bed stays for its own lifetime like any other.
         if (lifetime <= 0 || wreckTicks >= lifetime)

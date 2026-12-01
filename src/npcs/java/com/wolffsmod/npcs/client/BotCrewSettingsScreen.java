@@ -47,7 +47,7 @@ final class BotCrewSettingsScreen extends Screen
         int panelWidth = Math.min(340, width - 20);
         int left = (width - panelWidth) / 2;
         int top = Math.max(52, (height - 100) / 2);
-        for (CrewPost post : CrewPost.values())
+        for (CrewPost post : CrewPost.ROLES)
         {
             String value = draft.crewClass(scope, post);
             Component name;

@@ -126,7 +126,7 @@ public final class CrewDisembark
     {
         NpcCrewSettings settings = NpcCrewSettings.of(vehicle);
         return NpcCrew.crew(vehicle).stream().filter(member -> member.isAlive() && !member.isKilled() && !SquadTransports.carries(member, vehicle))
-            .filter(member -> NpcCrew.seatOf(vehicle, member).map(mount -> settings.disembarks(mount.seat(), CrewPost.of(mount))).orElse(false)).toList();
+            .filter(member -> NpcCrew.seatOf(vehicle, member).map(mount -> settings.disembarks(mount.seat(), CrewPost.of(vehicle, mount))).orElse(false)).toList();
     }
 
     private static void getOut(EntityNPCInterface vehicle, EntityNPCInterface member, LivingEntity target)

@@ -210,11 +210,8 @@ public final class SquadTransports
         {
             // One per upkeep lets collisions account for the preceding soldier's exit.
             EntityNPCInterface soldier = aboard.get(0);
-            SquadTransportSeats.exit(level, vehicle, soldier).ifPresent(spot ->
-            {
-                SquadTransportSeats.disembark(soldier, spot);
+            if (SquadTransportSeats.unload(level, vehicle, soldier))
                 capture(soldier);
-            });
         }
         if (soldiers.stream().noneMatch(npc -> SquadTransportSeats.aboard(npc, vehicle))
             && state.getSoldiers().stream().allMatch(id -> level.getEntity(id) != null || dead(battle, squad, id)))

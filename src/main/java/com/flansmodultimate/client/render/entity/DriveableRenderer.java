@@ -26,7 +26,6 @@ import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModClientConfig;
-import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -172,7 +171,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         Vec3 cameraOffset = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(driveable.getPosition(partialTick));
         double cameraDistance = cameraOffset.length();
 
-        float entityYawRotation = driveable instanceof Plane || driveable instanceof Vehicle || driveable instanceof Mecha ? 180F - yaw : -yaw;
+        float entityYawRotation = modelYaw(driveable, yaw);
         boolean locallyControlled = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() == driveable;
         // A burnt-out wreck has charred to one colour all over, which the billboard carries as a per-draw tint, so
         // the atlas of the clean model still describes it. Until it has, its parts are charring at their own rates.
@@ -208,7 +207,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
             poseStack.pushPose();
             poseStack.translate(0D, -wreckSettleOffset(driveable, partialTick), 0D);
             lodResult = DriveableImpostorCache.renderOrPrepare(model, type, texture, translucent, cull, red, green, blue, poseStack, buffer, packedLight, projectionPixels, cameraDistance,
-                cameraOffset, entityYawRotation, pitch, roll, !shadowPass && !(driveable instanceof Mecha) && intact, history.usingImpostor, impostorTint);
+                cameraOffset, entityYawRotation, pitch, roll, DriveableAnimationHistory.turretYaw(driveable, partialTick), !shadowPass && !(driveable instanceof Mecha) && intact,
+                history.usingImpostor, impostorTint);
             poseStack.popPose();
             if (!shadowPass)
                 history.usingImpostor = lodResult.usingImpostor();
@@ -232,6 +232,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         poseStack.mulPose(Axis.YP.rotationDegrees(entityYawRotation));
         poseStack.mulPose(Axis.ZP.rotationDegrees(pitch));
         poseStack.mulPose(Axis.XP.rotationDegrees(roll));
+        applyHullRecoil(driveable, poseStack, partialTick);
         LegacyTransformApplier.applyModelTransform(model, type, poseStack);
 
         // Legacy driveable renderers applied ModelScale to the complete model
@@ -311,13 +312,27 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
      * How far down a wreck is drawn: settled onto what is left of its springs as it cools, and sinking away into the
      * ground over its last seconds, so a burnt-out hull is buried rather than blinking out of the world.
      */
+    /**
+     * Labjac {@code primaryRecoilStrength}: after a main gun shot the hull dips and tips back, away from the way the turret
+     * points, and settles over a few seconds, as the fork drew it.
+     */
+    private static void applyHullRecoil(Driveable driveable, PoseStack poseStack, float partialTick)
+    {
+        float rock = driveable.getHullRecoilDegrees(partialTick);
+        if (rock <= 0F)
+            return;
+        float turret = DriveableAnimationHistory.turretYaw(driveable, partialTick) * Mth.DEG_TO_RAD;
+        poseStack.translate(0D, -0.03D * rock, 0D);
+        poseStack.mulPose(Axis.of(new org.joml.Vector3f(-Mth.sin(turret), 0F, Mth.cos(turret))).rotationDegrees(rock));
+    }
+
     private static float wreckSettleOffset(Driveable driveable, float partialTick)
     {
         int age = driveable.getWreckAge();
         if (age < 0)
             return 0F;
         float aged = age + partialTick;
-        float share = DamageVisualCurves.wreckSag(aged) + DamageVisualCurves.wreckSink(aged, ModCommonConfig.driveableWreckLifetimeTicks());
+        float share = DamageVisualCurves.wreckSag(aged) + DamageVisualCurves.wreckSink(aged, driveable.getWreckLifetimeTicks());
         return share * driveable.getBbHeight();
     }
 
@@ -339,9 +354,20 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         DriveableType type = driveable.getConfigType();
         if (type == null)
             return FlansModTextures.FALLBACK_TEXTURE;
+        return skin(type, driveable.getPaintjobId());
+    }
 
-        Paintjob paintjob = type.getPaintjob(driveable.getPaintjobId());
+    /** The texture a driveable of this type is drawn with in the given paintjob. */
+    public static ResourceLocation skin(DriveableType type, int paintjobId)
+    {
+        Paintjob paintjob = type.getPaintjob(paintjobId);
         return paintjob != null && paintjob.getTexture() != null ? paintjob.getTexture() : Optional.ofNullable(type.getTexture()).orElse(FlansModTextures.FALLBACK_TEXTURE);
+    }
+
+    /** The yaw in degrees by which the model of a driveable facing {@code yaw} is turned about its origin. */
+    public static float modelYaw(Driveable driveable, float yaw)
+    {
+        return driveable instanceof Plane || driveable instanceof Vehicle || driveable instanceof Mecha ? 180F - yaw : -yaw;
     }
 
     private static void renderShootPointMarkers(Driveable driveable, DriveableType type, boolean secondary, float[] authoredColour)

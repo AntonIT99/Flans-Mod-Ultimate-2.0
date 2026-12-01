@@ -9,6 +9,7 @@ import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.hud.VehicleOpticsHud;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.DriveableInput;
+import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.physics.DriveablePrediction;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
@@ -16,6 +17,7 @@ import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
+import com.flansmodultimate.network.server.driveable.PacketTroopOrder;
 import com.flansmodultimate.network.server.gun.*;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
 import com.flansmodultimate.platform.client.KeyContexts;
@@ -99,11 +101,19 @@ public final class KeyInputHandler
     private static final KeyMapping brakeKey = key("vehicle.brake", InputConstants.KEY_SPACE, EnumKeyConflictContext.GROUND_DRIVEABLE, CATEGORY_VEHICLES);
     private static final KeyMapping decreaseVehicleThrottleKey = key("vehicle.throttle_decrease", InputConstants.KEY_Q, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping increaseVehicleThrottleKey = key("vehicle.throttle_increase", InputConstants.KEY_E, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    private static final KeyMapping turretStabilizerKey = key("vehicle.turret_stabilizer", InputConstants.KEY_O, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    private static final KeyMapping diveKey = key("vehicle.dive", InputConstants.KEY_V, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    private static final KeyMapping surfaceKey = key("vehicle.surface", InputConstants.KEY_G, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    // M docks an aircraft; in a ground vehicle it puts the troops out. Neither context is live with the other.
+    private static final KeyMapping deployTroopsKey = key("vehicle.deploy_troops", InputConstants.KEY_M, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
+    private static final KeyMapping recallTroopsKey = key("vehicle.recall_troops", InputConstants.KEY_COMMA, EnumKeyConflictContext.VEHICLE, CATEGORY_VEHICLES);
     private static final KeyMapping vehicleZoomKey = mouseKey("vehicle.zoom", GLFW.GLFW_MOUSE_BUTTON_MIDDLE, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping cycleSightKey = key("driveable.cycle_sight", InputConstants.KEY_B, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping rangefinderKey = key("driveable.rangefinder", InputConstants.KEY_Y, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping resetRangeKey = key("driveable.reset_range", InputConstants.KEY_H, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping opticsEditorKey = key("driveable.optics_editor", InputConstants.KEY_F8, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping radarKey = key("driveable.radar", InputConstants.KEY_F7, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping shellCameraKey = key("driveable.shell_camera", InputConstants.KEY_F6, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
 
     // Planes and helicopters. Aircraft fly on their own binds rather than the
     // vanilla movement keys, so the flight axes can be rebound without changing
@@ -121,6 +131,8 @@ public final class KeyInputHandler
     private static final KeyMapping airBrakeKey = key("plane.air_brake", InputConstants.KEY_V, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping afterburnerKey = key("plane.afterburner", InputConstants.KEY_LALT, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping modeKey = key("plane.mode", InputConstants.KEY_J, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
+    // M looks at a handheld gun on foot, which checkKeys never reads at the controls.
+    private static final KeyMapping dockKey = key("plane.dock", InputConstants.KEY_M, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping driveablePlayerInventoryKey = key("driveable.player_inventory", InputConstants.KEY_Z, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
 
     /**
@@ -131,25 +143,26 @@ public final class KeyInputHandler
     private static final List<KeyMapping> ON_FOOT_BINDS = List.of(reloadKey, fireModeKey, lookAtGunKey, preferredAmmoKey, secondaryModeKey, toggleKey, increaseZoomKey, decreaseZoomKey, proneKey);
 
     private static final List<KeyMapping> DRIVEABLE_BINDS = List.of(driveableInventoryKey, driveablePlayerInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey,
-        changeSeatKey, doorKey, engineKey, flareKey, repairKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey);
+        changeSeatKey, doorKey, engineKey, flareKey, repairKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, shellCameraKey);
     /** Binds that claim their key while the player is at the controls of an aircraft. */
     private static final List<KeyMapping> AIRCRAFT_BINDS = List.of(pitchDownKey, pitchUpKey, yawLeftKey, yawRightKey, rollLeftKey, rollRightKey, throttleUpKey, throttleDownKey, controlModeKey,
-        gearKey, airBrakeKey, afterburnerKey, modeKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey,
-        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey);
+        gearKey, airBrakeKey, afterburnerKey, modeKey, dockKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey,
+        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, shellCameraKey);
     /** Binds that claim their key while the player is at the controls of anything else. */
     private static final List<KeyMapping> GROUND_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, driveableInventoryKey, primaryKey, primaryAlternativeKey,
-        secondaryKey, secondaryAlternativeKey, changeSeatKey, doorKey, flareKey, repairKey, driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey);
+        secondaryKey, secondaryAlternativeKey, changeSeatKey, doorKey, flareKey, repairKey, driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey,
+        radarKey, shellCameraKey);
     /** Ground binds plus the persistent throttle lever that only vehicles answer. */
     private static final List<KeyMapping> VEHICLE_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, decreaseVehicleThrottleKey, increaseVehicleThrottleKey,
         vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey,
-        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey);
+        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, shellCameraKey);
     /**
      * Binds read with consumeClick. Forge gates isDown on the conflict context
      * but not consumeClick, so a press made outside the context stays queued and
      * would fire the moment the player mounts. These are drained instead.
      */
-    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey,
-        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey);
+    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, dockKey,
+        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, shellCameraKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
 
@@ -163,12 +176,26 @@ public final class KeyInputHandler
     private static float lastFlightRoll;
     private static boolean lastMouseControl;
     private static boolean wasSneaking;
+    /** Whether the troop keys were down last tick, so the server hears of each press and release once. */
+    private static boolean wasDeployingTroops;
+    private static boolean wasRecallingTroops;
     private static List<KeyMapping> claimableVanillaActions;
 
     /** The key currently bound to open and close driveable doors, as shown on the HUD. */
     public static Component getDoorKeyName()
     {
         return doorKey.getTranslatedKeyMessage();
+    }
+
+    /** The key currently bound to switch a driveable's radar between active and passive, as shown on the HUD. */
+    public static Component getRadarKeyName()
+    {
+        return radarKey.getTranslatedKeyMessage();
+    }
+
+    public static Component getModeKeyName()
+    {
+        return modeKey.getTranslatedKeyMessage();
     }
 
     /** The current ammunition-switch binding, including whether it is unbound. */
@@ -237,11 +264,18 @@ public final class KeyInputHandler
         register.accept(brakeKey);
         register.accept(decreaseVehicleThrottleKey);
         register.accept(increaseVehicleThrottleKey);
+        register.accept(turretStabilizerKey);
+        register.accept(diveKey);
+        register.accept(surfaceKey);
+        register.accept(deployTroopsKey);
+        register.accept(recallTroopsKey);
         register.accept(vehicleZoomKey);
         register.accept(cycleSightKey);
         register.accept(rangefinderKey);
         register.accept(resetRangeKey);
         register.accept(opticsEditorKey);
+        register.accept(radarKey);
+        register.accept(shellCameraKey);
         register.accept(pitchDownKey);
         register.accept(pitchUpKey);
         register.accept(yawLeftKey);
@@ -251,6 +285,7 @@ public final class KeyInputHandler
         register.accept(throttleUpKey);
         register.accept(throttleDownKey);
         register.accept(controlModeKey);
+        register.accept(dockKey);
         register.accept(gearKey);
         register.accept(airBrakeKey);
         register.accept(afterburnerKey);
@@ -522,10 +557,16 @@ public final class KeyInputHandler
                     mask |= DriveableInput.ASCEND;
                 if (driveable instanceof Vehicle)
                 {
+                    if (diveKey.isDown())
+                        mask |= DriveableInput.DESCEND;
+                    if (surfaceKey.isDown())
+                        mask |= DriveableInput.SURFACE;
                     if (increaseVehicleThrottleKey.isDown())
                         mask |= DriveableInput.THROTTLE_INCREASE;
                     if (decreaseVehicleThrottleKey.isDown())
                         mask |= DriveableInput.THROTTLE_DECREASE;
+                    if (driveable.getConfigType() != null && driveable.getConfigType().getTroopCapacity() > 0)
+                        updateTroopOrders(deployTroopsKey.isDown(), recallTroopsKey.isDown());
                 }
             }
 
@@ -553,6 +594,11 @@ public final class KeyInputHandler
                 VehicleOpticsHud.resetRange();
             if (opticsEditorKey.consumeClick())
                 VehicleOpticsHud.openEditor();
+            if (turretStabilizerKey.consumeClick() && mount instanceof Seat seat && (seat.supportsTurretStabilization() || seat.supportsHeliStabilization()))
+            {
+                String kind = seat.supportsTurretStabilization() ? "turret_stabilizer" : "sight_stabilizer";
+                player.displayClientMessage(Component.translatable("gui.flansmodultimate." + kind + (seat.toggleTurretStabilizer() ? ".on" : ".off")), true);
+            }
             if (gearKey.consumeClick())
                 edgeMask |= DriveableInput.TOGGLE_GEAR;
             if (airBrakeKey.consumeClick())
@@ -565,8 +611,18 @@ public final class KeyInputHandler
                 edgeMask |= DriveableInput.TOGGLE_ENGINE;
             if (modeKey.consumeClick())
                 edgeMask |= DriveableInput.TOGGLE_MODE;
+            if (dockKey.consumeClick())
+                edgeMask |= DriveableInput.DOCK;
             if (repairKey.consumeClick())
                 edgeMask |= DriveableInput.REPAIR;
+            if (radarKey.consumeClick() && driveable.hasRadar())
+                edgeMask |= DriveableInput.TOGGLE_RADAR;
+            if (shellCameraKey.consumeClick())
+            {
+                Boolean following = ModClient.toggleShellCamera(player);
+                if (following != null)
+                    player.displayClientMessage(Component.translatable(following ? "gui.flansmodultimate.shell_camera.on" : "gui.flansmodultimate.shell_camera.off"), true);
+            }
             if (flareKey.consumeClick())
                 edgeMask |= DriveableInput.FLARE;
             // The same key that picks a handheld gun's ammunition chambers the
@@ -677,8 +733,21 @@ public final class KeyInputHandler
         }
     }
 
+    /** Tells the server when the driver presses or releases a troop key; the server stops the order once they leave the seat. */
+    private static void updateTroopOrders(boolean deploying, boolean recalling)
+    {
+        if (deploying != wasDeployingTroops)
+            PacketHandler.sendToServer(new PacketTroopOrder(TroopHold.Order.DEPLOY, deploying));
+        if (recalling != wasRecallingTroops)
+            PacketHandler.sendToServer(new PacketTroopOrder(TroopHold.Order.RECALL, recalling));
+        wasDeployingTroops = deploying;
+        wasRecallingTroops = recalling;
+    }
+
     private static void resetDriveableInputState()
     {
+        wasDeployingTroops = false;
+        wasRecallingTroops = false;
         lastControlEntityId = -1;
         lastInputMask = 0;
         lastAimYaw = 0F;

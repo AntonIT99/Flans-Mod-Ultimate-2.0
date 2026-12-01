@@ -17,6 +17,7 @@ import net.neoforged.neoforgespi.language.IModFileInfo;
 import org.apache.commons.lang3.BooleanUtils;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -33,6 +34,7 @@ import java.util.stream.Stream;
 public final class PackagedContentLoader
 {
     private static final String DEFINITIONS = "definitions";
+    private static final String ASSETS = "assets";
     private static final List<RegisteredModule> modules = new ArrayList<>();
 
     /**
@@ -89,7 +91,7 @@ public final class PackagedContentLoader
         Path moduleContentRoot = developmentPath(modulePath, modFileInfo.getFile().findResource(splitPath(contentRoot)), archiveBacked);
         Path moduleModelsRoot = modFileInfo.getFile().findResource(splitPath(modelsRoot));
         Path moduleResourceRoot = developmentPath(modulePath, modFileInfo.getFile().findResource("pack.mcmeta"), archiveBacked).getParent();
-        Path moduleAssetsRoot = developmentPath(modulePath, modFileInfo.getFile().findResource("assets", FlansMod.FLANSMOD_ID), archiveBacked);
+        Path moduleAssetsRoot = developmentPath(modulePath, modFileInfo.getFile().findResource(ASSETS, FlansMod.FLANSMOD_ID), archiveBacked);
         String moduleDisplayName = ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).filter(displayName -> !displayName.isBlank()).orElse(modId);
 
         if (archiveBacked && (!Files.isRegularFile(modulePath) || !modulePath.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")))
@@ -134,10 +136,11 @@ public final class PackagedContentLoader
             Path definitionsRoot = definitionsSubdirectory ? packRoot.resolve(DEFINITIONS) : packRoot;
             String archivePackRoot = joinArchivePath(contentRoot, packId);
             String archiveDefinitionsRoot = definitionsSubdirectory ? joinArchivePath(archivePackRoot, DEFINITIONS) : archivePackRoot;
+            LocalAssets localAssets = localAssets(modId, packId, packRoot, archivePackRoot);
 
-            providers
-                .add(new PackagedContentProvider(displayNames.getOrDefault(packId, displayName(packId)), moduleDisplayName, packId, modulePath, definitionsRoot, moduleAssetsRoot, moduleModelsRoot,
-                    archiveDefinitionsRoot, joinArchivePath("assets", FlansMod.FLANSMOD_ID), modelsRoot, archiveBacked, indexSharedAssets, "flansmodultimate_officialpacks".equals(modId)));
+            providers.add(new PackagedContentProvider(displayNames.getOrDefault(packId, displayName(packId)), moduleDisplayName, packId, modulePath, definitionsRoot, moduleAssetsRoot,
+                moduleModelsRoot, archiveDefinitionsRoot, joinArchivePath(ASSETS, FlansMod.FLANSMOD_ID), modelsRoot, localAssets.root(), localAssets.archiveRoot(), archiveBacked,
+                indexSharedAssets, "flansmodultimate_officialpacks".equals(modId)));
             indexSharedAssets = false;
         }
 
@@ -150,6 +153,16 @@ public final class PackagedContentLoader
     static synchronized List<RegisteredModule> getRegisteredModules()
     {
         return List.copyOf(modules);
+    }
+
+    /** Optional assets of one pack alone, layered under the module's shared assets; both roots are null without them. */
+    private static LocalAssets localAssets(String modId, String packId, Path packRoot, String archivePackRoot)
+    {
+        Path root = packRoot.resolve(ASSETS).resolve(FlansMod.FLANSMOD_ID);
+        if (!Files.isDirectory(root))
+            return new LocalAssets(null, null);
+        FlansLog.log.info("Packaged content pack '{}' from {} ships assets of its own.", packId, modId);
+        return new LocalAssets(root, joinArchivePath(archivePackRoot, ASSETS, FlansMod.FLANSMOD_ID));
     }
 
     private static List<String> discoverPackIds(Path contentRoot)
@@ -307,5 +320,8 @@ public final class PackagedContentLoader
     }
 
     record RegisteredModule(String modId, Path resourceRoot, Path contentRoot, List<PackagedContentProvider> providers)
+    {}
+
+    private record LocalAssets(@Nullable Path root, @Nullable String archiveRoot)
     {}
 }

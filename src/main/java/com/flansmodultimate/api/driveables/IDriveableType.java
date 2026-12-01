@@ -6,6 +6,7 @@
 package com.flansmodultimate.api.driveables;
 
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.parts.PartArmor;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -133,6 +134,48 @@ public interface IDriveableType extends IContentType
     default float getFloatingHeight()
     {
         return getRestingHeight();
+    }
+
+    /**
+     * The troop hold of a troop transport (Labjac {@code troopCapacity}): that many hidden, shielded passenger seats, numbered
+     * after every authored seat, whose riders are soldiers and never players, and who get out at the transport's deployment
+     * point. {@link ISeat#isTroopHold()} tells the hold's seats apart; {@link com.flansmodultimate.api.entity.FlansEntityTypes#getTroopDeploymentPoint} gives
+     * the deployment point. Either side after content loading.
+     *
+     * @return how many soldiers the hold carries; 0 when the driveable has no hold
+     */
+    default int getTroopCapacity()
+    {
+        return 0;
+    }
+
+    /**
+     * @return the bot type (Labjac {@code troopType}) a placed transport's hold comes full of, and that crews it by default;
+     *         empty for a hold that starts empty or names an unknown type. Either side after content loading.
+     */
+    default Optional<IBotType> getTroopBotType()
+    {
+        return Optional.empty();
+    }
+
+    /**
+     * Whether the driveable is a crewless AI machine (Labjac {@code evilGolem}): it fights every player, driveable and
+     * creature within {@link #getEvilRange()} except other evil machines and those a rule added with
+     * {@link FlansDriveables#addEvilSparedRule} spares. Either side after content loading.
+     *
+     * @return whether the driveable is evil
+     */
+    default boolean isEvil()
+    {
+        return false;
+    }
+
+    /**
+     * @return how far an evil machine looks for targets, in blocks (Labjac {@code evilRange})
+     */
+    default int getEvilRange()
+    {
+        return 188;
     }
 
     /**

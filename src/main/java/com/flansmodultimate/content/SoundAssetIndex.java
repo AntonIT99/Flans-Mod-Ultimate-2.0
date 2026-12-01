@@ -49,7 +49,7 @@ final class SoundAssetIndex
         else
             try (FileSystem fs = FileSystems.newFileSystem(source.archive()))
             {
-                assets = readAssets(fs.getPath("/assets/flansmod"));
+                assets = readAssets(fs.getPath(source.archiveAssets()));
             }
         String location = ContentFileCache.source(source.archive() == null ? source.root() : source.archive());
         ContentFileCache.write(ContentFileCache.Kind.SOUND_INDEX, key, new Cache(location, VERSION, fingerprint, assets));

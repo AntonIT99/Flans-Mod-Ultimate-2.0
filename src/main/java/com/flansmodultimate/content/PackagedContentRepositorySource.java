@@ -35,6 +35,12 @@ public final class PackagedContentRepositorySource
             if (packType == PackType.CLIENT_RESOURCES)
             {
                 addPack(acceptor, module.modId() + ":assets", "Official Flan content assets", module.resourceRoot());
+                for (PackagedContentProvider provider : module.providers())
+                {
+                    // Enabled packs only: a disabled pack's own textures, models and sounds stay unloaded.
+                    if (provider.hasLocalAssets())
+                        addPack(acceptor, localAssetsPackId(module.modId(), provider.getPackId()), provider.getName() + " assets", module.contentRoot().resolve(provider.getPackId()));
+                }
                 addEncryptedResourcePack(acceptor, module);
                 continue;
             }
@@ -84,6 +90,15 @@ public final class PackagedContentRepositorySource
     static String encryptedPackId(String modId)
     {
         return modId + ":_encrypted_assets";
+    }
+
+    /**
+     * Required TOP packs are inserted in key order, each below the ones before it. Extending the
+     * shared ":assets" ID sorts a pack's own assets after it, so the module's shared assets win.
+     */
+    static String localAssetsPackId(String modId, String packId)
+    {
+        return modId + ":assets/" + packId;
     }
 
     private static void addPack(Consumer<Pack> acceptor, String id, String displayName, Path root)

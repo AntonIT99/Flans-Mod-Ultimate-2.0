@@ -35,12 +35,25 @@ public final class SoundPriority
     static final String PACK_ID = "!flansmodultimate_sound_priority";
     private static final AtomicReference<State> state = new AtomicReference<>();
 
-    record Source(String id, Path root, Path archive)
+    /**
+     * One tree of sound assets. {@code archiveAssets} locates its {@code assets/flansmod} inside
+     * {@code archive}; a bundled pack's own assets sit below its {@code flans_content} folder.
+     */
+    record Source(String id, Path root, Path archive, String archiveAssets)
     {
+        static final String ARCHIVE_ASSETS = "/assets/" + FlansMod.FLANSMOD_ID;
+
+        Source(String id, Path root, Path archive)
+        {
+            this(id, root, archive, ARCHIVE_ASSETS);
+        }
+
         PackResources open()
         {
             PackLocationInfo location = new PackLocationInfo(id, Component.literal(id), PackSource.BUILT_IN, Optional.empty());
-            Pack.ResourcesSupplier resources = archive == null ? new PathPackResources.PathResourcesSupplier(root) : new FilePackResources.FileResourcesSupplier(archive);
+            // A folder inside the archive is read through the loader's own filesystem of the mod file.
+            boolean wholeArchive = archive != null && ARCHIVE_ASSETS.equals(archiveAssets);
+            Pack.ResourcesSupplier resources = wholeArchive ? new FilePackResources.FileResourcesSupplier(archive) : new PathPackResources.PathResourcesSupplier(root);
             return resources.openPrimary(location);
         }
     }
@@ -91,10 +104,14 @@ public final class SoundPriority
     static void initialize(List<IContentProvider> providers, ContentLoadingWorkers workers)
     {
         Map<String, Source> discovered = new LinkedHashMap<>();
+        Map<String, List<Source>> packSources = new HashMap<>();
         for (var module : PackagedContentLoader.getRegisteredModules().stream().sorted(Comparator.comparing(PackagedContentLoader.RegisteredModule::modId)).toList())
         {
-            Path archive = ModList.get().getModFileById(module.modId()).getFile().getFilePath();
-            discovered.put("mod:" + module.modId(), new Source("mod:" + module.modId(), module.resourceRoot(), Files.isRegularFile(archive) ? archive : null));
+            Path file = ModList.get().getModFileById(module.modId()).getFile().getFilePath();
+            Path archive = Files.isRegularFile(file) ? file : null;
+            String id = "mod:" + module.modId();
+            discovered.put(id, new Source(id, module.resourceRoot(), archive));
+            packSources.put(id, packSources(id, module, archive));
         }
         var builtin = ModList.get().getModFileById(FlansMod.MOD_ID).getFile();
         Path builtinRoot = builtin.findResource("assets", FlansMod.FLANSMOD_ID).getParent().getParent();
@@ -106,7 +123,7 @@ public final class SoundPriority
                 discovered.put(id, new Source(id, provider.getPath(), provider.isArchive() ? provider.getPath() : null));
             }
         List<String> configured = ContentLoadingConfig.synchronizeSoundPackPriority(List.copyOf(discovered.keySet()));
-        List<Source> sources = orderedSources(discovered, configured);
+        List<Source> sources = withPackSources(orderedSources(discovered, configured), packSources);
         List<IndexedSource> indexed = workers.map(sources, SoundPriority::index);
         List<SoundPriorityPlan.Assets> assets = new ArrayList<>();
         for (IndexedSource source : indexed)
@@ -138,6 +155,30 @@ public final class SoundPriority
         {
             return new IndexedSource(source.id(), null, exception.toString());
         }
+    }
+
+    /** The enabled packs of a module that ship sounds of their own share the module's priority entry. */
+    private static List<Source> packSources(String moduleId, PackagedContentLoader.RegisteredModule module, Path archive)
+    {
+        List<Source> sources = new ArrayList<>();
+        for (PackagedContentProvider provider : module.providers())
+        {
+            if (provider.hasLocalAssets())
+                sources.add(new Source(moduleId + "/" + provider.getPackId(), module.contentRoot().resolve(provider.getPackId()), archive, provider.getArchiveLocalAssetsRoot()));
+        }
+        return sources;
+    }
+
+    /** Places each module's pack sources right after the module's shared assets, which therefore win. */
+    static List<Source> withPackSources(List<Source> ordered, Map<String, List<Source>> packSources)
+    {
+        List<Source> sources = new ArrayList<>();
+        for (Source source : ordered)
+        {
+            sources.add(source);
+            sources.addAll(packSources.getOrDefault(source.id(), List.of()));
+        }
+        return List.copyOf(sources);
     }
 
     static String standaloneId(IContentProvider provider)

@@ -224,7 +224,7 @@ public final class BotEditor
         scopes.add("");
         scopes.addAll(force.crewScopes());
         for (String scope : scopes)
-            for (CrewPost post : CrewPost.values())
+            for (CrewPost post : CrewPost.ROLES)
             {
                 String crew = force.crewClass(scope, post);
                 for (String playerClass : BotSettingsText.crewClasses(crew))

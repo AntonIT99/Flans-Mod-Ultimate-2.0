@@ -2,7 +2,10 @@ package com.flansmodultimate.platform.event;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModBlocks;
+import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
+import com.flansmodultimate.common.entity.bot.FlanBot;
+import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
@@ -18,13 +21,14 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 import net.minecraft.server.packs.PackType;
 
 import java.nio.file.Files;
 
 /**
- * NeoForge mod-bus lifecycle subscribers: block capabilities, pack sources in loader insertion order and config baking.
+ * NeoForge mod-bus lifecycle subscribers: block capabilities, entity attributes, pack sources in loader insertion order and config baking.
  * Payloads and recipe conditions register from ModBootstrap; Forge does both in common setup.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,6 +40,13 @@ public final class CommonModEvents
     {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FlansModBlocks.itemHolderBlockEntity.get(), (blockEntity, direction) -> blockEntity.getItemHandler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FlansModBlocks.paintjobTableBlockEntity.get(), (blockEntity, direction) -> blockEntity.getItemHandler());
+    }
+
+    @SubscribeEvent
+    public static void registerAttributes(EntityAttributeCreationEvent event)
+    {
+        event.put(FlansModEntities.botEntity.get(), FlanBot.createAttributes().build());
+        event.put(FlansModEntities.evilCrewEntity.get(), EvilCrew.createAttributes().build());
     }
 
     @SubscribeEvent

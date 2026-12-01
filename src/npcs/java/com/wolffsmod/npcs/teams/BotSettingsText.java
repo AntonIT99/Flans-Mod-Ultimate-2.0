@@ -126,7 +126,7 @@ public final class BotSettingsText
     public static String formatCrew(BotSettings.TeamForce force)
     {
         StringJoiner joiner = new StringJoiner(JOIN);
-        for (CrewPost post : CrewPost.values())
+        for (CrewPost post : CrewPost.ROLES)
             joiner.add(post.id() + VALUE_SEPARATOR + crewClass(force.crewClass(post)));
         return joiner.toString();
     }

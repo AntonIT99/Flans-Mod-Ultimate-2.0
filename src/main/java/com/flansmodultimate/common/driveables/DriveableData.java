@@ -43,6 +43,7 @@ public final class DriveableData implements Container
     private static final String NBT_ITEMS = "items";
     private static final String NBT_PARTS = "parts";
     private static final String NBT_AMMO_LAYOUT = "ammo_layout";
+    private static final String NBT_STOCK_TROOPS = "stock_troops";
     private static final int AMMO_LAYOUT_PASSENGER_FIRST = 1;
 
     @Getter
@@ -73,6 +74,9 @@ public final class DriveableData implements Container
     private long inventoryRevision;
     @Getter
     private String engineShortName = StringUtils.EMPTY;
+    /** Soldiers of the troop hold's bot type still aboard as a count, deployed as new soldiers. A hold starts full of them. */
+    @Getter
+    private int stockTroops;
     private CompoundTag preservedTag = new CompoundTag();
 
     public DriveableData(@NotNull DriveableType driveableType, @NotNull HolderLookup.Provider registries)
@@ -95,6 +99,24 @@ public final class DriveableData implements Container
         PartType defaultEngine = PartType.getDefaultEngine(driveableType.getType(), driveableType.getContentPack(), driveableType.getEngine());
         if (defaultEngine != null)
             engineShortName = defaultEngine.getShortName();
+        stockTroops = fullTroopStock();
+    }
+
+    /** A hold with a bot type starts full of it; one without starts empty. */
+    private int fullTroopStock()
+    {
+        return StringUtils.isBlank(driveableType.getTroopType()) ? 0 : driveableType.getTroopCapacity();
+    }
+
+    /** The saved stock, or a full hold for data saved before it had one. */
+    private void readStockTroops(CompoundTag data)
+    {
+        setStockTroops(data.contains(NBT_STOCK_TROOPS, Tag.TAG_ANY_NUMERIC) ? data.getInt(NBT_STOCK_TROOPS) : fullTroopStock());
+    }
+
+    public void setStockTroops(int stockTroops)
+    {
+        this.stockTroops = Math.max(0, Math.min(stockTroops, driveableType.getTroopCapacity()));
     }
 
     public DriveableData(@NotNull DriveableType driveableType, @Nullable CompoundTag tag, @NotNull HolderLookup.Provider registries)
@@ -413,6 +435,7 @@ public final class DriveableData implements Container
         CompoundTag data = preservedTag.copy();
         removeSerializedState(data);
         data.putString(NBT_TYPE, getType());
+        data.putInt(NBT_STOCK_TROOPS, stockTroops);
         data.putString(NBT_ENGINE, engineShortName);
         data.putFloat(NBT_FUEL, fuelInTank);
         data.putInt(NBT_PAINT, paintjobID);
@@ -554,6 +577,7 @@ public final class DriveableData implements Container
             hasNestedData ? source.getString(LEGACY_NBT_ENGINE) : StringUtils.EMPTY, engineShortName);
         setFuelInTank(readFuel(data, hasNestedData ? source : null));
         paintjobID = readPaintjobId(source, data, hasNestedData);
+        readStockTroops(data);
 
         inventory.replaceAll(ignored -> ItemStack.EMPTY);
         CompoundTag rootInventory = hasNestedData && source.contains(NBT_ITEMS, Tag.TAG_LIST) ? source : null;

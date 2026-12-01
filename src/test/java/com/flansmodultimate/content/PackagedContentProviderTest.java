@@ -5,7 +5,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.net.URI;
 import java.nio.file.*;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -71,6 +73,64 @@ class PackagedContentProviderTest
             assertEquals(fs.getPath("/assets/flansmod/textures"), provider.getTextureSourcePath(fs));
             assertEquals(fs.getPath("/flans_models/com/flansmod/client/model/ModelTest.class"), provider.getModelPath("com.flansmod.client.model.ModelTest", fs));
         }
+    }
+
+    @Test
+    void packAssetsComeAfterTheSharedAssetsAndAreAlwaysIndexed() throws Exception
+    {
+        Path content = Files.createDirectories(tempDir.resolve("resources/flans_content/ww2/definitions"));
+        Path shared = Files.createDirectories(tempDir.resolve("resources/assets/flansmod"));
+        Path local = Files.createDirectories(tempDir.resolve("resources/flans_content/ww2/assets/flansmod"));
+        Path models = Files.createDirectories(tempDir.resolve("resources/flans_models"));
+        PackagedContentProvider provider = new PackagedContentProvider("WW2", "Official", "ww2", tempDir, content, shared, models, "flans_content/ww2/definitions", "assets/flansmod",
+            "flans_models", local, "flans_content/ww2/assets/flansmod", false, false, true);
+
+        assertTrue(provider.hasLocalAssets());
+        assertTrue(provider.shouldIndexAssetsForConflicts());
+        assertEquals(List.of(shared, local), provider.getAssetsPaths(null));
+        assertEquals(List.of(local), provider.getIndexedAssetsPaths(null));
+        assertEquals(List.of("/flans_content/ww2/assets/flansmod"), provider.getIndexedArchiveAssetsRoots());
+        assertFalse(provider(tempDir, content, shared, models, false).hasLocalAssets());
+        assertEquals(List.of(shared), provider(tempDir, content, shared, models, false).getAssetsPaths(null));
+    }
+
+    @Test
+    void indexesTheSharedAndPackAssetsOfAPackTogether() throws Exception
+    {
+        ContentFileCache.configure(tempDir.resolve("cache"));
+        try
+        {
+            Path content = Files.createDirectories(tempDir.resolve("resources/flans_content/ww2/definitions"));
+            Path shared = tempDir.resolve("resources/assets/flansmod");
+            Path local = tempDir.resolve("resources/flans_content/ww2/assets/flansmod");
+            for (Path texture : List.of(shared.resolve("textures/item/rifle.png"), local.resolve("textures/item/tank.png"), shared.resolve("textures/skins/rifle_skin.png"),
+                local.resolve("textures/skins/tank_skin.png")))
+            {
+                Files.createDirectories(texture.getParent());
+                Files.write(texture, new byte[] {1, 2, 3});
+            }
+            PackagedContentProvider provider = new PackagedContentProvider("WW2", "Official", "ww2", tempDir, content, shared, tempDir, "flans_content/ww2/definitions", "assets/flansmod",
+                "flans_models", local, "flans_content/ww2/assets/flansmod", false, true, true);
+
+            assertEquals(Set.of("item/rifle", "item/tank"), PackAssetIndex.modern(provider).textures().keySet());
+            assertEquals(Set.of("rifle_skin", "tank_skin"), PackAssetIndex.legacyNames(provider).get(ContentPackPaths.FOLDER_TEXTURES_SKINS).keySet());
+        }
+        finally
+        {
+            ContentFileCache.configure(null);
+        }
+    }
+
+    /** Required TOP packs stack in key order, the first highest: encrypted overlay, shared assets, then each pack's own. */
+    @Test
+    void packAssetPacksSortBelowTheSharedAndEncryptedPacks()
+    {
+        String shared = "flansmodultimate_officialpacks:assets";
+        String local = PackagedContentRepositorySource.localAssetsPackId("flansmodultimate_officialpacks", "ww2");
+
+        assertTrue(PackagedContentRepositorySource.encryptedPackId("flansmodultimate_officialpacks").compareTo(shared) < 0);
+        assertTrue(shared.compareTo(local) < 0);
+        assertTrue(local.compareTo("flansmodultimate_warfare44:assets") < 0);
     }
 
     @Test

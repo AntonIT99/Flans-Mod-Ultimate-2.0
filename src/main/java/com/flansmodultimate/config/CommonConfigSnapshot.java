@@ -46,6 +46,10 @@ public record CommonConfigSnapshot(
     float chestshotDamageModifier,
     float armshotDamageModifier,
     float legshotModifier,
+    boolean splitHeadAndTorsoHitboxes,
+    float faceshotDamageModifier,
+    float napeshotDamageModifier,
+    float backshotDamageModifier,
     float vehicleWheelSeatExplosionModifier,
     boolean driveableCollisionsBreakBlocks,
     boolean autoRefillVehicleAmmo,
@@ -57,6 +61,9 @@ public record CommonConfigSnapshot(
     boolean forceDefenseAsModernArmor,
     int ambientMobArmorSpawnRate,
     int ambientMobArmorDropRate,
+    int ambientMobArmorDropDurabilityMin,
+    int ambientMobArmorDropDurabilityMax,
+    boolean addChestLoot,
 
     boolean gunsAlwaysUsableByPlayersInCreativeMode,
     boolean forceAllowAllAttachments,
@@ -201,7 +208,7 @@ public record CommonConfigSnapshot(
     boolean enableSurfaceTraction
 )
 {
-    public static final int CURRENT_VERSION = 59;
+    public static final int CURRENT_VERSION = 60;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -244,6 +251,10 @@ public record CommonConfigSnapshot(
         buf.writeFloat(s.chestshotDamageModifier);
         buf.writeFloat(s.armshotDamageModifier);
         buf.writeFloat(s.legshotModifier);
+        buf.writeBoolean(s.splitHeadAndTorsoHitboxes);
+        buf.writeFloat(s.faceshotDamageModifier);
+        buf.writeFloat(s.napeshotDamageModifier);
+        buf.writeFloat(s.backshotDamageModifier);
         buf.writeFloat(s.vehicleWheelSeatExplosionModifier);
         buf.writeBoolean(s.driveableCollisionsBreakBlocks);
         buf.writeBoolean(s.autoRefillVehicleAmmo);
@@ -255,6 +266,9 @@ public record CommonConfigSnapshot(
         buf.writeBoolean(s.forceDefenseAsModernArmor);
         buf.writeVarInt(s.ambientMobArmorSpawnRate);
         buf.writeVarInt(s.ambientMobArmorDropRate);
+        buf.writeVarInt(s.ambientMobArmorDropDurabilityMin);
+        buf.writeVarInt(s.ambientMobArmorDropDurabilityMax);
+        buf.writeBoolean(s.addChestLoot);
 
         buf.writeBoolean(s.gunsAlwaysUsableByPlayersInCreativeMode);
         buf.writeBoolean(s.forceAllowAllAttachments);
@@ -451,6 +465,10 @@ public record CommonConfigSnapshot(
             buf.readFloat(),
             buf.readFloat(),
             buf.readFloat(),
+            buf.readBoolean(),
+            buf.readFloat(),
+            buf.readFloat(),
+            buf.readFloat(),
             buf.readFloat(),
             buf.readBoolean(),
             buf.readBoolean(),
@@ -462,6 +480,9 @@ public record CommonConfigSnapshot(
             buf.readBoolean(),
             buf.readVarInt(),
             buf.readVarInt(),
+            buf.readVarInt(),
+            buf.readVarInt(),
+            buf.readBoolean(),
 
             buf.readBoolean(),
             buf.readBoolean(),

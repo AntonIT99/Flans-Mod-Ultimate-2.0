@@ -11,9 +11,11 @@ public final class TooltipKeys
     private TooltipKeys()
     {}
 
+    public static final String AIRCRAFT_SPOTS = "tooltip.flansmodultimate.aircraft_spots";
     public static final String ARMOR_POINTS = "tooltip.flansmodultimate.armor_points";
     public static final String ATTACHMENTS = "tooltip.flansmodultimate.attachments";
     public static final String BARRELS = "tooltip.flansmodultimate.barrels";
+    public static final String CARRIER_AIRCRAFT = "tooltip.flansmodultimate.carrier_aircraft";
     public static final String BONUS_FIRE_RESISTANCE = "tooltip.flansmodultimate.bonus.fire_resistance";
     public static final String BONUS_INVISIBILITY = "tooltip.flansmodultimate.bonus.invisibility";
     public static final String BONUS_NEGATES_FALL_DAMAGE = "tooltip.flansmodultimate.bonus.negates_fall_damage";
@@ -52,10 +54,12 @@ public final class TooltipKeys
     public static final String FIRE_MODE_MINIGUN = "tooltip.flansmodultimate.fire_mode.minigun";
     public static final String FIRE_MODE_SEMIAUTO = "tooltip.flansmodultimate.fire_mode.semiauto";
     public static final String FIRE_RADIUS = "tooltip.flansmodultimate.fire_radius";
+    public static final String DECK_AIRCRAFT = "tooltip.flansmodultimate.deck_aircraft";
     public static final String FIRE_RATE = "tooltip.flansmodultimate.fire_rate";
     public static final String FLASHLIGHT_RANGE = "tooltip.flansmodultimate.flashlight_range";
     public static final String FLASHLIGHT_STRENGTH = "tooltip.flansmodultimate.flashlight_strength";
     public static final String FUEL = "tooltip.flansmodultimate.fuel";
+    public static final String TROOP_CAPACITY = "tooltip.flansmodultimate.troop_capacity";
     public static final String FUEL_STORED = "tooltip.flansmodultimate.fuel_stored";
     public static final String GLOVE_HANDLING = "tooltip.flansmodultimate.glove.handling";
     public static final String GLOVE_TWO_HANDED = "tooltip.flansmodultimate.glove.two_handed";
@@ -71,6 +75,7 @@ public final class TooltipKeys
     public static final String ITEM_HOLDER = "tooltip.flansmodultimate.item_holder";
     public static final String JUMP_HEIGHT = "tooltip.flansmodultimate.jump_height";
     public static final String LEGENDARY_SKIN_CRAFTER = "tooltip.flansmodultimate.legendary_skin_crafter";
+    public static final String LONG_RANGE_SOFT_DAMAGE = "tooltip.flansmodultimate.long_range_soft_damage";
     public static final String MASS = "tooltip.flansmodultimate.mass";
     public static final String MELEE_DAMAGE = "tooltip.flansmodultimate.melee_damage";
     public static final String MODE = "tooltip.flansmodultimate.mode";

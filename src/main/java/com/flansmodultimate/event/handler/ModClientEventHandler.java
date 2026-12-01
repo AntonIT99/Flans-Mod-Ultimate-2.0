@@ -4,6 +4,7 @@ import com.flansmodultimate.*;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.input.KeyInputHandler;
 import com.flansmodultimate.client.model.BewlrRoutingModel;
+import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.particle.*;
 import com.flansmodultimate.client.render.blockentity.CapturePointRenderer;
@@ -43,6 +44,7 @@ import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -121,9 +123,10 @@ public final class ModClientEventHandler
         // prohibitively expensive during every resource reload.
         event.getModels().replaceAll((location, original) ->
         {
-            if (customRenderedItemIds.contains(ClientPlatform.modelItemId(location)) && !(original instanceof BewlrRoutingModel))
-                return new BewlrRoutingModel(original);
-            return original;
+            BakedModel model = ItemIconAtlas.wrap(location, original);
+            if (customRenderedItemIds.contains(ClientPlatform.modelItemId(location)) && !(model instanceof BewlrRoutingModel))
+                return new BewlrRoutingModel(model);
+            return model;
         });
     }
 
@@ -172,6 +175,8 @@ public final class ModClientEventHandler
         event.registerEntityRenderer(FlansModEntities.flagEntity.get(), TeamObjectRenderer::new);
         event.registerEntityRenderer(FlansModEntities.gunItemEntity.get(), net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
         event.registerEntityRenderer(FlansModEntities.teamItemEntity.get(), net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
+        event.registerEntityRenderer(FlansModEntities.botEntity.get(), BotRenderer::new);
+        event.registerEntityRenderer(FlansModEntities.evilCrewEntity.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.itemHolderBlockEntity.get(), ItemHolderRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.capturePointBlockEntity.get(), CapturePointRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.teamBannerBlockEntity.get(), context -> new TeamBannerRenderer());

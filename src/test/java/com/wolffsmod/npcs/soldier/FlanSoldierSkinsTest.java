@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.soldier;
 
 import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.content.IContentPack;
+import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
@@ -51,6 +52,45 @@ class FlanSoldierSkinsTest
             assertEquals(selection, FlanSoldierSelection.read(extra).orElseThrow());
             assertTrue(browser.back());
             assertEquals(1, browser.labels().size());
+        }
+    }
+
+    @Test
+    void botTypesAppearUnderTheirPackAndResolveWithTheBotTeamKey()
+    {
+        IBotType bot = mock(IBotType.class);
+        IContentPack pack = mock(IContentPack.class);
+        when(pack.getName()).thenReturn("Tyrants");
+        when(pack.getPath()).thenReturn(Path.of("tyrants"));
+        when(bot.getContentPack()).thenReturn(pack);
+        when(bot.getName()).thenReturn("Panzer Grenadier");
+        when(bot.getNameComponent()).thenReturn(Component.literal("Panzer Grenadier"));
+        when(bot.getShortName()).thenReturn("panzergrenadier");
+        when(bot.getSkinOverrideVariants()).thenReturn(List.of());
+        try (MockedStatic<FlansModApi> api = mockStatic(FlansModApi.class))
+        {
+            api.when(FlansModApi::getTeams).thenReturn(List.of());
+            api.when(FlansModApi::getPlayerClasses).thenReturn(List.of());
+            api.when(FlansModApi::getBotTypes).thenReturn(List.of(bot));
+            api.when(() -> FlansModApi.getBotType("panzergrenadier")).thenReturn(Optional.of(bot));
+            FlanSoldierBrowser browser = new FlanSoldierBrowser();
+            assertEquals(List.of("Tyrants"), browser.labels());
+            assertTrue(browser.open(0).isEmpty());
+            assertEquals(List.of(Component.translatable("wolffsmodnpcs.soldier.bot_types").getString()), browser.labels());
+            assertTrue(browser.open(0).isEmpty());
+            assertEquals(List.of("Panzer Grenadier"), browser.labels());
+            FlanSoldierSelection selection = browser.open(0).orElseThrow();
+            assertNull(selection.team());
+            assertEquals(FlanSoldierSelection.BOT_TEAM, selection.teamKey());
+            assertEquals(0, browser.selectedRow(selection));
+            CompoundTag extra = new CompoundTag();
+            selection.write(extra);
+            assertEquals(selection, FlanSoldierSelection.read(extra).orElseThrow());
+            // A class of the same name is a different choice: the bot key never resolves a class.
+            assertTrue(FlanSoldierSelection.resolve("", "panzergrenadier").isEmpty());
+            assertTrue(browser.back());
+            assertTrue(browser.back());
+            assertEquals(List.of("Tyrants"), browser.labels());
         }
     }
 

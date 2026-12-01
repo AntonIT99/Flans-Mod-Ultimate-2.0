@@ -467,6 +467,36 @@ public final class FlansEntityTypes
         return EntityTypePropertySupport.mounts(type);
     }
 
+    /**
+     * Whether a seat of a definition belongs to its troop hold. Either side after content loading.
+     *
+     * @param type
+     *            driveable definition
+     * @param seatIndex
+     *            seat number, as {@link WeaponMount#seat()} gives it
+     * @return whether the seat is a hold seat; false for a non-driveable or an unknown seat
+     */
+    public static boolean isTroopHold(IContentType type, int seatIndex)
+    {
+        return type instanceof DriveableType driveable && driveable.isTroopHoldSeat(seatIndex);
+    }
+
+    /**
+     * Where a troop transport's soldiers get in and out (Labjac {@code DeploymentPoint}). Either side after content loading.
+     *
+     * @param type
+     *            driveable definition
+     * @return the point in the frame of {@link WeaponMount#position()}: blocks, Y up, forward -Z, relative to the model
+     *         origin; empty for a definition without a troop hold
+     */
+    public static Optional<Vec3> getTroopDeploymentPoint(IContentType type)
+    {
+        if (!(type instanceof DriveableType driveable) || driveable.getTroopCapacity() <= 0)
+            return Optional.empty();
+        int first = driveable.getFirstTroopHoldSeat();
+        return getMounts(type).stream().filter(mount -> mount.seat() == first).map(WeaponMount::position).findFirst();
+    }
+
     /** @return the definition of a vehicle, plane or mecha entity, or empty for any other entity; either side */
     public static Optional<IDriveableType> getDriveableType(Entity entity)
     {

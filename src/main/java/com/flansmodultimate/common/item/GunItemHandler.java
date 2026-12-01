@@ -18,6 +18,7 @@ import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.event.GunFiredEvent;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.effects.PacketFlak;
 import com.flansmodultimate.network.client.effects.PacketLockMarker;
 import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.network.client.gun.*;
@@ -332,6 +333,7 @@ public class GunItemHandler
             data.getGunSoundPermissions().shot(hand, gunStack, level.getGameTime());
             playShootSound(level, player, gunStack, lastBullet);
             spawnMuzzleFlashParticles(level, player, gunStack, hand);
+            spawnMuzzlePuff(level, player, gunStack);
             // Lets the players who see the shooter play this shot's animation and muzzle flash model.
             PacketHandler.sendToTracking(new PacketGunShotPose(player.getId(), hand), player);
 
@@ -371,6 +373,16 @@ public class GunItemHandler
                 return true;
         }
         return false;
+    }
+
+    /** Labjac {@code muzzleParticleHave}: a puff of particles in front of the shooter with every primary shot. */
+    private void spawnMuzzlePuff(Level level, ServerPlayer player, ItemStack gunStack)
+    {
+        GunType type = item.configType;
+        if (!type.isMuzzleParticleHave() || type.getMuzzleParticleCount() <= 0 || StringUtils.isBlank(type.getMuzzleParticle()) || type.getSecondaryFire(gunStack))
+            return;
+        Vec3 puff = player.getEyePosition().add(player.getLookAngle().scale(type.getMuzzleOffset()));
+        PacketHandler.sendToAllAround(new PacketFlak(puff, type.getMuzzleParticleCount(), type.getMuzzleParticle()), puff, 128D, level.dimension());
     }
 
     private void spawnMuzzleFlashParticles(Level level, ServerPlayer player, ItemStack gunStack, InteractionHand hand)

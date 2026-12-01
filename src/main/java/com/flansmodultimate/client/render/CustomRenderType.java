@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render;
 
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.platform.render.ImpostorShaders;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.flansmodultimate.platform.render.VertexPlatform;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -13,6 +14,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11C;
 
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
 import net.minecraft.resources.ResourceLocation;
 
@@ -107,6 +109,9 @@ public class CustomRenderType
     private static final Function<TexDepthCullKey, RenderType> ENTITY_EMISSIVE_ADDITIVE = Util
         .memoize(key -> createEntityEmissive(key, EMISSIVE_ADDITIVE_TRANSPARENCY, key.depthWrite() ? "entity_emissive_additive" : "entity_emissive_additive_no_depth_write"));
     private static final Function<TexCullKey, RenderType> ENTITY_TRANSLUCENT_UNSORTED = Util.memoize(key -> createEntityTranslucentUnsorted(key.texture(), key.cull()));
+    private static final Function<ResourceLocation, RenderType> IMPOSTOR_NORMALS = Util.memoize(CustomRenderType::createImpostorNormals);
+    /** Texture unit of the page that holds which way an impostor's texels face; the overlay and the lightmap take 1 and 2. */
+    private static final int IMPOSTOR_NORMAL_SAMPLER = 3;
     private static final Function<TexCullKey, RenderType> ARMOR_CUTOUT = Util.memoize(key -> createArmorCutout(key.texture(), key.cull()));
     private static final Function<TexCullKey, RenderType> ARMOR_TRANSLUCENT = Util.memoize(key -> createArmorTranslucent(key.texture(), key.cull(), true));
     private static final Function<TexCullKey, RenderType> ARMOR_TRANSLUCENT_UNSORTED = Util.memoize(key -> createArmorTranslucent(key.texture(), key.cull(), false));
@@ -164,6 +169,42 @@ public class CustomRenderType
     private static TexDepthCullKey emissiveKey(ResourceLocation texture, boolean depthWrite, boolean cull)
     {
         return new TexDepthCullKey(texture, depthWrite, cull, ShaderPlatform.isShaderPackInUse());
+    }
+
+    /**
+     * Draws a driveable impostor lit as its model is turned now, from the page of its picture and the page that holds
+     * which way each texel faces. Not kept: the caller holds it for as long as it holds the two pages.
+     */
+    public static RenderType impostorLit(ResourceLocation picture, ResourceLocation normals)
+    {
+        RenderStateShard.EmptyTextureStateShard textures = new RenderStateShard.EmptyTextureStateShard(() ->
+        {
+            // As the vanilla texture state samples the picture, so that it looks no different lit this way
+            Minecraft.getInstance().getTextureManager().getTexture(picture).setFilter(false, false);
+            Minecraft.getInstance().getTextureManager().getTexture(normals).setFilter(false, false);
+            RenderSystem.setShaderTexture(0, picture);
+            RenderSystem.setShaderTexture(IMPOSTOR_NORMAL_SAMPLER, normals);
+        }, () ->
+        {
+            // Nothing to put back: the next texture state sets its own
+        });
+        RenderType.CompositeState state = RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(ImpostorShaders::lit)).setTextureState(textures)
+            .setTransparencyState(EMISSIVE_ALPHA_TRANSPARENCY).setCullState(new RenderStateShard.CullStateShard(false)).setLightmapState(new RenderStateShard.LightmapStateShard(true))
+            .setOverlayState(new RenderStateShard.OverlayStateShard(true)).createCompositeState(true);
+        return RenderType.create("impostor_lit", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, state);
+    }
+
+    /** Writes which way a model's surface faces in place of its colour, cut out by its skin, while an impostor of it is captured. */
+    public static RenderType impostorNormals(ResourceLocation skin)
+    {
+        return IMPOSTOR_NORMALS.apply(skin);
+    }
+
+    private static RenderType createImpostorNormals(ResourceLocation skin)
+    {
+        RenderType.CompositeState state = RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(ImpostorShaders::normals))
+            .setTextureState(new RenderStateShard.TextureStateShard(skin, false, false)).setCullState(new RenderStateShard.CullStateShard(false)).createCompositeState(false);
+        return RenderType.create("impostor_normals", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, false, state);
     }
 
     private static RenderType createEntityTranslucentUnsorted(ResourceLocation texture, boolean cull)

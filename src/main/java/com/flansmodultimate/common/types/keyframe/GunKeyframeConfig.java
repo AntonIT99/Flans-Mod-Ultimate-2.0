@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -105,10 +106,10 @@ public class GunKeyframeConfig
         try
         {
             Map<String, Map<String, KeyframeAnimation>> filesRead = new HashMap<>();
-            Path folder = contentPack.getAssetsPath(fs).resolve(ANIMATIONS_FOLDER);
+            List<Path> folders = contentPack.getAssetsPaths(fs).stream().map(assets -> assets.resolve(ANIMATIONS_FOLDER)).toList();
             for (Map.Entry<String, String> entry : animationFiles.entrySet())
             {
-                Map<String, KeyframeAnimation> fileAnimations = filesRead.computeIfAbsent(entry.getValue(), name -> readFile(folder, name, file));
+                Map<String, KeyframeAnimation> fileAnimations = filesRead.computeIfAbsent(entry.getValue(), name -> readFile(folders, name, file));
                 KeyframeAnimation animation = fileAnimations.get(entry.getKey());
                 if (animation != null)
                     animations.put(entry.getKey(), animation);
@@ -133,9 +134,10 @@ public class GunKeyframeConfig
         return getAnimation(name) != null;
     }
 
-    private static Map<String, KeyframeAnimation> readFile(Path folder, String name, TypeFile file)
+    /** The first asset tree holding the file supplies it. */
+    private static Map<String, KeyframeAnimation> readFile(List<Path> folders, String name, TypeFile file)
     {
-        Optional<Path> path = resolve(folder, name + ".json");
+        Optional<Path> path = folders.stream().map(folder -> resolve(folder, name + ".json")).flatMap(Optional::stream).findFirst();
         if (path.isEmpty())
         {
             logError("Animation file " + ANIMATIONS_FOLDER + "/" + name + ".json not found", file);

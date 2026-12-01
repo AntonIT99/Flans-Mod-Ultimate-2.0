@@ -12,6 +12,7 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.PlayerBulletHit;
 import com.flansmodultimate.common.types.GunType;
+import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import com.flansmodultimate.util.JomlUtils;
 import org.joml.Matrix4f;
@@ -46,6 +47,8 @@ public class PlayerSnapshot
     public static final int NUM_PLAYER_SNAPSHOTS = 20;
 
     private static final float PIXEL = 1F / 16F;
+    /** Depth of the face slab in model pixels: the Labjac Edition's 0.1 block face against its 0.55 block deep lower head */
+    private static final float SPLIT_FACE_DEPTH = 1.5F;
     /** A player as {@code PlayerRenderer} draws it, standing and crouching */
     private static final HumanoidBody PLAYER = HumanoidBody.standard(HumanoidBody.PLAYER_SCALE, 0F);
     private static final HumanoidBody CROUCHING_PLAYER = HumanoidBody.standard(HumanoidBody.PLAYER_SCALE, -0.125F);
@@ -208,8 +211,15 @@ public class PlayerSnapshot
 
         Matrix4f root = rootTransform(p, partialTick, bodyYaw, shape, swimAmount);
 
-        addBox(partTransform(root, head, shape.head()), -4F, -8F, -4F, 8F, 8F, 8F, EnumHitboxType.HEAD);
-        addBox(partTransform(root, body, shape.body()), -4F, 0F, -2F, 8F, 12F, 4F, EnumHitboxType.BODY);
+        Matrix4f headTransform = partTransform(root, head, shape.head());
+        Matrix4f bodyTransform = partTransform(root, body, shape.body());
+        if (ModCommonConfig.splitHeadAndTorsoHitboxes())
+            addSplitHeadAndTorso(headTransform, bodyTransform);
+        else
+        {
+            addBox(headTransform, -4F, -8F, -4F, 8F, 8F, 8F, EnumHitboxType.HEAD);
+            addBox(bodyTransform, -4F, 0F, -2F, 8F, 12F, 4F, EnumHitboxType.BODY);
+        }
         Matrix4f rightArmTransform = partTransform(root, rightArm, shape.rightArm());
         Matrix4f leftArmTransform = partTransform(root, leftArm, shape.leftArm());
         addBox(rightArmTransform, -3F, -2F, -2F, 4F, 12F, 4F, EnumHitboxType.RIGHTARM);
@@ -617,6 +627,21 @@ public class PlayerSnapshot
             .scale(shape.scaleX(), shape.scaleY(), shape.scaleZ());
     }
 
+    /**
+     * The Labjac Edition's head and torso boxes, scaled from its fixed player sizes onto the model cubes. The model faces -z.
+     * The head splits at half height, which is eye level: the cranium above, and below it a thin face slab in front of
+     * the nape, which takes most of the depth so side shots below the eyes mostly strike the neck. The torso splits into
+     * equal front and rear halves.
+     */
+    private void addSplitHeadAndTorso(Matrix4f headTransform, Matrix4f bodyTransform)
+    {
+        addBox(headTransform, -4F, -8F, -4F, 8F, 4F, 8F, EnumHitboxType.HEAD);
+        addBox(headTransform, -4F, -4F, -4F, 8F, 4F, SPLIT_FACE_DEPTH, EnumHitboxType.FACE);
+        addBox(headTransform, -4F, -4F, -4F + SPLIT_FACE_DEPTH, 8F, 4F, 8F - SPLIT_FACE_DEPTH, EnumHitboxType.NAPE);
+        addBox(bodyTransform, -4F, 0F, -2F, 8F, 12F, 2F, EnumHitboxType.BODY);
+        addBox(bodyTransform, -4F, 0F, 0F, 8F, 12F, 2F, EnumHitboxType.BACK);
+    }
+
     /** Adds a box given in model pixels */
     private void addBox(Matrix4f transform, float minX, float minY, float minZ, float sizeX, float sizeY, float sizeZ, EnumHitboxType type)
     {
@@ -676,12 +701,32 @@ public class PlayerSnapshot
         {
             PlayerBulletHit hit = hitbox.raytrace(localOrigin, motion);
             if (hit != null && hit.getIntersectTime() >= lowerBound && hit.getIntersectTime() <= upperBound)
-            {
-                hits.add(hit);
-            }
+                addHit(hits, hit);
         }
 
         return hits;
+    }
+
+    /**
+     * A split head or torso is still one part: a round passing through it strikes only the box it enters first, so it is not
+     * hurt twice. The two legs and arms remain separate parts.
+     */
+    private static void addHit(List<BulletHit> hits, PlayerBulletHit hit)
+    {
+        EnumHitboxType part = hit.getHitbox().type.part();
+        if (part == EnumHitboxType.HEAD || part == EnumHitboxType.BODY)
+        {
+            for (int i = 0; i < hits.size(); i++)
+            {
+                if (hits.get(i) instanceof PlayerBulletHit other && other.getHitbox().type.part() == part)
+                {
+                    if (hit.getIntersectTime() < other.getIntersectTime())
+                        hits.set(i, hit);
+                    return;
+                }
+            }
+        }
+        hits.add(hit);
     }
 
     /** Vanilla arm poses plus this mod's gun aiming poses (AIM also covers drawing a bow) */

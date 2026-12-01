@@ -48,7 +48,8 @@ public final class NpcSeatInteraction
         double distance = Double.POSITIVE_INFINITY;
         for (WeaponMount mount : state.crewSeats(vehicle))
         {
-            Optional<Vec3> offset = state.seatOffset(vehicle, mount);
+            // The hold's seats are out of reach: players never take them.
+            Optional<Vec3> offset = CrewPost.of(vehicle, mount) == CrewPost.HOLD ? Optional.empty() : state.seatOffset(vehicle, mount);
             if (offset.isEmpty())
                 continue;
             Vec3 seat = vehicle.position().add(offset.get());

@@ -34,6 +34,10 @@ public class BulletType extends ShootableType
     protected final Map<String, Integer> ammoModelTypeByGun = new HashMap<>();
     public static final float DEFAULT_BULLET_SPEED = 3F;
     public static final float DEFAULT_PENETRATING_POWER = 0.7F;
+    private static final int LEGACY_UNUSED_DYNAMIC_DELAY = 8999;
+    /** Labjac default body-armour penetration, above every authored zone rating */
+    public static final float DEFAULT_BODY_ARMOR_PENETRATION = 500F;
+    public static final float DEFAULT_PENETRATION_VELOCITY_EXPONENT = 1.43F;
 
     /** {@code mass} in grams, {@code explosiveMass} in kg TNT equivalent, {@code bulletSpeed} in blocks per tick. */
     public record RoundStats(float mass, float explosiveMass, float bulletSpeed, float penetrationAt100m)
@@ -162,6 +166,17 @@ public class BulletType extends ShootableType
     protected boolean proportionalNavigation;
     @Getter
     protected float proNavGain = 3.5F;
+    /** Maximum proportional-navigation turn per tick in degrees; negative keeps the LockOnForce turn budget. */
+    @Getter
+    protected float proNavMaxTurnRate = -1F;
+    /** Range in blocks inside which the gain blends to {@link #proNavTerminalGain}; 0 disables the terminal phase. */
+    @Getter
+    protected float proNavTerminalRange;
+    @Getter
+    protected float proNavTerminalGain = 4.5F;
+    /** Draws a guidance wire from the launch point to the projectile (Labjac HasLine). Visual only. */
+    @Getter
+    protected boolean hasLine;
     @Getter
     protected String trailTexture = StringUtils.EMPTY;
     @Getter
@@ -182,6 +197,18 @@ public class BulletType extends ShootableType
 
     @Getter
     protected float dragInAir = AIR_DEFAULT_DRAG;
+    /** Whether the definition sets {@code DragInAir} itself, which keeps the constant-retention drag it describes. */
+    @Getter
+    protected boolean explicitDragInAir;
+    /** {@code QuadraticDrag}: unset follows the projectile's mass, true forces speed-dependent drag, false turns it off. */
+    @Nullable
+    protected Boolean quadraticDrag;
+    /** Scales the speed-dependent drag coefficient, for shapes far from a typical round: above 1 for blunt shells, below for long rods. */
+    @Getter
+    protected float quadraticDragMultiplier = 1F;
+    /** How steeply armour penetration follows impact speed: 1.43 after de Marre, about 1 for long rods, 0 for blast-only ratings. */
+    @Getter
+    protected float penetrationVelocityExponent = DEFAULT_PENETRATION_VELOCITY_EXPONENT;
     @Getter
     protected float dragInWater = WATER_DEFAULT_DRAG;
     @Getter
@@ -212,6 +239,33 @@ public class BulletType extends ShootableType
     protected float trackPhaseTurn = 0.1F;
     @Getter
     protected boolean torpedo;
+    /**
+     * Labjac acoustic homing torpedo: it runs as a torpedo that keeps its depth and, on its first tick in water, listens once
+     * for a driveable it may lock on to. Implies {@link #torpedo}.
+     */
+    @Getter
+    protected boolean modernTorpedo;
+    /** Blocks within which a modern torpedo hears even a silent driveable. */
+    @Getter
+    protected float aswMinRange = 5F;
+    /** Blocks a modern torpedo's hearing reaches beyond {@link #aswMinRange} against a driveable at full throttle. */
+    @Getter
+    protected float seekerRange = 250F;
+    /** Labjac anti-radiation seeker: it locks on to a driveable whose radar is emitting and follows it past its seeker cone. */
+    @Getter
+    protected boolean antiRadiation;
+    /** Labjac {@code earlyInfrared}: an early heat seeker that locks on only to a target flying away from it. */
+    @Getter
+    protected boolean earlyInfrared;
+    /** Labjac {@code BypassPassiveAPS} (or {@code PassiveAPSECCM}): soft-kill protection systems cannot throw the missile off. */
+    @Getter
+    protected boolean bypassPassiveAPS;
+    /** Labjac {@code TVguided}: a player firing it from a driveable seat watches its flight from the round itself. */
+    @Getter
+    protected boolean tvGuided;
+    /** Labjac {@code scoutBullet}: the player who fired it is told where it came down and how far that is from them. */
+    @Getter
+    protected boolean scoutBullet;
     @Getter
     protected boolean depthCharge;
     @Getter
@@ -224,6 +278,46 @@ public class BulletType extends ShootableType
     protected int depthChargeSeaLevel = Integer.MIN_VALUE;
     @Getter
     protected boolean laserGuidance;
+
+    // Missile flight presentation and terrain following
+    /** Guided missiles roll about their flight axis while rendering. */
+    @Getter
+    protected boolean missileTwirl = true;
+    /** Roll rate in degrees per tick. */
+    @Getter
+    protected float missileTwirlSpeed = 28F;
+    /** Amplitude in degrees of the irregular roll added on top of the steady rate. */
+    @Getter
+    protected float missileTwirlWobble = 4F;
+    /** Height in blocks above natural ground within which a level guided missile skims instead of striking the surface; 0 disables. */
+    @Getter
+    protected float missileGroundSkimTolerance = 0.12F;
+
+    // Long-range soft-target performance
+    /** Flight time in ticks after which {@link #dynamicDamage} replaces the round's damage against living targets; negative disables. */
+    @Getter
+    protected int dynamicBulletDelay = -1;
+    /** Damage against living targets once the round has flown longer than {@link #dynamicBulletDelay}. */
+    @Getter
+    protected float dynamicDamage = 1F;
+
+    // Per-zone body armour
+    /** Penetration tested against the zone ratings of worn armour, such as {@code bodyArmor}. */
+    @Getter
+    protected float bodyArmorPenetration = DEFAULT_BODY_ARMOR_PENETRATION;
+    /** Body-armour penetration once the round has flown longer than {@link #dynamicBulletDelay}; defaults to {@link #bodyArmorPenetration}. */
+    @Getter
+    protected float dynamicBodyArmorPenetration = DEFAULT_BODY_ARMOR_PENETRATION;
+    /** Share of damage kept by a round that does not penetrate a zone's armour. */
+    @Getter
+    protected float nonPenPenalty;
+    /** Share of damage kept by a round that only barely penetrates a zone's armour. */
+    @Getter
+    protected float barelyPenPenalty = 0.01F;
+
+    /** Keeps the chunks ahead of the projectile loaded while it flies, within the server's projectile ticket limits. */
+    @Getter
+    protected boolean projectileChunkLoading;
 
     // Submunitions
     @Getter
@@ -304,6 +398,76 @@ public class BulletType extends ShootableType
         if (!Float.isFinite(proNavGain))
             proNavGain = 3.5F;
         proNavGain = Math.max(0F, Math.min(10F, proNavGain));
+        float maxTurnRate = readValue("ProNavMaxTurnRate", proNavMaxTurnRate, file);
+        if (Float.isFinite(maxTurnRate) && maxTurnRate >= 0F)
+            proNavMaxTurnRate = Math.min(90F, maxTurnRate);
+        float terminalRange = readValue("ProNavTerminalRange", proNavTerminalRange, file);
+        if (Float.isFinite(terminalRange))
+            proNavTerminalRange = Math.max(0F, terminalRange);
+        float terminalGain = readValue("ProNavTerminalGain", proNavTerminalGain, file);
+        if (Float.isFinite(terminalGain))
+            proNavTerminalGain = Math.max(0F, Math.min(10F, terminalGain));
+    }
+
+    private void readMissileFlightProfile(TypeFile file)
+    {
+        missileTwirl = readValue("ATGMTwirl", missileTwirl, file);
+        missileTwirl = readValue("MissileTwirl", missileTwirl, file);
+        missileTwirlSpeed = finiteOr(readValue("MissileTwirlSpeed", readValue("ATGMTwirlSpeed", missileTwirlSpeed, file), file), 28F);
+        missileTwirlWobble = finiteOr(readValue("MissileTwirlWobble", readValue("ATGMTwirlWobble", missileTwirlWobble, file), file), 4F);
+        float skim = readValue("MissileGroundSkimTolerance", readValue("ATGMGroundSkimTolerance", missileGroundSkimTolerance, file), file);
+        missileGroundSkimTolerance = Mth.clamp(finiteOr(skim, 0.12F), 0F, 4F);
+    }
+
+    private void readLongRangePerformance(TypeFile file)
+    {
+        dynamicBulletDelay = readValue("DynamicBulletDelay", dynamicBulletDelay, file);
+        // The reference fork marks unused long-range data with a delay of 9000 ticks or more.
+        if (dynamicBulletDelay >= LEGACY_UNUSED_DYNAMIC_DELAY)
+            dynamicBulletDelay = -1;
+        dynamicDamage = Math.max(0F, finiteOr(readValue("DynamicDamage", dynamicDamage, file), 1F));
+    }
+
+    private void readZoneArmorPenetration(TypeFile file)
+    {
+        // The reference fork reads all four keys into one value.
+        float penetration = bodyArmorPenetration;
+        for (String key : new String[] {"armPen", "headPen", "bodyPen", "bodyArmorPen"})
+            penetration = readValue(key, penetration, file);
+        bodyArmorPenetration = Math.max(0F, finiteOr(penetration, DEFAULT_BODY_ARMOR_PENETRATION));
+        // Unlike the fork's fixed 250, an unauthored long-range value keeps the round's own penetration.
+        dynamicBodyArmorPenetration = Math.max(0F, finiteOr(readValue("dynamicBodyArmorPen", bodyArmorPenetration, file), bodyArmorPenetration));
+        nonPenPenalty = Math.max(0F, finiteOr(readValue("nonPenPenalty", nonPenPenalty, file), 0F));
+        barelyPenPenalty = Math.max(0F, finiteOr(readValue("barelyPenPenalty", barelyPenPenalty, file), 0.01F));
+    }
+
+    /** @return the round's body-armour penetration after the given flight time */
+    public float getBodyArmorPenetration(float flightTicks)
+    {
+        return hasLongRangeDamage() && flightTicks > dynamicBulletDelay ? dynamicBodyArmorPenetration : bodyArmorPenetration;
+    }
+
+    private static float finiteOr(float value, float fallback)
+    {
+        return Float.isFinite(value) ? value : fallback;
+    }
+
+    private static float nonNegative(float value, float fallback)
+    {
+        return Math.max(0F, finiteOr(value, fallback));
+    }
+
+    /** The {@code QuadraticDrag} setting, or null when the definition leaves it to the projectile's mass. */
+    @Nullable
+    public Boolean getQuadraticDragSetting()
+    {
+        return quadraticDrag;
+    }
+
+    /** Whether the round switches to its long-range damage after {@link #dynamicBulletDelay} ticks of flight. */
+    public boolean hasLongRangeDamage()
+    {
+        return dynamicBulletDelay >= 0;
     }
 
     private void readAmmoModelTypes(TypeFile file)
@@ -379,6 +543,13 @@ public class BulletType extends ShootableType
         penetrationDecayEffectOnDamage = readValue("PenetrationDecayDamageEffect", penetrationDecayEffectOnDamage, file);
 
         dragInAir = readValue("DragInAir", dragInAir, file);
+        explicitDragInAir = file.hasConfigLine("DragInAir");
+        if (file.hasConfigLine("QuadraticDrag"))
+            quadraticDrag = readValue("QuadraticDrag", false, file);
+        float multiplier = readValue("QuadraticDragMultiplier", quadraticDragMultiplier, file);
+        quadraticDragMultiplier = Float.isFinite(multiplier) ? Mth.clamp(multiplier, 0F, 20F) : 1F;
+        float exponent = readValue("PenetrationVelocityExponent", penetrationVelocityExponent, file);
+        penetrationVelocityExponent = Float.isFinite(exponent) ? Mth.clamp(exponent, 0F, 3F) : DEFAULT_PENETRATION_VELOCITY_EXPONENT;
         dragInWater = readValue("DragInWater", dragInWater, file);
 
         bulletSpread = readValue("Accuracy", bulletSpread, file);
@@ -395,6 +566,18 @@ public class BulletType extends ShootableType
         trackPhaseTurn = readValue("GuidedPhaseTurnSpeed", trackPhaseTurn, file);
         boostPhaseParticle = readValue("BoostParticle", boostPhaseParticle, file);
         torpedo = readValue("Torpedo", torpedo, file);
+        modernTorpedo = readValue("modernTorpedo", modernTorpedo, file);
+        // The fork runs a modern torpedo through the torpedo motion whether or not Torpedo is set as well.
+        torpedo |= modernTorpedo;
+        aswMinRange = nonNegative(readValue("ASWminRange", aswMinRange, file), 5F);
+        seekerRange = nonNegative(readValue("seekerRange", seekerRange, file), 250F);
+        antiRadiation = readValue("antiRadiation", antiRadiation, file);
+        earlyInfrared = readValue("earlyInfrared", earlyInfrared, file);
+        bypassPassiveAPS = readValue("BypassPassiveAPS", bypassPassiveAPS, file);
+        bypassPassiveAPS = readValue("PassiveAPSECCM", bypassPassiveAPS, file);
+        tvGuided = readValue("TVguided", tvGuided, file);
+        scoutBullet = readValue("scoutBullet", scoutBullet, file);
+        hasLine = readValue("HasLine", hasLine, file);
         depthCharge = readValue("depthCharge", depthCharge, file);
         activationDepth = readValue("activationDepth", activationDepth, file);
         activationDepth = Float.isFinite(activationDepth) ? Mth.clamp(activationDepth, 0F, 4096F) : 20F;
@@ -449,6 +632,10 @@ public class BulletType extends ShootableType
 
         manualGuidance = readValue("ManualGuidance", manualGuidance, file);
         laserGuidance = readValue("LaserGuidance", laserGuidance, file);
+        readMissileFlightProfile(file);
+        readLongRangePerformance(file);
+        readZoneArmorPenetration(file);
+        projectileChunkLoading = readValue("ProjectileChunkLoading", projectileChunkLoading, file);
         maxRange = readValue("MaxRange", maxRange, file);
 
         fancyDescription = readValue("FancyDescription", fancyDescription, file);

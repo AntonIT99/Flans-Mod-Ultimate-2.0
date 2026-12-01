@@ -16,15 +16,16 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Entry point of the optional Distant Horizons integration on the client. Distant Horizons is only touched
- * through {@link IDistantTerrain}, whose implementation is loaded once the mod is known to be present, so
- * everything here runs unchanged without it. Render thread.
+ * Entry point of what the client shows beyond the entity render distance, and of the optional Distant Horizons
+ * integration that carries it onto the far terrain. Distant Horizons is only touched through
+ * {@link IDistantTerrain}, whose implementation is loaded once the mod is known to be present, so everything here
+ * runs unchanged without it: distant driveables are then drawn by the mod alone. Render thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DistantHorizonsClient
 {
     public static final String MOD_ID = "distanthorizons";
-    /** The vanilla chunks end about here short of the render distance, where the far terrain takes over. */
+    /** Driveables stay entities to this far short of the render distance, which keeps them on the vanilla terrain on every side. */
     private static final double HANDOFF_MARGIN = 16D;
     private static final double MIN_HANDOFF_DISTANCE = 64D;
 
@@ -49,6 +50,15 @@ public final class DistantHorizonsClient
             FlansLog.log.warn("Could not hook into Distant Horizons; Flan's Mod far-terrain integration stays off", exception);
             terrain = IDistantTerrain.NONE;
         }
+        try
+        {
+            terrain.setImpostorPass(DistantImpostorPass.INSTANCE);
+        }
+        catch (LinkageError | RuntimeException exception)
+        {
+            // The rest of the integration does without impostors
+            FlansLog.log.warn("Could not set up distant driveable impostors; they are drawn as boxes", exception);
+        }
     }
 
     /** Whether Distant Horizons is installed, compatible and enabled in the client settings. */
@@ -69,9 +79,27 @@ public final class DistantHorizonsClient
         return enabled() && ModClientConfig.get().distantHorizonsRangefinder;
     }
 
+    /**
+     * Whether distant driveables are shown. They need no far-terrain renderer; with Distant Horizons installed they
+     * follow its integration switch like the rest of what is drawn with it.
+     */
     public static boolean contactsEnabled()
     {
-        return enabled() && ModClientConfig.get().distantHorizonsContacts;
+        ModClientConfig config = ModClientConfig.get();
+        return config != null && config.distantHorizonsContacts && (terrain == IDistantTerrain.NONE || config.distantHorizonsIntegration);
+    }
+
+    /** How far away aircraft in flight are drawn beyond the vanilla chunks without a far-terrain renderer, in blocks; 0 for none. */
+    public static double aircraftRange()
+    {
+        ModClientConfig config = ModClientConfig.get();
+        return config == null ? 0D : config.distantAircraftRange;
+    }
+
+    /** Whether distant planes and vehicles are drawn as impostors of their models rather than as boxes. */
+    public static boolean impostorsEnabled()
+    {
+        return contactsEnabled() && ModClientConfig.get().distantHorizonsImpostors;
     }
 
     public static boolean explosionsEnabled()
@@ -80,8 +108,9 @@ public final class DistantHorizonsClient
     }
 
     /**
-     * Camera distance in blocks from which shapes are left to the far-terrain renderer. Nearer, vanilla
-     * terrain is drawn over whatever the far-terrain renderer drew, so shapes there are drawn by the mod.
+     * Camera distance in blocks within which driveables are drawn as entities and distant shapes always by the
+     * mod. Beyond it, {@link DistantHandoff} leaves a shape to the far-terrain renderer once it lies past the
+     * vanilla terrain, which would otherwise be drawn over it.
      */
     public static double handoffDistance()
     {
@@ -106,8 +135,9 @@ public final class DistantHorizonsClient
         if (level == null || minecraft.player == null)
             return;
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
-        DistantContactsClient.tick(level, camera, active, contactsEnabled(), handoff);
-        DistantExplosionCues.tick(camera, active, explosionsEnabled(), handoff);
+        DistantHandoff near = DistantHandoff.of(minecraft, level, camera, handoff);
+        DistantContactsClient.tick(level, camera, active, contactsEnabled(), near, aircraftRange());
+        DistantExplosionCues.tick(active, explosionsEnabled(), near);
         DistantRangefinder.poll();
     }
 
@@ -117,9 +147,10 @@ public final class DistantHorizonsClient
         if (minecraft.getConnection() == null || minecraft.player == null)
             return;
 
-        boolean contacts = contactsEnabled();
+        // Without far terrain, the only driveables beyond the tracking range worth asking for are aircraft against the sky
+        boolean contacts = contactsEnabled() && (terrain() != IDistantTerrain.NONE || aircraftRange() > 0D);
         boolean explosions = explosionsEnabled();
-        // Without Distant Horizons there is nothing to ask for, and no reason to send anything
+        // With nothing to ask for there is no reason to send anything
         if (subscribedContacts == null && !contacts && !explosions)
             return;
         if (Boolean.valueOf(contacts).equals(subscribedContacts) && Boolean.valueOf(explosions).equals(subscribedExplosions))
@@ -140,6 +171,7 @@ public final class DistantHorizonsClient
         DistantExplosionCues.reset();
         DistantRangefinder.reset();
         DistantTextureColors.clear();
+        DistantVoxelCache.clear();
         terrain.reset();
     }
 }

@@ -78,7 +78,7 @@ public final class FlanSoldierNames
 
     static Optional<SoldierNamePacket> apply(EntityNPCInterface npc, FlanSoldierSelection selection, int gender)
     {
-        String team = selection.team() == null ? "" : selection.team().getShortName();
+        String team = selection.teamKey();
         String playerClass = selection.playerClass().getShortName();
         SoldierNameAssociations associations = SoldierNameAssociations.current();
         OptionalInt generator = associations.find(team, playerClass);

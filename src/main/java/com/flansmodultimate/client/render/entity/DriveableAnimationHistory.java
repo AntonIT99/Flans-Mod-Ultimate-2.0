@@ -289,6 +289,17 @@ public final class DriveableAnimationHistory
         return ((DriveableInput.isDown(inputMask, DriveableInput.RIGHT) ? 1F : 0F) - (DriveableInput.isDown(inputMask, DriveableInput.LEFT) ? 1F : 0F)) * 20F;
     }
 
+    /** The yaw in degrees the model turns the turret by this frame, as {@link #state} gives it. */
+    public static float turretYaw(DriveableVisual source, float partialTick)
+    {
+        float turretYaw = Mth.rotLerp(partialTick, source.getPrevTurretYaw(), source.getTurretYaw());
+        int wreckAge = source.getWreckAge();
+        // Nothing holds a wrecked turret on its bearing any more.
+        if (wreckAge >= 0)
+            turretYaw += DamageVisualCurves.turretSkew(wreckAge + partialTick) * (source.isWreckMirrored() ? 1F : -1F);
+        return turretYaw;
+    }
+
     /**
      * @param yaw
      *            interpolated hull yaw, which a mecha's legs fall back to
@@ -296,16 +307,13 @@ public final class DriveableAnimationHistory
      */
     public ModelDriveable.RenderState state(DriveableVisual source, float partialTick, float yaw, float pitch, float roll)
     {
-        float turretYaw = Mth.rotLerp(partialTick, source.getPrevTurretYaw(), source.getTurretYaw());
+        float turretYaw = turretYaw(source, partialTick);
         float turretPitch = Mth.rotLerp(partialTick, source.getPrevTurretPitch(), source.getTurretPitch());
         int wreckAge = source.getWreckAge();
         if (wreckAge >= 0)
         {
-            // Nothing holds a wrecked gun up or holds its turret on its bearing any more.
-            float slumped = wreckAge + partialTick;
-            float side = source.isWreckMirrored() ? 1F : -1F;
-            turretYaw += DamageVisualCurves.turretSkew(slumped) * side;
-            turretPitch -= DamageVisualCurves.turretDroop(slumped);
+            // Nothing holds a wrecked gun up any more.
+            turretPitch -= DamageVisualCurves.turretDroop(wreckAge + partialTick);
         }
         float steeringAngle = Mth.lerp(partialTick, previousSteering, steering);
         float wheelAngle = 0F;
@@ -313,6 +321,8 @@ public final class DriveableAnimationHistory
         float rightTrackProgress = 0F;
         if (source instanceof VehicleVisual vehicle)
         {
+            // Aim pitch is positive downwards, so the fire control's elevation raises the gun by lowering it
+            turretPitch -= vehicle.getFireControlElevation(partialTick);
             wheelAngle = Mth.rotLerp(partialTick, vehicle.getPrevWheelAngle(), vehicle.getWheelAngle()) * Mth.DEG_TO_RAD;
             steeringAngle = Mth.rotLerp(partialTick, vehicle.getPrevWheelYaw(), vehicle.getWheelYaw());
             leftTrackProgress = wrappedLerp(partialTick, previousLeftTrack, leftTrack);

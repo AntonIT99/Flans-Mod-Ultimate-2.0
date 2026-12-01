@@ -123,6 +123,18 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         return null;
     }
 
+    /** A ship's aircraft spots and weight limit, or that an aircraft can park on them, and a transport's troop hold. */
+    private void appendCarrierLines(List<Component> tooltip)
+    {
+        if (configType.getTroopCapacity() > 0)
+            tooltip.add(Component.translatable(TooltipKeys.TROOP_CAPACITY, configType.getTroopCapacity()).withStyle(ChatFormatting.DARK_GREEN));
+        int aircraftSpots = configType.countAircraftSpots();
+        if (aircraftSpots > 0)
+            tooltip.add(Component.translatable(TooltipKeys.AIRCRAFT_SPOTS, aircraftSpots, configType.getWeightLimit()).withStyle(ChatFormatting.GOLD));
+        if (configType instanceof PlaneType planeType && planeType.getDockingTraits().dockable())
+            tooltip.add(Component.translatable(planeType.isCarrierLandable() ? TooltipKeys.CARRIER_AIRCRAFT : TooltipKeys.DECK_AIRCRAFT).withStyle(ChatFormatting.GOLD));
+    }
+
     protected abstract D createDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack);
 
     @Override
@@ -163,6 +175,7 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
                 tooltip.add(Component.translatable(TooltipKeys.FUEL, IFlanItem.formatFloat(data.getFuelInTank()), configType.getFuelTankSize()).withStyle(ChatFormatting.DARK_BLUE));
             if (data.getEngine() != null)
                 tooltip.add(Component.translatable(TooltipKeys.ENGINE, ModUtils.getDisplayName(data.getEngine())).withStyle(ChatFormatting.DARK_BLUE));
+            appendCarrierLines(tooltip);
 
             float totalHealth = 0F;
             float totalMaxHealth = 0F;
