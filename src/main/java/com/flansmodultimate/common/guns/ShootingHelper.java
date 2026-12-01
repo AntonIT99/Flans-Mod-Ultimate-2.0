@@ -17,6 +17,7 @@ import com.flansmodultimate.common.guns.penetration.PenetrableBlock;
 import com.flansmodultimate.common.guns.penetration.PenetrationLoss;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.raytracing.LagCompensation;
+import com.flansmodultimate.common.raytracing.MovingBlockImpulse;
 import com.flansmodultimate.common.raytracing.Raytracer;
 import com.flansmodultimate.common.raytracing.hits.*;
 import com.flansmodultimate.common.types.*;
@@ -164,6 +165,8 @@ public final class ShootingHelper
             else
                 level.addFreshEntity(ShootableFactory.createBullet(level, firedShot, shootingOrigin, shootingDirection));
         }
+        if (!level.isClientSide)
+            firedShot.getCausingEntity().ifPresent(shooter -> MovingBlockImpulse.recoil(shooter, shootingOrigin, firedShot, shootingDirection, numBullets));
     }
 
     public record HitData(float penetratingPower, float lastHitPenAmount, boolean lastHitHeadshot, Set<DriveablePart> resolvedDriveableParts)
@@ -499,9 +502,12 @@ public final class ShootingHelper
         spawnBlockHitParticles(level, hitResult, hitVec, shootingMotion, shot.getBulletType(), bullet);
 
         boolean penetrationEnabled = ModCommonConfig.get().enableBlockPenetration();
+        float hardness = penetrationEnabled ? getBlockPenetrationDecrease(level, state, pos, shot.getBulletType()) : 0F;
+        // A round that goes through leaves only the share of its momentum the block cost it.
+        if (!level.isClientSide)
+            MovingBlockImpulse.impact(level, pos, hitVec, shot, shootingMotion, penetrationEnabled && hardness < penetratingPower ? hardness / penetratingPower : 1D);
         if (penetrationEnabled)
         {
-            float hardness = getBlockPenetrationDecrease(level, state, pos, shot.getBulletType());
             penetratingPower -= hardness;
             if (penetratingPower < 0F)
                 return penetratingPower;

@@ -7,7 +7,9 @@ import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.compat.sable.SableEmplacementFrame;
 import com.flansmodultimate.common.explosions.ExplosionCrater;
 import com.flansmodultimate.compat.sable.SableBlast;
+import com.flansmodultimate.common.raytracing.MovingBlockImpulse;
 import com.flansmodultimate.common.raytracing.Raytracer;
+import com.flansmodultimate.compat.sable.SableGunfire;
 import com.flansmodultimate.compat.sable.SableShotClipper;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -34,6 +36,8 @@ public final class SableSetup
                 VehicleDeckContact.setStrikeReaction(SableVehicleContact::strike);
                 Raytracer.setMovingBlockClipper(SableShotClipper::nearest);
                 ExplosionCrater.setStructureLookup(SableBlast::near);
+                MovingBlockImpulse.setImpact(SableGunfire::impact);
+                MovingBlockImpulse.setRecoil(SableGunfire::recoil);
                 EmplacementFrame.Lookup.setReleaseVelocity(SableEmplacementFrame::releaseVelocity);
                 EmplacementFrame.Lookup.setResolver(SableEmplacementFrame::at);
             });
