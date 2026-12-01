@@ -3,8 +3,8 @@
     {
       "type": "filter",
       "pattern": {
-        "namespace": "flansmod",
-        "path": "item/.*"
+        "namespace": "^flansmod$",
+        "path": "^item/"
       }
     },
     {
