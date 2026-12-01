@@ -79,6 +79,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.*;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 
 /**
@@ -6071,6 +6072,34 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (!level().isClientSide)
             VehicleDeckContact.load(this, tieDown.support());
         return true;
+    }
+
+    /** The deck block a secured driveable is tied to, in its deck's grid. */
+    @Nullable
+    public BlockPos tieDownSupport()
+    {
+        return tieDown == null ? null : tieDown.support();
+    }
+
+    /** Where a secured driveable stands, in its deck's grid. */
+    @Nullable
+    public Vec3 tieDownPosition()
+    {
+        return tieDown == null ? null : tieDown.position();
+    }
+
+    /**
+     * Follows a tie-down whose blocks were moved to another grid, where {@code turn} maps the old grid's
+     * directions. Blocks that left for the open world release the driveable where it stands.
+     */
+    public void moveTieDown(@Nullable UUID deck, BlockPos support, Vec3 position, UnaryOperator<Vec3> turn)
+    {
+        if (tieDown == null)
+            return;
+        if (deck == null)
+            clearTieDown();
+        else
+            tieDown = new DeckTieDown(deck, support.immutable(), position, turn.apply(tieDown.front()), turn.apply(tieDown.roof()));
     }
 
     private void clearTieDown()
