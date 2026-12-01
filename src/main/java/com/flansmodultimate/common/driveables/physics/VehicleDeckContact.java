@@ -39,6 +39,16 @@ public final class VehicleDeckContact
     @Setter
     private static Touchdown touchdown = (vehicle, support, velocity) -> {};
 
+    @FunctionalInterface
+    public interface Brace
+    {
+        void push(Driveable vehicle, BlockPos support, Vec3 velocityChange);
+    }
+
+    /** A deck device changed a driveable's velocity by this much, in blocks per tick; the deck takes the reaction. */
+    @Setter
+    private static Brace brace = (vehicle, support, velocityChange) -> {};
+
     /** {@code face} is the struck side of {@code block} in the hull's own grid; {@code closingSpeed} is in blocks per tick along it. */
     public record Strike(BlockPos block, Direction face, Vec3 worldPoint, double fraction, double closingSpeed) {}
 
@@ -72,6 +82,11 @@ public final class VehicleDeckContact
     public static void touchdown(Driveable vehicle, BlockPos support, Vec3 velocity)
     {
         touchdown.land(vehicle, support, velocity);
+    }
+
+    public static void brace(Driveable vehicle, BlockPos support, Vec3 velocityChange)
+    {
+        brace.push(vehicle, support, velocityChange);
     }
 
     public static void react(Driveable vehicle, Strike strike)

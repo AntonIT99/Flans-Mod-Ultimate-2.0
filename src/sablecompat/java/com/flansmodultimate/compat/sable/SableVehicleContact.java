@@ -108,6 +108,19 @@ public final class SableVehicleContact
         body.applyImpulseAtPoint(deck.logicalPose().transformPositionInverse(strike.worldPoint()), impulse);
     }
 
+    /** A deck device changed the vehicle's velocity, in blocks per tick; the deck takes the opposite momentum. */
+    public static void brace(Driveable vehicle, BlockPos support, Vec3 velocityChange)
+    {
+        double massUnitKg = SableTuning.massUnitKg();
+        var deck = massUnitKg <= 0D ? null : hull(vehicle, support);
+        RigidBodyHandle body = deck == null ? null : RigidBodyHandle.of(deck);
+        if (body == null || !body.isValid())
+            return;
+        var pose = deck.logicalPose();
+        Vec3 impulse = velocityChange.scale(-vehicle.getImpulseMassKg() / massUnitKg * TICKS_PER_SECOND);
+        body.applyImpulseAtPoint(pose.transformPositionInverse(vehicle.position()), pose.transformNormalInverse(impulse));
+    }
+
     /** Hands the deck the downward momentum of a vehicle that has just come to stand on it. */
     public static void touchdown(Driveable vehicle, BlockPos support, Vec3 velocity)
     {

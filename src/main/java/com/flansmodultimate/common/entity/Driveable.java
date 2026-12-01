@@ -153,6 +153,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected static final int FLAG_LANDING_FLAPS = 1 << 10;
     protected static final float PARKED_THROTTLE = 0.05F;
     protected static final int FLAG_TIED_DOWN = 1 << 12;
+    /** A catapult stroke is under way; the predicting client applies it too. */
+    protected static final int FLAG_CATAPULT = 1 << 13;
     private static final String NBT_TIE_DOWN = "deck_tie_down";
     @Nullable
     private DeckTieDown tieDown;
@@ -6048,11 +6050,41 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             player.displayClientMessage(Component.translatable(message + "stop"), true);
             return true;
         }
+        secure(frame);
+        player.displayClientMessage(Component.translatable(message + "secured"), true);
+        return true;
+    }
+
+    private void secure(EmplacementFrame frame)
+    {
+        boolean aircraft = this instanceof Plane;
         DriveableAttitude attitude = aircraft ? attitudeAt(getYaw(), getPitch(), getRoll()) : DriveableAttitude.of(getEntityFacingYaw(), getPitch(), getRoll());
         tieDown = DeckTieDown.capture(frame, wheelSupport, position(), attitude);
         setFlag(FLAG_TIED_DOWN, true);
-        player.displayClientMessage(Component.translatable(message + "secured"), true);
+    }
+
+    /** Secures the driveable where it stands if its wheels are on a moving deck. Server side. */
+    protected boolean secureToDeck()
+    {
+        if (tieDown != null || wheelSupport == null)
+            return false;
+        EmplacementFrame frame = EmplacementFrame.at(level(), wheelSupport);
+        if (frame.deckId() == null)
+            return false;
+        secure(frame);
         return true;
+    }
+
+    /** Whether the wheels stand on a moving deck. */
+    protected boolean onMovingDeck()
+    {
+        return wheelSupport != null && EmplacementFrame.at(level(), wheelSupport).deckId() != null;
+    }
+
+    protected void releaseTieDown()
+    {
+        if (tieDown != null)
+            clearTieDown();
     }
 
     protected boolean followTieDown()

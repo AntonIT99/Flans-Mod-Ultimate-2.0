@@ -43,6 +43,7 @@ public final class SableSetup
                 VehicleDeckContact.setLoad(SableVehicleContact::load);
                 VehicleDeckContact.setStrikeReaction(SableVehicleContact::strike);
                 VehicleDeckContact.setTouchdown(SableVehicleContact::touchdown);
+                VehicleDeckContact.setBrace(SableVehicleContact::brace);
                 Raytracer.setMovingBlockClipper(SableShotClipper::nearest);
                 ExplosionCrater.setStructureLookup(SableBlast::near);
                 MovingBlockImpulse.setImpact(SableGunfire::impact);

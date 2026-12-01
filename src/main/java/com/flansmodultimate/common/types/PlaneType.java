@@ -165,6 +165,8 @@ public class PlaneType extends DriveableType
      * {@code RealAirBrakeAreaM2}, or from wing area when that is not researched.
      */
     protected boolean hasAirBrake = true;
+    /** Built for carrier decks: arrested on landing and launched by catapult where a moving deck provides them. */
+    protected boolean carrierLandable;
     private static final float KILOWATTS_PER_HORSEPOWER = 0.7457F;
     private static final float KILOWATTS_PER_PS = 0.7355F;
 
@@ -232,6 +234,7 @@ public class PlaneType extends DriveableType
         hasDoor = readValue("HasDoor", hasDoor, file);
         hasAirBrake = readValue("HasAirBrake", mode != EnumPlaneMode.HELI, file);
         hasAirBrake = readValue("AirBrake", hasAirBrake, file);
+        carrierLandable = readValue("CarrierLandable", carrierLandable, file);
         hasAfterBurner = readValue("HasAfterBurner", hasAfterBurner, file);
         afterBurnName = readValue("AfterBurnName", afterBurnName, file);
         afterBurnFuelPenalty = Math.max(0F, readValue("AfterBurnFuelPenalty", afterBurnFuelPenalty, file));
