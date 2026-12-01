@@ -6068,6 +6068,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         setOrientation(LegacyDriveableCoordinates.driveableYawFromRenderedForward(pose.heading(), aircraft), aircraft ? -pose.pitch() : pose.pitch(), aircraft ? -pose.roll() : pose.roll());
         setDeltaMovement(Vec3.ZERO);
         setThrottle(0F);
+        if (!level().isClientSide)
+            VehicleDeckContact.load(this, tieDown.support());
         return true;
     }
 
@@ -7460,7 +7462,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         }
         wheelSupport = support;
         if (support != null)
+        {
             VehicleDeckContact.apply(this, support);
+            if (!level().isClientSide)
+                VehicleDeckContact.load(this, support);
+        }
         groundedWheelCount = sampler.grounded();
         if (groundedWheelCount == 0)
             return velocity;
@@ -7816,6 +7822,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             return 1D;
         if (!level().isClientSide)
         {
+            VehicleDeckContact.react(this, nearest);
             BlockPos pos = nearest.block();
             float fraction = DriveableImpactDamage.blockStrikeHealthFraction(level().getBlockState(pos).getDestroySpeed(level(), pos), nearest.closingSpeed());
             if (fraction > 0F)

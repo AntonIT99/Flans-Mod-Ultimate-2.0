@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 import net.minecraft.world.phys.Vec3;
 
@@ -20,7 +21,16 @@ public final class VehicleDeckContact
     @Setter
     private static BiFunction<Driveable, BlockPos, Vec3> releaseMotion = (driveable, support) -> Vec3.ZERO;
 
-    public record Strike(BlockPos block, Vec3 worldPoint, double fraction, double closingSpeed) {}
+    /** Weight of a driveable resting on the deck block, once per server tick. */
+    @Setter
+    private static BiConsumer<Driveable, BlockPos> load = (vehicle, support) -> {};
+
+    /** Momentum a driveable gives up to the hull it ran into. */
+    @Setter
+    private static BiConsumer<Driveable, Strike> strikeReaction = (vehicle, strike) -> {};
+
+    /** {@code face} is the struck side of {@code block} in the hull's own grid; {@code closingSpeed} is in blocks per tick along it. */
+    public record Strike(BlockPos block, Direction face, Vec3 worldPoint, double fraction, double closingSpeed) {}
 
     @FunctionalInterface
     public interface HullClipper
@@ -42,5 +52,15 @@ public final class VehicleDeckContact
     public static void apply(Driveable vehicle, BlockPos support)
     {
         resolver.accept(vehicle, support);
+    }
+
+    public static void load(Driveable vehicle, BlockPos support)
+    {
+        load.accept(vehicle, support);
+    }
+
+    public static void react(Driveable vehicle, Strike strike)
+    {
+        strikeReaction.accept(vehicle, strike);
     }
 }

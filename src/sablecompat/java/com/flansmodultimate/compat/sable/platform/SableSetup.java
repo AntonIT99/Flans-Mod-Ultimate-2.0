@@ -30,6 +30,8 @@ public final class SableSetup
                 VehicleDeckContact.setReleaseMotion(SableVehicleContact::release);
                 VehicleDeckContact.setHullClipper(SableVehicleContact::clip);
                 VehicleDeckContact.setResolver(SableVehicleContact::apply);
+                VehicleDeckContact.setLoad(SableVehicleContact::load);
+                VehicleDeckContact.setStrikeReaction(SableVehicleContact::strike);
                 Raytracer.setMovingBlockClipper(SableShotClipper::nearest);
                 ExplosionCrater.setStructureLookup(SableBlast::near);
                 EmplacementFrame.Lookup.setReleaseVelocity(SableEmplacementFrame::releaseVelocity);
