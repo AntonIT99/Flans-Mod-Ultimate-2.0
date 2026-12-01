@@ -256,11 +256,11 @@ public class FlanExplosion extends Explosion
         if (spawnParticles && stats.explosionRadius >= 2.0F && !fieryVisuals)
             sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, center.x, center.y, center.z, 1, 0, 0, 0, 0.0);
 
+        // While the blocks still count towards the structure they are torn from.
+        if (crater != null)
+            crater.pushStructures(getToBlow());
         if (interactsWithBlocks())
         {
-            // While the blocks still count towards the structure they are torn from.
-            if (crater != null)
-                crater.pushStructures(getToBlow());
             for (BlockPos pos : getToBlow())
                 blowUpBlock(pos);
             for (BlockPos pos : getToBlow())
@@ -309,7 +309,7 @@ public class FlanExplosion extends Explosion
         ExplosionCrater traced = crater;
         if (traced == null || affectedBlockPositions.stream().noneMatch(traced::inStructure))
             return affectedBlockPositions;
-        return affectedBlockPositions.stream().filter(pos -> !traced.inStructure(pos)).toList();
+        return affectedBlockPositions.stream().map(traced::burstPosition).toList();
     }
 
     @Override
@@ -369,8 +369,13 @@ public class FlanExplosion extends Explosion
         affectedBlockPositions.clear();
         deferredCrater = null;
         crater = null;
-        if (!breaksBlocks || !(level instanceof ServerLevel serverLevel) || stats.explosionRadius <= 0F)
+        if (!(level instanceof ServerLevel serverLevel) || stats.explosionRadius <= 0F)
             return;
+        if (!breaksBlocks)
+        {
+            crater = ExplosionCrater.traceStructures(serverLevel, this, damageCalculator, center, stats.explosionRadius, stats.explosionPower);
+            return;
+        }
 
         crater = ExplosionCrater.trace(serverLevel, this, damageCalculator, center, stats.explosionRadius, stats.explosionPower);
         if (stats.explosionRadius <= MAX_IMMEDIATE_CRATER_RADIUS)
@@ -425,6 +430,31 @@ public class FlanExplosion extends Explosion
 
             applyDamage(e, explosionDamage);
             applyKnockback(e, seen, blastFalloff);
+        }
+        hurtCarriedEntities();
+    }
+
+    /** Emplacements and other entities kept in a moving structure's grid, which a query around the blast in the world does not reach. */
+    private void hurtCarriedEntities()
+    {
+        if (!(level instanceof ServerLevel serverLevel))
+            return;
+        float reach = Math.max(stats.blastRadius(), stats.fragRadius()) + 2F;
+        for (CraterStructure structure : ExplosionCrater.structuresNear(serverLevel, center, reach))
+        {
+            Vec3 origin = structure.frame().localPosition(center);
+            AABB grid = new AABB(origin, origin).inflate(reach + 1D);
+            for (Entity e : ModUtils.queryEntities(level, canDamageSelf ? null : explosive, grid, e -> !EntityPlatform.ignoresExplosion(e, this)))
+            {
+                if (driveableOf(e) != null || PartBodies.of(e) != null)
+                    continue;
+                double distance = e.getEyePosition().distanceTo(origin);
+                double seen = Explosion.getSeenPercent(origin, e);
+                double blastDamage = distance <= stats.blastRadius() ? getBlastDamage(e, seen, getBlastFalloff(distance, stats.blastRadius())) : 0D;
+                // The fragment pattern is laid out in the world.
+                double fragDamage = distance <= stats.fragRadius() ? getFragDamage(e, seen, distance, structure.frame().worldPosition(e.getEyePosition())) : 0D;
+                applyDamage(e, (float) (blastDamage + fragDamage));
+            }
         }
     }
 

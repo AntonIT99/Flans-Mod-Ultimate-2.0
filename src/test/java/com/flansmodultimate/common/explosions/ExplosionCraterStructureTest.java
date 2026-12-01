@@ -17,8 +17,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -40,7 +41,7 @@ class ExplosionCraterStructureTest
         public Vec3 localPosition(Vec3 world) { return world.add(GRID_OFFSET); }
     };
 
-    private final List<BlockPos> pushed = new ArrayList<>();
+    private final Map<BlockPos, Double> pushed = new HashMap<>();
     private Vec3 pushOrigin;
 
     @BeforeAll
@@ -64,12 +65,13 @@ class ExplosionCraterStructureTest
         List<BlockPos> allowed = new ArrayList<>(broken.subList(1, broken.size()));
         allowed.add(new BlockPos(10, 64, 14));
         crater.pushStructures(allowed);
-        assertEquals(broken.subList(1, broken.size()), pushed);
+        assertTrue(broken.subList(1, broken.size()).stream().allMatch(pos -> pushed.get(pos) == 1D));
+        assertTrue(pushed.keySet().stream().allMatch(WALL::isInside));
         assertEquals(0D, pushOrigin.distanceTo(CENTER.add(GRID_OFFSET)), 1e-9);
     }
 
     @Test
-    void toughWallSurvivesAndShieldsTheGroundBehindIt()
+    void toughWallSurvivesShieldsTheGroundBehindItAndIsStillPushed()
     {
         assertFalse(trace(Blocks.OBSIDIAN, false).firstHits().isEmpty());
 
@@ -79,7 +81,8 @@ class ExplosionCraterStructureTest
         assertTrue(broken.isEmpty());
         assertTrue(crater.firstHits().isEmpty());
         crater.pushStructures(List.of());
-        assertNull(pushOrigin);
+        assertFalse(pushed.isEmpty());
+        assertTrue(pushed.entrySet().stream().allMatch(entry -> WALL.isInside(entry.getKey()) && entry.getValue() > 0D && entry.getValue() <= 1D));
     }
 
     private ExplosionCrater trace(Block wall, boolean present)
@@ -97,9 +100,9 @@ class ExplosionCraterStructureTest
         return ExplosionCrater.trace(level, RandomSource.create(7L), mock(Explosion.class), new ExplosionDamageCalculator(), CENTER, 6F, 4F, structures);
     }
 
-    private void push(Vec3 origin, Collection<BlockPos> lost)
+    private void push(Vec3 origin, Map<BlockPos, Double> borne)
     {
         pushOrigin = origin;
-        pushed.addAll(lost);
+        pushed.putAll(borne);
     }
 }

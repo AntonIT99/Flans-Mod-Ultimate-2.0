@@ -32,7 +32,8 @@ public final class SableGunfire
 
     private static void push(ServerSubLevel hull, Vec3 point, Vec3 momentum)
     {
-        if (hull.isRemoved())
+        double massUnitKg = SableTuning.massUnitKg();
+        if (hull.isRemoved() || massUnitKg <= 0D)
             return;
         RigidBodyHandle body = RigidBodyHandle.of(hull);
         if (body == null || !body.isValid())
@@ -40,6 +41,6 @@ public final class SableGunfire
         var pose = hull.logicalPose();
         // A muzzle of an emplacement may already be given in the deck's grid.
         Vec3 local = hull.getPlot().contains(point) ? point : pose.transformPositionInverse(point);
-        body.applyImpulseAtPoint(local, pose.transformNormalInverse(momentum).scale(1D / SableVehicleContact.KG_PER_MASS_UNIT));
+        body.applyImpulseAtPoint(local, pose.transformNormalInverse(momentum).scale(1D / massUnitKg));
     }
 }

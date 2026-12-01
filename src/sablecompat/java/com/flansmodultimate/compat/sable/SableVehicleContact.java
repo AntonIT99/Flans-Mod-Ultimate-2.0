@@ -18,11 +18,15 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public final class SableVehicleContact
 {
-    /** Kilograms in one unit of Sable mass, of which an ordinary block has one. */
-    static final double KG_PER_MASS_UNIT = 1000D;
     private static final double TICKS_PER_SECOND = 20D;
+    /** Slowest descent onto a deck, in blocks per second, that counts as a landing rather than rolling contact. */
+    private static final double TOUCHDOWN_SPEED = 1D;
+    private static final Map<Driveable, DeckRest> RESTING = new WeakHashMap<>();
 
     private SableVehicleContact() {}
 
@@ -79,12 +83,15 @@ public final class SableVehicleContact
     public static void load(Driveable vehicle, BlockPos support)
     {
         var level = vehicle.level();
-        var deck = hull(vehicle, support);
+        double massUnitKg = SableTuning.massUnitKg();
+        var deck = massUnitKg <= 0D ? null : hull(vehicle, support);
         RigidBodyHandle body = deck == null ? null : RigidBodyHandle.of(deck);
         if (body == null || !body.isValid())
             return;
+        if (!RESTING.computeIfAbsent(vehicle, key -> new DeckRest()).presses(deck.latestLinearVelocity.lengthSquared(), deck.latestAngularVelocity.lengthSquared()))
+            return;
         var gravity = DimensionPhysicsData.getGravity(level);
-        Vec3 impulse = weightImpulse(vehicle.getImpulseMassKg(), new Vec3(gravity.x, gravity.y, gravity.z));
+        Vec3 impulse = weightImpulse(vehicle.getImpulseMassKg() / massUnitKg, new Vec3(gravity.x, gravity.y, gravity.z));
         var pose = deck.logicalPose();
         body.applyImpulseAtPoint(pose.transformPositionInverse(vehicle.position()), pose.transformNormalInverse(impulse));
     }
@@ -92,12 +99,33 @@ public final class SableVehicleContact
     /** Hands the hull the momentum the vehicle lost against it. */
     public static void strike(Driveable vehicle, Strike strike)
     {
-        var deck = hull(vehicle, strike.block());
+        double massUnitKg = SableTuning.massUnitKg();
+        var deck = massUnitKg <= 0D ? null : hull(vehicle, strike.block());
         RigidBodyHandle body = deck == null ? null : RigidBodyHandle.of(deck);
         if (body == null || !body.isValid())
             return;
-        Vec3 impulse = strikeImpulse(vehicle.getImpulseMassKg(), deck.getMassTracker().getMass(), strike.closingSpeed(), strike.face());
+        Vec3 impulse = strikeImpulse(vehicle.getImpulseMassKg() / massUnitKg, deck.getMassTracker().getMass(), strike.closingSpeed(), strike.face());
         body.applyImpulseAtPoint(deck.logicalPose().transformPositionInverse(strike.worldPoint()), impulse);
+    }
+
+    /** Hands the deck the downward momentum of a vehicle that has just come to stand on it. */
+    public static void touchdown(Driveable vehicle, BlockPos support, Vec3 velocity)
+    {
+        double massUnitKg = SableTuning.massUnitKg();
+        var deck = massUnitKg <= 0D ? null : hull(vehicle, support);
+        RigidBodyHandle body = deck == null ? null : RigidBodyHandle.of(deck);
+        if (body == null || !body.isValid())
+            return;
+        var pose = deck.logicalPose();
+        Vec3 local = pose.transformPositionInverse(vehicle.position());
+        // Sable takes a point in plot coordinates and reports world velocity in blocks per second.
+        double descent = velocity.y * TICKS_PER_SECOND - Sable.HELPER.getVelocity(vehicle.level(), deck, local).y;
+        Vec3 impulse = touchdownImpulse(vehicle.getImpulseMassKg() / massUnitKg, deck.getMassTracker().getMass(), descent);
+        if (impulse != Vec3.ZERO)
+        {
+            RESTING.remove(vehicle);
+            body.applyImpulseAtPoint(local, pose.transformNormalInverse(impulse));
+        }
     }
 
     @Nullable
@@ -107,18 +135,25 @@ public final class SableVehicleContact
     }
 
     /** One server tick of weight, in world space. */
-    static Vec3 weightImpulse(double vehicleKg, Vec3 gravity)
+    static Vec3 weightImpulse(double vehicleMass, Vec3 gravity)
     {
-        return gravity.scale(vehicleKg / KG_PER_MASS_UNIT / TICKS_PER_SECOND);
+        return gravity.scale(vehicleMass / TICKS_PER_SECOND);
+    }
+
+    /** As {@link #strikeImpulse}, straight down in world space, for a descent in blocks per second. */
+    static Vec3 touchdownImpulse(double vehicleMass, double hullMass, double descent)
+    {
+        if (vehicleMass <= 0D || hullMass <= 0D || descent > -TOUCHDOWN_SPEED)
+            return Vec3.ZERO;
+        return new Vec3(0D, vehicleMass * hullMass / (vehicleMass + hullMass) * descent, 0D);
     }
 
     /**
      * A plastic collision along the struck face, in the hull's grid: the vehicle stops against the hull,
      * so the pair shares the closing momentum of their reduced mass.
      */
-    static Vec3 strikeImpulse(double vehicleKg, double hullMass, double closingSpeed, Direction face)
+    static Vec3 strikeImpulse(double vehicleMass, double hullMass, double closingSpeed, Direction face)
     {
-        double vehicleMass = vehicleKg / KG_PER_MASS_UNIT;
         if (vehicleMass <= 0D || hullMass <= 0D || closingSpeed <= 0D)
             return Vec3.ZERO;
         double reduced = vehicleMass * hullMass / (vehicleMass + hullMass);

@@ -6027,9 +6027,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             || player.isSpectator() || isWreck() || !canPlayerAccess(player) || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER))
             return false;
         boolean aircraft = this instanceof Plane;
-        if (!aircraft && !(this instanceof Vehicle && getConfigType() instanceof VehicleType type && !type.isTracked() && !type.isShip() && !type.getWheelPositions().isEmpty()))
+        if (!aircraft && !(this instanceof Vehicle && getConfigType() instanceof VehicleType type && !type.getWheelPositions().isEmpty()))
             return false;
-        String message = aircraft ? "message.flansmodultimate.driveable.tie_down." : "message.flansmodultimate.driveable.chocks.";
+        // Tracks and hulls have no wheels to chock, so they are lashed down.
+        boolean wheeled = !aircraft && getConfigType() instanceof VehicleType type && !type.isTracked() && !type.isShip();
+        String message = "message.flansmodultimate.driveable." + (aircraft ? "tie_down." : wheeled ? "chocks." : "lashing.");
         if (tieDown != null)
         {
             clearTieDown();
@@ -7446,6 +7448,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      */
     protected Vec3 applyWheelContactPhysics(@NotNull Vec3 velocity, boolean alignToTerrain, double appliedGravity)
     {
+        boolean wasSupported = wheelSupport != null;
         wheelSupport = null;
         groundedWheelCount = 0;
         wheelSurface = SurfaceTraction.Sample.FIRM;
@@ -7494,7 +7497,11 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         {
             VehicleDeckContact.apply(this, support);
             if (!level().isClientSide)
+            {
+                if (!wasSupported)
+                    VehicleDeckContact.touchdown(this, support, velocity);
                 VehicleDeckContact.load(this, support);
+            }
         }
         groundedWheelCount = sampler.grounded();
         if (groundedWheelCount == 0)

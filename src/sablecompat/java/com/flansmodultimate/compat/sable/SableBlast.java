@@ -12,14 +12,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public final class SableBlast
 {
-    /** Per broken block, as Sable pushes a structure for a vanilla explosion. */
-    static final double BLOCK_IMPULSE = 5D;
-
     private SableBlast() {}
 
     public static List<CraterStructure> near(ServerLevel level, Vec3 center, float radius)
@@ -37,25 +34,26 @@ public final class SableBlast
         return structures;
     }
 
-    private static void push(ServerSubLevel hull, Vec3 origin, Collection<BlockPos> lost)
+    private static void push(ServerSubLevel hull, Vec3 origin, Map<BlockPos, Double> borne)
     {
-        if (hull.isRemoved())
+        double blockImpulse = SableTuning.blastBlockImpulse();
+        if (hull.isRemoved() || blockImpulse <= 0D)
             return;
         RigidBodyHandle body = RigidBodyHandle.of(hull);
         if (body == null || !body.isValid())
             return;
-        for (BlockPos block : lost)
+        borne.forEach((block, share) ->
         {
-            Vec3 impulse = impulse(origin, block);
+            Vec3 impulse = impulse(origin, block, blockImpulse * share);
             if (impulse != null)
                 body.applyImpulseAtPoint(block.getCenter(), impulse);
-        }
+        });
     }
 
     /** In the structure's own grid, as the point it is applied at. */
-    static Vec3 impulse(Vec3 origin, BlockPos block)
+    static Vec3 impulse(Vec3 origin, BlockPos block, double strength)
     {
         Vec3 away = block.getCenter().subtract(origin);
-        return away.lengthSqr() < 1.0E-8D ? null : away.normalize().scale(BLOCK_IMPULSE);
+        return away.lengthSqr() < 1.0E-8D ? null : away.normalize().scale(strength);
     }
 }

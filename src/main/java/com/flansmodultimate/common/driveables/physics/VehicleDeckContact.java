@@ -29,6 +29,16 @@ public final class VehicleDeckContact
     @Setter
     private static BiConsumer<Driveable, Strike> strikeReaction = (vehicle, strike) -> {};
 
+    @FunctionalInterface
+    public interface Touchdown
+    {
+        void land(Driveable vehicle, BlockPos support, Vec3 velocity);
+    }
+
+    /** A driveable whose wheels have just found a deck, with its velocity in blocks per tick. */
+    @Setter
+    private static Touchdown touchdown = (vehicle, support, velocity) -> {};
+
     /** {@code face} is the struck side of {@code block} in the hull's own grid; {@code closingSpeed} is in blocks per tick along it. */
     public record Strike(BlockPos block, Direction face, Vec3 worldPoint, double fraction, double closingSpeed) {}
 
@@ -57,6 +67,11 @@ public final class VehicleDeckContact
     public static void load(Driveable vehicle, BlockPos support)
     {
         load.accept(vehicle, support);
+    }
+
+    public static void touchdown(Driveable vehicle, BlockPos support, Vec3 velocity)
+    {
+        touchdown.land(vehicle, support, velocity);
     }
 
     public static void react(Driveable vehicle, Strike strike)

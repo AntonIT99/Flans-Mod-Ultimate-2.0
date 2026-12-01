@@ -1,5 +1,7 @@
 package com.flansmodultimate.common.explosions;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -17,9 +19,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -72,9 +76,12 @@ public final class ExplosionCrater
     private final List<CraterStructure> structures;
     /** Blocks {@link #collectStructures} found, in their structures' grids. */
     private final Set<BlockPos> structureBlocks = new HashSet<>();
+    /** Structure blocks a ray reached before anything else solid, with the share of its energy it still had. */
+    private final Map<BlockPos, Double> exposed;
 
     private ExplosionCrater(ServerLevel level, Explosion explosion, ExplosionDamageCalculator damageCalculator,
-                            Vec3 center, float radius, float rayStartBudget, CraterReachMap reachMap, List<BlockPos> firstHits, List<CraterStructure> structures)
+                            Vec3 center, float radius, float rayStartBudget, CraterReachMap reachMap, List<BlockPos> firstHits, List<CraterStructure> structures,
+                            Map<BlockPos, Double> exposed)
     {
         this.level = level;
         this.explosion = explosion;
@@ -85,6 +92,21 @@ public final class ExplosionCrater
         this.reachMap = reachMap;
         this.firstHits = firstHits;
         this.structures = structures;
+        this.exposed = exposed;
+    }
+
+    /** The moving structures a blast of this reach may bear on. */
+    public static List<CraterStructure> structuresNear(ServerLevel level, Vec3 center, float radius)
+    {
+        return structureLookup.near(level, center, radius);
+    }
+
+    /** As {@link #trace}, for a blast that breaks no blocks: only worth its rays where a structure can be pushed. */
+    @Nullable
+    public static ExplosionCrater traceStructures(ServerLevel level, Explosion explosion, ExplosionDamageCalculator damageCalculator, Vec3 center, float radius, float power)
+    {
+        List<CraterStructure> structures = structureLookup.near(level, center, radius);
+        return structures.isEmpty() ? null : trace(level, level.random, explosion, damageCalculator, center, radius, power, structures);
     }
 
     public static void setStructureLookup(CraterStructure.Lookup lookup)
@@ -114,6 +136,7 @@ public final class ExplosionCrater
         CraterReachMap reachMap = new CraterReachMap(Mth.clamp(Mth.ceil(radius), 16, 48));
         float step = Math.max(BASE_STEP, radius / MAX_RAY_STEPS);
         Set<BlockPos> firstHits = new LinkedHashSet<>();
+        Map<BlockPos, Double> exposed = new HashMap<>();
         BlockPos.MutableBlockPos mpos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos structurePos = new BlockPos.MutableBlockPos();
         double[] dir = new double[3];
@@ -151,6 +174,8 @@ public final class ExplosionCrater
                     FluidState carriedFluid = carried.getFluidState();
                     if (carried.isAir() && carriedFluid.isEmpty())
                         continue;
+                    if (!hitSolid && !solid && budget > 0F)
+                        exposed.merge(structurePos.immutable(), Math.min(1D, budget / rayStartBudget), Math::max);
                     float resistance = damageCalculator.getBlockExplosionResistance(explosion, level, structurePos, carried, carriedFluid).orElse(0F);
                     budget -= (resistance + 0.3F) * MATERIAL_ATTENUATION * step;
                     solid = true;
@@ -172,7 +197,7 @@ public final class ExplosionCrater
             reachMap.setReach(cell, reach);
         }
 
-        return new ExplosionCrater(level, explosion, damageCalculator, center, radius, rayStartBudget, reachMap, new ArrayList<>(firstHits), structures);
+        return new ExplosionCrater(level, explosion, damageCalculator, center, radius, rayStartBudget, reachMap, new ArrayList<>(firstHits), structures, exposed);
     }
 
     public float radius()
@@ -323,19 +348,37 @@ public final class ExplosionCrater
         return structureBlocks.contains(pos);
     }
 
-    /** Pushes each structure away from the blast by the blocks it is about to lose; {@code allowed} is what event handlers left. */
+    /** Where to draw the burst of a broken block: a structure's block has no world address of its own. */
+    public BlockPos burstPosition(BlockPos pos)
+    {
+        if (structureBlocks.contains(pos))
+            for (CraterStructure structure : structures)
+                if (structure.bounds().isInside(pos))
+                    return BlockPos.containing(structure.frame().worldPosition(Vec3.atCenterOf(pos)));
+        return pos;
+    }
+
+    /**
+     * Pushes each structure away from the blast: in full by every block it is about to lose, and in part by
+     * the blocks that face the blast and hold. {@code allowed} is what event handlers left of the crater.
+     */
     public void pushStructures(Collection<BlockPos> allowed)
     {
-        if (structureBlocks.isEmpty())
+        if (structureBlocks.isEmpty() && exposed.isEmpty())
             return;
         for (CraterStructure structure : structures)
         {
-            List<BlockPos> lost = new ArrayList<>();
+            Map<BlockPos, Double> borne = new HashMap<>();
+            exposed.forEach((pos, share) ->
+            {
+                if (structure.bounds().isInside(pos))
+                    borne.put(pos, share);
+            });
             for (BlockPos pos : allowed)
                 if (structureBlocks.contains(pos) && structure.bounds().isInside(pos))
-                    lost.add(pos);
-            if (!lost.isEmpty())
-                structure.push().accept(structure.frame().localPosition(center), lost);
+                    borne.put(pos, 1D);
+            if (!borne.isEmpty())
+                structure.push().accept(structure.frame().localPosition(center), borne);
         }
     }
 

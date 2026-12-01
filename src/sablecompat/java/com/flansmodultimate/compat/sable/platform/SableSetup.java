@@ -15,12 +15,20 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLConstructModEvent;
 
 @EventBusSubscriber(modid = FlansMod.MOD_ID)
 public final class SableSetup
 {
     private SableSetup()
     {
+    }
+
+    @SubscribeEvent
+    public static void construct(FMLConstructModEvent event)
+    {
+        if (ModList.get().isLoaded("sable"))
+            ModList.get().getModContainerById(FlansMod.MOD_ID).ifPresent(SableConfig::register);
     }
 
     @SubscribeEvent
@@ -34,6 +42,7 @@ public final class SableSetup
                 VehicleDeckContact.setResolver(SableVehicleContact::apply);
                 VehicleDeckContact.setLoad(SableVehicleContact::load);
                 VehicleDeckContact.setStrikeReaction(SableVehicleContact::strike);
+                VehicleDeckContact.setTouchdown(SableVehicleContact::touchdown);
                 Raytracer.setMovingBlockClipper(SableShotClipper::nearest);
                 ExplosionCrater.setStructureLookup(SableBlast::near);
                 MovingBlockImpulse.setImpact(SableGunfire::impact);
