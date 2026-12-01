@@ -132,7 +132,9 @@ preflight to investigate, rather than a control to dismiss automatically.
 If newly registered tools are unavailable in the current agent session, use
 the smoke script or POST `{"cmd":"ui_state"}` to
 `http://127.0.0.1:<MCP port + 100>/api/cmd` (9976 on 1.20.1, 9975 on 1.21.1). Verify both `/api/status` responses and matching
-PIDs first. `FMU_MCP_UI_PORT` overrides the companion port for bridge mock tests;
+PIDs first. Companion input such as `run_command` needs control mode, which the upstream port
+enters: POST `{"cmd":"enter_control_mode"}` (and `exit_control_mode` afterwards) to
+`http://127.0.0.1:<MCP port>/api/cmd`. `FMU_MCP_UI_PORT` overrides the companion port for bridge mock tests;
 normal second-client use derives it from `FMU_MCP_PORT + 100`.
 
 ## Agent workflow
