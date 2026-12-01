@@ -80,6 +80,9 @@ final class McpDevServer
                 case "ui_close" -> ui.close(request);
                 case "ui_capture" -> ui.capture(request);
                 case "fixture_world" -> McpFixtures.world();
+                case "run_command" -> McpFixtures.command(request);
+                case "flan_explode" -> McpFixtures.explode(request);
+                case "interact_entity" -> McpFixtures.interact(request);
                 default -> throw new IllegalArgumentException("Unknown mapped UI command");
             });
             Minecraft.getInstance().execute(action);

@@ -115,6 +115,14 @@ Use these tools for subsequent tests:
   the resulting screen. It avoids upstream Escape injection reporting success
   while a text field or custom GUI keeps the editor open.
 
+- `run_command`: sends a slash command as the fixture player. Its feedback arrives in chat, so read
+  it from the profile's `logs/latest.log` (`[CHAT]` lines). Use it instead of upstream
+  `execute_command` on NeoForge 1.21.1.
+- `flan_explode`: detonates a shootable type's explosion at a world point on the server, with no
+  thrower or fuse. Type ids are the lowercase short name (`44_satchelcharge`).
+- `interact_entity`: has the fixture player interact, on the server, with the nearest entity of a
+  registry id within 16 blocks, optionally sneaking. Assert the outcome from entity data.
+
 Prefer structured state polling for progress; take screenshots at visual
 checkpoints or on failure. After one failed capture and one recovery attempt,
 diagnose the client log, window state and adapter identity before retrying.
@@ -154,7 +162,7 @@ normal second-client use derives it from `FMU_MCP_PORT + 100`.
    Inspection is available without taking control. `mcp.background_input=true`
    keeps injected input inside Minecraft rather than moving or confining the
    Windows desktop cursor.
-5. Test in a disposable development world. Use `execute_command` to arrange items,
+5. Test in a disposable development world. Use `run_command` (`execute_command` on Forge 1.20.1) to arrange items,
    entities and game mode when useful, then exercise the actual input flow with
    `press_key`, `click`, `use_item`, and the configured mod key bindings. Capture
    the relevant before/after state and check the active profile's `logs/latest.log`
@@ -188,6 +196,13 @@ and other-version limitations still require their own checks.
 | The background test pauses immediately after joining | The isolated fixture disables `pauseOnLostFocus`. Verify the world advances without repeatedly dismissing Pause. Keep the window restored for capture. |
 | Controls look unlike the player's setup | Respect saved GUI scale and report actual window/framebuffer sizes. This session used scale 4 at 3440×1351; that is evidence for that layout, not a universal default. |
 | Checking boarding and departure with two clients | Set both test players to survival before boarding. Have them join while the vehicle is already secured, then release it with both aboard. Compare vehicle position and seat occupants on the driver client, passenger client and server after driving away. Server movement alone can hide a driver prediction failure. |
+| Upstream `execute_command` answers "no command method found", and Enter injected into the chat screen sends nothing (NeoForge 1.21.1) | Use mapped `run_command`. Confirm the command's own feedback line in the log rather than the tool's acknowledgement. |
+| Upstream `get_player_info` returns invalid JSON on a system locale with decimal commas | Read player state with `/data get entity @s ...` through `run_command`. |
+| A summoned Flan entity vanishes, or a helper reports an unknown type | Content ids are lowercase: `/summon flansmodultimate:vehicle x y z {driveable_type:"44_m4sherman"}`, `{type:"skyshield"}` for `aa_gun`, and items as `flansmod:<lowercase short name>`. |
+| An injected right-click neither mounts nor secures a large driveable | Use `interact_entity`, then read the entity's data (`deck_tie_down` for a secured driveable). |
+| Arranging and measuring a Sable structure without Aeronautics | `/sable assemble area <from> <to>` turns placed blocks into a structure, `/sable info @e` prints position, orientation, mass and velocities, `/sable teleport @e <x y z> <yaw> <pitch>` moves and turns it, and `/sable remove @e` clears the scene. An unsupported structure falls; a beam balanced on a single world block shows loads as tilt. |
+| Separating a push from a centre-of-mass shift after a blast | The reported position is the centre of mass, which moves when blocks are lost. Read velocity instead, on a structure in free fall so ground friction cannot hide it, and compare with an undisturbed drop. Obsidian isolates the push from block loss. |
+| Placing an entity in a structure's own grid | Sable moves ordinary entities, and emplacements assembled along with their blocks, out to world coordinates. To put one in the grid, secure a driveable on the deck, read `support` from its `deck_tie_down` data for a grid address, and summon at an offset from it. |
 | Measuring a throw from a Sable deck | Confirm that Sable tracks the thrower on the intended structure at release. Compare launch velocity against the same throw from stationary ground, then repeat away from the rotation center. A player standing on terrain underneath a deck can appear grounded in both cases. |
 | Checking a passenger exit on a moving Sable deck | Grounded state alone can also mean the terrain below the deck. Compare feet height with the transformed deck surface at dismount and one server tick later. Compare client and server positions again once the deck settles. |
 | Large opaque polygons obscure a vehicle | Hold the camera and vehicle fixed and capture cache on/off/on. In the Sable + Veil fixture, the active rigid shader read `PartPalette` at binding 0 while the renderer supplied binding 7. Restoring the shader binding recovered the image with caching enabled. Check the active program after initial shader upload and again after F3+T with caching enabled. |
