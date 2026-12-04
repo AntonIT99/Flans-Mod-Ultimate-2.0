@@ -46,6 +46,7 @@
       "PostChainAccessor",
       "SearchRegistryLazyTreesMixin",
       "SpriteLoaderMixin",
+      "SpriteResourceLoaderMixin",
       "SpriteSourcesAccessor",
       "VehicleOpticsLightMixin",
       "WorldOpenFlowsApocalypseMixin"
