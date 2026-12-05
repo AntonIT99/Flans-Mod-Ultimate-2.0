@@ -6,6 +6,8 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.FileSystems
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
 buildscript {
@@ -319,8 +321,28 @@ ext.registerFmuModule = { Map module ->
         configuration.canBeResolved = false
         components.java.addVariantsFromConfiguration(configuration) { skip() }
     }
+    // Compiled legacy model classes of content packs are transformed when loaded, never remapped: the remapper
+    // would rewrite them and rejects the identical copies separate logical packs may ship, so they join the jar after it.
+    List<String> legacyModelClasses = ['flans_content/**/*.class', 'flans_models/**/*.class']
+    tasks.named(jarTaskName, Jar) { exclude legacyModelClasses }
     def reobfTask = obfuscation.reobfuscate(tasks.named(jarTaskName, Jar), source)
     tasks.named(jarTaskName) { finalizedBy reobfTask }
+    reobfTask.configure { task ->
+        def modelClasses = fileTree(source.output.resourcesDir) { include legacyModelClasses }
+        def archive = task.archiveFile
+        task.inputs.files(modelClasses).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('legacyModelClasses')
+        task.doLast {
+            FileSystems.newFileSystem(archive.get().asFile.toPath()).withCloseable { zip ->
+                modelClasses.visit { FileVisitDetails details ->
+                    if (!details.directory) {
+                        java.nio.file.Path target = zip.getPath(details.relativePath.pathString)
+                        Files.createDirectories(target.parent)
+                        Files.copy(details.file.toPath(), target, StandardCopyOption.REPLACE_EXISTING)
+                    }
+                }
+            }
+        }
+    }
 
     if (module.javaCompileJvmArgs) {
         tasks.named(source.compileJavaTaskName, JavaCompile) {

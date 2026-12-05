@@ -95,6 +95,27 @@ class PackagedContentProviderTest
     }
 
     @Test
+    void packWithItsOwnModelsFolderLoadsItsClassesApart() throws Exception
+    {
+        Path moduleModels = Files.createDirectories(tempDir.resolve("resources/flans_models"));
+        Path ww1 = Files.createDirectories(tempDir.resolve("resources/flans_content/ww1"));
+        Path ww2 = Files.createDirectories(tempDir.resolve("resources/flans_content/ww2"));
+        Path ww2Models = Files.createDirectories(ww2.resolve("models"));
+
+        PackagedContentLoader.ModelRoots shared = PackagedContentLoader.modelRoots(ww1, "flans_content/ww1", moduleModels, "flans_models");
+        PackagedContentLoader.ModelRoots own = PackagedContentLoader.modelRoots(ww2, "flans_content/ww2", moduleModels, "flans_models");
+
+        assertEquals(new PackagedContentLoader.ModelRoots(moduleModels, "flans_models"), shared);
+        assertEquals(new PackagedContentLoader.ModelRoots(ww2Models, "flans_content/ww2/models"), own);
+        Path content = Files.createDirectories(ww2.resolve("definitions"));
+        Path assets = Files.createDirectories(tempDir.resolve("resources/assets/flansmod"));
+        PackagedContentProvider sharedProvider = provider(tempDir, content, assets, shared.root(), false);
+        PackagedContentProvider ownProvider = provider(tempDir, content, assets, own.root(), false);
+        assertNotEquals(sharedProvider.getModelSourceId(), ownProvider.getModelSourceId());
+        assertEquals(ww2Models.resolve("com/flansmod/client/model/ww2/ModelHelmet.class"), ownProvider.getModelPath("com.flansmod.client.model.ww2.ModelHelmet", null));
+    }
+
+    @Test
     void indexesTheSharedAndPackAssetsOfAPackTogether() throws Exception
     {
         ContentFileCache.configure(tempDir.resolve("cache"));

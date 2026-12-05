@@ -35,6 +35,7 @@ public final class PackagedContentLoader
 {
     private static final String DEFINITIONS = "definitions";
     private static final String ASSETS = "assets";
+    private static final String MODELS = "models";
     private static final List<RegisteredModule> modules = new ArrayList<>();
 
     /**
@@ -138,9 +139,10 @@ public final class PackagedContentLoader
             String archivePackRoot = joinArchivePath(contentRoot, packId);
             String archiveDefinitionsRoot = definitionsSubdirectory ? joinArchivePath(archivePackRoot, DEFINITIONS) : archivePackRoot;
             LocalAssets localAssets = localAssets(modId, packId, packRoot, archivePackRoot);
+            ModelRoots models = modelRoots(packRoot, archivePackRoot, moduleModelsRoot, modelsRoot);
 
             providers.add(new PackagedContentProvider(displayNames.getOrDefault(packId, displayName(packId)), moduleDisplayName, packId, modulePath, definitionsRoot, moduleAssetsRoot,
-                moduleModelsRoot, archiveDefinitionsRoot, joinArchivePath(ASSETS, FlansMod.FLANSMOD_ID), modelsRoot, localAssets.root(), localAssets.archiveRoot(), archiveBacked,
+                models.root(), archiveDefinitionsRoot, joinArchivePath(ASSETS, FlansMod.FLANSMOD_ID), models.archiveRoot(), localAssets.root(), localAssets.archiveRoot(), archiveBacked,
                 indexSharedAssets, "flansmodultimate_officialpacks".equals(modId)));
             indexSharedAssets = false;
         }
@@ -164,6 +166,16 @@ public final class PackagedContentLoader
             return new LocalAssets(null, null);
         FlansLog.log.info("Packaged content pack '{}' from {} ships assets of its own.", packId, modId);
         return new LocalAssets(root, joinArchivePath(archivePackRoot, ASSETS, FlansMod.FLANSMOD_ID));
+    }
+
+    /**
+     * The compiled model classes of one pack: its own {@code models} folder when it has one, else the module's shared models root.
+     * A pack with its own folder gets its own class loader, so packs of one module may ship classes of the same name.
+     */
+    static ModelRoots modelRoots(Path packRoot, String archivePackRoot, Path moduleModelsRoot, String archiveModelsRoot)
+    {
+        Path root = packRoot.resolve(MODELS);
+        return Files.isDirectory(root) ? new ModelRoots(root, joinArchivePath(archivePackRoot, MODELS)) : new ModelRoots(moduleModelsRoot, archiveModelsRoot);
     }
 
     private static List<String> discoverPackIds(Path contentRoot)
@@ -325,5 +337,8 @@ public final class PackagedContentLoader
     {}
 
     private record LocalAssets(@Nullable Path root, @Nullable String archiveRoot)
+    {}
+
+    record ModelRoots(Path root, String archiveRoot)
     {}
 }

@@ -39,6 +39,8 @@ public final class BundledAssets
     private static final String ASSETS = "assets";
     private static final String CONTENT = "flans_content";
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    /** Definitions write None for no texture, sound or overlay. */
+    private static final String NO_ASSET = "none";
     private static final Pattern MOD_ID = Pattern.compile("modId\\s*:\\s*['\"]([^'\"]+)['\"]");
     private static final Pattern LANG = Pattern.compile("lang/[^/]+\\.json");
     /** Definition keys whose values name textures, sounds, models or animations. */
@@ -378,10 +380,19 @@ public final class BundledAssets
                     String[] tokens = WHITESPACE.split(lines.get(line).strip());
                     if (tokens.length < 2 || tokens[0].startsWith("//") || !ASSET_KEY.matcher(tokens[0].toLowerCase(Locale.ROOT)).find())
                         continue;
-                    for (int i = 1; i < tokens.length; i++)
+                    String key = tokens[0].toLowerCase(Locale.ROOT);
+                    // Paintjob <icon> <texture> and AdvPaintjob <name> <icon> <texture> are followed by dye names and counts.
+                    int first = "advpaintjob".equals(key) ? 2 : 1;
+                    int last = switch (key)
+                    {
+                        case "paintjob" -> Math.min(2, tokens.length - 1);
+                        case "advpaintjob" -> Math.min(3, tokens.length - 1);
+                        default -> tokens.length - 1;
+                    };
+                    for (int i = first; i <= last; i++)
                     {
                         String name = assetName(tokens[i]);
-                        if (name.isEmpty() || sharedNames.contains(name) || ownNames.contains(name))
+                        if (name.isEmpty() || NO_ASSET.equals(name) || sharedNames.contains(name) || ownNames.contains(name))
                             continue;
                         List<Tree> owners = foreignNames.entrySet().stream().filter(entry -> entry.getValue().contains(name)).map(Map.Entry::getKey).toList();
                         if (!owners.isEmpty())

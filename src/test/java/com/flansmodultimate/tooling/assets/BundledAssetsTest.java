@@ -92,6 +92,20 @@ class BundledAssetsTest
     }
 
     @Test
+    void noneAndPaintjobDyesAreNoAssetReferences() throws IOException
+    {
+        write(OFFICIAL + "flans_content/ww2/assets/flansmod/sounds/none.ogg", "silence");
+        write(OFFICIAL + "flans_content/ww2/assets/flansmod/textures/item/16.png", "icon");
+        write(OFFICIAL + "flans_content/ww2/assets/flansmod/textures/skins/orange.png", "skin");
+        write(OFFICIAL + "flans_content/modern/definitions/guns/Deagle.txt",
+            "ShortName deagle\nShootSound None\nPaintjob Gold Gold orange 16\nAdvPaintjob Tiger Gold Gold orange 16\nPaintjob Pink orange\n");
+
+        assertEquals(List.of(
+            "officialpacks/modern definitions/guns/Deagle.txt:5 names 'orange', which only officialpacks/ww2 ship in their own assets; move it to shared assets"),
+            scan().violations());
+    }
+
+    @Test
     void defaultSoundPriorityFollowsModIdsThenMainMod() throws IOException
     {
         write("src/main/resources/assets/flansmod/sounds/bullet.ogg", "main");
