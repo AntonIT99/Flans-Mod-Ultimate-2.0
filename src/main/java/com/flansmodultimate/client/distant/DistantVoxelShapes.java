@@ -44,6 +44,18 @@ public final class DistantVoxelShapes
     /** Bits each colour channel keeps, first and after a shape needed too many boxes; fewer colours merge further. */
     private static final int FINE_COLOR_BITS = 5;
     private static final int COARSE_COLOR_BITS = 4;
+    /**
+     * Least surface a cube must hold to be drawn for certain, as a share of one of its faces. A cube is as wide as its
+     * grid however little lies in it, so an aerial or a wire would otherwise stand as a post as thick as a gun barrel.
+     */
+    static final float MIN_COVER = 0.4F;
+    /**
+     * Least surface a cube that holds less must have about it, itself and the 26 cubes around it, as a share of one
+     * face: a gun barrel that runs along the border of two rows of cubes has too little in either, but enough here.
+     */
+    static final float MIN_COVER_AROUND = 1.5F;
+    /** Share of the surface of its fullest neighbour that such a cube must hold, so that only the fuller of the two rows is drawn. */
+    private static final float NEIGHBOUR_SHARE = 0.9F;
 
     /** The colours of a model's skin. */
     @FunctionalInterface
@@ -53,9 +65,9 @@ public final class DistantVoxelShapes
         int at(float u, float v);
     }
 
-    /** Points on the surface of one layer of a model: three coordinates in blocks and a colour each. */
+    /** Points on the surface of one layer of a model: three coordinates in blocks, a colour and the surface in square blocks it stands for each. */
     @SuppressWarnings("java:S6218") // Held, never compared: two clouds are the same only when they are one
-    public record Cloud(float[] positions, int[] colors)
+    public record Cloud(float[] positions, int[] colors, float[] areas)
     {
         int size()
         {
@@ -139,6 +151,7 @@ public final class DistantVoxelShapes
     static Cloud sample(float[] quads, SkinColors skin, float spacing, int maxPoints)
     {
         FloatList positions = new FloatList();
+        FloatList areas = new FloatList();
         IntList colors = new IntList();
         for (int quad = 0; quad + FLOATS_PER_QUAD <= quads.length; quad += FLOATS_PER_QUAD)
         {
@@ -148,6 +161,7 @@ public final class DistantVoxelShapes
             int across = samples(Math.max(edge(quads, quad, 0, 3), edge(quads, quad, 1, 2)), spacing);
             if (colors.size + along * across > maxPoints)
                 return null;
+            float area = (edge(quads, quad, 0, 1) + edge(quads, quad, 3, 2)) * (edge(quads, quad, 0, 3) + edge(quads, quad, 1, 2)) * 0.25F / (along * across);
             for (int i = 0; i < along; i++)
             {
                 float s = (i + 0.5F) / along;
@@ -161,10 +175,11 @@ public final class DistantVoxelShapes
                     positions.add(blend(quads, quad, 1, s, t));
                     positions.add(blend(quads, quad, 2, s, t));
                     colors.add(argb);
+                    areas.add(area);
                 }
             }
         }
-        return new Cloud(positions.toArray(), colors.toArray());
+        return new Cloud(positions.toArray(), colors.toArray(), areas.toArray());
     }
 
     private static boolean finite(float[] quads, int quad)
@@ -223,6 +238,7 @@ public final class DistantVoxelShapes
 
         float[] turned = new float[points * 3];
         int[] colors = new int[points];
+        float[] areas = new float[points];
         int written = 0;
         Matrix3f matrix = new Matrix3f();
         for (Placed layer : layers)
@@ -238,6 +254,7 @@ public final class DistantVoxelShapes
                 turned[written * 3] = matrix.m00() * x + matrix.m10() * y + matrix.m20() * z + shift.x();
                 turned[written * 3 + 1] = matrix.m01() * x + matrix.m11() * y + matrix.m21() * z + shift.y();
                 turned[written * 3 + 2] = matrix.m02() * x + matrix.m12() * y + matrix.m22() * z + shift.z();
+                areas[written] = layer.cloud().areas()[point];
                 colors[written++] = layer.cloud().colors()[point];
             }
         }
@@ -246,7 +263,7 @@ public final class DistantVoxelShapes
         int bits = override != 0 ? 0 : FINE_COLOR_BITS;
         for (int attempt = 0; attempt < ATTEMPTS; attempt++)
         {
-            List<DistantBox> boxes = merged(turned, colors, edge, bits, tint, override);
+            List<DistantBox> boxes = merged(new Points(turned, colors, areas), edge, bits, tint, override);
             if (boxes != null && !boxes.isEmpty())
                 return boxes;
             // Fewer colours first, which costs less of the shape than larger cubes
@@ -260,14 +277,19 @@ public final class DistantVoxelShapes
 
     /** The boxes for cubes of one size, or null when they are too many or their grid too large. */
     @Nullable
-    private static List<DistantBox> merged(float[] points, int[] colors, float edge, int bits, float tint, int override)
+    private static List<DistantBox> merged(Points points, float edge, int bits, float tint, int override)
     {
-        Grid grid = Grid.around(points, edge);
+        Grid grid = Grid.around(points.positions, edge);
         if (grid == null)
             return null;
-        grid.fill(points, colors, bits, tint, override);
+        grid.fill(points, bits, tint, override);
         return grid.boxes();
     }
+
+    /** Every point of a shape as it is turned: three coordinates in blocks, a colour and the surface it stands for each. */
+    @SuppressWarnings("java:S6218") // Passed on, never compared
+    private record Points(float[] positions, int[] colors, float[] areas)
+    {}
 
     /** The cubes of a shape: the colour of each filled cell, by height, then depth, then width; 0 for an empty one. */
     private static final class Grid
@@ -317,8 +339,12 @@ public final class DistantVoxelShapes
         }
 
         /** Gives every cell that holds a point the average colour of its points, or {@code override} when that is not 0. */
-        private void fill(float[] points, int[] colors, int bits, float tint, int override)
+        private void fill(Points shape, int bits, float tint, int override)
         {
+            float[] points = shape.positions;
+            int[] colors = shape.colors;
+            float[] cover = new float[cells.length];
+            float largest = 0F;
             int[] count = new int[cells.length];
             int[] red = new int[cells.length];
             int[] green = new int[cells.length];
@@ -327,20 +353,68 @@ public final class DistantVoxelShapes
             {
                 int cell = index(Mth.floor(points[point * 3] / edge) - low[0], Mth.floor(points[point * 3 + 1] / edge) - low[1], Mth.floor(points[point * 3 + 2] / edge) - low[2]);
                 count[cell]++;
+                cover[cell] += shape.areas[point];
+                largest = Math.max(largest, cover[cell]);
                 red[cell] += colors[point] >> 16 & 0xFF;
                 green[cell] += colors[point] >> 8 & 0xFF;
                 blue[cell] += colors[point] & 0xFF;
             }
+            // A shape that is thin all over keeps its cubes rather than losing every one
+            boolean thin = largest < MIN_COVER * edge * edge;
             for (int cell = 0; cell < cells.length; cell++)
             {
                 int filled = count[cell];
-                if (filled == 0)
+                if (filled == 0 || !thin && !drawn(cover, cell))
                     continue;
                 // Opaque, so that no colour of a filled cell is the 0 of an empty one
                 cells[cell] = override != 0
                     ? override | 0xFF000000
                     : 0xFF000000 | channel(red[cell] / filled, tint, bits) << 16 | channel(green[cell] / filled, tint, bits) << 8 | channel(blue[cell] / filled, tint, bits);
             }
+        }
+
+        /**
+         * Whether a cell holds enough surface to be drawn: by itself, as the link between two cells that do, where a thin
+         * part ends within it, or as the fullest of a few that share a thin part.
+         */
+        private boolean drawn(float[] cover, int cell)
+        {
+            float face = edge * edge;
+            if (cover[cell] >= MIN_COVER * face)
+                return true;
+            int x = cell % nx;
+            int z = cell / nx % nz;
+            int y = cell / nx / nz;
+            if (links(cover, x, y, z, MIN_COVER * face))
+                return true;
+            float around = 0F;
+            float fullest = 0F;
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        float other = coverAt(cover, x + dx, y + dy, z + dz);
+                        around += other;
+                        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1)
+                            fullest = Math.max(fullest, other);
+                    }
+                }
+            }
+            return around >= MIN_COVER_AROUND * face && cover[cell] >= NEIGHBOUR_SHARE * fullest;
+        }
+
+        /** Whether the cells on two opposite sides of a cell both hold {@code enough} surface to be drawn. */
+        private boolean links(float[] cover, int x, int y, int z, float enough)
+        {
+            return coverAt(cover, x - 1, y, z) >= enough && coverAt(cover, x + 1, y, z) >= enough || coverAt(cover, x, y - 1, z) >= enough && coverAt(cover, x, y + 1, z) >= enough
+                || coverAt(cover, x, y, z - 1) >= enough && coverAt(cover, x, y, z + 1) >= enough;
+        }
+
+        private float coverAt(float[] cover, int x, int y, int z)
+        {
+            return x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz ? 0F : cover[index(x, y, z)];
         }
 
         /** Merges the cells into boxes of one colour each, emptying the grid; null once they are more than {@link #MAX_BOXES}. */

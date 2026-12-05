@@ -195,6 +195,9 @@ public final class DistantContactsClient
         BlockPos position = entity.blockPosition();
         if (level.isOutsideBuildHeight(position.getY()) || EntityDistancePolicy.rendersBeyondChunks(entity))
             return true;
+        // The renderer's sections wrap around, so one far beyond them would answer for a built one nearer
+        if (!DistantHandoff.withinSections(entity.position(), camera, minecraft.options.getEffectiveRenderDistance(), level.getMinBuildHeight(), level.getMaxBuildHeight()))
+            return false;
         try
         {
             return minecraft.levelRenderer.isChunkCompiled(position);
