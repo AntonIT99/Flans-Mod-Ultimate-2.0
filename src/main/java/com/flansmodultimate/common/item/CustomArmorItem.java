@@ -3,6 +3,7 @@ package com.flansmodultimate.common.item;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.ShootableType;
@@ -677,7 +678,7 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
         LEGACY_WEAR.remove();
         if (incoming <= 0F || source.is(DamageTypeTags.BYPASSES_ARMOR) || !(entity instanceof Player || entity instanceof IEquipmentPolicy policy && policy.flansArmorWears()))
             return;
-        boolean bullet = FlanDamageSources.isShootableDamage(source);
+        boolean bullet = ForeignWeapons.isBulletOfAnyMod(source);
         Set<ItemStack> worn = Collections.newSetFromMap(new IdentityHashMap<>());
         for (EquipmentSlot slot : EquipmentSlot.values())
         {

@@ -1,6 +1,7 @@
 package com.flansmodultimate.util;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.EnumMovement;
@@ -44,24 +45,23 @@ public final class ModUtils
     /** The value the defaulted item registry hands back for any id it does not know. */
     private static final ResourceLocation AIR_ID = ResourceLocation.fromNamespaceAndPath("minecraft", "air");
 
+    /** Whether lock-on weapons treat another mod's entity as a ground vehicle: by entity tag, else by its name. */
     public static boolean isVehicleLike(Entity entity)
     {
-        if (entity.getClass().getName().toLowerCase(Locale.ROOT).contains("vehicle"))
-            return true;
-
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        String path = id.getPath().toLowerCase(Locale.ROOT);
-        return path.contains("vehicle");
+        return ForeignWeapons.isLockOnVehicle(entity.getType(), isNamed(entity, "vehicle"));
     }
 
+    /** Whether lock-on weapons treat another mod's entity as an aircraft: by entity tag, else by its name. */
     public static boolean isPlaneLike(Entity entity)
     {
-        if (entity.getClass().getName().toLowerCase(Locale.ROOT).contains("plane"))
-            return true;
+        return ForeignWeapons.isLockOnPlane(entity.getType(), isNamed(entity, "plane"));
+    }
 
-        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
-        String path = id.getPath().toLowerCase(Locale.ROOT);
-        return path.contains("plane");
+    private static boolean isNamed(Entity entity, String word)
+    {
+        if (entity.getClass().getName().toLowerCase(Locale.ROOT).contains(word))
+            return true;
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().toLowerCase(Locale.ROOT).contains(word);
     }
 
     public static boolean hasGunItemInHands(LivingEntity living)

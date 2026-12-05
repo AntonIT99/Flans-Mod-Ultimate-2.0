@@ -47,6 +47,7 @@ class DriveablePickupTest
         when(driveable.level()).thenReturn(level);
         doCallRealMethod().when(driveable).tryPickupOnAttack(source);
         doCallRealMethod().when(driveable).hurt(source, 1F);
+        doCallRealMethod().when(driveable).hurtFromOutside(any(), eq(source), anyFloat());
     }
 
     @ParameterizedTest

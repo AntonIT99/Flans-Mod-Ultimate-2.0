@@ -5576,9 +5576,60 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         // Other mods' blasts and TNT break a wreck up too.
         if (destroyed)
             return damagePart(EnumDriveablePart.CORE, amount, source);
-        if (tryPickupOnAttack(source))
-            return true;
-        return damagePart(EnumDriveablePart.CORE, amount, source);
+        return hurtFromOutside(EnumDriveablePart.CORE, source, amount);
+    }
+
+    /**
+     * Damage reaching the hull, or the seat or wheel standing in for {@code proxyPart}, from outside the shooting
+     * pipeline: melee, the environment and the weapons of other mods.
+     *
+     * <p>
+     * Another mod's shot is not a click, so it never picks the driveable up. It is ignored when fired from aboard
+     * or at a crew the shooter may not harm, and otherwise meets the armour of the part it strikes.
+     * </p>
+     */
+    public boolean hurtFromOutside(@NotNull EnumDriveablePart proxyPart, @NotNull DamageSource source, float amount)
+    {
+        if (!ForeignWeapons.isRanged(source))
+            return tryPickupOnAttack(source) || damagePart(proxyPart, amount, source);
+        Entity shooter = source.getEntity();
+        if (shooter != null && isAboard(shooter) || shooter instanceof LivingEntity living && ShootingHelper.carriesFriend(seats, living))
+            return false;
+        if (level().isClientSide || destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
+            return damagePart(proxyPart, amount, source);
+        return foreignShot(proxyPart, source, amount);
+    }
+
+    /** Whether the entity rides this driveable, in one of its seats or directly. */
+    public boolean isAboard(@NotNull Entity entity)
+    {
+        Entity mount = entity.getVehicle();
+        return mount == this || mount instanceof Seat seat && seat.driveable == this;
+    }
+
+    /** Traces another mod's shot onto the part it strikes and lets through only what defeats that part's armour. */
+    private boolean foreignShot(EnumDriveablePart proxyPart, DamageSource source, float amount)
+    {
+        ForeignWeapons.Shot shot = ForeignWeapons.trace(source).orElse(null);
+        if (shot == null)
+            return damagePartAfterMelee(proxyPart, amount, source);
+        double reach = getBoundingBoxForCulling().getSize();
+        Vec3 origin = shot.origin().subtract(shot.direction().scale(reach));
+        Vec3 motion = shot.direction().scale(origin.distanceTo(position()) + reach * 3D);
+        DriveableHit hit = attackFromBullet(origin, motion).stream().filter(DriveableHit.class::isInstance).map(DriveableHit.class::cast).findFirst().orElse(null);
+        EnumDriveablePart part = hit == null ? proxyPart : hit.getPart();
+        // A shot that struck a seat or wheel proxy without crossing a part box still arrives from its own direction.
+        Vec3 localDirection = hit == null ? partFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
+        EnumArmorFacing facing = hit == null ? EnumArmorFacing.fromOutwardNormal(localDirection.reverse()) : hit.getFacing();
+        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), false, this::isDefinedAndDestroyed);
+        float damage = ForeignWeapons.damageBehindArmor(amount, armor.effectiveArmorMm(), shot.armourPiercing(), ModCommonConfig.foreignWeaponPenetrationPerDamage(),
+            ModCommonConfig.foreignWeaponVehicleDamageMultiplier());
+        if (damage <= 0F)
+        {
+            lastAtkEntity = source.getEntity();
+            return false;
+        }
+        return damagePartAfterMelee(part, damage, source);
     }
 
     /**

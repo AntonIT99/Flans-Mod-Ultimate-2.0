@@ -205,10 +205,17 @@ public record CommonConfigSnapshot(
     double afterburnerThrottleDetent,
     double afterburnerSpoolSeconds,
     double afterburnerFuelMultiplier,
-    boolean enableSurfaceTraction
+    boolean enableSurfaceTraction,
+    boolean foreignWeaponsMeetVehicleArmor,
+    double foreignWeaponPenetrationPerDamage,
+    double foreignWeaponVehicleDamageMultiplier,
+    List<String> foreignHitscanWeapons,
+    boolean superbWarfareVehicleDamageTypes,
+    double superbWarfareArmorPiercingPenetration,
+    double superbWarfareShellPenetration
 )
 {
-    public static final int CURRENT_VERSION = 60;
+    public static final int CURRENT_VERSION = 61;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -421,6 +428,15 @@ public record CommonConfigSnapshot(
         buf.writeDouble(s.afterburnerSpoolSeconds);
         buf.writeDouble(s.afterburnerFuelMultiplier);
         buf.writeBoolean(s.enableSurfaceTraction);
+        buf.writeBoolean(s.foreignWeaponsMeetVehicleArmor);
+        buf.writeDouble(s.foreignWeaponPenetrationPerDamage);
+        buf.writeDouble(s.foreignWeaponVehicleDamageMultiplier);
+        buf.writeVarInt(s.foreignHitscanWeapons.size());
+        for (String line : s.foreignHitscanWeapons)
+            buf.writeUtf(line, 32767);
+        buf.writeBoolean(s.superbWarfareVehicleDamageTypes);
+        buf.writeDouble(s.superbWarfareArmorPiercingPenetration);
+        buf.writeDouble(s.superbWarfareShellPenetration);
     }
 
     public static CommonConfigSnapshot read(FriendlyByteBuf buf)
@@ -624,7 +640,14 @@ public record CommonConfigSnapshot(
             buf.readDouble(),
             buf.readDouble(),
             buf.readDouble(),
-            buf.readBoolean()
+            buf.readBoolean(),
+            buf.readBoolean(),
+            buf.readDouble(),
+            buf.readDouble(),
+            readLines(buf),
+            buf.readBoolean(),
+            buf.readDouble(),
+            buf.readDouble()
         );
     }
 

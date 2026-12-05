@@ -747,14 +747,10 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     {
         if (driveable == null)
             return false;
-        // A click on the seat is a click on the aircraft: offer the same pickup
-        // the hull would, before treating it as damage.
-        if (driveable.tryPickupOnAttack(source))
-            return true;
-        if (level().isClientSide)
-            return true;
+        // A click on the seat is a click on the aircraft: the hull offers the same
+        // pickup before treating it as damage.
         EnumDriveablePart part = seatInfo == null ? EnumDriveablePart.CORE : seatInfo.getPart();
-        return driveable.damagePart(part, amount, source);
+        return driveable.hurtFromOutside(part, source, amount) || level().isClientSide;
     }
 
     @Override

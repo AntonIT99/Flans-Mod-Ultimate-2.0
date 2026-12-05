@@ -613,6 +613,9 @@ public final class CommonEventHandler
             }
         }
 
+        if (FlanDamageSources.isShootableDamage(source))
+            damage.setAmount(ForeignTargets.resistBullet(entity, damage.amount()));
+
         if (entity instanceof Player || entity instanceof Mob)
         {
             if (FlanDamageSources.isShootableDamage(source) && CustomArmorItem.tryApplyIgnoreArmorShot(damage, entity, source))
@@ -621,7 +624,7 @@ public final class CommonEventHandler
             float beforeArmor = damage.amount();
             CustomArmorItem.applyOldArmorRatioSystem(damage, entity);
 
-            if (FlanDamageSources.isShootableDamage(source))
+            if (ForeignWeapons.isBulletOfAnyMod(source))
                 CustomArmorItem.applyArmorBulletDefense(damage, entity);
 
             CustomArmorItem.wearArmor(entity, source, beforeArmor, damage.amount() <= 0F);

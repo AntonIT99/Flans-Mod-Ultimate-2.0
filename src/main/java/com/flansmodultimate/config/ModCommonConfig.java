@@ -291,6 +291,18 @@ public final class ModCommonConfig
      */
     private static final List<String> DEFAULT_FLUID_FUELS = List.of("buildcraftenergy:oil*; 1000", "buildcraftenergy:fuel*; 2000");
 
+    private static final Supplier<Boolean> FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR;
+    private static final Supplier<Boolean> SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES;
+    private static final Supplier<Double> SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION;
+    private static final Supplier<Double> SUPERB_WARFARE_SHELL_PENETRATION;
+    private static final Supplier<Double> FOREIGN_WEAPON_PENETRATION_PER_DAMAGE;
+    private static final Supplier<Double> FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER;
+    // Builder#defineList imposes this wildcard type.
+    @SuppressWarnings("java:S4968")
+    private static final Supplier<List<? extends String>> FOREIGN_HITSCAN_WEAPONS;
+    /** Point Blank fires hitscan shots that arrive as an ordinary player attack. */
+    private static final List<String> DEFAULT_FOREIGN_HITSCAN_WEAPONS = List.of("pointblank:*");
+
     private static final Supplier<Boolean> ENABLE_DIGITAL_AMMO_SYSTEM;
     private static final Supplier<Integer> DIGITAL_AMMO_DEFAULT_AMOUNT;
     private static final Supplier<Integer> DIGITAL_AMMO_MAX_AMOUNT;
@@ -856,6 +868,26 @@ public final class ModCommonConfig
             true);
         builder.pop();
 
+        builder.push("Mod Compatibility Settings");
+        FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR = builder.comment("Whether bullets and projectiles of other mods are traced onto the part of a driveable they strike and have to defeat its armour.",
+            "When disabled they damage the core directly and ignore armour, as before.").define("foreignWeaponsMeetVehicleArmor", true);
+        FOREIGN_WEAPON_PENETRATION_PER_DAMAGE = builder.comment("Armour penetration in millimetres credited to another mod's bullet or projectile per point of its damage.",
+            "Armour-bypassing damage is credited twice as much. A shot that cannot defeat the plate it meets deals no damage.")
+            .defineInRange("foreignWeaponPenetrationPerDamage", 1D, 0D, 1000D);
+        FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER = builder.comment("Multiplier on the damage that bullets and projectiles of other mods deal to driveables once they get through the armour.")
+            .defineInRange("foreignWeaponVehicleDamageMultiplier", 1D, 0D, 1000D);
+        FOREIGN_HITSCAN_WEAPONS = ConfigSpecValues.defineList(builder.comment("Items of other mods whose shots arrive as an ordinary attack by their holder instead of a projectile or a bullet damage type.",
+            "Such an attack is treated as a shot along the holder's line of sight. Entries are item ids; a trailing * matches every id starting with the text before it."),
+            "foreignHitscanWeapons", DEFAULT_FOREIGN_HITSCAN_WEAPONS, () -> "", String.class::isInstance);
+        SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES = builder.comment("Whether rounds with a penetration rating hurt Superb Warfare vehicles with that mod's own damage types, so that its per-vehicle damage rules",
+            "tell small arms, armour-piercing rounds and shells apart. Rounds without a rating, and all rounds when disabled, keep Flan's damage type.")
+            .define("superbWarfareVehicleDamageTypes", true);
+        SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION = builder.comment("Penetration in millimetres on impact from which a round counts as armour-piercing against Superb Warfare vehicles.",
+            "Weaker rounds count as ordinary gunfire, which its tanks ignore.").defineInRange("superbWarfareArmorPiercingPenetration", 20D, 0D, 10000D);
+        SUPERB_WARFARE_SHELL_PENETRATION = builder.comment("Penetration in millimetres on impact from which a round counts as a cannon shell against Superb Warfare vehicles.",
+            "HEAT and HESH rounds count as shells from the armour-piercing threshold already.").defineInRange("superbWarfareShellPenetration", 100D, 0D, 10000D);
+        builder.pop();
+
         configSpec = builder.build();
     }
 
@@ -920,7 +952,9 @@ public final class ModCommonConfig
             FORCE_UNCENSORED_CONTENT.get(), UNCENSORED_CONTENT_BY_DEFAULT.get(), SHOW_BOT_KILLS_IN_KILL_FEED.get(), EXPLOSION_PARTICLE_RANGE.get(), AIR_BRAKE_EFFECTIVENESS.get(), AIR_BRAKE_ASSIST_DECELERATION.get(),
             AIR_BRAKE_ASSIST_REFERENCE_SPEED_KMH.get(), ENABLE_REALISTIC_AIRCRAFT_DAMAGE.get(), VEHICLE_SCREEN_SHAKE.get(), GUN_SCREEN_SHAKE.get(), EXPLOSION_SCREEN_SHAKE.get(),
             EXPLOSION_SHAKE_INTENSITY.get(), EXPLOSION_SHAKE_DURATION.get(), SUPPRESSION_DURATION.get(), SUPPRESSION_CAMERA_ROLL.get(), SUPPRESSION_VIGNETTE.get(), LANDING_FLAP_DRAG_EFFECTIVENESS.get(), LANDING_FLAP_ASSIST_DECELERATION.get(), LANDING_FLAP_GEAR_DRAG_MULTIPLIER.get(), ENABLE_AFTERBURNERS.get(), AFTERBURNER_JET_DRY_THRUST_RATIO.get(), AFTERBURNER_PISTON_DRY_POWER_RATIO.get(), AFTERBURNER_THROTTLE_DETENT.get(),
-            AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get());
+            AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get(),
+            FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
+            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get());
     }
 
     public static CommonConfigSnapshot get()
@@ -1051,6 +1085,52 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config != null && config.forceLegacyVehiclePhysics();
+    }
+
+    /** Whether other mods' bullets are traced onto driveable parts and have to defeat their armour. */
+    public static boolean foreignWeaponsMeetVehicleArmor()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.foreignWeaponsMeetVehicleArmor();
+    }
+
+    /** Whether rated rounds hurt Superb Warfare vehicles with that mod's own damage types. */
+    public static boolean superbWarfareVehicleDamageTypes()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.superbWarfareVehicleDamageTypes();
+    }
+
+    public static double superbWarfareArmorPiercingPenetration()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 20D : config.superbWarfareArmorPiercingPenetration();
+    }
+
+    public static double superbWarfareShellPenetration()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 100D : config.superbWarfareShellPenetration();
+    }
+
+    /** Millimetres of armour penetration credited to another mod's shot per point of damage. */
+    public static double foreignWeaponPenetrationPerDamage()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 1D : config.foreignWeaponPenetrationPerDamage();
+    }
+
+    public static double foreignWeaponVehicleDamageMultiplier()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 1D : config.foreignWeaponVehicleDamageMultiplier();
+    }
+
+    /** Item id patterns of other mods' weapons whose shots arrive as an ordinary attack by their holder. */
+    public static List<String> foreignHitscanWeapons()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? DEFAULT_FOREIGN_HITSCAN_WEAPONS : config.foreignHitscanWeapons();
     }
 
     /** Whether the ground under the wheels affects grip and speed of ground vehicles, player-driven and NPC alike. */

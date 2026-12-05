@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModSounds;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
 import com.flansmodultimate.common.FlanParticles;
+import com.flansmodultimate.common.ForeignTargets;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -396,7 +397,7 @@ public final class ShootingHelper
 
             if (damage > 0F && (entity instanceof LivingEntity victim
                 ? BloodEffects.hurt(victim, hit, shootingMotion, () -> hurt(entity, partHit, shot.getDamageSource(level, bullet), damage))
-                : hurt(entity, partHit, shot.getDamageSource(level, bullet), damage)) && entity instanceof LivingEntity living)
+                : hurt(entity, partHit, ForeignTargets.damageSource(level, entity, shot, bullet, hit), damage)) && entity instanceof LivingEntity living)
             {
                 if (!(entity instanceof Player) && !(entity instanceof com.flansmodultimate.api.entity.ILivingVisualEffects))
                     PacketHandler.sendToAllAround(new PacketParticle(FlanParticles.RED_DUST, hit.x, hit.y, hit.z, 0, 0, 0), hit, ModCommonConfig.entityHitParticleRange(), level.dimension());
@@ -470,7 +471,7 @@ public final class ShootingHelper
     }
 
     /** Whether a driveable carries someone the shooter's fire spares, so that the round leaves it unharmed. */
-    private static boolean carriesFriend(@Nullable Seat[] seats, @Nullable LivingEntity shooter)
+    public static boolean carriesFriend(@Nullable Seat[] seats, @Nullable LivingEntity shooter)
     {
         if (seats == null || shooter == null)
             return false;
