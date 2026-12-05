@@ -13,6 +13,7 @@ it does not certify every external mod release, shader pack or combination of mo
 | Iris Shaders | — | Yes | Detects active shader packs and shadow passes, with compatible vertex submission and rendering fallbacks. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/irisshaders), [source](https://github.com/IrisShaders/Iris) |
 | Entity Culling | Yes | Yes | Automatically exempts relevant Flan entities from tick culling to keep movement, sounds and effects updating; bullets and aircraft are also exempt from visibility culling. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/entityculling), [source](https://github.com/tr7zw/EntityCulling) |
 | Distant Horizons | Yes | Yes | Adds approximate far-terrain rangefinding, distant driveable contact shapes and distant explosion cues. Requires DH API 5.1 or newer; see [requirements and server limits](https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/wiki/Distant-Horizons-Integration). | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/distant-horizons), [source](https://gitlab.com/distant-horizons-team/distant-horizons) |
+| Sable | — | Yes | Gunfire, explosions, vehicles, aircraft, deployable guns and team spawners work on moving block structures, and act on them in turn; see [Sable moving structures](#sable-moving-structures). | [Modrinth](https://modrinth.com/mod/sable) |
 | BuildCraft Community Edition | Fluid support | Fluid support | Generic fluid-container refuelling includes default registry patterns for BuildCraft oil and fuel families. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/buildcraft-community-edition), [source](https://github.com/BCCE-team/BuildCraft) |
 | Just Enough Items (JEI) | Yes; 15.20+ | Yes | Shows vehicle assembly and gun-box purchase requirements, engines and crafting stations; custom crafting screen titles open the corresponding JEI category. | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/jei), [source](https://github.com/mezz/JustEnoughItems) |
 
@@ -60,6 +61,37 @@ excluded-entity-types:
 Keep ServerCore's own default entries in the list as well. If you use the Custom NPCs
 module, consider excluding `customnpcs:customnpc` too. Dynamic view distance may
 shorten how far players see distant vehicles and aircraft while the server is under load.
+
+## Sable moving structures
+
+Sable turns blocks into structures that move and collide. Flan's content works on them as it does on the ground,
+and pushes back on them.
+
+- **Gunfire and explosions.** Shots hit and penetrate structure blocks. Explosions break them, push the structure away
+  and are shielded by its hull. Guns mounted on a deck take blast damage. Shell impacts and the recoil of weapons fired
+  from a deck nudge the structure.
+- **Vehicles and aircraft.** Wheeled and tracked vehicles and aircraft ride a moving deck and weigh it down. Running
+  into a hull damages the part that struck it and pushes the hull. Passengers who leave look for a clear spot on the
+  deck.
+- **Securing.** Crouch and interact with a parked vehicle or aircraft, with an empty hand, to secure it to the deck;
+  do the same to release it. A secured vehicle follows the deck through any manoeuvre and stays secured when its
+  part of the structure breaks off.
+- **Carrier aircraft.** An aircraft whose definition sets `CarrierLandable` is arrested when it lands on a deck with
+  gear down and throttle below 20%, then secured. While it is secured, holding the throttle forward for one second
+  launches it by catapult. Land with more throttle to go around instead.
+- **Deck weapons and teams.** Deployable guns and AA guns can be placed and used on a deck, and keep their place when
+  the deck is assembled or disassembled. A team spawner block on a structure spawns players and vehicles on it
+  wherever it has travelled.
+
+The server file `flansmodultimate-sable-server.toml` tunes the forces:
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `massUnitKg` | `1000` | Kilograms in one unit of Sable mass, of which an ordinary block has one. Scales vehicle weight, collisions, recoil and shot impacts; `0` switches them off. |
+| `blastBlockImpulse` | `5` | Push an explosion gives a structure per block it breaks; `0` stops explosions from pushing structures. |
+| `carrierOperations` | `true` | Enables arrested landings and catapult launches. |
+| `arrestDecelerationMs2` | `29.4` | Deceleration of an arrested landing, in m/s². |
+| `catapultSpeedFactor` | `1.2` | Catapult launch speed as a multiple of the aircraft's takeoff speed. |
 
 ## Rendering and installation
 
