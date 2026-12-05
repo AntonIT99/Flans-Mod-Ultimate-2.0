@@ -1,14 +1,20 @@
 package com.wolffsmod.npcs.gametest;
 
+import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.explosions.FlanExplosion;
+import com.flansmodultimate.common.guns.FiredShot;
+import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.DriveableItem;
+import com.flansmodultimate.common.raytracing.MovingBlockImpulse;
+import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.mojang.logging.LogUtils;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import net.minecraft.core.BlockPos;
@@ -16,6 +22,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -25,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Explosions, vehicle weight and tie-downs on Sable structures. The run loads Sable only with {@code -PwithSable};
@@ -47,6 +55,9 @@ public class SableDeckGameTests
     private static final int DROP = 40;
     private static final String CHARGE = "44_SatchelCharge";
     private static final String TANK = "44_M4Sherman";
+    private static final String SHELL = "ShellNATO120mmDM53LKE";
+    private static final String DECK_GUN = "Skyshield";
+    private static final int ROUNDS = 20;
     /** Offset of the undisturbed deck, well beyond the charge's reach. */
     private static final int CONTROL_Z = 30;
 
@@ -69,6 +80,57 @@ public class SableDeckGameTests
         {
             helper.assertTrue(after.mass() < before, "Planks must break, mass stayed at " + after.mass());
             helper.assertTrue(lift > 0.1D, "A blast below the deck must push it up against its fall, lift was " + lift);
+        });
+    }
+
+    /** Rounds stopped by a deck hand it their momentum. */
+    @GameTest(template = "npc_empty", batch = "sable_shot_impact", timeoutTicks = 200)
+    public static void shotsPushTheDeckTheyHit(GameTestHelper helper)
+    {
+        ServerLevel level = helper.getLevel();
+        pair(helper, Blocks.OBSIDIAN, struck ->
+        {
+            FiredShot shot = shell(helper);
+            for (int round = 0; shot != null && round < ROUNDS; round++)
+                MovingBlockImpulse.impact(level, BlockPos.containing(struck.grid()), struck.position().add(0D, -0.5D, 0D), shot, new Vec3(0D, 1D, 0D), 1D);
+        }, (before, after, lift) -> helper.assertTrue(lift > 0.05D, "Shells striking the deck from below must lift it, lift was " + lift));
+    }
+
+    /** A gun mounted on a deck pushes the deck back as it fires. */
+    @GameTest(template = "npc_empty", batch = "sable_recoil", timeoutTicks = 200)
+    public static void deckGunRecoilPushesItsDeck(GameTestHelper helper)
+    {
+        pair(helper, Blocks.OBSIDIAN, struck ->
+        {
+            FiredShot shot = shell(helper);
+            Entity gun = deckGun(helper, struck);
+            if (shot != null && gun != null)
+                MovingBlockImpulse.recoil(gun, gun.position(), shot, new Vec3(0D, -1D, 0D), ROUNDS);
+        }, (before, after, lift) -> helper.assertTrue(lift > 0.05D, "A deck gun firing downwards must lift its deck, lift was " + lift));
+    }
+
+    /** A gun kept in a deck's own grid is hurt by a blast in the world beside it. */
+    @GameTest(template = "npc_empty", batch = "sable_deck_gun_blast", timeoutTicks = 200)
+    public static void blastHurtsAGunMountedOnADeck(GameTestHelper helper)
+    {
+        ServerLevel level = helper.getLevel();
+        AAGun[] mounted = new AAGun[1];
+        int[] health = new int[1];
+        pair(helper, Blocks.OBSIDIAN, struck ->
+        {
+            ShootableType charge = charge(helper);
+            if (charge != null && deckGun(helper, struck) instanceof AAGun gun)
+            {
+                mounted[0] = gun;
+                health[0] = gun.getHealth();
+                new FlanExplosion(level, null, null, charge, struck.position().x + 3D, struck.position().y + 2.5D, struck.position().z, false);
+            }
+        }, (before, after, lift) ->
+        {
+            helper.assertTrue(mounted[0] != null, "The gun was not mounted");
+            LOG.info("[SableDeck] deck gun at {} health {} -> {}", mounted[0].position(), health[0], mounted[0].getHealth());
+            helper.assertTrue(mounted[0].getX() > 1.0E6D, "The gun must live in the deck's grid, stood at " + mounted[0].position());
+            helper.assertTrue(mounted[0].getHealth() < health[0], "The blast must hurt the deck gun, health stayed " + health[0]);
         });
     }
 
@@ -166,24 +228,27 @@ public class SableDeckGameTests
         void check(double massBefore, SableProbe.Deck after, double lift);
     }
 
-    /** Drops two decks side by side, detonates a charge below one of them and judges it against the other. */
+    /** Detonates a charge below one of two decks dropped side by side. */
     private static void blast(GameTestHelper helper, Block material, Verdict verdict)
+    {
+        ServerLevel level = helper.getLevel();
+        pair(helper, material, struck ->
+        {
+            ShootableType charge = charge(helper);
+            if (charge != null)
+                new FlanExplosion(level, null, null, charge, struck.position().x, struck.position().y - 3.5D, struck.position().z, false);
+        }, verdict);
+    }
+
+    /** Drops two decks side by side, acts on one of them a few ticks later and judges it against the other five ticks on. */
+    private static void pair(GameTestHelper helper, Block material, Consumer<SableProbe.Deck> act, Verdict verdict)
     {
         if (!prepare(helper))
             return;
         ServerLevel level = helper.getLevel();
-        ShootableType charge = InfoType.getInfoTypes().values().stream().filter(candidate -> candidate.getShortName().equalsIgnoreCase(CHARGE)).filter(ShootableType.class::isInstance)
-            .map(ShootableType.class::cast).findFirst().orElse(null);
-        if (charge == null)
-        {
-            clear(level);
-            helper.fail("Missing bundled explosive " + CHARGE);
-            return;
-        }
         // Wider than the charge reaches, so a breakable deck keeps its rim.
         assemble(level, material, at(-6, DROP, -6), at(6, DROP, 6));
         assemble(level, material, at(-6, DROP, CONTROL_Z - 6), at(6, DROP, CONTROL_Z + 6));
-        Vec3 column = Vec3.atBottomCenterOf(at(0, 0, 0));
         helper.runAfterDelay(5, () ->
         {
             SableProbe.Deck struck = heaviest(SableProbe.decks(level, area()), true);
@@ -195,7 +260,7 @@ public class SableDeckGameTests
                 return;
             }
             double mass = struck.mass();
-            new FlanExplosion(level, null, null, charge, column.x, struck.position().y - 3.5D, column.z, false);
+            act.accept(struck);
             helper.runAfterDelay(5, () ->
             {
                 List<SableProbe.Deck> decks = SableProbe.decks(level, area());
@@ -203,13 +268,55 @@ public class SableDeckGameTests
                 SableProbe.Deck undisturbed = heaviest(decks, false);
                 double lift = after == null || undisturbed == null ? Double.NaN : after.velocity().y - undisturbed.velocity().y;
                 LOG.info("[SableDeck] {} mass {} -> {}, control {}, lift {}", material, mass, after, undisturbed, lift);
-                clear(level);
-                helper.assertTrue(after != null && undisturbed != null, "A deck is gone");
-                helper.assertTrue(undisturbed.mass() == mass, "The control deck must be out of the blast's reach, mass " + undisturbed.mass());
-                verdict.check(mass, after, lift);
+                try
+                {
+                    helper.assertTrue(after != null && undisturbed != null, "A deck is gone");
+                    helper.assertTrue(undisturbed.mass() == mass, "The control deck must be out of reach, mass " + undisturbed.mass());
+                    verdict.check(mass, after, lift);
+                }
+                finally
+                {
+                    clear(level);
+                }
                 helper.succeed();
             });
         });
+    }
+
+    @Nullable
+    private static ShootableType charge(GameTestHelper helper)
+    {
+        ShootableType charge = InfoType.getInfoTypes().values().stream().filter(candidate -> candidate.getShortName().equalsIgnoreCase(CHARGE)).filter(ShootableType.class::isInstance)
+            .map(ShootableType.class::cast).findFirst().orElse(null);
+        if (charge == null)
+            helper.fail("Missing bundled explosive " + CHARGE);
+        return charge;
+    }
+
+    @Nullable
+    private static FiredShot shell(GameTestHelper helper)
+    {
+        BulletType shell = InfoType.getInfoTypes().values().stream().filter(candidate -> candidate.getShortName().equalsIgnoreCase(SHELL)).filter(BulletType.class::isInstance)
+            .map(BulletType.class::cast).findFirst().orElse(null);
+        if (shell == null)
+        {
+            helper.fail("Missing bundled shell " + SHELL);
+            return null;
+        }
+        FiredShot shot = new FiredShot(null, shell, null, null, 0);
+        LOG.info("[SableDeck] shell {} g at {} blocks per tick", shot.getProjectileMass(), shot.getMuzzleVelocity());
+        return shot;
+    }
+
+    /** Mounts an anti-aircraft gun in the deck's own grid, one block above its middle, as placing one on a deck does. */
+    @Nullable
+    private static Entity deckGun(GameTestHelper helper, SableProbe.Deck deck)
+    {
+        InfoType info = InfoType.getInfoTypes().values().stream().filter(candidate -> candidate.getShortName().equalsIgnoreCase(DECK_GUN)).findFirst().orElse(null);
+        Entity gun = info != null && info.getItem() instanceof AAGunItem item ? item.spawnAAGun(helper.getLevel(), deck.grid().x, deck.grid().y + 0.5D, deck.grid().z, null) : null;
+        if (gun == null)
+            helper.fail("Could not mount bundled gun " + DECK_GUN);
+        return gun;
     }
 
     /** The heaviest deck on the struck side of the scene, or on the control side. */
