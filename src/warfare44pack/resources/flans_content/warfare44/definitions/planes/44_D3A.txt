@@ -33,6 +33,7 @@ RealClimbRateMs 5.3
 
 // Movement
 Mode Plane
+CarrierLandable true
 MaxThrottle 2
 MaxNegativeThrottle 0.0
 TurnLeftSpeed 1.25

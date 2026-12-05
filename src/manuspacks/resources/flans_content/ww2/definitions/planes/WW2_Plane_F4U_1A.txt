@@ -32,6 +32,7 @@ MaxNegativeThrottle 0.0
 Drag 1.0
 WheelSpringStrength 0.125
 Mode Plane
+CarrierLandable true
 TurnLeftSpeed 2
 TurnRightSpeed 2
 LookUpSpeed 2
