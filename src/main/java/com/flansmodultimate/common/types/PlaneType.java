@@ -209,10 +209,26 @@ public class PlaneType extends DriveableType
     protected boolean invInflight = true;
 
     @Override
+    protected boolean readsLabjacWingKeys(TypeFile file)
+    {
+        // The fork's helicopters fly without them; their area is a rough rotor disc.
+        return EnumPlaneMode.parse(readValue("Mode", mode.name(), file)) != EnumPlaneMode.HELI;
+    }
+
+    private float readControlBoost(String key, TypeFile file)
+    {
+        float boost = readValue(key, 1F, file);
+        if (Float.isFinite(boost) && boost > 0F)
+            return boost;
+        logError(key + " must be a finite value greater than zero; ignoring it", file);
+        return 1F;
+    }
+
+    @Override
     protected void read(TypeFile file)
     {
         super.read(file);
-        stukaSound = readSound("StukaSound", stukaSound, file);
+        stukaSound =readSound("StukaSound", stukaSound, file);
         stukaSoundLength = Math.max(1, readValue("StukaSoundLength", stukaSoundLength, file));
         stukaSoundRange = Math.max(0, readValue("StukaSoundRange", stukaSoundRange, file));
         stukaSpeed = Math.max(0F, readValue("StukaSpeed", stukaSpeed, file));
@@ -233,6 +249,16 @@ public class PlaneType extends DriveableType
         lookDownModifier = readValue("LookDownSpeed", lookDownModifier, file);
         rollLeftModifier = readValue("RollLeftSpeed", rollLeftModifier, file);
         rollRightModifier = readValue("RollRightSpeed", rollRightModifier, file);
+        // Labjac pitchBoost, rollBoost and yawBoost scale both directions of their axis on top of these trims, as the fork does.
+        float yawBoost = readControlBoost("yawBoost", file);
+        float pitchBoost = readControlBoost("pitchBoost", file);
+        float rollBoost = readControlBoost("rollBoost", file);
+        turnLeftModifier *= yawBoost;
+        turnRightModifier *= yawBoost;
+        lookUpModifier *= pitchBoost;
+        lookDownModifier *= pitchBoost;
+        rollLeftModifier *= rollBoost;
+        rollRightModifier *= rollBoost;
         lift = readValue("Lift", lift, file);
         takeoffSpeed = readValue("TakeoffSpeed", takeoffSpeed, file);
         maxSpeed = readValue("MaxSpeed", maxSpeed, file);

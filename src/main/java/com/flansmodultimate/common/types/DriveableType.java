@@ -530,7 +530,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      */
     private void readRealWorldSpec(TypeFile file)
     {
-        RealWorldSpecReader.Result result = RealWorldSpecReader.read(file);
+        RealWorldSpecReader.Result result = RealWorldSpecReader.read(file, readsLabjacWingKeys(file));
         realWorldSpec = result.spec();
         for (String warning : result.warnings())
             logError(warning, file);
@@ -1233,6 +1233,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float legacyMassKilogramsPerUnit()
     {
         return 1F;
+    }
+
+    /** Whether the Labjac fork's fixed-wing {@code area} and {@code climbRate} may fill in the real-world wing area and climb rate. */
+    protected boolean readsLabjacWingKeys(TypeFile file)
+    {
+        return false;
     }
 
     /** Which coupled real-world profile this type can qualify for. */

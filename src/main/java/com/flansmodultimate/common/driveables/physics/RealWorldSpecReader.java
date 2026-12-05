@@ -20,6 +20,8 @@ import java.util.*;
 public final class RealWorldSpecReader
 {
     private static final String UNIT_METRES = "metres";
+    private static final String UNIT_SQUARE_METRES = "square metres";
+    private static final String UNIT_METRES_PER_SECOND = "metres per second";
 
     // Common keys.
     public static final String KEY_MASS = "RealMassKg";
@@ -39,6 +41,9 @@ public final class RealWorldSpecReader
     // the lifting surface; both figures are published for every real helicopter.
     public static final String KEY_ROTOR_DIAMETER = "RealRotorDiameterM";
     public static final String KEY_ROTOR_COUNT = "RealRotorCount";
+    // Labjac fork fixed-wing keys, in the same units: fallbacks only, see read(TypeFile, boolean).
+    public static final String KEY_LABJAC_WING_AREA = "area";
+    public static final String KEY_LABJAC_CLIMB_RATE = "climbRate";
     // Ground keys.
     public static final String KEY_DRIVE_TYPE = "DriveType";
     public static final String KEY_MAX_REVERSE_SPEED = "RealMaxReverseSpeedKmh";
@@ -73,6 +78,16 @@ public final class RealWorldSpecReader
 
     public static Result read(TypeFile file)
     {
+        return read(file, false);
+    }
+
+    /**
+     * @param labjacWingKeys whether the Labjac fork's fixed-wing {@code area} (square metres) and {@code climbRate} (metres per
+     *                       second) fill in a wing area and climb rate that neither the pack's real-world keys nor its built-in
+     *                       categories give; the fork reads them only in its fixed-wing flight model
+     */
+    public static Result read(TypeFile file, boolean labjacWingKeys)
+    {
         List<String> warnings = new ArrayList<>();
         if (file == null)
             return new Result(RealWorldVehicleSpec.EMPTY, warnings);
@@ -82,9 +97,7 @@ public final class RealWorldSpecReader
         Float enginePowerKw = readEnginePowerKw(file, warnings);
         Float engineThrustKn = readPositive(file, KEY_ENGINE_THRUST, warnings, "kilonewtons");
 
-        RealWorldVehicleSpec.Aircraft aircraft = new RealWorldVehicleSpec.Aircraft(readPositive(file, KEY_WING_SPAN, warnings, UNIT_METRES),
-            readPositive(file, KEY_WING_AREA, warnings, "square metres"), readPositive(file, KEY_CLIMB_RATE, warnings, "metres per second"),
-            readPositive(file, KEY_ROTOR_DIAMETER, warnings, UNIT_METRES), readRotorCount(file, warnings), readPositive(file, KEY_AIR_BRAKE_AREA, warnings, "square metres"));
+        RealWorldVehicleSpec.Aircraft aircraft = readAircraft(file, labjacWingKeys, warnings);
 
         RealWorldVehicleSpec.Ground ground = new RealWorldVehicleSpec.Ground(readDriveType(file, warnings), readMaxReverseSpeedKmh(file, warnings));
 
@@ -96,6 +109,25 @@ public final class RealWorldSpecReader
             warnings.add("Both " + KEY_ENGINE_POWER + " and " + KEY_ENGINE_THRUST + " are set; thrust is used for aircraft and power for everything else");
 
         return new Result(spec, warnings);
+    }
+
+    private static RealWorldVehicleSpec.Aircraft readAircraft(TypeFile file, boolean labjacWingKeys, List<String> warnings)
+    {
+        Float wingSpanM = readPositive(file, KEY_WING_SPAN, warnings, UNIT_METRES);
+        Float wingAreaM2 = readPositive(file, KEY_WING_AREA, warnings, UNIT_SQUARE_METRES);
+        Float climbRateMs = readPositive(file, KEY_CLIMB_RATE, warnings, UNIT_METRES_PER_SECOND);
+        Float rotorDiameterM = readPositive(file, KEY_ROTOR_DIAMETER, warnings, UNIT_METRES);
+        Integer rotorCount = readRotorCount(file, warnings);
+        Float airBrakeAreaM2 = readPositive(file, KEY_AIR_BRAKE_AREA, warnings, UNIT_SQUARE_METRES);
+        if (labjacWingKeys)
+        {
+            // Lowest priority: a real-world value, a category's, or a rotor disc all describe the aircraft better.
+            if (wingAreaM2 == null && rotorDiameterM == null)
+                wingAreaM2 = readPositive(file, KEY_LABJAC_WING_AREA, warnings, UNIT_SQUARE_METRES);
+            if (climbRateMs == null)
+                climbRateMs = readPositive(file, KEY_LABJAC_CLIMB_RATE, warnings, UNIT_METRES_PER_SECOND);
+        }
+        return new RealWorldVehicleSpec.Aircraft(wingSpanM, wingAreaM2, climbRateMs, rotorDiameterM, rotorCount, airBrakeAreaM2);
     }
 
     @Nullable
