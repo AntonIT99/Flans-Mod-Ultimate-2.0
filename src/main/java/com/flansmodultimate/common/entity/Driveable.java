@@ -7535,6 +7535,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (configType == null || configType.getWheelPositions().isEmpty())
             return velocity;
         EnumDriveType surfaceDriveType = configType.getResolvedPhysics().driveType();
+        float offRoadSpeed = configType instanceof VehicleType vehicle ? vehicle.getTerrainPenalty() : 1F;
         double surfaceGripSum = 0D;
         double surfaceSpeedSum = 0D;
         float spring = Mth.clamp(configType.getWheelSpringStrength(), 0F, 1F);
@@ -7564,7 +7565,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 definition.getPosition().y);
             if (carrying != null)
             {
-                SurfaceTraction.Sample wheelSample = SurfaceTraction.sample(SurfaceTraction.classify(level().getBlockState(carrying.getBlockPos())), surfaceDriveType);
+                BlockState ground = level().getBlockState(carrying.getBlockPos());
+                SurfaceTraction.Sample wheelSample = SurfaceTraction.offRoad(SurfaceTraction.sample(SurfaceTraction.classify(ground), surfaceDriveType), ground, offRoadSpeed);
                 surfaceGripSum += wheelSample.grip();
                 surfaceSpeedSum += wheelSample.speedFactor();
             }

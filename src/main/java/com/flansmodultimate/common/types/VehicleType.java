@@ -5,11 +5,14 @@ import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.optics.FcsReadout;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
+import com.flansmodultimate.common.driveables.physics.LabjacThrottle;
 import com.flansmodultimate.common.driveables.physics.LegacyPhysicsHints;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+
+import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +61,13 @@ public class VehicleType extends DriveableType
     protected float mass = 1000F;
     protected boolean useRealisticAcceleration;
     protected float brakingModifier = 1F;
+    /** Labjac {@code AccelerationSpeed} and {@code DecelerationSpeed}: the fork's pedal rates, or NaN for the usual pedal. */
+    protected float accelerationSpeed = Float.NaN;
+    protected float decelerationSpeed = Float.NaN;
+    /** Labjac {@code BrakeMultiplier}, as how many times the default brake's strength. */
+    protected float labjacBrakeStrength = 1F;
+    /** Labjac {@code terrainPenalty}: the most of its speed the vehicle keeps off the paved road; 1 for no penalty. */
+    protected float terrainPenalty = 1F;
     protected float maxFallSpeed = 0.85F;
     protected float gravity = 0.175F;
     protected Vector3f doorPos1 = new Vector3f();
@@ -106,6 +116,29 @@ public class VehicleType extends DriveableType
     protected String stompSoundFrontLeft = StringUtils.EMPTY;
     protected String stompSoundBackRight = StringUtils.EMPTY;
     protected String stompSoundBackLeft = StringUtils.EMPTY;
+
+    private float readPedalRate(String key, TypeFile file)
+    {
+        if (!file.hasConfigLine(key))
+            return Float.NaN;
+        float rate = readValue(key, Float.NaN, file);
+        if (Float.isFinite(rate) && rate > 0F)
+            return rate;
+        logError(key + " must be a finite value greater than zero; ignoring it", file);
+        return Float.NaN;
+    }
+
+    /**
+     * @return how far the pedal moves the throttle each tick in that direction at the Labjac fork's authored rate, or NaN when
+     *         no rate is authored for it
+     */
+    public float labjacPedalStep(boolean forward)
+    {
+        float rate = forward ? accelerationSpeed : decelerationSpeed;
+        if (Float.isNaN(rate))
+            return Float.NaN;
+        return LabjacThrottle.pedalStep(rate, forward, isEpicShip() || canDive);
+    }
 
     private void readPassiveAps(TypeFile file)
     {
@@ -179,6 +212,13 @@ public class VehicleType extends DriveableType
         gravity = readValue("Gravity", gravity, file);
         maxFallSpeed = Math.max(0F, readValue("MaxFallSpeed", maxFallSpeed, file));
         brakingModifier = Math.max(0F, readValue("BrakingModifier", brakingModifier, file));
+        accelerationSpeed = readPedalRate("AccelerationSpeed", file);
+        decelerationSpeed = readPedalRate("DecelerationSpeed", file);
+        if (file.hasConfigLine("BrakeMultiplier"))
+            labjacBrakeStrength = LabjacThrottle.brakeStrength(readValue("BrakeMultiplier", 1F, file));
+        float offRoad = readValue("terrainPenalty", terrainPenalty, file);
+        // The fork leaves epic ships alone; a speed bonus off the road is not a penalty.
+        terrainPenalty = Float.isFinite(offRoad) && !isEpicShip() ? Mth.clamp(offRoad, 0F, 1F) : 1F;
         hasDoor = readValue("HasDoor", hasDoor, file);
         shootWithOpenDoor = readValue("ShootWithOpenDoor", shootWithOpenDoor, file);
         rotateWheels = readValue("RotateWheels", rotateWheels, file);
