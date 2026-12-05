@@ -401,6 +401,9 @@ dependencies {
     sablecompatCompileOnly sableCompanion
     testImplementation sableCompanion
     testImplementation sourceSets.sablecompat.output
+    // The Sable GameTests compile against Sable and pass without acting when the run omits it.
+    npcGameTestCompileOnly sableDependency
+    npcGameTestCompileOnly sableCompanion
     if (project.hasProperty('withSable'))
         localRuntime sableDependency
 

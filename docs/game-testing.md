@@ -79,6 +79,17 @@ not a source set loads when its archive is copied into the run's `run/gametest/f
 one fails with a message naming it. Reach protected physics stages through reflection only while
 diagnosing, and assert the settled outcome in the kept test.
 
+`SableDeckGameTests` covers explosions, vehicle weight and tie-downs on Sable structures. They act only when the
+run loads Sable (`runGameTestServer -PwithSable`) and pass without doing anything otherwise, so check the
+`[SableDeck]` log lines to confirm they ran. Three constraints shape any further Sable test:
+
+- The test server places tests at random, millions of blocks from the origin, where Sable's single-precision
+  physics moves in steps of a quarter block or more. Build the scene in force-loaded chunks at the world origin
+  instead of at the test's position, and clear structures, vehicles and blocks on every path.
+- Judge a push against a control structure dropped in the same tick rather than against an expected number.
+- `makeMockServerPlayerInLevel` fails with Sable loaded, because Sable sends the joining mock a payload it cannot
+  take. Use `makeMockPlayer` for interactions.
+
 For a moving-hull strike, place only the outer wing collision point in the path of a solid block. Compare requested and actual travel and the health of every part. In the tied-down control, verify the aircraft follows its anchor through the bank as well as retaining its health.
 
 For Aeronautics assembly tests, place equipment on distinct off-center support blocks. Rotate the deck a quarter turn and disassemble at a different dock. Compare entity UUIDs, support positions, facing and consumables after several ticks.
