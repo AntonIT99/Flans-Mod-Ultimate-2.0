@@ -475,6 +475,12 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
     }
 
     @Override
+    public void addScreenShakePunch(float strength)
+    {
+        GunScreenShake.addPunch(strength);
+    }
+
+    @Override
     public void updatePlayerClassSkins(Map<UUID, PlayerClassSkin> playerClasses)
     {
         PlayerSkinOverrides.setPlayerClasses(playerClasses);

@@ -2963,9 +2963,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         {
             recordWeaponHeat(fired.size());
             playBankEffects(secondary, fired);
-            DriveableType.ScreenShake shake = type.screenShake(secondary);
-            if (shake != null)
-                PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
+            sendShotShakes(type, secondary);
             if (weapon == EnumWeaponType.SHELL)
             {
                 beginRecoil();
@@ -3556,6 +3554,17 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         publishWeaponHeat();
     }
 
+    /** The fancy camera kick, and the Labjac {@code cannonRecoil} punch for those close by, of a shot from the bank. */
+    private void sendShotShakes(DriveableType type, boolean secondary)
+    {
+        DriveableType.ScreenShake shake = type.screenShake(secondary);
+        if (shake != null)
+            PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
+        int recoilPunch = type.cannonRecoilShake(secondary);
+        if (recoilPunch > 0)
+            PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), 0D, recoilPunch), position(), DriveableType.CANNON_RECOIL_RANGE, level().dimension());
+    }
+
     protected void playBankEffects(boolean secondary, List<FiredMuzzle> fired)
     {
         DriveableType type = initializedType();
@@ -3580,6 +3589,10 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
             for (int copy = 1; copy <= 2 * type.getLoudCannonLevel(); copy++)
                 PacketPlaySound.sendSoundPacket(this, soundRange + 5D * copy, sound, false);
+            // The fork's simple screen shake rode on the shot sound, fading out to its range.
+            int punch = type.simpleScreenShake(secondary);
+            if (punch > 0)
+                PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), soundRange, punch), position(), soundRange, level().dimension());
         }
         if (fired.isEmpty())
             return;

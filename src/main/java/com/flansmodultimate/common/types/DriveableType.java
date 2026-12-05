@@ -54,6 +54,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** Legacy default rate applied when a weapon bank states neither a rate nor a delay. */
     private static final float DEFAULT_ROUNDS_PER_MIN = 60F;
     private static final float DEFAULT_WHEEL_GROUND_CLEARANCE = 0.375F;
+    /** How far, in blocks, a {@code cannonRecoil} punch reaches, as in the Labjac fork. */
+    public static final double CANNON_RECOIL_RANGE = 10D;
+    /** The deepest field-of-view punch a single shot may ask for; the fork lowered anything higher. */
+    private static final int MAX_SCREEN_SHAKE = 599;
     /** The Labjac fork's default {@code explosionPush}, against which an authored value scales the push. */
     private static final float LABJAC_DEFAULT_EXPLOSION_PUSH = 0.25F;
 
@@ -453,6 +457,14 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float fancyScreenShakeCoaxDuration = 0.08F;
     /** How far from the driveable, in blocks, players feel the kick. */
     protected float fancyScreenShakeRange = 10F;
+    /**
+     * Labjac simple screen shake, the field-of-view punch of the infantry guns: {@code cannonRecoil} gives it to those within
+     * {@link #CANNON_RECOIL_RANGE} of a main gun shot unless the fancy kick replaces it, and {@code PrimaryScreenShake} /
+     * {@code SecondaryScreenShake}, which default to {@code cannonRecoil} / {@code cannonRecoilCoax}, to all who hear the bank fire.
+     */
+    protected int cannonRecoil;
+    protected int primaryScreenShake;
+    protected int secondaryScreenShake;
     protected boolean fixedPrimaryFire;
     protected Vector3f primaryFireAngle = new Vector3f();
     protected boolean fixedSecondaryFire;
@@ -872,11 +884,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         bulletSpread = readValue("BulletSpread", bulletSpread, file);
         rangingGun = readValue("RangingGun", rangingGun, file);
         recoilTime = Math.max(0F, readValue("RecoilTime", recoilTime, file));
-        float legacyRecoil = Math.max(0F, Math.min(599F, readValue("cannonRecoil", 0F, file)));
-        if (!Float.isFinite(legacyRecoil))
-            legacyRecoil = 0F;
-        fancyScreenShake = readValue("FancyScreenShake", legacyRecoil > 0F || fancyScreenShake, file);
-        fancyScreenShakePrimaryIntensity = legacyRecoil > 0F ? legacyRecoil : fancyScreenShakePrimaryIntensity;
+        cannonRecoil = readScreenShake("cannonRecoil", 0, file);
+        primaryScreenShake = readScreenShake("PrimaryScreenShake", cannonRecoil, file);
+        secondaryScreenShake = readScreenShake("SecondaryScreenShake", readScreenShake("cannonRecoilCoax", 0, file), file);
+        fancyScreenShake = readValue("FancyScreenShake", fancyScreenShake, file);
         coaxRecoil = readValue("CoaxRecoil", coaxRecoil, file);
         fancyScreenShakePrimaryIntensity = Math.max(0F, readValue("FancyScreenShakePrimaryIntensity", fancyScreenShakePrimaryIntensity, file));
         fancyScreenShakePrimaryDuration = Math.max(0F, readValue("FancyScreenShakePrimaryDuration", fancyScreenShakePrimaryDuration, file));
@@ -1236,6 +1247,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     }
 
     /** Whether the Labjac fork's fixed-wing {@code area} and {@code climbRate} may fill in the real-world wing area and climb rate. */
+    @SuppressWarnings("java:S1172") // PlaneType reads its Mode from the file; other driveables never take these keys
     protected boolean readsLabjacWingKeys(TypeFile file)
     {
         return false;
@@ -1964,6 +1976,24 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     {
         EnumWeaponType weapon = weaponType(secondaryWeapon);
         return weapon == EnumWeaponType.GUN || weapon == EnumWeaponType.SHELL;
+    }
+
+    private int readScreenShake(String key, int fallback, TypeFile file)
+    {
+        float value = readValue(key, (float) fallback, file);
+        return Float.isFinite(value) ? Math.round(Mth.clamp(value, 0F, MAX_SCREEN_SHAKE)) : fallback;
+    }
+
+    /** @return the field-of-view punch a shot from this bank gives all who hear it, fading with distance; 0 for none */
+    public int simpleScreenShake(boolean secondaryWeapon)
+    {
+        return secondaryWeapon ? secondaryScreenShake : primaryScreenShake;
+    }
+
+    /** @return the {@code cannonRecoil} punch a main gun shot gives those within {@link #CANNON_RECOIL_RANGE}; 0 when the fancy kick replaces it */
+    public int cannonRecoilShake(boolean secondaryWeapon)
+    {
+        return secondaryWeapon || fancyScreenShake ? 0 : cannonRecoil;
     }
 
     /**

@@ -14,6 +14,18 @@ class GunScreenShakeTest
     }
 
     @Test
+    void aNearbyVehiclePunchesTheViewWithoutAShot()
+    {
+        GunScreenShake.addPunch(25F);
+        GunScreenShake.tick();
+        assertEquals(-2.5F, GunScreenShake.fovOffset(1F), 1e-5F);
+        GunScreenShake.reset();
+        GunScreenShake.addPunch(Float.NaN);
+        GunScreenShake.tick();
+        assertEquals(0F, GunScreenShake.fovOffset(1F));
+    }
+
+    @Test
     void idleViewIsUntouched()
     {
         GunScreenShake.tick();

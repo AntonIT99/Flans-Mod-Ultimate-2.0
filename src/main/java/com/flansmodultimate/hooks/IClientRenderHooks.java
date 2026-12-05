@@ -168,6 +168,9 @@ public interface IClientRenderHooks
     /** Kicks the camera for a nearby driveable firing its main or coaxial gun. */
     void addVehicleScreenShake(float intensity, float durationSeconds);
 
+    /** Punches the field of view in, as a nearby driveable's Labjac simple screen shake does. */
+    void addScreenShakePunch(float strength);
+
     void addCombatFeedback(boolean explosion, float intensity, float direction);
 
     void playBulletFlyby(String sound, Vec3 position);

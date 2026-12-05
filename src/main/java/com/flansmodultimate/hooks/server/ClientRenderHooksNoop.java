@@ -227,6 +227,12 @@ public final class ClientRenderHooksNoop implements IClientRenderHooks
     }
 
     @Override
+    public void addScreenShakePunch(float strength)
+    {
+        /* no-op */
+    }
+
+    @Override
     public void updatePlayerClassSkins(Map<UUID, PlayerClassSkin> playerClasses)
     {
         /* no-op */
