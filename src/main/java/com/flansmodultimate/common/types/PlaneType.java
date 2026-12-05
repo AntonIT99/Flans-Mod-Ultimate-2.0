@@ -37,6 +37,14 @@ public class PlaneType extends DriveableType
     protected float projectileMass;
     /** Labjac {@code muzzleVelocity}: metres per second of the aircraft's cannon rounds, for their recoil. */
     protected float gunMuzzleVelocity = 1000F;
+    /**
+     * Labjac {@code missileVisible}: the last missile or bomb loaded hangs under each wing, at {@code missileWingSpan} to either
+     * side, {@code missileForward} and {@code missileElevation}, in the frame the fork drew it in.
+     */
+    protected boolean missileVisible;
+    protected float missileWingSpan = 4F;
+    protected float missileForward = -1F;
+    protected float missileElevation = -1F;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
     protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
 
@@ -215,6 +223,12 @@ public class PlaneType extends DriveableType
         return EnumPlaneMode.parse(readValue("Mode", mode.name(), file)) != EnumPlaneMode.HELI;
     }
 
+    private float readFiniteValue(String key, float fallback, TypeFile file)
+    {
+        float value = readValue(key, fallback, file);
+        return Float.isFinite(value) ? value : fallback;
+    }
+
     private float readControlBoost(String key, TypeFile file)
     {
         float boost = readValue(key, 1F, file);
@@ -290,6 +304,10 @@ public class PlaneType extends DriveableType
             hasGear = false;
         projectileMass = Math.max(0F, readValue("projectileMass", projectileMass, file));
         gunMuzzleVelocity = Math.max(0F, readValue("muzzleVelocity", gunMuzzleVelocity, file));
+        missileVisible = readValue("missileVisible", missileVisible, file);
+        missileWingSpan = readFiniteValue("missileWingSpan", missileWingSpan, file);
+        missileForward = readFiniteValue("missileForward", missileForward, file);
+        missileElevation = readFiniteValue("missileElevation", missileElevation, file);
         hasDoor = readValue("HasDoor", hasDoor, file);
         hasAirBrake = readValue("HasAirBrake", mode != EnumPlaneMode.HELI, file);
         hasAirBrake = readValue("AirBrake", hasAirBrake, file);

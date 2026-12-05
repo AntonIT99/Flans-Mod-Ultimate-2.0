@@ -91,6 +91,10 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<Float> DATA_HOVER_ALTITUDE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.FLOAT);
     /** Ticks left of a catapult launch, synced so the pilot's client leaves the launch to the server. */
     private static final EntityDataAccessor<Integer> DATA_CATAPULT_TICKS = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.INT);
+    /** The round a Labjac {@code missileVisible} aircraft shows under its wings, or empty. */
+    private static final EntityDataAccessor<String> DATA_WING_STORE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.STRING);
+    /** Ticks between two looks at what the wings carry. */
+    private static final int WING_STORE_INTERVAL = 10;
     /** Ticks between two refusals to land on a deck that is too weak for the aircraft. */
     private static final int DOCK_REFUSAL_INTERVAL = 60;
     /** Steam puffs the catapult blows out each tick of its stroke. */
@@ -179,6 +183,23 @@ public class Plane extends Driveable implements PlaneVisual
         super.defineEntityData(data);
         data.define(DATA_HOVER_ALTITUDE, Float.NaN);
         data.define(DATA_CATAPULT_TICKS, 0);
+        data.define(DATA_WING_STORE, "");
+    }
+
+    /** Labjac {@code missileVisible}: picks the store the clients draw under the wings, a few times a second. */
+    private void tickWingStore(PlaneType type)
+    {
+        if (level().isClientSide || !type.isMissileVisible() || driveableData == null || tickCount % WING_STORE_INTERVAL != 0)
+            return;
+        String store = WingStores.visibleStore(driveableData);
+        if (!store.equals(entityData.get(DATA_WING_STORE)))
+            entityData.set(DATA_WING_STORE, store);
+    }
+
+    /** @return the short name of the round drawn under the wings, or an empty string for none */
+    public String getWingStore()
+    {
+        return entityData.get(DATA_WING_STORE);
     }
 
     @Override
@@ -547,6 +568,7 @@ public class Plane extends Driveable implements PlaneVisual
         PlaneType type = getPlaneType();
         if (type == null)
             return;
+        tickWingStore(type);
         Seat parkingSpot = getParkingSpot();
         if (parkingSpot != null)
         {
