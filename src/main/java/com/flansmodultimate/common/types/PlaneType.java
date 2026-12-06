@@ -45,6 +45,10 @@ public class PlaneType extends DriveableType
     protected float missileWingSpan = 4F;
     protected float missileForward = -1F;
     protected float missileElevation = -1F;
+    /** Labjac {@code maxG}: the load the airframe takes before the pilot loses authority and it is overstressed; NaN for the fork's default. */
+    protected float maxG = Float.NaN;
+    /** Labjac {@code sonicBoomSound}: what those around hear when an afterburning aircraft goes fast; vanilla thunder when the pack has none. */
+    protected String sonicBoomSound = "sonicboom";
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
     protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
 
@@ -223,6 +227,18 @@ public class PlaneType extends DriveableType
         return EnumPlaneMode.parse(readValue("Mode", mode.name(), file)) != EnumPlaneMode.HELI;
     }
 
+    /** @return the real top speed in miles per hour, from a complete aircraft profile, or 0 when unknown */
+    public float topSpeedMph()
+    {
+        return getResolvedPhysics().hasAircraftProfile() ? AircraftOverload.mph(getResolvedPhysics().maxSpeedKmh()) : 0F;
+    }
+
+    /** @return the authored {@code maxG}, or the fork's default for the aircraft's top speed */
+    public float overloadLimit()
+    {
+        return Float.isNaN(maxG) ? AircraftOverload.defaultMaxG(topSpeedMph()) : maxG;
+    }
+
     private float readFiniteValue(String key, float fallback, TypeFile file)
     {
         float value = readValue(key, fallback, file);
@@ -308,6 +324,9 @@ public class PlaneType extends DriveableType
         missileWingSpan = readFiniteValue("missileWingSpan", missileWingSpan, file);
         missileForward = readFiniteValue("missileForward", missileForward, file);
         missileElevation = readFiniteValue("missileElevation", missileElevation, file);
+        float authoredMaxG = readValue("maxG", Float.NaN, file);
+        maxG = Float.isFinite(authoredMaxG) && authoredMaxG > 0F ? authoredMaxG : Float.NaN;
+        sonicBoomSound = readSound("sonicBoomSound", sonicBoomSound, file);
         hasDoor = readValue("HasDoor", hasDoor, file);
         hasAirBrake = readValue("HasAirBrake", mode != EnumPlaneMode.HELI, file);
         hasAirBrake = readValue("AirBrake", hasAirBrake, file);

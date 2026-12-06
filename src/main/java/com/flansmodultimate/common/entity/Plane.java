@@ -16,6 +16,7 @@ import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.PacketParticle;
+import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -32,9 +33,11 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -95,6 +98,15 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<String> DATA_WING_STORE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.STRING);
     /** Ticks between two looks at what the wings carry. */
     private static final int WING_STORE_INTERVAL = 10;
+    /** How far past its top speed a supersonic aircraft may be driven, as a share of it. */
+    private static final double SUPERSONIC_NEVER_EXCEED = 1.2D;
+    /** The Labjac sonic boom: at most every seven seconds, from an afterburning aircraft above this speed, heard in a ring around it. */
+    private static final int SONIC_BOOM_INTERVAL = 140;
+    private static final double SONIC_BOOM_SPEED = 1.7D;
+    private static final float SONIC_BOOM_THROTTLE = 0.5F;
+    private static final double SONIC_BOOM_NEAR = 15D;
+    private static final double SONIC_BOOM_FAR = 120D;
+    private static final String SONIC_BOOM_FALLBACK = "minecraft:entity.lightning_bolt.thunder";
     /** Ticks between two refusals to land on a deck that is too weak for the aircraft. */
     private static final int DOCK_REFUSAL_INTERVAL = 60;
     /** Steam puffs the catapult blows out each tick of its stroke. */
@@ -127,6 +139,14 @@ public class Plane extends Driveable implements PlaneVisual
     private float angularYaw;
     private float angularPitch;
     private float angularRoll;
+    /** The Labjac G-meter's last reading, from the turn the airframe made at its airspeed; 1 in level flight. */
+    @Getter
+    private float gLoad = 1F;
+    /** Whether the airframe was last driven past the speed it may never exceed. */
+    @Getter
+    private boolean overspeed;
+    /** Ticks until this aircraft can boom again. Server side. */
+    private int sonicBoomCooldown;
     /** Latches the one automatic door opening per landing, as in 1.7.10. */
     private boolean doorsAutoOpened;
     /** Prevents automatic closing from overriding a later manual reopen. */
@@ -194,6 +214,73 @@ public class Plane extends Driveable implements PlaneVisual
         String store = WingStores.visibleStore(driveableData);
         if (!store.equals(entityData.get(DATA_WING_STORE)))
             entityData.set(DATA_WING_STORE, store);
+    }
+
+    /** Labjac G overstress and sonic boom, on the server. */
+    private void tickFlightLimits(PlaneType type)
+    {
+        if (level().isClientSide)
+            return;
+        if (type.getHealth().containsKey(EnumDriveablePart.AIRFRAME) && isPartIntact(EnumDriveablePart.AIRFRAME) && driveableData != null)
+        {
+            DriveablePart airframe = driveableData.getParts().get(EnumDriveablePart.AIRFRAME);
+            float damage = AircraftOverload.overstressDamage(gLoad, type.overloadLimit(), airframe == null ? 0F : airframe.getMaxHealth());
+            if (damage > 0F)
+            {
+                damagePart(EnumDriveablePart.AIRFRAME, damage, null);
+                if (level() instanceof ServerLevel server)
+                    server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1D, getZ(), 1, 0D, 0D, 0D, 0D);
+            }
+        }
+        tickSonicBoom(type);
+    }
+
+    private void tickSonicBoom(PlaneType type)
+    {
+        if (sonicBoomCooldown > 0)
+        {
+            sonicBoomCooldown--;
+            return;
+        }
+        if (!isAfterburnerBurning() || getThrottle() <= SONIC_BOOM_THROTTLE || getDeltaMovement().length() <= SONIC_BOOM_SPEED || !(level() instanceof ServerLevel server))
+            return;
+        sonicBoomCooldown = SONIC_BOOM_INTERVAL;
+        String sound = type.getSonicBoomSound();
+        if (sound == null || sound.isBlank() || FlansMod.getSoundEvent(sound).isEmpty())
+            sound = SONIC_BOOM_FALLBACK;
+        // The crew is inside the cone, so only those around it hear the boom.
+        for (ServerPlayer player : server.players())
+        {
+            double distance = player.distanceTo(this);
+            if (distance > SONIC_BOOM_NEAR && distance <= SONIC_BOOM_FAR)
+                PacketHandler.sendTo(new PacketPlaySound(position(), SONIC_BOOM_FAR, sound, false, false, null), player);
+        }
+    }
+
+    /** @return the share of control authority the Labjac G-meter leaves the pilot; all of it in a helicopter */
+    private float overloadAuthority(PlaneType type)
+    {
+        return getPlaneMode() == EnumPlaneMode.HELI ? 1F : AircraftOverload.controlAuthority(gLoad, type.overloadLimit());
+    }
+
+    /** Reads the G-meter from the turn just made, in flight only. */
+    private void measureOverload(PlaneType type, Vec3 velocity)
+    {
+        gLoad = getPlaneMode() == EnumPlaneMode.HELI || isSupportedByGround() ? 1F
+            : AircraftOverload.gLoad((float) VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(velocity.length()), angularYaw, angularPitch, angularRoll, type.topSpeedMph(),
+                isLandingFlapsDeployed());
+    }
+
+    /** An airframe past its never-exceed speed shudders on every axis, alike on the server and the predicting client. */
+    private void applyOverspeedShudder(double speed, double neverExceed)
+    {
+        overspeed = speed > neverExceed && neverExceed > 0D;
+        if (!overspeed)
+            return;
+        RandomSource random = RandomSource.create(getId() * 31L + tickCount);
+        axes.rotateLocalPitch(AircraftOverload.shudderDegrees(speed, neverExceed, random));
+        axes.rotateLocalYaw(AircraftOverload.shudderDegrees(speed, neverExceed, random));
+        axes.rotateLocalRoll(AircraftOverload.shudderDegrees(speed, neverExceed, random));
     }
 
     /** @return the short name of the round drawn under the wings, or an empty string for none */
@@ -569,6 +656,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (type == null)
             return;
         tickWingStore(type);
+        tickFlightLimits(type);
         Seat parkingSpot = getParkingSpot();
         if (parkingSpot != null)
         {
@@ -1792,7 +1880,7 @@ public class Plane extends Driveable implements PlaneVisual
         accelerationMs2 -= airBrakeDecelerationMs2(type, airspeedMs);
         accelerationMs2 -= landingFlapDecelerationMs2(type, airspeedMs);
         double newSpeed = Math.max(0D, airspeedBlocksPerTick + VehiclePhysicsUnits.metresPerSecondSquaredToBlocksPerTickSquared(accelerationMs2));
-        newSpeed = Math.min(newSpeed, terminalBlocksPerTick * (type.isSupersonic() ? 1.2D : 1D));
+        newSpeed = Math.min(newSpeed, terminalBlocksPerTick * (type.isSupersonic() ? SUPERSONIC_NEVER_EXCEED : 1D));
         // A closed throttle below walking pace on the ground is parked. Without
         // this floor the deceleration tail leaves a permanent crawl.
         if (rolling && throttleDemand <= 0D && VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(newSpeed) < VehiclePhysicsConstants.GROUND_PARKING_SPEED_MS)
@@ -1871,7 +1959,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         float pitchControl = (flapPitchLeft + flapPitchRight) * 0.5F;
         float rollControl = (flapPitchRight - flapPitchLeft) * 0.5F;
-        float authority = AircraftPerformancePhysics.normalizedControlAuthority(velocity.length(), terminalBlocksPerTick);
+        float authority = AircraftPerformancePhysics.normalizedControlAuthority(velocity.length(), terminalBlocksPerTick) * overloadAuthority(type);
         Vec3 forward = flightForwardVector();
         float levelingAuthority = AircraftPerformancePhysics.normalizedControlAuthority(LegacyPlanePhysics.forwardAirspeed(velocity.x, velocity.y, velocity.z, forward.x, forward.y, forward.z),
             terminalBlocksPerTick);
@@ -1904,6 +1992,8 @@ public class Plane extends Driveable implements PlaneVisual
         axes.rotateLocalYaw(angularYaw);
         axes.rotateLocalPitch(angularPitch);
         axes.rotateLocalRoll(-angularRoll);
+        measureOverload(type, velocity);
+        applyOverspeedShudder(velocity.length(), terminalBlocksPerTick * (type.isSupersonic() ? SUPERSONIC_NEVER_EXCEED : 1D));
         // A wing that has run out of speed stops holding the nose up. Simulation
         // pitch is negative nose-up, so the correction is added, and it is only
         // ever a bias back toward level: the pilot keeps full authority.
@@ -2166,13 +2256,16 @@ public class Plane extends Driveable implements PlaneVisual
             yawRate = 10F * getThrottle();
         }
 
-        angularYaw = LegacyPlanePhysics.approachMomentum(angularYaw, yawRate);
-        angularPitch = LegacyPlanePhysics.approachMomentum(angularPitch, pitchRate);
-        angularRoll = LegacyPlanePhysics.approachMomentum(angularRoll, rollRate);
+        float overload = overloadAuthority(type);
+        angularYaw = LegacyPlanePhysics.approachMomentum(angularYaw, yawRate * overload);
+        angularPitch = LegacyPlanePhysics.approachMomentum(angularPitch, pitchRate * overload);
+        angularRoll = LegacyPlanePhysics.approachMomentum(angularRoll, rollRate * overload);
         angularYaw = groundSteeringYaw(type, velocity, angularYaw);
         axes.rotateLocalYaw(angularYaw);
         axes.rotateLocalPitch(angularPitch);
         axes.rotateLocalRoll(-angularRoll);
+        measureOverload(type, velocity);
+        overspeed = false;
         setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
         angularYaw *= (float) ModPhysics.dragRetention(0.99D, level());
         angularPitch *= (float) ModPhysics.dragRetention(0.99D, level());

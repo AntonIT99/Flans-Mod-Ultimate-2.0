@@ -5,8 +5,10 @@ import com.flansmodultimate.api.driveables.AircraftMode;
 import com.flansmodultimate.client.input.KeyInputHandler;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.damage.AircraftDamageModel;
+import com.flansmodultimate.common.driveables.physics.AircraftOverload;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
+import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -18,12 +20,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * What the pilot of a damaged aircraft feels and is told: the warnings on the instrument panel with their alarm, a
@@ -50,6 +54,10 @@ public final class AircraftCockpit
     /** Streaks of oil on the canopy at worst, and their darkest. */
     private static final int OIL_STREAKS = 14;
     private static final int OIL_ALPHA = 0x90;
+    /** The Labjac gear warning: gear up, throttle at or under this, and ground within so many blocks below. */
+    private static final float GEAR_WARNING_THROTTLE = 0.2F;
+    private static final int GEAR_WARNING_HEIGHT = 10;
+    private static final String WARNING_KEY = "hud.flansmodultimate.aircraft.warning.";
 
     private static List<Warning> warnings = List.of();
     private static int criticalCount;
@@ -64,7 +72,7 @@ public final class AircraftCockpit
         Plane plane = pilotedPlane();
         if (plane == null || !ModCommonConfig.realisticAircraftDamageEnabled())
         {
-            warnings = List.of();
+            warnings = plane == null ? List.of() : List.copyOf(flightWarnings(plane));
             criticalCount = 0;
             vibration = 0F;
             oil = Math.max(0F, oil - 0.02F);
@@ -100,7 +108,7 @@ public final class AircraftCockpit
 
     private static List<Warning> warningsFor(Plane plane, AircraftDamage damage, AircraftMode mode)
     {
-        List<Warning> list = new ArrayList<>();
+        List<Warning> list = flightWarnings(plane);
         if (isBurning(plane))
             warn(list, "fire", true);
         if (plane.isEngineShotOut())
@@ -116,6 +124,35 @@ public final class AircraftCockpit
         if (AircraftDamageModel.crashMode(damage, mode).falling())
             warn(list, "mayday", true);
         return List.copyOf(list);
+    }
+
+    /** The Labjac fork's flying warnings: overload, overspeed and the gear left up close to the ground. */
+    private static List<Warning> flightWarnings(Plane plane)
+    {
+        List<Warning> list = new ArrayList<>();
+        PlaneType type = plane.getPlaneType();
+        float limit = type.overloadLimit();
+        float load = plane.getGLoad();
+        String reading = String.format(Locale.ROOT, "%.0f", load);
+        if (AircraftOverload.overstressed(load, limit))
+            list.add(new Warning(Component.translatable(WARNING_KEY + "overload_extreme", reading), true));
+        else if (AircraftOverload.overloaded(load, limit))
+            list.add(new Warning(Component.translatable(WARNING_KEY + "overload", reading), false));
+        if (plane.isOverspeed())
+            warn(list, "overspeed", true);
+        if (type.isHasGear() && !plane.isGearDeployed() && plane.getThrottle() <= GEAR_WARNING_THROTTLE && !plane.isSupportedByGround() && plane.getParkingSpot() == null
+            && groundBelow(plane))
+            warn(list, "gear", false);
+        return list;
+    }
+
+    private static boolean groundBelow(Plane plane)
+    {
+        BlockPos position = plane.blockPosition();
+        for (int depth = 1; depth <= GEAR_WARNING_HEIGHT; depth++)
+            if (!plane.level().getBlockState(position.below(depth)).isAir())
+                return true;
+        return false;
     }
 
     private static boolean isBurning(Plane plane)
@@ -155,7 +192,7 @@ public final class AircraftCockpit
 
     private static void warn(List<Warning> list, String key, boolean critical)
     {
-        list.add(new Warning(Component.translatable("hud.flansmodultimate.aircraft.warning." + key), critical));
+        list.add(new Warning(Component.translatable(WARNING_KEY + key), critical));
     }
 
     /**

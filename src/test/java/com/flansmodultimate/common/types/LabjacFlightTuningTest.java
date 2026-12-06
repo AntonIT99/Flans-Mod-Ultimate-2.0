@@ -62,6 +62,18 @@ class LabjacFlightTuningTest
     }
 
     @Test
+    void maxGAndSonicBoomAreRead()
+    {
+        PlaneType plain = plane("Driver 0 0 0");
+        assertEquals(6F, plain.overloadLimit(), "the fork's default without a known top speed");
+        assertEquals("sonicboom", plain.getSonicBoomSound());
+        PlaneType tuned = plane("Driver 0 0 0", "maxG 50", "sonicBoomSound jetBoom");
+        assertEquals(50F, tuned.overloadLimit());
+        assertEquals("jetboom", tuned.getSonicBoomSound(), "sound names register in lower case");
+        assertEquals(6F, plane("Driver 0 0 0", "maxG 0").overloadLimit(), "an unusable limit keeps the default");
+    }
+
+    @Test
     void helicoptersIgnoreTheForksFixedWingKeys()
     {
         RealWorldVehicleSpec.Aircraft heli = plane("Driver 0 0 0", "Mode Heli", "area 168", "climbRate 8").getRealWorldSpec().aircraft();
