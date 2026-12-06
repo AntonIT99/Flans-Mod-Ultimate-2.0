@@ -79,6 +79,11 @@ not a source set loads when its archive is copied into the run's `run/gametest/f
 one fails with a message naming it. Reach protected physics stages through reflection only while
 diagnosing, and assert the settled outcome in the kept test.
 
+The test area lies below the surface of the generated test world, so an aircraft placed relative to
+it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
+does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
+keep ticking, and release it on every path.
+
 Assert the real behavior over sufficient ticks with a timeout. For example,
 starting a retreat goal is different from reaching a safer position while
 retaining the target. Control random inputs and starting geometry where the
