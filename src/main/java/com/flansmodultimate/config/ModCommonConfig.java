@@ -294,6 +294,7 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR;
     private static final Supplier<Boolean> SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES;
     private static final Supplier<Boolean> MOD_COMPATIBILITY_MAPPINGS;
+    private static final Supplier<Boolean> MIRROR_TEAMS_TO_SCOREBOARD;
     private static final Supplier<Double> SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION;
     private static final Supplier<Double> SUPERB_WARFARE_SHELL_PENETRATION;
     private static final Supplier<Double> FOREIGN_WEAPON_PENETRATION_PER_DAMAGE;
@@ -890,6 +891,8 @@ public final class ModCommonConfig
             "Weaker rounds count as ordinary gunfire, which its tanks ignore.").defineInRange("superbWarfareArmorPiercingPenetration", 20D, 0D, 10000D);
         SUPERB_WARFARE_SHELL_PENETRATION = builder.comment("Penetration in millimetres on impact from which a round counts as a cannon shell against Superb Warfare vehicles.",
             "HEAT and HESH rounds count as shells from the armour-piercing threshold already.").defineInRange("superbWarfareShellPenetration", 100D, 0D, 10000D);
+        MIRROR_TEAMS_TO_SCOREBOARD = builder.comment("Whether the sides of a running Teams round are mirrored onto vanilla scoreboard teams, which other mods read to tell friend from foe.",
+            "Allied teams share one scoreboard team named flans_<team>. Players return to the scoreboard team they were in when the round ends.").define("mirrorTeamsToScoreboard", true);
         builder.pop();
 
         configSpec = builder.build();
@@ -958,7 +961,7 @@ public final class ModCommonConfig
             EXPLOSION_SHAKE_INTENSITY.get(), EXPLOSION_SHAKE_DURATION.get(), SUPPRESSION_DURATION.get(), SUPPRESSION_CAMERA_ROLL.get(), SUPPRESSION_VIGNETTE.get(), LANDING_FLAP_DRAG_EFFECTIVENESS.get(), LANDING_FLAP_ASSIST_DECELERATION.get(), LANDING_FLAP_GEAR_DRAG_MULTIPLIER.get(), ENABLE_AFTERBURNERS.get(), AFTERBURNER_JET_DRY_THRUST_RATIO.get(), AFTERBURNER_PISTON_DRY_POWER_RATIO.get(), AFTERBURNER_THROTTLE_DETENT.get(),
             AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get(),
             FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
-            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get());
+            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get(), MIRROR_TEAMS_TO_SCOREBOARD.get());
     }
 
     public static CommonConfigSnapshot get()
@@ -1103,6 +1106,13 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null || config.modCompatibilityMappings();
+    }
+
+    /** Whether the sides of a running Teams round are mirrored onto vanilla scoreboard teams for other mods. */
+    public static boolean mirrorTeamsToScoreboard()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.mirrorTeamsToScoreboard();
     }
 
     /** Whether rated rounds hurt Superb Warfare vehicles with that mod's own damage types. */

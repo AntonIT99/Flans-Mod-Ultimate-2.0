@@ -163,6 +163,7 @@ public final class TeamsManager
     private String lastStartProblem;
     @Getter
     private final RoundRuleRuntime roundRuleRuntime = new RoundRuleRuntime(this);
+    private final ScoreboardTeamBridge scoreboardTeams = new ScoreboardTeamBridge();
     @Getter
     private final TeamsVehicleDeployment vehicleDeployment = new TeamsVehicleDeployment(this);
 
@@ -352,6 +353,7 @@ public final class TeamsManager
         liveBases.clear();
         liveObjects.clear();
         roundRuleRuntime.clear();
+        scoreboardTeams.clear();
         server = null;
         savedData = null;
     }
@@ -1424,6 +1426,7 @@ public final class TeamsManager
         {
             server.getPlayerList().getPlayers().forEach(player -> getStats(player).addPlayTime(20));
             syncPlayerClassSkins(false);
+            scoreboardTeams.sync(server.getScoreboard(), scoreboardSides());
             markDirty();
         }
         if (!enabled)
@@ -1440,6 +1443,25 @@ public final class TeamsManager
             return;
 
         tickRound();
+    }
+
+    /** Every online player with the side the scoreboard should show them on, or null outside a round fought in teams. */
+    private Map<String, ScoreboardTeamBridge.Side> scoreboardSides()
+    {
+        TeamsRound round = enabled && roundRunning && ModCommonConfig.mirrorTeamsToScoreboard() ? getCurrentRound().orElse(null) : null;
+        com.flansmodultimate.common.teams.GameType type = round == null ? null : round.getGametype();
+        Map<String, ScoreboardTeamBridge.Side> sides = new HashMap<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers())
+            sides.put(player.getScoreboardName(), type == null || !type.isScoreboardSortedByTeam() ? null : scoreboardSide(round, type, getPlayerTeam(player)));
+        return sides;
+    }
+
+    @Nullable
+    private static ScoreboardTeamBridge.Side scoreboardSide(TeamsRound round, com.flansmodultimate.common.teams.GameType type, @Nullable Team team)
+    {
+        int sideId = round.getSideId(team);
+        Team leader = sideId < TeamsRound.FIRST_TEAM_ID ? null : round.getSideLeader(sideId);
+        return leader == null ? null : ScoreboardTeamBridge.Side.of(leader.getShortName(), round.getSideDisplayComponent(sideId), type.isFriendlyFireEnabled());
     }
 
     private void tickRound()

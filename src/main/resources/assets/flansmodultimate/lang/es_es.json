@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Tamaño mínimo en píxeles de piezas de armadura",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Distancia mínima de onda expansiva (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Tamaño mínimo en píxeles de piezas",
+  "options.flansmodultimate.mirrorTeamsToScoreboard": "Reflejar equipos en el marcador",
+  "options.flansmodultimate.mirrorTeamsToScoreboard.tooltip": "Los bandos de una ronda de Teams en curso se reflejan en equipos del marcador vanilla, que otros mods consultan para distinguir amigos de enemigos. Al terminar la ronda, los jugadores vuelven a su equipo de marcador anterior.",
   "options.flansmodultimate.modCompatibilityMappings": "Asignaciones de compatibilidad con mods",
   "options.flansmodultimate.modCompatibilityMappings.tooltip": "Los vehículos y armas de otros mods listados en mod_compat.json reciben el blindaje, la masa y la balística de una categoría, de modo que los impactos entre ellos y el contenido de Flan usan el modelo de daño de Flan.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Partículas predeterminadas de fogonazo",

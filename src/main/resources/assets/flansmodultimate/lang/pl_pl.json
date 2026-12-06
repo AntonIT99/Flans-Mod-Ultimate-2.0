@@ -1149,6 +1149,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Minimalny rozmiar części pancerza w pikselach",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Minimalna odległość fali uderzeniowej (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Minimalny rozmiar części w pikselach",
+  "options.flansmodultimate.mirrorTeamsToScoreboard": "Odwzorowuj drużyny w tabeli wyników",
+  "options.flansmodultimate.mirrorTeamsToScoreboard.tooltip": "Strony trwającej rundy Teams są odwzorowywane jako drużyny tabeli wyników vanilla, po których inne mody rozpoznają swoich i wrogów. Po rundzie gracze wracają do poprzedniej drużyny tabeli wyników.",
   "options.flansmodultimate.modCompatibilityMappings": "Mapowania zgodności z modami",
   "options.flansmodultimate.modCompatibilityMappings.tooltip": "Pojazdy i bronie z innych modów wymienione w mod_compat.json otrzymują pancerz, masę i balistykę kategorii, dzięki czemu trafienia między nimi a zawartością Flana rozstrzyga model obrażeń Flana.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Domyślne cząsteczki błysku wylotowego",

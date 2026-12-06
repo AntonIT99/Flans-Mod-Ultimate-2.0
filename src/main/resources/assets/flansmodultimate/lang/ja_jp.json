@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "防具パーツの最小ピクセルサイズ",
   "options.flansmodultimate.minimumBlastDistanceMeters": "最小爆風距離 (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "パーツの最小ピクセルサイズ",
+  "options.flansmodultimate.mirrorTeamsToScoreboard": "チームをスコアボードに反映",
+  "options.flansmodultimate.mirrorTeamsToScoreboard.tooltip": "進行中のTeamsラウンドの陣営をバニラのスコアボードチームに反映します。他MODはこれで敵味方を判別します。ラウンド終了時、プレイヤーは元のスコアボードチームに戻ります。",
   "options.flansmodultimate.modCompatibilityMappings": "MOD互換マッピング",
   "options.flansmodultimate.modCompatibilityMappings.tooltip": "mod_compat.jsonに記載された他MODの乗り物と武器にカテゴリの装甲・質量・弾道特性を与え、Flanのコンテンツとの間の命中をFlan独自のダメージモデルで処理します。",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "マズルフラッシュパーティクルの既定設定",

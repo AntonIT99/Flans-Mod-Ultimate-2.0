@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Минимальный размер частей брони в пикселях",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Минимальная дистанция ударной волны (м)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Минимальный размер частей в пикселях",
+  "options.flansmodultimate.mirrorTeamsToScoreboard": "Отражать команды в таблице счёта",
+  "options.flansmodultimate.mirrorTeamsToScoreboard.tooltip": "Стороны идущего раунда Teams отражаются в командах ванильной таблицы счёта, по которым другие моды отличают своих от врагов. После раунда игроки возвращаются в прежнюю команду таблицы счёта.",
   "options.flansmodultimate.modCompatibilityMappings": "Сопоставления совместимости с модами",
   "options.flansmodultimate.modCompatibilityMappings.tooltip": "Техника и оружие других модов, перечисленные в mod_compat.json, получают броню, массу и баллистику категории, поэтому попадания между ними и контентом Flan рассчитываются по модели урона Flan.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Частицы дульной вспышки по умолчанию",

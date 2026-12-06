@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "盔甲部件最小像素大小",
   "options.flansmodultimate.minimumBlastDistanceMeters": "最小冲击波距离（米）",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "部件最小像素大小",
+  "options.flansmodultimate.mirrorTeamsToScoreboard": "将队伍同步到计分板",
+  "options.flansmodultimate.mirrorTeamsToScoreboard.tooltip": "进行中的Teams回合的阵营会同步为原版计分板队伍,其他模组据此区分敌我。回合结束后,玩家会回到原先的计分板队伍。",
   "options.flansmodultimate.modCompatibilityMappings": "模组兼容映射",
   "options.flansmodultimate.modCompatibilityMappings.tooltip": "mod_compat.json中列出的其他模组载具和武器将获得某一类别的装甲、质量和弹道,使其与Flan内容之间的命中按Flan自身的伤害模型结算。",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "默认枪口火焰粒子",
