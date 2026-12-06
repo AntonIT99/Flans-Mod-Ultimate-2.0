@@ -7,6 +7,7 @@ import com.flansmodultimate.client.model.BewlrRoutingModel;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.particle.*;
+import com.flansmodultimate.client.render.RemoteDroneFeedRenderer;
 import com.flansmodultimate.client.render.blockentity.CapturePointRenderer;
 import com.flansmodultimate.client.render.blockentity.ItemHolderRenderer;
 import com.flansmodultimate.client.render.blockentity.TeamBannerRenderer;
@@ -265,6 +266,7 @@ public final class ModClientEventHandler
         event.registerReloadListener((ResourceManagerReloadListener) rm ->
         {
             VehicleThermalRenderer.reset();
+            RemoteDroneFeedRenderer.reset();
             ModelCache.reload();
             PlayerSkinOverrides.clearValidationCache();
             ArmorCapeLayer.clearValidationCache();

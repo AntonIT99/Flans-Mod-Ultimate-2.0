@@ -17,6 +17,7 @@ import com.flansmodultimate.client.particle.ParticleHelper;
 import com.flansmodultimate.client.particle.WeaponShotEffects;
 import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.OpStickConnectionRenderer;
+import com.flansmodultimate.client.render.RemoteDroneFeedRenderer;
 import com.flansmodultimate.client.render.effects.*;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -305,6 +306,8 @@ public final class ClientEventHandler
     public static void onRenderLevelStage(RenderLevelStageEvent event)
     {
         VehicleThermalRenderer.render(event);
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
+            RemoteDroneFeedRenderer.render(ClientPlatform.partialTick(event));
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES)
         {
             DistantBoxRenderer.render(event.getPoseStack(), event.getCamera(), ClientPlatform.partialTick(event));
@@ -598,6 +601,7 @@ public final class ClientEventHandler
         DriveableCollisionBypass.reset();
         VehicleOpticsClient.reset();
         VehicleThermalRenderer.reset();
+        RemoteDroneFeedRenderer.reset();
         ThermalHotParticles.reset();
         VehicleScreenShake.reset();
         GunScreenShake.reset();

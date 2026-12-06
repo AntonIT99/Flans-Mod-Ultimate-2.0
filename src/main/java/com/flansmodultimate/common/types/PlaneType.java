@@ -57,6 +57,10 @@ public class PlaneType extends DriveableType
     protected EnumRemoteDroneFlightMode remoteDroneFlightMode = EnumRemoteDroneFlightMode.INHERIT;
     /** Labjac {@code RemoteDroneBreakBlocks}: whether a remote drone breaks the blocks it flies into, as other aircraft do. */
     protected boolean remoteDroneBreakBlocks;
+    /** Labjac {@code RemoteDronePilotHUD}: whether a remote drone's pilot sees the aircraft's HUD over its camera feed. */
+    protected boolean remoteDronePilotHud = true;
+    /** Labjac {@code RemoteDroneStaticSound}: what a remote drone's pilot hears when its feed is lost to static; none when blank. */
+    protected String remoteDroneStaticSound = StringUtils.EMPTY;
     /** Labjac {@code QuadcopterMaxSpeedKmh}, {@code QuadcopterMaxClimbMps}, {@code QuadcopterMaxTiltDegrees} and {@code QuadcopterYawRate}. */
     protected QuadcopterPhysics.Profile quadcopterProfile = DEFAULT_QUADCOPTER;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
@@ -235,6 +239,8 @@ public class PlaneType extends DriveableType
     {
         remoteDrone = readValue("RemoteDrone", remoteDrone, file);
         remoteDroneBreakBlocks = readValue("RemoteDroneBreakBlocks", remoteDroneBreakBlocks, file);
+        remoteDronePilotHud = readValue("RemoteDronePilotHUD", remoteDronePilotHud, file);
+        remoteDroneStaticSound = readSound("RemoteDroneStaticSound", remoteDroneStaticSound, file);
         for (String key : List.of("DroneFlightMode", "RemoteDroneFlightModel", "RemoteDroneFlightMode"))
         {
             if (file.hasConfigLine(key))

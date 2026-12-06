@@ -5,6 +5,7 @@ import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.damage.DriveableDamageEffects;
 import com.flansmodultimate.client.debug.DebugHelper;
 import com.flansmodultimate.client.model.ModelCache;
@@ -91,6 +92,12 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
     public void followGuidedProjectile(Entity projectile, @Nullable Entity owner)
     {
         ModClient.viewFromProjectile(projectile, owner);
+    }
+
+    @Override
+    public void remoteDroneFeedLost(String staticSound)
+    {
+        RemoteDroneClient.loseFeed(staticSound);
     }
 
     @Override

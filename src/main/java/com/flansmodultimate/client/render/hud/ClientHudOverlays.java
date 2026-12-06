@@ -3,6 +3,7 @@ package com.flansmodultimate.client.render.hud;
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.api.parts.IFlanDamageModel;
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.debug.DriveableArmorDebugHud;
 import com.flansmodultimate.client.digitalammo.LocalBulletManager;
 import com.flansmodultimate.client.gui.TeamsRankUpPopup;
@@ -115,6 +116,15 @@ public final class ClientHudOverlays
     /** Widest the right readout block has been for {@link #rightBlockOwner}, in unscaled GUI pixels. */
     private static int rightBlockWidth;
 
+    /** The seat the player sits in, or the driver seat of the remote drone they fly when it shows its pilot HUD. */
+    @Nullable
+    private static Seat pilotSeat(@Nullable LocalPlayer player)
+    {
+        if (player == null)
+            return null;
+        return player.getVehicle() instanceof Seat seat ? seat : RemoteDroneClient.hudSeat(player);
+    }
+
     public static void register(HudOverlayPlatform.Registrar registrar)
     {
         registrar.aboveCameraOverlays("scope", SCOPE);
@@ -187,7 +197,8 @@ public final class ClientHudOverlays
     {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || seat.getDriveable() == null || !seat.getDriveable().hasRadar())
+        Seat seat = pilotSeat(player);
+        if (player == null || mc.options.hideGui || seat == null || !seat.isDriverSeat() || seat.getDriveable() == null || !seat.getDriveable().hasRadar())
             return;
         boolean emitting = seat.getDriveable().isRadarEmitting();
         Component label = Component.translatable(emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive", KeyInputHandler.getRadarKeyName());
@@ -199,7 +210,8 @@ public final class ClientHudOverlays
     {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Plane plane) || !plane.hasHoverHold())
+        Seat seat = pilotSeat(player);
+        if (player == null || mc.options.hideGui || seat == null || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Plane plane) || !plane.hasHoverHold())
             return;
         boolean engaged = plane.isHoverHoldEngaged();
         Component label = engaged ? Component.translatable("gui.flansmodultimate.hover_hold.on") : Component.translatable("gui.flansmodultimate.hover_hold.off", KeyInputHandler.getModeKeyName());
@@ -1355,7 +1367,7 @@ public final class ClientHudOverlays
             return;
 
         Driveable driveable = KeyInputHandler.resolveDriveable(player);
-        if (driveable == null || driveable.getConfigType() == null)
+        if (driveable == null || driveable.getConfigType() == null || driveable == RemoteDroneClient.activeDrone(player) && RemoteDroneClient.hudSeat(player) == null)
             return;
 
         Font font = mc.font;

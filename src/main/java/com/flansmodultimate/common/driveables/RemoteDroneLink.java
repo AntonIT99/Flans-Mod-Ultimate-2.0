@@ -110,6 +110,12 @@ public final class RemoteDroneLink
             this.key = key;
         }
 
+        /** @return whether the flight ended with the drone's feed cut off, which its pilot sees as static: the drone was lost or out of range */
+        public boolean cutsFeed()
+        {
+            return this == LOST || this == SIGNAL_LOST;
+        }
+
         /** @return the translation key of the message the pilot gets */
         public String translationKey()
         {

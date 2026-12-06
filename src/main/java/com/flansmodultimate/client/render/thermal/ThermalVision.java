@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render.thermal;
 
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.driveables.optics.ThermalPalette;
 import com.flansmodultimate.common.driveables.optics.VehicleOptics;
@@ -10,19 +11,19 @@ import lombok.NoArgsConstructor;
 
 /**
  * Which thermal image the local player sees, if any: a thermal vehicle sight with its driveable's palette and
- * generation, or a thermal gun or attachment scope, which the Labjac Edition always showed white-hot at
- * generation 3.
+ * generation, or a thermal gun or attachment scope or a remote drone's thermal channel, which the Labjac Edition
+ * always showed white-hot at generation 3.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ThermalVision
 {
-    /** The generation the Labjac Edition used for hand-held thermal scopes. */
+    /** The generation the Labjac Edition used for hand-held thermal scopes and remote drone feeds. */
     static final int GUN_SCOPE_GENERATION = 3;
 
     /** Whether the local player is looking through any thermal sight. */
     public static boolean active()
     {
-        return VehicleOpticsClient.thermal() || ModClient.isThermalScoped();
+        return VehicleOpticsClient.thermal() || ModClient.isThermalScoped() || RemoteDroneClient.isThermal();
     }
 
     /**
@@ -31,7 +32,7 @@ public final class ThermalVision
      */
     public static boolean opticalNightVision()
     {
-        return VehicleOpticsClient.nightVision() || ModClient.isThermalScoped();
+        return VehicleOpticsClient.nightVision() || ModClient.isThermalScoped() || RemoteDroneClient.isThermal();
     }
 
     public static ThermalPalette palette()
@@ -46,7 +47,7 @@ public final class ThermalVision
         VehicleOptics optics = vehicleOptics();
         if (optics != null)
             return optics.getThermalGeneration();
-        return ModClient.isThermalScoped() ? GUN_SCOPE_GENERATION : 0;
+        return ModClient.isThermalScoped() || RemoteDroneClient.isThermal() ? GUN_SCOPE_GENERATION : 0;
     }
 
     /** The driver optics definition of the thermal vehicle sight in use, which carries the vehicle-wide settings. */

@@ -1,0 +1,7 @@
+{
+  "targets": ["swap", "depth"],
+  "passes": [
+    {"name": "flansmodultimate:drone_static", "intarget": "minecraft:main", "outtarget": "swap"},
+    {"name": "blit", "intarget": "swap", "outtarget": "minecraft:main"}
+  ]
+}

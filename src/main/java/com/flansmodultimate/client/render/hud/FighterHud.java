@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.hud;
 
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.entity.Plane;
@@ -17,6 +18,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 
 import java.util.Locale;
 
@@ -43,13 +45,17 @@ public final class FighterHud
     {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || mc.options.getCameraType() != CameraType.FIRST_PERSON || mc.getCameraEntity() != player
-            || !(player.getVehicle() instanceof Seat seat) || !(seat.getDriveable() instanceof Plane plane))
+        if (player == null || mc.options.hideGui || mc.options.getCameraType() != CameraType.FIRST_PERSON)
+            return;
+        // A remote drone's pilot sees its HUD over the drone's own camera.
+        Seat seat = player.getVehicle() instanceof Seat ridden ? ridden : RemoteDroneClient.hudSeat(player);
+        Entity camera = mc.getCameraEntity();
+        if (seat == null || !(seat.getDriveable() instanceof Plane plane) || camera != (player.getVehicle() == null ? plane : player))
             return;
         SeatInfo info = seat.getSeatInfo();
         if (info == null || !info.isHasHud() || VehicleOpticsClient.activeSeat() == seat)
             return;
-        LegacyDriveableCoordinates.ViewAngles view = MountedCameraView.resolve(player, partialTick);
+        LegacyDriveableCoordinates.ViewAngles view = MountedCameraView.resolve(camera, partialTick);
         if (view == null)
             return;
         int bright = ALPHA | (info.getHudColor() & 0xFFFFFF);

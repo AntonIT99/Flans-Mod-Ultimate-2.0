@@ -67,4 +67,11 @@ class RemoteDroneLinkTest
             assertEquals(0D, view.subtract(nose).length(), 1.0E-4D, Arrays.toString(attitude));
         }
     }
+
+    @Test
+    void onlyALostOrOutOfRangeDroneCutsItsFeedToStatic()
+    {
+        for (RemoteDroneLink.Outcome outcome : RemoteDroneLink.Outcome.values())
+            assertEquals(outcome == RemoteDroneLink.Outcome.LOST || outcome == RemoteDroneLink.Outcome.SIGNAL_LOST, outcome.cutsFeed(), outcome.name());
+    }
 }

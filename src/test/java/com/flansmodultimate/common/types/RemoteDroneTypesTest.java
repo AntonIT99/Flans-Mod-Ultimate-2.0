@@ -107,4 +107,17 @@ class RemoteDroneTypesTest
         other.read(new TypeFile("wrench", EnumType.TOOL, PACK, List.of("Repair true")));
         assertFalse(other.isRemoteDroneController());
     }
+
+    @Test
+    void theFeedKeysShowThePilotHudAndPlayNoStaticSoundUnlessTold()
+    {
+        PlaneType fpv = plane("Pilot 0 0 0", "RemoteDrone true", "RemoteDronePilotHUD true");
+        assertTrue(fpv.isRemoteDronePilotHud());
+        assertEquals("", fpv.getRemoteDroneStaticSound());
+        assertTrue(plane("Pilot 0 0 0").isRemoteDronePilotHud(), "the fork shows the pilot HUD unless told not to");
+
+        PlaneType quiet = plane("Pilot 0 0 0", "RemoteDrone true", "RemoteDronePilotHUD false", "RemoteDroneStaticSound dronestatic");
+        assertFalse(quiet.isRemoteDronePilotHud());
+        assertEquals("dronestatic", quiet.getRemoteDroneStaticSound());
+    }
 }

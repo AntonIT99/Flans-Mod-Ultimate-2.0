@@ -101,9 +101,9 @@ public final class MouseInputHandler
         if (isMouseFlightActive(player, driveable))
             return;
 
-        // Seats take their look input straight from Entity.turn, which runs at
-        // frame rate instead of once per tick and carries vanilla sensitivity.
-        if (player.getVehicle() instanceof Seat)
+        // Seats, and a remote drone's free-look camera, take their look input straight from Entity.turn,
+        // which runs at frame rate instead of once per tick and carries vanilla sensitivity.
+        if (player.getVehicle() instanceof Seat || RemoteDroneClient.isFreeLooking())
             return;
 
         IControllable controllable = KeyInputHandler.resolveControllable(player);
@@ -128,6 +128,9 @@ public final class MouseInputHandler
      */
     public static boolean turnMountedRider(Player player, double yawDelta, double pitchDelta)
     {
+        // Out of mouse flight, the mouse turns a remote drone's camera rather than its pilot's head.
+        if (RemoteDroneClient.turnFreeLook(player, (float) yawDelta * TURN_DEGREES_PER_UNIT, (float) pitchDelta * TURN_DEGREES_PER_UNIT))
+            return true;
         if (player.getVehicle() instanceof AAGun aaGun && aaGun.getFirstPassenger() == player)
         {
             float speed = aaGun.getConfigType() == null ? 0F : aaGun.getConfigType().getTraverseSpeed();

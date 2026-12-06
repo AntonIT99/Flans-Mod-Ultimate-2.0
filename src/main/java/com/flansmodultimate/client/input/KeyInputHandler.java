@@ -585,7 +585,8 @@ public final class KeyInputHandler
                 edgeMask |= DriveableInput.MENU;
             if (changeSeatKey.consumeClick())
                 edgeMask |= DriveableInput.CHANGE_SEAT;
-            if (vehicleZoomKey.consumeClick())
+            // A remote drone's zoom key switches its feed to the thermal channel instead, as the fork's optics key does.
+            if (vehicleZoomKey.consumeClick() && !RemoteDroneClient.toggleThermal(player))
                 edgeMask |= DriveableInput.TOGGLE_SCOPE;
             if (cycleSightKey.consumeClick())
                 edgeMask |= DriveableInput.CYCLE_SIGHT;

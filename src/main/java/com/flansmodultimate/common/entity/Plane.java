@@ -16,6 +16,7 @@ import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.driveable.PacketRemoteDroneFeedLost;
 import com.flansmodultimate.network.client.effects.PacketParticle;
 import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
@@ -574,6 +575,11 @@ public class Plane extends Driveable implements PlaneVisual
                 EntityTrackingPins.pin(pilot, null);
         }
         pilot.displayClientMessage(Component.translatable(reason.translationKey()), true);
+        if (reason.cutsFeed())
+        {
+            PlaneType type = getPlaneType();
+            PacketHandler.sendTo(new PacketRemoteDroneFeedLost(type == null ? "" : type.getRemoteDroneStaticSound()), pilot);
+        }
     }
 
     /** A remote pilot may work the aircraft's switches, and leaves it with the exit key; anything that needs someone at it is ignored. */

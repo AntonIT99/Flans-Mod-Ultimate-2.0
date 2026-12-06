@@ -41,12 +41,15 @@ public final class MountedCameraView
     public static LegacyDriveableCoordinates.ViewAngles resolve(@Nullable Entity cameraEntity, float partialTick)
     {
         float partial = Mth.clamp(partialTick, 0F, 1F);
-        // A remote drone's camera looks straight out of its nose, banked with it; a quadcopter's first-person feed keeps the horizon level.
+        // A remote drone's camera looks straight out of its nose, banked with it, or where free look turns it; a quadcopter's
+        // first-person feed and the free-look camera keep the horizon level, as the fork's do.
         if (cameraEntity instanceof Plane drone && RemoteDroneClient.isActiveDrone(drone))
         {
-            boolean levelFeed = drone.getPlaneType() != null && drone.getPlaneType().isQuadcopter() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+            boolean freeLook = RemoteDroneClient.isFreeLooking();
+            boolean levelFeed = freeLook || drone.getPlaneType() != null && drone.getPlaneType().isQuadcopter() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
             LegacyDriveableCoordinates.ViewAngles view = LegacyDriveableCoordinates.mountedViewAngles(Mth.rotLerp(partial, drone.getPrevYaw(), drone.getYaw()),
-                Mth.rotLerp(partial, drone.getPrevPitch(), drone.getPitch()), Mth.rotLerp(partial, drone.getPrevRoll(), drone.getRoll()), 0F, 0F, true);
+                Mth.rotLerp(partial, drone.getPrevPitch(), drone.getPitch()), Mth.rotLerp(partial, drone.getPrevRoll(), drone.getRoll()), freeLook ? RemoteDroneClient.freeLookYaw() : 0F,
+                freeLook ? RemoteDroneClient.freeLookPitch() : 0F, true);
             return levelFeed ? new LegacyDriveableCoordinates.ViewAngles(view.yaw(), view.pitch(), 0F) : view;
         }
         if (!(cameraEntity instanceof Player player) || !(player.getVehicle() instanceof Seat seat))
