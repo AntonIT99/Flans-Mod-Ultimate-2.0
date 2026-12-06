@@ -45,11 +45,14 @@ public final class TapCompatModels
         return PACK_DESCRIPTIONS.stream().anyMatch(normalized::contains);
     }
 
+    /**
+     * A loose pack is recognised by the {@code pack.mcmeta} at its root; a bundled logical pack keeps
+     * the original pack's {@code pack.mcmeta} at the root of its definitions for the same purpose.
+     */
     public static boolean isTapPack(IContentProvider contentPack)
     {
-        if (contentPack.isPreprocessed())
-            return false;
-        return DETECTED_PACKS.computeIfAbsent(contentPack.getModelSourceId(), id -> {
+        // Bundled logical packs of one module may share a model source, so the pack's name tells them apart.
+        return DETECTED_PACKS.computeIfAbsent(contentPack.getModelSourceId() + "|" + contentPack.getName(), id -> {
             FileSystem fs = FileUtils.createFileSystem(contentPack);
             try
             {

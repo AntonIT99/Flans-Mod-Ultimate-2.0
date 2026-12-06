@@ -131,6 +131,7 @@ def modsTomlPath = 'META-INF/mods.toml'
 String mainModId = mod_id
 File dataRunDirectory = file('run-data')
 File secondClientRunDirectory = file('run/second-client')
+File packProcessingRunDirectory = file('run/pack-processing')
 // runData output is only for inspection; it is not packaged.
 String dataOutputPath = layout.buildDirectory.dir('datagen').get().asFile.absolutePath
 String mainResourcesPath = file('src/main/resources/').absolutePath
@@ -167,6 +168,14 @@ legacyForge {
             gameDirectory = secondClientRunDirectory
             programArguments.addAll('--username', 'Player2')
             systemProperty 'forge.enabledGameTestNamespaces', mainModId
+        }
+
+        // A client whose flan folder holds only the loose packs to process into the modern layout, for example
+        // before bundling them into a content-pack module; the user's own packs stay out of it.
+        clientPackProcessing {
+            client()
+            gameDirectory = packProcessingRunDirectory
+            programArguments.addAll('--username', 'Player1')
         }
 
         clientDebug {

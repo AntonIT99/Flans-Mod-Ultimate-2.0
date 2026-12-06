@@ -1,5 +1,6 @@
 package com.flansmodultimate.content;
 
+import com.flansmodultimate.util.TapCompatModels;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -113,6 +114,18 @@ class PackagedContentProviderTest
         PackagedContentProvider ownProvider = provider(tempDir, content, assets, own.root(), false);
         assertNotEquals(sharedProvider.getModelSourceId(), ownProvider.getModelSourceId());
         assertEquals(ww2Models.resolve("com/flansmod/client/model/ww2/ModelHelmet.class"), ownProvider.getModelPath("com.flansmod.client.model.ww2.ModelHelmet", null));
+    }
+
+    @Test
+    void bundledTapPackIsRecognisedByThePackMcmetaOfItsDefinitions() throws Exception
+    {
+        Path assets = Files.createDirectories(tempDir.resolve("resources/assets/flansmod"));
+        Path tap = Files.createDirectories(tempDir.resolve("resources/flans_content/redemption/definitions"));
+        Path other = Files.createDirectories(tempDir.resolve("resources/flans_content/ww2/definitions"));
+        Files.writeString(tap.resolve("pack.mcmeta"), "{\"pack\":{\"pack_format\":1,\"description\":\"Tyrants And Plebeians Exorcism\"}}");
+
+        assertTrue(TapCompatModels.isTapPack(provider(tempDir, tap, assets, Files.createDirectories(tap.resolveSibling("models")), false)));
+        assertFalse(TapCompatModels.isTapPack(provider(tempDir, other, assets, Files.createDirectories(other.resolveSibling("models")), false)));
     }
 
     @Test

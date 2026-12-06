@@ -321,7 +321,9 @@ public final class BundledAssets
 
     /**
      * Model and blockstate JSON and asset-naming definition lines may only use assets of the shared trees
-     * and of their own pack. A reference to an asset that only other packs ship in their own trees fails.
+     * and of their own pack. A reference to an asset that only other packs of the same module ship in their own
+     * trees fails, since that module's shared folder is where it belongs. Packs of other modules are not checked:
+     * an asset only they ship is one this pack is missing, whatever another module happens to provide.
      */
     private void crossPackReferences(List<String> violations) throws IOException
     {
@@ -348,7 +350,7 @@ public final class BundledAssets
                 {
                     if (sharedFiles.contains(reference) || tree.pack() != null && treeFiles.get(tree).contains(reference))
                         continue;
-                    List<Tree> owners = localTrees.stream().filter(owner -> owner != tree && treeFiles.get(owner).contains(reference)).toList();
+                    List<Tree> owners = localTrees.stream().filter(owner -> owner != tree && owner.module().equals(tree.module()) && treeFiles.get(owner).contains(reference)).toList();
                     if (!owners.isEmpty())
                         violations.add(tree.label() + " " + file + " refers to " + reference + ", which only " + treeLabels(owners) + " ship in their own assets; move it to shared assets");
                 }
@@ -365,7 +367,7 @@ public final class BundledAssets
         Map<Tree, Set<String>> foreignNames = new LinkedHashMap<>();
         for (Tree tree : localTrees)
         {
-            if (tree != own)
+            if (tree != own && tree.module().equals(pack.module()))
                 foreignNames.put(tree, names(treeFiles.get(tree)));
         }
         List<String> violations = new ArrayList<>();

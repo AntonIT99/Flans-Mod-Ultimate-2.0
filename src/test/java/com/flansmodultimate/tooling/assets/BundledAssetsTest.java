@@ -92,6 +92,15 @@ class BundledAssetsTest
     }
 
     @Test
+    void packsOfOtherModulesAreNotCheckedForReferences() throws IOException
+    {
+        write(OFFICIAL + "flans_content/ww2/assets/flansmod/sounds/tigershoot.ogg", "shot");
+        write(WARFARE + "flans_content/warfare44/definitions/vehicles/Tiger.txt", "ShortName tiger\nShootSound TigerShoot\n");
+
+        assertEquals(List.of(), scan().violations());
+    }
+
+    @Test
     void noneAndPaintjobDyesAreNoAssetReferences() throws IOException
     {
         write(OFFICIAL + "flans_content/ww2/assets/flansmod/sounds/none.ogg", "silence");
