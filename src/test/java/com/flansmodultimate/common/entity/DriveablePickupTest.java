@@ -59,6 +59,9 @@ class DriveablePickupTest
         {
             Seat seat = mock(Seat.class);
             seat.driveable = driveable;
+            // The punch-out check reads the level before the hull pickup.
+            var level = driveable.level();
+            when(seat.level()).thenReturn(level);
             doCallRealMethod().when(seat).hurt(source, 1F);
             hit = seat;
         }
