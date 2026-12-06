@@ -27,9 +27,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -152,6 +154,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     private static final EntityDataAccessor<Component> DATA_GUN_AMMO_NAME = SynchedEntityData.defineId(Seat.class, EntityDataSerializers.COMPONENT);
 
     private static final int MAX_ORPHAN_TICKS = 100;
+    /** The Labjac fork's punch-out: a rider holds the seat against this much, each punch takes a share, and it recovers one a tick. */
+    private static final int PUNCH_OUT_HOLD = 20;
+    private static final int PUNCH_OUT_BLOW = 5;
     /**
      * Where a rider's feet sit relative to their seat anchor, in blocks.
      *
@@ -187,6 +192,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
 
     @Getter @Nullable
     protected Driveable driveable;
+    /** How firmly the rider still holds the seat against being punched out of it. Server side. */
+    private int punchOutHold = PUNCH_OUT_HOLD;
     @Getter @Nullable
     protected SeatInfo seatInfo;
     @Getter
@@ -566,6 +573,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         }
 
         orphanTicks = 0;
+        recoverPunchOutHold();
         if (driveable == null || driveable.isRemoved())
         {
             discard();
@@ -747,10 +755,45 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     {
         if (driveable == null)
             return false;
+        if (punchOut(source))
+            return true;
         // A click on the seat is a click on the aircraft: the hull offers the same
         // pickup before treating it as damage.
         EnumDriveablePart part = seatInfo == null ? EnumDriveablePart.CORE : seatInfo.getPart();
         return driveable.hurtFromOutside(part, source, amount) || level().isClientSide;
+    }
+
+    private void recoverPunchOutHold()
+    {
+        if (!level().isClientSide && punchOutHold < PUNCH_OUT_HOLD)
+            punchOutHold++;
+    }
+
+    /**
+     * Labjac punch-out: a player's fists on an occupied seat knock its rider loose, and a few quick blows throw them out. The
+     * driver holds on unless the driveable is {@code hijackablePilot}; aircraft spots and the troop hold cannot be emptied so.
+     *
+     * @return whether the blow was taken as a punch at the rider rather than at the driveable
+     */
+    private boolean punchOut(DamageSource source)
+    {
+        if (level().isClientSide || seatInfo == null || getPassengers().isEmpty() || isTroopHold() || seatInfo.isCarrierSpot() || seatInfo.isHelipad() || seatInfo.isHardpoint())
+            return false;
+        if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player || hasPassenger(player))
+            return false;
+        if (isDriverSeat() && (driveable.getConfigType() == null || !driveable.getConfigType().isHijackablePilot()))
+            return false;
+        boolean breaking = punchOutHold <= PUNCH_OUT_BLOW;
+        punchOutHold -= PUNCH_OUT_BLOW;
+        level().playSound(null, getX(), getY(), getZ(), breaking ? SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR : SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.NEUTRAL, 1F, 1F);
+        if (level() instanceof ServerLevel server)
+            server.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.5D, getZ(), 6, 0.2D, 0.2D, 0.2D, 0.1D);
+        if (punchOutHold < 0)
+        {
+            ejectPassengers();
+            punchOutHold = PUNCH_OUT_HOLD;
+        }
+        return true;
     }
 
     @Override

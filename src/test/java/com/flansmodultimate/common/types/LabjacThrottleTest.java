@@ -68,6 +68,13 @@ class LabjacThrottleTest
     }
 
     @Test
+    void onlyAHijackablePilotCanBePunchedOut()
+    {
+        assertFalse(vehicle("Driver 0 0 0").isHijackablePilot());
+        assertTrue(vehicle("Driver 0 0 0", "hijackablePilot true").isHijackablePilot());
+    }
+
+    @Test
     void terrainPenaltyIsAnOffRoadSpeedShare()
     {
         assertEquals(0.8F, vehicle("Driver 0 0 0", "terrainPenalty 0.8").getTerrainPenalty());

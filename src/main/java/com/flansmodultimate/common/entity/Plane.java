@@ -39,8 +39,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -107,6 +109,12 @@ public class Plane extends Driveable implements PlaneVisual
     private static final double SONIC_BOOM_NEAR = 15D;
     private static final double SONIC_BOOM_FAR = 120D;
     private static final String SONIC_BOOM_FALLBACK = "minecraft:entity.lightning_bolt.thunder";
+    /** The Labjac fork's ramming: an aircraft above this speed within this reach of a vehicle's seat rams it, once in so many ticks. */
+    private static final double RAM_MIN_MPH = 20D;
+    private static final double RAM_REACH = 2D;
+    private static final int RAM_INTERVAL = 40;
+    private static final float RAM_MAX_DAMAGE = 31999F;
+    private static final double MPH_PER_BLOCK_PER_TICK = 20D * 2.23694D;
     /** Ticks between two refusals to land on a deck that is too weak for the aircraft. */
     private static final int DOCK_REFUSAL_INTERVAL = 60;
     /** Steam puffs the catapult blows out each tick of its stroke. */
@@ -147,6 +155,8 @@ public class Plane extends Driveable implements PlaneVisual
     private boolean overspeed;
     /** Ticks until this aircraft can boom again. Server side. */
     private int sonicBoomCooldown;
+    /** Ticks until this aircraft can ram again. Server side. */
+    private int ramCooldown;
     /** Latches the one automatic door opening per landing, as in 1.7.10. */
     private boolean doorsAutoOpened;
     /** Prevents automatic closing from overriding a later manual reopen. */
@@ -214,6 +224,82 @@ public class Plane extends Driveable implements PlaneVisual
         String store = WingStores.visibleStore(driveableData);
         if (!store.equals(entityData.get(DATA_WING_STORE)))
             entityData.set(DATA_WING_STORE, store);
+    }
+
+    /**
+     * Labjac ramming: an aircraft flying into a vehicle hurts it by the energy it carries, a ship on its bow, stern or sides and
+     * anything else on its core, and itself as much. Aircraft do not ram one another, and landing on a carrier is no ram.
+     */
+    private void tickRamming(PlaneType type)
+    {
+        if (level().isClientSide)
+            return;
+        if (ramCooldown > 0)
+        {
+            ramCooldown--;
+            return;
+        }
+        double speed = getDeltaMovement().length();
+        if (speed * MPH_PER_BLOCK_PER_TICK <= RAM_MIN_MPH || getCatapultTicks() > 0 || getParkingSpot() != null || landingOnDeck(type))
+            return;
+        AABB reach = new AABB(position(), position()).inflate(RAM_REACH);
+        List<Seat> struck = level().getEntitiesOfClass(Seat.class, reach, seat -> seat.getDriveable() instanceof Vehicle vehicle && vehicle.getVehicle() == null);
+        if (struck.isEmpty())
+            return;
+        ramCooldown = RAM_INTERVAL;
+        ram(type, (Vehicle) struck.get(0).getDriveable(), speed * 20D);
+    }
+
+    private boolean landingOnDeck(PlaneType type)
+    {
+        return type.isCarrierLandable() && getThrottle() < 0.2F && (isGearDeployed() || !type.isHasGear());
+    }
+
+    private void ram(PlaneType type, Vehicle victim, double speedMs)
+    {
+        float massKg = type.getResolvedPhysics().massKg() > 0F ? type.getResolvedPhysics().massKg() : type.getMass();
+        boolean ship = victim.getConfigType() != null && victim.getConfigType().isEpicShip();
+        float damage = ramDamage(speedMs, massKg, ship);
+        if (damage <= 0F)
+            return;
+        EnumDriveablePart struck = ship ? firstPart(victim, EnumDriveablePart.BOW, EnumDriveablePart.STERN, EnumDriveablePart.LEFT, EnumDriveablePart.RIGHT) : EnumDriveablePart.CORE;
+        victim.damagePartAfterMelee(struck, damage, ramSource());
+        damagePartAfterMelee(ship ? EnumDriveablePart.CORE : firstPart(this, EnumDriveablePart.AIRFRAME, EnumDriveablePart.CORE), damage, null);
+        if (level() instanceof ServerLevel server)
+        {
+            server.sendParticles(damage > 250F ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0D, 0D, 0D, 0D);
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 8F, 0.7F);
+        }
+    }
+
+    /**
+     * @return what an aircraft of this mass ramming at this speed does to a ship or another vehicle, and itself, in the fork's
+     *         own energy scale: a ship takes ten times the share of the energy, over a fifth of the divisor
+     */
+    static float ramDamage(double speedMs, float massKg, boolean ship)
+    {
+        if (!Double.isFinite(speedMs) || !Float.isFinite(massKg) || massKg <= 0F)
+            return 0F;
+        double energy = speedMs * speedMs * (ship ? 0.5D : 0.05D) * massKg / 1000D;
+        return (float) Math.min(RAM_MAX_DAMAGE, energy / (ship ? 40D : 200D));
+    }
+
+    /** @return the first of these parts the driveable has, or the last one named */
+    private static EnumDriveablePart firstPart(Driveable driveable, EnumDriveablePart... parts)
+    {
+        for (EnumDriveablePart part : parts)
+            if (driveable.getDriveableData() != null && driveable.getDriveableData().getPart(part) != null)
+                return part;
+        return parts[parts.length - 1];
+    }
+
+    /** The ram is the pilot's doing, so a vehicle it destroys is theirs. */
+    private DamageSource ramSource()
+    {
+        Entity pilot = getControllingEntity();
+        if (pilot instanceof Player player)
+            return damageSources().playerAttack(player);
+        return pilot instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().flyIntoWall();
     }
 
     /** Labjac G overstress and sonic boom, on the server. */
@@ -657,6 +743,7 @@ public class Plane extends Driveable implements PlaneVisual
             return;
         tickWingStore(type);
         tickFlightLimits(type);
+        tickRamming(type);
         Seat parkingSpot = getParkingSpot();
         if (parkingSpot != null)
         {

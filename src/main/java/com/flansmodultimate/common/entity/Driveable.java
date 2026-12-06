@@ -4393,6 +4393,25 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             destroyDriveable();
     }
 
+    /**
+     * The crew of a destroyed driveable or turret die at the hands of its last attacker, who is credited, as in the Labjac fork.
+     * Where the game refuses that attacker the hit, as between team mates, they die all the same.
+     */
+    private void killCrewMember(Entity passenger)
+    {
+        if (!passenger.hurt(crewKillSource(), Float.MAX_VALUE))
+            passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+    }
+
+    private DamageSource crewKillSource()
+    {
+        if (lastAtkEntity instanceof Player player && player != getControllingEntity())
+            return level().damageSources().playerAttack(player);
+        if (lastAtkEntity instanceof LivingEntity living && !(lastAtkEntity instanceof Player))
+            return level().damageSources().mobAttack(living);
+        return level().damageSources().generic();
+    }
+
     /** Those seated inside a turret, the driver included, die with it rather than being thrown clear. */
     protected void killTurretCrew(EnumDriveablePart turret)
     {
@@ -4405,7 +4424,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             for (Entity passenger : List.copyOf(seat.getPassengers()))
             {
                 passenger.stopRiding();
-                passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+                killCrewMember(passenger);
             }
         }
     }
@@ -6380,13 +6399,13 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             for (Entity passenger : List.copyOf(seat.getPassengers()))
             {
                 passenger.stopRiding();
-                passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+                killCrewMember(passenger);
             }
         }
         for (Entity passenger : List.copyOf(getPassengers()))
         {
             passenger.stopRiding();
-            passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+            killCrewMember(passenger);
         }
         // Read before the cargo is dropped: what was aboard decides how it burns and whether it cooks off.
         wreckLoad = WreckLoad.of(chargesAboard(), fuelShare());

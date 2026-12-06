@@ -333,6 +333,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float collisionDamageThrottle;
     protected float collisionDamageTimes;
     protected boolean canMountEntity;
+    /** Labjac {@code hijackablePilot}: the driver can be punched out of the seat too, not only the passengers. */
+    protected boolean hijackablePilot;
     protected float bulletSpread;
     protected float bulletSpeed = 3F;
     protected boolean rangingGun;
@@ -651,6 +653,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatVectorLines("GunOrigin", file, SeatInfo::setGunOrigin, true);
         readSeatBooleanLines("invisiblePassenger", file, SeatInfo::setInvisiblePassenger);
         readSeatBooleanLines("SetPassengerInvisible", file, SeatInfo::setInvisiblePassenger);
+        hijackablePilot = readValue("hijackablePilot", hijackablePilot, file);
         if (readValue("SetDriverInvincible", false, file))
             driver.setInvincible(true);
         readSeatBooleanLines("invincible", file, SeatInfo::setInvincible);
