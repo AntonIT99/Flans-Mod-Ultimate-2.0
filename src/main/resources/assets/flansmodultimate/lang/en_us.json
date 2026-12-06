@@ -841,7 +841,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "No drone is linked to this controller; right-click a remote drone with it first",
   "message.flansmodultimate.remote_drone.not_owner": "This drone answers to another controller",
   "message.flansmodultimate.remote_drone.occupied": "Someone else is flying this drone or sits at its controls",
-  "message.flansmodultimate.remote_drone.signal_lost": "Signal lost: the drone flew out of range",
   "message.flansmodultimate.remote_drone.started": "Remote flight started: sneak or put the controller away to stop",
   "message.flansmodultimate.scout.impact": "Impact at X %s, Y %s, Z %s, %s m from you",
   "message.flansmodultimate.teams.capture_point_hint": "Use the operator stick to set up this capture point",

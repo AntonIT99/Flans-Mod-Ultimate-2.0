@@ -525,7 +525,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "このコントローラーにはドローンがリンクされていません。先にリモートドローンを右クリックしてください",
   "message.flansmodultimate.remote_drone.not_owner": "このドローンは別のコントローラーに従っています",
   "message.flansmodultimate.remote_drone.occupied": "他の誰かがこのドローンを操縦しているか、操縦席に座っています",
-  "message.flansmodultimate.remote_drone.signal_lost": "信号喪失：ドローンが範囲外に出ました",
   "message.flansmodultimate.remote_drone.started": "遠隔飛行を開始しました：スニークするかコントローラーをしまうと終了します",
   "message.flansmodultimate.scout.impact": "着弾地点 X %s, Y %s, Z %s（あなたから %s m）",
   "message.flansmodultimate.teams.capture_point_hint": "オペレータースティックでこのキャプチャーポイントを設定してください",

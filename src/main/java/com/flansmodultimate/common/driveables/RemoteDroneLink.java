@@ -81,15 +81,6 @@ public final class RemoteDroneLink
         return drone.getUUID().equals(linkedDrone(stack));
     }
 
-    /**
-     * Whether the aircraft is close enough to its pilot to be flown: inside the square of chunks the server sends the pilot, short
-     * of its last ring, so the pilot's client still has the aircraft and the ground under it.
-     */
-    public static boolean withinRange(int droneChunkX, int droneChunkZ, int pilotChunkX, int pilotChunkZ, int viewDistance)
-    {
-        return Math.max(Math.abs(droneChunkX - pilotChunkX), Math.abs(droneChunkZ - pilotChunkZ)) < viewDistance;
-    }
-
     /** Why a remote flight could not start, or why it ended. */
     public enum Outcome
     {
@@ -100,7 +91,6 @@ public final class RemoteDroneLink
         NOT_OWNER("not_owner"),
         OCCUPIED("occupied"),
         ENDED("ended"),
-        SIGNAL_LOST("signal_lost"),
         LOST("lost");
 
         private final String key;
@@ -110,10 +100,10 @@ public final class RemoteDroneLink
             this.key = key;
         }
 
-        /** @return whether the flight ended with the drone's feed cut off, which its pilot sees as static: the drone was lost or out of range */
+        /** @return whether the flight ended with the drone's feed cut off, which its pilot sees as static: the drone was lost */
         public boolean cutsFeed()
         {
-            return this == LOST || this == SIGNAL_LOST;
+            return this == LOST;
         }
 
         /** @return the translation key of the message the pilot gets */

@@ -7086,6 +7086,17 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     protected void createExplosion(DriveableExplosion settings, Vec3 centre)
     {
+        createExplosion(settings, centre, lastAtkEntity instanceof LivingEntity living ? living : null, settings.breaksBlocks() && FlansMod.teamsManager.isDriveablesBreakBlocks());
+    }
+
+    /**
+     * @param cause
+     *            who the blast's victims are credited to
+     * @param breaksBlocks
+     *            whether it breaks blocks, the server's rules already applied
+     */
+    protected void createExplosion(DriveableExplosion settings, Vec3 centre, @Nullable LivingEntity cause, boolean breaksBlocks)
+    {
         if (level().isClientSide || settings.explosionRadius() <= 0F)
             return;
 
@@ -7098,8 +7109,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         FlanExplosion.Stats stats = new FlanExplosion.Stats(settings.explosionRadius(), power, settings.explosionRadius() * 1.5F, blast, settings.explosionRadius(), 0F, fragments);
         // Drawn as a fire explosion whatever the type's fire radius: fuel and ammunition going up
         // burn, even when the wreck is not configured to set anything alight.
-        new FlanExplosion(level(), this, lastAtkEntity instanceof LivingEntity living ? living : null, centre.x, centre.y, centre.z, stats, settings.fireRadius() > 0F, true,
-            settings.breaksBlocks() && FlansMod.teamsManager.isDriveablesBreakBlocks(), 8, 4, false);
+        new FlanExplosion(level(), this, cause, centre.x, centre.y, centre.z, stats, settings.fireRadius() > 0F, true, breaksBlocks, 8, 4, false);
     }
 
     @NotNull

@@ -525,7 +525,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "Nenhum drone está vinculado a este controle; clique com o botão direito em um drone remoto com ele primeiro",
   "message.flansmodultimate.remote_drone.not_owner": "Este drone obedece a outro controle",
   "message.flansmodultimate.remote_drone.occupied": "Outra pessoa está pilotando este drone ou está em seus controles",
-  "message.flansmodultimate.remote_drone.signal_lost": "Sinal perdido: o drone saiu do alcance",
   "message.flansmodultimate.remote_drone.started": "Voo remoto iniciado: agache ou guarde o controle para parar",
   "message.flansmodultimate.scout.impact": "Impacto em X %s, Y %s, Z %s, a %s m de você",
   "message.flansmodultimate.teams.capture_point_hint": "Use o bastão de operador para configurar este ponto de captura",

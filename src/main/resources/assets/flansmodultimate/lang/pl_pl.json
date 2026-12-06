@@ -841,7 +841,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "Z tym kontrolerem nie połączono drona; najpierw kliknij nim prawym przyciskiem zdalnego drona",
   "message.flansmodultimate.remote_drone.not_owner": "Ten dron słucha innego kontrolera",
   "message.flansmodultimate.remote_drone.occupied": "Ktoś inny pilotuje tego drona lub siedzi przy jego sterach",
-  "message.flansmodultimate.remote_drone.signal_lost": "Utracono sygnał: dron wyleciał poza zasięg",
   "message.flansmodultimate.remote_drone.started": "Rozpoczęto zdalny lot: kucnij lub schowaj kontroler, aby przerwać",
   "message.flansmodultimate.scout.impact": "Trafienie w X %s, Y %s, Z %s, %s m od ciebie",
   "message.flansmodultimate.teams.capture_point_hint": "Użyj kija operatora, aby skonfigurować ten punkt przejęcia",

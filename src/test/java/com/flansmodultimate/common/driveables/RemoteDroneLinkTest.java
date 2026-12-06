@@ -18,16 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class RemoteDroneLinkTest
 {
     @Test
-    void aDroneIsInRangeInsideTheSquareOfChunksSentToItsPilotShortOfTheLastRing()
-    {
-        assertTrue(RemoteDroneLink.withinRange(0, 0, 0, 0, 10));
-        assertTrue(RemoteDroneLink.withinRange(9, -9, 0, 0, 10));
-        assertFalse(RemoteDroneLink.withinRange(10, 0, 0, 0, 10));
-        assertFalse(RemoteDroneLink.withinRange(3, -14, 3, -4, 10));
-        assertTrue(RemoteDroneLink.withinRange(-5, 100, -1, 96, 5));
-    }
-
-    @Test
     void aRemotePilotWorksTheSwitchesButCannotLeaveAnythingThatNeedsSomeoneAtTheAircraft()
     {
         int permitted = RemoteDroneLink.PERMITTED_ACTIONS;
@@ -69,9 +59,9 @@ class RemoteDroneLinkTest
     }
 
     @Test
-    void onlyALostOrOutOfRangeDroneCutsItsFeedToStatic()
+    void onlyALostDroneCutsItsFeedToStatic()
     {
         for (RemoteDroneLink.Outcome outcome : RemoteDroneLink.Outcome.values())
-            assertEquals(outcome == RemoteDroneLink.Outcome.LOST || outcome == RemoteDroneLink.Outcome.SIGNAL_LOST, outcome.cutsFeed(), outcome.name());
+            assertEquals(outcome == RemoteDroneLink.Outcome.LOST, outcome.cutsFeed(), outcome.name());
     }
 }

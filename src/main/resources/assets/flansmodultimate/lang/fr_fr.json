@@ -525,7 +525,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "Aucun drone n'est lié à cette télécommande ; faites d'abord un clic droit sur un drone télécommandé avec elle",
   "message.flansmodultimate.remote_drone.not_owner": "Ce drone obéit à une autre télécommande",
   "message.flansmodultimate.remote_drone.occupied": "Quelqu'un d'autre pilote ce drone ou est assis aux commandes",
-  "message.flansmodultimate.remote_drone.signal_lost": "Signal perdu : le drone est sorti de portée",
   "message.flansmodultimate.remote_drone.started": "Pilotage à distance lancé : accroupissez-vous ou rangez la télécommande pour arrêter",
   "message.flansmodultimate.scout.impact": "Impact en X %s, Y %s, Z %s, à %s m de vous",
   "message.flansmodultimate.teams.capture_point_hint": "Utilisez le bâton d'opérateur pour configurer ce point de capture",

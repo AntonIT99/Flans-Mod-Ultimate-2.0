@@ -2,6 +2,8 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.driveables.EnumPlaneMode;
 import com.flansmodultimate.common.driveables.EnumRemoteDroneFlightMode;
+import com.flansmodultimate.common.driveables.KamikazeWarhead;
+import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.physics.QuadcopterPhysics;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
@@ -119,5 +121,38 @@ class RemoteDroneTypesTest
         PlaneType quiet = plane("Pilot 0 0 0", "RemoteDrone true", "RemoteDronePilotHUD false", "RemoteDroneStaticSound dronestatic");
         assertFalse(quiet.isRemoteDronePilotHud());
         assertEquals("dronestatic", quiet.getRemoteDroneStaticSound());
+    }
+
+    @Test
+    void theFpvDroneCarriesTheTapKamikazeWarhead()
+    {
+        KamikazeWarhead warhead = plane("Pilot 0 0 0", "RemoteDrone true", "Kamikaze true", "KamikazeManualDetonation True", "KamikazeArmDelay 40", "KamikazeImpactSpeed 0.10",
+            "KamikazeDetonateOnBlockImpact True", "KamikazeDetonateOnEntityImpact True", "KamikazeDetonateOnDriveableImpact True", "KamikazeHEAT True", "KamikazeArmorPen 900",
+            "KamikazeDamageVsLiving 100", "KamikazeDamageVsVehicles 550", "KamikazeDamageVsPlanes 5550", "KamikazeExplosionRadius 2", "KamikazeExplosionDamageVsPlayer 2.5",
+            "KamikazeExplosionDamageVsVehicle 1.5", "KamikazeExplosionDamageVsPlane 5.0", "KamikazeExplosionBreaksBlocks false").getKamikaze();
+        assertNotNull(warhead);
+        assertTrue(warhead.manualDetonation());
+        assertEquals(40, warhead.armDelay());
+        assertEquals(0.1F, warhead.impactSpeed(), 1.0E-6F);
+        assertEquals(new KamikazeWarhead.Fuse(true, true, true), warhead.fuse());
+        assertEquals(new KamikazeWarhead.DirectHit(true, 900, 100F, 550F, 5550F), warhead.direct());
+        assertEquals(new DriveableExplosion(0F, 2F, false, 1F, 2.5F, 5F, 1.5F), warhead.blast());
+    }
+
+    @Test
+    void kamikazeKeysTakeTheForksMisspellingDefaultsAndLimits()
+    {
+        assertNull(plane("Pilot 0 0 0").getKamikaze());
+        assertNull(plane("Pilot 0 0 0", "Kamikaze false", "KamikazeArmDelay 5").getKamikaze());
+        KamikazeWarhead warhead = plane("Pilot 0 0 0", "Kamakazi true", "KamakaziArmDelay 5000", "KamikazeImpactSpeed -1", "KamikazeArmorPen 4000", "KamikazeDamageVsLiving -3",
+            "KamikazeExplosionRadius 500", "KamikazeDetonateOnBlockImpact false").getKamikaze();
+        assertNotNull(warhead, "the fork reads Kamakazi as Kamikaze");
+        assertFalse(warhead.manualDetonation());
+        assertEquals(1200, warhead.armDelay());
+        assertEquals(0.2F, warhead.impactSpeed(), 1.0E-6F);
+        assertEquals(new KamikazeWarhead.Fuse(false, true, true), warhead.fuse());
+        assertEquals(new KamikazeWarhead.DirectHit(false, 1000, 0F, 0F, 0F), warhead.direct());
+        assertEquals(new DriveableExplosion(0F, 128F, false, 1F, 1F, 1F, 1F), warhead.blast());
+        assertEquals(20, plane("Pilot 0 0 0", "Kamikaze true").getKamikaze().armDelay(), "the fork arms after a second");
     }
 }

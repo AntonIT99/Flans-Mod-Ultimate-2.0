@@ -13,6 +13,8 @@ import com.flansmodultimate.common.guns.ProjectileChunkLoader;
 import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
+import com.flansmodultimate.common.raytracing.hits.BulletHit;
+import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -35,6 +37,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -49,9 +53,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -199,6 +205,11 @@ public class Plane extends Driveable implements PlaneVisual
     /** The player whose controller was linked to this remote drone last; only they can fly it. Server side, saved. */
     @Nullable
     private UUID remoteOwner;
+    /** Where the airframe's centre was before this tick's move, for the kamikaze fuse. Server side. */
+    @Nullable
+    private Vec3 kamikazeSweepStart;
+    private boolean kamikazeSweepFromGround;
+    private boolean kamikazeDetonated;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -506,23 +517,24 @@ public class Plane extends Driveable implements PlaneVisual
         UUID pilot = getRemotePilotId();
         if (pilot != null && !pilot.equals(player.getUUID()) || !isPilotSeatFree() || player.isPassenger())
             return RemoteDroneLink.Outcome.OCCUPIED;
-        if (player.level() != level() || !isWithinRemoteRange(player))
+        if (player.level() != level())
             return RemoteDroneLink.Outcome.NO_SIGNAL;
         if (pilot == null)
         {
             entityData.set(DATA_REMOTE_PILOT, Optional.of(player.getUUID()));
             EntityTrackingPins.pin(player, this);
+            // The pilot's view moves to the drone, wherever it is: chunks and entities are sent from around it from now on.
+            RemoteDroneViews.begin(player, this);
+            player.serverLevel().getChunkSource().move(player);
         }
         RemoteDroneLink.refreshEntityId(controller, this);
         return RemoteDroneLink.Outcome.STARTED;
     }
 
-    private boolean isWithinRemoteRange(@NotNull ServerPlayer player)
-    {
-        return RemoteDroneLink.withinRange(chunkPosition().x, chunkPosition().z, player.chunkPosition().x, player.chunkPosition().z, player.server.getPlayerList().getViewDistance());
-    }
-
-    /** Server side, every tick: keeps the remote flight going while its pilot can still fly, and the ground ahead of it loaded. */
+    /**
+     * Server side, every tick: keeps the remote flight going while its pilot can still fly, the ground ahead of it loaded, the pilot's
+     * view on the drone and their own body loaded and ticking where they stand.
+     */
     private void tickRemoteFlight()
     {
         UUID pilotId = getRemotePilotId();
@@ -537,6 +549,9 @@ public class Plane extends Driveable implements PlaneVisual
         }
         RemoteDroneLink.refreshEntityId(pilot.getMainHandItem(), this);
         ProjectileChunkLoader.loadAhead(serverLevel, this, getDeltaMovement());
+        ProjectileChunkLoader.loadAhead(serverLevel, pilot, Vec3.ZERO);
+        // The pilot stands still, so nothing else moves their view along with the drone.
+        serverLevel.getChunkSource().move(pilot);
     }
 
     /** @return why the remote flight cannot go on, or null while it can */
@@ -545,9 +560,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         if (pilot == null || !pilot.isAlive() || pilot.isSpectator() || pilot.level() != serverLevel || pilot.isPassenger() || !RemoteDroneLink.isLinkedTo(pilot.getMainHandItem(), this))
             return RemoteDroneLink.Outcome.ENDED;
-        if (!isRemoteDrone() || !isAlive() || isWreck() || !isPilotSeatFree())
-            return RemoteDroneLink.Outcome.LOST;
-        return isWithinRemoteRange(pilot) ? null : RemoteDroneLink.Outcome.SIGNAL_LOST;
+        return !isRemoteDrone() || !isAlive() || isWreck() || !isPilotSeatFree() ? RemoteDroneLink.Outcome.LOST : null;
     }
 
     /** Ends the remote flight, lets go of its controls and tells the pilot why. Server side. */
@@ -559,9 +572,11 @@ public class Plane extends Driveable implements PlaneVisual
     /** @param updatePairing whether the pilot's tracking of the drone is settled at once; not for a drone being removed */
     private void endRemoteFlight(@Nullable ServerPlayer pilot, @NotNull RemoteDroneLink.Outcome reason, boolean updatePairing)
     {
-        if (getRemotePilotId() == null)
+        UUID pilotId = getRemotePilotId();
+        if (pilotId == null)
             return;
         entityData.set(DATA_REMOTE_PILOT, Optional.empty());
+        RemoteDroneViews.end(pilotId, this);
         previousInputMask = getInputMask();
         setInputMask(0);
         setFlightControls(0F, 0F, isMouseControlEnabled());
@@ -575,6 +590,13 @@ public class Plane extends Driveable implements PlaneVisual
                 EntityTrackingPins.pin(pilot, null);
         }
         pilot.displayClientMessage(Component.translatable(reason.translationKey()), true);
+        // The view goes back to the pilot's body; later, as the drone may be on its way out of a chunk being unloaded.
+        MinecraftServer server = pilot.server;
+        server.tell(new TickTask(server.getTickCount(), () ->
+        {
+            if (!pilot.isRemoved())
+                pilot.serverLevel().getChunkSource().move(pilot);
+        }));
         if (reason.cutsFeed())
         {
             PlaneType type = getPlaneType();
@@ -607,6 +629,168 @@ public class Plane extends Driveable implements PlaneVisual
         if (type != null && type.isRemoteDrone() && !type.isRemoteDroneBreakBlocks())
             return;
         super.breakCollisionBlock(pos, collisionSpeed);
+    }
+
+    // Labjac kamikaze warheads
+
+    /** The strike that sets a kamikaze warhead off: how far along this tick's motion, and the driveable part or living thing struck. */
+    private record KamikazeStrike(double fraction, @Nullable DriveableHit part, @Nullable LivingEntity living)
+    {}
+
+    @Override
+    protected void moveWithCollisions(Vec3 velocity)
+    {
+        kamikazeSweepStart = getBoundingBox().getCenter();
+        kamikazeSweepFromGround = onGround();
+        super.moveWithCollisions(velocity);
+    }
+
+    /** A kamikaze warhead's impact fuse goes first: once it has gone off, the airframe is gone and strikes nothing. */
+    @Override
+    protected void sweepCollisionPointImpacts(@NotNull Vec3 impactVelocity)
+    {
+        if (tickKamikazeFuse(impactVelocity))
+            return;
+        super.sweepCollisionPointImpacts(impactVelocity);
+    }
+
+    /**
+     * The fork's swept impact fuse, on the motion asked for this tick, since a block or hull that stopped the airframe short still lies
+     * across it.
+     *
+     * @return whether the warhead went off
+     */
+    private boolean tickKamikazeFuse(Vec3 requested)
+    {
+        PlaneType type = getPlaneType();
+        KamikazeWarhead warhead = type == null ? null : type.getKamikaze();
+        Vec3 start = kamikazeSweepStart;
+        if (level().isClientSide || warhead == null || kamikazeDetonated || start == null || !warhead.isArmed(tickCount))
+            return false;
+        Vec3 moved = getBoundingBox().getCenter().subtract(start);
+        Vec3 travel = requested.lengthSqr() >= moved.lengthSqr() ? requested : moved;
+        // Resting on the ground, only driving along it counts: the pull of gravity into the ground is no strike.
+        double speed = kamikazeSweepFromGround ? travel.horizontalDistance() : travel.length();
+        if (speed < warhead.impactSpeed() || travel.lengthSqr() < 1.0E-8D)
+            return false;
+        KamikazeStrike strike = findKamikazeStrike(warhead.fuse(), start, travel);
+        if (strike == null)
+            return false;
+        if (strike.part() != null)
+            strikePart(warhead.direct(), strike.part());
+        Vec3 impact = start.add(travel.scale(strike.fraction()));
+        detonateKamikaze(warhead, impact, strike.living());
+        return true;
+    }
+
+    /** @return the first thing the fuse goes off on along {@code travel} from {@code start}, or null */
+    @Nullable
+    private KamikazeStrike findKamikazeStrike(KamikazeWarhead.Fuse fuse, Vec3 start, Vec3 travel)
+    {
+        Vec3 end = start.add(travel);
+        double length = travel.length();
+        KamikazeStrike first = null;
+        if (fuse.onBlock())
+        {
+            HitResult block = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (block.getType() == HitResult.Type.BLOCK)
+                first = new KamikazeStrike(start.distanceTo(block.getLocation()) / length, null, null);
+        }
+        AABB swept = new AABB(start, end);
+        if (fuse.onDriveable())
+        {
+            for (Driveable target : level().getEntitiesOfClass(Driveable.class, swept.inflate(16D), candidate -> candidate != this && candidate.isAlive()))
+                first = earlier(first, driveableStrike(target, start, travel, end, length));
+        }
+        if (fuse.onEntity())
+        {
+            for (LivingEntity target : level().getEntitiesOfClass(LivingEntity.class, swept.inflate(0.75D), candidate -> candidate.isAlive() && candidate.getRootVehicle() != this))
+            {
+                double fraction = sweptFraction(target.getBoundingBox().inflate(0.35D), start, end, length);
+                if (fraction <= 1D)
+                    first = earlier(first, new KamikazeStrike(fraction, null, target));
+            }
+        }
+        return first;
+    }
+
+    /** A driveable is struck on its part boxes, or, when the step slips past them, anywhere in its hull's box, as the fork's fallback does. */
+    @Nullable
+    private static KamikazeStrike driveableStrike(Driveable target, Vec3 start, Vec3 travel, Vec3 end, double length)
+    {
+        for (BulletHit hit : target.attackFromBullet(start, travel))
+        {
+            if (hit instanceof DriveableHit part && part.getIntersectTime() >= 0F && part.getIntersectTime() <= 1F)
+                return new KamikazeStrike(part.getIntersectTime(), part, null);
+        }
+        double fraction = sweptFraction(target.getBoundingBox().inflate(0.35D), start, end, length);
+        return fraction <= 1D ? new KamikazeStrike(fraction, null, null) : null;
+    }
+
+    /** @return how far along the step from {@code start} to {@code end} it enters the box, 0 when it starts inside, or infinity */
+    private static double sweptFraction(AABB box, Vec3 start, Vec3 end, double length)
+    {
+        if (box.contains(start))
+            return 0D;
+        return box.clip(start, end).map(hit -> start.distanceTo(hit) / length).orElse(Double.POSITIVE_INFINITY);
+    }
+
+    @Nullable
+    private static KamikazeStrike earlier(@Nullable KamikazeStrike first, @Nullable KamikazeStrike other)
+    {
+        return other != null && (first == null || other.fraction() < first.fraction()) ? other : first;
+    }
+
+    /** The strike's own damage to the part hit, which the part's armour may stop, as the fork's kamikaze armour rule has it. */
+    private void strikePart(KamikazeWarhead.DirectHit direct, DriveableHit hit)
+    {
+        Driveable target = hit.getDriveable();
+        float damage = target instanceof Plane ? direct.damageVsPlanes() : direct.damageVsVehicles();
+        if (damage <= 0F || target.getConfigType() == null)
+            return;
+        float armor = target.getConfigType().getResolvedArmor()
+            .resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), direct.heat()).effectiveArmorMm();
+        damage = direct.throughArmor(damage, armor);
+        if (damage > 0F)
+            target.damagePartAfterMelee(hit.getPart(), damage, ramSource());
+    }
+
+    /** Sets the warhead off where it is, for the pilot's trigger: the blast and nothing struck directly. */
+    private boolean triggerKamikaze()
+    {
+        PlaneType type = getPlaneType();
+        KamikazeWarhead warhead = type == null ? null : type.getKamikaze();
+        boolean pulled = DriveableInput.isDown(getInputMask(), DriveableInput.PRIMARY_FIRE) && !DriveableInput.isDown(previousInputMask, DriveableInput.PRIMARY_FIRE);
+        if (warhead == null || !warhead.manualDetonation() || kamikazeDetonated || !warhead.isArmed(tickCount) || !pulled || getOperator() == null)
+            return false;
+        detonateKamikaze(warhead, getBoundingBox().getCenter(), null);
+        return true;
+    }
+
+    /** The blast first, then the strike on a living thing hit, which the blast must not shield; the airframe is gone afterwards. */
+    private void detonateKamikaze(KamikazeWarhead warhead, Vec3 at, @Nullable LivingEntity struck)
+    {
+        if (kamikazeDetonated)
+            return;
+        kamikazeDetonated = true;
+        setPos(at.x, at.y - getBbHeight() * 0.5D, at.z);
+        boolean breaksBlocks = warhead.blast().breaksBlocks() && FlansMod.teamsManager.isExplosionsBreakBlocks() && ModCommonConfig.get().explosionsBreakBlocks();
+        createExplosion(warhead.blast(), at, getOperator(), breaksBlocks);
+        if (struck != null && struck.isAlive() && warhead.direct().damageVsLiving() > 0F)
+        {
+            struck.invulnerableTime = 0;
+            struck.hurt(ramSource(), warhead.direct().damageVsLiving());
+        }
+        discard();
+    }
+
+    /** The trigger of a kamikaze warhead set to go off by hand sets it off instead of firing, once it is armed. */
+    @Override
+    protected void tickWeapons()
+    {
+        if (!level().isClientSide && triggerKamikaze())
+            return;
+        super.tickWeapons();
     }
 
     @Override

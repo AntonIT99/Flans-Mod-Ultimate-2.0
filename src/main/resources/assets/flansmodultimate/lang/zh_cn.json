@@ -525,7 +525,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "此遥控器未连接无人机；请先用它右键点击一架遥控无人机",
   "message.flansmodultimate.remote_drone.not_owner": "这架无人机听从另一个遥控器",
   "message.flansmodultimate.remote_drone.occupied": "其他人正在驾驶这架无人机或坐在其操纵位上",
-  "message.flansmodultimate.remote_drone.signal_lost": "信号丢失：无人机飞出了范围",
   "message.flansmodultimate.remote_drone.started": "远程飞行已开始：潜行或收起遥控器即可停止",
   "message.flansmodultimate.scout.impact": "落点 X %s, Y %s, Z %s，距你 %s 米",
   "message.flansmodultimate.teams.capture_point_hint": "请使用管理员棒设置此占领点",

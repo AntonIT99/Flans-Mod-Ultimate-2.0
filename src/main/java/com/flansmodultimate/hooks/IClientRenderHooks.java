@@ -66,7 +66,7 @@ public interface IClientRenderHooks
     /** Shows the local player the flight of a TV-guided round they fired from a driveable seat, from the round itself, until it is gone. */
     void followGuidedProjectile(Entity projectile, @Nullable Entity owner);
 
-    /** Cuts the local player's remote drone feed to static, as its drone is lost or out of range, with the drone's static sound, if any. */
+    /** Cuts the local player's remote drone feed to static, as its drone is lost, with the drone's static sound, if any. */
     void remoteDroneFeedLost(String staticSound);
 
     /**

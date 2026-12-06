@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * The remote drone this player flew was lost or flew out of range, so its camera feed cuts to static, with the drone's
+ * The remote drone this player flew was lost, so its camera feed cuts to static, with the drone's
  * {@code RemoteDroneStaticSound}. The server decides why a flight ended; the static itself is purely visual.
  */
 @NoArgsConstructor

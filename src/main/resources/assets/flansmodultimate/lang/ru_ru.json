@@ -525,7 +525,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "К этому пульту не привязан дрон; сначала щёлкните им правой кнопкой по дистанционному дрону",
   "message.flansmodultimate.remote_drone.not_owner": "Этот дрон подчиняется другому пульту",
   "message.flansmodultimate.remote_drone.occupied": "Кто-то другой управляет этим дроном или сидит за его управлением",
-  "message.flansmodultimate.remote_drone.signal_lost": "Сигнал потерян: дрон вылетел за пределы досягаемости",
   "message.flansmodultimate.remote_drone.started": "Дистанционный полёт начат: присядьте или уберите пульт, чтобы остановиться",
   "message.flansmodultimate.scout.impact": "Попадание: X %s, Y %s, Z %s, %s м от вас",
   "message.flansmodultimate.teams.capture_point_hint": "Настройте эту точку захвата жезлом оператора",

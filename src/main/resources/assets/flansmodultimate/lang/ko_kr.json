@@ -525,7 +525,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "이 컨트롤러에 연결된 드론이 없습니다. 먼저 원격 드론을 이 컨트롤러로 우클릭하세요",
   "message.flansmodultimate.remote_drone.not_owner": "이 드론은 다른 컨트롤러를 따릅니다",
   "message.flansmodultimate.remote_drone.occupied": "다른 사람이 이 드론을 조종하거나 조종석에 앉아 있습니다",
-  "message.flansmodultimate.remote_drone.signal_lost": "신호 끊김: 드론이 범위를 벗어났습니다",
   "message.flansmodultimate.remote_drone.started": "원격 비행 시작: 웅크리거나 컨트롤러를 치우면 멈춥니다",
   "message.flansmodultimate.scout.impact": "탄착 지점 X %s, Y %s, Z %s, 당신으로부터 %s m",
   "message.flansmodultimate.teams.capture_point_hint": "운영자 막대로 이 점령 지점을 설정하세요",

@@ -841,7 +841,6 @@
   "message.flansmodultimate.remote_drone.not_linked": "Mit diesem Steuergerät ist keine Drohne verbunden; klicke zuerst mit ihm rechts auf eine ferngesteuerte Drohne",
   "message.flansmodultimate.remote_drone.not_owner": "Diese Drohne gehorcht einem anderen Steuergerät",
   "message.flansmodultimate.remote_drone.occupied": "Jemand anderes fliegt diese Drohne oder sitzt an ihren Steuern",
-  "message.flansmodultimate.remote_drone.signal_lost": "Signal verloren: Die Drohne ist außer Reichweite geflogen",
   "message.flansmodultimate.remote_drone.started": "Fernsteuerung gestartet: Schleichen oder Steuergerät wegstecken zum Beenden",
   "message.flansmodultimate.scout.impact": "Einschlag bei X %s, Y %s, Z %s, %s m von dir entfernt",
   "message.flansmodultimate.teams.capture_point_hint": "Richte diesen Eroberungspunkt mit dem Operator-Stab ein",

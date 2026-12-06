@@ -3,13 +3,16 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
 import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -61,6 +64,9 @@ public class PlaneType extends DriveableType
     protected boolean remoteDronePilotHud = true;
     /** Labjac {@code RemoteDroneStaticSound}: what a remote drone's pilot hears when its feed is lost to static; none when blank. */
     protected String remoteDroneStaticSound = StringUtils.EMPTY;
+    /** Labjac {@code Kamikaze} warhead, or null for an aircraft without one. */
+    @Nullable
+    protected KamikazeWarhead kamikaze;
     /** Labjac {@code QuadcopterMaxSpeedKmh}, {@code QuadcopterMaxClimbMps}, {@code QuadcopterMaxTiltDegrees} and {@code QuadcopterYawRate}. */
     protected QuadcopterPhysics.Profile quadcopterProfile = DEFAULT_QUADCOPTER;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
@@ -254,6 +260,45 @@ public class PlaneType extends DriveableType
             readPositive("QuadcopterYawRate", DEFAULT_QUADCOPTER.yawRate(), 20F, file));
     }
 
+    /**
+     * Reads the fork's {@code Kamikaze*} keys, and their {@code Kamakazi*} spellings, under the fork's validation.
+     *
+     * @return the warhead, or null when the aircraft has none
+     */
+    @Nullable
+    private static KamikazeWarhead readKamikaze(TypeFile file)
+    {
+        if (!readValue(kamikazeKey("", file), false, file))
+            return null;
+        float impactSpeed = readValue(kamikazeKey("ImpactSpeed", file), KamikazeWarhead.DEFAULT_IMPACT_SPEED, file);
+        impactSpeed = Float.isFinite(impactSpeed) && impactSpeed > 0F ? Math.min(KamikazeWarhead.MAX_IMPACT_SPEED, impactSpeed) : KamikazeWarhead.DEFAULT_IMPACT_SPEED;
+        KamikazeWarhead.Fuse fuse = new KamikazeWarhead.Fuse(readValue(kamikazeKey("DetonateOnBlockImpact", file), true, file),
+            readValue(kamikazeKey("DetonateOnEntityImpact", file), true, file), readValue(kamikazeKey("DetonateOnDriveableImpact", file), true, file));
+        KamikazeWarhead.DirectHit direct = new KamikazeWarhead.DirectHit(readValue(kamikazeKey("HEAT", file), false, file),
+            Mth.clamp(readValue(kamikazeKey("ArmorPen", file), 2, file), 0, KamikazeWarhead.MAX_ARMOR_PEN), readNonNegative(kamikazeKey("DamageVsLiving", file), 0F, file),
+            readNonNegative(kamikazeKey("DamageVsVehicles", file), 0F, file), readNonNegative(kamikazeKey("DamageVsPlanes", file), 0F, file));
+        DriveableExplosion blast = new DriveableExplosion(0F, Math.min(KamikazeWarhead.MAX_EXPLOSION_RADIUS, readNonNegative(kamikazeKey("ExplosionRadius", file), 0F, file)),
+            readValue(kamikazeKey("ExplosionBreaksBlocks", file), false, file), readNonNegative(kamikazeKey("ExplosionDamageVsLiving", file), 1F, file),
+            readNonNegative(kamikazeKey("ExplosionDamageVsPlayer", file), 1F, file), readNonNegative(kamikazeKey("ExplosionDamageVsPlane", file), 1F, file),
+            readNonNegative(kamikazeKey("ExplosionDamageVsVehicle", file), 1F, file));
+        return new KamikazeWarhead(readValue(kamikazeKey("ManualDetonation", file), false, file),
+            Mth.clamp(readValue(kamikazeKey("ArmDelay", file), 20, file), 0, KamikazeWarhead.MAX_ARM_DELAY), impactSpeed, fuse, direct, blast);
+    }
+
+    /** @return the key with this suffix, as {@code Kamikaze} or, failing that, the fork's accepted misspelling {@code Kamakazi} */
+    private static String kamikazeKey(String suffix, TypeFile file)
+    {
+        String key = "Kamikaze" + suffix;
+        String misspelt = "Kamakazi" + suffix;
+        return !file.hasConfigLine(key) && file.hasConfigLine(misspelt) ? misspelt : key;
+    }
+
+    private static float readNonNegative(String key, float fallback, TypeFile file)
+    {
+        float value = readValue(key, fallback, file);
+        return Float.isFinite(value) && value >= 0F ? value : fallback;
+    }
+
     /** @return whether this remote drone flies by the quadcopter flight model */
     public boolean isQuadcopter()
     {
@@ -317,6 +362,7 @@ public class PlaneType extends DriveableType
         }
         mode = EnumPlaneMode.parse(readValue("Mode", mode.name(), file));
         readRemoteDroneKeys(file);
+        kamikaze = readKamikaze(file);
         newFlightControl = readValue("NewFlightControl", newFlightControl, file);
         turnLeftModifier = readOptionalValue("TurnLeftSpeed", turnLeftModifier, file);
         turnRightModifier = readValue("TurnRightSpeed", turnRightModifier, file);
