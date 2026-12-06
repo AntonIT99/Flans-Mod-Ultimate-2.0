@@ -95,6 +95,18 @@ class LabjacSmallFeaturesTest
     }
 
     @Test
+    void autoSmokeLeavesTheLaunchersToTheProtectionSystem()
+    {
+        VehicleType manual = new VehicleType();
+        manual.read(new TypeFile("testTank", EnumType.VEHICLE, PACK, List.of("Driver 0 0 0", "HasPassiveAPS true")));
+        assertFalse(manual.isAutoSmoke());
+        VehicleType automatic = new VehicleType();
+        automatic.read(new TypeFile("testTank", EnumType.VEHICLE, PACK, List.of("Driver 0 0 0", "HasPassiveAPS true", "PassiveAPSCanForceAim true", "autoSmoke true")));
+        assertTrue(automatic.isAutoSmoke());
+        assertTrue(automatic.isPassiveAPSCanForceAim());
+    }
+
+    @Test
     void primitivePlanesKeepTheirGearAndCannonPlanesFeelRecoil()
     {
         PlaneType biplane = new PlaneType();

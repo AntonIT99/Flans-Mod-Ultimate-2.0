@@ -111,6 +111,8 @@ public class VehicleType extends DriveableType
     protected boolean hasPassiveAPS;
     /** Labjac {@code PassiveAPSCanForceAim}: the system covers every side, not just the vehicle's front. */
     protected boolean passiveAPSCanForceAim;
+    /** Labjac {@code autoSmoke}: the smoke launchers answer the protection system only, not the crew's key. */
+    protected boolean autoSmoke;
     protected final List<SmokePoint> smokers = new ArrayList<>();
     protected String stompSoundFrontRight = StringUtils.EMPTY;
     protected String stompSoundFrontLeft = StringUtils.EMPTY;
@@ -143,6 +145,7 @@ public class VehicleType extends DriveableType
     private void readPassiveAps(TypeFile file)
     {
         hasPassiveAPS = readValue("HasPassiveAPS", hasPassiveAPS, file);
+        autoSmoke = readValue("autoSmoke", autoSmoke, file);
         passiveAPSCanForceAim = readValue("PassiveAPSCanForceAim", passiveAPSCanForceAim, file);
     }
 

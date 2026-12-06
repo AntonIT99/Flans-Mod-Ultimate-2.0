@@ -987,6 +987,30 @@ public class Vehicle extends Driveable implements VehicleVisual
         return configured == 0 ? 1F : Mth.clamp((float) intact / configured, 0F, 1F);
     }
 
+    /** Labjac {@code autoSmoke} launchers cannot be fired by hand. */
+    @Override
+    protected void deployFlare()
+    {
+        VehicleType type = getVehicleType();
+        if (type != null && type.isAutoSmoke())
+            return;
+        super.deployFlare();
+    }
+
+    /**
+     * Labjac passive protection with {@code PassiveAPSCanForceAim}: the system that threw a missile off also fires the smoke
+     * launchers, when they are loaded, whoever is at the controls.
+     */
+    public void answerPassiveAps()
+    {
+        VehicleType type = getVehicleType();
+        if (level().isClientSide || type == null || type.getSmokers().isEmpty() || isVarFlare() || isCountermeasureReloading())
+            return;
+        super.deployFlare();
+        if (isVarFlare())
+            dischargeSmoke();
+    }
+
     public void dischargeSmoke()
     {
         VehicleType type = getVehicleType();

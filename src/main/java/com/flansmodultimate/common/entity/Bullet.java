@@ -358,6 +358,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
                 continue;
             jamByPassiveAps(position(), velocity, PassiveAps.seed(getId(), vehicle.getId()));
             PacketHandler.sendToTracking(new PacketPassiveAps(getId(), position(), velocity, passiveApsSeed), this);
+            if (type.isPassiveAPSCanForceAim())
+                vehicle.answerPassiveAps();
             return;
         }
     }
