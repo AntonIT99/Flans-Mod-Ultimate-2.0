@@ -475,7 +475,11 @@ public class TypeReaderUtils
         {
             if (split.length < minNumExpectedValues)
             {
-                logError(incorrectFormatWrongNumberOfValues(key, split, minNumExpectedValues), file);
+                // A key without values carries no data and is equivalent to omitting the line.
+                if (split.length == 0)
+                    logRecoverable(incorrectFormat(key, "<values separated by whitespaces>"), file);
+                else
+                    logError(incorrectFormatWrongNumberOfValues(key, split, minNumExpectedValues), file);
                 return false;
             }
             return true;
@@ -720,6 +724,19 @@ public class TypeReaderUtils
             return Boolean.TRUE;
         if (value.startsWith("false") || FALSE_TYPOS.contains(value))
             return Boolean.FALSE;
+        // Some packs write the 0 and 1 the parser accepts as decimals, e.g. "NegateFallDamage 1.0".
+        try
+        {
+            double number = Double.parseDouble(value);
+            if (number == 1D)
+                return Boolean.TRUE;
+            if (number == 0D)
+                return Boolean.FALSE;
+        }
+        catch (NumberFormatException ignored)
+        {
+            // Not a number either.
+        }
         return null;
     }
 
