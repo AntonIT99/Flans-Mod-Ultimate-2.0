@@ -3,6 +3,7 @@ package com.flansmodultimate.common;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.driveables.armor.ResolvedArmorHit;
 import com.flansmodultimate.common.driveables.armor.VehicleProjectileDamageResolver;
+import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.AccessLevel;
@@ -107,6 +108,16 @@ public final class ForeignWeapons
             return false;
         Entity direct = source.getDirectEntity();
         return source.is(BULLETS) || direct instanceof Projectile && direct != source.getEntity() || isHitscan(source);
+    }
+
+    /**
+     * Whether another mod's shot was fired by someone sitting out of sight inside a driveable. Flan's own guns
+     * cannot be fired from there, and other mods' guns cannot be stopped from firing, so their shots do no harm.
+     */
+    public static boolean isFiredFromHiddenSeat(DamageSource source)
+    {
+        Entity shooter = source.getEntity();
+        return shooter != null && isRanged(source) && Driveable.isRiderHiddenByDriveable(shooter);
     }
 
     /** @return whether the damage is an ordinary attack by someone holding a configured hitscan weapon */

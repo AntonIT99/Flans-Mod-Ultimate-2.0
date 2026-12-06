@@ -18,7 +18,8 @@
       "PlayerDriveableEdgeMixin",
       "ProjectileUtilAAGunHullMixin",
       "ServerGamePacketListenerDriveableMixin",
-      "ServerPlayerMixin"
+      "ServerPlayerMixin",
+      "TaczEntityUtilMixin"
   ],
   "client": [
       "BufferSourceAccessor",

@@ -459,13 +459,16 @@ public final class CommonEventHandler
     }
 
     /**
-     * Whether incoming damage is cancelled before any processing: entities riding Flan vehicles are immune,
+     * Whether incoming damage is cancelled before any processing: another mod's gun fired from a seat that hides
+     * its occupant does no harm, entities riding Flan vehicles are immune,
      * the Teams game type or an addon's friendly fire rule may reject the attack, Teams spawn protection may spare a player
      * who just took the field, and a shield may block a melee hit or a thrown projectile.
      */
     public static boolean shouldCancelIncomingDamage(LivingEntity entity, DamageSource source, float amount)
     {
         if (!entity.level().isClientSide && (isRejectedByTeams(entity, source) || FriendlyFireRules.sparesDamage(entity, source)))
+            return true;
+        if (!entity.level().isClientSide && ForeignWeapons.isFiredFromHiddenSeat(source))
             return true;
         if (!entity.level().isClientSide && ridesInvincibleSeat(entity) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             return true;

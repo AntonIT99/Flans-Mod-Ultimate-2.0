@@ -480,6 +480,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected UUID ownerId;
     @Setter @Nullable
     protected Entity lastAtkEntity;
+    /** The last mapped round of another mod that struck, and when, so that a round delivered as two hits counts once. */
+    private int lastForeignRoundId = -1;
+    private long lastForeignRoundTime = Long.MIN_VALUE;
     /** Where a HEAT jet went through this tick, until the warhead's own explosion reads it. */
     @Nullable
     private ShapedChargeImpact shapedChargeImpact;
@@ -5585,8 +5588,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      * pipeline: melee, the environment and the weapons of other mods.
      *
      * <p>
-     * Another mod's shot is not a click, so it never picks the driveable up. It is ignored when fired from aboard
-     * or at a crew the shooter may not harm, and otherwise meets the armour of the part it strikes.
+     * Another mod's shot is not a click, so it never picks the driveable up. It is ignored when fired from aboard,
+     * from a seat that hides its occupant or at a crew the shooter may not harm, and otherwise meets the armour of the part it strikes.
      * </p>
      */
     public boolean hurtFromOutside(@NotNull EnumDriveablePart proxyPart, @NotNull DamageSource source, float amount)
@@ -5594,7 +5597,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (!ForeignWeapons.isRanged(source))
             return tryPickupOnAttack(source) || damagePart(proxyPart, amount, source);
         Entity shooter = source.getEntity();
-        if (shooter != null && isAboard(shooter) || shooter instanceof LivingEntity living && ShootingHelper.carriesFriend(seats, living))
+        if (shooter != null && (isAboard(shooter) || isRiderHiddenByDriveable(shooter)) || shooter instanceof LivingEntity living && ShootingHelper.carriesFriend(seats, living))
             return false;
         if (level().isClientSide || destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
             return damagePart(proxyPart, amount, source);
@@ -5606,6 +5609,19 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     {
         Entity mount = entity.getVehicle();
         return mount == this || mount instanceof Seat seat && seat.driveable == this;
+    }
+
+    /** Whether the projectile behind the damage already struck this tick; TACZ and Superb Warfare deliver one round as two hits. */
+    private boolean isRepeatedForeignRound(DamageSource source)
+    {
+        Entity round = source.getDirectEntity();
+        if (round == null || round == source.getEntity())
+            return false;
+        long now = level().getGameTime();
+        boolean repeated = round.getId() == lastForeignRoundId && now == lastForeignRoundTime;
+        lastForeignRoundId = round.getId();
+        lastForeignRoundTime = now;
+        return repeated;
     }
 
     /** Traces another mod's shot onto the part it strikes and lets through only what defeats that part's armour. */
@@ -5623,6 +5639,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         Vec3 localDirection = hit == null ? partFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
         EnumArmorFacing facing = hit == null ? EnumArmorFacing.fromOutwardNormal(localDirection.reverse()) : hit.getFacing();
         ForeignMappings.WeaponProfile weapon = ForeignWeapons.profile(source);
+        // Kinetic damage comes from the round itself, so the second half of a split hit would count it twice.
+        if (weapon != null && weapon.velocityMs() > 0F && amount > 0F && isRepeatedForeignRound(source))
+            return false;
         ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), weapon != null && weapon.heat(),
             this::isDefinedAndDestroyed);
         float damage = ForeignWeapons.damageOnPart(weapon, amount, armor, shot.armourPiercing(), configType.getResolvedHealth().enabled());
