@@ -390,7 +390,41 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     private boolean isLaunchersMount(Driveable driveable)
     {
         LivingEntity attacker = firedShot.getAttacker().orElse(null);
-        return attacker != null && attacker.getRootVehicle() == driveable;
+        return attacker != null && (attacker.getRootVehicle() == driveable || remoteLauncher(attacker) == driveable);
+    }
+
+    /**
+     * The remote drone this round was fired from by a pilot flying it from afar. Such a round is guided and ranged from the drone's
+     * camera, not from where its pilot stands.
+     */
+    @Nullable
+    private Plane remoteLauncher(@Nullable LivingEntity owner)
+    {
+        return owner != null && firedShot.getCausingEntity().orElse(null) instanceof Plane plane && plane.isRemoteDrone() && owner.getRootVehicle() != plane ? plane : null;
+    }
+
+    /** @return where the round's guidance and range are measured from: its attacker, or the remote drone they fired it from */
+    private Vec3 guidanceOrigin(LivingEntity owner)
+    {
+        Plane drone = remoteLauncher(owner);
+        return drone == null ? owner.position() : drone.getRemoteViewOrigin();
+    }
+
+    /** @return where the round's guidance looks: its attacker's look, or the camera of the remote drone they fired it from */
+    private Vec3 guidanceLook(LivingEntity owner)
+    {
+        Plane drone = remoteLauncher(owner);
+        return drone == null ? owner.getLookAngle() : drone.getRemoteViewDirection();
+    }
+
+    /** @return the block a laser-guided round is aimed at: where its attacker, or the remote drone they fired it from, looks */
+    private BlockHitResult laserSpot(LivingEntity owner, double range)
+    {
+        Plane drone = remoteLauncher(owner);
+        if (drone == null)
+            return Raytracer.getSpottedPoint(owner, 1.0F, range, false);
+        Vec3 eye = drone.getRemoteViewOrigin();
+        return level().clip(new ClipContext(eye, eye.add(drone.getRemoteViewDirection().scale(range)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, drone));
     }
 
     private void useDesignatedDriveableTarget()
@@ -755,8 +789,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         LivingEntity owner = firedShot.getAttacker().orElse(null);
         if (!hasSetLook && owner != null)
         {
-            lookVector = owner.getLookAngle();
-            initialPos = owner.position();
+            lookVector = guidanceLook(owner);
+            initialPos = guidanceOrigin(owner);
             hasSetLook = true;
         }
     }
@@ -774,9 +808,10 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (owner == null)
             return false;
 
-        double rangeX = owner.getX() - getX();
-        double rangeY = owner.getY() - getY();
-        double rangeZ = owner.getZ() - getZ();
+        Vec3 origin = guidanceOrigin(owner);
+        double rangeX = origin.x - getX();
+        double rangeY = origin.y - getY();
+        double rangeZ = origin.z - getZ();
         double range = Math.sqrt(rangeX * rangeX + rangeY * rangeY + rangeZ * rangeZ);
 
         if (configType.getMaxRange() != -1 && configType.getMaxRange() < range)
@@ -1152,7 +1187,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         {
             if (configType.isLaserGuidance() && owner != null)
             {
-                BlockHitResult hit = Raytracer.getSpottedPoint(owner, 1.0F, configType.getMaxRangeOfMissile(), false);
+                BlockHitResult hit = laserSpot(owner, configType.getMaxRangeOfMissile());
                 if (hit.getType() != HitResult.Type.MISS)
                     applyLaserGuidance(Vec3.atCenterOf(hit.getBlockPos()));
             }
@@ -1197,11 +1232,12 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             // SACLOS: target must stay in crosshair
             if (owner != null && configType.isEnableSACLOS())
             {
-                double dXp = lockedOnTo.getX() - owner.getX();
-                double dYp = lockedOnTo.getY() - owner.getY();
-                double dZp = lockedOnTo.getZ() - owner.getZ();
+                Vec3 origin = guidanceOrigin(owner);
+                double dXp = lockedOnTo.getX() - origin.x;
+                double dYp = lockedOnTo.getY() - origin.y;
+                double dZp = lockedOnTo.getZ() - origin.z;
 
-                Vec3 playerLook = owner.getLookAngle();
+                Vec3 playerLook = guidanceLook(owner);
                 Vec3 playerToTarget = new Vec3(dXp, dYp, dZp);
 
                 double angleSaclos = Math.abs(angleBetween(playerLook, playerToTarget));
@@ -1388,8 +1424,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (owner != null && configType.isManualGuidance() && vlsDelay <= 0 && lockedOnTo == null && !passiveApsJammed)
         {
             // On the server these are the authoritative owner coordinates and rotation.
-            Vec3 lookVec = owner.getLookAngle();
-            Vec3 origin = owner.position();
+            Vec3 lookVec = guidanceLook(owner);
+            Vec3 origin = guidanceOrigin(owner);
 
             if (configType.isFixedDirection())
             {

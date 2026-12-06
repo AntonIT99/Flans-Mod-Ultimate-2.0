@@ -2924,7 +2924,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     protected boolean fireWeaponBank(boolean secondary)
     {
-        if (!canFireWeaponBank(secondary) || getControllingEntity() == null)
+        LivingEntity operator = getOperator();
+        if (!canFireWeaponBank(secondary) || operator == null && getControllingEntity() == null)
             return false;
         DriveableType type = initializedType();
         EnumWeaponType weapon = type.weaponType(secondary);
@@ -2957,7 +2958,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 continue;
             // A twin or quad mount fired from one point takes its barrels in turn.
             int barrel = nextBarrel(secondary, index, point.getBarrelCount());
-            if (fireFromPoint(point, barrel, weapon, secondary, getControllingEntity() instanceof LivingEntity living ? living : null))
+            if (fireFromPoint(point, barrel, weapon, secondary, operator))
             {
                 shootPointBarrelIndices[secondary ? 1 : 0][index] = (barrel + 1) % point.getBarrelCount();
                 fired.add(new FiredMuzzle(index, barrel));
@@ -4243,7 +4244,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     protected void updateLockOnTargeting()
     {
-        if (configType == null || !hasLockOnCapability() || !(getControllingEntity() instanceof LivingEntity controller))
+        LivingEntity controller = getOperator();
+        if (configType == null || !hasLockOnCapability() || controller == null)
         {
             clearLockOnTarget();
             return;
@@ -4939,8 +4941,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         double drag = ModPhysics.dragRetention(bullet.getDragInAir(), level());
         if (weapon == EnumWeaponType.BOMB)
             return new WeaponBallistics(0D, gravity, drag, true);
-        LivingEntity attacker = getControllingEntity() instanceof LivingEntity living ? living : null;
-        FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, attacker, ShootableItem.getRoundsFired(selection.stack()));
+        FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, getOperator(), ShootableItem.getRoundsFired(selection.stack()));
         float speed = shot.getMuzzleVelocity(false);
         // A round with speed-dependent drag has no constant air drag besides it, as Bullet.applyDragAndGravity flies it.
         double quadraticDrag = shot.getQuadraticDrag(level());
@@ -5227,6 +5228,16 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     {
         Seat driver = getDriverSeat();
         return driver == null ? null : driver.getRiddenByEntity();
+    }
+
+    /**
+     * The one who fires the driver's weapons and answers for what they and the driveable itself hit: the living driver, or a
+     * player flying it from afar.
+     */
+    @Nullable
+    public LivingEntity getOperator()
+    {
+        return getControllingEntity() instanceof LivingEntity living ? living : null;
     }
 
     @Override

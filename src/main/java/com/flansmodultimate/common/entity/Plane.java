@@ -310,10 +310,10 @@ public class Plane extends Driveable implements PlaneVisual
     /** The ram is the pilot's doing, so a vehicle it destroys is theirs. */
     private DamageSource ramSource()
     {
-        Entity pilot = getControllingEntity();
+        LivingEntity pilot = getOperator();
         if (pilot instanceof Player player)
             return damageSources().playerAttack(player);
-        return pilot instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().flyIntoWall();
+        return pilot != null ? damageSources().mobAttack(pilot) : damageSources().flyIntoWall();
     }
 
     /** Labjac G overstress and sonic boom, on the server. */
@@ -425,6 +425,29 @@ public class Plane extends Driveable implements PlaneVisual
     public boolean isRemotelyPilotedBy(@Nullable Player player)
     {
         return player != null && isRemoteDrone() && player.getUUID().equals(getRemotePilotId());
+    }
+
+    /** A remote drone's pilot fires its weapons from afar and answers for what it hits. */
+    @Override
+    @Nullable
+    public LivingEntity getOperator()
+    {
+        LivingEntity seated = super.getOperator();
+        UUID pilot = seated == null && isRemoteDrone() ? getRemotePilotId() : null;
+        return pilot == null ? seated : level().getPlayerByUUID(pilot);
+    }
+
+    /** Where this remote drone's pilot sees from: its pilot seat. */
+    public Vec3 getRemoteViewOrigin()
+    {
+        Seat driver = getDriverSeat();
+        return driver != null ? driver.position() : position();
+    }
+
+    /** Where this remote drone's pilot looks: out of its nose, as the remote camera does. */
+    public Vec3 getRemoteViewDirection()
+    {
+        return RemoteDroneLink.viewDirection(getYaw(), getPitch(), getRoll());
     }
 
     /** A remote pilot flies the aircraft as one in its seat would. */

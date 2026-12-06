@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
 
@@ -29,6 +30,13 @@ public final class RemoteDroneLink
 
     private RemoteDroneLink()
     {}
+
+    /** @return the direction a remote drone's camera looks in: straight out of the nose of an aircraft so oriented */
+    public static Vec3 viewDirection(float yaw, float pitch, float roll)
+    {
+        LegacyDriveableCoordinates.ViewAngles view = LegacyDriveableCoordinates.mountedViewAngles(yaw, pitch, roll, 0F, 0F, true);
+        return Vec3.directionFromRotation(view.pitch(), view.yaw());
+    }
 
     public static boolean isController(@Nullable ItemStack stack)
     {
