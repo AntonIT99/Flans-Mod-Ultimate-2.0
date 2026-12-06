@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.PlaneVisual;
+import com.flansmodultimate.common.guns.ProjectileChunkLoader;
 import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
@@ -18,6 +19,7 @@ import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.PacketParticle;
 import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
+import com.flansmodultimate.util.ModUtils;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -39,6 +41,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -98,6 +101,11 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<Integer> DATA_CATAPULT_TICKS = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.INT);
     /** The round a Labjac {@code missileVisible} aircraft shows under its wings, or empty. */
     private static final EntityDataAccessor<String> DATA_WING_STORE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.STRING);
+    /** The player flying this {@code RemoteDrone} aircraft through a linked controller, if any. Synced so their client follows it. */
+    private static final EntityDataAccessor<Optional<UUID>> DATA_REMOTE_PILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final String NBT_REMOTE_OWNER = "remote_drone_owner";
+    /** Mouse flight's stick deflection, in flap degrees, that commands a quadcopter's full yaw or pitch rate. */
+    private static final float QUADCOPTER_MOUSE_RANGE = 20F;
     /** Ticks between two looks at what the wings carry. */
     private static final int WING_STORE_INTERVAL = 10;
     /** How far past its top speed a supersonic aircraft may be driven, as a share of it. */
@@ -185,6 +193,11 @@ public class Plane extends Driveable implements PlaneVisual
     private long nextDockRefusal;
     /** Whether the pilot has been told the dock key reaches a free spot, so the hint shows once per approach. Server side. */
     private boolean dockHintShown;
+    /** Thrust a quadcopter drone's held sticks have built up. */
+    private final QuadcopterPhysics.State quadcopterState = new QuadcopterPhysics.State();
+    /** The player whose controller was linked to this remote drone last; only they can fly it. Server side, saved. */
+    @Nullable
+    private UUID remoteOwner;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -214,6 +227,7 @@ public class Plane extends Driveable implements PlaneVisual
         data.define(DATA_HOVER_ALTITUDE, Float.NaN);
         data.define(DATA_CATAPULT_TICKS, 0);
         data.define(DATA_WING_STORE, "");
+        data.define(DATA_REMOTE_PILOT, Optional.empty());
     }
 
     /** Labjac {@code missileVisible}: picks the store the clients draw under the wings, a few times a second. */
@@ -380,6 +394,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         super.readAdditionalSaveData(tag);
         entityData.set(DATA_HOVER_ALTITUDE, tag.contains(NBT_HOVER_ALTITUDE, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(NBT_HOVER_ALTITUDE) : Float.NaN);
+        remoteOwner = tag.hasUUID(NBT_REMOTE_OWNER) ? tag.getUUID(NBT_REMOTE_OWNER) : null;
     }
 
     @Override
@@ -388,6 +403,198 @@ public class Plane extends Driveable implements PlaneVisual
         super.addAdditionalSaveData(tag);
         if (isHoverHoldEngaged())
             tag.putFloat(NBT_HOVER_ALTITUDE, entityData.get(DATA_HOVER_ALTITUDE));
+        if (remoteOwner != null)
+            tag.putUUID(NBT_REMOTE_OWNER, remoteOwner);
+    }
+
+    /** @return whether this aircraft is a Labjac {@code RemoteDrone}, flown from afar through a linked controller */
+    public boolean isRemoteDrone()
+    {
+        PlaneType type = getPlaneType();
+        return type != null && type.isRemoteDrone();
+    }
+
+    /** @return the player flying this remote drone now, or null */
+    @Nullable
+    public UUID getRemotePilotId()
+    {
+        return entityData.get(DATA_REMOTE_PILOT).orElse(null);
+    }
+
+    @Override
+    public boolean isRemotelyPilotedBy(@Nullable Player player)
+    {
+        return player != null && isRemoteDrone() && player.getUUID().equals(getRemotePilotId());
+    }
+
+    /** A remote pilot flies the aircraft as one in its seat would. */
+    @Override
+    protected boolean isUnderCommand()
+    {
+        return super.isUnderCommand() || isRemoteDrone() && getRemotePilotId() != null;
+    }
+
+    /** A remote drone's pilot is the one who has to be seated in it for it to be flown from afar. */
+    private boolean isPilotSeatFree()
+    {
+        Seat driver = getDriverSeat();
+        return driver != null && driver.getRiddenByEntity() == null;
+    }
+
+    /**
+     * Right-clicking this remote drone with a controller links the controller to it, and makes its user the only one who can fly it.
+     */
+    public InteractionResult interactWithController(@NotNull Player player, @NotNull ItemStack controller)
+    {
+        if (level().isClientSide)
+            return InteractionResult.SUCCESS;
+        RemoteDroneLink.Outcome outcome = linkController(player, controller);
+        if (outcome == RemoteDroneLink.Outcome.LINKED)
+            player.displayClientMessage(Component.translatable(outcome.translationKey(), ModUtils.getDisplayName(getPlaneType())), true);
+        else
+            player.displayClientMessage(Component.translatable(outcome.translationKey()), true);
+        return InteractionResult.CONSUME;
+    }
+
+    private RemoteDroneLink.Outcome linkController(@NotNull Player player, @NotNull ItemStack controller)
+    {
+        if (!isRemoteDrone() || !isAlive() || isWreck())
+            return RemoteDroneLink.Outcome.LOST;
+        if (!canPlayerAccess(player))
+            return RemoteDroneLink.Outcome.NOT_OWNER;
+        UUID pilot = getRemotePilotId();
+        if (pilot != null && !pilot.equals(player.getUUID()))
+            return RemoteDroneLink.Outcome.OCCUPIED;
+        remoteOwner = player.getUUID();
+        RemoteDroneLink.link(controller, this);
+        return RemoteDroneLink.Outcome.LINKED;
+    }
+
+    /** Starts flying this remote drone from the linked controller in the player's main hand. Server side. */
+    public RemoteDroneLink.Outcome startRemoteFlight(@NotNull ServerPlayer player, @NotNull ItemStack controller)
+    {
+        if (!RemoteDroneLink.isLinkedTo(controller, this))
+            return RemoteDroneLink.Outcome.NOT_LINKED;
+        if (!isRemoteDrone() || !isAlive() || isWreck())
+            return RemoteDroneLink.Outcome.LOST;
+        if (remoteOwner != null && !remoteOwner.equals(player.getUUID()) || !canPlayerAccessWithoutBinding(player))
+            return RemoteDroneLink.Outcome.NOT_OWNER;
+        UUID pilot = getRemotePilotId();
+        if (pilot != null && !pilot.equals(player.getUUID()) || !isPilotSeatFree() || player.isPassenger())
+            return RemoteDroneLink.Outcome.OCCUPIED;
+        if (player.level() != level() || !isWithinRemoteRange(player))
+            return RemoteDroneLink.Outcome.NO_SIGNAL;
+        if (pilot == null)
+        {
+            entityData.set(DATA_REMOTE_PILOT, Optional.of(player.getUUID()));
+            EntityTrackingPins.pin(player, this);
+        }
+        RemoteDroneLink.refreshEntityId(controller, this);
+        return RemoteDroneLink.Outcome.STARTED;
+    }
+
+    private boolean isWithinRemoteRange(@NotNull ServerPlayer player)
+    {
+        return RemoteDroneLink.withinRange(chunkPosition().x, chunkPosition().z, player.chunkPosition().x, player.chunkPosition().z, player.server.getPlayerList().getViewDistance());
+    }
+
+    /** Server side, every tick: keeps the remote flight going while its pilot can still fly, and the ground ahead of it loaded. */
+    private void tickRemoteFlight()
+    {
+        UUID pilotId = getRemotePilotId();
+        if (pilotId == null || !(level() instanceof ServerLevel serverLevel))
+            return;
+        ServerPlayer pilot = serverLevel.getServer().getPlayerList().getPlayer(pilotId);
+        RemoteDroneLink.Outcome loss = remoteFlightLoss(pilot, serverLevel);
+        if (loss != null)
+        {
+            endRemoteFlight(pilot, loss);
+            return;
+        }
+        RemoteDroneLink.refreshEntityId(pilot.getMainHandItem(), this);
+        ProjectileChunkLoader.loadAhead(serverLevel, this, getDeltaMovement());
+    }
+
+    /** @return why the remote flight cannot go on, or null while it can */
+    @Nullable
+    private RemoteDroneLink.Outcome remoteFlightLoss(@Nullable ServerPlayer pilot, @NotNull ServerLevel serverLevel)
+    {
+        if (pilot == null || !pilot.isAlive() || pilot.isSpectator() || pilot.level() != serverLevel || pilot.isPassenger() || !RemoteDroneLink.isLinkedTo(pilot.getMainHandItem(), this))
+            return RemoteDroneLink.Outcome.ENDED;
+        if (!isRemoteDrone() || !isAlive() || isWreck() || !isPilotSeatFree())
+            return RemoteDroneLink.Outcome.LOST;
+        return isWithinRemoteRange(pilot) ? null : RemoteDroneLink.Outcome.SIGNAL_LOST;
+    }
+
+    /** Ends the remote flight, lets go of its controls and tells the pilot why. Server side. */
+    public void endRemoteFlight(@Nullable ServerPlayer pilot, @NotNull RemoteDroneLink.Outcome reason)
+    {
+        endRemoteFlight(pilot, reason, true);
+    }
+
+    /** @param updatePairing whether the pilot's tracking of the drone is settled at once; not for a drone being removed */
+    private void endRemoteFlight(@Nullable ServerPlayer pilot, @NotNull RemoteDroneLink.Outcome reason, boolean updatePairing)
+    {
+        if (getRemotePilotId() == null)
+            return;
+        entityData.set(DATA_REMOTE_PILOT, Optional.empty());
+        previousInputMask = getInputMask();
+        setInputMask(0);
+        setFlightControls(0F, 0F, isMouseControlEnabled());
+        if (pilot == null)
+            return;
+        if (EntityTrackingPins.isPinned(this, pilot))
+        {
+            if (!updatePairing)
+                EntityTrackingPins.unpin(pilot.getUUID());
+            else
+                EntityTrackingPins.pin(pilot, null);
+        }
+        pilot.displayClientMessage(Component.translatable(reason.translationKey()), true);
+    }
+
+    /** A remote pilot may work the aircraft's switches, and leaves it with the exit key; anything that needs someone at it is ignored. */
+    @Override
+    protected void handleRisingInputs(@NotNull Seat seat, @NotNull Player player, int rising)
+    {
+        if (seat.getRiddenByEntity() == player || !isRemotelyPilotedBy(player))
+        {
+            super.handleRisingInputs(seat, player, rising);
+            return;
+        }
+        if (DriveableInput.isDown(rising, DriveableInput.EXIT))
+        {
+            endRemoteFlight(player instanceof ServerPlayer serverPlayer ? serverPlayer : null, RemoteDroneLink.Outcome.ENDED);
+            return;
+        }
+        super.handleRisingInputs(seat, player, rising & RemoteDroneLink.PERMITTED_ACTIONS);
+    }
+
+    /** Remote drones leave the blocks they fly into standing unless their type says otherwise. */
+    @Override
+    protected void breakCollisionBlock(@NotNull BlockPos pos, double collisionSpeed)
+    {
+        PlaneType type = getPlaneType();
+        if (type != null && type.isRemoteDrone() && !type.isRemoteDroneBreakBlocks())
+            return;
+        super.breakCollisionBlock(pos, collisionSpeed);
+    }
+
+    @Override
+    public void tick()
+    {
+        super.tick();
+        // Here rather than in tickDriveable, which a destroyed aircraft no longer runs.
+        if (!level().isClientSide)
+            tickRemoteFlight();
+    }
+
+    @Override
+    public void remove(@NotNull RemovalReason reason)
+    {
+        if (level() instanceof ServerLevel serverLevel && getRemotePilotId() != null)
+            endRemoteFlight(serverLevel.getServer().getPlayerList().getPlayer(getRemotePilotId()), RemoteDroneLink.Outcome.LOST, false);
+        super.remove(reason);
     }
 
     /** @return whether the helicopter's hover hold is engaged */
@@ -1126,7 +1333,7 @@ public class Plane extends Driveable implements PlaneVisual
         crashRotation = Vec3.ZERO;
         Vec3 velocity = switch (getPlaneMode())
         {
-            case HELI, VTOL -> helicopterPhysics(type);
+            case HELI, VTOL -> type.isQuadcopter() ? quadcopterPhysics(type) : helicopterPhysics(type);
             case SIXDOF -> sixDofPhysics(type);
             case PLANE -> fixedWingPhysics(type);
         };
@@ -1473,7 +1680,9 @@ public class Plane extends Driveable implements PlaneVisual
     @Override
     public boolean supportsClientPrediction()
     {
-        return !isPassenger() && getCatapultTicks() == 0;
+        PlaneType type = getPlaneType();
+        // The quadcopter's built-up thrust lives on the server alone.
+        return !isPassenger() && getCatapultTicks() == 0 && (type == null || !type.isQuadcopter());
     }
 
     /**
@@ -2118,6 +2327,38 @@ public class Plane extends Driveable implements PlaneVisual
         if (isHoverHoldEngaged() && getPlaneMode() == EnumPlaneMode.HELI && getControllingEntity() != null && isEngineActive() && isPartIntact(EnumDriveablePart.BLADES))
             return HoverHold.hold(velocity, entityData.get(DATA_HOVER_ALTITUDE) - getY());
         return velocity;
+    }
+
+    /**
+     * The Labjac quadcopter, by the stick's meaning rather than its keys: the pitch stick flies it forward and back, the roll stick
+     * strafes, the throttle climbs and sinks, and the rudder or the mouse turns it; in mouse flight the mouse also tilts its nose.
+     */
+    private Vec3 quadcopterPhysics(PlaneType type)
+    {
+        boolean powered = hasFlightController() && isEngineActive() && isPartIntact(EnumDriveablePart.CORE);
+        int input = getInputMask();
+        boolean mouse = isMouseControlEnabled();
+        float yaw = axis(input, DriveableInput.RIGHT, DriveableInput.LEFT) + (mouse ? getFlightRollControl() / QUADCOPTER_MOUSE_RANGE : 0F);
+        float pitch = mouse ? getFlightPitchControl() / QUADCOPTER_MOUSE_RANGE : 0F;
+        QuadcopterPhysics.Controls controls = new QuadcopterPhysics.Controls(axis(input, DriveableInput.DESCEND, DriveableInput.ASCEND),
+            axis(input, DriveableInput.ROLL_RIGHT, DriveableInput.ROLL_LEFT), axis(input, DriveableInput.FORWARD, DriveableInput.BACKWARD), Mth.clamp(yaw, -1F, 1F), pitch);
+        Vec3 front = flightForwardVector();
+        float pitchNow = QuadcopterPhysics.pitchUp(front);
+        float rollNow = QuadcopterPhysics.rollRight(front, flightUpVector());
+        QuadcopterPhysics.Step step = QuadcopterPhysics.step(quadcopterState, type.getQuadcopterProfile(), controls,
+            new QuadcopterPhysics.Flight(powered, !onGround(), getDeltaMovement(), front, pitchNow, rollNow, ModCommonConfig.gravityFactor(level())));
+        // Level the airframe, turn it and set its new attitude, through the local rotations the helicopter controls use.
+        axes.rotateLocalRoll(rollNow);
+        axes.rotateLocalPitch(-pitchNow);
+        axes.rotateLocalYaw(step.yawRight());
+        axes.rotateLocalPitch(step.pitchUp());
+        axes.rotateLocalRoll(-step.rollRight());
+        setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
+        angularYaw = 0F;
+        angularPitch = 0F;
+        angularRoll = 0F;
+        setThrottle(powered ? 1F : 0F);
+        return step.velocity();
     }
 
     /** @return the share of its lift the holed rotor still makes, and the hit engine still drives it to while it runs */

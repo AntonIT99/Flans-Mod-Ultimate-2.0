@@ -800,6 +800,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     @NotNull
     public InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand)
     {
+        if (driveable instanceof Plane plane && plane.isRemoteDrone() && RemoteDroneLink.isController(player.getItemInHand(hand)))
+            return plane.interactWithController(player, player.getItemInHand(hand));
         if (driveable == null || !driveable.canPlayerAccess(player) || ToolItem.isHoldingRepairTool(player))
             return InteractionResult.PASS;
         // An aircraft set down on a deck spot is parked there instead of being placed on the ground.
@@ -927,7 +929,7 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
 
     public boolean acceptInput(@NotNull ServerPlayer player, int mask, float requestedYaw, float requestedPitch, int sequence)
     {
-        if (getFirstPassenger() != player || driveable == null)
+        if (driveable == null || getFirstPassenger() != player && !(getFirstPassenger() == null && isDriverSeat() && driveable.isRemotelyPilotedBy(player)))
             return false;
         // Sequences belong to a client's session, not to the seat another client
         // previously occupied. A new gunner must not inherit the old replay floor.

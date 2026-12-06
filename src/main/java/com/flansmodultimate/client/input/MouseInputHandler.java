@@ -1,5 +1,7 @@
 package com.flansmodultimate.client.input;
 
+import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.render.hud.MountedCameraView;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.entity.*;
@@ -74,6 +76,12 @@ public final class MouseInputHandler
         {
             flightViewSynchronized = false;
             return;
+        }
+        // A remote pilot's own head would stop at the vertical and swallow the stick's pitch, so it is levelled every tick.
+        if (player.getVehicle() == null)
+        {
+            player.setXRot(0F);
+            player.xRotO = 0F;
         }
         synchronizedFlightViewYaw = player.getYRot();
         synchronizedFlightViewPitch = player.getXRot();
@@ -198,6 +206,8 @@ public final class MouseInputHandler
 
     private static boolean isMouseFlightActive(Player player, Driveable driveable)
     {
+        if (driveable != null && driveable == RemoteDroneClient.activeDrone(player))
+            return ModClient.isMouseControlEnabled();
         return player.getVehicle() instanceof Seat seat && seat.getDriveable() == driveable && seat.getRiddenByEntity() == player && MountedCameraView.isViewLockedToDriveable(driveable, seat);
     }
 

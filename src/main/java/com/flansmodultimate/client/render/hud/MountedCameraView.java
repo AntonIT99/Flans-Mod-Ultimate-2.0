@@ -1,12 +1,14 @@
 package com.flansmodultimate.client.render.hud;
 
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
 import com.flansmodultimate.common.entity.*;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -34,10 +36,19 @@ public final class MountedCameraView
         return driveable instanceof Plane && seat != null && seat.isDriverSeat() && ModClient.isMouseControlEnabled() && !seat.isScoped();
     }
 
-    /** Camera angles of the seat this entity rides, or null if it rides none. */
+    /** Camera angles of the seat this entity rides, or of the remote drone it is, or null if neither. */
     @Nullable
     public static LegacyDriveableCoordinates.ViewAngles resolve(@Nullable Entity cameraEntity, float partialTick)
     {
+        float partial = Mth.clamp(partialTick, 0F, 1F);
+        // A remote drone's camera looks straight out of its nose, banked with it; a quadcopter's first-person feed keeps the horizon level.
+        if (cameraEntity instanceof Plane drone && RemoteDroneClient.isActiveDrone(drone))
+        {
+            boolean levelFeed = drone.getPlaneType() != null && drone.getPlaneType().isQuadcopter() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+            LegacyDriveableCoordinates.ViewAngles view = LegacyDriveableCoordinates.mountedViewAngles(Mth.rotLerp(partial, drone.getPrevYaw(), drone.getYaw()),
+                Mth.rotLerp(partial, drone.getPrevPitch(), drone.getPitch()), Mth.rotLerp(partial, drone.getPrevRoll(), drone.getRoll()), 0F, 0F, true);
+            return levelFeed ? new LegacyDriveableCoordinates.ViewAngles(view.yaw(), view.pitch(), 0F) : view;
+        }
         if (!(cameraEntity instanceof Player player) || !(player.getVehicle() instanceof Seat seat))
             return null;
 
@@ -45,7 +56,6 @@ public final class MountedCameraView
         if (driveable == null)
             return null;
 
-        float partial = Mth.clamp(partialTick, 0F, 1F);
         boolean locked = isViewLockedToDriveable(driveable, seat);
         return LegacyDriveableCoordinates.mountedViewAngles(Mth.rotLerp(partial, driveable.getPrevYaw(), driveable.getYaw()), Mth.rotLerp(partial, driveable.getPrevPitch(), driveable.getPitch()),
             Mth.rotLerp(partial, driveable.getPrevRoll(), driveable.getRoll()), locked ? 0F : seat.getViewAimYaw(partial) + driveable.getSeatAimFrameYaw(seat, partial),

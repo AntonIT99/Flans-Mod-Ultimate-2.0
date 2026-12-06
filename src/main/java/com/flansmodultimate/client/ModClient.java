@@ -487,6 +487,7 @@ public class ModClient
             shellCameraRestoreType = null;
         }
         updateShellCamera(mc, player);
+        RemoteDroneClient.tick(mc);
 
         MouseInputHandler.beginTick(player);
         double dx = Minecraft.getInstance().mouseHandler.getXVelocity();

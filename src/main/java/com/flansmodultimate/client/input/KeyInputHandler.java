@@ -502,9 +502,10 @@ public final class KeyInputHandler
 
     private static void updateDriveableControls(Minecraft mc, LocalPlayer player, boolean acceptInput)
     {
-        Entity mount = player.getVehicle();
         IControllable controllable = resolveControllable(player);
         Driveable driveable = resolveDriveable(player);
+        // A remote drone is flown from its empty driver seat, as if the player sat in it.
+        Entity mount = player.getVehicle() == null && driveable != null ? driveable.getDriverSeat() : player.getVehicle();
         if (mount == null || controllable == null || driveable == null)
         {
             resetDriveableInputState();
@@ -671,7 +672,8 @@ public final class KeyInputHandler
             || mouseControl != lastMouseControl;
         boolean keepAlive = ++ticksSinceInputPacket >= INPUT_KEEPALIVE_TICKS;
         // A predicting driver simulates every tick, so every tick is one acknowledged input step.
-        boolean predicting = mount instanceof Seat driverSeat && driverSeat.isDriverSeat() && driveable.supportsClientPrediction() && ModClientConfig.get().predictDriveableMovement;
+        boolean predicting = mount instanceof Seat driverSeat && driverSeat.isDriverSeat() && driverSeat.getRiddenByEntity() == player && driveable.supportsClientPrediction()
+            && ModClientConfig.get().predictDriveableMovement;
 
         if (predicting || changedMount || changedMask || changedAim || pendingAim || changedFlightControl || keepAlive)
         {
@@ -770,7 +772,7 @@ public final class KeyInputHandler
             return controllable;
         if (mount instanceof Seat seat)
             return seat.getDriveable();
-        return null;
+        return mount == null ? RemoteDroneClient.activeDrone(player) : null;
     }
 
     /** @return the bind that moves a rider to the next free seat; live only in a Flan's driveable */
@@ -789,7 +791,7 @@ public final class KeyInputHandler
             return driveable;
         if (mount instanceof Seat seat)
             return seat.getDriveable();
-        return null;
+        return mount == null ? RemoteDroneClient.activeDrone(player) : null;
     }
 
     private static void doSwitchFireMode()

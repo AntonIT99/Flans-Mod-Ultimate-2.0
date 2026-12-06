@@ -4788,18 +4788,30 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         return DriveableInput.sanitize(mask);
     }
 
+    /** @return whether the player flies this driveable from afar, from its empty driver seat; see {@link Plane#isRemotelyPilotedBy} */
+    // Base implementation of a hook; overriding subclasses use the parameter.
+    @SuppressWarnings("java:S1172")
+    public boolean isRemotelyPilotedBy(@Nullable Player player)
+    {
+        return false;
+    }
+
     public void acceptInput(@NotNull ServerPlayer player, int mask, float aimYaw, float aimPitch, float flightPitch, float flightRoll, boolean mouseControl, int sequence)
     {
-        if (!isAlive() || player.level() != level() || player.distanceToSqr(this) > 4096D)
-            return;
         Seat seat = getSeat(player);
+        boolean remote = seat == null && isRemotelyPilotedBy(player);
+        if (remote)
+            seat = getDriverSeat();
+        if (!isAlive() || player.level() != level() || !remote && player.distanceToSqr(this) > 4096D)
+            return;
         if (seat == null || seat.getDriveable() != this || !seat.acceptInput(player, mask, aimYaw, aimPitch, sequence))
             return;
 
         markUsed();
         if (seat.isInputRising(DriveableInput.CHANGE_SEAT))
         {
-            cycleSeat(player, seat);
+            if (!remote)
+                cycleSeat(player, seat);
             return;
         }
         if (!seat.isDriverSeat() && seat.isInputRising(DriveableInput.MENU))
@@ -6266,6 +6278,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     public InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand)
     {
         ItemStack held = player.getItemInHand(hand);
+        if (this instanceof Plane plane && plane.isRemoteDrone() && RemoteDroneLink.isController(held))
+            return plane.interactWithController(player, held);
         if (held.getItem() instanceof ToolItem tool && tool.getConfigType().isKey())
             return InteractionResult.sidedSuccess(level().isClientSide || bindOrCheckKey(player, held));
         if (isWreck() || ToolItem.isHoldingRepairTool(player))

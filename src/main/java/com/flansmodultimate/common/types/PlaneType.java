@@ -21,6 +21,8 @@ import static com.flansmodultimate.util.TypeReaderUtils.*;
 @NoArgsConstructor
 public class PlaneType extends DriveableType
 {
+    /** The fork's quadcopter defaults: 80 km/h, 8 m/s climb, 35 degrees of tilt and 4 degrees of yaw a tick. */
+    public static final QuadcopterPhysics.Profile DEFAULT_QUADCOPTER = new QuadcopterPhysics.Profile(80F, 8F, 35F, 4F);
     protected String stukaSound = "";
     protected int stukaSoundLength = 1;
     protected int stukaSoundRange = 50;
@@ -49,6 +51,14 @@ public class PlaneType extends DriveableType
     protected float maxG = Float.NaN;
     /** Labjac {@code sonicBoomSound}: what those around hear when an afterburning aircraft goes fast; vanilla thunder when the pack has none. */
     protected String sonicBoomSound = "sonicboom";
+    /** Labjac {@code RemoteDrone}: the aircraft can be flown from afar through a linked {@code RemoteDroneController}. */
+    protected boolean remoteDrone;
+    /** Labjac {@code RemoteDroneFlightMode}: the flight model it flies by; it forces {@link #mode} unless it inherits it. */
+    protected EnumRemoteDroneFlightMode remoteDroneFlightMode = EnumRemoteDroneFlightMode.INHERIT;
+    /** Labjac {@code RemoteDroneBreakBlocks}: whether a remote drone breaks the blocks it flies into, as other aircraft do. */
+    protected boolean remoteDroneBreakBlocks;
+    /** Labjac {@code QuadcopterMaxSpeedKmh}, {@code QuadcopterMaxClimbMps}, {@code QuadcopterMaxTiltDegrees} and {@code QuadcopterYawRate}. */
+    protected QuadcopterPhysics.Profile quadcopterProfile = DEFAULT_QUADCOPTER;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
     protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
 
@@ -220,6 +230,37 @@ public class PlaneType extends DriveableType
     protected boolean valkyrie;
     protected boolean invInflight = true;
 
+    /** The Labjac remote drone keys; a drone's flight mode forces its {@link #mode}. */
+    private void readRemoteDroneKeys(TypeFile file)
+    {
+        remoteDrone = readValue("RemoteDrone", remoteDrone, file);
+        remoteDroneBreakBlocks = readValue("RemoteDroneBreakBlocks", remoteDroneBreakBlocks, file);
+        for (String key : List.of("DroneFlightMode", "RemoteDroneFlightModel", "RemoteDroneFlightMode"))
+        {
+            if (file.hasConfigLine(key))
+                remoteDroneFlightMode = EnumRemoteDroneFlightMode.parse(readValue(key, remoteDroneFlightMode.name(), file));
+        }
+        if (remoteDrone)
+            mode = remoteDroneFlightMode.planeMode(mode);
+        // The fork's limits; QuadcopterMassKg, QuadcopterLinearDrag, QuadcopterAttitudeResponse and the mouse keys are never read there.
+        quadcopterProfile = new QuadcopterPhysics.Profile(readPositive("QuadcopterMaxSpeedKmh", DEFAULT_QUADCOPTER.maxSpeedKmh(), Float.MAX_VALUE, file),
+            readPositive("QuadcopterMaxClimbMps", DEFAULT_QUADCOPTER.maxClimbMps(), Float.MAX_VALUE, file), readPositive("QuadcopterMaxTiltDegrees", DEFAULT_QUADCOPTER.maxTiltDegrees(), 75F, file),
+            readPositive("QuadcopterYawRate", DEFAULT_QUADCOPTER.yawRate(), 20F, file));
+    }
+
+    /** @return whether this remote drone flies by the quadcopter flight model */
+    public boolean isQuadcopter()
+    {
+        return remoteDrone && remoteDroneFlightMode == EnumRemoteDroneFlightMode.QUADCOPTER;
+    }
+
+    /** A positive finite value capped at {@code max}, or the default otherwise, as the fork validates its quadcopter profile. */
+    private float readPositive(String key, float fallback, float max, TypeFile file)
+    {
+        float value = readValue(key, fallback, file);
+        return Float.isFinite(value) && value > 0F ? Math.min(max, value) : fallback;
+    }
+
     @Override
     protected boolean readsLabjacWingKeys(TypeFile file)
     {
@@ -269,6 +310,7 @@ public class PlaneType extends DriveableType
             flightCeiling = 0F;
         }
         mode = EnumPlaneMode.parse(readValue("Mode", mode.name(), file));
+        readRemoteDroneKeys(file);
         newFlightControl = readValue("NewFlightControl", newFlightControl, file);
         turnLeftModifier = readOptionalValue("TurnLeftSpeed", turnLeftModifier, file);
         turnRightModifier = readValue("TurnRightSpeed", turnRightModifier, file);

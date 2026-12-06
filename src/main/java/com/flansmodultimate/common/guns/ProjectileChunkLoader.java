@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,6 +69,16 @@ public final class ProjectileChunkLoader
         }
         for (long chunk : chunksAhead(bullet.position(), velocity, LOOKAHEAD_TICKS, MAX_SAMPLES))
             level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(chunk), TICKET_DISTANCE, bullet.getId());
+    }
+
+    /**
+     * Server side, once per tick: keeps the chunks along the next {@link #LOOKAHEAD_TICKS} ticks of an entity's flight loaded and
+     * ticking, without the projectile limits. Used by remotely piloted aircraft, which fly where their pilot is not.
+     */
+    public static void loadAhead(ServerLevel level, Entity entity, Vec3 velocity)
+    {
+        for (long chunk : chunksAhead(entity.position(), velocity, LOOKAHEAD_TICKS, MAX_SAMPLES))
+            level.getChunkSource().addRegionTicket(TICKET, new ChunkPos(chunk), TICKET_DISTANCE, entity.getId());
     }
 
     private static Admission admit(Vec3 launch, @Nullable UUID owner)

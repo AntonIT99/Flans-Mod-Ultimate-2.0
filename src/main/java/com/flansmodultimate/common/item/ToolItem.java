@@ -3,6 +3,7 @@ package com.flansmodultimate.common.item;
 import com.flansmodultimate.api.parts.FlansRepairs;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.driveables.RemoteDroneLink;
 import com.flansmodultimate.common.driveables.RepairToolFeedback;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
@@ -21,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -34,6 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 
 import java.util.List;
+import java.util.UUID;
 
 public class ToolItem extends FlanItem implements IFlanItem<ToolType>
 {
@@ -128,6 +131,9 @@ public class ToolItem extends FlanItem implements IFlanItem<ToolType>
         double reach = 5.0;
         Vec3 end = start.add(dir.scale(reach));
 
+        if (configType.isRemoteDroneController())
+            return useRemoteDroneController(level, player, hand, stack, start, end);
+
         // Heal driveables
         if (configType.isHealDriveables())
             return level.isClientSide ? InteractionResultHolder.success(stack) : doRepairDriveable(level, player, stack, start, end);
@@ -162,6 +168,33 @@ public class ToolItem extends FlanItem implements IFlanItem<ToolType>
         }
 
         return InteractionResultHolder.pass(stack);
+    }
+
+    /**
+     * Labjac drone controller: aimed at a remote drone within reach it links to it, otherwise it starts flying the linked one, which
+     * goes on while the controller stays in the main hand.
+     */
+    protected InteractionResultHolder<ItemStack> useRemoteDroneController(Level level, Player player, InteractionHand hand, ItemStack stack, Vec3 start, Vec3 end)
+    {
+        if (hand != InteractionHand.MAIN_HAND)
+            return InteractionResultHolder.pass(stack);
+        if (level.isClientSide || !(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel))
+            return InteractionResultHolder.success(stack);
+        if (pickDriveableTarget(level, player, start, end) instanceof Plane target && target.isRemoteDrone())
+        {
+            target.interactWithController(player, stack);
+            return InteractionResultHolder.consume(stack);
+        }
+        UUID drone = RemoteDroneLink.linkedDrone(stack);
+        RemoteDroneLink.Outcome outcome;
+        if (drone == null)
+            outcome = RemoteDroneLink.Outcome.NOT_LINKED;
+        else if (serverLevel.getEntity(drone) instanceof Plane plane)
+            outcome = plane.startRemoteFlight(serverPlayer, stack);
+        else
+            outcome = RemoteDroneLink.Outcome.NO_SIGNAL;
+        player.displayClientMessage(Component.translatable(outcome.translationKey()), true);
+        return outcome == RemoteDroneLink.Outcome.STARTED ? InteractionResultHolder.consume(stack) : InteractionResultHolder.fail(stack);
     }
 
     protected InteractionResultHolder<ItemStack> doRepairDriveable(Level level, Player player, ItemStack stack, Vec3 start, Vec3 end)
