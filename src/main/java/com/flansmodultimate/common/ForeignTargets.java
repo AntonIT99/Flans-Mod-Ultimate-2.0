@@ -38,6 +38,8 @@ public final class ForeignTargets
     private static final ResourceLocation SUPERB_WARFARE_BULLET_RESISTANCE = ResourceLocation.fromNamespaceAndPath(SUPERB_WARFARE, "bullet_resistance");
     /** Share of a bullet that full Superb Warfare bullet resistance stops, as for that mod's own gunfire. */
     static final float SUPERB_WARFARE_RESISTANCE_SHARE = 0.8F;
+    /** Share of a mapped vehicle's height above which a hit counts as on the turret. */
+    static final double TURRET_HEIGHT_SHARE = 0.6D;
     private static final Method NO_GETTER = noGetter();
     /** Vehicles of other mods are not living entities, but those worth mapping still report a maximum health. */
     private static final ClassValue<Method> MAX_HEALTH_GETTERS = new ClassValue<>()
@@ -126,7 +128,7 @@ public final class ForeignTargets
         if (health <= 0F || !Float.isFinite(health) || motion.lengthSqr() < 1.0E-12D)
             return -1F;
         boolean heat = shot.getBulletType().isHeat();
-        ResolvedArmorHit armor = armorHit(profile, motion, target.getYRot(), ModCommonConfig.maxArmorImpactAngleDeg());
+        ResolvedArmorHit armor = armorHit(profile, motion, target.getYRot(), ModCommonConfig.maxArmorImpactAngleDeg(), onTurret(target.getBoundingBox().minY, target.getBbHeight(), hit.y));
         float penetration = shot.getPenetrationAt(level, hit);
         VehicleProjectileDamageResolver.Result result = VehicleProjectileDamageResolver.resolve(true, shot.getProjectileMass(), damage, shot.getImpactVelocity(level, hit), armor,
             penetration > 0F && Float.isFinite(penetration) ? penetration : null, heat ? Driveable.shapedChargeKg(shot, shot.getBulletType()) : 0F, ModCommonConfig.heatDamageReference());
@@ -135,9 +137,9 @@ public final class ForeignTargets
 
     /**
      * The plate of a mapped vehicle that a round flying along {@code motion} meets, and its line-of-sight
-     * thickness. The vehicle's hull is taken to face where the entity looks.
+     * thickness. The vehicle's hull and turret are taken to face where the entity looks.
      */
-    static ResolvedArmorHit armorHit(ForeignMappings.VehicleProfile profile, Vec3 motion, float yawDegrees, double maxImpactAngleDeg)
+    static ResolvedArmorHit armorHit(ForeignMappings.VehicleProfile profile, Vec3 motion, float yawDegrees, double maxImpactAngleDeg, boolean onTurret)
     {
         Vec3 local = motion.normalize().yRot((float) Math.toRadians(yawDegrees));
         // Entities look along +Z in their own frame; armour facings take the front as -Z.
@@ -145,9 +147,15 @@ public final class ForeignTargets
         EnumArmorFacing facing = EnumArmorFacing.fromOutwardNormal(direction.reverse());
         double cosine = Math.min(1D, Math.abs(direction.dot(facing.outwardNormal())));
         double angle = Math.min(Math.toDegrees(Math.acos(cosine)), maxImpactAngleDeg);
-        float thickness = profile.armorMm(facing);
+        float thickness = profile.armorMm(facing, onTurret);
         float effective = thickness <= 0F ? 0F : (float) (thickness / Math.cos(Math.toRadians(angle)));
         return new ResolvedArmorHit(null, facing, ArmorPlate.UNARMOURED, facing.outwardNormal(), (float) angle, effective);
+    }
+
+    /** Other mods' vehicles expose no parts, so the upper part of the bounding box is taken for the turret. */
+    static boolean onTurret(double minY, double height, double hitY)
+    {
+        return height > 0D && (hitY - minY) / height >= TURRET_HEIGHT_SHARE;
     }
 
     private static float maxHealth(Entity entity)

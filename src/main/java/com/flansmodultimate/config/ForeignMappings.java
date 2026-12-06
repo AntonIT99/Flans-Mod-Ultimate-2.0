@@ -30,10 +30,12 @@ import java.util.function.Consumer;
  *
  * <p>
  * {@code mod_compat.json} has two tables keyed by registry id. A {@code vehicles} entry names a vehicle or plane
- * {@code category} and may restate {@code massKg} and {@code armorFrontMm}, {@code armorSideMm},
- * {@code armorRearMm}, {@code armorTopMm} and {@code armorBottomMm}. A {@code weapons} entry names a
+ * {@code category} and may restate {@code massKg}, the hull's {@code armorFrontMm}, {@code armorSideMm},
+ * {@code armorRearMm}, {@code armorTopMm} and {@code armorBottomMm}, and the turret's {@code turretArmorFrontMm},
+ * {@code turretArmorSideMm}, {@code turretArmorRearMm} and {@code turretArmorTopMm}. A {@code weapons} entry names a
  * {@code bullet} category and may restate {@code mass} in grams, {@code velocity} in m/s, {@code penetration} in
- * millimetres, {@code explosiveKg} and {@code heat}. Weapons are keyed by ammunition, projectile, gun or item id.
+ * millimetres, {@code explosiveKg} and {@code heat}. Weapons are keyed by ammunition, projectile, gun or item id;
+ * {@code projectile@vehicle} names a projectile fired by someone riding that vehicle.
  * The file in the config folder is read after the built-in one; an empty entry there removes a built-in mapping.
  * </p>
  */
@@ -45,10 +47,12 @@ public final class ForeignMappings
     private static final Tables EMPTY = new Tables(Map.of(), Map.of());
     private static final AtomicReference<Tables> TABLES = new AtomicReference<>(EMPTY);
 
-    /** Mass and hull armour a foreign vehicle is credited with. */
-    public record VehicleProfile(float massKg, float frontMm, float sideMm, float rearMm, float topMm, float bottomMm)
+    /** Thickness of one armour set by face, in millimetres. */
+    public record Armor(float frontMm, float sideMm, float rearMm, float topMm, float bottomMm)
     {
-        public float armorMm(EnumArmorFacing facing)
+        public static final Armor NONE = new Armor(0F, 0F, 0F, 0F, 0F);
+
+        public float mm(EnumArmorFacing facing)
         {
             return switch (facing)
             {
@@ -58,6 +62,25 @@ public final class ForeignMappings
                 case TOP -> topMm;
                 case BOTTOM -> bottomMm;
             };
+        }
+
+        boolean any()
+        {
+            return frontMm > 0F || sideMm > 0F || rearMm > 0F || topMm > 0F || bottomMm > 0F;
+        }
+    }
+
+    /**
+     * Mass and armour a foreign vehicle is credited with.
+     *
+     * @param turret armour of the turret, or null when the vehicle has none of its own
+     */
+    public record VehicleProfile(float massKg, Armor hull, @Nullable Armor turret)
+    {
+        /** @param onTurret whether the hit landed on the turret; without turret armour the hull's applies */
+        public float armorMm(EnumArmorFacing facing, boolean onTurret)
+        {
+            return onTurret && turret != null && facing != EnumArmorFacing.BOTTOM ? turret.mm(facing) : hull.mm(facing);
         }
     }
 
@@ -199,8 +222,14 @@ public final class ForeignMappings
             warnings.accept("vehicle " + id + " has no mass and is not mapped");
             return null;
         }
-        return new VehicleProfile(mass, value(entry, "armorFrontMm", category, "ArmorFrontMm"), value(entry, "armorSideMm", category, "ArmorSideMm"),
-            value(entry, "armorRearMm", category, "ArmorRearMm"), value(entry, "armorTopMm", category, "ArmorTopMm"), value(entry, "armorBottomMm", category, "ArmorBottomMm"));
+        Armor hull = new Armor(value(entry, "armorFrontMm", category, "ArmorFrontMm"), value(entry, "armorSideMm", category, "ArmorSideMm"), value(entry, "armorRearMm", category, "ArmorRearMm"),
+            value(entry, "armorTopMm", category, "ArmorTopMm"), value(entry, "armorBottomMm", category, "ArmorBottomMm"));
+        Armor turret = new Armor(value(entry, "turretArmorFrontMm", category, "TurretArmorFrontMm"), value(entry, "turretArmorSideMm", category, "TurretArmorSideMm"),
+            value(entry, "turretArmorRearMm", category, "TurretArmorRearMm"), value(entry, "turretArmorTopMm", category, "TurretArmorTopMm"), 0F);
+        // A gun mount is all turret: its armour is the only armour it has.
+        if (!hull.any())
+            return new VehicleProfile(mass, turret, null);
+        return new VehicleProfile(mass, hull, turret.any() ? turret : null);
     }
 
     @Nullable

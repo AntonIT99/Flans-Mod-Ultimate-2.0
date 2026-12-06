@@ -52,6 +52,8 @@ public final class ForeignWeapons
 
     /** Item data key under which TACZ names the gun its single gun item stands for. */
     private static final String GUN_ID_TAG = "GunId";
+    /** Joins a projectile id and the id of the vehicle its shooter rides into one mapping key. */
+    public static final String VEHICLE_SEPARATOR = "@";
     private static final Method NO_GETTER = noGetter();
     private static final ClassValue<Method> AMMO_ID_GETTERS = new ClassValue<>()
     {
@@ -157,7 +159,7 @@ public final class ForeignWeapons
 
     /**
      * Names a foreign shot can be mapped by, most specific first: the ammunition its projectile reports, the
-     * projectile itself, the gun named in the held item's data and the held item.
+     * projectile as fired from the vehicle its shooter rides, the projectile itself, the gun named in the held item's data and the held item.
      */
     public static List<String> ids(DamageSource source)
     {
@@ -165,23 +167,30 @@ public final class ForeignWeapons
         Entity direct = source.getDirectEntity();
         Entity attacker = source.getEntity();
         if (direct != null && direct != attacker)
-        {
-            String ammo = reportedAmmo(direct);
-            if (ammo != null)
-                ids.add(ammo);
-            ids.add(BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()).toString());
-        }
-        if (attacker instanceof LivingEntity living)
-        {
-            ItemStack stack = living.getMainHandItem();
-            if (!stack.isEmpty())
-            {
-                if (stack.getTag() != null && stack.getTag().contains(GUN_ID_TAG, net.minecraft.nbt.Tag.TAG_STRING))
-                    ids.add(stack.getTag().getString(GUN_ID_TAG));
-                ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-            }
-        }
+            addProjectileIds(ids, direct, attacker);
+        if (attacker instanceof LivingEntity living && !living.getMainHandItem().isEmpty())
+            addHeldIds(ids, living.getMainHandItem());
         return ids;
+    }
+
+    private static void addProjectileIds(List<String> ids, Entity projectile, @Nullable Entity attacker)
+    {
+        String ammo = reportedAmmo(projectile);
+        if (ammo != null)
+            ids.add(ammo);
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).toString();
+        // Vehicle weapons share projectile types with hand-held guns, so the mount tells them apart.
+        Entity mount = attacker == null ? null : attacker.getVehicle();
+        if (mount != null && !isOwnEntity(mount))
+            ids.add(id + VEHICLE_SEPARATOR + BuiltInRegistries.ENTITY_TYPE.getKey(mount.getType()));
+        ids.add(id);
+    }
+
+    private static void addHeldIds(List<String> ids, ItemStack stack)
+    {
+        if (stack.getTag() != null && stack.getTag().contains(GUN_ID_TAG, net.minecraft.nbt.Tag.TAG_STRING))
+            ids.add(stack.getTag().getString(GUN_ID_TAG));
+        ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 
     /** @return the category ballistics mapped to the weapon behind the damage, or null when it has none */

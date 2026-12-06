@@ -39,7 +39,12 @@ class ForeignMappingsTest
         assertEquals(document.getAsJsonObject("vehicles").size(), tables.vehicles().size());
         assertEquals(document.getAsJsonObject("weapons").size(), tables.weapons().size());
         ForeignMappings.VehicleProfile abrams = tables.vehicles().get("superbwarfare:m_1a_2");
-        assertTrue(abrams.massKg() > 50_000F && abrams.armorMm(EnumArmorFacing.FRONT) > abrams.armorMm(EnumArmorFacing.REAR));
+        assertTrue(abrams.massKg() > 50_000F && abrams.armorMm(EnumArmorFacing.FRONT, false) > abrams.armorMm(EnumArmorFacing.REAR, false));
+        assertTrue(abrams.armorMm(EnumArmorFacing.FRONT, true) > abrams.armorMm(EnumArmorFacing.FRONT, false));
+        assertNotNull(tables.vehicles().get("superbwarfare:t_90a").turret(), "turret armour comes from the category");
+        assertNull(tables.vehicles().get("superbwarfare:bl_132").turret(), "a gun mount's turret armour is its hull");
+        assertTrue(tables.vehicles().get("superbwarfare:bl_132").hull().frontMm() > 0F);
+        assertTrue(tables.weapons().get("superbwarfare:cannon_shell@superbwarfare:m_1a_2").penetrationMm() > 400F);
         ForeignMappings.WeaponProfile rocket = tables.weapons().get("tacz:rpg_rocket");
         assertTrue(rocket.heat() && rocket.penetrationMm() > 100F);
         assertTrue(tables.weapons().get("pointblank:ak47").velocityMs() > 0F);
@@ -54,7 +59,7 @@ class ForeignMappingsTest
 
         ForeignMappings.Tables tables = ForeignMappings.build(List.of(document), lookup, Assertions::fail);
 
-        assertEquals(new ForeignMappings.VehicleProfile(40000F, 250F, 0F, 0F, 0F, 0F), tables.vehicles().get("mod:tank"));
+        assertEquals(new ForeignMappings.VehicleProfile(40000F, new ForeignMappings.Armor(250F, 0F, 0F, 0F, 0F), null), tables.vehicles().get("mod:tank"));
         assertEquals(1200F, tables.vehicles().get("mod:car").massKg());
         assertEquals(new ForeignMappings.WeaponProfile(4F, 900F, 0F, 0F, false), tables.weapons().get("mod:gun"));
     }
