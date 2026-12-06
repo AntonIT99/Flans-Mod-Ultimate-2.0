@@ -11,6 +11,7 @@ import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.DriveableInput;
 import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.physics.DriveablePrediction;
+import com.flansmodultimate.common.guns.DroneMunitionControls;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.config.ModClientConfig;
@@ -90,6 +91,11 @@ public final class KeyInputHandler
     private static final KeyMapping engineKey = key("driveable.engine", InputConstants.KEY_SEMICOLON, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping repairKey = key("driveable.repair", InputConstants.KEY_I, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping flareKey = key("driveable.flare", InputConstants.KEY_X, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    // Labjac missile control: a TPV drone fired from a seat speeds up, brakes and drops its submunition on taps of these.
+    private static final KeyMapping missileUpKey = key("driveable.missile_up", InputConstants.KEY_UP, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping missileDownKey = key("driveable.missile_down", InputConstants.KEY_DOWN, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping missileLeftKey = key("driveable.missile_left", InputConstants.KEY_LEFT, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping missileRightKey = key("driveable.missile_right", InputConstants.KEY_RIGHT, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
 
     // Ground vehicles and mechas. These default to the vanilla movement keys so
     // driving is unchanged, but they are explicit binds so the controls screen
@@ -256,6 +262,10 @@ public final class KeyInputHandler
         register.accept(doorKey);
         register.accept(engineKey);
         register.accept(flareKey);
+        register.accept(missileUpKey);
+        register.accept(missileDownKey);
+        register.accept(missileLeftKey);
+        register.accept(missileRightKey);
         register.accept(repairKey);
         register.accept(driveForwardKey);
         register.accept(driveBackwardKey);
@@ -320,6 +330,45 @@ public final class KeyInputHandler
     public static boolean isOnFootOnly(KeyMapping mapping)
     {
         return ON_FOOT_BINDS.contains(mapping);
+    }
+
+    /**
+     * Reports the keys the local player commands their drone munitions with while one of theirs flies: taps of the missile control keys
+     * for a TPV drone, and, read straight from the keyboard as the fork did, the movement keys and the mode key for a rotorcraft drone.
+     */
+    private static void updateDroneMunitionControls(Minecraft mc, boolean noScreen)
+    {
+        int up = consumeClicks(missileUpKey);
+        int down = consumeClicks(missileDownKey);
+        int left = consumeClicks(missileLeftKey);
+        int right = consumeClicks(missileRightKey);
+        if (!DroneMunitionClient.isFlyingOne(mc))
+            return;
+        int held = 0;
+        if (noScreen)
+        {
+            held |= isRawKeyDown(mc, mc.options.keyUp) ? DroneMunitionControls.CLIMB : 0;
+            held |= isRawKeyDown(mc, mc.options.keyDown) ? DroneMunitionControls.SINK : 0;
+            held |= isRawKeyDown(mc, mc.options.keyLeft) ? DroneMunitionControls.YAW_LEFT : 0;
+            held |= isRawKeyDown(mc, mc.options.keyRight) ? DroneMunitionControls.YAW_RIGHT : 0;
+            held |= isRawKeyDown(mc, modeKey) ? DroneMunitionControls.HOVER : 0;
+        }
+        DroneMunitionClient.report(held, up, down, right, left);
+    }
+
+    private static int consumeClicks(KeyMapping key)
+    {
+        int clicks = 0;
+        while (key.consumeClick())
+            clicks++;
+        return clicks;
+    }
+
+    /** Whether the keyboard key a bind is set to is down, whatever context the bind is in. */
+    private static boolean isRawKeyDown(Minecraft mc, KeyMapping key)
+    {
+        InputConstants.Key bound = key.getKey();
+        return bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() != InputConstants.UNKNOWN.getValue() && InputConstants.isKeyDown(mc.getWindow().getWindow(), bound.getValue());
     }
 
     /**
@@ -425,6 +474,7 @@ public final class KeyInputHandler
         boolean noScreen = mc.screen == null;
 
         discardInactiveClicks();
+        updateDroneMunitionControls(mc, noScreen);
         ProneClient.checkKey(proneKey, player, noScreen);
         if (player != null && resolveControllable(player) != null)
         {

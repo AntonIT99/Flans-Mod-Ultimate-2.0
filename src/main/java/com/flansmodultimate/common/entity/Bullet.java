@@ -60,6 +60,12 @@ import java.util.*;
 public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBullet
 {
     public static final int RENDER_DISTANCE = 128;
+    /** The most a braking TPV drone munition turns toward its pilot's aim in a tick, as in the fork. */
+    static final float TPV_BRAKING_TURN = 0.02F;
+    /** A TPV drone munition's top speed, as a share of its {@code droneSpeed}, or of its speed three ticks after launch without one. */
+    static final double TPV_DRONE_SPEED_SHARE = 0.3D;
+    static final double TPV_LAUNCH_SPEED_SHARE = 0.6D;
+    static final int TPV_TOP_SPEED_TICK = 3;
 
     public static final String NBT_SHOT = "shot";
     public static final String NBT_ROUND_TRACER = "round_tracer";
@@ -92,6 +98,18 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     protected int impactZ;
     protected boolean isFirstPositionSetting;
     protected boolean isPositionUpper = true;
+    /** A Labjac rotorcraft drone munition's flight. Server side. */
+    @Nullable
+    private RotorcraftDroneFlight rotorcraftFlight;
+    /** Where a drone munition's pilot last aimed it. Server side. */
+    @Nullable
+    private Vec3 droneAim;
+    /** Whether a TPV drone munition brakes this tick, which slows its turns. Server side. */
+    private boolean tpvBraking;
+    /** A TPV drone munition's top speed, set three ticks after launch; below zero until then. Server side. */
+    private double tpvMaxSpeed = -1D;
+    /** Whether a TPV drone munition has let its submunition go, which it does once. Server side. */
+    private boolean droneDropped;
 
     /** Penetration */
     protected float penetratingPower;
@@ -624,7 +642,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         Level level = level();
         try
         {
-            if (configType != null && configType.isProjectileChunkLoading() && level instanceof ServerLevel serverLevel)
+            // A rotorcraft drone munition keeps its ground loaded as a chunk-loading round does, as in the fork.
+            if (configType != null && (configType.isProjectileChunkLoading() || configType.getRotorcraftDrone() != null) && level instanceof ServerLevel serverLevel)
                 ProjectileChunkLoader.tick(serverLevel, this, velocity, chunkLoadingOwner());
             if (isLeavingEntityTickingArea(level))
             {
@@ -674,6 +693,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             applyHomingIfLocked(level);
             updateShootForSettingPos();
             updateManualGuidance();
+            updateDroneMunition(level);
             updateTorpedoVelocity();
             updatePositionAndOrientation();
 
@@ -1090,7 +1110,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             setDeltaMovement(velocity);
             return;
         }
-        if (configType.isTorpedo())
+        if (configType.isTorpedo() || configType.getRotorcraftDrone() != null)
             return;
 
         double gravity = ModPhysics.gravity(ShootableType.FALL_SPEED_COEFFICIENT * configType.getFallSpeed(), level());
@@ -1139,6 +1159,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     {
         // move by current velocity
         setPos(position().add(velocity));
+        // A rotorcraft drone munition's attitude is its flight's, which the server sends its clients.
+        if (configType.getRotorcraftDrone() != null)
+            return;
 
         // recompute target angles from motion
         float horiz = (float) Math.hypot(velocity.x, velocity.z);
@@ -1166,12 +1189,13 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     /**
      * PN is server-steered; accept its vanilla tracked velocity updates instead of predicting pursuit. A modern torpedo
-     * picks its target on its own mid-run, so it takes the server's motion too.
+     * picks its target on its own mid-run, so it takes the server's motion too, as does a drone munition, which its pilot's
+     * keys steer on the server.
      */
     @Override
     public void lerpMotion(double x, double y, double z)
     {
-        if (configType != null && (configType.isProportionalNavigation() || configType.isModernTorpedo()) && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z))
+        if (configType != null && (configType.isProportionalNavigation() || configType.isModernTorpedo() || configType.isDroneMunition()) && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z))
             setDeltaMovement(x, y, z);
     }
 
@@ -1421,7 +1445,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     {
         LivingEntity owner = firedShot.getAttacker().orElse(null);
 
-        if (owner != null && configType.isManualGuidance() && vlsDelay <= 0 && lockedOnTo == null && !passiveApsJammed)
+        if (owner != null && configType.isManualGuidance() && configType.getRotorcraftDrone() == null && vlsDelay <= 0 && lockedOnTo == null && !passiveApsJammed)
         {
             // On the server these are the authoritative owner coordinates and rotation.
             Vec3 lookVec = guidanceLook(owner);
@@ -1447,6 +1471,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
             float speed2 = configType.getTrackPhaseSpeed();
             float turnSpeed = configType.getTrackPhaseTurn();
+            // A braking TPV drone hovers, so it barely turns.
+            if (tpvBraking)
+                turnSpeed = Math.min(turnSpeed, TPV_BRAKING_TURN);
 
             diff = diff.normalize();
 
@@ -1456,6 +1483,92 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
             setDeltaMovement(velocity);
         }
+    }
+
+    // Labjac drone munitions
+
+    /**
+     * A TPV drone answers its seated pilot's missile control signals; a rotorcraft drone flies by its pilot's drone keys and aim. Server
+     * side: the clients take the motion the server gives the drone.
+     */
+    protected void updateDroneMunition(Level level)
+    {
+        if (level.isClientSide || isRemoved() || !configType.isDroneMunition())
+            return;
+        RotorcraftDroneTuning rotorcraft = configType.getRotorcraftDrone();
+        if (rotorcraft != null)
+            flyRotorcraftDrone(rotorcraft);
+        else
+            updateTpvDrone(level);
+    }
+
+    /**
+     * Whether the drone's pilot still controls it, as the fork judges it: they live in its dimension, the round is manually guided, a TPV
+     * drone's pilot sits in a driveable, and their client reported their drone keys within the grace, or the drone is that young.
+     */
+    private boolean hasDroneController(@Nullable LivingEntity owner, @Nullable DroneMunitionControls.Controls controls, int graceTicks)
+    {
+        if (!(owner instanceof Player player) || !player.isAlive() || player.level() != level() || !configType.isManualGuidance())
+            return false;
+        if (configType.isTpvDrone() && Driveable.ofRiddenEntity(player.getVehicle()) == null)
+            return false;
+        return tickCount <= graceTicks || controls != null && level().getGameTime() - controls.reportedAt() <= graceTicks;
+    }
+
+    private void flyRotorcraftDrone(RotorcraftDroneTuning tuning)
+    {
+        LivingEntity owner = firedShot.getAttacker().orElse(null);
+        DroneMunitionControls.Controls controls = owner == null ? null : DroneMunitionControls.get(owner.getUUID(), level().getGameTime());
+        boolean controlled = hasDroneController(owner, controls, tuning.getControllerGraceTicks());
+        if (owner != null && (controlled || droneAim == null))
+            droneAim = guidanceLook(owner);
+        Vec3 aim = droneAim == null ? velocity : droneAim;
+        RotorcraftDroneFlight.Commands commands = new RotorcraftDroneFlight.Commands(controlled, aim,
+            controls == null ? 0F : controls.axis(DroneMunitionControls.CLIMB, DroneMunitionControls.SINK),
+            controls == null ? 0F : controls.axis(DroneMunitionControls.YAW_RIGHT, DroneMunitionControls.YAW_LEFT), controls != null && controls.isHeld(DroneMunitionControls.HOVER));
+        if (rotorcraftFlight == null)
+            rotorcraftFlight = new RotorcraftDroneFlight();
+        RotorcraftDroneFlight.Step step = rotorcraftFlight.step(tuning, commands, new RotorcraftDroneFlight.Body(position(), velocity, getYRot(), getXRot(), configType.getDragInAir()));
+        if (step.selfDestruct())
+        {
+            // The fork's self-destruct removes the drone without a blast.
+            discard();
+            return;
+        }
+        velocity = step.velocity();
+        setDeltaMovement(velocity);
+        setYRot(step.yaw());
+        setXRot(step.pitch());
+    }
+
+    /**
+     * The fork's TPV drone: tapping missile up speeds it up, missile down brakes it to a hover, and a tap of missile left or right lets
+     * its submunition go once; it never flies much over its top speed, which also takes the edge off the pilot's signal.
+     */
+    private void updateTpvDrone(Level level)
+    {
+        if (tickCount == TPV_TOP_SPEED_TICK)
+            tpvMaxSpeed = configType.getDroneSpeed() > 0.01F ? configType.getDroneSpeed() * TPV_DRONE_SPEED_SHARE : velocity.length() * TPV_LAUNCH_SPEED_SHARE;
+        tpvBraking = false;
+        if (!(firedShot.getAttacker().orElse(null) instanceof Player pilot) || Driveable.ofRiddenEntity(pilot.getVehicle()) == null)
+            return;
+        long now = level.getGameTime();
+        DroneMunitionControls.Controls controls = DroneMunitionControls.get(pilot.getUUID(), now);
+        float pitch = controls == null ? 0F : controls.pitchSignal();
+        float yaw = controls == null ? 0F : controls.yawSignal();
+        if (configType.isCanDroneDrop() && !droneDropped && Math.abs(yaw) > 0.2F)
+        {
+            droneDropped = true;
+            deploySubmunitions(level);
+            if (isRemoved())
+                return;
+        }
+        TpvDroneThrottle.Result throttle = TpvDroneThrottle.apply(velocity, pitch, tpvMaxSpeed);
+        tpvBraking = throttle.braking();
+        if (throttle.penalty() < 1F)
+            DroneMunitionControls.scalePitchSignal(pilot.getUUID(), now, throttle.penalty());
+        velocity = throttle.velocity();
+        setDeltaMovement(velocity);
     }
 
     /** Detonate and retain the bullet as a stationary smoke source when configured. */
@@ -1499,6 +1612,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     protected void clientTick(Level level)
     {
+        if (configType.isDroneMunition())
+            ClientHooks.GUN.flyingDroneMunition(firedShot.getAttacker().orElse(null));
         if (configType.isTvGuided() && !tvCameraOffered)
         {
             tvCameraOffered = true;

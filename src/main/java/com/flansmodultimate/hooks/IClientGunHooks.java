@@ -8,6 +8,7 @@ import com.flansmodultimate.common.item.GunItem;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -56,4 +57,7 @@ public interface IClientGunHooks
 
     @Nullable
     HitResult getClientHitResult();
+
+    /** A Labjac drone munition fired by {@code owner} flies on this client this tick; its owner's drone keys go to the server. */
+    void flyingDroneMunition(@Nullable Entity owner);
 }
