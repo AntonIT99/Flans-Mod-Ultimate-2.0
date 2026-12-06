@@ -1149,6 +1149,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Mindestgröße von Rüstungsteilen in Pixeln",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Geringste Druckwellendistanz (Meter)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Kleinste Teil-Pixelgröße",
+  "options.flansmodultimate.modCompatibilityMappings": "Mod-Kompatibilitätszuordnungen",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "Fahrzeuge und Waffen anderer Mods, die in mod_compat.json stehen, erhalten Panzerung, Masse und Ballistik einer Kategorie, sodass Treffer zwischen ihnen und Flan-Inhalten nach Flans eigenem Schadensmodell berechnet werden.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Mündungsfeuerpartikel standardmäßig",
   "options.flansmodultimate.muzzleFlashStyle": "Mündungsfeuer-Stil",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "Wähle das Aussehen des Mündungsfeuers. Gilt sofort für gehaltene, aufgestellte und montierte Waffen. Pakete mit nur einem Stil verwenden das verfügbare Modell.",

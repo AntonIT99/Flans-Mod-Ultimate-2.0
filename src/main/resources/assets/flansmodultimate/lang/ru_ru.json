@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Минимальный размер частей брони в пикселях",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Минимальная дистанция ударной волны (м)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Минимальный размер частей в пикселях",
+  "options.flansmodultimate.modCompatibilityMappings": "Сопоставления совместимости с модами",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "Техника и оружие других модов, перечисленные в mod_compat.json, получают броню, массу и баллистику категории, поэтому попадания между ними и контентом Flan рассчитываются по модели урона Flan.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Частицы дульной вспышки по умолчанию",
   "options.flansmodultimate.muzzleFlashStyle": "Стиль дульной вспышки",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "Выберите вид дульной вспышки. Сразу применяется к оружию в руках, установленным и бортовым орудиям. Наборы с одним стилем используют доступную модель.",

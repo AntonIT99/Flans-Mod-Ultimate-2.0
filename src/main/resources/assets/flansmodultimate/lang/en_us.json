@@ -1149,6 +1149,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Minimum Armor Part Pixel Size",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Minimum Blast Distance Meters",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Minimum Part Pixel Size",
+  "options.flansmodultimate.modCompatibilityMappings": "Mod Compatibility Mappings",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "Vehicles and weapons of other mods listed in mod_compat.json get the armour, mass and ballistics of a category, so hits between them and Flan's content use Flan's own damage model.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Muzzle Flash Particles Default",
   "options.flansmodultimate.muzzleFlashStyle": "Muzzle Flash Style",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "Choose the muzzle flash appearance. Applies immediately to held, deployed and mounted guns. Packs with only one style use their available model.",

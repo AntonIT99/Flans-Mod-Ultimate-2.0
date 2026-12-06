@@ -1,5 +1,9 @@
 package com.flansmodultimate.common;
 
+import com.flansmodultimate.common.driveables.armor.ArmorPlate;
+import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
+import com.flansmodultimate.common.driveables.armor.ResolvedArmorHit;
+import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -58,5 +62,20 @@ class ForeignWeaponsTest
         assertEquals(0F, ForeignWeapons.damageBehindArmor(0F, 0F, false, 1D, 1D), "TACZ sends an empty half when a round ignores no armour");
         assertEquals(0F, ForeignWeapons.damageBehindArmor(-3F, 0F, false, 1D, 1D));
         assertEquals(0F, ForeignWeapons.damageBehindArmor(Float.NaN, 0F, false, 1D, 1D));
+    }
+
+    @Test
+    void mappedWeaponsMustDefeatThePlateWithTheirOwnPenetration()
+    {
+        ResolvedArmorHit plate = new ResolvedArmorHit(null, EnumArmorFacing.FRONT, ArmorPlate.UNARMOURED, EnumArmorFacing.FRONT.outwardNormal(), 0F, 100F);
+        ResolvedArmorHit bare = new ResolvedArmorHit(null, EnumArmorFacing.FRONT, ArmorPlate.UNARMOURED, EnumArmorFacing.FRONT.outwardNormal(), 0F, 0F);
+        ForeignMappings.WeaponProfile rifle = new ForeignMappings.WeaponProfile(4F, 0F, 0F, 0F, false);
+        ForeignMappings.WeaponProfile cannon = new ForeignMappings.WeaponProfile(400F, 0F, 150F, 0F, false);
+
+        assertEquals(0F, ForeignWeapons.mappedDamage(rifle, 500F, plate, false, 0D, 1D), "an unrated round stops on any plate, whatever damage its mod gave it");
+        assertEquals(9F, ForeignWeapons.mappedDamage(rifle, 9F, bare, false, 0D, 1D), "without a speed it keeps the other mod's damage");
+        assertEquals(60F, ForeignWeapons.mappedDamage(cannon, 60F, plate, false, 0D, 1D));
+        assertEquals(30F, ForeignWeapons.mappedDamage(cannon, 60F, plate, false, 0D, 0.5D));
+        assertEquals(0F, ForeignWeapons.mappedDamage(cannon, 0F, bare, false, 0D, 1D));
     }
 }

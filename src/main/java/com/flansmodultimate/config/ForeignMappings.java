@@ -1,0 +1,285 @@
+package com.flansmodultimate.config;
+
+import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
+import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.platform.PlatformPaths;
+import com.flansmodultimate.util.FileUtils;
+import com.flansmodultimate.util.FlansLog;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+
+/**
+ * Gives the vehicles and weapons of other mods the armour, mass and ballistics of a category, so that hits between
+ * them and Flan's content are resolved by Flan's own damage model instead of by converting damage numbers.
+ *
+ * <p>
+ * {@code mod_compat.json} has two tables keyed by registry id. A {@code vehicles} entry names a vehicle or plane
+ * {@code category} and may restate {@code massKg} and {@code armorFrontMm}, {@code armorSideMm},
+ * {@code armorRearMm}, {@code armorTopMm} and {@code armorBottomMm}. A {@code weapons} entry names a
+ * {@code bullet} category and may restate {@code mass} in grams, {@code velocity} in m/s, {@code penetration} in
+ * millimetres, {@code explosiveKg} and {@code heat}. Weapons are keyed by ammunition, projectile, gun or item id.
+ * The file in the config folder is read after the built-in one; an empty entry there removes a built-in mapping.
+ * </p>
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ForeignMappings
+{
+    public static final String FILE_NAME = "mod_compat.json";
+    private static final String EMPTY_FILE = "{}\n";
+    private static final Tables EMPTY = new Tables(Map.of(), Map.of());
+    private static final AtomicReference<Tables> TABLES = new AtomicReference<>(EMPTY);
+
+    /** Mass and hull armour a foreign vehicle is credited with. */
+    public record VehicleProfile(float massKg, float frontMm, float sideMm, float rearMm, float topMm, float bottomMm)
+    {
+        public float armorMm(EnumArmorFacing facing)
+        {
+            return switch (facing)
+            {
+                case FRONT -> frontMm;
+                case REAR -> rearMm;
+                case LEFT, RIGHT -> sideMm;
+                case TOP -> topMm;
+                case BOTTOM -> bottomMm;
+            };
+        }
+    }
+
+    /** Ballistics a foreign weapon is credited with; a value of 0 is unknown. */
+    public record WeaponProfile(float massGrams, float velocityMs, float penetrationMm, float explosiveKg, boolean heat)
+    {}
+
+    /** Source of resolved category properties, so the tables can be built without the loaded categories. */
+    @FunctionalInterface
+    public interface CategoryLookup
+    {
+        @Nullable
+        Map<String, List<String>> properties(EnumType type, String name);
+    }
+
+    record Tables(Map<String, VehicleProfile> vehicles, Map<String, WeaponProfile> weapons)
+    {}
+
+    public static Optional<VehicleProfile> vehicle(String id)
+    {
+        return Optional.ofNullable(TABLES.get().vehicles().get(id.toLowerCase(Locale.ROOT)));
+    }
+
+    /** @return the mapping of the first id that has one */
+    public static Optional<WeaponProfile> weapon(Collection<String> ids)
+    {
+        Map<String, WeaponProfile> weapons = TABLES.get().weapons();
+        for (String id : ids)
+        {
+            WeaponProfile profile = id == null ? null : weapons.get(id.toLowerCase(Locale.ROOT));
+            if (profile != null)
+                return Optional.of(profile);
+        }
+        return Optional.empty();
+    }
+
+    /** Reads the built-in table and the one in the config folder. Categories must be loaded first. */
+    public static void load()
+    {
+        Path configDir = PlatformPaths.configDir().resolve(FlansMod.MOD_ID);
+        Path defaultDir = configDir.resolve("default");
+        List<JsonObject> documents = new ArrayList<>();
+        try (InputStream in = ForeignMappings.class.getResourceAsStream("/config/" + FILE_NAME))
+        {
+            if (in != null)
+            {
+                byte[] data = in.readAllBytes();
+                documents.add(parseDocument(new String(data, StandardCharsets.UTF_8)));
+                if (FileUtils.tryCreateDirectories(defaultDir) && FileUtils.isDifferentFileContent(defaultDir.resolve(FILE_NAME), data, true))
+                    Files.write(defaultDir.resolve(FILE_NAME), data);
+            }
+        }
+        catch (IOException | JsonParseException e)
+        {
+            FlansLog.log.error("Failed to read the built-in {}", FILE_NAME, e);
+        }
+        Path userFile = configDir.resolve(FILE_NAME);
+        try
+        {
+            if (!Files.exists(userFile) && FileUtils.tryCreateDirectories(configDir))
+                Files.writeString(userFile, EMPTY_FILE, StandardCharsets.UTF_8);
+            try (Reader reader = Files.newBufferedReader(userFile))
+            {
+                JsonElement parsed = JsonParser.parseReader(reader);
+                if (parsed.isJsonObject())
+                    documents.add(parsed.getAsJsonObject());
+            }
+        }
+        catch (IOException | JsonParseException e)
+        {
+            FlansLog.log.error("Failed to read {}", userFile.toAbsolutePath(), e);
+        }
+        Tables tables = build(documents, CategoryManager::propertiesOf, message -> FlansLog.log.warn("{}: {}", FILE_NAME, message));
+        TABLES.set(tables);
+        FlansLog.log.info("Mapped {} vehicles and {} weapons of other mods to categories", tables.vehicles().size(), tables.weapons().size());
+    }
+
+    static JsonObject parseDocument(String json)
+    {
+        JsonElement parsed = JsonParser.parseString(json);
+        return parsed.isJsonObject() ? parsed.getAsJsonObject() : new JsonObject();
+    }
+
+    /** Later documents override earlier ones entry by entry; an entry that resolves to nothing removes the mapping. */
+    static Tables build(List<JsonObject> documents, CategoryLookup lookup, Consumer<String> warnings)
+    {
+        Map<String, VehicleProfile> vehicles = new HashMap<>();
+        Map<String, WeaponProfile> weapons = new HashMap<>();
+        for (JsonObject document : documents)
+        {
+            entries(document, "vehicles").forEach((id, entry) -> put(vehicles, id, vehicle(id, entry, lookup, warnings)));
+            entries(document, "weapons").forEach((id, entry) -> put(weapons, id, weapon(id, entry, lookup, warnings)));
+        }
+        return new Tables(Map.copyOf(vehicles), Map.copyOf(weapons));
+    }
+
+    private static <T> void put(Map<String, T> table, String id, @Nullable T profile)
+    {
+        if (profile == null)
+            table.remove(id);
+        else
+            table.put(id, profile);
+    }
+
+    private static Map<String, JsonObject> entries(JsonObject document, String table)
+    {
+        Map<String, JsonObject> entries = new LinkedHashMap<>();
+        if (document.has(table) && document.get(table).isJsonObject())
+        {
+            for (Map.Entry<String, JsonElement> entry : document.getAsJsonObject(table).entrySet())
+            {
+                if (entry.getValue().isJsonObject())
+                    entries.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue().getAsJsonObject());
+            }
+        }
+        return entries;
+    }
+
+    @Nullable
+    private static VehicleProfile vehicle(String id, JsonObject entry, CategoryLookup lookup, Consumer<String> warnings)
+    {
+        if (entry.size() == 0)
+            return null;
+        Map<String, List<String>> category = Map.of();
+        if (entry.has("category"))
+        {
+            String name = entry.get("category").getAsString();
+            Map<String, List<String>> found = lookup.properties(EnumType.VEHICLE, name);
+            if (found == null)
+                found = lookup.properties(EnumType.PLANE, name);
+            if (found == null)
+                warnings.accept("vehicle " + id + " names the unknown category '" + name + "'");
+            else
+                category = found;
+        }
+        float mass = value(entry, "massKg", category, "RealMassKg");
+        if (mass <= 0F)
+        {
+            warnings.accept("vehicle " + id + " has no mass and is not mapped");
+            return null;
+        }
+        return new VehicleProfile(mass, value(entry, "armorFrontMm", category, "ArmorFrontMm"), value(entry, "armorSideMm", category, "ArmorSideMm"),
+            value(entry, "armorRearMm", category, "ArmorRearMm"), value(entry, "armorTopMm", category, "ArmorTopMm"), value(entry, "armorBottomMm", category, "ArmorBottomMm"));
+    }
+
+    @Nullable
+    private static WeaponProfile weapon(String id, JsonObject entry, CategoryLookup lookup, Consumer<String> warnings)
+    {
+        if (entry.size() == 0)
+            return null;
+        Map<String, List<String>> category = Map.of();
+        if (entry.has("bullet"))
+        {
+            String name = entry.get("bullet").getAsString();
+            Map<String, List<String>> found = lookup.properties(EnumType.BULLET, name);
+            if (found == null)
+                warnings.accept("weapon " + id + " names the unknown bullet category '" + name + "'");
+            else
+                category = found;
+        }
+        float mass = value(entry, "mass", category, "Mass");
+        float penetration = value(entry, "penetration", category, "PenetrationAt100m");
+        if (mass <= 0F && penetration <= 0F)
+        {
+            warnings.accept("weapon " + id + " has neither mass nor penetration and is not mapped");
+            return null;
+        }
+        float explosiveKg = value(entry, "explosiveKg", category, "ExplosiveMassTNTKg");
+        if (explosiveKg <= 0F)
+            explosiveKg = property(category, "ExplosiveMassTNTg") / 1000F;
+        boolean heat = entry.has("heat") ? entry.get("heat").getAsBoolean() : flag(category, "HEAT");
+        return new WeaponProfile(mass, value(entry, "velocity", category, "MuzzleVelocity"), penetration, explosiveKg, heat);
+    }
+
+    /** The entry's own value, else the category's property, else 0. */
+    private static float value(JsonObject entry, String key, Map<String, List<String>> category, String property)
+    {
+        if (entry.has(key) && entry.get(key).isJsonPrimitive())
+        {
+            try
+            {
+                float number = entry.get(key).getAsFloat();
+                return Float.isFinite(number) ? Math.max(0F, number) : 0F;
+            }
+            catch (NumberFormatException e)
+            {
+                return 0F;
+            }
+        }
+        return property(category, property);
+    }
+
+    private static float property(Map<String, List<String>> category, String property)
+    {
+        String raw = first(category, property);
+        if (raw == null)
+            return 0F;
+        try
+        {
+            float number = Float.parseFloat(raw.trim());
+            return Float.isFinite(number) ? Math.max(0F, number) : 0F;
+        }
+        catch (NumberFormatException e)
+        {
+            return 0F;
+        }
+    }
+
+    private static boolean flag(Map<String, List<String>> category, String property)
+    {
+        String raw = first(category, property);
+        return raw != null && Boolean.parseBoolean(raw.trim());
+    }
+
+    @Nullable
+    private static String first(Map<String, List<String>> category, String property)
+    {
+        for (Map.Entry<String, List<String>> entry : category.entrySet())
+        {
+            if (entry.getKey().equalsIgnoreCase(property) && entry.getValue() != null && !entry.getValue().isEmpty())
+                return entry.getValue().get(0);
+        }
+        return null;
+    }
+}

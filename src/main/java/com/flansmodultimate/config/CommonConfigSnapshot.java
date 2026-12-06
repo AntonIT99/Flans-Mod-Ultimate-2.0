@@ -212,10 +212,11 @@ public record CommonConfigSnapshot(
     List<String> foreignHitscanWeapons,
     boolean superbWarfareVehicleDamageTypes,
     double superbWarfareArmorPiercingPenetration,
-    double superbWarfareShellPenetration
+    double superbWarfareShellPenetration,
+    boolean modCompatibilityMappings
 )
 {
-    public static final int CURRENT_VERSION = 61;
+    public static final int CURRENT_VERSION = 62;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -437,6 +438,7 @@ public record CommonConfigSnapshot(
         buf.writeBoolean(s.superbWarfareVehicleDamageTypes);
         buf.writeDouble(s.superbWarfareArmorPiercingPenetration);
         buf.writeDouble(s.superbWarfareShellPenetration);
+        buf.writeBoolean(s.modCompatibilityMappings);
     }
 
     public static CommonConfigSnapshot read(FriendlyByteBuf buf)
@@ -647,7 +649,8 @@ public record CommonConfigSnapshot(
             readLines(buf),
             buf.readBoolean(),
             buf.readDouble(),
-            buf.readDouble()
+            buf.readDouble(),
+            buf.readBoolean()
         );
     }
 

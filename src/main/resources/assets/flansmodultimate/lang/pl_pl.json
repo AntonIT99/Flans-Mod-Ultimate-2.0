@@ -1149,6 +1149,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Minimalny rozmiar części pancerza w pikselach",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Minimalna odległość fali uderzeniowej (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Minimalny rozmiar części w pikselach",
+  "options.flansmodultimate.modCompatibilityMappings": "Mapowania zgodności z modami",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "Pojazdy i bronie z innych modów wymienione w mod_compat.json otrzymują pancerz, masę i balistykę kategorii, dzięki czemu trafienia między nimi a zawartością Flana rozstrzyga model obrażeń Flana.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Domyślne cząsteczki błysku wylotowego",
   "options.flansmodultimate.muzzleFlashStyle": "Styl błysku wylotowego",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "Wybierz wygląd błysku wylotowego. Działa natychmiast dla broni trzymanej, rozstawionej i zamontowanej. Pakiety z jednym stylem używają dostępnego modelu.",

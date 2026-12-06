@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "防具パーツの最小ピクセルサイズ",
   "options.flansmodultimate.minimumBlastDistanceMeters": "最小爆風距離 (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "パーツの最小ピクセルサイズ",
+  "options.flansmodultimate.modCompatibilityMappings": "MOD互換マッピング",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "mod_compat.jsonに記載された他MODの乗り物と武器にカテゴリの装甲・質量・弾道特性を与え、Flanのコンテンツとの間の命中をFlan独自のダメージモデルで処理します。",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "マズルフラッシュパーティクルの既定設定",
   "options.flansmodultimate.muzzleFlashStyle": "マズルフラッシュのスタイル",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "マズルフラッシュの見た目を選択します。手持ち、設置、搭載武器に即座に適用されます。スタイルが1種類のみのパックでは、そのモデルを使用します。",

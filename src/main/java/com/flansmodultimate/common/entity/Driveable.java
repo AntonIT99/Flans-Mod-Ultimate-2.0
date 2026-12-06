@@ -28,6 +28,7 @@ import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.event.GunFiredEvent;
 import com.flansmodultimate.event.PlayerEnterSeatEvent;
@@ -5621,9 +5622,10 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         // A shot that struck a seat or wheel proxy without crossing a part box still arrives from its own direction.
         Vec3 localDirection = hit == null ? partFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
         EnumArmorFacing facing = hit == null ? EnumArmorFacing.fromOutwardNormal(localDirection.reverse()) : hit.getFacing();
-        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), false, this::isDefinedAndDestroyed);
-        float damage = ForeignWeapons.damageBehindArmor(amount, armor.effectiveArmorMm(), shot.armourPiercing(), ModCommonConfig.foreignWeaponPenetrationPerDamage(),
-            ModCommonConfig.foreignWeaponVehicleDamageMultiplier());
+        ForeignMappings.WeaponProfile weapon = ForeignWeapons.profile(source);
+        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), weapon != null && weapon.heat(),
+            this::isDefinedAndDestroyed);
+        float damage = ForeignWeapons.damageOnPart(weapon, amount, armor, shot.armourPiercing(), configType.getResolvedHealth().enabled());
         if (damage <= 0F)
         {
             lastAtkEntity = source.getEntity();

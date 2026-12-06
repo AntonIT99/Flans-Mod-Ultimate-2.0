@@ -1,6 +1,9 @@
 package com.flansmodultimate.common;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.driveables.armor.ResolvedArmorHit;
+import com.flansmodultimate.common.driveables.armor.VehicleProjectileDamageResolver;
+import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -20,6 +23,8 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -44,6 +49,29 @@ public final class ForeignWeapons
     public static final TagKey<EntityType<?>> LOCK_ON_VEHICLES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "lock_on_vehicles"));
     /** Entities of other mods that lock-on weapons treat as aircraft. */
     public static final TagKey<EntityType<?>> LOCK_ON_PLANES = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "lock_on_planes"));
+
+    /** Item data key under which TACZ names the gun its single gun item stands for. */
+    private static final String GUN_ID_TAG = "GunId";
+    private static final Method NO_GETTER = noGetter();
+    private static final ClassValue<Method> AMMO_ID_GETTERS = new ClassValue<>()
+    {
+        @Override
+        protected Method computeValue(Class<?> type)
+        {
+            // Only other mods' own projectiles; a vanilla or Flan class has no such getter to find.
+            if (type.getName().startsWith("net.minecraft.") || type.getName().startsWith("com.flansmodultimate."))
+                return NO_GETTER;
+            try
+            {
+                Method method = type.getMethod("getAmmoId");
+                return method.getParameterCount() == 0 ? method : NO_GETTER;
+            }
+            catch (NoSuchMethodException | SecurityException e)
+            {
+                return NO_GETTER;
+            }
+        }
+    };
 
     /** Penetration credited to damage that bypasses armour, relative to ordinary damage. */
     static final float ARMOUR_PIERCING_FACTOR = 2F;
@@ -128,6 +156,83 @@ public final class ForeignWeapons
     }
 
     /**
+     * Names a foreign shot can be mapped by, most specific first: the ammunition its projectile reports, the
+     * projectile itself, the gun named in the held item's data and the held item.
+     */
+    public static List<String> ids(DamageSource source)
+    {
+        List<String> ids = new ArrayList<>();
+        Entity direct = source.getDirectEntity();
+        Entity attacker = source.getEntity();
+        if (direct != null && direct != attacker)
+        {
+            String ammo = reportedAmmo(direct);
+            if (ammo != null)
+                ids.add(ammo);
+            ids.add(BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()).toString());
+        }
+        if (attacker instanceof LivingEntity living)
+        {
+            ItemStack stack = living.getMainHandItem();
+            if (!stack.isEmpty())
+            {
+                if (stack.getTag() != null && stack.getTag().contains(GUN_ID_TAG, net.minecraft.nbt.Tag.TAG_STRING))
+                    ids.add(stack.getTag().getString(GUN_ID_TAG));
+                ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            }
+        }
+        return ids;
+    }
+
+    /** @return the category ballistics mapped to the weapon behind the damage, or null when it has none */
+    @Nullable
+    public static ForeignMappings.WeaponProfile profile(DamageSource source)
+    {
+        return ModCommonConfig.modCompatibilityMappings() ? ForeignMappings.weapon(ids(source)).orElse(null) : null;
+    }
+
+    /** What a foreign shot does to a driveable part: by its mapped ballistics, else by the damage it was dealt with. */
+    public static float damageOnPart(@Nullable ForeignMappings.WeaponProfile weapon, float amount, ResolvedArmorHit armor, boolean armourPiercing, boolean normalizedHealth)
+    {
+        double multiplier = ModCommonConfig.foreignWeaponVehicleDamageMultiplier();
+        if (weapon == null)
+            return damageBehindArmor(amount, armor.effectiveArmorMm(), armourPiercing, ModCommonConfig.foreignWeaponPenetrationPerDamage(), multiplier);
+        return mappedDamage(weapon, amount, armor, normalizedHealth, ModCommonConfig.heatDamageReference(), multiplier);
+    }
+
+    /**
+     * Resolves a mapped weapon as a round of Flan's own: its penetration against the plate, then kinetic damage
+     * from its mass and speed. Without a speed it keeps the damage the other mod dealt.
+     */
+    static float mappedDamage(ForeignMappings.WeaponProfile weapon, float amount, ResolvedArmorHit armor, boolean normalizedHealth, double heatDamageReference, double multiplier)
+    {
+        if (amount <= 0F || !Float.isFinite(amount))
+            return 0F;
+        float mass = weapon.velocityMs() > 0F ? weapon.massGrams() : 0F;
+        VehicleProjectileDamageResolver.Result result = VehicleProjectileDamageResolver.resolve(normalizedHealth, mass, amount, weapon.velocityMs() / 20D, armor,
+            weapon.penetrationMm() > 0F ? weapon.penetrationMm() : null, weapon.heat() ? weapon.explosiveKg() : 0F, heatDamageReference);
+        return (float) Math.max(0D, result.damage() * multiplier);
+    }
+
+    /** TACZ bullets report their ammunition through a public getter; nothing else is known to. */
+    @Nullable
+    private static String reportedAmmo(Entity projectile)
+    {
+        Method getter = AMMO_ID_GETTERS.get(projectile.getClass());
+        if (getter == NO_GETTER)
+            return null;
+        try
+        {
+            Object id = getter.invoke(projectile);
+            return id == null ? null : id.toString();
+        }
+        catch (ReflectiveOperationException | RuntimeException e)
+        {
+            return null;
+        }
+    }
+
+    /**
      * What a foreign shot does to a driveable part behind the given armour.
      *
      * @param amount            damage the other mod dealt
@@ -160,6 +265,18 @@ public final class ForeignWeapons
     public static boolean isLockOnPlane(EntityType<?> type, boolean namedPlane)
     {
         return type.is(LOCK_ON_PLANES) || namedPlane && !type.is(LOCK_ON_VEHICLES);
+    }
+
+    private static Method noGetter()
+    {
+        try
+        {
+            return Object.class.getMethod("hashCode");
+        }
+        catch (NoSuchMethodException e)
+        {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Flan's own rounds, thrown weapons and vehicles resolve through the shooting pipeline instead. */

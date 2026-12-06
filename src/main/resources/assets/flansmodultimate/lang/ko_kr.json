@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "방어구 부품 최소 픽셀 크기",
   "options.flansmodultimate.minimumBlastDistanceMeters": "최소 폭압 거리 (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "부품 최소 픽셀 크기",
+  "options.flansmodultimate.modCompatibilityMappings": "모드 호환 매핑",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "mod_compat.json에 나열된 다른 모드의 탈것과 무기에 카테고리의 장갑, 질량, 탄도를 부여하여 Flan 콘텐츠와의 명중을 Flan 고유의 피해 모델로 처리합니다.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "기본 총구 화염 입자",
   "options.flansmodultimate.muzzleFlashStyle": "총구 화염 스타일",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "총구 화염의 모양을 선택합니다. 손에 든 무기, 설치 무기 및 탑재 무기에 즉시 적용됩니다. 한 가지 스타일만 제공하는 팩은 해당 모델을 사용합니다.",

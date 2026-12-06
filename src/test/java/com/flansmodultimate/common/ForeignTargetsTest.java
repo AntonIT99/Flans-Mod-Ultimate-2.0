@@ -1,7 +1,11 @@
 package com.flansmodultimate.common;
 
 import com.flansmodultimate.common.ForeignTargets.RoundClass;
+import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
+import com.flansmodultimate.config.ForeignMappings;
 import org.junit.jupiter.api.Test;
+
+import net.minecraft.world.phys.Vec3;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -41,5 +45,29 @@ class ForeignTargetsTest
         assertEquals(1F, ForeignTargets.resisted(10F, 0.5D, 1D), 1.0E-5F);
         assertEquals(10F, ForeignTargets.resisted(10F, Double.NaN, -3D));
         assertEquals(0F, ForeignTargets.resisted(10F, 7D, 0D));
+    }
+
+    @Test
+    void mappedVehiclesAreStruckOnTheFaceTheRoundMeets()
+    {
+        ForeignMappings.VehicleProfile tank = new ForeignMappings.VehicleProfile(50000F, 600F, 80F, 40F, 30F, 20F);
+        // Yaw 0 looks along +Z, so a round flying towards -Z strikes the front.
+        assertEquals(EnumArmorFacing.FRONT, ForeignTargets.armorHit(tank, new Vec3(0D, 0D, -3D), 0F, 80D).facing());
+        assertEquals(600F, ForeignTargets.armorHit(tank, new Vec3(0D, 0D, -3D), 0F, 80D).effectiveArmorMm(), 0.01F);
+        assertEquals(EnumArmorFacing.REAR, ForeignTargets.armorHit(tank, new Vec3(0D, 0D, 3D), 0F, 80D).facing());
+        assertEquals(EnumArmorFacing.TOP, ForeignTargets.armorHit(tank, new Vec3(0D, -1D, 0D), 0F, 80D).facing());
+        assertEquals(80F, ForeignTargets.armorHit(tank, new Vec3(1D, 0D, 0D), 0F, 80D).effectiveArmorMm(), 0.01F);
+        // Turned to face +X (yaw -90), the same round now strikes the rear.
+        assertEquals(EnumArmorFacing.REAR, ForeignTargets.armorHit(tank, new Vec3(1D, 0D, 0D), -90F, 80D).facing());
+    }
+
+    @Test
+    void obliqueHitsMeetMoreArmourUpToTheGrazingCap()
+    {
+        ForeignMappings.VehicleProfile tank = new ForeignMappings.VehicleProfile(50000F, 100F, 100F, 100F, 0F, 0F);
+        float oblique = ForeignTargets.armorHit(tank, new Vec3(0.5D, 0D, -1D), 0F, 80D).effectiveArmorMm();
+        assertEquals(100F / Math.cos(Math.atan(0.5D)), oblique, 0.05F);
+        assertEquals(100F / Math.cos(Math.toRadians(10D)), ForeignTargets.armorHit(tank, new Vec3(0.5D, 0D, -1D), 0F, 10D).effectiveArmorMm(), 0.05F);
+        assertFalse(ForeignTargets.armorHit(tank, new Vec3(0D, -1D, 0D), 0F, 80D).isArmoured());
     }
 }

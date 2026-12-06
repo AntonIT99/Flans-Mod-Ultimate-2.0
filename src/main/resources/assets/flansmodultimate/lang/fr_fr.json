@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Taille minimale en pixels des pièces d’armure",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Distance minimale du souffle (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Taille minimale en pixels des pièces",
+  "options.flansmodultimate.modCompatibilityMappings": "Correspondances de compatibilité des mods",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "Les véhicules et armes d'autres mods listés dans mod_compat.json reçoivent le blindage, la masse et la balistique d'une catégorie ; les impacts entre eux et le contenu de Flan suivent alors le modèle de dégâts de Flan.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Particules de flamme de bouche par défaut",
   "options.flansmodultimate.muzzleFlashStyle": "Style de flash de bouche",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "Choisissez le flash de bouche. Le changement est immédiat pour les armes tenues, déployées et montées. Les packs avec un seul style utilisent leur modèle disponible.",

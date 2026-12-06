@@ -293,6 +293,7 @@ public final class ModCommonConfig
 
     private static final Supplier<Boolean> FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR;
     private static final Supplier<Boolean> SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES;
+    private static final Supplier<Boolean> MOD_COMPATIBILITY_MAPPINGS;
     private static final Supplier<Double> SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION;
     private static final Supplier<Double> SUPERB_WARFARE_SHELL_PENETRATION;
     private static final Supplier<Double> FOREIGN_WEAPON_PENETRATION_PER_DAMAGE;
@@ -869,6 +870,9 @@ public final class ModCommonConfig
         builder.pop();
 
         builder.push("Mod Compatibility Settings");
+        MOD_COMPATIBILITY_MAPPINGS = builder.comment("Whether the vehicles and weapons of other mods listed in mod_compat.json are given the armour, mass and ballistics of a category,",
+            "so that hits between them and Flan's content are resolved by Flan's own damage model. Unlisted ones, and all of them when disabled, use the settings below.")
+            .define("modCompatibilityMappings", true);
         FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR = builder.comment("Whether bullets and projectiles of other mods are traced onto the part of a driveable they strike and have to defeat its armour.",
             "When disabled they damage the core directly and ignore armour, as before.").define("foreignWeaponsMeetVehicleArmor", true);
         FOREIGN_WEAPON_PENETRATION_PER_DAMAGE = builder.comment("Armour penetration in millimetres credited to another mod's bullet or projectile per point of its damage.",
@@ -954,7 +958,7 @@ public final class ModCommonConfig
             EXPLOSION_SHAKE_INTENSITY.get(), EXPLOSION_SHAKE_DURATION.get(), SUPPRESSION_DURATION.get(), SUPPRESSION_CAMERA_ROLL.get(), SUPPRESSION_VIGNETTE.get(), LANDING_FLAP_DRAG_EFFECTIVENESS.get(), LANDING_FLAP_ASSIST_DECELERATION.get(), LANDING_FLAP_GEAR_DRAG_MULTIPLIER.get(), ENABLE_AFTERBURNERS.get(), AFTERBURNER_JET_DRY_THRUST_RATIO.get(), AFTERBURNER_PISTON_DRY_POWER_RATIO.get(), AFTERBURNER_THROTTLE_DETENT.get(),
             AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get(),
             FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
-            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get());
+            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get());
     }
 
     public static CommonConfigSnapshot get()
@@ -1092,6 +1096,13 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null || config.foreignWeaponsMeetVehicleArmor();
+    }
+
+    /** Whether other mods' vehicles and weapons listed in mod_compat.json are resolved by Flan's damage model. */
+    public static boolean modCompatibilityMappings()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.modCompatibilityMappings();
     }
 
     /** Whether rated rounds hurt Superb Warfare vehicles with that mod's own damage types. */

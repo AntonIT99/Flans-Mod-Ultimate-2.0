@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "盔甲部件最小像素大小",
   "options.flansmodultimate.minimumBlastDistanceMeters": "最小冲击波距离（米）",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "部件最小像素大小",
+  "options.flansmodultimate.modCompatibilityMappings": "模组兼容映射",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "mod_compat.json中列出的其他模组载具和武器将获得某一类别的装甲、质量和弹道,使其与Flan内容之间的命中按Flan自身的伤害模型结算。",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "默认枪口火焰粒子",
   "options.flansmodultimate.muzzleFlashStyle": "枪口焰样式",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "选择枪口焰外观。立即应用于手持、部署和载具武器。仅提供一种样式的内容包使用其现有模型。",

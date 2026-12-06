@@ -828,6 +828,8 @@
   "options.flansmodultimate.minimumArmorPartPixelSize": "Dimensione minima in pixel delle parti di armatura",
   "options.flansmodultimate.minimumBlastDistanceMeters": "Distanza minima dell'onda d'urto (m)",
   "options.flansmodultimate.minimumDriveablePartPixelSize": "Dimensione minima in pixel delle parti",
+  "options.flansmodultimate.modCompatibilityMappings": "Mappature di compatibilità con le mod",
+  "options.flansmodultimate.modCompatibilityMappings.tooltip": "I veicoli e le armi di altre mod elencati in mod_compat.json ricevono corazza, massa e balistica di una categoria, così i colpi tra loro e i contenuti di Flan usano il modello di danno di Flan.",
   "options.flansmodultimate.muzzleFlashParticlesDefault": "Particelle predefinite della fiammata",
   "options.flansmodultimate.muzzleFlashStyle": "Stile della vampa",
   "options.flansmodultimate.muzzleFlashStyle.tooltip": "Scegli la vampa alla bocca. Si applica subito alle armi impugnate, schierate e montate. I pacchetti con un solo stile usano il modello disponibile.",
