@@ -9,6 +9,12 @@
         "flansmod:paintjob": 1
       },
       "model": "flansmod:item/legacymanusm4_brown"
+    },
+    {
+      "predicate": {
+        "flansmod:paintjob": 3
+      },
+      "model": "flansmod:item/legacymanusm4_japanese"
     }
   ]
 }
