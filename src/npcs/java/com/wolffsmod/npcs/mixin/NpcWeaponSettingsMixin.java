@@ -74,6 +74,9 @@ public abstract class NpcWeaponSettingsMixin implements NpcWeaponSettings
     /** Whether the name tag showed to allies only before the stats were loaded, to tell clients when that changes. */
     @Unique
     private boolean wolffsmodnpcsAllyNameTagsBefore;
+    /** Whether the mod acted for the NPC before the stats were loaded, to rebuild its AI and redraw it when that changes. */
+    @Unique
+    private boolean wolffsmodnpcsModFeaturesBefore;
 
     // Defaults
 
@@ -96,7 +99,8 @@ public abstract class NpcWeaponSettingsMixin implements NpcWeaponSettings
     private void wolffsmodnpcsRetainHealth(CompoundTag tag, CallbackInfo callback)
     {
         wolffsmodnpcsProperties.beforeStatsLoad(npc);
-        wolffsmodnpcsAllyNameTagsBefore = wolffsmodnpcsOptions.enabled(NpcWeaponOptions.Feature.ALLY_NAME_TAGS);
+        wolffsmodnpcsAllyNameTagsBefore = wolffsmodnpcsOptions.stored(NpcWeaponOptions.Feature.ALLY_NAME_TAGS);
+        wolffsmodnpcsModFeaturesBefore = wolffsmodnpcsOptions.stored(NpcWeaponOptions.Feature.MOD_FEATURES);
     }
 
     @Inject(method = "readToNBT", at = @At("TAIL"))
@@ -112,8 +116,14 @@ public abstract class NpcWeaponSettingsMixin implements NpcWeaponSettings
         wolffsmodnpcsSearchGeneration = compound.getInt(WOLFFSMODNPCS_SEARCH_GENERATION);
         wolffsmodnpcsProperties.loaded(Component.STATS);
         wolffsmodnpcsProperties.afterStatsLoad(npc);
-        if (npc != null && wolffsmodnpcsAllyNameTagsBefore != wolffsmodnpcsOptions.enabled(NpcWeaponOptions.Feature.ALLY_NAME_TAGS))
+        if (npc != null && wolffsmodnpcsAllyNameTagsBefore != wolffsmodnpcsOptions.stored(NpcWeaponOptions.Feature.ALLY_NAME_TAGS))
             npc.updateClient = true;
+        // The master switch adds or takes away every goal of the mod's, so the NPC's tasks are built again and it is sent to clients.
+        if (npc != null && wolffsmodnpcsModFeaturesBefore != wolffsmodnpcsOptions.stored(NpcWeaponOptions.Feature.MOD_FEATURES))
+        {
+            npc.updateAI = true;
+            npc.updateClient = true;
+        }
     }
 
     @Inject(method = "save", at = @At("RETURN"))

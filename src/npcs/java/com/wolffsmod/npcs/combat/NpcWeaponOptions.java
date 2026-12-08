@@ -7,7 +7,10 @@ import net.minecraft.nbt.Tag;
 
 import java.util.EnumSet;
 
-/** Per-NPC switches; absent keys in existing saves keep the useful defaults enabled. */
+/**
+ * Per-NPC switches; absent keys in existing saves keep the useful defaults enabled. {@link Feature#MOD_FEATURES} is the
+ * master switch over all of them: while it is off every other switch reads as off, though each keeps the value it was given.
+ */
 public final class NpcWeaponOptions
 {
     public static final String NBT_KEY = "WolffsModWeapons";
@@ -169,7 +172,18 @@ public final class NpcWeaponOptions
          * own, can hurt it, and it therefore stops keeping out of their reach. Another's explosion, and every other kind of
          * damage, still lands as before.
          */
-        OWN_BLAST_IMMUNE(false);
+        OWN_BLAST_IMMUNE(false),
+        /**
+         * The master switch over everything this mod adds to one NPC. No holds the NPC to what Custom NPCs alone does: every
+         * other switch here reads as off, so no Flan weapon, ammunition, armour, animation, sound, tactic or vehicle
+         * behaviour of the mod's runs for it, and none of its AI is given to it. The switches it was given keep their saved
+         * values and act again the moment it is turned back on. The model it wears is a Custom NPCs choice and stays.
+         *
+         * <p>
+         * Listed last so that the switches saved before it keep their places; it is read before any of them.
+         * </p>
+         */
+        MOD_FEATURES(true);
 
         /** Whether the switch is on for an NPC whose save does not mention it. */
         @Getter
@@ -186,7 +200,17 @@ public final class NpcWeaponOptions
         load(new CompoundTag());
     }
 
+    /** @return whether the switch acts for the NPC, which no switch but the master one does while that is off */
     public boolean enabled(Feature feature)
+    {
+        return enabled.contains(feature) && (feature == Feature.MOD_FEATURES || enabled.contains(Feature.MOD_FEATURES));
+    }
+
+    /**
+     * @return the value the switch was given, whatever the master switch says; what the editor shows and what is saved, so
+     *         that turning the mod's features back on gives the NPC the settings it had
+     */
+    public boolean stored(Feature feature)
     {
         return enabled.contains(feature);
     }
@@ -227,7 +251,7 @@ public final class NpcWeaponOptions
     {
         CompoundTag tag = new CompoundTag();
         for (Feature feature : Feature.values())
-            tag.putBoolean(feature.name(), enabled(feature));
+            tag.putBoolean(feature.name(), stored(feature));
         root.put(NBT_KEY, tag);
     }
 }

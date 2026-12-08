@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.wolffsmod.npcs.client.NpcBorrowedArms;
 import com.wolffsmod.npcs.diag.NpcProfiler;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.model.FlanModelEntity;
@@ -21,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Carries render context through borrowed buffers, copies visual policies and model pitch, bank and ground lift to Flan models, immediately
- * hides killed bodies when requested, leaves the body of an invisible NPC undrawn and keeps an operator standing at a deployed gun at a
- * player's height.
+ * hides killed bodies when requested, leaves the body of an invisible NPC undrawn, keeps an operator standing at a deployed gun at a
+ * player's height and puts a borrowed model back the way its own renderer left it.
  */
 @Mixin(value = RenderCustomNpc.class, remap = false)
 @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
@@ -83,6 +84,8 @@ public abstract class NpcRenderContextMixin
     @Inject(method = "render(Lnoppes/npcs/entity/EntityCustomNpc;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("RETURN"))
     private void wolffsmodnpcsRenderFinished(EntityCustomNpc npc, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo callback)
     {
+        // A borrowed model is shared with every mob of its kind: it leaves this NPC's aiming pose behind it.
+        NpcBorrowedArms.restore();
         if (wolffsmodnpcsRenderStarted != 0L)
             NpcProfiler.npcRender(System.nanoTime() - wolffsmodnpcsRenderStarted);
         wolffsmodnpcsRenderStarted = 0L;

@@ -125,7 +125,7 @@ public enum NpcPresetSetting
 
     NpcPresetSetting(Feature feature)
     {
-        this(npc -> yes(settings(npc).wolffsmodnpcsWeaponOptions().enabled(feature)), (npc, value) -> settings(npc).wolffsmodnpcsWeaponOptions().set(feature, value != 0), Values.NO_YES);
+        this(npc -> yes(settings(npc).wolffsmodnpcsWeaponOptions().stored(feature)), (npc, value) -> settings(npc).wolffsmodnpcsWeaponOptions().set(feature, value != 0), Values.NO_YES);
     }
 
     /** Packs the own value and inheritance mode together so Undo restores both. */

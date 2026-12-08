@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
 import com.flansmodultimate.api.client.equipment.FlansEquipmentRender;
+import com.wolffsmod.npcs.client.NpcBorrowedArms;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import noppes.npcs.entity.EntityCustomNpc;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +13,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.world.entity.Entity;
 
-/** Gives borrowed humanoid models the live NPC's handedness, swing, crew sitting and equipment poses, including legacy skin models. */
+/** Gives borrowed models the live NPC's handedness, swing, crew sitting and equipment poses, humanoid, legacy skin and another mob's alike. */
 @Mixin(targets = "noppes.npcs.client.renderer.RenderCustomNpc$2", remap = false)
 public abstract class NpcBorrowedModelMixin
 {
@@ -36,6 +37,12 @@ public abstract class NpcBorrowedModelMixin
             }
         }
         else
+        {
+            // Another mob's own animation reads that mob, never the NPC: a villager checks for an unhappy trade, a zombie
+            // for raised arms. The head rotations it is handed are the NPC's, so the equipment poses follow it afterwards.
             model.setupAnim(borrowed, swing, amount, age, yaw, pitch);
+            if (owner instanceof EntityCustomNpc npc && NpcCrew.vehicleOf(npc).isEmpty())
+                NpcBorrowedArms.pose(model, npc);
+        }
     }
 }

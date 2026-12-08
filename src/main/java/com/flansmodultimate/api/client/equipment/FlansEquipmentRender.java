@@ -5,16 +5,23 @@
  */
 package com.flansmodultimate.api.client.equipment;
 
+import com.flansmodultimate.client.model.BorrowedModelLimbs;
 import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.client.model.HeldItemTransforms;
+import com.flansmodultimate.client.model.ModelHeldItems;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.ApiStatus;
 
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.Optional;
 
 /** Client render support for humanoid models with a custom animation pipeline. */
 @ApiStatus.Experimental
@@ -27,6 +34,27 @@ public final class FlansEquipmentRender
     public static void applyWeaponPose(HumanoidModel<?> model, LivingEntity holder)
     {
         EquipmentAnimationSupport.weapons(model, holder);
+    }
+
+    /**
+     * The limbs of a two-legged model that is no {@link HumanoidModel}, such as a villager's, seen as a humanoid's, so that
+     * {@link #applyWeaponPose} aims the weapons an entity wearing that model holds. Render thread only.
+     *
+     * @return the limbs, or empty for a model this view cannot be built from, such as a four-legged mob's
+     */
+    public static Optional<ModelLimbs> limbsOf(EntityModel<?> model)
+    {
+        return BorrowedModelLimbs.of(model);
+    }
+
+    /**
+     * Draws what the entity holds in that hand at the model's own hand, with the saved per-hand item transform, as the
+     * vanilla held-item layer does. Render thread only. For a model whose renderer draws held items elsewhere, such as a
+     * villager's, which keeps them in front of its chest: replace that layer rather than drawing the item twice.
+     */
+    public static void renderHeldItem(ModelLimbs limbs, PoseStack pose, MultiBufferSource buffers, int light, LivingEntity holder, HumanoidArm arm)
+    {
+        ModelHeldItems.render(limbs, pose, buffers, light, holder, arm);
     }
 
     /**

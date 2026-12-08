@@ -45,6 +45,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -575,6 +576,13 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     {
         EntityNPCInterface npc = (EntityNPCInterface) (Object) this;
         NpcSprinting.removeLegacyGoal(goalSelector);
+        // An NPC held to what Custom NPCs alone does is given none of the mod's goals, and loses those it has; each is kept
+        // so that turning the mod's features back on, which builds its tasks again, returns it with its memory intact.
+        if (!NpcEquipment.modFeatures(npc))
+        {
+            wolffsmodnpcsRemoveOwnGoals();
+            return;
+        }
         // Every goal of the mod's own outlives a rebuild of Custom NPCs' tasks: each is re-registered, never replaced, so
         // that a rebuild in the middle of a battle discards neither an ongoing reload, a throwable's cooldown nor a
         // tactic's memory, and costs no garbage. Only the approach goal depends on what the rebuild found.
@@ -637,6 +645,35 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             wolffsmodnpcsApproachGoal = new NpcCombatApproachGoal(npc);
             goalSelector.addGoal(priority, wolffsmodnpcsApproachGoal);
         });
+    }
+
+    /**
+     * Takes every goal of the mod's own off the NPC, keeping the goals themselves for the moment its features return. Listed
+     * one by one rather than as an array, which a mixin cannot merge.
+     */
+    @Unique
+    private void wolffsmodnpcsRemoveOwnGoals()
+    {
+        List<Goal> own = new ArrayList<>();
+        own.add(wolffsmodnpcsBoardingGoal);
+        own.add(wolffsmodnpcsEmplacementGoal);
+        own.add(wolffsmodnpcsGrenadeDeviceGoal);
+        own.add(wolffsmodnpcsSafetyGoal);
+        own.add(wolffsmodnpcsItemGoal);
+        own.add(wolffsmodnpcsMeleeRoleGoal);
+        own.add(wolffsmodnpcsThrowGoal);
+        own.add(wolffsmodnpcsTacticGoal);
+        own.add(wolffsmodnpcsAssaultGoal);
+        own.add(wolffsmodnpcsSignalGoal);
+        own.add(wolffsmodnpcsObjectiveGoal);
+        own.add(wolffsmodnpcsBuildingClearGoal);
+        own.add(wolffsmodnpcsApproachGoal);
+        for (Goal goal : own)
+        {
+            if (goal != null)
+                goalSelector.removeGoal(goal);
+        }
+        wolffsmodnpcsApproachGoal = null;
     }
 
     @Unique
@@ -722,6 +759,15 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         wolffsmodnpcsKeepBoxSized();
         if (level().isClientSide)
             return;
+        // Both put back what the mod lent the NPC, so they run before its master switch is read: turning it off takes the
+        // armor attributes and the knockback resistance away again.
+        wolffsmodnpcsUpdateArmorAttributes();
+        NpcProtection.updateKnockback(npc);
+        if (!NpcEquipment.modFeatures(npc))
+        {
+            NpcThrowPresentation.clear(npc);
+            return;
+        }
         NpcSkill.watch(npc);
         NpcDuties.tick(npc);
         NpcTacticalPosture.update(npc);
@@ -730,8 +776,6 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         if (npc.isKilled() || !npc.isAlive() || !NpcEquipment.enabled(npc, Feature.WEAPON_ANIMATIONS))
             NpcThrowPresentation.clear(npc);
         wolffsmodnpcsEngineAudio.tick(npc);
-        wolffsmodnpcsUpdateArmorAttributes();
-        NpcProtection.updateKnockback(npc);
         if (wolffsmodnpcsShieldCooldown > 0)
             wolffsmodnpcsShieldCooldown--;
         if (!flansWeaponEffects() || npc.getTarget() == null || !npc.getTarget().isAlive() || wolffsmodnpcsShieldCooldown > 0)

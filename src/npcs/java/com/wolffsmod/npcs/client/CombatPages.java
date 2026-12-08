@@ -189,7 +189,7 @@ final class CombatPages
     String hint()
     {
         // With the slot's switch off, nothing on the page is inherited: that matters more than how to use the page.
-        if (page.equipment() && !((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions().enabled(equipmentGroup.feature()))
+        if (page.equipment() && !((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions().stored(equipmentGroup.feature()))
             return PREFIX + "equipment_off." + equipmentGroup.feature().name().toLowerCase(Locale.ROOT);
         return PREFIX + (page == Page.PARTS ? "parts_hint" : "import_hint");
     }

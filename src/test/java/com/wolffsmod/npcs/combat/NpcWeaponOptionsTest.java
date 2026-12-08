@@ -171,4 +171,40 @@ class NpcWeaponOptionsTest
         options.load(new CompoundTag());
         assertTrue(options.enabled(Feature.PROJECTILES));
     }
+
+    @Test
+    void theMasterSwitchHoldsEverySwitchOffWithoutLosingWhatItWasGiven()
+    {
+        NpcWeaponOptions options = new NpcWeaponOptions();
+        options.set(Feature.CONSUME_AMMO, true);
+        options.set(Feature.MOD_FEATURES, false);
+        for (Feature feature : Feature.values())
+            assertFalse(options.enabled(feature), feature.name());
+        assertTrue(options.stored(Feature.CONSUME_AMMO));
+        assertTrue(options.stored(Feature.PROJECTILES));
+        assertFalse(options.stored(Feature.SECONDARY_BANK));
+        options.set(Feature.MOD_FEATURES, true);
+        assertTrue(options.enabled(Feature.CONSUME_AMMO));
+        assertTrue(options.enabled(Feature.PROJECTILES));
+        assertFalse(options.enabled(Feature.SECONDARY_BANK));
+    }
+
+    @Test
+    void anNpcHeldToCustomNpcsIsSavedWithTheSwitchesItWasGiven()
+    {
+        NpcWeaponOptions options = new NpcWeaponOptions();
+        options.set(Feature.CONSUME_AMMO, true);
+        options.set(Feature.PROJECTILES, false);
+        options.set(Feature.MOD_FEATURES, false);
+        CompoundTag tag = new CompoundTag();
+        options.save(tag);
+        NpcWeaponOptions restored = new NpcWeaponOptions();
+        restored.load(tag);
+        assertFalse(restored.enabled(Feature.MOD_FEATURES));
+        assertTrue(restored.stored(Feature.CONSUME_AMMO));
+        assertFalse(restored.stored(Feature.PROJECTILES));
+        restored.set(Feature.MOD_FEATURES, true);
+        assertTrue(restored.enabled(Feature.CONSUME_AMMO));
+        assertFalse(restored.enabled(Feature.PROJECTILES));
+    }
 }

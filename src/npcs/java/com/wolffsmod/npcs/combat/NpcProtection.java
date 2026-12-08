@@ -29,11 +29,11 @@ public final class NpcProtection
     /**
      * Whether the hit is ignored outright: the NPC is invulnerable, it is its own blast and it ignores those, or the hit is
      * weaker than the minimum for its kind. Damage that bypasses invulnerability, such as {@code /kill} and the void, always
-     * applies.
+     * applies, and so does every hit on an NPC whose master switch holds it to what Custom NPCs alone does.
      */
     public static boolean ignores(EntityNPCInterface npc, DamageSource source, float amount)
     {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !NpcEquipment.modFeatures(npc))
             return false;
         if (NpcEquipment.enabled(npc, Feature.INVULNERABLE) || ownBlast(npc, source))
             return true;
@@ -93,7 +93,7 @@ public final class NpcProtection
 
     public static boolean knockbackImmune(EntityNPCInterface npc)
     {
-        return knockbackImmune(settings(npc).getKnockback());
+        return NpcEquipment.modFeatures(npc) && knockbackImmune(settings(npc).getKnockback());
     }
 
     static boolean knockbackImmune(Knockback mode)
