@@ -218,7 +218,9 @@
         },
         "items": [
             "byzantinecataphract",
-            "loricasegmentata"
+            "loricasegmentata",
+            "redemption_byzantinecataphract",
+            "redemption_loricasegmentata"
         ]
     },
 
@@ -390,7 +392,10 @@
             "immortalhelm",
             "toseikabutoyasuke",
             "sipahihelmopen",
-            "sipahihelm"
+            "sipahihelm",
+            "redemption_byzantinecataphracthelmet",
+            "redemption_gallichelm",
+            "redemption_greekkettle"
         ]
     },
 
@@ -540,7 +545,8 @@
             "romanlegionaryloricasegmentata",
             "romanpraetorianloricasegmentata",
             "romansigniferarmor",
-            "krug"
+            "krug",
+            "redemption_byzantinelightarmor"
         ]
     },
 
@@ -819,7 +825,9 @@
         "items": [
             "byzantinecataphract",
             "byzantinecataphracthelmet",
-            "byzantinearmor"
+            "byzantinearmor",
+            "redemption_byzantinecataphract",
+            "redemption_byzantinecataphracthelmet"
         ]
     },
 
@@ -1518,7 +1526,15 @@
             "blackhelmet",
             "bananahat",
             "booniehat_blue",
-            "booniehat_red"
+            "booniehat_red",
+            "redemption_britadmiralcapdark",
+            "redemption_civiccrown",
+            "redemption_deutschadmiralcapdark",
+            "redemption_fancytophat",
+            "redemption_ijnadmiralcapdark",
+            "redemption_suomim36fieldcap",
+            "redemption_usnadmiralcap",
+            "redemption_usndixiecap"
         ]
     },
 
@@ -2320,7 +2336,9 @@
             "katusha",
             "heisters",
             "44_czuniform",
-            "44_frenchuniform"
+            "44_frenchuniform",
+            "redemption_imperialrobe",
+            "redemption_suomim36uniform"
         ]
     },
 
@@ -2489,7 +2507,10 @@
             "sokol",
             "jiro",
             "haribote",
-            "sox"
+            "sox",
+            "redemption_fancymonocle",
+            "redemption_macarthur",
+            "redemption_rockwell"
         ]
     },
 
@@ -2589,7 +2610,9 @@
             "jerryww115",
             "italyww1",
             "redww1",
-            "serbww1late"
+            "serbww1late",
+            "redemption_fancytrenchcoatblack",
+            "redemption_fancytrenchcoatwhite"
         ]
     },
 
@@ -4448,7 +4471,8 @@
             "RetirementDate": "3C"
         },
         "items": [
-            "gallichelm"
+            "gallichelm",
+            "redemption_gallichelm"
         ]
     },
 
@@ -4486,6 +4510,7 @@
         "items": [
             "loricasegmentata",
             "loricasegmentatapraetorian",
+            "redemption_loricasegmentata",
             "romanlegionaryloricasegmentata",
             "romanpraetorianloricasegmentata"
         ]

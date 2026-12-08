@@ -178,7 +178,10 @@
             "xm214microgun_ammo",
             "lmg_gr9_ammo",
             "l85ammo",
-            "lswammo"
+            "lswammo",
+            "redemption_famasammo",
+            "redemption_galilammo",
+            "redemption_m249ammo"
         ]
     },
 
@@ -249,7 +252,8 @@
             "44_type3899ammo",
             "type_96_mag",
             "fedorovammo",
-            "6.5mmtype38cartridge"
+            "6.5mmtype38cartridge",
+            "redemption_type38ammo"
         ]
     },
 
@@ -366,7 +370,9 @@
             "44_pps43ammo",
             "zastavam57ammo",
             "pps43ammo",
-            "smg_ppsh-41_ammo"
+            "smg_ppsh-41_ammo",
+            "redemption_ppshammo",
+            "redemption_tt33ammo"
         ]
     },
 
@@ -379,7 +385,8 @@
         "items": [
             "m1carbineammo",
             "44_m1carbineammo",
-            "m2carbineammo"
+            "m2carbineammo",
+            "redemption_m1carbineammo"
         ]
     },
 
@@ -428,7 +435,9 @@
             "cow_7.62mmammo",
             "cow_7.62mmextendedammo",
             "7.62mmdrum",
-            "7.62x39mm_ammo"
+            "7.62x39mm_ammo",
+            "redemption_rpdammo",
+            "redemption_rpkammo"
         ]
     },
 
@@ -516,7 +525,8 @@
             "sr_fr-f2_ammo",
             "sr_awp_ammo",
             "lmg_mg3_ammo",
-            "gfs_7mm"
+            "gfs_7mm",
+            "redemption_ammonato762mmm134"
         ]
     },
 
@@ -562,7 +572,10 @@
             "sv98ammo",
             "7.62mmmosinnagantcartridge",
             "lmg_ukm2013_ammo",
-            "carbondp28ammo"
+            "carbondp28ammo",
+            "redemption_dp28ammo",
+            "redemption_dragunovammo",
+            "redemption_nagantammo"
         ]
     },
 
@@ -609,7 +622,11 @@
             "anm2thirtycalammo",
             "springfieldammo6",
             "m1917enfieldammo",
-            "browningm1919a4_ammo"
+            "browningm1919a4_ammo",
+            "redemption_barammo",
+            "redemption_browningammo",
+            "redemption_m1garandammo",
+            "redemption_springfieldammo"
         ]
     },
 
@@ -635,7 +652,8 @@
             "c96ammo",
             "44_c96ammo",
             "mauserc96ammo",
-            "hg_c96_ammo"
+            "hg_c96_ammo",
+            "redemption_c96ammo"
         ]
     },
 
@@ -661,7 +679,8 @@
         },
         "items": [
             "frommerstopammo",
-            "frommerstopautoammo"
+            "frommerstopautoammo",
+            "redemption_frommerstopammo"
         ]
     },
 
@@ -745,7 +764,10 @@
             "browning303ammo",
             "sevencal",
             "pg_7.7mm_browning_ammo",
-            "sevencalheavy"
+            "sevencalheavy",
+            "redemption_brenammo30",
+            "redemption_leeenfieldammo",
+            "redemption_lewisgunammo"
         ]
     },
 
@@ -773,7 +795,8 @@
             "type89ammo",
             "type92ammo",
             "type99ammot",
-            "type_99_mag"
+            "type_99_mag",
+            "redemption_type99ammo"
         ]
     },
 
@@ -787,7 +810,8 @@
             "mp44ammo",
             "44_stg44ammo",
             "stg44ammo",
-            "mp44ammonerfed"
+            "mp44ammonerfed",
+            "redemption_mp44ammo"
         ]
     },
 
@@ -832,7 +856,11 @@
             "mg1325",
             "mg1375",
             "carbonmg42ammo",
-            "44_zbvz37ammo"
+            "44_zbvz37ammo",
+            "redemption_fg42ammo",
+            "redemption_g43ammo",
+            "redemption_kar98kammo",
+            "redemption_mg42ammo50"
         ]
     },
 
@@ -859,7 +887,8 @@
             "g98ammo",
             "kar98ammo",
             "mg15ammo",
-            "madsenammo"
+            "madsenammo",
+            "redemption_madsenammo"
         ]
     },
 
@@ -948,7 +977,8 @@
             "berthierpunjabi",
             "berthierpunjabit",
             "44_berthierammo",
-            "44_chauchatammo"
+            "44_chauchatammo",
+            "redemption_berthierammo"
         ]
     },
 
@@ -1046,7 +1076,9 @@
             "makarovpmammo",
             "makarovammoextended",
             "smg_pm-63rak_ammo",
-            "smg_pp-90_ammo"
+            "smg_pp-90_ammo",
+            "redemption_bizonammo",
+            "redemption_makarovammo"
         ]
     },
 
@@ -1107,7 +1139,12 @@
             "hg_tec-dc9_ammo",
             "smg_mp5a2_ammo",
             "smg_mp40e_ammo",
-            "p99ammo"
+            "p99ammo",
+            "redemption_m9ammo",
+            "redemption_mp40ammo",
+            "redemption_mp5ammo",
+            "redemption_stenammo",
+            "redemption_uziammo"
         ]
     },
 
@@ -1321,7 +1358,10 @@
             "thompsonammo50",
             "m1917revolverammo",
             "umpammo",
-            "hg_sf1911_ammo"
+            "hg_sf1911_ammo",
+            "redemption_coltammo",
+            "redemption_m3a1ammo",
+            "redemption_thompsonammo"
         ]
     },
 
@@ -1356,7 +1396,8 @@
         "items": [
             "webleyammo",
             "44_webleyammo",
-            "hg_webleymk6_ammo"
+            "hg_webleymk6_ammo",
+            "redemption_webleyammo"
         ]
     },
 
@@ -1378,7 +1419,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "deserteagleammo"
+            "deserteagleammo",
+            "redemption_deserteagleammo"
         ]
     },
 
@@ -2795,7 +2837,9 @@
             "28mmammo",
             "28mmammoquad",
             "28mmammohet",
-            "28mmammohetquad"
+            "28mmammohetquad",
+            "redemption_28mmammohet",
+            "redemption_28mmammohetquad"
         ]
     },
 
@@ -3771,7 +3815,8 @@
         },
         "items": [
             "ammonato40mm",
-            "40x53mmhebelt"
+            "40x53mmhebelt",
+            "redemption_40x53mmhebelt"
         ]
     },
 
@@ -3822,7 +3867,8 @@
             "boforsammoac130",
             "gfs_ifv40mmhe",
             "aagun_40mm_bofors_ammo_aa_",
-            "40mmaaammo"
+            "40mmaaammo",
+            "redemption_boforsammo"
         ]
     },
 
@@ -4147,7 +4193,8 @@
             "PenetrationAt100m": 15
         },
         "items": [
-            "bofors57ammoaa"
+            "bofors57ammoaa",
+            "redemption_bofors57ammoaa"
         ]
     },
 
@@ -4160,7 +4207,8 @@
             "PenetrationAt100m": 15
         },
         "items": [
-            "bofors57ammo"
+            "bofors57ammo",
+            "redemption_bofors57ammo"
         ]
     },
 
@@ -4173,7 +4221,8 @@
             "PenetrationAt100m": 80
         },
         "items": [
-            "bofors57ammoap"
+            "bofors57ammoap",
+            "redemption_bofors57ammoap"
         ]
     },
 
@@ -4459,7 +4508,8 @@
         "items": [
             "44_bazookaammo",
             "bazookaammo",
-            "bazookaammom9a1"
+            "bazookaammom9a1",
+            "redemption_bazookaammo"
         ]
     },
 
@@ -4472,7 +4522,8 @@
             "ExplosiveMassTNTg": 337
         },
         "items": [
-            "m72lawammo"
+            "m72lawammo",
+            "redemption_m72lawammo"
         ]
     },
 
@@ -5625,7 +5676,8 @@
             "PenetrationAt100m": 85
         },
         "items": [
-            "3in50shellap"
+            "3in50shellap",
+            "redemption_3in50shellap"
         ]
     },
 
@@ -5638,7 +5690,8 @@
             "PenetrationAt100m": 10
         },
         "items": [
-            "3in50shellaa"
+            "3in50shellaa",
+            "redemption_3in50shellaa"
         ]
     },
 
@@ -5651,7 +5704,8 @@
             "PenetrationAt100m": 12
         },
         "items": [
-            "3in62shellhemom"
+            "3in62shellhemom",
+            "redemption_3in62shellhemom"
         ]
     },
 
@@ -5664,7 +5718,8 @@
             "PenetrationAt100m": 60
         },
         "items": [
-            "3in62shellsapomer"
+            "3in62shellsapomer",
+            "redemption_3in62shellsapomer"
         ]
     },
 
@@ -5876,7 +5931,8 @@
             "HEAT": "true"
         },
         "items": [
-            "at4ammo"
+            "at4ammo",
+            "redemption_at4ammo"
         ]
     },
 
@@ -6068,7 +6124,8 @@
         },
         "items": [
             "rpgammo",
-            "cow_rpgammo"
+            "cow_rpgammo",
+            "redemption_rpgammo"
         ]
     },
 
@@ -6190,6 +6247,7 @@
         "items": [
             "44_panzerschreckammo",
             "panzerschreckammo",
+            "redemption_panzerschreckammo",
             "rl_panzerschrecke8_ammo"
         ]
     },
@@ -6269,7 +6327,8 @@
         },
         "items": [
             "44_piatammo",
-            "piatammo"
+            "piatammo",
+            "redemption_piatammo"
         ]
     },
 
@@ -6752,7 +6811,9 @@
         },
         "items": [
             "4inshellap",
-            "4inchshellap"
+            "4inchshellap",
+            "redemption_4inchshellap",
+            "redemption_4inshellap"
         ]
     },
 
@@ -6778,7 +6839,8 @@
             "PenetrationAt100m": 100
         },
         "items": [
-            "4in50shellap"
+            "4in50shellap",
+            "redemption_4in50shellap"
         ]
     },
 
@@ -7008,7 +7070,8 @@
             "PenetrationAt100m": 90
         },
         "items": [
-            "105mmskc33shellap"
+            "105mmskc33shellap",
+            "redemption_105mmskc33shellap"
         ]
     },
 
@@ -7086,7 +7149,8 @@
             "HEAT": "true"
         },
         "items": [
-            "panzerfaust3ammo"
+            "panzerfaust3ammo",
+            "redemption_panzerfaust3ammo"
         ]
     },
 
@@ -7838,6 +7902,7 @@
             "PenetrationAt100m": 10
         },
         "items": [
+            "redemption_type3sanshikidan12cm",
             "type3sanshikidan12cm"
         ]
     },
@@ -8375,7 +8440,8 @@
             "PenetrationAt100m": 12
         },
         "items": [
-            "5in25shellaa"
+            "5in25shellaa",
+            "redemption_5in25shellaa"
         ]
     },
 
@@ -8401,7 +8467,8 @@
             "PenetrationAt100m": 12
         },
         "items": [
-            "5in38shellaa"
+            "5in38shellaa",
+            "redemption_5in38shellaa"
         ]
     },
 
@@ -8427,7 +8494,8 @@
             "PenetrationAt100m": 70
         },
         "items": [
-            "5in38shellap"
+            "5in38shellap",
+            "redemption_5in38shellap"
         ]
     },
 
@@ -8440,7 +8508,8 @@
             "PenetrationAt100m": 90
         },
         "items": [
-            "5in51shellap"
+            "5in51shellap",
+            "redemption_5in51shellap"
         ]
     },
 
@@ -8640,7 +8709,8 @@
             "PenetrationAt100m": 20
         },
         "items": [
-            "5.25inchshellaa"
+            "5.25inchshellaa",
+            "redemption_5.25inchshellaa"
         ]
     },
 
@@ -8653,7 +8723,8 @@
             "PenetrationAt100m": 110
         },
         "items": [
-            "5.25inchshellsap"
+            "5.25inchshellsap",
+            "redemption_5.25inchshellsap"
         ]
     },
 
@@ -8751,7 +8822,8 @@
         },
         "items": [
             "44_panzerfaustammo",
-            "panzerfaustammo"
+            "panzerfaustammo",
+            "redemption_44_panzerfaustammo"
         ]
     },
 
@@ -8807,7 +8879,8 @@
             "PenetrationAt100m": 20
         },
         "items": [
-            "15cmskc25aashell"
+            "15cmskc25aashell",
+            "redemption_15cmskc25aashell"
         ]
     },
 
@@ -8846,7 +8919,8 @@
             "PenetrationAt100m": 180
         },
         "items": [
-            "15cmskc28apshell"
+            "15cmskc28apshell",
+            "redemption_15cmskc28apshell"
         ]
     },
 
@@ -8963,7 +9037,8 @@
             "PenetrationAt100m": 180
         },
         "items": [
-            "bofors152mmshellap"
+            "bofors152mmshellap",
+            "redemption_bofors152mmshellap"
         ]
     },
 
@@ -8989,7 +9064,8 @@
             "PenetrationAt100m": 30
         },
         "items": [
-            "bofors152mmgun"
+            "bofors152mmgun",
+            "redemption_bofors152mmgun"
         ]
     },
 
@@ -9002,7 +9078,8 @@
             "PenetrationAt100m": 130
         },
         "items": [
-            "6inchshellap"
+            "6inchshellap",
+            "redemption_6inchshellap"
         ]
     },
 
@@ -9228,7 +9305,8 @@
         },
         "items": [
             "6in47apshell",
-            "6in47apshellsalvo"
+            "6in47apshellsalvo",
+            "redemption_6in47apshell"
         ]
     },
 
@@ -9241,7 +9319,8 @@
             "PenetrationAt100m": 150
         },
         "items": [
-            "6in53apshell"
+            "6in53apshell",
+            "redemption_6in53apshell"
         ]
     },
 
@@ -9615,6 +9694,7 @@
             "PenetrationAt100m": 15
         },
         "items": [
+            "redemption_type3sanshikidan20cm",
             "type3sanshikidan20cm"
         ]
     },
@@ -9655,7 +9735,8 @@
         },
         "items": [
             "8inw33shell",
-            "8inw33shellsalvo"
+            "8inw33shellsalvo",
+            "redemption_8inw33shell"
         ]
     },
 
@@ -9668,7 +9749,8 @@
             "PenetrationAt100m": 270
         },
         "items": [
-            "8in45apshell"
+            "8in45apshell",
+            "redemption_8in45apshell"
         ]
     },
 
@@ -9695,7 +9777,8 @@
         "items": [
             "8in55apshell",
             "8in55apshellsalvo",
-            "8indebugshell"
+            "8indebugshell",
+            "redemption_8in55apshell"
         ]
     },
 
@@ -9709,7 +9792,8 @@
         },
         "items": [
             "8in55superapshell",
-            "8in55superapshellsalvo"
+            "8in55superapshellsalvo",
+            "redemption_8in55superapshell"
         ]
     },
 
@@ -9886,7 +9970,8 @@
         },
         "items": [
             "28cmskc34apshell",
-            "28cmskc34apshellsalvo"
+            "28cmskc34apshellsalvo",
+            "redemption_28cmskc34apshell"
         ]
     },
 
@@ -10015,7 +10100,8 @@
         },
         "items": [
             "12inmkvapshell",
-            "12inmkvapshellsalvo"
+            "12inmkvapshellsalvo",
+            "redemption_12inmkvapshell"
         ]
     },
 
@@ -10257,7 +10343,8 @@
         },
         "items": [
             "14inapmk16shell",
-            "14inapmk16shellsalvo"
+            "14inapmk16shellsalvo",
+            "redemption_14inapmk16shell"
         ]
     },
 
@@ -10299,7 +10386,8 @@
         },
         "items": [
             "14inapmk8shell",
-            "14inapmk8shellsalvo"
+            "14inapmk8shellsalvo",
+            "redemption_14inapmk8shell"
         ]
     },
 
@@ -10577,7 +10665,8 @@
             "PenetrationAt100m": 570
         },
         "items": [
-            "16inapmk3"
+            "16inapmk3",
+            "redemption_16inapmk3"
         ]
     },
 
@@ -10591,7 +10680,8 @@
         },
         "items": [
             "16inapmk5",
-            "16inapmk5salvo"
+            "16inapmk5salvo",
+            "redemption_16inapmk5"
         ]
     },
 
@@ -10619,7 +10709,8 @@
         "items": [
             "16inapmk8",
             "16inapmk8salvo",
-            "16inapmk8mod6"
+            "16inapmk8mod6",
+            "redemption_16inapmk8"
         ]
     },
 
@@ -10872,7 +10963,8 @@
         "items": [
             "51cmapshell",
             "51cmapshellsalvo",
-            "51cmdebugshell"
+            "51cmdebugshell",
+            "redemption_51cmapshell"
         ]
     },
 
@@ -10885,6 +10977,7 @@
             "PenetrationAt100m": 25
         },
         "items": [
+            "redemption_type3sanshikidan51cm",
             "type3sanshikidan51cm"
         ]
     },
@@ -10980,7 +11073,8 @@
             "FragType": "THICK_CASE"
         },
         "items": [
-            "21intorpedomk8"
+            "21intorpedomk8",
+            "redemption_21intorpedomk8"
         ]
     },
 
@@ -11017,7 +11111,8 @@
         },
         "items": [
             "21intorpedomk14",
-            "mark14torp"
+            "mark14torp",
+            "redemption_21intorpedomk14"
         ]
     },
 
@@ -11055,7 +11150,8 @@
         },
         "items": [
             "21intorpedomk16",
-            "mark16torp"
+            "mark16torp",
+            "redemption_21intorpedomk16"
         ]
     },
 
@@ -13065,7 +13161,8 @@
             "FallSpeed": 1
         },
         "items": [
-            "catapultrock"
+            "catapultrock",
+            "redemption_catapultrock"
         ]
     },
 
@@ -13559,7 +13656,8 @@
             "Explosion": 0
         },
         "items": [
-            "44_morphine"
+            "44_morphine",
+            "redemption_44_morphine"
         ]
     },
 
@@ -13574,7 +13672,8 @@
             "improvedstingerammo",
             "debugstingerammo",
             "stingerjammo",
-            "gfs_aim92"
+            "gfs_aim92",
+            "redemption_stingerammo"
         ]
     },
 
@@ -13798,7 +13897,8 @@
         },
         "items": [
             "moab",
-            "gfs_moab"
+            "gfs_moab",
+            "redemption_moab"
         ]
     },
 
@@ -14207,7 +14307,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "ironarrow"
+            "ironarrow",
+            "redemption_ironarrow"
         ]
     },
 
@@ -15520,7 +15621,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "pilumammo"
+            "pilumammo",
+            "redemption_pilumammo"
         ]
     },
 
@@ -15951,6 +16053,7 @@
             "ExplosiveMassTNTKg": 1000000
         },
         "items": [
+            "redemption_rim2terrierw45",
             "rim2terrierw45"
         ]
     },
@@ -15962,6 +16065,7 @@
             "ExplosiveMassTNTKg": 110
         },
         "items": [
+            "redemption_rim2terrier",
             "rim2terrier"
         ]
     },
@@ -16006,6 +16110,7 @@
             "ExplosiveMassTNTKg": 68
         },
         "items": [
+            "redemption_rim66sm1",
             "rim66sm1"
         ]
     },
@@ -16063,6 +16168,7 @@
             "ExplosiveMassTNTKg": 70
         },
         "items": [
+            "redemption_rim174sm6",
             "rim174sm6"
         ]
     },
@@ -16809,6 +16915,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "redemption_type3sanshiki",
             "type3sanshiki"
         ]
     },

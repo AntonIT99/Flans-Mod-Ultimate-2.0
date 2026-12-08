@@ -26,7 +26,8 @@
             "UseAmmoGroup": "1.1-inch/75 AA"
         },
         "items": [
-            "28mmgun"
+            "28mmgun",
+            "redemption_28mmgun"
         ]
     },
 
@@ -116,7 +117,8 @@
             "Dispersion": 0.25
         },
         "items": [
-            "2pdrpomfpomf"
+            "2pdrpomfpomf",
+            "redemption_2pdrpomfpomf"
         ]
     },
 
@@ -217,7 +219,8 @@
             "Dispersion": 0.15
         },
         "items": [
-            "3in62mk75gun"
+            "3in62mk75gun",
+            "redemption_3in62mk75gun"
         ]
     },
 
@@ -535,7 +538,8 @@
             "Dispersion": 0.15
         },
         "items": [
-            "5in25gun"
+            "5in25gun",
+            "redemption_5in25gun"
         ]
     },
 
@@ -564,7 +568,8 @@
             "Dispersion": 0.12
         },
         "items": [
-            "5in38mk30gun"
+            "5in38mk30gun",
+            "redemption_5in38mk30gun"
         ]
     },
 
@@ -593,7 +598,8 @@
             "Dispersion": 0.12
         },
         "items": [
-            "5in51gun"
+            "5in51gun",
+            "redemption_5in51gun"
         ]
     },
 
@@ -749,7 +755,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "6in47mk16gun"
+            "6in47mk16gun",
+            "redemption_6in47mk16gun"
         ]
     },
 
@@ -779,7 +786,8 @@
         },
         "items": [
             "6in53mk12gun",
-            "6in53mk12singlegun"
+            "6in53mk12singlegun",
+            "redemption_6in53mk12gun"
         ]
     },
 
@@ -1344,7 +1352,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "8in45mk6gun"
+            "8in45mk6gun",
+            "redemption_8in45mk6gun"
         ]
     },
 
@@ -1372,7 +1381,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "8in55mk9gun"
+            "8in55mk9gun",
+            "redemption_8in55mk9gun"
         ]
     },
 
@@ -1401,7 +1411,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "8in55mk12gun"
+            "8in55mk12gun",
+            "redemption_8in55mk12gun"
         ]
     },
 
@@ -1430,7 +1441,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "8in55mk15gun"
+            "8in55mk15gun",
+            "redemption_8in55mk15gun"
         ]
     },
 
@@ -1459,7 +1471,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "8in55mk16gun"
+            "8in55mk16gun",
+            "redemption_8in55mk16gun"
         ]
     },
 
@@ -1786,7 +1799,8 @@
             "Dispersion": 0.07
         },
         "items": [
-            "12in45mk5gun"
+            "12in45mk5gun",
+            "redemption_12in45mk5gun"
         ]
     },
 
@@ -2196,7 +2210,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "14in45mk10gun"
+            "14in45mk10gun",
+            "redemption_14in45mk10gun"
         ]
     },
 
@@ -2225,7 +2240,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "14in50mk11gun"
+            "14in50mk11gun",
+            "redemption_14in50mk11gun"
         ]
     },
 
@@ -2284,7 +2300,8 @@
         },
         "items": [
             "15cmskc28gun",
-            "15cmskc28singlegun"
+            "15cmskc28singlegun",
+            "redemption_15cmskc28gun"
         ]
     },
 
@@ -2314,7 +2331,8 @@
         },
         "items": [
             "15cmskc36gun",
-            "15cmskc36twingun"
+            "15cmskc36twingun",
+            "redemption_15cmskc36gun"
         ]
     },
 
@@ -2344,7 +2362,8 @@
         },
         "items": [
             "bofors152mmgun",
-            "bofors152mmsinglegun"
+            "bofors152mmsinglegun",
+            "redemption_bofors152mmgun"
         ]
     },
 
@@ -2403,7 +2422,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "16in45mk5gun"
+            "16in45mk5gun",
+            "redemption_16in45mk5gun"
         ]
     },
 
@@ -2432,7 +2452,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "16in45mk6gun"
+            "16in45mk6gun",
+            "redemption_16in45mk6gun"
         ]
     },
 
@@ -2614,6 +2635,7 @@
         },
         "items": [
             "20.3cmskc34gun",
+            "redemption_20.3cmskc34gun",
             "ships_mg_20cmgun_1a"
         ]
     },
@@ -3729,7 +3751,8 @@
             "Dispersion": 0.07
         },
         "items": [
-            "28cmskc34gun"
+            "28cmskc34gun",
+            "redemption_28cmskc34gun"
         ]
     },
 
@@ -5136,7 +5159,8 @@
             "Dispersion": 0.15
         },
         "items": [
-            "bofors57mmgun"
+            "bofors57mmgun",
+            "redemption_bofors57mmgun"
         ]
     },
 
@@ -5247,7 +5271,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "61cmtorpship"
+            "61cmtorpship",
+            "redemption_61cmtorpship"
         ]
     },
 
@@ -7798,7 +7823,8 @@
             "ak47",
             "kalashkinov",
             "ar_ak-47",
-            "legacyak47_164"
+            "legacyak47_164",
+            "redemption_ak47"
         ]
     },
 
@@ -8328,7 +8354,8 @@
         },
         "items": [
             "at4",
-            "legacyat4_48"
+            "legacyat4_48",
+            "redemption_at4"
         ]
     },
 
@@ -8894,6 +8921,7 @@
         "items": [
             "legacym1014_164",
             "m1014",
+            "redemption_m1014",
             "sg_m4super90"
         ]
     },
@@ -9040,7 +9068,8 @@
         },
         "items": [
             "legacym9_164",
-            "m9"
+            "m9",
+            "redemption_m9"
         ]
     },
 
@@ -9218,7 +9247,8 @@
         "items": [
             "berthier",
             "berthier16",
-            "44_berthier"
+            "44_berthier",
+            "redemption_berthier"
         ]
     },
 
@@ -9265,7 +9295,8 @@
             "dixiebugle",
             "binos",
             "tool_binoculars_6x_",
-            "tool_binoculars_12x_"
+            "tool_binoculars_12x_",
+            "redemption_binoculars"
         ]
     },
 
@@ -9567,7 +9598,8 @@
             "bren",
             "44_bren",
             "brenmk1",
-            "legacybren147"
+            "legacybren147",
+            "redemption_bren"
         ]
     },
 
@@ -10561,7 +10593,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "compositebow"
+            "compositebow",
+            "redemption_compositebow"
         ]
     },
 
@@ -11312,7 +11345,8 @@
         "items": [
             "dp28",
             "44_dp28",
-            "ww2_mg_dp28_1a"
+            "ww2_mg_dp28_1a",
+            "redemption_dp28"
         ]
     },
 
@@ -11372,7 +11406,8 @@
         "items": [
             "dragunov",
             "guerrillarifle",
-            "legacydragunov164"
+            "legacydragunov164",
+            "redemption_dragunov"
         ]
     },
 
@@ -11957,7 +11992,8 @@
         "items": [
             "fg42",
             "44_fg42",
-            "legacyfg42_44"
+            "legacyfg42_44",
+            "redemption_fg42"
         ]
     },
 
@@ -12053,7 +12089,8 @@
             "stinger",
             "fim92estinger",
             "debugstinger",
-            "gfs_stingerpod"
+            "gfs_stingerpod",
+            "redemption_stinger"
         ]
     },
 
@@ -12680,7 +12717,8 @@
             "Dispersion": 0.45
         },
         "items": [
-            "frommerstop"
+            "frommerstop",
+            "redemption_frommerstop"
         ]
     },
 
@@ -12767,7 +12805,8 @@
             "Dispersion": 0.05
         },
         "items": [
-            "lebel"
+            "lebel",
+            "redemption_lebel"
         ]
     },
 
@@ -13108,7 +13147,8 @@
         },
         "items": [
             "galil",
-            "galileo"
+            "galileo",
+            "redemption_galil"
         ]
     },
 
@@ -13138,7 +13178,8 @@
         "items": [
             "gau8",
             "avenger",
-            "gfs_avenger"
+            "gfs_avenger",
+            "redemption_gau8"
         ]
     },
 
@@ -13223,7 +13264,8 @@
             "Dispersion": 0.22
         },
         "items": [
-            "g41"
+            "g41",
+            "redemption_g41"
         ]
     },
 
@@ -13253,7 +13295,8 @@
         },
         "items": [
             "g43",
-            "44_g43"
+            "44_g43",
+            "redemption_g43"
         ]
     },
 
@@ -13282,7 +13325,8 @@
             "Dispersion": 0.05
         },
         "items": [
-            "g98"
+            "g98",
+            "redemption_g98"
         ]
     },
 
@@ -13794,7 +13838,8 @@
             "Dispersion": 0.03
         },
         "items": [
-            "hk417"
+            "hk417",
+            "redemption_hk417"
         ]
     },
 
@@ -13824,7 +13869,8 @@
         "items": [
             "hk416",
             "ar_hk416",
-            "legacyhk416_51"
+            "legacyhk416_51",
+            "redemption_hk416"
         ]
     },
 
@@ -13858,7 +13904,8 @@
             "g3a1",
             "g3a4",
             "ar_g3",
-            "legacyg3_164"
+            "legacyg3_164",
+            "redemption_g3"
         ]
     },
 
@@ -14179,7 +14226,8 @@
             "legacymp5_164",
             "mp5",
             "bestfriend",
-            "smg_mp5a2"
+            "smg_mp5a2",
+            "redemption_mp5"
         ]
     },
 
@@ -15156,7 +15204,8 @@
             "Dispersion": 1.7
         },
         "items": [
-            "ithaca37riot"
+            "ithaca37riot",
+            "redemption_ithaca37riot"
         ]
     },
 
@@ -15419,7 +15468,8 @@
             "44_kar98k",
             "karabiner98kurz",
             "legacykar98k44",
-            "legacykar98ksniper44"
+            "legacykar98ksniper44",
+            "redemption_kar98k"
         ]
     },
 
@@ -15520,7 +15570,8 @@
             "geaw_ija_katana",
             "samuraisword",
             "reppumaru",
-            "katana"
+            "katana",
+            "redemption_samuraisword"
         ]
     },
 
@@ -15550,7 +15601,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "katyushalauncher"
+            "katyushalauncher",
+            "redemption_katyushalauncher"
         ]
     },
 
@@ -16353,7 +16405,8 @@
         "items": [
             "leeenfield",
             "leeenfieldsniper",
-            "44_leeenfield4"
+            "44_leeenfield4",
+            "redemption_leeenfieldsniper"
         ]
     },
 
@@ -16656,7 +16709,8 @@
             "legacyluger44",
             "luger",
             "44_luger",
-            "p8"
+            "p8",
+            "redemption_luger"
         ]
     },
 
@@ -16746,7 +16800,8 @@
         "items": [
             "bazooka",
             "44_bazooka",
-            "legacybazooka44"
+            "legacybazooka44",
+            "redemption_bazooka"
         ]
     },
 
@@ -16787,7 +16842,8 @@
             "m1garand",
             "44_m1garand",
             "ermeysgarand",
-            "m1d"
+            "m1d",
+            "redemption_m1garand"
         ]
     },
 
@@ -16827,7 +16883,8 @@
         "items": [
             "legacym1carbine44",
             "m1carbine",
-            "44_m1carbine"
+            "44_m1carbine",
+            "redemption_m1carbine"
         ]
     },
 
@@ -16859,7 +16916,8 @@
             "legacythompson44",
             "thompson",
             "44_thompsonm1a1",
-            "thompsonearly"
+            "thompsonearly",
+            "redemption_thompson"
         ]
     },
 
@@ -16986,7 +17044,8 @@
         "items": [
             "m3a1",
             "44_greasegun",
-            "toysmg"
+            "toysmg",
+            "redemption_m3a1"
         ]
     },
 
@@ -17015,7 +17074,8 @@
         },
         "items": [
             "m4carbine",
-            "m4a1"
+            "m4a1",
+            "redemption_m4carbine"
         ]
     },
 
@@ -17137,7 +17197,8 @@
         },
         "items": [
             "legacym14_164",
-            "m14"
+            "m14",
+            "redemption_m14"
         ]
     },
 
@@ -17196,6 +17257,7 @@
         "items": [
             "legacym16a4_164",
             "m16a4",
+            "redemption_m16a4",
             "sixteen"
         ]
     },
@@ -17256,7 +17318,8 @@
         },
         "items": [
             "legacym21_164",
-            "m21"
+            "m21",
+            "redemption_m21"
         ]
     },
 
@@ -17495,7 +17558,8 @@
         "items": [
             "legacym72law48",
             "m72law",
-            "m72lawbot"
+            "m72lawbot",
+            "redemption_m72law"
         ]
     },
 
@@ -17618,7 +17682,8 @@
         },
         "items": [
             "legacym249_164",
-            "m249"
+            "m249",
+            "redemption_m249"
         ]
     },
 
@@ -17652,7 +17717,8 @@
             "springfieldsniper",
             "44_m1903springfield",
             "springfielda3",
-            "toysniper"
+            "toysniper",
+            "redemption_springfield"
         ]
     },
 
@@ -17687,7 +17753,8 @@
             "m1911",
             "44_colt",
             "shirleysm1911",
-            "toypistol"
+            "toypistol",
+            "redemption_colt"
         ]
     },
 
@@ -17837,7 +17904,8 @@
         "items": [
             "bar",
             "44_bar",
-            "legacybar44"
+            "legacybar44",
+            "redemption_bar"
         ]
     },
 
@@ -18004,7 +18072,8 @@
             "Dispersion": 0.12
         },
         "items": [
-            "madsen"
+            "madsen",
+            "redemption_madsen"
         ]
     },
 
@@ -18065,7 +18134,8 @@
             "legacymakarov48",
             "makarov",
             "makarovpm",
-            "makarovpmm"
+            "makarovpmm",
+            "redemption_makarov"
         ]
     },
 
@@ -18710,7 +18780,8 @@
             "Dispersion": 0.5
         },
         "items": [
-            "44_syringe"
+            "44_syringe",
+            "redemption_44_syringe"
         ]
     },
 
@@ -18953,7 +19024,8 @@
             "mg34",
             "maschinengewehr34",
             "44_mg34",
-            "mg34tank"
+            "mg34tank",
+            "redemption_mg34"
         ]
     },
 
@@ -18990,7 +19062,8 @@
             "machinengewehr42",
             "44_mg42",
             "ww2_mg_mg42lafette_1a",
-            "ww2_mg_mg42zb_1a"
+            "ww2_mg_mg42zb_1a",
+            "redemption_mg42"
         ]
     },
 
@@ -19078,7 +19151,8 @@
             "Dispersion": 0.30
         },
         "items": [
-            "mg151"
+            "mg151",
+            "redemption_mg151"
         ]
     },
 
@@ -19834,7 +19908,8 @@
         },
         "items": [
             "mp-34",
-            "mp34"
+            "mp34",
+            "redemption_mp34"
         ]
     },
 
@@ -19866,7 +19941,8 @@
             "legacymp40_44",
             "mp40",
             "44_mp40",
-            "smg_mp40e"
+            "smg_mp40e",
+            "redemption_mp40"
         ]
     },
 
@@ -20155,7 +20231,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "m1895"
+            "m1895",
+            "redemption_m1895"
         ]
     },
 
@@ -21057,7 +21134,8 @@
         },
         "items": [
             "legacypanzerfaust3_48",
-            "panzerfaust3"
+            "panzerfaust3",
+            "redemption_panzerfaust3"
         ]
     },
 
@@ -21089,7 +21167,8 @@
         },
         "items": [
             "panzerfaust",
-            "44_panzerfaust"
+            "44_panzerfaust",
+            "redemption_panzerfaust"
         ]
     },
 
@@ -21322,7 +21401,8 @@
         },
         "items": [
             "piat",
-            "44_piat"
+            "44_piat",
+            "redemption_piat"
         ]
     },
 
@@ -21415,7 +21495,8 @@
             "Dispersion": 3.0
         },
         "items": [
-            "pilum"
+            "pilum",
+            "redemption_pilum"
         ]
     },
 
@@ -21857,7 +21938,8 @@
         "items": [
             "ppsh",
             "44_ppsh41",
-            "smg_ppsh-41"
+            "smg_ppsh-41",
+            "redemption_ppsh"
         ]
     },
 
@@ -22595,7 +22677,8 @@
         },
         "items": [
             "legacyr870_48",
-            "r870"
+            "r870",
+            "redemption_r870"
         ]
     },
 
@@ -22652,7 +22735,8 @@
             "Dispersion": 1.20
         },
         "items": [
-            "44_model10trenchgun"
+            "44_model10trenchgun",
+            "redemption_44_model10trenchgun"
         ]
     },
 
@@ -22914,7 +22998,8 @@
         "items": [
             "legacyrpd164",
             "rpd",
-            "cowrpd"
+            "cowrpd",
+            "redemption_rpd"
         ]
     },
 
@@ -23123,7 +23208,8 @@
         "items": [
             "legacyrpk48",
             "rpk",
-            "cow_rpk"
+            "cow_rpk",
+            "redemption_rpk"
         ]
     },
 
@@ -23216,7 +23302,8 @@
             "legacypanzerschreck44",
             "panzerschreck",
             "44_panzerschreck",
-            "rl_panzerschrecke8"
+            "rl_panzerschrecke8",
+            "redemption_panzerschreck"
         ]
     },
 
@@ -23716,6 +23803,7 @@
         },
         "items": [
             "gladius",
+            "redemption_gladius",
             "romangladius",
             "wakazashi"
         ]
@@ -24561,7 +24649,8 @@
         "items": [
             "sten",
             "44_sten",
-            "stenmkv"
+            "stenmkv",
+            "redemption_sten"
         ]
     },
 
@@ -24590,7 +24679,8 @@
             "Dispersion": 0.42
         },
         "items": [
-            "44_sterling"
+            "44_sterling",
+            "redemption_44_sterling"
         ]
     },
 
@@ -24737,7 +24827,8 @@
             "Dispersion": 0.11
         },
         "items": [
-            "mg30"
+            "mg30",
+            "redemption_mg30"
         ]
     },
 
@@ -24771,7 +24862,8 @@
             "mp44",
             "44_stg44",
             "stg44",
-            "mp44nerfed"
+            "mp44nerfed",
+            "redemption_mp44"
         ]
     },
 
@@ -25202,6 +25294,7 @@
             "IssueDate": "WW1"
         },
         "items": [
+            "redemption_trenchwhistle",
             "trenchwhistle"
         ]
     },
@@ -25260,7 +25353,8 @@
         "items": [
             "tt33",
             "44_tt33",
-            "zastavam57"
+            "zastavam57",
+            "redemption_tt33"
         ]
     },
 
@@ -25590,7 +25684,8 @@
         "items": [
             "type99",
             "44_type99",
-            "type99mg"
+            "type99mg",
+            "redemption_type99"
         ]
     },
 
@@ -26330,7 +26425,8 @@
         "items": [
             "webley",
             "44_webley",
-            "hg_webleymk6"
+            "hg_webleymk6",
+            "redemption_webley"
         ]
     },
 

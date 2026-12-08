@@ -259,7 +259,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "nakedelephant"
+            "nakedelephant",
+            "redemption_nakedelephant"
         ]
     },
 
@@ -442,7 +443,8 @@
             "elephant",
             "horsey",
             "horseyclassical",
-            "nakedelephant"
+            "nakedelephant",
+            "redemption_nakedelephant"
         ]
     },
 

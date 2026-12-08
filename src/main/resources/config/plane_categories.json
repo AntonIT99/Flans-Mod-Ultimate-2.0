@@ -1593,7 +1593,8 @@
             "ww2_ww2_plane_b17g_1b",
             "ww2_ww2_plane_b17g_1c",
             "ww2_ww2_plane_b17g_1d",
-            "44_b17g"
+            "44_b17g",
+            "redemption_ww2_ww2_plane_b17g_1d"
         ]
     },
 
@@ -2863,6 +2864,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "redemption_soc3seagull",
             "soc3seagull"
         ]
     },
@@ -3608,7 +3610,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "ec665"
+            "ec665",
+            "redemption_ec665"
         ]
     },
 
@@ -4017,7 +4020,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "fokker"
+            "fokker",
+            "redemption_fokker"
         ]
     },
 
@@ -4863,6 +4867,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "redemption_tbm3e",
             "tbf1c",
             "tbm3e"
         ]
@@ -4884,6 +4889,7 @@
             "RetirementDate": "~1955"
         },
         "items": [
+            "redemption_tbm3e",
             "tbm3e"
         ]
     },
@@ -5038,7 +5044,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "hunter"
+            "hunter",
+            "redemption_hunter"
         ]
     },
 
@@ -5059,6 +5066,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "redemption_ww2_plane_hurricane_1a",
             "ww2_plane_hurricane_1a"
         ]
     },
@@ -5148,6 +5156,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "redemption_s9osprey",
             "s9osprey",
             "s9ospreyfancy"
         ]
@@ -5581,7 +5590,8 @@
             "ww2_plane_il2m_3b",
             "ww2_plane_il2m_3c",
             "ww2_plane_il2m_4a",
-            "ww2_plane_il2m_6a"
+            "ww2_plane_il2m_6a",
+            "redemption_ww2_plane_il2m_6a"
         ]
     },
 
@@ -5591,6 +5601,7 @@
             "RetirementDate": "~1954"
         },
         "items": [
+            "redemption_ww2_plane_il2m_6a",
             "ww2_plane_il2m_1a",
             "ww2_plane_il2m_1b",
             "ww2_plane_il2m_1c",
@@ -7894,6 +7905,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "redemption_ww2_plane_me262a_1b",
             "ww2_plane_me262a_1a",
             "ww2_plane_me262a_1b"
         ]
@@ -9364,7 +9376,8 @@
             "ww2_plane_p51_1a",
             "ww2_plane_p51_1b",
             "ww2_plane_p51_1c",
-            "mustang"
+            "mustang",
+            "redemption_ww2_plane_p51_1c"
         ]
     },
 
@@ -9413,7 +9426,8 @@
             "ww2_plane_p51_1c",
             "44_p51dmustang",
             "mustang",
-            "f-51d"
+            "f-51d",
+            "redemption_ww2_plane_p51_1c"
         ]
     },
 
@@ -9719,7 +9733,8 @@
         },
         "items": [
             "tornado",
-            "gfs_tornadogr4"
+            "gfs_tornadogr4",
+            "redemption_tornado"
         ]
     },
 
@@ -11518,7 +11533,8 @@
         },
         "items": [
             "camel",
-            "lightfighter-biplane_sopwithcamel"
+            "lightfighter-biplane_sopwithcamel",
+            "redemption_camel"
         ]
     },
 
@@ -11628,6 +11644,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "redemption_su25",
             "su25"
         ]
     },
@@ -11940,7 +11957,8 @@
             "ww2_plane_spitfiremkvb_1c",
             "ww2_plane_spitfire_1a",
             "ww2_plane_spitfire_1b",
-            "spitfire"
+            "spitfire",
+            "redemption_ww2_plane_spitfire_1b"
         ]
     },
 
@@ -12812,7 +12830,8 @@
             "ww2_plane_yak3_1aneu",
             "ww2_plane_yak3_1b",
             "ww2_plane_yak3_1c",
-            "fighter-bomber_yak-3"
+            "fighter-bomber_yak-3",
+            "redemption_ww2_plane_yak3_1a"
         ]
     },
 
@@ -12867,7 +12886,8 @@
         },
         "items": [
             "yak9",
-            "44_yak9"
+            "44_yak9",
+            "redemption_yak9"
         ]
     },
 

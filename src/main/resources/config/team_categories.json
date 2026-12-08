@@ -32,7 +32,8 @@
             "RetirementDate": "1940-06"
         },
         "items": [
-            "british"
+            "british",
+            "redemption_british"
         ]
     },
 
@@ -58,6 +59,15 @@
             "plamodern",
             "plamoderndesert",
             "plamodernmarines"
+        ]
+    },
+
+    "Criminal Faction (Generic)": {
+        "properties": {
+            "IssueDate": "DigitalAge"
+        },
+        "items": [
+            "crims"
         ]
     },
 
@@ -299,6 +309,43 @@
         ]
     },
 
+    "Nerf Multi-Line Team (Generic)": {
+        "properties": {
+            "IssueDate": "2012-08"
+        },
+        "items": [
+            "nerfyellow"
+        ]
+    },
+
+    "Nerf N-Strike": {
+        "properties": {
+            "IssueDate": "2004",
+            "RetirementDate": "2012-07"
+        },
+        "items": [
+            "nstrike"
+        ]
+    },
+
+    "Nerf N-Strike Elite": {
+        "properties": {
+            "IssueDate": "2012-08"
+        },
+        "items": [
+            "nstrikeelite"
+        ]
+    },
+
+    "Nerf Vortex": {
+        "properties": {
+            "IssueDate": "2011-09"
+        },
+        "items": [
+            "vortex"
+        ]
+    },
+
     "Philippines - World War II": {
         "properties": {
             "IssueDate": "WW2",
@@ -534,6 +581,7 @@
             "legacybritishaltteam",
             "legacybritishdesertteam",
             "legacybritishteam",
+            "redemption_british",
             "sas",
             "w44_britisharmy"
         ]
@@ -594,6 +642,7 @@
             "legacyamericansnowteam",
             "legacyamericanteam",
             "officialww2_americaninfantryteam",
+            "redemption_american",
             "w44_usairborne",
             "w44_usarmy",
             "wolffgermany_americangeneralcorps"
@@ -624,6 +673,14 @@
             "wh40k_team_ravenguard",
             "wh40k_team_spacewolves",
             "wh40k_team_ultramarines"
+        ]
+    },
+
+    "Zombie Survival Minigame Factions (Fictional)": {
+        "properties": {},
+        "items": [
+            "survivors",
+            "zombies"
         ]
     }
 }

@@ -76,7 +76,8 @@
             "Fuse": 20
         },
         "items": [
-            "grenadelaunchergasammo"
+            "grenadelaunchergasammo",
+            "redemption_grenadelaunchergasammo"
         ]
     },
 
@@ -159,6 +160,7 @@
         },
         "items": [
             "c4",
+            "redemption_c4",
             "remotebomb_c4"
         ]
     },
@@ -185,7 +187,8 @@
             "IssueDate": "~1956"
         },
         "items": [
-            "c4"
+            "c4",
+            "redemption_c4"
         ]
     },
 
@@ -384,7 +387,8 @@
             "t-hawk_tan",
             "lightsord",
             "vectorblade",
-            "bowler"
+            "bowler",
+            "redemption_rock"
         ]
     },
 
@@ -464,7 +468,8 @@
             "Fuse": 100
         },
         "items": [
-            "44_smokem8smoke"
+            "44_smokem8smoke",
+            "redemption_44_smokem8smoke"
         ]
     },
 
@@ -498,7 +503,8 @@
         },
         "items": [
             "claymore",
-            "mine_claymore"
+            "mine_claymore",
+            "redemption_claymore"
         ]
     },
 
@@ -534,7 +540,8 @@
         "items": [
             "legacym67_164",
             "m67",
-            "grenade_m67"
+            "grenade_m67",
+            "redemption_m67"
         ]
     },
 
@@ -582,7 +589,8 @@
         },
         "items": [
             "legacymillsbomb164",
-            "millsbomb"
+            "millsbomb",
+            "redemption_millsbomb"
         ]
     },
 
@@ -602,7 +610,8 @@
         "items": [
             "legacymk2frag164",
             "mk2frag",
-            "44_mk2frag"
+            "44_mk2frag",
+            "redemption_44_mk2frag"
         ]
     },
 
@@ -617,7 +626,8 @@
             "Fuse": 80
         },
         "items": [
-            "molotovcocktail"
+            "molotovcocktail",
+            "redemption_molotovcocktail"
         ]
     },
 
@@ -636,7 +646,8 @@
             "Fuse": 100
         },
         "items": [
-            "44_smokestielhandgranate"
+            "44_smokestielhandgranate",
+            "redemption_44_smokestielhandgranate"
         ]
     },
 
@@ -671,7 +682,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "44_no73atgrenade"
+            "44_no73atgrenade",
+            "redemption_44_no73atgrenade"
         ]
     },
 
@@ -691,7 +703,8 @@
             "motionsensormod1",
             "motionsensormod2",
             "decoy",
-            "m87_stungrenade"
+            "m87_stungrenade",
+            "redemption_mwammobag"
         ]
     },
 
@@ -781,6 +794,7 @@
         },
         "items": [
             "legacyrgd33_164",
+            "redemption_rgd33",
             "rgd33"
         ]
     },
@@ -850,7 +864,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "44_satchelcharge"
+            "44_satchelcharge",
+            "redemption_44_satchelcharge"
         ]
     },
 
@@ -916,7 +931,8 @@
             "legacystielhandgranate164",
             "stielhandgranate",
             "stielhandgranate24",
-            "44_stielhandgranate"
+            "44_stielhandgranate",
+            "redemption_44_stielhandgranate"
         ]
     },
 
@@ -1050,6 +1066,7 @@
         },
         "items": [
             "legacytype97_164",
+            "redemption_type97",
             "type97"
         ]
     },
