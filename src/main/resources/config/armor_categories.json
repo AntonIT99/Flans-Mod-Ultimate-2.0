@@ -203,7 +203,8 @@
             "cuirassierbritbong",
             "carabinier",
             "genericcuirassier",
-            "immortalcuirass"
+            "immortalcuirass",
+            "tapaow4_cuirassier"
         ]
     },
 
@@ -395,7 +396,9 @@
             "sipahihelm",
             "redemption_byzantinecataphracthelmet",
             "redemption_gallichelm",
-            "redemption_greekkettle"
+            "redemption_greekkettle",
+            "tapaow2_qinghelm",
+            "tapaow4_cuirassierhelm"
         ]
     },
 
@@ -1043,7 +1046,8 @@
             "RetirementDate": "1915"
         },
         "items": [
-            "cuirassier"
+            "cuirassier",
+            "tapaow4_cuirassier"
         ]
     },
 
@@ -1053,7 +1057,8 @@
             "RetirementDate": "1915"
         },
         "items": [
-            "cuirassierhelm"
+            "cuirassierhelm",
+            "tapaow4_cuirassierhelm"
         ]
     },
 
@@ -1534,7 +1539,8 @@
             "redemption_ijnadmiralcapdark",
             "redemption_suomim36fieldcap",
             "redemption_usnadmiralcap",
-            "redemption_usndixiecap"
+            "redemption_usndixiecap",
+            "taphoiheroshooter_sikhturban"
         ]
     },
 
@@ -2338,7 +2344,17 @@
             "44_czuniform",
             "44_frenchuniform",
             "redemption_imperialrobe",
-            "redemption_suomim36uniform"
+            "redemption_suomim36uniform",
+            "tapaow3_rok90s",
+            "tapaow3_us50s",
+            "tapaow3_us80s",
+            "tapaow3_ussrafghanka",
+            "tapjihadescalation_germanarmyfleck",
+            "tapjihadescalation_germanarmyfleckd",
+            "tapjihadescalation_ruvsrjacket93",
+            "tapjihadescalation_ruvsrjacket98",
+            "tapjihadescalation_ussrafghanka",
+            "taplan2018_jsdfbody"
         ]
     },
 
@@ -2612,7 +2628,8 @@
             "redww1",
             "serbww1late",
             "redemption_fancytrenchcoatblack",
-            "redemption_fancytrenchcoatwhite"
+            "redemption_fancytrenchcoatwhite",
+            "taplan2018_frenchww1"
         ]
     },
 
@@ -3144,7 +3161,8 @@
             "RetirementDate": "~2010"
         },
         "items": [
-            "gk80"
+            "gk80",
+            "tapaow3_gk80"
         ]
     },
 
@@ -3560,7 +3578,8 @@
             "RetirementDate": "~1962"
         },
         "items": [
-            "m1potfrog"
+            "m1potfrog",
+            "tapaow3_m1potfrog"
         ]
     },
 
@@ -3600,7 +3619,8 @@
             "RetirementDate": "1990-10"
         },
         "items": [
-            "m56"
+            "m56",
+            "taplan2018_m56"
         ]
     },
 
@@ -3863,7 +3883,10 @@
             "pasgtnakedtn",
             "pasgtnaked",
             "khb2000",
-            "mjerryhat"
+            "mjerryhat",
+            "tapaow3_pasgt",
+            "tapjihadescalation_g92woodland",
+            "tapjihadescalation_g92woodlanddesert"
         ]
     },
 
@@ -3946,7 +3969,12 @@
             "isapo",
             "smbfelin",
             "iotvtrk",
-            "spcusmc"
+            "spcusmc",
+            "tapaow1_idfarmor",
+            "tapjihadescalation_6b3",
+            "tapjihadescalation_interceptorbodyarmor",
+            "tapjihadescalation_iotv",
+            "tapjihadescalation_iotvucp"
         ]
     },
 
@@ -4401,7 +4429,8 @@
             "qingbrigandineheavymocha",
             "qinghelm",
             "qinghelmblueberry",
-            "qinghelmmocha"
+            "qinghelmmocha",
+            "tapaow2_qinghelm"
         ]
     },
 
@@ -4797,7 +4826,8 @@
             "RetirementDate": "~1998"
         },
         "items": [
-            "ruvsrjacket93"
+            "ruvsrjacket93",
+            "tapjihadescalation_ruvsrjacket93"
         ]
     },
 
@@ -4918,7 +4948,8 @@
         },
         "items": [
             "6b3",
-            "6b3tm"
+            "6b3tm",
+            "tapjihadescalation_6b3"
         ]
     },
 
@@ -4957,6 +4988,8 @@
             "RetirementDate": "~1994"
         },
         "items": [
+            "tapaow3_ussrafghanka",
+            "tapjihadescalation_ussrafghanka",
             "ussrafghanka"
         ]
     },
@@ -5022,7 +5055,8 @@
             "ssh68amoeba2",
             "ssh68flora",
             "ssh68nk",
-            "ssh68vsr"
+            "ssh68vsr",
+            "tapaow3_ssh68nk"
         ]
     },
 
@@ -5031,7 +5065,8 @@
             "IssueDate": "~1968"
         },
         "items": [
-            "ssh68"
+            "ssh68",
+            "taplan2018_ssh68"
         ]
     },
 
@@ -5461,7 +5496,8 @@
             "IssueDate": "2015"
         },
         "items": [
-            "iotv"
+            "iotv",
+            "tapjihadescalation_iotv"
         ]
     },
 
@@ -5471,7 +5507,8 @@
             "RetirementDate": "~2010"
         },
         "items": [
-            "interceptorbodyarmor"
+            "interceptorbodyarmor",
+            "tapjihadescalation_interceptorbodyarmor"
         ]
     },
 
@@ -5484,7 +5521,8 @@
             "44_americanm1helmetnetting",
             "44_americanm1helmetnonetting",
             "m1pot",
-            "m1potnetting"
+            "m1potnetting",
+            "tapaow3_m1pot"
         ]
     },
 
@@ -5581,7 +5619,8 @@
         },
         "items": [
             "pasgt",
-            "pasgtnaked"
+            "pasgtnaked",
+            "tapaow3_pasgt"
         ]
     },
 
@@ -5633,7 +5672,8 @@
         "items": [
             "iotvtrk",
             "iotvucp",
-            "iotvukraine"
+            "iotvukraine",
+            "tapjihadescalation_iotvucp"
         ]
     },
 
@@ -5658,7 +5698,8 @@
             "m1potclouds",
             "m1potcloudsmk1camo",
             "m1potfrogarid",
-            "m1potwinter"
+            "m1potwinter",
+            "tapaow3_m1potclouds"
         ]
     },
 
@@ -6146,7 +6187,15 @@
             "gk80woodland",
             "americahat",
             "44_czhelmet",
-            "44_frenchadrianhelmet"
+            "44_frenchadrianhelmet",
+            "tapaow3_gk80",
+            "tapaow3_gk80woodland",
+            "tapaow3_m1pot",
+            "tapaow3_m1potclouds",
+            "tapaow3_m1potfrog",
+            "tapaow3_ssh68nk",
+            "taplan2018_m56",
+            "taplan2018_ssh68"
         ]
     },
 

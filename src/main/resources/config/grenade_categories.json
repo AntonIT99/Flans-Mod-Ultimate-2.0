@@ -144,7 +144,10 @@
             "gorefried",
             "turretgore",
             "winggore",
-            "gore"
+            "gore",
+            "taphoiheroshooter_gorearm",
+            "taphoiheroshooter_gorehead",
+            "taphoiheroshooter_goreleg"
         ]
     },
 
@@ -248,7 +251,8 @@
         },
         "items": [
             "44_f1frag",
-            "f1soviet"
+            "f1soviet",
+            "tapaow4_44_f1frag"
         ]
     },
 
@@ -258,7 +262,8 @@
             "RetirementDate": "~1946"
         },
         "items": [
-            "44_f1frag"
+            "44_f1frag",
+            "tapaow4_44_f1frag"
         ]
     },
 
@@ -436,7 +441,8 @@
         },
         "items": [
             "44_landmine",
-            "mine"
+            "mine",
+            "taplan2018_mine"
         ]
     },
 
@@ -611,7 +617,8 @@
             "legacymk2frag164",
             "mk2frag",
             "44_mk2frag",
-            "redemption_44_mk2frag"
+            "redemption_44_mk2frag",
+            "taplan2018_mk2frag"
         ]
     },
 
@@ -775,7 +782,8 @@
             "Fuse": 74
         },
         "items": [
-            "rgd5"
+            "rgd5",
+            "tapaow3_rgd5"
         ]
     },
 
@@ -795,7 +803,8 @@
         "items": [
             "legacyrgd33_164",
             "redemption_rgd33",
-            "rgd33"
+            "rgd33",
+            "taplan2018_rgd33"
         ]
     },
 
@@ -932,7 +941,8 @@
             "stielhandgranate",
             "stielhandgranate24",
             "44_stielhandgranate",
-            "redemption_44_stielhandgranate"
+            "redemption_44_stielhandgranate",
+            "taplan2018_stielhandgranate"
         ]
     },
 
@@ -970,7 +980,8 @@
         "items": [
             "germangeballteladung",
             "geballteladung",
-            "44_stielhandgranateatbundle"
+            "44_stielhandgranateatbundle",
+            "taplan2018_geballteladung"
         ]
     },
 

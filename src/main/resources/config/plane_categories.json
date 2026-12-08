@@ -729,7 +729,8 @@
             "f-106a",
             "f-35d",
             "f-35e",
-            "f86f2"
+            "f86f2",
+            "tapmk4_f-86f2"
         ]
     },
 
@@ -1346,6 +1347,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "taplan2018_uh-1d",
             "uh-1d"
         ]
     },
@@ -1458,7 +1460,8 @@
         },
         "items": [
             "uh-1y",
-            "gfs_uh1y"
+            "gfs_uh1y",
+            "taplan2018_uh-1y"
         ]
     },
 
@@ -1594,7 +1597,9 @@
             "ww2_ww2_plane_b17g_1c",
             "ww2_ww2_plane_b17g_1d",
             "44_b17g",
-            "redemption_ww2_ww2_plane_b17g_1d"
+            "redemption_ww2_ww2_plane_b17g_1d",
+            "taphip_ww2_ww2_plane_b17g_1b",
+            "taphip_ww2_ww2_plane_b17g_1c"
         ]
     },
 
@@ -2437,7 +2442,8 @@
         },
         "items": [
             "chinook",
-            "legacychinook"
+            "legacychinook",
+            "taphip_chinook"
         ]
     },
 
@@ -2479,7 +2485,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "j-7"
+            "j-7",
+            "tapunified_j7"
         ]
     },
 
@@ -3912,6 +3919,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "taphip_ww2_plane_fw190_1b",
             "ww2_plane_fw190_1a",
             "ww2_plane_fw190_1b",
             "ww2_plane_fw190_1c"
@@ -4644,7 +4652,8 @@
         },
         "items": [
             "f9f",
-            "f9f-2"
+            "f9f-2",
+            "taphip_f9f"
         ]
     },
 
@@ -5045,7 +5054,8 @@
         },
         "items": [
             "hunter",
-            "redemption_hunter"
+            "redemption_hunter",
+            "tapunified_hunter"
         ]
     },
 
@@ -5712,7 +5722,8 @@
         "items": [
             "ww2_plane_ju87_1a",
             "ww2_plane_ju87_2a",
-            "44_ju87d3"
+            "44_ju87d3",
+            "taplan2018_ww2_plane_ju87_1a"
         ]
     },
 
@@ -5804,7 +5815,8 @@
         },
         "items": [
             "ww2_plane_ju87_1a",
-            "ju87d3"
+            "ju87d3",
+            "taplan2018_ww2_plane_ju87_1a"
         ]
     },
 
@@ -6416,7 +6428,8 @@
         },
         "items": [
             "c130hairforce",
-            "c130hnavy"
+            "c130hnavy",
+            "taphip_c130hnavy"
         ]
     },
 
@@ -6734,6 +6747,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "taphip_ww2_plane_p38_1b",
             "ww2_plane_p38_1a",
             "ww2_plane_p38_1b"
         ]
@@ -7609,7 +7623,8 @@
         },
         "items": [
             "ah6j",
-            "gfs_ah6j"
+            "gfs_ah6j",
+            "taplan2018_ah6j"
         ]
     },
 
@@ -7714,7 +7729,8 @@
         "items": [
             "bf109g6",
             "bf109",
-            "legacybf109"
+            "legacybf109",
+            "taphip_bf109"
         ]
     },
 
@@ -7758,7 +7774,8 @@
         },
         "items": [
             "bf109",
-            "legacybf109"
+            "legacybf109",
+            "taphip_bf109"
         ]
     },
 
@@ -8201,7 +8218,9 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "mig-21"
+            "mig-21",
+            "tapmk4_mig-21",
+            "tapunified_mig-21"
         ]
     },
 
@@ -8440,6 +8459,7 @@
         },
         "items": [
             "mi24p",
+            "tapaow3_mi24p",
             "utilityheli_mi24phind"
         ]
     },
@@ -8460,7 +8480,8 @@
         },
         "items": [
             "mi28",
-            "gfs_mi28"
+            "gfs_mi28",
+            "tapmk2_mi28"
         ]
     },
 
@@ -8505,7 +8526,9 @@
             "ww2_plane_a6m_1c",
             "ww2_plane_a6m_1d",
             "zero",
-            "fighter-bomber_a6m2"
+            "fighter-bomber_a6m2",
+            "taphip_ww2_plane_a6m_1b",
+            "taphip_ww2_plane_a6m_1c"
         ]
     },
 
@@ -9231,7 +9254,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f86f2"
+            "f86f2",
+            "tapmk4_f-86f2"
         ]
     },
 
@@ -9251,7 +9275,9 @@
         },
         "items": [
             "f86f40",
-            "f-86f"
+            "f-86f",
+            "tapmk4_f-86f",
+            "tapunified_f-86f"
         ]
     },
 
@@ -9377,7 +9403,10 @@
             "ww2_plane_p51_1b",
             "ww2_plane_p51_1c",
             "mustang",
-            "redemption_ww2_plane_p51_1c"
+            "redemption_ww2_plane_p51_1c",
+            "taphip_mustang",
+            "taphip_ww2_plane_p51_1b",
+            "taphoiheroshooter_ww2_plane_p51_1c"
         ]
     },
 
@@ -9427,7 +9456,10 @@
             "44_p51dmustang",
             "mustang",
             "f-51d",
-            "redemption_ww2_plane_p51_1c"
+            "redemption_ww2_plane_p51_1c",
+            "taphip_mustang",
+            "taphip_ww2_plane_p51_1b",
+            "taphoiheroshooter_ww2_plane_p51_1c"
         ]
     },
 
@@ -11513,7 +11545,8 @@
         },
         "items": [
             "biplane",
-            "biplaneclassic"
+            "biplaneclassic",
+            "taphoiheroshooter_biplaneclassic"
         ]
     },
 
@@ -11785,7 +11818,9 @@
         },
         "items": [
             "su35",
-            "gfs_su35"
+            "gfs_su35",
+            "taplan2018_su35",
+            "tapmk4_su35"
         ]
     },
 
@@ -11958,7 +11993,8 @@
             "ww2_plane_spitfire_1a",
             "ww2_plane_spitfire_1b",
             "spitfire",
-            "redemption_ww2_plane_spitfire_1b"
+            "redemption_ww2_plane_spitfire_1b",
+            "taphip_ww2_plane_spitfire_1b"
         ]
     },
 

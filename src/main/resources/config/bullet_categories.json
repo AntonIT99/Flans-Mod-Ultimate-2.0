@@ -34,7 +34,8 @@
             "aks74ammo",
             "5453930",
             "rpk74ammon6",
-            "5.45mm_ammo"
+            "5.45mm_ammo",
+            "taphip_ak74ammo"
         ]
     },
 
@@ -181,7 +182,12 @@
             "lswammo",
             "redemption_famasammo",
             "redemption_galilammo",
-            "redemption_m249ammo"
+            "redemption_m249ammo",
+            "taphip_augammo",
+            "taphip_betacmag",
+            "taphip_g36ammo",
+            "taphip_mtarammo",
+            "taphip_sg550ammo"
         ]
     },
 
@@ -526,7 +532,11 @@
             "sr_awp_ammo",
             "lmg_mg3_ammo",
             "gfs_7mm",
-            "redemption_ammonato762mmm134"
+            "redemption_ammonato762mmm134",
+            "taphip_g3ammo",
+            "taphip_m14ammo",
+            "taphip_m21ammo",
+            "taphip_m60ammo"
         ]
     },
 
@@ -667,7 +677,8 @@
             "skorpionammo",
             "44_ppkammo",
             "rubyammo2",
-            "ppkammo"
+            "ppkammo",
+            "taphip_skorpionammo"
         ]
     },
 
@@ -1144,7 +1155,8 @@
             "redemption_mp40ammo",
             "redemption_mp5ammo",
             "redemption_stenammo",
-            "redemption_uziammo"
+            "redemption_uziammo",
+            "taphip_glockammo"
         ]
     },
 
@@ -1361,7 +1373,8 @@
             "hg_sf1911_ammo",
             "redemption_coltammo",
             "redemption_m3a1ammo",
-            "redemption_thompsonammo"
+            "redemption_thompsonammo",
+            "taphip_m1911ammo"
         ]
     },
 
@@ -1759,7 +1772,9 @@
             "aaicawsbuckshotammo",
             "mpp12gauge",
             "sg_vepr12_8roundsshotshell_buckshot_",
-            "12gauge_shotshell_buckshot_"
+            "12gauge_shotshell_buckshot_",
+            "taphip_12gaugeshell",
+            "taphip_trenchgunammo"
         ]
     },
 
@@ -1809,7 +1824,8 @@
         },
         "items": [
             "12gaugeshellincendiary",
-            "12gincendiaryammo"
+            "12gincendiaryammo",
+            "taphip_12gaugeshellincendiary"
         ]
     },
 
@@ -4623,7 +4639,8 @@
             "mk4rocket",
             "ah1zrocket",
             "planeammo_hydra70rocket_he_",
-            "gfs_hydra70"
+            "gfs_hydra70",
+            "taphip_mk4rocket"
         ]
     },
 
@@ -5025,7 +5042,8 @@
             "german75",
             "pzjg38_t_hetzer_shell_ap_",
             "stug3f_shell_ap_",
-            "pz.4h_shell_ap_"
+            "pz.4h_shell_ap_",
+            "taphip_ww2_shell_german75mmap"
         ]
     },
 
@@ -8205,7 +8223,8 @@
         "items": [
             "shell125mm3of26",
             "125mmhe",
-            "125mm_3vof36_shell_he_"
+            "125mm_3vof36_shell_he_",
+            "tapmk4_125mmhe"
         ]
     },
 
@@ -13933,6 +13952,7 @@
             "FragType": "GP_BOMB"
         },
         "items": [
+            "taphip_ww2_bomb_uk50kg",
             "ww2_bomb_uk50kg"
         ]
     },
@@ -14639,7 +14659,8 @@
         },
         "items": [
             "largebomb",
-            "planebomb_largebomb"
+            "planebomb_largebomb",
+            "taphip_largebomb"
         ]
     },
 
@@ -14947,7 +14968,8 @@
             "PenetrationAt100m": 143
         },
         "items": [
-            "mechshell"
+            "mechshell",
+            "taphip_mechshell"
         ]
     },
 
@@ -16597,7 +16619,8 @@
         },
         "items": [
             "smallbomb",
-            "planebomb_smallbomb"
+            "planebomb_smallbomb",
+            "taphip_smallbomb"
         ]
     },
 
@@ -17029,7 +17052,8 @@
             "PenetrationAt100m": 102
         },
         "items": [
-            "shell"
+            "shell",
+            "taphip_shell"
         ]
     },
 
