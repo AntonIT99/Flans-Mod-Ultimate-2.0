@@ -35,7 +35,8 @@
             "bfpw",
             "bfp",
             "bfpb",
-            "bfpd"
+            "bfpd",
+            "fcpackclassic_omega"
         ]
     },
 
@@ -409,6 +410,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "fcpackclassic_omega",
             "omega"
         ]
     },

@@ -204,6 +204,7 @@
             ]
         },
         "items": [
+            "monolith_msta",
             "msta"
         ]
     },
@@ -235,6 +236,7 @@
             "ShootDelayPrimarySeconds": 8.0
         },
         "items": [
+            "monolith_msta",
             "msta"
         ]
     },
@@ -1302,6 +1304,7 @@
         },
         "items": [
             "44_m157mm",
+            "falloutpack_m157mm",
             "legacym157mm",
             "m157mm",
             "redemption_m157mm",
@@ -1865,6 +1868,7 @@
         },
         "items": [
             "aav7",
+            "cloneguy_aav7",
             "gfs_aav7"
         ]
     },
@@ -2458,7 +2462,8 @@
         },
         "items": [
             "as90",
-            "as90tan"
+            "as90tan",
+            "britishmilitary_as90"
         ]
     },
 
@@ -2741,7 +2746,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "bike"
+            "bike",
+            "luigi_bike"
         ]
     },
 
@@ -3053,6 +3059,7 @@
         "items": [
             "bmp1",
             "ifv_bmp-1",
+            "lastwinter_bmp1",
             "tapmk4_bmp1"
         ]
     },
@@ -3085,6 +3092,7 @@
         "items": [
             "bmp2",
             "ifv_bmp-2",
+            "lastwinter_bmp2",
             "tapmk4_bmp2",
             "tapmk5_bmp2"
         ]
@@ -3250,7 +3258,8 @@
         "items": [
             "bmwr75",
             "bike_bmwr75",
-            "redemption_bmwr75"
+            "redemption_bmwr75",
+            "modernvehicles_bmwr75"
         ]
     },
 
@@ -3392,6 +3401,7 @@
             "TurretArmorTopMm": 7.0
         },
         "items": [
+            "brdm",
             "brdm2",
             "tappu42_brdm2"
         ]
@@ -3509,7 +3519,8 @@
             "TurretArmorTopMm": 10.0
         },
         "items": [
-            "btr4"
+            "btr4",
+            "worldwar3_btr4"
         ]
     },
 
@@ -3563,6 +3574,7 @@
             "TurretArmorTopMm": 6.0
         },
         "items": [
+            "btr70",
             "btr70new",
             "tapmk5_btr70new"
         ]
@@ -4218,6 +4230,7 @@
             "UseAmmoGroup": "120mm L11"
         },
         "items": [
+            "britishmilitary_chally1",
             "chally1"
         ]
     },
@@ -4607,6 +4620,7 @@
             "UseAmmoGroup": "120mm L11"
         },
         "items": [
+            "britishmilitary_chieftain",
             "chieftain",
             "chieftaincamo",
             "tapmk4_chieftain"
@@ -5238,6 +5252,7 @@
             "ShootDelayPrimarySeconds": 30
         },
         "items": [
+            "fleetclassic_fullsize",
             "fullsize"
         ]
     },
@@ -5297,7 +5312,8 @@
         },
         "items": [
             "dickermax",
-            "dicker_max"
+            "dicker_max",
+            "cowpack_dickermax"
         ]
     },
 
@@ -5306,6 +5322,7 @@
             "UseAmmoGroup": "105mm K 18"
         },
         "items": [
+            "cowpack_dickermax",
             "dicker_max"
         ]
     },
@@ -5756,7 +5773,8 @@
             "TurretArmorTopMm": 0
         },
         "items": [
-            "dshktripod"
+            "dshktripod",
+            "minez_dshktripod"
         ]
     },
 
@@ -6187,6 +6205,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "modelt",
             "modeltblack",
             "modeltwar"
         ]
@@ -6274,6 +6293,8 @@
             "UseAmmoGroup": "76mm L23"
         },
         "items": [
+            "britishmilitary_scorpion",
+            "britishmilitary_scorpiontan",
             "scorpion",
             "scorpiontan"
         ]
@@ -6339,6 +6360,7 @@
             "UseAmmoGroup": "30mm RARDEN"
         },
         "items": [
+            "britishmilitary_fv107",
             "fv107",
             "fv107tan"
         ]
@@ -6372,7 +6394,8 @@
         },
         "items": [
             "warriorg",
-            "warrior"
+            "warrior",
+            "britishmilitary_warriorg"
         ]
     },
 
@@ -6444,7 +6467,8 @@
             "teapot",
             "chally",
             "challyg",
-            "taphip_challyii"
+            "taphip_challyii",
+            "britishmilitary_teapot"
         ]
     },
 
@@ -6464,6 +6488,7 @@
             ]
         },
         "items": [
+            "britishmilitary_chieftain",
             "chieftain",
             "chieftaincamo",
             "tapmk4_chieftain"
@@ -6518,7 +6543,8 @@
         "items": [
             "tigr",
             "gfs_tigr",
-            "tapmk2_tigr"
+            "tapmk2_tigr",
+            "gaz"
         ]
     },
 
@@ -7325,6 +7351,7 @@
             "ShootDelayPrimarySeconds": 2
         },
         "items": [
+            "britishmilitary_daring",
             "daring"
         ]
     },
@@ -7842,6 +7869,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "cowpack_hmswarspite",
             "hmswarspite"
         ]
     },
@@ -8109,7 +8137,8 @@
         },
         "items": [
             "uji",
-            "gunboat"
+            "gunboat",
+            "fleet_uji"
         ]
     },
 
@@ -8356,6 +8385,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "fleet_kirishima",
             "kirishima"
         ]
     },
@@ -8624,6 +8654,7 @@
             "RetirementDate": "1945"
         },
         "items": [
+            "fleet_uji",
             "uji"
         ]
     },
@@ -8658,7 +8689,8 @@
         },
         "items": [
             "senkanyamato",
-            "evilsenkanyamato"
+            "evilsenkanyamato",
+            "fleet_senkanyamato"
         ]
     },
 
@@ -8763,6 +8795,8 @@
             "ShootDelayPrimarySeconds": 8
         },
         "items": [
+            "fcpack_leviathaniir",
+            "fcpackclassic_leviathaniir",
             "leviathaniir"
         ]
     },
@@ -8786,6 +8820,7 @@
             "ShootDelayPrimarySeconds": 6
         },
         "items": [
+            "fcpack_leviathaniitd",
             "leviathaniitd"
         ]
     },
@@ -8809,6 +8844,7 @@
             "ShootDelayPrimarySeconds": 5
         },
         "items": [
+            "fcpack_leviathaniiilaser",
             "leviathaniiilaser"
         ]
     },
@@ -9329,6 +9365,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "ez8ww2classic2_hetzer",
             "hetzer",
             "tankdestroyer_pzjg38_t_hetzer",
             "taphip_hetzer"
@@ -9883,7 +9920,8 @@
             "haruna",
             "hiei",
             "kongou",
-            "fullsize"
+            "fullsize",
+            "fleetclassic_fullsize"
         ]
     },
 
@@ -9899,7 +9937,8 @@
             "ArmorBottomMm": 0
         },
         "items": [
-            "kordtripod"
+            "kordtripod",
+            "minez_kordtripod"
         ]
     },
 
@@ -10056,7 +10095,9 @@
             "kv2normal",
             "44_kv2",
             "kv2",
-            "tapmk5_kv2normal"
+            "tapmk5_kv2normal",
+            "berggeit_kv2",
+            "monolith_kv2normal"
         ]
     },
 
@@ -10181,7 +10222,9 @@
         },
         "items": [
             "ratte",
-            "crackratte"
+            "crackratte",
+            "ratte_ratte",
+            "worldoftanks_ratte"
         ]
     },
 
@@ -10190,7 +10233,9 @@
             "IssueDate": "~1942"
         },
         "items": [
-            "ratte"
+            "ratte",
+            "ratte_ratte",
+            "worldoftanks_ratte"
         ]
     },
 
@@ -10563,7 +10608,9 @@
             "l2a4",
             "leo_2a4",
             "tapmk4_l2a4",
-            "tappu42_l2a4"
+            "tappu42_l2a4",
+            "cowpack_leo2a4",
+            "leopard2a4t_"
         ]
     },
 
@@ -10587,6 +10634,7 @@
             ]
         },
         "items": [
+            "cowpack_leo2a4",
             "leo_2a4"
         ]
     },
@@ -10675,7 +10723,9 @@
         "items": [
             "leo2a6",
             "leopard2a6",
-            "l2a6"
+            "l2a6",
+            "lastwinter_leopard2a6",
+            "leopard2a6t_"
         ]
     },
 
@@ -10722,7 +10772,8 @@
         "items": [
             "leopard2a7",
             "l2a7",
-            "gfs_l2a7"
+            "gfs_l2a7",
+            "leopard2a7pso"
         ]
     },
 
@@ -11181,7 +11232,8 @@
             "UseAmmoGroup": "37mm M5/M6"
         },
         "items": [
-            "amtanks_lvt_a_-1"
+            "amtanks_lvt_a_-1",
+            "lvta1"
         ]
     },
 
@@ -11283,7 +11335,8 @@
             "m1abrams105",
             "m1abrams",
             "mbt_m1abrams",
-            "tapmk5_m1abrams105"
+            "tapmk5_m1abrams105",
+            "worldwar3_m1abrams"
         ]
     },
 
@@ -11406,7 +11459,8 @@
             "m1a2",
             "gfs_m1a2",
             "tapmk4_m1a2",
-            "tapunified_m1a2"
+            "tapunified_m1a2",
+            "tf51usmcmodernwarclassic_m1a2"
         ]
     },
 
@@ -11436,7 +11490,8 @@
             "m1a2sep",
             "m1a2",
             "tapmk4_m1a2",
-            "tapunified_m1a2"
+            "tapunified_m1a2",
+            "tf51usmcmodernwarclassic_m1a2"
         ]
     },
 
@@ -11685,6 +11740,7 @@
             "RetirementDate": "~1957"
         },
         "items": [
+            "falloutpack_sherman",
             "sherman"
         ]
     },
@@ -11846,6 +11902,7 @@
         "items": [
             "44_m18hellcat",
             "hellcat",
+            "jamals_hellcat",
             "m18",
             "taplan2018_m18"
         ]
@@ -12215,6 +12272,7 @@
             ]
         },
         "items": [
+            "cloneguy_m113a3",
             "m113a3"
         ]
     },
@@ -12324,7 +12382,8 @@
         },
         "items": [
             "sheridan",
-            "m551sheridan"
+            "m551sheridan",
+            "cloneguy_sheridan"
         ]
     },
 
@@ -12353,7 +12412,8 @@
             "humvee",
             "m998",
             "m998a1",
-            "gmv"
+            "gmv",
+            "worldwar3_humvee"
         ]
     },
 
@@ -12367,7 +12427,8 @@
             "hmmwv3",
             "hmmwv4",
             "humvee",
-            "m998"
+            "m998",
+            "worldwar3_humvee"
         ]
     },
 
@@ -13117,7 +13178,8 @@
         "items": [
             "mbt70",
             "kpz70",
-            "tappu42_mbt70"
+            "tappu42_mbt70",
+            "cowpack_mbt70"
         ]
     },
 
@@ -13137,6 +13199,7 @@
             ]
         },
         "items": [
+            "cowpack_mbt70",
             "mbt70",
             "tappu42_mbt70"
         ]
@@ -13220,7 +13283,8 @@
             "lee",
             "44_m3lee",
             "rebel",
-            "polk"
+            "polk",
+            "monolith_lee"
         ]
     },
 
@@ -13277,7 +13341,8 @@
             "legacysherman47",
             "m4sherman",
             "44_m4sherman",
-            "sherman"
+            "sherman",
+            "falloutpack_sherman"
         ]
     },
 
@@ -15032,7 +15097,8 @@
             "ShootDelayPrimarySeconds": 10
         },
         "items": [
-            "gfs_pzh2000"
+            "gfs_pzh2000",
+            "pzh2000"
         ]
     },
 
@@ -15460,6 +15526,7 @@
             "ShootDelaySecondarySeconds": 0.12
         },
         "items": [
+            "ez8ww2classic_mediumtank_pz.3n",
             "mediumtank_pz.3n"
         ]
     },
@@ -15832,7 +15899,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "panther"
+            "panther",
+            "worldwar3_panther"
         ]
     },
 
@@ -16418,7 +16486,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "buggy"
+            "buggy",
+            "worldwar3_buggy"
         ]
     },
 
@@ -17321,6 +17390,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "fleet_littorio",
             "littorio"
         ]
     },
@@ -17354,6 +17424,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "fleet_roma",
             "roma"
         ]
     },
@@ -17764,7 +17835,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "gustav"
+            "gustav",
+            "monolith_gustav"
         ]
     },
 
@@ -17947,7 +18019,8 @@
             "hanomag",
             "sdkfz251",
             "44_sdkfz251hanomag",
-            "apc_sd.kfz.251hanomag"
+            "apc_sd.kfz.251hanomag",
+            "modernvehicles_sdkfz251"
         ]
     },
 
@@ -17984,7 +18057,8 @@
             "sdkfz251dambush",
             "sdkfz251ddesert",
             "sdkfz251dsnow",
-            "apc_sd.kfz.251hanomag"
+            "apc_sd.kfz.251hanomag",
+            "modernvehicles_sdkfz251"
         ]
     },
 
@@ -18077,6 +18151,7 @@
             "ShootDelayPrimarySeconds": 2
         },
         "items": [
+            "fleet_sejong",
             "sejong"
         ]
     },
@@ -18342,6 +18417,7 @@
             "UseAmmoGroup": "120mm Navy Short Gun"
         },
         "items": [
+            "mospack_spg_navy12cmspg",
             "spg_navy12cmspg"
         ]
     },
@@ -18720,7 +18796,8 @@
         },
         "items": [
             "tankdestroyer_stug3f",
-            "stugnormal"
+            "stugnormal",
+            "monolith_stug"
         ]
     },
 
@@ -19028,6 +19105,7 @@
         },
         "items": [
             "44_su100",
+            "redemption_ww2_vehicle_su122_1a",
             "ww2_vehicle_su100_1a"
         ]
     },
@@ -19369,7 +19447,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "t26"
+            "t26",
+            "testerssoviet_t26"
         ]
     },
 
@@ -19898,6 +19977,7 @@
             "UseAmmoGroup": "125mm 2A46"
         },
         "items": [
+            "lastwinter_t64b",
             "t64b"
         ]
     },
@@ -20015,7 +20095,9 @@
             "gfs_t72m1",
             "tapmk2_t72",
             "tapmk4_t72",
-            "tapmk5_t72"
+            "tapmk5_t72",
+            "lastwinter_t72a",
+            "cowpack_t72a"
         ]
     },
 
@@ -20074,6 +20156,8 @@
             ]
         },
         "items": [
+            "cowpack_t72a",
+            "lastwinter_t72a",
             "t72a"
         ]
     },
@@ -20087,7 +20171,9 @@
             "t72",
             "tapmk2_t72",
             "tapmk4_t72",
-            "tapmk5_t72"
+            "tapmk5_t72",
+            "lastwinter_t72a",
+            "cowpack_t72a"
         ]
     },
 
@@ -20217,6 +20303,7 @@
             "UseAmmoGroup": "125mm 2A46"
         },
         "items": [
+            "lastwinter_t72b",
             "t72b",
             "tapmk2_t72b",
             "tapmk4_t72b",
@@ -20261,6 +20348,7 @@
             "UseAmmoGroup": "125mm 2A46"
         },
         "items": [
+            "cowpack_t80b",
             "t80b"
         ]
     },
@@ -20289,6 +20377,7 @@
             ]
         },
         "items": [
+            "cowpack_t80b",
             "t80b"
         ]
     },
@@ -20324,7 +20413,9 @@
             "t80bv",
             "t80",
             "t80clone",
-            "tapmk5_t80"
+            "tapmk5_t80",
+            "lastwinter_t80bv",
+            "monolithclassic_t80"
         ]
     },
 
@@ -20356,6 +20447,7 @@
             ]
         },
         "items": [
+            "monolithclassic_t80",
             "t80",
             "tapmk5_t80"
         ]
@@ -20545,7 +20637,8 @@
             "gfs_t90a",
             "gfs_t90s",
             "t90aclassic",
-            "tapmk5_t90a"
+            "tapmk5_t90a",
+            "monolith_t90a"
         ]
     },
 
@@ -20577,6 +20670,7 @@
             ]
         },
         "items": [
+            "monolith_t90a",
             "t90a",
             "tapmk5_t90a"
         ]
@@ -20589,7 +20683,8 @@
         "items": [
             "t90a",
             "gfs_t90a",
-            "tapmk5_t90a"
+            "tapmk5_t90a",
+            "monolith_t90a"
         ]
     },
 
@@ -20678,7 +20773,8 @@
             "legacyt90",
             "t90",
             "gfs_t90ms",
-            "t90ms"
+            "t90ms",
+            "worldwar3_t90"
         ]
     },
 
@@ -20888,7 +20984,8 @@
             "ShootDelayPrimarySeconds": 2
         },
         "items": [
-            "dmitri"
+            "dmitri",
+            "fleet_dmitri"
         ]
     },
 
@@ -21074,7 +21171,9 @@
         },
         "items": [
             "tos",
-            "gfs_tos1a"
+            "gfs_tos1a",
+            "monolith_tos",
+            "monolithclassic_tos"
         ]
     },
 
@@ -21094,6 +21193,8 @@
             ]
         },
         "items": [
+            "monolith_tos",
+            "monolithclassic_tos",
             "tos"
         ]
     },
@@ -21849,7 +21950,9 @@
         "items": [
             "type10",
             "gfs_type10",
-            "tappu42_type10"
+            "tappu42_type10",
+            "monolith_type10",
+            "monolithclassic_type10"
         ]
     },
 
@@ -21877,6 +21980,8 @@
             ]
         },
         "items": [
+            "monolith_type10",
+            "monolithclassic_type10",
             "tappu42_type10",
             "type10"
         ]
@@ -21907,7 +22012,8 @@
         },
         "items": [
             "gfs_type16",
-            "mcv"
+            "mcv",
+            "tapmk2_mcv"
         ]
     },
 
@@ -22108,6 +22214,7 @@
             "RealEnginePowerPS": 720
         },
         "items": [
+            "monolith_t74",
             "t74"
         ]
     },
@@ -22128,6 +22235,7 @@
             ]
         },
         "items": [
+            "monolith_t74",
             "t74"
         ]
     },
@@ -22625,6 +22733,7 @@
             "ShootDelayPrimarySeconds": 10
         },
         "items": [
+            "mospack_spg_navy12cmspg",
             "spg_navy12cmspg"
         ]
     },
@@ -23738,7 +23847,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "monitor"
+            "monitor",
+            "monolith_monitor"
         ]
     },
 
@@ -23758,7 +23868,8 @@
             ]
         },
         "items": [
-            "monitor"
+            "monitor",
+            "monolith_monitor"
         ]
     },
 
@@ -25637,7 +25748,8 @@
         "items": [
             "zsu234",
             "aatank_zsu-23-4shilka",
-            "tapmk5_zsu234"
+            "tapmk5_zsu234",
+            "lastwinter_zsu23"
         ]
     },
 
@@ -25833,7 +25945,8 @@
         },
         "items": [
             "ztz99a",
-            "gfs_type99a2"
+            "gfs_type99a2",
+            "taplan2018_norinco99"
         ]
     },
 

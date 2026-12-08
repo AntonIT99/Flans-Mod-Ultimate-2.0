@@ -55,6 +55,7 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "china",
             "plagf",
             "plamodern",
             "plamoderndesert",
@@ -101,6 +102,7 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "france",
             "francemodernd",
             "francemodernw",
             "franceww2",
@@ -216,6 +218,7 @@
             "w44_fallschirmjager",
             "w44_germanarmy",
             "waffenss",
+            "warnersnordic_germanteam",
             "wolffgermany_afrikakorps",
             "wolffgermany_croatianlegionfeldgrau",
             "wolffgermany_croatianlegionsteingrau",
@@ -309,7 +312,8 @@
             "japaneseteam",
             "legacyjapanesealtteam",
             "tapmk5_japanese",
-            "w44_japanesearmy"
+            "w44_japanesearmy",
+            "warnersnordic_japaneseteam"
         ]
     },
 
@@ -653,7 +657,8 @@
             "redemption_american",
             "w44_usairborne",
             "w44_usarmy",
-            "wolffgermany_americangeneralcorps"
+            "wolffgermany_americangeneralcorps",
+            "worldoftanks_american"
         ]
     }
 ,

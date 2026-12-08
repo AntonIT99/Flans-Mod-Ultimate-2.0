@@ -54,6 +54,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "monolithclassic_zoe",
             "zoe"
         ]
     },
@@ -122,7 +123,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "puma"
+            "puma",
+            "tf51france_puma"
         ]
     },
 
@@ -206,7 +208,9 @@
             "ah1z",
             "gfs_ah1z",
             "ah-1z",
-            "legacymanusah1"
+            "legacymanusah1",
+            "tf51usmcmodernwar_ah-1z",
+            "tf51usmcmodernwarclassic_ah-1z"
         ]
     },
 
@@ -228,7 +232,9 @@
             "apacheah64",
             "apacheblackd",
             "gfs_ah64",
-            "ah-64d"
+            "ah-64d",
+            "tf51pack_ah-64d",
+            "tf51usamodernwar_ah-64d"
         ]
     },
 
@@ -355,6 +361,17 @@
             "f-111f",
             "mh-60r",
             "mh-60s",
+            "tf51usafcoldwar_xb-70a",
+            "tf51usafcoldwarclassic_xb-70a",
+            "tf51usafmodernwar_b-52h",
+            "tf51usafmodernwarclassic_b-52h",
+            "tf51usafvietnamwar_b-52d",
+            "tf51usnmodernwarclassic_mh-60r",
+            "tf51usnmodernwarclassic_mh-60s",
+            "tf51usvietnam_b-52d",
+            "tf51usvietnam_b-57g",
+            "tf51usvietnam_b-66b",
+            "tf51usvietnam_f-111f",
             "xb-70a"
         ]
     },
@@ -372,7 +389,11 @@
             "s-3a",
             "s-3b",
             "sh-2g",
-            "sv-280a"
+            "sv-280a",
+            "tf51usmcmodernwar_a-6e",
+            "tf51usnmodernwar_a-6e",
+            "tf51usnmodernwarclassic_s-3b",
+            "tf51usvietnam_ra-5c"
         ]
     },
 
@@ -381,7 +402,8 @@
             "ShootDelayPrimarySeconds": 0.6
         },
         "items": [
-            "ka-27"
+            "ka-27",
+            "tf51russia_ka-27"
         ]
     },
 
@@ -403,6 +425,9 @@
             "sh-3d",
             "sh-3g",
             "sh-3h",
+            "tf51usafmodernwarclassic_f-16b",
+            "tf51usafmodernwarclassic_f-16d",
+            "tf51usnmodernwarclassic_f_a-18f",
             "tsr2"
         ]
     },
@@ -426,7 +451,10 @@
             "a-7e",
             "ea-6a",
             "f-14d",
-            "p-3c"
+            "p-3c",
+            "tf51usnmodernwar_a-7e",
+            "tf51usnmodernwarclassic_f-14d",
+            "tf51usvietnam_a-7e"
         ]
     },
 
@@ -439,7 +467,8 @@
             "f-104c",
             "f-86d",
             "f-87a",
-            "f-89d"
+            "f-89d",
+            "tf51usafcoldwarclassic_f-86d"
         ]
     },
 
@@ -448,7 +477,9 @@
             "ShootDelayPrimarySeconds": 0.75
         },
         "items": [
-            "ea-6b"
+            "ea-6b",
+            "tf51usnmodernwar_ea-6b",
+            "tf51usnmodernwarclassic_ea-6b"
         ]
     },
 
@@ -464,7 +495,12 @@
             "f-8d",
             "f-8h",
             "mh-47e",
-            "mh-47g"
+            "mh-47g",
+            "tf51original_f-15e",
+            "tf51pack_mh-47g",
+            "tf51usafmodernwar_f-15e",
+            "tf51usamodernwar_mh-47g",
+            "tf51usvietnam_f-105g"
         ]
     },
 
@@ -475,7 +511,8 @@
         "items": [
             "f-102a",
             "f-108a",
-            "f-12a"
+            "f-12a",
+            "tf51usafcoldwarclassic_f-102a"
         ]
     },
 
@@ -493,7 +530,8 @@
             "ShootDelayPrimarySeconds": 5.0
         },
         "items": [
-            "mxh-60s"
+            "mxh-60s",
+            "tf51usamodernwar_mxh-60s"
         ]
     },
 
@@ -529,7 +567,10 @@
             "f-105g",
             "gfs_f18e",
             "gfs_tornadogr4",
-            "tapmk5_a-1h"
+            "tapmk5_a-1h",
+            "tf51usvietnam_a-1h",
+            "tf51usvietnam_f-105d",
+            "tf51usvietnam_f-105g"
         ]
     },
 
@@ -565,6 +606,12 @@
             "f-8h",
             "f_a-37a",
             "fanga",
+            "prototypescificlassic_vf1",
+            "tf51usafcoldwar_f-84f",
+            "tf51usafcoldwarclassic_f-84f",
+            "tf51usnmodernwar_a-7e",
+            "tf51usnmodernwarclassic_f-14d",
+            "tf51usvietnam_a-7e",
             "vf1"
         ]
     },
@@ -592,6 +639,7 @@
             "ShootDelaySecondarySeconds": 4.5
         },
         "items": [
+            "monolith_shinden",
             "shinden"
         ]
     },
@@ -604,7 +652,11 @@
             "a-12a",
             "f-117a",
             "mh-60r",
-            "mh-60s"
+            "mh-60s",
+            "tf51usafmodernwar_f-117a",
+            "tf51usafmodernwarclassic_f-117a",
+            "tf51usnmodernwarclassic_mh-60r",
+            "tf51usnmodernwarclassic_mh-60s"
         ]
     },
 
@@ -630,7 +682,11 @@
             "ah-6s",
             "cl13a5",
             "gfs_f18e2",
+            "prototypescificlassic_vf1g",
+            "prototypescificlassic_vf1s",
             "shark",
+            "tf51usamodernwar_ah-6s",
+            "tf51usamodernwarclassic_ah-6s",
             "vf1g",
             "vf1s"
         ]
@@ -657,6 +713,7 @@
             "ShootDelaySecondarySeconds": 0.75
         },
         "items": [
+            "monolithclassic_zoe",
             "zoe"
         ]
     },
@@ -715,6 +772,21 @@
             "jaguartan",
             "morgan",
             "rah-66a",
+            "starwarsbattle_xwing",
+            "tf51usafcoldwarclassic_f-107a",
+            "tf51usafmodernwar_b-52h",
+            "tf51usafmodernwarclassic_b-52h",
+            "tf51usafmodernwarclassic_f-16b",
+            "tf51usafmodernwarclassic_f-16d",
+            "tf51usafmodernwarclassic_f-32a",
+            "tf51usmcmodernwar_f-35b",
+            "tf51usmcmodernwarclassic_f-35b",
+            "tf51usnmodernwarclassic_ea-18g",
+            "tf51usnmodernwarclassic_f-35c",
+            "tf51usnmodernwarclassic_f_a-18e",
+            "tf51usnmodernwarclassic_f_a-18f",
+            "tf51usnvietnamwar_f-8e",
+            "tf51usvietnam_f-8e",
             "tsr2",
             "utfs",
             "xwing"
@@ -731,7 +803,8 @@
             "f-35d",
             "f-35e",
             "f86f2",
-            "tapmk4_f-86f2"
+            "tapmk4_f-86f2",
+            "tf51usafmodernwar_f-35d"
         ]
     },
 
@@ -829,7 +902,8 @@
             "RealEnginePowerHp": 16000
         },
         "items": [
-            "an-12b"
+            "an-12b",
+            "tf51russia_an-12b"
         ]
     },
 
@@ -977,6 +1051,7 @@
             "ShootDelayPrimary": 0
         },
         "items": [
+            "tf51greatbritain_vulcan_b2",
             "vulcan_b2"
         ]
     },
@@ -1031,7 +1106,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "cobra"
+            "cobra",
+            "lastwinter_cobra"
         ]
     },
 
@@ -1052,7 +1128,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "ah-1f"
+            "ah-1f",
+            "tf51usamodernwar_ah-1f"
         ]
     },
 
@@ -1073,7 +1150,8 @@
         "items": [
             "ah-1g",
             "attackheli_ah-1ghueycobra",
-            "tapmk5_ah-1g"
+            "tapmk5_ah-1g",
+            "tf51usavietnamwar_ah-1g"
         ]
     },
 
@@ -1238,7 +1316,11 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "oh-58d"
+            "oh-58d",
+            "tf51original_oh-58d",
+            "tf51pack_oh-58d",
+            "tf51usamodernwar_oh-58d",
+            "tf51usamodernwarclassic_oh-58d"
         ]
     },
 
@@ -1310,6 +1392,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "uh-1b",
             "uh1bv2"
         ]
     },
@@ -1330,6 +1413,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
+            "tf51usavietnamwar_uh-1c",
+            "tf51usvietnam_uh-1c",
             "uh-1c",
             "uh1c"
         ]
@@ -1351,6 +1436,10 @@
         },
         "items": [
             "taplan2018_uh-1d",
+            "tf51original_uh-1d",
+            "tf51usavietnamwar_uh-1d",
+            "tf51usvietnam_uh-1d",
+            "tf51usvietnamclassic_uh-1d",
             "uh-1d"
         ]
     },
@@ -1367,6 +1456,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usvietnam_uh-1f",
+            "tf51usvietnam_uh-1p",
             "uh-1f",
             "uh-1p"
         ]
@@ -1378,6 +1469,7 @@
             "RetirementDate": "~1982"
         },
         "items": [
+            "tf51usvietnam_uh-1f",
             "uh-1f"
         ]
     },
@@ -1405,6 +1497,8 @@
             "IssueDate": "1970"
         },
         "items": [
+            "tf51usnvietnamwar_uh-1n",
+            "tf51usvietnam_uh-1n",
             "uh-1n"
         ]
     },
@@ -1421,6 +1515,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usnvietnamwar_uh-1n",
+            "tf51usvietnam_uh-1n",
             "uh-1n",
             "vh-1n"
         ]
@@ -1442,6 +1538,7 @@
             "RetirementDate": "~1987"
         },
         "items": [
+            "tf51usvietnam_uh-1p",
             "uh-1p"
         ]
     },
@@ -1464,7 +1561,10 @@
         "items": [
             "uh-1y",
             "gfs_uh1y",
-            "taplan2018_uh-1y"
+            "taplan2018_uh-1y",
+            "tf51original_uh-1y",
+            "tf51usmcmodernwar_uh-1y",
+            "tf51usmcmodernwarclassic_uh-1y"
         ]
     },
 
@@ -1482,6 +1582,7 @@
             "RealRotorCount": 2
         },
         "items": [
+            "tf51usamodernwar_v-280a",
             "v-280a"
         ]
     },
@@ -1559,7 +1660,10 @@
             "RealRotorCount": 2
         },
         "items": [
-            "ach-47a"
+            "ach-47a",
+            "tf51usavietnamwar_ach-47a",
+            "tf51usvietnam_ach-47a",
+            "tf51usvietnamclassic_ach-47a"
         ]
     },
 
@@ -1578,7 +1682,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "apacheblack"
+            "apacheblack",
+            "britishmilitary_apacheblack"
         ]
     },
 
@@ -1694,7 +1799,8 @@
             "ShootDelayPrimary": 0
         },
         "items": [
-            "b-52c"
+            "b-52c",
+            "tf51usafcoldwar_b-52c"
         ]
     },
 
@@ -1713,7 +1819,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "b-52d"
+            "b-52d",
+            "tf51usafvietnamwar_b-52d",
+            "tf51usvietnam_b-52d"
         ]
     },
 
@@ -1789,7 +1897,9 @@
         },
         "items": [
             "b52",
-            "b-52h"
+            "b-52h",
+            "tf51usafmodernwar_b-52h",
+            "tf51usafmodernwarclassic_b-52h"
         ]
     },
 
@@ -1825,7 +1935,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "c-17a"
+            "c-17a",
+            "tf51usafmodernwarclassic_c-17a"
         ]
     },
 
@@ -1861,7 +1972,8 @@
             "RealRotorCount": 2
         },
         "items": [
-            "ch-47f"
+            "ch-47f",
+            "tf51usamodernwar_ch-47f"
         ]
     },
 
@@ -1899,7 +2011,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "ea-18g"
+            "ea-18g",
+            "tf51usnmodernwarclassic_ea-18g"
         ]
     },
 
@@ -1937,7 +2050,8 @@
         "items": [
             "gfs_f18e",
             "gfs_f18e2",
-            "f_a-18e"
+            "f_a-18e",
+            "tf51usnmodernwarclassic_f_a-18e"
         ]
     },
 
@@ -1955,7 +2069,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f_a-18f"
+            "f_a-18f",
+            "tf51usnmodernwarclassic_f_a-18f"
         ]
     },
 
@@ -2010,7 +2125,9 @@
             "RealRotorCount": 2
         },
         "items": [
-            "mh-47g"
+            "mh-47g",
+            "tf51pack_mh-47g",
+            "tf51usamodernwar_mh-47g"
         ]
     },
 
@@ -2085,7 +2202,9 @@
             "RealRotorCount": 2
         },
         "items": [
-            "ch-46e"
+            "ch-46e",
+            "tf51usmcmodernwar_ch-46e",
+            "tf51usmcmodernwarclassic_ch-46e"
         ]
     },
 
@@ -2103,7 +2222,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-32a"
+            "f-32a",
+            "tf51usafmodernwarclassic_f-32a"
         ]
     },
 
@@ -2255,7 +2375,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "sea_harrier"
+            "sea_harrier",
+            "tf51greatbritain_sea_harrier"
         ]
     },
 
@@ -2276,7 +2397,9 @@
         },
         "items": [
             "apache",
-            "apachegreen"
+            "apachegreen",
+            "tf51greatbritain_apache",
+            "worldwar3_apache"
         ]
     },
 
@@ -2472,6 +2595,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
+            "tf51china_z-11w",
             "z-11w"
         ]
     },
@@ -2496,7 +2620,8 @@
         },
         "items": [
             "j-7",
-            "tapunified_j7"
+            "tapunified_j7",
+            "tf51china_j-7"
         ]
     },
 
@@ -2519,7 +2644,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "j-10a"
+            "j-10a",
+            "tf51china_j-10a"
         ]
     },
 
@@ -2544,6 +2670,7 @@
         "items": [
             "chengdu",
             "gfs_j20",
+            "monolith_chengdu",
             "tapmk5_chengdu"
         ]
     },
@@ -2741,7 +2868,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-102a"
+            "f-102a",
+            "tf51usafcoldwarclassic_f-102a"
         ]
     },
 
@@ -2922,7 +3050,8 @@
         },
         "items": [
             "ouragan",
-            "tapmk5_ouragan"
+            "tapmk5_ouragan",
+            "tf51france_ouragan"
         ]
     },
 
@@ -2993,6 +3122,7 @@
         },
         "items": [
             "mirage3",
+            "mirage_iiie",
             "tapmk5_mirage3"
         ]
     },
@@ -3019,7 +3149,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "mirage_iv"
+            "mirage_iv",
+            "tf51france_mirage_iv"
         ]
     },
 
@@ -3040,7 +3171,8 @@
         },
         "items": [
             "rafale",
-            "tapmk5_rafale"
+            "tapmk5_rafale",
+            "tf51france_rafale"
         ]
     },
 
@@ -3061,7 +3193,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mosquito"
+            "mosquito",
+            "tf51greatbritain_mosquito"
         ]
     },
 
@@ -3103,7 +3236,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "d520"
+            "d520",
+            "tf51france_d520"
         ]
     },
 
@@ -3208,7 +3342,8 @@
         "items": [
             "skyraider",
             "a-1h",
-            "tapmk5_a-1h"
+            "tapmk5_a-1h",
+            "tf51usvietnam_a-1h"
         ]
     },
 
@@ -3219,7 +3354,8 @@
         },
         "items": [
             "a-1h",
-            "tapmk5_a-1h"
+            "tapmk5_a-1h",
+            "tf51usvietnam_a-1h"
         ]
     },
 
@@ -3445,7 +3581,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "b-66b"
+            "b-66b",
+            "tf51usvietnam_b-66b"
         ]
     },
 
@@ -3565,7 +3702,9 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "b43"
+            "b43",
+            "tf51usafcoldwar_xb-43",
+            "xb-43"
         ]
     },
 
@@ -3731,7 +3870,9 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "typhoon"
+            "britishmilitary_typhoon",
+            "typhoon",
+            "typhoon_uk"
         ]
     },
 
@@ -3777,7 +3918,9 @@
             "modernwarfare_a10",
             "gfs_a10c",
             "a-10c",
-            "tapmk5_a-10c"
+            "tapmk5_a-10c",
+            "worldwar3_a10",
+            "tf51usafmodernwarclassic_a-10c"
         ]
     },
 
@@ -4110,6 +4253,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
+            "cowpack_reaperdrone",
             "reaperdrone"
         ]
     },
@@ -4147,7 +4291,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-16a"
+            "f-16a",
+            "tf51usafmodernwarclassic_f-16a"
         ]
     },
 
@@ -4165,7 +4310,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-16b"
+            "f-16b",
+            "tf51usafmodernwarclassic_f-16b"
         ]
     },
 
@@ -4188,7 +4334,10 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f-16c"
+            "f-16c",
+            "tf51original_f-16c",
+            "tf51usafmodernwar_f-16c",
+            "tf51usafmodernwarclassic_f-16c"
         ]
     },
 
@@ -4206,7 +4355,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-16d"
+            "f-16d",
+            "tf51usafmodernwarclassic_f-16d"
         ]
     },
 
@@ -4229,7 +4379,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f-16i"
+            "f-16i",
+            "sufa"
         ]
     },
 
@@ -4248,7 +4399,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-16n"
+            "f-16n",
+            "tf51usnmodernwarclassic_f-16n"
         ]
     },
 
@@ -4267,7 +4419,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-111f"
+            "f-111f",
+            "tf51usvietnam_f-111f"
         ]
     },
 
@@ -4285,7 +4438,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-111b"
+            "f-111b",
+            "tf51usvietnam_f-111b"
         ]
     },
 
@@ -4343,7 +4497,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "glostermeteor"
+            "glostermeteor",
+            "metor_f8"
         ]
     },
 
@@ -4438,7 +4593,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "a-6e"
+            "a-6e",
+            "tf51usmcmodernwar_a-6e",
+            "tf51usnmodernwar_a-6e"
         ]
     },
 
@@ -4698,7 +4855,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f9f-6"
+            "f9f-6",
+            "tf51usncoldwar_f9f-6"
         ]
     },
 
@@ -4723,7 +4881,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f9f-8"
+            "f9f-8",
+            "tf51usncoldwar_f9f-8"
         ]
     },
 
@@ -4766,7 +4925,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f-14a"
+            "f-14a",
+            "tf51usnmodernwar_f-14a"
         ]
     },
 
@@ -4821,7 +4981,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-14d"
+            "f-14d",
+            "tf51usnmodernwarclassic_f-14d"
         ]
     },
 
@@ -4878,7 +5039,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "s-2f"
+            "s-2f",
+            "tf51usncoldwar_s-2f"
         ]
     },
 
@@ -5015,6 +5177,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51china_z-9",
             "z-9"
         ]
     },
@@ -5447,7 +5610,8 @@
             "IssueDate": "~1966"
         },
         "items": [
-            "oh-6a"
+            "oh-6a",
+            "tf51usavietnamwar_oh-6a"
         ]
     },
 
@@ -5464,7 +5628,8 @@
         },
         "items": [
             "oh-6a",
-            "oh-6b"
+            "oh-6b",
+            "tf51usavietnamwar_oh-6a"
         ]
     },
 
@@ -5681,7 +5846,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "il-76m"
+            "il-76m",
+            "tf51russia_il-76m"
         ]
     },
 
@@ -5939,7 +6105,8 @@
         },
         "items": [
             "ka27",
-            "ka-27"
+            "ka-27",
+            "tf51russia_ka-27"
         ]
     },
 
@@ -5957,7 +6124,8 @@
             "RealRotorCount": 2
         },
         "items": [
-            "ka-29"
+            "ka-29",
+            "tf51russia_ka-29"
         ]
     },
 
@@ -5996,7 +6164,9 @@
         },
         "items": [
             "ka52",
-            "gfs_ka52"
+            "gfs_ka52",
+            "ka-52",
+            "cloneguy_ka52"
         ]
     },
 
@@ -6256,6 +6426,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "monolith_shinden",
             "shinden"
         ]
     },
@@ -6317,6 +6488,10 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "fcpackclassic_gadfly",
+            "fcpackclassic_gadflya",
+            "fcpackclassic_gadflyd",
+            "fcpackclassic_gadflyw",
             "gadfly",
             "gadflya",
             "gadflyd",
@@ -6359,7 +6534,8 @@
         },
         "items": [
             "ac-130u",
-            "gfs_ac-130u"
+            "gfs_ac-130u",
+            "tf51usafmodernwar_ac-130u"
         ]
     },
 
@@ -6434,7 +6610,9 @@
         },
         "items": [
             "c-130e",
-            "gfs_c-130e"
+            "gfs_c-130e",
+            "tf51usafmodernwar_c-130e",
+            "tf51usafmodernwarclassic_c-130e"
         ]
     },
 
@@ -6493,7 +6671,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-104a"
+            "f-104a",
+            "tf51usafcoldwarclassic_f-104a"
         ]
     },
 
@@ -6533,7 +6712,9 @@
             "ShootDelayPrimary": 0
         },
         "items": [
-            "f-117a"
+            "f-117a",
+            "tf51usafmodernwar_f-117a",
+            "tf51usafmodernwarclassic_f-117a"
         ]
     },
 
@@ -6561,7 +6742,9 @@
             "legacymanusf22",
             "modernwarfare_f22",
             "f22mraptor",
-            "f-22a"
+            "f-22a",
+            "tf51usafmodernwar_f-22a",
+            "tf51usafmodernwarclassic_f-22a"
         ]
     },
 
@@ -6603,7 +6786,9 @@
         },
         "items": [
             "f35a",
-            "f-35a"
+            "f-35a",
+            "tf51usafmodernwar_f-35a",
+            "tf51usafmodernwarclassic_f-35a"
         ]
     },
 
@@ -6624,7 +6809,9 @@
             "gfs_f35b",
             "gfs_f35b2",
             "f-35b",
-            "f35b"
+            "f35b",
+            "tf51usmcmodernwar_f-35b",
+            "tf51usmcmodernwarclassic_f-35b"
         ]
     },
 
@@ -6643,7 +6830,8 @@
         },
         "items": [
             "gfs_f35c",
-            "f-35c"
+            "f-35c",
+            "tf51usnmodernwarclassic_f-35c"
         ]
     },
 
@@ -6661,7 +6849,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-35d"
+            "f-35d",
+            "tf51usafmodernwar_f-35d"
         ]
     },
 
@@ -6716,7 +6905,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mc-130h"
+            "mc-130h",
+            "tf51usafmodernwarclassic_mc-130h"
         ]
     },
 
@@ -6834,7 +7024,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "s-3b"
+            "s-3b",
+            "tf51usnmodernwarclassic_s-3b"
         ]
     },
 
@@ -6891,6 +7082,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usafmodernwarclassic_u-2r",
             "u-2r"
         ]
     },
@@ -7002,7 +7194,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "a-7e"
+            "a-7e",
+            "tf51usnmodernwar_a-7e",
+            "tf51usvietnam_a-7e"
         ]
     },
 
@@ -7102,7 +7296,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "b-57g"
+            "b-57g",
+            "tf51usvietnam_b-57g"
         ]
     },
 
@@ -7268,7 +7463,9 @@
         },
         "items": [
             "f4cphantom",
-            "f-4c"
+            "f-4c",
+            "tf51usnvietnamwar_f-4c",
+            "tf51usvietnam_f-4c"
         ]
     },
 
@@ -7310,7 +7507,9 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f-4e"
+            "f-4e",
+            "tf51usafmodernwar_f-4e",
+            "tf51usafmodernwarclassic_f-4e"
         ]
     },
 
@@ -7416,7 +7615,9 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f-15c"
+            "f-15c",
+            "tf51original_f-15c",
+            "tf51usafmodernwar_f-15c"
         ]
     },
 
@@ -7439,7 +7640,9 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f-15e"
+            "f-15e",
+            "tf51original_f-15e",
+            "tf51usafmodernwar_f-15e"
         ]
     },
 
@@ -7459,7 +7662,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f15j"
+            "f15j",
+            "tf51japanclassic_f-15j"
         ]
     },
 
@@ -7516,7 +7720,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "f_a-18c"
+            "f_a-18c",
+            "tf51usmcmodernwar_f_a-18c"
         ]
     },
 
@@ -7629,7 +7834,9 @@
         },
         "items": [
             "goblinoplane",
-            "f-85a"
+            "f-85a",
+            "tf51usafcoldwarclassic_f-85a",
+            "xf-85"
         ]
     },
 
@@ -7668,7 +7875,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "ah-6s"
+            "ah-6s",
+            "tf51usamodernwar_ah-6s",
+            "tf51usamodernwarclassic_ah-6s"
         ]
     },
 
@@ -7988,7 +8197,10 @@
         },
         "items": [
             "littlebird",
-            "mh-6e"
+            "mh-6e",
+            "mh6",
+            "tf51usamodernwar_mh-6e",
+            "tf51usamodernwarclassic_mh-6e"
         ]
     },
 
@@ -8007,7 +8219,9 @@
             "RetirementDate": "~1993"
         },
         "items": [
-            "mh-6e"
+            "mh-6e",
+            "tf51usamodernwar_mh-6e",
+            "tf51usamodernwarclassic_mh-6e"
         ]
     },
 
@@ -8049,7 +8263,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "mig-27"
+            "mig-27",
+            "tf51russia_mig-27"
         ]
     },
 
@@ -8072,6 +8287,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
+            "cloneguy_mig29russia",
             "mig29russia"
         ]
     },
@@ -8253,7 +8469,9 @@
             "mig-21",
             "tapmk4_mig-21",
             "tapmk5_mig-21",
-            "tapunified_mig-21"
+            "tapunified_mig-21",
+            "tf51original_mig-21",
+            "tf51russia_mig-21"
         ]
     },
 
@@ -8300,7 +8518,9 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "mig-23"
+            "mig-23",
+            "tf51russia_mig-23",
+            "tf51russiaclassic_mig-23"
         ]
     },
 
@@ -8455,7 +8675,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "mi-24a"
+            "mi-24a",
+            "tf51russia_mi-24a"
         ]
     },
 
@@ -8516,7 +8737,8 @@
         "items": [
             "mi28",
             "gfs_mi28",
-            "tapmk2_mi28"
+            "tapmk2_mi28",
+            "tf51russiaclassic_mi-28"
         ]
     },
 
@@ -8825,7 +9047,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mitsut2"
+            "mitsut2",
+            "t-2"
         ]
     },
 
@@ -8861,7 +9084,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mxh-60s"
+            "mxh-60s",
+            "tf51usamodernwar_mxh-60s"
         ]
     },
 
@@ -9053,7 +9277,8 @@
         "items": [
             "q5",
             "gfs_q5",
-            "tapmk5_q5"
+            "tapmk5_q5",
+            "q-5"
         ]
     },
 
@@ -9273,7 +9498,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-86d"
+            "f-86d",
+            "tf51usafcoldwarclassic_f-86d"
         ]
     },
 
@@ -9314,7 +9540,9 @@
             "f86f40",
             "f-86f",
             "tapmk4_f-86f",
-            "tapunified_f-86f"
+            "tapunified_f-86f",
+            "tf51japanclassic_f-86f",
+            "tf51usafcoldwar_f-86f"
         ]
     },
 
@@ -9368,7 +9596,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-107a"
+            "f-107a",
+            "tf51usafcoldwarclassic_f-107a"
         ]
     },
 
@@ -9550,7 +9779,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "ra-5c"
+            "ra-5c",
+            "tf51usvietnam_ra-5c"
         ]
     },
 
@@ -9587,6 +9817,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usafcoldwar_xb-70a",
+            "tf51usafcoldwarclassic_xb-70a",
             "xb-70a"
         ]
     },
@@ -9649,7 +9881,9 @@
         },
         "items": [
             "f5",
-            "f-5e"
+            "f-5e",
+            "worldwar3_f5",
+            "tf51usvietnam_f-5e"
         ]
     },
 
@@ -9689,7 +9923,11 @@
             "ShootDelayPrimary": 0
         },
         "items": [
-            "b-2a"
+            "b-2a",
+            "tf51original_b-2a",
+            "tf51usafmodernwar_b-2a",
+            "tf51usafmodernwarclassic2_b-2a",
+            "tf51usafmodernwarclassic_b-2a"
         ]
     },
 
@@ -9726,7 +9964,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "ea-6b"
+            "ea-6b",
+            "tf51usnmodernwar_ea-6b",
+            "tf51usnmodernwarclassic_ea-6b"
         ]
     },
 
@@ -10127,7 +10367,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-84f"
+            "f-84f",
+            "tf51usafcoldwar_f-84f",
+            "tf51usafcoldwarclassic_f-84f"
         ]
     },
 
@@ -10184,7 +10426,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-105d"
+            "f-105d",
+            "tf51usvietnam_f-105d"
         ]
     },
 
@@ -10222,7 +10465,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-105g"
+            "f-105g",
+            "tf51usvietnam_f-105g"
         ]
     },
 
@@ -10250,7 +10494,8 @@
         "items": [
             "p47silver",
             "44_p47d",
-            "p47b"
+            "p47b",
+            "cloneguy_p47silver"
         ]
     },
 
@@ -10322,7 +10567,11 @@
         },
         "items": [
             "b-1b",
-            "gfs_b1b"
+            "gfs_b1b",
+            "tf51original_b-1b",
+            "tf51usafmodernwar_b-1b",
+            "tf51usafmodernwarclassic2_b-1b",
+            "tf51usafmodernwarclassic_b-1b"
         ]
     },
 
@@ -10383,7 +10632,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "j21a1"
+            "j21a1",
+            "j_21-a1"
         ]
     },
 
@@ -10527,7 +10777,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "j-6"
+            "j-6",
+            "tf51china_j-6"
         ]
     },
 
@@ -10550,7 +10801,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "j-11a"
+            "j-11a",
+            "tf51china_j-11a"
         ]
     },
 
@@ -10573,7 +10825,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "j-11b"
+            "j-11b",
+            "tf51china_j-11b"
         ]
     },
 
@@ -10735,7 +10988,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "ch-53k"
+            "ch-53k",
+            "tf51usmcmodernwar_ch-53k",
+            "tf51usmcmodernwarclassic_ch-53k"
         ]
     },
 
@@ -10879,7 +11134,9 @@
         },
         "items": [
             "hh-60g",
-            "mh-60g"
+            "mh-60g",
+            "tf51usafmodernwar_mh-60g",
+            "tf51usafmodernwarclassic_mh-60g"
         ]
     },
 
@@ -10897,7 +11154,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "hh-60h"
+            "hh-60h",
+            "tf51usnmodernwarclassic_hh-60h"
         ]
     },
 
@@ -10915,7 +11173,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "hh-60j"
+            "hh-60j",
+            "tf51pack_hh-60j",
+            "tf51uscg_hh-60j"
         ]
     },
 
@@ -11054,7 +11314,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mh-53j"
+            "mh-53j",
+            "tf51usafmodernwar_mh-53j",
+            "tf51usafmodernwarclassic_mh-53j"
         ]
     },
 
@@ -11072,7 +11334,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mh-60k"
+            "mh-60k",
+            "tf51usamodernwarclassic_mh-60k"
         ]
     },
 
@@ -11090,7 +11353,10 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mh-60l"
+            "mh-60l",
+            "tf51pack_mh-60l",
+            "tf51usamodernwar_mh-60l",
+            "tf51usamodernwarclassic_mh-60l"
         ]
     },
 
@@ -11107,7 +11373,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mh-60m"
+            "mh-60m",
+            "tf51usamodernwarclassic_mh-60m"
         ]
     },
 
@@ -11124,7 +11391,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mh-60r"
+            "mh-60r",
+            "tf51usnmodernwarclassic_mh-60r"
         ]
     },
 
@@ -11141,7 +11409,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mh-60s"
+            "mh-60s",
+            "tf51usnmodernwarclassic_mh-60s"
         ]
     },
 
@@ -11193,7 +11462,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "rh-53d"
+            "rh-53d",
+            "tf51usnmodernwarclassic_rh-53d"
         ]
     },
 
@@ -11356,7 +11626,8 @@
         },
         "items": [
             "sh60b",
-            "sh-60b"
+            "sh-60b",
+            "tf51usnmodernwarclassic_sh-60b"
         ]
     },
 
@@ -11445,6 +11716,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usamodernwar_uh-60a",
+            "tf51usamodernwarclassic_uh-60a",
             "uh-60a"
         ]
     },
@@ -11462,6 +11735,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usamodernwar_uh-60l",
+            "tf51usamodernwarclassic_uh-60l",
             "uh-60l"
         ]
     },
@@ -11496,6 +11771,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usmcmodernwarclassic_vh-3d",
             "vh-3d"
         ]
     },
@@ -11548,6 +11824,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51usmcmodernwarclassic_vh-60n",
             "vh-60n"
         ]
     },
@@ -11698,7 +11975,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "su24"
+            "su24",
+            "worldwar3_su24"
         ]
     },
 
@@ -11742,7 +12020,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "su27"
+            "su27",
+            "tf51russiaclassic_su-27"
         ]
     },
 
@@ -11765,7 +12044,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "su-30mkk"
+            "su-30mkk",
+            "tf51china_su-30mkk"
         ]
     },
 
@@ -11812,7 +12092,8 @@
         },
         "items": [
             "su33",
-            "gfs_su33"
+            "gfs_su33",
+            "tf51russiaclassic_su-33"
         ]
     },
 
@@ -11835,7 +12116,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "su34"
+            "su34",
+            "tf51russia_su-34"
         ]
     },
 
@@ -12056,6 +12338,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "starwarsbattle_xwing",
             "xwing"
         ]
     },
@@ -12139,6 +12422,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
+            "tf51russia_tu22m3",
             "tu22m",
             "tu22m3"
         ]
@@ -12190,6 +12474,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
+            "tf51russia_tu-160",
             "tu-160"
         ]
     },
@@ -12224,7 +12509,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "blackhawk"
+            "blackhawk",
+            "lastwinter_blackhawk"
         ]
     },
 
@@ -12293,7 +12579,8 @@
             "RealRotorCount": 2
         },
         "items": [
-            "ev-280a"
+            "ev-280a",
+            "tf51usafmodernwar_ev-280a"
         ]
     },
 
@@ -12365,7 +12652,8 @@
             "RealRotorCount": 2
         },
         "items": [
-            "ov-280d"
+            "ov-280d",
+            "tf51usamodernwar_ov-280d"
         ]
     },
 
@@ -12385,7 +12673,9 @@
         "items": [
             "v-280q",
             "hv-280g",
-            "hv-280j"
+            "hv-280j",
+            "tf51pack_hv-280j",
+            "tf51uscg_hv-280j"
         ]
     },
 
@@ -12439,6 +12729,8 @@
             "RealRotorCount": 2
         },
         "items": [
+            "tf51pack_vu-280y",
+            "tf51usmcmodernwar_vu-280y",
             "vu-280y"
         ]
     },
@@ -12457,6 +12749,8 @@
             "RealRotorCount": 2
         },
         "items": [
+            "tf51pack_vv-280e",
+            "tf51usmcmodernwar_vv-280e",
             "vv-280e"
         ]
     },
@@ -12495,7 +12789,9 @@
         },
         "items": [
             "vf1g",
-            "vf1"
+            "vf1",
+            "prototypescificlassic_vf1",
+            "prototypescificlassic_vf1g"
         ]
     },
 
@@ -12513,6 +12809,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "prototypescificlassic_vf1s",
             "vf1s"
         ]
     },
@@ -12530,6 +12827,7 @@
             "RealRotorCount": 2
         },
         "items": [
+            "tf51usmcmodernwarclassic_vh-46f",
             "vh-46f"
         ]
     },
@@ -12549,6 +12847,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "tf51greatbritain_valiant",
             "valiant"
         ]
     },
@@ -12732,7 +13031,9 @@
         },
         "items": [
             "f-8e",
-            "fighter-bomber_f8"
+            "fighter-bomber_f8",
+            "tf51usnvietnamwar_f-8e",
+            "tf51usvietnam_f-8e"
         ]
     },
 
@@ -12865,6 +13166,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "tf51greatbritain_wyvern",
             "wyvern"
         ]
     },
@@ -12914,7 +13216,8 @@
             "ww2_plane_yak3_1b",
             "ww2_plane_yak3_1c",
             "fighter-bomber_yak-3",
-            "redemption_ww2_plane_yak3_1a"
+            "redemption_ww2_plane_yak3_1a",
+            "yak-3"
         ]
     },
 

@@ -1212,7 +1212,8 @@
             "germanstahlhelmgasmask",
             "germanstahlhelmgasmaskblack",
             "germanstahlhelmgasmaskfeldgrau",
-            "russiangasmask"
+            "russiangasmask",
+            "worldwar3_gasmask"
         ]
     },
 
@@ -1542,7 +1543,17 @@
             "redemption_suomim36fieldcap",
             "redemption_usnadmiralcap",
             "redemption_usndixiecap",
-            "taphoiheroshooter_sikhturban"
+            "taphoiheroshooter_sikhturban",
+            "worldwar3_balaclava",
+            "mospack_ushanka",
+            "baronewwii_fedora",
+            "baronewwii_fez",
+            "baronewwii_ushanka",
+            "helomynamemafia_policehat",
+            "minez_balaclava1",
+            "minez_budenovka",
+            "minez_policehat",
+            "minez_ushanka"
         ]
     },
 
@@ -2359,7 +2370,14 @@
             "taplan2018_jsdfbody",
             "tapmk5_germancoatschuetzepanzer",
             "tapmk5_gopnikmilitia",
-            "tapmk5_nkbody"
+            "tapmk5_nkbody",
+            "mospack_catear",
+            "mospack_foxear",
+            "cloneguycustomarmor_nkbody",
+            "docteurtrist_frenchcoat",
+            "italianww2_italiancoat",
+            "ww2armor_frenchcoat",
+            "ww2armor_italiancoat"
         ]
     },
 
@@ -2492,7 +2510,11 @@
             "pravdapants",
             "rommelpants",
             "tsarpants",
-            "tapmk5_ludwigfeldhose"
+            "tapmk5_ludwigfeldhose",
+            "docteurtrist_frenchpants",
+            "italianww2_italianpants",
+            "ww2armor_frenchpants",
+            "ww2armor_italianpants"
         ]
     },
 
@@ -2532,7 +2554,9 @@
             "sox",
             "redemption_fancymonocle",
             "redemption_macarthur",
-            "redemption_rockwell"
+            "redemption_rockwell",
+            "mospack_bonnie",
+            "minez_jacket"
         ]
     },
 
@@ -2748,7 +2772,11 @@
             "parashoes",
             "pravdashoes",
             "rommelshoes",
-            "tsarboots"
+            "tsarboots",
+            "docteurtrist_frenchboots",
+            "italianww2_italianboots",
+            "ww2armor_frenchboots",
+            "ww2armor_italianboots"
         ]
     },
 
@@ -2779,7 +2807,8 @@
             "Toughness": 0
         },
         "items": [
-            "jgsdf"
+            "jgsdf",
+            "mospack_jgsdf"
         ]
     },
 
@@ -3107,7 +3136,8 @@
             "RetirementDate": "~1936"
         },
         "items": [
-            "1916infanteriehelmet"
+            "1916infanteriehelmet",
+            "plumeww1_germanstahlhelm"
         ]
     },
 
@@ -3227,7 +3257,8 @@
         "items": [
             "bulldozerboots",
             "juggernautboots",
-            "juggernautbootsbrown"
+            "juggernautbootsbrown",
+            "worldwar3_juggernautboots"
         ]
     },
 
@@ -3265,7 +3296,8 @@
             "droydhelmet",
             "natorhelmet",
             "jugghelmclosed",
-            "jugghelmopen"
+            "jugghelmopen",
+            "worldwar3_juggernauthelmet"
         ]
     },
 
@@ -3564,7 +3596,8 @@
             "pilothelmet",
             "pp_afrikakorpstankcommanderhat",
             "pp_afrikakorpstankdrivercap",
-            "pilothatnippon"
+            "pilothatnippon",
+            "tf51basic_pilothelmet"
         ]
     },
 
@@ -3576,7 +3609,8 @@
         "items": [
             "m1potmitchell",
             "44_americanm1helmetmitchellcamo",
-            "tapmk5_m1potmitchell"
+            "tapmk5_m1potmitchell",
+            "cloneguycoldwar_m1potmitchell"
         ]
     },
 
@@ -3627,6 +3661,7 @@
             "RetirementDate": "1990-10"
         },
         "items": [
+            "cloneguycoldwar_m56",
             "m56",
             "taplan2018_m56"
         ]
@@ -3780,7 +3815,10 @@
             "swat_b",
             "raid",
             "sobr",
-            "cowjuggsuit"
+            "cowjuggsuit",
+            "mospack_raid",
+            "mospack_swat",
+            "minez_sobr"
         ]
     },
 
@@ -3895,7 +3933,14 @@
             "tapaow3_pasgt",
             "tapjihadescalation_g92woodland",
             "tapjihadescalation_g92woodlanddesert",
-            "tapmk5_unpasgt"
+            "tapmk5_unpasgt",
+            "divisioncraft_altyn",
+            "tf51basic_swat",
+            "efch_altyn",
+            "efchlegacy_6b47",
+            "efchlegacy_altyn",
+            "minez_6b47",
+            "minez_altyn"
         ]
     },
 
@@ -3984,7 +4029,12 @@
             "tapjihadescalation_interceptorbodyarmor",
             "tapjihadescalation_iotv",
             "tapjihadescalation_iotvucp",
-            "tapmk5_idfarmor"
+            "tapmk5_idfarmor",
+            "efch_6b23",
+            "efch_6b3",
+            "efch_6b5",
+            "minez_6b3",
+            "minez_6b5"
         ]
     },
 
@@ -4205,6 +4255,7 @@
             "NightVision": "true"
         },
         "items": [
+            "nightvisiongoggles",
             "pnv-57"
         ]
     },
@@ -4693,7 +4744,8 @@
         },
         "items": [
             "6b23",
-            "6b23tan"
+            "6b23tan",
+            "efch_6b23"
         ]
     },
 
@@ -4753,7 +4805,9 @@
         },
         "items": [
             "6b47",
-            "6b47naked"
+            "6b47naked",
+            "efchlegacy_6b47",
+            "minez_6b47"
         ]
     },
 
@@ -4773,7 +4827,11 @@
             "IssueDate": "1999"
         },
         "items": [
-            "altyn"
+            "altyn",
+            "divisioncraft_altyn",
+            "efch_altyn",
+            "efchlegacy_altyn",
+            "minez_altyn"
         ]
     },
 
@@ -4959,6 +5017,8 @@
         "items": [
             "6b3",
             "6b3tm",
+            "efch_6b3",
+            "minez_6b3",
             "tapjihadescalation_6b3"
         ]
     },
@@ -4979,7 +5039,9 @@
             "RetirementDate": "~2000"
         },
         "items": [
-            "6b5"
+            "6b5",
+            "efch_6b5",
+            "minez_6b5"
         ]
     },
 
@@ -5075,6 +5137,8 @@
             "IssueDate": "~1968"
         },
         "items": [
+            "cloneguycoldwar_ssh68",
+            "minez_ssh68",
             "ssh68",
             "taplan2018_ssh68"
         ]
@@ -5178,7 +5242,9 @@
         },
         "items": [
             "jedicoat",
-            "sithcoat"
+            "sithcoat",
+            "starwarsbattle_jedicoat",
+            "starwarsbattle_sithcoat"
         ]
     },
 
@@ -5210,7 +5276,9 @@
         },
         "items": [
             "jedipants",
-            "sithpants"
+            "sithpants",
+            "starwarsbattle_jedipants",
+            "starwarsbattle_sithpants"
         ]
     },
 
@@ -6208,7 +6276,14 @@
             "taplan2018_m56",
             "taplan2018_ssh68",
             "tapmk5_germanstahlhelm2",
-            "tapmk5_m1potmitchell"
+            "tapmk5_m1potmitchell",
+            "cloneguycoldwar_m1potmitchell",
+            "cloneguycoldwar_m56",
+            "cloneguycoldwar_ssh68",
+            "italianww2_italianhelmet",
+            "minez_ssh68",
+            "ww2armor_frenchhelmet",
+            "ww2armor_italianhelmet"
         ]
     },
 
@@ -6305,10 +6380,13 @@
             "frenchhelmet",
             "hungarianhelmet",
             "italianhelmet",
+            "italianww2_italianhelmet",
             "japanese64phelmet",
             "polishhelmet",
             "russianforesthelmet",
             "russiansnowhelmet",
+            "ww2armor_frenchhelmet",
+            "ww2armor_italianhelmet",
             "yugoslavianhelmet"
         ]
     },

@@ -115,7 +115,8 @@
         },
         "items": [
             "ww2mine",
-            "anti-tankmine"
+            "anti-tankmine",
+            "falloutpack_ww2mine"
         ]
     },
 
@@ -163,8 +164,11 @@
         },
         "items": [
             "c4",
+            "lastwinter_c4",
+            "ransya_c4",
             "redemption_c4",
-            "remotebomb_c4"
+            "remotebomb_c4",
+            "worldwar3_c4"
         ]
     },
 
@@ -181,7 +185,8 @@
         },
         "items": [
             "gasgrenade",
-            "syriabomb"
+            "syriabomb",
+            "worldwar3_gasgrenade"
         ]
     },
 
@@ -191,7 +196,10 @@
         },
         "items": [
             "c4",
-            "redemption_c4"
+            "lastwinter_c4",
+            "ransya_c4",
+            "redemption_c4",
+            "worldwar3_c4"
         ]
     },
 
@@ -393,7 +401,8 @@
             "lightsord",
             "vectorblade",
             "bowler",
-            "redemption_rock"
+            "redemption_rock",
+            "mospack_rock"
         ]
     },
 
@@ -442,6 +451,7 @@
         "items": [
             "44_landmine",
             "mine",
+            "ransya_mine",
             "taplan2018_mine"
         ]
     },
@@ -510,7 +520,8 @@
         "items": [
             "claymore",
             "mine_claymore",
-            "redemption_claymore"
+            "redemption_claymore",
+            "worldwar3_claymore"
         ]
     },
 
@@ -528,6 +539,7 @@
             "Fuse": 90
         },
         "items": [
+            "lastwinter_m24frag",
             "m24frag"
         ]
     },
@@ -547,7 +559,9 @@
             "legacym67_164",
             "m67",
             "grenade_m67",
-            "redemption_m67"
+            "redemption_m67",
+            "ransya_m67",
+            "minez_m67"
         ]
     },
 
@@ -565,7 +579,8 @@
             "Fuse": 80
         },
         "items": [
-            "m1914frag"
+            "m1914frag",
+            "plumeww1_rgd33"
         ]
     },
 
@@ -634,6 +649,9 @@
             "Fuse": 80
         },
         "items": [
+            "csgo_molotov",
+            "minez_molotov",
+            "molotov",
             "molotovcocktail",
             "redemption_molotovcocktail"
         ]
@@ -712,7 +730,9 @@
             "motionsensormod2",
             "decoy",
             "m87_stungrenade",
-            "redemption_mwammobag"
+            "redemption_mwammobag",
+            "csgo_decoy",
+            "falloutpack_beartrap"
         ]
     },
 
@@ -752,6 +772,7 @@
             "SmokeRadius": 5
         },
         "items": [
+            "minez_rdg2",
             "rdg2"
         ]
     },
@@ -783,8 +804,10 @@
             "Fuse": 74
         },
         "items": [
+            "minez_rgd5",
             "rgd5",
-            "tapaow3_rgd5"
+            "tapaow3_rgd5",
+            "worldwar3_rgd5"
         ]
     },
 
@@ -822,6 +845,7 @@
             "Fuse": 74
         },
         "items": [
+            "minez_rgo",
             "rgo"
         ]
     },
@@ -944,7 +968,9 @@
             "stielhandgranate24",
             "44_stielhandgranate",
             "redemption_44_stielhandgranate",
-            "taplan2018_stielhandgranate"
+            "taplan2018_stielhandgranate",
+            "falloutpack_stielhandgranate",
+            "plumeww1_stielhandgranate"
         ]
     },
 
@@ -1079,6 +1105,7 @@
             "Fuse": 80
         },
         "items": [
+            "geaw_type97",
             "legacytype97_164",
             "redemption_type97",
             "tapmk5_type97",
@@ -1103,6 +1130,7 @@
             "RetirementDate": "WW2"
         },
         "items": [
+            "falloutpack_ww2mine",
             "ww2mine"
         ]
     },
