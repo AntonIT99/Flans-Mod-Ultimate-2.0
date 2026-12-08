@@ -1871,7 +1871,9 @@
             "unhatw",
             "usa1800",
             "usafmwpilot",
-            "usmc70s"
+            "usmc70s",
+            "fleethat",
+            "jvdayz_ghilliehelmetgreendayz"
         ]
     },
 
@@ -3235,7 +3237,11 @@
             "yukatab",
             "yukatadouble",
             "yukatag",
-            "zhuangclothes"
+            "zhuangclothes",
+            "tapaow2_satsuma",
+            "tappu42_10jgsdf",
+            "testerscoldwar_nvauniformt_",
+            "testerscoldwar_vcuniformt_"
         ]
     },
 
@@ -3587,7 +3593,21 @@
             "usvnpantst_",
             "wgpantst_",
             "woodlandghilliepants",
-            "xgpilotpants"
+            "xgpilotpants",
+            "cloneguycoldwar_bdupants",
+            "cloneguycustomarmor_marpatdpants",
+            "cloneguycustomarmor_marpatwpants",
+            "ctmpants",
+            "jvdayz_banditpantsdayz",
+            "jvdayz_ghilliepantsgreendayz",
+            "jvdayz_heropantsdayz",
+            "jvdayz_survivorpantsdayz",
+            "minez_heropantsdayz",
+            "omelet_pants",
+            "robocoppants",
+            "taplan2018_bdupants",
+            "testerscoldwar_nvapantst_",
+            "testerscoldwar_vcpantst_"
         ]
     },
 
@@ -3706,7 +3726,8 @@
             "head_set",
             "metro_monokol",
             "monokol",
-            "naushnikimsa"
+            "naushnikimsa",
+            "testerscoldwar_vchelmett_"
         ]
     },
 
@@ -4164,7 +4185,17 @@
             "usvnbootst_",
             "wgbootst_",
             "woodlandghillieboots",
-            "xgpilotboots"
+            "xgpilotboots",
+            "ctmboots",
+            "jvdayz_banditbootsdayz",
+            "jvdayz_ghilliebootsgreendayz",
+            "jvdayz_herobootsdayz",
+            "jvdayz_survivorbootsdayz",
+            "robocopboots",
+            "tapunified_germanset",
+            "testerscoldwar_nvabootst_",
+            "testerscoldwar_vcbootst_",
+            "worldwar3_policeboots"
         ]
     },
 
@@ -5673,6 +5704,10 @@
             "hojohelmet",
             "hojotosei",
             "jgsdfbody",
+            "jvdayz_banditbodydayz",
+            "jvdayz_ghilliebodygreendayz",
+            "jvdayz_herobodydayz",
+            "jvdayz_survivorbodydayz",
             "kojan",
             "m69bodyarmor",
             "metal",
@@ -8496,7 +8531,13 @@
             "wghelmett_",
             "woodlandghilliehelmet",
             "xgpilothelmet",
-            "plumeww1_germanstahlhelm"
+            "plumeww1_germanstahlhelm",
+            "jvdayz_bandithelmetdayz",
+            "jvdayz_herohelmetdayz",
+            "jvdayz_survivorhelmetdayz",
+            "lastwinter_hazmathelmet",
+            "mkpack_redhelmet",
+            "testerscoldwar_nvahelmett_"
         ]
     },
 
@@ -8546,6 +8587,7 @@
             "1914infanteriehelmetartillery",
             "1914infanteriehelmetuncovered",
             "1915infanteriehelmet",
+            "baronewwii_pickelhaube",
             "germanpickelhaube",
             "pickehaube"
         ]
