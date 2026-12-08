@@ -1197,6 +1197,7 @@
             "cerberus",
             "coreassaulthelmet",
             "futurehead",
+            "marinehelm",
             "nscdhelmet",
             "sr_helmet",
             "ugf_helmet"
@@ -1277,7 +1278,8 @@
             "Toughness": 0
         },
         "items": [
-            "fubuki"
+            "fubuki",
+            "m808_scorpion2"
         ]
     },
 
@@ -1628,7 +1630,10 @@
             "sniparhat",
             "spetsnazhood",
             "trumphat",
-            "vdvberet"
+            "vdvberet",
+            "gunganhelmet",
+            "tuskenhelmet",
+            "wookiehelmet"
         ]
     },
 
@@ -2849,7 +2854,10 @@
             "ussrpants",
             "vcpantst_",
             "vdvpants",
-            "vsrpants"
+            "vsrpants",
+            "gunganpants",
+            "tuskenpants",
+            "wookiepants"
         ]
     },
 
@@ -3234,7 +3242,10 @@
             "ussrboots",
             "ussrklmkboots",
             "vcbootst_",
-            "germanset"
+            "germanset",
+            "gunganboots",
+            "tuskenboots",
+            "wookieboots"
         ]
     },
 
@@ -3283,7 +3294,10 @@
             "sovietbodyklmk",
             "strichbody",
             "usapilotcoat",
-            "vdvbody"
+            "vdvbody",
+            "gungancoat",
+            "tuskencoat",
+            "wookiecoat"
         ]
     },
 
@@ -5003,7 +5017,13 @@
         },
         "items": [
             "exoskeletonboots",
-            "godboots"
+            "godboots",
+            "splegs",
+            "splegs1",
+            "splegs2",
+            "splegs3",
+            "splegs4",
+            "splegs5"
         ]
     },
 
@@ -5018,7 +5038,15 @@
         },
         "items": [
             "exoskeletonbody",
-            "godcoat"
+            "godcoat",
+            "greengg",
+            "sparmour",
+            "sparmour1",
+            "sparmour2",
+            "sparmour3",
+            "sparmour4",
+            "sparmour5",
+            "sparmour7"
         ]
     },
 
@@ -5031,8 +5059,24 @@
             "Toughness": 3
         },
         "items": [
+            "eva",
+            "evab",
+            "evabl",
+            "evagg",
+            "evap",
+            "evapu",
+            "evar",
+            "evay",
             "exoskeletonhelmet",
-            "godhat"
+            "godhat",
+            "mk5",
+            "mk5b",
+            "mk5c",
+            "mk5d",
+            "mk5e",
+            "mk5gg",
+            "mk5r",
+            "mk5r7"
         ]
     },
 
@@ -5842,8 +5886,11 @@
         },
         "items": [
             "highpoweredboots",
+            "jediboots",
             "jedibootspowered",
-            "sithbootspowered"
+            "sithboots",
+            "sithbootspowered",
+            "vaderboots"
         ]
     },
 
@@ -5860,7 +5907,8 @@
             "jedicoat",
             "sithcoat",
             "starwarsbattle_jedicoat",
-            "starwarsbattle_sithcoat"
+            "starwarsbattle_sithcoat",
+            "vadercoat"
         ]
     },
 
@@ -5874,10 +5922,13 @@
             "Toughness": 0
         },
         "items": [
+            "jedihelmet",
             "jedihood",
             "sitheyes",
+            "sithhelmet",
             "sithhood",
-            "sithhoodwithsitheyes"
+            "sithhoodwithsitheyes",
+            "vaderhelmet"
         ]
     },
 
@@ -5894,7 +5945,8 @@
             "jedipants",
             "sithpants",
             "starwarsbattle_jedipants",
-            "starwarsbattle_sithpants"
+            "starwarsbattle_sithpants",
+            "vaderpants"
         ]
     },
 
@@ -5923,6 +5975,11 @@
             "Toughness": 1
         },
         "items": [
+            "212thboots",
+            "327thboots",
+            "41stboots",
+            "501stboots",
+            "bacaraboots",
             "clone187iiboots",
             "clone212boots",
             "clone327boots",
@@ -5930,6 +5987,7 @@
             "clone41boots",
             "clone442boots",
             "clone501boots",
+            "cloneboots",
             "clonecaptainarcboots",
             "clonecaptainboots",
             "clonecommanderboots",
@@ -5944,10 +6002,23 @@
             "cloneshockiiboots",
             "clonetorrentboots",
             "clonetrooperboots",
+            "codyboots",
             "codycloneboots",
+            "droidboots",
+            "galaticboots",
+            "greeboots",
+            "grievousboots",
+            "mandaloreboots",
+            "oldrepublicboots",
+            "rebellionboots",
+            "rexboots",
             "rexcloneboots",
             "shadowtrooperboots",
-            "stormtrooperboots"
+            "sithempireboots",
+            "snowrebellionboots",
+            "snowsithempireboots",
+            "stormtrooperboots",
+            "umbaraboots"
         ]
     },
 
@@ -5962,6 +6033,11 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "212thcoat",
+            "327thcoat",
+            "41stcoat",
+            "501stcoat",
+            "bacaracoat",
             "clone187iiarmor",
             "clone212armor",
             "clone327armor",
@@ -5971,6 +6047,7 @@
             "clone501armor",
             "clonecaptainarcarmor",
             "clonecaptainarmor",
+            "clonecoat",
             "clonecommanderarmor",
             "cloneghostarmor",
             "clonegreenarmor",
@@ -5984,9 +6061,22 @@
             "clonetorrentarmor",
             "clonetrooperarmor",
             "codyclonearmor",
+            "codycoat",
+            "droidcoat",
+            "galaticcoat",
+            "greecoat",
+            "grievouscoat",
+            "mandalorecoat",
+            "oldrepubliccoat",
+            "rebellioncoat",
             "rexclonearmor",
+            "rexcoat",
             "shadowtrooperarmor",
-            "stormtrooperarmor"
+            "sithempirecoat",
+            "snowrebellioncoat",
+            "snowsithempirecoat",
+            "stormtrooperarmor",
+            "umbaracoat"
         ]
     },
 
@@ -6000,6 +6090,11 @@
             "Toughness": 1
         },
         "items": [
+            "212thhelmet",
+            "327thhelmet",
+            "41sthelmet",
+            "501sthelmet",
+            "bacarahelmet",
             "clone187iihelmet",
             "clone212helmet",
             "clone212iihelmet",
@@ -6013,6 +6108,7 @@
             "clonecommanderhelmet",
             "cloneghosthelmet",
             "clonegreenhelmet",
+            "clonehelmet",
             "clonekaminohelmet",
             "clonelieutnantarchelmet",
             "clonelieutnanthelmet",
@@ -6026,10 +6122,23 @@
             "clonetrooperhelmet",
             "clonetrooperiihelmet",
             "codyclonehelmet",
+            "codyhelmet",
+            "droidhelmet",
+            "galatichelmet",
+            "greehelmet",
+            "grievoushelmet",
             "jettrooperhelmet",
+            "mandalorehelmet",
+            "oldrepublichelmet",
+            "rebellionhelmet",
             "rexclonehelmet",
+            "rexhelmet",
             "shadowtrooperhelmet",
-            "stormtrooperhelmet"
+            "sithempirehelmet",
+            "snowrebellionhelmet",
+            "snowsithempirehelmet",
+            "stormtrooperhelmet",
+            "umbarahelmet"
         ]
     },
 
@@ -6044,6 +6153,11 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "212thpants",
+            "327thpants",
+            "41stpants",
+            "501stpants",
+            "bacarapants",
             "clone187iipants",
             "clone212pants",
             "clone327pants",
@@ -6059,6 +6173,7 @@
             "clonekaminopants",
             "clonelieutnantarcpants",
             "clonelieutnantpants",
+            "clonepants",
             "cloneriotpants",
             "clonesergentpants",
             "cloneshadowpants",
@@ -6066,10 +6181,23 @@
             "clonetorrentpants",
             "clonetrooperpants",
             "codyclonepants",
+            "codypants",
+            "droidpants",
+            "galaticpants",
+            "greepants",
+            "grievouspants",
             "jettrooperpants",
+            "mandalorepants",
+            "oldrepublicpants",
+            "rebellionpants",
             "rexclonepants",
+            "rexpants",
             "shadowtrooperpants",
-            "stormtrooperpants"
+            "sithempirepants",
+            "snowrebellionpants",
+            "snowsithempirepants",
+            "stormtrooperpants",
+            "umbarapants"
         ]
     },
 
