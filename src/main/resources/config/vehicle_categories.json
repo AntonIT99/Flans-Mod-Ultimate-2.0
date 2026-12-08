@@ -5946,6 +5946,404 @@
         ]
     },
 
+    "Ferrari 288 GTO": {
+        "properties": {
+            "IssueDate": "1984",
+            "RealMassKg": 1335,
+            "RealEnginePowerPS": 400,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 305,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 809.04,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "288gto-1",
+            "288gto-2",
+            "288gto-3",
+            "288gto-4",
+            "288gto-5"
+        ]
+    },
+
+    "Ferrari 288 GTO Evoluzione": {
+        "properties": {
+            "IssueDate": "~1987",
+            "RealMassKg": 1090,
+            "RealEnginePowerHp": 650,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 370,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 981.46,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "288gtoe-1",
+            "288gtoe-2",
+            "288gtoe-3",
+            "288gtoe-4",
+            "288gtoe-5"
+        ]
+    },
+
+    "Ferrari 360 Modena": {
+        "properties": {
+            "IssueDate": "1999",
+            "RealMassKg": 1465,
+            "RealEnginePowerPS": 400,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 295,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 869.46,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "360m-1",
+            "360m-2",
+            "360m-3",
+            "360m-4",
+            "360m-5",
+            "360m-6"
+        ]
+    },
+
+    "Ferrari 360 Modena Custom (Fictional)": {
+        "properties": {
+            "IssueDate": "1999",
+            "RealMassKg": 1465,
+            "RealEnginePowerPS": 400,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 295,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 869.46,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "360ms-1",
+            "360ms-2",
+            "360ms-3",
+            "360ms-4",
+            "360ms-5",
+            "360ms-6",
+            "360ms-7",
+            "360ms-8",
+            "360ms-9",
+            "360msv-1",
+            "360msv-3",
+            "360msv-4",
+            "360msv-5",
+            "360msv-6",
+            "360msv-8",
+            "360msv-9"
+        ]
+    },
+
+    "Ferrari 430 Scuderia": {
+        "properties": {
+            "IssueDate": "2007",
+            "RealMassKg": 1425,
+            "RealEnginePowerPS": 510,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 320,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 943.14,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "f430-1",
+            "f430-2",
+            "f430-3",
+            "f430-4",
+            "f430-5",
+            "f430-6"
+        ]
+    },
+
+    "Ferrari 430 Scuderia Custom (Fictional)": {
+        "properties": {
+            "IssueDate": "2007",
+            "RealMassKg": 1425,
+            "RealEnginePowerPS": 510,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 320,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 943.14,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "f430svr-1",
+            "f430svr-2",
+            "f430svr-3",
+            "f430svr-4",
+            "f430svr-5",
+            "f430svr-6",
+            "f430svr-7",
+            "f430svr-8",
+            "f430svr-9"
+        ]
+    },
+
+    "Ferrari 550 GTC": {
+        "properties": {
+            "IssueDate": "2003",
+            "RealMassKg": 1250,
+            "RealEnginePowerHp": 600,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 322,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 883.58,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "550gtc-1",
+            "550gtc-2",
+            "550gtc-3",
+            "550gtc-4",
+            "550gtc-5"
+        ]
+    },
+
+    "Ferrari 599XX Evoluzione": {
+        "properties": {
+            "IssueDate": "2012",
+            "RealMassKg": 1460,
+            "RealEnginePowerPS": 750,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 303,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 803.73,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "599xxe-10",
+            "599xxe-11",
+            "599xxe-12",
+            "599xxe-13",
+            "599xxe-15",
+            "599xxe-18",
+            "599xxe-19",
+            "599xxe-2",
+            "599xxe-3",
+            "599xxe-4",
+            "599xxe-5",
+            "599xxe-6",
+            "599xxe-7",
+            "599xxe-8",
+            "599xxe-9"
+        ]
+    },
+
+    "Ferrari F50": {
+        "properties": {
+            "IssueDate": "1995",
+            "RealMassKg": 1405,
+            "RealEnginePowerPS": 520,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 325,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 821.04,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "f50-1",
+            "f50-2",
+            "f50-3",
+            "f50-4",
+            "f50-5",
+            "f50-6"
+        ]
+    },
+
+    "Ferrari F50 GT": {
+        "properties": {
+            "IssueDate": "1996",
+            "RealMassKg": 1010,
+            "RealEnginePowerPS": 750,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 376,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 949.88,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "f50gt-1",
+            "f50gt-2",
+            "f50gt-3",
+            "f50gt-4",
+            "f50gt-5",
+            "f50gt-6"
+        ]
+    },
+
+    "Ferrari FXX Evoluzione": {
+        "properties": {
+            "IssueDate": "2008",
+            "RealMassKg": 1305,
+            "RealEnginePowerPS": 860,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 345,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 892.82,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "fxx-1",
+            "fxx-2",
+            "fxx-3",
+            "fxx-4",
+            "fxx-5",
+            "fxxe-1",
+            "fxxe-2",
+            "fxxe-3",
+            "fxxe-4",
+            "fxxe-5",
+            "fxxe-6",
+            "fxxe-7",
+            "pokerretrofxxevoluzione"
+        ]
+    },
+
+    "Ferrari FXX K": {
+        "properties": {
+            "IssueDate": "2014",
+            "RealMassKg": 1315,
+            "RealEnginePowerPS": 1050,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 345,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 892.82,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "fxx-k-1",
+            "fxx-k-10",
+            "fxx-k-11",
+            "fxx-k-12",
+            "fxx-k-13",
+            "fxx-k-14",
+            "fxx-k-15",
+            "fxx-k-17",
+            "fxx-k-18",
+            "fxx-k-2",
+            "fxx-k-3",
+            "fxx-k-5",
+            "fxx-k-6",
+            "fxx-k-7",
+            "fxx-k-8",
+            "fxx-k-9"
+        ]
+    },
+
+    "Ferrari FXX K Evo": {
+        "properties": {
+            "IssueDate": "2017",
+            "RealMassKg": 1315,
+            "RealEnginePowerPS": 1050,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 345,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 892.82,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "fxx-ke-1",
+            "fxx-ke-10",
+            "fxx-ke-11",
+            "fxx-ke-12",
+            "fxx-ke-13",
+            "fxx-ke-14",
+            "fxx-ke-15",
+            "fxx-ke-16",
+            "fxx-ke-17",
+            "fxx-ke-2",
+            "fxx-ke-3",
+            "fxx-ke-4",
+            "fxx-ke-5",
+            "fxx-ke-6",
+            "fxx-ke-7",
+            "fxx-ke-8",
+            "fxx-ke-9"
+        ]
+    },
+
     "Fiat 626": {
         "properties": {
             "IssueDate": "1939",
@@ -16447,6 +16845,293 @@
         },
         "items": [
             "polybolos"
+        ]
+    },
+
+    "Porsche 911 GT2 (997)": {
+        "properties": {
+            "IssueDate": "2007",
+            "RealMassKg": 1515,
+            "RealEnginePowerPS": 530,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 329,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 960.77,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt2-1",
+            "997gt2-2",
+            "997gt2-3",
+            "997gt2-4",
+            "997gt2-5"
+        ]
+    },
+
+    "Porsche 911 GT2 RS (997)": {
+        "properties": {
+            "IssueDate": "2010",
+            "RealMassKg": 1445,
+            "RealEnginePowerPS": 620,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 330,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 963.69,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt2rs-1",
+            "997gt2rs-2",
+            "997gt2rs-3",
+            "997gt2rs-4",
+            "997gt2rs-5",
+            "997gt2rs-6"
+        ]
+    },
+
+    "Porsche 911 GT3 Cup (997.1, 2009 model year)": {
+        "properties": {
+            "IssueDate": "2009",
+            "RealMassKg": 1320,
+            "RealEnginePowerPS": 420,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 285,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 832.28,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3cup-1"
+        ]
+    },
+
+    "Porsche 911 GT3 Cup S (2008)": {
+        "properties": {
+            "IssueDate": "2008",
+            "RealMassKg": 1320,
+            "RealEnginePowerPS": 440,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 285,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 832.28,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3cups-1"
+        ]
+    },
+
+    "Porsche 911 GT3 R (2010)": {
+        "properties": {
+            "IssueDate": "2010",
+            "RealMassKg": 1350,
+            "RealEnginePowerPS": 480,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 290,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 846.88,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3r-1"
+        ]
+    },
+
+    "Porsche 911 GT3 RS 3.6 (997.1)": {
+        "properties": {
+            "IssueDate": "2006",
+            "RealMassKg": 1450,
+            "RealEnginePowerPS": 415,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 310,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 905.28,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rs-1",
+            "997gt3rs-2",
+            "997gt3rs-3",
+            "997gt3rs-4",
+            "997gt3rs-5",
+            "997gt3rs-6"
+        ]
+    },
+
+    "Porsche 911 GT3 RS 3.8 (997.2)": {
+        "properties": {
+            "IssueDate": "2009",
+            "RealMassKg": 1445,
+            "RealEnginePowerPS": 450,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 310,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 905.28,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rs38-1",
+            "997gt3rs38-2",
+            "997gt3rs38-3",
+            "997gt3rs38-4",
+            "997gt3rs38-5"
+        ]
+    },
+
+    "Porsche 911 GT3 RS 4.0 (2011)": {
+        "properties": {
+            "IssueDate": "2011",
+            "RealMassKg": 1435,
+            "RealEnginePowerPS": 500,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 310,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 905.28,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rs40-1",
+            "997gt3rs40-2",
+            "997gt3rs40-3",
+            "997gt3rs40-4",
+            "997gt3rs40-5"
+        ]
+    },
+
+    "Porsche 911 GT3 RSR (2006)": {
+        "properties": {
+            "IssueDate": "2006",
+            "RealMassKg": 1375,
+            "RealEnginePowerPS": 485,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 300,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 876.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rsr06-1",
+            "997gt3rsr06-2"
+        ]
+    },
+
+    "Porsche 911 GT3 RSR (2008)": {
+        "properties": {
+            "IssueDate": "2008",
+            "RealMassKg": 1375,
+            "RealEnginePowerPS": 465,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 300,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 876.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rsr08-1"
+        ]
+    },
+
+    "Porsche 911 GT3 RSR (2009)": {
+        "properties": {
+            "IssueDate": "2009",
+            "RealMassKg": 1370,
+            "RealEnginePowerPS": 450,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 300,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 876.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rsr09-1"
+        ]
+    },
+
+    "Porsche 911 GT3 RSR (2011)": {
+        "properties": {
+            "IssueDate": "2011",
+            "RealMassKg": 1370,
+            "RealEnginePowerPS": 455,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 300,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 876.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "997gt3rsr11-1"
         ]
     },
 

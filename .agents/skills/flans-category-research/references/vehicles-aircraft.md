@@ -158,6 +158,15 @@ also need a positive `RealMaxSpeedKmh`; crew-pushed emplacements are excluded.
   Check whether a quoted turning circle is a diameter, kerb-to-kerb, wall-to-wall,
   or outer-wheel path; it is not automatically a hull-centre radius. This is a
   simple steering approximation, not a high-speed grip or rollover model.
+  The radius form is the preferred one, because the linear speed scaling cancels
+  `RealMaxSpeedKmh` straight back out of it: the yaw rate the runtime applies at an
+  actual speed `v` is `degrees((v / 3.6) / R)` whatever the top speed is. The authored
+  number therefore encodes nothing but `R`, and two cars with the same turning radius
+  corner identically however far apart their authored rates are. Expect a fast car
+  with a tight circle to exceed every value already in the file - a 10.9 m circle at
+  330 km/h gives 964 - and do not cap or flatten it, which would make the effective
+  radius a function of top speed instead. Keep a flat fallback for a chassis with no
+  researchable radius at all, matching the generic entries already in the file.
 - Apply the normal source ladder. Published timed hull turns and exact manuals
   take priority. War Thunder's official vehicle profiles sometimes publish hull
   turn times (e.g. [ZiS-30](https://warthunder.com/en/news/3356--en)); its turret
