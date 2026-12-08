@@ -254,27 +254,60 @@ class MuzzleMeasurementCacheTest
         {
             paths.when(PlatformPaths::gameDir).thenReturn(folder);
             paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
-            Map<IContentProvider, Map<String, String>> before = MuzzleMeasurementCache.inputs(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), List.of(vehicle), true,
-                new MuzzleMeasurementCache.State());
-            Map<IContentProvider, Map<String, String>> after = MuzzleMeasurementCache.inputs(packs, Map.of(vehicles, "v1", guns, "g2", unrelated, "u1"), List.of(vehicle), true,
-                new MuzzleMeasurementCache.State());
+            MuzzleMeasurementCache.Fingerprints before = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
+            MuzzleMeasurementCache.Fingerprints after = fingerprints(packs, Map.of(vehicles, "v1", guns, "g2", unrelated, "u1"), vehicle);
 
-            assertEquals(before.get(unrelated), after.get(unrelated));
-            assertNotEquals(before.get(guns), after.get(guns));
-            assertNotEquals(before.get(vehicles), after.get(vehicles));
-            assertEquals(List.of("seat gun definitions guns"), MuzzleMeasurementCache.changedInputs(new MuzzleMeasurementCache.Entry(before.get(vehicles), null), after.get(vehicles)));
+            assertEquals(before.shared(unrelated), after.shared(unrelated));
+            assertNotEquals(before.shared(guns), after.shared(guns));
+            assertNotEquals(before.shared(vehicles), after.shared(vehicles));
+            assertNotEquals(before.own(vehicles), after.own(vehicles));
+            assertEquals(List.of("seat gun definitions guns"), MuzzleMeasurementCache.changedInputs(new MuzzleMeasurementCache.Entry(before.shared(vehicles), null), after.shared(vehicles)));
 
             when(seat.getGunType()).thenReturn(null);
-            Map<IContentProvider, Map<String, String>> missingGun = MuzzleMeasurementCache.inputs(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), List.of(vehicle), true,
-                new MuzzleMeasurementCache.State());
-            assertNotEquals(before.get(vehicles), missingGun.get(vehicles));
+            MuzzleMeasurementCache.Fingerprints missingGun = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
+            assertNotEquals(before.shared(vehicles), missingGun.shared(vehicles));
 
             Files.createDirectories(guns.getPath());
             Files.writeString(guns.getPath().resolve("ModelGun.class"), "changed shared model");
-            Map<IContentProvider, Map<String, String>> changedModel = MuzzleMeasurementCache.inputs(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), List.of(vehicle), true,
-                new MuzzleMeasurementCache.State());
+            MuzzleMeasurementCache.Fingerprints changedModel = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
             for (IContentProvider pack : packs)
-                assertNotEquals(missingGun.get(pack), changedModel.get(pack));
+                assertNotEquals(missingGun.shared(pack), changedModel.shared(pack));
+        }
+    }
+
+    @Test
+    void packsMeasuringOnlyTheirOwnModelsIgnoreTheOtherPacks(@TempDir Path folder) throws IOException
+    {
+        IContentProvider vehicles = new ContentPack("vehicles", folder.resolve("vehicles"));
+        IContentProvider guns = new ContentPack("guns", folder.resolve("guns"));
+        Map<IContentProvider, String> definitions = Map.of(vehicles, "v1", guns, "g1");
+        Files.createDirectories(guns.getPath());
+        Files.writeString(guns.getPath().resolve("ModelGun.class"), "model");
+
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(folder);
+            paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
+            MuzzleMeasurementCache.Fingerprints before = fingerprints(List.of(vehicles, guns), definitions);
+            MuzzleMeasurementCache.Entry own = new MuzzleMeasurementCache.Entry(before.own(vehicles), new MuzzleMeasurementCache.Results());
+            MuzzleMeasurementCache.Entry shared = new MuzzleMeasurementCache.Entry(before.shared(vehicles), new MuzzleMeasurementCache.Results());
+
+            // Another pack changes a model and a third pack is installed.
+            Files.writeString(guns.getPath().resolve("ModelGun.class"), "changed model");
+            IContentProvider added = new ContentPack("added", folder.resolve("added"));
+            Files.createDirectories(added.getPath());
+            Files.writeString(added.getPath().resolve("ModelTank.class"), "model");
+            MuzzleMeasurementCache.Fingerprints after = fingerprints(List.of(vehicles, guns, added), Map.of(vehicles, "v1", guns, "g1", added, "a1"));
+
+            assertNotNull(MuzzleMeasurementCache.matching(own, after.like(own, vehicles)));
+            assertNull(MuzzleMeasurementCache.matching(shared, after.like(shared, vehicles)));
+            assertNotEquals(before.own(guns), after.own(guns));
+
+            // Its own models still count.
+            Files.createDirectories(vehicles.getPath());
+            Files.writeString(vehicles.getPath().resolve("ModelTank.class"), "model");
+            MuzzleMeasurementCache.Fingerprints ownModelChanged = fingerprints(List.of(vehicles, guns, added), Map.of(vehicles, "v1", guns, "g1", added, "a1"));
+            assertNull(MuzzleMeasurementCache.matching(own, ownModelChanged.like(own, vehicles)));
         }
     }
 
@@ -287,8 +320,13 @@ class MuzzleMeasurementCacheTest
     @Test
     void explicitNullMapsInCacheAreRejected()
     {
-        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":5,\"state\":{\"packs\":null,\"files\":{}}}"));
-        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":5,\"state\":{\"packs\":{},\"files\":null}}"));
+        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":6,\"state\":{\"packs\":null,\"files\":{}}}"));
+        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":6,\"state\":{\"packs\":{},\"files\":null}}"));
+    }
+
+    private static MuzzleMeasurementCache.Fingerprints fingerprints(List<IContentProvider> packs, Map<IContentProvider, String> definitions, InfoType... types)
+    {
+        return MuzzleMeasurementCache.fingerprints(packs, definitions, List.of(types), true, new MuzzleMeasurementCache.State());
     }
 
     private static String fingerprint(Path path, MuzzleMeasurementCache.State state) throws IOException, NoSuchAlgorithmException

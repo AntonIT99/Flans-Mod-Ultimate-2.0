@@ -24,12 +24,14 @@ import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -39,9 +41,10 @@ import java.util.zip.ZipFile;
  * or server restarted on the same content skips loading and measuring every model.
  *
  * <p>
- * Each pack keeps its own results, keyed on its category-resolved definitions and
- * any seat-gun definition providers. Model sources and measurement code remain
- * shared dependencies because a model can load classes from another pack.
+ * Each pack keeps its own results, keyed on its category-resolved definitions, any
+ * seat-gun definition providers, the measurement code and its own model sources.
+ * The model sources of every pack only count for a pack that measures a model it
+ * does not ship itself, see {@link Fingerprints}.
  * Fingerprints describe content rather than build timestamps.
  * </p>
  */
@@ -49,8 +52,10 @@ import java.util.zip.ZipFile;
 final class MuzzleMeasurementCache
 {
     /** Raised whenever what is recorded, or how it is replayed, changes. */
-    private static final int FORMAT_VERSION = 5;
+    private static final int FORMAT_VERSION = 6;
     private static final String FILE_NAME = "muzzle-measurements.json";
+    /** Only the inputs of a pack that depends on every pack carry this one. */
+    private static final String PACK_PROVIDERS = "pack providers";
     private static final Gson GSON = new GsonBuilder().create();
 
     /** The code whose changes change what a measurement returns. */
@@ -58,6 +63,18 @@ final class MuzzleMeasurementCache
         ModelVehicle.class, ModelPlane.class, ModelMecha.class, ModelAAGun.class, ModelMG.class, LegacyDriveableCoordinates.class, AAGunBarrelGeometry.class, ClassLoaderUtils.class,
         ModelClassResolver.class, ModelResourceResolver.class, InfoType.class, DriveableType.class, PlaneType.class, VehicleType.class, MechaType.class, AAGunType.class, GunType.class, TypeFile.class,
         ShootPoint.class, SeatInfo.class);
+
+    private static final ModelMuzzleMeasurement.ParallelMap SEQUENTIAL = new ModelMuzzleMeasurement.ParallelMap()
+    {
+        @Override
+        public <I, O> List<O> map(List<I> inputs, Function<? super I, ? extends O> function)
+        {
+            List<O> outputs = new ArrayList<>(inputs.size());
+            for (I input : inputs)
+                outputs.add(function.apply(input));
+            return outputs;
+        }
+    };
 
     /** What one measurement pass did, in the order it did it. */
     static final class Results
@@ -283,6 +300,12 @@ final class MuzzleMeasurementCache
         return stored != null && inputs.equals(stored.inputs()) ? stored.results() : null;
     }
 
+    /** Whether the measurements were recorded against the models of every pack, see {@link Fingerprints#shared}. */
+    static boolean dependsOnEveryPack(Entry entry)
+    {
+        return entry.inputs().containsKey(PACK_PROVIDERS);
+    }
+
     /** Names of changed dependencies, rather than an opaque digest mismatch. */
     static List<String> changedInputs(@Nullable Entry stored, Map<String, String> inputs)
     {
@@ -298,84 +321,183 @@ final class MuzzleMeasurementCache
         return ModCachePaths.root().resolve(FILE_NAME);
     }
 
-    /** Definition digests already include applied categories and aliases. */
-    static Map<IContentProvider, Map<String, String>> inputs(List<IContentProvider> contentPacks, Map<IContentProvider, String> definitionDigests, List<InfoType> types, boolean correctFlanFolderPacks,
-        State state)
+    /**
+     * What one launch fingerprinted, from which the inputs of each pack are put together.
+     *
+     * <p>
+     * A pack's class loader reads the pack's own class files and the mod's classes, and nothing else. A pack whose
+     * measured models all come from its own class files therefore depends on its own model trees only, see
+     * {@link #own}: adding, removing or changing another pack leaves its measurements valid. A pack that takes a
+     * model from another pack, or found none, depends on every pack, see {@link #shared}, because any of them can
+     * change what its {@code Model} entries resolve to.
+     * </p>
+     */
+    static final class Fingerprints
     {
-        Map<IContentProvider, Map<String, String>> result = new LinkedHashMap<>();
+        private final List<IContentProvider> packs;
+        private final Map<String, String> common = new TreeMap<>();
+        private final Map<String, String> trees = new TreeMap<>();
+        private final Map<IContentProvider, Map<String, String>> packInputs = new HashMap<>();
+        private final Map<IContentProvider, Set<String>> packTrees = new HashMap<>();
+        /** Set when an input could not be read: stale measurements are never replayed then. */
+        @Nullable
+        private String unreadable;
+
+        private Fingerprints(List<IContentProvider> packs)
+        {
+            this.packs = packs;
+        }
+
+        /** Every pack, in the order their cache entries are written. */
+        List<IContentProvider> packs()
+        {
+            return packs;
+        }
+
+        /** The inputs of a pack that measures only models of its own class files. */
+        Map<String, String> own(IContentProvider pack)
+        {
+            if (unreadable != null)
+                return Map.of("unreadable inputs", unreadable);
+            Map<String, String> inputs = new TreeMap<>(common);
+            inputs.putAll(packInputs.getOrDefault(pack, Map.of()));
+            for (String tree : packTrees.getOrDefault(pack, Set.of()))
+                inputs.put(tree, trees.get(tree));
+            return inputs;
+        }
+
+        /** The inputs of a pack that measures a model another pack ships, or lacks one: every pack's models count. */
+        Map<String, String> shared(IContentProvider pack)
+        {
+            if (unreadable != null)
+                return Map.of("unreadable inputs", unreadable);
+            Map<String, String> inputs = own(pack);
+            inputs.putAll(trees);
+            inputs.put(PACK_PROVIDERS, packs.stream().map(MuzzleMeasurementCache::providerInput).toList().toString());
+            return inputs;
+        }
+
+        /** The inputs in the width the stored measurements were recorded with, which is the width they stay valid for. */
+        Map<String, String> like(@Nullable Entry stored, IContentProvider pack)
+        {
+            return stored != null && dependsOnEveryPack(stored) ? shared(pack) : own(pack);
+        }
+    }
+
+    /** As {@link #fingerprints(List, Map, List, boolean, State, ModelMuzzleMeasurement.ParallelMap)}, fingerprinting on the calling thread. */
+    static Fingerprints fingerprints(List<IContentProvider> contentPacks, Map<IContentProvider, String> definitionDigests, List<InfoType> types, boolean correctFlanFolderPacks, State state)
+    {
+        return fingerprints(contentPacks, definitionDigests, types, correctFlanFolderPacks, state, SEQUENTIAL);
+    }
+
+    /**
+     * Definition digests already include applied categories and aliases.
+     *
+     * @param workers
+     *            fingerprints the model trees side by side; every launch walks them, also one that reuses every measurement
+     */
+    static Fingerprints fingerprints(List<IContentProvider> contentPacks, Map<IContentProvider, String> definitionDigests, List<InfoType> types, boolean correctFlanFolderPacks, State state,
+        ModelMuzzleMeasurement.ParallelMap workers)
+    {
+        List<IContentProvider> packs = sortedPacks(contentPacks);
+        Fingerprints result = new Fingerprints(packs);
         try
         {
-            List<IContentProvider> packs = sortedPacks(contentPacks);
-            Map<String, String> shared = sharedInputs(packs, correctFlanFolderPacks, state);
+            commonInputs(result.common, correctFlanFolderPacks, state);
+            treeInputs(result, state, workers);
             Map<IContentProvider, String> definitions = new HashMap<>();
             for (IContentProvider pack : packs)
                 definitions.put(pack, definitionInput(pack, definitionDigests, state));
             Map<IContentProvider, Set<IContentProvider>> dependencies = seatGunDependencies(types);
             for (IContentProvider pack : packs)
             {
-                Map<String, String> inputs = new TreeMap<>(shared);
+                Map<String, String> inputs = new TreeMap<>();
+                inputs.put("provider", providerInput(pack));
                 inputs.put("definitions " + pack.getName(), definitions.get(pack));
                 for (IContentProvider dependency : dependencies.getOrDefault(pack, Set.of()))
                     inputs.put("seat gun definitions " + dependency.getName(), definitions.get(dependency));
-                result.put(pack, inputs);
+                result.packInputs.put(pack, inputs);
             }
         }
         catch (IOException | RuntimeException e)
         {
             // Never replay stale measurements when an input cannot be read.
             FlansLog.log.warn("Could not fingerprint content for the muzzle measurement cache: {}", e.toString());
-            result.clear();
-            for (IContentProvider pack : contentPacks)
-                result.put(pack, Map.of("unreadable inputs", UUID.randomUUID().toString()));
+            result.unreadable = UUID.randomUUID().toString();
         }
         return result;
     }
 
-    private static Map<String, String> sharedInputs(List<IContentProvider> packs, boolean correctFlanFolderPacks, State state) throws IOException
+    private static String providerInput(IContentProvider pack)
     {
-        Map<String, String> shared = new TreeMap<>();
-        shared.put("options", "correct " + correctFlanFolderPacks + " defaultCategories " + ContentLoadingConfig.isUseDefaultCategories());
+        return pack.getName() + " " + pack.isPreprocessed() + " " + pack.getModelSourceId();
+    }
+
+    private static void commonInputs(Map<String, String> common, boolean correctFlanFolderPacks, State state) throws IOException
+    {
+        common.put("options", "correct " + correctFlanFolderPacks + " defaultCategories " + ContentLoadingConfig.isUseDefaultCategories());
         for (Class<?> code : MEASURING_CODE)
         {
             MessageDigest digest = newDigest();
             update(digest, code.getName(), classBytes(code));
-            shared.put("code " + code.getName(), hex(digest));
-        }
-        shared.put("pack providers", packs.stream().map(pack -> pack.getName() + " " + pack.isPreprocessed() + " " + pack.getModelSourceId()).toList().toString());
-        Map<Path, String> modelDigests = new HashMap<>();
-        for (IContentProvider pack : packs)
-        {
-            // Several logical packs can share one archive or compiled model tree.
-            Path models = pack.isArchive() ? pack.getPath() : modelRoot(pack);
-            if (models != null)
-                shared.put("models " + models, modelInput(models, modelDigests, state));
-            if (!pack.isArchive())
-                for (Path assets : pack.getAssetsPaths(null))
-                {
-                    Path resources = assets.resolve("models");
-                    shared.put("model resources " + resources, modelInput(resources, modelDigests, state));
-                }
+            common.put("code " + code.getName(), hex(digest));
         }
         // Legacy imported models may also read loose OBJ files outside their pack.
         for (String root : List.of("resources/models", "resources/mod/models", "Flan", "flan"))
         {
             MessageDigest resources = newDigest();
             fingerprintMeshes(resources, PlatformPaths.gameDir().resolve(root), state);
-            shared.put("loose model resources " + root, hex(resources));
+            common.put("loose model resources " + root, hex(resources));
         }
-        return shared;
     }
 
-    private static String modelInput(Path models, Map<Path, String> modelDigests, State state) throws IOException
+    /** The class file and mesh trees of every pack, each named by the pack location that owns it. */
+    private static void treeInputs(Fingerprints result, State state, ModelMuzzleMeasurement.ParallelMap workers)
     {
-        String known = modelDigests.get(models);
-        if (known != null)
-            return known;
+        // Several logical packs can share one archive or compiled model tree, which is then fingerprinted once.
+        Map<String, Path> treePaths = new LinkedHashMap<>();
+        for (IContentProvider pack : result.packs)
+        {
+            Set<String> names = new TreeSet<>();
+            Path models = pack.isArchive() ? pack.getPath() : modelRoot(pack);
+            if (models != null)
+                names.add(tree(treePaths, "models " + (pack.isArchive() ? pack.getPath().toString() : pack.getModelSourceId()), models));
+            if (!pack.isArchive())
+                for (Path assets : pack.getAssetsPaths(null))
+                {
+                    Path resources = assets.resolve("models");
+                    // Modules name their trees alike, so the name carries the location of the pack as well.
+                    names.add(tree(treePaths, "model resources " + pack.getPath() + "!" + resources, resources));
+                }
+            result.packTrees.put(pack, names);
+        }
+        List<Path> paths = treePaths.values().stream().distinct().toList();
+        List<String> digests = workers.map(paths, tree -> modelInput(tree, state));
+        Map<Path, String> byPath = new HashMap<>();
+        for (int i = 0; i < paths.size(); i++)
+            byPath.put(paths.get(i), digests.get(i));
+        treePaths.forEach((name, path) -> result.trees.put(name, byPath.get(path)));
+    }
+
+    private static String tree(Map<String, Path> treePaths, String name, Path path)
+    {
+        treePaths.put(name, path);
+        return name;
+    }
+
+    private static String modelInput(Path models, State state)
+    {
         MessageDigest digest = newDigest();
-        fingerprint(digest, models, false, false, state);
-        String hash = hex(digest);
-        modelDigests.put(models, hash);
-        return hash;
+        try
+        {
+            fingerprint(digest, models, false, false, state);
+        }
+        catch (IOException e)
+        {
+            // Rethrown through the workers; the caller then replays nothing.
+            throw new UncheckedIOException(e);
+        }
+        return hex(digest);
     }
 
     private static String definitionInput(IContentProvider pack, Map<IContentProvider, String> definitionDigests, State state) throws IOException
@@ -424,7 +546,7 @@ final class MuzzleMeasurementCache
         {
             BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class);
             String key = path.toAbsolutePath().normalize() + "!entries " + definitions + " " + categories;
-            FileHash old = state.files.get(key);
+            FileHash old = known(state, key);
             if (sameStamp(old, attributes))
             {
                 update(digest, "archive " + old.hash());
@@ -439,26 +561,51 @@ final class MuzzleMeasurementCache
                     update(entriesDigest, entry.getName() + " " + entry.getSize() + " " + entry.getCrc());
             }
             String hash = hex(entriesDigest);
-            state.files.put(key, new FileHash(attributes.size(), attributes.lastModifiedTime().toString(), hash));
+            remember(state, key, new FileHash(attributes.size(), attributes.lastModifiedTime().toString(), hash));
             update(digest, "archive " + hash);
             return;
         }
         if (!Files.isDirectory(path))
             return;
-        try (Stream<Path> files = Files.walk(path))
+        for (Map.Entry<Path, BasicFileAttributes> entry : regularFiles(path))
         {
-            for (Path file : files.filter(Files::isRegularFile).sorted().toList())
+            Path file = entry.getKey();
+            String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+            if (name.endsWith(".zip") || name.endsWith(".jar"))
             {
-                String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
-                if (name.endsWith(".zip") || name.endsWith(".jar"))
-                {
-                    update(digest, path.relativize(file).toString());
-                    fingerprint(digest, file, definitions, categories, state);
-                }
-                else if (relevant(name, definitions, categories))
-                    update(digest, path.relativize(file) + " " + fileHash(file, state));
+                update(digest, path.relativize(file).toString());
+                fingerprint(digest, file, definitions, categories, state);
             }
+            else if (relevant(name, definitions, categories))
+                update(digest, path.relativize(file) + " " + fileHash(file, entry.getValue(), state));
         }
+    }
+
+    /**
+     * Every regular file under {@code root} in path order, with the attributes the walk read for it.
+     * Asking for them again costs a file system call per file, which is what a warm launch spends its time on.
+     */
+    private static List<Map.Entry<Path, BasicFileAttributes>> regularFiles(Path root) throws IOException
+    {
+        List<Map.Entry<Path, BasicFileAttributes>> files = new ArrayList<>();
+        Files.walkFileTree(root, new SimpleFileVisitor<>()
+        {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException
+            {
+                // Links are read through to their target, as the file they stand for.
+                if (attributes.isSymbolicLink())
+                {
+                    if (Files.isRegularFile(file))
+                        files.add(Map.entry(file, Files.readAttributes(file, BasicFileAttributes.class)));
+                }
+                else if (attributes.isRegularFile())
+                    files.add(Map.entry(file, attributes));
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        files.sort(Map.Entry.comparingByKey());
+        return files;
     }
 
     private static boolean relevant(String name, boolean definitions, boolean categories)
@@ -476,19 +623,23 @@ final class MuzzleMeasurementCache
     {
         if (!Files.isDirectory(root))
             return;
-        try (Stream<Path> files = Files.walk(root))
+        for (Map.Entry<Path, BasicFileAttributes> entry : regularFiles(root))
         {
-            for (Path file : files.filter(Files::isRegularFile).filter(file -> mesh(file.toString().toLowerCase(Locale.ROOT))).sorted().toList())
-                update(digest, root.relativize(file) + " " + fileHash(file, state));
+            if (mesh(entry.getKey().toString().toLowerCase(Locale.ROOT)))
+                update(digest, root.relativize(entry.getKey()) + " " + fileHash(entry.getKey(), entry.getValue(), state));
         }
     }
 
     static String fileHash(Path file, State state) throws IOException
     {
-        BasicFileAttributes attributes = Files.readAttributes(file, BasicFileAttributes.class);
+        return fileHash(file, Files.readAttributes(file, BasicFileAttributes.class), state);
+    }
+
+    private static String fileHash(Path file, BasicFileAttributes attributes, State state) throws IOException
+    {
         String key = file.toAbsolutePath().normalize().toString();
         String modified = attributes.lastModifiedTime().toString();
-        FileHash old = state.files.get(key);
+        FileHash old = known(state, key);
         if (sameStamp(old, attributes))
             return old.hash();
         MessageDigest digest = newDigest();
@@ -500,8 +651,26 @@ final class MuzzleMeasurementCache
                 digest.update(buffer, 0, length);
         }
         String hash = hex(digest);
-        state.files.put(key, new FileHash(attributes.size(), modified, hash));
+        remember(state, key, new FileHash(attributes.size(), modified, hash));
         return hash;
+    }
+
+    /** The stamps are shared by the workers that fingerprint the model trees. */
+    @Nullable
+    private static FileHash known(State state, String key)
+    {
+        synchronized (state.files)
+        {
+            return state.files.get(key);
+        }
+    }
+
+    private static void remember(State state, String key, FileHash hash)
+    {
+        synchronized (state.files)
+        {
+            state.files.put(key, hash);
+        }
     }
 
     private static boolean sameStamp(@Nullable FileHash old, BasicFileAttributes attributes)

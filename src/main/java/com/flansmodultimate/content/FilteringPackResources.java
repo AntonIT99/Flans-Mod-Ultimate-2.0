@@ -73,13 +73,14 @@ public final class FilteringPackResources implements PackResources
     @Override
     public void listResources(@NotNull PackType type, @NotNull String namespace, @NotNull String path, @NotNull ResourceOutput output)
     {
+        boolean aliased = type == PackType.CLIENT_RESOURCES && namespace.equals(FlansMod.FLANSMOD_ID);
         delegate.listResources(type, namespace, path, (location, supplier) ->
         {
-            IoSupplier<InputStream> resource = getResource(type, location);
+            IoSupplier<InputStream> resource = listed(type, location, supplier, aliased);
             if (resource != null)
                 output.accept(location, resource);
         });
-        if (type == PackType.CLIENT_RESOURCES && namespace.equals(FlansMod.FLANSMOD_ID))
+        if (aliased)
         {
             for (Map.Entry<String, String> alias : aliases.sources().entrySet())
             {
@@ -91,6 +92,17 @@ public final class FilteringPackResources implements PackResources
                     output.accept(location, resource);
             }
         }
+    }
+
+    /** What a listed file is served as: the file itself, unless an alias replaces or hides it. */
+    private IoSupplier<InputStream> listed(PackType type, ResourceLocation location, IoSupplier<InputStream> supplier, boolean aliased)
+    {
+        if (isExcluded(type, location))
+            return null;
+        String path = location.getPath();
+        // A file no alias replaces is the one just listed: looking it up again would only repeat the file system probe.
+        boolean replaced = aliased && (aliases.hidden().contains(path) || aliases.json().containsKey(path) || aliases.sources().containsKey(path));
+        return replaced ? getResource(type, location) : supplier;
     }
 
     @Override
