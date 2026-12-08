@@ -267,7 +267,8 @@
             "UseAmmoGroup": "125mm 2A46"
         },
         "items": [
-            "gfs_sprutsd"
+            "gfs_sprutsd",
+            "sprut"
         ]
     },
 
@@ -2873,7 +2874,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "bm13"
+            "bm13",
+            "tapmk5_bm13"
         ]
     },
 
@@ -2983,6 +2985,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "bmd3",
             "gfs_bmd-3"
         ]
     },
@@ -3015,6 +3018,7 @@
             "UseAmmoGroup": "100mm 2A70"
         },
         "items": [
+            "bmd4",
             "gfs_bmd-4"
         ]
     },
@@ -3081,7 +3085,8 @@
         "items": [
             "bmp2",
             "ifv_bmp-2",
-            "tapmk4_bmp2"
+            "tapmk4_bmp2",
+            "tapmk5_bmp2"
         ]
     },
 
@@ -3113,7 +3118,8 @@
         "items": [
             "bmp2m",
             "gfs_bmp2m",
-            "tapjihadescalation_bmp2m"
+            "tapjihadescalation_bmp2m",
+            "tapmk5_bmp2m"
         ]
     },
 
@@ -3144,7 +3150,8 @@
             "ShootDelayPrimarySeconds": 6.0
         },
         "items": [
-            "bmp3"
+            "bmp3",
+            "tapmk5_bmp3"
         ]
     },
 
@@ -3208,7 +3215,8 @@
             "bmpt",
             "gfs_bmpt72",
             "taplan2018_bmpt",
-            "tapmk2_bmpt"
+            "tapmk2_bmpt",
+            "tapmk5_bmpt"
         ]
     },
 
@@ -3528,7 +3536,8 @@
         },
         "items": [
             "btr60",
-            "taphoiheroshooter_btr60"
+            "taphoiheroshooter_btr60",
+            "tapmk5_btr60"
         ]
     },
 
@@ -3554,7 +3563,8 @@
             "TurretArmorTopMm": 6.0
         },
         "items": [
-            "btr70new"
+            "btr70new",
+            "tapmk5_btr70new"
         ]
     },
 
@@ -3721,7 +3731,8 @@
             "TurretArmorTopMm": 0
         },
         "items": [
-            "aatank_btr-zd"
+            "aatank_btr-zd",
+            "btrzd"
         ]
     },
 
@@ -4563,7 +4574,8 @@
             "dayz_vehicle_chevroletsuburban2010_1a",
             "dayz_vehicle_chevroletsuburban2010_1b",
             "dayz_vehicle_chevroletsuburban2010_2a",
-            "dayz_vehicle_chevroletsuburban2010_3a"
+            "dayz_vehicle_chevroletsuburban2010_3a",
+            "tapmk5_dayz_vehicle_chevroletsuburban2010_1b"
         ]
     },
 
@@ -6203,7 +6215,8 @@
             "civil_vehicle_f1_1c",
             "civil_vehicle_f1_1d",
             "civil_vehicle_f1_1e",
-            "civil_vehicle_f1_1f"
+            "civil_vehicle_f1_1f",
+            "tapmk5_civil_vehicle_f1_1b"
         ]
     },
 
@@ -6974,7 +6987,8 @@
             "civil_vehicle_lkw2_1a",
             "civil_vehicle_lkw2_2a",
             "civil_vehicle_lkw2_2b",
-            "civil_vehicle_lkw2_3a"
+            "civil_vehicle_lkw2_3a",
+            "tapmk5_civil_vehicle_lkw2_2b"
         ]
     },
 
@@ -8816,7 +8830,8 @@
             "ArmorBottomMm": 0
         },
         "items": [
-            "allahtruck"
+            "allahtruck",
+            "tapmk5_allahtruck"
         ]
     },
 
@@ -9476,6 +9491,7 @@
         "items": [
             "blackpanther",
             "gfs_k2a1",
+            "tapmk5_blackpanther",
             "tapunified_blackpanther"
         ]
     },
@@ -10039,7 +10055,8 @@
         "items": [
             "kv2normal",
             "44_kv2",
-            "kv2"
+            "kv2",
+            "tapmk5_kv2normal"
         ]
     },
 
@@ -11265,7 +11282,8 @@
         "items": [
             "m1abrams105",
             "m1abrams",
-            "mbt_m1abrams"
+            "mbt_m1abrams",
+            "tapmk5_m1abrams105"
         ]
     },
 
@@ -12473,7 +12491,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "gfs_m1097"
+            "gfs_m1097",
+            "m1097"
         ]
     },
 
@@ -12908,7 +12927,8 @@
             "RealEnginePowerPS": 600
         },
         "items": [
-            "marderifv"
+            "marderifv",
+            "tapmk5_marderifv"
         ]
     },
 
@@ -13490,6 +13510,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "tapmk5_ww2_vehicle_m4a3_1a",
             "ww2_vehicle_m4a3_1a"
         ]
     },
@@ -15537,7 +15558,8 @@
             "UseAmmoGroup": "75mm KwK 37"
         },
         "items": [
-            "44_panzerivf1"
+            "44_panzerivf1",
+            "pz4f1"
         ]
     },
 
@@ -15749,7 +15771,8 @@
             "tigerii",
             "ww2_vehicle_tigerii_1a",
             "tiger2",
-            "tapmk4_ww2_vehicle_tigerii_1a"
+            "tapmk4_ww2_vehicle_tigerii_1a",
+            "tapmk5_ww2_vehicle_tigerii_1a"
         ]
     },
 
@@ -15866,7 +15889,8 @@
             "44_pantherg",
             "44_panthercommand",
             "ww2_vehicle_panther_1a",
-            "pantherg"
+            "pantherg",
+            "tapmk5_ww2_vehicle_panther_1a"
         ]
     },
 
@@ -16091,6 +16115,7 @@
         },
         "items": [
             "maus",
+            "pz8hd",
             "superheavytank_pz.8maus"
         ]
     },
@@ -18102,6 +18127,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "semovente75",
             "semovente7534"
         ]
     },
@@ -19146,6 +19172,7 @@
         },
         "items": [
             "44_t26e1",
+            "superpershing",
             "t26_superpershing"
         ]
     },
@@ -19987,7 +20014,8 @@
             "iraq",
             "gfs_t72m1",
             "tapmk2_t72",
-            "tapmk4_t72"
+            "tapmk4_t72",
+            "tapmk5_t72"
         ]
     },
 
@@ -20021,7 +20049,8 @@
         "items": [
             "t72",
             "tapmk2_t72",
-            "tapmk4_t72"
+            "tapmk4_t72",
+            "tapmk5_t72"
         ]
     },
 
@@ -20057,7 +20086,8 @@
             "t72a",
             "t72",
             "tapmk2_t72",
-            "tapmk4_t72"
+            "tapmk4_t72",
+            "tapmk5_t72"
         ]
     },
 
@@ -20189,7 +20219,8 @@
         "items": [
             "t72b",
             "tapmk2_t72b",
-            "tapmk4_t72b"
+            "tapmk4_t72b",
+            "tapmk5_t72b"
         ]
     },
 
@@ -20292,7 +20323,8 @@
         "items": [
             "t80bv",
             "t80",
-            "t80clone"
+            "t80clone",
+            "tapmk5_t80"
         ]
     },
 
@@ -20324,7 +20356,8 @@
             ]
         },
         "items": [
-            "t80"
+            "t80",
+            "tapmk5_t80"
         ]
     },
 
@@ -20511,7 +20544,8 @@
             "t90a",
             "gfs_t90a",
             "gfs_t90s",
-            "t90aclassic"
+            "t90aclassic",
+            "tapmk5_t90a"
         ]
     },
 
@@ -20543,7 +20577,8 @@
             ]
         },
         "items": [
-            "t90a"
+            "t90a",
+            "tapmk5_t90a"
         ]
     },
 
@@ -20553,7 +20588,8 @@
         },
         "items": [
             "t90a",
-            "gfs_t90a"
+            "gfs_t90a",
+            "tapmk5_t90a"
         ]
     },
 
@@ -21421,7 +21457,8 @@
             ]
         },
         "items": [
-            "44_chihe"
+            "44_chihe",
+            "chihehehe"
         ]
     },
 
@@ -21538,7 +21575,8 @@
             ]
         },
         "items": [
-            "44_type2kami"
+            "44_type2kami",
+            "kami"
         ]
     },
 
@@ -21868,7 +21906,8 @@
             "UseAmmoGroup": "105mm L7"
         },
         "items": [
-            "gfs_type16"
+            "gfs_type16",
+            "mcv"
         ]
     },
 
@@ -21929,6 +21968,7 @@
             "ShootDelayPrimarySeconds": 2
         },
         "items": [
+            "tapmk5_type52",
             "type52"
         ]
     },
@@ -22252,6 +22292,7 @@
             "RealEnginePowerPS": 1500
         },
         "items": [
+            "kyumaru",
             "type90"
         ]
     },
@@ -22790,6 +22831,7 @@
             "dayz_vehicle_uaz469_1b",
             "dayz_vehicle_uaz469_2a",
             "dayz_vehicle_uaz469_3a",
+            "tapmk5_dayz_vehicle_uaz469_1b",
             "uaz469"
         ]
     },
@@ -23239,7 +23281,8 @@
         "items": [
             "ussdesmoines",
             "usssalem",
-            "moines"
+            "moines",
+            "tapmk5_moines"
         ]
     },
 
@@ -23250,7 +23293,8 @@
         },
         "items": [
             "ussdesmoines",
-            "moines"
+            "moines",
+            "tapmk5_moines"
         ]
     },
 
@@ -25308,6 +25352,7 @@
             ]
         },
         "items": [
+            "tapmk5_zbd05",
             "zbd05"
         ]
     },
@@ -25591,7 +25636,8 @@
         },
         "items": [
             "zsu234",
-            "aatank_zsu-23-4shilka"
+            "aatank_zsu-23-4shilka",
+            "tapmk5_zsu234"
         ]
     },
 

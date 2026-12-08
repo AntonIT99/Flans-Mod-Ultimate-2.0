@@ -204,7 +204,8 @@
             "carabinier",
             "genericcuirassier",
             "immortalcuirass",
-            "tapaow4_cuirassier"
+            "tapaow4_cuirassier",
+            "tapmk5_musketman"
         ]
     },
 
@@ -255,7 +256,8 @@
             "norsegothic",
             "gendarme",
             "maximilian",
-            "savoyardcuirassier"
+            "savoyardcuirassier",
+            "tapmk5_fullplate"
         ]
     },
 
@@ -2354,7 +2356,10 @@
             "tapjihadescalation_ruvsrjacket93",
             "tapjihadescalation_ruvsrjacket98",
             "tapjihadescalation_ussrafghanka",
-            "taplan2018_jsdfbody"
+            "taplan2018_jsdfbody",
+            "tapmk5_germancoatschuetzepanzer",
+            "tapmk5_gopnikmilitia",
+            "tapmk5_nkbody"
         ]
     },
 
@@ -2486,7 +2491,8 @@
             "parapants",
             "pravdapants",
             "rommelpants",
-            "tsarpants"
+            "tsarpants",
+            "tapmk5_ludwigfeldhose"
         ]
     },
 
@@ -3036,7 +3042,8 @@
             "germanuniformstahlhelmfeldgrau",
             "legacygermanforesthelmet47",
             "legacygermanhelmet147",
-            "legacygermansnowhelmet164"
+            "legacygermansnowhelmet164",
+            "tapmk5_germanstahlhelm2"
         ]
     },
 
@@ -3568,7 +3575,8 @@
         },
         "items": [
             "m1potmitchell",
-            "44_americanm1helmetmitchellcamo"
+            "44_americanm1helmetmitchellcamo",
+            "tapmk5_m1potmitchell"
         ]
     },
 
@@ -3886,7 +3894,8 @@
             "mjerryhat",
             "tapaow3_pasgt",
             "tapjihadescalation_g92woodland",
-            "tapjihadescalation_g92woodlanddesert"
+            "tapjihadescalation_g92woodlanddesert",
+            "tapmk5_unpasgt"
         ]
     },
 
@@ -3974,7 +3983,8 @@
             "tapjihadescalation_6b3",
             "tapjihadescalation_interceptorbodyarmor",
             "tapjihadescalation_iotv",
-            "tapjihadescalation_iotvucp"
+            "tapjihadescalation_iotvucp",
+            "tapmk5_idfarmor"
         ]
     },
 
@@ -5722,6 +5732,7 @@
             "pasgtdesert",
             "pasgtnakedblk",
             "pasgtnakedtn",
+            "tapmk5_unpasgt",
             "unpasgt"
         ]
     },
@@ -6195,7 +6206,9 @@
             "tapaow3_m1potfrog",
             "tapaow3_ssh68nk",
             "taplan2018_m56",
-            "taplan2018_ssh68"
+            "taplan2018_ssh68",
+            "tapmk5_germanstahlhelm2",
+            "tapmk5_m1potmitchell"
         ]
     },
 

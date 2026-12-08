@@ -8,7 +8,8 @@
         },
         "items": [
             "mp7ammo",
-            "smg_mp7_ammo"
+            "smg_mp7_ammo",
+            "tapmk5_mp7ammo"
         ]
     },
 
@@ -99,7 +100,8 @@
             "FallSpeed": 1.0
         },
         "items": [
-            "swiss"
+            "swiss",
+            "tapmk5_swiss"
         ]
     },
 
@@ -211,7 +213,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "p90ammo"
+            "p90ammo",
+            "tapmk5_p90ammo"
         ]
     },
 
@@ -951,7 +954,8 @@
             "44_type2smgammo",
             "8x22mm_nambu",
             "8x22mm_nambu_pistol",
-            "8x22mm_nambu_pistolx8"
+            "8x22mm_nambu_pistolx8",
+            "tapmk5_type100ammo"
         ]
     },
 
@@ -989,7 +993,8 @@
             "berthierpunjabit",
             "44_berthierammo",
             "44_chauchatammo",
-            "redemption_berthierammo"
+            "redemption_berthierammo",
+            "tapmk5_lebelammo"
         ]
     },
 
@@ -1156,7 +1161,8 @@
             "redemption_mp5ammo",
             "redemption_stenammo",
             "redemption_uziammo",
-            "taphip_glockammo"
+            "taphip_glockammo",
+            "tapmk5_p226ammo"
         ]
     },
 
@@ -1374,7 +1380,8 @@
             "redemption_coltammo",
             "redemption_m3a1ammo",
             "redemption_thompsonammo",
-            "taphip_m1911ammo"
+            "taphip_m1911ammo",
+            "tapmk5_uspammo"
         ]
     },
 
@@ -1511,7 +1518,8 @@
             "PenetrationAt100m": 20
         },
         "items": [
-            "barrettexplosiveammo"
+            "barrettexplosiveammo",
+            "tapmk5_barrettexplosiveammo"
         ]
     },
 
@@ -1524,7 +1532,8 @@
         },
         "items": [
             "twelvecalincendiary",
-            "gfs_12mminc"
+            "gfs_12mminc",
+            "tapmk5_twelvecalincendiary"
         ]
     },
 
@@ -1648,7 +1657,8 @@
             "PenetrationAt100m": 40
         },
         "items": [
-            "14.5mm_b-32_ammo_ap_"
+            "14.5mm_b-32_ammo_ap_",
+            "tapmk5_14.5mm_b-32_ammo_ap_"
         ]
     },
 
@@ -1683,7 +1693,8 @@
         },
         "items": [
             "14mmmdz",
-            "14.5mm_dge02_ammo_he_"
+            "14.5mm_dge02_ammo_he_",
+            "tapmk5_14.5mm_dge02_ammo_he_"
         ]
     },
 
@@ -1877,6 +1888,7 @@
             "PenetrationAt100m": 23
         },
         "items": [
+            "tapmk5_twentycalincendiary",
             "twentycalincendiary"
         ]
     },
@@ -2259,7 +2271,8 @@
             "ships_shell_german20mmaa",
             "20mmpz280rnd",
             "20mmpz280rndhe",
-            "pz.2f_shell_he_"
+            "pz.2f_shell_he_",
+            "tapmk5_flakvierlingammo"
         ],
         "exceptions": {
             "AddToAmmoGroup": [
@@ -2883,6 +2896,7 @@
             "PenetrationAt100m": 30
         },
         "items": [
+            "tapmk5_thirtycalincendiary",
             "thirtycalincendiary"
         ]
     },
@@ -3681,7 +3695,8 @@
         },
         "items": [
             "37mmtype94",
-            "37mmshell"
+            "37mmshell",
+            "tapmk5_37mmshell"
         ]
     },
 
@@ -6957,7 +6972,8 @@
         },
         "items": [
             "hesh105",
-            "105mmhesh"
+            "105mmhesh",
+            "tapmk5_105mmhesh"
         ]
     },
 
@@ -7446,7 +7462,8 @@
             ]
         },
         "items": [
-            "dm33"
+            "dm33",
+            "tapmk5_120mmapfsds"
         ]
     },
 
@@ -8143,7 +8160,8 @@
             "3bm42",
             "125mmapfsds",
             "gfs_125mmapfsds",
-            "125mm_3vbm17_shell_ap_"
+            "125mm_3vbm17_shell_ap_",
+            "tapmk5_125mmapfsds"
         ]
     },
 
@@ -10150,7 +10168,8 @@
             "FragType": "HE_SHELL"
         },
         "items": [
-            "12inshell"
+            "12inshell",
+            "tapmk5_12inshell"
         ]
     },
 
@@ -12311,7 +12330,8 @@
             "hellfire",
             "gfs_agm114sub",
             "gfs_agm114",
-            "agm114"
+            "agm114",
+            "tapmk5_agm114"
         ]
     },
 
@@ -15035,7 +15055,8 @@
         },
         "items": [
             "gfs_meteor",
-            "meteor"
+            "meteor",
+            "tapmk5_meteor"
         ]
     },
 
@@ -15203,7 +15224,8 @@
         },
         "items": [
             "napalm",
-            "hellbomb"
+            "hellbomb",
+            "tapmk5_napalm"
         ]
     },
 
@@ -15745,7 +15767,8 @@
             "PenetrationAt100m": 50
         },
         "items": [
-            "cannonball"
+            "cannonball",
+            "tapmk5_cannonball"
         ]
     },
 
@@ -16770,7 +16793,8 @@
             "FragType": "THICK_CASE"
         },
         "items": [
-            "stormshadow"
+            "stormshadow",
+            "tapmk5_stormshadow"
         ]
     },
 
@@ -17215,6 +17239,7 @@
             "ExplosiveMassTNTKg": 68
         },
         "items": [
+            "tapmk5_vlsaa",
             "vlsaa"
         ]
     },
@@ -17226,6 +17251,7 @@
             "ExplosiveMassTNTKg": 127.4
         },
         "items": [
+            "tapmk5_vlsas",
             "vlsas"
         ]
     },
@@ -17237,6 +17263,7 @@
             "ExplosiveMassTNTKg": 222.895
         },
         "items": [
+            "tapmk5_vlsal",
             "vlsal"
         ]
     },

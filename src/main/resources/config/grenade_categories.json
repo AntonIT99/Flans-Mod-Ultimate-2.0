@@ -596,7 +596,8 @@
         "items": [
             "legacymillsbomb164",
             "millsbomb",
-            "redemption_millsbomb"
+            "redemption_millsbomb",
+            "tapmk5_millsbomb"
         ]
     },
 
@@ -838,7 +839,8 @@
             "FragType": "THICK_CASE"
         },
         "items": [
-            "rkg3"
+            "rkg3",
+            "tapmk5_rkg3"
         ]
     },
 
@@ -981,7 +983,8 @@
             "germangeballteladung",
             "geballteladung",
             "44_stielhandgranateatbundle",
-            "taplan2018_geballteladung"
+            "taplan2018_geballteladung",
+            "tapmk5_geballteladung"
         ]
     },
 
@@ -1078,6 +1081,7 @@
         "items": [
             "legacytype97_164",
             "redemption_type97",
+            "tapmk5_type97",
             "type97"
         ]
     },
@@ -1088,7 +1092,8 @@
             "FragType": "IED_SHRAPNEL"
         },
         "items": [
-            "bombdetonator"
+            "bombdetonator",
+            "tapmk5_bombdetonator"
         ]
     },
 

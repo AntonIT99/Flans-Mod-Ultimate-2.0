@@ -106,6 +106,7 @@
             "franceww2",
             "gign",
             "legacyfrenchteam",
+            "tapmk5_gign",
             "w39_frencharmy"
         ]
     },
@@ -163,7 +164,8 @@
             "heer",
             "heerdesert",
             "heerfrostbite",
-            "ksk"
+            "ksk",
+            "tapmk5_ksk"
         ]
     },
 
@@ -210,6 +212,7 @@
             "legacygermanteam",
             "officialww2_germaninfantryteam",
             "panzerkorps",
+            "tapmk5_german",
             "w44_fallschirmjager",
             "w44_germanarmy",
             "waffenss",
@@ -305,6 +308,7 @@
             "japaneselate",
             "japaneseteam",
             "legacyjapanesealtteam",
+            "tapmk5_japanese",
             "w44_japanesearmy"
         ]
     },
@@ -468,6 +472,7 @@
             "russianseelow",
             "russianteam",
             "sovietearly",
+            "tapmk5_russian",
             "w44_sovietarmy"
         ]
     },
@@ -584,6 +589,7 @@
             "legacybritishteam",
             "redemption_british",
             "sas",
+            "tapmk5_sas",
             "w44_britisharmy"
         ]
     },
@@ -682,6 +688,7 @@
         "properties": {},
         "items": [
             "survivors",
+            "tapmk5_survivors",
             "zombies"
         ]
     }

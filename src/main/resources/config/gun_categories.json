@@ -134,7 +134,8 @@
             "p1pistol",
             "type_94_nambu",
             "toypistol",
-            "tappu42_makarovpmm"
+            "tappu42_makarovpmm",
+            "tapmk5_l9a1"
         ]
     },
 
@@ -271,7 +272,13 @@
             "tapunified_ak74m",
             "tapunified_ak74tyrant",
             "tapunified_aks74u",
-            "tapunified_m16a2"
+            "tapunified_m16a2",
+            "tapmk5_ak12",
+            "tapmk5_auga1",
+            "tapmk5_bizonnew",
+            "tapmk5_m16a2",
+            "tapmk5_m4a1",
+            "tapmk5_mp18"
         ]
     },
 
@@ -303,7 +310,8 @@
             "sg_m4super90",
             "r_arisakatype38",
             "r_mosinnagant_m1891_30",
-            "flakratte"
+            "flakratte",
+            "tapmk5_sig"
         ]
     },
 
@@ -703,7 +711,8 @@
             "MuzzleVelocity": 807
         },
         "items": [
-            "mk45mod4"
+            "mk45mod4",
+            "tapmk5_mk45mod4"
         ]
     },
 
@@ -1674,7 +1683,8 @@
         },
         "items": [
             "igla",
-            "gfs_iglapod"
+            "gfs_iglapod",
+            "tapmk5_igla"
         ]
     },
 
@@ -5095,7 +5105,8 @@
             "Dispersion": 0.07
         },
         "items": [
-            "51cmgun"
+            "51cmgun",
+            "tapmk5_51cmgun"
         ]
     },
 
@@ -7497,7 +7508,8 @@
         },
         "items": [
             "aa12",
-            "legacyaa12_53"
+            "legacyaa12_53",
+            "mpp.aa12"
         ]
     },
 
@@ -7731,7 +7743,8 @@
             "cowwestacr",
             "acrrem",
             "legacyacr48",
-            "acrmpack"
+            "acrmpack",
+            "acrmpp"
         ]
     },
 
@@ -7818,7 +7831,8 @@
         "items": [
             "cowwestak12",
             "ak12",
-            "tapjihadescalation_ak12"
+            "tapjihadescalation_ak12",
+            "tapmk5_ak12"
         ]
     },
 
@@ -7997,7 +8011,8 @@
             "tappu42_mpikms72",
             "tappu42_type56",
             "tapunified_akm",
-            "tapunified_akms"
+            "tapunified_akms",
+            "tapmk5_akm"
         ]
     },
 
@@ -8110,7 +8125,8 @@
         },
         "items": [
             "an94",
-            "ar_an-94abakan"
+            "ar_an-94abakan",
+            "tapmk5_an94"
         ]
     },
 
@@ -8403,6 +8419,7 @@
             "at4",
             "legacyat4_48",
             "redemption_at4",
+            "tapmk5_at4",
             "tapunified_at4"
         ]
     },
@@ -8579,7 +8596,8 @@
         "items": [
             "flamethrower",
             "flamethrowerww2",
-            "tapaow4_flamethrowerww2"
+            "tapaow4_flamethrowerww2",
+            "tapmk5_flamethrowerww2"
         ]
     },
 
@@ -8843,7 +8861,8 @@
         "items": [
             "barrett",
             "legacybarrett53",
-            "taphip_barrett"
+            "taphip_barrett",
+            "tapmk5_barrett"
         ]
     },
 
@@ -9120,7 +9139,8 @@
             "legacym9_164",
             "m9",
             "redemption_m9",
-            "taphip_m9"
+            "taphip_m9",
+            "tapmk5_m9"
         ]
     },
 
@@ -9381,7 +9401,8 @@
             "MuzzleVelocity": 831
         },
         "items": [
-            "12inmkx"
+            "12inmkx",
+            "tapmk5_12inmkx"
         ]
     },
 
@@ -9504,7 +9525,8 @@
             "Dispersion": 0.1
         },
         "items": [
-            "boysrifle"
+            "boysrifle",
+            "tapmk5_boysrifle"
         ]
     },
 
@@ -9838,8 +9860,10 @@
             "Dispersion": 0.4
         },
         "items": [
+            "bhp",
             "hipower",
-            "l9a1"
+            "l9a1",
+            "tapmk5_l9a1"
         ]
     },
 
@@ -10165,7 +10189,8 @@
             "chauchat",
             "chauchaut",
             "shitmg",
-            "44_chauchat"
+            "44_chauchat",
+            "tapmk5_chauchaut"
         ]
     },
 
@@ -10492,6 +10517,7 @@
             "16",
             "debug16",
             "m16a2",
+            "tapmk5_m16a2",
             "tapunified_m16a2"
         ]
     },
@@ -11231,7 +11257,8 @@
             "Dispersion": 0.14
         },
         "items": [
-            "ntw20"
+            "ntw20",
+            "tapmk5_ntw20"
         ]
     },
 
@@ -11290,7 +11317,8 @@
         "items": [
             "deserteagle",
             "deagle",
-            "legacydeserteagle164"
+            "legacydeserteagle164",
+            "mpp.deagle"
         ]
     },
 
@@ -12446,6 +12474,7 @@
         },
         "items": [
             "falfn",
+            "fnfalmdwp",
             "taplan2018_fnfalmdwp"
         ]
     },
@@ -12658,7 +12687,8 @@
         "items": [
             "legacyp90_164",
             "p90",
-            "taplan2018_p90"
+            "taplan2018_p90",
+            "tapmk5_p90"
         ]
     },
 
@@ -12878,7 +12908,8 @@
         "items": [
             "lebel",
             "redemption_lebel",
-            "tapaow4_lebel"
+            "tapaow4_lebel",
+            "tapmk5_lebel"
         ]
     },
 
@@ -13220,6 +13251,7 @@
         "items": [
             "galil",
             "galileo",
+            "mpp.galil",
             "redemption_galil",
             "taplan2018_mpack.galil"
         ]
@@ -13370,7 +13402,8 @@
             "g43",
             "44_g43",
             "redemption_g43",
-            "tappu42_g43"
+            "tappu42_g43",
+            "tapmk5_g43"
         ]
     },
 
@@ -13400,7 +13433,9 @@
         },
         "items": [
             "g98",
-            "redemption_g98"
+            "g98bayonet",
+            "redemption_g98",
+            "tapmk5_g98"
         ]
     },
 
@@ -13460,7 +13495,8 @@
         },
         "items": [
             "gl6",
-            "legacygl6_48"
+            "legacygl6_48",
+            "tapmk5_gl6"
         ]
     },
 
@@ -13492,7 +13528,8 @@
             "glock",
             "g17",
             "legacyglock48",
-            "taphip_glock"
+            "taphip_glock",
+            "mpp.glock17"
         ]
     },
 
@@ -13914,7 +13951,8 @@
         },
         "items": [
             "hk417",
-            "redemption_hk417"
+            "redemption_hk417",
+            "tapmk5_hk417"
         ]
     },
 
@@ -14159,6 +14197,7 @@
         },
         "items": [
             "g36a2",
+            "tapmk5_g36a2",
             "tappu42_g36a2",
             "tapunified_g36a2"
         ]
@@ -14310,7 +14349,8 @@
             "smg_mp5a2",
             "redemption_mp5",
             "taphip_mp5",
-            "taplan2018_mp5"
+            "taplan2018_mp5",
+            "tapmk5_mp5"
         ]
     },
 
@@ -14456,6 +14496,7 @@
             "Dispersion": 0.4
         },
         "items": [
+            "tapmk5_ump45",
             "ump45"
         ]
     },
@@ -14486,6 +14527,7 @@
         "items": [
             "legacyusp164",
             "legacyusp51",
+            "tapmk5_usp",
             "tapunified_usp",
             "usp"
         ]
@@ -14695,7 +14737,8 @@
         "items": [
             "howa89",
             "ar_type89",
-            "tappu42_howa89"
+            "tappu42_howa89",
+            "tapmk5_howa89"
         ]
     },
 
@@ -14753,7 +14796,8 @@
             "MuzzleVelocity": 200
         },
         "items": [
-            "handcannon"
+            "handcannon",
+            "tapmk5_handcannon"
         ]
     },
 
@@ -15480,7 +15524,8 @@
             "coinminervirustrojan",
             "dummygun",
             "debugreppumaru",
-            "tapaow3_coinminervirustrojan"
+            "tapaow3_coinminervirustrojan",
+            "tapmk5_dummygun"
         ]
     },
 
@@ -15559,7 +15604,8 @@
             "legacykar98ksniper44",
             "redemption_kar98k",
             "tapaow3_kar98k",
-            "taphoiheroshooter_kar98k"
+            "taphoiheroshooter_kar98k",
+            "tapmk5_kar98k"
         ]
     },
 
@@ -16075,7 +16121,8 @@
             "Dispersion": 0.36
         },
         "items": [
-            "krissvector"
+            "krissvector",
+            "mpp.vector"
         ]
     },
 
@@ -16105,6 +16152,7 @@
         },
         "items": [
             "ks23",
+            "mpp.ks23",
             "sg_ks-23"
         ]
     },
@@ -16497,7 +16545,8 @@
             "leeenfieldsniper",
             "44_leeenfield4",
             "redemption_leeenfieldsniper",
-            "tapunified_leeenfield"
+            "tapunified_leeenfield",
+            "tapmk5_leeenfield"
         ]
     },
 
@@ -16895,7 +16944,8 @@
             "bazooka",
             "44_bazooka",
             "legacybazooka44",
-            "redemption_bazooka"
+            "redemption_bazooka",
+            "tapmk5_bazooka"
         ]
     },
 
@@ -16940,7 +16990,8 @@
             "redemption_m1garand",
             "taphip_m1garand",
             "taplan2018_m1garand",
-            "tapmk4_m1garand"
+            "tapmk4_m1garand",
+            "tapmk5_m1garand"
         ]
     },
 
@@ -16982,7 +17033,8 @@
             "m1carbine",
             "44_m1carbine",
             "redemption_m1carbine",
-            "taphip_m1carbine"
+            "taphip_m1carbine",
+            "tapmk5_m1carbine"
         ]
     },
 
@@ -17017,7 +17069,8 @@
             "thompsonearly",
             "redemption_thompson",
             "taphip_thompson",
-            "tapmk4_thompson"
+            "tapmk4_thompson",
+            "tapmk5_thompson"
         ]
     },
 
@@ -17180,7 +17233,8 @@
             "redemption_m4carbine",
             "tapaow3_m4a1",
             "taphoiheroshooter_m4carbine",
-            "tappu42_m4a1"
+            "tappu42_m4a1",
+            "tapmk5_m4a1"
         ]
     },
 
@@ -17366,6 +17420,7 @@
             "redemption_m16a4",
             "sixteen",
             "tapjihadescalation_m16a4",
+            "tapmk5_m16a4",
             "tappu42_m16a4"
         ]
     },
@@ -17488,7 +17543,8 @@
         "items": [
             "usmcm40a5",
             "m40a5",
-            "tappu42_m40a5dayz"
+            "tappu42_m40a5dayz",
+            "m40a5dayz"
         ]
     },
 
@@ -17671,7 +17727,8 @@
             "legacym72law48",
             "m72law",
             "m72lawbot",
-            "redemption_m72law"
+            "redemption_m72law",
+            "tapmk5_m72law"
         ]
     },
 
@@ -17796,7 +17853,8 @@
             "legacym249_164",
             "m249",
             "redemption_m249",
-            "taphip_m249"
+            "taphip_m249",
+            "tapmk5_m249"
         ]
     },
 
@@ -17832,7 +17890,8 @@
             "springfielda3",
             "toysniper",
             "redemption_springfield",
-            "taplan2018_springfield"
+            "taplan2018_springfield",
+            "tapmk5_springfield"
         ]
     },
 
@@ -17871,7 +17930,8 @@
             "redemption_colt",
             "taphip_colt",
             "taphip_m1911",
-            "taplan2018_colt"
+            "taplan2018_colt",
+            "tapmk5_colt"
         ]
     },
 
@@ -18024,7 +18084,8 @@
             "legacybar44",
             "redemption_bar",
             "taphip_bar",
-            "tapmk4_bar"
+            "tapmk4_bar",
+            "tapmk5_bar"
         ]
     },
 
@@ -18379,6 +18440,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "tapmk5_vls",
             "vls"
         ]
     },
@@ -19193,7 +19255,8 @@
             "44_mg42",
             "ww2_mg_mg42lafette_1a",
             "ww2_mg_mg42zb_1a",
-            "redemption_mg42"
+            "redemption_mg42",
+            "nationalist"
         ]
     },
 
@@ -19427,6 +19490,7 @@
         },
         "items": [
             "legacyuzi164",
+            "tapmk5_uzi",
             "uzi"
         ]
     },
@@ -19656,7 +19720,8 @@
             "Dispersion": 0.066667
         },
         "items": [
-            "mpt76"
+            "mpt76",
+            "tapmk5_turkiyerifle"
         ]
     },
 
@@ -19840,7 +19905,9 @@
             "nagant91",
             "tapaow3_nagant",
             "tapaow3_nagantsniper",
-            "tapaow4_nagant"
+            "tapaow4_nagant",
+            "tapmk5_nagant",
+            "tapmk5_nagantsniper"
         ]
     },
 
@@ -20083,7 +20150,8 @@
             "redemption_mp40",
             "tapaow3_mp40",
             "taphip_mp40",
-            "taplan2018_mp40"
+            "taplan2018_mp40",
+            "tapmk5_mp40"
         ]
     },
 
@@ -20173,7 +20241,8 @@
             "mp18drum",
             "mp18stick",
             "mp18",
-            "tapaow4_mp18"
+            "tapaow4_mp18",
+            "tapmk5_mp18"
         ]
     },
 
@@ -21072,7 +21141,9 @@
             "flag",
             "rangefinder",
             "telescope",
-            "shiphorn"
+            "shiphorn",
+            "tapmk5_dixie",
+            "tapmk5_shiphorn"
         ]
     },
 
@@ -21250,7 +21321,8 @@
         "items": [
             "germanpanzerbuechse39",
             "panzerbuechse39",
-            "taphoiheroshooter_panzerbuechse39"
+            "taphoiheroshooter_panzerbuechse39",
+            "tapmk5_panzerbuechse39"
         ]
     },
 
@@ -21283,6 +21355,7 @@
             "legacypanzerfaust3_48",
             "panzerfaust3",
             "redemption_panzerfaust3",
+            "tapmk5_panzerfaust3",
             "tapunified_panzerfaust3"
         ]
     },
@@ -21943,7 +22016,8 @@
         "items": [
             "bizon",
             "bizonnew",
-            "legacybizon48"
+            "legacybizon48",
+            "tapmk5_bizonnew"
         ]
     },
 
@@ -22178,7 +22252,8 @@
             "Dispersion": 0.1
         },
         "items": [
-            "ptrd"
+            "ptrd",
+            "tapmk5_ptrd"
         ]
     },
 
@@ -22265,7 +22340,8 @@
             "Dispersion": 0.15
         },
         "items": [
-            "qbu88"
+            "qbu88",
+            "tapmk5_qbu88"
         ]
     },
 
@@ -22326,7 +22402,8 @@
         },
         "items": [
             "qbzb",
-            "taplan2018_qbzb"
+            "taplan2018_qbzb",
+            "tapmk5_qbzb"
         ]
     },
 
@@ -22835,6 +22912,7 @@
         },
         "items": [
             "legacyr870_48",
+            "mpp.remington870",
             "r870",
             "redemption_r870"
         ]
@@ -23375,7 +23453,8 @@
             "rpk",
             "cow_rpk",
             "redemption_rpk",
-            "tapmk4_rpk"
+            "tapmk4_rpk",
+            "tapmk5_rpk"
         ]
     },
 
@@ -23437,6 +23516,7 @@
             "rpk74m",
             "taphip_rpk74m",
             "tapmk4_rpk74",
+            "tapmk5_rpk74m",
             "tappu42_rpk74",
             "tappu42_rpk74m"
         ]
@@ -23705,7 +23785,8 @@
             "Dispersion": 2.0
         },
         "items": [
-            "mpp.saiga12"
+            "mpp.saiga12",
+            "tapmk5_mpp.saiga12"
         ]
     },
 
@@ -23820,7 +23901,8 @@
             "Dispersion": 0.1
         },
         "items": [
-            "sharprifle"
+            "sharprifle",
+            "tapmk5_sharprifle"
         ]
     },
 
@@ -24132,6 +24214,7 @@
         },
         "items": [
             "legacysigp226_48",
+            "p226",
             "sigp226"
         ]
     },
@@ -24220,7 +24303,8 @@
             "legacysg550_48",
             "sg550",
             "sig",
-            "taphip_sg550"
+            "taphip_sg550",
+            "tapmk5_sig"
         ]
     },
 
@@ -24280,6 +24364,8 @@
         "items": [
             "44_sks",
             "sks",
+            "sksbayonet",
+            "tapmk5_sks",
             "tapunified_sks",
             "tapunified_sksbayonet"
         ]
@@ -24291,7 +24377,8 @@
             "MeleeSpeed": 0.8
         },
         "items": [
-            "sledgehammer"
+            "sledgehammer",
+            "tapmk5_sledgehammer"
         ]
     },
 
@@ -24523,7 +24610,8 @@
             "Dispersion": 0.15
         },
         "items": [
-            "spencerrr"
+            "spencerrr",
+            "tapmk5_spencerrr"
         ]
     },
 
@@ -24827,7 +24915,8 @@
             "44_sten",
             "stenmkv",
             "redemption_sten",
-            "tapaow3_sten"
+            "tapaow3_sten",
+            "tapmk5_sten"
         ]
     },
 
@@ -24891,7 +24980,8 @@
             "ar_auga3sf",
             "legacyaug48",
             "taphip_aug",
-            "taplan2018_auga1"
+            "taplan2018_auga1",
+            "tapmk5_auga1"
         ]
     },
 
@@ -25101,7 +25191,8 @@
             "Dispersion": 0.28
         },
         "items": [
-            "kp31"
+            "kp31",
+            "tapmk5_kp31"
         ]
     },
 
@@ -25661,7 +25752,8 @@
             "44_type38",
             "arisaka38",
             "r_arisakatype38",
-            "tapaow4_type38"
+            "tapaow4_type38",
+            "tapmk5_type38"
         ]
     },
 
@@ -25872,7 +25964,10 @@
             "type99mg",
             "redemption_type99",
             "tappu42_type99mg",
-            "tappu42_type99rifle"
+            "tappu42_type99rifle",
+            "tapmk5_type99mg",
+            "type99rifle",
+            "type99sniper"
         ]
     },
 
@@ -26617,7 +26712,8 @@
             "webley",
             "44_webley",
             "hg_webleymk6",
-            "redemption_webley"
+            "redemption_webley",
+            "tapmk5_webley"
         ]
     },
 
