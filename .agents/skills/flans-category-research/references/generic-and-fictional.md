@@ -199,10 +199,23 @@ Every non-historical category label ends with exactly one marker:
   category names a class, not one exact item.
 - `(Fictional)` — R4 categories for content with no real counterpart.
 
+**Exempt: a faction named by its franchise.** A label of the form
+`<Franchise> - <Faction>` that identifies one exact named faction takes **no**
+marker, because the franchise already says the content is not historical and the
+label names an item rather than a class. The shipped files follow this:
+`Star Wars - Galactic Empire`, `Warhammer 40k - Imperium of Man`, `Halo - UNSC`,
+`Command & Conquer - Brotherhood of Nod`. A pack's **own** invented faction is not
+covered by this and still takes `(Fictional)`, as does any class grouping with
+`(Generic)` — so `Royal Army of Malughistan (Fictional)` and
+`Scenario Attacker And Defender Factions (Generic)` keep their markers. The
+exemption is about identification, not about the type: it applies wherever a
+franchise names one exact item, not only to teams.
+
 The marker is a suffix so that existing ordering rules are untouched: a bullet label
 still begins with its known metric calibre and still sorts among the real rounds it
 is balanced against, which is exactly where a reviewer needs to see it. It also
-makes the whole non-historical population greppable:
+makes most of the non-historical population greppable — the franchise-named
+categories above are the deliberate exception and will not appear in this count:
 
 ```bash
 grep -c '(Generic)\|(Fictional)' src/main/resources/config/*_categories.json
@@ -545,7 +558,9 @@ In addition to the checklist in
 [format-and-validation.md](format-and-validation.md):
 
 1. Every `(Generic)` or `(Fictional)` label carries exactly one marker, as a suffix,
-   and still satisfies the file's ordering rule.
+   and still satisfies the file's ordering rule. A franchise-named label exempted
+   under **Labels And Marking** carries none; confirm it really names one exact
+   faction or item of that franchise rather than a class.
 2. No `(Generic)` or `(Fictional)` label duplicates or shadows a historical label.
 3. Every R3 category names its exemplar in the working notes, and its values match
    that exemplar's set rather than a blend.

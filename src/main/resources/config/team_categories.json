@@ -1,5 +1,33 @@
 {
 
+    "Advanced Zombie Army (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "aza"
+        ]
+    },
+
+    "Afghan National Army service period": {
+        "properties": {
+            "IssueDate": "2002-05",
+            "RetirementDate": "2021-08"
+        },
+        "items": [
+            "ana"
+        ]
+    },
+
+    "Aktura Resistance Movement (Fictional)": {
+        "properties": {
+            "IssueDate": "DigitalAge"
+        },
+        "items": [
+            "rebels"
+        ]
+    },
+
     "Allied forces - World War I service period": {
         "properties": {
             "IssueDate": "WW1",
@@ -10,6 +38,14 @@
         ]
     },
 
+    "Blue And Red Exercise Teams (Generic)": {
+        "properties": {},
+        "items": [
+            "blueteam",
+            "redteam"
+        ]
+    },
+
     "British Army - World War II service period": {
         "properties": {
             "IssueDate": "WW2",
@@ -17,11 +53,13 @@
         },
         "items": [
             "britishdesertteam",
+            "britishlate",
             "britishmidwar",
             "britishteam",
             "legacybritishaltteam",
             "legacybritishdesertteam",
             "legacybritishteam",
+            "uk",
             "w44_britisharmy"
         ]
     },
@@ -47,6 +85,36 @@
         ]
     },
 
+    "Bundeswehr service period": {
+        "properties": {
+            "IssueDate": "1955-11"
+        },
+        "items": [
+            "deutschmodern"
+        ]
+    },
+
+    "Canadian Armed Forces service period": {
+        "properties": {
+            "IssueDate": "1968-02"
+        },
+        "items": [
+            "canadamoderndesert",
+            "cancucks",
+            "cancucksdesert"
+        ]
+    },
+
+    "Carolean Swedish Army service period": {
+        "properties": {
+            "IssueDate": "1680",
+            "RetirementDate": "1721"
+        },
+        "items": [
+            "swedencaroleans"
+        ]
+    },
+
     "China": {
         "properties": {
             "VictoryFlagTexture": "flag_team_china"
@@ -63,12 +131,51 @@
         ]
     },
 
+    "Command & Conquer - Brotherhood of Nod": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "nod"
+        ]
+    },
+
+    "Command & Conquer - Global Defense Initiative": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "gdi"
+        ]
+    },
+
+    "Confederate States Army service period": {
+        "properties": {
+            "IssueDate": "1861-02",
+            "RetirementDate": "1865-05"
+        },
+        "items": [
+            "aryanamerica"
+        ]
+    },
+
     "Criminal Faction (Generic)": {
         "properties": {
             "IssueDate": "DigitalAge"
         },
         "items": [
-            "crims"
+            "crims",
+            "mafia"
+        ]
+    },
+
+    "Crusader States service period": {
+        "properties": {
+            "IssueDate": "1096",
+            "RetirementDate": "1291"
+        },
+        "items": [
+            "crusade"
         ]
     },
 
@@ -94,6 +201,52 @@
         ]
     },
 
+    "Danish Security and Intelligence Service service period": {
+        "properties": {
+            "IssueDate": "1951-01"
+        },
+        "items": [
+            "pet"
+        ]
+    },
+
+    "East German National People's Army service period": {
+        "properties": {
+            "IssueDate": "1956-03",
+            "RetirementDate": "1990-10"
+        },
+        "items": [
+            "egermany"
+        ]
+    },
+
+    "FC Pack NSCD (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "nscd"
+        ]
+    },
+
+    "FC Pack SR (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "sr"
+        ]
+    },
+
+    "FC Pack UGF (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "ugf"
+        ]
+    },
+
     "France": {
         "properties": {
             "VictoryFlagTexture": "flag_team_france"
@@ -103,9 +256,11 @@
         },
         "items": [
             "france",
+            "francem",
             "francemodernd",
             "francemodernw",
             "franceww2",
+            "frenchd",
             "gign",
             "legacyfrenchteam",
             "tapmk5_gign",
@@ -121,6 +276,15 @@
         "items": [
             "franceww2",
             "legacyfrenchteam"
+        ]
+    },
+
+    "Free Syrian Army service period": {
+        "properties": {
+            "IssueDate": "2011-07"
+        },
+        "items": [
+            "syriablu"
         ]
     },
 
@@ -140,7 +304,8 @@
             "RetirementDate": "~2025"
         },
         "items": [
-            "francemodernd"
+            "francemodernd",
+            "frenchd"
         ]
     },
 
@@ -163,6 +328,7 @@
         },
         "items": [
             "bnd",
+            "deutschmodern",
             "heer",
             "heerdesert",
             "heerfrostbite",
@@ -198,11 +364,14 @@
             "german",
             "germandesert",
             "germandesertteam",
+            "germanevolved",
+            "germanevolvedseelow",
             "germanforest",
             "germanforestteam",
             "germansnow",
             "germansnowteam",
             "germanteam",
+            "germany",
             "germanyafrika",
             "germanyearly",
             "germanymidwar",
@@ -253,6 +422,101 @@
             "wolffgermany_specialcorpsukrainiansteingrau",
             "wolffgermany_specialcorpswinter",
             "wolffgermany_walloonlegionfeldgrau"
+        ]
+    },
+
+    "Greek Army - World War II service period": {
+        "properties": {
+            "IssueDate": "1940-10",
+            "RetirementDate": "1941-04"
+        },
+        "items": [
+            "hellasww2"
+        ]
+    },
+
+    "Halo - Covenant": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "covenant"
+        ]
+    },
+
+    "Halo - UNSC": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "unsc"
+        ]
+    },
+
+    "Hamas service period": {
+        "properties": {
+            "IssueDate": "1987-12"
+        },
+        "items": [
+            "hamas"
+        ]
+    },
+
+    "Han Empire service period": {
+        "properties": {
+            "IssueDate": "202BC",
+            "RetirementDate": "220"
+        },
+        "items": [
+            "ancientchina"
+        ]
+    },
+
+    "Indian Army service period": {
+        "properties": {
+            "IssueDate": "1947-08"
+        },
+        "items": [
+            "india"
+        ]
+    },
+
+    "International Security Assistance Force service period": {
+        "properties": {
+            "IssueDate": "2001-12",
+            "RetirementDate": "2014-12"
+        },
+        "items": [
+            "isaf"
+        ]
+    },
+
+    "Iranian Army service period": {
+        "properties": {
+            "IssueDate": "1979-04"
+        },
+        "items": [
+            "iranmodern"
+        ]
+    },
+
+    "Irregular Insurgent Faction (Generic)": {
+        "properties": {
+            "IssueDate": "DigitalAge"
+        },
+        "items": [
+            "africanrebels",
+            "irregularmilitia"
+        ]
+    },
+
+    "Islamic State service period": {
+        "properties": {
+            "IssueDate": "2013-04"
+        },
+        "items": [
+            "isis",
+            "isisattack"
         ]
     },
 
@@ -309,11 +573,70 @@
             "japanese",
             "japaneseearly",
             "japaneselate",
+            "japanesenavy",
             "japaneseteam",
             "legacyjapanesealtteam",
             "tapmk5_japanese",
             "w44_japanesearmy",
             "warnersnordic_japaneseteam"
+        ]
+    },
+
+    "Kamakura Shogunate service period": {
+        "properties": {
+            "IssueDate": "1185",
+            "RetirementDate": "1333"
+        },
+        "items": [
+            "samuraiantimongol"
+        ]
+    },
+
+    "Korean People's Army service period": {
+        "properties": {
+            "IssueDate": "1948-02"
+        },
+        "items": [
+            "dprk",
+            "nkoreaold"
+        ]
+    },
+
+    "Mamluk Sultanate service period": {
+        "properties": {
+            "IssueDate": "1250",
+            "RetirementDate": "1517"
+        },
+        "items": [
+            "mamlukes"
+        ]
+    },
+
+    "Middle Eastern Coalition (Fictional)": {
+        "properties": {
+            "IssueDate": "DigitalAge"
+        },
+        "items": [
+            "mec"
+        ]
+    },
+
+    "Misherouz Police Department (Fictional)": {
+        "properties": {
+            "IssueDate": "DigitalAge"
+        },
+        "items": [
+            "malughi_police"
+        ]
+    },
+
+    "NATO service period": {
+        "properties": {
+            "IssueDate": "1949-04"
+        },
+        "items": [
+            "nato",
+            "natomodern"
         ]
     },
 
@@ -354,6 +677,35 @@
         ]
     },
 
+    "Oda Clan service period": {
+        "properties": {
+            "IssueDate": "~1550",
+            "RetirementDate": "1582"
+        },
+        "items": [
+            "oda"
+        ]
+    },
+
+    "OPAF Joint Task Force (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "opafjtf"
+        ]
+    },
+
+    "Ottoman Empire service period": {
+        "properties": {
+            "IssueDate": "1299",
+            "RetirementDate": "1922"
+        },
+        "items": [
+            "ottoman"
+        ]
+    },
+
     "Philippines - World War II": {
         "properties": {
             "IssueDate": "WW2",
@@ -368,12 +720,40 @@
         ]
     },
 
+    "Prehistoric Humans": {
+        "properties": {
+            "IssueDate": "Prehistory"
+        },
+        "items": [
+            "cavemen2"
+        ]
+    },
+
+    "Republic of China Army service period": {
+        "properties": {
+            "IssueDate": "1947-12"
+        },
+        "items": [
+            "roca"
+        ]
+    },
+
+    "Republic of Korea Army service period": {
+        "properties": {
+            "IssueDate": "1948-09"
+        },
+        "items": [
+            "rokmodern"
+        ]
+    },
+
     "Roman Empire service period": {
         "properties": {
             "IssueDate": "27BC",
             "RetirementDate": "476"
         },
         "items": [
+            "imperator",
             "wolffrome_empire"
         ]
     },
@@ -396,8 +776,27 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "imperator",
             "wolffrome_empire",
             "wolffrome_republic"
+        ]
+    },
+
+    "Royal Army of Malughistan (Fictional)": {
+        "properties": {
+            "IssueDate": "DigitalAge"
+        },
+        "items": [
+            "malughi_military"
+        ]
+    },
+
+    "Royal Netherlands Army Commando Corps service period": {
+        "properties": {
+            "IssueDate": "~1942"
+        },
+        "items": [
+            "kct"
         ]
     },
 
@@ -445,6 +844,15 @@
         ]
     },
 
+    "Scenario Attacker And Defender Factions (Generic)": {
+        "properties": {},
+        "items": [
+            "pyongyangdefense",
+            "pyongyangoffense",
+            "taipeiinvaders"
+        ]
+    },
+
     "Soviet Union - Cold War": {
         "properties": {
             "IssueDate": "ColdWar",
@@ -477,7 +885,26 @@
             "russianteam",
             "sovietearly",
             "tapmk5_russian",
+            "ussr",
             "w44_sovietarmy"
+        ]
+    },
+
+    "Space Illuminati (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "illuminati"
+        ]
+    },
+
+    "Star Wars - Death Watch": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "death"
         ]
     },
 
@@ -503,6 +930,12 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "212th",
+            "327th",
+            "41st",
+            "501st",
+            "galatic",
+            "republic",
             "wolffstarwars_republic187p2",
             "wolffstarwars_republic212p1",
             "wolffstarwars_republic212p2",
@@ -519,6 +952,15 @@
         ]
     },
 
+    "Star Wars - Gungan Grand Army": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "gungan"
+        ]
+    },
+
     "Star Wars - Jedi Order": {
         "properties": {
             "IssueDate": "Future",
@@ -528,7 +970,27 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "jedi",
             "wolffstarwars_jediorder"
+        ]
+    },
+
+    "Star Wars - Old Republic": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "old"
+        ]
+    },
+
+    "Star Wars - Rebel Alliance": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "snow_rebel",
+            "starwarsbattle_rebel"
         ]
     },
 
@@ -541,8 +1003,19 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "cis",
             "wolffstarwars_separatistgeonosis",
             "wolffstarwars_separatiststandard"
+        ]
+    },
+
+    "Star Wars - Sith Empire": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "empire",
+            "snow2_sith_empire"
         ]
     },
 
@@ -555,7 +1028,125 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "sith",
             "wolffstarwars_sithorder"
+        ]
+    },
+
+    "Star Wars - Tusken Raiders": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "tusken"
+        ]
+    },
+
+    "Star Wars - Umbaran Militia": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "umbara"
+        ]
+    },
+
+    "Star Wars - Wookiee": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "wookie"
+        ]
+    },
+
+    "Suomus Volunteer Air Force (Fictional)": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "suomi"
+        ]
+    },
+
+    "Survival Scenario Bandit And Hero Factions (Generic)": {
+        "properties": {},
+        "items": [
+            "bandit",
+            "hero"
+        ]
+    },
+
+    "Swedish Armed Forces service period": {
+        "properties": {
+            "IssueDate": "1994-07"
+        },
+        "items": [
+            "swedenmodern"
+        ]
+    },
+
+    "Syrian Arab Army service period": {
+        "properties": {
+            "IssueDate": "1945-08"
+        },
+        "items": [
+            "saa",
+            "syriapro"
+        ]
+    },
+
+    "Takeda Clan service period": {
+        "properties": {
+            "IssueDate": "~1540",
+            "RetirementDate": "1582"
+        },
+        "items": [
+            "takeda"
+        ]
+    },
+
+    "Taliban service period": {
+        "properties": {
+            "IssueDate": "1994-09"
+        },
+        "items": [
+            "taliban"
+        ]
+    },
+
+    "Tawakalna Republican Guard Division - Gulf War service period": {
+        "properties": {
+            "IssueDate": "1990-08",
+            "RetirementDate": "1991-02"
+        },
+        "items": [
+            "iraqi91"
+        ]
+    },
+
+    "Toy Army Men (Fictional)": {
+        "properties": {},
+        "items": [
+            "greenarmymen",
+            "tanarmymen"
+        ]
+    },
+
+    "Turkish Army service period": {
+        "properties": {
+            "IssueDate": "1920-11"
+        },
+        "items": [
+            "turkarmy"
+        ]
+    },
+
+    "Tyrants And Plebeians Scenario Factions (Fictional)": {
+        "properties": {},
+        "items": [
+            "heroes",
+            "villains"
         ]
     },
 
@@ -572,6 +1163,16 @@
         ]
     },
 
+    "Union Army service period": {
+        "properties": {
+            "IssueDate": "1861-04",
+            "RetirementDate": "1865-08"
+        },
+        "items": [
+            "abeslegionofevil"
+        ]
+    },
+
     "United Kingdom": {
         "properties": {
             "VictoryFlagTexture": "flag_team_uk"
@@ -585,6 +1186,7 @@
             "britishdesert",
             "britishdesertteam",
             "britishelalamein",
+            "britishlate",
             "britishmidwar",
             "britishteam",
             "britmodern",
@@ -594,7 +1196,17 @@
             "redemption_british",
             "sas",
             "tapmk5_sas",
+            "uk",
             "w44_britisharmy"
+        ]
+    },
+
+    "United Nations service period": {
+        "properties": {
+            "IssueDate": "1945-10"
+        },
+        "items": [
+            "un"
         ]
     },
 
@@ -606,7 +1218,9 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
+            "america91",
             "americancitizens",
+            "americannavy",
             "bf2us",
             "fbi",
             "legacymarinesteam",
@@ -617,6 +1231,9 @@
             "us_pilot",
             "usa",
             "usa80s",
+            "usamodern",
+            "usamodernarmy",
+            "usamodernwoodland",
             "usavietnam",
             "usmc",
             "usmcdesert",
@@ -653,6 +1270,7 @@
             "legacyamericanaltteam",
             "legacyamericansnowteam",
             "legacyamericanteam",
+            "marinesww2",
             "officialww2_americaninfantryteam",
             "redemption_american",
             "w44_usairborne",
@@ -673,6 +1291,36 @@
         ]
     },
 
+    "US VII Corps - Gulf War service period": {
+        "properties": {
+            "IssueDate": "1990-11",
+            "RetirementDate": "1991-04"
+        },
+        "items": [
+            "america91"
+        ]
+    },
+
+    "Vienna Defenders - 1683 siege service period": {
+        "properties": {
+            "IssueDate": "1683-07",
+            "RetirementDate": "1683-09"
+        },
+        "items": [
+            "vienna"
+        ]
+    },
+
+    "Viet Cong - National Liberation Front service period": {
+        "properties": {
+            "IssueDate": "1960-12",
+            "RetirementDate": "1976-07"
+        },
+        "items": [
+            "nlf"
+        ]
+    },
+
     "Warhammer 40k - Imperium of Man": {
         "properties": {
             "IssueDate": "Future"
@@ -686,6 +1334,16 @@
             "wh40k_team_ravenguard",
             "wh40k_team_spacewolves",
             "wh40k_team_ultramarines"
+        ]
+    },
+
+    "Warsaw Pact service period": {
+        "properties": {
+            "IssueDate": "1955-05",
+            "RetirementDate": "1991-07"
+        },
+        "items": [
+            "pact"
         ]
     },
 

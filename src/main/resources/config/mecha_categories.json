@@ -10,6 +10,28 @@
         ]
     },
 
+    "AMP suit operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 5000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "ampsuit"
+        ]
+    },
+
+    "Arachnid warrior operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 1500,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "arachnid"
+        ]
+    },
+
     "Assault / medium combat chassis (Fictional)": {
         "properties": {
             "RealMaxSpeedKmh": 19,
@@ -36,7 +58,17 @@
             "bfp",
             "bfpb",
             "bfpd",
-            "fcpackclassic_omega"
+            "fcpackclassic_omega",
+            "ampsuit",
+            "bismarckmech",
+            "glasgow",
+            "iowamech",
+            "kirishimamechecchi",
+            "madox",
+            "marauder",
+            "metalwolf",
+            "st1",
+            "trumpenwolf"
         ]
     },
 
@@ -58,7 +90,20 @@
         "items": [
             "delandephant",
             "romaphant",
-            "mughalphant"
+            "mughalphant",
+            "generiphant"
+        ]
+    },
+
+    "AT-RT scout walker operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 1250,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "atrtctm",
+            "atrtctmb"
         ]
     },
 
@@ -70,6 +115,19 @@
         },
         "items": [
             "bm"
+        ]
+    },
+
+    "Battleship fleet-girl operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 30000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "bismarckmech",
+            "iowamech",
+            "kirishimamechecchi"
         ]
     },
 
@@ -127,6 +185,17 @@
         ]
     },
 
+    "ED-209 operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 3000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "ed209"
+        ]
+    },
+
     "Elephant operational mass estimate (Generic)": {
         "properties": {
             "RealMassKg": 5000,
@@ -135,7 +204,19 @@
         "items": [
             "delandephant",
             "elephant",
+            "generiphant",
             "romaphant"
+        ]
+    },
+
+    "Glasgow knightmare frame operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 7000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "glasgow"
         ]
     },
 
@@ -171,7 +252,9 @@
             "rex",
             "monster",
             "monsternavy",
-            "monsterwhite"
+            "monsterwhite",
+            "ed209",
+            "tripod"
         ]
     },
 
@@ -231,6 +314,18 @@
         ]
     },
 
+    "Infantry power-suit operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 1000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "madox",
+            "marauder"
+        ]
+    },
+
     "Mad Cat canonical operational mass (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -239,6 +334,40 @@
         },
         "items": [
             "madcat"
+        ]
+    },
+
+    "Maid mech operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 3000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "mechmaid"
+        ]
+    },
+
+    "Martian tripod operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 60000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "tripod"
+        ]
+    },
+
+    "Metal Wolf operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 12000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "metalwolf",
+            "trumpenwolf"
         ]
     },
 
@@ -344,6 +473,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "atrtctm",
+            "atrtctmb",
             "prototitan"
         ]
     },
@@ -364,6 +495,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "arachnid",
             "byzanhorse",
             "cannoncamel",
             "gatlingcamel",
@@ -400,6 +532,27 @@
         },
         "items": [
             "rex"
+        ]
+    },
+
+    "Self-propelled excavator operational mass estimate (Generic)": {
+        "properties": {
+            "RealMassKg": 50000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "siegfried"
+        ]
+    },
+
+    "ST1 assault walker operational mass estimate (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 5000,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "st1"
         ]
     },
 
@@ -447,6 +600,27 @@
             "horseyclassical",
             "nakedelephant",
             "redemption_nakedelephant"
+        ]
+    },
+
+    "Utility / unarmored industrial chassis (Generic)": {
+        "properties": {
+            "RealMaxSpeedKmh": 15,
+            "RotateSpeed": 15,
+            "StepHeight": 1,
+            "JumpHeight": 0,
+            "Reach": 3,
+            "TakeFallDamage": "true",
+            "FallDamageMultiplier": 1.0,
+            "FallDamageFactor": 1.0,
+            "DamageBlocksFromFalling": "false",
+            "BlockDamageFromFalling": 1.0,
+            "SquashMobs": "false",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mechmaid",
+            "siegfried"
         ]
     },
 
