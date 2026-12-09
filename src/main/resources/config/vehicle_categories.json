@@ -4848,6 +4848,39 @@
         ]
     },
 
+    "Carro Armato L6/40": {
+        "properties": {
+            "IssueDate": "~1941",
+            "RealMassKg": 6840,
+            "RealEnginePowerPS": 68,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 42,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 20,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "30 10",
+            "ArmorSideMm": "15 10",
+            "ArmorRearMm": "15 0",
+            "ArmorTopMm": "6",
+            "ArmorBottomMm": "10",
+            "TurretArmorFrontMm": "40 10",
+            "TurretArmorSideMm": "15 15",
+            "TurretArmorRearMm": "15 15",
+            "TurretArmorTopMm": "6",
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15"
+            ],
+            "RoundsPerMinPrimary": 240,
+            "ReloadRoundsPrimary": 8,
+            "ReloadTimePrimary": 80
+        },
+        "items": [
+            "carro"
+        ]
+    },
+
     "Carro Armato M11/39": {
         "properties": {
             "IssueDate": "1939",
@@ -7848,6 +7881,37 @@
         },
         "items": [
             "ev420mm"
+        ]
+    },
+
+    "Entwicklung 75 (E-75 Standardpanzer)": {
+        "properties": {
+            "IssueDate": "~1944",
+            "RealMassKg": 67500,
+            "RealEnginePowerPS": 900,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 40,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 15,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "150 60",
+            "ArmorSideMm": "80 25",
+            "ArmorRearMm": "80 30",
+            "ArmorTopMm": "40",
+            "ArmorBottomMm": "40",
+            "TurretArmorFrontMm": "180 9",
+            "TurretArmorSideMm": "80 21",
+            "TurretArmorRearMm": "80 20",
+            "TurretArmorTopMm": "40",
+            "PartArmorMm": [
+                "leftTrack 30",
+                "rightTrack 30"
+            ],
+            "ShootDelayPrimarySeconds": 10
+        },
+        "items": [
+            "e75"
         ]
     },
 
@@ -13538,6 +13602,7 @@
         "items": [
             "ez8ww2classic2_hetzer",
             "hetzer",
+            "hetzercamo2",
             "tankdestroyer_pzjg38_t_hetzer",
             "taphip_hetzer"
         ]
@@ -15422,6 +15487,28 @@
             "dayz_vehicle_landroverdefender_2a",
             "dayz_vehicle_landroverdefender_3a",
             "dayz_vehicle_landroverdefender_4a"
+        ]
+    },
+
+    "Landing Vehicle Tracked (Unarmored) Mk II, LVT-2 Water Buffalo": {
+        "properties": {
+            "IssueDate": "~1943",
+            "RealMassKg": 14016,
+            "RealEnginePowerHp": 250,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 32,
+            "RealMaxReverseSpeedKmh": 6,
+            "RealTurnRateDegPerSec": 22,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "lvt2"
         ]
     },
 
@@ -20656,6 +20743,31 @@
         ]
     },
 
+    "Mortaio d'Assalto Brixia Modello 35, 45 mm": {
+        "properties": {
+            "IssueDate": "~1935",
+            "RealMassKg": 15.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0",
+            "TurretArmorFrontMm": "0",
+            "TurretArmorSideMm": "0",
+            "TurretArmorRearMm": "0",
+            "TurretArmorTopMm": "0",
+            "PartArmorMm": [
+                "leftTrack 0",
+                "rightTrack 0"
+            ]
+        },
+        "items": [
+            "mortaio"
+        ]
+    },
+
     "Mortar_81mm_M1 ammunition family": {
         "properties": {
             "UseAmmoGroup": "81mm M1 Mortar"
@@ -20817,6 +20929,29 @@
         },
         "items": [
             "gfs_mmml"
+        ]
+    },
+
+    "Nanchang (ex-IJN Uji, Hashidate-class gunboat, 1940)": {
+        "properties": {
+            "IssueDate": "~1941",
+            "RealDisplacementT": 1110,
+            "RealEnginePowerPS": 4600,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 19.5,
+            "RealMaxReverseSpeedKn": 8,
+            "RealDraftM": 2.45,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0",
+            "ShootDelayPrimarySeconds": 5
+        },
+        "items": [
+            "nanchang"
         ]
     },
 
@@ -22684,6 +22819,38 @@
         ]
     },
 
+    "Panzerkampfwagen 38(t) Ausf. G": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealMassKg": 9850,
+            "RealEnginePowerPS": 125,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 42,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 20,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "50 17",
+            "ArmorSideMm": "30 0",
+            "ArmorRearMm": "15 12",
+            "ArmorTopMm": "8",
+            "ArmorBottomMm": "8",
+            "TurretArmorFrontMm": "50 10",
+            "TurretArmorSideMm": "30 10",
+            "TurretArmorRearMm": "22 10",
+            "TurretArmorTopMm": "15",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ],
+            "ShootDelayPrimarySeconds": 4,
+            "UseAmmoGroup": "37mm KwK 38(t)"
+        },
+        "items": [
+            "ez8ww2classic2_38t"
+        ]
+    },
+
     "Panzerkampfwagen I Ausf. A": {
         "properties": {
             "IssueDate": "1934",
@@ -22806,7 +22973,8 @@
             "ShootDelaySecondarySeconds": 0.12
         },
         "items": [
-            "lighttank_pz.2f"
+            "lighttank_pz.2f",
+            "pz2"
         ]
     },
 
@@ -22995,7 +23163,8 @@
         },
         "items": [
             "ez8ww2classic_mediumtank_pz.3n",
-            "mediumtank_pz.3n"
+            "mediumtank_pz.3n",
+            "pz3"
         ]
     },
 
@@ -23651,6 +23820,7 @@
         },
         "items": [
             "maus",
+            "pz8",
             "pz8hd",
             "superheavytank_pz.8maus"
         ]
@@ -28168,7 +28338,8 @@
         "items": [
             "tankdestroyer_stug3f",
             "stugnormal",
-            "monolith_stug"
+            "monolith_stug",
+            "stug3f"
         ]
     },
 
@@ -28727,6 +28898,24 @@
         },
         "items": [
             "susuki_tajima_cultus"
+        ]
+    },
+
+    "Swedish 3-pounder regimental gun on a sled carriage (3-pundigt regementsstycke pa sladlavett)": {
+        "properties": {
+            "IssueDate": "~1700",
+            "RealMassKg": 400,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0",
+            "ShootDelayPrimarySeconds": 15
+        },
+        "items": [
+            "caroleansledcannon"
         ]
     },
 
@@ -32245,6 +32434,28 @@
         ]
     },
 
+    "Type 92 70 mm Battalion Gun (Kyuni-shiki hohei-ho)": {
+        "properties": {
+            "IssueDate": "~1932",
+            "RealMassKg": 212,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "4",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0",
+            "PartArmorMm": [
+                "leftTrack 0",
+                "rightTrack 0"
+            ],
+            "ShootDelayPrimarySeconds": 6
+        },
+        "items": [
+            "type92_gun"
+        ]
+    },
+
     "Type 92 Heavy Machine Gun on Tripod": {
         "properties": {
             "IssueDate": "~1932",
@@ -32285,6 +32496,25 @@
         },
         "items": [
             "gfs_gfs_toyotasam"
+        ]
+    },
+
+    "Type 94 37 mm Anti-Tank Gun (Kyuyon-shiki sanjunana-miri ho)": {
+        "properties": {
+            "IssueDate": "~1936",
+            "RealMassKg": 327,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "4",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0",
+            "ShootDelayPrimarySeconds": 3,
+            "UseAmmoGroup": "37mm Type 94"
+        },
+        "items": [
+            "type_94_37mm"
         ]
     },
 
@@ -32575,6 +32805,30 @@
         "items": [
             "mospack_spg_navy12cmspg",
             "spg_navy12cmspg"
+        ]
+    },
+
+    "Type 97 Chi-Ha (original, 57 mm Type 97 gun)": {
+        "properties": {
+            "IssueDate": "~1938",
+            "RealMassKg": 15000,
+            "RealEnginePowerPS": 170,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 38,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 15,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "25 11",
+            "ArmorSideMm": "26 25",
+            "ArmorRearMm": "20",
+            "ArmorTopMm": "13",
+            "ArmorBottomMm": "8",
+            "ShootDelayPrimarySeconds": 6,
+            "UseAmmoGroup": "57mm Type 97"
+        },
+        "items": [
+            "type97chiha"
         ]
     },
 

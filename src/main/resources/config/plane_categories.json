@@ -10691,6 +10691,27 @@
         ]
     },
 
+    "Saab JAS 39C Gripen": {
+        "properties": {
+            "IssueDate": "~2002",
+            "RealMassKg": 9800,
+            "RealEngineThrustKn": 80.5,
+            "RealDryThrustKn": 54,
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Afterburner",
+            "RealMaxSpeedKmh": 2100,
+            "RealTurnRateDegPerSec": 40,
+            "RealClimbRateMs": 83,
+            "RealWingSpanM": 8.4,
+            "RealWingAreaM2": 30,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "jas39"
+        ]
+    },
+
     "Savoia-Marchetti SM.79 Service Period": {
         "properties": {
             "IssueDate": "1936",

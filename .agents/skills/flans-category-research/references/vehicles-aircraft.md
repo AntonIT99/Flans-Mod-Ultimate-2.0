@@ -254,6 +254,20 @@ The format is `<thicknessMm> [slopeDeg]`. Thickness is non-negative and slope is
 horizontal before converting. Preserve nominal plate thickness and authored slope
 separately; do not replace thickness with calculated line-of-sight thickness.
 
+**A slope outside 0–89 discards the whole line, thickness included.**
+`VehicleArmorSpecReader` warns and ignores the entry rather than clamping it, so
+`ArmorTopMm "60 90"` authors no armour at all, not 60 mm. This is the one
+transcription mistake in this file that destroys data silently.
+
+**The key's own reference axis differs between faces.** `VehicleArmorResolver`
+rotates each face's own outward normal, so for `ArmorFrontMm`, `ArmorRearMm`,
+`ArmorSideMm` and their turret equivalents a slope of 0 is a **vertical** plate, the
+usual from-the-vertical convention; but for `ArmorTopMm` and `ArmorBottomMm` the
+normal already points up or down, so a slope of 0 is a **flat** plate and the figure
+is measured from the **horizontal**. A flat roof is therefore thickness only, or
+thickness with 0 — never 90. Convert a from-vertical source figure before authoring a
+roof or floor.
+
 Available hull keys are `ArmorFrontMm`, `ArmorRearMm`, `ArmorSideMm`, `ArmorTopMm`,
 and `ArmorBottomMm`. Turret keys use the `Turret` prefix and also include an optional
 `TurretArmorBottomMm` when the represented layout and definition need it.
