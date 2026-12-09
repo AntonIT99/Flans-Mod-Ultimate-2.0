@@ -3760,6 +3760,25 @@
         ]
     },
 
+    "Equalist Biplane (Fictional)": {
+        "properties": {
+            "RealMassKg": 3500,
+            "RealEnginePowerPS": 1050,
+            "RealMaxSpeedKmh": 380,
+            "RealWingSpanM": 13.0,
+            "RealWingAreaM2": 32.0,
+            "RealClimbRateMs": 6.0,
+            "RealTurnRateDegPerSec": 17.68,
+            "ShootDelaySecondarySeconds": 0.15,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "equalistbiplane",
+            "steampunkbiplane"
+        ]
+    },
+
     "Eurocopter EC665 Tiger": {
         "properties": {
             "IssueDate": "~2005",
@@ -8742,6 +8761,22 @@
         ]
     },
 
+    "Minecraft Helicopter (Fictional)": {
+        "properties": {
+            "RealMassKg": 4000,
+            "RealEnginePowerHp": 1200,
+            "RealMaxSpeedKmh": 220,
+            "RealRotorDiameterM": 14.6,
+            "RealClimbRateMs": 5.5,
+            "RealTurnRateDegPerSec": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wah"
+        ]
+    },
+
     "Mitsubishi A5M4": {
         "properties": {
             "IssueDate": "~1938",
@@ -10872,6 +10907,25 @@
         ]
     },
 
+    "Siemens-Schuckert R.VII": {
+        "properties": {
+            "IssueDate": "1917-02",
+            "RetirementDate": "1918",
+            "RealMassKg": 7500,
+            "RealEnginePowerPS": 780,
+            "RealMaxSpeedKmh": 130,
+            "RealWingSpanM": 38.4,
+            "RealWingAreaM2": 225,
+            "RealClimbRateMs": 1.7,
+            "RealTurnRateDegPerSec": 6.91,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "riesenflugzeuge"
+        ]
+    },
+
     "Sikorsky AH-60L (UH-60L flight-profile surrogate)": {
         "properties": {
             "IssueDate": "1995",
@@ -12340,6 +12394,23 @@
         "items": [
             "starwarsbattle_xwing",
             "xwing"
+        ]
+    },
+
+    "The Dragonfly solar motor glider (Fictional)": {
+        "properties": {
+            "RealMassKg": 620,
+            "RealEnginePowerKw": 48,
+            "RealMaxSpeedKmh": 160,
+            "RealWingSpanM": 15.6,
+            "RealWingAreaM2": 19.5,
+            "RealClimbRateMs": 3.0,
+            "RealTurnRateDegPerSec": 22.74,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dragonfly"
         ]
     },
 

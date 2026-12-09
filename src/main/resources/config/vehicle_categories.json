@@ -3177,6 +3177,28 @@
         ]
     },
 
+    "Back to the Future Time Machine (DeLorean DMC-12 base)": {
+        "properties": {
+            "IssueDate": "1981",
+            "RealMassKg": 1308,
+            "RealEnginePowerHp": 130,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 209,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 624.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "iconicfilmvehicles_bttftimemachine"
+        ]
+    },
+
     "Balao GUPPY modernization (surfaced)": {
         "properties": {
             "IssueDate": "~1948",
@@ -4124,6 +4146,27 @@
         ]
     },
 
+    "Box-Bodied Police Crew Carrier (Generic)": {
+        "properties": {
+            "RealMassKg": 7500,
+            "RealEnginePowerHp": 250,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 110,
+            "RealMaxReverseSpeedKmh": 22,
+            "RealTurnRateDegPerSec": 233.43,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "polizei_truck"
+        ]
+    },
+
     "BRDM-2": {
         "properties": {
             "IssueDate": "1963",
@@ -4741,6 +4784,17 @@
         },
         "items": [
             "pokere7"
+        ]
+    },
+
+    "Cardboard Decoy Tank (Fictional)": {
+        "properties": {
+            "RealMassKg": 80,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "tacticalcardboardtank"
         ]
     },
 
@@ -5693,6 +5747,28 @@
         ]
     },
 
+    "Chevrolet Caprice Classic Estate wagon": {
+        "properties": {
+            "IssueDate": "1979",
+            "RealMassKg": 1989,
+            "RealEnginePowerHp": 170,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 175,
+            "RealMaxReverseSpeedKmh": 35,
+            "RealTurnRateDegPerSec": 403.65,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "station_wagon"
+        ]
+    },
+
     "Chevrolet Chevelle SS 454 LS6 Sport Coupe": {
         "properties": {
             "IssueDate": "1970",
@@ -5737,6 +5813,102 @@
             "pokernova2",
             "pokernova3",
             "pokernova4"
+        ]
+    },
+
+    "Chevrolet Corvair 4-door sedan (Series 700)": {
+        "properties": {
+            "IssueDate": "1963",
+            "RealMassKg": 1239,
+            "RealEnginePowerHp": 80,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 145,
+            "RealMaxReverseSpeedKmh": 29,
+            "RealTurnRateDegPerSec": 419.59,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "btcivil_emergencyvehicle_chevy_corvair_1963_police",
+            "btcivil_vehicle_chevy_corvair_1963_black",
+            "btcivil_vehicle_chevy_corvair_1963_green",
+            "btcivil_vehicle_chevy_corvair_1963_lightblue",
+            "btcivil_vehicle_chevy_corvair_1963_red",
+            "btcivil_vehicle_chevy_corvair_1963_silver",
+            "btcivil_vehicle_chevy_corvair_1963_white",
+            "btcivil_vehicle_chevy_corvair_1963_yellow"
+        ]
+    },
+
+    "Chevrolet Corvair 95 Corvan panel van": {
+        "properties": {
+            "IssueDate": "1963",
+            "RealMassKg": 1395,
+            "RealEnginePowerHp": 80,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 130,
+            "RealMaxReverseSpeedKmh": 26,
+            "RealTurnRateDegPerSec": 346.57,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "btcivil_emergencyvehicle_chevy_corvair95_1963_police",
+            "btcivil_vehicle_chevy_corvair95_1963_hazmat"
+        ]
+    },
+
+    "Chevrolet Corvair 95 Greenbrier Sportswagon": {
+        "properties": {
+            "IssueDate": "1963",
+            "RealMassKg": 1490,
+            "RealEnginePowerHp": 80,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 130,
+            "RealMaxReverseSpeedKmh": 26,
+            "RealTurnRateDegPerSec": 346.57,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "btcivil_emergencyvehicle_chevy_corvairgreenbrier_1963_ambulance"
+        ]
+    },
+
+    "Chevrolet Corvair 95 Rampside pickup": {
+        "properties": {
+            "IssueDate": "1963",
+            "RealMassKg": 1338,
+            "RealEnginePowerHp": 80,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 130,
+            "RealMaxReverseSpeedKmh": 26,
+            "RealTurnRateDegPerSec": 346.57,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "btcivil_vehicle_chevy_corvairrampside_1963_moving"
         ]
     },
 
@@ -5946,6 +6118,30 @@
             "dayz_vehicle_chevroletsuburban2010_2a",
             "dayz_vehicle_chevroletsuburban2010_3a",
             "tapmk5_dayz_vehicle_chevroletsuburban2010_1b"
+        ]
+    },
+
+    "Chevrolet Task Force 3100 pickup": {
+        "properties": {
+            "IssueDate": "1957",
+            "RealMassKg": 1609,
+            "RealEnginePowerHp": 140,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 130,
+            "RealMaxReverseSpeedKmh": 26,
+            "RealTurnRateDegPerSec": 328.41,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "57",
+            "57cargo",
+            "57gun"
         ]
     },
 
@@ -6583,6 +6779,28 @@
         ]
     },
 
+    "Custom Chopper Motorcycle (Generic)": {
+        "properties": {
+            "RealMassKg": 320,
+            "RealEnginePowerHp": 70,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 180,
+            "RealMaxReverseSpeedKmh": 36,
+            "RealTurnRateDegPerSec": 954.93,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "chop",
+            "chop2"
+        ]
+    },
+
     "Daewoo Tico (KLY3) 0.8": {
         "properties": {
             "IssueDate": "1991",
@@ -6689,6 +6907,28 @@
         "items": [
             "fleetclassic_fullsize",
             "fullsize"
+        ]
+    },
+
+    "DeLorean DMC-12": {
+        "properties": {
+            "IssueDate": "1981",
+            "RealMassKg": 1308,
+            "RealEnginePowerHp": 130,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 209,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 624.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "delorean"
         ]
     },
 
@@ -7536,6 +7776,28 @@
         ]
     },
 
+    "Ecto-1 (1959 Cadillac Miller-Meteor Futura Duplex base)": {
+        "properties": {
+            "IssueDate": "1959",
+            "RealMassKg": 2660,
+            "RealEnginePowerHp": 325,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 160,
+            "RealMaxReverseSpeedKmh": 32,
+            "RealTurnRateDegPerSec": 363.78,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "iconicfilmvehicles_ecto1"
+        ]
+    },
+
     "Ehrhardt E-V/4 (1915)": {
         "properties": {
             "IssueDate": "~1916",
@@ -7682,6 +7944,28 @@
         },
         "items": [
             "ferdinand"
+        ]
+    },
+
+    "Ferrari 250 GT California Spyder (SWB)": {
+        "properties": {
+            "IssueDate": "1961",
+            "RealMassKg": 1275,
+            "RealEnginePowerPS": 280,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 252,
+            "RealMaxReverseSpeedKmh": 50,
+            "RealTurnRateDegPerSec": 691.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "iconicfilmvehicles_ferrarigtcalifornia"
         ]
     },
 
@@ -8641,6 +8925,7 @@
             "ShootDelaySecondarySeconds": 0.12
         },
         "items": [
+            "flametank_panzer_3",
             "flametank_pz.3_fl__sd.kfz.141_3"
         ]
     },
@@ -13410,6 +13695,218 @@
         ]
     },
 
+    "Jiorani Cavalry Off-Road Utility (Fictional)": {
+        "properties": {
+            "RealMassKg": 2600,
+            "RealEnginePowerHp": 180,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 130,
+            "RealMaxReverseSpeedKmh": 26,
+            "RealTurnRateDegPerSec": 318.31,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokercavalry1",
+            "pokercavalry2",
+            "pokercavalry3",
+            "pokercavalry4",
+            "pokercavalry5"
+        ]
+    },
+
+    "Jiorani Celerite Concept (Fictional)": {
+        "properties": {
+            "RealMassKg": 1250,
+            "RealEnginePowerHp": 500,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 310,
+            "RealMaxReverseSpeedKmh": 62,
+            "RealTurnRateDegPerSec": 913.67,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokercelerite"
+        ]
+    },
+
+    "Jiorani Hyperius Hypercar (Fictional)": {
+        "properties": {
+            "RealMassKg": 1350,
+            "RealEnginePowerHp": 700,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 330,
+            "RealMaxReverseSpeedKmh": 66,
+            "RealTurnRateDegPerSec": 937.88,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokerhyperius1",
+            "pokerhyperius2",
+            "pokerhyperius3",
+            "pokerhyperius4",
+            "pokerhyperius5",
+            "pokerhyperiusmk21",
+            "pokerhyperiusmk22",
+            "pokerhyperiusmk23",
+            "pokerhyperiusmk24",
+            "pokerhyperiusmk25",
+            "pokerhyperiusmk26",
+            "pokerhyperiusmk27",
+            "pokerhyperiusmk28",
+            "pokerhyperiusrs1",
+            "pokerhyperiusrsgt1"
+        ]
+    },
+
+    "Jiorani Hyperius Roadster (Fictional)": {
+        "properties": {
+            "RealMassKg": 1400,
+            "RealEnginePowerHp": 700,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 325,
+            "RealMaxReverseSpeedKmh": 65,
+            "RealTurnRateDegPerSec": 923.67,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokerhyperiusroadster1",
+            "pokerhyperiusroadster2",
+            "pokerhyperiusroadster3",
+            "pokerhyperiusroadster4",
+            "pokerhyperiusroadster5",
+            "pokerhyperiusroadstermk21",
+            "pokerhyperiusroadstermk22",
+            "pokerhyperiusroadstermk23",
+            "pokerhyperiusroadstermk24",
+            "pokerhyperiusroadstermk25"
+        ]
+    },
+
+    "Jiorani Otrax Pickup (Fictional)": {
+        "properties": {
+            "RealMassKg": 2300,
+            "RealEnginePowerHp": 250,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 175,
+            "RealMaxReverseSpeedKmh": 35,
+            "RealTurnRateDegPerSec": 442.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokerotrax1"
+        ]
+    },
+
+    "Jiorani Synergy Sports Car (Fictional)": {
+        "properties": {
+            "RealMassKg": 1400,
+            "RealEnginePowerHp": 420,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 285,
+            "RealMaxReverseSpeedKmh": 57,
+            "RealTurnRateDegPerSec": 824.71,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokerjioranisynergyroadster1",
+            "pokerjioranisynergyroadster2",
+            "pokerjioranisynergyroadster3",
+            "pokerjioranisynergyroadster4",
+            "pokerjioranisynergyroadster5",
+            "pokerjioranisynergyrs1",
+            "pokerjioranisynergyrs2",
+            "pokerjioranisynergyrs3",
+            "pokerjioranisynergyrs4",
+            "pokerjioranisynergyrs5"
+        ]
+    },
+
+    "Jiorani T-Grip Coupe (Fictional)": {
+        "properties": {
+            "RealMassKg": 1550,
+            "RealEnginePowerHp": 300,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 255,
+            "RealMaxReverseSpeedKmh": 51,
+            "RealTurnRateDegPerSec": 712.01,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokertgripcoupe1",
+            "pokertgripcoupe2",
+            "pokertgripcoupe3",
+            "pokertgripcoupe4",
+            "pokertgripcoupe5"
+        ]
+    },
+
+    "Jiorani T-Pack Utility Body (Fictional)": {
+        "properties": {
+            "RealMassKg": 1900,
+            "RealEnginePowerHp": 180,
+            "DriveType": "FWD",
+            "RealMaxSpeedKmh": 190,
+            "RealMaxReverseSpeedKmh": 38,
+            "RealTurnRateDegPerSec": 503.99,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "pokertpack1",
+            "pokertpack2",
+            "pokertpack3",
+            "pokertpack4",
+            "pokertpack5"
+        ]
+    },
+
     "JS Kongo DDG-173": {
         "properties": {
             "IssueDate": "1993-03",
@@ -13721,6 +14218,30 @@
         },
         "items": [
             "karlgerat"
+        ]
+    },
+
+    "Karnivor BlackWidow Concept (Fictional)": {
+        "properties": {
+            "RealMassKg": 1400,
+            "RealEnginePowerHp": 650,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 330,
+            "RealMaxReverseSpeedKmh": 66,
+            "RealTurnRateDegPerSec": 990.96,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "darkkrncptaw",
+            "darkkrncptd",
+            "dcvfinal_darkkrncptaw",
+            "dcvfinal_darkkrncptd"
         ]
     },
 
@@ -15760,6 +16281,28 @@
         ]
     },
 
+    "Light Four-Wheel-Drive Utility Vehicle (Generic)": {
+        "properties": {
+            "RealMassKg": 1600,
+            "RealEnginePowerHp": 130,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 120,
+            "RealMaxReverseSpeedKmh": 24,
+            "RealTurnRateDegPerSec": 347.25,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "jeepcane",
+            "jeepsuper"
+        ]
+    },
+
     "Light Panel Truck (Generic)": {
         "properties": {
             "SquashMobs": "true",
@@ -16624,6 +17167,28 @@
         },
         "items": [
             "m3bradley"
+        ]
+    },
+
+    "M3 Half-Track": {
+        "properties": {
+            "IssueDate": "1941",
+            "RealMassKg": 9100,
+            "RealEnginePowerHp": 147,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 72,
+            "RealMaxReverseSpeedKmh": 15,
+            "RealTurnRateDegPerSec": 127.32,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "halftrack"
         ]
     },
 
@@ -21737,6 +22302,27 @@
         ]
     },
 
+    "Over-Snow Utility Vehicle (Generic)": {
+        "properties": {
+            "RealMassKg": 1800,
+            "RealEnginePowerHp": 120,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 90,
+            "RealMaxReverseSpeedKmh": 18,
+            "RealTurnRateDegPerSec": 286.48,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "snowspire"
+        ]
+    },
+
     "Pagani Huayra": {
         "properties": {
             "IssueDate": "2012",
@@ -21827,6 +22413,27 @@
         },
         "items": [
             "pokerretrozondar"
+        ]
+    },
+
+    "Panel-Van Ambulance (Generic)": {
+        "properties": {
+            "RealMassKg": 3000,
+            "RealEnginePowerHp": 160,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 160,
+            "RealMaxReverseSpeedKmh": 32,
+            "RealTurnRateDegPerSec": 391.77,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "rettungswagen"
         ]
     },
 
@@ -26026,6 +26633,31 @@
         ]
     },
 
+    "Santioni Aquila 10 (Fictional)": {
+        "properties": {
+            "RealMassKg": 1450,
+            "RealEnginePowerHp": 600,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 320,
+            "RealMaxReverseSpeedKmh": 64,
+            "RealTurnRateDegPerSec": 925.99,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "aquila10b",
+            "aquila10g",
+            "aquila10r",
+            "aquila10s",
+            "aquila10y"
+        ]
+    },
+
     "SARD MC8 (road car, MR2 SW20-based)": {
         "properties": {
             "IssueDate": "1995",
@@ -26816,6 +27448,34 @@
             "smart3",
             "smart4",
             "smartmc"
+        ]
+    },
+
+    "Smasher Demolition Car (Fictional)": {
+        "properties": {
+            "RealMassKg": 1600,
+            "RealEnginePowerHp": 200,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 160,
+            "RealMaxReverseSpeedKmh": 32,
+            "RealTurnRateDegPerSec": 439.05,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "smasher1",
+            "smasher2",
+            "smasher3",
+            "smasher4",
+            "smasher5",
+            "smasher6",
+            "smasher7",
+            "smasher8"
         ]
     },
 
@@ -30448,6 +31108,28 @@
         ]
     },
 
+    "Toyota Supra (A70, Mk III) 3.0 GT Turbo": {
+        "properties": {
+            "IssueDate": "1989",
+            "RealMassKg": 1635,
+            "RealEnginePowerPS": 240,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 245,
+            "RealMaxReverseSpeedKmh": 50,
+            "RealTurnRateDegPerSec": 684.09,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "toyota_supra_dev"
+        ]
+    },
+
     "Toyota Supra RZ (JZA80)": {
         "properties": {
             "IssueDate": "1993",
@@ -30605,6 +31287,28 @@
         "items": [
             "redemption_tsartank",
             "tsartank"
+        ]
+    },
+
+    "Tuned Sports Coupe (Generic)": {
+        "properties": {
+            "RealMassKg": 1350,
+            "RealEnginePowerHp": 250,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 230,
+            "RealMaxReverseSpeedKmh": 46,
+            "RealTurnRateDegPerSec": 665.56,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "tuner",
+            "tunerragtop"
         ]
     },
 
@@ -31473,7 +32177,8 @@
         },
         "items": [
             "44_igo",
-            "mediumtank_type89m"
+            "mediumtank_type89m",
+            "type89m"
         ]
     },
 
@@ -34702,6 +35407,34 @@
         ]
     },
 
+    "Vespa 150 GL (Piaggio)": {
+        "properties": {
+            "IssueDate": "1963",
+            "RealMassKg": 170,
+            "RealEnginePowerPS": 7,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 90,
+            "RealMaxReverseSpeedKmh": 18,
+            "RealTurnRateDegPerSec": 716.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "btcivil_vehicle_vespa_piaggio_1963_black",
+            "btcivil_vehicle_vespa_piaggio_1963_green",
+            "btcivil_vehicle_vespa_piaggio_1963_lightblue",
+            "btcivil_vehicle_vespa_piaggio_1963_red",
+            "btcivil_vehicle_vespa_piaggio_1963_silver",
+            "btcivil_vehicle_vespa_piaggio_1963_white",
+            "btcivil_vehicle_vespa_piaggio_1963_yellow"
+        ]
+    },
+
     "Vickers .303 Mount": {
         "properties": {
             "IssueDate": "1912-11",
@@ -35132,6 +35865,34 @@
             "legacykubel",
             "ww2_vehicle_vwtype82_1a",
             "militarycar_kubelwagen"
+        ]
+    },
+
+    "Volkswagen Type 1 (Beetle) 1500": {
+        "properties": {
+            "IssueDate": "1969",
+            "RealMassKg": 850,
+            "RealEnginePowerPS": 44,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 128,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 370.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "btcivil_vehicle_vw_type1_1969_black",
+            "btcivil_vehicle_vw_type1_1969_green",
+            "btcivil_vehicle_vw_type1_1969_lightblue",
+            "btcivil_vehicle_vw_type1_1969_red",
+            "btcivil_vehicle_vw_type1_1969_silver",
+            "btcivil_vehicle_vw_type1_1969_white",
+            "btcivil_vehicle_vw_type1_1969_yellow"
         ]
     },
 
