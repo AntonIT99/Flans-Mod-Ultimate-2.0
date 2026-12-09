@@ -319,6 +319,19 @@ Every aircraft category requires:
 | `AfterBurnName` | text, optional | HUD label, such as `Afterburner`, `WEP` or `Water Injection`. |
 | `RealTurnRateDegPerSec` | ground heading degrees/second, finite and > 0 | Full-input taxi turn rate at 10 km/h. It overrides ground yaw only, not flight rudder, banked-turn performance or rotor hover yaw. |
 
+The file already has a convention for that taxi rate, and it is worth following rather
+than deriving afresh. Across the aircraft carrying both a rate and a span, the median of
+`rate x span` is **265.3**, which is this formula with a centre-path radius of
+**0.60 x span**:
+
+    RealTurnRateDegPerSec = 265.2 / (RealWingSpanM or RealRotorDiameterM)
+
+A rotorcraft on skids carries **0** instead, as the file's own skid helicopters do. Older
+entries use 318.3 instead, i.e. a radius of half the span, so expect two generations of
+value in the file; author the 265.2 form. Three independent research passes reverse-
+engineered this from the data before it was written down here, and inventing a derivation
+instead put a C-5B Galaxy at 12 deg/s where its 67.9 m span gives 3.9.
+
 Aircraft categories do not use the ground-vehicle armour keys.
 
 ### Aircraft ground steering
