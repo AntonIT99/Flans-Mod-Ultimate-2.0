@@ -335,9 +335,15 @@ written here:
 py -c "import json;d=json.load(open('src/main/resources/config/vehicle_categories.json'));print(max((v['properties'].get('RealMassKg',0),k) for k,v in d.items()))"
 ```
 
-At the time of writing, the real ceilings are: vehicles 188 000 kg (Maus), 305 mm
-front (T95), 105 km/h (Willys Jeep); aircraft 185 973 kg (B-36J), 2414 km/h (F-22A),
-330 m/s climb (Su-57); ammunition 706 mm penetration and 88.11 kg TNT equivalent.
+The figures this paragraph used to quote had gone stale by a factor of two or more,
+and a batch that trusted them placed an item it believed was at a cap when it was
+nowhere near one. **Run the command.** As of the phase-5 driveable work the ceilings
+are: vehicles 3 000 000 kg and 1000 mm front, of which the heaviest *real* entry is
+the Landkreuzer P. 1500 at 1 500 000 kg and the thickest real front is the T-90MS at
+800 mm RHAe; aircraft 381 018 kg (C-5M Super Galaxy, real) and 3700 km/h (SR-91A
+Aurora, fictional, with the real Lockheed SR-71A at 3540). Keep the real and the
+fictional ceiling apart when you anchor: `F0` to `F2` scale against the strongest
+**real** entry of the kind, and only `F3` may reach toward the file's absolute top.
 Vehicle medians are about 20 t, 40 km/h, 50 mm front; aircraft medians about 4720 kg,
 540 km/h, 10.2 m/s.
 

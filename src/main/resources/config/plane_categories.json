@@ -1441,6 +1441,25 @@
         ]
     },
 
+    "Battlefield 2142 - Type-4 Doragon": {
+        "properties": {
+            "IssueDate": "~2142",
+            "RealMassKg": 16000,
+            "RealEngineThrustKn": 170,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 1100,
+            "RealTurnRateDegPerSec": 16.6,
+            "RealClimbRateMs": 80,
+            "RealWingSpanM": 16,
+            "RealWingAreaM2": 45,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "doragon"
+        ]
+    },
+
     "Bell AH-1 Cobra": {
         "properties": {
             "IssueDate": "1967",
@@ -1609,6 +1628,7 @@
         "items": [
             "gfs_mv22",
             "mv-22b",
+            "mv22",
             "tf51usmcmodernwar_v-22",
             "v-22"
         ]
@@ -2346,6 +2366,24 @@
         ]
     },
 
+    "Blarg Starfighter (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 14000,
+            "RealEngineThrustKn": 110,
+            "RealMaxSpeedKmh": 2000,
+            "RealWingSpanM": 8.2,
+            "RealWingAreaM2": 38,
+            "RealClimbRateMs": 180,
+            "RealTurnRateDegPerSec": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "blargfighter"
+        ]
+    },
+
     "Bloch MB.152C.1": {
         "properties": {
             "IssueDate": "1939",
@@ -2477,6 +2515,26 @@
         "items": [
             "apacheblack",
             "britishmilitary_apacheblack"
+        ]
+    },
+
+    "Boeing AH-64D Apache Longbow": {
+        "properties": {
+            "IssueDate": "~1997",
+            "RealMassKg": 7270,
+            "RealEnginePowerHp": 3880,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 260,
+            "RealTurnRateDegPerSec": 18.13,
+            "RealClimbRateMs": 15.7,
+            "RealRotorDiameterM": 14.63,
+            "RealRotorCount": 1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "apachejap",
+            "tapmk5_apacheidf"
         ]
     },
 
@@ -3303,6 +3361,25 @@
         ]
     },
 
+    "Boeing-Sikorsky RAH-66 Comanche": {
+        "properties": {
+            "IssueDate": "~2004",
+            "RealMassKg": 4808,
+            "RealEnginePowerHp": 2880,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 330,
+            "RealTurnRateDegPerSec": 22.29,
+            "RealClimbRateMs": 4.3,
+            "RealRotorDiameterM": 11.9,
+            "RealRotorCount": 1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "comanche2"
+        ]
+    },
+
     "Breda Ba.88 Lince": {
         "properties": {
             "IssueDate": "1939-05",
@@ -3561,6 +3638,25 @@
         },
         "items": [
             "cl13b"
+        ]
+    },
+
+    "Capital Air Battleship (Fictional)": {
+        "properties": {
+            "IssueDate": "fictional, the pack's own invented empire; pack tier \"?\"",
+            "RealMassKg": 370000,
+            "RealEngineThrustKn": 980,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 500,
+            "RealTurnRateDegPerSec": 3.3,
+            "RealClimbRateMs": 20,
+            "RealWingSpanM": 80,
+            "RealWingAreaM2": 1600,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "imperialbattleship"
         ]
     },
 
@@ -7099,6 +7195,25 @@
         ]
     },
 
+    "HAL Light Combat Helicopter (Prachand)": {
+        "properties": {
+            "IssueDate": "~2010",
+            "RealMassKg": 5800,
+            "RealEnginePowerHp": 2766,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 270,
+            "RealTurnRateDegPerSec": 19.94,
+            "RealClimbRateMs": 12.0,
+            "RealRotorDiameterM": 13.3,
+            "RealRotorCount": 1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "hallch"
+        ]
+    },
+
     "Halberstadt CL.II (180 hp)": {
         "properties": {
             "IssueDate": "1917-08",
@@ -7570,6 +7685,25 @@
         },
         "items": [
             "typhoonhawker"
+        ]
+    },
+
+    "Heavy VTOL Gunship (Fictional)": {
+        "properties": {
+            "IssueDate": "fictional, near-future; pack tier 6",
+            "RealMassKg": 28000,
+            "RealEnginePowerHp": 15000,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 620,
+            "RealTurnRateDegPerSec": 14.7,
+            "RealClimbRateMs": 14,
+            "RealWingSpanM": 18,
+            "RealWingAreaM2": 40,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "vtolgunship"
         ]
     },
 
@@ -8302,6 +8436,27 @@
         ]
     },
 
+    "Independence Day - H-8 Global Defender": {
+        "properties": {
+            "IssueDate": "~2016",
+            "RealMassKg": 26000,
+            "RealEngineThrustKn": 320,
+            "RealDryThrustKn": 180,
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Fusion Drive",
+            "RealMaxSpeedKmh": 3600,
+            "RealTurnRateDegPerSec": 18.9,
+            "RealClimbRateMs": 400,
+            "RealWingSpanM": 14,
+            "RealWingAreaM2": 60,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "h8"
+        ]
+    },
+
     "Junkers Ju 52/3m g3e": {
         "properties": {
             "IssueDate": "1935",
@@ -8760,6 +8915,25 @@
             "gfs_ka52",
             "ka-52",
             "cloneguy_ka52"
+        ]
+    },
+
+    "Kamov Ka-60 Kasatka": {
+        "properties": {
+            "IssueDate": "~1998",
+            "RealMassKg": 6500,
+            "RealEnginePowerPS": 2600,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 300,
+            "RealTurnRateDegPerSec": 19.64,
+            "RealClimbRateMs": 10.4,
+            "RealRotorDiameterM": 13.5,
+            "RealRotorCount": 1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "ka60"
         ]
     },
 
@@ -11815,6 +11989,26 @@
         ]
     },
 
+    "Mikoyan MiG-31 Foxhound": {
+        "properties": {
+            "IssueDate": "~1975",
+            "RealMassKg": 41000,
+            "RealEngineThrustKn": 303.8,
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Afterburner",
+            "RealMaxSpeedKmh": 3000,
+            "RealTurnRateDegPerSec": 19.7,
+            "RealClimbRateMs": 208,
+            "RealWingSpanM": 13.46,
+            "RealWingAreaM2": 61.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mig31"
+        ]
+    },
+
     "Mikoyan MiG-31 Foxhound (Izdeliye 01)": {
         "properties": {
             "IssueDate": "~1981",
@@ -12566,6 +12760,25 @@
         ]
     },
 
+    "Mil Mi-8TV (armed Mi-8T)": {
+        "properties": {
+            "IssueDate": "~1970",
+            "RealMassKg": 11100,
+            "RealEnginePowerPS": 3000,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 250,
+            "RealTurnRateDegPerSec": 12.46,
+            "RealClimbRateMs": 9.0,
+            "RealRotorDiameterM": 21.29,
+            "RealRotorCount": 1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mi8tv"
+        ]
+    },
+
     "Mil Mi-8TV Hip": {
         "properties": {
             "IssueDate": "~1968",
@@ -12689,6 +12902,25 @@
         "items": [
             "mi-24a",
             "tf51russia_mi-24a"
+        ]
+    },
+
+    "Mil Mi-24A (Hind-A)": {
+        "properties": {
+            "IssueDate": "~1970",
+            "RealMassKg": 11000,
+            "RealEnginePowerPS": 4400,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 320,
+            "RealTurnRateDegPerSec": 15.33,
+            "RealClimbRateMs": 12.5,
+            "RealRotorDiameterM": 17.3,
+            "RealRotorCount": 1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mi24a"
         ]
     },
 
@@ -15073,6 +15305,25 @@
         ]
     },
 
+    "Polikarpov I-153 Chaika (M-62)": {
+        "properties": {
+            "IssueDate": "~1939",
+            "RealMassKg": 1960,
+            "RealEnginePowerHp": 801,
+            "HasAfterBurner": "false",
+            "RealMaxSpeedKmh": 444,
+            "RealTurnRateDegPerSec": 26.5,
+            "RealClimbRateMs": 15,
+            "RealWingSpanM": 10.0,
+            "RealWingAreaM2": 22.14,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "zukovsky"
+        ]
+    },
+
     "Polikarpov Po-2": {
         "properties": {
             "IssueDate": "~1929",
@@ -15834,7 +16085,8 @@
             "RealWingAreaM2": 40
         },
         "items": [
-            "fc-31"
+            "fc-31",
+            "j31"
         ]
     },
 
@@ -17284,6 +17536,26 @@
         ]
     },
 
+    "Single-Seat Jet Strike Fighter (Generic)": {
+        "properties": {
+            "IssueDate": "abstract generic, jet era; the pack is a modern-era (\"World War 3\") pack",
+            "RealMassKg": 13000,
+            "RealEngineThrustKn": 75,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 1800,
+            "RealTurnRateDegPerSec": 24.1,
+            "RealClimbRateMs": 150,
+            "RealWingSpanM": 11,
+            "RealWingAreaM2": 40,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ShootDelaySecondarySeconds": 1.0
+        },
+        "items": [
+            "sparrow"
+        ]
+    },
+
     "Skymare Altostratus Duster (Fictional)": {
         "properties": {
             "RealMassKg": 19500,
@@ -17889,6 +18161,26 @@
         ]
     },
 
+    "Sukhoi Su-30MKI": {
+        "properties": {
+            "IssueDate": "~2000",
+            "RealMassKg": 25670,
+            "RealEngineThrustKn": 245.2,
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Afterburner",
+            "RealMaxSpeedKmh": 2125,
+            "RealTurnRateDegPerSec": 18.04,
+            "RealClimbRateMs": 230,
+            "RealWingSpanM": 14.7,
+            "RealWingAreaM2": 62.04,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "su30"
+        ]
+    },
+
     "Sukhoi Su-30MKK": {
         "properties": {
             "IssueDate": "2000-12",
@@ -18206,7 +18498,8 @@
             "shortname": "su-47"
         },
         "items": [
-            "su-47"
+            "su-47",
+            "su47"
         ]
     },
 

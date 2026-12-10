@@ -417,6 +417,23 @@
         ]
     },
 
+    "6-pounder smoothbore field gun (no specific national pattern)": {
+        "properties": {
+            "IssueDate": "18th century (pattern unspecified)",
+            "RealMassKg": 771,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 30
+        },
+        "items": [
+            "6pounder"
+        ]
+    },
+
     "7.5 cm PaK 40": {
         "properties": {
             "IssueDate": "~1942",
@@ -492,6 +509,23 @@
         },
         "items": [
             "7tp"
+        ]
+    },
+
+    "8 cm Krupp C/64 breech-loading field gun (4-pounder)": {
+        "properties": {
+            "IssueDate": "~1864",
+            "RealMassKg": 700,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 20
+        },
+        "items": [
+            "kruppgunpumpkin"
         ]
     },
 
@@ -794,6 +828,23 @@
         ]
     },
 
+    "10.5 cm leichte Feldhaubitze 18": {
+        "properties": {
+            "IssueDate": "1935",
+            "RealMassKg": 1985,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "4",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 8.6
+        },
+        "items": [
+            "105howitzerpumpkin"
+        ]
+    },
+
     "12-pounder field howitzer (Generic, M1841 exemplar)": {
         "properties": {
             "IssueDate": "~1841",
@@ -994,6 +1045,23 @@
         ]
     },
 
+    "21 cm Mörser 16 (lange 21 cm Mörser, L/14.5)": {
+        "properties": {
+            "IssueDate": "1916",
+            "RealMassKg": 6680,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "4",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 45
+        },
+        "items": [
+            "ww1_21cm"
+        ]
+    },
+
     "21 cm Nebelwerfer 42": {
         "properties": {
             "IssueDate": "~1942",
@@ -1142,6 +1210,27 @@
         },
         "items": [
             "turan2"
+        ]
+    },
+
+    "42 cm kurze Marinekanone 14 L/12 in Räderlafette (M-Gerät, 'Big Bertha')": {
+        "properties": {
+            "IssueDate": "1914",
+            "RealMassKg": 42600,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "TurretArmorFrontMm": "0",
+            "TurretArmorSideMm": "0",
+            "TurretArmorRearMm": "0",
+            "TurretArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "bigbertha"
         ]
     },
 
@@ -1391,6 +1480,23 @@
         },
         "items": [
             "44_ig18"
+        ]
+    },
+
+    "80 cm Kanone (E) 'Schwerer Gustav'": {
+        "properties": {
+            "IssueDate": "~1941",
+            "RealMassKg": 1350000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "gustavraid"
         ]
     },
 
@@ -1743,6 +1849,41 @@
         ]
     },
 
+    "240 mm Howitzer M1 'Black Dragon'": {
+        "properties": {
+            "IssueDate": "1943",
+            "RealMassKg": 29300,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "m240mmraiding"
+        ]
+    },
+
+    "900 mm Super-Heavy Railgun Emplacement (Fictional)": {
+        "properties": {
+            "IssueDate": "fictional, near-future; pack tier 6",
+            "RealMassKg": 1920000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "300",
+            "ArmorSideMm": "150",
+            "ArmorRearMm": "100",
+            "ArmorTopMm": "60",
+            "ArmorBottomMm": "45",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "gustav2"
+        ]
+    },
+
     "A7V": {
         "properties": {
             "IssueDate": "1918-03",
@@ -2056,6 +2197,46 @@
         },
         "items": [
             "ags30"
+        ]
+    },
+
+    "Akula (Russian Baltic Fleet submarine)": {
+        "properties": {
+            "IssueDate": "~1911",
+            "RealDisplacementT": 380,
+            "RealEnginePowerPS": 900,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 10.6,
+            "RealMaxReverseSpeedKn": 4.24,
+            "RealDraftM": 3.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "akulaoriginal"
+        ]
+    },
+
+    "Al-Hussein (Challenger 1) Falcon II demonstrator": {
+        "properties": {
+            "IssueDate": "~2002",
+            "RealMassKg": 62000,
+            "RealEnginePowerHp": 1200,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 56,
+            "RealMaxReverseSpeedKmh": 36,
+            "RealTurnRateDegPerSec": 16.23,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "khalid"
         ]
     },
 
@@ -2467,6 +2648,23 @@
         ]
     },
 
+    "AM General M1116 HMMWV": {
+        "properties": {
+            "IssueDate": "~2001",
+            "RealMassKg": 5488,
+            "RealEnginePowerHp": 190,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 113,
+            "RealMaxReverseSpeedKmh": 40.75,
+            "RealTurnRateDegPerSec": 256.92,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m1116crows"
+        ]
+    },
+
     "AM General M1116 HMMWV (Mk 19 carrier)": {
         "properties": {
             "IssueDate": "~1990",
@@ -2571,6 +2769,25 @@
         },
         "items": [
             "71javelinamx"
+        ]
+    },
+
+    "Ammiraglio di Saint Bon": {
+        "properties": {
+            "IssueDate": "1901",
+            "RealEnginePowerHp": 14277,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 18.5,
+            "RealMaxReverseSpeedKn": 7.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 10531,
+            "ArmorBeltMm": "250",
+            "ArmorDeckMm": "70",
+            "ArmorConningTowerMm": "250"
+        },
+        "items": [
+            "ammiraglio"
         ]
     },
 
@@ -2969,6 +3186,23 @@
         "items": [
             "civil_vehicle_banktruck_1a",
             "legacymanusbanktruck2"
+        ]
+    },
+
+    "Armstrong 100-ton gun (RML 17.72-inch)": {
+        "properties": {
+            "IssueDate": "1877",
+            "RealMassKg": 103888,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "armstrong100ton"
         ]
     },
 
@@ -3461,6 +3695,28 @@
         ]
     },
 
+    "AVGP Cougar (Mowag Piranha I 6x6 with FV101 Scorpion turret)": {
+        "properties": {
+            "IssueDate": "~1977",
+            "RealMassKg": 10700,
+            "RealEnginePowerHp": 275,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 205.36,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "13",
+            "ArmorSideMm": "8",
+            "ArmorRearMm": "6",
+            "ArmorTopMm": "6",
+            "ArmorBottomMm": "4"
+        },
+        "items": [
+            "avgp"
+        ]
+    },
+
     "Axis Destroyer (Generic)": {
         "properties": {
             "IssueDate": "WW2",
@@ -3526,6 +3782,28 @@
         "items": [
             "genericclaxis",
             "evilgenericclaxis"
+        ]
+    },
+
+    "B-44 and a Half (Fictional, pack tier 2, T-55A exemplar)": {
+        "properties": {
+            "IssueDate": "Fictional",
+            "RealMassKg": 36000,
+            "RealEnginePowerHp": 580,
+            "RealMaxSpeedKmh": 50.0,
+            "RealMaxReverseSpeedKmh": 8.0,
+            "DriveType": "TRACKED",
+            "RealTurnRateDegPerSec": 28,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 100.0,
+            "ArmorSideMm": 80.0,
+            "ArmorRearMm": 45.0,
+            "ArmorTopMm": 30.0,
+            "ArmorBottomMm": 20.0
+        },
+        "items": [
+            "b44andahalf"
         ]
     },
 
@@ -3647,6 +3925,44 @@
         ]
     },
 
+    "Battering ram (Neo-Assyrian siege ram beam)": {
+        "properties": {
+            "IssueDate": "8th-7th century BC (type)",
+            "RealMassKg": 1000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0"
+        },
+        "items": [
+            "batteringram"
+        ]
+    },
+
+    "Battlefield 4 - HT-95 Levkov": {
+        "properties": {
+            "IssueDate": "~2014",
+            "RealMassKg": 68000,
+            "RealEnginePowerHp": 1800,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 85,
+            "RealMaxReverseSpeedKmh": 85,
+            "RealTurnRateDegPerSec": 27,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "640",
+            "ArmorSideMm": "200",
+            "ArmorRearMm": "100",
+            "ArmorTopMm": "60",
+            "ArmorBottomMm": "50"
+        },
+        "items": [
+            "ht95"
+        ]
+    },
+
     "Battleship (Generic)": {
         "properties": {
             "RealTurnRateDegPerSec": 0.99,
@@ -3745,6 +4061,28 @@
         ]
     },
 
+    "Bernardini MB-3 Tamoyo 1": {
+        "properties": {
+            "IssueDate": "~1984",
+            "RealMassKg": 30000,
+            "RealEnginePowerPS": 500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 67,
+            "RealMaxReverseSpeedKmh": 17,
+            "RealTurnRateDegPerSec": 18,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "40 67",
+            "ArmorSideMm": "19 0",
+            "ArmorRearMm": "19",
+            "ArmorTopMm": "12.7",
+            "ArmorBottomMm": "19"
+        },
+        "items": [
+            "tamoyo"
+        ]
+    },
+
     "Bicycle": {
         "properties": {
             "RealTurnRateDegPerSec": 132.63,
@@ -3764,6 +4102,25 @@
         "items": [
             "bike",
             "luigi_bike"
+        ]
+    },
+
+    "Bireme (archaic Greek two-level oared galley)": {
+        "properties": {
+            "IssueDate": "archaic Greek, c. 8th-6th century BC (Phoenician origin; ancestor of the trireme)",
+            "RealDisplacementT": 12,
+            "DriveType": "MARINE",
+            "RealDraftM": 0.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "bireme"
         ]
     },
 
@@ -4533,6 +4890,29 @@
         ]
     },
 
+    "Bouvet": {
+        "properties": {
+            "IssueDate": "1898",
+            "RealDisplacementT": 12052,
+            "RealEnginePowerPS": 15462,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 18.2,
+            "RealMaxReverseSpeedKn": 7.28,
+            "RealDraftM": 8.045,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "400",
+            "ArmorDeckMm": "70",
+            "ArmorCitadelMm": "310",
+            "ArmorConningTowerMm": "300",
+            "ArmorBowMm": "300",
+            "ArmorSternMm": "260"
+        },
+        "items": [
+            "bouvet"
+        ]
+    },
+
     "Box-Bodied Police Crew Carrier (Generic)": {
         "properties": {
             "RealMassKg": 7500,
@@ -4551,6 +4931,28 @@
         },
         "items": [
             "polizei_truck"
+        ]
+    },
+
+    "BRDM-1 (GAZ-40P)": {
+        "properties": {
+            "IssueDate": "1957",
+            "RealMassKg": 5600,
+            "RealEnginePowerPS": 90,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 80,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 160.0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "11",
+            "ArmorSideMm": "7",
+            "ArmorRearMm": "7",
+            "ArmorTopMm": "5",
+            "ArmorBottomMm": "4"
+        },
+        "items": [
+            "brdm1"
         ]
     },
 
@@ -4579,6 +4981,23 @@
             "brdm",
             "brdm2",
             "tappu42_brdm2"
+        ]
+    },
+
+    "British 6-pounder field gun (Blomefield pattern, block trail)": {
+        "properties": {
+            "IssueDate": "~1790",
+            "RealMassKg": 771,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 30
+        },
+        "items": [
+            "brit6pounder"
         ]
     },
 
@@ -4738,6 +5157,28 @@
         ]
     },
 
+    "BTR-50PK": {
+        "properties": {
+            "IssueDate": "~1954",
+            "RealMassKg": 14200,
+            "RealEnginePowerPS": 240,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 44,
+            "RealMaxReverseSpeedKmh": 10,
+            "RealTurnRateDegPerSec": 17,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "13",
+            "ArmorSideMm": "10",
+            "ArmorRearMm": "7",
+            "ArmorTopMm": "10",
+            "ArmorBottomMm": "4"
+        },
+        "items": [
+            "btr50"
+        ]
+    },
+
     "BTR-60PB": {
         "properties": {
             "IssueDate": "~1966",
@@ -4879,6 +5320,29 @@
         },
         "items": [
             "btr82"
+        ]
+    },
+
+    "BTR-90 (GAZ-5923)": {
+        "properties": {
+            "IssueDate": "~1994",
+            "RealMassKg": 20920,
+            "RealEnginePowerPS": 510,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 176.84,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 30,
+            "ArmorSideMm": 15,
+            "ArmorRearMm": 15,
+            "ArmorTopMm": 10,
+            "ArmorBottomMm": 10
+        },
+        "items": [
+            "btr90",
+            "tapmk2_btr90"
         ]
     },
 
@@ -5141,6 +5605,45 @@
         },
         "items": [
             "59eldorado"
+        ]
+    },
+
+    "Call of Duty: Advanced Warfare - T-600 Titan": {
+        "properties": {
+            "IssueDate": "~2054",
+            "RealMassKg": 80000,
+            "RealEnginePowerHp": 1875,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 45,
+            "RealMaxReverseSpeedKmh": 9,
+            "RealTurnRateDegPerSec": 19,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "800",
+            "ArmorSideMm": "400",
+            "ArmorRearMm": "150",
+            "ArmorTopMm": "90",
+            "ArmorBottomMm": "70"
+        },
+        "items": [
+            "t600"
+        ]
+    },
+
+    "Canon de 12 Gribeauval": {
+        "properties": {
+            "IssueDate": "~1765",
+            "RealMassKg": 1635,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "12pounder"
         ]
     },
 
@@ -5448,6 +5951,28 @@
         },
         "items": [
             "p43"
+        ]
+    },
+
+    "Carro Armato Pesante P 26/40 (Fiat-Ansaldo P40)": {
+        "properties": {
+            "IssueDate": "~1940",
+            "RealMassKg": 26000,
+            "RealEnginePowerPS": 330,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 40,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 15,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "50 45",
+            "ArmorSideMm": "45 0",
+            "ArmorRearMm": "40",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "14"
+        },
+        "items": [
+            "tapmk5_p40"
         ]
     },
 
@@ -7091,6 +7616,32 @@
         ]
     },
 
+    "CMN DV 15 RWS 30 interceptor": {
+        "properties": {
+            "IssueDate": "~2012",
+            "RealDisplacementT": 14.7,
+            "RealEnginePowerPS": 1600,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 50,
+            "RealMaxReverseSpeedKn": 8,
+            "RealDraftM": 0.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "TurretArmorFrontMm": "0",
+            "TurretArmorSideMm": "0",
+            "TurretArmorRearMm": "0",
+            "TurretArmorTopMm": "0",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0"
+        },
+        "items": [
+            "dv15"
+        ]
+    },
+
     "Coastal Gun (Generic)": {
         "properties": {
             "RealTurnRateDegPerSec": 0,
@@ -7110,6 +7661,23 @@
         },
         "items": [
             "coastgun"
+        ]
+    },
+
+    "Computer desk (flat-pack office desk, no identifiable model)": {
+        "properties": {
+            "IssueDate": "n/a",
+            "RealMassKg": 28.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "desk"
         ]
     },
 
@@ -7598,6 +8166,23 @@
         ]
     },
 
+    "Dardanelles Gun (Great Turkish Bombard of 1464)": {
+        "properties": {
+            "IssueDate": "1464",
+            "RealMassKg": 17069,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "turkiyebombardpumpkin"
+        ]
+    },
+
     "De Tomaso Pantera": {
         "properties": {
             "IssueDate": "1971",
@@ -7650,6 +8235,27 @@
         "items": [
             "fleetclassic_fullsize",
             "fullsize"
+        ]
+    },
+
+    "Delfino (original electric configuration)": {
+        "properties": {
+            "IssueDate": "~1895",
+            "RealDisplacementT": 98,
+            "RealEnginePowerPS": 65.2,
+            "DriveType": "MARINE",
+            "RealDraftM": 2.35,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "delfino"
         ]
     },
 
@@ -8434,6 +9040,23 @@
         ]
     },
 
+    "Domestic refrigerator (top-freezer, no identifiable model)": {
+        "properties": {
+            "IssueDate": "n/a",
+            "RealMassKg": 84,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "fridge"
+        ]
+    },
+
     "Dongfeng CSK131 Mengshi": {
         "properties": {
             "IssueDate": "~2016",
@@ -8514,6 +9137,30 @@
         },
         "items": [
             "tracer"
+        ]
+    },
+
+    "Durandal (Durandal class)": {
+        "properties": {
+            "IssueDate": "~1899",
+            "RealDisplacementT": 311,
+            "RealEnginePowerHp": 4800,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 26,
+            "RealMaxReverseSpeedKn": 10.4,
+            "RealDraftM": 3.17,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "durandal",
+            "yarhisar"
         ]
     },
 
@@ -8611,6 +9258,23 @@
         ]
     },
 
+    "Engesa EE-T1 Osório P1": {
+        "properties": {
+            "IssueDate": "~1985",
+            "RealMassKg": 41100,
+            "RealEnginePowerHp": 1100,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 17,
+            "RealTurnRateDegPerSec": 26.22,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "osorio"
+        ]
+    },
+
     "Entwicklung 75 (E-75 Standardpanzer)": {
         "properties": {
             "IssueDate": "~1944",
@@ -8639,6 +9303,30 @@
         },
         "items": [
             "e75"
+        ]
+    },
+
+    "España (lead ship)": {
+        "properties": {
+            "IssueDate": "1913",
+            "RealDisplacementT": 16450,
+            "RealEnginePowerHp": 15500,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 19.5,
+            "RealMaxReverseSpeedKn": 7.8,
+            "RealDraftM": 7.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "203",
+            "ArmorDeckMm": "38",
+            "ArmorCitadelMm": "254",
+            "ArmorConningTowerMm": "254",
+            "ArmorBowMm": "102",
+            "ArmorSternMm": "102",
+            "ArmorTorpedoBulgeMm": "38"
+        },
+        "items": [
+            "espagna"
         ]
     },
 
@@ -9649,6 +10337,23 @@
         ]
     },
 
+    "Field Repair Station (Generic)": {
+        "properties": {
+            "IssueDate": "abstract generic, contemporary; pack tier 0",
+            "RealMassKg": 6000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "6",
+            "ArmorSideMm": "6",
+            "ArmorRearMm": "6",
+            "ArmorTopMm": "4",
+            "ArmorBottomMm": "6"
+        },
+        "items": [
+            "repstation"
+        ]
+    },
+
     "Fire Appliance (Generic)": {
         "properties": {
             "SquashMobs": "true",
@@ -9863,6 +10568,23 @@
         ]
     },
 
+    "FNSS PARS 8×8": {
+        "properties": {
+            "IssueDate": "~2005",
+            "RealMassKg": 24500,
+            "RealEnginePowerPS": 530,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 212.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "pars"
+        ]
+    },
+
     "Ford Crown Victoria (second generation)": {
         "properties": {
             "IssueDate": "2003",
@@ -10016,6 +10738,23 @@
         },
         "items": [
             "fordgt17"
+        ]
+    },
+
+    "Ford M247 Sergeant York (DIVAD)": {
+        "properties": {
+            "IssueDate": "~1984",
+            "RealMassKg": 54400,
+            "RealEnginePowerHp": 750,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 48,
+            "RealMaxReverseSpeedKmh": 11,
+            "RealTurnRateDegPerSec": 12.55,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "sgtyork"
         ]
     },
 
@@ -11520,6 +12259,48 @@
         ]
     },
 
+    "Gatling gun, Model 1862 (.58 calibre)": {
+        "properties": {
+            "IssueDate": "1862",
+            "RealMassKg": 286,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "TurretArmorFrontMm": "0",
+            "TurretArmorSideMm": "0",
+            "TurretArmorRearMm": "0",
+            "TurretArmorTopMm": "0",
+            "RoundsPerMinPrimary": 200
+        },
+        "items": [
+            "gatling"
+        ]
+    },
+
+    "Gatling gun, Model 1893 (.30 Army)": {
+        "properties": {
+            "IssueDate": "1893",
+            "RealMassKg": 269,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "TurretArmorFrontMm": "0",
+            "TurretArmorSideMm": "0",
+            "TurretArmorRearMm": "0",
+            "TurretArmorTopMm": "0",
+            "RoundsPerMinPrimary": 800
+        },
+        "items": [
+            "gatlingevolved"
+        ]
+    },
+
     "GAZ Tigr": {
         "properties": {
             "IssueDate": "2006",
@@ -11756,7 +12537,8 @@
             ]
         },
         "items": [
-            "lav"
+            "lav",
+            "tapmk2_lav25"
         ]
     },
 
@@ -11795,6 +12577,25 @@
         },
         "items": [
             "worldwar3_mortar"
+        ]
+    },
+
+    "Geobukseon (Joseon turtle ship)": {
+        "properties": {
+            "IssueDate": "~1592",
+            "DriveType": "MARINE",
+            "RealDisplacementT": 200,
+            "RealDraftM": 1.5,
+            "RealTurnRateDegPerSec": 0,
+            "ArmorBeltMm": 0,
+            "ArmorDeckMm": 0,
+            "ArmorBowMm": 0,
+            "ArmorSternMm": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "turtleship"
         ]
     },
 
@@ -12325,6 +13126,28 @@
         ]
     },
 
+    "HMS Anson (79)": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealEnginePowerHp": 110000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 27.5,
+            "RealMaxReverseSpeedKn": 11,
+            "RealDraftM": 10.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 45360,
+            "ArmorBeltMm": "373",
+            "ArmorDeckMm": "149",
+            "ArmorCitadelMm": "324",
+            "ArmorBulkheadMm": "305",
+            "ArmorConningTowerMm": "102"
+        },
+        "items": [
+            "hmsanson"
+        ]
+    },
+
     "HMS Ardent F184": {
         "properties": {
             "IssueDate": "1977-10",
@@ -12601,6 +13424,103 @@
         ]
     },
 
+    "HMS Erin (ordered as Reşadiye)": {
+        "properties": {
+            "IssueDate": "~1914",
+            "RealEnginePowerHp": 26500,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 21,
+            "RealMaxReverseSpeedKn": 8.4,
+            "RealDraftM": 8.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 25250,
+            "ArmorBeltMm": "305",
+            "ArmorDeckMm": "38",
+            "ArmorCitadelMm": "254",
+            "ArmorBulkheadMm": "203",
+            "ArmorConningTowerMm": "305",
+            "ArmorTorpedoBulgeMm": "38",
+            "ArmorBowMm": "102",
+            "ArmorSternMm": "102"
+        },
+        "items": [
+            "ironallah",
+            "ironduke"
+        ]
+    },
+
+    "HMS Flirt (Palmer 30-knot destroyer)": {
+        "properties": {
+            "IssueDate": "~1899",
+            "RealDisplacementT": 440,
+            "RealEnginePowerHp": 6200,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 30,
+            "RealMaxReverseSpeedKn": 12,
+            "RealDraftM": 2.97,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "flirt"
+        ]
+    },
+
+    "HMS Goliath (Canopus class)": {
+        "properties": {
+            "IssueDate": "~1900",
+            "RealEnginePowerHp": 13500,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 18,
+            "RealMaxReverseSpeedKn": 7.2,
+            "RealDraftM": 7.98,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 14300,
+            "ArmorBeltMm": "152",
+            "ArmorDeckMm": "51",
+            "ArmorCitadelMm": "305",
+            "ArmorBulkheadMm": "254",
+            "ArmorConningTowerMm": "305",
+            "ArmorBowMm": "51"
+        },
+        "items": [
+            "tapaow4_goliath"
+        ]
+    },
+
+    "HMS Isis (Eclipse class)": {
+        "properties": {
+            "IssueDate": "~1898",
+            "RealEnginePowerHp": 9600,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 19.5,
+            "RealMaxReverseSpeedKn": 7.8,
+            "RealDraftM": 6.25,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 5600,
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "38",
+            "ArmorMachineryMm": "152",
+            "ArmorConningTowerMm": "152",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "fylgia",
+            "isiscruiser"
+        ]
+    },
+
     "HMS Jervis G00": {
         "properties": {
             "IssueDate": "1939-05",
@@ -12665,6 +13585,28 @@
         },
         "items": [
             "hmsliverpool"
+        ]
+    },
+
+    "HMS Medusa (ordered as Lesvos)": {
+        "properties": {
+            "IssueDate": "1915",
+            "RealEnginePowerHp": 25000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 32,
+            "RealMaxReverseSpeedKn": 12.8,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 1178,
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "rhnlesbian"
         ]
     },
 
@@ -13029,6 +13971,29 @@
         "items": [
             "cowpack_hmswarspite",
             "hmswarspite"
+        ]
+    },
+
+    "Hog Island Type A cargo ship (SS Saluda exemplar)": {
+        "properties": {
+            "IssueDate": "~1918",
+            "RealEnginePowerHp": 2500,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 11.5,
+            "RealMaxReverseSpeedKn": 4.6,
+            "RealDraftM": 7.4422,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 11360,
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "cargoshippuww1"
         ]
     },
 
@@ -13420,6 +14385,59 @@
         ]
     },
 
+    "Hwacha (화차) singijeon rocket-arrow launcher": {
+        "properties": {
+            "IssueDate": "~1409",
+            "RealMassKg": 130,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "RoundsPerMinPrimary": 100,
+            "ReloadRoundsPrimary": 100,
+            "ReloadTimePrimary": 1200
+        },
+        "items": [
+            "hwacha"
+        ]
+    },
+
+    "Hyundai K1 (88 Tank)": {
+        "properties": {
+            "IssueDate": "~1987",
+            "RealMassKg": 51100,
+            "RealEnginePowerPS": 1200,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 65,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 21.89,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "k1tank"
+        ]
+    },
+
+    "Hyundai Rotem KW2 Jupiter": {
+        "properties": {
+            "IssueDate": "~2010",
+            "RealMassKg": 23000,
+            "RealEnginePowerHp": 420,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 212.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "jupiter"
+        ]
+    },
+
     "IJN Akatsuki": {
         "properties": {
             "IssueDate": "1932-11",
@@ -13697,6 +14715,30 @@
         ]
     },
 
+    "IJN Kaga (1935 reconstruction)": {
+        "properties": {
+            "IssueDate": "~1920",
+            "RealDisplacementT": 43650,
+            "RealEnginePowerPS": 127400,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 28.3,
+            "RealMaxReverseSpeedKn": 11,
+            "RealDraftM": 9.48,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "152",
+            "ArmorDeckMm": "55",
+            "ArmorFlightDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorMachineryMm": "152"
+        },
+        "items": [
+            "kaga"
+        ]
+    },
+
     "IJN Kirishima (1915)": {
         "properties": {
             "IssueDate": "1915-04",
@@ -13898,6 +14940,34 @@
         ]
     },
 
+    "IJN Musashi (Yamato class battleship, 1944)": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealDisplacementT": 72810,
+            "RealEnginePowerPS": 150000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 27,
+            "RealMaxReverseSpeedKn": 11,
+            "RealDraftM": 10.86,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "410",
+            "ArmorBeltSlopeDeg": "20",
+            "ArmorDeckMm": "230",
+            "ArmorCitadelMm": "560",
+            "ArmorBulkheadMm": "300",
+            "ArmorConningTowerMm": "500",
+            "ArmorTorpedoBulgeMm": "200",
+            "ArmorMachineryMm": "410",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "musashikaini"
+        ]
+    },
+
     "IJN Musashi Monolith 46cm HE shell": {
         "properties": {
             "AmmoMass": [
@@ -13986,6 +15056,32 @@
         },
         "items": [
             "u511"
+        ]
+    },
+
+    "IJN Suzuya (Mogami class heavy cruiser, 1944)": {
+        "properties": {
+            "IssueDate": "~1937",
+            "RealDisplacementT": 14795,
+            "RealEnginePowerPS": 152000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 35,
+            "RealMaxReverseSpeedKn": 14,
+            "RealDraftM": 5.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "140",
+            "ArmorDeckMm": "60",
+            "ArmorCitadelMm": "25",
+            "ArmorBulkheadMm": "105",
+            "ArmorConningTowerMm": "100",
+            "ArmorMachineryMm": "100",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "ijnsuzuya1944"
         ]
     },
 
@@ -14288,6 +15384,28 @@
         ]
     },
 
+    "Improvised Toyota Hilux gun truck with BMP-1 turret (73 mm 2A28)": {
+        "properties": {
+            "IssueDate": "~2014",
+            "RealMassKg": 2740,
+            "RealEnginePowerPS": 120,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 165,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 410,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "truckustankus"
+        ]
+    },
+
     "Infantry Tank A22F Churchill Mk VII": {
         "properties": {
             "IssueDate": "1944",
@@ -14334,6 +15452,23 @@
             "churchill7",
             "churchill",
             "legacychurchill47"
+        ]
+    },
+
+    "Infantry Tank Mk II (A12 Matilda II)": {
+        "properties": {
+            "IssueDate": "~1939",
+            "RealMassKg": 26900,
+            "RealEnginePowerHp": 174,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 24.14,
+            "RealMaxReverseSpeedKmh": 4,
+            "RealTurnRateDegPerSec": 8.05,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "matildagpan"
         ]
     },
 
@@ -14457,6 +15592,23 @@
         "items": [
             "churchillmk3",
             "44_churchill3"
+        ]
+    },
+
+    "Iraqi T-72M1 (Asad Babil / Lion of Babylon)": {
+        "properties": {
+            "IssueDate": "~1990",
+            "RealMassKg": 41500,
+            "RealEnginePowerPS": 780,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 4.2,
+            "RealTurnRateDegPerSec": 18.87,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t72lion"
         ]
     },
 
@@ -14593,6 +15745,23 @@
         ]
     },
 
+    "IS-2 Model 1944": {
+        "properties": {
+            "IssueDate": "~1944",
+            "RealMassKg": 46000,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 37,
+            "RealMaxReverseSpeedKmh": 11.7,
+            "RealTurnRateDegPerSec": 11.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "stalin1943"
+        ]
+    },
+
     "IS-2 Model 1944 (straight bow)": {
         "properties": {
             "IssueDate": "1944",
@@ -14700,6 +15869,23 @@
         ]
     },
 
+    "IS-4 (Object 701-6)": {
+        "properties": {
+            "IssueDate": "~1946",
+            "RealMassKg": 60000,
+            "RealEnginePowerPS": 750,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 43,
+            "RealMaxReverseSpeedKmh": 9.5,
+            "RealTurnRateDegPerSec": 13.05,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "is4"
+        ]
+    },
+
     "IS-4 own-bank ammunition": {
         "properties": {
             "AmmoMass": [
@@ -14803,6 +15989,23 @@
         },
         "items": [
             "jagdstalin"
+        ]
+    },
+
+    "ISU-152 (Object 241)": {
+        "properties": {
+            "IssueDate": "1943",
+            "RealMassKg": 46000,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 35,
+            "RealMaxReverseSpeedKmh": 14,
+            "RealTurnRateDegPerSec": 11.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "jagdstalinraid"
         ]
     },
 
@@ -15390,6 +16593,7 @@
             "UseAmmoGroup": "120mm M256"
         },
         "items": [
+            "k1a1",
             "k1a1normal",
             "taphip_k1a1"
         ]
@@ -15879,6 +17083,23 @@
         ]
     },
 
+    "Kim Il Sung statue, Mansu Hill Grand Monument": {
+        "properties": {
+            "IssueDate": "~1972",
+            "RealMassKg": 25000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0"
+        },
+        "items": [
+            "kimstatue",
+            "kimstatuecar"
+        ]
+    },
+
     "Kirov Project 1144 (1980)": {
         "properties": {
             "IssueDate": "1981-03",
@@ -16021,6 +17242,23 @@
         "items": [
             "kordtripod",
             "minez_kordtripod"
+        ]
+    },
+
+    "Kotatsu (Japanese heated low table)": {
+        "properties": {
+            "IssueDate": "n/a",
+            "RealMassKg": 15.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "kotatsu"
         ]
     },
 
@@ -17091,6 +18329,29 @@
         ]
     },
 
+    "Landkreuzer P. 1500 Monster": {
+        "properties": {
+            "IssueDate": "~1943",
+            "RealMassKg": 1500000,
+            "RealEnginePowerPS": 8000,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 15,
+            "RealMaxReverseSpeedKmh": 4,
+            "RealTurnRateDegPerSec": 3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 100,
+            "ArmorSideMm": 50,
+            "ArmorRearMm": 50,
+            "ArmorTopMm": 30,
+            "ArmorBottomMm": 30,
+            "ShootDelayPrimarySeconds": 60
+        },
+        "items": [
+            "monstergun"
+        ]
+    },
+
     "LARS-1 on Magirus-Deutz 178 D 15 A": {
         "properties": {
             "IssueDate": "1969",
@@ -17148,6 +18409,29 @@
         "items": [
             "lav3",
             "tapmk2_lav3"
+        ]
+    },
+
+    "LAV-25 (and Australian ASLAV-25)": {
+        "properties": {
+            "IssueDate": "~1983",
+            "RealMassKg": 12900,
+            "RealEnginePowerHp": 275,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 17.6,
+            "RealTurnRateDegPerSec": 205.36,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "9.7",
+            "ArmorSideMm": "4.7",
+            "ArmorRearMm": "4.7",
+            "ArmorTopMm": "4.7",
+            "ArmorBottomMm": "4.7"
+        },
+        "items": [
+            "aslav",
+            "lav25"
         ]
     },
 
@@ -17261,6 +18545,23 @@
             "44_higginslcvp",
             "redemption_ww2_vehicle_higginsboat_1a",
             "ww2_vehicle_higginsboat_1a"
+        ]
+    },
+
+    "Leclerc": {
+        "properties": {
+            "IssueDate": "~1992",
+            "RealMassKg": 56000,
+            "RealEnginePowerPS": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 72,
+            "RealMaxReverseSpeedKmh": 38,
+            "RealTurnRateDegPerSec": 26.82,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "leclercgrey"
         ]
     },
 
@@ -17386,6 +18687,23 @@
             "l1a1",
             "leopard1t_",
             "mbt_leopard1a1"
+        ]
+    },
+
+    "Leopard 2 (first production batch)": {
+        "properties": {
+            "IssueDate": "1979",
+            "RealMassKg": 55200,
+            "RealEnginePowerPS": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 72,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 24.25,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "leo2a0"
         ]
     },
 
@@ -17636,7 +18954,8 @@
             "leopard2a6",
             "l2a6",
             "lastwinter_leopard2a6",
-            "leopard2a6t_"
+            "leopard2a6t_",
+            "l2a5"
         ]
     },
 
@@ -17734,6 +19053,23 @@
         },
         "items": [
             "leopard2a7"
+        ]
+    },
+
+    "Leopard 2K": {
+        "properties": {
+            "IssueDate": "~1971",
+            "RealMassKg": 50000,
+            "RealEnginePowerPS": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 70,
+            "RealTurnRateDegPerSec": 26.77,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "l2k"
         ]
     },
 
@@ -17923,6 +19259,29 @@
         ]
     },
 
+    "Liaoning (Type 001 aircraft carrier, ex-Varyag, Kuznetsov class)": {
+        "properties": {
+            "IssueDate": "~1985",
+            "RealDisplacementT": 60900,
+            "RealEnginePowerHp": 200000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 32,
+            "RealMaxReverseSpeedKn": 13,
+            "RealDraftM": 11,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorFlightDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "liaoning"
+        ]
+    },
+
     "Light Armored Car M8 Greyhound": {
         "properties": {
             "IssueDate": "1943",
@@ -18051,6 +19410,23 @@
         },
         "items": [
             "m3stuartlittle"
+        ]
+    },
+
+    "Light Tank M3A1 Stuart": {
+        "properties": {
+            "IssueDate": "1942",
+            "RealMassKg": 12927,
+            "RealEnginePowerHp": 250,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 57.94,
+            "RealMaxReverseSpeedKmh": 6.91,
+            "RealTurnRateDegPerSec": 29.88,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m3a1stuart"
         ]
     },
 
@@ -18558,6 +19934,23 @@
         ]
     },
 
+    "M1A1 Abrams with TUSK II-style kit": {
+        "properties": {
+            "IssueDate": "M1A1 base with later urban kit",
+            "RealMassKg": 61326,
+            "RealEnginePowerHp": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 66.8,
+            "RealMaxReverseSpeedKmh": 40.2,
+            "RealTurnRateDegPerSec": 21.54,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m1a1abramstusk"
+        ]
+    },
+
     "M1A1 export configuration": {
         "properties": {
             "IssueDate": "~1992",
@@ -18672,6 +20065,23 @@
         ]
     },
 
+    "M1A2 Abrams SEPv2": {
+        "properties": {
+            "IssueDate": "~2000",
+            "RealMassKg": 64592,
+            "RealEnginePowerHp": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 67.59,
+            "RealMaxReverseSpeedKmh": 40.2,
+            "RealTurnRateDegPerSec": 20.45,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m1a2abramssep"
+        ]
+    },
+
     "M1A2 SEP v2": {
         "properties": {
             "RealMassKg": 64400,
@@ -18756,6 +20166,23 @@
         },
         "items": [
             "gfs_m1a2trophy"
+        ]
+    },
+
+    "M1A2T Abrams": {
+        "properties": {
+            "IssueDate": "~2025",
+            "RealMassKg": 63000,
+            "RealEnginePowerHp": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 67,
+            "RealMaxReverseSpeedKmh": 40.2,
+            "RealTurnRateDegPerSec": 20.97,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m1a2t"
         ]
     },
 
@@ -19030,6 +20457,23 @@
         },
         "items": [
             "m4shermanegypt"
+        ]
+    },
+
+    "M8 Armored Gun System": {
+        "properties": {
+            "IssueDate": "~1990",
+            "RealMassKg": 22453,
+            "RealEnginePowerHp": 550,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 72.42,
+            "RealMaxReverseSpeedKmh": 15,
+            "RealTurnRateDegPerSec": 27.31,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m8ags"
         ]
     },
 
@@ -19325,6 +20769,40 @@
         ]
     },
 
+    "M40 106 mm recoilless rifle": {
+        "properties": {
+            "IssueDate": "1955",
+            "RealMassKg": 209.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ShootDelayPrimarySeconds": 12
+        },
+        "items": [
+            "rclr_m40"
+        ]
+    },
+
+    "M41 Walker Bulldog": {
+        "properties": {
+            "IssueDate": "~1950",
+            "RealMassKg": 23500,
+            "RealEnginePowerHp": 500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 64,
+            "RealMaxReverseSpeedKmh": 19,
+            "RealTurnRateDegPerSec": 25.58,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "m41puppy"
+        ]
+    },
+
     "M45 Quadmount .50 Cal": {
         "properties": {
             "IssueDate": "1943",
@@ -19450,6 +20928,27 @@
         },
         "items": [
             "mbt_m48a3patton"
+        ]
+    },
+
+    "M56 Scorpion (90 mm Self-Propelled Anti-Tank gun, SPAT)": {
+        "properties": {
+            "IssueDate": "~1950",
+            "RealMassKg": 7100,
+            "RealEnginePowerHp": 200,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 45,
+            "RealMaxReverseSpeedKmh": 11,
+            "RealTurnRateDegPerSec": 43,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "5",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "tapmk5_m56"
         ]
     },
 
@@ -19922,6 +21421,28 @@
         ]
     },
 
+    "M901 Improved TOW Vehicle (ITV)": {
+        "properties": {
+            "IssueDate": "~1979",
+            "RealMassKg": 11790,
+            "RealEnginePowerHp": 212,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 64,
+            "RealMaxReverseSpeedKmh": 13,
+            "RealTurnRateDegPerSec": 26,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "38 45",
+            "ArmorSideMm": "44 0",
+            "ArmorRearMm": "38 9",
+            "ArmorTopMm": "38",
+            "ArmorBottomMm": "29"
+        },
+        "items": [
+            "m901"
+        ]
+    },
+
     "M998 HMMWV": {
         "properties": {
             "SquashMobs": "true",
@@ -20256,6 +21777,23 @@
         ]
     },
 
+    "M1128 Stryker Mobile Gun System with slat kit": {
+        "properties": {
+            "IssueDate": "~2000",
+            "RealMassKg": 21397,
+            "RealEnginePowerHp": 350,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 72.42,
+            "RealMaxReverseSpeedKmh": 12,
+            "RealTurnRateDegPerSec": 153.68,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "strykermgs"
+        ]
+    },
+
     "M1128A1 MGS ERA and Trophy conversion (Fictional)": {
         "properties": {
             "RealMassKg": 23000,
@@ -20285,6 +21823,23 @@
         ]
     },
 
+    "M1128A2 Stryker Mobile Gun System": {
+        "properties": {
+            "IssueDate": "~1128",
+            "RealMassKg": 19582,
+            "RealEnginePowerHp": 350,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 96.56,
+            "RealMaxReverseSpeedKmh": 12,
+            "RealTurnRateDegPerSec": 204.91,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "strykerpfs"
+        ]
+    },
+
     "M1134 Stryker Anti-Tank Guided Missile Vehicle": {
         "properties": {
             "IssueDate": "~2000",
@@ -20298,6 +21853,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "strykeratgm",
             "tapmk2_strykeratgm"
         ]
     },
@@ -20415,6 +21971,23 @@
         },
         "items": [
             "gatlinggun"
+        ]
+    },
+
+    "M1895 Colt–Browning machine gun ('Potato Digger')": {
+        "properties": {
+            "IssueDate": "~1895",
+            "RealMassKg": 41.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "RoundsPerMinPrimary": 450
+        },
+        "items": [
+            "digger"
         ]
     },
 
@@ -22134,6 +23707,42 @@
         ]
     },
 
+    "Merkava Mk 4M": {
+        "properties": {
+            "IssueDate": "~2010",
+            "RealMassKg": 65000,
+            "RealEnginePowerHp": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 63,
+            "RealMaxReverseSpeedKmh": 64,
+            "RealTurnRateDegPerSec": 21.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "merkava4"
+        ]
+    },
+
+    "MG 18 TuF (13.2 mm Tank und Flieger)": {
+        "properties": {
+            "IssueDate": "1918",
+            "RealMassKg": 123,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "RoundsPerMinPrimary": 500,
+            "ReloadRoundsPrimary": 75,
+            "ReloadTimePrimary": 160
+        },
+        "items": [
+            "mg18"
+        ]
+    },
+
     "MG 34 on Lafette 34": {
         "properties": {
             "IssueDate": "~1936",
@@ -22190,6 +23799,22 @@
         },
         "items": [
             "brubaker"
+        ]
+    },
+
+    "MIM-14 Nike Hercules launcher with missile": {
+        "properties": {
+            "IssueDate": "1958",
+            "RealMassKg": 4860,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0"
+        },
+        "items": [
+            "mim14"
         ]
     },
 
@@ -22413,6 +24038,23 @@
         ]
     },
 
+    "Mitsubishi Type 87 Self-Propelled Anti-Aircraft Gun": {
+        "properties": {
+            "IssueDate": "1987",
+            "RealMassKg": 38000,
+            "RealEnginePowerPS": 720,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 53,
+            "RealMaxReverseSpeedKmh": 7,
+            "RealTurnRateDegPerSec": 19.48,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t87"
+        ]
+    },
+
     "Mitsubishi Type 87 self-propelled antiaircraft gun": {
         "properties": {
             "IssueDate": "1987",
@@ -22434,6 +24076,23 @@
         },
         "items": [
             "typ87"
+        ]
+    },
+
+    "Mitsubishi Type 89 Infantry Fighting Vehicle (89FV)": {
+        "properties": {
+            "IssueDate": "1989",
+            "RealMassKg": 26500,
+            "RealEnginePowerPS": 600,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 42,
+            "RealTurnRateDegPerSec": 22.94,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t89"
         ]
     },
 
@@ -22957,6 +24616,29 @@
         ]
     },
 
+    "Motor Cargo Ship (Generic)": {
+        "properties": {
+            "IssueDate": "abstract generic, post-war merchant practice; pack tier 4",
+            "RealMassKg": 44000000,
+            "RealEnginePowerKw": 9500,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKmh": 28,
+            "RealMaxReverseSpeedKmh": 13,
+            "RealTurnRateDegPerSec": 1.3,
+            "RealDraftM": 11.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "20",
+            "ArmorSideMm": "20",
+            "ArmorRearMm": "16",
+            "ArmorTopMm": "14",
+            "ArmorBottomMm": "18"
+        },
+        "items": [
+            "cargoshippu2"
+        ]
+    },
+
     "MT-12 Brutus plasma tank (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -23094,6 +24776,66 @@
         },
         "items": [
             "nanchang"
+        ]
+    },
+
+    "Near-Future Casemate Tank Destroyer (Fictional)": {
+        "properties": {
+            "IssueDate": "fictional, near-future; pack tier 6",
+            "RealMassKg": 52000,
+            "RealEnginePowerHp": 1400,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 14,
+            "RealTurnRateDegPerSec": 26,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "620",
+            "ArmorSideMm": "120",
+            "ArmorRearMm": "60",
+            "ArmorTopMm": "40",
+            "ArmorBottomMm": "35"
+        },
+        "items": [
+            "mcv7"
+        ]
+    },
+
+    "Near-Future Main Battle Tank (Fictional)": {
+        "properties": {
+            "IssueDate": "fictional, near-future; pack tier 6",
+            "RealMassKg": 72000,
+            "RealEnginePowerHp": 1750,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 72,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 22,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "700",
+            "ArmorSideMm": "350",
+            "ArmorRearMm": "120",
+            "ArmorTopMm": "70",
+            "ArmorBottomMm": "60"
+        },
+        "items": [
+            "tapmk5_goliath"
+        ]
+    },
+
+    "Neo-Assyrian wheeled siege engine (ram housing with tower)": {
+        "properties": {
+            "IssueDate": "9th-7th century BC",
+            "RealMassKg": 4000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0"
+        },
+        "items": [
+            "siegetower"
         ]
     },
 
@@ -23962,6 +25704,100 @@
         ]
     },
 
+    "Norinco PGZ-09 (Type 09)": {
+        "properties": {
+            "IssueDate": "~2009",
+            "RealMassKg": 35000,
+            "RealEnginePowerPS": 800,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 55,
+            "RealMaxReverseSpeedKmh": 15,
+            "RealTurnRateDegPerSec": 23.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "pgz09"
+        ]
+    },
+
+    "NORINCO ZTL-11 (pack ZTD-09 localization)": {
+        "properties": {
+            "IssueDate": "~2009",
+            "RealMassKg": 22000,
+            "RealEnginePowerHp": 440,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 176.84,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 40.0,
+            "ArmorSideMm": 20.0,
+            "ArmorRearMm": 20.0,
+            "ArmorTopMm": 15.0,
+            "ArmorBottomMm": 15.0
+        },
+        "items": [
+            "ztd-09"
+        ]
+    },
+
+    "NORINCO ZTL-11 (pack ZTL-09 localization)": {
+        "properties": {
+            "IssueDate": "~2011",
+            "RealMassKg": 23000,
+            "RealEnginePowerHp": 440,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 110.0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "ztl09"
+        ]
+    },
+
+    "Norinco ZTZ-99A": {
+        "properties": {
+            "IssueDate": "~2014",
+            "RealMassKg": 55000,
+            "RealEnginePowerPS": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 80,
+            "RealMaxReverseSpeedKmh": 34,
+            "RealTurnRateDegPerSec": 25.74,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "norinco99a2"
+        ]
+    },
+
+    "Normandie (as designed)": {
+        "properties": {
+            "IssueDate": "~1914",
+            "RealDisplacementT": 25230,
+            "RealEnginePowerPS": 32000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 21,
+            "RealMaxReverseSpeedKn": 8.4,
+            "RealDraftM": 8.65,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "300",
+            "ArmorDeckMm": "50",
+            "ArmorCitadelMm": "284",
+            "ArmorConningTowerMm": "300"
+        },
+        "items": [
+            "normandie"
+        ]
+    },
+
     "NSV tripod mount": {
         "properties": {
             "IssueDate": "~1976",
@@ -24041,7 +25877,8 @@
         },
         "items": [
             "44_oi",
-            "oibullshit"
+            "oibullshit",
+            "tapmk5_type5"
         ]
     },
 
@@ -24093,6 +25930,23 @@
         },
         "items": [
             "modello37howitzer"
+        ]
+    },
+
+    "OBRUM PL-01 Concept": {
+        "properties": {
+            "IssueDate": "~2013",
+            "RealMassKg": 30000,
+            "RealEnginePowerPS": 940,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 17,
+            "RealTurnRateDegPerSec": 30.84,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "pl01"
         ]
     },
 
@@ -24626,6 +26480,23 @@
         ]
     },
 
+    "OTO Melara OTOMATIC 76/62 self-propelled anti-aircraft gun (OF-40 Mk.2 chassis)": {
+        "properties": {
+            "IssueDate": "~1980",
+            "RealMassKg": 46000,
+            "RealEnginePowerPS": 830,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 65,
+            "RealMaxReverseSpeedKmh": 26,
+            "RealTurnRateDegPerSec": 17,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "otomatic"
+        ]
+    },
+
     "Over-Snow Utility Vehicle (Generic)": {
         "properties": {
             "RealMassKg": 1800,
@@ -24814,6 +26685,25 @@
         },
         "items": [
             "aml90"
+        ]
+    },
+
+    "Panokseon (Joseon-era Korean warship)": {
+        "properties": {
+            "IssueDate": "~1555",
+            "RealDisplacementT": 140.3,
+            "DriveType": "MARINE",
+            "RealDraftM": 1.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "kpop"
         ]
     },
 
@@ -27902,6 +29792,23 @@
         ]
     },
 
+    "QF 1-pounder pom-pom (Maxim-Nordenfelt/Vickers 37 mm)": {
+        "properties": {
+            "IssueDate": "~1890",
+            "RealMassKg": 186,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "RoundsPerMinPrimary": 300
+        },
+        "items": [
+            "ww1_qfpompommkvii"
+        ]
+    },
+
     "Radar Truck (Generic)": {
         "properties": {
             "IssueDate": "1944-02",
@@ -28411,6 +30318,28 @@
         ]
     },
 
+    "Riding lawn mower (garden tractor; Husqvarna TS 142T as the class analogue)": {
+        "properties": {
+            "IssueDate": "n/a (generic machine; TS 142T current production)",
+            "RealMassKg": 214,
+            "RealEnginePowerKw": 17,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 8.4,
+            "RealMaxReverseSpeedKmh": 3.5,
+            "RealTurnRateDegPerSec": 142,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "mower"
+        ]
+    },
+
     "Rigid-hull inflatable transport boat (Generic)": {
         "properties": {
             "RealMassKg": 3000,
@@ -28748,6 +30677,29 @@
         ]
     },
 
+    "RMS Lusitania": {
+        "properties": {
+            "IssueDate": "1907",
+            "RealEnginePowerHp": 68000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 25,
+            "RealMaxReverseSpeedKn": 10,
+            "RealDraftM": 10.9728,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 41440,
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "lusitania"
+        ]
+    },
+
     "Rolls-Royce armoured car (1914)": {
         "properties": {
             "IssueDate": "1914",
@@ -28890,6 +30842,26 @@
         ]
     },
 
+    "Rostislav": {
+        "properties": {
+            "IssueDate": "1900",
+            "RealDisplacementT": 10520,
+            "RealEnginePowerPS": 8816,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 15.8,
+            "RealMaxReverseSpeedKn": 6.32,
+            "RealDraftM": 7.68,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "368",
+            "ArmorDeckMm": "64",
+            "ArmorConningTowerMm": "152"
+        },
+        "items": [
+            "rostislav"
+        ]
+    },
+
     "Rowing Boat (Generic)": {
         "properties": {
             "RealTurnRateDegPerSec": 6.57,
@@ -28915,6 +30887,29 @@
         "items": [
             "funboat",
             "redemption_funboat"
+        ]
+    },
+
+    "Royal Navy C-class submarine (second group)": {
+        "properties": {
+            "IssueDate": "~1908",
+            "RealEnginePowerHp": 600,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 13,
+            "RealMaxReverseSpeedKn": 5.2,
+            "RealDraftM": 3.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 290,
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "cclasssub"
         ]
     },
 
@@ -29099,6 +31094,26 @@
         ]
     },
 
+    "Santa María (Spanish nao / carrack, 1492)": {
+        "properties": {
+            "IssueDate": "~1492",
+            "RealDisplacementT": 150,
+            "DriveType": "MARINE",
+            "RealDraftM": 3.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorCitadelMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "carrack"
+        ]
+    },
+
     "Santioni Aquila 10 (Fictional)": {
         "properties": {
             "RealMassKg": 1450,
@@ -29231,6 +31246,23 @@
         ]
     },
 
+    "Schwarzlose M.07/12 machine gun": {
+        "properties": {
+            "IssueDate": "~1912",
+            "RealMassKg": 41.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "RoundsPerMinPrimary": 400
+        },
+        "items": [
+            "m712mg"
+        ]
+    },
+
     "Schwerer Gustav 800mm Railway Gun": {
         "properties": {
             "IssueDate": "1942-06",
@@ -29299,6 +31331,7 @@
         },
         "items": [
             "kettenkrad",
+            "kittenkrad",
             "sdkfz2"
         ]
     },
@@ -29594,6 +31627,25 @@
         ]
     },
 
+    "Sekibune (Japanese mid-size oared warship)": {
+        "properties": {
+            "IssueDate": "Sengoku period (16th century); after the early-Edo ban on warships above 500 koku the sekibune was the largest type built",
+            "RealDisplacementT": 100,
+            "DriveType": "MARINE",
+            "RealDraftM": 1.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "animeshipu"
+        ]
+    },
+
     "Semovente da 75/18": {
         "properties": {
             "IssueDate": "1942-01",
@@ -29832,6 +31884,22 @@
         ]
     },
 
+    "Siege ladder (scaling ladder)": {
+        "properties": {
+            "IssueDate": "n/a (type in use from antiquity)",
+            "RealMassKg": 62,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0"
+        },
+        "items": [
+            "warladder"
+        ]
+    },
+
     "Skoda Yeti Outdoor 2.0 TDI 4x4 (150 PS)": {
         "properties": {
             "IssueDate": "2015",
@@ -29891,6 +31959,29 @@
         ]
     },
 
+    "SM U 1": {
+        "properties": {
+            "IssueDate": "1906",
+            "RealDisplacementT": 238,
+            "RealEnginePowerPS": 400,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 10.8,
+            "RealMaxReverseSpeedKn": 4.32,
+            "RealDraftM": 3.17,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "u1"
+        ]
+    },
+
     "Smart Fortwo coupe 1.0 mhd (W451)": {
         "properties": {
             "IssueDate": "2007",
@@ -29945,6 +32036,117 @@
         ]
     },
 
+    "SMS Bayern": {
+        "properties": {
+            "IssueDate": "1916",
+            "RealDisplacementT": 32200,
+            "RealEnginePowerPS": 35000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 21,
+            "RealMaxReverseSpeedKn": 8.4,
+            "RealDraftM": 9.39,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "350",
+            "ArmorDeckMm": "30",
+            "ArmorCitadelMm": "350",
+            "ArmorBulkheadMm": "300",
+            "ArmorConningTowerMm": "400",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "120",
+            "ArmorTorpedoBulgeMm": "50"
+        },
+        "items": [
+            "bayern"
+        ]
+    },
+
+    "SMS Brandenburg (Brandenburg class)": {
+        "properties": {
+            "IssueDate": "~1893",
+            "RealDisplacementT": 10670,
+            "RealEnginePowerPS": 10000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 16.5,
+            "RealMaxReverseSpeedKn": 6.6,
+            "RealDraftM": 7.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "400",
+            "ArmorDeckMm": "60",
+            "ArmorCitadelMm": "300",
+            "ArmorConningTowerMm": "300",
+            "ArmorBowMm": "300",
+            "ArmorSternMm": "300"
+        },
+        "items": [
+            "allaburg",
+            "brandenburg"
+        ]
+    },
+
+    "SMS Habsburg": {
+        "properties": {
+            "IssueDate": "~1902",
+            "RealEnginePowerHp": 15063,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 19.62,
+            "RealMaxReverseSpeedKn": 7.848,
+            "RealDraftM": 7.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 8823,
+            "ArmorBeltMm": "220",
+            "ArmorDeckMm": "40",
+            "ArmorConningTowerMm": "200"
+        },
+        "items": [
+            "habsburg"
+        ]
+    },
+
+    "SMS Hindenburg": {
+        "properties": {
+            "IssueDate": "1917",
+            "RealDisplacementT": 31500,
+            "RealEnginePowerPS": 95777,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 26.6,
+            "RealMaxReverseSpeedKn": 10.64,
+            "RealDraftM": 9.29,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "300",
+            "ArmorDeckMm": "30",
+            "ArmorCitadelMm": "260",
+            "ArmorConningTowerMm": "300"
+        },
+        "items": [
+            "derfflinger"
+        ]
+    },
+
+    "SMS Kaiser": {
+        "properties": {
+            "IssueDate": "~1912",
+            "RealDisplacementT": 27000,
+            "RealEnginePowerPS": 31000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 21,
+            "RealMaxReverseSpeedKn": 8.4,
+            "RealDraftM": 9.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "350",
+            "ArmorDeckMm": "60",
+            "ArmorCitadelMm": "300",
+            "ArmorConningTowerMm": "400"
+        },
+        "items": [
+            "kaiser"
+        ]
+    },
+
     "SMS Leitha": {
         "properties": {
             "IssueDate": "1872",
@@ -29978,6 +32180,31 @@
         ]
     },
 
+    "SMS Magdeburg (Magdeburg class)": {
+        "properties": {
+            "IssueDate": "~1912",
+            "RealDisplacementT": 4570,
+            "RealEnginePowerPS": 25000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 27,
+            "RealMaxReverseSpeedKn": 10.8,
+            "RealDraftM": 5.16,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "60",
+            "ArmorDeckMm": "40",
+            "ArmorBulkheadMm": "40",
+            "ArmorConningTowerMm": "100",
+            "ArmorMachineryMm": "100",
+            "ArmorBowMm": "18",
+            "ArmorSternMm": "18"
+        },
+        "items": [
+            "breslau",
+            "magdeburg"
+        ]
+    },
+
     "SMS S138 Torpedo Boat Service Period": {
         "properties": {
             "IssueDate": "1907-05",
@@ -29985,6 +32212,27 @@
         },
         "items": [
             "s138"
+        ]
+    },
+
+    "SMS Szent István": {
+        "properties": {
+            "IssueDate": "1915",
+            "RealDisplacementT": 21689,
+            "RealEnginePowerPS": 25000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 20.3,
+            "RealMaxReverseSpeedKn": 8.12,
+            "RealDraftM": 8.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "280",
+            "ArmorDeckMm": "48",
+            "ArmorConningTowerMm": "280",
+            "ArmorTorpedoBulgeMm": "50"
+        },
+        "items": [
+            "szentistvan"
         ]
     },
 
@@ -30168,6 +32416,29 @@
             "smzs3d_stock_red_",
             "smzs3d_stock_white_",
             "smzs3d_stock_yellow_"
+        ]
+    },
+
+    "Soldato class (first group)": {
+        "properties": {
+            "IssueDate": "~1907",
+            "RealDisplacementT": 415,
+            "RealEnginePowerPS": 5000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 24,
+            "RealMaxReverseSpeedKn": 9.6,
+            "RealDraftM": 2.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "soldato"
         ]
     },
 
@@ -30516,6 +32787,30 @@
         },
         "items": [
             "strvm42"
+        ]
+    },
+
+    "Strv 103C": {
+        "properties": {
+            "IssueDate": "~1967",
+            "RealMassKg": 42500,
+            "RealEnginePowerHp": 780,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 60,
+            "RealTurnRateDegPerSec": 14,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "40",
+            "ArmorSideMm": "20",
+            "ArmorRearMm": "16",
+            "ArmorTopMm": "40",
+            "ArmorBottomMm": "15",
+            "ArmorFrontSlopeDeg": "77",
+            "ArmorSideSlopeDeg": "0"
+        },
+        "items": [
+            "ikea"
         ]
     },
 
@@ -31276,6 +33571,23 @@
         ]
     },
 
+    "Super Heavy Tank T28 (105 mm Gun Motor Carriage T95)": {
+        "properties": {
+            "IssueDate": "~1945",
+            "RealMassKg": 86183,
+            "RealEnginePowerHp": 500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 12.87,
+            "RealMaxReverseSpeedKmh": 6.42,
+            "RealTurnRateDegPerSec": 5.41,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t28"
+        ]
+    },
+
     "Suzuki Cultus GTi (1st generation)": {
         "properties": {
             "IssueDate": "1986",
@@ -31556,6 +33868,7 @@
             ]
         },
         "items": [
+            "t14aa",
             "tapmk2_t14aa"
         ]
     },
@@ -31716,6 +34029,32 @@
             "t3476",
             "44_t3476",
             "ww2_vehicle_t34_1a"
+        ]
+    },
+
+    "T-34-85 (model 1944, ZiS-S-53)": {
+        "properties": {
+            "IssueDate": "~1944",
+            "RealMassKg": 32000,
+            "RealEnginePowerPS": 500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 54,
+            "RealMaxReverseSpeedKmh": 7,
+            "RealTurnRateDegPerSec": 16,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "45 60",
+            "ArmorSideMm": "45 0",
+            "ArmorRearMm": "45 45",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "90",
+            "TurretArmorSideMm": "75",
+            "TurretArmorRearMm": "52",
+            "TurretArmorTopMm": "20"
+        },
+        "items": [
+            "t3485meat"
         ]
     },
 
@@ -32087,6 +34426,23 @@
         },
         "items": [
             "mbt_t-62mv"
+        ]
+    },
+
+    "T-64 (Object 432)": {
+        "properties": {
+            "IssueDate": "~1963",
+            "RealMassKg": 35000,
+            "RealEnginePowerPS": 700,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 65,
+            "RealMaxReverseSpeedKmh": 4.2,
+            "RealTurnRateDegPerSec": 21.43,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t64a"
         ]
     },
 
@@ -32523,6 +34879,23 @@
         ]
     },
 
+    "T-80 (Object 219, first production series)": {
+        "properties": {
+            "IssueDate": "1976",
+            "RealMassKg": 42000,
+            "RealEnginePowerPS": 1000,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 10.7,
+            "RealTurnRateDegPerSec": 24.19,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t80early"
+        ]
+    },
+
     "T-80B": {
         "properties": {
             "IssueDate": "~1978",
@@ -32845,6 +35218,48 @@
         ]
     },
 
+    "T-90A (Object 188A1)": {
+        "properties": {
+            "IssueDate": "~2004",
+            "RealMassKg": 46500,
+            "RealEnginePowerPS": 1000,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 4.18,
+            "RealTurnRateDegPerSec": 21.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t90acamo3"
+        ]
+    },
+
+    "T-90A (obr. 2004, welded turret)": {
+        "properties": {
+            "IssueDate": "~2004",
+            "RealMassKg": 46500,
+            "RealEnginePowerPS": 1000,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 4,
+            "RealTurnRateDegPerSec": 22,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "800",
+            "ArmorSideMm": "80",
+            "ArmorRearMm": "50",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "800",
+            "TurretArmorTopMm": "35"
+        },
+        "items": [
+            "t90acamo2",
+            "t90acamo4"
+        ]
+    },
+
     "T-90A Main Battle Tank own-bank ammunition": {
         "properties": {
             "AmmoMass": [
@@ -32977,7 +35392,8 @@
             "t90",
             "gfs_t90ms",
             "t90ms",
-            "worldwar3_t90"
+            "worldwar3_t90",
+            "t90ultimate"
         ]
     },
 
@@ -33014,6 +35430,52 @@
         "items": [
             "tapmk2_t90india",
             "tapmk4_t90india"
+        ]
+    },
+
+    "T-90S Bhishma (hull-only pack fit)": {
+        "properties": {
+            "IssueDate": "~2008",
+            "RealMassKg": 46500,
+            "RealEnginePowerPS": 1000,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 4,
+            "RealTurnRateDegPerSec": 22,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "800",
+            "ArmorSideMm": "80",
+            "ArmorRearMm": "50",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20"
+        },
+        "items": [
+            "t90india"
+        ]
+    },
+
+    "T-90S Bhishma (turret and ERA pack fit)": {
+        "properties": {
+            "IssueDate": "~2008",
+            "RealMassKg": 46500,
+            "RealEnginePowerPS": 1000,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 4,
+            "RealTurnRateDegPerSec": 22,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "800",
+            "ArmorSideMm": "80",
+            "ArmorRearMm": "50",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "800",
+            "TurretArmorTopMm": "35"
+        },
+        "items": [
+            "taplan2018_t90india"
         ]
     },
 
@@ -33635,6 +36097,25 @@
             "toyota_sprinter_trueno",
             "toyota_trd_sprinter_trueno",
             "trueno"
+        ]
+    },
+
+    "Toyota Hilux 3.0 D-4D Double Cab 4WD": {
+        "properties": {
+            "IssueDate": "~2012",
+            "RealMassKg": 3080,
+            "RealEnginePowerPS": 171,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 170,
+            "RealMaxReverseSpeedKmh": 36.8,
+            "RealTurnRateDegPerSec": 556.71,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "hilux",
+            "isishilux",
+            "jihadmobile"
         ]
     },
 
@@ -34730,6 +37211,23 @@
         ]
     },
 
+    "Type 59 (WZ120)": {
+        "properties": {
+            "IssueDate": "~1950",
+            "RealMassKg": 36000,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 50,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 16.47,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "t59"
+        ]
+    },
+
     "Type 59 (WZ-120)": {
         "properties": {
             "IssueDate": "1959",
@@ -35332,6 +37830,28 @@
         ]
     },
 
+    "Type 96 Multi-Purpose Missile System launcher vehicle (Toyota Mega Cruiser / JGSDF High Mobility Vehicle, BXD10)": {
+        "properties": {
+            "IssueDate": "~1990",
+            "RealMassKg": 2640,
+            "RealEnginePowerPS": 170,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 100,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "type-96"
+        ]
+    },
+
     "Type 96 multipurpose missile system carrier": {
         "properties": {
             "IssueDate": "~1996",
@@ -35595,6 +38115,29 @@
         },
         "items": [
             "t1934generic"
+        ]
+    },
+
+    "Type UC II (UC 49–54 subgroup)": {
+        "properties": {
+            "IssueDate": "~1916",
+            "RealDisplacementT": 434,
+            "RealEnginePowerPS": 600,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 11.8,
+            "RealMaxReverseSpeedKn": 4.72,
+            "RealDraftM": 3.64,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "uc2"
         ]
     },
 
@@ -37281,6 +39824,33 @@
         ]
     },
 
+    "USS South Dakota (BB-57), 1942": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealEnginePowerHp": 130000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 27.5,
+            "RealMaxReverseSpeedKn": 11,
+            "RealDraftM": 10.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 44519,
+            "ArmorBeltMm": "310",
+            "ArmorBeltSlopeDeg": "19",
+            "ArmorDeckMm": "146",
+            "ArmorCitadelMm": "439",
+            "ArmorBulkheadMm": "287",
+            "ArmorConningTowerMm": "406",
+            "ArmorMachineryMm": "310",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0"
+        },
+        "items": [
+            "southdakota"
+        ]
+    },
+
     "USS Stark FFG-31 Service Period": {
         "properties": {
             "IssueDate": "1982-10",
@@ -37288,6 +39858,29 @@
         },
         "items": [
             "ussstarkffg"
+        ]
+    },
+
+    "USS Susquehanna (1850)": {
+        "properties": {
+            "IssueDate": "1850",
+            "RealEnginePowerHp": 1450,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 12,
+            "RealMaxReverseSpeedKn": 4.8,
+            "RealDraftM": 5.9436,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 3824,
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "usssusquehanna"
         ]
     },
 
@@ -38355,6 +40948,29 @@
         ]
     },
 
+    "Vernyy (ex-IJN Hibiki)": {
+        "properties": {
+            "IssueDate": "~1947",
+            "RealDisplacementT": 2560,
+            "RealEnginePowerPS": 50000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 34,
+            "RealMaxReverseSpeedKn": 13.6,
+            "RealDraftM": 3.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "verniy"
+        ]
+    },
+
     "Vespa 150 GL (Piaggio)": {
         "properties": {
             "IssueDate": "1963",
@@ -38400,6 +41016,28 @@
         },
         "items": [
             "vickers"
+        ]
+    },
+
+    "VK 45.01 (P) / Panzerkampfwagen VI P 'Tiger (P)'": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealMassKg": 57000,
+            "RealEnginePowerPS": 620,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 35,
+            "RealMaxReverseSpeedKmh": 35,
+            "RealTurnRateDegPerSec": 11.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "100",
+            "ArmorSideMm": "60",
+            "ArmorRearMm": "80",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "20"
+        },
+        "items": [
+            "tigerpgpan"
         ]
     },
 
@@ -38728,6 +41366,28 @@
         ]
     },
 
+    "Vnimatelny (ex-Forel, 1901)": {
+        "properties": {
+            "IssueDate": "~1901",
+            "RealDisplacementT": 347,
+            "RealEnginePowerPS": 5200,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 26.5,
+            "RealMaxReverseSpeedKn": 10.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "vnimatelny"
+        ]
+    },
+
     "Volkswagen Golf G60 Limited (Mk2)": {
         "properties": {
             "IssueDate": "1989",
@@ -38875,6 +41535,28 @@
         ]
     },
 
+    "Volkswagen Type 166 Schwimmwagen (Kfz. 1/20)": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealMassKg": 1345,
+            "RealEnginePowerPS": 25,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 80,
+            "RealMaxReverseSpeedKmh": 9,
+            "RealTurnRateDegPerSec": 256.0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "schwimmwagen"
+        ]
+    },
+
     "Volvo Concept Coupe": {
         "properties": {
             "IssueDate": "2013",
@@ -38941,6 +41623,40 @@
         },
         "items": [
             "pokergolfr400"
+        ]
+    },
+
+    "Waffentrager Wiesel 1 MK 20 (Wiesel 1 with KUKA E6-II-A1 turret and Rh 202 20 mm cannon)": {
+        "properties": {
+            "IssueDate": "Wiesel 1 family; 343 Wiesel 1 built, 133 as the MK 20 cannon variant",
+            "RealMassKg": 3300,
+            "RealEnginePowerPS": 87,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 80,
+            "RealMaxReverseSpeedKmh": 16,
+            "RealTurnRateDegPerSec": 52,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wieselgun"
+        ]
+    },
+
+    "Waffentrager Wiesel 1 TOW (Wiesel 1 with the TOW anti-tank missile system)": {
+        "properties": {
+            "IssueDate": "Wiesel 1 family; 210 of 343 built as the TOW variant (TOW since replaced by MELLS)",
+            "RealMassKg": 3300,
+            "RealEnginePowerPS": 87,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 80,
+            "RealMaxReverseSpeedKmh": 16,
+            "RealTurnRateDegPerSec": 52,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "wieseltow"
         ]
     },
 
@@ -39455,6 +42171,45 @@
         },
         "items": [
             "zbd08"
+        ]
+    },
+
+    "Zeppelin P class rigid airship": {
+        "properties": {
+            "IssueDate": "~1915",
+            "RealMassKg": 37000,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0"
+        },
+        "items": [
+            "tappu42_zeppelinpclass",
+            "zeppelinpclass"
+        ]
+    },
+
+    "ZFB-05 (Shaanxi Baoji Special Vehicles light armoured utility vehicle)": {
+        "properties": {
+            "IssueDate": "~2005",
+            "RealMassKg": 4500,
+            "RealEnginePowerPS": 118,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 110,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 269,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "8",
+            "ArmorSideMm": "6",
+            "ArmorRearMm": "6",
+            "ArmorTopMm": "4",
+            "ArmorBottomMm": "4"
+        },
+        "items": [
+            "zfb05"
         ]
     },
 
@@ -40000,6 +42755,30 @@
         },
         "items": [
             "wraith1"
+        ]
+    },
+
+    "Émeraude (Q41), Émeraude class": {
+        "properties": {
+            "IssueDate": "~1908",
+            "RealDisplacementT": 392,
+            "RealEnginePowerPS": 600,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 11.5,
+            "RealMaxReverseSpeedKn": 4.6,
+            "RealDraftM": 3.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBeltMm": "0",
+            "ArmorDeckMm": "0",
+            "ArmorBowMm": "0",
+            "ArmorSternMm": "0",
+            "ArmorSuperstructureMm": "0",
+            "ArmorConningTowerMm": "0"
+        },
+        "items": [
+            "allaraude",
+            "emeraude"
         ]
     },
 
