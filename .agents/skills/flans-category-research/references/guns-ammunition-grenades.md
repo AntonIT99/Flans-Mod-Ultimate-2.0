@@ -78,6 +78,24 @@ puts its slowness in `ReloadTime` instead: a black-powder Berdan documented at 6
 rounds a minute carries 30 RPM with a 150-tick reload, which cycles at about 8 a minute
 while leaving the action itself honest.
 
+**A modern detachable box magazine is 60 ticks**, three seconds, and no research will
+change that: no manufacturer publishes a magazine-change time, and the first nineteen
+modern rifles and submachine guns catalogued in this project found none between them.
+Sixty ticks is the file's own `3-Second Loading Cycle (Generic)`, so the figure is
+already the project's convention rather than a new invention. Do not differentiate an
+AK's rock-and-lock from a straight STANAG insert: the difference is well under a
+second, nothing measures it, and a per-batch guess at it makes batches incomparable.
+Deviate only where a device genuinely changes the drill - a drum, a belt box, a
+top-loading charger - and say what the device is.
+
+**Semiautomatic fire has a band, like the bolt actions above.** The arcade floor
+forbids authoring a semiautomatic below 30, which leaves the range open; close it on
+the US manual's 45 to 65 rounds a minute maximum rate for a self-loading service rifle.
+Author the low end for a heavy-recoiling or long-sighted rifle and the high end for a
+light intermediate-cartridge carbine, and say which. A semiautomatic-only variant of an
+automatic weapon - a sniper variant of an assault rifle, say - takes this band and not
+the parent's cyclic rate, which it cannot reach.
+
 ### `PenetrationAt100m` for small arms: normalise and show the arithmetic
 
 The key says "preferably comparable RHA", but period small-arms data is quoted against
@@ -93,6 +111,14 @@ and show the arithmetic in the row's notes. That puts full-power rifle ball at a
 AP ladder above ball where it belongs - the .303 W Mk I at 10 mm at 100 yd and AP M2 at
 10.66 mm are both published. Author nothing for pistol rounds, black-powder balls and
 the like: below about 3 mm a figure and no figure behave identically.
+
+**Sectional density times velocity under-reads a cored bullet, so step it up.** The
+anchor is a lead-cored full-power round, and the formula is blind to what is inside the
+jacket: it puts the steel-cored 7.62x39 PS at 2.9 mm, under the floor, for a round
+documented to defeat a steel helmet at 900 m. Scale first, then add one millimetre for a
+mild steel core and two for a hardened steel or tungsten penetrator, and say in the notes
+that you did and what the core is. Do not step up a plain lead or lead-antimony core, and
+do not step up twice for a round the AP ladder already covers with a published figure.
 
 `ReloadTime` and `RoundsPerMin` describe different halves of the same behaviour
 and are researched together. The wait after the round that empties the gun is
