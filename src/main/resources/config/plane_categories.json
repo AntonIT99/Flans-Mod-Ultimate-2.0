@@ -339,6 +339,23 @@
         ]
     },
 
+    "AH-6 Little Bird (early armed family surrogate)": {
+        "properties": {
+            "IssueDate": "~1980",
+            "RealMassKg": 1406,
+            "RealEnginePowerHp": 425,
+            "RealMaxSpeedKmh": 281.5,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 10.47,
+            "RealRotorDiameterM": 8.35,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mh6a"
+        ]
+    },
+
     "AH-64D Apache Longbow": {
         "properties": {
             "IssueDate": "1998",
@@ -383,6 +400,24 @@
         ]
     },
 
+    "Aichi D3A1 Model 11": {
+        "properties": {
+            "IssueDate": "~1939",
+            "RealMassKg": 3650,
+            "RealEnginePowerPS": 1000,
+            "RealMaxSpeedKmh": 387,
+            "RealTurnRateDegPerSec": 18.46,
+            "RealClimbRateMs": 7.75,
+            "RealWingSpanM": 14.37,
+            "RealWingAreaM2": 34.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "d3a1"
+        ]
+    },
+
     "Aichi D3A2 Model 22": {
         "properties": {
             "IssueDate": "1942",
@@ -420,6 +455,25 @@
         },
         "items": [
             "seiran"
+        ]
+    },
+
+    "AIDC F-CK-1A Ching-Kuo": {
+        "properties": {
+            "IssueDate": "~1992",
+            "RealMassKg": 9072,
+            "RealEngineThrustKn": 82.29,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 1699.6,
+            "RealTurnRateDegPerSec": 28.06,
+            "RealClimbRateMs": 238.77,
+            "RealWingSpanM": 9.45,
+            "RealWingAreaM2": 24.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "aidsfuckchink"
         ]
     },
 
@@ -1009,6 +1063,7 @@
             "RealEnginePowerHp": 180
         },
         "items": [
+            "albadros",
             "albatrosdiii"
         ]
     },
@@ -1448,6 +1503,24 @@
         ]
     },
 
+    "Bell AH-1G HueyCobra": {
+        "properties": {
+            "IssueDate": "~1967",
+            "RealMassKg": 3600,
+            "RealEnginePowerHp": 1100,
+            "RealMaxSpeedKmh": 253.72,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 8.86,
+            "RealRotorDiameterM": 13.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "ah1gv2",
+            "ah1qv2"
+        ]
+    },
+
     "Bell AH-1W Super Cobra": {
         "properties": {
             "IssueDate": "1986",
@@ -1718,7 +1791,9 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "oh-58a"
+            "oh-58a",
+            "oh58amct",
+            "oh58ct"
         ]
     },
 
@@ -1854,7 +1929,7 @@
     "Bell UH-1C Iroquois": {
         "properties": {
             "IssueDate": "~1965",
-            "RealTurnRateDegPerSec": 19.78,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 3220,
             "RealEnginePowerHp": 1100,
             "HasAfterBurner": "false",
@@ -1893,7 +1968,7 @@
         "properties": {
             "IssueDate": "1963-08",
             "RetirementDate": "2021-06",
-            "RealTurnRateDegPerSec": 18.13,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 3220,
             "RealEnginePowerHp": 1100,
             "HasAfterBurner": "false",
@@ -2078,7 +2153,7 @@
     "Bell UH-1Y Venom": {
         "properties": {
             "IssueDate": "2008-08",
-            "RealTurnRateDegPerSec": 17.83,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 8390,
             "RealEnginePowerHp": 3600,
             "HasAfterBurner": "false",
@@ -2096,7 +2171,8 @@
             "taplan2018_uh-1y",
             "tf51original_uh-1y",
             "tf51usmcmodernwar_uh-1y",
-            "tf51usmcmodernwarclassic_uh-1y"
+            "tf51usmcmodernwarclassic_uh-1y",
+            "lastwinter_venom"
         ]
     },
 
@@ -2344,6 +2420,24 @@
         ]
     },
 
+    "Boeing 707-320B Intercontinental": {
+        "properties": {
+            "IssueDate": "1962",
+            "RealMassKg": 100000,
+            "RealEngineThrustKn": 320.27,
+            "RealMaxSpeedKmh": 972,
+            "RealTurnRateDegPerSec": 5.97,
+            "RealClimbRateMs": 12.09,
+            "RealWingSpanM": 44.42,
+            "RealWingAreaM2": 283.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "707trump"
+        ]
+    },
+
     "Boeing ACH-47A armed Chinook (D flight-profile surrogate)": {
         "properties": {
             "IssueDate": "1966-07",
@@ -2537,6 +2631,7 @@
         },
         "items": [
             "b-52c",
+            "b-52craiding",
             "tf51usafcoldwar_b-52c"
         ]
     },
@@ -2837,6 +2932,25 @@
         ]
     },
 
+    "Boeing F-15K Slam Eagle (first production batch)": {
+        "properties": {
+            "IssueDate": "~2005",
+            "RealMassKg": 21552,
+            "RealEngineThrustKn": 262.4,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2655,
+            "RealTurnRateDegPerSec": 20.33,
+            "RealClimbRateMs": 250,
+            "RealWingSpanM": 13.045,
+            "RealWingAreaM2": 56.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "f-15k"
+        ]
+    },
+
     "Boeing F-15SE Silent Eagle (F-15E demonstrator surrogate)": {
         "properties": {
             "IssueDate": "~2010",
@@ -3061,6 +3175,23 @@
             "tf51usmcmodernwarclassic2_ch-46e",
             "tf51usmcmodernwarclassic2_vh-46f",
             "tf51usmcmodernwarclassic_ch-46e"
+        ]
+    },
+
+    "Boeing X-20A Dyna-Soar": {
+        "properties": {
+            "IssueDate": "~1962",
+            "RealMassKg": 5307,
+            "RealMaxSpeedKmh": 407.44,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 0,
+            "RealWingSpanM": 6.34,
+            "RealWingAreaM2": 32.05,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "x20"
         ]
     },
 
@@ -3377,6 +3508,24 @@
         ]
     },
 
+    "Canadair CL-13B Sabre Mk. 6": {
+        "properties": {
+            "IssueDate": "~1955",
+            "RealMassKg": 6628,
+            "RealEngineThrustKn": 32.36,
+            "RealMaxSpeedKmh": 975,
+            "RealTurnRateDegPerSec": 22.92,
+            "RealClimbRateMs": 37.83,
+            "RealWingSpanM": 11.57,
+            "RealWingAreaM2": 28.08,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "cl13"
+        ]
+    },
+
     "Canadair Sabre Mk 5 (Mk 6 airframe profile)": {
         "properties": {
             "IssueDate": "~1954",
@@ -3575,6 +3724,26 @@
             "j-7",
             "tapunified_j7",
             "tf51china_j-7"
+        ]
+    },
+
+    "Chengdu J-7B (J-7 II)": {
+        "properties": {
+            "IssueDate": "~1978",
+            "RealMassKg": 7531,
+            "RealEngineThrustKn": 59.8,
+            "RealDryThrustKn": 43.2,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2175,
+            "RealTurnRateDegPerSec": 37.09,
+            "RealClimbRateMs": 180,
+            "RealWingSpanM": 7.15,
+            "RealWingAreaM2": 23,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "j7"
         ]
     },
 
@@ -3853,6 +4022,7 @@
         "items": [
             "b-58",
             "b-58a",
+            "b58",
             "tf51usafcoldwar_b-58"
         ]
     },
@@ -4280,6 +4450,27 @@
         ]
     },
 
+    "Dassault Mirage IIICJ Shahak / Mirage IIIEA": {
+        "properties": {
+            "IssueDate": "~1962",
+            "RealMassKg": 9600,
+            "RealEngineThrustKn": 60.8,
+            "RealDryThrustKn": 41.97,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2350,
+            "RealTurnRateDegPerSec": 32.26,
+            "RealClimbRateMs": 83,
+            "RealWingSpanM": 8.22,
+            "RealWingAreaM2": 34.85,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mirage3israel",
+            "mirage3malvinas"
+        ]
+    },
+
     "Dassault Mirage IIICJ Shahak, second airframe (figures are the Mirage IIIE)": {
         "properties": {
             "IssueDate": "~1962",
@@ -4669,6 +4860,24 @@
         ]
     },
 
+    "Dornier Do 335 B-2 Pfeil": {
+        "properties": {
+            "IssueDate": "~1945",
+            "RealMassKg": 9800,
+            "RealEnginePowerPS": 3600,
+            "RealMaxSpeedKmh": 789,
+            "RealTurnRateDegPerSec": 19.22,
+            "RealClimbRateMs": 10.1,
+            "RealWingSpanM": 13.8,
+            "RealWingAreaM2": 38.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "do335b2"
+        ]
+    },
+
     "Douglas A3D-2 Skywarrior": {
         "properties": {
             "IssueDate": "1957",
@@ -4892,6 +5101,24 @@
         ]
     },
 
+    "Douglas A-20G Havoc (R-2600-23)": {
+        "properties": {
+            "IssueDate": "1943",
+            "RealMassKg": 10886,
+            "RealEnginePowerHp": 3200,
+            "RealMaxSpeedKmh": 510.2,
+            "RealTurnRateDegPerSec": 14.19,
+            "RealClimbRateMs": 6.6,
+            "RealWingSpanM": 18.694,
+            "RealWingAreaM2": 43.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "a-20g"
+        ]
+    },
+
     "Douglas AC-47D Spooky": {
         "properties": {
             "IssueDate": "1964-12",
@@ -5024,6 +5251,24 @@
         },
         "items": [
             "f3d"
+        ]
+    },
+
+    "Douglas SBD-3 Dauntless": {
+        "properties": {
+            "IssueDate": "1941",
+            "RealMassKg": 4267,
+            "RealEnginePowerHp": 1000,
+            "RealMaxSpeedKmh": 402,
+            "RealTurnRateDegPerSec": 20.96,
+            "RealClimbRateMs": 7.62,
+            "RealWingSpanM": 12.65,
+            "RealWingAreaM2": 30.19,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "sbd3"
         ]
     },
 
@@ -5183,6 +5428,7 @@
             "RealWingAreaM2": 44.08
         },
         "items": [
+            "englishlightning",
             "lightning"
         ]
     },
@@ -5409,6 +5655,26 @@
         ]
     },
 
+    "F-15G Plus (EF-15E / Strike Eagle proxy)": {
+        "properties": {
+            "IssueDate": "~2014",
+            "RealMassKg": 27100,
+            "RealEngineThrustKn": 258,
+            "RealDryThrustKn": 158.36,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2655,
+            "RealTurnRateDegPerSec": 20.32,
+            "RealClimbRateMs": 254,
+            "RealWingSpanM": 13.05,
+            "RealWingAreaM2": 56.48,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "f15gplus"
+        ]
+    },
+
     "F-35X Hellcat II (Fictional)": {
         "properties": {
             "IssueDate": "fictional",
@@ -5608,6 +5874,24 @@
         },
         "items": [
             "centaurotorpedo"
+        ]
+    },
+
+    "Fiat G.91 R/3": {
+        "properties": {
+            "IssueDate": "~1960",
+            "RealMassKg": 4900,
+            "RealEngineThrustKn": 22.2,
+            "RealMaxSpeedKmh": 1075,
+            "RealTurnRateDegPerSec": 30.98,
+            "RealClimbRateMs": 30,
+            "RealWingSpanM": 8.56,
+            "RealWingAreaM2": 16.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "g91r3"
         ]
     },
 
@@ -5813,6 +6097,7 @@
         },
         "items": [
             "fokker",
+            "fokkerbaron",
             "redemption_fokker",
             "tapmk5_fokker"
         ]
@@ -6392,6 +6677,26 @@
         ]
     },
 
+    "Grumman F6F-3 Hellcat": {
+        "properties": {
+            "IssueDate": "~1943",
+            "RealMassKg": 5704,
+            "RealEnginePowerHp": 2250,
+            "RealDryPowerHp": 2000,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 599,
+            "RealTurnRateDegPerSec": 20.31,
+            "RealClimbRateMs": 16.51,
+            "RealWingSpanM": 13.06,
+            "RealWingAreaM2": 31.07,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "hellokitty"
+        ]
+    },
+
     "Grumman F6F-3 Hellcat Service Period": {
         "properties": {
             "IssueDate": "1943-02",
@@ -6572,6 +6877,7 @@
         },
         "items": [
             "f9f-8",
+            "f9f8",
             "tf51usncoldwar_f9f-8"
         ]
     },
@@ -7354,6 +7660,24 @@
         ]
     },
 
+    "Heinkel He 162 A-2 Volksjäger": {
+        "properties": {
+            "IssueDate": "1945",
+            "RealMassKg": 2805,
+            "RealEngineThrustKn": 7.85,
+            "RealMaxSpeedKmh": 838,
+            "RealTurnRateDegPerSec": 36.83,
+            "RealClimbRateMs": 19.2,
+            "RealWingSpanM": 7.2,
+            "RealWingAreaM2": 11.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "he162"
+        ]
+    },
+
     "Heinkel He 177 A-5/R2 Greif": {
         "properties": {
             "IssueDate": "~1944",
@@ -7466,6 +7790,58 @@
         },
         "items": [
             "h-32a"
+        ]
+    },
+
+    "Horten H.IX V2 (Ho 229 V2)": {
+        "properties": {
+            "IssueDate": "~1945",
+            "RealMassKg": 6544,
+            "RealEngineThrustKn": 17.66,
+            "RealMaxSpeedKmh": 885,
+            "RealTurnRateDegPerSec": 15.79,
+            "RealClimbRateMs": 21,
+            "RealWingSpanM": 16.8,
+            "RealWingAreaM2": 52.8,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "ho229"
+        ]
+    },
+
+    "Hughes 500MD Defender (gun-pod configuration)": {
+        "properties": {
+            "IssueDate": "~1977",
+            "RealMassKg": 1090,
+            "RealEnginePowerHp": 420,
+            "RealMaxSpeedKmh": 244,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 8.6,
+            "RealRotorDiameterM": 8.0455,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "md500gun"
+        ]
+    },
+
+    "Hughes 500MD/TOW Defender": {
+        "properties": {
+            "IssueDate": "~1970",
+            "RealMassKg": 1090,
+            "RealEnginePowerHp": 420,
+            "RealMaxSpeedKmh": 244,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 8.6,
+            "RealRotorDiameterM": 8.0455,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "md500tow"
         ]
     },
 
@@ -8800,6 +9176,24 @@
         ]
     },
 
+    "Lockheed AC-130A Spectre (surrogate for AC-130M)": {
+        "properties": {
+            "IssueDate": "~1967",
+            "RealMassKg": 56336,
+            "RealEnginePowerHp": 15000,
+            "RealMaxSpeedKmh": 611.6,
+            "RealTurnRateDegPerSec": 6.56,
+            "RealClimbRateMs": 12.19,
+            "RealWingSpanM": 40.411,
+            "RealWingAreaM2": 162.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "ac130m"
+        ]
+    },
+
     "Lockheed AC-130H Spectre": {
         "properties": {
             "IssueDate": "1972",
@@ -8812,7 +9206,26 @@
             "RealWingAreaM2": 162.2
         },
         "items": [
-            "ac-130h"
+            "ac-130h",
+            "ac130hdeath"
+        ]
+    },
+
+    "Lockheed AC-130H Spectre (pack Harpoon fit)": {
+        "properties": {
+            "IssueDate": "~1972",
+            "RealMassKg": 70307,
+            "RealEnginePowerHp": 18364,
+            "RealMaxSpeedKmh": 482.8,
+            "RealTurnRateDegPerSec": 6.56,
+            "RealClimbRateMs": 9.65,
+            "RealWingSpanM": 40.417,
+            "RealWingAreaM2": 162.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "ac130h"
         ]
     },
 
@@ -8947,6 +9360,7 @@
         },
         "items": [
             "c-130",
+            "c130",
             "c130hairforce",
             "c130hnavy",
             "taphip_c130hnavy",
@@ -9105,6 +9519,7 @@
         },
         "items": [
             "f-117a",
+            "f117raid",
             "tf51usafmodernwar_f-117a",
             "tf51usafmodernwarclassic_f-117a"
         ]
@@ -9126,6 +9541,24 @@
             "f_a-70",
             "f_a-70a",
             "tf51tf52_f_a-70a"
+        ]
+    },
+
+    "Lockheed Martin A-4AR Fightinghawk": {
+        "properties": {
+            "IssueDate": "~1997",
+            "RealMassKg": 11115,
+            "RealEngineThrustKn": 50,
+            "RealMaxSpeedKmh": 1159,
+            "RealTurnRateDegPerSec": 31.65,
+            "RealClimbRateMs": 42,
+            "RealWingSpanM": 8.38,
+            "RealWingAreaM2": 24.15,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "a-4ar"
         ]
     },
 
@@ -9155,7 +9588,8 @@
             "f22mraptor",
             "f-22a",
             "tf51usafmodernwar_f-22a",
-            "tf51usafmodernwarclassic_f-22a"
+            "tf51usafmodernwarclassic_f-22a",
+            "f21"
         ]
     },
 
@@ -9223,7 +9657,8 @@
             "f35b",
             "tf51usmcmodernwar_f-35b",
             "tf51usmcmodernwarclassic_f-35b",
-            "lightning_ii_uk"
+            "lightning_ii_uk",
+            "tapunified_j31"
         ]
     },
 
@@ -9706,6 +10141,24 @@
         ]
     },
 
+    "MAKS Fighter (MAKS-OS orbiter proxy)": {
+        "properties": {
+            "IssueDate": "~1988",
+            "RealMassKg": 27000,
+            "RealEngineThrustKn": 58.84,
+            "RealMaxSpeedKmh": 900,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 0,
+            "RealWingSpanM": 12.5,
+            "RealWingAreaM2": 81.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "maksfighter"
+        ]
+    },
+
     "Martin B-10B": {
         "properties": {
             "IssueDate": "1935-12",
@@ -10030,7 +10483,8 @@
         },
         "items": [
             "harrierusmc",
-            "av-8b"
+            "av-8b",
+            "av8b"
         ]
     },
 
@@ -10235,6 +10689,31 @@
         ]
     },
 
+    "McDonnell Douglas F-15 S/MTD (NF-15B 71-0290)": {
+        "properties": {
+            "IssueDate": "~1988",
+            "RealMassKg": 21319,
+            "RealEngineThrustKn": 209.07,
+            "RealDryThrustKn": 129.8,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2125,
+            "RealTurnRateDegPerSec": 20.32,
+            "RealClimbRateMs": 240.5,
+            "RealWingSpanM": 13.05,
+            "RealWingAreaM2": 56.48,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "f15smtd",
+            "f15smtd_grabacr",
+            "f15smtd_isaf",
+            "f15smtd_osean",
+            "f15smtd_razgriz",
+            "f15smtd_sorcerer"
+        ]
+    },
+
     "McDonnell Douglas F-15 STOL/MTD Service Period": {
         "properties": {
             "IssueDate": "~1989"
@@ -10285,6 +10764,10 @@
         },
         "items": [
             "f-15c",
+            "f15c",
+            "f15c_galm1",
+            "f15c_galm2",
+            "f15c_knight",
             "tf51original_f-15c",
             "tf51usafmodernwar_f-15c"
         ]
@@ -10496,6 +10979,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "f2h",
             "f2h-2"
         ]
     },
@@ -10516,6 +11000,27 @@
         },
         "items": [
             "f3h"
+        ]
+    },
+
+    "McDonnell F-4C Phantom II / Mitsubishi F-4EJ Kai Phantom II": {
+        "properties": {
+            "IssueDate": "~1963",
+            "RealMassKg": 23445,
+            "RealEngineThrustKn": 151.24,
+            "RealDryThrustKn": 96.97,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2196,
+            "RealTurnRateDegPerSec": 22.67,
+            "RealClimbRateMs": 232.66,
+            "RealWingSpanM": 11.7,
+            "RealWingAreaM2": 49.24,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "f4c",
+            "f4ej"
         ]
     },
 
@@ -11015,6 +11520,64 @@
         ]
     },
 
+    "Mikoyan 105.11 EPOS (Spiral subsonic analogue)": {
+        "properties": {
+            "IssueDate": "~1976",
+            "RealMassKg": 4220,
+            "RealEngineThrustKn": 19.61,
+            "RealMaxSpeedKmh": 550,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 11.2,
+            "RealWingSpanM": 6.7,
+            "RealWingAreaM2": 24,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mig105"
+        ]
+    },
+
+    "Mikoyan Izdeliye 1.44": {
+        "properties": {
+            "IssueDate": "~2000",
+            "RealMassKg": 28600,
+            "RealEngineThrustKn": 350,
+            "RealDryThrustKn": 219.67,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2400,
+            "RealTurnRateDegPerSec": 16.17,
+            "RealClimbRateMs": 300,
+            "RealWingSpanM": 16.4,
+            "RealWingAreaM2": 77.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mig144"
+        ]
+    },
+
+    "Mikoyan MiG-21-93": {
+        "properties": {
+            "IssueDate": "~1995",
+            "RealMassKg": 9200,
+            "RealEngineThrustKn": 69.62,
+            "RealDryThrustKn": 40.21,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2175,
+            "RealTurnRateDegPerSec": 37.09,
+            "RealClimbRateMs": 213.4,
+            "RealWingSpanM": 7.15,
+            "RealWingAreaM2": 23,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mig21elite"
+        ]
+    },
+
     "Mikoyan MiG-27": {
         "properties": {
             "IssueDate": "1975",
@@ -11101,6 +11664,25 @@
         },
         "items": [
             "mig-29_germany"
+        ]
+    },
+
+    "Mikoyan MiG-29 (izdeliye 9.13 export configuration)": {
+        "properties": {
+            "IssueDate": "~1991",
+            "RealMassKg": 15290,
+            "RealEngineThrustKn": 162.8,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2445,
+            "RealTurnRateDegPerSec": 23.35,
+            "RealClimbRateMs": 330,
+            "RealWingSpanM": 11.36,
+            "RealWingAreaM2": 38,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mig29korea"
         ]
     },
 
@@ -12205,6 +12787,23 @@
         ]
     },
 
+    "Mil Mi-24V": {
+        "properties": {
+            "IssueDate": "~1976",
+            "RealMassKg": 11000,
+            "RealEnginePowerPS": 4450,
+            "RealMaxSpeedKmh": 335,
+            "RealTurnRateDegPerSec": 15.33,
+            "RealClimbRateMs": 12.5,
+            "RealRotorDiameterM": 17.3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mi24v"
+        ]
+    },
+
     "Mil Mi-26 Halo": {
         "properties": {
             "IssueDate": "~1983",
@@ -12299,6 +12898,24 @@
         ]
     },
 
+    "Mitsubishi A6M2 Model 21 Reisen": {
+        "properties": {
+            "IssueDate": "1940",
+            "RealMassKg": 2410,
+            "RealEnginePowerPS": 940,
+            "RealMaxSpeedKmh": 533,
+            "RealTurnRateDegPerSec": 22.1,
+            "RealClimbRateMs": 13.42,
+            "RealWingSpanM": 12,
+            "RealWingAreaM2": 22.44,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "allahplane"
+        ]
+    },
+
     "Mitsubishi A6M2 Type 0 Model 21": {
         "properties": {
             "IssueDate": "1940-12",
@@ -12381,6 +12998,24 @@
         },
         "items": [
             "speciala6m5"
+        ]
+    },
+
+    "Mitsubishi A6M5 Model 52 Zero": {
+        "properties": {
+            "IssueDate": "~1943",
+            "RealMassKg": 2733,
+            "RealEnginePowerPS": 1130,
+            "RealMaxSpeedKmh": 565,
+            "RealTurnRateDegPerSec": 24.11,
+            "RealClimbRateMs": 14.25,
+            "RealWingSpanM": 11,
+            "RealWingAreaM2": 21.3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "a6m5"
         ]
     },
 
@@ -12488,7 +13123,8 @@
         },
         "items": [
             "f-2",
-            "f-2a"
+            "f-2a",
+            "f2a"
         ]
     },
 
@@ -13025,6 +13661,24 @@
         ]
     },
 
+    "NASA Space Shuttle orbiter": {
+        "properties": {
+            "IssueDate": "~1981",
+            "RealMassKg": 100000,
+            "RealEngineThrustKn": 53.38,
+            "RealMaxSpeedKmh": 364,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 0,
+            "RealWingSpanM": 23.79,
+            "RealWingAreaM2": 249.63,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "spaceshuttle"
+        ]
+    },
+
     "NHIndustries NH90 TTH (Bundeswehr)": {
         "properties": {
             "IssueDate": "~2006",
@@ -13099,7 +13753,28 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "nigga17"
+            "nigga17",
+            "nigga17fin",
+            "nigga17i",
+            "nigga17r"
+        ]
+    },
+
+    "North American / Mitsubishi F-86F-40 Sabre": {
+        "properties": {
+            "IssueDate": "~1956",
+            "RealMassKg": 6964,
+            "RealEngineThrustKn": 26.29,
+            "RealMaxSpeedKmh": 1091.14,
+            "RealTurnRateDegPerSec": 22.27,
+            "RealClimbRateMs": 41.15,
+            "RealWingSpanM": 11.91,
+            "RealWingAreaM2": 29.11,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "tapmk4_f-86japan"
         ]
     },
 
@@ -13326,6 +14001,25 @@
         "items": [
             "f-86d",
             "tf51usafcoldwarclassic_f-86d"
+        ]
+    },
+
+    "North American F-86F Sabre": {
+        "properties": {
+            "IssueDate": "~1952",
+            "RealMassKg": 6894,
+            "RealEngineThrustKn": 26.29,
+            "RealMaxSpeedKmh": 972,
+            "RealTurnRateDegPerSec": 23.45,
+            "RealClimbRateMs": 45.72,
+            "RealWingSpanM": 11.31,
+            "RealWingAreaM2": 29.12,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "f-86f2",
+            "f-86japan"
         ]
     },
 
@@ -14038,6 +14732,80 @@
         ]
     },
 
+    "Northrop–McDonnell Douglas YF-23A Gray Ghost": {
+        "properties": {
+            "IssueDate": "~1990",
+            "RealMassKg": 23280,
+            "RealEngineThrustKn": 311.38,
+            "RealMaxSpeedKmh": 1912,
+            "RealTurnRateDegPerSec": 19.97,
+            "RealClimbRateMs": 232.66,
+            "RealWingSpanM": 13.28,
+            "RealWingAreaM2": 88.26,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "f23"
+        ]
+    },
+
+    "NPO Molniya Buran (orbiter 1.01)": {
+        "properties": {
+            "IssueDate": "~1988",
+            "RealMassKg": 82000,
+            "RealEngineThrustKn": 172.6,
+            "RealMaxSpeedKmh": 312,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 0,
+            "RealWingSpanM": 23.92,
+            "RealWingAreaM2": 250,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "buran"
+        ]
+    },
+
+    "NPO Molniya MAKS-OS orbiter": {
+        "properties": {
+            "IssueDate": "~1988",
+            "RealMassKg": 27000,
+            "RealEngineThrustKn": 58.84,
+            "RealMaxSpeedKmh": 900,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 0,
+            "RealWingSpanM": 12.5,
+            "RealWingAreaM2": 81.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "maks"
+        ]
+    },
+
+    "NPO Molniya OK-GLI (BTS-002)": {
+        "properties": {
+            "IssueDate": "~1985",
+            "RealMassKg": 92000,
+            "RealEngineThrustKn": 394.23,
+            "RealDryThrustKn": 303.03,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 600,
+            "RealTurnRateDegPerSec": 11.09,
+            "RealClimbRateMs": 5.3,
+            "RealWingSpanM": 23.92,
+            "RealWingAreaM2": 250,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "burananalog"
+        ]
+    },
+
     "Panavia Tornado ECR (Luftwaffe)": {
         "properties": {
             "IssueDate": "~1990",
@@ -14605,6 +15373,26 @@
         ]
     },
 
+    "Republic P-47D Thunderbolt (Snafu livery)": {
+        "properties": {
+            "IssueDate": "~1943",
+            "RealMassKg": 6003,
+            "RealEnginePowerHp": 2335,
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Water Injection",
+            "RealMaxSpeedKmh": 700.06,
+            "RealTurnRateDegPerSec": 21.38,
+            "RealClimbRateMs": 14.58,
+            "RealWingSpanM": 12.403,
+            "RealWingAreaM2": 27.87,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "p47snafu"
+        ]
+    },
+
     "Republic P-47D Thunderbolt Service Period": {
         "properties": {
             "IssueDate": "1943",
@@ -15029,7 +15817,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "gfs_j31"
+            "gfs_j31",
+            "tapmk2_j31"
         ]
     },
 
@@ -15062,6 +15851,27 @@
         },
         "items": [
             "j-2"
+        ]
+    },
+
+    "Shenyang J-5 / Mikoyan-Gurevich MiG-17F": {
+        "properties": {
+            "IssueDate": "~1952",
+            "RealMassKg": 5340,
+            "RealEngineThrustKn": 33.15,
+            "RealDryThrustKn": 26.48,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 1130,
+            "RealTurnRateDegPerSec": 27.54,
+            "RealClimbRateMs": 65,
+            "RealWingSpanM": 9.63,
+            "RealWingAreaM2": 22.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "mig17china",
+            "mig17vietnam"
         ]
     },
 
@@ -15135,6 +15945,24 @@
         },
         "items": [
             "j-8b"
+        ]
+    },
+
+    "Shenyang J-11A": {
+        "properties": {
+            "IssueDate": "~1998",
+            "RealMassKg": 23250,
+            "RealEngineThrustKn": 245.17,
+            "RealMaxSpeedKmh": 2430,
+            "RealTurnRateDegPerSec": 18.04,
+            "RealClimbRateMs": 300,
+            "RealWingSpanM": 14.7,
+            "RealWingAreaM2": 62,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "j11"
         ]
     },
 
@@ -15292,6 +16120,24 @@
         },
         "items": [
             "riesenflugzeuge"
+        ]
+    },
+
+    "Sierra Nevada Dream Chaser (crewed design)": {
+        "properties": {
+            "IssueDate": "~2017",
+            "RealMassKg": 11300,
+            "RealEngineThrustKn": 0.503,
+            "RealMaxSpeedKmh": 307.38,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 0,
+            "RealWingSpanM": 7,
+            "RealWingAreaM2": 29.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dreamchaser"
         ]
     },
 
@@ -16263,6 +17109,40 @@
         ]
     },
 
+    "Sikorsky UH-60L Black Hawk (ESSS fit)": {
+        "properties": {
+            "IssueDate": "~1989",
+            "RealMassKg": 7907,
+            "RealEnginePowerHp": 3880,
+            "RealMaxSpeedKmh": 294.5,
+            "RealTurnRateDegPerSec": 16.21,
+            "RealClimbRateMs": 13.97,
+            "RealRotorDiameterM": 16.358,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "uh60esss"
+        ]
+    },
+
+    "Sikorsky UH-60L Black Hawk (pack Mk 19 fit)": {
+        "properties": {
+            "IssueDate": "~1989",
+            "RealMassKg": 7907,
+            "RealEnginePowerHp": 3880,
+            "RealMaxSpeedKmh": 294.5,
+            "RealTurnRateDegPerSec": 16.21,
+            "RealClimbRateMs": 13.97,
+            "RealRotorDiameterM": 16.358,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "uh60mk19"
+        ]
+    },
+
     "Sikorsky UH-60Q (UH-60L flight-profile surrogate)": {
         "properties": {
             "IssueDate": "1998",
@@ -16502,6 +17382,24 @@
         ]
     },
 
+    "SOCATA TBM 700 A": {
+        "properties": {
+            "IssueDate": "1990",
+            "RealMassKg": 2984,
+            "RealEnginePowerHp": 700,
+            "RealMaxSpeedKmh": 555.6,
+            "RealTurnRateDegPerSec": 20.92,
+            "RealClimbRateMs": 12.09,
+            "RealWingSpanM": 12.675,
+            "RealWingAreaM2": 18,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "tbm700"
+        ]
+    },
+
     "Sopwith Camel F.1": {
         "properties": {
             "IssueDate": "1917-06",
@@ -16692,6 +17590,26 @@
         },
         "items": [
             "su-15t"
+        ]
+    },
+
+    "Sukhoi Su-15TM": {
+        "properties": {
+            "IssueDate": "~1971",
+            "RealMassKg": 17200,
+            "RealEngineThrustKn": 129.45,
+            "RealDryThrustKn": 80.41,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 2230,
+            "RealTurnRateDegPerSec": 28.12,
+            "RealClimbRateMs": 228,
+            "RealWingSpanM": 9.43,
+            "RealWingAreaM2": 36.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "su15"
         ]
     },
 
@@ -17715,7 +18633,8 @@
         "items": [
             "tf51russia_tu22m3",
             "tu22m",
-            "tu22m3"
+            "tu22m3",
+            "tu22mraiding"
         ]
     },
 
@@ -19410,7 +20329,8 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "staaken"
+            "staaken",
+            "staakenraiding"
         ]
     }
 }
