@@ -9732,6 +9732,17 @@
         ]
     },
 
+    "Bo-hiya fire-arrow launcher (hiya-zutsu)": {
+        "properties": {
+            "RoundsPerMin": 3,
+            "ReloadTime": 400,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "bo_hiya"
+        ]
+    },
+
     "Bofors 40mm L/60": {
         "properties": {
             "IssueDate": "1934",
@@ -12007,6 +12018,7 @@
             "dragunov",
             "guerrillarifle",
             "legacydragunov164",
+            "mgc.svd",
             "mpack.dragunov",
             "mpp.dragunov",
             "redemption_dragunov",
@@ -12943,6 +12955,18 @@
         ]
     },
 
+    "Flintlock infantry musket, .69 calibre": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 3,
+            "ReloadTime": 400,
+            "Dispersion": 0.38
+        },
+        "items": [
+            "musket"
+        ]
+    },
+
     "FM MAC 1924/29": {
         "properties": {
             "IssueDate": "~1929",
@@ -13108,6 +13132,18 @@
             "mpack.fal",
             "mpp.fal",
             "taplan2018_fnfalmdwp"
+        ]
+    },
+
+    "FN Five-seveN": {
+        "properties": {
+            "MuzzleVelocity": 650,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "mgc.fiveseven"
         ]
     },
 
@@ -14002,6 +14038,7 @@
         "items": [
             "galil",
             "galileo",
+            "mgc.galil",
             "minez_galil",
             "mmplus_mpp.galil",
             "mpack.galil",
@@ -14466,6 +14503,7 @@
             "Dispersion": 0.06
         },
         "items": [
+            "geaw_kmt_hanyang_88",
             "hanyang88"
         ]
     },
@@ -14598,6 +14636,18 @@
         "items": [
             "mpack.hk416c",
             "mpp.stanag30.hk416c"
+        ]
+    },
+
+    "Heckler und Koch HK41": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.069
+        },
+        "items": [
+            "mgc.hk41"
         ]
     },
 
@@ -15369,6 +15419,7 @@
         "items": [
             "csgo_ump45",
             "hkump",
+            "mgc.ump",
             "ransya_ump45",
             "tapmk5_ump45",
             "ump45"
@@ -16419,6 +16470,7 @@
             "Dispersion": 0.4
         },
         "items": [
+            "mgc.uzi",
             "redemption_uzi",
             "uzinerfed"
         ]
@@ -16666,6 +16718,7 @@
         },
         "items": [
             "kar98",
+            "mgc.k98",
             "worldwar3_kar98"
         ]
     },
@@ -18885,6 +18938,7 @@
             "Dispersion": 0.3
         },
         "items": [
+            "mgc.grenadelauncher",
             "mpack.m79"
         ]
     },
@@ -19540,6 +19594,18 @@
             "testermultis_makarov",
             "testerssoviet_makarovpm",
             "worldwar3_makarov"
+        ]
+    },
+
+    "Makarov PB (6P9)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "mgc.makarovpb"
         ]
     },
 
@@ -20935,6 +21001,18 @@
         ]
     },
 
+    "MKE Bora-12": {
+        "properties": {
+            "MuzzleVelocity": 860,
+            "RoundsPerMin": 35,
+            "ReloadTime": 60,
+            "Dispersion": 0.0083
+        },
+        "items": [
+            "mgc.bora"
+        ]
+    },
+
     "MKE JNG-90": {
         "properties": {
             "IssueDate": "2009",
@@ -21020,6 +21098,18 @@
         },
         "items": [
             "mlrs6"
+        ]
+    },
+
+    "Molot Bekas-M": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 60,
+            "ReloadTime": 150,
+            "Dispersion": 0.95
+        },
+        "items": [
+            "mgc.bekas"
         ]
     },
 
@@ -22674,6 +22764,18 @@
         "properties": {},
         "items": [
             "northern_flag"
+        ]
+    },
+
+    "Owen Gun Mk I": {
+        "properties": {
+            "MuzzleVelocity": 366,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "owen_gun"
         ]
     },
 
@@ -25036,6 +25138,7 @@
         },
         "items": [
             "kvsurvivalz_rpk74",
+            "mgc.rpk",
             "minez_rpk74",
             "minez_rpk74m",
             "mpack.rpk74",
@@ -25129,6 +25232,18 @@
         },
         "items": [
             "mgc.ar556"
+        ]
+    },
+
+    "Ruger AR-556 MPR (.450 Bushmaster)": {
+        "properties": {
+            "MuzzleVelocity": 670,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.033
+        },
+        "items": [
+            "mgc.ar556mpr"
         ]
     },
 
@@ -25993,6 +26108,7 @@
             "44_sks",
             "efchlegacy_sks",
             "kvsurvivalz_sks",
+            "mgc.sks",
             "mgc.sksnew",
             "minez_sks",
             "ransya_sks",
@@ -26225,6 +26341,18 @@
             "stalmine_spas",
             "taphip_spas",
             "worldwar3_spas12"
+        ]
+    },
+
+    "Spencer Repeating Carbine": {
+        "properties": {
+            "MuzzleVelocity": 366,
+            "RoundsPerMin": 45,
+            "ReloadTime": 200,
+            "Dispersion": 0.048
+        },
+        "items": [
+            "spencer_carabine"
         ]
     },
 
@@ -27872,7 +28000,8 @@
             "Dispersion": 0.05
         },
         "items": [
-            "type24"
+            "type24",
+            "type24_rifle"
         ]
     },
 
@@ -28210,6 +28339,18 @@
         },
         "items": [
             "voltv3"
+        ]
+    },
+
+    "VSS Vintorez": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.016
+        },
+        "items": [
+            "mgc.vss"
         ]
     },
 

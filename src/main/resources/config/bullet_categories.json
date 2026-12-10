@@ -66,7 +66,8 @@
             "taphip_ak74ammo",
             "divisioncraft_ak74ammo",
             "testermultis_ak74ammo",
-            "mgc.ak74ammo"
+            "mgc.ak74ammo",
+            "mgc.rpkammo"
         ]
     },
 
@@ -294,6 +295,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "mgc.fivesevenammo",
             "p90ammo",
             "tapmk5_p90ammo",
             "worldwar3_p90ammo"
@@ -549,7 +551,9 @@
             "FlakParticles": 0
         },
         "items": [
-            "karabinerammo"
+            "karabinerammo",
+            "mgc.k98ammo",
+            "type_24_ammo"
         ]
     },
 
@@ -685,7 +689,8 @@
             "metro_rpkammo",
             "ransya_sksammo",
             "testermultis_ak47ammo",
-            "mgc.akmammo"
+            "mgc.akmammo",
+            "mgc.sksammo"
         ]
     },
 
@@ -785,7 +790,9 @@
             "stalmine_minigunammo",
             "testermultis_g3ammo",
             "testermultis_m60ammo",
-            "falloutpack_minigunammo"
+            "falloutpack_minigunammo",
+            "mgc.boraammo",
+            "mgc.hk41ammo"
         ]
     },
 
@@ -840,7 +847,9 @@
             "divisioncraft_sv98ammo",
             "cod2boltactions_mosinammo",
             "greatwar_mosinammo",
-            "mosinnagantammo"
+            "mosinnagantammo",
+            "mgc.pkpammo",
+            "mgc.svdammo"
         ]
     },
 
@@ -943,7 +952,8 @@
             "taphip_skorpionammo",
             "worldwar3_skorpionammo",
             "testermultis_skorpionammo",
-            "tf51basic_ppkammo"
+            "tf51basic_ppkammo",
+            "mgc.skorpionammo"
         ]
     },
 
@@ -1046,7 +1056,8 @@
             "redemption_leeenfieldammo",
             "redemption_lewisgunammo",
             "monolith_sevencal",
-            "greatwar_leeenfieldammo"
+            "greatwar_leeenfieldammo",
+            "303_mk_vii_enfield_10_mag"
         ]
     },
 
@@ -1156,7 +1167,8 @@
         "items": [
             "kar88ammo",
             "g1488ammo",
-            "g1488ammot"
+            "g1488ammot",
+            "hanyang_ammo"
         ]
     },
 
@@ -1467,7 +1479,9 @@
             "redemption_makarovammo",
             "worldwar3_bizonammo",
             "worldwar3_makarovammo",
-            "divisioncraft_bizonammo"
+            "divisioncraft_bizonammo",
+            "mgc.makarovammo",
+            "mgc.pp19ammo"
         ]
     },
 
@@ -1560,7 +1574,8 @@
             "greatwar_berettaammo",
             "rainfire_mp34ammo",
             "mgc.mp5ammo",
-            "mp52ammo"
+            "mp52ammo",
+            "9x19mm_32_mag"
         ]
     },
 
@@ -1685,7 +1700,9 @@
             "asvalammo",
             "9x39mm_20roundammo",
             "divisioncraft_asvalammo",
-            "metro_asvalammo"
+            "metro_asvalammo",
+            "mgc.asvalammo",
+            "mgc.vssammo"
         ]
     },
 
@@ -1897,7 +1914,8 @@
             "ransya_m1911ammo",
             "greatwar_m1911ammo",
             "colt1911ammo",
-            "mafiathompsonammo"
+            "mafiathompsonammo",
+            "mgc.uziammo"
         ]
     },
 
@@ -2042,7 +2060,8 @@
             "gfs_12mm",
             "50calaagunammo",
             "worldwar3_barrettammo",
-            "cowpack_50calammo"
+            "cowpack_50calammo",
+            "mgc.m82ammo"
         ]
     },
 
@@ -2183,6 +2202,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "spencer_ammo",
             "spencerammo"
         ]
     },
@@ -2287,7 +2307,8 @@
             "bucknball",
             "earlyball",
             "cornball",
-            "musketballjap"
+            "musketballjap",
+            "gunpowder"
         ]
     },
 
@@ -2324,7 +2345,9 @@
             "12gauge_shotshell_buckshot_",
             "taphip_12gaugeshell",
             "taphip_trenchgunammo",
-            "falloutpack_12gaugeshell"
+            "falloutpack_12gaugeshell",
+            "mgc.12gauge",
+            "mgc.s12ammo"
         ]
     },
 
@@ -4244,7 +4267,8 @@
         "items": [
             "37mmtype94",
             "37mmshell",
-            "tapmk5_37mmshell"
+            "tapmk5_37mmshell",
+            "ija_37mmshell"
         ]
     },
 
@@ -5246,6 +5270,19 @@
         },
         "items": [
             "planeammo_mk.4_mightymouse_rocket_heat_"
+        ]
+    },
+
+    "70mm Type 92 Battalion Gun HE Shell": {
+        "properties": {
+            "Mass": 3800,
+            "MuzzleVelocity": 198,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 590,
+            "AddToAmmoGroup": "70mm Type 92 Battalion Gun"
+        },
+        "items": [
+            "ija_70mmshell"
         ]
     },
 
@@ -6741,7 +6778,8 @@
             "redemption_rpgammo",
             "worldwar3_rpgammo",
             "ransya_rpgammo",
-            "stalmine_rpgammo"
+            "stalmine_rpgammo",
+            "mgc.rpg7ammo"
         ]
     },
 
@@ -12866,6 +12904,17 @@
         ]
     },
 
+    ".450 Bushmaster 250 gr FTX": {
+        "properties": {
+            "Mass": 16.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mgc.ar556mprammo"
+        ]
+    },
+
     ".577 Pritchett/Enfield expanding ball": {
         "properties": {
             "Mass": 34.3,
@@ -13802,6 +13851,15 @@
         },
         "items": [
             "perfidiousalbion"
+        ]
+    },
+
+    "Bo-hiya incendiary fire arrow": {
+        "properties": {
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "firearrow"
         ]
     },
 
@@ -16220,7 +16278,9 @@
             "musicdisc",
             "shiphornenergy",
             "gazexctincteur",
-            "plumepack"
+            "plumepack",
+            "banzaicharge",
+            "meiji_banzaicharge"
         ]
     },
 
@@ -17353,6 +17413,18 @@
         },
         "items": [
             "5.56mm_ammo"
+        ]
+    },
+
+    "Shitotsubakurai lunge mine warhead": {
+        "properties": {
+            "Mass": 5000,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 3.0,
+            "PenetrationAt100m": 150
+        },
+        "items": [
+            "3kg_of_crude_tnt_filling"
         ]
     },
 

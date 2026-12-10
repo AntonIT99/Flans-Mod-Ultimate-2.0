@@ -146,6 +146,20 @@
         ]
     },
 
+    "Swedish/Danish 3-pounder regimental field cannon, c. 1700": {
+        "properties": {
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 0.3,
+            "RealMassKg": 400.0,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "caroleancannon",
+            "danishcannon"
+        ]
+    },
+
     "Type 96 25mm Triple Mount": {
         "properties": {
             "IssueDate": "1941",
