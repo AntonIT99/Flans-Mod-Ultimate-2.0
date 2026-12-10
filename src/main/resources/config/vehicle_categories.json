@@ -1770,6 +1770,66 @@
         ]
     },
 
+    "A22 Churchill III AVRE (Petard)": {
+        "properties": {
+            "IssueDate": "~1944",
+            "RealMassKg": 39000,
+            "RealEnginePowerHp": 350,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 24.9,
+            "RealMaxReverseSpeedKmh": 3,
+            "RealTurnRateDegPerSec": 8.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "89",
+            "ArmorSideMm": "76",
+            "ArmorRearMm": "51",
+            "ArmorTopMm": "19.05",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "89",
+            "TurretArmorSideMm": "89",
+            "TurretArmorRearMm": "76",
+            "TurretArmorTopMm": "19.05",
+            "PartArmorMm": [
+                "leftTrack 30",
+                "rightTrack 30"
+            ]
+        },
+        "items": [
+            "churchillavre"
+        ]
+    },
+
+    "A22 Churchill Mk III": {
+        "properties": {
+            "IssueDate": "1942",
+            "RealMassKg": 39000,
+            "RealEnginePowerHp": 350,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 24.9,
+            "RealMaxReverseSpeedKmh": 3,
+            "RealTurnRateDegPerSec": 8.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "89",
+            "ArmorSideMm": "76",
+            "ArmorRearMm": "51",
+            "ArmorTopMm": "19",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "89",
+            "TurretArmorSideMm": "76",
+            "TurretArmorRearMm": "76",
+            "TurretArmorTopMm": "19",
+            "PartArmorMm": [
+                "leftTrack 30",
+                "rightTrack 30"
+            ]
+        },
+        "items": [
+            "churchillmkiii"
+        ]
+    },
+
     "A22D Churchill 3 inch Gun Carrier": {
         "properties": {
             "IssueDate": "~1942",
@@ -1841,6 +1901,36 @@
         "items": [
             "a39",
             "tankdestroyer_a39tortoise"
+        ]
+    },
+
+    "A41 Centurion Mk 3": {
+        "properties": {
+            "IssueDate": "1948",
+            "RealMassKg": 50800,
+            "RealEnginePowerHp": 650,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 35,
+            "RealMaxReverseSpeedKmh": 12,
+            "RealTurnRateDegPerSec": 12.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "76.2 57",
+            "ArmorSideMm": "50.8 12",
+            "ArmorRearMm": "38",
+            "ArmorTopMm": "29",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "152",
+            "TurretArmorSideMm": "89",
+            "TurretArmorRearMm": "89",
+            "TurretArmorTopMm": "29",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "centurionmk3"
         ]
     },
 
@@ -1928,6 +2018,23 @@
         },
         "items": [
             "kuznetsov"
+        ]
+    },
+
+    "AGS-30 on tripod": {
+        "properties": {
+            "IssueDate": "~1990",
+            "RealMassKg": 16.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "ags30tripod"
         ]
     },
 
@@ -2315,6 +2422,32 @@
         ]
     },
 
+    "AMX 50/120 Surbaissé (Char 50t B)": {
+        "properties": {
+            "IssueDate": "~1958",
+            "RealMassKg": 57800,
+            "RealEnginePowerPS": 850,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 51,
+            "RealMaxReverseSpeedKmh": 6,
+            "RealTurnRateDegPerSec": 14,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "60",
+            "ArmorSideMm": "30",
+            "ArmorRearMm": "30",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "90",
+            "TurretArmorSideMm": "60",
+            "TurretArmorRearMm": "40",
+            "TurretArmorTopMm": "20"
+        },
+        "items": [
+            "amx50bt_"
+        ]
+    },
+
     "AMX M4": {
         "properties": {
             "IssueDate": "~1949",
@@ -2437,6 +2570,32 @@
         },
         "items": [
             "amx30dca"
+        ]
+    },
+
+    "AMX-30B": {
+        "properties": {
+            "IssueDate": "1966",
+            "RealMassKg": 36000,
+            "RealEnginePowerPS": 680,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 65,
+            "RealMaxReverseSpeedKmh": 60,
+            "RealTurnRateDegPerSec": 20.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "79",
+            "ArmorSideMm": "35",
+            "ArmorRearMm": "30 10",
+            "ArmorTopMm": "15",
+            "ArmorBottomMm": "25 20",
+            "TurretArmorFrontMm": "80",
+            "TurretArmorSideMm": "41.5",
+            "TurretArmorRearMm": "30",
+            "TurretArmorTopMm": "20"
+        },
+        "items": [
+            "amx30t_"
         ]
     },
 
@@ -2591,6 +2750,21 @@
         },
         "items": [
             "arasantismatrinidad"
+        ]
+    },
+
+    "Ariella Striker (Fictional)": {
+        "properties": {
+            "RealMassKg": 1490,
+            "RealEnginePowerHp": 305,
+            "RealMaxSpeedKmh": 249,
+            "RealTurnRateDegPerSec": 711.5,
+            "DriveType": "CAR",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwariellastriker"
         ]
     },
 
@@ -4227,6 +4401,23 @@
         ]
     },
 
+    "Browning M2HB on M3 tripod": {
+        "properties": {
+            "IssueDate": "1933",
+            "RealMassKg": 58.06,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "m2hbtripod"
+        ]
+    },
+
     "BT-7 mod. 1937": {
         "properties": {
             "IssueDate": "~1937",
@@ -5302,6 +5493,27 @@
         ]
     },
 
+    "Challenger 3": {
+        "properties": {
+            "IssueDate": "~2026",
+            "RealMassKg": 66000,
+            "RealEnginePowerHp": 1200,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 60,
+            "RealMaxReverseSpeedKmh": 38,
+            "RealTurnRateDegPerSec": 15.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "chally3"
+        ]
+    },
+
     "Changchun Anshan-class (1955)": {
         "properties": {
             "IssueDate": "1955-06",
@@ -6289,6 +6501,54 @@
         },
         "items": [
             "pegasus"
+        ]
+    },
+
+    "Chrysalis Motors Highwayman": {
+        "properties": {
+            "IssueDate": "Pre-War design, available in Fallout 2",
+            "RealMassKg": 1950,
+            "RealEnginePowerHp": 800,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 160,
+            "RealMaxReverseSpeedKmh": 32,
+            "RealTurnRateDegPerSec": 518.61,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "carhaiv",
+            "carhaivup"
+        ]
+    },
+
+    "Chryslus Corvega Atomic V-8": {
+        "properties": {
+            "IssueDate": "Pre-War model",
+            "RealMassKg": 1969,
+            "RealEnginePowerHp": 195,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 80.47,
+            "RealMaxReverseSpeedKmh": 16.09,
+            "RealTurnRateDegPerSec": 260.83,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "corvegabiruzov",
+            "corvegabiruzovgun",
+            "corvegaellow",
+            "corvegaellowgun"
         ]
     },
 
@@ -7912,6 +8172,52 @@
         },
         "items": [
             "e75"
+        ]
+    },
+
+    "Fallout cargo truck": {
+        "properties": {
+            "IssueDate": "Pre-War truck class, exact mark unconfirmed",
+            "RealMassKg": 5087,
+            "RealEnginePowerHp": 335,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 64.37,
+            "RealMaxReverseSpeedKmh": 12.87,
+            "RealTurnRateDegPerSec": 184.97,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "truck",
+            "truckgun"
+        ]
+    },
+
+    "Fallout police cruiser (Atomic V-8 police-car basis)": {
+        "properties": {
+            "IssueDate": "Pre-War vehicle class, exact model unconfirmed",
+            "RealMassKg": 1877,
+            "RealEnginePowerHp": 250,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 80.47,
+            "RealMaxReverseSpeedKmh": 16.09,
+            "RealTurnRateDegPerSec": 264.37,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "carpolice",
+            "carpolicegun"
         ]
     },
 
@@ -10281,6 +10587,33 @@
         ]
     },
 
+    "FV102 Striker": {
+        "properties": {
+            "IssueDate": "~1975",
+            "RealMassKg": 8200,
+            "RealEnginePowerHp": 190,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 80,
+            "RealMaxReverseSpeedKmh": 80,
+            "RealTurnRateDegPerSec": 34.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "25 69",
+            "ArmorSideMm": "12.7",
+            "ArmorRearMm": "12.7",
+            "ArmorTopMm": "12.7",
+            "ArmorBottomMm": "12.7",
+            "PartArmorMm": [
+                "leftTrack 15",
+                "rightTrack 15"
+            ]
+        },
+        "items": [
+            "strikergreen",
+            "tcstriker"
+        ]
+    },
+
     "FV107 Scimitar": {
         "properties": {
             "IssueDate": "1974",
@@ -10312,6 +10645,36 @@
             "britishmilitary_fv107",
             "fv107",
             "fv107tan"
+        ]
+    },
+
+    "FV214 Conqueror": {
+        "properties": {
+            "IssueDate": "1955",
+            "RealMassKg": 66000,
+            "RealEnginePowerHp": 810,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 34,
+            "RealMaxReverseSpeedKmh": 12,
+            "RealTurnRateDegPerSec": 11.3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "130 59",
+            "ArmorSideMm": "51",
+            "ArmorRearMm": "38",
+            "ArmorTopMm": "51",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "152",
+            "TurretArmorSideMm": "89",
+            "TurretArmorRearMm": "50",
+            "TurretArmorTopMm": "51",
+            "PartArmorMm": [
+                "leftTrack 30",
+                "rightTrack 30"
+            ]
+        },
+        "items": [
+            "conqueror"
         ]
     },
 
@@ -10354,6 +10717,67 @@
         },
         "items": [
             "centavre"
+        ]
+    },
+
+    "FV4017 Centurion Mk 13": {
+        "properties": {
+            "IssueDate": "~1960",
+            "RealMassKg": 51400,
+            "RealEnginePowerHp": 650,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 33.8,
+            "RealMaxReverseSpeedKmh": 12,
+            "RealTurnRateDegPerSec": 11.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "120.2 57",
+            "ArmorSideMm": "50.8 12",
+            "ArmorRearMm": "32 7",
+            "ArmorTopMm": "29",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "152",
+            "TurretArmorSideMm": "89",
+            "TurretArmorRearMm": "89",
+            "TurretArmorTopMm": "29",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "centurion13"
+        ]
+    },
+
+    "FV4030/4 Challenger 1": {
+        "properties": {
+            "IssueDate": "1983",
+            "RealMassKg": 62000,
+            "RealEnginePowerHp": 1200,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 56,
+            "RealMaxReverseSpeedKmh": 36,
+            "RealTurnRateDegPerSec": 16.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "80",
+            "ArmorSideMm": "38",
+            "ArmorRearMm": "25",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "25",
+            "TurretArmorFrontMm": "110",
+            "TurretArmorSideMm": "80",
+            "TurretArmorRearMm": "44",
+            "TurretArmorTopMm": "20",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "chally1green",
+            "tcchally1"
         ]
     },
 
@@ -10418,6 +10842,32 @@
             "challyg",
             "taphip_challyii",
             "britishmilitary_teapot"
+        ]
+    },
+
+    "FV4201 Chieftain Mk 3": {
+        "properties": {
+            "IssueDate": "~1969",
+            "RealMassKg": 54100,
+            "RealEnginePowerHp": 650,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 41,
+            "RealMaxReverseSpeedKmh": 9,
+            "RealTurnRateDegPerSec": 11.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "86 71",
+            "ArmorSideMm": "38",
+            "ArmorRearMm": "25",
+            "ArmorTopMm": "28",
+            "ArmorBottomMm": "15 6",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "chieftainmk3"
         ]
     },
 
@@ -10518,6 +10968,24 @@
         "items": [
             "dayz_vehicle_gaz24volga_1a",
             "dayz_vehicle_gaz24volga_2a"
+        ]
+    },
+
+    "GAZ-66 4×4 cargo truck": {
+        "properties": {
+            "IssueDate": "1964",
+            "RealMassKg": 5770,
+            "RealEnginePowerPS": 115,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 90,
+            "RealMaxReverseSpeedKmh": 11.58,
+            "RealTurnRateDegPerSec": 175.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "gaz66",
+            "testermultis_gaz66"
         ]
     },
 
@@ -13256,6 +13724,32 @@
         ]
     },
 
+    "IS-1 (IS-85)": {
+        "properties": {
+            "IssueDate": "1943",
+            "RealMassKg": 44160,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 37,
+            "RealMaxReverseSpeedKmh": 17,
+            "RealTurnRateDegPerSec": 12.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "120 35",
+            "ArmorSideMm": "90 11",
+            "ArmorRearMm": "60 48",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "100",
+            "TurretArmorRearMm": "100",
+            "TurretArmorTopMm": "30"
+        },
+        "items": [
+            "is1"
+        ]
+    },
+
     "IS-2 mod. 1944": {
         "properties": {
             "IssueDate": "1944",
@@ -13315,6 +13809,84 @@
         ]
     },
 
+    "IS-2 Model 1943 (stepped bow)": {
+        "properties": {
+            "IssueDate": "~1943",
+            "RealMassKg": 46000,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 37,
+            "RealMaxReverseSpeedKmh": 14,
+            "RealTurnRateDegPerSec": 11.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "120 35",
+            "ArmorSideMm": "90 11",
+            "ArmorRearMm": "60 48",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "100",
+            "TurretArmorRearMm": "100",
+            "TurretArmorTopMm": "30"
+        },
+        "items": [
+            "is21943"
+        ]
+    },
+
+    "IS-2 Model 1944 (straight bow)": {
+        "properties": {
+            "IssueDate": "1944",
+            "RealMassKg": 46000,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 37,
+            "RealMaxReverseSpeedKmh": 14,
+            "RealTurnRateDegPerSec": 11.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "90",
+            "ArmorSideMm": "90 12",
+            "ArmorRearMm": "60",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "100",
+            "TurretArmorRearMm": "100",
+            "TurretArmorTopMm": "30"
+        },
+        "items": [
+            "is2t_"
+        ]
+    },
+
+    "IS-2M (postwar modernization)": {
+        "properties": {
+            "IssueDate": "~1950",
+            "RealMassKg": 48500,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 40,
+            "RealMaxReverseSpeedKmh": 16.6,
+            "RealTurnRateDegPerSec": 10.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "100",
+            "ArmorSideMm": "90 12",
+            "ArmorRearMm": "60",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "100",
+            "TurretArmorRearMm": "100",
+            "TurretArmorTopMm": "30"
+        },
+        "items": [
+            "is2m"
+        ]
+    },
+
     "IS-3": {
         "properties": {
             "IssueDate": "1945-03",
@@ -13341,6 +13913,32 @@
         },
         "items": [
             "is3"
+        ]
+    },
+
+    "IS-3M (Object 703M)": {
+        "properties": {
+            "IssueDate": "~1950",
+            "RealMassKg": 49000,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 40,
+            "RealMaxReverseSpeedKmh": 15,
+            "RealTurnRateDegPerSec": 10.8,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "110",
+            "ArmorSideMm": "90",
+            "ArmorRearMm": "60",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "250",
+            "TurretArmorSideMm": "172",
+            "TurretArmorRearMm": "70",
+            "TurretArmorTopMm": "20"
+        },
+        "items": [
+            "is3m"
         ]
     },
 
@@ -14310,6 +14908,27 @@
         ]
     },
 
+    "Karo'etba-pattern Ghost (Type-32)": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 559.1,
+            "RealEnginePowerHp": 120,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 132,
+            "RealMaxReverseSpeedKmh": 26.4,
+            "RealTurnRateDegPerSec": 875.35,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "ghosty"
+        ]
+    },
+
     "Karrar (T-90-derived public-data estimate)": {
         "properties": {
             "IssueDate": "~2020",
@@ -14339,6 +14958,89 @@
         },
         "items": [
             "karrar"
+        ]
+    },
+
+    "Kattusha MAW (Fictional)": {
+        "properties": {
+            "RealMassKg": 3950,
+            "RealEnginePowerHp": 150,
+            "RealMaxSpeedKmh": 88,
+            "RealTurnRateDegPerSec": 212.2,
+            "DriveType": "CAR",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwkattusha"
+        ]
+    },
+
+    "Kattusha MSAT missile carrier (Fictional)": {
+        "properties": {
+            "RealMassKg": 5600,
+            "RealEnginePowerHp": 170,
+            "RealMaxSpeedKmh": 76,
+            "RealTurnRateDegPerSec": 190.0,
+            "DriveType": "CAR",
+            "ArmorFrontMm": "13",
+            "ArmorFrontSlopeDeg": "20",
+            "ArmorSideMm": "8",
+            "ArmorRearMm": "6",
+            "ArmorTopMm": "6",
+            "ArmorBottomMm": "5",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwkattushamsat"
+        ]
+    },
+
+    "Kattusha MWX-G gun truck (Fictional)": {
+        "properties": {
+            "RealMassKg": 5200,
+            "RealEnginePowerHp": 170,
+            "RealMaxSpeedKmh": 82,
+            "RealTurnRateDegPerSec": 195.0,
+            "DriveType": "CAR",
+            "ArmorFrontMm": "13",
+            "ArmorFrontSlopeDeg": "20",
+            "ArmorSideMm": "8",
+            "ArmorRearMm": "6",
+            "ArmorTopMm": "6",
+            "ArmorBottomMm": "5",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwkattushamg"
+        ]
+    },
+
+    "Kemu-pattern Wraith (modern Type-58 basis)": {
+        "properties": {
+            "IssueDate": "Post–Covenant War",
+            "RealMassKg": 42300,
+            "RealEnginePowerHp": 970,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 82,
+            "RealMaxReverseSpeedKmh": 48.8,
+            "RealTurnRateDegPerSec": 18.13,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "610",
+            "ArmorSideMm": "549",
+            "ArmorRearMm": "549",
+            "ArmorTopMm": "549",
+            "ArmorBottomMm": "549",
+            "PartArmorMm": [
+                "leftTrack 22",
+                "rightTrack 22"
+            ]
+        },
+        "items": [
+            "wraithnew"
         ]
     },
 
@@ -15873,6 +16575,7 @@
         },
         "items": [
             "l1a1",
+            "leopard1t_",
             "mbt_leopard1a1"
         ]
     },
@@ -15952,6 +16655,23 @@
             "tappu42_l2a4",
             "cowpack_leo2a4",
             "leopard2a4t_"
+        ]
+    },
+
+    "Leopard 2A4 (Turkish service)": {
+        "properties": {
+            "IssueDate": "~2005",
+            "RealMassKg": 55150,
+            "RealEnginePowerPS": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 68,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 24.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "leopard2a4turkt_"
         ]
     },
 
@@ -16067,6 +16787,23 @@
             "l2a6",
             "lastwinter_leopard2a6",
             "leopard2a6t_"
+        ]
+    },
+
+    "Leopard 2A7": {
+        "properties": {
+            "IssueDate": "~2014",
+            "RealMassKg": 63500,
+            "RealEnginePowerPS": 1500,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 68,
+            "RealMaxReverseSpeedKmh": 29,
+            "RealTurnRateDegPerSec": 21.5,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "leopard2a7t_"
         ]
     },
 
@@ -16742,6 +17479,34 @@
         ]
     },
 
+    "Lupine K-II Timberwolf (Fictional)": {
+        "properties": {
+            "RealMassKg": 48000,
+            "RealEnginePowerHp": 750,
+            "RealMaxSpeedKmh": 51,
+            "RealTurnRateDegPerSec": 28,
+            "DriveType": "TANK",
+            "ArmorFrontMm": "150",
+            "ArmorFrontSlopeDeg": "60",
+            "ArmorSideMm": "74",
+            "ArmorSideSlopeDeg": "10",
+            "ArmorRearMm": "40",
+            "ArmorRearSlopeDeg": "0",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "ArmorTurretFrontMm": "200",
+            "ArmorTurretFrontSlopeDeg": "30",
+            "ArmorTurretSideMm": "80",
+            "ArmorTurretRearMm": "50",
+            "ArmorTurretTopMm": "40",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwk2timberwolf"
+        ]
+    },
+
     "LVT(A)-1": {
         "properties": {
             "IssueDate": "1944",
@@ -17292,6 +18057,32 @@
         ]
     },
 
+    "M4A2 (76) W Sherman, Soviet Lend-Lease": {
+        "properties": {
+            "IssueDate": "1944",
+            "RealMassKg": 33294,
+            "RealEnginePowerHp": 410,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 40.23,
+            "RealMaxReverseSpeedKmh": 6,
+            "RealTurnRateDegPerSec": 13.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "63.5 47",
+            "ArmorSideMm": "38.1",
+            "ArmorRearMm": "38.1",
+            "ArmorTopMm": "19.05",
+            "ArmorBottomMm": "12.7",
+            "TurretArmorFrontMm": "63.5",
+            "TurretArmorSideMm": "63.5",
+            "TurretArmorRearMm": "63.5",
+            "TurretArmorTopMm": "25.4"
+        },
+        "items": [
+            "russiansherman"
+        ]
+    },
+
     "M4A3E8 Easy Eight service period (official pack)": {
         "properties": {
             "IssueDate": "1944",
@@ -17405,6 +18196,111 @@
         },
         "items": [
             "44_m8a1gmc"
+        ]
+    },
+
+    "M12 Chaingun Warthog (LRV)": {
+        "properties": {
+            "IssueDate": "Documented during the Insurrection and Human–Covenant War",
+            "RealMassKg": 2948,
+            "RealEnginePowerHp": 720,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 125,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "hog"
+        ]
+    },
+
+    "M12 Scout Warthog": {
+        "properties": {
+            "IssueDate": "~2319",
+            "RealMassKg": 3000,
+            "RealEnginePowerHp": 720,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 125,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "shog"
+        ]
+    },
+
+    "M12F Flame Warthog": {
+        "properties": {
+            "IssueDate": "~2559",
+            "RealMassKg": 3500,
+            "RealEnginePowerHp": 720,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 125,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "fhog"
+        ]
+    },
+
+    "M12G1 Gauss Warthog": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 3175,
+            "RealEnginePowerHp": 720,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 125,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "ghog"
+        ]
+    },
+
+    "M12R Rocket Warthog": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 3500,
+            "RealEnginePowerHp": 720,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 125,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "rhog"
         ]
     },
 
@@ -17678,7 +18574,38 @@
             "UseAmmoGroup": "105mm L7"
         },
         "items": [
+            "m60a1",
             "m60tank"
+        ]
+    },
+
+    "M60A1 RISE (Passive)": {
+        "properties": {
+            "IssueDate": "~1970",
+            "RealMassKg": 53200,
+            "RealEnginePowerHp": 750,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 48.3,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 14.4,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "108 66",
+            "ArmorSideMm": "70",
+            "ArmorRearMm": "40",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "19",
+            "TurretArmorFrontMm": "230.9",
+            "TurretArmorSideMm": "49.8",
+            "TurretArmorRearMm": "57",
+            "TurretArmorTopMm": "25.4",
+            "PartArmorMm": [
+                "leftTrack 30",
+                "rightTrack 30"
+            ]
+        },
+        "items": [
+            "tcm60"
         ]
     },
 
@@ -17911,6 +18838,49 @@
         ]
     },
 
+    "M274 Mongoose": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 406,
+            "RealEnginePowerHp": 89,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 96,
+            "RealMaxReverseSpeedKmh": 25.2,
+            "RealTurnRateDegPerSec": 717.32,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "goose"
+        ]
+    },
+
+    "M313 Elephant mobile base": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 186000,
+            "RealEnginePowerHp": 1483,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 12.2,
+            "RealMaxReverseSpeedKmh": 14.7,
+            "RealTurnRateDegPerSec": 2.17,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "37",
+            "ArmorSideMm": "37",
+            "ArmorRearMm": "37",
+            "ArmorBottomMm": "15"
+        },
+        "items": [
+            "halo_elephant"
+        ]
+    },
+
     "M551A1 Sheridan": {
         "properties": {
             "IssueDate": "~1972",
@@ -17942,6 +18912,106 @@
             "sheridan",
             "m551sheridan",
             "cloneguy_sheridan"
+        ]
+    },
+
+    "M808 Scorpion (M808C basis)": {
+        "properties": {
+            "IssueDate": "~2218",
+            "RealMassKg": 59900,
+            "RealEnginePowerHp": 1960,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 96.5,
+            "RealMaxReverseSpeedKmh": 57.4,
+            "RealTurnRateDegPerSec": 22.64,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "37",
+            "ArmorSideMm": "37",
+            "ArmorRearMm": "37",
+            "ArmorTopMm": "15",
+            "ArmorBottomMm": "15",
+            "PartArmorMm": [
+                "leftTrack 22",
+                "rightTrack 22"
+            ]
+        },
+        "items": [
+            "reachscorpionhalo",
+            "scorpionhalo"
+        ]
+    },
+
+    "M820 Scorpion": {
+        "properties": {
+            "IssueDate": "2557",
+            "RealMassKg": 31700,
+            "RealEnginePowerHp": 1390,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 128.7,
+            "RealMaxReverseSpeedKmh": 76.6,
+            "RealTurnRateDegPerSec": 30.04,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "37",
+            "ArmorSideMm": "37",
+            "ArmorRearMm": "37",
+            "ArmorTopMm": "15",
+            "ArmorBottomMm": "15",
+            "PartArmorMm": [
+                "leftTrack 22",
+                "rightTrack 22"
+            ]
+        },
+        "items": [
+            "m820scorpion"
+        ]
+    },
+
+    "M831 Troop Transport Warthog": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 3000,
+            "RealEnginePowerHp": 720,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 125,
+            "RealMaxReverseSpeedKmh": 25,
+            "RealTurnRateDegPerSec": 284.21,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorBottomMm": "6.35"
+        },
+        "items": [
+            "thog"
+        ]
+    },
+
+    "M850 Grizzly": {
+        "properties": {
+            "IssueDate": "2509",
+            "RealMassKg": 64800,
+            "RealEnginePowerHp": 1520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 69,
+            "RealMaxReverseSpeedKmh": 41.1,
+            "RealTurnRateDegPerSec": 13.33,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "56",
+            "ArmorSideMm": "56",
+            "ArmorRearMm": "56",
+            "ArmorTopMm": "23",
+            "ArmorBottomMm": "23",
+            "PartArmorMm": [
+                "leftTrack 22",
+                "rightTrack 22"
+            ]
+        },
+        "items": [
+            "scorpionok"
         ]
     },
 
@@ -18466,6 +19536,23 @@
         },
         "items": [
             "koksan"
+        ]
+    },
+
+    "M8900 SOEIV (UNSC ODST drop pod)": {
+        "properties": {
+            "IssueDate": "~2544",
+            "RealMassKg": 499,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "12.7",
+            "ArmorSideMm": "6.35",
+            "ArmorRearMm": "6.35",
+            "ArmorTopMm": "6.35",
+            "ArmorBottomMm": "12.7"
+        },
+        "items": [
+            "pod"
         ]
     },
 
@@ -20352,6 +21439,32 @@
         ]
     },
 
+    "Mitsubishi STB-1": {
+        "properties": {
+            "IssueDate": "~1969",
+            "RealMassKg": 37800,
+            "RealEnginePowerPS": 870,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 53,
+            "RealMaxReverseSpeedKmh": 7,
+            "RealTurnRateDegPerSec": 24.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "80",
+            "ArmorSideMm": "40",
+            "ArmorRearMm": "25",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "25",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "75",
+            "TurretArmorRearMm": "40",
+            "TurretArmorTopMm": "67"
+        },
+        "items": [
+            "stb1t_"
+        ]
+    },
+
     "Mk 15 Phalanx CIWS mount": {
         "properties": {
             "IssueDate": "1980",
@@ -20372,6 +21485,23 @@
             "phalanxciws",
             "gfs_ciwsphalanx",
             "tapmk4_phalanxciws"
+        ]
+    },
+
+    "Mk 19 Mod 3 on M3 tripod": {
+        "properties": {
+            "IssueDate": "~1983",
+            "RealMassKg": 64.86,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "mk19tripod"
         ]
     },
 
@@ -21951,6 +23081,32 @@
         },
         "items": [
             "modello37howitzer"
+        ]
+    },
+
+    "Ogab'd-pattern Anti-Air Wraith (Type-52)": {
+        "properties": {
+            "IssueDate": "Late Human–Covenant War",
+            "RealMassKg": 47800,
+            "RealEnginePowerHp": 1100,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 82,
+            "RealMaxReverseSpeedKmh": 48.8,
+            "RealTurnRateDegPerSec": 18.07,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "610",
+            "ArmorSideMm": "610",
+            "ArmorRearMm": "610",
+            "ArmorTopMm": "610",
+            "ArmorBottomMm": "610",
+            "PartArmorMm": [
+                "leftTrack 22",
+                "rightTrack 22"
+            ]
+        },
+        "items": [
+            "antiairwraith"
         ]
     },
 
@@ -25637,6 +26793,29 @@
         ]
     },
 
+    "Pursuit Special (1973 Ford Falcon XB GT Hardtop)": {
+        "properties": {
+            "IssueDate": "~1973",
+            "RealMassKg": 1587,
+            "RealEnginePowerHp": 300,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 193,
+            "RealMaxReverseSpeedKmh": 80.8,
+            "RealTurnRateDegPerSec": 646.87,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "0",
+            "ArmorSideMm": "0",
+            "ArmorRearMm": "0",
+            "ArmorTopMm": "0",
+            "ArmorBottomMm": "0"
+        },
+        "items": [
+            "carmadmax",
+            "carmadmaxgun"
+        ]
+    },
+
     "PZInz 140 (4TP)": {
         "properties": {
             "IssueDate": "~1937",
@@ -28150,6 +29329,28 @@
         ]
     },
 
+    "Stridsvagn 103B": {
+        "properties": {
+            "IssueDate": "1970",
+            "RealMassKg": 39700,
+            "RealEnginePowerPS": 730,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 50,
+            "RealMaxReverseSpeedKmh": 44,
+            "RealTurnRateDegPerSec": 18.3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "40 77",
+            "ArmorSideMm": "30",
+            "ArmorRearMm": "30",
+            "ArmorTopMm": "20",
+            "ArmorBottomMm": "30"
+        },
+        "items": [
+            "strv103bct_"
+        ]
+    },
+
     "Stridsvagn m/42": {
         "properties": {
             "IssueDate": "1943-04",
@@ -28277,6 +29478,63 @@
         },
         "items": [
             "stugnormal"
+        ]
+    },
+
+    "Stumbreon Armored Truck (Fictional)": {
+        "properties": {
+            "RealMassKg": 6200,
+            "RealEnginePowerHp": 170,
+            "RealMaxSpeedKmh": 70,
+            "RealTurnRateDegPerSec": 180.0,
+            "DriveType": "CAR",
+            "ArmorFrontMm": "20",
+            "ArmorFrontSlopeDeg": "20",
+            "ArmorSideMm": "12",
+            "ArmorRearMm": "8",
+            "ArmorTopMm": "8",
+            "ArmorBottomMm": "6",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwstumbreontruckcannon"
+        ]
+    },
+
+    "Stumbreon Gun Truck (Fictional)": {
+        "properties": {
+            "RealMassKg": 5400,
+            "RealEnginePowerHp": 170,
+            "RealMaxSpeedKmh": 78,
+            "RealTurnRateDegPerSec": 190.0,
+            "DriveType": "CAR",
+            "ArmorFrontMm": "13",
+            "ArmorFrontSlopeDeg": "20",
+            "ArmorSideMm": "8",
+            "ArmorRearMm": "6",
+            "ArmorTopMm": "6",
+            "ArmorBottomMm": "5",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwstumbreontruckgun"
+        ]
+    },
+
+    "Stumbreon Utility Truck (Fictional)": {
+        "properties": {
+            "RealMassKg": 3950,
+            "RealEnginePowerHp": 150,
+            "RealMaxSpeedKmh": 85,
+            "RealTurnRateDegPerSec": 205.0,
+            "DriveType": "CAR",
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwstumbreontruckutility"
         ]
     },
 
@@ -29016,6 +30274,32 @@
         },
         "items": [
             "44_m38wolfhound"
+        ]
+    },
+
+    "T-10 (Object 730)": {
+        "properties": {
+            "IssueDate": "1953",
+            "RealMassKg": 50000,
+            "RealEnginePowerPS": 700,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 42,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 13.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "120",
+            "ArmorSideMm": "80",
+            "ArmorRearMm": "60 20",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "250",
+            "TurretArmorSideMm": "157",
+            "TurretArmorRearMm": "90",
+            "TurretArmorTopMm": "30"
+        },
+        "items": [
+            "t10t_"
         ]
     },
 
@@ -30614,6 +31898,36 @@
         ]
     },
 
+    "Teapot Mk II (Fictional Centurion)": {
+        "properties": {
+            "IssueDate": "~1960",
+            "RealMassKg": 52000,
+            "RealEnginePowerHp": 650,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 33.8,
+            "RealMaxReverseSpeedKmh": 12,
+            "RealTurnRateDegPerSec": 11.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "120.2 57",
+            "ArmorSideMm": "50.8 12",
+            "ArmorRearMm": "32 7",
+            "ArmorTopMm": "29",
+            "ArmorBottomMm": "16",
+            "TurretArmorFrontMm": "152",
+            "TurretArmorSideMm": "89",
+            "TurretArmorRearMm": "89",
+            "TurretArmorTopMm": "29",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "centurion15"
+        ]
+    },
+
     "Tillman IV Maximum Battleship": {
         "properties": {
             "IssueDate": "~1916",
@@ -31949,6 +33263,27 @@
         ]
     },
 
+    "Type 10": {
+        "properties": {
+            "IssueDate": "~2010",
+            "RealMassKg": 44000,
+            "RealEnginePowerPS": 1200,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 70,
+            "RealTurnRateDegPerSec": 25.2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "PartArmorMm": [
+                "leftTrack 20",
+                "rightTrack 20"
+            ]
+        },
+        "items": [
+            "monolithclassic2_type10"
+        ]
+    },
+
     "Type 10 (standard armor package)": {
         "properties": {
             "IssueDate": "2012",
@@ -32137,6 +33472,32 @@
         },
         "items": [
             "frigate54"
+        ]
+    },
+
+    "Type 59 (WZ-120)": {
+        "properties": {
+            "IssueDate": "1959",
+            "RealMassKg": 36500,
+            "RealEnginePowerPS": 520,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 50,
+            "RealMaxReverseSpeedKmh": 8,
+            "RealTurnRateDegPerSec": 16.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "100 60",
+            "ArmorSideMm": "80",
+            "ArmorRearMm": "45 16",
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "160",
+            "TurretArmorSideMm": "155",
+            "TurretArmorRearMm": "65",
+            "TurretArmorTopMm": "30"
+        },
+        "items": [
+            "type59t_"
         ]
     },
 
@@ -35709,6 +37070,37 @@
         ]
     },
 
+    "VK 45.01 (P) Porsche Tiger": {
+        "properties": {
+            "IssueDate": "1942",
+            "RealMassKg": 57000,
+            "RealEnginePowerPS": 620,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 35,
+            "RealMaxReverseSpeedKmh": 32,
+            "RealTurnRateDegPerSec": 11.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "100",
+            "ArmorSideMm": "80",
+            "ArmorRearMm": "80",
+            "ArmorTopMm": "25",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "80",
+            "TurretArmorRearMm": "80",
+            "TurretArmorTopMm": "25",
+            "PartArmorMm": [
+                "leftTrack 30",
+                "rightTrack 30"
+            ]
+        },
+        "items": [
+            "porschetiger",
+            "porschetigergpan"
+        ]
+    },
+
     "VMRF Arkhangelsk": {
         "properties": {
             "IssueDate": "1944-05",
@@ -36899,6 +38291,32 @@
         ]
     },
 
+    "ZSU-23-4 Shilka": {
+        "properties": {
+            "IssueDate": "~1960",
+            "RealMassKg": 20500,
+            "RealEnginePowerHp": 240,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 50,
+            "RealMaxReverseSpeedKmh": 7,
+            "RealTurnRateDegPerSec": 12.8,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "9.4",
+            "ArmorSideMm": "9.4",
+            "ArmorRearMm": "7",
+            "ArmorTopMm": "9.4",
+            "ArmorBottomMm": "7",
+            "TurretArmorFrontMm": "8.9",
+            "TurretArmorSideMm": "8.9",
+            "TurretArmorRearMm": "8.9",
+            "TurretArmorTopMm": "8.9"
+        },
+        "items": [
+            "shilka"
+        ]
+    },
+
     "ZSU-23-4V Shilka": {
         "properties": {
             "IssueDate": "~1968",
@@ -37223,6 +38641,32 @@
         "items": [
             "zundappn",
             "zundappakn"
+        ]
+    },
+
+    "Zurdo-pattern Wraith (classic Type-26)": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 47000,
+            "RealEnginePowerHp": 1080,
+            "DriveType": "TRACKED",
+            "RealMaxSpeedKmh": 82,
+            "RealMaxReverseSpeedKmh": 48.8,
+            "RealTurnRateDegPerSec": 18.25,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "610",
+            "ArmorSideMm": "610",
+            "ArmorRearMm": "610",
+            "ArmorTopMm": "610",
+            "ArmorBottomMm": "610",
+            "PartArmorMm": [
+                "leftTrack 22",
+                "rightTrack 22"
+            ]
+        },
+        "items": [
+            "wraith1"
         ]
     },
 

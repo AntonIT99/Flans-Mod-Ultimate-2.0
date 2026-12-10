@@ -1013,6 +1013,22 @@
         ]
     },
 
+    "Ambircon Steamflight V24 (Fictional)": {
+        "properties": {
+            "RealMassKg": 4500,
+            "RealEnginePowerHp": 900,
+            "RealMaxSpeedKmh": 140,
+            "RealTurnRateDegPerSec": 22.1,
+            "RealClimbRateMs": 5.0,
+            "RealRotorDiameterM": 12.0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwsteamflight24"
+        ]
+    },
+
     "Antonov An-12B": {
         "properties": {
             "IssueDate": "~1963",
@@ -1168,6 +1184,24 @@
         },
         "items": [
             "vg-33"
+        ]
+    },
+
+    "AV-14 Hornet": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 3700,
+            "RealEngineThrustKn": 41.7,
+            "RealMaxSpeedKmh": 287,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 11.8,
+            "RealWingSpanM": 8.7,
+            "RealWingAreaM2": 26.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "halo_hornet"
         ]
     },
 
@@ -4069,6 +4103,24 @@
         ]
     },
 
+    "D78-TC Pelican": {
+        "properties": {
+            "IssueDate": "Post–Covenant War",
+            "RealMassKg": 138000,
+            "RealEngineThrustKn": 1556.3,
+            "RealMaxSpeedKmh": 833.4,
+            "RealTurnRateDegPerSec": 10.48,
+            "RealClimbRateMs": 10.16,
+            "RealWingSpanM": 25.3,
+            "RealWingAreaM2": 290.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "pelican"
+        ]
+    },
+
     "Dassault M.D.450B Ouragan": {
         "properties": {
             "IssueDate": "1952",
@@ -5782,6 +5834,24 @@
         },
         "items": [
             "eindecker"
+        ]
+    },
+
+    "GA-TL1 Longsword (C712 basis)": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 180000,
+            "RealEngineThrustKn": 488.1,
+            "RealMaxSpeedKmh": 833.4,
+            "RealTurnRateDegPerSec": 6.77,
+            "RealClimbRateMs": 10.16,
+            "RealWingSpanM": 39.2,
+            "RealWingAreaM2": 656.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "sword"
         ]
     },
 
@@ -11650,6 +11720,30 @@
         ]
     },
 
+    "Mikoyan-Gurevich MiG-28 Faker (Northrop F-5E Tiger II as filmed)": {
+        "properties": {
+            "IssueDate": "1986",
+            "RealTurnRateDegPerSec": 32.75,
+            "RealMassKg": 6950,
+            "RealEngineThrustKn": 43.54,
+            "RealDryThrustKn": 31.1,
+            "HasAfterBurner": "true",
+            "AfterBurnFuelPenalty": 3.1,
+            "AfterBurnName": "Afterburner",
+            "RealMaxSpeedKmh": 1778.0,
+            "RealWingSpanM": 8.1,
+            "RealWingAreaM2": 17.3,
+            "RealClimbRateMs": 150.0,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true",
+            "ShootDelaySecondarySeconds": 5.0,
+            "ShootDelaySecondary": 0
+        },
+        "items": [
+            "mig-28"
+        ]
+    },
+
     "Mil Mi-2URN": {
         "properties": {
             "IssueDate": "~1972",
@@ -16310,6 +16404,88 @@
         ]
     },
 
+    "Skymare Altostratus Duster (Fictional)": {
+        "properties": {
+            "RealMassKg": 19500,
+            "RealEngineThrustKn": 153,
+            "RealMaxSpeedKmh": 2090,
+            "RealTurnRateDegPerSec": 23.06,
+            "RealClimbRateMs": 200,
+            "RealWingSpanM": 11.5,
+            "RealWingAreaM2": 42.0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwaltostratusduster"
+        ]
+    },
+
+    "Skymare Castellanus (Fictional)": {
+        "properties": {
+            "RealMassKg": 9300,
+            "RealEnginePowerHp": 2800,
+            "RealMaxSpeedKmh": 276,
+            "RealTurnRateDegPerSec": 16.89,
+            "RealClimbRateMs": 8.9,
+            "RealRotorDiameterM": 15.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwcastellanus"
+        ]
+    },
+
+    "Skymare Castellanus-MG gunship (Fictional)": {
+        "properties": {
+            "RealMassKg": 9800,
+            "RealEnginePowerHp": 2800,
+            "RealMaxSpeedKmh": 268,
+            "RealTurnRateDegPerSec": 16.89,
+            "RealClimbRateMs": 8.5,
+            "RealRotorDiameterM": 15.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwcastellanusmg"
+        ]
+    },
+
+    "Skymare Castellanus-RKT gunship (Fictional)": {
+        "properties": {
+            "RealMassKg": 9800,
+            "RealEnginePowerHp": 2800,
+            "RealMaxSpeedKmh": 268,
+            "RealTurnRateDegPerSec": 16.89,
+            "RealClimbRateMs": 8.5,
+            "RealRotorDiameterM": 15.7,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwcastellanusr"
+        ]
+    },
+
+    "Skymare Cirrostratus Carrier (Fictional)": {
+        "properties": {
+            "RealMassKg": 125000,
+            "RealEngineThrustKn": 356,
+            "RealMaxSpeedKmh": 936,
+            "RealTurnRateDegPerSec": 5.97,
+            "RealClimbRateMs": 12.8,
+            "RealWingSpanM": 44.4,
+            "RealWingAreaM2": 293.0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "dwcirrostratuscarrier"
+        ]
+    },
+
     "SNCASO Vautour IIN": {
         "properties": {
             "IssueDate": "1957",
@@ -17757,6 +17933,61 @@
         ]
     },
 
+    "Type-25 Spirit (Dextro Xur pattern)": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 67900,
+            "RealEngineThrustKn": 765.8,
+            "RealMaxSpeedKmh": 1099,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 10.16,
+            "RealWingSpanM": 18.1,
+            "RealWingAreaM2": 250.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "spirit"
+        ]
+    },
+
+    "Type-26 Banshee (Classic and Heretic)": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 2500,
+            "RealEngineThrustKn": 28.2,
+            "RealMaxSpeedKmh": 108,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 11.8,
+            "RealWingSpanM": 6.8,
+            "RealWingAreaM2": 13.3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "banshhe",
+            "barnshee2"
+        ]
+    },
+
+    "Type-26 Banshee (Is'belox-pattern basis)": {
+        "properties": {
+            "IssueDate": "Human–Covenant War",
+            "RealMassKg": 1300,
+            "RealEngineThrustKn": 14.7,
+            "RealMaxSpeedKmh": 108,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 11.8,
+            "RealWingSpanM": 7.5,
+            "RealWingAreaM2": 18.6,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "barnshey"
+        ]
+    },
+
     "UH-60 Black Hawk": {
         "properties": {
             "IssueDate": "1979",
@@ -17788,6 +18019,24 @@
         },
         "items": [
             "uh-72h"
+        ]
+    },
+
+    "UH-144 Falcon": {
+        "properties": {
+            "IssueDate": "2497",
+            "RealMassKg": 13900,
+            "RealEnginePowerHp": 9000,
+            "RealMaxSpeedKmh": 296,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 11.8,
+            "RealRotorDiameterM": 4.8,
+            "RealRotorCount": 2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "falcon"
         ]
     },
 
@@ -18032,6 +18281,43 @@
         "items": [
             "wh40k_plane_valkyrie_1a",
             "wh40k_plane_valkyrie_2a"
+        ]
+    },
+
+    "Vertibird (first pack model, XVB02 basis)": {
+        "properties": {
+            "IssueDate": "Pre-War and post-War service in Fallout 2",
+            "RealMassKg": 13608,
+            "RealEnginePowerHp": 7020,
+            "RealMaxSpeedKmh": 804.67,
+            "RealTurnRateDegPerSec": 22.86,
+            "RealClimbRateMs": 11.8,
+            "RealRotorDiameterM": 11.6,
+            "RealRotorCount": 2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "vertibird"
+        ]
+    },
+
+    "Vertibird (second pack model)": {
+        "properties": {
+            "IssueDate": "Pre-War design, flown after the Great War",
+            "RealMassKg": 13608,
+            "RealEnginePowerHp": 7020,
+            "RealMaxSpeedKmh": 804.67,
+            "RealTurnRateDegPerSec": 22.86,
+            "RealClimbRateMs": 11.8,
+            "RealRotorDiameterM": 11.6,
+            "RealRotorCount": 2,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "vertibird3",
+            "vertibird3albert"
         ]
     },
 
@@ -19084,6 +19370,26 @@
         },
         "items": [
             "r2y2"
+        ]
+    },
+
+    "YSS-1000 Sabre prototype": {
+        "properties": {
+            "IssueDate": "~2547",
+            "RealMassKg": 52900,
+            "RealEngineThrustKn": 328.5,
+            "RealDryThrustKn": 224.8,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 1930,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 12.7,
+            "RealWingSpanM": 19.1,
+            "RealWingAreaM2": 136.1,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "saby"
         ]
     },
 
