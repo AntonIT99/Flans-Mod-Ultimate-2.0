@@ -1278,6 +1278,24 @@
         ]
     },
 
+    "AV-49 Wasp": {
+        "properties": {
+            "IssueDate": "~2553",
+            "RealMassKg": 1360.7,
+            "RealEngineThrustKn": 16.0,
+            "RealMaxSpeedKmh": 500,
+            "RealTurnRateDegPerSec": 0,
+            "RealClimbRateMs": 20,
+            "RealWingSpanM": 6.4,
+            "RealWingAreaM2": 21.9,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "halo_wasp"
+        ]
+    },
+
     "Avro Canada CF-100 Canuck Mk 5": {
         "properties": {
             "IssueDate": "1955",
@@ -3542,12 +3560,13 @@
             "RealMaxSpeedKmh": 300,
             "RealRotorDiameterM": 13,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 0,
+            "RealTurnRateDegPerSec": 20.4,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "gfs_z10w"
+            "gfs_z10w",
+            "tapmk2_z10w"
         ]
     },
 
@@ -5512,6 +5531,24 @@
         ]
     },
 
+    "English Electric Canberra T4 (B.2 airframe surrogate)": {
+        "properties": {
+            "IssueDate": "~1952",
+            "RealMassKg": 20865,
+            "RealEngineThrustKn": 57.8,
+            "RealMaxSpeedKmh": 832,
+            "RealTurnRateDegPerSec": 13.59,
+            "RealClimbRateMs": 17.3,
+            "RealWingSpanM": 19.51,
+            "RealWingAreaM2": 89.19,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "tf51greatbritain_canberra"
+        ]
+    },
+
     "English Electric Lightning F.6": {
         "properties": {
             "IssueDate": "1965",
@@ -6087,6 +6124,26 @@
             "ww2_plane_fw190_1a",
             "ww2_plane_fw190_1b",
             "ww2_plane_fw190_1c"
+        ]
+    },
+
+    "Focke-Wulf Fw 190 A-5": {
+        "properties": {
+            "IssueDate": "~1942",
+            "RealMassKg": 4000,
+            "RealEnginePowerPS": 1700,
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Notleistung",
+            "RealMaxSpeedKmh": 656,
+            "RealTurnRateDegPerSec": 25.23,
+            "RealClimbRateMs": 15.0,
+            "RealWingSpanM": 10.51,
+            "RealWingAreaM2": 18.3,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "redemption_ww2_plane_fw190_1c"
         ]
     },
 

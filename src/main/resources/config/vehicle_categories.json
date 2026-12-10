@@ -12818,6 +12818,23 @@
         ]
     },
 
+    "Hanomag SS 100 (tractor only)": {
+        "properties": {
+            "IssueDate": "~1936",
+            "RealMassKg": 6420,
+            "RealEnginePowerPS": 100,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 45,
+            "RealMaxReverseSpeedKmh": 15,
+            "RealTurnRateDegPerSec": 47.75,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "akaku_hanomag"
+        ]
+    },
+
     "Hanomag SS 100 and Meillerwagen (A4 transport)": {
         "properties": {
             "IssueDate": "~1944",
@@ -22113,7 +22130,7 @@
             "IssueDate": "1979",
             "RetirementDate": "~1989",
             "RealMassKg": 29200,
-            "RealMaxSpeedKmh": 65,
+            "RealMaxSpeedKmh": 75,
             "RealMaxReverseSpeedKmh": 25.0,
             "DriveType": "TRACKED",
             "RealTurnRateDegPerSec": 24,
@@ -22136,6 +22153,7 @@
         },
         "items": [
             "marderifv",
+            "tapjihadescalation_marderifv",
             "tapmk5_marderifv"
         ]
     },
