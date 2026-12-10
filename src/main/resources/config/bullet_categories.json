@@ -67,7 +67,9 @@
             "divisioncraft_ak74ammo",
             "testermultis_ak74ammo",
             "mgc.ak74ammo",
-            "mgc.rpkammo"
+            "mgc.rpkammo",
+            "metro_akammo",
+            "lw_ammo_5.45x39"
         ]
     },
 
@@ -177,6 +179,7 @@
         },
         "items": [
             "galilammot",
+            "lw_ammo_30rndstanagtracer",
             "mpackstanagtracer"
         ]
     },
@@ -271,7 +274,19 @@
             "mpp.fncammo",
             "mpp.sdd.z",
             "mpp.stanagammo",
-            "mgc.hk416ammo"
+            "mgc.hk416ammo",
+            "hk416ammo",
+            "m27ammo",
+            "sopmodiiammo",
+            "stoner63ammo",
+            "worldwar3_hk416ammo",
+            "worldwar3_m27ammo",
+            "lw_ammo_30rndstanag",
+            "mpackaugammo",
+            "mpackaughbarammo",
+            "mpackg36ammo",
+            "mpacksl8ammo",
+            "mg36ammo"
         ]
     },
 
@@ -424,6 +439,7 @@
         },
         "items": [
             "hotchkissm26ammo",
+            "manlicker6mmammo",
             "mannlichery1903ammo"
         ]
     },
@@ -691,7 +707,9 @@
             "testermultis_ak47ammo",
             "mgc.akmammo",
             "mgc.sksammo",
-            "mgc.sksnewammo"
+            "mgc.sksnewammo",
+            "akammo",
+            "lw_ammo_7.62"
         ]
     },
 
@@ -793,7 +811,15 @@
             "testermultis_m60ammo",
             "falloutpack_minigunammo",
             "mgc.boraammo",
-            "mgc.hk41ammo"
+            "mgc.hk41ammo",
+            "hk417ammo",
+            "m39ammo",
+            "mk48ammo",
+            "rassammo",
+            "sr25ammo",
+            "worldwar3_hk417ammo",
+            "worldwar3_sr25ammo",
+            "lw_ammo_7.62nato"
         ]
     },
 
@@ -954,7 +980,8 @@
             "worldwar3_skorpionammo",
             "testermultis_skorpionammo",
             "tf51basic_ppkammo",
-            "mgc.skorpionammo"
+            "mgc.skorpionammo",
+            "welrodammo"
         ]
     },
 
@@ -1577,7 +1604,10 @@
             "rainfire_mp34ammo",
             "mgc.mp5ammo",
             "mp52ammo",
-            "9x19mm_32_mag"
+            "9x19mm_32_mag",
+            "fmg9ammo",
+            "mpackmp5ammo",
+            "mpackmp5kammo"
         ]
     },
 
@@ -1666,7 +1696,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "steyr12ammo"
+            "steyr12ammo",
+            "steyr16pistol"
         ]
     },
 
@@ -1965,9 +1996,6 @@
             "FlakParticles": 0
         },
         "items": [
-            "12ammo",
-            "12ammoe",
-            "ctm_12ammo",
             "mafialuparaammo",
             "ncmc_shotgunammo",
             "pumpactionshotgunammo",
@@ -2006,7 +2034,8 @@
         },
         "items": [
             "50beowulf15rounds",
-            "50beowulf25rounds"
+            "50beowulf25rounds",
+            "beowulfammo"
         ]
     },
 
@@ -2349,7 +2378,15 @@
             "taphip_trenchgunammo",
             "falloutpack_12gaugeshell",
             "mgc.12gauge",
-            "mgc.s12ammo"
+            "mgc.s12ammo",
+            "12ammo",
+            "12ammoe",
+            "ctm_12ammo",
+            "12gauge",
+            "mpack12gauge",
+            "mpp.sg.z12gaugeammo",
+            "lw_ammo_12gaugebuckshotammo",
+            "berggeit_12gauge"
         ]
     },
 
@@ -2386,6 +2423,7 @@
             "ExplosiveMassTNTg": 5
         },
         "items": [
+            "12gaugeexplosiv",
             "12gheammo",
             "aaicawsexplosiveammo"
         ]
@@ -2398,8 +2436,10 @@
             "FlakParticles": 0
         },
         "items": [
+            "12gaugeincendiary",
             "12gaugeshellincendiary",
             "12gincendiaryammo",
+            "lw_ammo_12gaugedragonbreathammo",
             "taphip_12gaugeshellincendiary"
         ]
     },
@@ -2414,7 +2454,8 @@
             "44_model10trenchgunammo",
             "12gslugammo",
             "12gaugeslugshell",
-            "mpp12gaugeslug"
+            "mpp12gaugeslug",
+            "lw_ammo_12gaugeslugammo"
         ]
     },
 
@@ -3904,7 +3945,8 @@
             "shellnato30mm",
             "30mma10",
             "goalkeeperammo",
-            "fleet_goalkeeperammo"
+            "fleet_goalkeeperammo",
+            "gau-8ammo"
         ]
     },
 
@@ -5258,7 +5300,8 @@
             "planeammo_hydra70rocket_he_",
             "gfs_hydra70",
             "taphip_mk4rocket",
-            "worldwar3_mk4rocket"
+            "worldwar3_mk4rocket",
+            "hydra70ammotf51"
         ]
     },
 
@@ -8028,7 +8071,8 @@
         },
         "items": [
             "shellnato120mmdm11he",
-            "heshell120mm"
+            "heshell120mm",
+            "120mmhe"
         ]
     },
 
@@ -12680,6 +12724,7 @@
             "FragType": "GP_BOMB"
         },
         "items": [
+            "250_ib_general-purpose_bomb",
             "generic150lbbomb"
         ]
     },
@@ -12750,6 +12795,7 @@
         },
         "items": [
             "44_250kg500lbbomb",
+            "500_ib_general-purpose_bomb",
             "generic500lbbomb",
             "gfs_250kg"
         ]
@@ -12791,6 +12837,7 @@
             "FragType": "GP_BOMB"
         },
         "items": [
+            "1000_ib_general-purpose_bomb",
             "generic1000lbbomb"
         ]
     },
@@ -13197,6 +13244,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "aim-4d",
             "aim4",
             "tf51usacoldwar_aim4",
             "tf51usafcoldwar_aim4",
@@ -13309,6 +13357,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "aim-54",
             "aim54"
         ]
     },
@@ -14022,6 +14071,7 @@
             "FragType": "AIRBURST_AP"
         },
         "items": [
+            "cbu-87",
             "cbu87",
             "gfs_cluster"
         ]
@@ -14712,6 +14762,7 @@
             "FallSpeed": 0.2
         },
         "items": [
+            "gbu-15",
             "gbu15"
         ]
     },
@@ -14736,6 +14787,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "gbu-31",
             "gfs_jdam"
         ]
     },
@@ -15212,6 +15264,7 @@
             "FallSpeed": 0.2
         },
         "items": [
+            "kab-500l",
             "kab500"
         ]
     },
@@ -15224,6 +15277,7 @@
             "FallSpeed": 0.2
         },
         "items": [
+            "kab-1500kr",
             "kab1500kr"
         ]
     },
@@ -15298,7 +15352,8 @@
         },
         "items": [
             "kd88",
-            "gfs_kd88"
+            "gfs_kd88",
+            "kd-88"
         ]
     },
 

@@ -2200,7 +2200,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "13.5inchgunmkvi"
+            "13.5inchgunmkvi",
+            "343mmbrit"
         ]
     },
 
@@ -8043,7 +8044,8 @@
             "minez_ak74",
             "minez_aks74",
             "mkpack_ak74",
-            "mgc.ak74"
+            "mgc.ak74",
+            "lw_gun_ak74mr"
         ]
     },
 
@@ -8095,6 +8097,7 @@
             "ak105",
             "efch_ak105",
             "efchlegacy_ak105",
+            "lw_gun_ak105",
             "mgc.ak105",
             "minez_ak105"
         ]
@@ -8186,7 +8189,11 @@
             "kvsurvivalz_akm",
             "minez_akm",
             "minez_akms",
-            "mgc.akm"
+            "mgc.akm",
+            "lw_gun_akm",
+            "lw_gun_akmsn",
+            "lw_gun_type56",
+            "lw_gun_type56-1"
         ]
     },
 
@@ -8228,7 +8235,9 @@
             "stalmine_aks74u",
             "efch_aks74u",
             "efchlegacy_aks74u",
-            "mgc.aks74u"
+            "mgc.aks74u",
+            "lw_gun_aks74u",
+            "lw_gun_aks74ut"
         ]
     },
 
@@ -8543,6 +8552,7 @@
             "Dispersion": 0.22
         },
         "items": [
+            "ar10",
             "ar_ar-10"
         ]
     },
@@ -9225,8 +9235,10 @@
         },
         "items": [
             "legacym1014_164",
+            "lw_gun_m1014",
             "m1014",
             "minez_m1014",
+            "mpack.m1014",
             "ransya_m1014",
             "redemption_m1014",
             "sg_m4super90"
@@ -9310,6 +9322,7 @@
             "Dispersion": 0.067
         },
         "items": [
+            "lw_gun_arx160",
             "mpack.arx160",
             "mpp.arx160"
         ]
@@ -10670,6 +10683,8 @@
         },
         "items": [
             "chiappa",
+            "mpack.triplethreat",
+            "shortchiappa",
             "worldwar3_chiappa"
         ]
     },
@@ -10870,8 +10885,10 @@
             "Dispersion": 0.067
         },
         "items": [
+            "lw_gun_m4a1",
             "mpack.m4a1",
-            "mpp.stanag30.m4a1"
+            "mpp.stanag30.m4a1",
+            "sopmodii"
         ]
     },
 
@@ -10915,6 +10932,7 @@
             "Dispersion": 0.18
         },
         "items": [
+            "lw_gun_m16a1",
             "m16a1",
             "tappu42_m16a1",
             "toyrifle"
@@ -10949,6 +10967,7 @@
             "cloneguy_m16a2",
             "cowpack_m16a2",
             "debug16",
+            "lw_gun_m16a2",
             "m16a2",
             "tapmk5_m16a2",
             "tapunified_m16a2"
@@ -10963,6 +10982,7 @@
             "Dispersion": 0.067
         },
         "items": [
+            "lw_gun_m16a3",
             "mpack.m16a3",
             "mpp.stanag30.m16a3"
         ]
@@ -11929,6 +11949,7 @@
         "items": [
             "doublebarrelledshotgun",
             "doublebarrelledshotgun_up",
+            "doublebarrelshotgun",
             "falloutpack_doublebarrelledshotgun",
             "olympia",
             "taphip_olympia"
@@ -13498,6 +13519,7 @@
             "efch_scarh",
             "kvsurvivalz_scarh",
             "ransya_scarh",
+            "scar",
             "scarh"
         ]
     },
@@ -13511,7 +13533,8 @@
         },
         "items": [
             "mpack.scarl",
-            "mpp.stanag30.scarl"
+            "mpp.stanag30.scarl",
+            "worldwar3_scar"
         ]
     },
 
@@ -13623,7 +13646,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "greatwar_rsc"
+            "greatwar_rsc",
+            "rsc"
         ]
     },
 
@@ -14085,7 +14109,8 @@
             "gau8",
             "avenger",
             "gfs_avenger",
-            "redemption_gau8"
+            "redemption_gau8",
+            "gau-8"
         ]
     },
 
@@ -15130,6 +15155,7 @@
             "mgc.g36c",
             "minez_g36",
             "minez_g36c",
+            "mpack.g36c",
             "stalmine_g36",
             "taphip_g36"
         ]
@@ -15261,7 +15287,9 @@
             "hkmp5",
             "kvsurvivalz_mp5",
             "mgc.mp5",
-            "mp52"
+            "mp52",
+            "mpack.mp5a4",
+            "mpack.mp5ras"
         ]
     },
 
@@ -15291,6 +15319,7 @@
         "items": [
             "mgc.mp5k",
             "mp5k",
+            "mpack.mp5k",
             "ransya_mp5k",
             "worldwar3_mp5k"
         ]
@@ -15367,7 +15396,8 @@
             "Dispersion": 0.14
         },
         "items": [
-            "ar_sl-8"
+            "ar_sl-8",
+            "mpack.sl8"
         ]
     },
 
@@ -15523,7 +15553,8 @@
             "Dispersion": 0.22
         },
         "items": [
-            "ar_xm8baselinecarbine"
+            "ar_xm8baselinecarbine",
+            "mpack.xm8"
         ]
     },
 
@@ -15642,7 +15673,8 @@
             "Dispersion": 0.22
         },
         "items": [
-            "ar_type64"
+            "ar_type64",
+            "type64"
         ]
     },
 
@@ -17061,7 +17093,10 @@
             "efch_m110",
             "kvsurvivalz_m110",
             "m110",
-            "minez_m110"
+            "minez_m110",
+            "minez_sr25",
+            "sr-25",
+            "worldwar3_sr25"
         ]
     },
 
@@ -18076,7 +18111,8 @@
         },
         "items": [
             "doubletrouble",
-            "mafialupara"
+            "mafialupara",
+            "sawedshotgun"
         ]
     },
 
@@ -18675,6 +18711,7 @@
             "ransya_m21",
             "redemption_m21",
             "taphip_m21",
+            "tappu42_m14dmrmdwp",
             "tappu42_m21"
         ]
     },
@@ -18687,8 +18724,11 @@
             "Dispersion": 0.05
         },
         "items": [
+            "lw_gun_m27iar",
+            "m27",
             "mpack.m27iar",
-            "mpp.stanag30.m27iar"
+            "mpp.stanag30.m27iar",
+            "worldwar3_m27"
         ]
     },
 
@@ -19651,6 +19691,7 @@
             "Dispersion": 0.12
         },
         "items": [
+            "manlinchergrekoid",
             "mannlichery1903",
             "mannlichery190314"
         ]
@@ -23854,7 +23895,8 @@
             "Dispersion": 2.0
         },
         "items": [
-            "pumpactionshotgun"
+            "pumpactionshotgun",
+            "worldwar3_shotgun"
         ]
     },
 
@@ -24528,7 +24570,9 @@
         },
         "items": [
             "legacyr870_48",
+            "model870",
             "mpack.remington870",
+            "mpack.remington870w",
             "mpp.remington870",
             "r870",
             "redemption_r870",
@@ -25784,6 +25828,7 @@
             "Dispersion": 0.083
         },
         "items": [
+            "lw_gun_m4sbr",
             "mpack.m4a1pdw",
             "mpp.stanag30.m4a1pdw"
         ]
@@ -26747,7 +26792,8 @@
             "Dispersion": 0.5
         },
         "items": [
-            "greatwar_m12p16"
+            "greatwar_m12p16",
+            "m12p16"
         ]
     },
 
@@ -26786,7 +26832,8 @@
             "worldwar3_aug",
             "mordernguns_aug",
             "mgc.auga1",
-            "mgc.auga3"
+            "mgc.auga3",
+            "mpack.auga1"
         ]
     },
 
@@ -26885,6 +26932,7 @@
             "Dispersion": 0.4
         },
         "items": [
+            "m12",
             "m1912"
         ]
     },
@@ -28797,6 +28845,7 @@
         },
         "items": [
             "legacyw1200_164",
+            "lw_gun_w1200",
             "w1200"
         ]
     },
@@ -28885,7 +28934,8 @@
             "greatwar_trenchgun",
             "legacytrenchgun44",
             "taphip_trenchgun",
-            "trenchgun"
+            "trenchgun",
+            "worldwar3_m1897"
         ]
     },
 
@@ -28900,7 +28950,8 @@
         "properties": {},
         "items": [
             "club",
-            "testermultis_club"
+            "testermultis_club",
+            "trenchclub"
         ]
     },
 
