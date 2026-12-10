@@ -134,6 +134,18 @@
         ]
     },
 
+    "5.56x45mm incendiary loading (no service counterpart)": {
+        "properties": {
+            "Mass": 4.0,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 3,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mpackstanagfire"
+        ]
+    },
+
     "5.56x45mm M193 Ball": {
         "properties": {
             "Mass": 3.56,
@@ -161,7 +173,8 @@
             "FallSpeed": 1.0
         },
         "items": [
-            "galilammot"
+            "galilammot",
+            "mpackstanagtracer"
         ]
     },
 
@@ -172,6 +185,18 @@
         },
         "items": [
             "5564530tracer"
+        ]
+    },
+
+    "5.56x45mm M995 armour-piercing (tungsten carbide core)": {
+        "properties": {
+            "Mass": 3.4,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 12,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mpackstanagap"
         ]
     },
 
@@ -229,7 +254,20 @@
             "monolith_nato",
             "ransya_m249ammo",
             "testermultis_m16a4ammo",
-            "cloneguy_5564530"
+            "cloneguy_5564530",
+            "mpackcz805ammo",
+            "mpackm27100roundbelt",
+            "mpackm27200roundbelt",
+            "mpackstanag",
+            "mpackstanag10",
+            "mpackstanag20",
+            "mpackstanag60",
+            "mpackstanagdoubledrum",
+            "mpackstanagpmag",
+            "mpp.arx160ammo",
+            "mpp.fncammo",
+            "mpp.sdd.z",
+            "mpp.stanagammo"
         ]
     },
 
@@ -290,6 +328,17 @@
             "qbuammo",
             "qjyammo",
             "worldwar3_qbuammo"
+        ]
+    },
+
+    "5.56x45mm reduced-energy 'stun' loading (authored from short-range training ammunition)": {
+        "properties": {
+            "Mass": 2.25,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mpackstanagstun"
         ]
     },
 
@@ -382,6 +431,18 @@
         "items": [
             "gevar96ammo",
             "gevar96ammot"
+        ]
+    },
+
+    "6.8x43mm Remington SPC": {
+        "properties": {
+            "Mass": 7.45,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 4,
+            "FlakParticles": 0
+        },
+        "items": [
+            "redemption_acrammo"
         ]
     },
 
@@ -1502,6 +1563,17 @@
         ]
     },
 
+    "9x20mm Browning Long Ball": {
+        "properties": {
+            "Mass": 7.25,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "greatwar_fn1903ammo"
+        ]
+    },
+
     "9x23mm Steyr FMJ": {
         "properties": {
             "Mass": 7.0,
@@ -1815,6 +1887,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "ncmc_shotgunammo",
             "shotgunammo"
         ]
     },
@@ -4249,6 +4322,17 @@
         ]
     },
 
+    "40x46mm M406 HE grenade (low velocity)": {
+        "properties": {
+            "Mass": 240,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 43
+        },
+        "items": [
+            "mpack40mm"
+        ]
+    },
+
     "40x53mm HV Grenade": {
         "properties": {
             "Mass": 240,
@@ -5364,6 +5448,19 @@
         },
         "items": [
             "44_75heatshellshort"
+        ]
+    },
+
+    "75mm M72 AP Shot": {
+        "properties": {
+            "AddToAmmoGroup": "75mm Gun M3/M6 L/40",
+            "Mass": 6320,
+            "MuzzleVelocity": 619,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 109
+        },
+        "items": [
+            "taphip_ww2_shell_usa75mmap"
         ]
     },
 
@@ -8339,7 +8436,8 @@
             "PenetrationAt100m": 468.0
         },
         "items": [
-            "apfsds"
+            "apfsds",
+            "monolith_apfsds"
         ]
     },
 
@@ -12978,7 +13076,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "aim7"
+            "aim7",
+            "monolith_aim7"
         ]
     },
 

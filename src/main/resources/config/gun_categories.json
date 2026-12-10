@@ -7514,6 +7514,19 @@
         ]
     },
 
+    "'Vampyro's M16' - pack-personal M16 variant": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.m16vamp",
+            "mpp.stanag30.m16vamp"
+        ]
+    },
+
     ".700 WTF Rifle": {
         "properties": {
             "IssueDate": "~2021",
@@ -8334,6 +8347,18 @@
         ]
     },
 
+    "ARC-920 Railgun (Fictional)": {
+        "properties": {
+            "Damage": 1,
+            "RoundsPerMin": 40,
+            "ReloadTime": 50,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "halo_railgun"
+        ]
+    },
+
     "Arisaka Type 30 and Type 35": {
         "properties": {
             "IssueDate": "1897",
@@ -9041,6 +9066,7 @@
             "barrett",
             "legacybarrett53",
             "mgc.m82",
+            "redemption_barrett",
             "taphip_barrett",
             "tapmk5_barrett",
             "worldwar3_barrett"
@@ -9245,6 +9271,19 @@
         },
         "items": [
             "m92fsamuraiedge"
+        ]
+    },
+
+    "Beretta ARX160 (5.56x45mm, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.arx160",
+            "mpp.arx160"
         ]
     },
 
@@ -9586,6 +9625,18 @@
             "redemption_binoculars",
             "worldwar3_binoculars",
             "starwarsbattle_binoculars"
+        ]
+    },
+
+    "BL 6-inch Mark VII": {
+        "properties": {
+            "MuzzleVelocity": 773,
+            "RoundsPerMin": 6,
+            "ReloadTime": 200,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "redemption_6inchmkviigun"
         ]
     },
 
@@ -10635,6 +10686,19 @@
         ]
     },
 
+    "Colt Automatic Rifle / Colt Canada Light Support Weapon (5.56x45mm, 508 mm heavy barrel)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mpackm16lsw",
+            "mpp.sdd.m16lsw"
+        ]
+    },
+
     "Colt Canada C7A2": {
         "properties": {
             "IssueDate": "~2004",
@@ -10751,6 +10815,32 @@
         ]
     },
 
+    "Colt M4A1 carbine (5.56x45mm, 368 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.m4a1",
+            "mpp.stanag30.m4a1"
+        ]
+    },
+
+    "Colt M16A1 (5.56x45mm M193, 508 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 990,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.m16a1",
+            "mpp.stanag30.m16a1"
+        ]
+    },
+
     "Colt M16A1 (M193 Ball)": {
         "properties": {
             "IssueDate": "1967",
@@ -10814,6 +10904,19 @@
             "m16a2",
             "tapmk5_m16a2",
             "tapunified_m16a2"
+        ]
+    },
+
+    "Colt M16A3 (5.56x45mm M855, 508 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.m16a3",
+            "mpp.stanag30.m16a3"
         ]
     },
 
@@ -11149,6 +11252,18 @@
         ]
     },
 
+    "CZ 805 BREN A1 (5.56x45mm, 360 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "RoundsPerMin": 760,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.cz805"
+        ]
+    },
+
     "CZ-52 Pistol": {
         "properties": {
             "IssueDate": "1952",
@@ -11264,6 +11379,18 @@
         },
         "items": [
             "k5"
+        ]
+    },
+
+    "Daewoo Precision Industries K2 (5.56x45mm, 465 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 920,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.k2"
         ]
     },
 
@@ -12303,6 +12430,19 @@
         ]
     },
 
+    "FB MSBS Grot (5.56x45mm, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.msbs",
+            "mpp.stanag30.msbs"
+        ]
+    },
+
     "FB Vis wz. 35 (Radom) service pistol": {
         "properties": {
             "MuzzleVelocity": 345,
@@ -12920,6 +13060,32 @@
         ]
     },
 
+    "FN FNC with rail accessory system (5.56x45mm, 449 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.fncras",
+            "mpp.fncras"
+        ]
+    },
+
+    "FN HAMR (Heat Adaptive Modular Rifle) IAR candidate": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mpack.hamr",
+            "mpp.sdd.hamr"
+        ]
+    },
+
     "FN M240": {
         "properties": {
             "IssueDate": "1977",
@@ -13072,6 +13238,18 @@
         ]
     },
 
+    "FN Mk 46 Mod 1 light machine gun": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 750,
+            "ReloadTime": 140,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.mk46"
+        ]
+    },
+
     "FN P90": {
         "properties": {
             "IssueDate": "1991",
@@ -13137,6 +13315,19 @@
         ]
     },
 
+    "FN SCAR subcompact ('SCAR PDW', nearest real counterpart SCAR-SC, 190.5 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 690,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "mpack.scarpdw",
+            "mpp.stanag30.scarpdw"
+        ]
+    },
+
     "FN SCAR-H (16-inch Barrel)": {
         "properties": {
             "IssueDate": "2009",
@@ -13179,6 +13370,19 @@
             "kvsurvivalz_scarh",
             "ransya_scarh",
             "scarh"
+        ]
+    },
+
+    "FN SCAR-L / Mk 16 Mod 0 (5.56x45mm, 356 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 625,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.scarl",
+            "mpp.stanag30.scarl"
         ]
     },
 
@@ -14293,6 +14497,19 @@
         ]
     },
 
+    "Heckler & Koch HK416C (228 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 730,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.hk416c",
+            "mpp.stanag30.hk416c"
+        ]
+    },
+
     "Hellriegel M1915": {
         "properties": {
             "IssueDate": "1915",
@@ -14954,6 +15171,18 @@
             "smg_mp7",
             "tf51basic_mp7",
             "worldwar3_mp7"
+        ]
+    },
+
+    "HK P8": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 300,
+            "ReloadTime": 40,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "redemption_p8"
         ]
     },
 
@@ -15672,6 +15901,32 @@
         ]
     },
 
+    "IMBEL IA2 5.56 (330 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.ia2",
+            "mpp.stanag30.ia2"
+        ]
+    },
+
+    "IMBEL IA2 CQC carbine (5.56x45mm)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "mpack.ia2cqc",
+            "mpp.stanag30.ia2cqc"
+        ]
+    },
+
     "IMG 08 Aircraft Machine Gun": {
         "properties": {
             "IssueDate": "1915",
@@ -16028,6 +16283,19 @@
         ]
     },
 
+    "IWI Tavor TAR-21 (5.56x45mm, 460 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 920,
+            "RoundsPerMin": 825,
+            "ReloadTime": 70,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "mpack.tar21",
+            "mpp.stanag30.tar21"
+        ]
+    },
+
     "IWI Uzi": {
         "properties": {
             "IssueDate": "1954",
@@ -16292,7 +16560,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "kar98"
+            "kar98",
+            "worldwar3_kar98"
         ]
     },
 
@@ -16793,6 +17062,19 @@
         ]
     },
 
+    "L22A2 carbine (SA80 family, 442 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 700,
+            "ReloadTime": 70,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "mpack.l22",
+            "mpp.stanag30.l22"
+        ]
+    },
+
     "L85A1": {
         "properties": {
             "IssueDate": "1985-10",
@@ -16890,6 +17172,18 @@
             "legacyl86_48",
             "lsw",
             "mpack.l86lsw"
+        ]
+    },
+
+    "L86A2 Light Support Weapon (SA80 family, 646 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 950,
+            "RoundsPerMin": 700,
+            "ReloadTime": 70,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mpp.stanag30.l86lsw"
         ]
     },
 
@@ -18203,6 +18497,19 @@
         ]
     },
 
+    "M27 Infantry Automatic Rifle (HK416-based, 419 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mpack.m27iar",
+            "mpp.stanag30.m27iar"
+        ]
+    },
+
     "M40A3": {
         "properties": {
             "IssueDate": "2001",
@@ -18457,6 +18764,18 @@
         ]
     },
 
+    "M79 40 mm grenade launcher": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 6,
+            "ReloadTime": 100,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "mpack.m79"
+        ]
+    },
+
     "M79 Grenade Launcher": {
         "properties": {
             "IssueDate": "1961",
@@ -18591,6 +18910,18 @@
             "taphip_m249",
             "tapmk5_m249",
             "worldwar3_m249"
+        ]
+    },
+
+    "M249 Squad Automatic Weapon (FN Minimi)": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "RoundsPerMin": 725,
+            "ReloadTime": 140,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.m249"
         ]
     },
 
@@ -20872,6 +21203,19 @@
             "nagant30",
             "r_mosinnagant_m1891_30",
             "taphoiheroshooter_nagant30"
+        ]
+    },
+
+    "Mosin-Nagant M1891/30": {
+        "properties": {
+            "AmmoMuzzleVelocity": "helomynamemafia_SpringfieldAmmo 865",
+            "MuzzleVelocity": 865,
+            "RoundsPerMin": 38,
+            "ReloadTime": 80,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "helomynamemafia_leeenfield"
         ]
     },
 
@@ -24942,7 +25286,8 @@
     "Shashka (Russian Model 1881 Cossack/dragoon sabre)": {
         "properties": {},
         "items": [
-            "shashka"
+            "shashka",
+            "tapaow4_shashka"
         ]
     },
 
@@ -25102,6 +25447,19 @@
             "redemption_gladius",
             "romangladius",
             "wakazashi"
+        ]
+    },
+
+    "Short-barrel AR 'PDW' carbine (5.56x45mm, generic)": {
+        "properties": {
+            "MuzzleVelocity": 775,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "mpack.m4a1pdw",
+            "mpp.stanag30.m4a1pdw"
         ]
     },
 
@@ -28074,7 +28432,8 @@
     "WW1 trench club (knobkerrie)": {
         "properties": {},
         "items": [
-            "club"
+            "club",
+            "testermultis_club"
         ]
     },
 
