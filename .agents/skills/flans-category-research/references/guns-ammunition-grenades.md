@@ -47,6 +47,53 @@ the ceiling. When a task touches such an entry, re-check the source: a minigun a
 `1200` is wrong and should carry its real several-thousand RPM. A weapon whose
 researched rate genuinely is 1200 needs no change; say which it was in the report.
 
+### What to author when `ReloadTime` and `Dispersion` are not published
+
+Both are mandatory for a firing gun and neither is published for most historical
+weapons: the first weapons batches of this project found **no** reload time in seconds
+for 29 of 30 small arms, the Lewis pan's four seconds in the 1917 *Machine Gun Manual*
+being the single exception. A disclosed, derived figure is expected; silence is not an
+option and inventing a different scheme per batch makes batches incomparable. Use these.
+
+**`Dispersion` is the mechanical dispersion of gun plus ammunition**, not a
+shooter-inclusive practical spread. That is what period acceptance data measures, so it
+is what the authored figures mean. Convert as `degrees = MOA / 60`, and prefer a
+documented acceptance standard whenever one exists - the Kar98k's 4.1 MOA, the Gewehr 98's
+12 x 8 cm at 100 m from H.Dv. 240, the Lee-Enfield No. 4(T)'s 2.4 MOA are all published.
+Where none exists, band by class and say so. A scoped variant differs from its base rifle
+**in dispersion alone**, and takes its own category rather than sharing the base rifle's:
+the project split three such pairs in its first batches. The M1903A4 had no accuracy
+standard at all and is authored barely tighter than the service rifle.
+
+**`ReloadTime` follows the feed device**, in ticks at 20 per second, and the figure is
+the whole reload the player waits through. Anchor on the mechanism rather than the
+weapon: a five-round charger is about 80 ticks, and the same rifle with a scope mounted
+over the receiver is slower because the charger will not go in - the Warner & Swasey
+Springfield takes 100 where the Type 97's left-offset sight leaves the charger clear and
+keeps 80. Detachable boxes, pans and belt boxes are their own cases; the Lewis pan's
+documented four seconds is 80 ticks.
+
+A single-shot weapon slow enough that `RoundsPerMin >= 1` would still misrepresent it
+puts its slowness in `ReloadTime` instead: a black-powder Berdan documented at 6 to 8
+rounds a minute carries 30 RPM with a 150-tick reload, which cycles at about 8 a minute
+while leaving the action itself honest.
+
+### `PenetrationAt100m` for small arms: normalise and show the arithmetic
+
+The key says "preferably comparable RHA", but period small-arms data is quoted against
+unspecified "steel", "mild steel" or "iron", and the datasets disagree by a factor of two
+to four - German armour-steel figures against the 1914 British *Field Service Pocket
+Book*'s 19 mm of mild steel at 30 yards. Since the driveable armour gate is absolute,
+pick one anchor and scale to it rather than mixing datasets.
+
+This project's anchor is the documented **7.92x57 s.S. at 5 mm of steel at 100 m**
+(*Du und dein Heer*, 1943). Scale from it by sectional density times striking velocity
+and show the arithmetic in the row's notes. That puts full-power rifle ball at about
+5 mm, a blunt heavy round such as the 16 g Mannlicher M.93 at 4, and keeps the documented
+AP ladder above ball where it belongs - the .303 W Mk I at 10 mm at 100 yd and AP M2 at
+10.66 mm are both published. Author nothing for pistol rounds, black-powder balls and
+the like: below about 3 mm a figure and no figure behave identically.
+
 `ReloadTime` and `RoundsPerMin` describe different halves of the same behaviour
 and are researched together. The wait after the round that empties the gun is
 `max(ReloadTime, the cadence)`, so a quick reload can never make a slow action
@@ -217,6 +264,17 @@ a category despite magazine capacity differences. Split tracer, AP, incendiary,
 subsonic, explosive, or otherwise materially different loadings. Do not add
 `AddRound`, `AddToAmmoGroup`, or ammo-level `MuzzleVelocity` unless the content
 actually uses an ammunition-authoritative cannon, shell, or missile pattern.
+
+That prohibition is about safety of representation, not tidiness, and a batch has
+already argued against it: a gun selects its ordinary ammunition through its own
+definition, which enumerates exactly what it loads, while an ammunition group makes
+every round in the family loadable by every consumer of it. Small-arms cartridges are
+not interchangeable that way. The batch that proposed a `7.92x57mm Mauser Service
+Rifle` family had itself established that an unconverted Gewehr 88 cannot safely fire
+7.92x57 IS, because its bore is .318 against the later .323, and that Parabellum
+pressure in a Glisenti-chambered pistol risks catastrophic failure - and its own
+family would have fed both. Shared cartridges between guns are expressed by each gun
+listing the round, not by a group.
 
 ### Shells and missiles: mandatory fields
 

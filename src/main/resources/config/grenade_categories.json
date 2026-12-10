@@ -106,6 +106,16 @@
         ]
     },
 
+    "Ammunition resupply bag (non-explosive field equipment)": {
+        "properties": {
+            "ThrowSpeedMs": 8,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "ammobag"
+        ]
+    },
+
     "Anti-Tank Mine (Generic)": {
         "properties": {
             "ThrowSpeedMs": 0,
@@ -149,6 +159,17 @@
             "taphoiheroshooter_gorearm",
             "taphoiheroshooter_gorehead",
             "taphoiheroshooter_goreleg"
+        ]
+    },
+
+    "Bomba a mano Breda Mod. 42": {
+        "properties": {
+            "ExplosiveMassTNTg": 600,
+            "FragType": "LOW_FRAG",
+            "ThrowSpeedMs": 18
+        },
+        "items": [
+            "mano42"
         ]
     },
 
@@ -281,6 +302,16 @@
         },
         "items": [
             "f1soviet"
+        ]
+    },
+
+    "Feldfernsprecher 33 field telephone (prop)": {
+        "properties": {
+            "ThrowSpeedMs": 8,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "telephone"
         ]
     },
 
@@ -654,6 +685,19 @@
             "molotov",
             "molotovcocktail",
             "redemption_molotovcocktail"
+        ]
+    },
+
+    "National flag standard (deployable prop: United States, Japan, Germany, Soviet Union)": {
+        "properties": {
+            "ThrowSpeedMs": 23,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "american_flag",
+            "japan_flag",
+            "nazi_flag",
+            "soviet_flag"
         ]
     },
 
@@ -1110,6 +1154,16 @@
             "redemption_type97",
             "tapmk5_type97",
             "type97"
+        ]
+    },
+
+    "Volksempfanger VE 301 radio receiver (prop)": {
+        "properties": {
+            "ThrowSpeedMs": 8,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "volksempfanger"
         ]
     },
 

@@ -8394,6 +8394,18 @@
         ]
     },
 
+    "Arisaka Type 38 sniper rifle (Type 97 sniper: scoped Type 38, 6.5x50mmSR, 2.5x sight)": {
+        "properties": {
+            "MuzzleVelocity": 762,
+            "RoundsPerMin": 35,
+            "ReloadTime": 80,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "mosinsniper"
+        ]
+    },
+
     "Arisaka Type 97 Sniper Rifle": {
         "properties": {
             "IssueDate": "~1937",
@@ -9167,6 +9179,18 @@
         ]
     },
 
+    "Berdan I rifle M1868": {
+        "properties": {
+            "MuzzleVelocity": 427,
+            "RoundsPerMin": 30,
+            "ReloadTime": 150,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "berdan"
+        ]
+    },
+
     "Berdan II": {
         "properties": {
             "IssueDate": "1870",
@@ -9404,6 +9428,18 @@
         },
         "items": [
             "berettam1934"
+        ]
+    },
+
+    "Beretta Modello 1934 pistol": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "bm1934"
         ]
     },
 
@@ -9797,6 +9833,18 @@
         ]
     },
 
+    "Breda Modello 30 light machine gun": {
+        "properties": {
+            "MuzzleVelocity": 630,
+            "RoundsPerMin": 500,
+            "ReloadTime": 160,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "italianww2_bm30"
+        ]
+    },
+
     "Breda Modello 1938": {
         "properties": {
             "IssueDate": "1938",
@@ -10017,6 +10065,18 @@
         ]
     },
 
+    "Browning Automatic Rifle M1918": {
+        "properties": {
+            "MuzzleVelocity": 818,
+            "RoundsPerMin": 500,
+            "ReloadTime": 60,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "bar18"
+        ]
+    },
+
     "Browning Hi-Power": {
         "properties": {
             "IssueDate": "1935",
@@ -10225,6 +10285,18 @@
         ]
     },
 
+    "Carcano Fucile Modello 1891": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "RoundsPerMin": 35,
+            "ReloadTime": 50,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "carc"
+        ]
+    },
+
     "Carcano Fucile Modello 1891 (6.5x52mm M91 Ball)": {
         "properties": {
             "IssueDate": "1891",
@@ -10252,6 +10324,18 @@
         "items": [
             "m91carcano",
             "tapaow4_m91carcano"
+        ]
+    },
+
+    "Carcano Fucile Modello 1891 with Scheibler/Amigues telescopic sight": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "RoundsPerMin": 32,
+            "ReloadTime": 50,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "carcsniper"
         ]
     },
 
@@ -10344,6 +10428,18 @@
         ]
     },
 
+    "Cei-Rigotti self-loading rifle": {
+        "properties": {
+            "MuzzleVelocity": 730,
+            "RoundsPerMin": 450,
+            "ReloadTime": 80,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "rigotti"
+        ]
+    },
+
     "Chauchat CSRG M1915": {
         "properties": {
             "IssueDate": "1916",
@@ -10375,6 +10471,18 @@
             "44_chauchat",
             "tapmk5_chauchaut",
             "greatwar_chauchat"
+        ]
+    },
+
+    "Chauchat-Ribeyrolles 1918 pistolet-mitrailleur": {
+        "properties": {
+            "MuzzleVelocity": 575,
+            "RoundsPerMin": 250,
+            "ReloadTime": 80,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "ribey"
         ]
     },
 
@@ -10735,6 +10843,18 @@
         },
         "items": [
             "ar_m727"
+        ]
+    },
+
+    "Colt Model 1903 Pocket Hammerless": {
+        "properties": {
+            "MuzzleVelocity": 276,
+            "RoundsPerMin": 120,
+            "ReloadTime": 50,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "c1903"
         ]
     },
 
@@ -12171,6 +12291,30 @@
         ]
     },
 
+    "Farquhar-Hill rifle (Rifle, .303 inch, Pattern 1918)": {
+        "properties": {
+            "MuzzleVelocity": 732,
+            "RoundsPerMin": 60,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "hill"
+        ]
+    },
+
+    "FB Vis wz. 35 (Radom) service pistol": {
+        "properties": {
+            "MuzzleVelocity": 345,
+            "RoundsPerMin": 120,
+            "ReloadTime": 50,
+            "Dispersion": 0.17
+        },
+        "items": [
+            "vis"
+        ]
+    },
+
     "Fedorov Avtomat (6.5mm Arisaka)": {
         "properties": {
             "IssueDate": "~1920",
@@ -12202,6 +12346,18 @@
         ]
     },
 
+    "Fedorov Avtomat (M1913 self-loader / M1916 avtomat family)": {
+        "properties": {
+            "MuzzleVelocity": 654,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "fedorovm1913"
+        ]
+    },
+
     "Fedorov Avtomat Service Cartridge Override": {
         "properties": {
             "IssueDate": "1916",
@@ -12212,6 +12368,18 @@
         },
         "items": [
             "federov"
+        ]
+    },
+
+    "Fedorov self-loading rifle of 1913 (pack name 'Kbsp wz. 1913' is not a real designation)": {
+        "properties": {
+            "MuzzleVelocity": 860,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "kbsp"
         ]
     },
 
@@ -12638,6 +12806,18 @@
         },
         "items": [
             "hg_barracuda"
+        ]
+    },
+
+    "FN Browning Model 1903": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 120,
+            "ReloadTime": 50,
+            "Dispersion": 0.17
+        },
+        "items": [
+            "fn1903"
         ]
     },
 
@@ -13087,6 +13267,42 @@
         },
         "items": [
             "frommerstopauto"
+        ]
+    },
+
+    "Fucile Modello 1891 (Mannlicher-Carcano)": {
+        "properties": {
+            "MuzzleVelocity": 730,
+            "RoundsPerMin": 40,
+            "ReloadTime": 50,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "carcano"
+        ]
+    },
+
+    "Fusil Automatique Modele 1917 (RSC Mle 1917)": {
+        "properties": {
+            "MuzzleVelocity": 701,
+            "RoundsPerMin": 35,
+            "ReloadTime": 100,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "greatwar_rsc"
+        ]
+    },
+
+    "Fusil Berthier Mle 1907 (Fusil Colonial)": {
+        "properties": {
+            "MuzzleVelocity": 701,
+            "RoundsPerMin": 35,
+            "ReloadTime": 50,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "berth"
         ]
     },
 
@@ -13652,6 +13868,18 @@
         ]
     },
 
+    "Gewehr 88 (Kommissionsgewehr M1888), 88/05 charger-loading conversion": {
+        "properties": {
+            "MuzzleVelocity": 868,
+            "RoundsPerMin": 38,
+            "ReloadTime": 60,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "gewehr88"
+        ]
+    },
+
     "Gewehr 98": {
         "properties": {
             "IssueDate": "1901",
@@ -13748,6 +13976,18 @@
         ]
     },
 
+    "Glisenti Modello 1910 pistol": {
+        "properties": {
+            "MuzzleVelocity": 305,
+            "RoundsPerMin": 120,
+            "ReloadTime": 50,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "greatwar_glisenti"
+        ]
+    },
+
     "Glock 17": {
         "properties": {
             "IssueDate": "1982",
@@ -13816,6 +14056,18 @@
         },
         "items": [
             "goldengun"
+        ]
+    },
+
+    "Granatenwerfer 16 (60 mm spigot grenade thrower, 'Priesterwerfer')": {
+        "properties": {
+            "RoundsPerMin": 5,
+            "ReloadTime": 100,
+            "Dispersion": 1.0,
+            "UseAmmoGroup": "Granatenwerfer 16 60mm"
+        },
+        "items": [
+            "hhmort"
         ]
     },
 
@@ -15042,6 +15294,18 @@
         ]
     },
 
+    "Howell Automatic Rifle (M1915 Lee-Enfield self-loading conversion)": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 45,
+            "ReloadTime": 70,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "howell"
+        ]
+    },
+
     "Hunnic Composite Bow": {
         "properties": {
             "IssueDate": "4C",
@@ -15979,6 +16243,18 @@
         ]
     },
 
+    "Karabinek wz. 98 (Polish Kar 98AZ-pattern cavalry carbine)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "kbk"
+        ]
+    },
+
     "Karabiner 88": {
         "properties": {
             "IssueDate": "1888",
@@ -16005,6 +16281,30 @@
         },
         "items": [
             "kar88"
+        ]
+    },
+
+    "Karabiner 98 kurz": {
+        "properties": {
+            "MuzzleVelocity": 760,
+            "RoundsPerMin": 38,
+            "ReloadTime": 70,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "kar98"
+        ]
+    },
+
+    "Karabiner 98k with telescopic sight (Zf39/Zf41 sniper configuration)": {
+        "properties": {
+            "MuzzleVelocity": 760,
+            "RoundsPerMin": 35,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "karabinersniper"
         ]
     },
 
@@ -16312,6 +16612,18 @@
             "kvsurvivalz_m110",
             "m110",
             "minez_m110"
+        ]
+    },
+
+    "Kolibri 2.7 mm pistol (Franz Pfannl)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 120,
+            "ReloadTime": 50,
+            "Dispersion": 3.0
+        },
+        "items": [
+            "kolibri"
         ]
     },
 
@@ -16917,6 +17229,30 @@
         ]
     },
 
+    "Lee-Enfield Rifle No. 4 Mk I": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 48,
+            "ReloadTime": 100,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "enfield"
+        ]
+    },
+
+    "Lee-Enfield SMLE No.1 Mk III sniper (telescopic-sighted)": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 40,
+            "ReloadTime": 100,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "leeenfieldsn"
+        ]
+    },
+
     "LeeEnfield No.1 Mk.III": {
         "properties": {
             "IssueDate": "1907",
@@ -17036,6 +17372,18 @@
             "lewisgunm191x",
             "lewisair",
             "lewisgunm1914"
+        ]
+    },
+
+    "Lewis gun (ground pattern, .303 British)": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 550,
+            "ReloadTime": 80,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "lewis"
         ]
     },
 
@@ -18284,6 +18632,30 @@
         ]
     },
 
+    "M1903 Springfield sniper (telescopic-sighted)": {
+        "properties": {
+            "MuzzleVelocity": 823,
+            "RoundsPerMin": 35,
+            "ReloadTime": 110,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "springfieldsn"
+        ]
+    },
+
+    "M1903A4 Springfield sniper rifle": {
+        "properties": {
+            "MuzzleVelocity": 855,
+            "RoundsPerMin": 38,
+            "ReloadTime": 60,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "m1903"
+        ]
+    },
+
     "M1911 Colt": {
         "properties": {
             "IssueDate": "1911",
@@ -19176,6 +19548,18 @@
         ]
     },
 
+    "Mauser Gewehr 98 with telescopic sight (WW1 Scharfschuetzengewehr)": {
+        "properties": {
+            "MuzzleVelocity": 878,
+            "RoundsPerMin": 35,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "gewehr98sn"
+        ]
+    },
+
     "Mauser M712": {
         "properties": {
             "IssueDate": "1932",
@@ -19202,6 +19586,18 @@
         "items": [
             "44_c96",
             "mauserm712"
+        ]
+    },
+
+    "Mauser Model 1893 (Spanish Mauser)": {
+        "properties": {
+            "MuzzleVelocity": 710,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "mauser1893"
         ]
     },
 
@@ -19232,6 +19628,18 @@
         },
         "items": [
             "turkiyerifle"
+        ]
+    },
+
+    "Mauser Selbstlader 1906/08": {
+        "properties": {
+            "MuzzleVelocity": 860,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "selb1906"
         ]
     },
 
@@ -20229,6 +20637,13 @@
         ]
     },
 
+    "Monocular / trench field glass (signal and utility device)": {
+        "properties": {},
+        "items": [
+            "mono"
+        ]
+    },
+
     "Monster Triple Missile Launcher (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -20286,6 +20701,42 @@
         },
         "items": [
             "smg_morningmac10"
+        ]
+    },
+
+    "Mortaio Brixia Modello 35 (45 mm light mortar)": {
+        "properties": {
+            "RoundsPerMin": 20,
+            "ReloadTime": 40,
+            "Dispersion": 1.0,
+            "UseAmmoGroup": "Brixia Mod. 35 45mm"
+        },
+        "items": [
+            "mortar"
+        ]
+    },
+
+    "Moschetto Automatico Beretta Modello 1918": {
+        "properties": {
+            "MuzzleVelocity": 389,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "automatico1918"
+        ]
+    },
+
+    "Moschetto Automatico Beretta Modello 1938A (MAB 38A)": {
+        "properties": {
+            "MuzzleVelocity": 420,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "bm38"
         ]
     },
 
@@ -20421,6 +20872,30 @@
             "nagant30",
             "r_mosinnagant_m1891_30",
             "taphoiheroshooter_nagant30"
+        ]
+    },
+
+    "Mosin-Nagant Model 1891 infantry rifle": {
+        "properties": {
+            "MuzzleVelocity": 865,
+            "RoundsPerMin": 38,
+            "ReloadTime": 80,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "mosinnagant"
+        ]
+    },
+
+    "Mosin-Nagant Model 1891 sniper (telescopic-sighted)": {
+        "properties": {
+            "MuzzleVelocity": 865,
+            "RoundsPerMin": 35,
+            "ReloadTime": 100,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "mosinnagantsn"
         ]
     },
 
@@ -21922,6 +22397,18 @@
         ]
     },
 
+    "Pedersen Device (U.S. Automatic Pistol, Caliber .30, Model of 1918)": {
+        "properties": {
+            "MuzzleVelocity": 396,
+            "RoundsPerMin": 100,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "peddev"
+        ]
+    },
+
     "Pepper Spray Projector (Generic)": {
         "properties": {
             "Recoil": 0,
@@ -22384,6 +22871,13 @@
             "sarissa",
             "romanspear",
             "taphip_spear"
+        ]
+    },
+
+    "Polish cavalry sabre (szabla wz. 1917 pattern; 'wz. 1910' is not a real designation)": {
+        "properties": {},
+        "items": [
+            "szabla"
         ]
     },
 
@@ -24316,6 +24810,18 @@
         ]
     },
 
+    "Schmidt-Rubin Gewehr Modell 1889": {
+        "properties": {
+            "MuzzleVelocity": 620,
+            "RoundsPerMin": 50,
+            "ReloadTime": 80,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "schrubin"
+        ]
+    },
+
     "Schmidt-Rubin Infanteriegewehr 1911": {
         "properties": {
             "IssueDate": "1911",
@@ -24430,6 +24936,13 @@
         "items": [
             "sharprifle",
             "tapmk5_sharprifle"
+        ]
+    },
+
+    "Shashka (Russian Model 1881 Cossack/dragoon sabre)": {
+        "properties": {},
+        "items": [
+            "shashka"
         ]
     },
 
@@ -25503,6 +26016,18 @@
         ]
     },
 
+    "Steyr Anschlagspistole M.12 (select-fire 'M1912/P16' machine pistol)": {
+        "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 1200,
+            "ReloadTime": 100,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "greatwar_m12p16"
+        ]
+    },
+
     "Steyr AUG": {
         "properties": {
             "IssueDate": "1978",
@@ -25599,6 +26124,18 @@
         ]
     },
 
+    "Steyr Repetierpistole M1912 ('Steyr-Hahn')": {
+        "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 120,
+            "ReloadTime": 70,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "steyr12"
+        ]
+    },
+
     "Steyr-Hahn M1912 (9x23mm Steyr)": {
         "properties": {
             "IssueDate": "1912",
@@ -25624,6 +26161,18 @@
         },
         "items": [
             "m1912"
+        ]
+    },
+
+    "Steyr-Mannlicher Repetiergewehr M.95": {
+        "properties": {
+            "MuzzleVelocity": 620,
+            "RoundsPerMin": 55,
+            "ReloadTime": 50,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "mann95"
         ]
     },
 
@@ -26932,6 +27481,18 @@
         ]
     },
 
+    "Villar-Perosa M1915 (Pistola Mitragliatrice FIAT Mod. 1915)": {
+        "properties": {
+            "MuzzleVelocity": 320,
+            "RoundsPerMin": 2400,
+            "ReloadTime": 120,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "greatwar_perosa"
+        ]
+    },
+
     "Vista Mark 9 Twin Naval Gun (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -27500,6 +28061,20 @@
             "legacytrenchgun44",
             "taphip_trenchgun",
             "trenchgun"
+        ]
+    },
+
+    "WW1 service bayonet (pattern not specified by the pack)": {
+        "properties": {},
+        "items": [
+            "bayo"
+        ]
+    },
+
+    "WW1 trench club (knobkerrie)": {
+        "properties": {},
+        "items": [
+            "club"
         ]
     },
 

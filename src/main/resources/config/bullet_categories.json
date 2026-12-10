@@ -1,5 +1,29 @@
 {
 
+    "2.7x9mm Kolibri FMJ": {
+        "properties": {
+            "Mass": 0.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "kolibriammo"
+        ]
+    },
+
+    "3 cm MK 103 Hartkernmunition (APCR, tungsten-cored)": {
+        "properties": {
+            "Mass": 355,
+            "MuzzleVelocity": 940,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 100,
+            "AddToAmmoGroup": "3 cm MK 103"
+        },
+        "items": [
+            "3cmmk103apshell"
+        ]
+    },
+
     "4.6x30mm HK": {
         "properties": {
             "Mass": 2.0,
@@ -269,6 +293,18 @@
         ]
     },
 
+    "6.5 mm Fedorov experimental rimless cartridge (1913)": {
+        "properties": {
+            "Mass": 8.5,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "kbspammo"
+        ]
+    },
+
     "6.5x50mmSR Arisaka": {
         "properties": {
             "Mass": 9.0,
@@ -296,6 +332,19 @@
         "items": [
             "arisakaammo",
             "type38ammot"
+        ]
+    },
+
+    "6.5x52mm Carcano Cartuccia a pallottola ordinaria Mod. 91-95 ball": {
+        "properties": {
+            "Mass": 10.45,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bm30ammo",
+            "carcammo"
         ]
     },
 
@@ -343,6 +392,53 @@
         },
         "items": [
             "6.5battlerifleclip"
+        ]
+    },
+
+    "7.5x53.5mm GP 90 ball, Schmidt-Rubin clip (pack-labelled 7.5x55mm)": {
+        "properties": {
+            "Mass": 13.7,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 6,
+            "FlakParticles": 0
+        },
+        "items": [
+            "schrubinammo"
+        ]
+    },
+
+    "7.65x17mm Browning (.32 ACP) ball, Ruby pistol 9-round magazine": {
+        "properties": {
+            "Mass": 4.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "rubyammo"
+        ]
+    },
+
+    "7.92x57mm Mauser S Patrone (1903 spitzer ball), 5-round charger": {
+        "properties": {
+            "Mass": 9.9,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "gewehrammo"
+        ]
+    },
+
+    "7.92x57mm Mauser s.S. Patrone (heavy ball), 5-round charger": {
+        "properties": {
+            "Mass": 12.8,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "karabinerammo"
         ]
     },
 
@@ -1001,6 +1097,18 @@
         ]
     },
 
+    "7x57mm Mauser original Spanish service ball": {
+        "properties": {
+            "Mass": 11.2,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mauser1893ammo"
+        ]
+    },
+
     "8x22mm Nambu": {
         "properties": {
             "Mass": 6.6,
@@ -1061,6 +1169,42 @@
             "tapmk5_lebelammo",
             "greatwar_chauchatammo",
             "greatwar_lebelammo"
+        ]
+    },
+
+    "8x50mmR Lebel Balle D, 3-round Mannlicher clip": {
+        "properties": {
+            "Mass": 12.8,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "berthammo"
+        ]
+    },
+
+    "8x50mmR Lebel Balle D, RSC Mle 1917 clip": {
+        "properties": {
+            "Mass": 12.8,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 7,
+            "FlakParticles": 0
+        },
+        "items": [
+            "rscammo"
+        ]
+    },
+
+    "8x50mmR Mannlicher M.93 ball, 5-round en-bloc clip": {
+        "properties": {
+            "Mass": 16.0,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 4,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mann95ammo"
         ]
     },
 
@@ -1134,6 +1278,51 @@
         ]
     },
 
+    "8x59mm RB Breda ball, Breda Mod. 37 ammunition box": {
+        "properties": {
+            "Mass": 13,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 8,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bredam37ammo"
+        ]
+    },
+
+    "9mm Glisenti FMJ pistol load": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "glisentiammo"
+        ]
+    },
+
+    "9mm Glisenti M.915 'per mitragliatrici' FMJ (Beretta M1918 load)": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "automatico1918ammo"
+        ]
+    },
+
+    "9x17mm Browning Short (9 mm Corto) Italian service load": {
+        "properties": {
+            "Mass": 6.1,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bm1934ammo"
+        ]
+    },
+
     "9x17mm Browning Short M34 Ball": {
         "properties": {
             "Mass": 6.2,
@@ -1174,6 +1363,17 @@
         },
         "items": [
             "mp443ammo"
+        ]
+    },
+
+    "9x19mm Cartuccia Pallottola 38A (Italian high-power SMG load)": {
+        "properties": {
+            "Mass": 7.45,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bm38ammo"
         ]
     },
 
@@ -1247,6 +1447,50 @@
         ]
     },
 
+    "9x19mm Parabellum (Patrone 08) ball, 32-round Trommelmagazin 08 snail drum": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mp18ammo"
+        ]
+    },
+
+    "9x19mm Parabellum (Patrone 08) ball, Luger magazine": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "lugerammo2"
+        ]
+    },
+
+    "9x19mm Parabellum (Patrone 08) ball, MP 18 magazine": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "docteurtrist_mp18ammo"
+        ]
+    },
+
+    "9x19mm Parabellum (Patrone 08) ball, Pistole 08 8-round magazine": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "p08ammo"
+        ]
+    },
+
     "9x19mm Subsonic": {
         "properties": {
             "Mass": 9.5,
@@ -1267,6 +1511,17 @@
         "items": [
             "m1912ammo",
             "helriegelammo"
+        ]
+    },
+
+    "9x23mm Steyr FMJ service load": {
+        "properties": {
+            "Mass": 7.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "steyr12ammo"
         ]
     },
 
@@ -1324,6 +1579,46 @@
         },
         "items": [
             "1851ammo"
+        ]
+    },
+
+    "10.5 cm Gr. 19 (HE) for the 10.5 cm KwK L/52": {
+        "properties": {
+            "MassKg": 15.14,
+            "MuzzleVelocity": 835,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.75,
+            "PenetrationAt100m": 30,
+            "FragType": "HE_SHELL",
+            "AddToAmmoGroup": "10.5 cm KwK L/52"
+        },
+        "items": [
+            "10.5cmkwkl52heshell"
+        ]
+    },
+
+    "10.5 cm Pzgr. rot (APCBC) for the 10.5 cm KwK L/52": {
+        "properties": {
+            "MassKg": 15.56,
+            "MuzzleVelocity": 822,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 250,
+            "PenetrationAt100m": 183,
+            "AddToAmmoGroup": "10.5 cm KwK L/52"
+        },
+        "items": [
+            "10.5cmkwkl52apshell"
+        ]
+    },
+
+    "10.75x58mmR Berdan black-powder cartridge": {
+        "properties": {
+            "Mass": 23.7,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "berdanammo"
         ]
     },
 
@@ -1510,6 +1805,17 @@
             "hg_webleymk6_ammo",
             "redemption_webleyammo",
             "falloutpack_webleyammo"
+        ]
+    },
+
+    "12-gauge 00 buckshot shell (9 pellets)": {
+        "properties": {
+            "Mass": 31.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "shotgunammo"
         ]
     },
 
@@ -8787,6 +9093,21 @@
         ]
     },
 
+    "130 mm semi-armour-piercing shell PB-46A (130 mm/50 B-13 Pattern 1936)": {
+        "properties": {
+            "MassKg": 33.5,
+            "MuzzleVelocity": 870,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 2.35,
+            "PenetrationAt100m": 195,
+            "FragType": "THICK_CASE",
+            "AddToAmmoGroup": "130 mm B-13"
+        },
+        "items": [
+            "130mmshell"
+        ]
+    },
+
     "130mm B-13 Naval Shell": {
         "properties": {
             "Mass": 33400,
@@ -12313,6 +12634,77 @@
         ]
     },
 
+    ".30-06 Springfield M2 ball, 5-round charger": {
+        "properties": {
+            "Mass": 9.7,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "m1903ammo"
+        ]
+    },
+
+    ".30-06 Springfield M1906 ball, 20-round BAR magazine": {
+        "properties": {
+            "Mass": 9.7,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bar18ammo"
+        ]
+    },
+
+    ".30-18 Auto (Pedersen) ball, 40-round Pedersen Device magazine": {
+        "properties": {
+            "Mass": 5.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "peddevammo"
+        ]
+    },
+
+    ".32 ACP (7.65x17mm Browning) FMJ": {
+        "properties": {
+            "Mass": 4.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "c1903ammo"
+        ]
+    },
+
+    ".303 British Cordite Ball Mark VII (Lewis pan and Farquhar-Hill drum)": {
+        "properties": {
+            "Mass": 11.3,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "hillammo",
+            "lewisammo"
+        ]
+    },
+
+    ".303 British Cordite Ball Mark VII, 5-round charger": {
+        "properties": {
+            "Mass": 11.3,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0
+        },
+        "items": [
+            "enfieldammo"
+        ]
+    },
+
     "AAM-3 (AIM-9L warhead surrogate)": {
         "properties": {
             "Mass": 91000,
@@ -13262,6 +13654,20 @@
         },
         "items": [
             "wh40k_ammo_boltcal75inferno"
+        ]
+    },
+
+    "Bomba da mortaio Mod. 35 (45 mm HE bomb for the Brixia)": {
+        "properties": {
+            "MassKg": 0.465,
+            "MuzzleVelocity": 83,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 45,
+            "FragType": "HE_SHELL",
+            "AddToAmmoGroup": "Brixia Mod. 35 45mm"
+        },
+        "items": [
+            "mortarhe"
         ]
     },
 
@@ -14501,6 +14907,18 @@
         },
         "items": [
             "rifleshot"
+        ]
+    },
+
+    "Inert practice bomb for the Granatenwerfer 16": {
+        "properties": {
+            "MassKg": 1.85,
+            "MuzzleVelocity": 60,
+            "FallSpeed": 1.0,
+            "AddToAmmoGroup": "Granatenwerfer 16 60mm"
+        },
+        "items": [
+            "hhtestammo"
         ]
     },
 
@@ -17492,6 +17910,20 @@
         },
         "items": [
             "zcswipeoutammo"
+        ]
+    },
+
+    "Wurfgranate 15/16 fragmentation bomb for the Granatenwerfer 16": {
+        "properties": {
+            "MassKg": 1.85,
+            "MuzzleVelocity": 60,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 215,
+            "FragType": "HE_SHELL",
+            "AddToAmmoGroup": "Granatenwerfer 16 60mm"
+        },
+        "items": [
+            "hhmortammo"
         ]
     },
 
