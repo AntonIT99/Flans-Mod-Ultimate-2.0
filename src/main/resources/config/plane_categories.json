@@ -5524,6 +5524,7 @@
             "RealWingAreaM2": 44.08
         },
         "items": [
+            "britishmilitary_lightning",
             "englishlightning",
             "lightning"
         ]
@@ -9204,7 +9205,8 @@
             "RealRotorDiameterM": 11.6
         },
         "items": [
-            "oh-1"
+            "oh-1",
+            "oh1"
         ]
     },
 
@@ -9714,6 +9716,7 @@
         "items": [
             "f_a-70",
             "f_a-70a",
+            "tapmk5_f_a-70a",
             "tf51tf52_f_a-70a"
         ]
     },
@@ -12775,6 +12778,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "lastwinter_mi8tv",
             "mi8tv"
         ]
     },
@@ -14212,7 +14216,8 @@
             "RealWingAreaM2": 29.1
         },
         "items": [
-            "f-86a"
+            "f-86a",
+            "tapmk5_f-86a"
         ]
     },
 
@@ -15934,7 +15939,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "jas39"
+            "jas39",
+            "jas_39c"
         ]
     },
 
@@ -20091,6 +20097,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "h-20",
             "h20"
         ]
     },

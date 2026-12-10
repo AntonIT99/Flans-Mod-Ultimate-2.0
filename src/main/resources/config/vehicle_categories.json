@@ -14434,7 +14434,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "jupiter"
+            "jupiter",
+            "tapmk2_jupiter"
         ]
     },
 
@@ -18955,7 +18956,8 @@
             "l2a6",
             "lastwinter_leopard2a6",
             "leopard2a6t_",
-            "l2a5"
+            "l2a5",
+            "taplan2018_l2a5"
         ]
     },
 
@@ -19903,6 +19905,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "m1a1abrams",
             "tapmk2_m1a1"
         ]
     },
@@ -30092,7 +30095,8 @@
             "ArmorBottomMm": "6 0"
         },
         "items": [
-            "frenchgirl"
+            "frenchgirl",
+            "tapaow4_frenchgirl"
         ]
     },
 
