@@ -624,16 +624,27 @@ ratio band only when it does not, and report the fallback.
 | Depth charge | 0.35 – 0.55 | `LOW_FRAG` |
 | Naval mine | 0.30 – 0.50 | `LOW_FRAG` |
 | Torpedo warhead section | as documented warhead mass | `THICK_CASE` |
-| Cluster dispenser | sum of submunition charges | `AIRBURST_AP` |
+| Cluster dispenser | see below: burster only, or the submunition sum | `AIRBURST_AP` |
 | Incendiary bomb | charge is the incendiary fill | `LOW_FRAG` |
 
 Then apply the filler's TNT equivalence: Amatol 80/20 about 0.90–1.0, TNT 1.0,
 Tritonal about 1.05–1.10, Trialen about 1.20–1.30, RDX and Composition B about
 1.30–1.35, Torpex about 1.40–1.50. Record the composition and the factor.
 
-A cluster or submunition dispenser sets its own `ExplosiveMassTNTg`/`ExplosiveMassTNTKg` from its own burster
-only; the submunition it spawns is a separate definition with its own category, and
-authoring the total payload on both double-counts the damage.
+**A cluster or submunition dispenser is authored from what the pack actually models**,
+and the discriminator is whether the submunition exists as its own definition.
+
+- The pack ships a submunition definition the dispenser spawns: the dispenser sets its
+  own `ExplosiveMassTNTg`/`ExplosiveMassTNTKg` from **its own burster only**. The
+  submunition carries its own charge in its own category, and authoring the total payload
+  on both double-counts the damage.
+- The pack models the dispenser as a **single store** with no submunition definition:
+  author the **sum of the submunition charges**, because nothing else will ever carry
+  them and the burster alone would misreport the weapon by an order of magnitude.
+
+Say in the row which case it is and what you looked at to decide. A dispenser whose
+payload mass is published but whose filler is not takes the fragmentation band from the
+table above, applied to the payload rather than to the all-up mass.
 
 Nuclear and thermonuclear stores need no special treatment in the category. Author
 the real yield as kilograms of TNT equivalent like any other charge - a 50 Mt device
@@ -654,6 +665,17 @@ Generic bombs whose only stated property is a nominal weight follow the generic
 doctrine in [generic-and-fictional.md](generic-and-fictional.md); the ratio table
 above is the correct derivation for them, using the general-purpose band unless the
 definition says otherwise.
+
+### When two shipped labels already describe the same thing
+
+The files were built in waves and hold parallel categories for a few subjects:
+`Kar98k` beside `Karabiner 98 kurz`, `12-gauge 00 buckshot shell (9 pellets)` beside
+`18.5x70mmR 12 Gauge 00 Buckshot`, `.32 ACP (7.65x17mm Browning) FMJ` beside
+`7.65x17mm Browning .32 ACP`. A new row that belongs to such a subject goes into **the
+label that already has more items**, and the duplicate is named in the report so a
+maintainer can merge the pair. Do not author a third, and do not pick on which label
+reads better: item count is the tie-break because it is the one that minimises how much
+has to move when the pair is finally merged.
 
 ## Grenades
 
