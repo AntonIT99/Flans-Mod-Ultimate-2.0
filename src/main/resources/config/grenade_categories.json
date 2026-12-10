@@ -207,6 +207,7 @@
         },
         "items": [
             "gasgrenade",
+            "mgc.rgd5",
             "syriabomb",
             "worldwar3_gasgrenade"
         ]
@@ -642,6 +643,7 @@
         },
         "items": [
             "legacymillsbomb164",
+            "mills_bomb",
             "millsbomb",
             "redemption_millsbomb",
             "tapmk5_millsbomb"
@@ -777,7 +779,9 @@
             "m87_stungrenade",
             "redemption_mwammobag",
             "csgo_decoy",
-            "falloutpack_beartrap"
+            "falloutpack_beartrap",
+            "cannonballpile",
+            "surgeonkit"
         ]
     },
 
@@ -1136,6 +1140,30 @@
         ]
     },
 
+    "Type 4 Ceramic Hand Grenade": {
+        "properties": {
+            "ExplosiveMassTNTg": 64,
+            "FragType": "LOW_FRAG",
+            "ThrowSpeedMs": 25,
+            "Fuse": 90
+        },
+        "items": [
+            "type_4_ceramic_grenade"
+        ]
+    },
+
+    "Type 10 Grenade": {
+        "properties": {
+            "ExplosiveMassTNTg": 50,
+            "FragType": "STD_FRAG",
+            "ThrowSpeedMs": 24,
+            "Fuse": 140
+        },
+        "items": [
+            "geaw_type10"
+        ]
+    },
+
     "Type 97 Grenade": {
         "properties": {
             "IssueDate": "~1937",
@@ -1154,7 +1182,19 @@
             "legacytype97_164",
             "redemption_type97",
             "tapmk5_type97",
-            "type97"
+            "type97",
+            "type_97_mine"
+        ]
+    },
+
+    "Type 99 Magnetic Anti-Tank Mine": {
+        "properties": {
+            "ExplosiveMassTNTg": 680,
+            "FragType": "LOW_FRAG",
+            "Fuse": 140
+        },
+        "items": [
+            "type_99_mine"
         ]
     },
 

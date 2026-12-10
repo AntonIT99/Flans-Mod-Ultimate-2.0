@@ -690,7 +690,8 @@
             "ransya_sksammo",
             "testermultis_ak47ammo",
             "mgc.akmammo",
-            "mgc.sksammo"
+            "mgc.sksammo",
+            "mgc.sksnewammo"
         ]
     },
 
@@ -1458,7 +1459,8 @@
         },
         "items": [
             "m1934ammo",
-            "fn1903ammo"
+            "fn1903ammo",
+            "p232ammo"
         ]
     },
 
@@ -4775,6 +4777,17 @@
         ]
     },
 
+    "50mm Type 89 Incendiary Grenade": {
+        "properties": {
+            "Mass": 567,
+            "FallSpeed": 1.0,
+            "MuzzleVelocity": 60
+        },
+        "items": [
+            "type11incendiaryi"
+        ]
+    },
+
     "50mm Type 89 Smoke Grenade": {
         "properties": {
             "Mass": 800,
@@ -4786,7 +4799,8 @@
         },
         "items": [
             "geaw_type89smokei",
-            "type89smokei"
+            "type89smokei",
+            "type_89_smoke_incendiary"
         ]
     },
 
@@ -15444,6 +15458,18 @@
         ]
     },
 
+    "KMGU-2 Submunition Dispenser": {
+        "properties": {
+            "MassKg": 240,
+            "ExplosiveMassTNTKg": 36.0,
+            "FragType": "AIRBURST_AP",
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "kmg-u_ii"
+        ]
+    },
+
     "LAHAT ATGM": {
         "properties": {
             "Mass": 12500.0,
@@ -15972,6 +15998,18 @@
         ]
     },
 
+    "Mk 81 General-Purpose Bomb": {
+        "properties": {
+            "MassKg": 119,
+            "ExplosiveMassTNTKg": 48.6,
+            "FragType": "GP_BOMB",
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "mk81"
+        ]
+    },
+
     "Mk 82 General-Purpose Bomb": {
         "properties": {
             "Mass": 240857.548,
@@ -15982,6 +16020,18 @@
         "items": [
             "mk82",
             "tf51basic_mk82"
+        ]
+    },
+
+    "Mk 83 General-Purpose Bomb": {
+        "properties": {
+            "MassKg": 447,
+            "ExplosiveMassTNTKg": 216.5,
+            "FragType": "GP_BOMB",
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "mk83"
         ]
     },
 
@@ -16518,6 +16568,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "pl-2",
             "pl2"
         ]
     },
@@ -16531,7 +16582,21 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "pl-5",
             "pl5"
+        ]
+    },
+
+    "PL-7": {
+        "properties": {
+            "MassKg": 89,
+            "MuzzleVelocity": 850,
+            "ExplosiveMassTNTKg": 7.6,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "pl-7"
         ]
     },
 
@@ -16544,6 +16609,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "pl-8",
             "pl8"
         ]
     },
@@ -16570,6 +16636,7 @@
         },
         "items": [
             "monolith_pl10",
+            "pl-10",
             "pl10"
         ]
     },
@@ -16585,7 +16652,8 @@
         "items": [
             "pl12",
             "gfs_pl12",
-            "monolith_pl12"
+            "monolith_pl12",
+            "pl-12"
         ]
     },
 
@@ -16677,6 +16745,19 @@
         ]
     },
 
+    "R-3R": {
+        "properties": {
+            "MassKg": 93,
+            "MuzzleVelocity": 850,
+            "ExplosiveMassTNTKg": 6.9,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "r-3r"
+        ]
+    },
+
     "R-17 Elbrus Conventional Missile": {
         "properties": {
             "Mass": 5862000,
@@ -16710,7 +16791,21 @@
         },
         "items": [
             "monolith_r27",
+            "r-27",
             "r27"
+        ]
+    },
+
+    "R-27T": {
+        "properties": {
+            "MassKg": 245,
+            "MuzzleVelocity": 1530,
+            "ExplosiveMassTNTKg": 23.8,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "r-27t"
         ]
     },
 
@@ -16737,7 +16832,8 @@
         "items": [
             "r60",
             "aam_r60ammo_aam_",
-            "monolith_r60"
+            "monolith_r60",
+            "r-60"
         ]
     },
 
@@ -16765,7 +16861,8 @@
         "items": [
             "r73",
             "gfs_r73",
-            "cloneguy_r73"
+            "cloneguy_r73",
+            "r-73"
         ]
     },
 
@@ -16778,7 +16875,8 @@
         "items": [
             "r77rocket",
             "r77",
-            "gfs_r77"
+            "gfs_r77",
+            "r-77"
         ]
     },
 
@@ -18207,6 +18305,19 @@
         ]
     },
 
+    "YJ-91 Anti-Radiation Missile": {
+        "properties": {
+            "MassKg": 600,
+            "MuzzleVelocity": 1190,
+            "ExplosiveMassTNTKg": 53.0,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "yj-91"
+        ]
+    },
+
     "Yu-8 ASW Torpedo (APR-3E Surrogate)": {
         "properties": {
             "Mass": 450000,
@@ -18226,7 +18337,8 @@
         },
         "items": [
             "zunipodhe",
-            "gfs_zuni"
+            "gfs_zuni",
+            "zuni"
         ]
     }
 }

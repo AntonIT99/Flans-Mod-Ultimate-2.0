@@ -10497,6 +10497,14 @@
         ]
     },
 
+    "Carolean infantry pike": {
+        "properties": {},
+        "items": [
+            "caroleanpike",
+            "danishpike"
+        ]
+    },
+
     "Cavalry Sabre (Generic)": {
         "properties": {
             "IssueDate": "19C",
@@ -13143,6 +13151,7 @@
             "Dispersion": 0.2
         },
         "items": [
+            "fiveseven",
             "mgc.fiveseven"
         ]
     },
@@ -16735,6 +16744,13 @@
         ]
     },
 
+    "Karl XII's sword (Swedish officer's rapier)": {
+        "properties": {},
+        "items": [
+            "karlxii_sword"
+        ]
+    },
+
     "Katakama-yari (single side-blade spear)": {
         "properties": {},
         "items": [
@@ -20096,6 +20112,7 @@
         },
         "items": [
             "44_c96",
+            "geaw_kmt_c96_fast_fire",
             "mauserm712"
         ]
     },
@@ -26623,7 +26640,8 @@
             "flagwhite",
             "flagwuerttembergkingdom",
             "flagyougoslavia",
-            "historybook"
+            "historybook",
+            "swedishmarchdrum"
         ]
     },
 
@@ -27181,6 +27199,13 @@
         ]
     },
 
+    "Takeyari (bamboo spear)": {
+        "properties": {},
+        "items": [
+            "bamboo_spear"
+        ]
+    },
+
     "Tanegashima Matchlock Arquebus": {
         "properties": {
             "IssueDate": "1543",
@@ -27565,6 +27590,18 @@
         ]
     },
 
+    "Type 4 70mm AT Rocket Launcher": {
+        "properties": {
+            "MuzzleVelocity": 160,
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "geaw_ija_at_type4"
+        ]
+    },
+
     "Type 14 Nambu": {
         "properties": {
             "IssueDate": "~1926",
@@ -27780,6 +27817,7 @@
             "Dispersion": 0.14
         },
         "items": [
+            "geaw_ija_lmg_type96",
             "type96mg"
         ]
     },
@@ -27877,6 +27915,18 @@
         "items": [
             "44_type99rifle",
             "geaw_ija_rifle_arisaka_type99"
+        ]
+    },
+
+    "Type 99 Light Machine Gun": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 550,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "geaw_ija_lmg_type99"
         ]
     },
 
@@ -28350,7 +28400,9 @@
             "Dispersion": 0.016
         },
         "items": [
-            "mgc.vss"
+            "mgc.vss",
+            "mpack.vss",
+            "mpp.vss"
         ]
     },
 
