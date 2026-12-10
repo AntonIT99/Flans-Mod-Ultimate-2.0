@@ -839,7 +839,8 @@
             "worldwar3_sv98ammo",
             "divisioncraft_sv98ammo",
             "cod2boltactions_mosinammo",
-            "greatwar_mosinammo"
+            "greatwar_mosinammo",
+            "mosinnagantammo"
         ]
     },
 
@@ -1172,7 +1173,8 @@
             "madsenammo",
             "redemption_madsenammo",
             "greatwar_madsenammo",
-            "greatwar_mg15ammo"
+            "greatwar_mg15ammo",
+            "mg08ammo250"
         ]
     },
 
@@ -1557,7 +1559,8 @@
             "testermultis_sigp226ammo",
             "greatwar_berettaammo",
             "rainfire_mp34ammo",
-            "mgc.mp5ammo"
+            "mgc.mp5ammo",
+            "mp52ammo"
         ]
     },
 
@@ -1892,7 +1895,9 @@
             "worldwar3_uspammo",
             "ransya_krissvectorammo",
             "ransya_m1911ammo",
-            "greatwar_m1911ammo"
+            "greatwar_m1911ammo",
+            "colt1911ammo",
+            "mafiathompsonammo"
         ]
     },
 
@@ -1940,7 +1945,11 @@
             "FlakParticles": 0
         },
         "items": [
+            "12ammo",
+            "12ammoe",
+            "mafialuparaammo",
             "ncmc_shotgunammo",
+            "pumpactionshotgunammo",
             "shotgunammo"
         ]
     },
@@ -16208,7 +16217,9 @@
             "tickets_webleymk6_ammo",
             "sound_horn",
             "musicdisc",
-            "shiphornenergy"
+            "shiphornenergy",
+            "gazexctincteur",
+            "plumepack"
         ]
     },
 

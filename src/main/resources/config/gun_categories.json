@@ -7579,6 +7579,7 @@
             "Dispersion": 2.00
         },
         "items": [
+            "12",
             "aa12",
             "legacyaa12_53",
             "mmplus_mpp.aa12",
@@ -15200,7 +15201,8 @@
             "efchlegacy_mp5",
             "hkmp5",
             "kvsurvivalz_mp5",
-            "mgc.mp5"
+            "mgc.mp5",
+            "mp52"
         ]
     },
 
@@ -18004,7 +18006,8 @@
             "Dispersion": 3
         },
         "items": [
-            "doubletrouble"
+            "doubletrouble",
+            "mafialupara"
         ]
     },
 
@@ -19138,7 +19141,8 @@
             "ransya_m1911",
             "greatwar_m1911",
             "kvsurvivalz_m1911",
-            "minez_m1911"
+            "minez_m1911",
+            "colt1911"
         ]
     },
 
@@ -20289,6 +20293,7 @@
             "Dispersion": 0.33
         },
         "items": [
+            "luigi_mg08",
             "mg08vehicle"
         ]
     },
@@ -22518,7 +22523,9 @@
             "telescope",
             "shiphorn",
             "tapmk5_dixie",
-            "tapmk5_shiphorn"
+            "tapmk5_shiphorn",
+            "exctincteur",
+            "exctincteurb"
         ]
     },
 
@@ -23717,6 +23724,18 @@
             "mkpack_ptrd",
             "ptrd",
             "tapmk5_ptrd"
+        ]
+    },
+
+    "Pump-Action Shotgun (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 60,
+            "ReloadTime": 160,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "pumpactionshotgun"
         ]
     },
 
@@ -27119,6 +27138,18 @@
         "items": [
             "judge",
             "legacyjudge53"
+        ]
+    },
+
+    "Thompson Model 1928 (Navy Model, 50-round drum)": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "mafiathompson"
         ]
     },
 
