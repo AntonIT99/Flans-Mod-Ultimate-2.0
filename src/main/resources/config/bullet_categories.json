@@ -65,7 +65,8 @@
             "5.45mm_ammo",
             "taphip_ak74ammo",
             "divisioncraft_ak74ammo",
-            "testermultis_ak74ammo"
+            "testermultis_ak74ammo",
+            "mgc.ak74ammo"
         ]
     },
 
@@ -152,6 +153,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mgc.m16a1ammo",
             "winchesterar"
         ]
     },
@@ -267,7 +269,8 @@
             "mpp.arx160ammo",
             "mpp.fncammo",
             "mpp.sdd.z",
-            "mpp.stanagammo"
+            "mpp.stanagammo",
+            "mgc.hk416ammo"
         ]
     },
 
@@ -368,7 +371,8 @@
             "6.5mmtype38cartridge",
             "redemption_type38ammo",
             "geaw_type_96_mag",
-            "greatwar_type38ammo"
+            "greatwar_type38ammo",
+            "6.5x50mm_arisaka_sr"
         ]
     },
 
@@ -465,6 +469,52 @@
         },
         "items": [
             "schrubinammo"
+        ]
+    },
+
+    "7.7mm Type 89 incendiary (7.7x58mmSR)": {
+        "properties": {
+            "Mass": 11.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "7.7x58mm_arisaka_incendiary"
+        ]
+    },
+
+    "7.7mm Type 89 tracer (7.7x58mmSR)": {
+        "properties": {
+            "Mass": 11.0,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 4,
+            "FlakParticles": 0
+        },
+        "items": [
+            "7.7x58mm_arisaka_tracer"
+        ]
+    },
+
+    "7.7mm Type 92 armour-piercing (7.7x58mmSR)": {
+        "properties": {
+            "Mass": 10.5,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 11,
+            "FlakParticles": 0
+        },
+        "items": [
+            "7.7x58mm_arisaka_ap"
+        ]
+    },
+
+    "7.7mm Type 99 special (Ma-101) explosive-incendiary (7.7x58mmSR)": {
+        "properties": {
+            "Mass": 10.7,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 1.1
+        },
+        "items": [
+            "7.7x58mm_arisaka_he"
         ]
     },
 
@@ -634,7 +684,8 @@
             "divisioncraft_rpkammo",
             "metro_rpkammo",
             "ransya_sksammo",
-            "testermultis_ak47ammo"
+            "testermultis_ak47ammo",
+            "mgc.akmammo"
         ]
     },
 
@@ -1024,7 +1075,8 @@
             "type99ammot",
             "type_99_mag",
             "redemption_type99ammo",
-            "geaw_type_99_mag"
+            "geaw_type_99_mag",
+            "7.7x58mm_arisaka_ball"
         ]
     },
 
@@ -1504,7 +1556,8 @@
             "ransya_uziammo",
             "testermultis_sigp226ammo",
             "greatwar_berettaammo",
-            "rainfire_mp34ammo"
+            "rainfire_mp34ammo",
+            "mgc.mp5ammo"
         ]
     },
 
@@ -12803,6 +12856,17 @@
         ]
     },
 
+    ".577 Pritchett/Enfield expanding ball": {
+        "properties": {
+            "Mass": 34.3,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "minie_ammo"
+        ]
+    },
+
     "AAM-3 (AIM-9L warhead surrogate)": {
         "properties": {
             "Mass": 91000,
@@ -15472,6 +15536,17 @@
         },
         "items": [
             "leprieurrocket"
+        ]
+    },
+
+    "Lead musket ball and powder charge (Swedish/Danish, c. 1700)": {
+        "properties": {
+            "Mass": 39.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "powderhorn"
         ]
     },
 

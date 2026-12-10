@@ -7891,6 +7891,13 @@
         ]
     },
 
+    "Aizu domain field banner (Matsudaira Aizu)": {
+        "properties": {},
+        "items": [
+            "aizu_flag"
+        ]
+    },
+
     "AK-12": {
         "properties": {
             "IssueDate": "2018",
@@ -8034,7 +8041,8 @@
             "kvsurvivalz_ak74m",
             "minez_ak74",
             "minez_aks74",
-            "mkpack_ak74"
+            "mkpack_ak74",
+            "mgc.ak74"
         ]
     },
 
@@ -8072,6 +8080,22 @@
             "minez_ak103",
             "mpack.ak103",
             "mpp.ak2103"
+        ]
+    },
+
+    "AK-105": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "ak105",
+            "efch_ak105",
+            "efchlegacy_ak105",
+            "mgc.ak105",
+            "minez_ak105"
         ]
     },
 
@@ -8160,7 +8184,8 @@
             "falloutpack_akm",
             "kvsurvivalz_akm",
             "minez_akm",
-            "minez_akms"
+            "minez_akms",
+            "mgc.akm"
         ]
     },
 
@@ -8201,7 +8226,8 @@
             "ransya_aks74u",
             "stalmine_aks74u",
             "efch_aks74u",
-            "efchlegacy_aks74u"
+            "efchlegacy_aks74u",
+            "mgc.aks74u"
         ]
     },
 
@@ -8457,6 +8483,7 @@
             "Dispersion": 0.1
         },
         "items": [
+            "geaw_ija_rifle_arisaka_type97",
             "sr_arisakatype97sniper"
         ]
     },
@@ -10836,6 +10863,7 @@
             "Dispersion": 0.067
         },
         "items": [
+            "mgc.m16a1",
             "mpack.m16a1",
             "mpp.stanag30.m16a1"
         ]
@@ -11324,6 +11352,13 @@
         ]
     },
 
+    "Dadao (Chinese military big-saber)": {
+        "properties": {},
+        "items": [
+            "geaw_kmt_meele_dadao"
+        ]
+    },
+
     "Daewoo K1A": {
         "properties": {
             "IssueDate": "1982",
@@ -11391,6 +11426,30 @@
         },
         "items": [
             "mpack.k2"
+        ]
+    },
+
+    "Danish cavalry flintlock pistol, c. 1700-1730": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 30,
+            "ReloadTime": 300,
+            "Dispersion": 0.55
+        },
+        "items": [
+            "danishpistol"
+        ]
+    },
+
+    "Danish infantry flintlock musket, c. 1710": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 30,
+            "ReloadTime": 300,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "danishmusket"
         ]
     },
 
@@ -12418,6 +12477,18 @@
         ]
     },
 
+    "FAMAS G2": {
+        "properties": {
+            "MuzzleVelocity": 925,
+            "RoundsPerMin": 1100,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mgc.famas"
+        ]
+    },
+
     "Farquhar-Hill rifle (Rifle, .303 inch, Pattern 1918)": {
         "properties": {
             "MuzzleVelocity": 732,
@@ -12427,6 +12498,18 @@
         },
         "items": [
             "hill"
+        ]
+    },
+
+    "FB Beryl M762": {
+        "properties": {
+            "MuzzleVelocity": 710,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "mgc.beryl"
         ]
     },
 
@@ -13570,6 +13653,13 @@
             "redemption_lebel",
             "tapaow4_lebel",
             "tapmk5_lebel"
+        ]
+    },
+
+    "Futamata-yari (two-pronged spear; type not historically attested)": {
+        "properties": {},
+        "items": [
+            "futamata_yari"
         ]
     },
 
@@ -14727,7 +14817,8 @@
             "enkct.hk416",
             "mordernguns_hk416",
             "tf51basic_hk416",
-            "minez_hk416"
+            "minez_hk416",
+            "mgc.hk416"
         ]
     },
 
@@ -14942,6 +15033,7 @@
         },
         "items": [
             "g36a2",
+            "mgc.g36e",
             "tapmk5_g36a2",
             "tappu42_g36a2",
             "tapunified_g36a2"
@@ -15009,7 +15101,8 @@
         "items": [
             "g36kurz",
             "g36k",
-            "worldwar3_g36k"
+            "worldwar3_g36k",
+            "mgc.g36ke"
         ]
     },
 
@@ -15106,7 +15199,8 @@
             "stalmine_mp5",
             "efchlegacy_mp5",
             "hkmp5",
-            "kvsurvivalz_mp5"
+            "kvsurvivalz_mp5",
+            "mgc.mp5"
         ]
     },
 
@@ -15134,6 +15228,7 @@
             "Dispersion": 0.36
         },
         "items": [
+            "mgc.mp5k",
             "mp5k",
             "ransya_mp5k",
             "worldwar3_mp5k"
@@ -16383,6 +16478,14 @@
         ]
     },
 
+    "Jumonji-yari (cross-shaped spear)": {
+        "properties": {},
+        "items": [
+            "jumonji_yari",
+            "jumonji_yari_b"
+        ]
+    },
+
     "Jury Autorevolver (Fictional)": {
         "properties": {
             "IssueDate": "~1997",
@@ -16574,6 +16677,13 @@
         },
         "items": [
             "karabinersniper"
+        ]
+    },
+
+    "Katakama-yari (single side-blade spear)": {
+        "properties": {},
+        "items": [
+            "katakama_yari"
         ]
     },
 
@@ -21671,6 +21781,13 @@
         ]
     },
 
+    "Nagae-yari (ashigaru pike)": {
+        "properties": {},
+        "items": [
+            "su_yari_pike"
+        ]
+    },
+
     "Nagant M1895 Revolver": {
         "properties": {
             "IssueDate": "~1895",
@@ -22498,6 +22615,25 @@
         ]
     },
 
+    "Omi-yari (large-bladed spear)": {
+        "properties": {},
+        "items": [
+            "omi_yari"
+        ]
+    },
+
+    "OTs-14-1A Groza (7.62x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 720,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "mgc.groza"
+        ]
+    },
+
     "OTs-14-4A Groza (9x39mm)": {
         "properties": {
             "IssueDate": "1994",
@@ -22524,6 +22660,13 @@
         },
         "items": [
             "ar_ots-14groza"
+        ]
+    },
+
+    "Ouetsu Reppan Domei standard (Northern Alliance, 1868)": {
+        "properties": {},
+        "items": [
+            "northern_flag"
         ]
     },
 
@@ -22710,7 +22853,8 @@
             "Dispersion": 0.1
         },
         "items": [
-            "enfield1853"
+            "enfield1853",
+            "minie_rifle"
         ]
     },
 
@@ -23315,6 +23459,18 @@
             "ransya_pp19",
             "tapmk5_bizonnew",
             "worldwar3_bizon"
+        ]
+    },
+
+    "PP-19-01 Vityaz-SN": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mgc.vityaz"
         ]
     },
 
@@ -24945,6 +25101,18 @@
         ]
     },
 
+    "Ruger AR-556 (Model 8500)": {
+        "properties": {
+            "MuzzleVelocity": 895,
+            "RoundsPerMin": 60,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mgc.ar556"
+        ]
+    },
+
     "Ruger Super Redhawk (.44 Magnum)": {
         "properties": {
             "IssueDate": "1987",
@@ -25378,6 +25546,13 @@
         ]
     },
 
+    "Shinsengumi makoto banner": {
+        "properties": {},
+        "items": [
+            "shinsengumi_flag"
+        ]
+    },
+
     "ShKAS": {
         "properties": {
             "IssueDate": "1933",
@@ -25707,6 +25882,7 @@
         "items": [
             "falloutpack_sig",
             "legacysg550_48",
+            "mgc.sg550",
             "minez_sg550",
             "monolithclassic_sig",
             "sg550",
@@ -25714,6 +25890,18 @@
             "stalmine_sig",
             "taphip_sg550",
             "tapmk5_sig"
+        ]
+    },
+
+    "SIG SG 550 Sniper (SG 550-1)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.017
+        },
+        "items": [
+            "mgc.sg5501"
         ]
     },
 
@@ -25743,6 +25931,18 @@
         },
         "items": [
             "ar_sg551"
+        ]
+    },
+
+    "SIG SG 553": {
+        "properties": {
+            "MuzzleVelocity": 725,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "mgc.sg553"
         ]
     },
 
@@ -26419,7 +26619,9 @@
             "taplan2018_auga1",
             "tapmk5_auga1",
             "worldwar3_aug",
-            "mordernguns_aug"
+            "mordernguns_aug",
+            "mgc.auga1",
+            "mgc.auga3"
         ]
     },
 
@@ -26631,6 +26833,14 @@
         ]
     },
 
+    "Su-yari (plain straight-bladed spear)": {
+        "properties": {},
+        "items": [
+            "su_yari",
+            "yamashiro_su_yari"
+        ]
+    },
+
     "Suomi KP/-31": {
         "properties": {
             "IssueDate": "1931",
@@ -26725,6 +26935,30 @@
         "items": [
             "44_svt40",
             "svt"
+        ]
+    },
+
+    "Swedish cavalry pistol m/1704": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 30,
+            "ReloadTime": 300,
+            "Dispersion": 0.55
+        },
+        "items": [
+            "caroleanpistol"
+        ]
+    },
+
+    "Swedish infantry musket m/1704": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 30,
+            "ReloadTime": 300,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "caroleanmusket"
         ]
     },
 
@@ -27034,6 +27268,13 @@
         ]
     },
 
+    "Tokugawa shogunate standard (mitsuba-aoi mon)": {
+        "properties": {},
+        "items": [
+            "tokugawa_flag"
+        ]
+    },
+
     "Trench Whistle": {
         "properties": {
             "IssueDate": "WW1"
@@ -27230,7 +27471,8 @@
             "tapaow4_type38",
             "tapmk5_type38",
             "greatwar_type38",
-            "plumeww1_type38"
+            "plumeww1_type38",
+            "geaw_ija_rifle_arisaka_type38"
         ]
     },
 
@@ -27474,7 +27716,8 @@
             "Dispersion": 0.15
         },
         "items": [
-            "44_type99rifle"
+            "44_type99rifle",
+            "geaw_ija_rifle_arisaka_type99"
         ]
     },
 
