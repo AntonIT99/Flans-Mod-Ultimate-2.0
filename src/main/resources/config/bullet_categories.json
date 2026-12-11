@@ -816,6 +816,18 @@
         ]
     },
 
+    "7.62mm PAR-38 Rounds (Fictional)": {
+        "properties": {
+            "Mass": 9.3,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpar38ammo"
+        ]
+    },
+
     "7.62x39mm 7N23 BP armour-piercing": {
         "properties": {
             "Mass": 7.9,
@@ -3139,6 +3151,18 @@
         },
         "items": [
             "dwclockwingheammo"
+        ]
+    },
+
+    "12.82mm KAT Rounds (Fictional)": {
+        "properties": {
+            "Mass": 42.83,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpakatammo"
         ]
     },
 
@@ -17925,6 +17949,18 @@
         ]
     },
 
+    "N6 Acid Canister (Fictional)": {
+        "properties": {
+            "Mass": 180,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwneurotoxinrifleammo"
+        ]
+    },
+
     "Napalm Incendiary Tank (Generic)": {
         "properties": {
             "Mass": 340000.0,
@@ -19466,6 +19502,18 @@
             "arabeenergy",
             "scoutlaser",
             "horn"
+        ]
+    },
+
+    "Skyfire Magnum Rounds (Fictional)": {
+        "properties": {
+            "Mass": 12.31,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwoverwatchammo"
         ]
     },
 

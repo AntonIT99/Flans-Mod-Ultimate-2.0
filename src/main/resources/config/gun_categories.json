@@ -8488,6 +8488,19 @@
         ]
     },
 
+    "Ambircon Overwatch (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 914,
+            "RoundsPerMin": 35,
+            "ReloadTime": 80,
+            "Dispersion": 0.045,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwoverwatch"
+        ]
+    },
+
     "Ambircon SteamRifle (Fictional)": {
         "properties": {
             "MuzzleVelocity": 880,
@@ -24427,6 +24440,19 @@
         ]
     },
 
+    "PA-KAT (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.18,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpakat"
+        ]
+    },
+
     "Panjegan": {
         "properties": {
             "Recoil": 0,
@@ -24583,6 +24609,32 @@
         },
         "items": [
             "rl_panzerfaust100"
+        ]
+    },
+
+    "PAR-38 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 675,
+            "ReloadTime": 60,
+            "Dispersion": 0.18,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpar38"
+        ]
+    },
+
+    "PAR-60 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 745,
+            "RoundsPerMin": 600,
+            "ReloadTime": 90,
+            "Dispersion": 0.25,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpar60"
         ]
     },
 
