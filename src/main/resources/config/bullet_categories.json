@@ -8,7 +8,21 @@
             "FlakParticles": 0
         },
         "items": [
-            "dwairdropperammo"
+            "dwairdropperammo",
+            "dwthunderstrikerammo"
+        ]
+    },
+
+    "1.15 UTP Anti-Materiel Caseless Ball (Fictional)": {
+        "properties": {
+            "Mass": 42.8,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 8,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwcloudpuncherammo"
         ]
     },
 
@@ -20,7 +34,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "dwairdroppershockammo"
+            "dwairdroppershockammo",
+            "dwthunderstrikershockammo"
         ]
     },
 
@@ -95,6 +110,19 @@
             "mpackqbbammo",
             "mpackqbzammo",
             "mpp.qbz95zammo"
+        ]
+    },
+
+    "5.45mm M47-RC Karinber Ball (Fictional)": {
+        "properties": {
+            "Mass": 3.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwmk47rcammo"
         ]
     },
 
@@ -503,7 +531,9 @@
             "xm8ctmammo",
             "acrpapammo",
             "arak21ammo",
-            "augpapammo"
+            "augpapammo",
+            "dwairmareammo",
+            "dwairmareminigunammo"
         ]
     },
 
@@ -604,6 +634,20 @@
         },
         "items": [
             "kbspammo"
+        ]
+    },
+
+    "6.5x39mm Grendel 123 gr ball": {
+        "properties": {
+            "Mass": 7.97,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4,
+            "IssueDate": "2003"
+        },
+        "items": [
+            "acr65mag",
+            "ak12mag"
         ]
     },
 
@@ -809,6 +853,19 @@
         ]
     },
 
+
+    "7.62x51mm Duplex Splitter Round (Fictional)": {
+        "properties": {
+            "Mass": 5.44,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 3,
+            "IssueDate": "fictional, anchored on the 1964 M198"
+        },
+        "items": [
+            "dwaegisdisrupterammo"
+        ]
+    },
 
     "7.92x57mm Mauser S Patrone (1903 spitzer ball), 5-round charger": {
         "properties": {
@@ -1026,7 +1083,8 @@
             "aceammo",
             "ak47papammo",
             "rpdpapammo",
-            "rpkpapammo"
+            "rpkpapammo",
+            "dwpup762ammo"
         ]
     },
 
@@ -1214,7 +1272,9 @@
             "7.62x51",
             "762bullet",
             "ps762x51",
-            "ps7x62x51mmnato"
+            "ps7x62x51mmnato",
+            "dwautorifle2097ammo",
+            "dwcrm15ammo"
         ]
     },
 
@@ -1907,7 +1967,8 @@
             "10r338lammo",
             "10x338ammo",
             "338lm5r",
-            "ar30ammo"
+            "ar30ammo",
+            "dvl10m2mag"
         ]
     },
 
@@ -1942,6 +2003,18 @@
         },
         "items": [
             "automatico1918ammo"
+        ]
+    },
+
+    "9mm MFP-5 Compact Ball (Fictional)": {
+        "properties": {
+            "Mass": 7.97,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwmfp5compactammo"
         ]
     },
 
@@ -2252,7 +2325,8 @@
             "mp5cmagctmammo",
             "ps9x19mm_32_",
             "ps9x19mmpara",
-            "9x19bbammo"
+            "9x19bbammo",
+            "dwwolfstedtm2088ammo"
         ]
     },
 
@@ -2270,6 +2344,18 @@
             "mp18ammo",
             "lugerammo2",
             "docteurtrist_mp18ammo"
+        ]
+    },
+
+    "9x19mm Parabellum Toxic (Fictional)": {
+        "properties": {
+            "Mass": 8.04,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwwolfstedtm2088poisonammo"
         ]
     },
 
@@ -2470,6 +2556,18 @@
         ]
     },
 
+    "10mm .40 Spec Pistol Round (Fictional)": {
+        "properties": {
+            "Mass": 11.66,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwrurhicvtsy87ammo"
+        ]
+    },
+
     "10x22mm .40 S&W": {
         "properties": {
             "Mass": 11.7,
@@ -2538,6 +2636,55 @@
             "6x44ammo",
             "hg_superredhawk_ammo",
             "ps44bullet"
+        ]
+    },
+
+    "10x25mm Auto 180 gr FMJ": {
+        "properties": {
+            "Mass": 11.66,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "1983"
+        },
+        "items": [
+            "dwat51spammo",
+            "dwwolfstedtammo"
+        ]
+    },
+
+    "10x25mm Auto Toxic (Fictional)": {
+        "properties": {
+            "Mass": 11.66,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwwolfstedtpoisonammo"
+        ]
+    },
+
+    "11.43x23mm .45 ACP 230 gr jacketed hollow-point": {
+        "properties": {
+            "Mass": 14.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "1997"
+        },
+        "items": [
+            "dwwinnowbphpammo"
+        ]
+    },
+
+    "11.43x23mm .45 ACP Electro-Shock (Fictional)": {
+        "properties": {
+            "Mass": 14.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwumx45shockammo"
         ]
     },
 
@@ -2672,7 +2819,9 @@
             "ps45acp",
             "uspmctmammo",
             "mpacklebmanammo",
-            ".45bbammo"
+            ".45bbammo",
+            "dwumx45ammo",
+            "dwwinnowbpammo"
         ]
     },
 
@@ -2756,7 +2905,9 @@
             "FlakParticles": 0
         },
         "items": [
-            "dwmparammo"
+            "dwdawnfield7ammo",
+            "dwmparammo",
+            "dwsc7ammo"
         ]
     },
 
@@ -2988,6 +3139,42 @@
         },
         "items": [
             "dwclockwingheammo"
+        ]
+    },
+
+    "12mm MFP-K9 Ball (Fictional)": {
+        "properties": {
+            "Mass": 14.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwmfpk9ammo"
+        ]
+    },
+
+    "12x11 Shotgun Buckshot (Fictional)": {
+        "properties": {
+            "Mass": 3.49,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwagmpredatorammo"
+        ]
+    },
+
+    "12x45k Parabellum Ball (Fictional)": {
+        "properties": {
+            "Mass": 15.16,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpwrammo"
         ]
     },
 
@@ -3252,6 +3439,18 @@
         ]
     },
 
+    "18.5mm 12 Gauge Roselup Six-Pellet Flak (Fictional)": {
+        "properties": {
+            "Mass": 2.92,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwroselupammo"
+        ]
+    },
+
     "18.5x70mmR 12 Gauge 00 Buckshot": {
         "properties": {
             "Mass": 3.5,
@@ -3419,6 +3618,18 @@
             "mpp12gaugeslug",
             "lw_ammo_12gaugeslugammo",
             "lw_ammo_saiga12slugammo"
+        ]
+    },
+
+    "18.5x70mmR 12 Gauge Toxic Shot (Fictional)": {
+        "properties": {
+            "Mass": 3.49,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwshotgunpoisonammo"
         ]
     },
 
@@ -4180,6 +4391,18 @@
         "propertyModes": {
             "AddRound": "replace"
         }
+    },
+
+    "24 Gauge Pepperbox Pellet Shot (Fictional)": {
+        "properties": {
+            "Mass": 0.81,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwpepperboxammo"
+        ]
     },
 
     "25mm Aircraft AP Belt (M791 surrogate) (Generic)": {
@@ -5889,6 +6112,19 @@
             "geaw_type89smokei",
             "type89smokei",
             "type_89_smoke_incendiary"
+        ]
+    },
+
+    "54x11 Armour-Piercing Buckshot (Fictional)": {
+        "properties": {
+            "Mass": 2.41,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 3,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwbreacher870ammo"
         ]
     },
 
@@ -14024,6 +14260,18 @@
         ]
     },
 
+    ".28 Spec PUP Ball (Fictional)": {
+        "properties": {
+            "Mass": 4.75,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpup227ammo"
+        ]
+    },
+
     ".30-06 Springfield M2 ball, 5-round charger": {
         "properties": {
             "Mass": 9.7,
@@ -14061,6 +14309,18 @@
     },
 
 
+    ".40 Lobaev Whisper 419 gr subsonic solid": {
+        "properties": {
+            "Mass": 27.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "2014"
+        },
+        "items": [
+            "dvl10mag"
+        ]
+    },
+
     ".45 Colt 255 gr lead service load": {
         "properties": {
             "Mass": 16.5,
@@ -14069,6 +14329,18 @@
         },
         "items": [
             ".45colt"
+        ]
+    },
+
+    ".55 Special Large-Bore Pistol Ball (Fictional)": {
+        "properties": {
+            "Mass": 22.7,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwarcanepawgunammo"
         ]
     },
 
@@ -15369,7 +15641,8 @@
         "items": [
             "gascartridge",
             "fsyringe",
-            "ebolasyringe"
+            "ebolasyringe",
+            "dwstumbreonsteamergasammo"
         ]
     },
 
@@ -18059,6 +18332,18 @@
         ]
     },
 
+    "PAR-60 7.62mm Drum Ball (Fictional)": {
+        "properties": {
+            "Mass": 8.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpar60ammo"
+        ]
+    },
+
     "Pepper Spray Irritant (Generic)": {
         "properties": {
             "Damage": 4,
@@ -18268,6 +18553,18 @@
             "cannonball",
             "tapmk5_cannonball",
             "warnersnordic_cannonball"
+        ]
+    },
+
+    "Pressurised Water Jet Discharge (Fictional)": {
+        "properties": {
+            "Damage": 2,
+            "MuzzleVelocity": 30,
+            "FallSpeed": 0.5,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwstumbreonsteamerammo"
         ]
     },
 
@@ -18757,6 +19054,18 @@
         "items": [
             "redemption_rim174sm6",
             "rim174sm6"
+        ]
+    },
+
+    "RivetRail Railway Spike (Fictional)": {
+        "properties": {
+            "Mass": 71.4,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwrivetrailgunammo"
         ]
     },
 

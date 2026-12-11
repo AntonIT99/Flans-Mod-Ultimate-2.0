@@ -7912,6 +7912,19 @@
         ]
     },
 
+    "Aegis Disrupter (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.12,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwaegisdisrupter"
+        ]
+    },
+
     "AEK-919K Kashtan": {
         "properties": {
             "MuzzleVelocity": 315,
@@ -7921,6 +7934,19 @@
         },
         "items": [
             "aek"
+        ]
+    },
+
+    "AGM Predator Automatic Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 300,
+            "ReloadTime": 80,
+            "Dispersion": 1.27,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwagmpredator"
         ]
     },
 
@@ -7950,6 +7976,32 @@
             "bombseatru",
             "bombseatus",
             "taphoiheroshooter_bombseatru"
+        ]
+    },
+
+    "Airmare Defender (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 914,
+            "RoundsPerMin": 650,
+            "ReloadTime": 80,
+            "Dispersion": 0.15,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwairmare"
+        ]
+    },
+
+    "Airmare Minigun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 914,
+            "RoundsPerMin": 3000,
+            "ReloadTime": 80,
+            "Dispersion": 0.22,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwairmareminigun"
         ]
     },
 
@@ -7999,6 +8051,19 @@
             "mkpack_ak12",
             "psak12",
             "ak12formaga"
+        ]
+    },
+
+    "AK-12 (6.5mm Grendel) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 769,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.058,
+            "IssueDate": "fictional chambering of the 2018 AK-12"
+        },
+        "items": [
+            "ak1265"
         ]
     },
 
@@ -8410,6 +8475,19 @@
         ]
     },
 
+    "Ambircon AutoRifle 2097 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 600,
+            "ReloadTime": 80,
+            "Dispersion": 0.13,
+            "IssueDate": "fictional, pack-dated 2097"
+        },
+        "items": [
+            "dwautorifle2097"
+        ]
+    },
+
     "Ambircon SteamRifle (Fictional)": {
         "properties": {
             "MuzzleVelocity": 880,
@@ -8564,6 +8642,19 @@
         },
         "items": [
             "halo_railgun"
+        ]
+    },
+
+    "Arcane Service Pawgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 523,
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.28,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwarcanepawgun"
         ]
     },
 
@@ -8857,6 +8948,19 @@
             "tapmk5_at4",
             "tapunified_at4",
             "worldwar3_at4"
+        ]
+    },
+
+    "AT51-SP (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 381,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.2,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwat51sp"
         ]
     },
 
@@ -10509,6 +10613,19 @@
         ]
     },
 
+    "Bushmaster ACR (6.5mm Grendel, 419 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 769,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.033,
+            "IssueDate": "2010"
+        },
+        "items": [
+            "acr65"
+        ]
+    },
+
     "C14 Timberwolf (.338 Lapua Magnum)": {
         "properties": {
             "IssueDate": "2015",
@@ -11016,6 +11133,19 @@
         },
         "items": [
             "dwclockwing"
+        ]
+    },
+
+    "CloudPuncher A3 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.033,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwcloudpuncher"
         ]
     },
 
@@ -11586,6 +11716,19 @@
         ]
     },
 
+    "CRM-15 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.09,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwcrm15"
+        ]
+    },
+
     "Crossbow (Generic)": {
         "properties": {
             "IssueDate": "5CBC",
@@ -12023,6 +12166,19 @@
         },
         "items": [
             "43msmg"
+        ]
+    },
+
+    "Dawnfield LR-7 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 80,
+            "ReloadTime": 60,
+            "Dispersion": 0.04,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwdawnfield7"
         ]
     },
 
@@ -18249,6 +18405,32 @@
         ]
     },
 
+    "KP-12 Combat Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 180,
+            "ReloadTime": 60,
+            "Dispersion": 1.27,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwkp12"
+        ]
+    },
+
+    "KPSS-12 Manual Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 90,
+            "ReloadTime": 60,
+            "Dispersion": 1.27,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwkpss12"
+        ]
+    },
+
     "Krag-Jorgensen M1894": {
         "properties": {
             "IssueDate": "1894",
@@ -19116,6 +19298,32 @@
         "items": [
             "l129",
             "lw_gun_l129a1"
+        ]
+    },
+
+    "Lobaev DVL-10 M1 Diversant": {
+        "properties": {
+            "MuzzleVelocity": 310,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.0167,
+            "IssueDate": "2014"
+        },
+        "items": [
+            "dvl10"
+        ]
+    },
+
+    "Lobaev DVL-10 M2 Urbana": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.0067,
+            "IssueDate": "2012"
+        },
+        "items": [
+            "dvl10m2"
         ]
     },
 
@@ -20017,6 +20225,19 @@
             "cloneguy_m47",
             "m47",
             "rl_m47dragon"
+        ]
+    },
+
+    "M47-RC Karinber 5.45mm Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.086,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwmk47rc"
         ]
     },
 
@@ -21590,6 +21811,32 @@
         "items": [
             "44_syringe",
             "redemption_44_syringe"
+        ]
+    },
+
+    "MFP-5 Compact Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.17,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwmfp5compact"
+        ]
+    },
+
+    "MFP-K9 12mm Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 260,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.19,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwmfpk9"
         ]
     },
 
@@ -23930,6 +24177,19 @@
         ]
     },
 
+    "Neurotoxin Rifle Single-Shot Canister Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 27.4,
+            "RoundsPerMin": 60,
+            "ReloadTime": 120,
+            "Dispersion": 2.1,
+            "IssueDate": "Undated in pack"
+        },
+        "items": [
+            "dwneurotoxinrifle"
+        ]
+    },
+
     "NLAW Launcher": {
         "properties": {
             "IssueDate": "2009",
@@ -24393,6 +24653,19 @@
         "items": [
             "peddev",
             "pedoson"
+        ]
+    },
+
+    "Penbar Breacher 870 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 110,
+            "ReloadTime": 60,
+            "Dispersion": 1.27,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwbreacher870"
         ]
     },
 
@@ -25242,6 +25515,45 @@
         "items": [
             "pumpactionshotgun",
             "worldwar3_shotgun"
+        ]
+    },
+
+    "PUP 7.62 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 728,
+            "RoundsPerMin": 48,
+            "ReloadTime": 60,
+            "Dispersion": 0.045,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpup762"
+        ]
+    },
+
+    "PUP .227 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 317,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.34,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpup227"
+        ]
+    },
+
+    "PWR-57 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.19,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwpwr57"
         ]
     },
 
@@ -26177,6 +26489,19 @@
         ]
     },
 
+    "RivetRail Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 75,
+            "RoundsPerMin": 20,
+            "ReloadTime": 60,
+            "Dispersion": 0.4,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwrivetrailgun"
+        ]
+    },
+
     "RockBuster (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -26267,6 +26592,19 @@
         },
         "items": [
             "roks2"
+        ]
+    },
+
+    "Roselup Highwind Drum-Fed Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 66.67,
+            "ReloadTime": 120,
+            "Dispersion": 0.462,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwroselup"
         ]
     },
 
@@ -26748,6 +27086,19 @@
         ]
     },
 
+    "Rurhicvtsy '87 .40 Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 291,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.276,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwrurhicvtsy87"
+        ]
+    },
+
     "S&T Daewoo K2": {
         "properties": {
             "IssueDate": "~1985",
@@ -26944,6 +27295,32 @@
             "saiga12adidas",
             "tapmk5_mpp.saiga12",
             "zihe12ctm"
+        ]
+    },
+
+    "SC7-SPEC Electro-Shock Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 517,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.027,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwsc7"
+        ]
+    },
+
+    "SC7-STND 12.7mm Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 567,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.024,
+            "IssueDate": "Fictional"
+        },
+        "items": [
+            "dwsc7stnd"
         ]
     },
 
@@ -27969,6 +28346,19 @@
         ]
     },
 
+    "Spintel Pepperbox (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 120,
+            "ReloadTime": 80,
+            "Dispersion": 1.6,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwpepperbox"
+        ]
+    },
+
     "Springfield Armory EMP4": {
         "properties": {
             "IssueDate": "2010",
@@ -28602,6 +28992,20 @@
         },
         "items": [
             "stoner"
+        ]
+    },
+
+    "Stumbreon Pneumatic Steamer (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 30,
+            "RoundsPerMin": 600,
+            "ReloadTime": 80,
+            "Dispersion": 1.6,
+            "Damage": 1.0,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwstumbreonsteamer"
         ]
     },
 
@@ -29826,6 +30230,19 @@
         ]
     },
 
+    "UMX .45 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 254,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.2,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwumx45"
+        ]
+    },
+
     "Unrotated Projectile Launcher": {
         "properties": {
             "Recoil": 0,
@@ -30657,6 +31074,58 @@
         ]
     },
 
+    "Winnow BP (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 254,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.25,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwwinnowbp"
+        ]
+    },
+
+    "Winnow Pepperbox (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 120,
+            "ReloadTime": 80,
+            "Dispersion": 1.6,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "greylightlegacy_dwpepperbox"
+        ]
+    },
+
+    "Wolfstedt Compact (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 381,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.22,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwwolfstedt"
+        ]
+    },
+
+    "Wolfstedt M2088 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 366,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.22,
+            "IssueDate": "fictional, pack-dated 2088"
+        },
+        "items": [
+            "dwwolfstedtm2088"
+        ]
+    },
+
     "WW1 service bayonet (pattern not specified by the pack)": {
         "properties": {},
         "items": [
@@ -30670,6 +31139,19 @@
             "club",
             "testermultis_club",
             "trenchclub"
+        ]
+    },
+
+    "X10 Thunder Striker (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.025,
+            "IssueDate": "fictional, undated"
+        },
+        "items": [
+            "dwthunderstriker"
         ]
     },
 
