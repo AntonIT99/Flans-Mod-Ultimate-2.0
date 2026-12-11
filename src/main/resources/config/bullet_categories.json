@@ -2413,7 +2413,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "1851ammo"
+            "1851ammo",
+            "36calrifle"
         ]
     },
 
@@ -2721,6 +2722,17 @@
         },
         "items": [
             "bp48roundminie"
+        ]
+    },
+
+    "12.3mm Lead Pistol Ball and Powder Charge (Generic)": {
+        "properties": {
+            "Mass": 9.56,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "wheellockammo"
         ]
     },
 
@@ -3168,6 +3180,17 @@
         ]
     },
 
+    "15mm Lead Arquebus Ball and Powder Charge (Generic)": {
+        "properties": {
+            "Mass": 17.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "arquebusammo"
+        ]
+    },
+
     "15x96mm Mauser": {
         "properties": {
             "AddRound": [
@@ -3263,7 +3286,8 @@
             "ps12gauge",
             "ps12gaugedrum20",
             "zihe12ctmammo",
-            "12gaugepoison"
+            "12gaugepoison",
+            "12gaugebp"
         ]
     },
 
@@ -3404,6 +3428,18 @@
         ]
     },
 
+    "20.6mm Lead Heavy Musket Ball and Powder Charge (Generic)": {
+        "properties": {
+            "Mass": 49.1,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4
+        },
+        "items": [
+            "musketammo"
+        ]
+    },
+
     "20mm Aircraft Autocannon (Generic)": {
         "properties": {
             "Mass": 115,
@@ -3465,7 +3501,8 @@
         "items": [
             "44_20mmammo",
             "20mmammo",
-            "cowpack_20mmammo"
+            "cowpack_20mmammo",
+            "autoammo"
         ]
     },
 
@@ -5676,6 +5713,19 @@
         },
         "items": [
             "chiaha47"
+        ]
+    },
+
+    "50mm Cast-Iron Round Shot (Generic)": {
+        "properties": {
+            "Mass": 454,
+            "MuzzleVelocity": 350,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 17,
+            "AddToAmmoGroup": "50mm Breech-Loading Swivel Gun"
+        },
+        "items": [
+            "50mmculverinshot"
         ]
     },
 
@@ -8164,6 +8214,19 @@
         ]
     },
 
+    "90mm Stone Round Shot (Generic)": {
+        "properties": {
+            "Mass": 1000,
+            "MuzzleVelocity": 200,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 8,
+            "AddToAmmoGroup": "90mm Naval Bombard"
+        },
+        "items": [
+            "90mmbombard"
+        ]
+    },
+
     "90mm T44 HVAP (T15E1)": {
         "properties": {
             "AddToAmmoGroup": "90mm T15E1",
@@ -8751,6 +8814,17 @@
         ]
     },
 
+    "105mm PG-32V Tandem HEAT Rocket": {
+        "properties": {
+            "Mass": 6000,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 650
+        },
+        "items": [
+            "rpg32ammo"
+        ]
+    },
+
     "105mm Pzgr.rot APCBC (K 18)": {
         "properties": {
             "Mass": 15600.0,
@@ -8805,6 +8879,17 @@
         },
         "items": [
             "105mmskc33shellhe"
+        ]
+    },
+
+    "105mm TBG-32V Thermobaric Rocket": {
+        "properties": {
+            "Mass": 3000,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 8
+        },
+        "items": [
+            "rpg32thermobaric"
         ]
     },
 
@@ -10423,7 +10508,8 @@
             "ExplosiveMassTNTKg": 3.56
         },
         "items": [
-            "130mmrushell"
+            "130mmrushell",
+            "130modern"
         ]
     },
 
@@ -10605,6 +10691,20 @@
         },
         "items": [
             "rl_panzerfaust100_ammo"
+        ]
+    },
+
+    "150mm Armour-Piercing Howitzer Shell (Generic)": {
+        "properties": {
+            "Mass": 48800,
+            "MuzzleVelocity": 600,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 660,
+            "PenetrationAt100m": 140,
+            "AddToAmmoGroup": "150mm Mech Walker Howitzer"
+        },
+        "items": [
+            "150mmap"
         ]
     },
 
@@ -11921,6 +12021,19 @@
         },
         "items": [
             "305mmrussia"
+        ]
+    },
+
+    "320-381mm Naval Bombardment Shell, Triple Salvo (Generic)": {
+        "properties": {
+            "Mass": 1734000,
+            "MuzzleVelocity": 834,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 134.8,
+            "AddToAmmoGroup": "320-381mm Naval Bombardment (Generic)"
+        },
+        "items": [
+            "navalbombardmentshellxltriple"
         ]
     },
 
@@ -14651,6 +14764,7 @@
         },
         "items": [
             "brettsniperammo",
+            "overwatchsniperammo",
             "sniperammo"
         ]
     },
@@ -15250,6 +15364,7 @@
             "12x70",
             "2x12ammo",
             "5x12ammo",
+            "blunderbussammo",
             "bucks",
             "heavyshotbullet",
             "mppsaigaammo"
@@ -15328,6 +15443,28 @@
             "gascartridge",
             "fsyringe",
             "ebolasyringe"
+        ]
+    },
+
+    "Chu Ko Nu Poisoned Repeating Crossbow Bolt": {
+        "properties": {
+            "Mass": 5.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "chukonuboltspoison"
+        ]
+    },
+
+    "Chu Ko Nu Repeating Crossbow Bolt": {
+        "properties": {
+            "Mass": 5.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "chukonubolts"
         ]
     },
 
@@ -15831,6 +15968,17 @@
         ]
     },
 
+    "Fire Lance Co-Viative Pellet (Generic)": {
+        "properties": {
+            "Mass": 2.1,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "firelancewarhead"
+        ]
+    },
+
     "Flamethrower Fuel (Generic)": {
         "properties": {
             "DamageVsLiving": 1.5,
@@ -15879,7 +16027,8 @@
         },
         "items": [
             "cv32ammo",
-            "k27ammo"
+            "k27ammo",
+            "mg93ammo"
         ]
     },
 
@@ -15901,6 +16050,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mp88ammo",
             "xs57ammo"
         ]
     },
@@ -16157,6 +16307,17 @@
         },
         "items": [
             "gws30seadart"
+        ]
+    },
+
+    "Half-Life 2 - Dark Energy Pulse": {
+        "properties": {
+            "Damage": 10,
+            "MuzzleVelocity": 1000,
+            "FallSpeed": 0.1
+        },
+        "items": [
+            "ar2ammo"
         ]
     },
 
@@ -17232,6 +17393,17 @@
         ]
     },
 
+    "Martian Heat-Ray Pulse (Fictional)": {
+        "properties": {
+            "Damage": 10,
+            "MuzzleVelocity": 2000,
+            "FallSpeed": 0
+        },
+        "items": [
+            "lazormartian"
+        ]
+    },
+
     "Mass-Driver Penetrator (Fictional)": {
         "properties": {
             "Mass": 100,
@@ -17698,6 +17870,17 @@
         },
         "items": [
             "neuroilasergunammo"
+        ]
+    },
+
+    "Neutron Beam Pulse (Fictional)": {
+        "properties": {
+            "Damage": 38,
+            "MuzzleVelocity": 1200,
+            "FallSpeed": 0
+        },
+        "items": [
+            "lazorammo"
         ]
     },
 
@@ -19222,6 +19405,28 @@
         ]
     },
 
+    "Steel Bodkin-Pointed War Arrow": {
+        "properties": {
+            "Mass": 58.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "steelarrowap"
+        ]
+    },
+
+    "Steel-Tipped War Arrow": {
+        "properties": {
+            "Mass": 60.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "steelarrow"
+        ]
+    },
+
     "Storm Shadow (BROACH Fill Estimate)": {
         "properties": {
             "Mass": 1300000,
@@ -19336,6 +19541,16 @@
         },
         "items": [
             "wh40k_ammo_warhoundturbolaserdestructor"
+        ]
+    },
+
+    "Trained Hunting Falcon Strike (Generic)": {
+        "properties": {
+            "Mass": 1135,
+            "FlakParticles": 0
+        },
+        "items": [
+            "birdenergy"
         ]
     },
 

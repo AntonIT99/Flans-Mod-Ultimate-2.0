@@ -2295,6 +2295,22 @@
         ]
     },
 
+    "14-inch/45 Mark 12 Naval Gun": {
+        "properties": {
+            "MuzzleVelocity": 792,
+            "RoundsPerMin": 1.5,
+            "ReloadTime": 800,
+            "Dispersion": 0.15,
+            "UseAmmoGroup": [
+                "356mm/45 Mark 10",
+                "320-381mm Naval Bombardment (Generic)"
+            ]
+        },
+        "items": [
+            "14in45mk12gun"
+        ]
+    },
+
     "14-inch/50 Mark 11 Naval Gun": {
         "properties": {
             "IssueDate": "~1940",
@@ -3064,7 +3080,8 @@
             "Dispersion": 0.3
         },
         "items": [
-            "20milg"
+            "20milg",
+            "autogun"
         ]
     },
 
@@ -5157,6 +5174,19 @@
         ]
     },
 
+    "50mm Breech-Loading Swivel Gun (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 3,
+            "ReloadTime": 400,
+            "Dispersion": 0.6,
+            "UseAmmoGroup": "50mm Breech-Loading Swivel Gun"
+        },
+        "items": [
+            "culverin"
+        ]
+    },
+
     "51 cm Type 98 Naval Gun": {
         "properties": {
             "IssueDate": "~1944",
@@ -5820,6 +5850,19 @@
         ]
     },
 
+    "90mm Naval Bombard (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 2,
+            "ReloadTime": 600,
+            "Dispersion": 0.6,
+            "UseAmmoGroup": "90mm Naval Bombard"
+        },
+        "items": [
+            "carrackbombard"
+        ]
+    },
+
     "100mm Skoda Submarine Deck Gun": {
         "properties": {
             "IssueDate": "~1935",
@@ -6298,6 +6341,18 @@
         "items": [
             "128mmgun",
             "ratte_128mmgun"
+        ]
+    },
+
+    "130mm H/PJ-38 Naval Gun": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 40,
+            "ReloadTime": 300,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "pj26"
         ]
     },
 
@@ -9933,6 +9988,30 @@
         ]
     },
 
+    "Black-Powder Double-Barrelled Shotgun, 12 Gauge (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 366,
+            "RoundsPerMin": 90,
+            "ReloadTime": 120,
+            "Dispersion": 1.19
+        },
+        "items": [
+            "tapmk5_dbs"
+        ]
+    },
+
+    "Blunderbuss (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 30,
+            "ReloadTime": 600,
+            "Dispersion": 6.2
+        },
+        "items": [
+            "blunderbuss"
+        ]
+    },
+
     "Bo-hiya fire-arrow launcher (hiya-zutsu)": {
         "properties": {
             "RoundsPerMin": 3,
@@ -10906,6 +10985,18 @@
         ]
     },
 
+    "Chu Ko Nu Repeating Crossbow": {
+        "properties": {
+            "MuzzleVelocity": 42,
+            "RoundsPerMin": 40,
+            "ReloadTime": 100,
+            "Dispersion": 3.3
+        },
+        "items": [
+            "chukonu"
+        ]
+    },
+
     "Cinderfire Automatic Rifle (Fictional)": {
         "properties": {
             "MuzzleVelocity": 887,
@@ -11293,6 +11384,18 @@
         },
         "items": [
             "ar_m727"
+        ]
+    },
+
+    "Colt Model 1855 Revolving Rifle (.36)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 40,
+            "ReloadTime": 400,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "coltr"
         ]
     },
 
@@ -12663,6 +12766,19 @@
         ]
     },
 
+    "Elgin Cutlass Pistol": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 30,
+            "ReloadTime": 500,
+            "Dispersion": 0.7,
+            "AmmoMass": "WheelLockAmmo 15"
+        },
+        "items": [
+            "elgin"
+        ]
+    },
+
     "Enfield No.2 Mark I": {
         "properties": {
             "IssueDate": "1932",
@@ -12827,6 +12943,18 @@
         },
         "items": [
             "eryx"
+        ]
+    },
+
+    "European Matchlock Arquebus (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 449,
+            "RoundsPerMin": 30,
+            "ReloadTime": 600,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "matchlockarquebus"
         ]
     },
 
@@ -13246,6 +13374,18 @@
             "tapunified_stinger",
             "worldwar3_stinger",
             "lw_gun_fim-92stinger"
+        ]
+    },
+
+    "Fire Lance (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 60,
+            "ReloadTime": 600,
+            "Dispersion": 8.0
+        },
+        "items": [
+            "firelance"
         ]
     },
 
@@ -14233,7 +14373,8 @@
         },
         "items": [
             "cv32",
-            "k27"
+            "k27",
+            "mg93"
         ]
     },
 
@@ -14421,6 +14562,7 @@
             "MuzzleVelocity": 400
         },
         "items": [
+            "mp88",
             "xs57"
         ]
     },
@@ -15008,6 +15150,19 @@
         ]
     },
 
+    "Hakenbuechse Stand-Mounted Hook Gun (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 250,
+            "RoundsPerMin": 30,
+            "ReloadTime": 1200,
+            "Dispersion": 0.5,
+            "AmmoMass": "ArquebusAmmo 48"
+        },
+        "items": [
+            "arquebus"
+        ]
+    },
+
     "Hakim rifle": {
         "properties": {
             "MuzzleVelocity": 760,
@@ -15017,6 +15172,30 @@
         },
         "items": [
             "hakim"
+        ]
+    },
+
+    "Half-Life 2 - Overwatch Sniper Rifle": {
+        "properties": {
+            "MuzzleVelocity": 860,
+            "RoundsPerMin": 30,
+            "ReloadTime": 80,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "overwatchsniper"
+        ]
+    },
+
+    "Half-Life 2 - Overwatch Standard Issue Pulse Rifle": {
+        "properties": {
+            "Damage": 1.0,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "ar2"
         ]
     },
 
@@ -15180,6 +15359,18 @@
         },
         "items": [
             "wh40k_mg_heavybolter_1a"
+        ]
+    },
+
+    "Heavy Matchlock Musket, 16th-century Spanish Pattern (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 533,
+            "RoundsPerMin": 30,
+            "ReloadTime": 800,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "earlymusket"
         ]
     },
 
@@ -16825,6 +17016,18 @@
         },
         "items": [
             "img08vehicle"
+        ]
+    },
+
+    "Imperial Neutron Beam Cannon (Fictional)": {
+        "properties": {
+            "Damage": 1.0,
+            "RoundsPerMin": 120,
+            "ReloadTime": 300,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "lazor"
         ]
     },
 
@@ -20747,6 +20950,18 @@
         ]
     },
 
+    "Martian Heat-Ray (Fictional)": {
+        "properties": {
+            "Damage": 1.0,
+            "RoundsPerMin": 1200,
+            "ReloadTime": 200,
+            "Dispersion": 0.45
+        },
+        "items": [
+            "martianray"
+        ]
+    },
+
     "Martini-Henry Mk II": {
         "properties": {
             "IssueDate": "1877",
@@ -21199,6 +21414,19 @@
         "items": [
             "mcannon",
             "mechtankgun"
+        ]
+    },
+
+    "Mech Howitzer (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 600,
+            "RoundsPerMin": 4,
+            "ReloadTime": 300,
+            "Dispersion": 0.25,
+            "UseAmmoGroup": "150mm Mech Walker Howitzer"
+        },
+        "items": [
+            "mechhowitzer"
         ]
     },
 
@@ -24557,7 +24785,8 @@
             "romanspear",
             "taphip_spear",
             "ironspear",
-            "steelspear"
+            "steelspear",
+            "elephantspear"
         ]
     },
 
@@ -25557,6 +25786,18 @@
         ]
     },
 
+    "Reiterpistole (German Wheellock Cavalry Pistol)": {
+        "properties": {
+            "MuzzleVelocity": 438,
+            "RoundsPerMin": 30,
+            "ReloadTime": 900,
+            "Dispersion": 0.57
+        },
+        "items": [
+            "wheellock"
+        ]
+    },
+
     "Remington 700": {
         "properties": {
             "IssueDate": "1962",
@@ -26167,6 +26408,18 @@
         },
         "items": [
             "rpg29"
+        ]
+    },
+
+    "RPG-32 Launcher": {
+        "properties": {
+            "MuzzleVelocity": 140,
+            "RoundsPerMin": 3,
+            "ReloadTime": 200,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "rpg32"
         ]
     },
 
@@ -28744,6 +28997,18 @@
         ]
     },
 
+    "Trained Hunting Falcon (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 30.8,
+            "RoundsPerMin": 6,
+            "ReloadTime": 100,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "attackbird"
+        ]
+    },
+
     "Trench Whistle": {
         "properties": {
             "IssueDate": "WW1"
@@ -30320,6 +30585,31 @@
         "items": [
             "xm214",
             "xm214microgun"
+        ]
+    },
+
+    "Xuan Yuan Chong Matchlock": {
+        "properties": {
+            "MuzzleVelocity": 449,
+            "RoundsPerMin": 30,
+            "ReloadTime": 800,
+            "Dispersion": 0.4,
+            "AmmoMass": "MusketAmmo 22"
+        },
+        "items": [
+            "chinamatchlock"
+        ]
+    },
+
+    "Yumi (Japanese Asymmetric Longbow)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 10,
+            "ReloadTime": 140,
+            "Dispersion": 1.2
+        },
+        "items": [
+            "yumi"
         ]
     },
 
