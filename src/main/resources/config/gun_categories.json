@@ -8111,6 +8111,18 @@
         ]
     },
 
+    "AK-102 (5.56x45mm, 314 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "lw_gun_ak102"
+        ]
+    },
+
     "AK-103": {
         "properties": {
             "IssueDate": "1994",
@@ -8145,6 +8157,18 @@
             "minez_ak103",
             "mpack.ak103",
             "mpp.ak2103"
+        ]
+    },
+
+    "AK-104 (7.62x39mm, 314 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 670,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "lw_gun_ak104"
         ]
     },
 
@@ -8276,7 +8300,8 @@
             "tappu42_akmhalal",
             "testerssoviet_mpikm",
             "akmhalal",
-            "romanianak"
+            "romanianak",
+            "aku94"
         ]
     },
 
@@ -8648,6 +8673,18 @@
         "items": [
             "ar10",
             "ar_ar-10"
+        ]
+    },
+
+    "ArmaLite AR-30A1 (.338 Lapua Magnum, 660 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.0125
+        },
+        "items": [
+            "ar30"
         ]
     },
 
@@ -10776,6 +10813,19 @@
         ]
     },
 
+    "CheyTac M200 Intervention (.408 CheyTac, 749 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "m200",
+            "ransya_m200"
+        ]
+    },
+
     "Chiappa Triple Threat": {
         "properties": {
             "IssueDate": "2013",
@@ -11144,6 +11194,18 @@
         ]
     },
 
+    "Colt M45A1 Close Quarter Battle Pistol": {
+        "properties": {
+            "MuzzleVelocity": 244,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.m45a1"
+        ]
+    },
+
     "Colt Model 727 (14.5-inch Barrel)": {
         "properties": {
             "IssueDate": "~1985",
@@ -11247,6 +11309,18 @@
             "pythondayz",
             "pythonmdwp",
             "pythonoldg"
+        ]
+    },
+
+    "Colt Single Action Army (.45 Colt, 7.5 inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 40,
+            "ReloadTime": 200,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "peacemaker"
         ]
     },
 
@@ -12068,6 +12142,18 @@
             "de",
             "deaglemdwp",
             "deserteaglebl"
+        ]
+    },
+
+    "Desert Tech HTI (.50 BMG, 737 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 903,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "hti"
         ]
     },
 
@@ -14993,6 +15079,31 @@
         ]
     },
 
+    "Heckler & Koch M320 Grenade Launcher Module": {
+        "properties": {
+            "MuzzleVelocity": 74,
+            "RoundsPerMin": 6,
+            "ReloadTime": 100,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "m320",
+            "ransya_m320"
+        ]
+    },
+
+    "Heckler & Koch MR556A1 (5.56x45mm, 419 mm barrel, semi-automatic)": {
+        "properties": {
+            "MuzzleVelocity": 892,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.017
+        },
+        "items": [
+            "lw_gun_mr556a1"
+        ]
+    },
+
     "Heckler und Koch HK41": {
         "properties": {
             "MuzzleVelocity": 800,
@@ -15149,6 +15260,18 @@
             "lw_gun_hk33",
             "mpack.hk33",
             "mpp.hk33"
+        ]
+    },
+
+    "HK416 D10RS (5.56x45mm, 264 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.033
+        },
+        "items": [
+            "lw_gun_hk416cqc"
         ]
     },
 
@@ -16752,6 +16875,18 @@
         ]
     },
 
+    "Istiglal IST-14.5 anti-materiel rifle": {
+        "properties": {
+            "MuzzleVelocity": 1000,
+            "RoundsPerMin": 30,
+            "ReloadTime": 80,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "istiqlal"
+        ]
+    },
+
     "Ithaca 37 Riot": {
         "properties": {
             "IssueDate": "1937",
@@ -16807,6 +16942,18 @@
         },
         "items": [
             "ctar"
+        ]
+    },
+
+    "IWI Galil ACE 32 (7.62x39mm, 409 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 780,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "ace"
         ]
     },
 
@@ -17837,7 +17984,8 @@
             "l85a2dayz",
             "l85a2mdwp",
             "stalmine_l85",
-            "l85a2"
+            "l85a2",
+            "lw_gun_sa80a3"
         ]
     },
 
@@ -18163,6 +18311,18 @@
         },
         "items": [
             "skirmishshield"
+        ]
+    },
+
+    "Lebman M1911 machine pistol (.45 ACP)": {
+        "properties": {
+            "MuzzleVelocity": 262,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "mpack.lebman"
         ]
     },
 
@@ -21417,6 +21577,18 @@
         ]
     },
 
+    "Milkor MGL (40mm six-shot revolver launcher)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 120,
+            "ReloadTime": 160,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "mgl"
+        ]
+    },
+
     "Mini Uzi": {
         "properties": {
             "IssueDate": "1980",
@@ -24559,6 +24731,7 @@
             "Dispersion": 0.28
         },
         "items": [
+            "mpack.qbb95",
             "qbb95"
         ]
     },
@@ -24652,6 +24825,8 @@
         "items": [
             "monolith_qbz",
             "monolithclassic_qbz",
+            "mpack.qbz",
+            "mpp.qbz95",
             "qbz",
             "tapjihadescalation_qbz",
             "taplan2018_qbz",
@@ -24684,6 +24859,8 @@
             "Dispersion": 0.24
         },
         "items": [
+            "mpack.qbz95b",
+            "mpp.qbz95b",
             "qbzb",
             "taplan2018_qbb95",
             "taplan2018_qbzb",
@@ -26954,6 +27131,18 @@
         ]
     },
 
+    "Smith & Wesson Model 500 (.500 S&W Magnum, 213 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 594,
+            "RoundsPerMin": 60,
+            "ReloadTime": 100,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "worldwar3_magnum"
+        ]
+    },
+
     "Smith And Wesson Model 10": {
         "properties": {
             "IssueDate": "1899",
@@ -27294,6 +27483,18 @@
         "items": [
             "m1861",
             "springfieldm1861rifle"
+        ]
+    },
+
+    "SSK Industries .950 JDJ rifle": {
+        "properties": {
+            "MuzzleVelocity": 670,
+            "RoundsPerMin": 30,
+            "ReloadTime": 150,
+            "Dispersion": 0.033
+        },
+        "items": [
+            "jdjrifle"
         ]
     },
 
@@ -28093,6 +28294,18 @@
         "items": [
             "judge",
             "legacyjudge53"
+        ]
+    },
+
+    "Taurus Raging Hornet (.22 Hornet, 254 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 60,
+            "ReloadTime": 100,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "raginghornet"
         ]
     },
 
@@ -29867,6 +30080,18 @@
         },
         "items": [
             "z6rotaryblaster"
+        ]
+    },
+
+    "Zastava M70B1 (7.62x39mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 720,
+            "RoundsPerMin": 620,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "lw_gun_zastavam70"
         ]
     },
 

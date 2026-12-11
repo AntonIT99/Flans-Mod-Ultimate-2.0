@@ -66,6 +66,16 @@
         ]
     },
 
+    "40mm aerial flash-bang (stun) round": {
+        "properties": {
+            "ExplosiveMassTNTg": 4.5,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "40mmstungrenade"
+        ]
+    },
+
     "40mm Launched Chemical Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 12,
@@ -113,6 +123,16 @@
             "dw40mmincendiary",
             "grenadelauncherincendiaryammo",
             "m320inammo"
+        ]
+    },
+
+    "40mm M397A1 jump-up fragmentation grenade": {
+        "properties": {
+            "ExplosiveMassTNTg": 40,
+            "FragType": "STD_FRAG"
+        },
+        "items": [
+            "40mmbouncegrenade"
         ]
     },
 

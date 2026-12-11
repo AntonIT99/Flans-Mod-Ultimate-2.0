@@ -60,6 +60,20 @@
         ]
     },
 
+    "5.8x42mm DBP87": {
+        "properties": {
+            "Mass": 4.15,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 6
+        },
+        "items": [
+            "mpackqbbammo",
+            "mpackqbzammo",
+            "mpp.qbz95zammo"
+        ]
+    },
+
     "5.45x39mm 7N6": {
         "properties": {
             "Mass": 3.4,
@@ -151,6 +165,18 @@
         "items": [
             "7t3545",
             "rpk74ammot3"
+        ]
+    },
+
+    "5.56x45mm armour-piercing incendiary tracer loading (no service counterpart)": {
+        "properties": {
+            "Mass": 4.02,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 6
+        },
+        "items": [
+            "lw_ammo_30rndstanagapit"
         ]
     },
 
@@ -253,6 +279,18 @@
         "items": [
             "lw_ammo_30rndstanagap",
             "mpackstanagap"
+        ]
+    },
+
+    "5.56x45mm Mk 262 Mod 1 open-tip match (77 gr)": {
+        "properties": {
+            "Mass": 4.99,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4
+        },
+        "items": [
+            "lw_ammo_30rndstanaghp"
         ]
     },
 
@@ -681,6 +719,43 @@
         ]
     },
 
+    "7.62x39mm 7N23 BP armour-piercing": {
+        "properties": {
+            "Mass": 7.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "lw_ammo_7.62ap"
+        ]
+    },
+
+    "7.62x39mm BZ armour-piercing incendiary": {
+        "properties": {
+            "Mass": 7.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "lw_ammo_7.62api"
+        ]
+    },
+
+    "7.62x39mm T-45 tracer": {
+        "properties": {
+            "Mass": 7.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 3
+        },
+        "items": [
+            "ak47ammotracer",
+            "lw_ammo_7.62t"
+        ]
+    },
+
     "7.65x17mm Browning (.32 ACP) ball, Ruby pistol 9-round magazine": {
         "properties": {
             "Mass": 4.6,
@@ -904,7 +979,8 @@
             "100x762ammo",
             "10x762x39ammo",
             "30x762ammo",
-            "ak103ammo"
+            "ak103ammo",
+            "aceammo"
         ]
     },
 
@@ -1593,6 +1669,18 @@
         ]
     },
 
+    "8.6x70mm .338 Lapua Magnum AP485 armour-piercing": {
+        "properties": {
+            "Mass": 16.1,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 12
+        },
+        "items": [
+            "ar30ammog"
+        ]
+    },
+
     "8x22mm Nambu": {
         "properties": {
             "Mass": 6.6,
@@ -1770,7 +1858,8 @@
             "5x338",
             "10r338lammo",
             "10x338ammo",
-            "338lm5r"
+            "338lm5r",
+            "ar30ammo"
         ]
     },
 
@@ -2520,7 +2609,8 @@
             "8x45ammo",
             "ps11x43x23mm",
             "ps45acp",
-            "uspmctmammo"
+            "uspmctmammo",
+            "mpacklebmanammo"
         ]
     },
 
@@ -2700,7 +2790,8 @@
             "5r50bmgammo",
             "7r50bmgammo",
             "7r50bmgxmammo",
-            "ps50bmg"
+            "ps50bmg",
+            "htiammo"
         ]
     },
 
@@ -2713,6 +2804,7 @@
         },
         "items": [
             "barrettexplosiveammo",
+            "htiammog",
             "tapmk5_barrettexplosiveammo"
         ]
     },
@@ -2833,6 +2925,30 @@
         },
         "items": [
             "boysrifleammo"
+        ]
+    },
+
+    "14.5x114mm B-32 armour-piercing incendiary": {
+        "properties": {
+            "Mass": 64,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 32
+        },
+        "items": [
+            "istiqlalammo"
+        ]
+    },
+
+    "14.5x114mm BS-41 armour-piercing (tungsten carbide core)": {
+        "properties": {
+            "Mass": 64.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 40
+        },
+        "items": [
+            "istiqlalammog"
         ]
     },
 
@@ -3015,7 +3131,8 @@
             "8x12ammo",
             "ps12gauge",
             "ps12gaugedrum20",
-            "zihe12ctmammo"
+            "zihe12ctmammo",
+            "12gaugepoison"
         ]
     },
 
@@ -13691,6 +13808,17 @@
         ]
     },
 
+    ".22 Hornet 35 gr V-MAX": {
+        "properties": {
+            "Mass": 2.27,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            ".22hornetammo"
+        ]
+    },
+
     ".30-06 Springfield M2 ball, 5-round charger": {
         "properties": {
             "Mass": 9.7,
@@ -13738,6 +13866,17 @@
         ]
     },
 
+    ".45 Colt 255 gr lead service load": {
+        "properties": {
+            "Mass": 16.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            ".45colt"
+        ]
+    },
+
     ".303 British Cordite Ball Mark VII (Lewis pan and Farquhar-Hill drum)": {
         "properties": {
             "Mass": 11.3,
@@ -13763,6 +13902,31 @@
         ]
     },
 
+    ".408 CheyTac 400 gr tungsten-core armour-piercing": {
+        "properties": {
+            "Mass": 25.92,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 9
+        },
+        "items": [
+            "m200ammog"
+        ]
+    },
+
+    ".408 CheyTac 419 gr Balanced Flight solid": {
+        "properties": {
+            "Mass": 27.15,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 7
+        },
+        "items": [
+            "m200ammo",
+            "ransya_m200ammo"
+        ]
+    },
+
     ".450 Bushmaster 250 gr FTX": {
         "properties": {
             "Mass": 16.2,
@@ -13774,6 +13938,28 @@
         ]
     },
 
+    ".500 S&W Magnum 300 gr FTX": {
+        "properties": {
+            "Mass": 19.44,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            ".500ammo"
+        ]
+    },
+
+    ".500 S&W Magnum blank": {
+        "properties": {
+            "Mass": 0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            ".500ammoblank"
+        ]
+    },
+
     ".577 Pritchett/Enfield expanding ball": {
         "properties": {
             "Mass": 34.3,
@@ -13782,6 +13968,18 @@
         },
         "items": [
             "minie_ammo"
+        ]
+    },
+
+    ".950 JDJ 3600 gr solid": {
+        "properties": {
+            "Mass": 233,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 9
+        },
+        "items": [
+            ".950ammo"
         ]
     },
 
