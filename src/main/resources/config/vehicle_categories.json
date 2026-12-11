@@ -1977,35 +1977,6 @@
         ]
     },
 
-    "A41 Centurion Mk 3": {
-        "properties": {
-            "IssueDate": "1948",
-            "RealMassKg": 50800,
-            "RealEnginePowerHp": 650,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 35,
-            "RealMaxReverseSpeedKmh": 12,
-            "RealTurnRateDegPerSec": 12.1,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "76.2 57",
-            "ArmorSideMm": "50.8 12",
-            "ArmorRearMm": "38",
-            "ArmorTopMm": "29",
-            "ArmorBottomMm": "16",
-            "TurretArmorFrontMm": "152",
-            "TurretArmorSideMm": "89",
-            "TurretArmorRearMm": "89",
-            "TurretArmorTopMm": "29",
-            "PartArmorMm": [
-                "leftTrack 20",
-                "rightTrack 20"
-            ]
-        },
-        "items": [
-            "centurionmk3"
-        ]
-    },
 
     "AAV-7A1": {
         "properties": {
@@ -5924,7 +5895,7 @@
             "RealMaxSpeedKmh": 34.6,
             "DriveType": "TRACKED",
             "RealMaxReverseSpeedKmh": 12,
-            "ArmorFrontMm": "76 58",
+            "ArmorFrontMm": "76.2 57",
             "ArmorSideMm": 51,
             "ArmorRearMm": 38,
             "ArmorTopMm": 29,
@@ -5938,7 +5909,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "centurion84"
+            "centurion84",
+            "centurionmk3"
         ]
     },
 
@@ -10844,22 +10816,6 @@
         ]
     },
 
-    "Ford Model T Runabout Pickup": {
-        "properties": {
-            "IssueDate": "~1925",
-            "RealMassKg": 680,
-            "RealEnginePowerHp": 20,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 72.42,
-            "RealMaxReverseSpeedKmh": 18.1,
-            "RealTurnRateDegPerSec": 196.44,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "modeltred"
-        ]
-    },
 
     "Ford Model T Runabout with Pickup Body": {
         "properties": {
@@ -10867,9 +10823,9 @@
             "RealMassKg": 715,
             "RealEnginePowerHp": 20,
             "DriveType": "RWD",
-            "RealMaxSpeedKmh": 68,
-            "RealMaxReverseSpeedKmh": 15,
-            "RealTurnRateDegPerSec": 220.87,
+            "RealMaxSpeedKmh": 72.42,
+            "RealMaxReverseSpeedKmh": 18.1,
+            "RealTurnRateDegPerSec": 243,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 0,
@@ -10881,7 +10837,8 @@
         "items": [
             "boltacepickupblue",
             "boltacepickupgreen",
-            "boltacepickupred"
+            "boltacepickupred",
+            "modeltred"
         ]
     },
 
@@ -17403,7 +17360,7 @@
             "DriveType": "AWD",
             "RealMaxSpeedKmh": 309,
             "RealMaxReverseSpeedKmh": 60,
-            "RealTurnRateDegPerSec": 847.91,
+            "RealTurnRateDegPerSec": 1119,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 0,
@@ -17416,31 +17373,11 @@
             "lamborghinigallardo",
             "lamborghinigallardo3",
             "lamborghinigallardo4",
-            "lamgallardo"
-        ]
-    },
-
-    "Lamborghini Gallardo Coupe": {
-        "properties": {
-            "IssueDate": "2003",
-            "RealMassKg": 1687,
-            "RealEnginePowerPS": 500,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 309,
-            "RealMaxReverseSpeedKmh": 60,
-            "RealTurnRateDegPerSec": 894.16,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
+            "lamgallardo",
             "gallardo"
         ]
     },
+
 
     "Lamborghini Gallardo LP560-4": {
         "properties": {
@@ -17464,7 +17401,8 @@
         ]
     },
 
-    "Lamborghini Gallardo Spyder": {
+
+    "Lamborghini Gallardo Spyder (5.0 V10)": {
         "properties": {
             "IssueDate": "2006",
             "RealMassKg": 1645,
@@ -17472,29 +17410,7 @@
             "DriveType": "AWD",
             "RealMaxSpeedKmh": 314,
             "RealMaxReverseSpeedKmh": 60,
-            "RealTurnRateDegPerSec": 908.63,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "gallardosp"
-        ]
-    },
-
-    "Lamborghini Gallardo Spyder (5.0 V10)": {
-        "properties": {
-            "IssueDate": "2006",
-            "RealMassKg": 1745,
-            "RealEnginePowerPS": 520,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 314,
-            "RealMaxReverseSpeedKmh": 60,
-            "RealTurnRateDegPerSec": 861.63,
+            "RealTurnRateDegPerSec": 1137,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 0,
@@ -17507,7 +17423,8 @@
             "lamborghinigallardospyder1",
             "lamborghinigallardospyder2",
             "lamborghinigallardospyder3",
-            "lamborghinigallardospyder4"
+            "lamborghinigallardospyder4",
+            "gallardosp"
         ]
     },
 
@@ -18450,18 +18367,20 @@
 
     "Leopard 2K": {
         "properties": {
-            "IssueDate": "~1971",
+            "IssueDate": "1972",
             "RealMassKg": 50000,
             "RealEnginePowerPS": 1500,
             "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 70,
-            "RealMaxReverseSpeedKmh": 70,
+            "RealMaxSpeedKmh": 72,
+            "RealMaxReverseSpeedKmh": 72,
             "RealTurnRateDegPerSec": 26.77,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": "59"
         },
         "items": [
-            "l2k"
+            "l2k",
+            "leo2k"
         ]
     },
 
@@ -18489,37 +18408,6 @@
         ]
     },
 
-    "Leopard 2K prototype": {
-        "properties": {
-            "IssueDate": "~1972",
-            "SquashMobs": "true",
-            "RealTurnRateDegPerSec": 32,
-            "RealMassKg": 50000,
-            "RealMaxSpeedKmh": 72.0,
-            "DriveType": "TRACKED",
-            "RealMaxReverseSpeedKmh": 72.0,
-            "ArmorFrontMm": 59.0,
-            "ArmorSideMm": 29.0,
-            "ArmorRearMm": 12.0,
-            "ArmorTopMm": 20,
-            "ArmorBottomMm": 20,
-            "TurretArmorFrontMm": 122.0,
-            "TurretArmorSideMm": 45.0,
-            "TurretArmorRearMm": 29.0,
-            "TurretArmorTopMm": 20,
-            "PartArmorMm": [
-                "leftTrack 30",
-                "rightTrack 30"
-            ],
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "RealEnginePowerHp": 1500.0,
-            "ShootDelayPrimarySeconds": 6
-        },
-        "items": [
-            "leo2k"
-        ]
-    },
 
     "Leopard 3A1 140mm tank (Fictional)": {
         "properties": {
@@ -24165,27 +24053,6 @@
         ]
     },
 
-    "Nismo 400R (BCNR33)": {
-        "properties": {
-            "IssueDate": "1996",
-            "RealMassKg": 1625,
-            "RealEnginePowerPS": 400,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 300,
-            "RealMaxReverseSpeedKmh": 60,
-            "RealTurnRateDegPerSec": 837.66,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "400r"
-        ]
-    },
 
     "Nismo 400R (Nissan Skyline GT-R NISMO 400R, BCNR33)": {
         "properties": {
@@ -24193,9 +24060,9 @@
             "RealMassKg": 1625,
             "RealEnginePowerPS": 400,
             "DriveType": "AWD",
-            "RealMaxSpeedKmh": 275,
+            "RealMaxSpeedKmh": 300,
             "RealMaxReverseSpeedKmh": 55,
-            "RealTurnRateDegPerSec": 767.85,
+            "RealTurnRateDegPerSec": 1068,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 0,
@@ -24211,31 +24078,12 @@
             "400r-4",
             "400r-5",
             "400r-6",
-            "400r-7"
-        ]
-    },
-
-    "Nismo 400R (R33-based)": {
-        "properties": {
-            "IssueDate": "1996",
-            "RealMassKg": 1605,
-            "RealEnginePowerPS": 400,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 300,
-            "RealMaxReverseSpeedKmh": 60,
-            "RealTurnRateDegPerSec": 837.66,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
+            "400r-7",
+            "400r",
             "nissan_nismo_r33_gt"
         ]
     },
+
 
     "Nissan 180SX Type X (RPS13, SR20DET)": {
         "properties": {
@@ -24615,27 +24463,6 @@
         ]
     },
 
-    "Nissan Silvia Spec-R (S15)": {
-        "properties": {
-            "IssueDate": "1999",
-            "RealMassKg": 1315,
-            "RealEnginePowerPS": 250,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 235,
-            "RealMaxReverseSpeedKmh": 45,
-            "RealTurnRateDegPerSec": 763.29,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "mlp_silvia"
-        ]
-    },
 
     "Nissan Silvia Spec-R (S15, SR20DET)": {
         "properties": {
@@ -24643,9 +24470,9 @@
             "RealMassKg": 1315,
             "RealEnginePowerPS": 250,
             "DriveType": "RWD",
-            "RealMaxSpeedKmh": 250,
-            "RealMaxReverseSpeedKmh": 50,
-            "RealTurnRateDegPerSec": 812.02,
+            "RealMaxSpeedKmh": 180,
+            "RealMaxReverseSpeedKmh": 66,
+            "RealTurnRateDegPerSec": 777,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 0,
@@ -24660,7 +24487,8 @@
             "s15-3",
             "s15-4",
             "s15-5",
-            "s15-6"
+            "s15-6",
+            "mlp_silvia"
         ]
     },
 
@@ -30898,9 +30726,9 @@
             "RealMassKg": 1604,
             "RealEnginePowerHp": 355,
             "DriveType": "RWD",
-            "RealMaxSpeedKmh": 206,
+            "RealMaxSpeedKmh": 212.43,
             "RealMaxReverseSpeedKmh": 40,
-            "RealTurnRateDegPerSec": 575.19,
+            "RealTurnRateDegPerSec": 783,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 0,
@@ -30911,7 +30739,8 @@
         },
         "items": [
             "alcara_gt500",
-            "gt500b"
+            "gt500b",
+            "gt500"
         ]
     },
 
@@ -30937,27 +30766,6 @@
         ]
     },
 
-    "Shelby Mustang GT500": {
-        "properties": {
-            "IssueDate": "1967",
-            "RealMassKg": 1604,
-            "RealEnginePowerHp": 355,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 214,
-            "RealMaxReverseSpeedKmh": 45,
-            "RealTurnRateDegPerSec": 602.82,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "gt500"
-        ]
-    },
 
     "Shelby Mustang GT500 428 Cobra Jet": {
         "properties": {
@@ -36123,13 +35931,13 @@
 
     "Type 10": {
         "properties": {
-            "IssueDate": "~2010",
+            "IssueDate": "2012",
             "RealMassKg": 44000,
             "RealEnginePowerPS": 1200,
             "DriveType": "TRACKED",
             "RealMaxSpeedKmh": 70,
             "RealMaxReverseSpeedKmh": 70,
-            "RealTurnRateDegPerSec": 25.2,
+            "RealTurnRateDegPerSec": 38.3,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "PartArmorMm": [
@@ -36138,37 +35946,7 @@
             ]
         },
         "items": [
-            "monolithclassic2_type10"
-        ]
-    },
-
-    "Type 10 (standard armor package)": {
-        "properties": {
-            "IssueDate": "2012",
-            "RealMassKg": 44000,
-            "RealMaxSpeedKmh": 70,
-            "RealMaxReverseSpeedKmh": 70.0,
-            "DriveType": "TRACKED",
-            "RealTurnRateDegPerSec": 28,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 450.0,
-            "ArmorSideMm": 60.0,
-            "ArmorRearMm": 40.0,
-            "ArmorTopMm": 30.0,
-            "ArmorBottomMm": 25.0,
-            "TurretArmorFrontMm": 550.0,
-            "TurretArmorSideMm": 200.0,
-            "TurretArmorRearMm": 60.0,
-            "TurretArmorTopMm": 50.0,
-            "PartArmorMm": [
-                "leftTrack 20",
-                "rightTrack 20"
-            ],
-            "ShootDelayPrimarySeconds": 5.0,
-            "RealEnginePowerPS": 1200
-        },
-        "items": [
+            "monolithclassic2_type10",
             "type10",
             "gfs_type10",
             "tappu42_type10",
@@ -36176,6 +35954,7 @@
             "monolithclassic_type10"
         ]
     },
+
 
     "Type 10 Hitomaru own-bank ammunition": {
         "properties": {
