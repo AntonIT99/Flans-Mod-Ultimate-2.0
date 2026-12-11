@@ -33,6 +33,8 @@ public final class ModApocalypseConfig
     private static final Supplier<Boolean> APOCALYPSE_PORTALS_ENABLED;
     private static final Supplier<Boolean> APOCALYPSE_OVERWORLD_PORTAL_GENERATION_ENABLED;
     private static final Supplier<Boolean> APOCALYPSE_WORLDGEN_ENABLED;
+    private static final Supplier<Boolean> APOCALYPSE_ROADS_ENABLED;
+    private static final Supplier<Boolean> APOCALYPSE_VILLAGES_ENABLED;
     private static final Supplier<Boolean> APOCALYPSE_MOBS_ENABLED;
     private static final Supplier<Boolean> APOCALYPSE_NUKE_DROPS_ENABLED;
     private static final Supplier<Integer> APOCALYPSE_COUNTDOWN_LENGTH;
@@ -70,6 +72,11 @@ public final class ModApocalypseConfig
             true);
         APOCALYPSE_WORLDGEN_ENABLED = builder.comment("Enable apocalypse sulphur pools, dead trees, skeleton displays, portals, and simple structure generation.").define("apocalypseWorldgenEnabled",
             true);
+        APOCALYPSE_ROADS_ENABLED = builder.comment("Generate the motorway network: two roads along the world axes and ring roads circling the origin every 600 blocks.",
+            "Turn this off for a wasteland of open hills, as the Minecraft 1.8 version generated.",
+            "Only affects chunks generated afterwards; roads already written into a world stay.").define("apocalypseRoadsEnabled", true);
+        APOCALYPSE_VILLAGES_ENABLED = builder.comment("Generate abandoned villages in the wasteland.",
+            "Only affects chunks generated afterwards; villages already written into a world stay.").define("apocalypseVillagesEnabled", true);
         APOCALYPSE_MOBS_ENABLED = builder.comment("Enable apocalypse survivor, drone, and boss spawning/behavior.").define("apocalypseMobsEnabled", true);
         APOCALYPSE_NUKE_DROPS_ENABLED = builder.comment("Enable nuke drop entities during apocalypse events.").define("apocalypseNukeDropsEnabled", true);
         APOCALYPSE_COUNTDOWN_LENGTH = builder.comment("Time in ticks between placing a mecha with an AI-chip engine and the apocalypse starting.").defineInRange("apocalypseCountdownLength", 469, 19,
@@ -166,7 +173,7 @@ public final class ModApocalypseConfig
         return new ApocalypseConfigSnapshot(ApocalypseConfigSnapshot.CURRENT_VERSION,
 
             APOCALYPSE_ENABLED.get(), APOCALYPSE_DIMENSION_ENABLED.get(), APOCALYPSE_PORTALS_ENABLED.get(), APOCALYPSE_OVERWORLD_PORTAL_GENERATION_ENABLED.get(), APOCALYPSE_WORLDGEN_ENABLED.get(),
-            APOCALYPSE_MOBS_ENABLED.get(), APOCALYPSE_NUKE_DROPS_ENABLED.get(), APOCALYPSE_COUNTDOWN_LENGTH.get(), APOCALYPSE_SURVIVOR_RARITY.get(), APOCALYPSE_WANDERING_SURVIVOR_RARITY.get(),
+            APOCALYPSE_ROADS_ENABLED.get(), APOCALYPSE_VILLAGES_ENABLED.get(), APOCALYPSE_MOBS_ENABLED.get(), APOCALYPSE_NUKE_DROPS_ENABLED.get(), APOCALYPSE_COUNTDOWN_LENGTH.get(), APOCALYPSE_SURVIVOR_RARITY.get(), APOCALYPSE_WANDERING_SURVIVOR_RARITY.get(),
             APOCALYPSE_FLY_BY_RARITY.get(), APOCALYPSE_SKELETON_RARITY.get(), APOCALYPSE_DEAD_TREE_RARITY.get(), APOCALYPSE_VEHICLE_RARITY.get(), APOCALYPSE_AIRPORT_RARITY.get(),
             APOCALYPSE_DYE_FACTORY_RARITY.get(), APOCALYPSE_LAB_RARITY.get(), APOCALYPSE_ABANDONED_PORTAL_APOC_RARITY.get(), APOCALYPSE_ABANDONED_PORTAL_OVERWORLD_RARITY.get(),
             APOCALYPSE_RETURN_RADIUS.get(), APOCALYPSE_SPAWN_RADIUS.get(), APOCALYPSE_RESPAWN_IN_APOCALYPSE.get(), APOCALYPSE_TELEPORT_OPTION.get(), APOCALYPSE_ACID_DAMAGE.get().floatValue(),
@@ -216,6 +223,18 @@ public final class ModApocalypseConfig
     {
         ApocalypseConfigSnapshot config = get();
         return config == null ? APOCALYPSE_ENABLED.get() && APOCALYPSE_WORLDGEN_ENABLED.get() : config.apocalypseEnabled() && config.apocalypseWorldgenEnabled();
+    }
+
+    public static boolean apocalypseRoadsEnabled()
+    {
+        ApocalypseConfigSnapshot config = get();
+        return config == null ? APOCALYPSE_ENABLED.get() && APOCALYPSE_ROADS_ENABLED.get() : config.apocalypseEnabled() && config.apocalypseRoadsEnabled();
+    }
+
+    public static boolean apocalypseVillagesEnabled()
+    {
+        ApocalypseConfigSnapshot config = get();
+        return config == null ? APOCALYPSE_ENABLED.get() && APOCALYPSE_VILLAGES_ENABLED.get() : config.apocalypseEnabled() && config.apocalypseVillagesEnabled();
     }
 
     public static boolean apocalypseMobsEnabled()
