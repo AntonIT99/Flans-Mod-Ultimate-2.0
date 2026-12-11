@@ -31,9 +31,12 @@
             "FlakParticles": 0
         },
         "items": [
+            "40x4.6ammo",
             "lw_ammo_mp7ammo",
             "mp7a1ammo",
             "mp7ammo",
+            "mp7ctm40ammo",
+            "mp7ctmammo",
             "mp7mag",
             "mpack46x30",
             "mpack46x30box",
@@ -96,7 +99,15 @@
             "545ammot_",
             "5_45x39ammo",
             "an94mag",
-            "tyrantrpkammo"
+            "tyrantrpkammo",
+            "10x545",
+            "30x545",
+            "45x545",
+            "60x545",
+            "95x545",
+            "30x45ammo",
+            "30x45mammo",
+            "5.45x39"
         ]
     },
 
@@ -384,7 +395,24 @@
             "m4cammo",
             "mtar21ammo",
             "mppgalilammo556",
-            "portammonato"
+            "portammonato",
+            "100x55645",
+            "100x55645ultimax",
+            "20x55645",
+            "30x55645",
+            "30x55645ak",
+            "5_56",
+            "100x556ammo",
+            "20x556ammo",
+            "30x556ammo",
+            "30x556soammo",
+            "5.56x45",
+            "m16ctmammo",
+            "m4a2ammo",
+            "ps5x56x45nato",
+            "ps5x56x45nato_30_",
+            "u100ctmammo",
+            "xm8ctmammo"
         ]
     },
 
@@ -408,6 +436,8 @@
             "FlakParticles": 0
         },
         "items": [
+            "10x5728",
+            "50x5728",
             "5_7x28ammo",
             "ar57ammo",
             "mgc.fivesevenammo",
@@ -501,7 +531,8 @@
             "redemption_type38ammo",
             "geaw_type_96_mag",
             "greatwar_type38ammo",
-            "6.5x50mm_arisaka_sr"
+            "6.5x50mm_arisaka_sr",
+            "6_5"
         ]
     },
 
@@ -754,7 +785,11 @@
             "ttammo",
             "ppsh35ammo",
             "ppsh41ammo",
-            "ppsh71ammo"
+            "ppsh71ammo",
+            "35x76225",
+            "71x76225",
+            "8x76225",
+            "7.62x25"
         ]
     },
 
@@ -781,6 +816,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "30x300blackout",
             "honeybadgerammo",
             "tf51basic_honeybadgerammo"
         ]
@@ -859,7 +895,16 @@
             "762ammo",
             "762ammot_",
             "ak47mag",
-            "akmammo"
+            "akmammo",
+            "10x76239",
+            "10x76239clip",
+            "10x76239sok94",
+            "30x76239",
+            "75x76239",
+            "100x762ammo",
+            "10x762x39ammo",
+            "30x762ammo",
+            "ak103ammo"
         ]
     },
 
@@ -1031,7 +1076,23 @@
             "m134ammo",
             "mk14mag",
             "csgo_awpmag",
-            "mppgalilammo"
+            "mppgalilammo",
+            "10x76251dvl10",
+            "10x76251saiga",
+            "20x76251",
+            "20x76251fnscar",
+            "20x76251rsass",
+            "5x76251",
+            "100x762x51ammo",
+            "10x762ammo",
+            "20x762ammo",
+            "20x762x51ammo",
+            "5x762ammo",
+            "5x762cammo",
+            "7.62x51",
+            "762bullet",
+            "ps762x51",
+            "ps7x62x51mmnato"
         ]
     },
 
@@ -1113,7 +1174,15 @@
             "dpammo",
             "nagantammoberggeit",
             "pkm2ammo",
-            "pkmammo"
+            "pkmammo",
+            "100x76254",
+            "10x76254",
+            "10x76254sv98",
+            "10x76254vpo",
+            "15x76254",
+            "5x76254mosinclip",
+            "7.62x54",
+            "svdctmammo"
         ]
     },
 
@@ -1334,7 +1403,9 @@
             "redemption_lewisgunammo",
             "monolith_sevencal",
             "greatwar_leeenfieldammo",
-            "303_mk_vii_enfield_10_mag"
+            "303_mk_vii_enfield_10_mag",
+            "7756mm",
+            "303bullet"
         ]
     },
 
@@ -1436,7 +1507,9 @@
             "worldwar3_fg42ammo",
             "gewehr43ammo",
             "mg42ammo",
-            "mg42deutschland"
+            "mg42deutschland",
+            "792bullet",
+            "ps7x92x57mmmauser_60_"
         ]
     },
 
@@ -1538,7 +1611,8 @@
             "tapmk5_type100ammo",
             "geaw_8x22mm_nambu",
             "geaw_8x22mm_nambu_pistol",
-            "plumeww1_type14ammo"
+            "plumeww1_type14ammo",
+            "822"
         ]
     },
 
@@ -1692,7 +1766,11 @@
             "lw_ammo_l115a3ammo",
             "mpack338l",
             "mpack338lbox",
-            "enkct.accuracyawmammo"
+            "enkct.accuracyawmammo",
+            "5x338",
+            "10r338lammo",
+            "10x338ammo",
+            "338lm5r"
         ]
     },
 
@@ -1793,7 +1871,12 @@
             "metro_pmammo",
             "pmammo",
             "pp19ammo",
-            "apsammo"
+            "apsammo",
+            "20x918",
+            "30x918",
+            "64x918",
+            "8x918",
+            "9x18"
         ]
     },
 
@@ -1992,7 +2075,23 @@
             "kp31ammo",
             "lugerammos",
             "mppevoammo",
-            "mppglock17ammo"
+            "mppglock17ammo",
+            "10x919",
+            "15x919",
+            "17x919",
+            "30x919",
+            "9-mm",
+            "10x9ammo",
+            "15x9ammo",
+            "20x9ammo",
+            "25x9ammo",
+            "30x9ammo",
+            "9mm30r",
+            "m9rammo",
+            "mp443ctmammo",
+            "mp5cmagctmammo",
+            "ps9x19mm_32_",
+            "ps9x19mmpara"
         ]
     },
 
@@ -2104,10 +2203,14 @@
             "FlakParticles": 0
         },
         "items": [
+            "357bullet",
             "357magnum",
+            "6x357ammo",
+            "6x357magnum",
             "cpythonammo",
             "hg_barracuda_ammo",
             "lw_ammo_deserteagle357ammo",
+            "magnum",
             "mp412ammo",
             "mpack357",
             "mpack357box"
@@ -2144,7 +2247,15 @@
             "9x39rammo",
             "grozaammo",
             "grozamag",
-            "9x39mm"
+            "9x39mm",
+            "10x939",
+            "20x939",
+            "20x939vsk",
+            "30x939",
+            "10x9x39ammo",
+            "20x9x39ammo",
+            "9x39",
+            "ps9x39mmwp"
         ]
     },
 
@@ -2274,7 +2385,9 @@
             "FallSpeed": 1.0
         },
         "items": [
-            "hg_superredhawk_ammo"
+            "6x44ammo",
+            "hg_superredhawk_ammo",
+            "ps44bullet"
         ]
     },
 
@@ -2399,7 +2512,15 @@
             "m1a1ammo",
             "mac10clip",
             "mppm1927ammo",
-            "ump45ammo"
+            "ump45ammo",
+            "25x45",
+            "30x45",
+            "7x45acp",
+            "25x45ammo",
+            "8x45ammo",
+            "ps11x43x23mm",
+            "ps45acp",
+            "uspmctmammo"
         ]
     },
 
@@ -2472,6 +2593,8 @@
             "FlakParticles": 0
         },
         "items": [
+            "7x50",
+            "7x50ammo",
             "deagleammo",
             "deaglemag",
             "deammo",
@@ -2493,6 +2616,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "20x50beowulf",
             "50beowulf15rounds",
             "50beowulf25rounds",
             "beowulfammo"
@@ -2507,6 +2631,8 @@
             "FlakParticles": 0
         },
         "items": [
+            "12.7x55",
+            "5x12755",
             "ash12ammo"
         ]
     },
@@ -2564,7 +2690,17 @@
             "ar50ammo",
             "bm2ammo",
             "m82a1ammo",
-            "tac50ammo"
+            "tac50ammo",
+            "100x12799",
+            "10x12799",
+            "50mg",
+            "10x50ammo",
+            "500r50bmgammo",
+            "50bmgammo",
+            "5r50bmgammo",
+            "7r50bmgammo",
+            "7r50bmgxmammo",
+            "ps50bmg"
         ]
     },
 
@@ -2870,7 +3006,16 @@
             "12x70gauge",
             "enkct.mossberg590ammo",
             "m870ammo",
-            "taphip_spasammo"
+            "taphip_spasammo",
+            "10x1270",
+            "5x1270",
+            "8x1270",
+            "minez_12x70",
+            "12ga00",
+            "8x12ammo",
+            "ps12gauge",
+            "ps12gaugedrum20",
+            "zihe12ctmammo"
         ]
     },
 
@@ -3761,7 +3906,8 @@
             "FallSpeed": 1.0
         },
         "items": [
-            "equalizer"
+            "equalizer",
+            "gau12ammo"
         ]
     },
 
@@ -3989,6 +4135,7 @@
             "PenetrationAt100m": 30
         },
         "items": [
+            "2a42ammo",
             "monolith_thirtycal",
             "monolith_thirtycalhe",
             "monolith_thirtycaltracer",
@@ -4022,6 +4169,7 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "30xvog30",
             "ag30ammo",
             "ag30ammo50"
         ]
@@ -4308,6 +4456,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "gsh301ammo",
             "gsh30singleammo"
         ]
     },
@@ -4981,7 +5130,8 @@
             "ammonato40mm",
             "40x53mmhebelt",
             "redemption_40x53mmhebelt",
-            "lw_ammo_mk19ammobox"
+            "lw_ammo_mk19ammobox",
+            "mk19box"
         ]
     },
 
@@ -5807,6 +5957,7 @@
         },
         "items": [
             "mightymaouse",
+            "mk4rocketctm",
             "unguidedrocket"
         ]
     },
@@ -7174,6 +7325,7 @@
         },
         "items": [
             "at4ammo",
+            "at4heat",
             "lw_ammo_m136at4rocket",
             "redemption_at4ammo"
         ]
@@ -7376,7 +7528,8 @@
             "stalmine_rpgammo",
             "mgc.rpg7ammo",
             "mpackrpgammo",
-            "rpgammot_"
+            "rpgammot_",
+            "pg7v"
         ]
     },
 
@@ -9555,6 +9708,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "pg28",
             "rpg28rocket",
             "rpg28rocketsub"
         ]
@@ -14388,7 +14542,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "bgm71"
+            "bgm71",
+            "tow"
         ]
     },
 
@@ -14713,6 +14868,11 @@
             "FlakParticles": 0
         },
         "items": [
+            "12r6ammo",
+            "12r6exammo",
+            "12x70",
+            "2x12ammo",
+            "5x12ammo",
             "bucks",
             "heavyshotbullet",
             "mppsaigaammo"
@@ -14725,6 +14885,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "23x75",
             "ks23shells",
             "sg_ks-23_shotshell_buckshot_"
         ]
@@ -14853,7 +15014,11 @@
             "crossbowarrow",
             "dwmbtautocrossbowammo",
             "dwmbtcrossbowammo",
-            "steelbolt"
+            "steelbolt",
+            "falloutpack_bolt",
+            "bolt",
+            "bowket",
+            "crossbowammo"
         ]
     },
 
@@ -15160,7 +15325,8 @@
             "FragType": "GP_BOMB"
         },
         "items": [
-            "bombussrfab100"
+            "bombussrfab100",
+            "unscbomb"
         ]
     },
 
@@ -15309,7 +15475,10 @@
             "flamethrower_fuel",
             "pz.iii_fl__sd.kfz.141_3_fuel",
             "worldwar3_flamethrowerammo",
-            "flamethrowerammoww2"
+            "flamethrowerammoww2",
+            "flameammo",
+            "flamethrowerhoggunammo",
+            "lpo50mkammo"
         ]
     },
 
@@ -15320,6 +15489,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "arrowup",
             "flintarrow"
         ]
     },
@@ -15975,6 +16145,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "arrowupup",
             "ironarrow",
             "redemption_ironarrow"
         ]
@@ -17089,7 +17260,9 @@
             "6darteliteclip",
             "12darteliteclip",
             "18darteliteclip",
-            "25dartelitedrum"
+            "25dartelitedrum",
+            "10dartelitebananaclip",
+            "doubleelitedart"
         ]
     },
 
@@ -17858,7 +18031,8 @@
             "HEAT": "true"
         },
         "items": [
-            "rpgammohero"
+            "rpgammohero",
+            "rpgctmammo"
         ]
     },
 

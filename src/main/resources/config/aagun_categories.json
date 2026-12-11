@@ -115,6 +115,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "bfg",
             "legacybofors"
         ]
     },

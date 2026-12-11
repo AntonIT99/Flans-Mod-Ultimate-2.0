@@ -280,7 +280,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "44_dynamite"
+            "44_dynamite",
+            "dynamite"
         ]
     },
 
@@ -297,6 +298,7 @@
         },
         "items": [
             "44_f1frag",
+            "f1",
             "f1soviet",
             "metro_f1",
             "tapaow4_44_f1frag"
@@ -337,6 +339,7 @@
         "properties": {
         },
         "items": [
+            "ammobox",
             "ammocontainer",
             "ammocrate",
             "bigammochest",
@@ -454,7 +457,8 @@
             "bowler",
             "redemption_rock",
             "mospack_rock",
-            "bottle"
+            "bottle",
+            "paver"
         ]
     },
 
@@ -539,6 +543,7 @@
         },
         "items": [
             "44_smokem8smoke",
+            "minez_smoke",
             "redemption_44_smokem8smoke"
         ]
     },
@@ -810,7 +815,13 @@
             "dwlupineinjectorcombat",
             "dwlupineinjectorheal",
             "dwlupineinjectorspeed",
-            "sandvich"
+            "sandvich",
+            "medicbag",
+            "barriere",
+            "barriere2",
+            "herse",
+            "plot",
+            "rubalise"
         ]
     },
 
