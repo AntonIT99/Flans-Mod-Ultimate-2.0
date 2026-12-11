@@ -828,22 +828,6 @@
         ]
     },
 
-    "10.5 cm leichte Feldhaubitze 18": {
-        "properties": {
-            "IssueDate": "1935",
-            "RealMassKg": 1985,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "4",
-            "ArmorSideMm": "0",
-            "ArmorRearMm": "0",
-            "ArmorTopMm": "0",
-            "ShootDelayPrimarySeconds": 8.6
-        },
-        "items": [
-            "105howitzerpumpkin"
-        ]
-    },
 
     "12-pounder field howitzer (Generic, M1841 exemplar)": {
         "properties": {
@@ -1707,7 +1691,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "44_lefh18"
+            "44_lefh18",
+            "105howitzerpumpkin"
         ]
     },
 
@@ -5033,22 +5018,6 @@
         ]
     },
 
-    "Browning M2HB on M3 tripod": {
-        "properties": {
-            "IssueDate": "1933",
-            "RealMassKg": 58.06,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "0",
-            "ArmorSideMm": "0",
-            "ArmorRearMm": "0",
-            "ArmorTopMm": "0",
-            "ArmorBottomMm": "0"
-        },
-        "items": [
-            "m2hbtripod"
-        ]
-    },
 
     "BT-7 mod. 1937": {
         "properties": {
@@ -7592,35 +7561,11 @@
             "RealTurnRateDegPerSec": 3
         },
         "items": [
-            "gfs_dv15"
-        ]
-    },
-
-    "CMN DV 15 RWS 30 interceptor": {
-        "properties": {
-            "IssueDate": "~2012",
-            "RealDisplacementT": 14.7,
-            "RealEnginePowerPS": 1600,
-            "DriveType": "MARINE",
-            "RealMaxSpeedKn": 50,
-            "RealMaxReverseSpeedKn": 8,
-            "RealDraftM": 0.5,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "TurretArmorFrontMm": "0",
-            "TurretArmorSideMm": "0",
-            "TurretArmorRearMm": "0",
-            "TurretArmorTopMm": "0",
-            "ArmorBeltMm": "0",
-            "ArmorDeckMm": "0",
-            "ArmorSuperstructureMm": "0",
-            "ArmorBowMm": "0",
-            "ArmorSternMm": "0"
-        },
-        "items": [
+            "gfs_dv15",
             "dv15"
         ]
     },
+
 
     "Coastal Gun (Generic)": {
         "properties": {
@@ -14914,37 +14859,11 @@
         },
         "items": [
             "senkanmusashi",
-            "musashi"
-        ]
-    },
-
-    "IJN Musashi (Yamato class battleship, 1944)": {
-        "properties": {
-            "IssueDate": "~1942",
-            "RealDisplacementT": 72810,
-            "RealEnginePowerPS": 150000,
-            "DriveType": "MARINE",
-            "RealMaxSpeedKn": 27,
-            "RealMaxReverseSpeedKn": 11,
-            "RealDraftM": 10.86,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorBeltMm": "410",
-            "ArmorBeltSlopeDeg": "20",
-            "ArmorDeckMm": "230",
-            "ArmorCitadelMm": "560",
-            "ArmorBulkheadMm": "300",
-            "ArmorConningTowerMm": "500",
-            "ArmorTorpedoBulgeMm": "200",
-            "ArmorMachineryMm": "410",
-            "ArmorBowMm": "0",
-            "ArmorSternMm": "0",
-            "ArmorSuperstructureMm": "0"
-        },
-        "items": [
+            "musashi",
             "musashikaini"
         ]
     },
+
 
     "IJN Musashi Monolith 46cm HE shell": {
         "properties": {
@@ -17546,7 +17465,9 @@
         "items": [
             "pokerlamborghiniaventadorcoupe",
             "pokerlamborghiniaventadorpolice",
-            "pokerlamborghiniaventadorsv"
+            "pokerlamborghiniaventadorsv",
+            "aventador",
+            "aveng"
         ]
     },
 
@@ -17598,49 +17519,7 @@
         ]
     },
 
-    "Lamborghini Aventador LP 700-4": {
-        "properties": {
-            "IssueDate": "2011",
-            "RealMassKg": 1750,
-            "RealEnginePowerPS": 700,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 350,
-            "RealMaxReverseSpeedKmh": 70,
-            "RealTurnRateDegPerSec": 891.27,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "aventador"
-        ]
-    },
 
-    "Lamborghini Aventador LP 700-4 (Galaxy livery)": {
-        "properties": {
-            "IssueDate": "2011",
-            "RealMassKg": 1806,
-            "RealEnginePowerPS": 700,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 350,
-            "RealMaxReverseSpeedKmh": 70,
-            "RealTurnRateDegPerSec": 884.19,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "aveng"
-        ]
-    },
 
     "Lamborghini Aventador SV": {
         "properties": {
@@ -17926,27 +17805,6 @@
         ]
     },
 
-    "Lamborghini Huracan LP 610-4": {
-        "properties": {
-            "IssueDate": "2014",
-            "RealMassKg": 1628,
-            "RealEnginePowerPS": 610,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 325,
-            "RealMaxReverseSpeedKmh": 65,
-            "RealTurnRateDegPerSec": 891.82,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "hura1"
-        ]
-    },
 
     "Lamborghini Huracan LP 610-4 Coupe": {
         "properties": {
@@ -17972,7 +17830,9 @@
             "pokerhuracancoupe4",
             "pokerhuracancoupe5",
             "pokerhuracancoupe6",
-            "pokerhuracancoupe7"
+            "pokerhuracancoupe7",
+            "hura1",
+            "lamborghini_huracan"
         ]
     },
 
@@ -18017,28 +17877,6 @@
         },
         "items": [
             "hurap"
-        ]
-    },
-
-    "Lamborghini Huracán LP 610-4": {
-        "properties": {
-            "IssueDate": "2014",
-            "RealMassKg": 1628,
-            "RealEnginePowerPS": 610,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 325,
-            "RealMaxReverseSpeedKmh": 65,
-            "RealTurnRateDegPerSec": 899.57,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "lamborghini_huracan"
         ]
     },
 
@@ -20221,7 +20059,8 @@
         },
         "items": [
             "44_50caltripod",
-            "redemption_44_50caltripod"
+            "redemption_44_50caltripod",
+            "m2hbtripod"
         ]
     },
 
@@ -22340,31 +22179,11 @@
             "ArmorBottomMm": 0
         },
         "items": [
-            "pokerretromiatana"
-        ]
-    },
-
-    "Mazda MX-5 (NA) 1.6": {
-        "properties": {
-            "IssueDate": "1989",
-            "RealMassKg": 1030,
-            "RealEnginePowerPS": 115,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 185,
-            "RealMaxReverseSpeedKmh": 35,
-            "RealTurnRateDegPerSec": 640.08,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
+            "pokerretromiatana",
             "mx5na"
         ]
     },
+
 
     "Mazda RX-7 Type R (FD3S, Series 8)": {
         "properties": {
@@ -24958,27 +24777,6 @@
         ]
     },
 
-    "Nissan 240SX (S13 facelift)": {
-        "properties": {
-            "IssueDate": "1991",
-            "RealMassKg": 1280,
-            "RealEnginePowerHp": 155,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 209,
-            "RealMaxReverseSpeedKmh": 40,
-            "RealTurnRateDegPerSec": 707.73,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "s13"
-        ]
-    },
 
     "Nissan 240SX (S13, KA24DE)": {
         "properties": {
@@ -24998,7 +24796,8 @@
             "ArmorBottomMm": 0
         },
         "items": [
-            "mlp_240sx"
+            "mlp_240sx",
+            "s13"
         ]
     },
 
@@ -25301,27 +25100,6 @@
         ]
     },
 
-    "Nissan Silvia (S13) K's": {
-        "properties": {
-            "IssueDate": "1988",
-            "RealMassKg": 1235,
-            "RealEnginePowerPS": 175,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 220,
-            "RealMaxReverseSpeedKmh": 45,
-            "RealTurnRateDegPerSec": 744.98,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "silvias13"
-        ]
-    },
 
     "Nissan Silvia K's (S13, CA18DET)": {
         "properties": {
@@ -25346,7 +25124,8 @@
             "s13-3",
             "s13-4",
             "s13-5",
-            "s13-6"
+            "s13-6",
+            "silvias13"
         ]
     },
 
@@ -26762,35 +26541,6 @@
         ]
     },
 
-    "Panzerkampfwagen 38(t) (Ausf. A exemplar)": {
-        "properties": {
-            "IssueDate": "1939",
-            "RetirementDate": "~1942",
-            "SquashMobs": "true",
-            "RealTurnRateDegPerSec": 26,
-            "RealMassKg": 9730,
-            "RealEnginePowerPS": 125,
-            "RealMaxSpeedKmh": 42,
-            "DriveType": "TRACKED",
-            "ArmorFrontMm": 25,
-            "ArmorSideMm": 15,
-            "ArmorRearMm": 15,
-            "ArmorTopMm": 8,
-            "ArmorBottomMm": 8,
-            "TurretArmorFrontMm": 25,
-            "TurretArmorSideMm": 15,
-            "TurretArmorRearMm": 15,
-            "TurretArmorTopMm": 8,
-            "RealMaxReverseSpeedKmh": 6,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ShootDelayPrimarySeconds": 4,
-            "ShootDelaySecondarySeconds": 0.12
-        },
-        "items": [
-            "lighttank_pz.38_t_"
-        ]
-    },
 
     "Panzerkampfwagen 38(t) Ausf. A": {
         "properties": {
@@ -26837,7 +26587,8 @@
         "items": [
             "38t",
             "44_panzer38t",
-            "44_lt38"
+            "44_lt38",
+            "lighttank_pz.38_t_"
         ]
     },
 
@@ -37133,22 +36884,6 @@
         ]
     },
 
-    "Type 59 (WZ120)": {
-        "properties": {
-            "IssueDate": "~1950",
-            "RealMassKg": 36000,
-            "RealEnginePowerPS": 520,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 50,
-            "RealMaxReverseSpeedKmh": 8,
-            "RealTurnRateDegPerSec": 16.47,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "t59"
-        ]
-    },
 
     "Type 59 (WZ-120)": {
         "properties": {
@@ -37172,7 +36907,8 @@
             "TurretArmorTopMm": "30"
         },
         "items": [
-            "type59t_"
+            "type59t_",
+            "t59"
         ]
     },
 
@@ -37557,24 +37293,6 @@
         ]
     },
 
-    "Type 94 37 mm Anti-Tank Gun (Kyuyon-shiki sanjunana-miri ho)": {
-        "properties": {
-            "IssueDate": "~1936",
-            "RealMassKg": 327,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "4",
-            "ArmorSideMm": "0",
-            "ArmorRearMm": "0",
-            "ArmorTopMm": "0",
-            "ArmorBottomMm": "0",
-            "ShootDelayPrimarySeconds": 3,
-            "UseAmmoGroup": "37mm Type 94"
-        },
-        "items": [
-            "type_94_37mm"
-        ]
-    },
 
     "Type 94 37mm Anti-Tank Gun": {
         "properties": {
@@ -37596,7 +37314,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "type_94_at"
+            "type_94_at",
+            "type_94_37mm"
         ]
     },
 
