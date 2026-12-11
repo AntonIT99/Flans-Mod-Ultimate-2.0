@@ -2349,7 +2349,8 @@
             "Dispersion": 0.35
         },
         "items": [
-            "14.5mmgun"
+            "14.5mmgun",
+            "fourteenmm"
         ]
     },
 
@@ -2531,6 +2532,7 @@
             "Dispersion": 0.06
         },
         "items": [
+            "16in",
             "16in45mk6gun",
             "redemption_16in45mk6gun"
         ]
@@ -2772,7 +2774,8 @@
         },
         "items": [
             "monolith_twentymm",
-            "twentymm"
+            "twentymm",
+            "twentymmgatling"
         ]
     },
 
@@ -3926,7 +3929,8 @@
             "Dispersion": 2.0
         },
         "items": [
-            "ags30bmp"
+            "ags30bmp",
+            "asg30"
         ]
     },
 
@@ -3955,7 +3959,8 @@
         },
         "items": [
             "monolith_thirtymm",
-            "thirtymm"
+            "thirtymm",
+            "thirtymmgatling"
         ]
     },
 
@@ -5070,7 +5075,9 @@
         },
         "items": [
             "gfs_mk19",
-            "lw_gun_mk19"
+            "lw_gun_mk19",
+            "minez_mk19",
+            "mk19"
         ]
     },
 
@@ -7116,6 +7123,7 @@
             "Dispersion": 0.06
         },
         "items": [
+            "14indual",
             "14inquad"
         ]
     },
@@ -7513,6 +7521,7 @@
         },
         "items": [
             "gustavgun",
+            "gustavraidgun",
             "monolith_gustavgun"
         ]
     },
@@ -7733,6 +7742,8 @@
             "Dispersion": 0.1
         },
         "items": [
+            "awp",
+            "csgo_awp",
             "sr_awp",
             "worldwar3_awp"
         ]
@@ -7836,7 +7847,9 @@
             "mpp.acr",
             "worldwar3_acr",
             "efchlegacy_acr",
-            "mpp.wulfacr"
+            "mpp.wulfacr",
+            "acrm",
+            "acrr"
         ]
     },
 
@@ -7980,7 +7993,12 @@
             "worldwar3_ak47",
             "csgo_ak47",
             "testermultis_ak47",
-            "psak47"
+            "psak47",
+            "ak47s",
+            "mpik",
+            "mpikt_",
+            "tapmk4_type58",
+            "type58"
         ]
     },
 
@@ -8050,7 +8068,28 @@
             "minez_aks74",
             "mkpack_ak74",
             "mgc.ak74",
-            "lw_gun_ak74mr"
+            "lw_gun_ak74mr",
+            "aks74n",
+            "ak74mdayz",
+            "ak74mmdwp",
+            "ak74n",
+            "ak74nnn",
+            "aks74t_",
+            "mpi74",
+            "mpi74t_",
+            "mpi74wirestock",
+            "mpiak74nt_",
+            "efch_ak74n",
+            "efchlegacy_ak74n",
+            "efchlegacy_aks74n",
+            "ak74tyrantstock",
+            "mpiak74n",
+            "mpiaks74n",
+            "tapmk4_mpiak74n",
+            "tapmk4_mpiaks74n",
+            "minez_aks74n",
+            "testermultis_mpiak74n",
+            "testerssoviet_mpiak74n"
         ]
     },
 
@@ -8200,7 +8239,25 @@
             "lw_gun_type56",
             "lw_gun_type56-1",
             "mpack.akm",
-            "mpp.ak1m"
+            "mpp.ak1m",
+            "akmn",
+            "akmsn",
+            "akmdayz",
+            "akmmdwp",
+            "akmst_",
+            "akmt_",
+            "mpikms",
+            "mpikmst_",
+            "mpikmt_",
+            "efchlegacy_akmn",
+            "efchlegacy_akmsn",
+            "mpikm",
+            "romaniaak",
+            "taplan2018_mpikm",
+            "tappu42_akmhalal",
+            "testerssoviet_mpikm",
+            "akmhalal",
+            "romanianak"
         ]
     },
 
@@ -8245,7 +8302,13 @@
             "mgc.aks74u",
             "lw_gun_aks74u",
             "lw_gun_aks74ut",
-            "worldwar3_ak74u"
+            "worldwar3_ak74u",
+            "aks74un",
+            "ak74udayz",
+            "ak74umdwp",
+            "metro_aksy",
+            "efchlegacy_aks74un",
+            "testermultis_ak74u"
         ]
     },
 
@@ -8631,6 +8694,7 @@
             "Dispersion": 0.2
         },
         "items": [
+            "gunarbase",
             "starterar"
         ]
     },
@@ -9112,6 +9176,7 @@
         "items": [
             "barrett",
             "legacybarrett53",
+            "m82a1",
             "mgc.m82",
             "mpack.m82",
             "mpp.m82",
@@ -9250,6 +9315,7 @@
             "m1014",
             "minez_m1014",
             "mpack.m1014",
+            "mpp.m1014",
             "ransya_m1014",
             "redemption_m1014",
             "sg_m4super90"
@@ -9428,6 +9494,8 @@
             "lw_gun_beretta92fs",
             "lw_gun_m9",
             "m9",
+            "m9dayz",
+            "m9mdwp",
             "minez_m9",
             "mpack.m9",
             "mpp.m9",
@@ -9681,7 +9749,10 @@
             "tool_binoculars_12x_",
             "redemption_binoculars",
             "worldwar3_binoculars",
-            "starwarsbattle_binoculars"
+            "starwarsbattle_binoculars",
+            "binoc",
+            "minez_binoc",
+            "sovietbinoculars"
         ]
     },
 
@@ -10222,6 +10293,7 @@
         "items": [
             "bhp",
             "hipower",
+            "hpsa",
             "kvsurvivalz_l9a1",
             "l9a1",
             "l9a1mdwp",
@@ -10551,7 +10623,8 @@
             "paramerion",
             "shamshir",
             "cavalrysword",
-            "tapaow4_cavalrysword"
+            "tapaow4_cavalrysword",
+            "infantrysword"
         ]
     },
 
@@ -10563,6 +10636,7 @@
             "Dispersion": 0.08
         },
         "items": [
+            "cei",
             "rigotti"
         ]
     },
@@ -10890,6 +10964,7 @@
             "Dispersion": 0.1
         },
         "items": [
+            "beowulf",
             "coltm4beowulf"
         ]
     },
@@ -10903,8 +10978,11 @@
         },
         "items": [
             "lw_gun_m4a1",
+            "m4a1dayz",
+            "m4a1mdwp",
             "mpack.m4a1",
             "mpp.stanag30.m4a1",
+            "ransya_m4",
             "sopmodii",
             "worldwar3_m4"
         ]
@@ -10952,6 +11030,7 @@
         "items": [
             "lw_gun_m16a1",
             "m16a1",
+            "m16a1t_",
             "tappu42_m16a1",
             "toyrifle"
         ]
@@ -10987,6 +11066,7 @@
             "debug16",
             "lw_gun_m16a2",
             "m16a2",
+            "ransya_m16",
             "tapmk5_m16a2",
             "tapunified_m16a2"
         ]
@@ -11001,8 +11081,10 @@
         },
         "items": [
             "lw_gun_m16a3",
+            "m16a3mdwp",
             "mpack.m16a3",
-            "mpp.stanag30.m16a3"
+            "mpp.stanag30.m16a3",
+            "simpleweapons_m16a3"
         ]
     },
 
@@ -11101,8 +11183,12 @@
         },
         "items": [
             "coltpython",
+            "cpython",
             "minez_python",
-            "mpack.python"
+            "mpack.python",
+            "pythondayz",
+            "pythonmdwp",
+            "pythonoldg"
         ]
     },
 
@@ -11154,7 +11240,12 @@
             "m1895knife",
             "m9bayonet",
             "worldwar3_knife",
-            "mpack.kabar"
+            "mpack.kabar",
+            "dwcarbonknife",
+            "ctknife",
+            "knife",
+            "tacknifemdwp",
+            "tknife"
         ]
     },
 
@@ -11213,7 +11304,11 @@
             "EjectCasings": "false"
         },
         "items": [
+            "chinacrossbow",
             "crossbow",
+            "eurocrossbow",
+            "munitionscrossbow",
+            "songcrossbow",
             "worldwar3_crossbow"
         ]
     },
@@ -11348,6 +11443,7 @@
             "Dispersion": 0.067
         },
         "items": [
+            "cz805",
             "mpack.cz805",
             "mpp.cz805"
         ]
@@ -11445,6 +11541,7 @@
             "Dispersion": 0.24
         },
         "items": [
+            "k1",
             "k1daewoo"
         ]
     },
@@ -11750,6 +11847,8 @@
         },
         "items": [
             "adminrifle",
+            "ar15",
+            "ar556",
             "bullettestgun",
             "healthshooter"
         ]
@@ -11884,7 +11983,9 @@
             "csgo_deagle",
             "stalmine_deagle",
             "minez_deserteagle",
-            "lw_gun_deserteagle"
+            "lw_gun_deserteagle",
+            "de",
+            "deaglemdwp"
         ]
     },
 
@@ -12067,15 +12168,24 @@
             "Dispersion": 0.16
         },
         "items": [
+            "divisioncraft_svd",
             "dragunov",
+            "dragunovsvd",
+            "eastgermandragunov",
             "guerrillarifle",
             "legacydragunov164",
             "lw_gun_dragunov",
             "mgc.svd",
+            "minez_svd",
+            "mkpack_svd",
             "mpack.dragunov",
             "mpp.dragunov",
+            "ransya_svd",
             "redemption_dragunov",
+            "svd",
             "svd98",
+            "svddayz",
+            "svdmdwp",
             "tappu42_dragunov",
             "tapunified_dragunov",
             "testermultis_dragunov"
@@ -12138,6 +12248,7 @@
         "items": [
             "dshk",
             "dshkgun",
+            "dshkt_",
             "minez_dshk"
         ]
     },
@@ -12344,6 +12455,7 @@
             "MuzzleVelocity": 800
         },
         "items": [
+            "monolithclassic2_type382",
             "monolithclassic_type382",
             "type382"
         ]
@@ -12547,7 +12659,9 @@
             "psfamas",
             "mmplus_mpp.famas",
             "mpack.famas",
-            "taplan2018_mpack.famas"
+            "taplan2018_mpack.famas",
+            "famasmdwp",
+            "mpp.famas"
         ]
     },
 
@@ -12639,7 +12753,8 @@
         "items": [
             "fedorov",
             "federov",
-            "greatwar_fedorov"
+            "greatwar_fedorov",
+            "fedavtomat"
         ]
     },
 
@@ -12953,6 +13068,7 @@
         },
         "items": [
             "falloutpack_flaregun",
+            "flare",
             "flaregun",
             "minez_flaregun",
             "worldwar3_flaregun"
@@ -13156,6 +13272,7 @@
         },
         "items": [
             "f2000",
+            "fn2000",
             "mpack.f2000",
             "mpp.f2000"
         ]
@@ -13208,6 +13325,7 @@
         },
         "items": [
             "fiveseven",
+            "fnbuild",
             "mgc.fiveseven",
             "mpack.fiveseven",
             "mpp.fiveseven"
@@ -13332,7 +13450,10 @@
             "Dispersion": 0.3
         },
         "items": [
-            "m240b"
+            "m240",
+            "m240b",
+            "taplan2018_m240",
+            "tappu42_m240"
         ]
     },
 
@@ -13563,7 +13684,9 @@
             "mpp.scarh",
             "ransya_scarh",
             "scar",
-            "scarh"
+            "scarh",
+            "scarhblk",
+            "scarhmdwp"
         ]
     },
 
@@ -13575,8 +13698,13 @@
             "Dispersion": 0.067
         },
         "items": [
+            "efchlegacy_scarl",
             "mpack.scarl",
             "mpp.stanag30.scarl",
+            "ransya_scarl",
+            "scarl",
+            "scarlblk",
+            "scarlmdwp",
             "worldwar3_scar"
         ]
     },
@@ -14353,6 +14481,7 @@
         },
         "items": [
             "gl1",
+            "gl1pap",
             "legacygl1_48"
         ]
     },
@@ -14383,6 +14512,7 @@
         },
         "items": [
             "gl6",
+            "gl6pap",
             "legacygl6_48",
             "tapmk5_gl6"
         ]
@@ -14396,6 +14526,7 @@
             "Dispersion": 0.6
         },
         "items": [
+            "glisenti",
             "greatwar_glisenti"
         ]
     },
@@ -14438,7 +14569,11 @@
             "g17mdwp",
             "ransya_g17",
             "efch_g17",
-            "efchlegacy_g17"
+            "efchlegacy_g17",
+            "g17awc",
+            "g17ps9",
+            "g17v",
+            "g17zev"
         ]
     },
 
@@ -14953,7 +15088,9 @@
             "tf51basic_hk416",
             "minez_hk416",
             "mgc.hk416",
-            "specopshk416"
+            "specopshk416",
+            "hk416a5",
+            "hk416a5blk"
         ]
     },
 
@@ -15143,8 +15280,10 @@
         },
         "items": [
             "br_g28e2",
+            "g28",
             "mpack.g28",
-            "mpp.g28"
+            "mpp.g28",
+            "testermultis_g28"
         ]
     },
 
@@ -15210,6 +15349,7 @@
             "g36",
             "g36c",
             "g36compact",
+            "g36ctyrant",
             "legacyg36_164",
             "mgc.g36c",
             "minez_g36",
@@ -15217,7 +15357,9 @@
             "mpack.g36c",
             "mpp.g36c",
             "stalmine_g36",
-            "taphip_g36"
+            "taphip_g36",
+            "taplan2018_g36ctyrant",
+            "tapunified_g36ctyrant"
         ]
     },
 
@@ -15352,7 +15494,12 @@
             "mpack.mp5ras",
             "lw_gun_mp5",
             "mpp.mp5a4",
-            "mpp.mp5ras"
+            "mpp.mp5ras",
+            "mp5a4",
+            "mp5a4c",
+            "mp5a5",
+            "mp5dayz",
+            "mp5mdwp"
         ]
     },
 
@@ -15382,7 +15529,11 @@
         "items": [
             "mgc.mp5k",
             "mp5k",
+            "mp5ka4",
+            "mp5ka4c",
+            "mp5kdayz",
             "mp5kk",
+            "mp5kmdwp",
             "mpack.mp5k",
             "mpp.mp5k",
             "ransya_mp5k",
@@ -15415,14 +15566,18 @@
             "Dispersion": 0.34
         },
         "items": [
+            "jvmodern_mp7mdwp",
             "legacymp7_51",
             "lw_gun_mp7",
             "mordernguns_mp7",
             "mp7",
+            "mp7a1",
+            "mp7mdwp",
             "mpack.mp7",
             "mpp.mp7",
             "ransya_mp7",
             "smg_mp7",
+            "taplan2018_mp7mdwp",
             "tf51basic_mp7",
             "worldwar3_mp7"
         ]
@@ -15468,7 +15623,8 @@
         },
         "items": [
             "ar_sl-8",
-            "mpack.sl8"
+            "mpack.sl8",
+            "sl8"
         ]
     },
 
@@ -15536,7 +15692,8 @@
             "ransya_ump45",
             "tapmk5_ump45",
             "ump",
-            "ump45"
+            "ump45",
+            "ump45mdwp"
         ]
     },
 
@@ -15571,6 +15728,7 @@
             "tapmk5_usp",
             "tapunified_usp",
             "usp",
+            "usps",
             "worldwar3_usp"
         ]
     },
@@ -15600,7 +15758,8 @@
             "Dispersion": 0.2
         },
         "items": [
-            "lmg_xm8automaticrifle"
+            "lmg_xm8automaticrifle",
+            "xm8-1"
         ]
     },
 
@@ -15630,8 +15789,10 @@
         },
         "items": [
             "ar_xm8baselinecarbine",
+            "minez_xm8",
             "mpack.xm8",
-            "worldwar3_xm8"
+            "worldwar3_xm8",
+            "xm8"
         ]
     },
 
@@ -15917,7 +16078,8 @@
             "hydra70",
             "hydrapod",
             "gfs_usrocketpod",
-            "ez8coldwar_hydrapod"
+            "ez8coldwar_hydrapod",
+            "m261"
         ]
     },
 
@@ -16175,8 +16337,11 @@
             "Dispersion": 0.067
         },
         "items": [
+            "ia2",
+            "ia2mdwp",
             "mpack.ia2",
-            "mpp.stanag30.ia2"
+            "mpp.stanag30.ia2",
+            "worldwar3_ia2"
         ]
     },
 
@@ -16310,8 +16475,11 @@
             "Dispersion": 0.45
         },
         "items": [
+            "csgo_mac10",
+            "efch_mac10",
             "mpack.mac10",
             "mpp.mac10",
+            "ransya_m10",
             "smg_mac10"
         ]
     },
@@ -16402,9 +16570,11 @@
             "Dispersion": 0.7
         },
         "items": [
+            "csgo_tec9",
             "hg_tec-dc9",
             "mpack.tec9",
             "mpp.tec9",
+            "tec9",
             "worldwar3_tec9"
         ]
     },
@@ -16566,7 +16736,8 @@
         },
         "items": [
             "mpack.tar21",
-            "mpp.stanag30.tar21"
+            "mpp.stanag30.tar21",
+            "mpp.tar21"
         ]
     },
 
@@ -16846,6 +17017,7 @@
         },
         "items": [
             "kar98",
+            "kar98oldg",
             "mgc.k98",
             "worldwar3_kar98"
         ]
@@ -17184,9 +17356,11 @@
             "m110",
             "minez_m110",
             "minez_sr25",
+            "mk11mdwp",
             "mpack.sr25",
             "mpp.sr25",
             "sr-25",
+            "sr25",
             "worldwar3_sr25"
         ]
     },
@@ -17327,6 +17501,7 @@
             "Dispersion": 0.36
         },
         "items": [
+            "kriss",
             "krissvector",
             "lw_gun_vector",
             "minez_vector",
@@ -17379,6 +17554,7 @@
             "Dispersion": 0.083
         },
         "items": [
+            "l22",
             "mpack.l22",
             "mpp.stanag30.l22"
         ]
@@ -17800,7 +17976,9 @@
             "falloutpack_leeenfield",
             "falloutpack_leeenfieldsniper",
             "geaw_leeenfield",
-            "greatwar_leeenfield"
+            "greatwar_leeenfield",
+            "enfielddayz",
+            "enfieldoldg"
         ]
     },
 
@@ -18110,7 +18288,8 @@
             "NumBullets": 1
         },
         "items": [
-            "3darmingswordhorizontal"
+            "3darmingswordhorizontal",
+            "armingsword"
         ]
     },
 
@@ -18148,7 +18327,8 @@
             "taphip_luger",
             "worldwar3_luger",
             "falloutpack_luger",
-            "p08"
+            "p08",
+            "fakep38"
         ]
     },
 
@@ -18412,7 +18592,8 @@
             "vg_12.7mm_browningm2",
             "monolith_twelvemm",
             "lw_gun_m2browning",
-            "worldwar3_m2"
+            "worldwar3_m2",
+            "bm2"
         ]
     },
 
@@ -18544,7 +18725,11 @@
             "efch_m4a1",
             "falloutpack_m4a1",
             "kvsurvivalz_m4a1",
-            "minez_m4a1"
+            "minez_m4a1",
+            "m4",
+            "efchlegacy_m4",
+            "minez_m4",
+            "ransya_m4"
         ]
     },
 
@@ -18574,6 +18759,7 @@
             "Dispersion": 2.0
         },
         "items": [
+            "m6springfield",
             "sg_m6survivalrifle"
         ]
     },
@@ -18703,6 +18889,7 @@
         },
         "items": [
             "br_m14ebr",
+            "mk14",
             "mpack.mk14",
             "mpp.m14.mk14",
             "worldwar3_mk14"
@@ -18777,7 +18964,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "m20bazookagum"
+            "m20bazookagum",
+            "soupabazookafire"
         ]
     },
 
@@ -18827,6 +19015,7 @@
         "items": [
             "lw_gun_m27iar",
             "m27",
+            "m27iar",
             "mpack.m27iar",
             "mpp.stanag30.m27iar",
             "worldwar3_m27"
@@ -18895,7 +19084,8 @@
             "jvdayz_m40a5dayz",
             "m40a5mdwp",
             "kvsurvivalz_m40a5",
-            "psm40a5"
+            "psm40a5",
+            "c14legit"
         ]
     },
 
@@ -19229,6 +19419,7 @@
             "m249saw",
             "m249sawdayz",
             "m249sawmdwp",
+            "m2inimi",
             "minez_m249",
             "mpp.m249",
             "ransya_m249",
@@ -19285,7 +19476,8 @@
             "redemption_springfield",
             "taplan2018_springfield",
             "tapmk5_springfield",
-            "greatwar_springfield"
+            "greatwar_springfield",
+            "springfieldnormal"
         ]
     },
 
@@ -19357,7 +19549,13 @@
             "minez_m1911",
             "colt1911",
             "mpack.m1911",
-            "mpp.m1911"
+            "mpp.m1911",
+            "jvoldguard_m1911oldg",
+            "m1911dayz",
+            "m1911mdwp",
+            "m1911tacdayz",
+            "m1911tacmdwp",
+            "m1911oldg"
         ]
     },
 
@@ -19550,7 +19748,8 @@
             "ww2_mg_browningm1919_1a",
             "coaxm1919",
             "taphip_browning",
-            "falloutpack_browning"
+            "falloutpack_browning",
+            "bm1919"
         ]
     },
 
@@ -19684,6 +19883,7 @@
         "items": [
             "greatwar_madsen",
             "madsen",
+            "madsenkrag",
             "redemption_madsen",
             "tapaow4_madsen"
         ]
@@ -19743,15 +19943,23 @@
             "Dispersion": 0.68
         },
         "items": [
+            "divisioncraft_pm",
+            "efch_pm",
+            "efchlegacy_pm",
             "kvsurvivalz_makarov",
             "legacymakarov48",
             "makarov",
+            "makarovpim",
             "makarovpm",
             "makarovpmm",
+            "metro_pm",
             "mpack.makarov",
             "mpp.makarov",
+            "pistolem",
+            "pmk",
             "redemption_makarov",
             "taplan2018_makarov",
+            "taplan2018_makarovpim",
             "tappu42_makarov",
             "tappu42_makarovpmm",
             "testermultis_makarov",
@@ -19768,7 +19976,10 @@
             "Dispersion": 0.25
         },
         "items": [
-            "mgc.makarovpb"
+            "efchlegacy_pb",
+            "mgc.makarovpb",
+            "minez_pb",
+            "pb"
         ]
     },
 
@@ -20373,7 +20584,8 @@
             "Damage": 1
         },
         "items": [
-            "mcannon"
+            "mcannon",
+            "mechtankgun"
         ]
     },
 
@@ -20403,6 +20615,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "mechmissile",
             "mmml"
         ]
     },
@@ -20990,6 +21203,7 @@
             "ransya_uzi",
             "tapmk5_uzi",
             "uzi",
+            "uzipap",
             "worldwar3_uzi"
         ]
     },
@@ -21405,7 +21619,9 @@
             "MuzzleVelocity": 280
         },
         "items": [
-            "smg_morningmac10"
+            "morningmac10",
+            "smg_morningmac10",
+            "taplan2018_morningmac10"
         ]
     },
 
@@ -21574,6 +21790,8 @@
             "Dispersion": 0.05
         },
         "items": [
+            "mosindayz",
+            "mosinoldg",
             "nagant30",
             "r_mosinnagant_m1891_30",
             "taphoiheroshooter_nagant30"
@@ -22078,7 +22296,9 @@
             "EjectCasings": "false"
         },
         "items": [
+            "berggeit_m1894",
             "greatwar_nagant",
+            "m1894",
             "m1895",
             "redemption_m1895",
             "worldwar3_m1895"
@@ -22786,7 +23006,10 @@
             "exctincteur",
             "exctincteurb",
             "lw_crafting_screwdriver",
-            "radio"
+            "radio",
+            "chinawarning",
+            "bagpipe",
+            "9m331"
         ]
     },
 
@@ -22927,7 +23150,14 @@
             "Dispersion": 0.24
         },
         "items": [
-            "ar_ots-14groza"
+            "ar_ots-14groza",
+            "divisioncraft_groza",
+            "groza",
+            "mkpack_groza",
+            "mordernguns_groza",
+            "ots14",
+            "testermultis_groza",
+            "worldwar3_groza"
         ]
     },
 
@@ -23004,6 +23234,7 @@
         "items": [
             "germanpanzerbuechse39",
             "panzerbuechse39",
+            "pzb39",
             "taphoiheroshooter_panzerbuechse39",
             "tapmk5_panzerbuechse39"
         ]
@@ -23639,7 +23870,9 @@
             "kontos",
             "sarissa",
             "romanspear",
-            "taphip_spear"
+            "taphip_spear",
+            "ironspear",
+            "steelspear"
         ]
     },
 
@@ -23751,6 +23984,7 @@
             "Dispersion": 0.1
         },
         "items": [
+            "efchlegacy_pp1901",
             "mgc.vityaz",
             "mpack.vityazsn"
         ]
@@ -23911,7 +24145,9 @@
             "mpack.ppsh",
             "ppsh3",
             "ppsh7",
-            "falloutpack_ppsh"
+            "falloutpack_ppsh",
+            "ppsh41",
+            "minez_ppsh41"
         ]
     },
 
@@ -24447,6 +24683,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "reilpistol",
             "rpistol"
         ]
     },
@@ -24653,6 +24890,7 @@
             "legacyr700_164",
             "minez_r700",
             "r700",
+            "r700pap",
             "remington700",
             "remington700_up",
             "remington700dayz",
@@ -24688,8 +24926,10 @@
             "model870",
             "mpack.remington870",
             "mpack.remington870w",
+            "mpp.r870mcs",
             "mpp.remington870",
             "r870",
+            "r870pap",
             "redemption_r870",
             "rem870",
             "remington870",
@@ -24853,6 +25093,7 @@
             "MeleeSpeed": 1.2
         },
         "items": [
+            "csgo_bayonet",
             "ermeysgarand"
         ]
     },
@@ -25022,7 +25263,8 @@
             "redemption_rpd",
             "taplan2018_rpd",
             "tappu42_rpd",
-            "lw_gun_rpd"
+            "lw_gun_rpd",
+            "rpdpap"
         ]
     },
 
@@ -25096,7 +25338,9 @@
             "stalmine_rpg",
             "testermultis_rpg",
             "mgc.rpg7",
-            "minez_rpg7"
+            "minez_rpg7",
+            "type69",
+            "rpgpap"
         ]
     },
 
@@ -25256,7 +25500,8 @@
             "ransya_rpk",
             "stalmine_rpk",
             "testermultis_rpk",
-            "minez_rpk"
+            "minez_rpk",
+            "rpkpap"
         ]
     },
 
@@ -25477,6 +25722,7 @@
             "Dispersion": 0.08
         },
         "items": [
+            "k2",
             "k2ar",
             "k2daweoo",
             "worldwar3_k2"
@@ -25630,6 +25876,7 @@
             "mpp.saiga12",
             "ransya_saiga12",
             "s12",
+            "saiga1230",
             "tapmk5_mpp.saiga12",
             "zihe12ctm"
         ]
@@ -25701,6 +25948,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "longbow",
             "shitbow"
         ]
     },
@@ -25796,7 +26044,9 @@
             "romanscutumoval",
             "romanparma",
             "romanparmula",
-            "falloutpack_zomriotshield"
+            "falloutpack_zomriotshield",
+            "aspissparta",
+            "kiteshield"
         ]
     },
 
@@ -25848,7 +26098,9 @@
             "riotshield",
             "riotshieldfull",
             "shield",
-            "minez_shield"
+            "minez_shield",
+            "dwballisticshield",
+            "dwcontrolshield"
         ]
     },
 
@@ -26112,7 +26364,8 @@
             "mpp.p226",
             "p226",
             "rainfire_sigp226",
-            "sigp226"
+            "sigp226",
+            "sigp226pap"
         ]
     },
 
@@ -26170,7 +26423,8 @@
             "Dispersion": 0.3
         },
         "items": [
-            "debugp220"
+            "debugp220",
+            "sip"
         ]
     },
 
@@ -26206,6 +26460,7 @@
             "mpack.sg550",
             "mpp.sg550",
             "sg550",
+            "sg550pap",
             "sig",
             "stalmine_sig",
             "taphip_sg550",
@@ -26251,7 +26506,8 @@
         },
         "items": [
             "ar_sg551",
-            "lw_gun_sg551"
+            "lw_gun_sg551",
+            "sg551"
         ]
     },
 
@@ -26299,11 +26555,13 @@
             "mgc.sksnew",
             "minez_sks",
             "ransya_sks",
+            "sk",
             "sks",
             "sksbayonet",
             "sksdayz",
             "sksoldg",
             "skst_",
+            "skstac",
             "tapmk5_sks",
             "tapunified_sks",
             "tapunified_sksbayonet"
@@ -26375,7 +26633,9 @@
         },
         "items": [
             "debug500",
-            "lw_gun_500m"
+            "lw_gun_500m",
+            "magnum500dayz",
+            "magnum500mdwp"
         ]
     },
 
@@ -26526,6 +26786,7 @@
             "omelet_spas12",
             "spas",
             "spas12",
+            "spaspap",
             "stalmine_spas",
             "taphip_spas",
             "worldwar3_spas12"
@@ -26919,6 +27180,7 @@
             "Dispersion": 0.5
         },
         "items": [
+            "austrianmp",
             "greatwar_m12p16",
             "m12p16"
         ]
@@ -26965,7 +27227,9 @@
             "mpack.auga3",
             "mpp.auga1",
             "mpp.auga2",
-            "mpp.auga3"
+            "mpp.auga3",
+            "auga1mdwp",
+            "auga3mdwp"
         ]
     },
 
@@ -27710,7 +27974,8 @@
             "taplan2018_tt33",
             "tapunified_tt33",
             "efchlegacy_tt33",
-            "minez_tt33"
+            "minez_tt33",
+            "divisioncraft_tt"
         ]
     },
 
@@ -28470,6 +28735,7 @@
             "Dispersion": 0.42
         },
         "items": [
+            "perosa",
             "villarperosa"
         ]
     },
@@ -28582,9 +28848,19 @@
             "Dispersion": 0.016
         },
         "items": [
+            "efchlegacy_vss",
+            "jvmodern_vssvintorrezmdwp",
+            "metro_vss",
             "mgc.vss",
+            "minez_vss",
+            "mkpack_vss",
             "mpack.vss",
             "mpp.vss",
+            "ransya_vss",
+            "taplan2018_vssvintorrezmdwp",
+            "vss",
+            "vssvintorrezdayz",
+            "vssvintorrezmdwp",
             "worldwar3_vss"
         ]
     },
@@ -28646,7 +28922,9 @@
             "mgc.skorpion",
             "mmplus_mpp.skorpion",
             "mpack.skorpion",
+            "mpp.skorpion",
             "skorpion",
+            "skorpionpap",
             "taphip_skorpion",
             "worldwar3_skorpion"
         ]
@@ -28740,6 +29018,7 @@
         },
         "items": [
             "p99",
+            "walter",
             "worldwar3_p99"
         ]
     },
@@ -28983,7 +29262,9 @@
         "items": [
             "legacyw1200_164",
             "lw_gun_w1200",
-            "w1200"
+            "shotgun",
+            "w1200",
+            "w1200pap"
         ]
     },
 
@@ -29145,6 +29426,7 @@
             "Dispersion": 0.45
         },
         "items": [
+            "xm214",
             "xm214microgun"
         ]
     },
@@ -29204,7 +29486,8 @@
         },
         "items": [
             "zastavam76",
-            "m76"
+            "m76",
+            "zastava76"
         ]
     },
 

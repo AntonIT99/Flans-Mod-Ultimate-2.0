@@ -78,7 +78,9 @@
         "items": [
             "40mmgasgrenade",
             "40mmsmokegrenade",
+            "dw40mmgas",
             "grenadelaunchergasammo",
+            "m320gammo",
             "mgc.teargas",
             "redemption_grenadelaunchergasammo"
         ]
@@ -92,8 +94,10 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "dw40mmhe",
             "grenadelauncherammo",
-            "grenadelauncherbouncyammo"
+            "grenadelauncherbouncyammo",
+            "m320ammo"
         ]
     },
 
@@ -106,7 +110,9 @@
         },
         "items": [
             "40mmfiregrenade",
-            "grenadelauncherincendiaryammo"
+            "dw40mmincendiary",
+            "grenadelauncherincendiaryammo",
+            "m320inammo"
         ]
     },
 
@@ -116,7 +122,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "ammobag"
+            "ammobag",
+            "regularammobagt_"
         ]
     },
 
@@ -147,7 +154,8 @@
         },
         "items": [
             "bomb",
-            "grenadier"
+            "grenadier",
+            "handbomb"
         ]
     },
 
@@ -191,6 +199,8 @@
         },
         "items": [
             "c4",
+            "dwlupinec4",
+            "greylightlegacy_dwlupinec4",
             "lastwinter_c4",
             "ransya_c4",
             "redemption_c4",
@@ -288,6 +298,7 @@
         "items": [
             "44_f1frag",
             "f1soviet",
+            "metro_f1",
             "tapaow4_44_f1frag"
         ]
     },
@@ -795,7 +806,11 @@
             "surgeonkit",
             "sandbag",
             "targed",
-            "worldwar3_flare"
+            "worldwar3_flare",
+            "dwlupineinjectorcombat",
+            "dwlupineinjectorheal",
+            "dwlupineinjectorspeed",
+            "sandvich"
         ]
     },
 
@@ -980,6 +995,7 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
+            "semtex",
             "semtexgrenademk2",
             "worldwar3_semtex"
         ]
