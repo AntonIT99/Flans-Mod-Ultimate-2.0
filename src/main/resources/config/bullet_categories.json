@@ -82,7 +82,10 @@
             "mpackak74ammo",
             "mpackrpk74ammo",
             "mpp.ak874zammo",
-            "mpp.rpk74ammo"
+            "mpp.rpk74ammo",
+            "ak74mag",
+            "ak74mmag",
+            "efchlegacy_ak74mag"
         ]
     },
 
@@ -344,7 +347,9 @@
             "scarammo",
             "worldwar3_m4ammo",
             "wwsdammo",
-            "xm8ammo"
+            "xm8ammo",
+            "ak101mag",
+            "efchlegacy_ak101mag"
         ]
     },
 
@@ -800,7 +805,9 @@
             "mpackvz58ammo",
             "mpp.ak447zammo",
             "mpp.rpk1ammo",
-            "mpp.vz58ammo"
+            "mpp.vz58ammo",
+            "akmmag",
+            "efchlegacy_akmmag"
         ]
     },
 
@@ -1988,7 +1995,8 @@
             "mpp.asvalammo",
             "mpp.vssammo",
             "vssammo10rnd.",
-            "vssammo20rnd."
+            "vssammo20rnd.",
+            "asvalmag"
         ]
     },
 
@@ -2684,7 +2692,8 @@
             "mpack12gauge",
             "mpp.sg.z12gaugeammo",
             "lw_ammo_12gaugebuckshotammo",
-            "berggeit_12gauge"
+            "berggeit_12gauge",
+            "12round"
         ]
     },
 
