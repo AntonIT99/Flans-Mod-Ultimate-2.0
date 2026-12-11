@@ -168,6 +168,10 @@ read-only references: never edit them unless explicitly asked.
 - `../Flan's Mod Sources/FlansMod` - the original 1.12.2 project. **Secondary** reference; use when 1.7.10 is
   ambiguous or the question concerns newer-loader concerns. If the two disagree, 1.7.10
   wins unless the user says otherwise.
+- `../Flan's Mod Sources/FlansMod-1.8` - Flan's Mod 5.3.1 for Minecraft 1.8, with the
+  original Apocalypse module. **Tertiary** reference: use it for behaviour specific to that
+  release, or to date when a feature appeared or changed between 1.7.10 and 1.12.2. It never
+  outranks 1.7.10. Content packs of that release sit in `run/Flan/`.
 - `../Flan's Mod Sources/Mr-Monorisu-Brazila-master` - the newest source repository of the
   Labjac Flan's Mod fork, used occasionally as an extra reference for alternative
   implementations. Treat it as inspiration, not authority.
