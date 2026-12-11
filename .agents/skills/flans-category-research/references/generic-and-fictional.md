@@ -375,22 +375,36 @@ the file rather than at its top.
 ### Guns and AA guns
 
 `RoundsPerMin` and `Dispersion` stay mandatory. For R3, copy the exemplar. For R4,
-use these bands, which are the observed spread of the researched categories already
-in `gun_categories.json`:
+use these bands:
 
 | Class | Dispersion deg | Typical RPM |
 | --- | --- | --- |
-| Precision / sniper rifle | 0.09 – 0.15 | 30 – 60 |
-| Semiautomatic rifle, DMR | 0.14 – 0.22 | 220 – 320 |
-| Assault rifle, automatic carbine | 0.18 – 0.26 | 550 – 850 |
-| Light and medium machine gun | 0.25 – 0.35 | 450 – 1150 |
-| Submachine gun, PDW | 0.34 – 0.45 | 600 – 1200 |
-| Rotary / minigun | 0.40 – 0.50 | 2000 – 4000 |
-| Pistol, revolver | 0.60 – 0.78 | 180 – 400 |
-| Shotgun | 1.6 – 2.4 | 90 – 300 |
-| Rocket / recoilless launcher | 2.0 – 2.2 | 5 – 15 |
-| Autocannon, light AA | 0.20 – 0.40 | 120 – 900 |
-| Tank and naval gun | 0.10 – 0.25 | 2 – 20 |
+| Precision / sniper rifle | 0.045 – 0.075 | 30 – 60 |
+| Semiautomatic rifle, DMR | 0.07 – 0.11 | 220 – 320 |
+| Assault rifle, automatic carbine | 0.09 – 0.13 | 550 – 850 |
+| Light and medium machine gun | 0.13 – 0.18 | 450 – 1150 |
+| Submachine gun, PDW | 0.17 – 0.23 | 600 – 1200 |
+| Rotary / minigun | 0.20 – 0.25 | 2000 – 4000 |
+| Pistol, revolver | 0.23 – 0.35 | 180 – 400 |
+| Shotgun | 0.80 – 1.30 | 90 – 300 |
+| Rocket / recoilless launcher | 1.0 – 1.1 | 5 – 15 |
+| Autocannon, light AA | 0.10 – 0.20 | 120 – 900 |
+| Tank and naval gun | 0.05 – 0.13 | 2 – 20 |
+
+**These bands were corrected.** They previously described themselves as the observed
+spread of the researched categories in `gun_categories.json`, and they were not: they were
+the spread of the *legacy* population, which sits at roughly twice the mechanical value.
+The pistol band read 0.60 – 0.78, which is exactly `M1911 Colt` 0.72, `Makarov` 0.68 and
+`Beretta M9` 0.60, while the researched entries for the same weapons are `Colt M1911A1`
+0.35 and `Beretta 92FS` 0.30. The precision-rifle band read 0.09 – 0.15, which is `Kar98k`
+0.15, `Lee Enfield No.4` 0.14 and `Mosin-Nagant` 0.15, against `Karabiner 98 kurz` 0.06 and
+`Gewehr 98` 0.05 researched.
+
+Every band above is therefore halved, except `Pistol, revolver`, which is set to the
+directly measured researched range recorded in `guns-ammunition-grenades.md`. The factor of
+two is an estimate for the classes where no measured range exists; where you can source a
+real acceptance standard for the class, prefer it and say so. Do not halve these figures
+again - the correction is already applied here.
 
 Fictional weapons take the band of the real class they play the part of: a blaster
 rifle is an assault rifle, a bolter is a heavy automatic weapon, a turbolaser is a
