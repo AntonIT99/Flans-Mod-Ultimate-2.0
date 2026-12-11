@@ -5052,6 +5052,19 @@
         ]
     },
 
+    "40mm Launched Grenade Revolver Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 60,
+            "ReloadTime": 70,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "dwgriffonianmarshal",
+            "dwmodcannonlauncher"
+        ]
+    },
+
     "40mm Mk 19 Mod 3": {
         "properties": {
             "IssueDate": "~1983",
@@ -8381,6 +8394,30 @@
         ]
     },
 
+    "Ambircon SteamRifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "dwambirconsteamrifle"
+        ]
+    },
+
+    "Ambircon SteamRifle MK.II (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "RoundsPerMin": 550,
+            "ReloadTime": 60,
+            "Dispersion": 0.18
+        },
+        "items": [
+            "dwambirconsteamrifle2"
+        ]
+    },
+
     "AMD-65": {
         "properties": {
             "IssueDate": "1965",
@@ -10869,6 +10906,30 @@
         ]
     },
 
+    "Cinderfire Automatic Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 600,
+            "ReloadTime": 90,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "dwcinderfire"
+        ]
+    },
+
+    "ClockWing .67 Heavy Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 60,
+            "ReloadTime": 120,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "dwclockwing"
+        ]
+    },
+
     "Cold War E2 Launcher (Fictional)": {
         "properties": {
             "IssueDate": "ColdWar",
@@ -11446,6 +11507,30 @@
             "munitionscrossbow",
             "songcrossbow",
             "worldwar3_crossbow"
+        ]
+    },
+
+    "Crossfire Combat Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 90,
+            "ReloadTime": 120,
+            "Dispersion": 1.8
+        },
+        "items": [
+            "dwcrossfire"
+        ]
+    },
+
+    "Crossfire Shorty Combat Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 200,
+            "ReloadTime": 75,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "dwcrossfireshort"
         ]
     },
 
@@ -13193,6 +13278,18 @@
         ]
     },
 
+    "Flakwater M550 Police Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 90,
+            "ReloadTime": 100,
+            "Dispersion": 1.8
+        },
+        "items": [
+            "dwflakwater"
+        ]
+    },
+
     "Flammenwerfer 35": {
         "properties": {
             "IssueDate": "1935",
@@ -13308,6 +13405,18 @@
         },
         "items": [
             "44_modell1915"
+        ]
+    },
+
+    "Flightchaser MK.III Anti-Air Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 1200,
+            "ReloadTime": 90,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "dwflightchaser"
         ]
     },
 
@@ -14858,6 +14967,44 @@
             "gsh30single",
             "gfs_30mmairgun",
             "cloneguy_gsh301"
+        ]
+    },
+
+    "GS-5 Large-Bore Service Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 579,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.62
+        },
+        "items": [
+            "dwgs5",
+            "greylightlegacy_dwgs5"
+        ]
+    },
+
+    "GS-Skylite Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 579,
+            "RoundsPerMin": 1200,
+            "ReloadTime": 60,
+            "Dispersion": 0.36
+        },
+        "items": [
+            "dwgsskylite"
+        ]
+    },
+
+    "GSX Large-Bore Service Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 579,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.7
+        },
+        "items": [
+            "dwgsx",
+            "greylightlegacy_dwgsx"
         ]
     },
 
@@ -16875,6 +17022,31 @@
         ]
     },
 
+    "Ironhoof Drum-Fed Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 240,
+            "ReloadTime": 90,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "dwironhoof"
+        ]
+    },
+
+    "Ironhoof Matriarch Electrical Revolver (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 632,
+            "RoundsPerMin": 180,
+            "ReloadTime": 80,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "dwmatriarchskymare",
+            "greylightlegacy_dwmatriarchskymare"
+        ]
+    },
+
     "Istiglal IST-14.5 anti-materiel rifle": {
         "properties": {
             "MuzzleVelocity": 1000,
@@ -17681,6 +17853,30 @@
         },
         "items": [
             "pennsyltuckyrifle"
+        ]
+    },
+
+    "KGL-3 Grenade Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 40,
+            "ReloadTime": 100,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "dwkgl3"
+        ]
+    },
+
+    "KGL-40 Automatic Grenade Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 375,
+            "ReloadTime": 100,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "dwkgl40"
         ]
     },
 
@@ -20538,6 +20734,19 @@
         ]
     },
 
+    "Marksman-47 Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 50,
+            "ReloadTime": 80,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "dwmk47",
+            "greylightlegacy_dwmk47"
+        ]
+    },
+
     "Martini-Henry Mk II": {
         "properties": {
             "IssueDate": "1877",
@@ -22521,6 +22730,19 @@
         ]
     },
 
+    "MPAR Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 579,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "dwmpar",
+            "dwmpara2"
+        ]
+    },
+
     "MPi-AKS-74NK": {
         "properties": {
             "MuzzleVelocity": 820,
@@ -23627,6 +23849,18 @@
         },
         "items": [
             "owen_gun"
+        ]
+    },
+
+    "PA-GL Riot Grenade Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 120,
+            "ReloadTime": 70,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "dwpagl"
         ]
     },
 
@@ -27060,6 +27294,30 @@
         ]
     },
 
+    "Skyswatter FAA Anti-Air Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 240,
+            "ReloadTime": 100,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "dwskyswatter"
+        ]
+    },
+
+    "Skyswatter SS Anti-Air Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 240,
+            "ReloadTime": 75,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "dwskyswatterss"
+        ]
+    },
+
     "Sledgehammer": {
         "properties": {
             "MeleeDamage": 10,
@@ -29992,6 +30250,18 @@
             "club",
             "testermultis_club",
             "trenchclub"
+        ]
+    },
+
+    "X61 Airdropper Anti-Air Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 57,
+            "ReloadTime": 90,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "dwairdropper"
         ]
     },
 

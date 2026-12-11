@@ -76,6 +76,16 @@
         ]
     },
 
+    "40mm Launched Armour-Piercing Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 61,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "dw40mmap"
+        ]
+    },
+
     "40mm Launched Chemical Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 12,
@@ -104,6 +114,7 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "dw40mmfrag",
             "dw40mmhe",
             "grenadelauncherammo",
             "grenadelauncherbouncyammo",
@@ -123,6 +134,26 @@
             "dw40mmincendiary",
             "grenadelauncherincendiaryammo",
             "m320inammo"
+        ]
+    },
+
+    "40mm Launched Smoke Grenade (Generic)": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "dw40mmsmoke"
+        ]
+    },
+
+    "40mm Launched Timed Airburst Grenade (Generic)": {
+        "properties": {
+            "ExplosiveMassTNTg": 43,
+            "FragType": "SLEEVE_FRAG",
+            "Fuse": 100
+        },
+        "items": [
+            "dw40mmtimed"
         ]
     },
 

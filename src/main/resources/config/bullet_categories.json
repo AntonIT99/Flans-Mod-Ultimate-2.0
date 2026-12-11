@@ -1,5 +1,29 @@
 {
 
+    "1.15 UTP Anti-Materiel Armour-Piercing (Fictional)": {
+        "properties": {
+            "Mass": 148,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 30,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwairdropperammo"
+        ]
+    },
+
+    "1.15 UTP Anti-Materiel Electro-Shock (Fictional)": {
+        "properties": {
+            "Mass": 148,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 10,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwairdroppershockammo"
+        ]
+    },
+
     "2.7x9mm Kolibri FMJ": {
         "properties": {
             "Mass": 0.2,
@@ -165,6 +189,30 @@
         "items": [
             "7t3545",
             "rpk74ammot3"
+        ]
+    },
+
+    "5.45X Intermediate Rifle Ball (Fictional)": {
+        "properties": {
+            "Mass": 3.4,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 4,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwambirconsteamrifleammo"
+        ]
+    },
+
+    "5.45X Intermediate Rifle Hollow-Point (Fictional)": {
+        "properties": {
+            "Mass": 3.4,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 3,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwambirconsteamriflehpammo"
         ]
     },
 
@@ -2676,6 +2724,54 @@
         ]
     },
 
+    "12.7 MPG Electro-Shock Rifle Round (Fictional)": {
+        "properties": {
+            "Mass": 21.7,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwmparammo"
+        ]
+    },
+
+    "12.7mm Ambircon Armour-Piercing (Fictional)": {
+        "properties": {
+            "Mass": 47,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 22,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwcinderfireapammo"
+        ]
+    },
+
+    "12.7mm Ambircon Heavy Rifle Ball (Fictional)": {
+        "properties": {
+            "Mass": 42,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 8,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwcinderfireammo",
+            "dwclockwingammo",
+            "dwmk47ammo"
+        ]
+    },
+
+    "12.7mm Electrical Magnum Revolver Round (Fictional)": {
+        "properties": {
+            "Mass": 19.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwmatriarchskymareammo"
+        ]
+    },
+
     "12.7x33mmRB .50 Action Express": {
         "properties": {
             "Mass": 19.0,
@@ -2852,6 +2948,41 @@
             "twelvecaltracer",
             "gfs_12mmtr",
             "monolith_twelvecaltracer"
+        ]
+    },
+
+    "12.7x Clockwing Explosive (Fictional)": {
+        "properties": {
+            "Mass": 43,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwclockwingheammo"
+        ]
+    },
+
+    "12x45mm Large-Bore Pistol Ball (Fictional)": {
+        "properties": {
+            "Mass": 21.7,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwgs5ammo",
+            "dwgsxammo",
+            "greylightlegacy_dwgs5ammo"
+        ]
+    },
+
+    "12x45mm Large-Bore Pistol Electro-Shock (Fictional)": {
+        "properties": {
+            "Mass": 21.7,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwgs5shockammo"
         ]
     },
 
@@ -3136,6 +3267,18 @@
         ]
     },
 
+    "18.5x70mmR 12 Gauge Airburst Flak Shot (Fictional)": {
+        "properties": {
+            "Mass": 3.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 8
+        },
+        "items": [
+            "dwironhoofammo",
+            "greylightlegacy_dwironhoofammo"
+        ]
+    },
+
     "18.5x70mmR 12 Gauge Birdshot": {
         "properties": {
             "Mass": 1.5,
@@ -3146,6 +3289,18 @@
             "12gbirdshotammo",
             "12gaugebirdshotshell",
             "12gaugebirdshotpellets"
+        ]
+    },
+
+    "18.5x70mmR 12 Gauge Electro-Shock Shot (Generic)": {
+        "properties": {
+            "Mass": 3.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwironhoofshockammo",
+            "dwshotgunshockammo"
         ]
     },
 
@@ -3162,6 +3317,17 @@
         ]
     },
 
+    "18.5x70mmR 12 Gauge Hardened Penetrator Shot (Generic)": {
+        "properties": {
+            "Mass": 2.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwshotgunapammo"
+        ]
+    },
+
     "18.5x70mmR 12 Gauge High Explosive": {
         "properties": {
             "Mass": 30.0,
@@ -3172,6 +3338,7 @@
             "12gaugeexplosiv",
             "12gheammo",
             "aaicawsexplosiveammo",
+            "dwshotgunheammo",
             "lw_ammo_12gaugefragammo",
             "mpp12gaugehe"
         ]
@@ -3210,6 +3377,18 @@
             "mpp12gaugeslug",
             "lw_ammo_12gaugeslugammo",
             "lw_ammo_saiga12slugammo"
+        ]
+    },
+
+    "18.5x70mmR 12 Gauge Tungsten Shot (Generic)": {
+        "properties": {
+            "Mass": 5.6,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 3,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwshotguntungstenammo"
         ]
     },
 
@@ -17289,6 +17468,27 @@
         "items": [
             "mk84",
             "tf51basic_mk84"
+        ]
+    },
+
+    "MLP-A1 Shoulder-Fired Anti-Air Rocket (Fictional)": {
+        "properties": {
+            "Mass": 90,
+            "ExplosiveMassTNTg": 24,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "dwskyswatterammo"
+        ]
+    },
+
+    "MLP-A2 MobTrack Guided Anti-Air Rocket (Fictional)": {
+        "properties": {
+            "Mass": 90,
+            "ExplosiveMassTNTg": 24
+        },
+        "items": [
+            "dwskyswattertrackammo"
         ]
     },
 
