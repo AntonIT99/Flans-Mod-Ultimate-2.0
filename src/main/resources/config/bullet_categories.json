@@ -145,7 +145,9 @@
             "95x545",
             "30x45ammo",
             "30x45mammo",
-            "5.45x39"
+            "5.45x39",
+            "ak74papammo",
+            "aktwoammo"
         ]
     },
 
@@ -498,7 +500,10 @@
             "ps5x56x45nato",
             "ps5x56x45nato_30_",
             "u100ctmammo",
-            "xm8ctmammo"
+            "xm8ctmammo",
+            "acrpapammo",
+            "arak21ammo",
+            "augpapammo"
         ]
     },
 
@@ -1028,7 +1033,10 @@
             "10x762x39ammo",
             "30x762ammo",
             "ak103ammo",
-            "aceammo"
+            "aceammo",
+            "ak47papammo",
+            "rpdpapammo",
+            "rpkpapammo"
         ]
     },
 
@@ -1969,6 +1977,17 @@
         ]
     },
 
+    "9x18mm 57-N-181SM PMM high-impulse": {
+        "properties": {
+            "Mass": 5.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "9x18bbammo"
+        ]
+    },
+
     "9x18mm Makarov": {
         "properties": {
             "Mass": 6.0,
@@ -2013,7 +2032,19 @@
             "30x918",
             "64x918",
             "8x918",
-            "9x18"
+            "9x18",
+            "bizonpapammo"
+        ]
+    },
+
+    "9x18mm PBM (7N25) armour-piercing": {
+        "properties": {
+            "Mass": 3.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "9x18pbpammo"
         ]
     },
 
@@ -2228,7 +2259,8 @@
             "mp443ctmammo",
             "mp5cmagctmammo",
             "ps9x19mm_32_",
-            "ps9x19mmpara"
+            "ps9x19mmpara",
+            "9x19bbammo"
         ]
     },
 
@@ -2354,6 +2386,18 @@
         ]
     },
 
+    "9x39mm PAB-9 armour-piercing": {
+        "properties": {
+            "Mass": 17.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 7
+        },
+        "items": [
+            "9x39ammo"
+        ]
+    },
+
     "9x39mm SP-5 Subsonic": {
         "properties": {
             "Mass": 16.1,
@@ -2393,6 +2437,18 @@
             "20x9x39ammo",
             "9x39",
             "ps9x39mmwp"
+        ]
+    },
+
+    "9x39mm SP-6 armour-piercing": {
+        "properties": {
+            "Mass": 16.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 8
+        },
+        "items": [
+            "9x39bbammo"
         ]
     },
 
@@ -2659,7 +2715,8 @@
             "ps11x43x23mm",
             "ps45acp",
             "uspmctmammo",
-            "mpacklebmanammo"
+            "mpacklebmanammo",
+            ".45bbammo"
         ]
     },
 
@@ -2797,6 +2854,8 @@
             "deaglemag",
             "deammo",
             "deserteagleammo",
+            "deserteaglepapammo",
+            "dimmyammo",
             "lw_ammo_deserteagleammo",
             "mpack50ae",
             "mpack50aebox",
@@ -2899,7 +2958,8 @@
             "7r50bmgammo",
             "7r50bmgxmammo",
             "ps50bmg",
-            "htiammo"
+            "htiammo",
+            "barrettpapammo"
         ]
     },
 
@@ -2927,7 +2987,8 @@
         "items": [
             "twelvecalincendiary",
             "gfs_12mminc",
-            "tapmk5_twelvecalincendiary"
+            "tapmk5_twelvecalincendiary",
+            "127ammot_"
         ]
     },
 
@@ -3337,6 +3398,7 @@
         "items": [
             "12gflechetteammo",
             "12gpoisonedflechetteammo",
+            "12x76rammo",
             "aaicawsflechettiammo"
         ]
     },
@@ -3413,6 +3475,17 @@
         },
         "items": [
             "dwshotguntungstenammo"
+        ]
+    },
+
+    "18.5x76mmR 12 Gauge Magnum Rifled Slug": {
+        "properties": {
+            "Mass": 38,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "12x76ammo"
         ]
     },
 
@@ -18587,6 +18660,9 @@
             "PenetrationAt100m": 60
         },
         "items": [
+            "gauss2ammo",
+            "gaussammo",
+            "gausssuperammo",
             "rsclip"
         ]
     },

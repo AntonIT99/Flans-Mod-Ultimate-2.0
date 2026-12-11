@@ -7932,7 +7932,8 @@
             "efchlegacy_acr",
             "mpp.wulfacr",
             "acrm",
-            "acrr"
+            "acrr",
+            "acrpap"
         ]
     },
 
@@ -7962,6 +7963,18 @@
         "items": [
             "adar",
             "adar15"
+        ]
+    },
+
+    "AEK-919K Kashtan": {
+        "properties": {
+            "MuzzleVelocity": 315,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "aek"
         ]
     },
 
@@ -8082,7 +8095,8 @@
             "mpik",
             "mpikt_",
             "tapmk4_type58",
-            "type58"
+            "type58",
+            "ak47pap"
         ]
     },
 
@@ -8175,7 +8189,8 @@
             "testermultis_mpiak74n",
             "testerssoviet_mpiak74n",
             "ak742",
-            "ak74plum"
+            "ak74plum",
+            "ak74pap"
         ]
     },
 
@@ -8780,6 +8795,18 @@
         ]
     },
 
+    "Armsel Protecta": {
+        "properties": {
+            "MuzzleVelocity": 415,
+            "RoundsPerMin": 144,
+            "ReloadTime": 240,
+            "Dispersion": 1.4
+        },
+        "items": [
+            "protecta"
+        ]
+    },
+
     "AS Val": {
         "properties": {
             "IssueDate": "1987",
@@ -9327,6 +9354,7 @@
         },
         "items": [
             "barrett",
+            "barrettpap",
             "legacybarrett53",
             "m107",
             "m82a1",
@@ -9541,6 +9569,18 @@
         },
         "items": [
             "m92fsamuraiedge"
+        ]
+    },
+
+    "Beretta 92FS": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "marta"
         ]
     },
 
@@ -11358,6 +11398,18 @@
         ]
     },
 
+    "Colt M1911A1": {
+        "properties": {
+            "MuzzleVelocity": 253,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.35
+        },
+        "items": [
+            "kora"
+        ]
+    },
+
     "Colt Model 727 (14.5-inch Barrel)": {
         "properties": {
             "IssueDate": "~1985",
@@ -12329,7 +12381,9 @@
             "lw_gun_deserteagle",
             "de",
             "deaglemdwp",
-            "deserteaglebl"
+            "deserteaglebl",
+            "deserteaglepap",
+            "dimmy"
         ]
     },
 
@@ -13077,6 +13131,18 @@
         },
         "items": [
             "hill"
+        ]
+    },
+
+    "Faxon ARAK-21": {
+        "properties": {
+            "MuzzleVelocity": 885,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "arak21"
         ]
     },
 
@@ -14150,6 +14216,18 @@
         ]
     },
 
+    "Fort-12": {
+        "properties": {
+            "MuzzleVelocity": 320,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.34
+        },
+        "items": [
+            "fort"
+        ]
+    },
+
     "FR-F2": {
         "properties": {
             "IssueDate": "1964",
@@ -15134,6 +15212,18 @@
         },
         "items": [
             "dwgsskylite"
+        ]
+    },
+
+    "GSh-18": {
+        "properties": {
+            "MuzzleVelocity": 550,
+            "RoundsPerMin": 260,
+            "ReloadTime": 60,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "gsh"
         ]
     },
 
@@ -19378,7 +19468,8 @@
             "lw_gun_m2browning",
             "worldwar3_m2",
             "bm2",
-            "m2hb"
+            "m2hb",
+            "m2remote"
         ]
     },
 
@@ -20759,6 +20850,7 @@
             "mpack.makarov",
             "mpp.makarov",
             "pistolem",
+            "pm",
             "pmk",
             "redemption_makarov",
             "taplan2018_makarov",
@@ -23996,6 +24088,7 @@
             "Dispersion": 0.5
         },
         "items": [
+            "bm16o",
             "greatwar_obrez",
             "metro_obrez",
             "minez_mosinobrez",
@@ -24878,6 +24971,7 @@
         "items": [
             "bizon",
             "bizonnew",
+            "bizonpap",
             "divisioncraft_bizon",
             "legacybizon48",
             "mgc.pp19",
@@ -25667,6 +25761,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "gauss",
             "rsniper"
         ]
     },
@@ -27997,6 +28092,18 @@
         ]
     },
 
+    "SR-3M Vikhr": {
+        "properties": {
+            "MuzzleVelocity": 295,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.24
+        },
+        "items": [
+            "vihr"
+        ]
+    },
+
     "SSK Industries .950 JDJ rifle": {
         "properties": {
             "MuzzleVelocity": 670,
@@ -28136,6 +28243,23 @@
         ]
     },
 
+    "Stechkin APS": {
+        "properties": {
+            "MuzzleVelocity": 340,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "aps",
+            "divisioncraft_aps",
+            "minez_aps",
+            "mkpack_aps",
+            "ransya_aps",
+            "stechkinaps"
+        ]
+    },
+
     "Sten Mk.2": {
         "properties": {
             "IssueDate": "1941",
@@ -28258,7 +28382,8 @@
             "mpp.auga2",
             "mpp.auga3",
             "auga1mdwp",
-            "auga3mdwp"
+            "auga3mdwp",
+            "augpap"
         ]
     },
 
@@ -28994,6 +29119,30 @@
         "properties": {},
         "items": [
             "tokugawa_flag"
+        ]
+    },
+
+    "TOZ-34": {
+        "properties": {
+            "MuzzleVelocity": 410,
+            "RoundsPerMin": 200,
+            "ReloadTime": 80,
+            "Dispersion": 1.0
+        },
+        "items": [
+            "toz"
+        ]
+    },
+
+    "TOZ-BM-16": {
+        "properties": {
+            "MuzzleVelocity": 410,
+            "RoundsPerMin": 200,
+            "ReloadTime": 80,
+            "Dispersion": 1.05
+        },
+        "items": [
+            "bm16"
         ]
     },
 
@@ -30410,6 +30559,18 @@
             "shotgun",
             "w1200",
             "w1200pap"
+        ]
+    },
+
+    "Winchester Model 1300 Defender": {
+        "properties": {
+            "MuzzleVelocity": 395,
+            "RoundsPerMin": 140,
+            "ReloadTime": 140,
+            "Dispersion": 1.0
+        },
+        "items": [
+            "winchester"
         ]
     },
 
