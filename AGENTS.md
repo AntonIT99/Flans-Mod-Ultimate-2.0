@@ -153,20 +153,22 @@ source sets, including NPCs. Keep at most one mixin class per target across the 
 
 ## External Reference Paths
 
-These sibling directories live outside this repository, next to it in the parent
-directory. Read them directly when behaviour, formats, or prior implementations need
-checking. They are read-only references: never edit them unless explicitly asked.
+These directories live outside this repository. The wiki is a sibling in the parent
+directory; the legacy and fork sources sit together in `../Flan's Mod Sources/`, whose
+name contains a space and an apostrophe, so quote it in shell commands. Read them
+directly when behaviour, formats, or prior implementations need checking. They are
+read-only references: never edit them unless explicitly asked.
 
 - `../Flans-Mod-Ultimate-2.0.wiki` - this project's wiki repository. Consult it for
   documented behaviour, and update it when a new mechanic or fundamental change
   needs explanation that benefits users or developers, following the documentation
   rule above.
-- `../Flans-Mod-Ultimate-1.7.10` - the original 1.7.10 project. **Primary** reference for
+- `../Flan's Mod Sources/FlansMod-1.7.10` - the original 1.7.10 project. **Primary** reference for
   legacy behaviour, content-pack formats, and expected gameplay semantics.
-- `../FlansMod` - the original 1.12.2 project. **Secondary** reference; use when 1.7.10 is
+- `../Flan's Mod Sources/FlansMod` - the original 1.12.2 project. **Secondary** reference; use when 1.7.10 is
   ambiguous or the question concerns newer-loader concerns. If the two disagree, 1.7.10
   wins unless the user says otherwise.
-- `../Mr-Monorisu-Brazila-master` - the newest source repository of the
+- `../Flan's Mod Sources/Mr-Monorisu-Brazila-master` - the newest source repository of the
   Labjac Flan's Mod fork, used occasionally as an extra reference for alternative
   implementations. Treat it as inspiration, not authority.
 
