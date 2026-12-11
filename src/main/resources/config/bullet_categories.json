@@ -15180,6 +15180,18 @@
         ]
     },
 
+    "Big Gun Projectile (Fictional)": {
+        "properties": {
+            "Mass": 9.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "bgbullet"
+        ]
+    },
+
     "Blacker Bombard Demolition Bomb": {
         "properties": {
             "Mass": 8850,
@@ -15456,6 +15468,18 @@
         ]
     },
 
+    "Buttery Projectile (Fictional)": {
+        "properties": {
+            "Mass": 9.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4
+        },
+        "items": [
+            "buttery"
+        ]
+    },
+
     "C-802A Anti-Ship Missile": {
         "properties": {
             "Mass": 715000,
@@ -15606,6 +15630,18 @@
             "bolt",
             "bowket",
             "crossbowammo"
+        ]
+    },
+
+    "CrusadersSniper Round (Fictional)": {
+        "properties": {
+            "Mass": 42,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 20
+        },
+        "items": [
+            "crusadersnipers"
         ]
     },
 

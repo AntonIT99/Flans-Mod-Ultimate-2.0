@@ -9929,6 +9929,18 @@
         ]
     },
 
+    "Big Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 825,
+            "RoundsPerMin": 350,
+            "ReloadTime": 100,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "big_gun"
+        ]
+    },
+
     "Binoculars": {
         "properties": {
         },
@@ -11686,6 +11698,18 @@
         },
         "items": [
             "dwcrossfireshort"
+        ]
+    },
+
+    "CrusadersSniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 60,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "crusaderssniper"
         ]
     },
 
@@ -17688,6 +17712,18 @@
         "items": [
             "jury",
             "legacyjury53"
+        ]
+    },
+
+    "Kalash 2012 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 890,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "aktwo"
         ]
     },
 
@@ -25878,6 +25914,18 @@
         "items": [
             "csaflag",
             "usaflag"
+        ]
+    },
+
+    "Reiser Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 1500,
+            "ReloadTime": 120,
+            "Dispersion": 0.42
+        },
+        "items": [
+            "reiser_gun"
         ]
     },
 
