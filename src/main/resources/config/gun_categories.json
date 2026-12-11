@@ -12408,6 +12408,19 @@
         ]
     },
 
+    "Dawnfield LR-8S Battle Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.07,
+            "IssueDate": "n/a - invented weapon, pack gives no in-world date"
+        },
+        "items": [
+            "dwdawnfield8s"
+        ]
+    },
+
     "DC-15A Blaster Rifle (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -13005,6 +13018,19 @@
         ]
     },
 
+    "Drone Deployer XD Loitering Munition Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 30,
+            "RoundsPerMin": 6,
+            "ReloadTime": 120,
+            "Dispersion": 2.0,
+            "IssueDate": "n/a - invented weapon, pack gives no in-world date"
+        },
+        "items": [
+            "dwdronedeployer"
+        ]
+    },
+
     "DS Arms SA58 OSW (7.62x51mm, 12-inch barrel)": {
         "properties": {
             "MuzzleVelocity": 785,
@@ -13089,6 +13115,32 @@
         "items": [
             "44_dt28",
             "dt28"
+        ]
+    },
+
+    "Dusterwing Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.22,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwdusterwing"
+        ]
+    },
+
+    "Dzky .103 Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 976,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.028,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwdzky103"
         ]
     },
 
@@ -13611,6 +13663,32 @@
         },
         "items": [
             "vis"
+        ]
+    },
+
+    "Featherduster Electro-Shock Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.85,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwfeatherduster"
+        ]
+    },
+
+    "Feathershock Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.089,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwfeathershock"
         ]
     },
 
@@ -15629,6 +15707,19 @@
         ]
     },
 
+    "Griffonian Sweeper Single-Shot Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 90,
+            "ReloadTime": 60,
+            "Dispersion": 1.8,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwgriffoniansweeper"
+        ]
+    },
+
     "Gryazev-Shipunov GSh-30-1": {
         "properties": {
             "IssueDate": "1983",
@@ -15670,6 +15761,19 @@
         "items": [
             "dwgs5",
             "greylightlegacy_dwgs5"
+        ]
+    },
+
+    "GS-Mistral Large-Bore Service Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 430,
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.28,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwgsmistral"
         ]
     },
 
@@ -15866,6 +15970,32 @@
         ]
     },
 
+    "Hawkthorn Model 9 Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 450,
+            "ReloadTime": 60,
+            "Dispersion": 0.25,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwhawkthorn9"
+        ]
+    },
+
+    "Hawkthorn Model 41 Drum Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 900,
+            "ReloadTime": 100,
+            "Dispersion": 0.25,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwhawkthorn41"
+        ]
+    },
+
     "HCAR": {
         "properties": {
             "IssueDate": "1950",
@@ -15919,6 +16049,19 @@
         },
         "items": [
             "wh40k_mg_heavybolter_1a"
+        ]
+    },
+
+    "Heavy Duplet Twin-Barrel Machine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 800,
+            "ReloadTime": 120,
+            "Dispersion": 0.2,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwheavydupletmg"
         ]
     },
 
@@ -17219,6 +17362,19 @@
         ]
     },
 
+    "HPAR Drum-Fed Automatic Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 745,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.18,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwhpar"
+        ]
+    },
+
     "Hunnic Composite Bow": {
         "properties": {
             "IssueDate": "4C",
@@ -17304,6 +17460,19 @@
         },
         "items": [
             "huot"
+        ]
+    },
+
+    "HVF Peforator Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 854,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.03,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwhvfpeforator"
         ]
     },
 
@@ -17795,6 +17964,19 @@
         ]
     },
 
+    "Inkstriker .45 Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 260,
+            "RoundsPerMin": 1000,
+            "ReloadTime": 60,
+            "Dispersion": 0.28,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwinkstriker45"
+        ]
+    },
+
     "INSAS Light Machine Gun": {
         "properties": {
             "IssueDate": "~1998",
@@ -17898,7 +18080,8 @@
             "Dispersion": 2.2
         },
         "items": [
-            "dwironhoof"
+            "dwironhoof",
+            "dwironhoofm40"
         ]
     },
 
@@ -18464,6 +18647,19 @@
         ]
     },
 
+    "KAT-3 Precision Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.025,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwkat3"
+        ]
+    },
+
     "Katakama-yari (single side-blade spear)": {
         "properties": {},
         "items": [
@@ -18517,6 +18713,19 @@
         "items": [
             "katyushalauncher",
             "redemption_katyushalauncher"
+        ]
+    },
+
+    "Katyusha AVML Vehicle Missile Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 329,
+            "RoundsPerMin": 2,
+            "ReloadTime": 200,
+            "Dispersion": 0.2,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwkatyushaavml"
         ]
     },
 
@@ -18997,6 +19206,19 @@
             "psvector",
             "ransya_krissvector",
             "vector"
+        ]
+    },
+
+    "Krystal's Overwatch Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 30,
+            "ReloadTime": 130,
+            "Dispersion": 0.07,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwkrystaloverwatch"
         ]
     },
 
@@ -19760,6 +19982,19 @@
         ]
     },
 
+    "LK-103 Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 117,
+            "RoundsPerMin": 5,
+            "ReloadTime": 160,
+            "Dispersion": 2.0,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwlk103"
+        ]
+    },
+
     "LMT L129A1": {
         "properties": {
             "IssueDate": "2010",
@@ -19843,6 +20078,19 @@
         "items": [
             "3darmingswordhorizontal",
             "armingsword"
+        ]
+    },
+
+    "Luabella Police Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 550,
+            "ReloadTime": 60,
+            "Dispersion": 0.07,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwluabella"
         ]
     },
 
@@ -21572,6 +21820,19 @@
         ]
     },
 
+    "Makoteptn MP Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.25,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwmapmp"
+        ]
+    },
+
     "Mannlicher-Schoenauer Y1903 And Y1903/14 Rifle": {
         "properties": {
             "IssueDate": "1903",
@@ -21983,6 +22244,45 @@
         ]
     },
 
+    "Matriarch R015 Magnum Revolver (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 411,
+            "RoundsPerMin": 240,
+            "ReloadTime": 80,
+            "Dispersion": 0.25,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwmatriarchr015"
+        ]
+    },
+
+    "Matriarch Scattershot Revolver Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 120,
+            "ReloadTime": 120,
+            "Dispersion": 1.6,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwmatriarchscatter"
+        ]
+    },
+
+    "Matriarch SnubShort Police Revolver (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 250,
+            "RoundsPerMin": 240,
+            "ReloadTime": 80,
+            "Dispersion": 0.35,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwmatriarchsnubshort"
+        ]
+    },
+
     "Mauser C96": {
         "properties": {
             "IssueDate": "1896",
@@ -22315,6 +22615,32 @@
         },
         "items": [
             "dwmfp5compact"
+        ]
+    },
+
+    "MFP-15 Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 250,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.3,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwmfp15"
+        ]
+    },
+
+    "MFP-33 Shock Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 250,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.3,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwmfp33"
         ]
     },
 
@@ -23172,6 +23498,19 @@
         },
         "items": [
             "mlrs6"
+        ]
+    },
+
+    "Modded Dusterwing Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.2,
+            "IssueDate": "n/a - invented weapon"
+        },
+        "items": [
+            "dwduskdusterwing"
         ]
     },
 

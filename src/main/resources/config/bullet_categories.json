@@ -872,6 +872,19 @@
         ]
     },
 
+    "7.62mm Ambircon Machine-Gun Ball (Fictional)": {
+        "properties": {
+            "Mass": 9.6,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented loading of a partial calibre designation"
+        },
+        "items": [
+            "dwheavydupletmgammo"
+        ]
+    },
+
     "7.62mm PAR-38 Rounds (Fictional)": {
         "properties": {
             "Mass": 9.3,
@@ -1351,7 +1364,8 @@
             "mk14ammog",
             "r700ammog",
             "dmrammo",
-            "mpackcslr4ammo"
+            "mpackcslr4ammo",
+            "dwluabellaammo"
         ]
     },
 
@@ -2671,6 +2685,19 @@
         ]
     },
 
+    "10mm Hawkthorn Submachine-Gun Ball (Fictional)": {
+        "properties": {
+            "Mass": 11.66,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented loading of a real calibre"
+        },
+        "items": [
+            "dwhawkthorn41ammo",
+            "dwhawkthorn9ammo"
+        ]
+    },
+
     "10x22mm .40 S&W": {
         "properties": {
             "Mass": 11.7,
@@ -2791,6 +2818,18 @@
         },
         "items": [
             "dwwinnowbphpammo"
+        ]
+    },
+
+    "11.43x23mm .45 ACP Duplex Splitter (Fictional)": {
+        "properties": {
+            "Mass": 8.3,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented loading of a real cartridge"
+        },
+        "items": [
+            "dwmatriarchsnubshortammo"
         ]
     },
 
@@ -3027,8 +3066,22 @@
         },
         "items": [
             "dwdawnfield7ammo",
+            "dwhparammo",
             "dwmparammo",
             "dwsc7ammo"
+        ]
+    },
+
+    "12.7 MPG Rifle Ball (Fictional)": {
+        "properties": {
+            "Mass": 42.87,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 8,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwironhoofm40ammo"
         ]
     },
 
@@ -3040,7 +3093,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "dwcinderfireapammo"
+            "dwcinderfireapammo",
+            "dwhvfpeforatorammo"
         ]
     },
 
@@ -3054,6 +3108,7 @@
         "items": [
             "dwcinderfireammo",
             "dwclockwingammo",
+            "dwdawnfield8sammo",
             "dwmk47ammo",
             "dwsc7stndammo"
         ]
@@ -3290,6 +3345,19 @@
         ]
     },
 
+    "12.82mm KAT Precision Ball (Fictional)": {
+        "properties": {
+            "Mass": 42.87,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 8,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwkat3ammo"
+        ]
+    },
+
     "12.82mm KAT Rounds (Fictional)": {
         "properties": {
             "Mass": 42.83,
@@ -3299,6 +3367,31 @@
         },
         "items": [
             "dwpakatammo"
+        ]
+    },
+
+    "12mm Lupine Electro-Shock (Fictional)": {
+        "properties": {
+            "Mass": 14.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwmfp33ammo"
+        ]
+    },
+
+    "12mm Lupine Service Pistol Ball (Fictional)": {
+        "properties": {
+            "Mass": 14.9,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwmapmpammo",
+            "dwmfp15ammo"
         ]
     },
 
@@ -3345,8 +3438,10 @@
             "FlakParticles": 0
         },
         "items": [
+            "dwdusterwingammo",
             "dwgs5ammo",
             "dwgsxammo",
+            "dwinkstriker45ammo",
             "greylightlegacy_dwgs5ammo"
         ]
     },
@@ -3359,6 +3454,18 @@
         },
         "items": [
             "dwgs5shockammo"
+        ]
+    },
+
+    "12x67mm Large-Bore Pistol Ball (Fictional)": {
+        "properties": {
+            "Mass": 21.06,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwgsmistralammo"
         ]
     },
 
@@ -3624,6 +3731,19 @@
         ]
     },
 
+    "17.72mm Dzky Anti-Materiel AP (Fictional)": {
+        "properties": {
+            "Mass": 64,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 38,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwdzky103ammo"
+        ]
+    },
+
     "18.5mm 12 Gauge Roselup Six-Pellet Flak (Fictional)": {
         "properties": {
             "Mass": 2.92,
@@ -3733,6 +3853,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "dwfeatherdusterammo",
             "dwironhoofshockammo",
             "dwshotgunshockammo"
         ]
@@ -4598,6 +4719,18 @@
         "propertyModes": {
             "AddRound": "replace"
         }
+    },
+
+    "24 Gauge Buckshot (Generic)": {
+        "properties": {
+            "Mass": 1.95,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "19th-century gauge, still factory-loaded; no exact load identified"
+        },
+        "items": [
+            "dwmatriarchscatterammo"
+        ]
     },
 
     "24 Gauge Pepperbox Pellet Shot (Fictional)": {
@@ -14535,6 +14668,18 @@
     },
 
 
+    ".34k Incendiary Parabellum (Fictional)": {
+        "properties": {
+            "Mass": 14.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwduskdusterwingammo"
+        ]
+    },
+
     ".38 Special 158 gr lead round nose": {
         "properties": {
             "Mass": 10.24,
@@ -14568,6 +14713,18 @@
         },
         "items": [
             ".45colt"
+        ]
+    },
+
+    ".48 Magnum Heavy Revolver Round (Fictional)": {
+        "properties": {
+            "Mass": 21.06,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwmatriarchr015ammo"
         ]
     },
 
@@ -15157,6 +15314,18 @@
             "hj10",
             "gfs_hj10",
             "gfs_hj10sub"
+        ]
+    },
+
+    "Ambircon Steel Fragmentation Shot (Fictional)": {
+        "properties": {
+            "Mass": 2.4,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented load"
+        },
+        "items": [
+            "dwgriffoniansweeperammo"
         ]
     },
 
@@ -15983,6 +16152,19 @@
         "items": [
             "mastiff1218ammo",
             "juryammo"
+        ]
+    },
+
+    "Crest Electro-Shock Intermediate Rifle Round (Fictional)": {
+        "properties": {
+            "Mass": 4.02,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwfeathershockammo"
         ]
     },
 
@@ -19264,6 +19446,30 @@
         ]
     },
 
+    "RHA-2097 HEAT Rocket (Fictional)": {
+        "properties": {
+            "Mass": 2200,
+            "ExplosiveMassTNTg": 400,
+            "PenetrationAt100m": 260,
+            "IssueDate": "n/a - invented rocket"
+        },
+        "items": [
+            "dwlk103ammo"
+        ]
+    },
+
+    "RHA-X6 Anti-Vehicle Guided Missile (Fictional)": {
+        "properties": {
+            "Mass": 22650,
+            "ExplosiveMassTNTKg": 3.13,
+            "PenetrationAt100m": 800,
+            "IssueDate": "n/a - invented missile"
+        },
+        "items": [
+            "dwkatyushaavmlammo"
+        ]
+    },
+
     "RIM-2D Terrier (Nuclear)": {
         "properties": {
             "Mass": 1400000,
@@ -19479,6 +19685,17 @@
         },
         "items": [
             "asrocw44"
+        ]
+    },
+
+    "RXP Tracking Drone Munition (Fictional)": {
+        "properties": {
+            "Mass": 2500,
+            "ExplosiveMassTNTg": 40,
+            "IssueDate": "n/a - invented munition"
+        },
+        "items": [
+            "dwdronedeployerammo"
         ]
     },
 
@@ -19801,6 +20018,19 @@
             "arabeenergy",
             "scoutlaser",
             "horn"
+        ]
+    },
+
+    "Skyfire Anti-Materiel AP (Fictional)": {
+        "properties": {
+            "Mass": 47.63,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 23,
+            "FlakParticles": 0,
+            "IssueDate": "n/a - invented cartridge"
+        },
+        "items": [
+            "dwkrystaloverwatchammo"
         ]
     },
 
