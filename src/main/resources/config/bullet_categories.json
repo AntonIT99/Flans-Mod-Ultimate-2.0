@@ -552,6 +552,7 @@
         "items": [
             "hotchkissm26ammo",
             "manlicker6mmammo",
+            "manlicker6mmammot",
             "mannlichery1903ammo"
         ]
     },
@@ -2868,7 +2869,8 @@
             "tx4ammo",
             "12x70gauge",
             "enkct.mossberg590ammo",
-            "m870ammo"
+            "m870ammo",
+            "taphip_spasammo"
         ]
     },
 
@@ -3270,7 +3272,8 @@
             "PenetrationAt100m": 50
         },
         "items": [
-            "ciwsammo"
+            "ciwsammo",
+            "phalanxammo"
         ]
     },
 
@@ -5172,6 +5175,20 @@
         },
         "items": [
             "47mmfiatm15"
+        ]
+    },
+
+    "47mm Hotchkiss M1885 Common Shell": {
+        "properties": {
+            "Mass": 1500,
+            "MuzzleVelocity": 571,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 30,
+            "FragType": "HE_SHELL",
+            "AddToAmmoGroup": "47mm Hotchkiss M1885 QF"
+        },
+        "items": [
+            "hotchkiss47"
         ]
     },
 
@@ -7721,6 +7738,19 @@
         },
         "items": [
             "90mm"
+        ]
+    },
+
+    "90mm Tank HE (Generic)": {
+        "properties": {
+            "Mass": 10610,
+            "MuzzleVelocity": 823,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 925,
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "90mmhe"
         ]
     },
 
@@ -11576,6 +11606,18 @@
         ]
     },
 
+    "350mm Submarine Torpedo (Generic)": {
+        "properties": {
+            "Mass": 318000,
+            "MuzzleVelocity": 14.9,
+            "ExplosiveMassTNTKg": 40.5,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "subtorp35"
+        ]
+    },
+
     "356mm Mark VIIb AP Shell": {
         "properties": {
             "Mass": 721000,
@@ -12108,6 +12150,18 @@
         ]
     },
 
+    "450mm Submarine Torpedo (Generic)": {
+        "properties": {
+            "Mass": 773000,
+            "MuzzleVelocity": 17.7,
+            "ExplosiveMassTNTKg": 122.6,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "subtorp45"
+        ]
+    },
+
     "450mm Type 91 Aerial Torpedo": {
         "properties": {
             "Mass": 848000,
@@ -12119,6 +12173,18 @@
             "japanesetorpedoairdrop",
             "shittytorpedoairdrop",
             "shittytorpedoairdropbomb"
+        ]
+    },
+
+    "450mm Whitehead Mark 3 Torpedo": {
+        "properties": {
+            "Mass": 383000,
+            "MuzzleVelocity": 14.1,
+            "ExplosiveMassTNTKg": 53.5,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "memetorpedowhitehead"
         ]
     },
 
@@ -12646,6 +12712,17 @@
         },
         "items": [
             "shkval"
+        ]
+    },
+
+    "600mm H8 Torpedo": {
+        "properties": {
+            "MuzzleVelocity": 18.5,
+            "ExplosiveMassTNTKg": 210,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "meme600torpedo"
         ]
     },
 
@@ -13691,6 +13768,18 @@
             "gfs_agm65",
             "maverick",
             "monolith_agm65"
+        ]
+    },
+
+    "AGM-84 Harpoon (Air-Launched)": {
+        "properties": {
+            "Mass": 515000,
+            "MuzzleVelocity": 237,
+            "ExplosiveMassTNTKg": 97.5,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "agm84"
         ]
     },
 

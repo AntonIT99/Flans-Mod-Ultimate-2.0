@@ -6923,6 +6923,18 @@
         ]
     },
 
+    "305mm/45 Modele 1893 Naval Gun": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 1,
+            "ReloadTime": 1200,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "305mmbouvet"
+        ]
+    },
+
     "305mm/45 Modele 1906 Naval Gun": {
         "properties": {
             "IssueDate": "1913",
@@ -10780,6 +10792,18 @@
         ]
     },
 
+    "Chinese 7.62x25mm Sten conversion": {
+        "properties": {
+            "MuzzleVelocity": 490,
+            "RoundsPerMin": 550,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "stenchina"
+        ]
+    },
+
     "Cold War E2 Launcher (Fictional)": {
         "properties": {
             "IssueDate": "ColdWar",
@@ -10880,6 +10904,18 @@
             "c7a2",
             "taplan2018_c7a2",
             "tappu42_c7a2"
+        ]
+    },
+
+    "Colt Canada C8A3": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "tappu42_c8a3"
         ]
     },
 
@@ -11125,7 +11161,8 @@
             "Dispersion": 0.6
         },
         "items": [
-            "c1903"
+            "c1903",
+            "smol1903"
         ]
     },
 
@@ -11446,6 +11483,19 @@
             "cz805",
             "mpack.cz805",
             "mpp.cz805"
+        ]
+    },
+
+    "CZ Scorpion EVO 3 A1": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 1150,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "lw_gun_evo3a1",
+            "taplan2018_mpack.evo"
         ]
     },
 
@@ -14589,6 +14639,26 @@
         ]
     },
 
+    "Glock 18": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 1200,
+            "ReloadTime": 60,
+            "Dispersion": 0.133
+        },
+        "items": [
+            "csgo_glock18",
+            "g18mdwp",
+            "glock18",
+            "minez_glock18",
+            "mmplus_mpp.glock18",
+            "mpack.glock18",
+            "mpp.glock18",
+            "psglock18",
+            "taplan2018_mpack.glock18"
+        ]
+    },
+
     "Golden Pistol (Fictional)": {
         "properties": {
             "Recoil": 1.8,
@@ -14658,6 +14728,18 @@
             "gsh30single",
             "gfs_30mmairgun",
             "cloneguy_gsh301"
+        ]
+    },
+
+    "Hakim rifle": {
+        "properties": {
+            "MuzzleVelocity": 760,
+            "RoundsPerMin": 45,
+            "ReloadTime": 160,
+            "Dispersion": 0.067
+        },
+        "items": [
+            "hakim"
         ]
     },
 
@@ -15462,6 +15544,18 @@
         ]
     },
 
+    "HK MG36": {
+        "properties": {
+            "MuzzleVelocity": 920,
+            "RoundsPerMin": 750,
+            "ReloadTime": 80,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mg36"
+        ]
+    },
+
     "HK MP5": {
         "properties": {
             "IssueDate": "1966",
@@ -15864,6 +15958,18 @@
         },
         "items": [
             "ar_xm8sharpshooter"
+        ]
+    },
+
+    "Hotchkiss M1909 Benet-Mercie": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "m1909"
         ]
     },
 
@@ -16787,6 +16893,30 @@
         ]
     },
 
+    "IZH-58": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 120,
+            "ReloadTime": 80,
+            "Dispersion": 0.8
+        },
+        "items": [
+            "izh58"
+        ]
+    },
+
+    "IZH-58 Sawed-Off": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 120,
+            "ReloadTime": 80,
+            "Dispersion": 1.2
+        },
+        "items": [
+            "izh58s"
+        ]
+    },
+
     "Javelin (Generic)": {
         "properties": {
             "Recoil": 0,
@@ -16813,6 +16943,18 @@
         },
         "items": [
             "javelin"
+        ]
+    },
+
+    "Jezail": {
+        "properties": {
+            "MuzzleVelocity": 396,
+            "RoundsPerMin": 30,
+            "ReloadTime": 400,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "jezail"
         ]
     },
 
@@ -17771,6 +17913,18 @@
         "items": [
             "l35",
             "lahtil35"
+        ]
+    },
+
+    "Lange Pistole 08 (Artillery Luger)": {
+        "properties": {
+            "MuzzleVelocity": 335,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "lugercarbine"
         ]
     },
 
@@ -21948,6 +22102,18 @@
         ]
     },
 
+    "MP 28,II": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 550,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mp28"
+        ]
+    },
+
     "MP 34": {
         "properties": {
             "IssueDate": "1934",
@@ -22111,6 +22277,19 @@
             "tapmk5_mp18",
             "docteurtrist_mp18",
             "greatwar_mp18"
+        ]
+    },
+
+    "MPi-AKS-74NK": {
+        "properties": {
+            "MuzzleVelocity": 820,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mpiaks74nk",
+            "tapmk4_mpiaks74nk"
         ]
     },
 
@@ -23428,7 +23607,8 @@
             "Dispersion": 0.1
         },
         "items": [
-            "peddev"
+            "peddev",
+            "pedoson"
         ]
     },
 
@@ -25051,6 +25231,18 @@
         ]
     },
 
+    "Remington Model 1900 Sawed-Off": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 120,
+            "ReloadTime": 80,
+            "Dispersion": 1.2
+        },
+        "items": [
+            "remingtondoubles"
+        ]
+    },
+
     "Revolver d'ordonnance Modele 1892": {
         "properties": {
             "IssueDate": "1892",
@@ -25865,6 +26057,18 @@
         "items": [
             "s300f",
             "taphoiheroshooter_s300f"
+        ]
+    },
+
+    "Sa vz. 58": {
+        "properties": {
+            "MuzzleVelocity": 705,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "taplan2018_vz58"
         ]
     },
 
@@ -27555,6 +27759,19 @@
         ]
     },
 
+    "SVDM Dragunov": {
+        "properties": {
+            "MuzzleVelocity": 810,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.017
+        },
+        "items": [
+            "dragunovm",
+            "tappu42_dragunovm"
+        ]
+    },
+
     "SVT40": {
         "properties": {
             "IssueDate": "1940",
@@ -27618,6 +27835,18 @@
             "spatha",
             "hunnicsword",
             "persiansword"
+        ]
+    },
+
+    "T65 assault rifle": {
+        "properties": {
+            "MuzzleVelocity": 975,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "m65"
         ]
     },
 
@@ -27773,6 +28002,18 @@
         "items": [
             "judge",
             "legacyjudge53"
+        ]
+    },
+
+    "Thompson Model 1927": {
+        "properties": {
+            "MuzzleVelocity": 285,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "taplan2018_mpack.m1927"
         ]
     },
 
@@ -28152,6 +28393,18 @@
             "greatwar_type38",
             "plumeww1_type38",
             "geaw_ija_rifle_arisaka_type38"
+        ]
+    },
+
+    "Type 62 machine gun": {
+        "properties": {
+            "MuzzleVelocity": 855,
+            "RoundsPerMin": 650,
+            "ReloadTime": 100,
+            "Dispersion": 0.083
+        },
+        "items": [
+            "shiki"
         ]
     },
 
@@ -29086,6 +29339,18 @@
             "44_ppk",
             "pkk",
             "waltherppk"
+        ]
+    },
+
+    "Walther self-loading shotgun": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 60,
+            "ReloadTime": 100,
+            "Dispersion": 0.95
+        },
+        "items": [
+            "walter1918"
         ]
     },
 

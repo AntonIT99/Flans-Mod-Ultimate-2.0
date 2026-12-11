@@ -1160,6 +1160,16 @@
         ]
     },
 
+    "Torinoko Ninja Smoke Bomb": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 26
+        },
+        "items": [
+            "ninjabomb"
+        ]
+    },
+
     "Trip Mine (Generic)": {
         "properties": {
             "IssueDate": "WW2",
@@ -1229,6 +1239,17 @@
         },
         "items": [
             "type_99_mine"
+        ]
+    },
+
+    "Type N Nebelbombe": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 100,
+            "ThrowSpeedMs": 22
+        },
+        "items": [
+            "typen"
         ]
     },
 
