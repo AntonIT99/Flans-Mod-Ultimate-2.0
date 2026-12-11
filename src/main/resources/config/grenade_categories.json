@@ -77,6 +77,7 @@
         },
         "items": [
             "40mmgasgrenade",
+            "40mmsmokegrenade",
             "grenadelaunchergasammo",
             "mgc.teargas",
             "redemption_grenadelaunchergasammo"
@@ -129,7 +130,8 @@
         "items": [
             "ww2mine",
             "anti-tankmine",
-            "falloutpack_ww2mine"
+            "falloutpack_ww2mine",
+            "anti-vehiclemine"
         ]
     },
 
@@ -161,7 +163,8 @@
             "gore",
             "taphoiheroshooter_gorearm",
             "taphoiheroshooter_gorehead",
-            "taphoiheroshooter_goreleg"
+            "taphoiheroshooter_goreleg",
+            "deadbody"
         ]
     },
 
@@ -323,6 +326,8 @@
         "properties": {
         },
         "items": [
+            "ammocontainer",
+            "ammocrate",
             "bigammochest",
             "divingsuitactivator"
         ]
@@ -437,7 +442,8 @@
             "vectorblade",
             "bowler",
             "redemption_rock",
-            "mospack_rock"
+            "mospack_rock",
+            "bottle"
         ]
     },
 
@@ -485,6 +491,7 @@
         },
         "items": [
             "44_landmine",
+            "anti-personalmine",
             "mine",
             "ransya_mine",
             "taplan2018_mine"
@@ -500,7 +507,8 @@
             "FragType": "HE_SHELL"
         },
         "items": [
-            "wh40k_grenade_mkvgrenadelauncher"
+            "wh40k_grenade_mkvgrenadelauncher",
+            "worldwar3_40mmgrenade"
         ]
     },
 
@@ -575,7 +583,8 @@
         },
         "items": [
             "lastwinter_m24frag",
-            "m24frag"
+            "m24frag",
+            "m26"
         ]
     },
 
@@ -783,7 +792,10 @@
             "csgo_decoy",
             "falloutpack_beartrap",
             "cannonballpile",
-            "surgeonkit"
+            "surgeonkit",
+            "sandbag",
+            "targed",
+            "worldwar3_flare"
         ]
     },
 
@@ -793,6 +805,7 @@
             "FragType": "DEFAULT"
         },
         "items": [
+            "nuke",
             "testgrenade"
         ]
     },
@@ -806,7 +819,8 @@
         },
         "items": [
             "hx2mine",
-            "invisiblemine"
+            "invisiblemine",
+            "proxmine"
         ]
     },
 
@@ -966,7 +980,8 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
-            "semtexgrenademk2"
+            "semtexgrenademk2",
+            "worldwar3_semtex"
         ]
     },
 
@@ -1076,7 +1091,8 @@
         },
         "items": [
             "healingbacta",
-            "invisibleeffect"
+            "invisibleeffect",
+            "sensorgrenade"
         ]
     },
 
@@ -1217,6 +1233,7 @@
         },
         "items": [
             "bombdetonator",
+            "suicidebomb",
             "tapmk5_bombdetonator"
         ]
     },

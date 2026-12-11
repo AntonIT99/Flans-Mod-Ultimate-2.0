@@ -31,7 +31,12 @@
             "FlakParticles": 0
         },
         "items": [
+            "lw_ammo_mp7ammo",
             "mp7ammo",
+            "mpack46x30",
+            "mpack46x30box",
+            "mpackmp7ammo",
+            "mpp.mp7ammo",
             "ransya_mp7ammo",
             "smg_mp7_ammo",
             "tapmk5_mp7ammo",
@@ -69,7 +74,15 @@
             "mgc.ak74ammo",
             "mgc.rpkammo",
             "metro_akammo",
-            "lw_ammo_5.45x39"
+            "lw_ammo_5.45x39",
+            "ak12ammo",
+            "ak74uammo",
+            "mpack545",
+            "mpack545box",
+            "mpackak74ammo",
+            "mpackrpk74ammo",
+            "mpp.ak874zammo",
+            "mpp.rpk74ammo"
         ]
     },
 
@@ -133,6 +146,8 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mpacksg550ammo",
+            "mpp.sg550ammo",
             "swiss",
             "tapmk5_swiss"
         ]
@@ -156,7 +171,10 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "lw_ammo_20rndstanag",
+            "lw_ammo_25-round_detachable_box_magazine",
             "mgc.m16a1ammo",
+            "mpackfamasammo",
             "winchesterar"
         ]
     },
@@ -178,8 +196,12 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "g36ammotracer",
             "galilammot",
+            "hk416ammotracer",
             "lw_ammo_30rndstanagtracer",
+            "m16ammotracer",
+            "m4ammotracer",
             "mpackstanagtracer"
         ]
     },
@@ -202,6 +224,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "lw_ammo_30rndstanagap",
             "mpackstanagap"
         ]
     },
@@ -286,7 +309,42 @@
             "mpackaughbarammo",
             "mpackg36ammo",
             "mpacksl8ammo",
-            "mg36ammo"
+            "mg36ammo",
+            "g95kammo",
+            "hk433ammo",
+            "ia2ammo",
+            "k2ammo",
+            "lw_ammo_hk33ammo25",
+            "lw_ammo_hk33ammo30",
+            "lw_ammo_hk33ammo40",
+            "m16ammo",
+            "mg4ammo",
+            "mpack223",
+            "mpack223box",
+            "mpackgalilammo",
+            "mpackgalilarmammo",
+            "mpackhk33ammo",
+            "mpackm27belt150",
+            "mpackmg36ammo",
+            "mpackwz96ammo",
+            "mpp.acrammo",
+            "mpp.auga4ammo",
+            "mpp.aughbarzammo",
+            "mpp.cz805ammo",
+            "mpp.f2000ammo",
+            "mpp.g36ammo",
+            "mpp.galilammo",
+            "mpp.galilarmammo",
+            "mpp.hk33ammo",
+            "mpp.m249100ammo",
+            "mpp.m249200ammo",
+            "mpp.mg36ammo",
+            "mpp.wz96ammo",
+            "negevammo",
+            "scarammo",
+            "worldwar3_m4ammo",
+            "wwsdammo",
+            "xm8ammo"
         ]
     },
 
@@ -310,7 +368,14 @@
             "FlakParticles": 0
         },
         "items": [
+            "ar57ammo",
             "mgc.fivesevenammo",
+            "mpack57x28",
+            "mpack57x28box",
+            "mpackfivesevenammo",
+            "mpackp90ammo",
+            "mpp.fivesevenammo",
+            "mpp.p90ammo",
             "p90ammo",
             "tapmk5_p90ammo",
             "worldwar3_p90ammo"
@@ -323,6 +388,10 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mpack58x21",
+            "mpack58x21box",
+            "mpackqsz92ammo",
+            "mpp.qsz92ammo",
             "qszammo"
         ]
     },
@@ -345,6 +414,8 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mpackqjyammo",
+            "mpp.qjy88ammo",
             "qbuammo",
             "qjyammo",
             "worldwar3_qbuammo"
@@ -464,6 +535,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "lw_ammo_30rnd6.8mmrspc",
             "redemption_acrammo"
         ]
     },
@@ -631,7 +703,10 @@
             "smg_ppsh-41_ammo",
             "redemption_ppshammo",
             "redemption_tt33ammo",
-            "falloutpack_ppshammo"
+            "falloutpack_ppshammo",
+            "mpack762t",
+            "mpack762tbox",
+            "mpackppshammo"
         ]
     },
 
@@ -645,7 +720,9 @@
             "m1carbineammo",
             "44_m1carbineammo",
             "m2carbineammo",
-            "redemption_m1carbineammo"
+            "redemption_m1carbineammo",
+            "m1ammo15rnd.",
+            "m1ammo30rnd."
         ]
     },
 
@@ -671,7 +748,8 @@
             "m1895ammo",
             "m1894ammo",
             "berggeit_m1894ammo",
-            "greatwar_nagantammo"
+            "greatwar_nagantammo",
+            "7.62x38"
         ]
     },
 
@@ -709,7 +787,20 @@
             "mgc.sksammo",
             "mgc.sksnewammo",
             "akammo",
-            "lw_ammo_7.62"
+            "lw_ammo_7.62",
+            "7.62x39",
+            "lw_ammo_rpdammo",
+            "lw_ammo_rpk95ammo",
+            "lw_ammo_rpkammo",
+            "mk47ammo",
+            "mpack762x39",
+            "mpack762x39box",
+            "mpackak47ammo",
+            "mpackrpkammo",
+            "mpackvz58ammo",
+            "mpp.ak447zammo",
+            "mpp.rpk1ammo",
+            "mpp.vz58ammo"
         ]
     },
 
@@ -819,7 +910,53 @@
             "sr25ammo",
             "worldwar3_hk417ammo",
             "worldwar3_sr25ammo",
-            "lw_ammo_7.62nato"
+            "lw_ammo_7.62nato",
+            "awpammo",
+            "frf2ammo",
+            "g3a3ammo",
+            "lw_ammo_7.62nato20",
+            "lw_ammo_fnfalammo",
+            "lw_ammo_g3ammo",
+            "lw_ammo_m14ammo",
+            "lw_ammo_m1aammo",
+            "lw_ammo_m24ammo",
+            "m240ammo",
+            "m24ammo",
+            "mk11ammo10rnd.",
+            "mk11ammo20rnd.",
+            "mk14ammo",
+            "mpack308",
+            "mpack308box",
+            "mpackfalammo",
+            "mpackg3ammo",
+            "mpackgalil308ammo",
+            "mpackhk417ammo",
+            "mpackjng90ammo",
+            "mpackl96ammo",
+            "mpackm13belt",
+            "mpackm14ammo",
+            "mpackm40ammo",
+            "mpackmpt76ammo",
+            "mpackr1ammo",
+            "mpacksa58ammo",
+            "mpackscarhammo",
+            "mpacksr25ammo",
+            "mpp.falammo",
+            "mpp.g28ammo",
+            "mpp.g3ammo",
+            "mpp.galil308ammo",
+            "mpp.hk417ammo",
+            "mpp.ia2762ammo",
+            "mpp.jng90ammo",
+            "mpp.l96ammo",
+            "mpp.m14ammo",
+            "mpp.m40ammo",
+            "mpp.mpt76ammo",
+            "mpp.r1ammo",
+            "mpp.sa58oswammo",
+            "mpp.scarhzammo",
+            "mpp.sr25ammo",
+            "slrammo"
         ]
     },
 
@@ -876,7 +1013,18 @@
             "greatwar_mosinammo",
             "mosinnagantammo",
             "mgc.pkpammo",
-            "mgc.svdammo"
+            "mgc.svdammo",
+            "lw_ammo_dragunovammo",
+            "lw_ammo_ots-02svuammo",
+            "mpack7.62x54rbelt",
+            "mpack762r",
+            "mpack762rbox",
+            "mpackdragunovammo",
+            "mpacksv98ammo",
+            "mpp.dragunovammo",
+            "mpp.sv98ammo",
+            "svd98ammo",
+            "worldwar3_pkmammo"
         ]
     },
 
@@ -930,7 +1078,9 @@
             "redemption_springfieldammo",
             "falloutpack_browningammo",
             "greatwar_springfieldammo",
-            "helomynamemafia_springfieldammo"
+            "helomynamemafia_springfieldammo",
+            "lw_ammo_m1garandammo",
+            "lw_ammo_m1garandmodifiedammo"
         ]
     },
 
@@ -943,7 +1093,10 @@
             "g22ammo",
             "wa2000ammo",
             "sr_wa2000_ammo",
-            "worldwar3_g22ammo"
+            "worldwar3_g22ammo",
+            "mpack300win",
+            "mpack300winbox",
+            "mpp.300winzammo"
         ]
     },
 
@@ -981,7 +1134,11 @@
             "testermultis_skorpionammo",
             "tf51basic_ppkammo",
             "mgc.skorpionammo",
-            "welrodammo"
+            "welrodammo",
+            "mpack32",
+            "mpack32box",
+            "mpackvz61ammo",
+            "mpp.skorpionammo"
         ]
     },
 
@@ -1132,7 +1289,8 @@
             "stg44ammo",
             "mp44ammonerfed",
             "redemption_mp44ammo",
-            "worldwar3_stg44ammo"
+            "worldwar3_stg44ammo",
+            "lw_ammo_sturmgewehr44ammo"
         ]
     },
 
@@ -1182,7 +1340,9 @@
             "redemption_g43ammo",
             "redemption_kar98kammo",
             "redemption_mg42ammo50",
-            "worldwar3_fg42ammo"
+            "worldwar3_fg42ammo",
+            "gewehr43ammo",
+            "mg42ammo"
         ]
     },
 
@@ -1214,7 +1374,8 @@
             "redemption_madsenammo",
             "greatwar_madsenammo",
             "greatwar_mg15ammo",
-            "mg08ammo250"
+            "mg08ammo250",
+            "gewehr98ammo"
         ]
     },
 
@@ -1429,7 +1590,11 @@
         },
         "items": [
             "awmammo",
-            ".338lm_5rounds"
+            ".338lm_5rounds",
+            "lw_ammo_barrett98bammo",
+            "lw_ammo_l115a3ammo",
+            "mpack338l",
+            "mpack338lbox"
         ]
     },
 
@@ -1510,7 +1675,13 @@
             "worldwar3_makarovammo",
             "divisioncraft_bizonammo",
             "mgc.makarovammo",
-            "mgc.pp19ammo"
+            "mgc.pp19ammo",
+            "mpack9m",
+            "mpack9mbox",
+            "mpackbizonammo",
+            "mpackmakarovammo",
+            "mpp.bizonammo",
+            "mpp.makarovammo"
         ]
     },
 
@@ -1607,7 +1778,77 @@
             "9x19mm_32_mag",
             "fmg9ammo",
             "mpackmp5ammo",
-            "mpackmp5kammo"
+            "mpackmp5kammo",
+            "93rammo",
+            "f92ammo",
+            "glock18ammo",
+            "lw_ammo_32-round9mm",
+            "lw_ammo_b93rammo",
+            "lw_ammo_evoammo",
+            "lw_ammo_glock17ammo",
+            "lw_ammo_m9ammo",
+            "lw_ammo_mp5ammo",
+            "lw_ammo_mpxammo",
+            "lw_ammo_saiga9ammo",
+            "lw_ammo_stenmkiiammo",
+            "mpack9",
+            "mpack9box",
+            "mpack9mmsmgammo",
+            "mpackacp9ammo",
+            "mpackaugparaammo",
+            "mpackcsls06ammo",
+            "mpackevoammo",
+            "mpackfm9ammo",
+            "mpackfmgammo",
+            "mpackglock17ammo",
+            "mpackm12ammo",
+            "mpackm93rammo",
+            "mpackm9ammo",
+            "mpackmp40ammo",
+            "mpackmp9ammo",
+            "mpackmpxammo",
+            "mpackmx4ammo",
+            "mpackpm06ammo",
+            "mpackpm9ammo",
+            "mpackpmxammo",
+            "mpackpp2000ammo",
+            "mpackpr15ammo",
+            "mpacktec920ammo",
+            "mpacktec950ammo",
+            "mpacktec9ammo",
+            "mpackump9ammo",
+            "mpackuspp8ammo",
+            "mpackuziammo",
+            "mpackvityazsnammo",
+            "mpp.acp9ammo",
+            "mpp.augparaammo",
+            "mpp.coltsmgammo",
+            "mpp.evoammo",
+            "mpp.fm9ammo",
+            "mpp.fmgammo",
+            "mpp.glockammo",
+            "mpp.m12ammo",
+            "mpp.m93rammo",
+            "mpp.m9ammo",
+            "mpp.mp5zammo",
+            "mpp.mp9ammo",
+            "mpp.mpxammo",
+            "mpp.mx4ammo",
+            "mpp.p226ammo",
+            "mpp.pm06ammo",
+            "mpp.pm9ammo",
+            "mpp.pp2000ammo",
+            "mpp.pr15ammo",
+            "mpp.tec920ammo",
+            "mpp.ump9ammo",
+            "mpp.uspp8ammo",
+            "mpp.uzizammo",
+            "ppk20ammo",
+            "scorpionevoammo",
+            "tec9ammo",
+            "vectorammo17rnd.",
+            "vectorammo33rnd.",
+            "worldwar3_mpxammo"
         ]
     },
 
@@ -1720,7 +1961,10 @@
         },
         "items": [
             "357magnum",
-            "hg_barracuda_ammo"
+            "hg_barracuda_ammo",
+            "lw_ammo_deserteagle357ammo",
+            "mpack357",
+            "mpack357box"
         ]
     },
 
@@ -1735,7 +1979,16 @@
             "divisioncraft_asvalammo",
             "metro_asvalammo",
             "mgc.asvalammo",
-            "mgc.vssammo"
+            "mgc.vssammo",
+            "grozaammo20rnd",
+            "lw_ammo_asvalammo",
+            "mpack9x39",
+            "mpack9x39box",
+            "mpackvssammo",
+            "mpp.asvalammo",
+            "mpp.vssammo",
+            "vssammo10rnd.",
+            "vssammo20rnd."
         ]
     },
 
@@ -1808,7 +2061,9 @@
         },
         "items": [
             "ump40ammo",
-            "h_kumpammo"
+            "h_kumpammo",
+            "mpack40",
+            "mpack40box"
         ]
     },
 
@@ -1948,7 +2203,34 @@
             "greatwar_m1911ammo",
             "colt1911ammo",
             "mafiathompsonammo",
-            "mgc.uziammo"
+            "mgc.uziammo",
+            "fnx45ammo",
+            "lw_ammo_m1911ammo",
+            "lw_ammo_umpammo",
+            "lw_ammo_usp45ammo",
+            "mk23ammo",
+            "mpack45",
+            "mpack45box",
+            "mpackfnxammo",
+            "mpackm1911ammo",
+            "mpackm1927ammo",
+            "mpackm45a1ammo",
+            "mpackmk23ammo",
+            "mpackp227ammo",
+            "mpackumpammo",
+            "mpackuspammo",
+            "mpackvectorammo",
+            "mpp.fnxammo",
+            "mpp.m1911ammo",
+            "mpp.m1911lebmanammo",
+            "mpp.m1927ammo",
+            "mpp.m45ammo",
+            "mpp.mac10ammo",
+            "mpp.mk23ammo",
+            "mpp.p227ammo",
+            "mpp.ump45ammo",
+            "mpp.usp45ammo",
+            "mpp.vectorammo"
         ]
     },
 
@@ -2022,7 +2304,13 @@
         },
         "items": [
             "deserteagleammo",
-            "redemption_deserteagleammo"
+            "lw_ammo_deserteagleammo",
+            "mpack50ae",
+            "mpack50aebox",
+            "mpackdeagleammo",
+            "mpp.deagleammo",
+            "redemption_deserteagleammo",
+            "worldwar3_deagleammo"
         ]
     },
 
@@ -2092,7 +2380,15 @@
             "50calaagunammo",
             "worldwar3_barrettammo",
             "cowpack_50calammo",
-            "mgc.m82ammo"
+            "mgc.m82ammo",
+            "ak50ammo",
+            "lw_ammo_barrettm107ammo",
+            "lw_ammo_m2browningbox",
+            "m2ammo",
+            "mpack50bmg",
+            "mpack50bmgbox",
+            "mpackm82ammo",
+            "mpp.m82ammo"
         ]
     },
 
@@ -2134,7 +2430,9 @@
             "yakmgammo",
             "twelvecal",
             "yakbammo",
-            "monolith_twelvecal"
+            "monolith_twelvecal",
+            "dshkammo",
+            "metro_dshkammo"
         ]
     },
 
@@ -2425,7 +2723,8 @@
         "items": [
             "12gaugeexplosiv",
             "12gheammo",
-            "aaicawsexplosiveammo"
+            "aaicawsexplosiveammo",
+            "lw_ammo_12gaugefragammo"
         ]
     },
 
@@ -2440,6 +2739,8 @@
             "12gaugeshellincendiary",
             "12gincendiaryammo",
             "lw_ammo_12gaugedragonbreathammo",
+            "mpackdr12gauge",
+            "mpackdr12gaugebox",
             "taphip_12gaugeshellincendiary"
         ]
     },
@@ -2455,7 +2756,8 @@
             "12gslugammo",
             "12gaugeslugshell",
             "mpp12gaugeslug",
-            "lw_ammo_12gaugeslugammo"
+            "lw_ammo_12gaugeslugammo",
+            "lw_ammo_saiga12slugammo"
         ]
     },
 
@@ -2480,7 +2782,8 @@
             "PenetrationAt100m": 12
         },
         "items": [
-            "44_20mmaircraftammo"
+            "44_20mmaircraftammo",
+            "lw_ammo_ah1cobrabox"
         ]
     },
 
@@ -2881,7 +3184,8 @@
             "20mmpz280rnd",
             "20mmpz280rndhe",
             "pz.2f_shell_he_",
-            "tapmk5_flakvierlingammo"
+            "tapmk5_flakvierlingammo",
+            "2cmflakammo"
         ],
         "exceptions": {
             "AddToAmmoGroup": [
@@ -3170,7 +3474,8 @@
             "FallSpeed": 1.0
         },
         "items": [
-            "23x152mm_ammo_aa_"
+            "23x152mm_ammo_aa_",
+            "lw_ammo_23mm"
         ],
         "propertyModes": {
             "AddRound": "replace"
@@ -3249,6 +3554,7 @@
             "PenetrationAt100m": 25
         },
         "items": [
+            "lw_ammo_barrettxm109ammo",
             "xm109ammo"
         ]
     },
@@ -3680,7 +3986,8 @@
         "items": [
             "bmp2apds",
             "gfs_ifv30mmapds",
-            "30mm_3ubr8_shell_ap_"
+            "30mm_3ubr8_shell_ap_",
+            "lw_ammo_30mmapds"
         ]
     },
 
@@ -3706,7 +4013,8 @@
         },
         "items": [
             "30mmhe",
-            "gfs_ifv30mmhe"
+            "gfs_ifv30mmhe",
+            "lw_ammo_30mmhe"
         ]
     },
 
@@ -4372,7 +4680,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "m79ammo"
+            "m79ammo",
+            "mpp.m79ammo"
         ]
     },
 
@@ -4476,7 +4785,8 @@
         "items": [
             "ammonato40mm",
             "40x53mmhebelt",
-            "redemption_40x53mmhebelt"
+            "redemption_40x53mmhebelt",
+            "lw_ammo_mk19ammobox"
         ]
     },
 
@@ -5225,7 +5535,8 @@
             "ExplosiveMassTNTg": 600
         },
         "items": [
-            "armageddonrocket"
+            "armageddonrocket",
+            "m202ammo"
         ]
     },
 
@@ -5301,7 +5612,8 @@
             "gfs_hydra70",
             "taphip_mk4rocket",
             "worldwar3_mk4rocket",
-            "hydra70ammotf51"
+            "hydra70ammotf51",
+            "lw_ammo_hydrarocket"
         ]
     },
 
@@ -5385,7 +5697,8 @@
         "items": [
             "73mmheat",
             "73mm_pg15v_shell_heat_",
-            "gfs_73mm"
+            "gfs_73mm",
+            "lw_ammo_pg-15v_heat"
         ]
     },
 
@@ -6623,7 +6936,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "at4ammoevolved"
+            "at4ammoevolved",
+            "at4ammohp"
         ]
     },
 
@@ -6638,6 +6952,7 @@
         },
         "items": [
             "at4ammo",
+            "lw_ammo_m136at4rocket",
             "redemption_at4ammo"
         ]
     },
@@ -6836,7 +7151,8 @@
             "worldwar3_rpgammo",
             "ransya_rpgammo",
             "stalmine_rpgammo",
-            "mgc.rpg7ammo"
+            "mgc.rpg7ammo",
+            "mpackrpgammo"
         ]
     },
 
@@ -8164,6 +8480,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "lw_ammo_120mmdm43",
             "shellnato120mmdm43ke"
         ]
     },
@@ -8181,7 +8498,8 @@
             "shellnato120mmdm53lke",
             "hvshell120mm",
             "dm53",
-            "gfs_120mmdm63"
+            "gfs_120mmdm63",
+            "lw_ammo_120mmdm53"
         ]
     },
 
@@ -8805,7 +9123,8 @@
             "shell125mm3bk18m",
             "3bk18m",
             "125mmheatfs",
-            "gfs_125mmheat"
+            "gfs_125mmheat",
+            "lw_ammo_125mm_heatfs"
         ]
     },
 
@@ -8887,7 +9206,8 @@
         "items": [
             "shell125mm3bm60",
             "3bm60",
-            "gfs_125mm3bm60"
+            "gfs_125mm3bm60",
+            "lw_ammo_125mm_apfsds"
         ]
     },
 
@@ -14149,7 +14469,8 @@
         },
         "items": [
             "crossbowbolt",
-            "b4crossbowammo"
+            "b4crossbowammo",
+            "crossbowarrow"
         ]
     },
 
@@ -14200,6 +14521,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "adminammo",
             "debugammo",
             "debugammoinfinite"
         ]
@@ -14416,6 +14738,7 @@
             "PenetrationAt100m": 3
         },
         "items": [
+            "explosivvulcanammo",
             "minigunexplosiveammo"
         ]
     },
@@ -14465,7 +14788,8 @@
             "FragType": "GP_BOMB"
         },
         "items": [
-            "bombussrfab250"
+            "bombussrfab250",
+            "fab-250m-54"
         ]
     },
 
@@ -14573,7 +14897,8 @@
             "stingerjammo",
             "gfs_aim92",
             "redemption_stingerammo",
-            "worldwar3_stingerammo"
+            "worldwar3_stingerammo",
+            "lw_ammo_fim-92smissile"
         ]
     },
 
@@ -15203,6 +15528,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "improrifleammo",
             "rifleshot"
         ]
     },
@@ -15740,7 +16066,10 @@
             "44_90sub",
             "44_100sub",
             "44_122sub",
-            "gfs_apfsdssub"
+            "gfs_apfsdssub",
+            "lw_ammo_120mmdm43_apfsdssub",
+            "lw_ammo_120mmdm53_apfsdssub",
+            "lw_ammo_125mm_apfsdssub"
         ]
     },
 
@@ -16034,6 +16363,7 @@
             "ExplosiveMassTNTKg": 50
         },
         "items": [
+            "hawkrocket",
             "mim23ammo"
         ]
     },
@@ -16385,7 +16715,8 @@
             "gazexctincteur",
             "plumepack",
             "banzaicharge",
-            "meiji_banzaicharge"
+            "meiji_banzaicharge",
+            "battery"
         ]
     },
 
@@ -17074,7 +17405,8 @@
             "quadharpoon",
             "ohpharpoon",
             "harpoonsub",
-            "gfs_agm84"
+            "gfs_agm84",
+            "harpoonrocket"
         ]
     },
 
@@ -18109,7 +18441,8 @@
             "PenetrationAt100m": 10
         },
         "items": [
-            "heshell"
+            "heshell",
+            "shellhe"
         ]
     },
 
