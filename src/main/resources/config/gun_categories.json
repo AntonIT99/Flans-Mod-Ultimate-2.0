@@ -11403,7 +11403,7 @@
             "MuzzleVelocity": 244,
             "RoundsPerMin": 120,
             "ReloadTime": 60,
-            "Dispersion": 0.1
+            "Dispersion": 0.25
         },
         "items": [
             "mpack.m45a1"
@@ -11545,7 +11545,7 @@
             "MuzzleVelocity": 300,
             "RoundsPerMin": 40,
             "ReloadTime": 200,
-            "Dispersion": 0.1
+            "Dispersion": 0.35
         },
         "items": [
             "peacemaker"
@@ -15127,7 +15127,7 @@
             "MuzzleVelocity": 360,
             "RoundsPerMin": 1200,
             "ReloadTime": 60,
-            "Dispersion": 0.133
+            "Dispersion": 0.3
         },
         "items": [
             "csgo_glock18",
@@ -18652,7 +18652,7 @@
             "MuzzleVelocity": 335,
             "RoundsPerMin": 120,
             "ReloadTime": 60,
-            "Dispersion": 0.083
+            "Dispersion": 0.23
         },
         "items": [
             "lugercarbine"
@@ -18844,7 +18844,7 @@
             "MuzzleVelocity": 262,
             "RoundsPerMin": 900,
             "ReloadTime": 60,
-            "Dispersion": 0.15
+            "Dispersion": 0.35
         },
         "items": [
             "mpack.lebman"

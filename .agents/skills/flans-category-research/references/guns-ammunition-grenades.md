@@ -60,7 +60,24 @@ shooter-inclusive practical spread. That is what period acceptance data measures
 is what the authored figures mean. Convert as `degrees = MOA / 60`, and prefer a
 documented acceptance standard whenever one exists - the Kar98k's 4.1 MOA, the Gewehr 98's
 12 x 8 cm at 100 m from H.Dv. 240, the Lee-Enfield No. 4(T)'s 2.4 MOA are all published.
-Where none exists, band by class and say so. A scoped variant differs from its base rifle
+Where none exists, band by class and say so.
+
+**Two cautions, both learned from figures this file already holds.** First, the shipped
+categories are not one population: an older set of figures sits at about **twice** the
+mechanical value, and the duplicate labels make the offset visible on single weapons -
+`Kar98k` 0.15 against `Karabiner 98 kurz` 0.06, `Lee Enfield No.4` 0.14 against
+`Lee-Enfield Rifle No. 4 Mk I` 0.07, `Mosin-Nagant` 0.15 against
+`Mosin-Nagant Model 1891 infantry rifle` 0.07. So **never anchor a new figure on a
+shipped sibling without checking which population it belongs to**; a researched figure
+that matches its legacy twin is twice too wide.
+
+Second, a **handgun's** mechanical dispersion in the researched population falls between
+roughly **0.23 and 0.35** - the Makarov's published `normalnyy boy` standard, 15 cm at
+25 m, is 0.34, and it is a machine-rest figure already. A pistol authored finer than that
+is claiming rifle-class mechanical accuracy and needs a published machine-rest
+specification to stand on; a class band alone will not carry it.
+
+A scoped variant differs from its base rifle
 **in dispersion alone**, and takes its own category rather than sharing the base rifle's:
 the project split three such pairs in its first batches. The M1903A4 had no accuracy
 standard at all and is authored barely tighter than the service rifle.
