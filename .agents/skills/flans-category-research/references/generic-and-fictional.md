@@ -380,7 +380,7 @@ use these bands:
 | Class | Dispersion deg | Typical RPM |
 | --- | --- | --- |
 | Precision / sniper rifle | 0.045 – 0.075 | 30 – 60 |
-| Semiautomatic rifle, DMR | 0.07 – 0.11 | 220 – 320 |
+| Semiautomatic rifle, DMR | 0.07 – 0.11 | 45 – 65 |
 | Assault rifle, automatic carbine | 0.09 – 0.13 | 550 – 850 |
 | Light and medium machine gun | 0.13 – 0.18 | 450 – 1150 |
 | Submachine gun, PDW | 0.17 – 0.23 | 600 – 1200 |
@@ -415,6 +415,17 @@ shows them to be legacy, so there is nothing to justify changing them.
 
 Do not halve any of these figures again. Where you can source a real acceptance standard
 for a class, prefer it over the band and say so in the notes.
+
+The `Semiautomatic rifle, DMR` rate was also corrected, from 220 - 320. That was the
+**cyclic rate of the parent automatic weapon**, which a semiautomatic-only variant cannot
+reach - the very error `guns-ammunition-grenades.md` warns about. Its rule for this class is
+the US manual's 45 to 65 rounds a minute maximum rate for a self-loading service rifle, and
+that is now what this row says. Two research agents hit the contradiction independently and
+both followed the primary reference, which was right.
+
+Where the two files disagree, `guns-ammunition-grenades.md` wins: it carries the measured
+anchors and the acceptance standards, and this table is a fallback for subjects that have
+none.
 
 Fictional weapons take the band of the real class they play the part of: a blaster
 rifle is an assault rifle, a bolter is a heavy automatic weapon, a turbolaser is a
