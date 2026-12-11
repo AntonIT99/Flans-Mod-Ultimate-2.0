@@ -42,6 +42,20 @@ public final class PlatformEnvironment
         return ModList.get().isLoaded(modId);
     }
 
+    /** The version an installed mod names in its metadata, or {@code null} when it is not installed. */
+    @Nullable
+    public static String modVersion(String modId)
+    {
+        return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getVersion().toString()).orElse(null);
+    }
+
+    /** The name an installed mod is listed under, or {@code null} when it is not installed. */
+    @Nullable
+    public static String modDisplayName(String modId)
+    {
+        return ModList.get().getModContainerById(modId).map(container -> container.getModInfo().getDisplayName()).orElse(null);
+    }
+
     /** The running integrated or dedicated server, or {@code null} when none is running. */
     @Nullable
     public static MinecraftServer currentServer()

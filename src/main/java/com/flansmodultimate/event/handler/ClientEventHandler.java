@@ -9,6 +9,7 @@ import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.client.eras.EraClientViews;
 import com.flansmodultimate.client.gui.TeamsDeployScreen;
+import com.flansmodultimate.client.gui.UpdateNoticeWidget;
 import com.flansmodultimate.client.gui.options.FlansOptionsScreen;
 import com.flansmodultimate.client.gui.options.MenuButtonPlacement;
 import com.flansmodultimate.client.input.*;
@@ -27,6 +28,7 @@ import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
+import com.flansmodultimate.client.update.UpdateCheck;
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionBypass;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.EnumFunction;
@@ -113,7 +115,10 @@ public final class ClientEventHandler
             event.setNewScreen(new TeamsDeployScreen(((DeathScreenAccessor) death).flansmodultimateCauseOfDeath()));
     }
 
-    /** Adds the mod's options button to the vanilla options screen and pause menu, as configured. */
+    /**
+     * Adds the mod's options button to the vanilla options screen and pause menu, as configured, and the update
+     * notice to the title screen, where this launch's one update check also starts.
+     */
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event)
     {
@@ -122,6 +127,12 @@ public final class ClientEventHandler
             return;
 
         Screen screen = event.getScreen();
+        if (screen instanceof TitleScreen && config.checkForUpdates)
+        {
+            UpdateCheck.start();
+            event.addListener(new UpdateNoticeWidget(screen));
+        }
+
         boolean wanted = screen instanceof OptionsScreen && config.optionsButtonPlacement.inOptionsScreen() || screen instanceof PauseScreen && config.optionsButtonPlacement.inPauseMenu();
         if (!wanted)
             return;

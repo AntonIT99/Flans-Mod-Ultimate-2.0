@@ -46,6 +46,7 @@ public final class ModClientConfig
     public final boolean showDetailedItemDescriptions;
     public final boolean enableUncensoredContent;
     public final EnumOptionsButtonPlacement optionsButtonPlacement;
+    public final boolean checkForUpdates;
     public final boolean showFlansHud;
     public final boolean hideCrosshairForGuns;
     public final boolean showCrosshairWhileScoped;
@@ -191,6 +192,7 @@ public final class ModClientConfig
     private static final Supplier<Boolean> SHOW_DETAILED_ITEM_DESCRIPTIONS;
     public static final BooleanValue ENABLE_UNCENSORED_CONTENT;
     public static final EnumValue<EnumOptionsButtonPlacement> OPTIONS_BUTTON_PLACEMENT;
+    public static final BooleanValue CHECK_FOR_UPDATES;
     public static final BooleanValue SHOW_FLANS_HUD;
     public static final BooleanValue HIDE_CROSSHAIR_FOR_GUNS;
     public static final BooleanValue SHOW_CROSSHAIR_WHILE_SCOPED;
@@ -366,6 +368,11 @@ public final class ModClientConfig
             OPTIONS_SCREEN: in the vanilla options screen. PAUSE_MENU: in the pause menu.
             BOTH: in either one. NONE: nowhere; the screen stays reachable from the mod list.
             """).defineEnum("optionsButtonPlacement", EnumOptionsButtonPlacement.OPTIONS_SCREEN);
+        CHECK_FOR_UPDATES = builder.comment("""
+            Look up the mod's GitHub releases once per launch and show a notice on the title screen when a newer
+            release exists for this Minecraft version. Only the installed modules and the Minecraft version are
+            compared; clicking the notice offers to open the release page in a browser. No update is ever installed.
+            """).define("checkForUpdates", true);
         ADDITIONAL_THERMAL_HOT_PARTICLES = ConfigSpecValues.defineList(builder.comment("""
             Extra particle type ids, such as somemod:plasma, that thermal sights show hot. Explosions, fire,
             muzzle flashes, sparks, tracers and Flan's own blast and smoke particles are hot already.
@@ -790,6 +797,7 @@ public final class ModClientConfig
         showDetailedItemDescriptions = SHOW_DETAILED_ITEM_DESCRIPTIONS.get();
         enableUncensoredContent = ENABLE_UNCENSORED_CONTENT.get();
         optionsButtonPlacement = OPTIONS_BUTTON_PLACEMENT.get();
+        checkForUpdates = CHECK_FOR_UPDATES.get();
         showFlansHud = SHOW_FLANS_HUD.get();
         hideCrosshairForGuns = HIDE_CROSSHAIR_FOR_GUNS.get();
         showCrosshairWhileScoped = SHOW_CROSSHAIR_WHILE_SCOPED.get();
