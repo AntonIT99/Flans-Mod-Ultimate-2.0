@@ -386,10 +386,10 @@ use these bands:
 | Submachine gun, PDW | 0.17 – 0.23 | 600 – 1200 |
 | Rotary / minigun | 0.20 – 0.25 | 2000 – 4000 |
 | Pistol, revolver | 0.23 – 0.35 | 180 – 400 |
-| Shotgun | 0.80 – 1.30 | 90 – 300 |
-| Rocket / recoilless launcher | 1.0 – 1.1 | 5 – 15 |
-| Autocannon, light AA | 0.10 – 0.20 | 120 – 900 |
-| Tank and naval gun | 0.05 – 0.13 | 2 – 20 |
+| Shotgun | 1.6 – 2.4 | 90 – 300 |
+| Rocket / recoilless launcher | 2.0 – 2.2 | 5 – 15 |
+| Autocannon, light AA | 0.20 – 0.40 | 120 – 900 |
+| Tank and naval gun | 0.10 – 0.25 | 2 – 20 |
 
 **These bands were corrected.** They previously described themselves as the observed
 spread of the researched categories in `gun_categories.json`, and they were not: they were
@@ -400,11 +400,21 @@ The pistol band read 0.60 – 0.78, which is exactly `M1911 Colt` 0.72, `Makarov
 0.15, `Lee Enfield No.4` 0.14 and `Mosin-Nagant` 0.15, against `Karabiner 98 kurz` 0.06 and
 `Gewehr 98` 0.05 researched.
 
-Every band above is therefore halved, except `Pistol, revolver`, which is set to the
-directly measured researched range recorded in `guns-ammunition-grenades.md`. The factor of
-two is an estimate for the classes where no measured range exists; where you can source a
-real acceptance standard for the class, prefer it and say so. Do not halve these figures
-again - the correction is already applied here.
+**Only the small-arms rows were halved**, because that is where the doubling was
+demonstrated - the rifle and pistol anchors above sit at 2.0 to 2.7 times their researched
+counterparts. `Pistol, revolver` is set to the directly measured researched range recorded
+in `guns-ammunition-grenades.md` rather than to a halved figure.
+
+The last four rows are deliberately **unchanged**, because they are not the legacy
+population and halving them was an error that a research agent caught. The shotgun band is
+the published buckshot rule of one to one-and-a-half inches of spread per yard of range:
+`atan(1/36)` is 1.591 degrees and `atan(1.5/36)` is 2.386, which is the band to three
+digits. A physical pattern figure is already mechanical and has no doubling in it. The
+rocket, autocannon and tank rows were left alone for the same reason in reverse - nothing
+shows them to be legacy, so there is nothing to justify changing them.
+
+Do not halve any of these figures again. Where you can source a real acceptance standard
+for a class, prefer it over the band and say so in the notes.
 
 Fictional weapons take the band of the real class they play the part of: a blaster
 rifle is an assault rifle, a bolter is a heavy automatic weapon, a turbolaser is a
