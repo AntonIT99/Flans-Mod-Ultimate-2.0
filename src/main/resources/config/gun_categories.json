@@ -8395,7 +8395,8 @@
             "testerssoviet_mpikm",
             "akmhalal",
             "romanianak",
-            "aku94"
+            "aku94",
+            "pak1"
         ]
     },
 
@@ -8498,6 +8499,19 @@
         },
         "items": [
             "dwoverwatch"
+        ]
+    },
+
+    "Ambircon Steam-Clocked Spinnaker (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 990,
+            "RoundsPerMin": 2000,
+            "ReloadTime": 100,
+            "Dispersion": 0.2,
+            "IssueDate": "unknown (undated fictional content)"
+        },
+        "items": [
+            "dwscspinnaker"
         ]
     },
 
@@ -8854,6 +8868,19 @@
         },
         "items": [
             "protecta"
+        ]
+    },
+
+    "Armsel Striker": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 240,
+            "ReloadTime": 200,
+            "Dispersion": 1.8,
+            "IssueDate": "1983"
+        },
+        "items": [
+            "mpp.sg.striker"
         ]
     },
 
@@ -9647,6 +9674,19 @@
         ]
     },
 
+    "Beretta 93R": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 1100,
+            "ReloadTime": 60,
+            "Dispersion": 0.4,
+            "IssueDate": "1979"
+        },
+        "items": [
+            "mpp.m93r"
+        ]
+    },
+
     "Beretta ARX160 (5.56x45mm, 406 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 900,
@@ -9825,6 +9865,19 @@
         ]
     },
 
+    "Beretta Model 12": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 550,
+            "ReloadTime": 60,
+            "Dispersion": 0.175,
+            "IssueDate": "1961"
+        },
+        "items": [
+            "mpp.m12"
+        ]
+    },
+
     "Beretta Modello 1934": {
         "properties": {
             "IssueDate": "1934",
@@ -9863,6 +9916,19 @@
         },
         "items": [
             "bm1934"
+        ]
+    },
+
+    "Beretta Mx4 Storm": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 1000,
+            "ReloadTime": 60,
+            "Dispersion": 0.17,
+            "IssueDate": "2013"
+        },
+        "items": [
+            "mpp.mx4"
         ]
     },
 
@@ -10623,6 +10689,19 @@
         "items": [
             "m37coax",
             "tapaow3_m37coax"
+        ]
+    },
+
+    "Brugger and Thomet MP9": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 1100,
+            "ReloadTime": 60,
+            "Dispersion": 0.44,
+            "IssueDate": "2004"
+        },
+        "items": [
+            "mpp.mp9"
         ]
     },
 
@@ -11495,7 +11574,8 @@
             "Dispersion": 0.25
         },
         "items": [
-            "mpack.m45a1"
+            "mpack.m45a1",
+            "mpp.m45"
         ]
     },
 
@@ -11960,6 +12040,7 @@
         },
         "items": [
             "lw_gun_evo3a1",
+            "scorpionevo",
             "taplan2018_mpack.evo"
         ]
     },
@@ -12779,6 +12860,19 @@
         ]
     },
 
+    "DS Arms SA58 OSW (7.62x51mm, 12-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 55,
+            "ReloadTime": 60,
+            "Dispersion": 0.062,
+            "IssueDate": "2006"
+        },
+        "items": [
+            "mpp.sa58osw"
+        ]
+    },
+
     "DShK M1938": {
         "properties": {
             "IssueDate": "1938",
@@ -13205,6 +13299,45 @@
         },
         "items": [
             "exocetlauncher"
+        ]
+    },
+
+    "FABARM STF/12": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 100,
+            "ReloadTime": 110,
+            "Dispersion": 1.5,
+            "IssueDate": "2014"
+        },
+        "items": [
+            "mpp.sg.stf12"
+        ]
+    },
+
+    "Fabryka Broni PM-06 Glauberyt": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 640,
+            "ReloadTime": 60,
+            "Dispersion": 0.19,
+            "IssueDate": "2006"
+        },
+        "items": [
+            "mpp.pm06"
+        ]
+    },
+
+    "Fabryka Broni PR-15 Ragun": {
+        "properties": {
+            "MuzzleVelocity": 355,
+            "RoundsPerMin": 260,
+            "ReloadTime": 60,
+            "Dispersion": 0.32,
+            "IssueDate": "2019"
+        },
+        "items": [
+            "mpp.pr15"
         ]
     },
 
@@ -14180,6 +14313,19 @@
         ]
     },
 
+    "FN Mk 20 Mod 0 Sniper Support Rifle": {
+        "properties": {
+            "MuzzleVelocity": 855,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.017,
+            "IssueDate": "2011"
+        },
+        "items": [
+            "mpp.scarhaa.mk20"
+        ]
+    },
+
     "FN Mk 46 Mod 1 light machine gun": {
         "properties": {
             "MuzzleVelocity": 900,
@@ -14333,6 +14479,19 @@
             "scarh",
             "scarhblk",
             "scarhmdwp"
+        ]
+    },
+
+    "FN SCAR-H CQC (7.62x51mm, 13-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.05,
+            "IssueDate": "2009"
+        },
+        "items": [
+            "mpp.scarhcqc"
         ]
     },
 
@@ -15257,6 +15416,19 @@
         ]
     },
 
+    "Glock 34 (9x19mm, 135 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.24,
+            "IssueDate": "1998"
+        },
+        "items": [
+            "mpp.glock34"
+        ]
+    },
+
     "Golden Pistol (Fictional)": {
         "properties": {
             "Recoil": 1.8,
@@ -15668,6 +15840,19 @@
         },
         "items": [
             "lw_gun_mr556a1"
+        ]
+    },
+
+    "Heckler and Koch Mark 23 Mod 0": {
+        "properties": {
+            "MuzzleVelocity": 260,
+            "RoundsPerMin": 220,
+            "ReloadTime": 60,
+            "Dispersion": 0.146,
+            "IssueDate": "1996"
+        },
+        "items": [
+            "mpp.mk23"
         ]
     },
 
@@ -16287,7 +16472,8 @@
             "Dispersion": 0.05
         },
         "items": [
-            "mg36"
+            "mg36",
+            "mpp.mg36"
         ]
     },
 
@@ -16387,6 +16573,32 @@
         ]
     },
 
+    "HK MP5K-PDW": {
+        "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.4,
+            "IssueDate": "1991"
+        },
+        "items": [
+            "mpp.mp5kpdw"
+        ]
+    },
+
+    "HK MP5SD": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.17,
+            "IssueDate": "1974"
+        },
+        "items": [
+            "mpp.mp5sd"
+        ]
+    },
+
     "HK MP7": {
         "properties": {
             "IssueDate": "2001",
@@ -16471,6 +16683,19 @@
             "ar_sl-8",
             "mpack.sl8",
             "sl8"
+        ]
+    },
+
+    "HK UMP9": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.18,
+            "IssueDate": "2000"
+        },
+        "items": [
+            "mpp.ump9"
         ]
     },
 
@@ -16576,6 +16801,19 @@
             "usp",
             "usps",
             "worldwar3_usp"
+        ]
+    },
+
+    "HK USP Tactical .45": {
+        "properties": {
+            "MuzzleVelocity": 253,
+            "RoundsPerMin": 220,
+            "ReloadTime": 60,
+            "Dispersion": 0.25,
+            "IssueDate": "1998"
+        },
+        "items": [
+            "mpp.usp45"
         ]
     },
 
@@ -17205,6 +17443,32 @@
         ]
     },
 
+    "IMBEL IA2 7.62 marksman configuration": {
+        "properties": {
+            "MuzzleVelocity": 810,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.033,
+            "IssueDate": "2021"
+        },
+        "items": [
+            "mpp.ia2761sniper"
+        ]
+    },
+
+    "IMBEL IA2 7.62 rifle (390 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 810,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.058,
+            "IssueDate": "2021"
+        },
+        "items": [
+            "mpp.ia2762"
+        ]
+    },
+
     "IMBEL IA2 CQC carbine (5.56x45mm)": {
         "properties": {
             "MuzzleVelocity": 800,
@@ -17245,6 +17509,19 @@
         },
         "items": [
             "img08vehicle"
+        ]
+    },
+
+    "IMI Galil AR (7.62x51mm, 535 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.058,
+            "IssueDate": "1982"
+        },
+        "items": [
+            "mpp.galil308"
         ]
     },
 
@@ -17842,6 +18119,19 @@
         ]
     },
 
+    "Kalashnikov PPK-20": {
+        "properties": {
+            "MuzzleVelocity": 470,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.19,
+            "IssueDate": "2020"
+        },
+        "items": [
+            "ppk20"
+        ]
+    },
+
     "Kar98k": {
         "properties": {
             "IssueDate": "1935",
@@ -18271,6 +18561,19 @@
         ]
     },
 
+    "Kel-Tec KSG": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 90,
+            "ReloadTime": 150,
+            "Dispersion": 1.6,
+            "IssueDate": "2011"
+        },
+        "items": [
+            "mpp.sg.ksg"
+        ]
+    },
+
     "Kentucky Long Rifle": {
         "properties": {
             "IssueDate": "~1740",
@@ -18568,6 +18871,19 @@
             "mpack.ks23",
             "mpp.ks23",
             "sg_ks-23"
+        ]
+    },
+
+    "L1A1 Self-Loading Rifle": {
+        "properties": {
+            "MuzzleVelocity": 823,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.05,
+            "IssueDate": "1957"
+        },
+        "items": [
+            "slr"
         ]
     },
 
@@ -18988,7 +19304,8 @@
             "Dispersion": 0.35
         },
         "items": [
-            "mpack.lebman"
+            "mpack.lebman",
+            "mpp.m1911lebman"
         ]
     },
 
@@ -19591,7 +19908,8 @@
             "44_m1carbine",
             "redemption_m1carbine",
             "taphip_m1carbine",
-            "tapmk5_m1carbine"
+            "tapmk5_m1carbine",
+            "worldwar3_m1"
         ]
     },
 
@@ -20109,7 +20427,8 @@
             "Dispersion": 0.0167
         },
         "items": [
-            "m39"
+            "m39",
+            "mpp.m14.m39emr"
         ]
     },
 
@@ -22360,6 +22679,19 @@
         ]
     },
 
+    "Minebea 9mm Machine Pistol (PM-9)": {
+        "properties": {
+            "MuzzleVelocity": 365,
+            "RoundsPerMin": 1100,
+            "ReloadTime": 60,
+            "Dispersion": 0.458,
+            "IssueDate": "1999"
+        },
+        "items": [
+            "mpp.pm9"
+        ]
+    },
+
     "Mini Uzi": {
         "properties": {
             "IssueDate": "1980",
@@ -22420,6 +22752,19 @@
         },
         "items": [
             "wh40k_gun_mk22ccombatshotgun_1a"
+        ]
+    },
+
+    "Mk 11 Mod 0 Sniper Rifle System (20-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 855,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.017,
+            "IssueDate": "2000"
+        },
+        "items": [
+            "specopsmk11"
         ]
     },
 
@@ -23052,6 +23397,19 @@
         ]
     },
 
+    "Mossberg 500 Persuader": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 100,
+            "ReloadTime": 120,
+            "Dispersion": 1.6,
+            "IssueDate": "1961"
+        },
+        "items": [
+            "mpp.sg.m500p"
+        ]
+    },
+
     "Mossberg 590": {
         "properties": {
             "IssueDate": "1987",
@@ -23080,7 +23438,8 @@
             "enkct.mossberg590",
             "kvsurvivalz_mossberg590",
             "mossberg590",
-            "mossberg590mdwp"
+            "mossberg590mdwp",
+            "mpp.sg.m590a1"
         ]
     },
 
@@ -25898,6 +26257,7 @@
             "Dispersion": 0.65
         },
         "items": [
+            "mpp.qsz92",
             "qsz92",
             "taplan2018_qsz92"
         ]
@@ -26327,6 +26687,19 @@
             "remington870mdwp",
             "remington870oldg",
             "specopsmodel870"
+        ]
+    },
+
+    "Remington 870 MCS (14-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 100,
+            "ReloadTime": 110,
+            "Dispersion": 1.65,
+            "IssueDate": "2004"
+        },
+        "items": [
+            "mpp.sg.r870mcs"
         ]
     },
 
@@ -27305,6 +27678,7 @@
             "Dispersion": 0.05
         },
         "items": [
+            "mpp.vz58",
             "taplan2018_vz58"
         ]
     },
@@ -27445,6 +27819,45 @@
             "bow",
             "longbow",
             "shitbow"
+        ]
+    },
+
+    "SF-112 Large-Bore Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.1,
+            "IssueDate": "unknown (undated fictional content)"
+        },
+        "items": [
+            "dwsf112"
+        ]
+    },
+
+    "SF-116BP Heavy Automatic Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.125,
+            "IssueDate": "unknown (undated fictional content)"
+        },
+        "items": [
+            "dwsf116bp"
+        ]
+    },
+
+    "SF-2012 Petyrvodsk Magazine Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 1.8,
+            "IssueDate": "unknown (designation suggests 2012; no in-universe date stated)"
+        },
+        "items": [
+            "dwsf2012p"
         ]
     },
 
@@ -27896,6 +28309,20 @@
         ]
     },
 
+    "SIG Sauer MPX (9x19mm, 203 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.17,
+            "IssueDate": "2015"
+        },
+        "items": [
+            "mpp.mpx",
+            "worldwar3_mpx"
+        ]
+    },
+
     "SIG Sauer P220": {
         "properties": {
             "IssueDate": "1975",
@@ -27922,6 +28349,19 @@
         "items": [
             "debugp220",
             "sip"
+        ]
+    },
+
+    "SIG Sauer P227": {
+        "properties": {
+            "MuzzleVelocity": 248,
+            "RoundsPerMin": 220,
+            "ReloadTime": 60,
+            "Dispersion": 0.3,
+            "IssueDate": "2013"
+        },
+        "items": [
+            "mpp.p227"
         ]
     },
 
@@ -28646,6 +29086,19 @@
             "swedishmarchdrum",
             "drapeaucgt",
             "drapeaucommuniste"
+        ]
+    },
+
+    "Standard Manufacturing DP-12": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 120,
+            "ReloadTime": 150,
+            "Dispersion": 1.6,
+            "IssueDate": "2015"
+        },
+        "items": [
+            "worldwar3_dbs"
         ]
     },
 
@@ -30323,6 +30776,19 @@
         ]
     },
 
+    "UTAS UTS-15": {
+        "properties": {
+            "MuzzleVelocity": 349,
+            "RoundsPerMin": 90,
+            "ReloadTime": 150,
+            "Dispersion": 1.5,
+            "IssueDate": "2012"
+        },
+        "items": [
+            "mpp.sg.uts15"
+        ]
+    },
+
     "VectorArrow Automatic Flechette Launcher (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -31191,6 +31657,19 @@
             "club",
             "testermultis_club",
             "trenchclub"
+        ]
+    },
+
+    "WWSD 2020 Rifle (KE Arms KP-15, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 895,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.033,
+            "IssueDate": "2020"
+        },
+        "items": [
+            "wwsd2020"
         ]
     },
 

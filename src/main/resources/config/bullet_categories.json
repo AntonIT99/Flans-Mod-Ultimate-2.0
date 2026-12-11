@@ -99,6 +99,20 @@
         ]
     },
 
+    "5.8x42mm DBP10": {
+        "properties": {
+            "Mass": 4.6,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 6,
+            "IssueDate": "2010"
+        },
+        "items": [
+            "mpack58x42",
+            "mpack58x42box"
+        ]
+    },
+
     "5.8x42mm DBP87": {
         "properties": {
             "Mass": 4.15,
@@ -109,7 +123,8 @@
         "items": [
             "mpackqbbammo",
             "mpackqbzammo",
-            "mpp.qbz95zammo"
+            "mpp.qbz95zammo",
+            "qbzammo"
         ]
     },
 
@@ -306,6 +321,7 @@
             "lw_ammo_25-round_detachable_box_magazine",
             "mgc.m16a1ammo",
             "mpackfamasammo",
+            "mpp.famasammo",
             "winchesterar"
         ]
     },
@@ -533,7 +549,8 @@
             "arak21ammo",
             "augpapammo",
             "dwairmareammo",
-            "dwairmareminigunammo"
+            "dwairmareminigunammo",
+            "ia2ammog"
         ]
     },
 
@@ -622,6 +639,19 @@
         },
         "items": [
             "mpackstanagstun"
+        ]
+    },
+
+    "5mm Light Machine-Gun Ball (Fictional)": {
+        "properties": {
+            "Mass": 3.56,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4,
+            "IssueDate": "unknown (undated fictional content)"
+        },
+        "items": [
+            "dwscspinnakerammo"
         ]
     },
 
@@ -861,7 +891,8 @@
         },
         "items": [
             "ak47ammotracer",
-            "lw_ammo_7.62t"
+            "lw_ammo_7.62t",
+            "mpackrpkammotracer"
         ]
     },
 
@@ -1005,6 +1036,8 @@
         "items": [
             "30x300blackout",
             "honeybadgerammo",
+            "mpack300w",
+            "mpack300wbox",
             "tf51basic_honeybadgerammo"
         ]
     },
@@ -1286,7 +1319,9 @@
             "ps762x51",
             "ps7x62x51mmnato",
             "dwautorifle2097ammo",
-            "dwcrm15ammo"
+            "dwcrm15ammo",
+            "mk14ammog",
+            "r700ammog"
         ]
     },
 
@@ -1296,6 +1331,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mpack3030winbox",
             "rar_464spx_ammo"
         ]
     },
@@ -1376,7 +1412,9 @@
             "15x76254",
             "5x76254mosinclip",
             "7.62x54",
-            "svdctmammo"
+            "svdctmammo",
+            "sv98ammog",
+            "svd98ammog"
         ]
     },
 
@@ -1451,7 +1489,8 @@
             "mpack300win",
             "mpack300winbox",
             "mpp.300winzammo",
-            "wa2000mag"
+            "wa2000mag",
+            "g22ammog"
         ]
     },
 
@@ -1705,7 +1744,9 @@
             "mg42ammo",
             "mg42deutschland",
             "792bullet",
-            "ps7x92x57mmmauser_60_"
+            "ps7x92x57mmmauser_60_",
+            "mpack792",
+            "mpack792box"
         ]
     },
 
@@ -2014,7 +2055,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "automatico1918ammo"
+            "automatico1918ammo",
+            "m1918ammo"
         ]
     },
 
@@ -2338,7 +2380,8 @@
             "ps9x19mm_32_",
             "ps9x19mmpara",
             "9x19bbammo",
-            "dwwolfstedtm2088ammo"
+            "dwwolfstedtm2088ammo",
+            "mpackp226ammo"
         ]
     },
 
@@ -2490,7 +2533,8 @@
             "10x9x39ammo",
             "20x9x39ammo",
             "9x39",
-            "ps9x39mmwp"
+            "ps9x39mmwp",
+            "grozaammo30rnd"
         ]
     },
 
@@ -2591,7 +2635,9 @@
             "h_kumpammo",
             "mpack40",
             "mpack40box",
-            "mpxmag"
+            "mpxmag",
+            "mpackj941ammo",
+            "mpp.j941ammo"
         ]
     },
 
@@ -2833,7 +2879,9 @@
             "mpacklebmanammo",
             ".45bbammo",
             "dwumx45ammo",
-            "dwwinnowbpammo"
+            "dwwinnowbpammo",
+            "lw_ammo_vectorammo",
+            "mpackmac10ammo"
         ]
     },
 
@@ -2945,7 +2993,8 @@
         "items": [
             "dwcinderfireammo",
             "dwclockwingammo",
-            "dwmk47ammo"
+            "dwmk47ammo",
+            "dwsc7stndammo"
         ]
     },
 
@@ -3151,6 +3200,31 @@
         },
         "items": [
             "dwclockwingheammo"
+        ]
+    },
+
+    "12.82mm Heavy Subsonic Rifle Ball (Fictional)": {
+        "properties": {
+            "Mass": 33,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "unknown (undated fictional content)"
+        },
+        "items": [
+            "dwsf112ammo"
+        ]
+    },
+
+    "12.82mm KAT Armour-Piercing (Fictional)": {
+        "properties": {
+            "Mass": 48.3,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 10,
+            "IssueDate": "unknown (undated fictional content)"
+        },
+        "items": [
+            "dwsf116bpammo"
         ]
     },
 
@@ -3408,6 +3482,18 @@
         ]
     },
 
+    "14x70mmR 28 Gauge Birdshot": {
+        "properties": {
+            "Mass": 0.13,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "19th century"
+        },
+        "items": [
+            "mpack28gaugebox"
+        ]
+    },
+
     "15mm Lead Arquebus Ball and Powder Charge (Generic)": {
         "properties": {
             "Mass": 17.4,
@@ -3527,7 +3613,15 @@
             "ps12gaugedrum20",
             "zihe12ctmammo",
             "12gaugepoison",
-            "12gaugebp"
+            "12gaugebp",
+            "lw_ammo_saiga12ammo",
+            "mpack12gaugebox",
+            "mpackaa12ammo",
+            "mpacksaigaammo",
+            "mpp.aa12ammo",
+            "mpp.saiga12ammo",
+            "s12ammo",
+            "worldwar3_aa12ammo"
         ]
     },
 
@@ -3625,6 +3719,7 @@
             "lw_ammo_12gaugedragonbreathammo",
             "mpackdr12gauge",
             "mpackdr12gaugebox",
+            "mpacksaigadrammo",
             "taphip_12gaugeshellincendiary"
         ]
     },
@@ -4780,7 +4875,8 @@
         "items": [
             "30xvog30",
             "ag30ammo",
-            "ag30ammo50"
+            "ag30ammo50",
+            "worldwar3_30mmgrenade"
         ]
     },
 
@@ -6591,6 +6687,7 @@
             "ExplosiveMassTNTKg": 1.33
         },
         "items": [
+            "lynxammo",
             "mightymaouse",
             "mk4rocketctm",
             "unguidedrocket"
@@ -7808,7 +7905,8 @@
             "FragType": "HE_SHELL"
         },
         "items": [
-            "44_hemortarshell"
+            "44_hemortarshell",
+            "mortargrenade"
         ]
     },
 
@@ -7920,7 +8018,8 @@
         "items": [
             "smawrocket",
             "smawrocketsub",
-            "gfs_smawrocket"
+            "gfs_smawrocket",
+            "smawammo"
         ]
     },
 
@@ -8780,6 +8879,19 @@
         ]
     },
 
+    "100mm Tank AP Shell (Generic)": {
+        "properties": {
+            "Mass": 15600,
+            "MuzzleVelocity": 895,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 190,
+            "IssueDate": "1944"
+        },
+        "items": [
+            "shell100mm"
+        ]
+    },
+
     "100mm Tank Destroyer AP (Generic)": {
         "properties": {
             "Mass": 15900.0,
@@ -9352,7 +9464,8 @@
             "PenetrationAt100m": 347.0
         },
         "items": [
-            "115mm"
+            "115mm",
+            "shell115mm"
         ]
     },
 
@@ -14333,6 +14446,18 @@
     },
 
 
+    ".38 Special 158 gr lead round nose": {
+        "properties": {
+            "Mass": 10.24,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "1898"
+        },
+        "items": [
+            "mpack38specialbox"
+        ]
+    },
+
     ".40 Lobaev Whisper 419 gr subsonic solid": {
         "properties": {
             "Mass": 27.2,
@@ -14414,6 +14539,8 @@
         },
         "items": [
             "m200ammo",
+            "mpack408ct",
+            "mpack408ctbox",
             "ransya_m200ammo"
         ]
     },
@@ -14436,7 +14563,8 @@
             "FlakParticles": 0
         },
         "items": [
-            ".500ammo"
+            ".500ammo",
+            "lw_ammo_500mammo"
         ]
     },
 
@@ -14665,7 +14793,8 @@
             "gfs_agm114",
             "agm114",
             "tapmk5_agm114",
-            "worldwar3_hellfire"
+            "worldwar3_hellfire",
+            "lw_ammo_rocket"
         ]
     },
 
@@ -15233,7 +15362,8 @@
         },
         "items": [
             "bgm71",
-            "tow"
+            "tow",
+            "wieselrocket"
         ]
     },
 
@@ -15590,6 +15720,8 @@
         "items": [
             "23x75",
             "ks23shells",
+            "mpack627gauge",
+            "mpack627gaugebox",
             "sg_ks-23_shotshell_buckshot_"
         ]
     },
@@ -15756,7 +15888,9 @@
             "falloutpack_bolt",
             "bolt",
             "bowket",
-            "crossbowammo"
+            "crossbowammo",
+            "poisoncrossbowarrow",
+            "stuncrossbowarrow"
         ]
     },
 
@@ -16520,6 +16654,7 @@
             "ExplosiveMassTNTKg": 8
         },
         "items": [
+            "lw_ammo_wgrocket",
             "wh40k_ammo_guidedmissile"
         ]
     },
@@ -16858,6 +16993,18 @@
         },
         "items": [
             "hydrasmoke"
+        ]
+    },
+
+    "Hypodermic Injection Dart (Fictional)": {
+        "properties": {
+            "Mass": 9.0,
+            "FallSpeed": 1.0,
+            "IssueDate": "2006"
+        },
+        "items": [
+            "injektiondartsleep",
+            "injektiondartvenom"
         ]
     },
 
@@ -18220,6 +18367,18 @@
         ]
     },
 
+    "Novelty Full-Power Rifle Round (Fictional)": {
+        "properties": {
+            "Mass": 9.45,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 4
+        },
+        "items": [
+            "hentairifleammo"
+        ]
+    },
+
     "Novelty Projectile (Fictional)": {
         "properties": {
             "Mass": 100,
@@ -18874,7 +19033,20 @@
             "PenetrationAt100m": 120
         },
         "items": [
-            "psr1ammo"
+            "psr1ammo",
+            "railgunammo"
+        ]
+    },
+
+    "Railgun Explosive Dart (Fictional)": {
+        "properties": {
+            "Mass": 50,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 4,
+            "PenetrationAt100m": 14
+        },
+        "items": [
+            "railgunexplosivammo"
         ]
     },
 
