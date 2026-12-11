@@ -99,6 +99,30 @@
         ]
     },
 
+    "5.5mm .22 Air Rifle Diabolo Pellet (Generic)": {
+        "properties": {
+            "Mass": 1.03,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "airgunammo"
+        ]
+    },
+
+    "5.6x15mmR .22 LR 40gr High Velocity": {
+        "properties": {
+            "Mass": 2.59,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "1930s"
+        },
+        "items": [
+            "lw_ammo_22lr"
+        ]
+    },
+
     "5.8x42mm DBP10": {
         "properties": {
             "Mass": 4.6,
@@ -550,7 +574,9 @@
             "augpapammo",
             "dwairmareammo",
             "dwairmareminigunammo",
-            "ia2ammog"
+            "ia2ammog",
+            "mdrammo",
+            "mgxammo"
         ]
     },
 
@@ -892,6 +918,7 @@
         "items": [
             "ak47ammotracer",
             "lw_ammo_7.62t",
+            "mpackak47tracerammo",
             "mpackrpkammotracer"
         ]
     },
@@ -1152,7 +1179,8 @@
             "PenetrationAt100m": 10.5
         },
         "items": [
-            "gfs_7mmhvy"
+            "gfs_7mmhvy",
+            "m24ammog"
         ]
     },
 
@@ -1321,7 +1349,9 @@
             "dwautorifle2097ammo",
             "dwcrm15ammo",
             "mk14ammog",
-            "r700ammog"
+            "r700ammog",
+            "dmrammo",
+            "mpackcslr4ammo"
         ]
     },
 
@@ -1331,6 +1361,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "mpack3030win",
             "mpack3030winbox",
             "rar_464spx_ammo"
         ]
@@ -2021,7 +2052,10 @@
             "10x338ammo",
             "338lm5r",
             "ar30ammo",
-            "dvl10m2mag"
+            "dvl10m2mag",
+            "lw_ammo_r700ammo",
+            "lw_ammo_t5000ammo",
+            "mpackdsrammo"
         ]
     },
 
@@ -2034,6 +2068,19 @@
         },
         "items": [
             "bredam37ammo"
+        ]
+    },
+
+    "9.3x62mm Mauser 285gr soft point": {
+        "properties": {
+            "Mass": 18.5,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5,
+            "IssueDate": "1905"
+        },
+        "items": [
+            "lw_ammo_cz550ammo"
         ]
     },
 
@@ -2693,7 +2740,20 @@
         "items": [
             "6x44ammo",
             "hg_superredhawk_ammo",
+            "lw_ammo_rh44ammo",
             "ps44bullet"
+        ]
+    },
+
+    "10x25mm 10mm Auto 180gr": {
+        "properties": {
+            "Mass": 11.66,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "1983"
+        },
+        "items": [
+            "lw_ammo_10mm"
         ]
     },
 
@@ -2753,7 +2813,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "henryammo"
+            "henryammo",
+            "m1866ammo"
         ]
     },
 
@@ -3139,6 +3200,7 @@
             "PenetrationAt100m": 20
         },
         "items": [
+            "barrettammog",
             "barrettexplosiveammo",
             "htiammog",
             "tapmk5_barrettexplosiveammo"
@@ -3418,6 +3480,7 @@
         },
         "items": [
             "14.5mm_b-32_ammo_ap_",
+            "lw_ammo_kpvammo",
             "tapmk5_14.5mm_b-32_ammo_ap_"
         ]
     },
@@ -3491,6 +3554,18 @@
         },
         "items": [
             "mpack28gaugebox"
+        ]
+    },
+
+    "14x70mmR 28 Gauge Buckshot (Generic)": {
+        "properties": {
+            "Mass": 1.34,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "2011"
+        },
+        "items": [
+            "mpack28gauge"
         ]
     },
 
@@ -3621,7 +3696,8 @@
             "mpp.aa12ammo",
             "mpp.saiga12ammo",
             "s12ammo",
-            "worldwar3_aa12ammo"
+            "worldwar3_aa12ammo",
+            "lw_ammo_saiga12streetcleanerammo"
         ]
     },
 
@@ -3737,6 +3813,18 @@
             "mpp12gaugeslug",
             "lw_ammo_12gaugeslugammo",
             "lw_ammo_saiga12slugammo"
+        ]
+    },
+
+    "18.5x70mmR 12 Gauge TASER XREP": {
+        "properties": {
+            "Mass": 14.0,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "2008"
+        },
+        "items": [
+            "lw_ammo_x12taserammo"
         ]
     },
 
@@ -8589,7 +8677,8 @@
             "FragType": "HE_SHELL"
         },
         "items": [
-            "90mmaml90"
+            "90mmaml90",
+            "lw_ammo_d921heat"
         ]
     },
 
@@ -14454,6 +14543,7 @@
             "IssueDate": "1898"
         },
         "items": [
+            "mpack38special",
             "mpack38specialbox"
         ]
     },
@@ -14553,6 +14643,18 @@
         },
         "items": [
             "mgc.ar556mprammo"
+        ]
+    },
+
+    ".500 God Slayer Magnum (Fictional)": {
+        "properties": {
+            "Mass": 22.68,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "fictional"
+        },
+        "items": [
+            "lw_ammo_500godslayerammo"
         ]
     },
 
@@ -14666,6 +14768,18 @@
         },
         "items": [
             "sniperbomb"
+        ]
+    },
+
+    "AER9 Laser Pulse (Fictional)": {
+        "properties": {
+            "Damage": 10,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0,
+            "IssueDate": "fictional"
+        },
+        "items": [
+            "lw_ammo_laserrifleammo"
         ]
     },
 
@@ -16642,6 +16756,19 @@
         "items": [
             "taphip_ww2_bomb_uk50kg",
             "ww2_bomb_uk50kg"
+        ]
+    },
+
+    "GS 826-001 Prototype Armour-Piercing Round (Fictional)": {
+        "properties": {
+            "Mass": 4.0,
+            "MuzzleVelocity": 1200,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 7,
+            "IssueDate": "fictional"
+        },
+        "items": [
+            "lw_ammo_gs0826-001"
         ]
     },
 
@@ -19965,6 +20092,18 @@
         "items": [
             "125mmheat",
             "armor"
+        ]
+    },
+
+    "TASER X26-Series Probe Cartridge": {
+        "properties": {
+            "Mass": 2.8,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "lw_ammo_taserammo"
         ]
     },
 

@@ -1221,6 +1221,19 @@
         ]
     },
 
+    "7.62mm Semiautomatic Designated Marksman Rifle (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 784,
+            "RoundsPerMin": 55,
+            "ReloadTime": 60,
+            "Dispersion": 0.034,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "dmr"
+        ]
+    },
+
     "7.62mm ShKAS Machine Gun": {
         "properties": {
             "IssueDate": "1933",
@@ -1852,6 +1865,19 @@
         ]
     },
 
+    "10mm Auto Service Pistol (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 314,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.28,
+            "IssueDate": "1980s"
+        },
+        "items": [
+            "lw_gun_10mm"
+        ]
+    },
+
     "12-inch/45 Mark 5": {
         "properties": {
             "IssueDate": "1906",
@@ -2367,7 +2393,8 @@
         },
         "items": [
             "14.5mmgun",
-            "fourteenmm"
+            "fourteenmm",
+            "lw_gun_kvp"
         ]
     },
 
@@ -5823,6 +5850,20 @@
         ]
     },
 
+    "90mm D921 (CN 90 F1)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 10,
+            "ReloadTime": 100,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "90mm D921",
+            "IssueDate": "1962"
+        },
+        "items": [
+            "lw_gun_90mm"
+        ]
+    },
+
     "90mm Naval Bombard (Generic)": {
         "properties": {
             "MuzzleVelocity": 200,
@@ -7568,6 +7609,19 @@
         ]
     },
 
+    ".30-30 Winchester Lever-Action Sporting Rifle (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 728,
+            "RoundsPerMin": 45,
+            "ReloadTime": 100,
+            "Dispersion": 0.05,
+            "IssueDate": "1894"
+        },
+        "items": [
+            "mpack.delta3030win"
+        ]
+    },
+
     ".700 WTF Rifle": {
         "properties": {
             "IssueDate": "~2021",
@@ -7934,6 +7988,19 @@
         },
         "items": [
             "aek"
+        ]
+    },
+
+    "AER9 Laser Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.04,
+            "Damage": 1.0,
+            "IssueDate": "fictional"
+        },
+        "items": [
+            "lw_gun_laserrifle"
         ]
     },
 
@@ -8309,6 +8376,19 @@
         "items": [
             "ak48",
             "rpk12"
+        ]
+    },
+
+    "Akira's .500 God Slayer Revolver (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 427,
+            "RoundsPerMin": 180,
+            "ReloadTime": 40,
+            "Dispersion": 0.25,
+            "IssueDate": "fictional"
+        },
+        "items": [
+            "lw_gun_500gs"
         ]
     },
 
@@ -9061,6 +9141,19 @@
         ]
     },
 
+    "Axon TASER X26P": {
+        "properties": {
+            "MuzzleVelocity": 41,
+            "RoundsPerMin": 12,
+            "ReloadTime": 60,
+            "Dispersion": 0.34,
+            "IssueDate": "2010s"
+        },
+        "items": [
+            "lw_gun_taser"
+        ]
+    },
+
     "B4 Compound Crossbow (Fictional)": {
         "properties": {
             "IssueDate": "1975",
@@ -9698,6 +9791,19 @@
             "lw_gun_arx160",
             "mpack.arx160",
             "mpp.arx160"
+        ]
+    },
+
+    "Beretta ARX160 (.22 LR, 457 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 376,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.05,
+            "IssueDate": "2010s"
+        },
+        "items": [
+            "lw_gun_arx16022lr"
         ]
     },
 
@@ -11028,6 +11134,19 @@
         ]
     },
 
+    "Century Arms Draco (7.62x39mm, 311 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 660,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.05,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "mpack.draco"
+        ]
+    },
+
     "Chauchat CSRG M1915": {
         "properties": {
             "IssueDate": "1916",
@@ -12017,6 +12136,19 @@
         ]
     },
 
+    "CZ 550 (9.3x62mm, 600 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 690,
+            "RoundsPerMin": 35,
+            "ReloadTime": 100,
+            "Dispersion": 0.033,
+            "IssueDate": "1990s"
+        },
+        "items": [
+            "lw_gun_cz550"
+        ]
+    },
+
     "CZ 805 BREN A1 (5.56x45mm, 360 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 880,
@@ -12619,6 +12751,19 @@
         ]
     },
 
+    "Desert Tech MDR (5.56x45mm, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.025,
+            "IssueDate": "2010s"
+        },
+        "items": [
+            "mdr"
+        ]
+    },
+
     "Desert Tech SRS (.338 Lapua Magnum)": {
         "properties": {
             "IssueDate": "2011",
@@ -12901,6 +13046,19 @@
             "dshkgun",
             "dshkt_",
             "minez_dshk"
+        ]
+    },
+
+    "DSR-Precision DSR-1 (.338 Lapua Magnum, 660 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 890,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.017,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "mpack.dsr"
         ]
     },
 
@@ -13378,7 +13536,8 @@
             "mpack.famas",
             "taplan2018_mpack.famas",
             "famasmdwp",
-            "mpp.famas"
+            "mpp.famas",
+            "lw_gun_akirasfamas"
         ]
     },
 
@@ -24562,6 +24721,19 @@
         ]
     },
 
+    "New Nambu Model 60 (.38 Special, 77 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 229,
+            "RoundsPerMin": 200,
+            "ReloadTime": 40,
+            "Dispersion": 0.23,
+            "IssueDate": "1960"
+        },
+        "items": [
+            "mpack.nambum60"
+        ]
+    },
+
     "NLAW Launcher": {
         "properties": {
             "IssueDate": "2009",
@@ -24614,6 +24786,19 @@
             "briefcasectm",
             "coco.camera",
             "coco.perche"
+        ]
+    },
+
+    "Norinco CS/LR4 (7.62x51mm, 600 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.017,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "mpack.cslr4"
         ]
     },
 
@@ -24716,6 +24901,19 @@
         "properties": {},
         "items": [
             "omi_yari"
+        ]
+    },
+
+    "ORSIS T-5000 (.338 Lapua Magnum, 698 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 925,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.017,
+            "IssueDate": "2010s"
+        },
+        "items": [
+            "lw_gun_t5000"
         ]
     },
 
@@ -25508,6 +25706,19 @@
         },
         "items": [
             "smg_pm-63rak"
+        ]
+    },
+
+    "Pneumatic Precision Air Rifle (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.05,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "airgun"
         ]
     },
 
@@ -26648,6 +26859,19 @@
         ]
     },
 
+    "Remington 700 XCR Tactical Long Range (.338 Lapua Magnum, 660 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 890,
+            "RoundsPerMin": 35,
+            "ReloadTime": 60,
+            "Dispersion": 0.025,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "lw_gun_r700"
+        ]
+    },
+
     "Remington 870": {
         "properties": {
             "IssueDate": "1951",
@@ -26700,6 +26924,19 @@
         },
         "items": [
             "mpp.sg.r870mcs"
+        ]
+    },
+
+    "Remington M24 Sniper Weapon System (7.62x51mm, 610 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 40,
+            "ReloadTime": 100,
+            "Dispersion": 0.033,
+            "IssueDate": "1992"
+        },
+        "items": [
+            "worldwar3_m24"
         ]
     },
 
@@ -27709,6 +27946,7 @@
         },
         "items": [
             "lw_gun_saiga12",
+            "lw_gun_saiga12streetcleaner",
             "mgc.s12",
             "mmplus_mpp.saiga12",
             "mpack.saiga12",
@@ -27819,6 +28057,19 @@
             "bow",
             "longbow",
             "shitbow"
+        ]
+    },
+
+    "SERO GM6 Lynx (.50 BMG, 730 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.033,
+            "IssueDate": "2000s"
+        },
+        "items": [
+            "gm6"
         ]
     },
 
@@ -29552,6 +29803,19 @@
         ]
     },
 
+    "SureFire MGX": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.14,
+            "IssueDate": "2012"
+        },
+        "items": [
+            "mgx"
+        ]
+    },
+
     "SV-98": {
         "properties": {
             "IssueDate": "~1998",
@@ -29807,6 +30071,19 @@
         ]
     },
 
+    "TASER X12 LLS": {
+        "properties": {
+            "MuzzleVelocity": 85,
+            "RoundsPerMin": 90,
+            "ReloadTime": 60,
+            "Dispersion": 0.3,
+            "IssueDate": "2008"
+        },
+        "items": [
+            "lw_gun_x12taser"
+        ]
+    },
+
     "Taurus Judge": {
         "properties": {
             "IssueDate": "2006",
@@ -29845,6 +30122,32 @@
         },
         "items": [
             "raginghornet"
+        ]
+    },
+
+    "Taurus Raging Hunter (.44 Magnum, 213 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 411,
+            "RoundsPerMin": 250,
+            "ReloadTime": 80,
+            "Dispersion": 0.25,
+            "IssueDate": "2010s"
+        },
+        "items": [
+            "lw_gun_rh44"
+        ]
+    },
+
+    "Taurus Raging Judge XXVIII (28 Gauge)": {
+        "properties": {
+            "MuzzleVelocity": 395,
+            "RoundsPerMin": 180,
+            "ReloadTime": 40,
+            "Dispersion": 2.4,
+            "IssueDate": "2011"
+        },
+        "items": [
+            "mpack.ragingjudge"
         ]
     },
 
@@ -31500,6 +31803,19 @@
         },
         "items": [
             "winchester"
+        ]
+    },
+
+    "Winchester Model 1866 (.44 Henry Rimfire, 610 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 343,
+            "RoundsPerMin": 45,
+            "ReloadTime": 150,
+            "Dispersion": 0.057,
+            "IssueDate": "1866"
+        },
+        "items": [
+            "m1866"
         ]
     },
 
