@@ -7004,27 +7004,6 @@
         ]
     },
 
-    "Chevrolet Corvette C6 ZR1": {
-        "properties": {
-            "IssueDate": "2009",
-            "RealMassKg": 1583,
-            "RealEnginePowerHp": 638,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 330,
-            "RealMaxReverseSpeedKmh": 65,
-            "RealTurnRateDegPerSec": 875.35,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "c6zr1"
-        ]
-    },
 
     "Chevrolet Corvette ZR1 (C6)": {
         "properties": {
@@ -7047,7 +7026,8 @@
             "corvettezr1",
             "corvettezr1.",
             "corvettezr1..",
-            "corvettezr1...."
+            "corvettezr1....",
+            "c6zr1"
         ]
     },
 
@@ -14132,31 +14112,11 @@
         "items": [
             "na1tr-1",
             "na1tr-2",
-            "na1tr-3"
-        ]
-    },
-
-    "Honda NSX-R (NA1) — stands in for the pack's \"NSX R GT\"": {
-        "properties": {
-            "IssueDate": "1992",
-            "RealMassKg": 1305,
-            "RealEnginePowerPS": 280,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 270,
-            "RealMaxReverseSpeedKmh": 55,
-            "RealTurnRateDegPerSec": 740.89,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
+            "na1tr-3",
             "pokerretronsxrgt1"
         ]
     },
+
 
     "Honda S2000 (AP1)": {
         "properties": {
@@ -18082,27 +18042,6 @@
         ]
     },
 
-    "Lamborghini Murcielago LP 670-4 SuperVeloce": {
-        "properties": {
-            "IssueDate": "2009",
-            "RealMassKg": 1740,
-            "RealEnginePowerPS": 670,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 342,
-            "RealMaxReverseSpeedKmh": 70,
-            "RealTurnRateDegPerSec": 863.98,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "alcara_v1_lamborghini_murcielago_lp670_sv"
-        ]
-    },
 
     "Lamborghini Murciélago LP670-4 SuperVeloce": {
         "properties": {
@@ -18122,7 +18061,8 @@
             "ArmorBottomMm": 0
         },
         "items": [
-            "pokerretromurcielagosv"
+            "pokerretromurcielagosv",
+            "alcara_v1_lamborghini_murcielago_lp670_sv"
         ]
     },
 
@@ -25116,27 +25056,6 @@
         ]
     },
 
-    "Nissan 370Z NISMO": {
-        "properties": {
-            "IssueDate": "2015",
-            "RealMassKg": 1605,
-            "RealEnginePowerHp": 350,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 250,
-            "RealMaxReverseSpeedKmh": 50,
-            "RealTurnRateDegPerSec": 765.17,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
-            "370znismo"
-        ]
-    },
 
     "Nissan 370Z Nismo (Z34)": {
         "properties": {
@@ -25156,7 +25075,8 @@
             "ArmorBottomMm": 0
         },
         "items": [
-            "pokernissan370znismo"
+            "pokernissan370znismo",
+            "370znismo"
         ]
     },
 
@@ -25232,31 +25152,11 @@
             "z32-3",
             "z32-4",
             "z32-5",
-            "z32-6"
-        ]
-    },
-
-    "Nissan Fairlady Z / 300ZX 2by2 Twin Turbo (GCZ32)": {
-        "properties": {
-            "IssueDate": "1989",
-            "RealMassKg": 1645,
-            "RealEnginePowerPS": 280,
-            "DriveType": "RWD",
-            "RealMaxSpeedKmh": 250,
-            "RealMaxReverseSpeedKmh": 50,
-            "RealTurnRateDegPerSec": 710.51,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0
-        },
-        "items": [
+            "z32-6",
             "nissan_fairlaidyz_2_2turbo"
         ]
     },
+
 
     "Nissan Fairlady Z Fender Custom (Fictional)": {
         "properties": {

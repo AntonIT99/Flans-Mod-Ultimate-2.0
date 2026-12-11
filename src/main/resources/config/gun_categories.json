@@ -2614,34 +2614,6 @@
         ]
     },
 
-    "16-inch/50 Mark 7 Naval Gun": {
-        "properties": {
-            "IssueDate": "1943-02",
-            "RetirementDate": "1992-03",
-            "Recoil": 1,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.08,
-            "RandomRecoilYawRange": 0.1,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 762,
-            "RoundsPerMin": 2,
-            "Dispersion": 0.05
-        },
-        "items": [
-            "16in50mk7gfcs"
-        ]
-    },
 
     "18-inch BL Mark I Naval Gun": {
         "properties": {
@@ -2697,7 +2669,8 @@
             "Dispersion": 0.08
         },
         "items": [
-            "203mmtwingunno2"
+            "203mmtwingunno2",
+            "203x2no2"
         ]
     },
 
@@ -6791,34 +6764,6 @@
         ]
     },
 
-    "203mm No.2 Naval Gun": {
-        "properties": {
-            "IssueDate": "1932",
-            "RetirementDate": "1945-09",
-            "Recoil": 1,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.08,
-            "RandomRecoilYawRange": 0.1,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 835,
-            "RoundsPerMin": 3,
-            "Dispersion": 0.08
-        },
-        "items": [
-            "203x2no2"
-        ]
-    },
 
     "203mm/50 Modele 1929 Naval Gun": {
         "properties": {
@@ -7444,7 +7389,8 @@
         },
         "items": [
             "16in50mk7",
-            "16in50mk7gun"
+            "16in50mk7gun",
+            "16in50mk7gfcs"
         ]
     },
 

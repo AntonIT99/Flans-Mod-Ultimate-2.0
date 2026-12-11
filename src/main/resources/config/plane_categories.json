@@ -4561,7 +4561,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "shahak"
+            "shahak",
+            "shahak_2"
         ]
     },
 
@@ -4586,26 +4587,6 @@
         ]
     },
 
-    "Dassault Mirage IIICJ Shahak, second airframe (figures are the Mirage IIIE)": {
-        "properties": {
-            "IssueDate": "~1962",
-            "RealMassKg": 9600,
-            "RealEngineThrustKn": 60.8,
-            "RealDryThrustKn": 41.97,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2350,
-            "RealTurnRateDegPerSec": 32.26,
-            "RealClimbRateMs": 83,
-            "RealWingSpanM": 8.22,
-            "RealWingAreaM2": 34.85,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "shahak_2"
-        ]
-    },
 
     "Dassault Mirage IIIE": {
         "properties": {
@@ -5425,23 +5406,6 @@
         ]
     },
 
-    "Douglas XB-43 (B-43A pack designation)": {
-        "properties": {
-            "IssueDate": "~1943",
-            "RealTurnRateDegPerSec": 14.67,
-            "RealMassKg": 16783,
-            "RealEngineThrustKn": 33.36,
-            "RealMaxSpeedKmh": 829,
-            "RealWingSpanM": 21.692,
-            "RealWingAreaM2": 52.3,
-            "RealClimbRateMs": 17,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "b-43a"
-        ]
-    },
 
     "Douglas XB-43 Jetmaster": {
         "properties": {
@@ -5459,7 +5423,8 @@
         "items": [
             "b43",
             "tf51usafcoldwar_xb-43",
-            "xb-43"
+            "xb-43",
+            "b-43a"
         ]
     },
 
@@ -8435,28 +8400,11 @@
         },
         "items": [
             "il-76m",
-            "tf51russia_il-76m"
-        ]
-    },
-
-    "Ilyushin Il-76M Candid": {
-        "properties": {
-            "IssueDate": "~1978",
-            "RealMassKg": 130000,
-            "RealEngineThrustKn": 470.8,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 850,
-            "RealTurnRateDegPerSec": 5.25,
-            "RealClimbRateMs": 8,
-            "RealWingSpanM": 50.5,
-            "RealWingAreaM2": 300,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "tf51russia_il-76m",
             "il-76m_ukraine"
         ]
     },
+
 
     "Ilyushin Il-76MD Candid (Chinese service)": {
         "properties": {

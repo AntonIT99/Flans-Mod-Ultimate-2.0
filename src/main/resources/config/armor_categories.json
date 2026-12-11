@@ -47,7 +47,8 @@
             "RetirementDate": "~1940"
         },
         "items": [
-            "french1915helmet"
+            "french1915helmet",
+            "adrianfrench"
         ]
     },
 
@@ -82,15 +83,6 @@
         ]
     },
 
-    "Adrian M1915 Steel Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1915",
-            "RetirementDate": "~1940"
-        },
-        "items": [
-            "adrianfrench"
-        ]
-    },
 
     "Adrian M1915 Hellenic Steel Helmet Service Period": {
         "properties": {
@@ -4512,7 +4504,9 @@
         },
         "items": [
             "44_fallschirmjagercamom38stahlhelm",
-            "germanstahlhelmfallschirmjaeger"
+            "germanstahlhelmfallschirmjaeger",
+            "m38stahlhelm",
+            "m38stahlhelmjump"
         ]
     },
 
@@ -4676,16 +4670,6 @@
         ]
     },
 
-    "German M38 Paratrooper Stahlhelm service period": {
-        "properties": {
-            "IssueDate": "1938",
-            "RetirementDate": "1945-05"
-        },
-        "items": [
-            "m38stahlhelm",
-            "m38stahlhelmjump"
-        ]
-    },
 
     "German M42 Leibermuster Stahlhelm Service Period": {
         "properties": {
@@ -4737,19 +4721,11 @@
         },
         "items": [
             "1916infanteriehelmet",
-            "plumeww1_germanstahlhelm"
-        ]
-    },
-
-    "German M1916 Stahlhelm service period": {
-        "properties": {
-            "IssueDate": "1916",
-            "RetirementDate": "~1936"
-        },
-        "items": [
+            "plumeww1_germanstahlhelm",
             "stahlhelm"
         ]
     },
+
 
     "German Model 1895 Pickelhaube service period": {
         "properties": {
@@ -6616,15 +6592,6 @@
         ]
     },
 
-    "Roman Montefortino Helmet Service Period": {
-        "properties": {
-            "IssueDate": "3CBC",
-            "RetirementDate": "1CBC"
-        },
-        "items": [
-            "montefortino"
-        ]
-    },
 
     "Roman Niederbieber Helmet Service Period": {
         "properties": {
@@ -6664,7 +6631,8 @@
         },
         "items": [
             "romanmontefortinoblackhelmet",
-            "romanmontefortinoredhelmet"
+            "romanmontefortinoredhelmet",
+            "montefortino"
         ]
     },
 
@@ -7644,14 +7612,6 @@
         ]
     },
 
-    "U.S. Advanced Combat Helmet service period": {
-        "properties": {
-            "IssueDate": "2003"
-        },
-        "items": [
-            "achnaked"
-        ]
-    },
 
     "U.S. Improved Outer Tactical Vest (OCP) service period": {
         "properties": {
@@ -7804,7 +7764,8 @@
             "ach3color",
             "achm81",
             "achocp",
-            "achucp"
+            "achucp",
+            "achnaked"
         ]
     },
 
@@ -7818,14 +7779,6 @@
         ]
     },
 
-    "US Army IOTV Service Period": {
-        "properties": {
-            "IssueDate": "2007"
-        },
-        "items": [
-            "usarmyiotv"
-        ]
-    },
 
     "US Improved Outer Tactical Vest Service Period": {
         "properties": {
@@ -7835,7 +7788,8 @@
             "iotvtrk",
             "iotvucp",
             "iotvukraine",
-            "tapjihadescalation_iotvucp"
+            "tapjihadescalation_iotvucp",
+            "usarmyiotv"
         ]
     },
 
@@ -8087,15 +8041,6 @@
         ]
     },
 
-    "Western Brigandine Service Period": {
-        "properties": {
-            "IssueDate": "14C",
-            "RetirementDate": "16C"
-        },
-        "items": [
-            "brigandinewest"
-        ]
-    },
 
     "Western European Brigandine Service Period": {
         "properties": {
@@ -8107,7 +8052,8 @@
             "westbrigandinebrown",
             "westbrigandinegreen",
             "westbrigandinered",
-            "westbrigandinewhite"
+            "westbrigandinewhite",
+            "brigandinewest"
         ]
     },
 

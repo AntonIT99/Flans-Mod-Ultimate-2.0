@@ -809,16 +809,6 @@
         ]
     },
 
-    "7.65x17mm Browning (.32 ACP) ball, Ruby pistol 9-round magazine": {
-        "properties": {
-            "Mass": 4.6,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "rubyammo"
-        ]
-    },
 
     "7.92x57mm Mauser S Patrone (1903 spitzer ball), 5-round charger": {
         "properties": {
@@ -1431,7 +1421,9 @@
             "mpack32",
             "mpack32box",
             "mpackvz61ammo",
-            "mpp.skorpionammo"
+            "mpp.skorpionammo",
+            "c1903ammo",
+            "rubyammo"
         ]
     },
 
@@ -2264,38 +2256,8 @@
         ]
     },
 
-    "9x19mm Parabellum (Patrone 08) ball, 32-round Trommelmagazin 08 snail drum": {
-        "properties": {
-            "Mass": 8.0,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "mp18ammo"
-        ]
-    },
 
-    "9x19mm Parabellum (Patrone 08) ball, Luger magazine": {
-        "properties": {
-            "Mass": 8.0,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "lugerammo2"
-        ]
-    },
 
-    "9x19mm Parabellum (Patrone 08) ball, MP 18 magazine": {
-        "properties": {
-            "Mass": 8.0,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "docteurtrist_mp18ammo"
-        ]
-    },
 
     "9x19mm Parabellum (Patrone 08) ball, Pistole 08 8-round magazine": {
         "properties": {
@@ -2304,7 +2266,10 @@
             "FlakParticles": 0
         },
         "items": [
-            "p08ammo"
+            "p08ammo",
+            "mp18ammo",
+            "lugerammo2",
+            "docteurtrist_mp18ammo"
         ]
     },
 
@@ -2330,17 +2295,6 @@
         ]
     },
 
-    "9x23mm Steyr FMJ": {
-        "properties": {
-            "Mass": 7.0,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "m1912ammo",
-            "helriegelammo"
-        ]
-    },
 
     "9x23mm Steyr FMJ service load": {
         "properties": {
@@ -2350,7 +2304,9 @@
         },
         "items": [
             "steyr12ammo",
-            "steyr16pistol"
+            "steyr16pistol",
+            "m1912ammo",
+            "helriegelammo"
         ]
     },
 
@@ -7678,16 +7634,6 @@
         ]
     },
 
-    "82mm RS-82 Aircraft Rocket": {
-        "properties": {
-            "Mass": 6800,
-            "MuzzleVelocity": 340,
-            "ExplosiveMassTNTg": 360
-        },
-        "items": [
-            "ww2_missle_ussrrs82"
-        ]
-    },
 
     "82mm RS-82 HE Rocket": {
         "properties": {
@@ -7696,7 +7642,8 @@
             "ExplosiveMassTNTg": 360
         },
         "items": [
-            "ros82"
+            "ros82",
+            "ww2_missle_ussrrs82"
         ]
     },
 
@@ -8597,22 +8544,11 @@
         },
         "items": [
             "10cmtype0heshell",
-            "10cmtype0heshellaa"
-        ]
-    },
-
-    "100mm Type 98 Naval AA Shell": {
-        "properties": {
-            "Mass": 13000,
-            "MuzzleVelocity": 1010,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTg": 950,
-            "PenetrationAt100m": 25
-        },
-        "items": [
+            "10cmtype0heshellaa",
             "10cmammo"
         ]
     },
+
 
     "100mm ZS-55 Naval AA Shell": {
         "properties": {
@@ -10181,16 +10117,6 @@
         ]
     },
 
-    "127mm HVAR Aircraft Rocket": {
-        "properties": {
-            "Mass": 62600,
-            "MuzzleVelocity": 396,
-            "ExplosiveMassTNTKg": 4.5
-        },
-        "items": [
-            "ww2_missle_usahvar"
-        ]
-    },
 
     "127mm HVAR HE Rocket": {
         "properties": {
@@ -10203,7 +10129,8 @@
             "hvarshell",
             "hvarvt",
             "hvarshellvt",
-            "cloneguy_hvar"
+            "cloneguy_hvar",
+            "ww2_missle_usahvar"
         ]
     },
 
@@ -10982,18 +10909,6 @@
         ]
     },
 
-    "152mm Bofors m/30 HE Shell": {
-        "properties": {
-            "Mass": 46000,
-            "MuzzleVelocity": 850,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 4,
-            "PenetrationAt100m": 30
-        },
-        "items": [
-            "bofors152mmshellhe"
-        ]
-    },
 
     "152mm Bofors m/30 Naval Shell": {
         "properties": {
@@ -11005,7 +10920,8 @@
         },
         "items": [
             "bofors152mmgun",
-            "redemption_bofors152mmgun"
+            "redemption_bofors152mmgun",
+            "bofors152mmshellhe"
         ]
     },
 
@@ -11583,22 +11499,11 @@
             "PenetrationAt100m": 300
         },
         "items": [
-            "200mmshell"
-        ]
-    },
-
-    "203mm SK C/34 APC Shell": {
-        "properties": {
-            "Mass": 122000,
-            "MuzzleVelocity": 925,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 2.3,
-            "PenetrationAt100m": 300
-        },
-        "items": [
+            "200mmshell",
             "20.3cmskc34apshell"
         ]
     },
+
 
     "203mm SK C/34 HE Shell": {
         "properties": {
@@ -11652,22 +11557,11 @@
         },
         "items": [
             "203mmtype91apshell",
-            "203mmtype91apshellsalvo"
-        ]
-    },
-
-    "203mm Type 91 APC Naval Shell": {
-        "properties": {
-            "Mass": 125850,
-            "MuzzleVelocity": 840,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 3.1,
-            "PenetrationAt100m": 300
-        },
-        "items": [
+            "203mmtype91apshellsalvo",
             "203mmshell"
         ]
     },
+
 
     "203mm W33 Nuclear Shell": {
         "properties": {
@@ -11916,7 +11810,10 @@
         "items": [
             "28cmskc34apshell",
             "28cmskc34apshellsalvo",
-            "redemption_28cmskc34apshell"
+            "redemption_28cmskc34apshell",
+            "280mm",
+            "280mmcrack",
+            "ratte_280mm"
         ]
     },
 
@@ -11935,20 +11832,6 @@
         ]
     },
 
-    "283mm SK C/34 Ratte Shell": {
-        "properties": {
-            "Mass": 330000,
-            "MuzzleVelocity": 890,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 7.8,
-            "PenetrationAt100m": 430
-        },
-        "items": [
-            "280mm",
-            "280mmcrack",
-            "ratte_280mm"
-        ]
-    },
 
     "298mm Tiny Tim Rocket": {
         "properties": {
@@ -12483,7 +12366,8 @@
         },
         "items": [
             "38cmskc34apshell",
-            "38cmskc34apshellsalvo"
+            "38cmskc34apshellsalvo",
+            "38cmshell"
         ]
     },
 
@@ -12501,18 +12385,6 @@
         ]
     },
 
-    "380mm SK C/34 Naval Shell": {
-        "properties": {
-            "Mass": 800000,
-            "MuzzleVelocity": 820,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 18.8,
-            "PenetrationAt100m": 600
-        },
-        "items": [
-            "38cmshell"
-        ]
-    },
 
     "381mm 4crh HE Shell": {
         "properties": {
@@ -13121,17 +12993,6 @@
         ]
     },
 
-    "533mm Mark 15 Torpedo": {
-        "properties": {
-            "Mass": 1742000,
-            "ExplosiveMassTNTKg": 540,
-            "FallSpeed": 1.0,
-            "FragType": "THICK_CASE"
-        },
-        "items": [
-            "21intorpedo"
-        ]
-    },
 
     "533mm Mark 15 Torpedo (OHIO)": {
         "properties": {
@@ -13142,7 +13003,8 @@
         },
         "items": [
             "21intorpedomk15",
-            "mark15torpedousa"
+            "mark15torpedousa",
+            "21intorpedo"
         ]
     },
 
@@ -13415,18 +13277,6 @@
         ]
     },
 
-    "800mm Schwerer Gustav AP Shell": {
-        "properties": {
-            "Mass": 7100000,
-            "MuzzleVelocity": 720,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 250,
-            "PenetrationAt100m": 1000
-        },
-        "items": [
-            "80cmapshell"
-        ]
-    },
 
     "800mm Schwerer Gustav AP Shell (OHIO)": {
         "properties": {
@@ -13438,7 +13288,8 @@
         },
         "items": [
             "apgustavshell",
-            "monolith_apgustavshell"
+            "monolith_apgustavshell",
+            "80cmapshell"
         ]
     },
 
@@ -13454,18 +13305,6 @@
         ]
     },
 
-    "800mm Schwerer Gustav HE Shell": {
-        "properties": {
-            "Mass": 4800000,
-            "MuzzleVelocity": 820,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 700,
-            "PenetrationAt100m": 100
-        },
-        "items": [
-            "80cmheshell"
-        ]
-    },
 
     "800mm Schwerer Gustav HE Shell (OHIO)": {
         "properties": {
@@ -13478,7 +13317,8 @@
         "items": [
             "gustavshell",
             "gustavshelldox",
-            "monolith_gustavshell"
+            "monolith_gustavshell",
+            "80cmheshell"
         ]
     },
 
@@ -14220,16 +14060,6 @@
         ]
     },
 
-    ".32 ACP (7.65x17mm Browning) FMJ": {
-        "properties": {
-            "Mass": 4.6,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "c1903ammo"
-        ]
-    },
 
     ".45 Colt 255 gr lead service load": {
         "properties": {
