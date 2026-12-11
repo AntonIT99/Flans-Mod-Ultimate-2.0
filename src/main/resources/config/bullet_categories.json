@@ -13427,6 +13427,7 @@
             "FragType": "GP_BOMB"
         },
         "items": [
+            "1900_ib_general-purpose_bomb",
             "generic2000lbbomb",
             "kirovrabomb"
         ]
@@ -13444,6 +13445,18 @@
             "1000kgraid",
             "1000kgraidstack",
             "gfs_1000kg"
+        ]
+    },
+
+    "1814kg / 4000lb General-Purpose Bomb (Generic)": {
+        "properties": {
+            "ExplosiveMassTNTKg": 816,
+            "FragType": "GP_BOMB",
+            "FallSpeed": 1.0,
+            "Mass": 1814000
+        },
+        "items": [
+            "4000_ib_general-purpose_bomb"
         ]
     },
 
@@ -13631,6 +13644,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "agm-12a",
             "agm12",
             "agm12bbullpup"
         ]
@@ -13680,6 +13694,18 @@
         ]
     },
 
+    "AGM-84D Harpoon": {
+        "properties": {
+            "MuzzleVelocity": 238,
+            "ExplosiveMassTNTKg": 97.5,
+            "FragType": "THICK_CASE",
+            "Mass": 540000
+        },
+        "items": [
+            "agm-84d"
+        ]
+    },
+
     "AGM-88B HARM (Filler Estimate)": {
         "properties": {
             "Mass": 360000,
@@ -13687,6 +13713,7 @@
             "ExplosiveMassTNTKg": 32.89
         },
         "items": [
+            "agm-88",
             "agm88"
         ]
     },
@@ -13777,6 +13804,18 @@
         ]
     },
 
+    "AGM-129A Advanced Cruise Missile (150 kt Setting)": {
+        "properties": {
+            "MuzzleVelocity": 246,
+            "ExplosiveMassTNTKg": 150000000,
+            "FragType": "LOW_FRAG",
+            "Mass": 1680000
+        },
+        "items": [
+            "agm-129"
+        ]
+    },
+
     "AGM-158 JASSM": {
         "properties": {
             "Mass": 1023000,
@@ -13815,6 +13854,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "aim-7",
             "aim7",
             "monolith_aim7"
         ]
@@ -14107,6 +14147,18 @@
         },
         "items": [
             "aswtorpedo"
+        ]
+    },
+
+    "B61 Nuclear Bomb (340 kt Setting)": {
+        "properties": {
+            "ExplosiveMassTNTKg": 340000000,
+            "FragType": "LOW_FRAG",
+            "FallSpeed": 1.0,
+            "Mass": 320000
+        },
+        "items": [
+            "b61"
         ]
     },
 
@@ -15311,6 +15363,18 @@
         ]
     },
 
+    "GBU-10 Paveway II": {
+        "properties": {
+            "ExplosiveMassTNTKg": 459,
+            "FragType": "GP_BOMB",
+            "FallSpeed": 1.0,
+            "Mass": 957000
+        },
+        "items": [
+            "gbu-10"
+        ]
+    },
+
     "GBU-12 Paveway II": {
         "properties": {
             "Mass": 227000,
@@ -15360,6 +15424,18 @@
         "items": [
             "gbu-31",
             "gfs_jdam"
+        ]
+    },
+
+    "GBU-39/B Small Diameter Bomb": {
+        "properties": {
+            "ExplosiveMassTNTKg": 20.8,
+            "FragType": "THICK_CASE",
+            "FallSpeed": 1.0,
+            "Mass": 129000
+        },
+        "items": [
+            "gbu-39"
         ]
     },
 
@@ -15713,6 +15789,18 @@
         ]
     },
 
+    "HY-2 Silkworm (C-201)": {
+        "properties": {
+            "MuzzleVelocity": 272,
+            "ExplosiveMassTNTKg": 375,
+            "FragType": "THICK_CASE",
+            "Mass": 2988000
+        },
+        "items": [
+            "c-201"
+        ]
+    },
+
     "Hydra 70 M247 HEDP Rocket": {
         "properties": {
             "Mass": 10160.0,
@@ -15814,6 +15902,32 @@
         ]
     },
 
+    "K-5M RS-2US": {
+        "properties": {
+            "MuzzleVelocity": 687,
+            "ExplosiveMassTNTKg": 5.2,
+            "FragType": "HIGH_FRAG",
+            "HasSubmunitions": "false",
+            "Mass": 82700
+        },
+        "items": [
+            "k-5m"
+        ]
+    },
+
+    "K-8 R-8M1R": {
+        "properties": {
+            "MuzzleVelocity": 590,
+            "ExplosiveMassTNTKg": 16,
+            "FragType": "HIGH_FRAG",
+            "HasSubmunitions": "false",
+            "Mass": 285000
+        },
+        "items": [
+            "k-8"
+        ]
+    },
+
     "K-13 R-3S": {
         "properties": {
             "Mass": 75300.0,
@@ -15825,6 +15939,31 @@
         "items": [
             "k13",
             "r3smissile"
+        ]
+    },
+
+    "K-13M R-13M": {
+        "properties": {
+            "MuzzleVelocity": 738,
+            "ExplosiveMassTNTKg": 4.5,
+            "FragType": "HIGH_FRAG",
+            "HasSubmunitions": "false",
+            "Mass": 90000
+        },
+        "items": [
+            "k-13m"
+        ]
+    },
+
+    "KAB-500Kr Guided Bomb": {
+        "properties": {
+            "ExplosiveMassTNTKg": 100,
+            "FragType": "THICK_CASE",
+            "FallSpeed": 1.0,
+            "Mass": 520000
+        },
+        "items": [
+            "kab-500kr"
         ]
     },
 
@@ -17009,6 +17148,18 @@
         },
         "items": [
             "artillerynu"
+        ]
+    },
+
+    "OFAB-500U High-Explosive Fragmentation Bomb": {
+        "properties": {
+            "ExplosiveMassTNTKg": 230,
+            "FragType": "HIGH_FRAG",
+            "FallSpeed": 1.0,
+            "Mass": 515000
+        },
+        "items": [
+            "kab-500u"
         ]
     },
 

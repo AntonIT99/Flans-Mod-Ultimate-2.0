@@ -13560,6 +13560,18 @@
         ]
     },
 
+    "FN Mk 48 Mod 1": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 730,
+            "ReloadTime": 100,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mk48"
+        ]
+    },
+
     "FN P90": {
         "properties": {
             "IssueDate": "1991",
@@ -19019,6 +19031,18 @@
             "mpack.m27iar",
             "mpp.stanag30.m27iar",
             "worldwar3_m27"
+        ]
+    },
+
+    "M39 Enhanced Marksman Rifle": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "m39"
         ]
     },
 
@@ -27443,6 +27467,18 @@
         ]
     },
 
+    "Stoner 63 (Magazine-Fed Rifle)": {
+        "properties": {
+            "MuzzleVelocity": 991,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.068
+        },
+        "items": [
+            "stoner"
+        ]
+    },
+
     "Su-yari (plain straight-bladed spear)": {
         "properties": {},
         "items": [
@@ -29146,6 +29182,18 @@
             "tapmk5_webley",
             "falloutpack_webley",
             "mk6"
+        ]
+    },
+
+    "Welrod Mk II": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 25,
+            "ReloadTime": 60,
+            "Dispersion": 0.8
+        },
+        "items": [
+            "welrod"
         ]
     },
 
