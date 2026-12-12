@@ -450,6 +450,35 @@ author `1200 / d` and say so: a `ShootDelay 3` is 400 rounds a minute, and it st
 even where the class band says 550 to 850. The bands below are for the far more common
 case of a definition that fixes nothing.
 
+**First check that `ShootDelay` is a tick count at all.** Some packs write rounds per
+minute into it. The `efch` pack is the clear case: 24 of its gun definitions carry the
+same number in `ShootDelay` and `RoundsPerMin`, which is what gives it away, and another
+29 carry only `ShootDelay`, at 200 to 1500. `ShotCooldown.baseDelay` reads the key as
+ticks, so those 29 guns fire once every 10 to 75 seconds as shipped — an `efch` AK-74 on
+`ShootDelay 600` waits half a minute between rounds. A category `RoundsPerMin` is the
+repair, and the author's own number is usually close to the real cyclic rate.
+
+Four batches in one wave divided 1200 by such a figure and authored about 1.5 rounds a
+minute, one of them noting that it was overriding the pack's own `RoundsPerMin 800` to do
+it. Two tests separate the cases, and a value failing either is not a tick count:
+
+- a tick delay for a small arm is single digits, because `1200 / d` has to land in the
+  hundreds. Three digits means minutes between shots.
+- large values are legitimate for heavy ordnance, and only there. `rainfire` and
+  `redemption` put naval guns and howitzers at 105 to 640 ticks — a 16-inch gun every 17
+  seconds — while keeping their small arms at 1 to 9. A three-digit `ShootDelay` on a
+  rifle is an RPM figure; on a battleship turret it is the reload.
+
+**A `ShootDelay` of 1 is not a cadence.** One tick is the engine's floor, so `1200 / 1`
+reads as 1200 rounds a minute for whatever the pack left unconfigured. Two labels were
+authored that way in the same wave, one of them an AK-107 whose real cyclic rate its own
+sources gave as 850. Treat a 1 as "unset" and research the rate.
+
+**A pack figure that the weapon cannot physically reach is not a cadence either.** The
+precedence rule is there so a category does not fight a pack's deliberate design, and a
+pump-action shotgun on `ShootDelay 1000` is not a design. The band applies there; the
+sibling `efchlegacy` definition of that same MP-133 resolves to 60, inside the pump band.
+
 **The rate column is a band too, and it is screened.** Three consecutive batches authored
 semiautomatic pistols at 120 to 150 while this row says 180 to 400, each having justified
 the figure against the dispersion column and never looked at the one beside it. The file's
