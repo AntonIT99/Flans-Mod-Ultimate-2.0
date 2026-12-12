@@ -694,6 +694,14 @@ maintainer can merge the pair. Do not author a third, and do not pick on which l
 reads better: item count is the tie-break because it is the one that minimises how much
 has to move when the pair is finally merged.
 
+**That tie-break decides where a new row is filed, and nothing else.** When the pair is
+actually merged, the surviving label is the one that names the subject **correctly**, and
+item count does not enter into it - a category label is an identity key, so a merge is
+the moment to drop a wrong designation rather than entrench it. Two batches read the rule
+the other way and kept the wrong name because it held more items. Where a weapon family
+is already named consistently in the file, follow that family: the Japanese naval guns
+are written `3rd Year Type` even though most gun labels lead with a millimetre calibre.
+
 ## Grenades
 
 Research and define:
