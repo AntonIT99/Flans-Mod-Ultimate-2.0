@@ -17444,6 +17444,7 @@
             "tapmk5_usp",
             "tapunified_usp",
             "usp",
+            "usppap",
             "usps",
             "worldwar3_usp"
         ]
@@ -23102,6 +23103,18 @@
         ]
     },
 
+    "Metro Volker Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 600,
+            "ReloadTime": 55,
+            "Dispersion": 0.34
+        },
+        "items": [
+            "volker"
+        ]
+    },
+
     "MFP-5 Compact Submachine Gun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 375,
@@ -25753,6 +25766,18 @@
         ]
     },
 
+    "Nuclear Mega Reiser Salvo Launcher (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 12,
+            "ReloadTime": 50,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "nuclear_mega_reiser"
+        ]
+    },
+
     "Obrez": {
         "properties": {
             "IssueDate": "1918",
@@ -28106,6 +28131,19 @@
         ]
     },
 
+    "RG-6 (6G30) 40mm Revolver Grenade Launcher": {
+        "properties": {
+            "MuzzleVelocity": 73.5,
+            "RoundsPerMin": 100,
+            "ReloadTime": 130,
+            "Dispersion": 2.1,
+            "IssueDate": "1994"
+        },
+        "items": [
+            "rg6"
+        ]
+    },
+
     "RGM-84 Harpoon Quad Canister": {
         "properties": {
             "IssueDate": "~1978",
@@ -29486,6 +29524,17 @@
         ]
     },
 
+    "Short Uber Automatic Rail Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "shortuberrifle"
+        ]
+    },
+
     "Short-barrel AR 'PDW' carbine (5.56x45mm, generic)": {
         "properties": {
             "MuzzleVelocity": 775,
@@ -29509,6 +29558,18 @@
         },
         "items": [
             "shot_exp"
+        ]
+    },
+
+    "ShotRifle Self-Loading Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 369,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 2
+        },
+        "items": [
+            "shotrifle"
         ]
     },
 
@@ -31829,6 +31890,18 @@
         ]
     },
 
+    "TsNIITochMash SR-2 Veresk": {
+        "properties": {
+            "MuzzleVelocity": 415,
+            "RoundsPerMin": 900,
+            "ReloadTime": 40,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "sr2"
+        ]
+    },
+
     "TT-33": {
         "properties": {
             "IssueDate": "1933",
@@ -32382,6 +32455,42 @@
         ]
     },
 
+    "Uber Rifle Mk2 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 903,
+            "RoundsPerMin": 50,
+            "ReloadTime": 50,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "uberriflemk2"
+        ]
+    },
+
+    "Uber Semiautomatic Rail Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "uber_rifle"
+        ]
+    },
+
+    "UberMG Mk2Type (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 820,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.175
+        },
+        "items": [
+            "ubermg_mk2type"
+        ]
+    },
+
     "UKM-2013": {
         "properties": {
             "IssueDate": "2013",
@@ -32585,6 +32694,18 @@
         ]
     },
 
+
+    "Vickers Vigilant Launcher": {
+        "properties": {
+            "RoundsPerMin": 5,
+            "ReloadTime": 100,
+            "Dispersion": 2,
+            "UseAmmoGroup": "Vickers Vigilant"
+        },
+        "items": [
+            "vigilant"
+        ]
+    },
 
     "Villar-Perosa M1915 (Pistola Mitragliatrice FIAT Mod. 1915)": {
         "properties": {

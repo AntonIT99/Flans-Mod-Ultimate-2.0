@@ -240,6 +240,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "5_45x39bbammo",
             "7n10",
             "rpk74ammon10"
         ]
@@ -363,6 +364,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "5_56x45bbammo",
             "m855a1",
             "m855a1d60"
         ]
@@ -374,6 +376,8 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "arammotracer",
+            "arammotracergreen",
             "g36ammotracer",
             "galilammot",
             "hk416ammotracer",
@@ -415,6 +419,9 @@
             "PenetrationAt100m": 4
         },
         "items": [
+            "arammosnip",
+            "arammosniptracer",
+            "arammosniptracergreen",
             "lw_ammo_30rndstanaghp"
         ]
     },
@@ -979,6 +986,16 @@
 
 
 
+    "7.62x51mm Minigun Super HE Round (Fictional)": {
+        "properties": {
+            "Mass": 9.5,
+            "FallSpeed": 1
+        },
+        "items": [
+            "m134sheammo"
+        ]
+    },
+
     "7.62x54mmR Tranquilizer Round (Fictional)": {
         "properties": {
             "Mass": 9.6,
@@ -1393,7 +1410,8 @@
             "g3papammo",
             "m40a3papammo",
             "m60papammo",
-            "minigunpapammo"
+            "minigunpapammo",
+            "lmgammo"
         ]
     },
 
@@ -2205,7 +2223,8 @@
             "8x918",
             "9x18",
             "bizonpapammo",
-            "makarovpapammo"
+            "makarovpapammo",
+            "volkerammo"
         ]
     },
 
@@ -2506,6 +2525,17 @@
         ]
     },
 
+
+    "9x21mm Russian SP-11 (7N28) Lead-Core Ball": {
+        "properties": {
+            "Mass": 7.9,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "sr2ammo"
+        ]
+    },
 
     "9x23mm Steyr FMJ service load": {
         "properties": {
@@ -2849,6 +2879,15 @@
         ]
     },
 
+    "11.43x23mm .45 ACP Tranquilizer Round (Fictional)": {
+        "properties": {
+            "FallSpeed": 1
+        },
+        "items": [
+            "m1911aammo"
+        ]
+    },
+
     "11x23mmR .44 Henry Rimfire": {
         "properties": {
             "Mass": 13.0,
@@ -2985,7 +3024,8 @@
             "dwumx45ammo",
             "dwwinnowbpammo",
             "lw_ammo_vectorammo",
-            "mpackmac10ammo"
+            "mpackmac10ammo",
+            "usppapammo"
         ]
     },
 
@@ -3276,7 +3316,8 @@
             "barrettammog",
             "barrettexplosiveammo",
             "htiammog",
-            "tapmk5_barrettexplosiveammo"
+            "tapmk5_barrettexplosiveammo",
+            "ubermk2bullet"
         ]
     },
 
@@ -3308,7 +3349,8 @@
             "yakbammo",
             "monolith_twelvecal",
             "dshkammo",
-            "metro_dshkammo"
+            "metro_dshkammo",
+            "ubermgmk2bullet"
         ]
     },
 
@@ -3859,7 +3901,8 @@
             "s12kammo",
             "m1014papammo",
             "m1887papammo",
-            "obrezammo"
+            "obrezammo",
+            "shotriflebullet"
         ]
     },
 
@@ -6092,6 +6135,19 @@
         ]
     },
 
+    "40mm VOG-25P (7P24) Bounding HE-Frag Grenade": {
+        "properties": {
+            "Mass": 277,
+            "ExplosiveMassTNTg": 48.1,
+            "FallSpeed": 1,
+            "IssueDate": "1979",
+            "FragType": "HE_GRENADE"
+        },
+        "items": [
+            "vog25p"
+        ]
+    },
+
     "40mm Williams Gun Shot": {
         "properties": {
             "Mass": 454,
@@ -6104,6 +6160,27 @@
         ]
     },
 
+    "40x46mm M320 Fixed-Fuse Airburst Grenade (Fictional)": {
+        "properties": {
+            "Mass": 240,
+            "FallSpeed": 1,
+            "Fuse": 5
+        },
+        "items": [
+            "m320ab14ammo"
+        ]
+    },
+
+    "40x46mm M320 Three-Shot Barrage Grenade (Fictional)": {
+        "properties": {
+            "Mass": 240,
+            "FallSpeed": 1
+        },
+        "items": [
+            "m3203glammo"
+        ]
+    },
+
     "40x46mm M406 HE grenade (low velocity)": {
         "properties": {
             "Mass": 240,
@@ -6112,6 +6189,7 @@
         },
         "items": [
             "m203g",
+            "m320100glammo",
             "mpack40mm"
         ]
     },
@@ -6273,6 +6351,8 @@
         },
         "items": [
             "45mmt26",
+            "45shell",
+            "45shellt_",
             "vg_45mm_m1934_ammo_ap_"
         ]
     },
@@ -6977,6 +7057,16 @@
         ]
     },
 
+    "70mm CRV7 MPSM Rocket": {
+        "properties": {
+            "Mass": 13600,
+            "ExplosiveMassTNTg": 0
+        },
+        "items": [
+            "crv7mpsm"
+        ]
+    },
+
     "70mm FFAR Unguided Rocket (Generic)": {
         "properties": {
             "Mass": 10400,
@@ -7284,7 +7374,8 @@
             "ww2_shell_usa75mmap",
             "75mmap",
             "allied75apshell",
-            "44_75apcbcshell"
+            "44_75apcbcshell",
+            "75shell"
         ]
     },
 
@@ -8431,6 +8522,34 @@
         ]
     },
 
+    "84mm QF 20-pdr Shell Mk 1 HE": {
+        "properties": {
+            "MuzzleVelocity": 600,
+            "Mass": 7800,
+            "PenetrationAt100m": 19,
+            "ExplosiveMassTNTg": 725,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "84mm QF 20-pdr",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "20pdrshell"
+        ]
+    },
+
+    "84mm QF 20-pdr Shot Mk 1 APCBC": {
+        "properties": {
+            "MuzzleVelocity": 1020,
+            "Mass": 9170,
+            "PenetrationAt100m": 220,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "84mm QF 20-pdr"
+        },
+        "items": [
+            "20pdrmk1"
+        ]
+    },
+
     "84mm Shot Mark 3 APDS": {
         "properties": {
             "Mass": 3570,
@@ -9383,6 +9502,7 @@
         },
         "items": [
             "105apds",
+            "105apdsshellyest_",
             "apds105"
         ]
     },
@@ -9461,6 +9581,18 @@
         "items": [
             "105mmm900",
             "gfs_105mmm900"
+        ]
+    },
+
+    "105mm OCC 105 F1 HEAT (AMX-30)": {
+        "properties": {
+            "Mass": 10900,
+            "FallSpeed": 1,
+            "IssueDate": "1961",
+            "AddToAmmoGroup": "105mm CN 105 F1 (AMX-30)"
+        },
+        "items": [
+            "france105yest_"
         ]
     },
 
@@ -10500,6 +10632,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "122shell",
             "44_122apshell",
             "d25tshellt_",
             "russian122apshell"
@@ -11906,6 +12039,17 @@
         },
         "items": [
             "155mmlockonshell"
+        ]
+    },
+
+    "155mm L15 AS-90 Cluster Shell (Fictional)": {
+        "properties": {
+            "Mass": 43500,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "155mm AS-90 L31 Cluster (Fictional)"
+        },
+        "items": [
+            "l15cluster"
         ]
     },
 
@@ -16105,6 +16249,7 @@
         "items": [
             "cbu-87",
             "cbu87",
+            "gbu87",
             "gfs_cluster"
         ]
     },
@@ -16272,6 +16417,18 @@
         ]
     },
 
+    "de Havilland Firestreak": {
+        "properties": {
+            "Mass": 136000,
+            "IssueDate": "1958",
+            "RetirementDate": "1988",
+            "AddToAmmoGroup": "English Electric Lightning Firestreak"
+        },
+        "items": [
+            "firestreak"
+        ]
+    },
+
     "Debug Explosive Round (Fictional)": {
         "properties": {
             "Mass": 10,
@@ -16363,6 +16520,18 @@
         },
         "items": [
             "dragonammo"
+        ]
+    },
+
+    "Drama Bomb (Fictional)": {
+        "properties": {
+            "Mass": 1800000,
+            "ExplosiveMassTNTKg": 1100,
+            "FallSpeed": 1,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "drama"
         ]
     },
 
@@ -19425,7 +19594,8 @@
         "items": [
             "prgbullet",
             "reilgunbullet",
-            "rrclip"
+            "rrclip",
+            "surbullet"
         ]
     },
 
@@ -19465,7 +19635,8 @@
             "PenetrationAt100m": 14
         },
         "items": [
-            "railgunexplosivammo"
+            "railgunexplosivammo",
+            "u.r.bullet"
         ]
     },
 
@@ -20087,6 +20258,19 @@
         ]
     },
 
+    "Shared Intermediate Rifle Hollow-Point Round (Generic)": {
+        "properties": {
+            "Mass": 3.24,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "arammohp",
+            "arammohptracer",
+            "arammohptracergreen"
+        ]
+    },
+
     "Shared Intermediate Rifle Round (Generic)": {
         "properties": {
             "Mass": 4.0,
@@ -20675,6 +20859,17 @@
         ]
     },
 
+    "U238 Reiser Salvo Pulse (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "FallSpeed": 0,
+            "Damage": 6
+        },
+        "items": [
+            "u238"
+        ]
+    },
+
     "UGM-27 Polaris A-1": {
         "properties": {
             "Mass": 13063000,
@@ -20820,6 +21015,19 @@
         },
         "items": [
             "verutumammo"
+        ]
+    },
+
+    "Vickers Vigilant HEAT Missile": {
+        "properties": {
+            "MuzzleVelocity": 152,
+            "Mass": 14000,
+            "PenetrationAt100m": 500,
+            "ExplosiveMassTNTKg": 3.3,
+            "AddToAmmoGroup": "Vickers Vigilant"
+        },
+        "items": [
+            "vigilantammo"
         ]
     },
 
