@@ -34,7 +34,8 @@ version has no tag and no matching jar on an earlier GitHub release:
 - the main mod, the NPC mod, or both, each getting its tag;
 - every content pack with a changed version, attached to the same release, with
   no tag of its own unless only packs changed, when the first pack names the release;
-- the same modules to CurseForge, after the GitHub release.
+- the same modules to CurseForge and Modrinth, after the GitHub release. Each
+  module goes to the destinations it has configured; the others report `SKIPPED`.
 
 `dry_run` is ticked by default: it builds and previews without publishing, and
 keeps the jars as a workflow artifact. Untick it to publish.
@@ -42,13 +43,16 @@ keeps the jars as a workflow artifact. Untick it to publish.
 The workflow needs these repository secrets, and must exist on the branch being run:
 
 - `CURSEFORGE_API_TOKEN`: see [CurseForge releases](curseforge-releases.md).
+- `MODRINTH_API_TOKEN`: see [Modrinth releases](modrinth-releases.md).
 - `PACK_REPOS_TOKEN`: a fine-grained token with read-only Contents access to the
   five `Wolff-*` pack repositories, each of which needs the same branch name.
 
-If a CurseForge upload fails, the tag already exists, so a rerun will skip that
-module. Check the project's file list, then run its `publishCurseForge<Name>` task
-from the tag as described in the CurseForge guide. Content packs without a
-changelog of their own upload the main mod's.
+If an upload fails, the tag already exists, so a rerun will skip that module.
+Check that project's file or version list, then run its `publishCurseForge<Name>`
+or `publishModrinth<Name>` task from the tag as described in the platform guide.
+CurseForge uploads run before Modrinth ones, so a CurseForge failure leaves the
+Modrinth version unpublished. Content packs without a changelog of their own
+upload the main mod's.
 
 ## Create and push tags manually
 
@@ -79,5 +83,6 @@ Pushing a tag does not create a GitHub release. Create the release separately
 on GitHub and select the existing tag. Use these commands for new tags only;
 the examples above may already exist in the repository.
 
-For CurseForge destinations, metadata and upload tasks, see
-[CurseForge releases](curseforge-releases.md).
+For CurseForge and Modrinth destinations, metadata and upload tasks, see
+[CurseForge releases](curseforge-releases.md) and
+[Modrinth releases](modrinth-releases.md).

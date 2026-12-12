@@ -1,7 +1,8 @@
 # CurseForge releases
 
 For GitHub tag names and independent or combined module releases, see
-[GitHub releases and tags](github-releases.md).
+[GitHub releases and tags](github-releases.md). The same artifacts can also go to
+Modrinth, configured separately: see [Modrinth releases](modrinth-releases.md).
 
 Every artifact has an independent upload task. A task is enabled only when its
 configured project URL is nonblank. All destinations start blank;
