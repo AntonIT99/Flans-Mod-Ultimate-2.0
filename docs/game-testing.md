@@ -18,6 +18,7 @@ test-infrastructure readiness from the feature assertion.
 | Deterministic logic or parsing | Focused Gradle unit tests | Real entity lifecycle or client presentation |
 | Entity lifecycle, server ticks and navigation | Headless GameTests | Client rendering, menus or multiplayer synchronization |
 | GUI, rendering, animation, audio, riding and prediction | [Real Minecraft client](minecraft-mcp.md) | Server authority or a second client's observations |
+| Scripted client scene, structured state or a screenshot | [Test Bridge](test-bridge.md) | Widget-level interaction, or anything needing real input |
 | Dedicated-server multiplayer and packet outcomes | [Mineflayer](mineflayer.md), with real clients for Java client features | Modded-client rendering or custom physics from bot prediction |
 | Performance under a repeatable workload | [spark](spark.md) | GPU time from Java stacks, or causal improvement from percentages alone |
 
@@ -49,9 +50,10 @@ so reused state is intentional, not a clean reset.
 
 Poll readiness rather than sending clicks during startup or sleeping for an
 assumed duration. Preserve logs with the active run directory: the isolated
-client uses `run/mcp-test`, GameTests use `run/gametest`, and Mineflayer uses
-`build/mineflayer/server`. A different profile's `run/logs/latest.log` can be stale.
-Use distinct log filenames for restarts while a previous process holds its file.
+client uses `run/mcp-test`, the bridged client uses `run/bridge`, GameTests use
+`run/gametest`, and Mineflayer uses `build/mineflayer/server`. A different
+profile's `run/logs/latest.log` can be stale. Use distinct log filenames for
+restarts while a previous process holds its file.
 
 ## Headless server scenarios
 

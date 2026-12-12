@@ -1,0 +1,58 @@
+// Test Bridge integration for a consuming NeoForge project.
+//
+// Copy this file into the consuming project's scripts/ folder, add
+//     apply from: 'scripts/test-bridge.gradle'
+// at the end of its build.gradle, and put
+//     test_bridge_version=0.1.0
+// in its gradle.properties. Then:
+//     (in the bridge project)   ./gradlew install
+//     (in this project)         ./gradlew runClientBridge
+//
+// What it does, and what it deliberately does not do:
+//
+//  - The API goes on the compile classpath only (compileOnly), so the bridge can never end up in
+//    this project's own jar, and never on a server or datagen classpath.
+//  - At runtime the bridge is added to exactly ONE run, by pointing FML at the local Maven
+//    repository and naming the artifact. It is not copied into any mods folder, so no other run of
+//    this project — not the normal client, not a server — can pick it up by accident.
+//  - Only this run sets testbridge.port, which is the bridge's on switch. Without it the mod loads
+//    and does nothing.
+
+String testBridgeVersion = test_bridge_version
+String testBridgeCoordinate = "dev.testbridge:testbridge:${testBridgeVersion}"
+// The bridge is published with `./gradlew install` (publishToMavenLocal) in the bridge project.
+// Not named mavenLocal: that would shadow Gradle's own mavenLocal() repository method.
+String mavenLocalPath = new File(System.getProperty('user.home'), '.m2/repository').absolutePath
+String bridgePort = providers.gradleProperty('bridgePort').getOrElse('9876')
+// An optional shared secret. Worth setting on a machine other people can reach.
+String bridgeToken = providers.gradleProperty('bridgeToken').getOrElse('')
+
+repositories {
+    mavenLocal {
+        // Narrow on purpose: mavenLocal is a developer's scratch repository, and letting it answer
+        // for every dependency makes builds depend on whatever happens to be installed.
+        content { includeGroup 'dev.testbridge' }
+    }
+}
+
+dependencies {
+    compileOnly testBridgeCoordinate
+}
+
+File bridgeRunDirectory = file('run/bridge')
+
+neoForge.runs.create('clientBridge') {
+    client()
+    programArguments.addAll('--username', 'Player1')
+}
+
+neoForge.runs.named('clientBridge') { run ->
+    // Its own game directory, so a driven run cannot disturb the world and options a developer
+    // keeps in the normal client's run folder.
+    run.gameDirectory = bridgeRunDirectory
+    run.programArguments.addAll('--width', '1280', '--height', '800')
+    run.programArguments.addAll('--fml.mavenRoots', mavenLocalPath, '--fml.mods', testBridgeCoordinate)
+    run.systemProperty 'testbridge.port', bridgePort
+    if (!bridgeToken.isEmpty())
+        run.systemProperty 'testbridge.token', bridgeToken
+}
