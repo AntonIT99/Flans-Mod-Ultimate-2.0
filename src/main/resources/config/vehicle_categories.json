@@ -1939,12 +1939,11 @@
             "ArmorBowMm": 0,
             "ArmorSternMm": 0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1940-08",
+            "RetirementDate": "1945-05"
         },
-        "items": [
-            "ships_plane_prinzeugen_1a",
-            "prinz"
-        ]
+        "items": ["prinz"]
     },
 
     "Admiral Kuznetsov (1991)": {
@@ -7784,10 +7783,10 @@
     "Delfino (original electric configuration)": {
         "properties": {
             "IssueDate": "~1895",
-            "RealDisplacementT": 98,
-            "RealEnginePowerPS": 65.2,
+            "RealDisplacementT": 97,
+            "RealEnginePowerPS": 65,
             "DriveType": "MARINE",
-            "RealDraftM": 2.35,
+            "RealDraftM": 2.56,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorBeltMm": "0",
@@ -7795,7 +7794,10 @@
             "ArmorBowMm": "0",
             "ArmorSternMm": "0",
             "ArmorSuperstructureMm": "0",
-            "ArmorConningTowerMm": "0"
+            "ArmorConningTowerMm": "0",
+            "RealMaxSpeedKn": 6,
+            "RealMaxReverseSpeedKn": 2.4,
+            "RetirementDate": "1918-09"
         },
         "items": [
             "delfino"
@@ -12902,11 +12904,7 @@
             "TurretArmorRearMm": 203,
             "TurretArmorTopMm": 83
         },
-        "items": [
-            "ironallah",
-            "ironduke",
-            "tnsreshadiye"
-        ]
+        "items": ["ironallah", "tnsreshadiye"]
     },
 
     "HMS Flirt (Palmer 30-knot destroyer)": {
@@ -12952,6 +12950,38 @@
         },
         "items": [
             "tapaow4_goliath"
+        ]
+    },
+
+    "HMS Iron Duke (1912)": {
+        "properties": {
+            "IssueDate": "1914-03",
+            "RetirementDate": "1931",
+            "RealEnginePowerHp": 29000,
+            "DriveType": "MARINE",
+            "RealMaxSpeedKn": 21.25,
+            "RealMaxReverseSpeedKn": 8.5,
+            "RealDraftM": 9.98,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "RealDisplacementLongTons": 29560,
+            "ArmorBeltMm": "305",
+            "ArmorDeckMm": 64,
+            "ArmorCitadelMm": "254",
+            "ArmorBulkheadMm": "38",
+            "ArmorConningTowerMm": "279",
+            "ArmorBowMm": 0,
+            "ArmorSternMm": 0,
+            "RealTurnRateDegPerSec": 1.02,
+            "ArmorMachineryMm": 305,
+            "ArmorSuperstructureMm": 0,
+            "TurretArmorFrontMm": 279,
+            "TurretArmorSideMm": 203,
+            "TurretArmorRearMm": 203,
+            "TurretArmorTopMm": 83
+        },
+        "items": [
+            "ironduke"
         ]
     },
 
@@ -27782,16 +27812,6 @@
         ]
     },
 
-    "Prinz Eugen heavy cruiser Service Period": {
-        "properties": {
-            "IssueDate": "1940-08",
-            "RetirementDate": "1945-05"
-        },
-        "items": [
-            "ships_plane_prinzeugen_1a",
-            "prinz"
-        ]
-    },
 
     "Project 61 Kashin (1962)": {
         "properties": {
