@@ -1973,7 +1973,9 @@
             "RealClimbRateMs": 8.5,
             "RealTurnRateDegPerSec": 0,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "IssueDate": "1964",
+            "RetirementDate": "~1982"
         },
         "items": [
             "tf51usvietnam_uh-1f",
@@ -1983,20 +1985,10 @@
         ]
     },
 
-    "Bell UH-1F Service Period": {
-        "properties": {
-            "IssueDate": "1964",
-            "RetirementDate": "~1982"
-        },
-        "items": [
-            "tf51usvietnam_uh-1f",
-            "uh-1f"
-        ]
-    },
 
     "Bell UH-1H Iroquois": {
         "properties": {
-            "IssueDate": "~1967",
+            "IssueDate": "1967",
             "RetirementDate": "~2009",
             "RealMassKg": 4100,
             "RealEnginePowerHp": 1100,
@@ -2009,21 +2001,7 @@
         },
         "items": [
             "uh-1h",
-            "uh-1"
-        ]
-    },
-
-    "Bell UH-1H Iroquois (Argentina)": {
-        "properties": {
-            "IssueDate": "1970",
-            "RealMassKg": 4100,
-            "RealEnginePowerHp": 1100,
-            "RealMaxSpeedKmh": 204,
-            "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 8.1,
-            "RealRotorDiameterM": 14.63
-        },
-        "items": [
+            "uh-1",
             "uh-1h_argentina"
         ]
     },
@@ -3457,28 +3435,21 @@
     "Caproni Campini N.1": {
         "properties": {
             "RealTurnRateDegPerSec": 16.73,
-            "RealMassKg": 4195,
+            "RealMassKg": 4000,
             "RealEngineThrustKn": 6.9,
             "RealMaxSpeedKmh": 375,
             "RealWingSpanM": 15.85,
             "RealWingAreaM2": 36,
-            "RealClimbRateMs": 4,
+            "RealClimbRateMs": 1.9,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1940-08"
         },
         "items": [
             "caproni"
         ]
     },
 
-    "Caproni Campini N.2 Service Period": {
-        "properties": {
-            "IssueDate": "~1940"
-        },
-        "items": [
-            "caproni"
-        ]
-    },
 
     "Cessna A-37B Dragonfly": {
         "properties": {
@@ -4416,35 +4387,21 @@
 
     "Dassault-Breguet Super Etendard": {
         "properties": {
-            "IssueDate": "1978",
-            "RealMassKg": 12000,
+            "IssueDate": "1978-09",
+            "RealMassKg": 9450,
             "RealEngineThrustKn": 49.0,
-            "RealMaxSpeedKmh": 1205,
+            "RealMaxSpeedKmh": 1180,
             "RealTurnRateDegPerSec": 27.62,
-            "RealClimbRateMs": 100,
+            "RealClimbRateMs": 80.6,
             "RealWingSpanM": 9.6,
             "RealWingAreaM2": 28.4
         },
         "items": [
-            "super_etendard"
-        ]
-    },
-
-    "Dassault-Breguet Super Etendard (Comando de Aviacion Naval Argentina)": {
-        "properties": {
-            "IssueDate": "1981",
-            "RealMassKg": 12000,
-            "RealEngineThrustKn": 49.0,
-            "RealMaxSpeedKmh": 1205,
-            "RealTurnRateDegPerSec": 27.62,
-            "RealClimbRateMs": 100.0,
-            "RealWingSpanM": 9.6,
-            "RealWingAreaM2": 28.4
-        },
-        "items": [
+            "super_etendard",
             "super_etendard_argentina"
         ]
     },
+
 
     "Dassault/Dornier Alpha Jet A (Luftwaffe close-support version)": {
         "properties": {
@@ -4708,7 +4665,9 @@
             "RealWingAreaM2": 37.19,
             "RealClimbRateMs": 14.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1953-10",
+            "RetirementDate": "1972-11"
         },
         "items": [
             "skyraider",
@@ -4718,17 +4677,6 @@
         ]
     },
 
-    "Douglas A-1H Skyraider Service Period": {
-        "properties": {
-            "IssueDate": "~1954",
-            "RetirementDate": "1972-11"
-        },
-        "items": [
-            "a-1h",
-            "tapmk5_a-1h",
-            "tf51usvietnam_a-1h"
-        ]
-    },
 
     "Douglas A-1J Skyraider (H flight-profile surrogate)": {
         "properties": {
@@ -6442,7 +6390,7 @@
 
     "Grumman F6F-3 Hellcat": {
         "properties": {
-            "IssueDate": "~1943",
+            "IssueDate": "1943-01",
             "RealMassKg": 5704,
             "RealEnginePowerHp": 2250,
             "RealDryPowerHp": 2000,
@@ -6453,22 +6401,15 @@
             "RealWingSpanM": 13.06,
             "RealWingAreaM2": 31.07,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "hellokitty"
-        ]
-    },
-
-    "Grumman F6F-3 Hellcat Service Period": {
-        "properties": {
-            "IssueDate": "1943-02",
+            "ReadWeaponsFromGunTypes": "true",
             "RetirementDate": "~1945"
         },
         "items": [
+            "hellokitty",
             "f6f3"
         ]
     },
+
 
     "Grumman F6F-5 Hellcat": {
         "properties": {
@@ -7136,17 +7077,19 @@
     "Hawker Hurricane Mk IIC": {
         "properties": {
             "RealTurnRateDegPerSec": 21.75,
-            "RealMassKg": 3479,
-            "RealEnginePowerHp": 1460,
-            "RealDryPowerHp": 1185,
+            "RealMassKg": 3422,
+            "RealEnginePowerHp": 1480,
+            "RealDryPowerHp": 1260,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 1.3,
             "RealMaxSpeedKmh": 547,
             "RealWingSpanM": 12.192,
             "RealWingAreaM2": 23.92,
-            "RealClimbRateMs": 14.1,
+            "RealClimbRateMs": 11.2,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1941-04",
+            "RetirementDate": "~1945"
         },
         "items": [
             "hurricanequad20",
@@ -7154,15 +7097,6 @@
         ]
     },
 
-    "Hawker Hurricane Mk IIC Service Period": {
-        "properties": {
-            "IssueDate": "1941-04",
-            "RetirementDate": "~1945"
-        },
-        "items": [
-            "hurricanequad20"
-        ]
-    },
 
     "Hawker Hurricane Mk IID Service Period": {
         "properties": {
@@ -7648,11 +7582,12 @@
             "RealTurnRateDegPerSec": 33.03,
             "RealMassKg": 1200,
             "RealEnginePowerHp": 420,
-            "RealMaxSpeedKmh": 282,
+            "RealMaxSpeedKmh": 251,
             "RealRotorDiameterM": 8.03,
-            "RealClimbRateMs": 10,
+            "RealClimbRateMs": 9,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "IssueDate": "1988"
         },
         "items": [
             "oh-6a",
@@ -7661,14 +7596,6 @@
         ]
     },
 
-    "Hughes OH-6B Cayuse Service Period": {
-        "properties": {
-            "IssueDate": "~1988"
-        },
-        "items": [
-            "oh-6b"
-        ]
-    },
 
     "IAI Kfir C.7 (pack names no mark)": {
         "properties": {
@@ -7847,30 +7774,23 @@
 
     "Ilyushin Il-2 Shturmovik (single-seat, 1941-42)": {
         "properties": {
-            "IssueDate": "~1941",
-            "RealMassKg": 5360,
-            "RealEnginePowerPS": 1700,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 430,
+            "IssueDate": "1941-06",
+            "RealMassKg": 5336,
+            "RealEnginePowerPS": 1665,
+            "HasAfterBurner": "true",
+            "RealMaxSpeedKmh": 451,
             "RealTurnRateDegPerSec": 18.16,
-            "RealClimbRateMs": 6.6,
+            "RealClimbRateMs": 7.86,
             "RealWingSpanM": 14.6,
             "RealWingAreaM2": 38.5,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "il-2"
+            "shortname": "il-2",
+            "RetirementDate": "~1943",
+            "RealDryPowerPS": 1500
         },
         "items": [
-            "il-2"
-        ]
-    },
-
-    "Ilyushin Il-2 Single-Seat Service Period": {
-        "properties": {
-            "IssueDate": "1941-06",
-            "RetirementDate": "~1943"
-        },
-        "items": [
+            "il-2",
             "ww2_plane_il2_1a",
             "ww2_plane_il2_1b",
             "ww2_plane_il2_1c",
@@ -7879,6 +7799,7 @@
             "ww2_plane_il2_3c"
         ]
     },
+
 
     "Ilyushin Il-2-37 Service Period": {
         "properties": {
@@ -8135,29 +8056,21 @@
             "IssueDate": "1942",
             "RetirementDate": "1945-05",
             "RealTurnRateDegPerSec": 19.21,
-            "RealMassKg": 6600,
-            "RealEnginePowerPS": 1400,
+            "RealMassKg": 5800,
+            "RealEnginePowerPS": 1420,
             "RealMaxSpeedKmh": 410,
             "RealWingSpanM": 13.805,
             "RealWingAreaM2": 31.9,
-            "RealClimbRateMs": 8.6,
+            "RealClimbRateMs": 4.2,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "divebomber_ju87d-3"
-        ]
-    },
-
-    "Junkers Ju 87 D-3 Service Period": {
-        "properties": {
-            "IssueDate": "~1942",
-            "RetirementDate": "~1945"
-        },
-        "items": [
+            "divebomber_ju87d-3",
             "44_ju87d3"
         ]
     },
+
 
     "Junkers Ju 87 G Service Period": {
         "properties": {
@@ -9054,14 +8967,14 @@
 
     "Lockheed C-130H Hercules": {
         "properties": {
-            "IssueDate": "1974-06",
+            "IssueDate": "1965-04",
             "RealTurnRateDegPerSec": 6.56,
-            "RealMassKg": 70307,
+            "RealMassKg": 54431,
             "RealEnginePowerHp": 18360,
-            "RealMaxSpeedKmh": 592,
+            "RealMaxSpeedKmh": 589,
             "RealWingSpanM": 40.411,
             "RealWingAreaM2": 162.12,
-            "RealClimbRateMs": 9.3,
+            "RealClimbRateMs": 7.42,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -9071,25 +8984,11 @@
             "c130hairforce",
             "c130hnavy",
             "taphip_c130hnavy",
-            "tapmk5_c130hairforce"
-        ]
-    },
-
-    "Lockheed C-130H Hercules (Fuerza Aerea Argentina)": {
-        "properties": {
-            "IssueDate": "1975",
-            "RealMassKg": 70307,
-            "RealEnginePowerHp": 18360,
-            "RealMaxSpeedKmh": 593,
-            "RealTurnRateDegPerSec": 6.56,
-            "RealClimbRateMs": 9.3,
-            "RealWingSpanM": 40.41,
-            "RealWingAreaM2": 162.1
-        },
-        "items": [
+            "tapmk5_c130hairforce",
             "c-130h_argentina"
         ]
     },
+
 
     "Lockheed F-94C Starfire": {
         "properties": {
@@ -10308,7 +10207,7 @@
 
     "McDonnell Douglas F-15 S/MTD (NF-15B 71-0290)": {
         "properties": {
-            "IssueDate": "~1988",
+            "IssueDate": "1988-09",
             "RealMassKg": 21319,
             "RealEngineThrustKn": 209.07,
             "RealDryThrustKn": 129.8,
@@ -10327,18 +10226,11 @@
             "f15smtd_isaf",
             "f15smtd_osean",
             "f15smtd_razgriz",
-            "f15smtd_sorcerer"
-        ]
-    },
-
-    "McDonnell Douglas F-15 STOL/MTD Service Period": {
-        "properties": {
-            "IssueDate": "~1989"
-        },
-        "items": [
+            "f15smtd_sorcerer",
             "f-15mtd"
         ]
     },
+
 
     "McDonnell Douglas F-15C Baz": {
         "properties": {
@@ -10817,7 +10709,9 @@
             "RealWingAreaM2": 16.05,
             "RealClimbRateMs": 14.1,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1943",
+            "RetirementDate": "1945-05"
         },
         "items": [
             "bf109g6",
@@ -10827,15 +10721,6 @@
         ]
     },
 
-    "Messerschmitt Bf 109 G-6 Service Period": {
-        "properties": {
-            "IssueDate": "1943",
-            "RetirementDate": "1945"
-        },
-        "items": [
-            "bf109g6"
-        ]
-    },
 
     "Messerschmitt Bf 109 G-10": {
         "properties": {
@@ -10882,23 +10767,16 @@
             "RealWingAreaM2": 17.5,
             "RealClimbRateMs": 17,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "karlslandbf109"
-        ]
-    },
-
-    "Messerschmitt Bf 109 T Series Service Period": {
-        "properties": {
+            "ReadWeaponsFromGunTypes": "true",
             "IssueDate": "1941",
             "RetirementDate": "~1944"
         },
         "items": [
-            "bf109t",
-            "karlslandbf109"
+            "karlslandbf109",
+            "bf109t"
         ]
     },
+
 
     "Messerschmitt Bf 109 T-1": {
         "properties": {
@@ -11050,7 +10928,8 @@
             "RealRotorDiameterM": 8.33,
             "RealClimbRateMs": 8.4,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "~1981"
         },
         "items": [
             "littlebird",
@@ -11061,14 +10940,6 @@
         ]
     },
 
-    "MH-6 Little Bird Service Period": {
-        "properties": {
-            "IssueDate": "~1981"
-        },
-        "items": [
-            "littlebird"
-        ]
-    },
 
     "MH-6E Little Bird Service Period": {
         "properties": {
@@ -13073,7 +12944,8 @@
             "RealWingAreaM2": 57.41,
             "RealClimbRateMs": 5.4,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "IssueDate": "1944"
         },
         "items": [
             "b25j",
@@ -13081,14 +12953,6 @@
         ]
     },
 
-    "North American B-25J Mitchell Service Period": {
-        "properties": {
-            "IssueDate": "~1944"
-        },
-        "items": [
-            "b25j"
-        ]
-    },
 
     "North American B-45A Tornado": {
         "properties": {
@@ -13457,17 +13321,19 @@
     "North American P-51D Mustang": {
         "properties": {
             "RealTurnRateDegPerSec": 23.51,
-            "RealMassKg": 4175,
+            "RealMassKg": 4427,
             "RealEnginePowerHp": 1720,
             "RealDryPowerHp": 1490,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 1.3,
-            "RealMaxSpeedKmh": "703",
+            "RealMaxSpeedKmh": 711.33,
             "RealWingSpanM": "11.28",
             "RealWingAreaM2": "21.83",
             "RealClimbRateMs": 16.3,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "IssueDate": "1944",
+            "RetirementDate": "1957"
         },
         "items": [
             "legacymustang",
@@ -13482,37 +13348,13 @@
             "taphip_mustang",
             "taphip_ww2_plane_p51_1b",
             "taphoiheroshooter_ww2_plane_p51_1c",
-            "tapmk5_ww2_plane_p51_1c"
+            "tapmk5_ww2_plane_p51_1c",
+            "p-51d_china",
+            "j_26"
         ]
     },
 
-    "North American P-51D Mustang (Chinese Nationalist service)": {
-        "properties": {
-            "IssueDate": "1944",
-            "RealMassKg": 4175,
-            "RealEnginePowerHp": 1720,
-            "RealMaxSpeedKmh": 703,
-            "RealTurnRateDegPerSec": 23.52,
-            "RealClimbRateMs": 16.3,
-            "RealWingSpanM": 11.28,
-            "RealWingAreaM2": 21.83
-        },
-        "items": [
-            "p-51d_china"
-        ]
-    },
 
-    "North American P-51D Mustang Service Period": {
-        "properties": {
-            "IssueDate": "1944",
-            "RetirementDate": "1957"
-        },
-        "items": [
-            "liberionp51d",
-            "44_p51dmustang",
-            "f-51d"
-        ]
-    },
 
     "North American P-51H Mustang": {
         "properties": {
@@ -14362,33 +14204,17 @@
             "RealClimbRateMs": 42,
             "RealTurnRateDegPerSec": 25.88,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "HasAfterBurner": "false"
         },
         "items": [
             "f-84f",
             "tf51usafcoldwar_f-84f",
-            "tf51usafcoldwarclassic_f-84f"
-        ]
-    },
-
-    "Republic F-84F Thunderstreak (Luftwaffe)": {
-        "properties": {
-            "IssueDate": "~1956",
-            "RealMassKg": 12701,
-            "RealEngineThrustKn": 32.12,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 1119,
-            "RealTurnRateDegPerSec": 25.88,
-            "RealClimbRateMs": 42,
-            "RealWingSpanM": 10.25,
-            "RealWingAreaM2": 30,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "tf51usafcoldwarclassic_f-84f",
             "f-84f_germany"
         ]
     },
+
 
     "Republic F-84G Thunderjet": {
         "properties": {
@@ -14500,52 +14326,28 @@
     "Republic P-47D Thunderbolt": {
         "properties": {
             "RealTurnRateDegPerSec": 21.35,
-            "RealMassKg": 7938,
-            "RealEnginePowerHp": 2430,
-            "RealMaxSpeedKmh": 697,
+            "RealMassKg": 6003,
+            "RealEnginePowerHp": 2335,
+            "RealMaxSpeedKmh": 700.06,
             "RealWingSpanM": "12.42",
             "RealWingAreaM2": "27.87",
-            "RealClimbRateMs": 7.3,
+            "RealClimbRateMs": 14.27,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "IssueDate": "1943",
+            "HasAfterBurner": "true",
+            "AfterBurnName": "Water Injection",
+            "RetirementDate": "~1953"
         },
         "items": [
             "p47silver",
             "44_p47d",
             "p47b",
-            "cloneguy_p47silver"
-        ]
-    },
-
-    "Republic P-47D Thunderbolt (Snafu livery)": {
-        "properties": {
-            "IssueDate": "~1943",
-            "RealMassKg": 6003,
-            "RealEnginePowerHp": 2335,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Water Injection",
-            "RealMaxSpeedKmh": 700.06,
-            "RealTurnRateDegPerSec": 21.38,
-            "RealClimbRateMs": 14.58,
-            "RealWingSpanM": 12.403,
-            "RealWingAreaM2": 27.87,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "cloneguy_p47silver",
             "p47snafu"
         ]
     },
 
-    "Republic P-47D Thunderbolt Service Period": {
-        "properties": {
-            "IssueDate": "1943",
-            "RetirementDate": "~1953"
-        },
-        "items": [
-            "44_p47d"
-        ]
-    },
 
 
     "Republic XF-103 Thunder Warrior": {
@@ -14714,21 +14516,6 @@
         ]
     },
 
-    "Saab J 26 Mustang (North American P-51D in Swedish service)": {
-        "properties": {
-            "IssueDate": "1945",
-            "RealMassKg": 4173,
-            "RealEnginePowerHp": 1490,
-            "RealMaxSpeedKmh": 708,
-            "RealTurnRateDegPerSec": 23.51,
-            "RealClimbRateMs": 16.3,
-            "RealWingSpanM": 11.28,
-            "RealWingAreaM2": 21.8
-        },
-        "items": [
-            "j_26"
-        ]
-    },
 
     "Saab J 29A Tunnan": {
         "properties": {
@@ -17139,59 +16926,32 @@
         "properties": {
             "RealTurnRateDegPerSec": 18.81,
             "RealMassKg": 26700,
-            "RealEngineThrustKn": 353,
-            "RealDryThrustKn": 216,
+            "RealEngineThrustKn": 284.4,
+            "RealDryThrustKn": 176.6,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 3.7,
             "RealMaxSpeedKmh": 2135,
             "RealWingSpanM": 14.1,
             "RealWingAreaM2": 78.8,
-            "RealClimbRateMs": 330,
+            "RealClimbRateMs": 180,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "IssueDate": "2020",
+            "AfterBurnName": "Afterburner",
+            "shortname": "su-57"
         },
         "items": [
             "sugoisu57m",
             "putin",
             "gfs_su57",
-            "tapmk5_putin"
-        ]
-    },
-
-    "Sukhoi Su-57 Felon": {
-        "properties": {
-            "IssueDate": "~2020",
-            "RealMassKg": 26700,
-            "RealEngineThrustKn": 284.4,
-            "RealDryThrustKn": 176.6,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2135,
-            "RealTurnRateDegPerSec": 18.81,
-            "RealClimbRateMs": 306.0,
-            "RealWingSpanM": 14.1,
-            "RealWingAreaM2": 78.8,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-57"
-        },
-        "items": [
+            "tapmk5_putin",
             "su-57"
         ]
     },
 
-    "Sukhoi Su-57 Service Period": {
-        "properties": {
-            "IssueDate": "~2020"
-        },
-        "items": [
-            "putin",
-            "gfs_su57",
-            "tapmk5_putin"
-        ]
-    },
+
 
     "Sukhoi T-4 Sotka (aircraft 101)": {
         "properties": {
