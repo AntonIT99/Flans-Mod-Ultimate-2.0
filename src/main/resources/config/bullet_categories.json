@@ -1490,7 +1490,8 @@
             "minigunpapammo",
             "lmgammo",
             "r700papammo",
-            "r57ammo"
+            "r57ammo",
+            "halo_dmrammo"
         ]
     },
 
@@ -17164,7 +17165,8 @@
             "AddToAmmoGroup": "English Electric Lightning Firestreak"
         },
         "items": [
-            "firestreak"
+            "firestreak",
+            "tapmk5_firestreak"
         ]
     },
 

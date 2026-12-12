@@ -8305,7 +8305,8 @@
         },
         "items": [
             "ak101",
-            "efchlegacy_ak101"
+            "efchlegacy_ak101",
+            "minez_ak101"
         ]
     },
 
@@ -8319,7 +8320,8 @@
         "items": [
             "ak102",
             "efchlegacy_ak102",
-            "lw_gun_ak102"
+            "lw_gun_ak102",
+            "minez_ak102"
         ]
     },
 
@@ -8370,7 +8372,8 @@
         "items": [
             "ak104",
             "efchlegacy_ak104",
-            "lw_gun_ak104"
+            "lw_gun_ak104",
+            "minez_ak104"
         ]
     },
 
@@ -8401,7 +8404,8 @@
         },
         "items": [
             "ak107",
-            "efchlegacy_ak107"
+            "efchlegacy_ak107",
+            "minez_ak107"
         ]
     },
 
@@ -8862,7 +8866,8 @@
             "Dispersion": 0.11
         },
         "items": [
-            "ar57"
+            "ar57",
+            "minez_ar57"
         ]
     },
 
@@ -11837,6 +11842,7 @@
             "Dispersion": 0.03
         },
         "items": [
+            "minez_mk47",
             "mk47"
         ]
     },
@@ -19458,6 +19464,7 @@
             "IssueDate": "1995-08"
         },
         "items": [
+            "minez_svds",
             "svds"
         ]
     },
@@ -19977,6 +19984,7 @@
             "Dispersion": 0.0573
         },
         "items": [
+            "minez_vsk94",
             "vsk",
             "vsk94"
         ]
@@ -24809,8 +24817,10 @@
             "Dispersion": 0.12
         },
         "items": [
+            "minez_mk18",
             "mk18",
-            "mk18blk"
+            "mk18blk",
+            "ransya_mk18"
         ]
     },
 
@@ -25120,6 +25130,7 @@
             "IssueDate": "~2014"
         },
         "items": [
+            "minez_vpo136",
             "vpo136"
         ]
     },
@@ -27367,6 +27378,7 @@
             "Dispersion": 0.0167
         },
         "items": [
+            "ctm_pgmiictm",
             "pgmiictm"
         ]
     },
@@ -29234,6 +29246,7 @@
             "Dispersion": 0.0167
         },
         "items": [
+            "minez_rsass",
             "rsass"
         ]
     },
@@ -30239,6 +30252,7 @@
         },
         "items": [
             "lw_gun_saiga9",
+            "minez_saiga9",
             "saiga9"
         ]
     },
@@ -33165,6 +33179,7 @@
         },
         "items": [
             "lw_gun_ots_03_svu",
+            "minez_svu",
             "ransya_svu",
             "svu"
         ]
