@@ -301,6 +301,8 @@
             "PenetrationAt100m": 6
         },
         "items": [
+            "arammoaptracer",
+            "arammoaptracergreen",
             "lw_ammo_30rndstanagapit"
         ]
     },
@@ -406,6 +408,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "arammoap",
             "lw_ammo_30rndstanagap",
             "mpackstanagap"
         ]
@@ -625,6 +628,7 @@
             "10x5728",
             "50x5728",
             "5_7x28ammo",
+            "5_7x28bbammo",
             "ar57ammo",
             "mgc.fivesevenammo",
             "mpack57x28",
@@ -993,6 +997,32 @@
         },
         "items": [
             "m134sheammo"
+        ]
+    },
+
+    "7.62x54mmR 7N14 SNB Sniper": {
+        "properties": {
+            "Mass": 9.8,
+            "PenetrationAt100m": 7,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "IssueDate": "~2002"
+        },
+        "items": [
+            "7_62x54rammo"
+        ]
+    },
+
+    "7.62x54mmR Full-Power Rifle AP (Generic)": {
+        "properties": {
+            "Mass": 9.75,
+            "PenetrationAt100m": 8,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "IssueDate": "~2002"
+        },
+        "items": [
+            "7_62x54bbammo"
         ]
     },
 
@@ -7435,7 +7465,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "44_75apshell"
+            "44_75apshell",
+            "75shellt_"
         ]
     },
 
@@ -8575,7 +8606,8 @@
         },
         "items": [
             "ww2_shell_ussr85mmap",
-            "russian85apshell"
+            "russian85apshell",
+            "85shell"
         ]
     },
 
@@ -8622,7 +8654,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "44_85apshell"
+            "44_85apshell",
+            "85shellt_"
         ]
     },
 
