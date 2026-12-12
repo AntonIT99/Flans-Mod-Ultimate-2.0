@@ -583,7 +583,10 @@
             "ia2ammog",
             "mdrammo",
             "mgxammo",
-            "x16ammo"
+            "x16ammo",
+            "l86papammo",
+            "m16a4papammo",
+            "m249papammo"
         ]
     },
 
@@ -652,6 +655,19 @@
             "qbuammo",
             "qjyammo",
             "worldwar3_qbuammo"
+        ]
+    },
+
+    "5.56x45mm Pack-a-Punch Intermediate Rifle Ball (Fictional)": {
+        "properties": {
+            "Mass": 4,
+            "PenetrationAt100m": 4.5,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "fnscarpapammo",
+            "g36papammo"
         ]
     },
 
@@ -951,6 +967,18 @@
         ]
     },
 
+    "7.62x51mm Beard of Zeus Ball (Fictional)": {
+        "properties": {
+            "Mass": 9.5,
+            "PenetrationAt100m": 6,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "g3papammo"
+        ]
+    },
+
     "7.62x51mm Duplex Splitter Round (Fictional)": {
         "properties": {
             "Mass": 5.44,
@@ -965,6 +993,18 @@
     },
 
 
+
+    "7.62x54mmR 115 Dragonslayer Ball (Fictional)": {
+        "properties": {
+            "Mass": 9.6,
+            "PenetrationAt100m": 5.7,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dragunovpapammo"
+        ]
+    },
 
     "7x57mm Mauser": {
         "properties": {
@@ -1362,7 +1402,10 @@
             "dwsf94ammo",
             "mpp.cslr4ammo",
             "r218ammo",
-            "worldwar3_r700ammo"
+            "worldwar3_r700ammo",
+            "m14papammo",
+            "l96papammo",
+            "m21papammo"
         ]
     },
 
@@ -2205,6 +2248,17 @@
         },
         "items": [
             "bm38ammo"
+        ]
+    },
+
+    "9x19mm Neutralizer Ball (Fictional)": {
+        "properties": {
+            "Mass": 8,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "glockpapammo"
         ]
     },
 
@@ -3794,7 +3848,9 @@
             "mpp.six12ammo",
             "mpackspas15ammo",
             "mpp.spas15ammo",
-            "s12kammo"
+            "s12kammo",
+            "m1014papammo",
+            "m1887papammo"
         ]
     },
 
@@ -6046,6 +6102,7 @@
             "ExplosiveMassTNTg": 43
         },
         "items": [
+            "m203g",
             "mpack40mm"
         ]
     },
@@ -16778,6 +16835,7 @@
             "FallSpeed": 0
         },
         "items": [
+            "m1911papammo",
             "nscdpammo",
             "srpammo",
             "ugfpammo"

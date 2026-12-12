@@ -6035,6 +6035,18 @@
         ]
     },
 
+    "115 Dragonslayer (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 830,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.0458
+        },
+        "items": [
+            "dragunovpap"
+        ]
+    },
+
     "120mm Naval Gun (Generic)": {
         "properties": {
             "Recoil": 0.7,
@@ -7812,6 +7824,18 @@
         ]
     },
 
+    "Agarthan Reaper (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 890,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "fnscarpap"
+        ]
+    },
+
     "AGM Predator Automatic Shotgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 404,
@@ -7939,6 +7963,18 @@
         },
         "items": [
             "ak1265"
+        ]
+    },
+
+    "AK-15 (5.45x39mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "ak15"
         ]
     },
 
@@ -8332,6 +8368,17 @@
         ]
     },
 
+    "AKMB (7.62x39mm, PBS-1 configuration)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.086
+        },
+        "items": [
+            "akmb"
+        ]
+    },
+
     "AKS-74U": {
         "properties": {
             "IssueDate": "1979",
@@ -8405,6 +8452,30 @@
         },
         "items": [
             "cow_ak74u"
+        ]
+    },
+
+    "AKS-74UB (5.45x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 735,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "aks74ub"
+        ]
+    },
+
+    "AKU-12 (5.45x39mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "aku12"
         ]
     },
 
@@ -9160,6 +9231,17 @@
         ]
     },
 
+    "Baikal MP-153 (12 gauge)": {
+        "properties": {
+            "RoundsPerMin": 150,
+            "ReloadTime": 100,
+            "Dispersion": 2
+        },
+        "items": [
+            "mp153"
+        ]
+    },
+
     "Bamboo Throwing Spear (Generic)": {
         "properties": {
             "IssueDate": "10CBC",
@@ -9542,6 +9624,18 @@
         },
         "items": [
             "sr_dbattledome"
+        ]
+    },
+
+    "Beard of Zeus (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "g3pap"
         ]
     },
 
@@ -10079,6 +10173,18 @@
         "items": [
             "towhumv",
             "gfs_towmounted"
+        ]
+    },
+
+    "Big Brother M21 Marksman Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.0291
+        },
+        "items": [
+            "m21pap"
         ]
     },
 
@@ -10695,6 +10801,18 @@
         ]
     },
 
+    "Bulldog-6 M203 Grenade Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 100,
+            "ReloadTime": 130,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "rg6m203"
+        ]
+    },
+
     "Bushmaster ACR (6.5mm Grendel, 419 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 769,
@@ -11021,6 +11139,18 @@
         "items": [
             "mpack.draco",
             "mpp.ak3draco"
+        ]
+    },
+
+    "Chain SAW M249 Light Machine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "RoundsPerMin": 600,
+            "ReloadTime": 75,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "m249pap"
         ]
     },
 
@@ -12781,6 +12911,18 @@
         ]
     },
 
+    "Doc's Holiday Model 1887 Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 80,
+            "ReloadTime": 64,
+            "Dispersion": 2
+        },
+        "items": [
+            "m1887pap"
+        ]
+    },
+
     "Double-Barrelled Shotgun": {
         "properties": {
             "Recoil": 6.3,
@@ -12976,6 +13118,17 @@
         ]
     },
 
+    "DS Arms SA58 Carbine": {
+        "properties": {
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "sa58car"
+        ]
+    },
+
     "DS Arms SA58 OSW (7.62x51mm, 12-inch barrel)": {
         "properties": {
             "MuzzleVelocity": 785,
@@ -12986,7 +13139,8 @@
         },
         "items": [
             "mpack.sa58osw",
-            "mpp.sa58osw"
+            "mpp.sa58osw",
+            "sa58"
         ]
     },
 
@@ -13220,6 +13374,18 @@
         },
         "items": [
             "elgin"
+        ]
+    },
+
+    "Eliminator L96 Precision Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 67,
+            "ReloadTime": 60,
+            "Dispersion": 0.0125
+        },
+        "items": [
+            "l96pap"
         ]
     },
 
@@ -14559,7 +14725,8 @@
         },
         "items": [
             "mpack.mk20",
-            "mpp.scarhaa.mk20"
+            "mpp.scarhaa.mk20",
+            "scar20"
         ]
     },
 
@@ -14729,7 +14896,9 @@
         },
         "items": [
             "mpack.scarhcqc",
-            "mpp.scarhcqc"
+            "mpp.scarhcqc",
+            "scarhcqc",
+            "scarhcqcblk"
         ]
     },
 
@@ -14749,6 +14918,19 @@
             "scarlblk",
             "scarlmdwp",
             "worldwar3_scar"
+        ]
+    },
+
+    "FN SCAR-L CQC / Mk 16 Mod 0 (5.56x45mm, 10-inch barrel)": {
+        "properties": {
+            "RoundsPerMin": 625,
+            "ReloadTime": 60,
+            "Dispersion": 0.11,
+            "IssueDate": "~2009"
+        },
+        "items": [
+            "scarlcqc",
+            "scarlcqcblk"
         ]
     },
 
@@ -15397,6 +15579,18 @@
         },
         "items": [
             "gau19"
+        ]
+    },
+
+    "German Machine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "g36pap"
         ]
     },
 
@@ -18479,6 +18673,19 @@
         ]
     },
 
+    "Izhmash Dragunov SVDS (7.62x54mmR, 565 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 810,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.046,
+            "IssueDate": "1995-08"
+        },
+        "items": [
+            "svds"
+        ]
+    },
+
     "Javelin (Generic)": {
         "properties": {
             "Recoil": 0,
@@ -18607,6 +18814,29 @@
         },
         "items": [
             "ppk20"
+        ]
+    },
+
+    "Kalashnikov Saiga-MK (5.45x39mm)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "saigamk"
+        ]
+    },
+
+    "Kalashnikov SR1 (.223 Remington, 415 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.09,
+            "IssueDate": "2018-05"
+        },
+        "items": [
+            "sr1"
         ]
     },
 
@@ -19723,6 +19953,18 @@
         },
         "items": [
             "wh40k_mg_lascannon_2a"
+        ]
+    },
+
+    "Laser Colt Automatic Energy Pistol (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 300,
+            "ReloadTime": 20,
+            "Dispersion": 0.35,
+            "Damage": 1
+        },
+        "items": [
+            "m1911pap"
         ]
     },
 
@@ -21967,6 +22209,7 @@
             "pistolem",
             "pm",
             "pmk",
+            "pmm",
             "redemption_makarov",
             "taplan2018_makarov",
             "taplan2018_makarovpim",
@@ -22328,6 +22571,17 @@
         "items": [
             "mas49",
             "tapaow3_mas49"
+        ]
+    },
+
+    "MasterPiece Arms MPA-10SST-X (9x19mm automatic) (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 950,
+            "ReloadTime": 60,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "mpasmg"
         ]
     },
 
@@ -23683,6 +23937,18 @@
         ]
     },
 
+    "Mnesia M14 Battle Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 854,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "m14pap"
+        ]
+    },
+
     "Modded Dusterwing Machine Pistol (Fictional)": {
         "properties": {
             "MuzzleVelocity": 400,
@@ -23735,6 +24001,18 @@
         "items": [
             "sg_vepr12",
             "vepr12"
+        ]
+    },
+
+    "Molot Vepr-KM VPO-136 (7.62x39mm, 415 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 60,
+            "ReloadTime": 60,
+            "Dispersion": 0.08,
+            "IssueDate": "~2014"
+        },
+        "items": [
+            "vpo136"
         ]
     },
 
@@ -24679,6 +24957,18 @@
         ]
     },
 
+    "Neck Breaker M1014 Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 100,
+            "ReloadTime": 64,
+            "Dispersion": 2
+        },
+        "items": [
+            "m1014pap"
+        ]
+    },
+
     "Neopup PAW-20": {
         "properties": {
             "IssueDate": "~1996",
@@ -25197,6 +25487,18 @@
         },
         "items": [
             "dwneurotoxinrifle"
+        ]
+    },
+
+    "Neutralizer (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 1200,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "glockpap"
         ]
     },
 
@@ -26395,6 +26697,7 @@
             "mgc.vityaz",
             "mpack.vityazsn",
             "pp19",
+            "pp1901",
             "pp1901vityaz"
         ]
     },
@@ -26426,6 +26729,18 @@
         "items": [
             "pp90",
             "smg_pp-90"
+        ]
+    },
+
+    "PP-91 Kedr": {
+        "properties": {
+            "RoundsPerMin": 780,
+            "ReloadTime": 60,
+            "Dispersion": 0.21
+        },
+        "items": [
+            "pp91",
+            "pp9130rnd"
         ]
     },
 
@@ -27616,6 +27931,17 @@
         ]
     },
 
+    "Remington R11 RSASS": {
+        "properties": {
+            "RoundsPerMin": 150,
+            "ReloadTime": 60,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "rsass"
+        ]
+    },
+
     "Revolver d'ordonnance Modele 1892": {
         "properties": {
             "IssueDate": "1892",
@@ -28519,7 +28845,8 @@
             "Dispersion": 0.092
         },
         "items": [
-            "lw_gun_saiga9"
+            "lw_gun_saiga9",
+            "saiga9"
         ]
     },
 
@@ -29045,6 +29372,18 @@
         ]
     },
 
+    "Sidewinder L86 Light Support Weapon (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 600,
+            "ReloadTime": 75,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "l86pap"
+        ]
+    },
+
     "SIG M7 (13-Inch Barrel)": {
         "properties": {
             "IssueDate": "2022",
@@ -29398,6 +29737,18 @@
             "tapmk5_sks",
             "tapunified_sks",
             "tapunified_sksbayonet"
+        ]
+    },
+
+    "Skull Crusher M16A4 Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 945,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "m16a4pap"
         ]
     },
 
@@ -30671,6 +31022,30 @@
             "sv98s",
             "tappu42_notsv98",
             "worldwar3_sv98"
+        ]
+    },
+
+    "SVD-12 (7.62x51mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "svd1251"
+        ]
+    },
+
+    "SVD-12 (7.62x54mmR) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 830,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 0.046
+        },
+        "items": [
+            "svd1254"
         ]
     },
 
