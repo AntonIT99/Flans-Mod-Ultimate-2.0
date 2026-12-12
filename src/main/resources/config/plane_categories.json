@@ -1565,12 +1565,12 @@
     "Bell Boeing MV-22B Osprey": {
         "properties": {
             "IssueDate": "2007-06",
-            "RealMassKg": 23859,
+            "RealMassKg": 21319,
             "RealEnginePowerHp": 12300,
-            "RealMaxSpeedKmh": 565,
+            "RealMaxSpeedKmh": 519,
             "RealRotorDiameterM": 11.61,
-            "RealClimbRateMs": 11.8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealClimbRateMs": 16.26,
+            "RealTurnRateDegPerSec": 22.84,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -1580,24 +1580,11 @@
             "mv-22b",
             "mv22",
             "tf51usmcmodernwar_v-22",
-            "v-22"
-        ]
-    },
-
-    "Bell Boeing MV-22B Osprey (Japanese service)": {
-        "properties": {
-            "IssueDate": "2020-07",
-            "RealMassKg": 17917,
-            "RealEnginePowerHp": 12300,
-            "RealMaxSpeedKmh": 565,
-            "RealTurnRateDegPerSec": 22.84,
-            "RealClimbRateMs": 11.8,
-            "RealRotorDiameterM": 11.61
-        },
-        "items": [
+            "v-22",
             "cv-22b_japan"
         ]
     },
+
 
     "Bell D-188 naval adaptation (F3L pack designation)": {
         "properties": {
@@ -9165,61 +9152,26 @@
     "Lockheed F-104G Starfighter": {
         "properties": {
             "IssueDate": "1960",
-            "RealMassKg": 13166,
-            "RealEngineThrustKn": 69.4,
-            "RealDryThrustKn": 44.5,
-            "RealMaxSpeedKmh": 2459,
-            "RealTurnRateDegPerSec": 40.0,
-            "RealClimbRateMs": 243.8,
-            "RealWingSpanM": 6.63,
-            "RealWingAreaM2": 18.2
-        },
-        "items": [
-            "f-104"
-        ]
-    },
-
-    "Lockheed F-104G Starfighter (Luftwaffe)": {
-        "properties": {
-            "IssueDate": "~1960",
-            "RealMassKg": 13166,
-            "RealEngineThrustKn": 69,
-            "RealDryThrustKn": 44,
+            "RealMassKg": 9000,
+            "RealEngineThrustKn": 70.28,
+            "RealDryThrustKn": 44.48,
+            "RealMaxSpeedKmh": 2124,
+            "RealTurnRateDegPerSec": 39.64,
+            "RealClimbRateMs": 119,
+            "RealWingSpanM": 6.69,
+            "RealWingAreaM2": 18.2,
             "HasAfterBurner": "true",
             "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2259,
-            "RealTurnRateDegPerSec": 40.0,
-            "RealClimbRateMs": 240,
-            "RealWingSpanM": 6.63,
-            "RealWingAreaM2": 18.22,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
+            "f-104",
+            "f-104g_marineflieger",
             "f-104g"
         ]
     },
 
-    "Lockheed F-104G Starfighter (Marineflieger)": {
-        "properties": {
-            "IssueDate": "~1963",
-            "RealMassKg": 13166,
-            "RealEngineThrustKn": 69,
-            "RealDryThrustKn": 44,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2259,
-            "RealTurnRateDegPerSec": 40.0,
-            "RealClimbRateMs": 240,
-            "RealWingSpanM": 6.63,
-            "RealWingAreaM2": 18.22,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "f-104g_marineflieger"
-        ]
-    },
 
     "Lockheed F-117A Nighthawk": {
         "properties": {
@@ -12100,58 +12052,28 @@
         "properties": {
             "IssueDate": "~1981",
             "RealTurnRateDegPerSec": 15.33,
-            "RealMassKg": 10710,
-            "RealEnginePowerHp": 4400,
-            "RealMaxSpeedKmh": 335.0,
+            "RealMassKg": 11300,
+            "RealEnginePowerHp": 4389,
+            "RealMaxSpeedKmh": 320,
             "RealRotorDiameterM": 17.3,
-            "RealClimbRateMs": 11.2,
+            "RealClimbRateMs": 12.5,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "HasAfterBurner": "false",
+            "shortname": "mi-24p"
         },
         "items": [
             "mi24p",
             "tapaow3_mi24p",
-            "utilityheli_mi24phind"
-        ]
-    },
-
-    "Mil Mi-24P Hind-F": {
-        "properties": {
-            "IssueDate": "~1981",
-            "RealMassKg": 12000,
-            "RealEnginePowerKw": 3200,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 320,
-            "RealTurnRateDegPerSec": 15.42,
-            "RealClimbRateMs": 15,
-            "RealRotorDiameterM": 17.2,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mi-24p"
-        },
-        "items": [
-            "mi-24p"
-        ]
-    },
-
-    "Mil Mi-24P Hind-F (pack localizes it 'Mi-24D Hind-P')": {
-        "properties": {
-            "IssueDate": "~1981",
-            "RealMassKg": 11300,
-            "RealEnginePowerPS": 4400,
-            "RealMaxSpeedKmh": 335,
-            "RealTurnRateDegPerSec": 15.33,
-            "RealClimbRateMs": 15,
-            "RealRotorDiameterM": 17.3,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "utilityheli_mi24phind",
+            "mi-24p",
             "mi-24p_ukraine"
         ]
     },
+
+
 
     "Mil Mi-24V": {
         "properties": {
@@ -15130,36 +15052,19 @@
         ]
     },
 
-    "Shenyang J-11A": {
-        "properties": {
-            "IssueDate": "~1998",
-            "RealMassKg": 23250,
-            "RealEngineThrustKn": 245.17,
-            "RealMaxSpeedKmh": 2430,
-            "RealTurnRateDegPerSec": 18.04,
-            "RealClimbRateMs": 300,
-            "RealWingSpanM": 14.7,
-            "RealWingAreaM2": 62,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "j11"
-        ]
-    },
 
     "Shenyang J-11A (Su-27SK baseline)": {
         "properties": {
             "IssueDate": "~1998",
             "RealTurnRateDegPerSec": 18.04,
-            "RealMassKg": 26390,
+            "RealMassKg": 23430,
             "RealEngineThrustKn": 245.2,
-            "RealDryThrustKn": 153,
+            "RealDryThrustKn": 150.4,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 4,
-            "RealMaxSpeedKmh": 2491.0,
+            "RealMaxSpeedKmh": 2430,
             "RealWingSpanM": 14.7,
-            "RealWingAreaM2": 61.9,
+            "RealWingAreaM2": 62,
             "RealClimbRateMs": 210.0,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
@@ -15168,7 +15073,8 @@
         },
         "items": [
             "j-11a",
-            "tf51china_j-11a"
+            "tf51china_j-11a",
+            "j11"
         ]
     },
 

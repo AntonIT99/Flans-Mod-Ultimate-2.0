@@ -31210,9 +31210,10 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 350,
-            "RoundsPerMin": 40,
-            "Dispersion": 0.4
+            "MuzzleVelocity": 345,
+            "RoundsPerMin": 120,
+            "Dispersion": 0.25,
+            "ReloadTime": 60
         },
         "items": [
             "wz35"
