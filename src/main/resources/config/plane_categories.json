@@ -4009,31 +4009,17 @@
             "RealTurnRateDegPerSec": 4.22,
             "RealClimbRateMs": 5.4,
             "RealWingSpanM": 62.79,
-            "RealWingAreaM2": 486.7
-        },
-        "items": [
-            "b-60",
-            "tf51usafcoldwar_b-60"
-        ]
-    },
-
-    "Convair YB-60 prototype": {
-        "properties": {
-            "IssueDate": "~1950",
-            "RealMassKg": 136078,
-            "RealEngineThrustKn": 309.6,
-            "RealMaxSpeedKmh": 818,
-            "RealWingSpanM": 62.79,
             "RealWingAreaM2": 486.7,
-            "RealClimbRateMs": 8,
-            "RealTurnRateDegPerSec": 4.22,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "b-60",
+            "tf51usafcoldwar_b-60",
             "b-60a"
         ]
     },
+
 
     "Curtiss P-40E Warhawk": {
         "properties": {
@@ -11343,39 +11329,21 @@
             "AfterBurnFuelPenalty": 4.2,
             "RealMaxSpeedKmh": 2200,
             "RealWingSpanM": 11.99,
-            "RealWingAreaM2": 42,
-            "RealClimbRateMs": 200,
+            "RealWingAreaM2": 45,
+            "RealClimbRateMs": 109,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
-        },
-        "items": [
-            "mig29k"
-        ]
-    },
-
-    "Mikoyan MiG-29K (9.41) Fulcrum-D": {
-        "properties": {
-            "IssueDate": "~2010",
-            "RealMassKg": 18550,
-            "RealEngineThrustKn": 176.6,
-            "RealDryThrustKn": 105.92,
-            "HasAfterBurner": "true",
+            "ShootDelaySecondary": 0,
             "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2200,
-            "RealTurnRateDegPerSec": 22.12,
-            "RealClimbRateMs": 330,
-            "RealWingSpanM": 11.99,
-            "RealWingAreaM2": 45,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
             "shortname": "mig-29k"
         },
         "items": [
+            "mig29k",
             "mig-29k"
         ]
     },
+
 
     "Mikoyan MiG-29KUB (MiG-29K 9.41 figures)": {
         "properties": {
@@ -17144,42 +17112,24 @@
             "RealMaxSpeedKmh": 2390.31,
             "RealWingSpanM": 14.7,
             "RealWingAreaM2": 62,
-            "RealClimbRateMs": 250,
+            "RealClimbRateMs": 280,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "AfterBurnName": "Afterburner",
+            "shortname": "su-35"
         },
         "items": [
             "su35",
             "gfs_su35",
             "taplan2018_su35",
-            "tapmk4_su35"
-        ]
-    },
-
-    "Sukhoi Su-35S Flanker-E": {
-        "properties": {
-            "IssueDate": "~2014",
-            "RealMassKg": 25300,
-            "RealEngineThrustKn": 274.6,
-            "RealDryThrustKn": 172.6,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2400,
-            "RealTurnRateDegPerSec": 17.33,
-            "RealClimbRateMs": 280,
-            "RealWingSpanM": 15.3,
-            "RealWingAreaM2": 62,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-35"
-        },
-        "items": [
+            "tapmk4_su35",
             "su-35",
             "su-35s"
         ]
     },
+
 
     "Sukhoi Su-37 Terminator": {
         "properties": {
@@ -17211,42 +17161,26 @@
         "properties": {
             "IssueDate": "~1995",
             "RealTurnRateDegPerSec": 18.42,
-            "RealMassKg": 14700,
-            "RealEngineThrustKn": 73.35,
-            "RealMaxSpeedKmh": 979.0,
-            "RealWingSpanM": 14.4,
-            "RealWingAreaM2": 33.7,
+            "RealMassKg": 16950,
+            "RealEngineThrustKn": 88.26,
+            "RealMaxSpeedKmh": 950,
+            "RealWingSpanM": 14.52,
+            "RealWingAreaM2": 30.1,
             "RealClimbRateMs": 80.0,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
-        },
-        "items": [
-            "su39",
-            "gfs_su39"
-        ]
-    },
-
-    "Sukhoi Su-39 / Su-25TM (baseline Su-25 figures)": {
-        "properties": {
-            "IssueDate": "~1995",
-            "RealMassKg": 14600,
-            "RealEngineThrustKn": 88.36,
+            "ShootDelaySecondary": 0,
             "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 975,
-            "RealTurnRateDegPerSec": 18.47,
-            "RealClimbRateMs": 58,
-            "RealWingSpanM": 14.36,
-            "RealWingAreaM2": 33.7,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
             "shortname": "su-39"
         },
         "items": [
+            "su39",
+            "gfs_su39",
             "su-39"
         ]
     },
+
 
     "Sukhoi Su-47 Berkut": {
         "properties": {
@@ -17802,48 +17736,30 @@
         "properties": {
             "IssueDate": "1987-04",
             "RealTurnRateDegPerSec": 4.76,
-            "RealMassKg": 220000,
-            "RealEngineThrustKn": 980,
-            "RealDryThrustKn": 548,
+            "RealMassKg": 267600,
+            "RealEngineThrustKn": 982.8,
+            "RealDryThrustKn": 548.8,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 4,
-            "RealMaxSpeedKmh": 2200,
+            "RealMaxSpeedKmh": 2000,
             "RealWingSpanM": 55.7,
-            "RealWingAreaM2": 360,
-            "RealClimbRateMs": 35,
+            "RealWingAreaM2": 400,
+            "RealClimbRateMs": 70,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelayPrimarySeconds": 0.25,
             "ShootDelayPrimary": 0,
             "ShootDelaySecondarySeconds": 6.0,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "tf51russia_tu-160",
-            "tu-160"
-        ]
-    },
-
-    "Tupolev Tu-160 Blackjack": {
-        "properties": {
-            "IssueDate": "~1987",
-            "RealMassKg": 267600,
-            "RealEngineThrustKn": 980,
-            "RealDryThrustKn": 549.2,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2220,
-            "RealTurnRateDegPerSec": 4.76,
-            "RealClimbRateMs": 70,
-            "RealWingSpanM": 55.7,
-            "RealWingAreaM2": 400,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "tu-160",
             "tu-160_ukraine"
         ]
     },
+
 
     "Two-Seat Biplane (Generic)": {
         "properties": {
@@ -19167,48 +19083,30 @@
 
     "Yakovlev Yak-141": {
         "properties": {
-            "IssueDate": "~1975",
+            "IssueDate": "1987-03",
             "RealTurnRateDegPerSec": 26.01,
-            "RealMassKg": 15330,
-            "RealEngineThrustKn": 152.79,
-            "RealDryThrustKn": 108,
+            "RealMassKg": 15800,
+            "RealEngineThrustKn": 152,
+            "RealDryThrustKn": 103,
             "HasAfterBurner": "true",
             "AfterBurnFuelPenalty": 3.5,
-            "RealMaxSpeedKmh": 1847.0,
-            "RealWingSpanM": 10.2,
+            "RealMaxSpeedKmh": 1800,
+            "RealWingSpanM": 10.1,
             "RealWingAreaM2": 31.7,
-            "RealClimbRateMs": 310.0,
+            "RealClimbRateMs": 103.4,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0
-        },
-        "items": [
-            "yak141"
-        ]
-    },
-
-    "Yakovlev Yak-141 / Yak-41M Freestyle": {
-        "properties": {
-            "IssueDate": "~1987",
-            "RealMassKg": 19500,
-            "RealEngineThrustKn": 152,
-            "RealDryThrustKn": 108,
-            "HasAfterBurner": "true",
+            "ShootDelaySecondary": 0,
             "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 1800,
-            "RealTurnRateDegPerSec": 26.24,
-            "RealClimbRateMs": 250,
-            "RealWingSpanM": 10.105,
-            "RealWingAreaM2": 31.7,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
             "shortname": "yak-141"
         },
         "items": [
+            "yak141",
             "yak-141"
         ]
     },
+
 
     "Yokosuka D4Y2 Suisei": {
         "properties": {
