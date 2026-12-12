@@ -3800,6 +3800,18 @@
         ]
     },
 
+    "28 cm MRK L/40 Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 1,
+            "ReloadTime": 2400,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "28 cm MRK L/40 Naval Gun"
+        },
+        "items": [
+            "280early"
+        ]
+    },
+
     "28 cm SK C/34": {
         "properties": {
             "IssueDate": "1938",
@@ -6789,6 +6801,42 @@
         },
         "items": [
             "t91"
+        ]
+    },
+
+    "254mm/40 Cannone da 254/40 A 1899 (Elswick)": {
+        "properties": {
+            "RoundsPerMin": 1.5,
+            "ReloadTime": 800,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "254mm/40 EOC Italian Naval Gun"
+        },
+        "items": [
+            "254ital"
+        ]
+    },
+
+    "254mm/45 Pattern 1891 Naval Gun (Rostislav)": {
+        "properties": {
+            "RoundsPerMin": 1,
+            "ReloadTime": 2400,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "254mm/45 Pattern 1891 Rostislav"
+        },
+        "items": [
+            "254l45rostislav"
+        ]
+    },
+
+    "274mm/45 Modele 1887/1893 Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 2,
+            "ReloadTime": 600,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "274mm/45 Modele 1887/1893 Naval Gun"
+        },
+        "items": [
+            "274french"
         ]
     },
 
@@ -10439,6 +10487,18 @@
         },
         "items": [
             "redemption_6inchmkviigun"
+        ]
+    },
+
+    "BL 12-inch/35 Mk VIII Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 1.333,
+            "ReloadTime": 900,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "BL 12-inch/35 Mk VIII Naval Gun"
+        },
+        "items": [
+            "305l30"
         ]
     },
 
@@ -16206,6 +16266,18 @@
         ]
     },
 
+    "Gewehr 88 (Patrone 88, original en-bloc rifle)": {
+        "properties": {
+            "MuzzleVelocity": 620,
+            "RoundsPerMin": 48,
+            "ReloadTime": 92,
+            "Dispersion": 0.072
+        },
+        "items": [
+            "g1488"
+        ]
+    },
+
     "Gewehr 98": {
         "properties": {
             "IssueDate": "1901",
@@ -20865,6 +20937,17 @@
         ]
     },
 
+    "Lee-Enfield SMLE No.1 Sawed-Off (Generic)": {
+        "properties": {
+            "RoundsPerMin": 45,
+            "ReloadTime": 55,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "leeenfieldsniperob"
+        ]
+    },
+
     "LeeEnfield No.1 Mk.III": {
         "properties": {
             "IssueDate": "1907",
@@ -21803,7 +21886,8 @@
         "items": [
             "jvmodern_m14dmrmdwp",
             "lw_gun_m14dmr",
-            "m14dmrdayz"
+            "m14dmrdayz",
+            "m14dmrmdwp"
         ]
     },
 
@@ -21849,6 +21933,18 @@
         },
         "items": [
             "m14s"
+        ]
+    },
+
+    "M14E2 / M14A1 Automatic Rifle": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "m14e2"
         ]
     },
 
@@ -22898,6 +22994,18 @@
         ]
     },
 
+    "Magazine Lee-Metford Rifle Mk I": {
+        "properties": {
+            "MuzzleVelocity": 564,
+            "RoundsPerMin": 30,
+            "ReloadTime": 50,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "leemetford"
+        ]
+    },
+
     "Mail Bomb Projector (Fictional)": {
         "properties": {
             "Recoil": 0,
@@ -23021,6 +23129,30 @@
         },
         "items": [
             "nuclear_fusion_rocket"
+        ]
+    },
+
+    "Mannlicher M1888 Field Conversion (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 620,
+            "RoundsPerMin": 400,
+            "ReloadTime": 220,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "manlincherm88auto"
+        ]
+    },
+
+    "Mannlicher M1895 Repetier-Stutzen": {
+        "properties": {
+            "MuzzleVelocity": 580,
+            "RoundsPerMin": 60,
+            "ReloadTime": 92,
+            "Dispersion": 0.072
+        },
+        "items": [
+            "manlincherm95s"
         ]
     },
 
@@ -23571,6 +23703,18 @@
         },
         "items": [
             "gewehr98sn"
+        ]
+    },
+
+    "Mauser Karabiner 98AZ (Karabiner 98a)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 40,
+            "ReloadTime": 92,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "k98z"
         ]
     },
 
@@ -25183,6 +25327,18 @@
         "items": [
             "mosinn",
             "mosinnagantsn"
+        ]
+    },
+
+    "Mosin-Nagant Model 1944 Carbine": {
+        "properties": {
+            "MuzzleVelocity": 820,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "nagantcarbine"
         ]
     },
 
@@ -28261,6 +28417,18 @@
         ]
     },
 
+    "QF 6-inch/40 Mk I-III Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 6.977,
+            "ReloadTime": 172,
+            "Dispersion": 0.16,
+            "UseAmmoGroup": "QF 6-inch/40 Mk I-III"
+        },
+        "items": [
+            "152mmqf"
+        ]
+    },
+
     "QJY-88": {
         "properties": {
             "IssueDate": "1990",
@@ -30152,6 +30320,18 @@
             "bow",
             "longbow",
             "shitbow"
+        ]
+    },
+
+    "Serbian Mauser Model 1899 (7x57mm)": {
+        "properties": {
+            "MuzzleVelocity": 710,
+            "RoundsPerMin": 48,
+            "ReloadTime": 92,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "serbiamauser"
         ]
     },
 

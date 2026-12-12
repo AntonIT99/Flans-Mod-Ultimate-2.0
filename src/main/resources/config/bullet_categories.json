@@ -63,6 +63,16 @@
         ]
     },
 
+    "3UBK21 Sprinter": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "T-14 Armata 2A82-1M Guided Ammunition"
+        },
+        "items": [
+            "sprinter"
+        ]
+    },
+
     "4.6x30mm HK": {
         "properties": {
             "Mass": 2.0,
@@ -603,7 +613,8 @@
             "g36papammo",
             "m4a1smag",
             "mtarpapammo",
-            "sg550papammo"
+            "sg550papammo",
+            "55645mkbt"
         ]
     },
 
@@ -700,6 +711,16 @@
         "items": [
             "dwscspinnakerammo",
             "dwsf370bammo"
+        ]
+    },
+
+    "6-pounder Cast-Iron Round Shot (Generic)": {
+        "properties": {
+            "Mass": 2700,
+            "FallSpeed": 1
+        },
+        "items": [
+            "6pndrshot"
         ]
     },
 
@@ -885,6 +906,18 @@
         ]
     },
 
+    "7.7x56mmR .303 British Ball Powder Mk I": {
+        "properties": {
+            "Mass": 13.93,
+            "PenetrationAt100m": 4.1,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "leemetfordammo"
+        ]
+    },
+
     "7.62mm Ambircon Machine-Gun Ball (Fictional)": {
         "properties": {
             "Mass": 9.6,
@@ -1036,6 +1069,17 @@
         },
         "items": [
             "mosinnammo"
+        ]
+    },
+
+    "7.62x58mmR .30-40 Krag Service Ball": {
+        "properties": {
+            "Mass": 14.26,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "gatlingammosmokeless"
         ]
     },
 
@@ -2149,6 +2193,27 @@
         },
         "items": [
             "lw_ammo_cz550ammo"
+        ]
+    },
+
+    "9M113M Konkurs-M": {
+        "properties": {},
+        "items": [
+            "konkurmissile"
+        ]
+    },
+
+    "9M133M-2 Kornet-M": {
+        "properties": {},
+        "items": [
+            "kornetmissile"
+        ]
+    },
+
+    "9M342 Igla-S": {
+        "properties": {},
+        "items": [
+            "iglaammoevolved"
         ]
     },
 
@@ -3587,6 +3652,17 @@
         ]
     },
 
+    "13.2x92mmSR TuF AP-I (Generic)": {
+        "properties": {
+            "Mass": 51.5,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "tufmg"
+        ]
+    },
+
     "13x63mmB": {
         "properties": {
             "AddRound": [
@@ -3960,7 +4036,8 @@
             "obrezammo",
             "shotriflebullet",
             "spaspapammo",
-            "w1200papammo"
+            "w1200papammo",
+            "mppaa12ammo"
         ]
     },
 
@@ -4323,6 +4400,16 @@
         ]
     },
 
+    "20x82mm Denel HEI": {
+        "properties": {
+            "Mass": 110,
+            "FallSpeed": 1
+        },
+        "items": [
+            "ntw20ammohe"
+        ]
+    },
+
     "20x94mm Ho-5": {
         "properties": {
             "Mass": 79,
@@ -4597,6 +4684,13 @@
         ]
     },
 
+    "20x138mmB Pzgr. 40 APCR": {
+        "properties": {},
+        "items": [
+            "20mmpz2"
+        ]
+    },
+
     "20x138mmB Pzgr. Lspur AP-T": {
         "properties": {
             "Mass": 148,
@@ -4705,6 +4799,23 @@
         },
         "items": [
             "20mmtype98"
+        ]
+    },
+
+    "23x75mmR Barrikada Steel Slug": {
+        "properties": {
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mpp627gaugeslug"
+        ]
+    },
+
+    "23x75mmR Zvezda Flash-Bang Cartridge": {
+        "properties": {},
+        "items": [
+            "mpp627gaugeflash"
         ]
     },
 
@@ -5256,6 +5367,13 @@
         ]
     },
 
+    "30x29mm Automatic Grenade Launcher HEDP (Fictional)": {
+        "properties": {},
+        "items": [
+            "30mmgrenade"
+        ]
+    },
+
     "30x29mm VOG-30 HE-Frag": {
         "properties": {
             "Mass": 275.0,
@@ -5744,6 +5862,13 @@
         },
         "items": [
             "mk103ammo"
+        ]
+    },
+
+    "35mm Proximity-Fuzed HE (Generic)": {
+        "properties": {},
+        "items": [
+            "35mmaaproxi"
         ]
     },
 
@@ -6356,6 +6481,19 @@
         },
         "items": [
             "40mmshellhungary"
+        ]
+    },
+
+    "40x364mmR Bofors M811 HEI": {
+        "properties": {
+            "MuzzleVelocity": 1100,
+            "FallSpeed": 1,
+            "FlakParticles": 100,
+            "AddToAmmoGroup": "40mm Bofors L70",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "bofors70ammo"
         ]
     },
 
@@ -7092,6 +7230,25 @@
         ]
     },
 
+    "68mm SNEB Flechette Rocket": {
+        "properties": {
+            "AddToAmmoGroup": "Matra 68mm SNEB Rocket Pod"
+        },
+        "items": [
+            "matracanister"
+        ]
+    },
+
+    "68mm SNEB Smoke Rocket (Generic)": {
+        "properties": {
+            "Mass": 3200,
+            "AddToAmmoGroup": "Matra 68mm SNEB Rocket Pod"
+        },
+        "items": [
+            "matrasmoke"
+        ]
+    },
+
     "68mm SNEB Type 23 HEAT Rocket": {
         "properties": {
             "Mass": 5100.0,
@@ -7655,6 +7812,20 @@
         ]
     },
 
+    "75mm Short Tank Gun HEAT (Generic)": {
+        "properties": {},
+        "items": [
+            "75mmheat"
+        ]
+    },
+
+    "75mm Short Tank Gun Howitzer Shell (Generic)": {
+        "properties": {},
+        "items": [
+            "75mmhowitzershell"
+        ]
+    },
+
     "75mm slpgr m/39 Shell": {
         "properties": {
             "Mass": 6600,
@@ -7862,6 +8033,13 @@
         "items": [
             "76mmapcrru",
             "44_76apcrshell"
+        ]
+    },
+
+    "76mm Early Tank APDS (Generic)": {
+        "properties": {},
+        "items": [
+            "76mmapcr"
         ]
     },
 
@@ -8213,6 +8391,13 @@
         ]
     },
 
+    "76mm Tank AP-T with Legacy Submunitions (Generic)": {
+        "properties": {},
+        "items": [
+            "76mmap"
+        ]
+    },
+
     "76mm/50 Mark 23 AA Shell": {
         "properties": {
             "Mass": 5900,
@@ -8279,6 +8464,17 @@
             "3in62shellhemom",
             "oto76prox",
             "redemption_3in62shellhemom"
+        ]
+    },
+
+    "76mm/62 OTOmatic APFSDS Projectile": {
+        "properties": {
+            "Mass": 2175,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "76mm/62 OTOmatic"
+        },
+        "items": [
+            "oto76apfsds"
         ]
     },
 
@@ -8643,6 +8839,13 @@
         "items": [
             "20pdrmk3",
             "84apds"
+        ]
+    },
+
+    "85mm 3BK-7 HEAT (D-70)": {
+        "properties": {},
+        "items": [
+            "85mmheat"
         ]
     },
 
@@ -9119,7 +9322,8 @@
             "PenetrationAt100m": 330
         },
         "items": [
-            "44_90hvapshelllong"
+            "44_90hvapshelllong",
+            "90mmapcr"
         ]
     },
 
@@ -10248,6 +10452,13 @@
             "120mmk2ffshell",
             "gfs_120mmkstam",
             "kstam"
+        ]
+    },
+
+    "120mm KSTAM-II Internal Submunition": {
+        "properties": {},
+        "items": [
+            "kstamsub"
         ]
     },
 
@@ -11613,6 +11824,7 @@
             "PenetrationAt100m": 180
         },
         "items": [
+            "140mmshell",
             "14cmapshelljap"
         ]
     },
@@ -12078,6 +12290,20 @@
         },
         "items": [
             "44_152apshell"
+        ]
+    },
+
+    "152mm QF 6-inch/40 Common Pointed Shell": {
+        "properties": {
+            "MuzzleVelocity": 574,
+            "Mass": 45359,
+            "PenetrationAt100m": 90,
+            "ExplosiveMassTNTKg": 2.31,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "QF 6-inch/40 Mk I-III"
+        },
+        "items": [
+            "152mmqfshell"
         ]
     },
 
@@ -12726,6 +12952,48 @@
         ]
     },
 
+    "254mm/40 EOC A 1899 AP Shell (Italy)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "Mass": 226796,
+            "PenetrationAt100m": 275,
+            "ExplosiveMassTNTKg": 1.8,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "254mm/40 EOC Italian Naval Gun"
+        },
+        "items": [
+            "254mmitalammo"
+        ]
+    },
+
+    "254mm/45 Old Pattern AP Shell (Rostislav)": {
+        "properties": {
+            "MuzzleVelocity": 693,
+            "Mass": 225200,
+            "PenetrationAt100m": 290,
+            "ExplosiveMassTNTKg": 2,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "254mm/45 Pattern 1891 Rostislav"
+        },
+        "items": [
+            "254mmrostislavammo"
+        ]
+    },
+
+    "274mm/45 Modele 1887/1893 APC Shell": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "Mass": 255000,
+            "PenetrationAt100m": 325,
+            "ExplosiveMassTNTKg": 2.04,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "274mm/45 Modele 1887/1893 Naval Gun"
+        },
+        "items": [
+            "274bouvetammo"
+        ]
+    },
+
     "279mm Dahlgren XI-inch Shell": {
         "properties": {
             "Mass": 61690,
@@ -12762,6 +13030,20 @@
             "28cmrocket",
             "rocketlauncher_28cm_wurfgerat40_rocket_he_",
             "28cm_sd.kfz.251_1wurfrahmen40_rocket_he_"
+        ]
+    },
+
+    "283mm Psgr. L/2.6 AP Shell (MRK L/40)": {
+        "properties": {
+            "MuzzleVelocity": 820,
+            "Mass": 240700,
+            "PenetrationAt100m": 315,
+            "ExplosiveMassTNTKg": 4.598,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "28 cm MRK L/40 Naval Gun"
+        },
+        "items": [
+            "280mmbrandenburg"
         ]
     },
 
@@ -12899,6 +13181,19 @@
         ]
     },
 
+    "305mm/35 Mk VIII 850 lb AP Shot": {
+        "properties": {
+            "MuzzleVelocity": 716,
+            "Mass": 385554,
+            "PenetrationAt100m": 375,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "BL 12-inch/35 Mk VIII Naval Gun"
+        },
+        "items": [
+            "305l35"
+        ]
+    },
+
     "305mm/45 AP Mark V": {
         "properties": {
             "AddToAmmoGroup": "305mm/45 Mark 5",
@@ -13031,6 +13326,16 @@
         "items": [
             "12.75intorpmk46",
             "mark46"
+        ]
+    },
+
+    "330-381mm Naval Bombardment Shell, Twin Salvo (Generic)": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "TaP 14in Mk.VII Dual Mount"
+        },
+        "items": [
+            "navalbombardmentshellxltwin"
         ]
     },
 
@@ -13422,6 +13727,16 @@
         ]
     },
 
+    "406-460mm Naval Bombardment Shell, Triple Salvo (Generic)": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "TaP 16in/45 Mk.6 Triple Mount"
+        },
+        "items": [
+            "navalbombardmentshellxxltriple"
+        ]
+    },
+
     "406mm Mark 5 AP Projectile": {
         "properties": {
             "Mass": 1016000,
@@ -13735,6 +14050,16 @@
         ]
     },
 
+    "480-520mm Naval Bombardment Shell, Twin Salvo (Generic)": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "51cm Type 98 Dual Mount"
+        },
+        "items": [
+            "navalbombardmentshellxxxtwin"
+        ]
+    },
+
     "483mm Mark 24 FIDO Homing Torpedo": {
         "properties": {
             "Mass": 308000,
@@ -13781,7 +14106,8 @@
         },
         "items": [
             "51cmheshell",
-            "51cmheshellsalvo"
+            "51cmheshellsalvo",
+            "navalbombardmentshellxxx"
         ]
     },
 
@@ -14234,6 +14560,17 @@
         ]
     },
 
+
+    "630mm Great Turkish Bombard Stone Shot": {
+        "properties": {
+            "Mass": 300000,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "630mm Great Turkish Bombard"
+        },
+        "items": [
+            "turkiyeballdeath"
+        ]
+    },
 
     "800mm Schwerer Gustav AP Shell (OHIO)": {
         "properties": {
@@ -15503,6 +15840,13 @@
         ]
     },
 
+    "AGM-130C": {
+        "properties": {},
+        "items": [
+            "blueferret"
+        ]
+    },
+
     "AGM-158 JASSM": {
         "properties": {
             "Mass": 1023000,
@@ -15513,6 +15857,13 @@
         "items": [
             "agm158",
             "gfs_agm158"
+        ]
+    },
+
+    "AGM-158C LRASM": {
+        "properties": {},
+        "items": [
+            "agm158c"
         ]
     },
 
@@ -15654,6 +16005,17 @@
             "aim120",
             "gfs_aim120",
             "aim-120"
+        ]
+    },
+
+    "Aircraft Laser-Guided General-Purpose Bomb (Generic)": {
+        "properties": {
+            "Mass": 227000,
+            "AddToAmmoGroup": "Aircraft Laser-Guided Bomb (Generic)",
+            "FragType": "GP_BOMB"
+        },
+        "items": [
+            "genericguidedbomb"
         ]
     },
 
@@ -16088,6 +16450,16 @@
         ]
     },
 
+    "Bharat Dynamics Nag ATGM": {
+        "properties": {
+            "Mass": 42000,
+            "AddToAmmoGroup": "Bharat Dynamics Nag"
+        },
+        "items": [
+            "naga"
+        ]
+    },
+
     "Big Gun Projectile (Fictional)": {
         "properties": {
             "Mass": 9.6,
@@ -16488,6 +16860,13 @@
         ]
     },
 
+    "CITEFA AS-25K": {
+        "properties": {},
+        "items": [
+            "argentinastrong"
+        ]
+    },
+
     "Cluster Dispenser (Fictional)": {
         "properties": {
             "Mass": 500000,
@@ -16567,7 +16946,8 @@
             "bowket",
             "crossbowammo",
             "poisoncrossbowarrow",
-            "stuncrossbowarrow"
+            "stuncrossbowarrow",
+            "ironbolt"
         ]
     },
 
@@ -17124,6 +17504,17 @@
         ]
     },
 
+    "Full-Power Rifle Phosphorus Incendiary (Generic)": {
+        "properties": {
+            "Mass": 9.72,
+            "FallSpeed": 1,
+            "FlakParticles": 3
+        },
+        "items": [
+            "incendiarybolty"
+        ]
+    },
+
     "Future Conventional Rifle Round (Fictional)": {
         "properties": {
             "Mass": 9.5,
@@ -17342,6 +17733,15 @@
             "moab",
             "gfs_moab",
             "redemption_moab"
+        ]
+    },
+
+    "Generic Nuclear Gravity Bomb (Generic)": {
+        "properties": {
+            "FallSpeed": 1
+        },
+        "items": [
+            "nuclear"
         ]
     },
 
@@ -17568,7 +17968,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "hj8ammo"
+            "hj8ammo",
+            "tapmk5_hj8"
         ]
     },
 
@@ -17822,6 +18223,16 @@
         ]
     },
 
+    "Jung Singijeon Hwacha Rocket Arrow": {
+        "properties": {
+            "FlakParticles": 1,
+            "AddToAmmoGroup": "Hwacha"
+        },
+        "items": [
+            "hwachaarrows"
+        ]
+    },
+
     "K745A1 Red Shark ASW Carrier": {
         "properties": {
             "Mass": 820000,
@@ -17855,7 +18266,8 @@
             "Mass": 285000
         },
         "items": [
-            "k-8"
+            "k-8",
+            "k8"
         ]
     },
 
@@ -18088,7 +18500,8 @@
         },
         "items": [
             "kh29t",
-            "gfs_kh29"
+            "gfs_kh29",
+            "kh29"
         ]
     },
 
@@ -18177,6 +18590,26 @@
         },
         "items": [
             "kmg-u_ii"
+        ]
+    },
+
+    "Konkurs-M Internal Case Effect (Fictional)": {
+        "properties": {},
+        "items": [
+            "konkurssub"
+        ]
+    },
+
+    "Krupp Steel Breechloader Shell (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 272,
+            "Mass": 4300,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "TaP Krupp Steel Breechloader"
+        },
+        "items": [
+            "kruppshot",
+            "kruppshotdeath"
         ]
     },
 
@@ -18329,6 +18762,13 @@
             "redlaser",
             "whitelaser",
             "yellowlaser"
+        ]
+    },
+
+    "Launcher Backblast Effect (Fictional)": {
+        "properties": {},
+        "items": [
+            "backblast"
         ]
     },
 
@@ -18570,6 +19010,16 @@
         ]
     },
 
+    "MBDA Mistral Missile": {
+        "properties": {
+            "Mass": 18700,
+            "AddToAmmoGroup": "Mistral Air Defence Missile"
+        },
+        "items": [
+            "mistral"
+        ]
+    },
+
     "Mech Anti-Infantry Shell (Fictional)": {
         "properties": {
             "Mass": 148,
@@ -18717,6 +19167,25 @@
         "items": [
             "milan3ammo",
             "milansub"
+        ]
+    },
+
+    "MIM-14 Nike Hercules (T-45 Conventional Warhead)": {
+        "properties": {
+            "Mass": 4858000,
+            "AddToAmmoGroup": "MIM-14 Nike Hercules"
+        },
+        "items": [
+            "mim14ammo"
+        ]
+    },
+
+    "MIM-14 Nike Hercules (W31 Nuclear Warhead)": {
+        "properties": {
+            "AddToAmmoGroup": "MIM-14 Nike Hercules"
+        },
+        "items": [
+            "mim14ammonuclear"
         ]
     },
 
@@ -18888,6 +19357,13 @@
         },
         "items": [
             "dwneurotoxinrifleammo"
+        ]
+    },
+
+    "Nag Internal Payload (Fictional)": {
+        "properties": {},
+        "items": [
+            "nagasub"
         ]
     },
 
@@ -19336,6 +19812,15 @@
         ]
     },
 
+    "PG-32V Tandem Hit Effect (Fictional)": {
+        "properties": {
+            "FallSpeed": 0.1
+        },
+        "items": [
+            "rpg32sub"
+        ]
+    },
+
     "PGN-60 Rifle Grenade (Generic)": {
         "properties": {
             "Mass": 580,
@@ -19394,6 +19879,15 @@
         },
         "items": [
             "photonaagunammo"
+        ]
+    },
+
+    "Pike Effect Submunition (Fictional)": {
+        "properties": {
+            "FallSpeed": 0
+        },
+        "items": [
+            "pikesub"
         ]
     },
 
@@ -19516,6 +20010,16 @@
             "gfs_pl12",
             "monolith_pl12",
             "pl-12"
+        ]
+    },
+
+    "PL-21 Long-Range Air-to-Air Missile (Fictional)": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "TaP J-20 Long-Range Air-to-Air"
+        },
+        "items": [
+            "pl21"
         ]
     },
 
@@ -19762,6 +20266,20 @@
         },
         "items": [
             "nuclearballs"
+        ]
+    },
+
+    "Raduga Kh-20": {
+        "properties": {},
+        "items": [
+            "kh20"
+        ]
+    },
+
+    "Raduga Kh-59MK": {
+        "properties": {},
+        "items": [
+            "kh59"
         ]
     },
 
@@ -20224,6 +20742,7 @@
             "ExplosiveMassTNTKg": 0.43889999999999996
         },
         "items": [
+            "s5rocket",
             "s5rockethe",
             "s5rockethe32"
         ]
@@ -20451,6 +20970,16 @@
         "items": [
             "tankkiller",
             "bunkerbuster"
+        ]
+    },
+
+    "Shafrir-1 Air-to-Air Missile": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "Mirage III Shafrir-1"
+        },
+        "items": [
+            "shafrir"
         ]
     },
 
@@ -20694,6 +21223,16 @@
         ]
     },
 
+    "Space Cruise Missile (Fictional)": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "TaP Imperial Battleship Cruise Missile"
+        },
+        "items": [
+            "spacemissile"
+        ]
+    },
+
     "Spar Torpedo": {
         "properties": {
             "Mass": 70000,
@@ -20729,6 +21268,16 @@
         "items": [
             "spikelr",
             "gfs_spikelr"
+        ]
+    },
+
+    "SS.11 Nord Aviation Anti-Tank Missile": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "Raketenjagdpanzer SS.11"
+        },
+        "items": [
+            "raketenmissile"
         ]
     },
 
@@ -20768,6 +21317,17 @@
         },
         "items": [
             "psam_starstreakammo_aa_"
+        ]
+    },
+
+    "Steel Bodkin Crossbow Bolt (Generic)": {
+        "properties": {
+            "Mass": 60,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "steelboltap"
         ]
     },
 
@@ -20884,6 +21444,22 @@
         "items": [
             "lw_ammo_taserammo",
             "taserammo"
+        ]
+    },
+
+    "TBG-7V Tanin Thermobaric Rocket": {
+        "properties": {
+            "FallSpeed": 0.1
+        },
+        "items": [
+            "rpgthermobaric"
+        ]
+    },
+
+    "Timed Artillery Canister Shot (Fictional)": {
+        "properties": {},
+        "items": [
+            "artillerycanistertimed"
         ]
     },
 
@@ -21023,6 +21599,13 @@
         },
         "items": [
             "gfs_type-79"
+        ]
+    },
+
+    "Type 80 ASM-1 Air-to-Ship Missile": {
+        "properties": {},
+        "items": [
+            "asm1"
         ]
     },
 
@@ -21320,6 +21903,16 @@
         ]
     },
 
+    "VLS Anti-Building Missile (Fictional)": {
+        "properties": {
+            "FallSpeed": 0.3,
+            "AddToAmmoGroup": "TaP Naval VLS Land Attack"
+        },
+        "items": [
+            "vlsab"
+        ]
+    },
+
     "VLS Anti-Ship Missile (Fictional)": {
         "properties": {
             "Mass": 690800.0,
@@ -21405,6 +21998,13 @@
         ]
     },
 
+    "White Phosphorus Aircraft Store (Generic)": {
+        "properties": {},
+        "items": [
+            "legitbomwp"
+        ]
+    },
+
     "White Phosphorus Rifle Round (Fictional)": {
         "properties": {
             "Mass": 9.5,
@@ -21412,6 +22012,7 @@
             "ExplosiveMassTNTg": 10
         },
         "items": [
+            "incendiarymachinegun",
             "zcswipeoutammo"
         ]
     },
@@ -21427,6 +22028,16 @@
         },
         "items": [
             "hhmortammo"
+        ]
+    },
+
+    "XM496 Foxcat Anti-Tank Missile (Fictional)": {
+        "properties": {
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "AV-46G Phoenix II Guided Anti-Tank"
+        },
+        "items": [
+            "xm496"
         ]
     },
 
