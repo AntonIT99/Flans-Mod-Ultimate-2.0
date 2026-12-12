@@ -173,7 +173,8 @@
             "FragType": "STD_FRAG"
         },
         "items": [
-            "40mmbouncegrenade"
+            "40mmbouncegrenade",
+            "m320bammo"
         ]
     },
 
@@ -214,6 +215,17 @@
         "items": [
             "ammobag",
             "regularammobagt_"
+        ]
+    },
+
+    "AN-M14 TH3 Incendiary Hand Grenade": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 60,
+            "ThrowSpeedMs": 21
+        },
+        "items": [
+            "incendiary"
         ]
     },
 
@@ -299,6 +311,15 @@
         ]
     },
 
+    "Cavalry Sabre (Generic)": {
+        "properties": {
+            "MeleeDamage": 8
+        },
+        "items": [
+            "cavalrysword_2"
+        ]
+    },
+
     "Chemical Gas Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 24,
@@ -355,6 +376,18 @@
         },
         "items": [
             "nitrogenbomb"
+        ]
+    },
+
+    "Disfunctional PokeBall (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 194,
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 23
+        },
+        "items": [
+            "pokeball"
         ]
     },
 
@@ -631,6 +664,26 @@
         ]
     },
 
+    "Launcher-Fired Sticky Demolition Charge (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 420,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "rdmine"
+        ]
+    },
+
+    "Launcher-Fired Sticky Proximity Mine (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 2.5,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "stickymine"
+        ]
+    },
+
     "Lupine MP75 Frag Grenade (Fictional)": {
         "properties": {
             "ExplosiveMassTNTg": 60,
@@ -749,7 +802,8 @@
             "grenade_m67",
             "redemption_m67",
             "ransya_m67",
-            "minez_m67"
+            "minez_m67",
+            "he"
         ]
     },
 
@@ -758,6 +812,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
+            "csgo_flashbang",
+            "flashbang",
             "m84flash"
         ]
     },

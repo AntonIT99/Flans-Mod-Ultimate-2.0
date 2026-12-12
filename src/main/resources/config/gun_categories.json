@@ -7591,6 +7591,18 @@
         ]
     },
 
+    "Accuracy International Arctic Warfare Super Magnum (.338 Lapua Magnum)": {
+        "properties": {
+            "MuzzleVelocity": 925,
+            "RoundsPerMin": 35,
+            "ReloadTime": 87,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "enkct.accuracyawm"
+        ]
+    },
+
     "Accuracy International AW50": {
         "properties": {
             "IssueDate": "~2000",
@@ -7808,6 +7820,18 @@
         },
         "items": [
             "aek"
+        ]
+    },
+
+    "AEK-971": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "RoundsPerMin": 900,
+            "ReloadTime": 50,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "aek971"
         ]
     },
 
@@ -8368,6 +8392,18 @@
         ]
     },
 
+    "AKM-74/2 Hokage (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "delendak"
+        ]
+    },
+
     "AKMB (7.62x39mm, PBS-1 configuration)": {
         "properties": {
             "RoundsPerMin": 600,
@@ -8595,6 +8631,7 @@
             "Dispersion": 0.20
         },
         "items": [
+            "abakan",
             "an94",
             "an94mdwp",
             "ar_an-94abakan",
@@ -8873,6 +8910,18 @@
         },
         "items": [
             "ar30"
+        ]
+    },
+
+    "ArmaLite AR-50 (.50 BMG)": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.0213
+        },
+        "items": [
+            "ar50"
         ]
     },
 
@@ -9217,6 +9266,31 @@
         ]
     },
 
+    "Baikal IZH-43 (12 gauge)": {
+        "properties": {
+            "RoundsPerMin": 80,
+            "ReloadTime": 35,
+            "Dispersion": 1.8
+        },
+        "items": [
+            "izh",
+            "izh43dayz",
+            "izh43oldg"
+        ]
+    },
+
+    "Baikal IZH-43 Sawn-Off (12 gauge)": {
+        "properties": {
+            "RoundsPerMin": 80,
+            "ReloadTime": 35,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "izh43shortdayz",
+            "izh43shortoldg"
+        ]
+    },
+
     "Baikal MP-133 (12 gauge)": {
         "properties": {
             "MuzzleVelocity": 404,
@@ -9473,6 +9547,18 @@
         },
         "items": [
             "wh40k_mg_banebladedemolishercannon_1a"
+        ]
+    },
+
+    "Barnett Ghost 410": {
+        "properties": {
+            "MuzzleVelocity": 125,
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 0.053
+        },
+        "items": [
+            "crossbow410dayz"
         ]
     },
 
@@ -9867,6 +9953,18 @@
         },
         "items": [
             "bm59para"
+        ]
+    },
+
+    "Beretta Cx4 Storm (9x19mm, 422.5 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 385,
+            "RoundsPerMin": 65,
+            "ReloadTime": 40,
+            "Dispersion": 0.056
+        },
+        "items": [
+            "cx4"
         ]
     },
 
@@ -10423,6 +10521,18 @@
         "items": [
             "boysrifle",
             "tapmk5_boysrifle"
+        ]
+    },
+
+    "Bozar (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 825,
+            "RoundsPerMin": 650,
+            "ReloadTime": 50,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "bozar"
         ]
     },
 
@@ -11518,6 +11628,18 @@
             "c7a2",
             "taplan2018_c7a2",
             "tappu42_c7a2"
+        ]
+    },
+
+    "Colt Canada C7NLD": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 300,
+            "ReloadTime": 40,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "enkct.coltc7"
         ]
     },
 
@@ -12914,6 +13036,18 @@
         ]
     },
 
+    "Diemaco C7A1 (5.56x45mm, 20-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "c7a1"
+        ]
+    },
+
     "Doc's Holiday Model 1887 Shotgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 400,
@@ -12963,6 +13097,18 @@
             "olympia",
             "taphip_olympia",
             "twost"
+        ]
+    },
+
+    "DoubleLMG (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "RoundsPerMin": 850,
+            "ReloadTime": 160,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "doublelmg"
         ]
     },
 
@@ -13179,6 +13325,18 @@
         ]
     },
 
+    "DSR-Precision DSR-1 (7.62x51mm, 650 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 805,
+            "RoundsPerMin": 30,
+            "ReloadTime": 84,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "dsr1mdwp"
+        ]
+    },
+
     "DSR-Precision DSR-1 (.338 Lapua Magnum, 660 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 890,
@@ -13338,6 +13496,18 @@
         "items": [
             "blastere-11",
             "e-11"
+        ]
+    },
+
+    "East German lMG K500 (Geraet 935)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 61,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "k500",
+            "k500t_"
         ]
     },
 
@@ -13626,6 +13796,17 @@
         },
         "items": [
             "exocetlauncher"
+        ]
+    },
+
+    "F&D Defense FD338 (.338 Lapua Magnum)": {
+        "properties": {
+            "RoundsPerMin": 45,
+            "ReloadTime": 40,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "fd338mdwp"
         ]
     },
 
@@ -14689,6 +14870,17 @@
         ]
     },
 
+    "FN MAG 2000 (Dutch KCT)": {
+        "properties": {
+            "RoundsPerMin": 725,
+            "ReloadTime": 100,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "kctfnmag"
+        ]
+    },
+
     "FN MAG L37A2": {
         "properties": {
             "IssueDate": "1976",
@@ -14716,6 +14908,18 @@
         },
         "items": [
             "gfs_l37"
+        ]
+    },
+
+    "FN Minimi Mk2 Para (5.56x45mm, 349 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 875,
+            "RoundsPerMin": 600,
+            "ReloadTime": 75,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "enkct.fnminimi"
         ]
     },
 
@@ -14960,6 +15164,18 @@
         },
         "items": [
             "fort"
+        ]
+    },
+
+    "FP-45 Liberator": {
+        "properties": {
+            "MuzzleVelocity": 250,
+            "RoundsPerMin": 30,
+            "ReloadTime": 140,
+            "Dispersion": 0.86
+        },
+        "items": [
+            "fp45"
         ]
     },
 
@@ -15870,6 +16086,7 @@
         },
         "items": [
             "csgo_glock18",
+            "g18",
             "g18mdwp",
             "glock18",
             "minez_glock18",
@@ -16332,6 +16549,18 @@
         },
         "items": [
             "largemechlasercannon"
+        ]
+    },
+
+    "Heckler & Koch HK45 (.45 ACP, 114 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 257,
+            "RoundsPerMin": 200,
+            "ReloadTime": 55,
+            "Dispersion": 0.28
+        },
+        "items": [
+            "hk45mdwp"
         ]
     },
 
@@ -18139,6 +18368,7 @@
             "IssueDate": "2021"
         },
         "items": [
+            "imbelia2",
             "mpack.ia2762",
             "mpp.ia2762"
         ]
@@ -21100,6 +21330,7 @@
             "Dispersion": 0.017
         },
         "items": [
+            "jvmodern_m14dmrmdwp",
             "lw_gun_m14dmr"
         ]
     },
@@ -24684,6 +24915,7 @@
             "Dispersion": 0.05
         },
         "items": [
+            "eastgermancarbine",
             "mpiaks74nk",
             "tapmk4_mpiaks74nk"
         ]
@@ -25820,6 +26052,30 @@
         ]
     },
 
+    "OP-PS Automatic Marksman Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 240,
+            "ReloadTime": 40,
+            "Dispersion": 0.085
+        },
+        "items": [
+            "brettsniper"
+        ]
+    },
+
+    "Original Gun Pack HeavyShotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 2
+        },
+        "items": [
+            "heavyshotgun"
+        ]
+    },
+
     "ORSIS T-5000 (.338 Lapua Magnum, 698 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 925,
@@ -26872,6 +27128,7 @@
             "Dispersion": 0.21
         },
         "items": [
+            "divisioncraft_kedr",
             "pp91",
             "pp9130rnd"
         ]
@@ -29016,6 +29273,17 @@
         },
         "items": [
             "sam"
+        ]
+    },
+
+    "S.T.A.L.K.E.R. TRs 301 (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "lr300"
         ]
     },
 

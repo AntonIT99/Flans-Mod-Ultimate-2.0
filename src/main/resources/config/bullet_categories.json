@@ -601,7 +601,8 @@
             "fnscarpapammo",
             "g36papammo",
             "m4a1smag",
-            "mtarpapammo"
+            "mtarpapammo",
+            "sg550papammo"
         ]
     },
 
@@ -1441,7 +1442,8 @@
             "m40a3papammo",
             "m60papammo",
             "minigunpapammo",
-            "lmgammo"
+            "lmgammo",
+            "r700papammo"
         ]
     },
 
@@ -1659,7 +1661,8 @@
             "mpackvz61ammo",
             "mpp.skorpionammo",
             "c1903ammo",
-            "rubyammo"
+            "rubyammo",
+            "skorpionpapammo"
         ]
     },
 
@@ -1768,7 +1771,8 @@
             "303bullet",
             "hillammo",
             "lewisammo",
-            "enfieldammo"
+            "enfieldammo",
+            "tankbullets"
         ]
     },
 
@@ -2254,7 +2258,8 @@
             "9x18",
             "bizonpapammo",
             "makarovpapammo",
-            "volkerammo"
+            "volkerammo",
+            "skammo"
         ]
     },
 
@@ -2489,7 +2494,9 @@
             "glockpapammo",
             "m9000papammo",
             "mp5papammo",
-            "shermanammo"
+            "shermanammo",
+            "sigp226papammo",
+            "uzipapammo"
         ]
     },
 
@@ -3932,7 +3939,9 @@
             "m1014papammo",
             "m1887papammo",
             "obrezammo",
-            "shotriflebullet"
+            "shotriflebullet",
+            "spaspapammo",
+            "w1200papammo"
         ]
     },
 
@@ -3984,7 +3993,8 @@
             "12gflechetteammo",
             "12gpoisonedflechetteammo",
             "12x76rammo",
-            "aaicawsflechettiammo"
+            "aaicawsflechettiammo",
+            "r870papammo"
         ]
     },
 
@@ -6201,6 +6211,28 @@
         ]
     },
 
+    "40x46mm M320 Six-Projectile Practice Round (Fictional)": {
+        "properties": {
+            "Mass": 30,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "m320pammo"
+        ]
+    },
+
+    "40x46mm M320 Super Incendiary Grenade (Fictional)": {
+        "properties": {
+            "Mass": 220,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "m320sinammo"
+        ]
+    },
+
     "40x46mm M320 Three-Shot Barrage Grenade (Fictional)": {
         "properties": {
             "Mass": 240,
@@ -6220,6 +6252,7 @@
         "items": [
             "m203g",
             "m320100glammo",
+            "m320sammo",
             "mpack40mm"
         ]
     },
@@ -11878,7 +11911,8 @@
         },
         "items": [
             "152mmmissile",
-            "mgm-51_shillelagh_missile_heat_"
+            "mgm-51_shillelagh_missile_heat_",
+            "mgm51shell"
         ]
     },
 
@@ -14998,6 +15032,17 @@
         ]
     },
 
+    ".410 Bore No. 6 Lead Birdshot (Generic)": {
+        "properties": {
+            "Mass": 2.2,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "m6springfieldshell"
+        ]
+    },
+
     ".450 Bushmaster 250 gr FTX": {
         "properties": {
             "Mass": 16.2,
@@ -15722,6 +15767,19 @@
         },
         "items": [
             "b61"
+        ]
+    },
+
+    "BAC Swingfire HEAT Missile": {
+        "properties": {
+            "MuzzleVelocity": 185,
+            "Mass": 27000,
+            "PenetrationAt100m": 600,
+            "ExplosiveMassTNTKg": 1.27,
+            "AddToAmmoGroup": "BAC Swingfire"
+        },
+        "items": [
+            "swingfire"
         ]
     },
 
@@ -19683,7 +19741,8 @@
         },
         "items": [
             "rpgammohero",
-            "rpgctmammo"
+            "rpgctmammo",
+            "rpgpapammo"
         ]
     },
 
@@ -21178,6 +21237,30 @@
         },
         "items": [
             "atomicbomb"
+        ]
+    },
+
+    "Walkure Aircraft Gun Ball (Fictional)": {
+        "properties": {
+            "Mass": 42,
+            "PenetrationAt100m": 20,
+            "FallSpeed": 1,
+            "FlakParticles": 100
+        },
+        "items": [
+            "standardissue"
+        ]
+    },
+
+    "Walkure Harmless Practice Tracer (Fictional)": {
+        "properties": {
+            "Mass": 0,
+            "FallSpeed": 1,
+            "FlakParticles": 10,
+            "Damage": 0
+        },
+        "items": [
+            "tracerrounds"
         ]
     },
 
