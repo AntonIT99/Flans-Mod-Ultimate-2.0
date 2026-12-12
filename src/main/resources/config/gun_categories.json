@@ -13750,7 +13750,8 @@
             "RoundsPerMin": 400,
             "ReloadTime": 40,
             "Dispersion": 0.3,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "starwarsbattle_blasterammo 250"
         },
         "items": [
             "dl-44"
@@ -14958,7 +14959,8 @@
             "RoundsPerMin": 120,
             "ReloadTime": 55,
             "Dispersion": 0.075,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "lazer 120"
         },
         "items": [
             "lazerrifle_legend"
@@ -14994,7 +14996,8 @@
             "RoundsPerMin": 92.3076923076923,
             "ReloadTime": 50,
             "Dispersion": 0.075,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "lazer 120"
         },
         "items": [
             "plasma_legend"
@@ -15005,7 +15008,10 @@
         "properties": {
             "RoundsPerMin": 30,
             "ReloadTime": 50,
-            "Dispersion": 0.0217
+            "Dispersion": 0.0217,
+            "AmmoMass": "38 11.34",
+            "AmmoMuzzleVelocity": "38 784",
+            "AmmoPenetrationAt100m": "38 5"
         },
         "items": [
             "snipa_legend"
@@ -15138,7 +15144,10 @@
         "properties": {
             "RoundsPerMin": 34.285714,
             "ReloadTime": 50,
-            "Dispersion": 0.0217
+            "Dispersion": 0.0217,
+            "AmmoMass": "38 11.34",
+            "AmmoMuzzleVelocity": "38 784",
+            "AmmoPenetrationAt100m": "38 5"
         },
         "items": [
             "snipa",
@@ -15151,7 +15160,8 @@
             "RoundsPerMin": 100,
             "ReloadTime": 60,
             "Dispersion": 0.09,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "lazer 100"
         },
         "items": [
             "lazerrifle_up"
@@ -15175,7 +15185,8 @@
             "RoundsPerMin": 75,
             "ReloadTime": 60,
             "Dispersion": 0.09,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "lazer 100"
         },
         "items": [
             "plasma_up"
@@ -16038,7 +16049,8 @@
         "properties": {
             "RoundsPerMin": 675,
             "ReloadTime": 65,
-            "Dispersion": 0.11
+            "Dispersion": 0.11,
+            "AmmoMuzzleVelocity": "20x76251 810"
         },
         "items": [
             "fnfalpara"
@@ -17956,7 +17968,8 @@
             "MuzzleVelocity": 715,
             "RoundsPerMin": 900,
             "ReloadTime": 60,
-            "Dispersion": 0.2
+            "Dispersion": 0.2,
+            "AmmoMass": "sumagammo 2.02"
         },
         "items": [
             "smg"
@@ -17993,7 +18006,8 @@
             "ReloadTime": 190,
             "Dispersion": 0.22,
             "IssueDate": "Future",
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "laserammo 1100"
         },
         "items": [
             "turretg"
@@ -23069,7 +23083,8 @@
         "properties": {
             "RoundsPerMin": 37.5,
             "ReloadTime": 85,
-            "Dispersion": 0.00833
+            "Dispersion": 0.00833,
+            "AmmoMuzzleVelocity": "10x76251dvl10 815"
         },
         "items": [
             "dvl10m1"
@@ -28820,7 +28835,8 @@
             "RoundsPerMin": 600,
             "ReloadTime": 100,
             "Dispersion": 0.18,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "starwarsbattle_blasterammo 280"
         },
         "items": [
             "nwd-jr5"
@@ -35472,7 +35488,8 @@
             "RoundsPerMin": 133.33333333333334,
             "ReloadTime": 32,
             "Dispersion": 0.07,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "starwarsbattle_blasterammo 420"
         },
         "items": [
             "tuskencycler"
@@ -36074,7 +36091,8 @@
             "RoundsPerMin": 600,
             "ReloadTime": 32,
             "Dispersion": 0.11,
-            "Damage": 1
+            "Damage": 1,
+            "AmmoMuzzleVelocity": "starwarsbattle_blasterammo 260"
         },
         "items": [
             "umbara"
