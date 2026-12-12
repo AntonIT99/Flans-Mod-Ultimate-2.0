@@ -18320,6 +18320,39 @@
         ]
     },
 
+    "Gadgetron RY3NO Guided Rocket (Fictional)": {
+        "properties": {
+            "Mass": 240,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 43
+        },
+        "items": [
+            "ry3noammo"
+        ]
+    },
+
+    "Gadgetron RYNO Salvo Rocket (Fictional)": {
+        "properties": {
+            "Mass": 1340,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 60
+        },
+        "items": [
+            "rynoammo"
+        ]
+    },
+
+    "Gadgetron Visibomb Guided Rocket (Fictional)": {
+        "properties": {
+            "Mass": 227,
+            "FallSpeed": 0.15,
+            "ExplosiveMassTNTg": 42
+        },
+        "items": [
+            "visibombgunammo"
+        ]
+    },
+
     "GBU-10 Paveway II": {
         "properties": {
             "ExplosiveMassTNTKg": 459,

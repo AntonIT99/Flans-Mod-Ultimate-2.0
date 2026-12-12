@@ -1857,6 +1857,30 @@
         ]
     },
 
+    "9x19mm Semiautomatic Pistol (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 240,
+            "ReloadTime": 20,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "psspistol"
+        ]
+    },
+
+    "9x39mm Compact Automatic (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 295,
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "psssmg"
+        ]
+    },
+
     "10.5 cm SK C/32": {
         "properties": {
             "IssueDate": "1934",
@@ -1964,6 +1988,18 @@
         },
         "items": [
             "mm_med"
+        ]
+    },
+
+    "12 Gauge Single-Load Pump-Action Shotgun (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 80,
+            "ReloadTime": 120,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "pssshotgun"
         ]
     },
 
@@ -9654,6 +9690,7 @@
         "items": [
             "idj43",
             "izh",
+            "izh43",
             "izh43dayz",
             "izh43oldg"
         ]
@@ -9666,6 +9703,7 @@
             "Dispersion": 2.4
         },
         "items": [
+            "izh43short",
             "izh43shortdayz",
             "izh43shortoldg",
             "obrezidj43"
@@ -9941,6 +9979,7 @@
             "Dispersion": 0.053
         },
         "items": [
+            "crossbow410",
             "crossbow410dayz"
         ]
     },
@@ -9996,7 +10035,32 @@
         },
         "items": [
             "lw_gun_barrett98b",
+            "m98bctm",
             "m98bmdwp"
+        ]
+    },
+
+    "Barrett M107A1 (.50 BMG, 737 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 45,
+            "ReloadTime": 86,
+            "Dispersion": 0.0417
+        },
+        "items": [
+            "psbarret107a1"
+        ]
+    },
+
+    "Barrett Model 99 (.50 BMG, 32-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 30,
+            "ReloadTime": 45,
+            "Dispersion": 0.018
+        },
+        "items": [
+            "m99ctm"
         ]
     },
 
@@ -10239,6 +10303,7 @@
         "items": [
             "93r",
             "lw_gun_b93r",
+            "m9rctm",
             "mpack.m93r",
             "mpp.m93r"
         ]
@@ -12125,6 +12190,30 @@
         ]
     },
 
+    "Colt 9mm Carbine (16-inch, semiautomatic)": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 65,
+            "ReloadTime": 55,
+            "Dispersion": 0.18
+        },
+        "items": [
+            "colt9mm"
+        ]
+    },
+
+    "Colt 9mm Carbine Select-Fire Conversion (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "RoundsPerMin": 600,
+            "ReloadTime": 55,
+            "Dispersion": 0.18
+        },
+        "items": [
+            "colt9mmc"
+        ]
+    },
+
     "Colt 9mm SMG": {
         "properties": {
             "MuzzleVelocity": 396,
@@ -12395,6 +12484,18 @@
             "mgc.m16a1",
             "mpack.m16a1",
             "mpp.stanag30.m16a1"
+        ]
+    },
+
+    "Colt M16A1 (M193 Ball, Semiautomatic)": {
+        "properties": {
+            "MuzzleVelocity": 990,
+            "RoundsPerMin": 60,
+            "ReloadTime": 37,
+            "Dispersion": 0.076
+        },
+        "items": [
+            "m16ctmsf"
         ]
     },
 
@@ -12870,6 +12971,31 @@
         },
         "items": [
             "freeze"
+        ]
+    },
+
+    "CTM AEK-471 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 900,
+            "ReloadTime": 40,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "aek471ctm"
+        ]
+    },
+
+    "CTM M4A2 Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 600,
+            "ReloadTime": 38,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "m4a2",
+            "m4a2s"
         ]
     },
 
@@ -17169,6 +17295,42 @@
         ]
     },
 
+    "Gadgetron RY3NO (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 80,
+            "ReloadTime": 160,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "ry3no"
+        ]
+    },
+
+    "Gadgetron RYNO (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 114,
+            "RoundsPerMin": 20,
+            "ReloadTime": 120,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "ryno"
+        ]
+    },
+
+    "Gadgetron Visibomb Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 9.6,
+            "ReloadTime": 100,
+            "Dispersion": 2
+        },
+        "items": [
+            "visibombgun"
+        ]
+    },
+
     "Galil": {
         "properties": {
             "IssueDate": "1972",
@@ -18630,6 +18792,7 @@
             "Dispersion": 0.28
         },
         "items": [
+            "hk45",
             "hk45mdwp"
         ]
     },
@@ -18711,6 +18874,18 @@
         ]
     },
 
+    "Heckler & Koch MP7-SF (4.6x30mm, semiautomatic)": {
+        "properties": {
+            "MuzzleVelocity": 680,
+            "RoundsPerMin": 45,
+            "ReloadTime": 40,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "mp7sfctm"
+        ]
+    },
+
     "Heckler & Koch MR556A1 (5.56x45mm, 419 mm barrel, semi-automatic)": {
         "properties": {
             "MuzzleVelocity": 892,
@@ -18743,6 +18918,7 @@
             "Dispersion": 0.0167
         },
         "items": [
+            "psg1",
             "psg1mdwp"
         ]
     },
@@ -18755,6 +18931,17 @@
         },
         "items": [
             "uspmatch"
+        ]
+    },
+
+    "Heckler & Koch USP45 Match (.45 ACP, 153 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 20,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "uspmactm"
         ]
     },
 
@@ -19324,6 +19511,7 @@
             "mgc.g36e",
             "mpack.g36",
             "mpp.g36",
+            "psg36",
             "tapmk5_g36a2",
             "tappu42_g36a2",
             "tapunified_g36a2"
@@ -20893,6 +21081,7 @@
             "Dispersion": 1.7
         },
         "items": [
+            "i37ctm",
             "ithaca37riot",
             "redemption_ithaca37riot"
         ]
@@ -20924,6 +21113,18 @@
         },
         "items": [
             "ctar"
+        ]
+    },
+
+    "IWI Galil ACE 23 (5.56x45mm, 463 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "RoundsPerMin": 700,
+            "ReloadTime": 63,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "psace23"
         ]
     },
 
@@ -22016,6 +22217,18 @@
             "sr-25",
             "sr25",
             "worldwar3_sr25"
+        ]
+    },
+
+    "Kodabow Koda-Express 185 (Bare Crossbow)": {
+        "properties": {
+            "MuzzleVelocity": 93.3,
+            "RoundsPerMin": 24,
+            "ReloadTime": 50,
+            "Dispersion": 2
+        },
+        "items": [
+            "ke185"
         ]
     },
 
@@ -23449,7 +23662,8 @@
             "tapmk4_thompson",
             "tapmk5_thompson",
             "worldwar3_thompson",
-            "ransya_m1a1"
+            "ransya_m1a1",
+            "psthompson"
         ]
     },
 
@@ -23785,6 +23999,7 @@
         "items": [
             "jvmodern_m14dmrmdwp",
             "lw_gun_m14dmr",
+            "m14dmr",
             "m14dmrdayz",
             "m14dmrmdwp"
         ]
@@ -24187,6 +24402,7 @@
         "items": [
             "legacym60_164",
             "m60",
+            "m60ectm",
             "m60pap",
             "taphip_m60",
             "testermultis_m60",
@@ -25906,6 +26122,18 @@
         ]
     },
 
+    "Metro Duplet Double-Barrel Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 300,
+            "ReloadTime": 80,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "duplet"
+        ]
+    },
+
     "Metro PAC Compact AK Carbine (Fictional)": {
         "properties": {
             "MuzzleVelocity": 850,
@@ -26798,6 +27026,18 @@
         },
         "items": [
             "wh40k_gun_mkiiiboltpistol_1a"
+        ]
+    },
+
+    "MK Pack AV-01 Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 600,
+            "ReloadTime": 70,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "m4hound"
         ]
     },
 
@@ -28232,6 +28472,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "nerfcam",
             "nerfstryfe"
         ]
     },
@@ -28308,6 +28549,30 @@
         ]
     },
 
+    "Nerf N-Strike Elite Firestrike (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 22.3,
+            "RoundsPerMin": 40,
+            "ReloadTime": 30,
+            "Dispersion": 1.6
+        },
+        "items": [
+            "nerffirestrike"
+        ]
+    },
+
+    "Nerf N-Strike Elite Hail-Fire (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 19.5,
+            "RoundsPerMin": 150,
+            "ReloadTime": 600,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "nerfhailfire"
+        ]
+    },
+
     "Nerf N-Strike Elite Mega Centurion": {
         "properties": {
             "MuzzleVelocity": 25,
@@ -28329,6 +28594,54 @@
         },
         "items": [
             "nerfmagnus"
+        ]
+    },
+
+    "Nerf N-Strike Elite Rapidstrike CS-18 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 18.3,
+            "RoundsPerMin": 180,
+            "ReloadTime": 80,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "nerfrapidstrike"
+        ]
+    },
+
+    "Nerf N-Strike Elite Rough Cut 2x4 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 18.6,
+            "RoundsPerMin": 120,
+            "ReloadTime": 160,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "nerfroughcut"
+        ]
+    },
+
+    "Nerf N-Strike Elite Triad EX-3 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 18.6,
+            "RoundsPerMin": 60,
+            "ReloadTime": 90,
+            "Dispersion": 1.7
+        },
+        "items": [
+            "nerftriad"
+        ]
+    },
+
+    "Nerf N-Strike Reflex IX-1 Elite Repaint (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 20,
+            "RoundsPerMin": 24,
+            "ReloadTime": 30,
+            "Dispersion": 2
+        },
+        "items": [
+            "nerfreflex"
         ]
     },
 
@@ -28542,6 +28855,18 @@
         ]
     },
 
+    "Nerf Zombie Strike Hammershot (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 20.1,
+            "RoundsPerMin": 120,
+            "ReloadTime": 120,
+            "Dispersion": 1.9
+        },
+        "items": [
+            "nerfhammershot"
+        ]
+    },
+
     "Nerf Zombie Strike Sledgefire (Fictional)": {
         "properties": {
             "MuzzleVelocity": 15.2,
@@ -28732,6 +29057,18 @@
         },
         "items": [
             "mpp.csls06"
+        ]
+    },
+
+    "Norinco QBZ-97 (5.56x45mm, 490 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 930,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "psqbz97"
         ]
     },
 
@@ -28966,6 +29303,18 @@
         },
         "items": [
             "reilgun"
+        ]
+    },
+
+    "ORSIS T-5000 (7.62x51mm, 660 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 31.58,
+            "ReloadTime": 90,
+            "Dispersion": 0.0083
+        },
+        "items": [
+            "orsis"
         ]
     },
 
@@ -29643,6 +29992,18 @@
         ]
     },
 
+    "PipBari M4 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 300,
+            "ReloadTime": 90,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "pipgun"
+        ]
+    },
+
     "PKM": {
         "properties": {
             "IssueDate": "1969",
@@ -29955,6 +30316,78 @@
         ]
     },
 
+    "Powers .44 Magnum Revolver (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 412,
+            "RoundsPerMin": 120,
+            "ReloadTime": 55,
+            "Dispersion": 0.31
+        },
+        "items": [
+            "ps44magnum"
+        ]
+    },
+
+    "Powers .45 ACP Service Pistol (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 253,
+            "RoundsPerMin": 400,
+            "ReloadTime": 32,
+            "Dispersion": 0.35
+        },
+        "items": [
+            "pspistol"
+        ]
+    },
+
+    "Powers Bulldog 5.56mm Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 850,
+            "ReloadTime": 40,
+            "Dispersion": 0.105
+        },
+        "items": [
+            "psbulldogps"
+        ]
+    },
+
+    "Powers Operator 5.56mm Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 600,
+            "ReloadTime": 63,
+            "Dispersion": 0.115
+        },
+        "items": [
+            "psoperator"
+        ]
+    },
+
+    "Powers Peacekeeper 5.56mm Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 600,
+            "ReloadTime": 41,
+            "Dispersion": 0.095
+        },
+        "items": [
+            "pspeacekeeper"
+        ]
+    },
+
+    "Powers SCAR-H-Pattern 5.56mm Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 400,
+            "ReloadTime": 41,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "psscarh"
+        ]
+    },
+
     "PP-19 Bizon": {
         "properties": {
             "IssueDate": "1996",
@@ -30049,6 +30482,7 @@
         },
         "items": [
             "divisioncraft_kedr",
+            "kedr",
             "pp91",
             "pp9130rnd",
             "pp91kedr"
@@ -30690,6 +31124,18 @@
         ]
     },
 
+    "Quta TAR (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 600,
+            "ReloadTime": 85,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "qutatar"
+        ]
+    },
+
     "QW-2 Vanguard Launcher": {
         "properties": {
             "IssueDate": "1988",
@@ -31033,6 +31479,18 @@
         ]
     },
 
+    "Reinfield 880 Purple-Light (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 60,
+            "ReloadTime": 100,
+            "Dispersion": 1.9
+        },
+        "items": [
+            "r880ctm"
+        ]
+    },
+
     "Reiser Gun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 853,
@@ -31115,6 +31573,7 @@
             "Dispersion": 0.0167
         },
         "items": [
+            "remington700ltr",
             "remington700ltrdayz"
         ]
     },
@@ -31211,6 +31670,7 @@
         },
         "items": [
             "lw_gun_m24",
+            "m24",
             "m24dayz",
             "m24mdwp",
             "specopsm24",
@@ -32411,6 +32871,18 @@
         "items": [
             "s12k",
             "saiga12k"
+        ]
+    },
+
+    "Savage 110 BA (.338 Lapua Magnum, 660 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 890,
+            "RoundsPerMin": 32,
+            "ReloadTime": 80,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "110ba"
         ]
     },
 
@@ -34672,6 +35144,18 @@
         ]
     },
 
+    "SurvivalZ Six-Shot .44 Magnum Revolver (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 120,
+            "ReloadTime": 105,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "magnum44"
+        ]
+    },
+
     "SV-98": {
         "properties": {
             "IssueDate": "~1998",
@@ -35404,7 +35888,8 @@
             "Dispersion": 0.0401
         },
         "items": [
-            "minez_vssk"
+            "minez_vssk",
+            "vssk"
         ]
     },
 
@@ -36054,6 +36539,18 @@
         },
         "items": [
             "ubermg_mk2type"
+        ]
+    },
+
+    "Ubludok (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 600,
+            "ReloadTime": 65,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "ubludok"
         ]
     },
 
