@@ -379,7 +379,9 @@ use these bands:
 
 | Class | Dispersion deg | Typical RPM |
 | --- | --- | --- |
-| Precision / sniper rifle | 0.045 – 0.075 | 30 – 60 |
+| Service rifle, bolt action, unscoped | 0.045 – 0.075 | 30 – 60 |
+| Sniper variant of one, WWII era | 0.03 | 30 – 60 |
+| Modern precision rifle | the published guarantee, MOA / 60 | 30 – 60 |
 | Semiautomatic rifle, DMR | 0.07 – 0.11 | 45 – 65 |
 | Assault rifle, automatic carbine | 0.09 – 0.13 | 550 – 850 |
 | Light and medium machine gun | 0.13 – 0.18 | 450 – 1150 |
@@ -424,6 +426,22 @@ shows them to be legacy, so there is nothing to justify changing them.
 
 Do not halve any of these figures again. Where you can source a real acceptance standard
 for a class, prefer it over the band and say so in the notes.
+
+**The precision row was three populations, and 0.045 - 0.075 is only the first.** That
+band is 2.7 to 4.5 MOA, which is an unscoped bolt-action service rifle - `Kar98k` at 0.068
+is exactly it. The file then holds two tighter populations that the single row hid, and
+**51 of its labels already sit below the band floor**:
+
+| | the file's own convention |
+| --- | --- |
+| WWII-era sniper variant, telescopic-sighted | **0.03**, all three of them |
+| modern precision rifle with a 1 MOA guarantee | **0.0167**, seventeen labels at exactly that |
+| a tighter published guarantee | lower still - `MKE JNG-90` 0.005, `Lobaev DVL-10 M2` 0.0067 |
+
+So a modern rifle with a published sub-MOA specification does **not** get bent up into the
+WWII band. Convert its guarantee directly, MOA / 60, which is what the instruction to
+prefer a documented acceptance standard over the band already says; the row above simply
+could not express it.
 
 **A pack definition's own cadence outranks every band here.** `RoundsPerMin` overrides a
 definition's `ShootDelay`, so authoring a band figure over a definition that sets one
