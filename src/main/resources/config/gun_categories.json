@@ -1967,6 +1967,18 @@
         ]
     },
 
+    "12 Gauge Single-Shot Shotgun (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 120,
+            "ReloadTime": 40,
+            "Dispersion": 2
+        },
+        "items": [
+            "psrifle"
+        ]
+    },
+
     "12-inch/45 Mark 5": {
         "properties": {
             "IssueDate": "1906",
@@ -5184,6 +5196,18 @@
         "items": [
             "dwgriffonianmarshal",
             "dwmodcannonlauncher"
+        ]
+    },
+
+    "40mm LBD Single-Shot Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 85,
+            "RoundsPerMin": 12,
+            "ReloadTime": 40,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "lbd"
         ]
     },
 
@@ -11447,6 +11471,19 @@
         ]
     },
 
+    "Call of Duty Zombies - Mustang and Sally (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 253,
+            "RoundsPerMin": 240,
+            "ReloadTime": 20,
+            "Dispersion": 0.35
+        },
+        "items": [
+            "psmustang",
+            "pssally"
+        ]
+    },
+
     "Camel-Mounted Cannon (Fictional)": {
         "properties": {
             "IssueDate": "18C",
@@ -12567,6 +12604,7 @@
             "Dispersion": 0.35
         },
         "items": [
+            "omelet_saa",
             "peacemaker",
             "ransya_saa"
         ]
@@ -12832,6 +12870,19 @@
         },
         "items": [
             "freeze"
+        ]
+    },
+
+    "CTM OMG Salvo Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 114,
+            "RoundsPerMin": 6,
+            "ReloadTime": 100,
+            "Dispersion": 2.2,
+            "UseAmmoGroup": "CTM OMG Guided Ordnance"
+        },
+        "items": [
+            "omg"
         ]
     },
 
@@ -13378,6 +13429,42 @@
         },
         "items": [
             "blasterdc-19"
+        ]
+    },
+
+    "Dead Space Javelin Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 100,
+            "ReloadTime": 30,
+            "Dispersion": 2
+        },
+        "items": [
+            "psjavelin"
+        ]
+    },
+
+    "Dead Space Plasma Cutter (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 35,
+            "Dispersion": 0.24,
+            "Damage": 1
+        },
+        "items": [
+            "psplasmacutter"
+        ]
+    },
+
+    "Dead Space Pulse Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 870,
+            "RoundsPerMin": 625,
+            "ReloadTime": 63,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "pspulserifle"
         ]
     },
 
@@ -15433,6 +15520,18 @@
         ]
     },
 
+    "Festival Firework Mortar (Generic)": {
+        "properties": {
+            "RoundsPerMin": 12,
+            "ReloadTime": 100,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "mortier"
+        ]
+    },
+
     "FG42 I": {
         "properties": {
             "IssueDate": "1943",
@@ -17018,6 +17117,43 @@
         },
         "items": [
             "rocketpod"
+        ]
+    },
+
+    "Gadgetron Annihilator and Decimator Launchers (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 171.4286,
+            "ReloadTime": 100,
+            "Dispersion": 2.1,
+            "MuzzleVelocity": 240
+        },
+        "items": [
+            "annihilator",
+            "decimator"
+        ]
+    },
+
+    "Gadgetron Blaster (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.11,
+            "Damage": 1
+        },
+        "items": [
+            "blaster"
+        ]
+    },
+
+    "Gadgetron Devastator (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 114,
+            "RoundsPerMin": 100,
+            "ReloadTime": 120,
+            "Dispersion": 2
+        },
+        "items": [
+            "devastator"
         ]
     },
 
@@ -21764,6 +21900,18 @@
         ]
     },
 
+    "Kel-Tec PMR-30": {
+        "properties": {
+            "MuzzleVelocity": 402,
+            "RoundsPerMin": 200,
+            "ReloadTime": 35,
+            "Dispersion": 0.28
+        },
+        "items": [
+            "pmr30"
+        ]
+    },
+
     "Kentucky Long Rifle": {
         "properties": {
             "IssueDate": "~1740",
@@ -26346,7 +26494,8 @@
         },
         "items": [
             "m32",
-            "mgl"
+            "mgl",
+            "psm32mgl"
         ]
     },
 
@@ -28132,6 +28281,42 @@
         ]
     },
 
+    "Nerf N-Strike Elite Demolisher 2-in-1 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 22.3,
+            "RoundsPerMin": 180,
+            "ReloadTime": 60,
+            "Dispersion": 1.8
+        },
+        "items": [
+            "nerfdemolisher"
+        ]
+    },
+
+    "Nerf N-Strike Elite Mega Centurion": {
+        "properties": {
+            "MuzzleVelocity": 25,
+            "RoundsPerMin": 20,
+            "ReloadTime": 40,
+            "Dispersion": 1.2
+        },
+        "items": [
+            "nerfcenturion"
+        ]
+    },
+
+    "Nerf N-Strike Elite Mega Magnus (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 22.9,
+            "RoundsPerMin": 40,
+            "ReloadTime": 100,
+            "Dispersion": 2
+        },
+        "items": [
+            "nerfmagnus"
+        ]
+    },
+
     "Nerf Raider CS-35": {
         "properties": {
             "IssueDate": "2007",
@@ -28339,6 +28524,18 @@
         },
         "items": [
             "nerfvulcan"
+        ]
+    },
+
+    "Nerf Zombie Strike Sledgefire (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 15.2,
+            "RoundsPerMin": 80,
+            "ReloadTime": 40,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "nerfsledgefire"
         ]
     },
 
@@ -28675,6 +28872,42 @@
         "items": [
             "hydra762",
             "hydra762c"
+        ]
+    },
+
+    "Omelet AR-15 Tactical .223 Select-Fire (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "ar15rc"
+        ]
+    },
+
+    "Omelet AR-15 Tactical .223 Semiautomatic (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "ar15r"
+        ]
+    },
+
+    "Omelet Mk-10 Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 150,
+            "ReloadTime": 80,
+            "Dispersion": 2
+        },
+        "items": [
+            "mk10"
         ]
     },
 
@@ -30689,6 +30922,18 @@
         ]
     },
 
+    "Ratchet & Clank - Gadgetron Pyrocitor (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 80,
+            "Dispersion": 3,
+            "Damage": 1
+        },
+        "items": [
+            "pyrocitor"
+        ]
+    },
+
     "Ratte Main Gun (Fictional)": {
         "properties": {
             "IssueDate": "~1942",
@@ -31053,6 +31298,18 @@
         },
         "items": [
             "remingtondoubles"
+        ]
+    },
+
+    "Remington New Model Army (.44 percussion)": {
+        "properties": {
+            "MuzzleVelocity": 214,
+            "RoundsPerMin": 171.43,
+            "ReloadTime": 80,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "psremingtonmodel"
         ]
     },
 
@@ -33282,6 +33539,17 @@
         ]
     },
 
+    "Smith & Wesson Model 629 Stealth Hunter": {
+        "properties": {
+            "RoundsPerMin": 200,
+            "ReloadTime": 55,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "m629sh"
+        ]
+    },
+
     "Smith And Wesson Model 10": {
         "properties": {
             "IssueDate": "1899",
@@ -34087,6 +34355,17 @@
         ]
     },
 
+    "Steyr Mannlicher Classic Fullstock (.308 Winchester, 20-inch barrel)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 130,
+            "Dispersion": 0.055
+        },
+        "items": [
+            "mannlicher"
+        ]
+    },
+
     "Steyr Repetierpistole M1912 ('Steyr-Hahn')": {
         "properties": {
             "MuzzleVelocity": 375,
@@ -34515,6 +34794,18 @@
             "spatha",
             "hunnicsword",
             "persiansword"
+        ]
+    },
+
+    "Szecsei & Fuchs Double-Barrel Bolt Action (.308 Winchester) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 34.3,
+            "ReloadTime": 65,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "szecsei"
         ]
     },
 
@@ -35047,6 +35338,18 @@
         },
         "items": [
             "tripletake"
+        ]
+    },
+
+    "TRON N26 Semiautomatic Battle Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 854,
+            "RoundsPerMin": 55,
+            "ReloadTime": 40,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "n26"
         ]
     },
 
@@ -35853,7 +36156,8 @@
         },
         "items": [
             "mpack.uts15",
-            "mpp.sg.uts15"
+            "mpp.sg.uts15",
+            "uts15"
         ]
     },
 
@@ -36379,6 +36683,18 @@
         ]
     },
 
+    "Weatherby Mark V (.460 Weatherby Magnum, 26-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 32,
+            "ReloadTime": 80,
+            "Dispersion": 0.024
+        },
+        "items": [
+            "weatherby460"
+        ]
+    },
+
     "Webley Mk VI": {
         "properties": {
             "IssueDate": "1915",
@@ -36491,6 +36807,7 @@
             "Dispersion": 0.06
         },
         "items": [
+            "win22",
             "win22dayz",
             "win22oldg"
         ]
@@ -36988,6 +37305,19 @@
             "zastavam76",
             "m76",
             "zastava76"
+        ]
+    },
+
+    "Zastava M93 Black Arrow (12.7x108mm)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 30,
+            "ReloadTime": 43,
+            "Dispersion": 0.0143
+        },
+        "items": [
+            "m93ra",
+            "m93ras"
         ]
     },
 

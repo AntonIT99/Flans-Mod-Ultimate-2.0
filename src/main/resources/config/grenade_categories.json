@@ -152,7 +152,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "dw40mmsmoke"
+            "dw40mmsmoke",
+            "grenade40mmara"
         ]
     },
 
@@ -164,6 +165,18 @@
         },
         "items": [
             "dw40mmtimed"
+        ]
+    },
+
+    "40mm LBD GMSS Launched Obscurant Grenade (Fictional)": {
+        "properties": {
+            "Fuse": 20,
+            "FragType": "DEFAULT",
+            "SmokeTime": 400,
+            "SmokeRadius": 5
+        },
+        "items": [
+            "grenade40mmgmss"
         ]
     },
 

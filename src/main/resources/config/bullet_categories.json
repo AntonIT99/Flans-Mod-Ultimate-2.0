@@ -130,7 +130,19 @@
             "IssueDate": "1930s"
         },
         "items": [
+            "5x22ammo",
             "lw_ammo_22lr"
+        ]
+    },
+
+    "5.7x27mmR .22 WMR 40gr": {
+        "properties": {
+            "Mass": 2.592,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "22wmr30r"
         ]
     },
 
@@ -361,6 +373,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "223rem20",
             "55620ammot_",
             "lw_ammo_20rndstanag",
             "lw_ammo_25-round_detachable_box_magazine",
@@ -615,7 +628,8 @@
             "m4a1smag",
             "mtarpapammo",
             "sg550papammo",
-            "55645mkbt"
+            "55645mkbt",
+            "pspulserounds"
         ]
     },
 
@@ -1010,6 +1024,18 @@
         ]
     },
 
+
+    "7.62x51mm .308 Winchester 150gr Soft Point": {
+        "properties": {
+            "Mass": 9.72,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "308_8r",
+            "308win"
+        ]
+    },
 
     "7.62x51mm Duplex Splitter Round (Fictional)": {
         "properties": {
@@ -1510,7 +1536,8 @@
             "halo_dmrammo",
             "aammo7",
             "minigunammoup",
-            "308m14"
+            "308m14",
+            "n26ammo"
         ]
     },
 
@@ -3010,6 +3037,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "44magnum",
             "6x44ammo",
             "hg_superredhawk_ammo",
             "lw_ammo_rh44ammo",
@@ -3056,6 +3084,17 @@
         ]
     },
 
+    "11.2mm .44 Percussion Revolver Conical Bullet": {
+        "properties": {
+            "Mass": 12.96,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "psbulletcylinder"
+        ]
+    },
+
     "11.43x23mm .45 ACP 230 gr jacketed hollow-point": {
         "properties": {
             "Mass": 14.9,
@@ -3090,6 +3129,18 @@
         "items": [
             "dwskychaserammo",
             "dwumx45shockammo"
+        ]
+    },
+
+    "11.43x23mm .45 ACP Mustang and Sally Explosive Round (Fictional)": {
+        "properties": {
+            "Mass": 14.9,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "Explosion": 2
+        },
+        "items": [
+            "psexplosive45acp"
         ]
     },
 
@@ -3607,7 +3658,8 @@
             "metro_dshkammo",
             "ubermgmk2bullet",
             "5x127108",
-            "50x127108"
+            "50x127108",
+            "5r50ruammo"
         ]
     },
 
@@ -4186,7 +4238,8 @@
             "spaspapammo",
             "w1200papammo",
             "mppaa12ammo",
-            "shottieshell"
+            "shottieshell",
+            "psriflebullet"
         ]
     },
 
@@ -4225,6 +4278,17 @@
             "dwfeatherdusterammo",
             "dwironhoofshockammo",
             "dwshotgunshockammo"
+        ]
+    },
+
+    "18.5x70mmR 12 Gauge Fin-Stabilized Slug (Generic)": {
+        "properties": {
+            "Mass": 26,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "12gafsap"
         ]
     },
 
@@ -4292,6 +4356,17 @@
         ]
     },
 
+    "18.5x70mmR 12 Gauge Mk-10 Twelve-Pellet Buckshot (Fictional)": {
+        "properties": {
+            "Mass": 3,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mk10ammo"
+        ]
+    },
+
     "18.5x70mmR 12 Gauge Rifled Slug": {
         "properties": {
             "Mass": 28.0,
@@ -4304,7 +4379,8 @@
             "12gaugeslugshell",
             "mpp12gaugeslug",
             "lw_ammo_12gaugeslugammo",
-            "lw_ammo_saiga12slugammo"
+            "lw_ammo_saiga12slugammo",
+            "12gaslug"
         ]
     },
 
@@ -4316,6 +4392,7 @@
             "IssueDate": "2008"
         },
         "items": [
+            "12gaxrep",
             "lw_ammo_x12taserammo"
         ]
     },
@@ -6559,7 +6636,8 @@
             "m203g",
             "m320100glammo",
             "m320sammo",
-            "mpack40mm"
+            "mpack40mm",
+            "ps40mmgrenade"
         ]
     },
 
@@ -15774,6 +15852,7 @@
         },
         "items": [
             ".45colt",
+            "45lc",
             "saaammo"
         ]
     },
@@ -15851,6 +15930,17 @@
         },
         "items": [
             "mgc.ar556mprammo"
+        ]
+    },
+
+    ".460 Weatherby Magnum 500gr Round Nose": {
+        "properties": {
+            "Mass": 32.4,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "460wby"
         ]
     },
 
@@ -16953,6 +17043,7 @@
             "FallSpeed": 0.0
         },
         "items": [
+            "blasterammo",
             "dc15ammo",
             "dc19invisibleammo",
             "e-11ammo",
@@ -17366,6 +17457,55 @@
         ]
     },
 
+    "CTM OMG Inert Smoke Token (Fictional)": {
+        "properties": {
+            "Mass": 0,
+            "FallSpeed": 20,
+            "FlakParticles": 0
+        },
+        "items": [
+            "omgammo"
+        ]
+    },
+
+    "CTM RK 20 Unguided Blast Round (Fictional)": {
+        "properties": {
+            "Mass": 24,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "ExplosiveMassTNTg": 4.3
+        },
+        "items": [
+            "omgnotchinaammo"
+        ]
+    },
+
+    "CTM RK 300 Tracking Missile (Fictional)": {
+        "properties": {
+            "Mass": 1130,
+            "MuzzleVelocity": 700,
+            "FallSpeed": 0.1,
+            "ExplosiveMassTNTg": 40,
+            "AddToAmmoGroup": "CTM OMG Guided Ordnance"
+        },
+        "items": [
+            "omgitammo"
+        ]
+    },
+
+    "CTM SRK 300 Heat-Seeking Missile (Fictional)": {
+        "properties": {
+            "Mass": 1010,
+            "MuzzleVelocity": 750,
+            "FallSpeed": 0.1,
+            "ExplosiveMassTNTg": 60,
+            "AddToAmmoGroup": "CTM OMG Guided Ordnance"
+        },
+        "items": [
+            "omghmammo"
+        ]
+    },
+
     "Cyborg Buster Bolt (Fictional)": {
         "properties": {
             "Damage": 10,
@@ -17391,6 +17531,28 @@
         "items": [
             "firestreak",
             "tapmk5_firestreak"
+        ]
+    },
+
+    "Dead Space Javelin Spear (Fictional)": {
+        "properties": {
+            "Mass": 266,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "psjavelinspear"
+        ]
+    },
+
+    "Dead Space Plasma Cutter Energy Pulse (Fictional)": {
+        "properties": {
+            "Damage": 12,
+            "MuzzleVelocity": 500,
+            "FallSpeed": 0.3
+        },
+        "items": [
+            "psplasmaenergy"
         ]
     },
 
@@ -17849,6 +18011,21 @@
         ]
     },
 
+    "Festival Firework Burst (Generic)": {
+        "properties": {
+            "Damage": 2,
+            "DamageVsLiving": 2,
+            "DamageVsVehicles": 0,
+            "Explosion": 0.1,
+            "MuzzleVelocity": 100,
+            "FallSpeed": 0.1,
+            "FlakParticles": 10
+        },
+        "items": [
+            "artifice"
+        ]
+    },
+
     "FGM-148 Javelin": {
         "properties": {
             "Mass": 11800,
@@ -18094,6 +18271,41 @@
             "nssmammo",
             "srsmammo",
             "ugfsmammo"
+        ]
+    },
+
+    "Gadgetron Annihilator Impact Rocket (Fictional)": {
+        "properties": {
+            "Mass": 240,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTg": 10,
+            "FlakParticles": 0
+        },
+        "items": [
+            "annihilatorammo"
+        ]
+    },
+
+    "Gadgetron Decimator Impact Rocket (Fictional)": {
+        "properties": {
+            "Mass": 220,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTg": 10,
+            "FlakParticles": 0
+        },
+        "items": [
+            "decimatorammo"
+        ]
+    },
+
+    "Gadgetron Devastator Guided Rocket (Fictional)": {
+        "properties": {
+            "Mass": 1340,
+            "FallSpeed": 0,
+            "ExplosiveMassTNTg": 14
+        },
+        "items": [
+            "devastatorammo"
         ]
     },
 
@@ -20223,7 +20435,31 @@
             "18darteliteclip",
             "25dartelitedrum",
             "10dartelitebananaclip",
-            "doubleelitedart"
+            "doubleelitedart",
+            "nerfshell"
+        ]
+    },
+
+    "Nerf Elite Foam Missile (Fictional)": {
+        "properties": {
+            "Mass": 8.5,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "elitemissile"
+        ]
+    },
+
+    "Nerf Mega Dart (Fictional)": {
+        "properties": {
+            "Mass": 2.5,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "6dartmegaclip",
+            "elitemegadart"
         ]
     },
 
@@ -21116,6 +21352,18 @@
             "rpgammohero",
             "rpgctmammo",
             "rpgpapammo"
+        ]
+    },
+
+    "Ratchet & Clank - Gadgetron Pyrocitor Flame (Fictional)": {
+        "properties": {
+            "Damage": 0.3,
+            "DamageVsVehicles": 0.15,
+            "MuzzleVelocity": 40,
+            "FallSpeed": 0
+        },
+        "items": [
+            "pyrocitorammo"
         ]
     },
 
@@ -22297,6 +22545,18 @@
             "parsl3sub",
             "gfs_pars3sub",
             "gfs_pars3"
+        ]
+    },
+
+    "TRON N26 Explosive Rifle Round (Fictional)": {
+        "properties": {
+            "Mass": 9.5,
+            "FallSpeed": 1,
+            "FlakParticles": 0,
+            "Explosion": 5
+        },
+        "items": [
+            "n26explosiveammo"
         ]
     },
 
