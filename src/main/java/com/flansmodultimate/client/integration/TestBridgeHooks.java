@@ -1,0 +1,128 @@
+package com.flansmodultimate.client.integration;
+
+import com.flansmod.client.model.GunAnimations;
+import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.render.effects.GunScreenShake;
+import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.types.GunType;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+
+import dev.testbridge.api.StateBuilder;
+import dev.testbridge.api.TestBridge;
+
+/**
+ * The only class in this mod that mentions the Test Bridge, so that a run without the bridge never
+ * loads a {@code dev.testbridge} class. Entered behind a {@code ModList} check in
+ * {@link com.flansmodultimate.event.handler.ModClientEventHandler}; see {@code docs/test-bridge.md}.
+ *
+ * <p>
+ * What it reports is deliberately narrow: the numbers this mod's own code <em>applied</em>, which a
+ * driving script cannot work out for itself. A script can already read the player and the world
+ * from the bridge, and it can read a gun's configured recoil out of the pack files. What it cannot
+ * see is the camera offset the shake actually produced this frame, or what the first-person
+ * renderer believes it is drawing. Those are the values that turn "the recoil looks wrong" into a
+ * comparison.
+ * </p>
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class TestBridgeHooks
+{
+    /** Registers this mod's state under its own mod id, so two consuming mods cannot collide. */
+    public static void register()
+    {
+        TestBridge.registerStateSource(FlansMod.MOD_ID, TestBridgeHooks::writeState);
+
+        // Without this the applied-recoil numbers above could only ever be read at rest: the
+        // bridge injects no mouse input, by design, so nothing it can do pulls a trigger. This is
+        // the entry point a real shot uses, camera kick included, so a test drives the path a
+        // trigger pull drives rather than a stand-in for it. The offsets answered here are the
+        // ones from before the shot, because the shake is folded into them by the next client
+        // tick: ask for a tick with POST /wait?ticks=1, then read appliedRecoil.
+        TestBridge.registerAction(FlansMod.MOD_ID + ".screen_shake", (request, result) ->
+        {
+            float intensity = (float) request.number("intensity", 1);
+            float cameraRecoil = (float) request.number("cameraRecoil", 1);
+            boolean sustained = request.flag("sustained", true);
+            GunScreenShake.addShot(sustained, intensity, cameraRecoil);
+            result.put("intensity", intensity);
+            result.put("cameraRecoil", cameraRecoil);
+            result.put("sustained", sustained);
+            result.put("fovOffsetBefore", GunScreenShake.fovOffset(1F));
+        });
+    }
+
+    /**
+     * Runs on the client thread: the bridge hands this call to {@code Minecraft.submit(...)} and
+     * waits, so reading the player and the render state directly is safe, and must be quick.
+     */
+    private static void writeState(StateBuilder state)
+    {
+        writeAppliedRecoil(state);
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null)
+        {
+            state.putNull("heldGun");
+            return;
+        }
+        writeHeldGun(state, player);
+    }
+
+    /**
+     * The offsets the camera was actually given, not the intensity a shot asked for. Zero on both
+     * means no shake is running, which is the baseline a test asserts a shot departs from.
+     */
+    private static void writeAppliedRecoil(StateBuilder state)
+    {
+        state.object("appliedRecoil", recoil ->
+        {
+            // A partial tick of 1 is the end of the current tick, which is the value the renderer
+            // used on the frame it last drew.
+            recoil.put("fovOffset", GunScreenShake.fovOffset(1F));
+            recoil.put("pitchOffset", GunScreenShake.pitchOffset(1F));
+        });
+    }
+
+    private static void writeHeldGun(StateBuilder state, LocalPlayer player)
+    {
+        ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (!(stack.getItem() instanceof GunItem gunItem))
+        {
+            state.putNull("heldGun");
+            return;
+        }
+
+        GunType gunType = gunItem.getConfigType();
+        GunAnimations animations = ModClient.getGunAnimations(player, InteractionHand.MAIN_HAND);
+        state.object("heldGun", gun ->
+        {
+            gun.putString("item", BuiltInRegistries.ITEM.getKey(gunItem));
+            gun.put("type", gunType.getShortName());
+            gun.putString("fireMode", gunType.getFireMode(stack));
+            // The label the HUD draws, so a screenshot and this response can be checked against
+            // each other without translating between them by hand.
+            gun.put("fireModeLabel", gunType.getFireMode(stack).getDisplayName());
+            gun.put("canSwitchFireMode", gunType.canSwitchFireMode(stack));
+            gun.object("animation", animation ->
+            {
+                // The first-person renderer's own working state for this gun. It is what is being
+                // drawn, which is not the same as what the gun's definition says should be drawn.
+                animation.put("recoil", animations.getGunRecoil());
+                animation.put("slide", animations.getGunSlide());
+                animation.put("empty", animations.isGunEmpty());
+                animation.put("reloading", animations.isReloading());
+                animation.put("reloadProgress", animations.getReloadAnimationProgress());
+                animation.put("pumping", animations.isPumping());
+                animation.put("charging", animations.isCharging());
+            });
+        });
+    }
+}

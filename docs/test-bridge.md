@@ -82,9 +82,46 @@ change needs compiling, quit it first with `POST /quit`.
 The bridge's real value is `TestBridge.registerStateSource(...)`: the mod reports what
 its own code actually applied - the recoil a gun computed, the fog a renderer used this
 frame - and a question of "does this look right?" becomes a number a script compares.
-Nothing in this project registers one yet.
+`client/integration/TestBridgeHooks.java` is the whole of it, and the only class in this
+mod that mentions `dev.testbridge`.
 
-When adding one, keep every mention of `dev.testbridge` inside a single class entered
-behind `ModList.get().isLoaded("testbridge")`, so a run without the bridge never loads
-it. The bridge is a `compileOnly` dependency and is absent from every other run. Add it
-on both versions: the API is identical, so the hook class is the same file twice.
+`GET /state?sources=flansmodultimate` answers:
+
+```json
+{
+  "appliedRecoil": { "fovOffset": -1.1428572, "pitchOffset": -0.84 },
+  "heldGun": {
+    "item": "flansmod:ak47", "type": "ak47",
+    "fireMode": "FULLAUTO", "fireModeLabel": "Full-Auto", "canSwitchFireMode": true,
+    "animation": { "recoil": 0, "slide": 0, "empty": false, "reloading": false,
+                   "reloadProgress": 0, "pumping": false, "charging": false }
+  }
+}
+```
+
+`heldGun` is null with no gun in the main hand. `fireModeLabel` is the string the HUD
+draws, so a screenshot and a response can be checked against each other without
+translating between them by hand. The `animation` block is the first-person renderer's
+own working state, which is what is being drawn rather than what the gun's definition
+says should be drawn.
+
+`appliedRecoil` is the pair worth asserting on, because nothing outside the renderer can
+work it out: it is what the camera was given. The bridge injects no mouse input, by
+design, so `flansmodultimate.screen_shake` stands in for a trigger pull by calling the
+same `GunScreenShake.addShot` a real shot calls, with `intensity`, `cameraRecoil` and
+`sustained`. The shake is folded in by the next client tick, so a test reads:
+
+    POST /action?name=flansmodultimate.screen_shake&intensity=2&cameraRecoil=1.5
+    POST /wait?ticks=1
+    GET  /state?sources=flansmodultimate&vanilla=false
+
+That answers `fovOffset -1.1428572` and `pitchOffset -0.84` on 1.20.1 and on 1.21.1
+alike, to the float, and both settle back to zero within ten ticks. The identity is the
+point of keeping the two branches in step: one script asserts one set of numbers on
+either version.
+
+When adding another source or action, keep every mention of `dev.testbridge` inside that
+one class, entered behind `ModList.get().isLoaded("testbridge")`, so a run without the
+bridge never loads it. The bridge is a `compileOnly` dependency and is absent from every
+other run. Add it on both versions: the API is identical, so the hook class is the same
+file twice.
