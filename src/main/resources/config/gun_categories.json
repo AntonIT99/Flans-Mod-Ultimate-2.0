@@ -20317,6 +20317,30 @@
         ]
     },
 
+    "Lupine MBT Repeater Crossbow (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 79.25,
+            "RoundsPerMin": 60,
+            "ReloadTime": 80,
+            "Dispersion": 2
+        },
+        "items": [
+            "dwmbtcrossbow"
+        ]
+    },
+
+    "Lupine MBT-Auto Repeater Crossbow (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 48.77,
+            "RoundsPerMin": 150,
+            "ReloadTime": 70,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "dwmbtautocrossbow"
+        ]
+    },
+
     "LWRC SIX8 / M6 Carbine (6.8mm Remington SPC, 409 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 785,
@@ -25747,6 +25771,15 @@
         ]
     },
 
+    "Penbar Urban Police Baton (Fictional)": {
+        "properties": {
+            "MeleeDamage": 3
+        },
+        "items": [
+            "dwpolicebaton"
+        ]
+    },
+
     "Pepper Spray Projector (Generic)": {
         "properties": {
             "Recoil": 0,
@@ -29440,6 +29473,15 @@
         ]
     },
 
+    "SkyMare Skyshocker Sword (Fictional)": {
+        "properties": {
+            "MeleeDamage": 7
+        },
+        "items": [
+            "dwskyshocker"
+        ]
+    },
+
     "Skyswatter FAA Anti-Air Rocket Launcher (Fictional)": {
         "properties": {
             "MuzzleVelocity": 350,
@@ -29470,6 +29512,7 @@
             "MeleeSpeed": 0.8
         },
         "items": [
+            "dwstrikebattleham",
             "lastwinter_sledgehammer",
             "sledgehammer",
             "tapmk5_sledgehammer"
