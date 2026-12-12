@@ -82,6 +82,7 @@
             "mpackmp7ammo",
             "mpp.mp7ammo",
             "ransya_mp7ammo",
+            "smg1ammo",
             "smg_mp7_ammo",
             "tapmk5_mp7ammo",
             "tf51basic_mp7ammo",
@@ -1443,7 +1444,8 @@
             "m60papammo",
             "minigunpapammo",
             "lmgammo",
-            "r700papammo"
+            "r700papammo",
+            "r57ammo"
         ]
     },
 
@@ -2259,7 +2261,8 @@
             "bizonpapammo",
             "makarovpapammo",
             "volkerammo",
-            "skammo"
+            "skammo",
+            "pt3rammo"
         ]
     },
 
@@ -2496,7 +2499,8 @@
             "mp5papammo",
             "shermanammo",
             "sigp226papammo",
-            "uzipapammo"
+            "uzipapammo",
+            "p89lammo"
         ]
     },
 
@@ -2779,7 +2783,8 @@
             "mpackj941ammo",
             "mpp.j941ammo",
             "dwwinnowammo",
-            "dwwinnowmpammo"
+            "dwwinnowmpammo",
+            "pt24ammo"
         ]
     },
 
@@ -16305,6 +16310,17 @@
         },
         "items": [
             "c802"
+        ]
+    },
+
+    "C.O.R.E. S53m Laser Pulse (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "FallSpeed": 0.25,
+            "Damage": 28.1
+        },
+        "items": [
+            "s53mriflecell"
         ]
     },
 

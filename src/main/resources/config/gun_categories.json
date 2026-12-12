@@ -8388,7 +8388,8 @@
             "akmhalal",
             "romanianak",
             "aku94",
-            "pak1"
+            "pak1",
+            "type56t_"
         ]
     },
 
@@ -8512,6 +8513,17 @@
         },
         "items": [
             "aku12"
+        ]
+    },
+
+    "Alvin's Vape (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 800,
+            "ReloadTime": 40,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "vapea"
         ]
     },
 
@@ -9591,6 +9603,8 @@
             "legacybarrett53",
             "lw_gun_barrettm107",
             "m107",
+            "m107dayz",
+            "m107mdwp",
             "m82a1",
             "mgc.m82",
             "mpack.m82",
@@ -9610,7 +9624,8 @@
             "Dispersion": 0.014
         },
         "items": [
-            "lw_gun_barrett98b"
+            "lw_gun_barrett98b",
+            "m98bmdwp"
         ]
     },
 
@@ -10133,7 +10148,8 @@
         },
         "items": [
             "mpack.mx4",
-            "mpp.mx4"
+            "mpp.mx4",
+            "mx4"
         ]
     },
 
@@ -10146,6 +10162,40 @@
         },
         "items": [
             "mpack.pmx"
+        ]
+    },
+
+    "Beretta Px4 Storm Full Size (9x19mm, 102 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 384,
+            "RoundsPerMin": 240,
+            "ReloadTime": 40,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "px4"
+        ]
+    },
+
+    "Beretta Rx4 Storm (5.56x45mm semiautomatic)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 40,
+            "Dispersion": 0.095
+        },
+        "items": [
+            "rx4"
+        ]
+    },
+
+    "Beretta Tx4 Storm (12 gauge, 18-inch barrel)": {
+        "properties": {
+            "RoundsPerMin": 200,
+            "ReloadTime": 126,
+            "Dispersion": 2
+        },
+        "items": [
+            "tx4"
         ]
     },
 
@@ -10966,6 +11016,66 @@
         ]
     },
 
+    "C.O.R.E. P-89L (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 240,
+            "ReloadTime": 45,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "p89l"
+        ]
+    },
+
+    "C.O.R.E. PT-3R (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 340,
+            "RoundsPerMin": 700,
+            "ReloadTime": 45,
+            "Dispersion": 0.33
+        },
+        "items": [
+            "pt3r"
+        ]
+    },
+
+    "C.O.R.E. R-57 Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 150,
+            "ReloadTime": 60,
+            "Dispersion": 0.025
+        },
+        "items": [
+            "r57sniper"
+        ]
+    },
+
+    "C.O.R.E. S53m Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.065,
+            "Damage": 1
+        },
+        "items": [
+            "s53mrifle"
+        ]
+    },
+
+    "Calico M950 Automatic Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 393,
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "m950"
+        ]
+    },
+
     "Camel-Mounted Cannon (Fictional)": {
         "properties": {
             "IssueDate": "18C",
@@ -11394,6 +11504,8 @@
         },
         "items": [
             "m200",
+            "m200idayz",
+            "m200imdwp",
             "mpack.m200",
             "ransya_m200"
         ]
@@ -11756,6 +11868,7 @@
             "m4a1mdwp",
             "m4a1s",
             "m4a1so",
+            "m4c",
             "mpack.m4a1",
             "mpp.stanag30.m4a1",
             "ransya_m4",
@@ -11865,6 +11978,7 @@
             "Dispersion": 0.25
         },
         "items": [
+            "m45a1mdwp",
             "mpack.m45a1",
             "mpp.m45"
         ]
@@ -12067,7 +12181,9 @@
             "knife",
             "tacknifemdwp",
             "tknife",
-            "tacknife"
+            "tacknife",
+            "nr40",
+            "nr402"
         ]
     },
 
@@ -12098,6 +12214,19 @@
         "items": [
             "compositebow",
             "redemption_compositebow"
+        ]
+    },
+
+    "Counter-Strike M4A4 Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 779,
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "m4a4",
+            "m4a4mdwp"
         ]
     },
 
@@ -14934,7 +15063,9 @@
         "items": [
             "mpack.mk20",
             "mpp.scarhaa.mk20",
-            "scar20"
+            "scar20",
+            "scar20mdwp",
+            "scarhssr"
         ]
     },
 
@@ -16308,6 +16439,18 @@
         ]
     },
 
+    "Half-Life 2 - SMG1": {
+        "properties": {
+            "MuzzleVelocity": 680,
+            "RoundsPerMin": 800,
+            "ReloadTime": 40,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "smg1"
+        ]
+    },
+
     "Hand Axe (Generic)": {
         "properties": {
             "IssueDate": "30CBC",
@@ -16639,6 +16782,30 @@
         },
         "items": [
             "lw_gun_mr556a1"
+        ]
+    },
+
+    "Heckler & Koch P2000 (9x19mm, 93 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 355,
+            "RoundsPerMin": 353,
+            "ReloadTime": 40,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "p2000"
+        ]
+    },
+
+    "Heckler & Koch PSG-1 (7.62x51mm, 650 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 868,
+            "RoundsPerMin": 45,
+            "ReloadTime": 40,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "psg1mdwp"
         ]
     },
 
@@ -18534,6 +18701,7 @@
         "items": [
             "csgo_mac10",
             "efch_mac10",
+            "mac10",
             "minez_mac10",
             "mpack.mac10",
             "mpp.mac10",
@@ -18909,6 +19077,17 @@
         },
         "items": [
             "izh58s"
+        ]
+    },
+
+    "Izhevsk MP-412 REX (.357 Magnum)": {
+        "properties": {
+            "RoundsPerMin": 200,
+            "ReloadTime": 40,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "mp412"
         ]
     },
 
@@ -19406,6 +19585,31 @@
         ]
     },
 
+    "KBP A-91M Bullpup (7.62x39mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "ransya_a91"
+        ]
+    },
+
+    "KBP VSK-94 (9x39mm, 230 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 600,
+            "ReloadTime": 55,
+            "Dispersion": 0.0573
+        },
+        "items": [
+            "vsk",
+            "vsk94"
+        ]
+    },
+
     "Kbs wz.96 Beryl": {
         "properties": {
             "IssueDate": "1997",
@@ -19643,6 +19847,7 @@
             "efch_m110",
             "kvsurvivalz_m110",
             "m110",
+            "m110mdwp",
             "minez_m110",
             "minez_sr25",
             "mk11mdwp",
@@ -21322,6 +21527,18 @@
         ]
     },
 
+    "M14 Close-Quarters Battle Rifle (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "m14cqb"
+        ]
+    },
+
     "M14 Designated Marksman Rifle (USMC)": {
         "properties": {
             "MuzzleVelocity": 785,
@@ -21331,7 +21548,8 @@
         },
         "items": [
             "jvmodern_m14dmrmdwp",
-            "lw_gun_m14dmr"
+            "lw_gun_m14dmr",
+            "m14dmrdayz"
         ]
     },
 
@@ -21365,6 +21583,18 @@
             "mpack.mk14",
             "mpp.m14.mk14",
             "worldwar3_mk14"
+        ]
+    },
+
+    "M14 Sawed-Off Battle Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "m14s"
         ]
     },
 
@@ -22100,6 +22330,17 @@
         ]
     },
 
+    "M1911 S-Match (.45 ACP) (Generic)": {
+        "properties": {
+            "RoundsPerMin": 200,
+            "ReloadTime": 30,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "smatch"
+        ]
+    },
+
     "M1917 Enfield": {
         "properties": {
             "IssueDate": "1917",
@@ -22463,6 +22704,8 @@
             "kvsurvivalz_makarov",
             "legacymakarov48",
             "makarov",
+            "makarovdayz",
+            "makarovmdwp",
             "makarovpap",
             "makarovpim",
             "makarovpm",
@@ -23322,6 +23565,18 @@
         ]
     },
 
+    "Metro PAC Compact AK Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 400,
+            "ReloadTime": 70,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "pac"
+        ]
+    },
+
     "Metro Revolver (.44 Magnum) (Fictional)": {
         "properties": {
             "MuzzleVelocity": 410,
@@ -24008,6 +24263,19 @@
         ]
     },
 
+
+    "Mk 12 Mod 0 Special Purpose Rifle (5.56x45mm, 18-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 848,
+            "RoundsPerMin": 50,
+            "ReloadTime": 63,
+            "Dispersion": 0.0125
+        },
+        "items": [
+            "mk12dayz",
+            "mk12mdwp"
+        ]
+    },
 
     "Mk 18 Mod 0 carbine (5.56x45mm)": {
         "properties": {
@@ -25938,6 +26206,17 @@
         ]
     },
 
+    "Norinco SKS-M (7.62x39mm, detachable magazine)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 50,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "sksm"
+        ]
+    },
+
     "Norinco Type 63": {
         "properties": {
             "IssueDate": "1963",
@@ -26073,6 +26352,17 @@
         },
         "items": [
             "heavyshotgun"
+        ]
+    },
+
+    "Original Gun Pack ReilGun (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 45,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "reilgun"
         ]
     },
 
@@ -26452,7 +26742,8 @@
 
     "Penbar Urban Police Baton (Fictional)": {
         "properties": {
-            "MeleeDamage": 3
+            "MeleeDamage": 3,
+            "MeleeSpeed": 1.8
         },
         "items": [
             "dwpolicebaton"
@@ -26966,7 +27257,8 @@
 
     "Police Baton (Generic)": {
         "properties": {
-            "MeleeDamage": 4
+            "MeleeDamage": 4,
+            "MeleeSpeed": 1.6
         },
         "items": [
             "baton"
@@ -28139,6 +28431,18 @@
         ]
     },
 
+    "Remington 700 Police LTR (.308 Winchester, 20-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 787,
+            "RoundsPerMin": 30,
+            "ReloadTime": 81,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "remington700ltrdayz"
+        ]
+    },
+
     "Remington 700 XCR Tactical Long Range (.338 Lapua Magnum, 660 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 890,
@@ -28215,6 +28519,7 @@
             "Dispersion": 1.0
         },
         "items": [
+            "m870",
             "mpack.r870mcs"
         ]
     },
@@ -28230,6 +28535,8 @@
         },
         "items": [
             "lw_gun_m24",
+            "m24dayz",
+            "m24mdwp",
             "specopsm24",
             "worldwar3_m24"
         ]
@@ -28972,6 +29279,7 @@
             "mpp.rpk74",
             "rpk74",
             "rpk74m",
+            "rpk74mmdwp",
             "rpk74t_",
             "taphip_rpk74m",
             "tapmk4_rpk74",
@@ -30028,6 +30336,7 @@
             "lw_gun_mpx",
             "mpack.mpx",
             "mpp.mpx",
+            "mpx",
             "mpx9mm",
             "worldwar3_mpx"
         ]
@@ -30096,6 +30405,17 @@
         "items": [
             "mpack.p227",
             "mpp.p227"
+        ]
+    },
+
+    "SIG Sauer P250 Compact (.357 SIG, 3.9-inch barrel)": {
+        "properties": {
+            "RoundsPerMin": 400,
+            "ReloadTime": 40,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "p250"
         ]
     },
 
@@ -30349,7 +30669,8 @@
 
     "SkyMare Skyshocker Sword (Fictional)": {
         "properties": {
-            "MeleeDamage": 7
+            "MeleeDamage": 7,
+            "MeleeSpeed": 1.2
         },
         "items": [
             "dwskyshocker"
@@ -31831,6 +32152,18 @@
         ]
     },
 
+    "Taurus PT 24/7 (.40 S&W)": {
+        "properties": {
+            "MuzzleVelocity": 305,
+            "RoundsPerMin": 220,
+            "ReloadTime": 40,
+            "Dispersion": 0.31
+        },
+        "items": [
+            "pt24"
+        ]
+    },
+
     "Taurus Raging Hornet (.22 Hornet, 254 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 750,
@@ -32154,7 +32487,9 @@
             "Dispersion": 0.075
         },
         "items": [
-            "lw_gun_ots_03_svu"
+            "lw_gun_ots_03_svu",
+            "ransya_svu",
+            "svu"
         ]
     },
 
@@ -33007,6 +33342,18 @@
         ]
     },
 
+    "Viper-5A3 (5.56x45mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "mp5a3"
+        ]
+    },
+
     "Vista Mark 9 Twin Naval Gun (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -33455,6 +33802,18 @@
         "items": [
             "whitworthsniper",
             "whitworthsnipervehicle"
+        ]
+    },
+
+    "Winchester .22 Rimfire Semiautomatic Sporting Rifle (Generic)": {
+        "properties": {
+            "RoundsPerMin": 60,
+            "ReloadTime": 80,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "win22dayz",
+            "win22oldg"
         ]
     },
 
