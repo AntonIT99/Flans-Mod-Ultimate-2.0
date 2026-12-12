@@ -330,6 +330,10 @@ ext.registerFmuModule = { Map module ->
         ext.modrinthDisplayName = "${module.displayName} $moduleVersion"
         archiveVersion = moduleVersion
         from source.output
+        // An archive pack ships tens of thousands of files, past the 65535 entries a plain zip can hold. On 1.20.1
+        // the compiled legacy model classes leave the jar before this task and are written back after reobfuscation,
+        // which keeps the count down; this branch has no such step and packs everything here in one pass.
+        zip64 = true
         manifest {
             attributes([
                     'Implementation-Title'  : (module.implementationTitle ?: name).toString(),
