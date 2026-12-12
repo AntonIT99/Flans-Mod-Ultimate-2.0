@@ -20,7 +20,7 @@
 
     "AB-1 Mosquito US adaptations (Fictional)": {
         "properties": {
-            "RealTurnRateDegPerSec": 19.28,
+            "RealTurnRateDegPerSec": 16.06,
             "RealMassKg": 7290,
             "RealEnginePowerHp": 3270,
             "RealMaxSpeedKmh": 562,
@@ -43,7 +43,7 @@
         "properties": {
             "IssueDate": "1998-09",
             "RetirementDate": "1998-09",
-            "RealTurnRateDegPerSec": 23.47,
+            "RealTurnRateDegPerSec": 19.56,
             "RealMassKg": 29410,
             "RealEngineThrustKn": 231.3,
             "RealMaxSpeedKmh": 2414,
@@ -315,7 +315,7 @@
     "AH-1Z Viper": {
         "properties": {
             "IssueDate": "2011-02",
-            "RealTurnRateDegPerSec": 21.76,
+            "RealTurnRateDegPerSec": 18.13,
             "RealMassKg": 8391,
             "RealEnginePowerHp": 2680,
             "RealMaxSpeedKmh": 296,
@@ -361,7 +361,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 22.1,
+            "RealTurnRateDegPerSec": 18.42,
             "RealMassKg": 5625,
             "RealEnginePowerPS": 1825,
             "RealMaxSpeedKmh": 567,
@@ -399,7 +399,7 @@
         "properties": {
             "IssueDate": "1942",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 22.16,
+            "RealTurnRateDegPerSec": 18.46,
             "RealMassKg": 3800,
             "RealEnginePowerPS": 1300,
             "RealMaxSpeedKmh": 430,
@@ -419,7 +419,7 @@
         "properties": {
             "IssueDate": "1945-07",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 25.96,
+            "RealTurnRateDegPerSec": 21.63,
             "RealMassKg": 4040,
             "RealEnginePowerPS": 1400,
             "HasAfterBurner": "false",
@@ -1103,7 +1103,7 @@
 
     "Arado Ar 196 A-5": {
         "properties": {
-            "RealTurnRateDegPerSec": 25.67,
+            "RealTurnRateDegPerSec": 21.39,
             "RealMassKg": 3720,
             "RealEnginePowerKw": 782,
             "RealMaxSpeedKmh": 332,
@@ -1134,7 +1134,7 @@
         "properties": {
             "IssueDate": "1944-12",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 22.09,
+            "RealTurnRateDegPerSec": 18.4,
             "RealMassKg": 9800,
             "RealEngineThrustKn": 17.66,
             "RealMaxSpeedKmh": 742,
@@ -1171,7 +1171,7 @@
     "Arsenal VB 10": {
         "properties": {
             "IssueDate": "~1938",
-            "RealTurnRateDegPerSec": 20.55,
+            "RealTurnRateDegPerSec": 17.12,
             "RealMassKg": 9523,
             "RealEnginePowerPS": 2300,
             "HasAfterBurner": "false",
@@ -1229,7 +1229,7 @@
             "RealMaxSpeedKmh": 565,
             "RealRotorDiameterM": 11.61,
             "RealClimbRateMs": 11.8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.84,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -1293,7 +1293,7 @@
         "properties": {
             "IssueDate": "1941-12",
             "RetirementDate": "1948-05",
-            "RealTurnRateDegPerSec": 10.24,
+            "RealTurnRateDegPerSec": 8.53,
             "RealMassKg": 24948,
             "RealEnginePowerHp": 5120,
             "RealMaxSpeedKmh": 454,
@@ -1428,7 +1428,7 @@
     "Bell AH-1 Cobra": {
         "properties": {
             "IssueDate": "1967",
-            "RealTurnRateDegPerSec": 23.74,
+            "RealTurnRateDegPerSec": 19.78,
             "RealMassKg": 4309,
             "RealEnginePowerHp": 1400,
             "RealMaxSpeedKmh": 277,
@@ -1534,7 +1534,7 @@
             "RealMaxSpeedKmh": 565,
             "RealRotorDiameterM": 11.61,
             "RealClimbRateMs": 11.8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.84,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -1552,7 +1552,7 @@
             "RealMaxSpeedKmh": 565,
             "RealRotorDiameterM": 11.61,
             "RealClimbRateMs": 11.8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.84,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -1797,7 +1797,7 @@
     "Bell P-39N Airacobra": {
         "properties": {
             "IssueDate": "1943",
-            "RealTurnRateDegPerSec": 30.72,
+            "RealTurnRateDegPerSec": 25.59,
             "RealMassKg": 3010,
             "RealEnginePowerHp": 1200,
             "HasAfterBurner": "false",
@@ -1817,7 +1817,7 @@
     "Bell P-59A Airacomet": {
         "properties": {
             "IssueDate": "~1944",
-            "RealTurnRateDegPerSec": 22.95,
+            "RealTurnRateDegPerSec": 19.12,
             "RealMassKg": 3950,
             "RealEngineThrustKn": 17.8,
             "RealMaxSpeedKmh": 638,
@@ -2130,7 +2130,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 22.86,
-            "RealTurnRateDegPerSec": 24.79,
+            "RealTurnRateDegPerSec": 18.68,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2,
@@ -2300,7 +2300,7 @@
 
     "Blohm & Voss BV 238 A-02": {
         "properties": {
-            "RealTurnRateDegPerSec": 5.31,
+            "RealTurnRateDegPerSec": 4.41,
             "RealMassKg": 90000,
             "RealEnginePowerKw": 8502,
             "RealDryPowerKw": 7100,
@@ -2331,7 +2331,7 @@
         "properties": {
             "IssueDate": "1958-10",
             "RetirementDate": "1983-10",
-            "RealTurnRateDegPerSec": 7.17,
+            "RealTurnRateDegPerSec": 5.97,
             "RealMassKg": 151315,
             "RealEngineThrustKn": 320.4,
             "RealMaxSpeedKmh": 1009,
@@ -2383,7 +2383,7 @@
             "RealMaxSpeedKmh": 302,
             "RealRotorDiameterM": 18.29,
             "RealClimbRateMs": 7.73,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.5,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -2484,7 +2484,7 @@
         "properties": {
             "IssueDate": "~1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 10.07,
+            "RealTurnRateDegPerSec": 8.39,
             "RealMassKg": 24500,
             "RealEnginePowerKw": 3580,
             "RealDryPowerKw": 2983,
@@ -2514,7 +2514,7 @@
         "properties": {
             "IssueDate": "1944-04",
             "RetirementDate": "1954",
-            "RealTurnRateDegPerSec": 7.39,
+            "RealTurnRateDegPerSec": 6.16,
             "RealMassKg": 54431,
             "RealEnginePowerHp": 8800,
             "RealDryPowerHp": 7200,
@@ -2681,7 +2681,7 @@
     "Boeing B-52H Stratofortress": {
         "properties": {
             "IssueDate": "1961-05",
-            "RealTurnRateDegPerSec": 5.64,
+            "RealTurnRateDegPerSec": 4.7,
             "RealMassKg": 120000,
             "RealEngineThrustKn": 604.96,
             "RealMaxSpeedKmh": 1046,
@@ -2722,7 +2722,7 @@
     "Boeing C-12A Starlight transport (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 7.17,
+            "RealTurnRateDegPerSec": 5.97,
             "RealMassKg": 151315,
             "RealEngineThrustKn": 320.4,
             "RealMaxSpeedKmh": 1009,
@@ -2804,7 +2804,7 @@
             "RealMaxSpeedKmh": 302,
             "RealRotorDiameterM": 18.29,
             "RealClimbRateMs": 7.73,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.5,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -2835,7 +2835,7 @@
         "properties": {
             "IssueDate": "1991-07",
             "RetirementDate": "2021-09",
-            "RealTurnRateDegPerSec": 7.17,
+            "RealTurnRateDegPerSec": 5.97,
             "RealMassKg": 156036,
             "RealEngineThrustKn": 382.56,
             "RealMaxSpeedKmh": 855,
@@ -2991,7 +2991,7 @@
             "RealMaxSpeedKmh": 302,
             "RealRotorDiameterM": 18.29,
             "RealClimbRateMs": 7.73,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.5,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -3009,7 +3009,7 @@
             "RealMaxSpeedKmh": 302,
             "RealRotorDiameterM": 18.29,
             "RealClimbRateMs": 7.73,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.5,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -3041,7 +3041,7 @@
         "properties": {
             "IssueDate": "1934",
             "RetirementDate": "1941",
-            "RealTurnRateDegPerSec": 37.3,
+            "RealTurnRateDegPerSec": 31.08,
             "RealMassKg": 1524,
             "RealEnginePowerHp": 600,
             "RealMaxSpeedKmh": 377,
@@ -3085,7 +3085,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 15.24,
             "RealClimbRateMs": 8.71,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 17.4,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -3166,7 +3166,7 @@
             "RealWingSpanM": 24.79,
             "RealWingAreaM2": 153.29,
             "RealClimbRateMs": 40,
-            "RealTurnRateDegPerSec": 5.31,
+            "RealTurnRateDegPerSec": 10.7,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealEngineThrustKn": 165.47,
@@ -3185,7 +3185,7 @@
             "RealWingSpanM": 35.357,
             "RealWingAreaM2": 132.666,
             "RealClimbRateMs": 13.005,
-            "RealTurnRateDegPerSec": 6.37,
+            "RealTurnRateDegPerSec": 7.5,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealEngineThrustKn": 190.38,
@@ -3221,7 +3221,7 @@
         "properties": {
             "IssueDate": "1939-05",
             "RetirementDate": "~1940",
-            "RealTurnRateDegPerSec": 20.4,
+            "RealTurnRateDegPerSec": 17.0,
             "RealMassKg": 6750,
             "RealEnginePowerKw": 1492,
             "RealMaxSpeedKmh": 490,
@@ -3248,7 +3248,7 @@
 
     "Bristol Beaufighter TF Mk X": {
         "properties": {
-            "RealTurnRateDegPerSec": 18.06,
+            "RealTurnRateDegPerSec": 15.04,
             "RealMassKg": 11521,
             "RealEnginePowerHp": 3200,
             "RealDryPowerHp": 2600,
@@ -3333,7 +3333,7 @@
         "properties": {
             "IssueDate": "2004",
             "RetirementDate": "2024-03",
-            "RealTurnRateDegPerSec": 21.76,
+            "RealTurnRateDegPerSec": 18.13,
             "RealMassKg": 10433,
             "RealEnginePowerHp": 4200,
             "RealMaxSpeedKmh": 265,
@@ -3456,7 +3456,7 @@
 
     "Caproni Campini N.1": {
         "properties": {
-            "RealTurnRateDegPerSec": 20.08,
+            "RealTurnRateDegPerSec": 16.73,
             "RealMassKg": 4195,
             "RealEngineThrustKn": 6.9,
             "RealMaxSpeedKmh": 375,
@@ -3540,7 +3540,7 @@
     "CH-47 Chinook": {
         "properties": {
             "IssueDate": "1962",
-            "RealTurnRateDegPerSec": 17.4,
+            "RealTurnRateDegPerSec": 14.5,
             "RealMassKg": 22680,
             "RealEnginePowerHp": 9466,
             "RealMaxSpeedKmh": 302,
@@ -3708,7 +3708,7 @@
     "CMASA ICR.42": {
         "properties": {
             "IssueDate": "~1940",
-            "RealTurnRateDegPerSec": 32.82,
+            "RealTurnRateDegPerSec": 27.34,
             "RealMassKg": 2500,
             "RealEnginePowerKw": 627,
             "RealMaxSpeedKmh": 400,
@@ -3726,7 +3726,7 @@
     "Colonial Viper Mk II (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 39.79,
+            "RealTurnRateDegPerSec": 33.15,
             "RealMassKg": 9000,
             "RealEngineThrustKn": 150,
             "RealMaxSpeedKmh": 2400,
@@ -3754,7 +3754,7 @@
 
     "Consolidated B-24J Liberator": {
         "properties": {
-            "RealTurnRateDegPerSec": 9.49,
+            "RealTurnRateDegPerSec": 7.91,
             "RealMassKg": 24948,
             "RealEnginePowerHp": 4800,
             "RealMaxSpeedKmh": 478,
@@ -3774,7 +3774,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "~1946",
-            "RealTurnRateDegPerSec": 9.09,
+            "RealTurnRateDegPerSec": 7.58,
             "RealMassKg": 30000,
             "RealEnginePowerKw": 3600,
             "RealMaxSpeedKmh": 310,
@@ -3800,7 +3800,7 @@
 
     "Consolidated PBY-5A Catalina": {
         "properties": {
-            "RealTurnRateDegPerSec": 10.04,
+            "RealTurnRateDegPerSec": 8.37,
             "RealMassKg": 16066,
             "RealEnginePowerHp": 2400,
             "RealMaxSpeedKmh": 315,
@@ -3846,7 +3846,7 @@
 
     "Convair B-36J Peacemaker": {
         "properties": {
-            "RealTurnRateDegPerSec": 5.31,
+            "RealTurnRateDegPerSec": 3.78,
             "RealMassKg": 185973,
             "RealEnginePowerHp": 22800,
             "RealDryPowerHp": 18000,
@@ -4012,7 +4012,7 @@
         "properties": {
             "IssueDate": "1941",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 27.97,
+            "RealTurnRateDegPerSec": 23.3,
             "RealMassKg": 4128,
             "RealEnginePowerHp": 1150,
             "HasAfterBurner": "false",
@@ -4040,7 +4040,7 @@
 
     "Curtiss SB2C-4 Helldiver": {
         "properties": {
-            "RealTurnRateDegPerSec": 20.99,
+            "RealTurnRateDegPerSec": 17.49,
             "RealMassKg": 7537,
             "RealEnginePowerHp": 1900,
             "RealMaxSpeedKmh": 475,
@@ -4059,7 +4059,7 @@
         "properties": {
             "IssueDate": "~1935",
             "RetirementDate": "~1949",
-            "RealTurnRateDegPerSec": 29.01,
+            "RealTurnRateDegPerSec": 24.17,
             "RealMassKg": 2466,
             "RealEnginePowerHp": 600,
             "RealMaxSpeedKmh": 266,
@@ -4115,7 +4115,7 @@
         "properties": {
             "IssueDate": "1952",
             "RetirementDate": "1961",
-            "RealTurnRateDegPerSec": 24.19,
+            "RealTurnRateDegPerSec": 20.15,
             "RealMassKg": 7404,
             "RealEngineThrustKn": 22.2,
             "HasAfterBurner": "false",
@@ -4468,7 +4468,7 @@
     "de Havilland Mosquito FB Mk VI": {
         "properties": {
             "IssueDate": "1943",
-            "RealTurnRateDegPerSec": 19.28,
+            "RealTurnRateDegPerSec": 16.06,
             "RealMassKg": 7290,
             "RealEnginePowerHp": 3270,
             "RealDryPowerHp": 2500,
@@ -4491,7 +4491,7 @@
         "properties": {
             "IssueDate": "1943-10",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 19.28,
+            "RealTurnRateDegPerSec": 16.06,
             "RealMassKg": 8180,
             "RealEnginePowerHp": 3270,
             "RealDryPowerHp": 2500,
@@ -4578,7 +4578,7 @@
         "properties": {
             "IssueDate": "1940-02",
             "RetirementDate": "1953-09",
-            "RealTurnRateDegPerSec": 31.21,
+            "RealTurnRateDegPerSec": 26.0,
             "RealMassKg": 2677,
             "RealEnginePowerPS": 950,
             "RealMaxSpeedKmh": 560,
@@ -4598,7 +4598,7 @@
         "properties": {
             "IssueDate": "1939",
             "RetirementDate": "~1942",
-            "RealTurnRateDegPerSec": 17.68,
+            "RealTurnRateDegPerSec": 14.73,
             "RealMassKg": 8837,
             "RealEnginePowerPS": 2000,
             "RealMaxSpeedKmh": 350,
@@ -4625,7 +4625,7 @@
 
     "Dornier Do 24 T-1": {
         "properties": {
-            "RealTurnRateDegPerSec": 11.79,
+            "RealTurnRateDegPerSec": 9.82,
             "RealMassKg": 13700,
             "RealEnginePowerKw": 2112,
             "RealMaxSpeedKmh": 330,
@@ -4643,7 +4643,7 @@
     "Dornier Do 335 A-1 Pfeil": {
         "properties": {
             "IssueDate": "~1945",
-            "RealTurnRateDegPerSec": 23.07,
+            "RealTurnRateDegPerSec": 19.22,
             "RealMassKg": 9600,
             "RealEnginePowerKw": 2684,
             "RealDryPowerKw": 2354,
@@ -4700,7 +4700,7 @@
 
     "Douglas A-1H Skyraider": {
         "properties": {
-            "RealTurnRateDegPerSec": 20.88,
+            "RealTurnRateDegPerSec": 17.39,
             "RealMassKg": 8213,
             "RealEnginePowerHp": 2700,
             "RealMaxSpeedKmh": 518,
@@ -4734,7 +4734,7 @@
         "properties": {
             "IssueDate": "1956-09",
             "RetirementDate": "~1972",
-            "RealTurnRateDegPerSec": 20.88,
+            "RealTurnRateDegPerSec": 17.39,
             "RealMassKg": 8213,
             "RealEnginePowerHp": 2700,
             "RealMaxSpeedKmh": 518,
@@ -4927,7 +4927,7 @@
         "properties": {
             "IssueDate": "1951",
             "RetirementDate": "~1972",
-            "RealTurnRateDegPerSec": 20.88,
+            "RealTurnRateDegPerSec": 17.39,
             "RealMassKg": 8213,
             "RealEnginePowerHp": 2700,
             "RealMaxSpeedKmh": 518,
@@ -4956,7 +4956,7 @@
         "properties": {
             "IssueDate": "1938",
             "RetirementDate": "~1942",
-            "RealTurnRateDegPerSec": 11.67,
+            "RealTurnRateDegPerSec": 9.72,
             "RealMassKg": 10886,
             "RealEnginePowerHp": 2000,
             "HasAfterBurner": "false",
@@ -4995,7 +4995,7 @@
 
     "Douglas C-47B Skytrain": {
         "properties": {
-            "RealTurnRateDegPerSec": 10.94,
+            "RealTurnRateDegPerSec": 9.11,
             "RealMassKg": 11793,
             "RealEnginePowerHp": 2400,
             "RealMaxSpeedKmh": 360,
@@ -5061,7 +5061,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 25.14,
+            "RealTurnRateDegPerSec": 20.95,
             "RealMassKg": 4245,
             "RealEnginePowerHp": 1200,
             "RealMaxSpeedKmh": 410,
@@ -5080,7 +5080,7 @@
         "properties": {
             "IssueDate": "1937-10",
             "RetirementDate": "1942-08",
-            "RealTurnRateDegPerSec": 20.89,
+            "RealTurnRateDegPerSec": 17.4,
             "RealMassKg": 4213,
             "RealEnginePowerHp": 900,
             "RealMaxSpeedKmh": 332,
@@ -5099,7 +5099,7 @@
     "Douglas XB-43 Jetmaster": {
         "properties": {
             "IssueDate": "~1943",
-            "RealTurnRateDegPerSec": 14.67,
+            "RealTurnRateDegPerSec": 12.23,
             "RealMassKg": 16783,
             "RealEngineThrustKn": 33.36,
             "RealMaxSpeedKmh": 829,
@@ -5120,7 +5120,7 @@
     "Dropship Mk.3 (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 17.68,
+            "RealTurnRateDegPerSec": 14.73,
             "RealMassKg": 20000,
             "RealEngineThrustKn": 110,
             "RealMaxSpeedKmh": 900,
@@ -5229,7 +5229,7 @@
             "RealWingSpanM": 13.0,
             "RealWingAreaM2": 32.0,
             "RealClimbRateMs": 6.0,
-            "RealTurnRateDegPerSec": 17.68,
+            "RealTurnRateDegPerSec": 20.4,
             "ShootDelaySecondarySeconds": 0.15,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
@@ -5276,7 +5276,7 @@
     "Eurocopter EC665 Tiger": {
         "properties": {
             "IssueDate": "~2005",
-            "RealTurnRateDegPerSec": 24.49,
+            "RealTurnRateDegPerSec": 20.4,
             "RealMassKg": 6600,
             "RealEnginePowerHp": 2606,
             "RealMaxSpeedKmh": 290,
@@ -5322,7 +5322,7 @@
             "RealMaxSpeedKmh": 265,
             "RealRotorDiameterM": 11.9,
             "RealClimbRateMs": 8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.29,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -5340,7 +5340,7 @@
             "RealMaxSpeedKmh": 330,
             "RealRotorDiameterM": 11.9,
             "RealClimbRateMs": 8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.29,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -5493,7 +5493,7 @@
     "Fairchild Republic A-10C Thunderbolt II": {
         "properties": {
             "IssueDate": "2007-08",
-            "RealTurnRateDegPerSec": 18.16,
+            "RealTurnRateDegPerSec": 15.13,
             "RealMassKg": 13782,
             "RealEngineThrustKn": 80.64,
             "RealMaxSpeedKmh": 706,
@@ -5553,7 +5553,7 @@
     "Fairey Swordfish Mk I": {
         "properties": {
             "IssueDate": "1936-07",
-            "RealTurnRateDegPerSec": 22.95,
+            "RealTurnRateDegPerSec": 19.12,
             "RealMassKg": 3438,
             "RealEnginePowerHp": 690,
             "RealMaxSpeedKmh": 230,
@@ -5572,7 +5572,7 @@
         "properties": {
             "IssueDate": "1938",
             "RetirementDate": "~1940",
-            "RealTurnRateDegPerSec": 8.93,
+            "RealTurnRateDegPerSec": 7.44,
             "RealMassKg": 18700,
             "RealEnginePowerPS": 3680,
             "RealMaxSpeedKmh": 360,
@@ -5591,7 +5591,7 @@
         "properties": {
             "IssueDate": "1936",
             "RetirementDate": "~1941",
-            "RealTurnRateDegPerSec": 33.51,
+            "RealTurnRateDegPerSec": 27.92,
             "RealMassKg": 1720,
             "RealEnginePowerPS": 600,
             "HasAfterBurner": "false",
@@ -5611,7 +5611,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 26.86,
+            "RealTurnRateDegPerSec": 22.38,
             "RealMassKg": 3520,
             "RealEnginePowerKw": 1085,
             "RealDryPowerKw": 963,
@@ -5632,7 +5632,7 @@
     "Fiat G.55/S Centauro": {
         "properties": {
             "IssueDate": "~1944",
-            "RealTurnRateDegPerSec": 26.86,
+            "RealTurnRateDegPerSec": 22.38,
             "RealMassKg": 3210,
             "RealEnginePowerKw": 1085,
             "RealDryPowerKw": 963,
@@ -5675,7 +5675,7 @@
         "properties": {
             "IssueDate": "~1939",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 22.34,
+            "RealTurnRateDegPerSec": 18.61,
             "RealMassKg": 1324,
             "RealEnginePowerKw": 180,
             "RealMaxSpeedKmh": 175,
@@ -5710,7 +5710,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 26.53,
+            "RealTurnRateDegPerSec": 22.1,
             "RealMassKg": 4315,
             "RealEnginePowerPS": 1000,
             "RealMaxSpeedKmh": 176,
@@ -5729,7 +5729,7 @@
         "properties": {
             "IssueDate": "~1942",
             "RetirementDate": "~1943",
-            "RealTurnRateDegPerSec": 30.3,
+            "RealTurnRateDegPerSec": 25.24,
             "RealMassKg": 4000,
             "RealEnginePowerPS": 1700,
             "RealDryPowerPS": 1440,
@@ -5774,7 +5774,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 30.3,
+            "RealTurnRateDegPerSec": 25.24,
             "RealMassKg": 4417,
             "RealEnginePowerPS": 1700,
             "RealDryPowerPS": 1440,
@@ -5805,7 +5805,7 @@
 
     "Focke-Wulf Fw 200 C-3/U4 Condor": {
         "properties": {
-            "RealTurnRateDegPerSec": 9.69,
+            "RealTurnRateDegPerSec": 8.07,
             "RealMassKg": 22714,
             "RealEnginePowerKw": 3236,
             "RealMaxSpeedKmh": 380,
@@ -5843,7 +5843,7 @@
         "properties": {
             "IssueDate": "1937",
             "RetirementDate": "1948",
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 1970,
             "RealEnginePowerPS": 830,
             "RealMaxSpeedKmh": 460,
@@ -5862,7 +5862,7 @@
         "properties": {
             "IssueDate": "1917-10",
             "RetirementDate": "1918",
-            "RealTurnRateDegPerSec": 44.27,
+            "RealTurnRateDegPerSec": 36.88,
             "RealMassKg": 586,
             "RealEnginePowerPS": 110,
             "RealMaxSpeedKmh": 180,
@@ -6169,7 +6169,7 @@
         "properties": {
             "IssueDate": "1937",
             "RetirementDate": "1944",
-            "RealTurnRateDegPerSec": 32.38,
+            "RealTurnRateDegPerSec": 26.98,
             "RealMassKg": 2084,
             "RealEnginePowerHp": 830,
             "HasAfterBurner": "false",
@@ -6205,7 +6205,7 @@
         "properties": {
             "IssueDate": "1944-12",
             "RetirementDate": "1951",
-            "RealTurnRateDegPerSec": 24.28,
+            "RealTurnRateDegPerSec": 20.23,
             "RealMassKg": 4540,
             "RealEngineThrustKn": 17.8,
             "RealMaxSpeedKmh": 692,
@@ -6224,7 +6224,7 @@
         "properties": {
             "IssueDate": "1950",
             "RetirementDate": "1957",
-            "RealTurnRateDegPerSec": 28.1,
+            "RealTurnRateDegPerSec": 23.41,
             "RealMassKg": 7121,
             "RealEngineThrustKn": 32.02,
             "RealMaxSpeedKmh": 966,
@@ -6415,7 +6415,7 @@
 
     "Grumman F4F-3 Wildcat": {
         "properties": {
-            "RealTurnRateDegPerSec": 27.48,
+            "RealTurnRateDegPerSec": 22.9,
             "RealMassKg": 3367,
             "RealEnginePowerHp": 1200,
             "HasAfterBurner": "false",
@@ -6472,7 +6472,7 @@
 
     "Grumman F6F-5 Hellcat": {
         "properties": {
-            "RealTurnRateDegPerSec": 24.38,
+            "RealTurnRateDegPerSec": 20.31,
             "RealMassKg": 5714,
             "RealEnginePowerHp": 2200,
             "RealDryPowerHp": 1600,
@@ -6514,7 +6514,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "~1946",
-            "RealTurnRateDegPerSec": 20.28,
+            "RealTurnRateDegPerSec": 16.89,
             "RealMassKg": 11666,
             "RealEnginePowerHp": 4200,
             "RealMaxSpeedKmh": 740,
@@ -6531,7 +6531,7 @@
 
     "Grumman F7F-4N Tigercat": {
         "properties": {
-            "RealTurnRateDegPerSec": 20.28,
+            "RealTurnRateDegPerSec": 16.89,
             "RealMassKg": 11666,
             "RealEnginePowerHp": 4200,
             "RealDryPowerHp": 3300,
@@ -6552,7 +6552,7 @@
     "Grumman F8F-1 Bearcat": {
         "properties": {
             "IssueDate": "1945-05",
-            "RealTurnRateDegPerSec": 29.14,
+            "RealTurnRateDegPerSec": 24.28,
             "RealMassKg": 3960,
             "RealEnginePowerHp": 2100,
             "RealDryPowerHp": 1650,
@@ -6575,7 +6575,7 @@
         "properties": {
             "IssueDate": "1949-05",
             "RetirementDate": "~1955",
-            "RealTurnRateDegPerSec": 27.48,
+            "RealTurnRateDegPerSec": 22.9,
             "RealMassKg": 4990,
             "RealEngineThrustKn": 22.2,
             "RealMaxSpeedKmh": 904,
@@ -6805,7 +6805,7 @@
 
     "Grumman TBF Avenger": {
         "properties": {
-            "RealTurnRateDegPerSec": 19.28,
+            "RealTurnRateDegPerSec": 16.06,
             "RealMassKg": 7047,
             "RealEnginePowerHp": 1700,
             "HasAfterBurner": "false",
@@ -7104,7 +7104,7 @@
     "Hawker Hurricane Mk I": {
         "properties": {
             "IssueDate": "1937-12",
-            "RealTurnRateDegPerSec": 26.11,
+            "RealTurnRateDegPerSec": 21.75,
             "RealMassKg": 2830,
             "RealEnginePowerHp": 1310,
             "RealDryPowerHp": 1030,
@@ -7135,7 +7135,7 @@
 
     "Hawker Hurricane Mk IIC": {
         "properties": {
-            "RealTurnRateDegPerSec": 26.11,
+            "RealTurnRateDegPerSec": 21.75,
             "RealMassKg": 3479,
             "RealEnginePowerHp": 1460,
             "RealDryPowerHp": 1185,
@@ -7176,7 +7176,7 @@
 
     "Hawker Hurricane Mk IV": {
         "properties": {
-            "RealTurnRateDegPerSec": 26.11,
+            "RealTurnRateDegPerSec": 21.75,
             "RealMassKg": 3090,
             "RealEnginePowerHp": 1620,
             "RealDryPowerHp": 1280,
@@ -7198,7 +7198,7 @@
         "properties": {
             "IssueDate": "1934",
             "RetirementDate": "1947",
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 2245,
             "RealEnginePowerHp": 600,
             "RealMaxSpeedKmh": 283,
@@ -7299,7 +7299,7 @@
         "properties": {
             "IssueDate": "1944-04",
             "RetirementDate": "1948-04",
-            "RealTurnRateDegPerSec": 25.47,
+            "RealTurnRateDegPerSec": 21.22,
             "RealMassKg": 5171,
             "RealEnginePowerHp": 2420,
             "RealDryPowerHp": 2050,
@@ -7363,7 +7363,7 @@
 
     "Heinkel He 51 B-1": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 1900,
             "RealEnginePowerKw": 559,
             "RealMaxSpeedKmh": 330,
@@ -7400,7 +7400,7 @@
 
     "Heinkel He 111 H-16": {
         "properties": {
-            "RealTurnRateDegPerSec": 14.08,
+            "RealTurnRateDegPerSec": 11.73,
             "RealMassKg": 12030,
             "RealEnginePowerPS": 2600,
             "RealMaxSpeedKmh": 440,
@@ -7433,7 +7433,7 @@
     "Heinkel He 112 A-0 V4": {
         "properties": {
             "IssueDate": "~1936",
-            "RealTurnRateDegPerSec": 27.68,
+            "RealTurnRateDegPerSec": 23.06,
             "RealMassKg": 2230,
             "RealEnginePowerKw": 514,
             "RealMaxSpeedKmh": 488,
@@ -7470,7 +7470,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "1944",
-            "RealTurnRateDegPerSec": 10.12,
+            "RealTurnRateDegPerSec": 8.44,
             "RealMassKg": 32000,
             "RealEnginePowerPS": 5950,
             "RealDryPowerPS": 5400,
@@ -7492,7 +7492,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 22.42,
+            "RealTurnRateDegPerSec": 18.68,
             "RealMassKg": 4820,
             "RealEnginePowerKw": 1030,
             "HasAfterBurner": "false",
@@ -7532,7 +7532,7 @@
     "HGS-114 Dolphin heavy gunship (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 21.76,
+            "RealTurnRateDegPerSec": 18.13,
             "RealMassKg": 10433,
             "RealEnginePowerHp": 3780,
             "RealMaxSpeedKmh": 265,
@@ -7554,7 +7554,7 @@
             "RealMaxSpeedKmh": 565,
             "RealRotorDiameterM": 11.61,
             "RealClimbRateMs": 11.8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.84,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -7754,7 +7754,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1949",
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 3030,
             "RealEnginePowerPS": 1000,
             "RealMaxSpeedKmh": 510,
@@ -7772,7 +7772,7 @@
     "Ikarus 451M": {
         "properties": {
             "IssueDate": "~1952",
-            "RealTurnRateDegPerSec": 46.95,
+            "RealTurnRateDegPerSec": 39.12,
             "RealMassKg": 1350,
             "RealEngineThrustKn": 2.94,
             "RealMaxSpeedKmh": 470,
@@ -7791,7 +7791,7 @@
         "properties": {
             "IssueDate": "1952",
             "RetirementDate": "1961",
-            "RealTurnRateDegPerSec": 30.9,
+            "RealTurnRateDegPerSec": 25.75,
             "RealMassKg": 3568,
             "RealEnginePowerKw": 1104,
             "HasAfterBurner": "false",
@@ -7810,7 +7810,7 @@
     "Ikarus S-451M Zolja": {
         "properties": {
             "IssueDate": "~1954",
-            "RealTurnRateDegPerSec": 48.23,
+            "RealTurnRateDegPerSec": 40.18,
             "RealMassKg": 1650,
             "RealEngineThrustKn": 7.8,
             "RealMaxSpeedKmh": 750,
@@ -8067,7 +8067,7 @@
         "properties": {
             "IssueDate": "1935",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 10.88,
+            "RealTurnRateDegPerSec": 9.06,
             "RealMassKg": 9500,
             "RealEnginePowerKw": 1530,
             "RealMaxSpeedKmh": 265.5,
@@ -8085,7 +8085,7 @@
 
     "Junkers Ju 87 B-2": {
         "properties": {
-            "RealTurnRateDegPerSec": 23.06,
+            "RealTurnRateDegPerSec": 19.21,
             "RealMassKg": 3250,
             "RealEnginePowerPS": 1200,
             "RealMaxSpeedKmh": 353,
@@ -8112,7 +8112,7 @@
 
     "Junkers Ju 87 D-1": {
         "properties": {
-            "RealTurnRateDegPerSec": 23.06,
+            "RealTurnRateDegPerSec": 19.21,
             "RealMassKg": 6600,
             "RealEnginePowerPS": 1400,
             "RealMaxSpeedKmh": 410,
@@ -8134,7 +8134,7 @@
         "properties": {
             "IssueDate": "1942",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 23.06,
+            "RealTurnRateDegPerSec": 19.21,
             "RealMassKg": 6600,
             "RealEnginePowerPS": 1400,
             "RealMaxSpeedKmh": 410,
@@ -8173,7 +8173,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 23.06,
+            "RealTurnRateDegPerSec": 19.21,
             "RealMassKg": 5530,
             "RealEnginePowerPS": 1400,
             "RealDryPowerPS": 1200,
@@ -8196,7 +8196,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 23.06,
+            "RealTurnRateDegPerSec": 17.68,
             "RealMassKg": 5530,
             "RealEnginePowerPS": 1400,
             "RealMaxSpeedKmh": 348,
@@ -8227,7 +8227,7 @@
         "properties": {
             "IssueDate": "~1941",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 15.92,
+            "RealTurnRateDegPerSec": 13.26,
             "RealMassKg": 12105,
             "RealEnginePowerPS": 2680,
             "RealMaxSpeedKmh": 470,
@@ -8522,7 +8522,7 @@
         "properties": {
             "IssueDate": "1940-11",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 7.96,
+            "RealTurnRateDegPerSec": 6.63,
             "RealMassKg": 17000,
             "RealEnginePowerPS": 4000,
             "HasAfterBurner": "false",
@@ -8542,7 +8542,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 8.38,
+            "RealTurnRateDegPerSec": 6.98,
             "RealMassKg": 24500,
             "RealEnginePowerPS": 7400,
             "RealMaxSpeedKmh": 467,
@@ -8561,7 +8561,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 26.53,
+            "RealTurnRateDegPerSec": 22.1,
             "RealMassKg": 3900,
             "RealEnginePowerPS": 1975,
             "RealMaxSpeedKmh": 571,
@@ -8603,7 +8603,7 @@
 
     "Kawasaki Ki-10-II": {
         "properties": {
-            "RealTurnRateDegPerSec": 31.77,
+            "RealTurnRateDegPerSec": 26.47,
             "RealMassKg": 1740,
             "RealEnginePowerKw": 634,
             "RealMaxSpeedKmh": 400,
@@ -8622,7 +8622,7 @@
         "properties": {
             "IssueDate": "1938-07",
             "RetirementDate": "1942",
-            "RealTurnRateDegPerSec": 21.22,
+            "RealTurnRateDegPerSec": 17.68,
             "RealMassKg": 2990,
             "RealEnginePowerPS": 850,
             "RealMaxSpeedKmh": 397,
@@ -8641,7 +8641,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 21.19,
+            "RealTurnRateDegPerSec": 17.66,
             "RealMassKg": 4440,
             "RealEnginePowerKw": 1566,
             "RealMaxSpeedKmh": 533,
@@ -8660,7 +8660,7 @@
         "properties": {
             "IssueDate": "1941",
             "RetirementDate": "1945-09",
-            "RealTurnRateDegPerSec": 15.95,
+            "RealTurnRateDegPerSec": 13.29,
             "RealMassKg": 8024,
             "RealEnginePowerPS": 1980,
             "RealMaxSpeedKmh": 400,
@@ -8687,7 +8687,7 @@
 
     "Kawasaki Ki-61-I KAIc Hien": {
         "properties": {
-            "RealTurnRateDegPerSec": 26.53,
+            "RealTurnRateDegPerSec": 22.1,
             "RealMassKg": 3470,
             "RealEnginePowerKw": 864,
             "RealMaxSpeedKmh": 580,
@@ -8706,7 +8706,7 @@
         "properties": {
             "IssueDate": "1945",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 20.44,
+            "RealTurnRateDegPerSec": 17.03,
             "RealMassKg": 7300,
             "RealEnginePowerKw": 2240,
             "RealMaxSpeedKmh": 580,
@@ -8777,7 +8777,7 @@
     "Kyushu J7W1 Shinden": {
         "properties": {
             "IssueDate": "~1944",
-            "RealTurnRateDegPerSec": 28.64,
+            "RealTurnRateDegPerSec": 23.86,
             "RealMassKg": 4928,
             "RealEnginePowerPS": 2130,
             "RealDryPowerPS": 1900,
@@ -8807,7 +8807,7 @@
 
     "Lavochkin La-5FN": {
         "properties": {
-            "RealTurnRateDegPerSec": 32.48,
+            "RealTurnRateDegPerSec": 27.06,
             "RealMassKg": 3110,
             "RealEnginePowerPS": 1850,
             "RealMaxSpeedKmh": 575,
@@ -8825,7 +8825,7 @@
     "Learjet 28": {
         "properties": {
             "IssueDate": "~1979",
-            "RealTurnRateDegPerSec": 23.84,
+            "RealTurnRateDegPerSec": 19.87,
             "RealMassKg": 6804,
             "RealEngineThrustKn": 26.2,
             "RealMaxSpeedKmh": 872,
@@ -8868,7 +8868,7 @@
         "properties": {
             "IssueDate": "1968-10",
             "RetirementDate": "1995",
-            "RealTurnRateDegPerSec": 7.88,
+            "RealTurnRateDegPerSec": 6.56,
             "RealMassKg": 70307,
             "RealEnginePowerHp": 17200,
             "RealMaxSpeedKmh": 669,
@@ -8966,7 +8966,7 @@
             "RealMaxSpeedKmh": 393,
             "RealRotorDiameterM": 15.62,
             "RealClimbRateMs": 15.24,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 16.98,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -9055,7 +9055,7 @@
     "Lockheed C-130H Hercules": {
         "properties": {
             "IssueDate": "1974-06",
-            "RealTurnRateDegPerSec": 7.88,
+            "RealTurnRateDegPerSec": 6.56,
             "RealMassKg": 70307,
             "RealEnginePowerHp": 18360,
             "RealMaxSpeedKmh": 592,
@@ -9238,7 +9238,7 @@
     "Lockheed Martin F-22A Raptor": {
         "properties": {
             "IssueDate": "2005-12",
-            "RealTurnRateDegPerSec": 23.47,
+            "RealTurnRateDegPerSec": 19.56,
             "RealMassKg": 29410,
             "RealEngineThrustKn": 311.4,
             "RealDryThrustKn": 231.3,
@@ -9269,7 +9269,7 @@
     "Lockheed Martin F-22B proposed trainer (A flight-profile surrogate)": {
         "properties": {
             "IssueDate": "~1991",
-            "RealTurnRateDegPerSec": 23.47,
+            "RealTurnRateDegPerSec": 19.56,
             "RealMassKg": 29410,
             "RealEngineThrustKn": 231.3,
             "RealMaxSpeedKmh": 2414,
@@ -9451,7 +9451,7 @@
         "properties": {
             "IssueDate": "1992-10",
             "RetirementDate": "2023-04",
-            "RealTurnRateDegPerSec": 7.88,
+            "RealTurnRateDegPerSec": 6.56,
             "RealMassKg": 70307,
             "RealEnginePowerHp": 18360,
             "RealMaxSpeedKmh": 592,
@@ -9524,7 +9524,7 @@
     "Lockheed P-38E Lightning": {
         "properties": {
             "IssueDate": "~1941",
-            "RealTurnRateDegPerSec": 20.08,
+            "RealTurnRateDegPerSec": 16.73,
             "RealMassKg": 6290,
             "RealEnginePowerHp": 2300,
             "RealDryPowerHp": 2000,
@@ -9546,7 +9546,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "~1949",
-            "RealTurnRateDegPerSec": 20.08,
+            "RealTurnRateDegPerSec": 16.73,
             "RealMassKg": 7938,
             "RealEnginePowerHp": 3200,
             "RealMaxSpeedKmh": 666,
@@ -9567,7 +9567,7 @@
         "properties": {
             "IssueDate": "1948",
             "RetirementDate": "~1959",
-            "RealTurnRateDegPerSec": 26.95,
+            "RealTurnRateDegPerSec": 22.45,
             "RealMassKg": 5534,
             "RealEngineThrustKn": 20.46,
             "RealMaxSpeedKmh": 956,
@@ -9798,7 +9798,7 @@
         "properties": {
             "IssueDate": "1939",
             "RetirementDate": "1947",
-            "RealTurnRateDegPerSec": 30.09,
+            "RealTurnRateDegPerSec": 25.07,
             "RealMassKg": 2200,
             "RealEnginePowerPS": 870,
             "HasAfterBurner": "false",
@@ -9836,7 +9836,7 @@
         "properties": {
             "IssueDate": "1935-12",
             "RetirementDate": "~1939",
-            "RealTurnRateDegPerSec": 14.81,
+            "RealTurnRateDegPerSec": 12.34,
             "RealMassKg": 6668,
             "RealEnginePowerHp": 1550,
             "RealMaxSpeedKmh": 343,
@@ -9917,7 +9917,7 @@
 
     "Martin PBM-1 Mariner": {
         "properties": {
-            "RealTurnRateDegPerSec": 8.84,
+            "RealTurnRateDegPerSec": 7.37,
             "RealMassKg": 25425,
             "RealEnginePowerHp": 3400,
             "RealMaxSpeedKmh": 330,
@@ -9949,7 +9949,7 @@
             "RealWingSpanM": 33.02,
             "RealWingAreaM2": 123.561,
             "RealClimbRateMs": 21.336,
-            "RealTurnRateDegPerSec": 7.23,
+            "RealTurnRateDegPerSec": 8.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealEngineThrustKn": 101.95,
@@ -10679,7 +10679,7 @@
     "McDonnell XF-85 Goblin": {
         "properties": {
             "IssueDate": "~1945",
-            "RealTurnRateDegPerSec": 49.43,
+            "RealTurnRateDegPerSec": 41.18,
             "RealMassKg": 2050,
             "RealEngineThrustKn": 13.1,
             "RealMaxSpeedKmh": 1069,
@@ -10742,7 +10742,7 @@
         "properties": {
             "IssueDate": "1939",
             "RetirementDate": "1949",
-            "RealTurnRateDegPerSec": 32.25,
+            "RealTurnRateDegPerSec": 26.87,
             "RealMassKg": 2340,
             "RealEnginePowerPS": 1175,
             "RealDryPowerPS": 1050,
@@ -10767,7 +10767,7 @@
         "properties": {
             "IssueDate": "1941",
             "RetirementDate": "~1943",
-            "RealTurnRateDegPerSec": 32.07,
+            "RealTurnRateDegPerSec": 26.72,
             "RealMassKg": 2660,
             "RealEnginePowerPS": 1350,
             "RealDryPowerPS": 1200,
@@ -10789,7 +10789,7 @@
         "properties": {
             "IssueDate": "WW2",
             "RetirementDate": "WW2",
-            "RealTurnRateDegPerSec": 32.07,
+            "RealTurnRateDegPerSec": 26.72,
             "RealMassKg": 3100,
             "RealEnginePowerPS": 1475,
             "RealMaxSpeedKmh": 630,
@@ -10806,7 +10806,7 @@
 
     "Messerschmitt Bf 109 G-6": {
         "properties": {
-            "RealTurnRateDegPerSec": 32.07,
+            "RealTurnRateDegPerSec": 26.72,
             "RealMassKg": 3100,
             "RealEnginePowerPS": 1475,
             "RealDryPowerPS": 1310,
@@ -10841,7 +10841,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 31.93,
+            "RealTurnRateDegPerSec": 26.6,
             "RealMassKg": 3280,
             "RealEnginePowerPS": 1800,
             "RealDryPowerPS": 1600,
@@ -10874,7 +10874,7 @@
 
     "Messerschmitt Bf 109 T": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.73,
+            "RealTurnRateDegPerSec": 23.94,
             "RealMassKg": 2800,
             "RealEnginePowerPS": 1175,
             "RealMaxSpeedKmh": 570,
@@ -10902,7 +10902,7 @@
 
     "Messerschmitt Bf 109 T-1": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.73,
+            "RealTurnRateDegPerSec": 23.94,
             "RealMassKg": 2800,
             "RealEnginePowerPS": 1175,
             "RealDryPowerPS": 1100,
@@ -10924,7 +10924,7 @@
         "properties": {
             "IssueDate": "1939",
             "RetirementDate": "~1941",
-            "RealTurnRateDegPerSec": 19.59,
+            "RealTurnRateDegPerSec": 16.32,
             "RealMassKg": 6028,
             "RealEnginePowerPS": 2350,
             "RealDryPowerPS": 2100,
@@ -10946,7 +10946,7 @@
         "properties": {
             "IssueDate": "~1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 19.59,
+            "RealTurnRateDegPerSec": 16.32,
             "RealMassKg": 6930,
             "RealEnginePowerPS": 2950,
             "RealMaxSpeedKmh": 555,
@@ -10965,7 +10965,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 19.59,
+            "RealTurnRateDegPerSec": 16.32,
             "RealMassKg": 6930,
             "RealEnginePowerPS": 2950,
             "RealMaxSpeedKmh": 555,
@@ -11004,7 +11004,7 @@
         "properties": {
             "IssueDate": "1944-07",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 25.26,
+            "RealTurnRateDegPerSec": 21.05,
             "RealMassKg": 6473,
             "RealEngineThrustKn": 17.62,
             "RealMaxSpeedKmh": 900,
@@ -11025,7 +11025,7 @@
     "Messerschmitt Me 262 A-1a/U4": {
         "properties": {
             "IssueDate": "~1945",
-            "RealTurnRateDegPerSec": 25.26,
+            "RealTurnRateDegPerSec": 21.05,
             "RealMassKg": 4540,
             "RealEngineThrustKn": 17.62,
             "RealMaxSpeedKmh": 798,
@@ -11043,7 +11043,7 @@
 
     "MH-6 Little Bird": {
         "properties": {
-            "RealTurnRateDegPerSec": 38.21,
+            "RealTurnRateDegPerSec": 31.84,
             "RealMassKg": 1610,
             "RealEnginePowerHp": 425,
             "RealMaxSpeedKmh": 282,
@@ -11987,7 +11987,7 @@
     "Mil Mi-24 Hind": {
         "properties": {
             "IssueDate": "1972",
-            "RealTurnRateDegPerSec": 18.4,
+            "RealTurnRateDegPerSec": 15.33,
             "RealMassKg": 12000,
             "RealEnginePowerHp": 4400,
             "RealMaxSpeedKmh": 335,
@@ -12171,7 +12171,7 @@
         "properties": {
             "IssueDate": "~1938",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 1671,
             "RealEnginePowerPS": 710,
             "RealMaxSpeedKmh": 435,
@@ -12264,7 +12264,7 @@
     "Mitsubishi A7M2 Reppu": {
         "properties": {
             "IssueDate": "~1944",
-            "RealTurnRateDegPerSec": 22.74,
+            "RealTurnRateDegPerSec": 18.94,
             "RealMassKg": 4720,
             "RealEnginePowerPS": 2200,
             "RealMaxSpeedKmh": 628,
@@ -12281,7 +12281,7 @@
 
     "Mitsubishi A7M3-J Reppu Kai": {
         "properties": {
-            "RealTurnRateDegPerSec": 22.74,
+            "RealTurnRateDegPerSec": 18.94,
             "RealMassKg": 5700,
             "RealEnginePowerHp": 2200,
             "RealMaxSpeedKmh": 648,
@@ -12300,7 +12300,7 @@
         "properties": {
             "IssueDate": "1941",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 2550,
             "RealEnginePowerPS": 875,
             "RealMaxSpeedKmh": 370,
@@ -12406,7 +12406,7 @@
 
     "Mitsubishi G3M2 Model 21": {
         "properties": {
-            "RealTurnRateDegPerSec": 12.73,
+            "RealTurnRateDegPerSec": 10.61,
             "RealMassKg": 8000,
             "RealEnginePowerKw": 1582,
             "RealMaxSpeedKmh": 375,
@@ -12435,7 +12435,7 @@
         "properties": {
             "IssueDate": "1941-04",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 12.79,
+            "RealTurnRateDegPerSec": 10.65,
             "RealMassKg": 9500,
             "RealEnginePowerPS": 3060,
             "HasAfterBurner": "false",
@@ -12455,7 +12455,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 12.79,
+            "RealTurnRateDegPerSec": 10.65,
             "RealMassKg": 12500,
             "RealEnginePowerPS": 3700,
             "HasAfterBurner": "false",
@@ -12501,7 +12501,7 @@
 
     "Mitsubishi Ki-21-IIb": {
         "properties": {
-            "RealTurnRateDegPerSec": 14.15,
+            "RealTurnRateDegPerSec": 11.79,
             "RealMassKg": 10600,
             "RealEnginePowerPS": 3000,
             "RealMaxSpeedKmh": 485,
@@ -12700,7 +12700,7 @@
         "properties": {
             "IssueDate": "1942-06",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 26.53,
+            "RealTurnRateDegPerSec": 22.1,
             "RealMassKg": 2030,
             "RealEnginePowerPS": 940,
             "RealMaxSpeedKmh": 408,
@@ -12719,7 +12719,7 @@
         "properties": {
             "IssueDate": "1940",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 20.51,
+            "RealTurnRateDegPerSec": 17.09,
             "RealMassKg": 3800,
             "RealEnginePowerPS": 1000,
             "HasAfterBurner": "false",
@@ -12739,7 +12739,7 @@
     "Nakajima G8N1 Renzan": {
         "properties": {
             "IssueDate": "~1943",
-            "RealTurnRateDegPerSec": 9.78,
+            "RealTurnRateDegPerSec": 8.15,
             "RealMassKg": 26800,
             "RealEnginePowerPS": 8000,
             "RealMaxSpeedKmh": 593,
@@ -12758,7 +12758,7 @@
         "properties": {
             "IssueDate": "1939",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 28.14,
+            "RealTurnRateDegPerSec": 23.45,
             "RealMassKg": 1790,
             "RealEnginePowerPS": 710,
             "HasAfterBurner": "false",
@@ -12786,7 +12786,7 @@
 
     "Nakajima Ki-43-IIb Hayabusa": {
         "properties": {
-            "RealTurnRateDegPerSec": 29.36,
+            "RealTurnRateDegPerSec": 24.46,
             "RealMassKg": 2590,
             "RealEnginePowerPS": 1300,
             "RealMaxSpeedKmh": 530,
@@ -12805,7 +12805,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 28.32,
+            "RealTurnRateDegPerSec": 23.6,
             "RealMassKg": 3601.5,
             "RealEnginePowerKw": 1471,
             "RealDryPowerKw": 1228,
@@ -12825,7 +12825,7 @@
 
     "Nakajima Ki-84-II Hei": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.32,
+            "RealTurnRateDegPerSec": 23.6,
             "RealMassKg": 3240,
             "RealEnginePowerKw": 1471,
             "RealDryPowerKw": 1324,
@@ -12846,7 +12846,7 @@
     "Nakajima Kikka": {
         "properties": {
             "IssueDate": "~1944",
-            "RealTurnRateDegPerSec": 31.83,
+            "RealTurnRateDegPerSec": 26.52,
             "RealMassKg": 3550,
             "RealEngineThrustKn": 9.32,
             "RealMaxSpeedKmh": 696,
@@ -13010,7 +13010,7 @@
         "properties": {
             "IssueDate": "1943-04",
             "RetirementDate": "1944",
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 4535,
             "RealEnginePowerHp": 1325,
             "RealDryPowerHp": 1150,
@@ -13041,7 +13041,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 15.45,
+            "RealTurnRateDegPerSec": 12.87,
             "RealMassKg": 15876,
             "RealEnginePowerHp": 3400,
             "RealDryPowerHp": 3000,
@@ -13062,7 +13062,7 @@
 
     "North American B-25J Mitchell": {
         "properties": {
-            "RealTurnRateDegPerSec": 15.45,
+            "RealTurnRateDegPerSec": 12.87,
             "RealMassKg": 11430,
             "RealEnginePowerHp": 3400,
             "RealDryPowerHp": 3000,
@@ -13115,7 +13115,7 @@
             "RealWingSpanM": 27.127,
             "RealWingAreaM2": 109.161,
             "RealClimbRateMs": 30.226,
-            "RealTurnRateDegPerSec": 10.61,
+            "RealTurnRateDegPerSec": 9.78,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealEngineThrustKn": 92.52,
@@ -13145,7 +13145,7 @@
     "North American F-52A Appaloosa (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 3670,
             "RealEnginePowerHp": 1380,
             "RealMaxSpeedKmh": 712,
@@ -13368,7 +13368,7 @@
 
     "North American Mustang Mk IA": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 3550,
             "RealEnginePowerHp": 1150,
             "HasAfterBurner": "false",
@@ -13398,7 +13398,7 @@
         "properties": {
             "IssueDate": "WW2",
             "RetirementDate": "WW2",
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 4175,
             "RealEnginePowerHp": 1490,
             "RealMaxSpeedKmh": "703",
@@ -13436,7 +13436,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 3550,
             "RealEnginePowerHp": 1520,
             "RealDryPowerHp": 1330,
@@ -13456,7 +13456,7 @@
 
     "North American P-51D Mustang": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 4175,
             "RealEnginePowerHp": 1720,
             "RealDryPowerHp": 1490,
@@ -13517,7 +13517,7 @@
     "North American P-51H Mustang": {
         "properties": {
             "IssueDate": "~1945",
-            "RealTurnRateDegPerSec": 28.22,
+            "RealTurnRateDegPerSec": 23.51,
             "RealMassKg": 3670,
             "RealEnginePowerHp": 2218,
             "RealDryPowerHp": 1380,
@@ -13783,7 +13783,7 @@
     "Northrop Grumman F/A-37A Talon II (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 23.47,
+            "RealTurnRateDegPerSec": 19.56,
             "RealMassKg": 29410,
             "RealEngineThrustKn": 231.3,
             "RealMaxSpeedKmh": 2414,
@@ -13989,7 +13989,7 @@
         "properties": {
             "IssueDate": "1998",
             "RetirementDate": "2019-03",
-            "RealTurnRateDegPerSec": 22.88,
+            "RealTurnRateDegPerSec": 19.07,
             "RealMassKg": 20410,
             "RealEngineThrustKn": 142.4,
             "RealDryThrustKn": 81,
@@ -14029,7 +14029,7 @@
     "Petlyakov Pe-2 (early production)": {
         "properties": {
             "IssueDate": "1941",
-            "RealTurnRateDegPerSec": 18.55,
+            "RealTurnRateDegPerSec": 15.45,
             "RealMassKg": 7536,
             "RealEnginePowerPS": 2200,
             "RealMaxSpeedKmh": 540,
@@ -14047,7 +14047,7 @@
     "Petlyakov Pe-8 (AM-35A)": {
         "properties": {
             "IssueDate": "1941",
-            "RealTurnRateDegPerSec": 8.13,
+            "RealTurnRateDegPerSec": 6.78,
             "RealMassKg": 27000,
             "RealEnginePowerKw": 3996,
             "RealMaxSpeedKmh": 443,
@@ -14065,7 +14065,7 @@
     "Piaggio P.108A Artigliere": {
         "properties": {
             "IssueDate": "~1943",
-            "RealTurnRateDegPerSec": 9.95,
+            "RealTurnRateDegPerSec": 8.29,
             "RealMassKg": 21120,
             "RealEnginePowerKw": 4480,
             "HasAfterBurner": "false",
@@ -14085,7 +14085,7 @@
         "properties": {
             "IssueDate": "1942-06",
             "RetirementDate": "1943-09",
-            "RealTurnRateDegPerSec": 9.95,
+            "RealTurnRateDegPerSec": 8.29,
             "RealMassKg": 29885,
             "RealEnginePowerKw": 4480,
             "HasAfterBurner": "false",
@@ -14148,7 +14148,7 @@
             "RealMaxSpeedKmh": 169,
             "RealRotorDiameterM": 12.5,
             "RealClimbRateMs": 4,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 21.22,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -14162,7 +14162,7 @@
         "properties": {
             "IssueDate": "1942",
             "RetirementDate": "~1953",
-            "RealTurnRateDegPerSec": 29.64,
+            "RealTurnRateDegPerSec": 24.69,
             "RealMassKg": 550,
             "RealEnginePowerHp": 65,
             "RealMaxSpeedKmh": 140,
@@ -14181,7 +14181,7 @@
         "properties": {
             "IssueDate": "~1939",
             "RetirementDate": "~1943",
-            "RealTurnRateDegPerSec": 35.37,
+            "RealTurnRateDegPerSec": 29.47,
             "RealMassKg": 1941,
             "RealEnginePowerPS": 1100,
             "RealMaxSpeedKmh": 489,
@@ -14221,7 +14221,7 @@
         "properties": {
             "IssueDate": "~1929",
             "RetirementDate": "~1959",
-            "RealTurnRateDegPerSec": 27.92,
+            "RealTurnRateDegPerSec": 23.26,
             "RealMassKg": 1030,
             "RealEnginePowerKw": 93,
             "RealMaxSpeedKmh": 152,
@@ -14238,7 +14238,7 @@
 
     "Porckhechop Mk.2 (Fictional)": {
         "properties": {
-            "RealTurnRateDegPerSec": 31.83,
+            "RealTurnRateDegPerSec": 26.52,
             "RealMassKg": 1000,
             "RealEnginePowerHp": 300,
             "RealMaxSpeedKmh": 300,
@@ -14257,7 +14257,7 @@
         "properties": {
             "IssueDate": "1938-09",
             "RetirementDate": "1940",
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 16.57,
             "RealMassKg": 3520,
             "RealEnginePowerKw": 1044,
             "RealMaxSpeedKmh": 394,
@@ -14276,7 +14276,7 @@
         "properties": {
             "IssueDate": "1935-11",
             "RetirementDate": "1939-09",
-            "RealTurnRateDegPerSec": 29.7,
+            "RealTurnRateDegPerSec": 24.74,
             "RealMassKg": 1630,
             "RealEnginePowerPS": 560,
             "RealMaxSpeedKmh": 390,
@@ -14299,7 +14299,7 @@
             "RealMaxSpeedKmh": 307,
             "RealRotorDiameterM": 12.19,
             "RealClimbRateMs": 2.54,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 21.76,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -14312,7 +14312,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 3610,
             "RealEnginePowerKw": 1085,
             "RealDryPowerKw": 997,
@@ -14499,7 +14499,7 @@
 
     "Republic P-47D Thunderbolt": {
         "properties": {
-            "RealTurnRateDegPerSec": 25.63,
+            "RealTurnRateDegPerSec": 21.35,
             "RealMassKg": 7938,
             "RealEnginePowerHp": 2430,
             "RealMaxSpeedKmh": 697,
@@ -14676,7 +14676,7 @@
         "properties": {
             "IssueDate": "1946",
             "RetirementDate": "1949-01",
-            "RealTurnRateDegPerSec": 27.44,
+            "RealTurnRateDegPerSec": 22.86,
             "RealMassKg": 3810,
             "RealEnginePowerKw": 1085,
             "RealDryPowerKw": 997,
@@ -14699,7 +14699,7 @@
         "properties": {
             "IssueDate": "1949-08",
             "RetirementDate": "1953",
-            "RealTurnRateDegPerSec": 27.44,
+            "RealTurnRateDegPerSec": 22.86,
             "RealMassKg": 3660,
             "RealEngineThrustKn": 14.5,
             "RealMaxSpeedKmh": 742,
@@ -14806,7 +14806,7 @@
             "HasAfterBurner": "true",
             "AfterBurnName": "Afterburner",
             "RealMaxSpeedKmh": 2100,
-            "RealTurnRateDegPerSec": 40,
+            "RealTurnRateDegPerSec": 31.57,
             "RealClimbRateMs": 83,
             "RealWingSpanM": 8.4,
             "RealWingAreaM2": 30,
@@ -14831,7 +14831,7 @@
 
     "Savoia-Marchetti SM.79-III Sparviero": {
         "properties": {
-            "RealTurnRateDegPerSec": 15.76,
+            "RealTurnRateDegPerSec": 13.13,
             "RealMassKg": 10050,
             "RealEnginePowerKw": 1926,
             "RealMaxSpeedKmh": 460,
@@ -14894,7 +14894,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15162,7 +15162,7 @@
     "Short Sunderland Mk III": {
         "properties": {
             "IssueDate": "1942",
-            "RealTurnRateDegPerSec": 9.26,
+            "RealTurnRateDegPerSec": 7.71,
             "RealMassKg": 26308,
             "RealEnginePowerHp": 4260,
             "HasAfterBurner": "false",
@@ -15240,7 +15240,7 @@
             "RealMaxSpeedKmh": 196,
             "RealRotorDiameterM": 17.07,
             "RealClimbRateMs": 7.62,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 15.54,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15257,7 +15257,7 @@
             "RealMaxSpeedKmh": 209,
             "RealRotorDiameterM": 21.95,
             "RealClimbRateMs": 4.62,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.08,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15274,7 +15274,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 22.017,
             "RealClimbRateMs": 12.5,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.05,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15292,7 +15292,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 22.017,
             "RealClimbRateMs": 12.5,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.05,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15311,7 +15311,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 24.08,
             "RealClimbRateMs": 12.7,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 11.01,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15346,7 +15346,7 @@
             "RealMaxSpeedKmh": 315,
             "RealRotorDiameterM": 24.08,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 11.01,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15421,7 +15421,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15439,7 +15439,7 @@
             "RealMaxSpeedKmh": 265,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 6.6,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15457,7 +15457,7 @@
             "RealMaxSpeedKmh": 196,
             "RealRotorDiameterM": 17.07,
             "RealClimbRateMs": 7.62,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 15.54,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15475,7 +15475,7 @@
             "RealMaxSpeedKmh": 176,
             "RealRotorDiameterM": 16.15,
             "RealClimbRateMs": 5.49,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 16.42,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15492,7 +15492,7 @@
             "RealMaxSpeedKmh": 357,
             "RealRotorDiameterM": 16.05,
             "RealClimbRateMs": 8.4,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 16.52,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15510,7 +15510,7 @@
             "RealMaxSpeedKmh": 357,
             "RealRotorDiameterM": 16.05,
             "RealClimbRateMs": 8.4,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 16.52,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15564,7 +15564,7 @@
     "Sikorsky HO3S-1 (H-5H flight-profile surrogate)": {
         "properties": {
             "IssueDate": "1946",
-            "RealTurnRateDegPerSec": 21.76,
+            "RealTurnRateDegPerSec": 18.13,
             "RealMassKg": 2190,
             "RealEnginePowerHp": 450,
             "RealMaxSpeedKmh": 171,
@@ -15640,7 +15640,7 @@
             "RealMaxSpeedKmh": 196,
             "RealRotorDiameterM": 17.07,
             "RealClimbRateMs": 7.62,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 15.54,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15656,7 +15656,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 22.017,
             "RealClimbRateMs": 12.5,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.05,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15673,7 +15673,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 24.08,
             "RealClimbRateMs": 12.7,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 11.01,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15691,7 +15691,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 21.95,
             "RealClimbRateMs": 8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.08,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15831,7 +15831,7 @@
     "Sikorsky R-5 Dragonfly": {
         "properties": {
             "IssueDate": "1946",
-            "RealTurnRateDegPerSec": 21.76,
+            "RealTurnRateDegPerSec": 18.13,
             "RealMassKg": 2190,
             "RealEnginePowerHp": 450,
             "RealMaxSpeedKmh": 171,
@@ -15854,7 +15854,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 22.017,
             "RealClimbRateMs": 12.5,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.05,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15893,7 +15893,7 @@
             "RealMaxSpeedKmh": 324.1,
             "RealRotorDiameterM": 18.898,
             "RealClimbRateMs": 10.16,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15910,7 +15910,7 @@
             "RealMaxSpeedKmh": 407,
             "RealRotorDiameterM": 10.36,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 25.6,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -15928,7 +15928,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15960,7 +15960,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15977,7 +15977,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -15995,7 +15995,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -16027,7 +16027,7 @@
             "RealMaxSpeedKmh": 196,
             "RealRotorDiameterM": 17.07,
             "RealClimbRateMs": 7.62,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 15.54,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -16068,7 +16068,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -16086,7 +16086,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 18.9,
             "RealClimbRateMs": 11.176,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 14.03,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -16249,7 +16249,7 @@
             "RealMaxSpeedKmh": 196,
             "RealRotorDiameterM": 17.07,
             "RealClimbRateMs": 7.62,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 15.54,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -16267,7 +16267,7 @@
             "RealMaxSpeedKmh": 310,
             "RealRotorDiameterM": 22.017,
             "RealClimbRateMs": 12.5,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 12.05,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
@@ -16296,7 +16296,7 @@
 
     "Single-Engine Monoplane (Generic)": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 1500,
             "RealEnginePowerHp": 450,
             "RealMaxSpeedKmh": 350,
@@ -16313,7 +16313,7 @@
 
     "Single-Seat Biplane (Generic)": {
         "properties": {
-            "RealTurnRateDegPerSec": 37.32,
+            "RealTurnRateDegPerSec": 31.09,
             "RealMassKg": 659,
             "RealEnginePowerHp": 130,
             "RealMaxSpeedKmh": 185,
@@ -16472,7 +16472,7 @@
         "properties": {
             "IssueDate": "1917-06",
             "RetirementDate": "1920-01",
-            "RealTurnRateDegPerSec": 37.3,
+            "RealTurnRateDegPerSec": 31.08,
             "RealMassKg": 659,
             "RealEnginePowerHp": 130,
             "RealMaxSpeedKmh": 182,
@@ -16529,7 +16529,7 @@
 
     "Spitfire F Mk IX": {
         "properties": {
-            "RealTurnRateDegPerSec": 28.34,
+            "RealTurnRateDegPerSec": 23.62,
             "RealMassKg": 3370,
             "RealEnginePowerHp": 1565,
             "RealDryPowerHp": 1175,
@@ -17137,7 +17137,7 @@
 
     "Sukhoi Su-57": {
         "properties": {
-            "RealTurnRateDegPerSec": 22.58,
+            "RealTurnRateDegPerSec": 18.81,
             "RealMassKg": 26700,
             "RealEngineThrustKn": 353,
             "RealDryThrustKn": 216,
@@ -17272,7 +17272,7 @@
         "properties": {
             "IssueDate": "~1944",
             "RetirementDate": "~1954",
-            "RealTurnRateDegPerSec": 28.34,
+            "RealTurnRateDegPerSec": 23.62,
             "RealMassKg": 3889,
             "RealEnginePowerHp": 2050,
             "RealDryPowerHp": 1600,
@@ -17294,7 +17294,7 @@
         "properties": {
             "IssueDate": "WW2",
             "RetirementDate": "WW2",
-            "RealTurnRateDegPerSec": 28.35,
+            "RealTurnRateDegPerSec": 23.62,
             "RealMassKg": 3004,
             "RealEnginePowerHp": 1470,
             "RealMaxSpeedKmh": 595,
@@ -17338,7 +17338,7 @@
         "properties": {
             "IssueDate": "1941-02",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 28.35,
+            "RealTurnRateDegPerSec": 23.62,
             "RealMassKg": 3004,
             "RealEnginePowerHp": 1470,
             "RealDryPowerHp": 1185,
@@ -17407,7 +17407,7 @@
             "RealWingSpanM": 15.6,
             "RealWingAreaM2": 19.5,
             "RealClimbRateMs": 3.0,
-            "RealTurnRateDegPerSec": 22.74,
+            "RealTurnRateDegPerSec": 17.0,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
@@ -17458,7 +17458,7 @@
         "properties": {
             "IssueDate": "~1949",
             "RetirementDate": "~1962",
-            "RealTurnRateDegPerSec": 7.39,
+            "RealTurnRateDegPerSec": 6.16,
             "RealMassKg": 47850,
             "RealEnginePowerKw": 7160,
             "RealMaxSpeedKmh": 558,
@@ -17669,7 +17669,7 @@
 
     "Two-Seat Biplane (Generic)": {
         "properties": {
-            "RealTurnRateDegPerSec": 29.02,
+            "RealTurnRateDegPerSec": 24.18,
             "RealMassKg": 830,
             "RealEnginePowerHp": 110,
             "RealMaxSpeedKmh": 145,
@@ -17742,7 +17742,7 @@
     "UH-60 Black Hawk": {
         "properties": {
             "IssueDate": "1979",
-            "RealTurnRateDegPerSec": 19.46,
+            "RealTurnRateDegPerSec": 16.21,
             "RealMassKg": 10660,
             "RealEnginePowerHp": 3880,
             "RealMaxSpeedKmh": 294,
@@ -17794,7 +17794,7 @@
     "UTF Scimitar transport (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 7.88,
+            "RealTurnRateDegPerSec": 6.56,
             "RealMassKg": 70307,
             "RealEnginePowerHp": 18360,
             "RealMaxSpeedKmh": 592,
@@ -17816,7 +17816,7 @@
             "RealMaxSpeedKmh": 565,
             "RealRotorDiameterM": 11.61,
             "RealClimbRateMs": 11.8,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 22.84,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17834,7 +17834,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17853,7 +17853,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17871,7 +17871,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17889,7 +17889,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17907,7 +17907,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17926,7 +17926,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17948,7 +17948,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17966,7 +17966,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -17984,7 +17984,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -18004,7 +18004,7 @@
             "RealMaxSpeedKmh": 560,
             "RealRotorDiameterM": 10.7,
             "RealClimbRateMs": 12,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 24.79,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -18019,7 +18019,7 @@
     "Valkyrie Dropship (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 16.57,
             "RealMassKg": 25000,
             "RealEngineThrustKn": 120,
             "RealMaxSpeedKmh": 600,
@@ -18096,7 +18096,7 @@
     "VF-1S Valkyrie command fighter (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 23.47,
+            "RealTurnRateDegPerSec": 19.56,
             "RealMassKg": 29410,
             "RealEngineThrustKn": 231.3,
             "RealMaxSpeedKmh": 2414,
@@ -18119,7 +18119,7 @@
             "RealMaxSpeedKmh": 267,
             "RealRotorDiameterM": 15.24,
             "RealClimbRateMs": 8.71,
-            "RealTurnRateDegPerSec": 19.89,
+            "RealTurnRateDegPerSec": 17.4,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "RealRotorCount": 2
@@ -18134,7 +18134,7 @@
         "properties": {
             "IssueDate": "1955",
             "RetirementDate": "1965-01",
-            "RealTurnRateDegPerSec": 9.13,
+            "RealTurnRateDegPerSec": 7.61,
             "RealMassKg": 63503,
             "RealEngineThrustKn": 177.92,
             "RealMaxSpeedKmh": 912,
@@ -18154,7 +18154,7 @@
         "properties": {
             "IssueDate": "1940",
             "RetirementDate": "~1944",
-            "RealTurnRateDegPerSec": 12.12,
+            "RealTurnRateDegPerSec": 10.1,
             "RealMassKg": 12927,
             "RealEnginePowerHp": 2100,
             "RealMaxSpeedKmh": 378,
@@ -18173,7 +18173,7 @@
         "properties": {
             "IssueDate": "1944-07",
             "RetirementDate": "1947-05",
-            "RealTurnRateDegPerSec": 28.94,
+            "RealTurnRateDegPerSec": 24.11,
             "RealMassKg": 2947,
             "RealEnginePowerHp": 1065,
             "RealMaxSpeedKmh": 529.5,
@@ -18192,7 +18192,7 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 25.47,
+            "RealTurnRateDegPerSec": 21.22,
             "RealMassKg": 4890,
             "RealEnginePowerHp": 2250,
             "RealDryPowerHp": 2000,
@@ -18214,7 +18214,7 @@
         "properties": {
             "IssueDate": "1945",
             "RetirementDate": "~1957",
-            "RealTurnRateDegPerSec": 25.47,
+            "RealTurnRateDegPerSec": 21.22,
             "RealMassKg": 6654,
             "RealEnginePowerHp": 2380,
             "RealDryPowerHp": 2100,
@@ -18239,7 +18239,7 @@
         "properties": {
             "IssueDate": "1953-01",
             "RetirementDate": "1964",
-            "RealTurnRateDegPerSec": 25.47,
+            "RealTurnRateDegPerSec": 21.22,
             "RealMassKg": 5330,
             "RealEnginePowerHp": 2380,
             "RealDryPowerHp": 2100,
@@ -18393,7 +18393,7 @@
         "properties": {
             "IssueDate": "1941",
             "RetirementDate": "~1947",
-            "RealTurnRateDegPerSec": 29.1,
+            "RealTurnRateDegPerSec": 24.24,
             "RealMassKg": 2259,
             "RealEnginePowerHp": 450,
             "RealMaxSpeedKmh": 275,
@@ -18430,7 +18430,7 @@
     "Vought XF5U-1 Flying Flapjack": {
         "properties": {
             "IssueDate": "~1942",
-            "RealTurnRateDegPerSec": 32.12,
+            "RealTurnRateDegPerSec": 26.76,
             "RealMassKg": 7600,
             "RealEnginePowerHp": 2700,
             "RealMaxSpeedKmh": 727,
@@ -18449,7 +18449,7 @@
     "Vulture Gunship (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "RealTurnRateDegPerSec": 21.22,
+            "RealTurnRateDegPerSec": 17.68,
             "RealMassKg": 22000,
             "RealEngineThrustKn": 130,
             "RealMaxSpeedKmh": 650,
@@ -18559,7 +18559,7 @@
         "properties": {
             "IssueDate": "1953-05",
             "RetirementDate": "1958-04",
-            "RealTurnRateDegPerSec": 23.73,
+            "RealTurnRateDegPerSec": 19.77,
             "RealMassKg": 7880,
             "RealEnginePowerHp": 3670,
             "RealMaxSpeedKmh": 619,
@@ -18723,7 +18723,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "~1952",
-            "RealTurnRateDegPerSec": 34.6,
+            "RealTurnRateDegPerSec": 28.83,
             "RealMassKg": 2697,
             "RealEnginePowerPS": 1290,
             "RealMaxSpeedKmh": 646,
@@ -18747,7 +18747,7 @@
     "Yakovlev Yak-9": {
         "properties": {
             "IssueDate": "1942-12",
-            "RealTurnRateDegPerSec": 32.68,
+            "RealTurnRateDegPerSec": 27.23,
             "RealMassKg": 2870,
             "RealEnginePowerHp": 1180,
             "RealMaxSpeedKmh": 599,
@@ -18765,7 +18765,7 @@
 
     "Yakovlev Yak-9P": {
         "properties": {
-            "RealTurnRateDegPerSec": 32.68,
+            "RealTurnRateDegPerSec": 27.23,
             "RealMassKg": 3100,
             "RealEnginePowerPS": 1650,
             "RealMaxSpeedKmh": 620,
@@ -18799,7 +18799,7 @@
     "Yakovlev Yak-9T": {
         "properties": {
             "IssueDate": "1943",
-            "RealTurnRateDegPerSec": 32.68,
+            "RealTurnRateDegPerSec": 27.23,
             "RealMassKg": 2760,
             "RealEnginePowerPS": 1180,
             "RealMaxSpeedKmh": 558,
@@ -19018,7 +19018,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 27.68,
+            "RealTurnRateDegPerSec": 23.06,
             "RealMassKg": 4250,
             "RealEnginePowerPS": 1400,
             "HasAfterBurner": "false",
@@ -19057,7 +19057,7 @@
         "properties": {
             "IssueDate": "1944",
             "RetirementDate": "1945-08",
-            "RealTurnRateDegPerSec": 15.92,
+            "RealTurnRateDegPerSec": 13.26,
             "RealMassKg": 10500,
             "RealEnginePowerKw": 2722,
             "HasAfterBurner": "false",
@@ -19076,7 +19076,7 @@
     "Yokosuka R2Y2 Keiun Kai": {
         "properties": {
             "IssueDate": "~1944",
-            "RealTurnRateDegPerSec": 22.74,
+            "RealTurnRateDegPerSec": 18.94,
             "RealMassKg": 5720,
             "RealEngineThrustKn": 26.5,
             "RealMaxSpeedKmh": 810,
