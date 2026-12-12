@@ -14521,6 +14521,18 @@
         ]
     },
 
+    "Fallout Legendary Nailgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "gvozd_legend"
+        ]
+    },
+
     "Fallout Legendary Plasma Rifle (Fictional)": {
         "properties": {
             "RoundsPerMin": 92.3076923076923,
@@ -14530,6 +14542,29 @@
         },
         "items": [
             "plasma_legend"
+        ]
+    },
+
+    "Fallout Legendary Sniper Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 30,
+            "ReloadTime": 50,
+            "Dispersion": 0.0217
+        },
+        "items": [
+            "snipa_legend"
+        ]
+    },
+
+    "Fallout Nailgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 400,
+            "ReloadTime": 70,
+            "Dispersion": 0.35
+        },
+        "items": [
+            "gvozd"
         ]
     },
 
@@ -14545,6 +14580,18 @@
         ]
     },
 
+    "Fallout Sniper Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 34.285714,
+            "ReloadTime": 50,
+            "Dispersion": 0.0217
+        },
+        "items": [
+            "snipa",
+            "snipa_up"
+        ]
+    },
+
     "Fallout Upgraded Laser Rifle (Fictional)": {
         "properties": {
             "RoundsPerMin": 100,
@@ -14554,6 +14601,18 @@
         },
         "items": [
             "lazerrifle_up"
+        ]
+    },
+
+    "Fallout Upgraded Nailgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 400,
+            "ReloadTime": 70,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "gvozd_up"
         ]
     },
 
@@ -17087,6 +17146,70 @@
         ]
     },
 
+    "Halo Admin Energy Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.11,
+            "IssueDate": "Future",
+            "Damage": 1
+        },
+        "items": [
+            "bpriflee"
+        ]
+    },
+
+    "Halo AIE-486H UNSC Chaingun Turret (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.21,
+            "IssueDate": "Future"
+        },
+        "items": [
+            "turrethalo"
+        ]
+    },
+
+    "Halo BR55 Service Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 714,
+            "RoundsPerMin": 685.714286,
+            "ReloadTime": 40,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "briflec"
+        ]
+    },
+
+    "Halo BR85 Series Battle Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 714,
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "br",
+            "br4"
+        ]
+    },
+
+    "Halo Handheld UNSC Chaingun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.24,
+            "IssueDate": "Future"
+        },
+        "items": [
+            "turr"
+        ]
+    },
+
     "Halo M6 Magnum, Standard Cadence (Fictional)": {
         "properties": {
             "MuzzleVelocity": 450,
@@ -17111,6 +17234,191 @@
         },
         "items": [
             "m6c"
+        ]
+    },
+
+    "Halo M7 Caseless SMG Family (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 620,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "odsmg",
+            "smgg"
+        ]
+    },
+
+    "Halo M20 Personal Defense Weapon (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "smg"
+        ]
+    },
+
+    "Halo M555 Gauss Turret (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 32.43,
+            "ReloadTime": 190,
+            "Dispersion": 0.22,
+            "IssueDate": "Future",
+            "Damage": 1
+        },
+        "items": [
+            "turretg"
+        ]
+    },
+
+    "Halo M739 S.A.W. (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 730,
+            "ReloadTime": 50,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "halo_saw"
+        ]
+    },
+
+    "Halo MA5C Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 600,
+            "ReloadTime": 36,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "harifle3"
+        ]
+    },
+
+    "Halo MA5D Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 805,
+            "RoundsPerMin": 600,
+            "ReloadTime": 36,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "harifle5"
+        ]
+    },
+
+    "Halo MA37 Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 805,
+            "RoundsPerMin": 600,
+            "ReloadTime": 36,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "rarifle"
+        ]
+    },
+
+    "Halo Nornfang SRS99 Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 1050,
+            "RoundsPerMin": 48,
+            "ReloadTime": 60,
+            "Dispersion": 0.0417
+        },
+        "items": [
+            "norn"
+        ]
+    },
+
+    "Halo ONI Handheld Chaingun Turret (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "turretoni2"
+        ]
+    },
+
+    "Halo Pack Full-Auto Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "harifle7"
+        ]
+    },
+
+    "Halo SRS99 Anti-Materiel Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 1050,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.0417
+        },
+        "items": [
+            "sniper",
+            "sniperre"
+        ]
+    },
+
+    "Halo Type-27 Beam Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.0333,
+            "Damage": 1
+        },
+        "items": [
+            "beamr"
+        ]
+    },
+
+    "Halo Type-50 Beam Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 58,
+            "Dispersion": 0.0167,
+            "Damage": 1
+        },
+        "items": [
+            "h3beam"
+        ]
+    },
+
+    "Halo UNSC Tactical Pump Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 80,
+            "ReloadTime": 60,
+            "Dispersion": 2,
+            "IssueDate": "Future"
+        },
+        "items": [
+            "shot",
+            "shotc"
+        ]
+    },
+
+    "Halo Z-750 Binary Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 1250,
+            "ReloadTime": 60,
+            "Dispersion": 0.065,
+            "Damage": 1
+        },
+        "items": [
+            "brifleo"
         ]
     },
 
@@ -19888,6 +20196,30 @@
         ]
     },
 
+    "Izhmash Saiga-20": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 65,
+            "Dispersion": 1.9
+        },
+        "items": [
+            "saiga20"
+        ]
+    },
+
+    "Izhmash Saiga-410": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 220,
+            "ReloadTime": 65,
+            "Dispersion": 1.9,
+            "IssueDate": "1993"
+        },
+        "items": [
+            "saiga410"
+        ]
+    },
+
     "Japanese Nodachi Virtual Strike (Generic)": {
         "properties": {
             "RoundsPerMin": 40,
@@ -20404,6 +20736,29 @@
         },
         "items": [
             "ransya_a91"
+        ]
+    },
+
+    "KBP OSV-96": {
+        "properties": {
+            "MuzzleVelocity": 820,
+            "RoundsPerMin": 30,
+            "ReloadTime": 105,
+            "Dispersion": 0.086
+        },
+        "items": [
+            "osv96"
+        ]
+    },
+
+    "KBP TsKIB SOO RSh-12": {
+        "properties": {
+            "RoundsPerMin": 171.43,
+            "ReloadTime": 45,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "rsh12"
         ]
     },
 
@@ -25108,6 +25463,7 @@
             "Dispersion": 0.4
         },
         "items": [
+            "m32",
             "mgl"
         ]
     },
@@ -32432,6 +32788,30 @@
         ]
     },
 
+    "Star Wars Force Push (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 80,
+            "ReloadTime": 6,
+            "Dispersion": 0.35,
+            "Damage": 1
+        },
+        "items": [
+            "force"
+        ]
+    },
+
+    "Star Wars Force Shock (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 800,
+            "ReloadTime": 15,
+            "Dispersion": 0.23,
+            "Damage": 1
+        },
+        "items": [
+            "shock"
+        ]
+    },
+
     "Starship Troopers - Morita Mk I": {
         "properties": {
             "MuzzleVelocity": 790,
@@ -34304,6 +34684,18 @@
         },
         "items": [
             "dwumx45"
+        ]
+    },
+
+    "Unrelenting Force (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 6,
+            "ReloadTime": 10,
+            "Dispersion": 2.2,
+            "Damage": 1
+        },
+        "items": [
+            "unrelenting"
         ]
     },
 

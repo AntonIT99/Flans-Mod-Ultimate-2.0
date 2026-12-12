@@ -1027,6 +1027,18 @@
 
 
 
+    "7.62x51mm Halo SAW Incendiary (Fictional)": {
+        "properties": {
+            "Mass": 9.8,
+            "PenetrationAt100m": 10.5,
+            "FallSpeed": 1,
+            "FlakParticles": 5
+        },
+        "items": [
+            "answerammo"
+        ]
+    },
+
     "7.62x51mm Minigun Super HE Round (Fictional)": {
         "properties": {
             "Mass": 9.5,
@@ -1303,9 +1315,11 @@
             "PenetrationAt100m": 10.5
         },
         "items": [
+            "aammo",
             "awpammog",
             "gfs_7mmhvy",
-            "m24ammog"
+            "m24ammog",
+            "unscammo"
         ]
     },
 
@@ -1492,7 +1506,8 @@
             "lmgammo",
             "r700papammo",
             "r57ammo",
-            "halo_dmrammo"
+            "halo_dmrammo",
+            "aammo7"
         ]
     },
 
@@ -2196,6 +2211,18 @@
         },
         "items": [
             "lw_ammo_cz550ammo"
+        ]
+    },
+
+    "9.5x40mm Halo M634 X-HP-SAP (Fictional)": {
+        "properties": {
+            "Mass": 9.45,
+            "PenetrationAt100m": 7,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bammo"
         ]
     },
 
@@ -3380,6 +3407,7 @@
         "items": [
             "12.7x55",
             "5x12755",
+            "5x12755clip",
             "ash12ammo"
         ]
     },
@@ -3498,7 +3526,8 @@
             "monolith_twelvecal",
             "dshkammo",
             "metro_dshkammo",
-            "ubermgmk2bullet"
+            "ubermgmk2bullet",
+            "5x127108"
         ]
     },
 
@@ -3787,6 +3816,18 @@
         ]
     },
 
+    "14.5x114mm Halo M232 Sabot (Fictional)": {
+        "properties": {
+            "Mass": 45,
+            "PenetrationAt100m": 40,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "unscsniper"
+        ]
+    },
+
     "14x22mmR .56-56 Spencer": {
         "properties": {
             "Mass": 22.7,
@@ -4064,7 +4105,8 @@
             "shotriflebullet",
             "spaspapammo",
             "w1200papammo",
-            "mppaa12ammo"
+            "mppaa12ammo",
+            "shottieshell"
         ]
     },
 
@@ -4242,6 +4284,17 @@
         },
         "items": [
             "nordenammo"
+        ]
+    },
+
+    "20 Gauge 70mm No. 3 Buckshot Pellet (Generic)": {
+        "properties": {
+            "Mass": 1.52,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "5x2070"
         ]
     },
 
@@ -6427,6 +6480,18 @@
             "m320100glammo",
             "m320sammo",
             "mpack40mm"
+        ]
+    },
+
+    "40x46mm M433 HEDP Grenade (low velocity)": {
+        "properties": {
+            "Mass": 180,
+            "PenetrationAt100m": 20,
+            "ExplosiveMassTNTg": 43,
+            "FallSpeed": 1
+        },
+        "items": [
+            "40mm"
         ]
     },
 
@@ -16915,6 +16980,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "10x410",
             "12r6ammo",
             "12r6exammo",
             "12x70",
@@ -17594,6 +17660,17 @@
         ]
     },
 
+    "Fallout .32 Caliber Round (Fictional)": {
+        "properties": {
+            "Mass": 6.48,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "38"
+        ]
+    },
+
     "Fallout Microfusion Cell (Fictional)": {
         "properties": {
             "MuzzleVelocity": 80,
@@ -17602,6 +17679,17 @@
         },
         "items": [
             "lazer"
+        ]
+    },
+
+    "Fallout Nail Projectile (Fictional)": {
+        "properties": {
+            "Mass": 2.7,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "gvozdammo"
         ]
     },
 
@@ -17823,6 +17911,7 @@
             "FallSpeed": 0
         },
         "items": [
+            "beamammor",
             "nscdsammo",
             "srsammo",
             "ugfsammo"
@@ -18054,6 +18143,40 @@
         },
         "items": [
             "ar2ammo"
+        ]
+    },
+
+    "Halo UNSC Energy Pack (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "FallSpeed": 0.1,
+            "IssueDate": "Future",
+            "Damage": 10
+        },
+        "items": [
+            "laserammo"
+        ]
+    },
+
+    "Halo UNSC Shared SMG Ball (Fictional)": {
+        "properties": {
+            "Mass": 2.6,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "sumagammo"
+        ]
+    },
+
+    "Halo Z-750 Binary Rifle Particle Beam (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "FallSpeed": 0,
+            "Damage": 1.12
+        },
+        "items": [
+            "binaro"
         ]
     },
 
@@ -21520,6 +21643,17 @@
             "genericstarshell",
             "genericstarshellnaval",
             "genericillumination"
+        ]
+    },
+
+    "Star Wars Force Mana (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 250,
+            "FallSpeed": 0,
+            "Damage": 5.2
+        },
+        "items": [
+            "mana"
         ]
     },
 
