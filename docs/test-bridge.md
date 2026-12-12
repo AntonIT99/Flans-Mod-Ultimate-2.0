@@ -18,7 +18,12 @@ the bridge deliberately does not offer.
 
 ## Prerequisites
 
-The bridge is published to the local Maven repository from its own worktree:
+None. The bridge is resolved from the Maven repository the bridge repository's `maven`
+branch serves at <https://antonit99.github.io/Minecraft-Test-Bridge/>, so a fresh clone
+and the CI runner both build without anything installed by hand.
+
+While the bridge itself is being changed, install the working copy from its own worktree
+and it wins over the published one, because the local Maven repository is consulted first:
 
 ```powershell
 cd ../Minecraft-Test-Bridge
@@ -26,7 +31,8 @@ cd ../Minecraft-Test-Bridge
 ```
 
 `test_bridge_version` in `gradle.properties` pins the version this project compiles
-and runs against. `scripts/test-bridge.gradle` adds it to exactly one run; no other
+and runs against; a new published version is picked up by bumping it. `scripts/test-bridge.gradle`
+adds the bridge to exactly one run, laying its jar out under `build/testbridge-maven`; no other
 run of this project can load it, and the mod opens no socket unless that run sets
 `testbridge.port`.
 
