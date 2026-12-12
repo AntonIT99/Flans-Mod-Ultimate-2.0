@@ -17031,13 +17031,7 @@
             "MuzzleVelocity": 300,
             "FallSpeed": 0.0
         },
-        "items": [
-            "blasterammo",
-            "dc15ammo",
-            "dc19invisibleammo",
-            "e-11ammo",
-            "starwarsbattle_blasterammo"
-        ],
+        "items": ["blasterammo", "dc15ammo", "e-11ammo", "starwarsbattle_blasterammo"],
         "exceptions": {
             "MuzzleVelocity": [
                 "dc19invisibleammo"

@@ -6425,10 +6425,7 @@
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true"
         },
-        "items": [
-            "f6f3",
-            "f6f5n"
-        ]
+        "items": ["f6f5n"]
     },
 
     "Grumman F6F-5N Hellcat Service Period": {
@@ -7825,25 +7822,7 @@
             "HasAfterBurner": "false",
             "shortname": "il-2m"
         },
-        "items": [
-            "ww2_plane_il2_1a",
-            "ww2_plane_il2_1b",
-            "ww2_plane_il2_1c",
-            "ww2_plane_il2_3a",
-            "ww2_plane_il2_3b",
-            "ww2_plane_il2_3c",
-            "il237",
-            "ww2_plane_il2m_1a",
-            "ww2_plane_il2m_1b",
-            "ww2_plane_il2m_1c",
-            "ww2_plane_il2m_3a",
-            "ww2_plane_il2m_3b",
-            "ww2_plane_il2m_3c",
-            "ww2_plane_il2m_4a",
-            "ww2_plane_il2m_6a",
-            "redemption_ww2_plane_il2m_6a",
-            "il-2m"
-        ]
+        "items": ["il237", "ww2_plane_il2m_1a", "ww2_plane_il2m_1b", "ww2_plane_il2m_1c", "ww2_plane_il2m_3a", "ww2_plane_il2m_3b", "ww2_plane_il2m_3c", "ww2_plane_il2m_4a", "ww2_plane_il2m_6a", "redemption_ww2_plane_il2m_6a", "il-2m"]
     },
 
 
@@ -8042,12 +8021,7 @@
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
-        "items": [
-            "ww2_plane_ju87_1a",
-            "ww2_plane_ju87_2a",
-            "44_ju87d3",
-            "taplan2018_ww2_plane_ju87_1a"
-        ]
+        "items": ["ww2_plane_ju87_1a", "ww2_plane_ju87_2a", "taplan2018_ww2_plane_ju87_1a"]
     },
 
     "Junkers Ju 87 D-3 (D-1 flight-profile surrogate)": {
@@ -10187,22 +10161,6 @@
         ]
     },
 
-    "McDonnell Douglas F-15 ACTIVE demonstrator": {
-        "properties": {
-            "RealMassKg": 21319,
-            "RealEngineThrustKn": 258,
-            "RealMaxSpeedKmh": 2120,
-            "RealWingSpanM": 13.05,
-            "RealWingAreaM2": 56.5,
-            "RealClimbRateMs": 200,
-            "RealTurnRateDegPerSec": 20.33,
-            "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
-        },
-        "items": [
-            "f-15mtd"
-        ]
-    },
 
     "McDonnell Douglas F-15 S/MTD (NF-15B 71-0290)": {
         "properties": {
@@ -10777,25 +10735,6 @@
     },
 
 
-    "Messerschmitt Bf 109 T-1": {
-        "properties": {
-            "RealTurnRateDegPerSec": 23.94,
-            "RealMassKg": 2800,
-            "RealEnginePowerPS": 1175,
-            "RealDryPowerPS": 1100,
-            "HasAfterBurner": "true",
-            "AfterBurnFuelPenalty": 1.2,
-            "RealMaxSpeedKmh": 568,
-            "RealWingSpanM": 11.08,
-            "RealWingAreaM2": 17.5,
-            "RealClimbRateMs": 14,
-            "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
-        },
-        "items": [
-            "bf109t"
-        ]
-    },
 
     "Messerschmitt Bf 110 C-1/C-2": {
         "properties": {

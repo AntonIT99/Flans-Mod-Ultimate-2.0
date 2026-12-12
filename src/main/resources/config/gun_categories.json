@@ -23783,24 +23783,7 @@
             "RoundsPerMin": 800,
             "Dispersion": 0.09
         },
-        "items": [
-            "m4carbine",
-            "m4a1",
-            "redemption_m4carbine",
-            "tapaow3_m4a1",
-            "taphoiheroshooter_m4carbine",
-            "tappu42_m4a1",
-            "tapmk5_m4a1",
-            "efch_m4a1",
-            "falloutpack_m4a1",
-            "kvsurvivalz_m4a1",
-            "minez_m4a1",
-            "m4",
-            "efchlegacy_m4",
-            "minez_m4",
-            "ransya_m4",
-            "m4noveske"
-        ]
+        "items": ["m4carbine", "m4a1", "redemption_m4carbine", "tapaow3_m4a1", "taphoiheroshooter_m4carbine", "tappu42_m4a1", "tapmk5_m4a1", "efch_m4a1", "falloutpack_m4a1", "kvsurvivalz_m4a1", "minez_m4a1", "m4", "efchlegacy_m4", "minez_m4", "m4noveske"]
     },
 
     "M6 Survival Rifle (.410 Bore)": {

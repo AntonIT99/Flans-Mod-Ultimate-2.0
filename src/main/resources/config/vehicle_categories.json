@@ -19882,36 +19882,6 @@
     },
 
 
-    "M60A3 RISE passive": {
-        "properties": {
-            "RealMassKg": 52000,
-            "RealEnginePowerHp": 750,
-            "RealMaxSpeedKmh": 48.0,
-            "RealMaxReverseSpeedKmh": 8.0,
-            "DriveType": "TRACKED",
-            "RealTurnRateDegPerSec": 28,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": 109.0,
-            "ArmorSideMm": 74.0,
-            "ArmorRearMm": 40.0,
-            "ArmorTopMm": 25.0,
-            "ArmorBottomMm": 20.0,
-            "TurretArmorFrontMm": 254.0,
-            "TurretArmorSideMm": 140.0,
-            "TurretArmorRearMm": 57.0,
-            "TurretArmorTopMm": 25.0,
-            "PartArmorMm": [
-                "leftTrack 20",
-                "rightTrack 20"
-            ],
-            "ShootDelayPrimarySeconds": 8.0,
-            "UseAmmoGroup": "105mm L7"
-        },
-        "items": [
-            "m60tankera"
-        ]
-    },
 
     "M103 own-bank ammunition": {
         "properties": {
