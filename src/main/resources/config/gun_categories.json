@@ -2980,6 +2980,17 @@
         ]
     },
 
+    "20mm Mech Light Autocannon (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 400,
+            "ReloadTime": 200,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "mechmg"
+        ]
+    },
+
     "20mm MG FF Cannon": {
         "properties": {
             "IssueDate": "~1936",
@@ -3970,6 +3981,17 @@
         },
         "items": [
             "defagun"
+        ]
+    },
+
+    "30mm GAU-90 AMP Suit Autocannon (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 200,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "gau90"
         ]
     },
 
@@ -6758,6 +6780,18 @@
     },
 
 
+    "205th Arsenal T91 assault rifle (5.56x45mm, 375 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 600,
+            "ReloadTime": 30,
+            "Dispersion": 0.0764
+        },
+        "items": [
+            "t91"
+        ]
+    },
+
     "280mm SK L/50 Naval Gun": {
         "properties": {
             "IssueDate": "1911",
@@ -7795,6 +7829,18 @@
         "items": [
             "adar",
             "adar15"
+        ]
+    },
+
+    "Admin Debug Sprayer (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 300,
+            "ReloadTime": 50,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "friendlinessthrower"
         ]
     },
 
@@ -9080,6 +9126,18 @@
         },
         "items": [
             "dwat51sp"
+        ]
+    },
+
+    "Austen Mk 1": {
+        "properties": {
+            "MuzzleVelocity": 396,
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "austen"
         ]
     },
 
@@ -11016,6 +11074,18 @@
         ]
     },
 
+    "C.O.R.E. AR-91 Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "RoundsPerMin": 600,
+            "ReloadTime": 45,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "ar91"
+        ]
+    },
+
     "C.O.R.E. P-89L (Fictional)": {
         "properties": {
             "MuzzleVelocity": 360,
@@ -11554,6 +11624,30 @@
         ]
     },
 
+    "Chinese Ge Dagger-Axe (Generic)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "ge"
+        ]
+    },
+
+    "Chinese Guandao (Generic)": {
+        "properties": {
+            "RoundsPerMin": 41.38,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "guandao"
+        ]
+    },
+
     "Chu Ko Nu Repeating Crossbow": {
         "properties": {
             "MuzzleVelocity": 42,
@@ -11575,6 +11669,18 @@
         },
         "items": [
             "dwcinderfire"
+        ]
+    },
+
+    "CIS SAR 21 (5.56x45mm, 508 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 945,
+            "RoundsPerMin": 600,
+            "ReloadTime": 80,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "sar21"
         ]
     },
 
@@ -11763,6 +11869,7 @@
             "Dispersion": 0.05
         },
         "items": [
+            "c8a3",
             "tappu42_c8a3"
         ]
     },
@@ -12489,6 +12596,7 @@
             "lw_gun_evo3a1",
             "mmplus_mpp.evo",
             "mpack.evo",
+            "mpp.evo",
             "scorpionevo",
             "taplan2018_mpack.evo"
         ]
@@ -12631,6 +12739,30 @@
         ]
     },
 
+
+    "Dagger-Axe Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "ji"
+        ]
+    },
+
+    "Dane Axe Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 30,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "daneaxe"
+        ]
+    },
 
     "Danish cavalry flintlock pistol, c. 1700-1730": {
         "properties": {
@@ -13871,6 +14003,18 @@
         ]
     },
 
+    "European Pollaxe Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 30,
+            "ReloadTime": 1,
+            "Dispersion": 0.2865,
+            "Damage": 1
+        },
+        "items": [
+            "pollaxe"
+        ]
+    },
+
     "Executioner Shotgun": {
         "properties": {
             "Recoil": 4.3,
@@ -14068,6 +14212,17 @@
         },
         "items": [
             "arak21"
+        ]
+    },
+
+    "Fayetteville Model 1862 Percussion Rifle": {
+        "properties": {
+            "RoundsPerMin": 3,
+            "ReloadTime": 400,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "faytteville"
         ]
     },
 
@@ -14390,7 +14545,8 @@
             "redemption_stinger",
             "tapunified_stinger",
             "worldwar3_stinger",
-            "lw_gun_fim-92stinger"
+            "lw_gun_fim-92stinger",
+            "stingervehicle"
         ]
     },
 
@@ -16451,6 +16607,18 @@
         ]
     },
 
+    "Han Gou Xiang Hooked Buckler Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 80,
+            "ReloadTime": 1,
+            "Dispersion": 0.573,
+            "Damage": 1
+        },
+        "items": [
+            "stabbybuckler"
+        ]
+    },
+
     "Hand Axe (Generic)": {
         "properties": {
             "IssueDate": "30CBC",
@@ -16695,6 +16863,18 @@
         ]
     },
 
+    "Heckler & Koch HK33K (5.56x45mm, 322 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 920,
+            "RoundsPerMin": 600,
+            "ReloadTime": 30,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "hk33port"
+        ]
+    },
+
     "Heckler & Koch HK45 (.45 ACP, 114 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 257,
@@ -16704,6 +16884,17 @@
         },
         "items": [
             "hk45mdwp"
+        ]
+    },
+
+    "Heckler & Koch HK69A1 40 mm Grenade Launcher": {
+        "properties": {
+            "RoundsPerMin": 6,
+            "ReloadTime": 50,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "hk69a1"
         ]
     },
 
@@ -16809,6 +17000,17 @@
         ]
     },
 
+    "Heckler & Koch USP9 Match (9x19mm, 152 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 30,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "uspmatch"
+        ]
+    },
+
     "Heckler and Koch G95K (HK416A7, 14.5-inch barrel)": {
         "properties": {
             "MuzzleVelocity": 790,
@@ -16881,6 +17083,18 @@
         },
         "items": [
             "mgc.hk41"
+        ]
+    },
+
+    "Heian Tachi Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 60,
+            "ReloadTime": 1,
+            "Dispersion": 1.1459,
+            "Damage": 1
+        },
+        "items": [
+            "tachi"
         ]
     },
 
@@ -17918,6 +18132,7 @@
             "ar_xm8baselinecarbine",
             "minez_xm8",
             "mpack.xm8",
+            "mpp.xm8",
             "worldwar3_xm8",
             "xm8",
             "xm8ctm",
@@ -19115,6 +19330,30 @@
         ]
     },
 
+    "Japanese Nodachi Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 1,
+            "Dispersion": 1.1459,
+            "Damage": 1
+        },
+        "items": [
+            "odachi"
+        ]
+    },
+
+    "Japanese WWII Army Gunto (Generic)": {
+        "properties": {
+            "RoundsPerMin": 60,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "guntou"
+        ]
+    },
+
     "Javelin (Generic)": {
         "properties": {
             "Recoil": 0,
@@ -19167,7 +19406,8 @@
             "debugreppumaru",
             "tapaow3_coinminervirustrojan",
             "tapmk5_dummygun",
-            "mospack_dummygun"
+            "mospack_dummygun",
+            "fists"
         ]
     },
 
@@ -20485,6 +20725,18 @@
         ]
     },
 
+    "Late Medieval European Pike Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 40,
+            "ReloadTime": 1,
+            "Dispersion": 0.1432,
+            "Damage": 1
+        },
+        "items": [
+            "pikemedieval"
+        ]
+    },
+
     "Late Roman Skirmish Shield With Plumbatae": {
         "properties": {
             "IssueDate": "3C",
@@ -20898,7 +21150,9 @@
         },
         "items": [
             "3darmingswordhorizontal",
-            "armingsword"
+            "armingsword",
+            "dao",
+            "jian"
         ]
     },
 
@@ -23404,6 +23658,18 @@
         ]
     },
 
+    "McMillan TAC-50 (12.7x99mm, 29-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 828,
+            "RoundsPerMin": 30,
+            "ReloadTime": 90,
+            "Dispersion": 0.00833
+        },
+        "items": [
+            "tac50"
+        ]
+    },
+
     "Mech Anti-Infantry Cannon (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -23537,6 +23803,30 @@
         ]
     },
 
+    "Mech Rotary Cannon (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 4000,
+            "ReloadTime": 200,
+            "Dispersion": 0.458
+        },
+        "items": [
+            "mechrotary"
+        ]
+    },
+
+    "Mech-Mounted Flamethrower (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 30,
+            "RoundsPerMin": 600,
+            "ReloadTime": 300,
+            "Dispersion": 1.5,
+            "Damage": 1
+        },
+        "items": [
+            "mechflamethrower"
+        ]
+    },
+
     "Medical Syringe": {
         "properties": {
             "Recoil": 0,
@@ -23562,6 +23852,13 @@
         "items": [
             "44_syringe",
             "redemption_44_syringe"
+        ]
+    },
+
+    "Medigun (Fictional)": {
+        "properties": {},
+        "items": [
+            "medigun"
         ]
     },
 
@@ -24148,6 +24445,17 @@
         ]
     },
 
+    "MILAN Anti-Tank Guided Missile Launcher": {
+        "properties": {
+            "RoundsPerMin": 3,
+            "ReloadTime": 200,
+            "Dispersion": 2
+        },
+        "items": [
+            "tapmk5_milan"
+        ]
+    },
+
     "Milkor MGL (40mm six-shot revolver launcher)": {
         "properties": {
             "MuzzleVelocity": 76,
@@ -24170,7 +24478,8 @@
         },
         "items": [
             "mpack.pm9",
-            "mpp.pm9"
+            "mpp.pm9",
+            "pm9"
         ]
     },
 
@@ -26190,7 +26499,8 @@
         },
         "items": [
             "mmplus_mpp.cslr4",
-            "mpack.cslr4"
+            "mpack.cslr4",
+            "mpp.cslr4"
         ]
     },
 
@@ -26274,6 +26584,18 @@
         },
         "items": [
             "type81"
+        ]
+    },
+
+    "Norinco ZM-87 Portable Laser Disturber": {
+        "properties": {
+            "RoundsPerMin": 300,
+            "ReloadTime": 120,
+            "Dispersion": 0.1,
+            "Damage": 1
+        },
+        "items": [
+            "zm87"
         ]
     },
 
@@ -26779,6 +27101,18 @@
         ]
     },
 
+    "Persian Tabar Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 42.8571,
+            "ReloadTime": 1,
+            "Dispersion": 0.2865,
+            "Damage": 1
+        },
+        "items": [
+            "tabar"
+        ]
+    },
+
     "PF-98 Recoilless Launcher": {
         "properties": {
             "IssueDate": "1998",
@@ -26805,6 +27139,18 @@
         },
         "items": [
             "pf98"
+        ]
+    },
+
+    "PGM Hecate II (12.7x99mm, 700 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 825,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "pgmiictm"
         ]
     },
 
@@ -28652,6 +28998,18 @@
         ]
     },
 
+    "Renaissance German Two-Handed Sword (Generic)": {
+        "properties": {
+            "RoundsPerMin": 37.5,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "greatsword"
+        ]
+    },
+
     "RescueAR Automatic Rifle (Fictional)": {
         "properties": {
             "MuzzleVelocity": 838,
@@ -29382,6 +29740,17 @@
         ]
     },
 
+    "Ruger Mini-14 (Muzzelite MZ14 bullpup stock)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 50,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "muzzelite"
+        ]
+    },
+
     "Ruger Super Redhawk (.44 Magnum)": {
         "properties": {
             "IssueDate": "1987",
@@ -29605,7 +29974,20 @@
         "items": [
             "mpack.vz58",
             "mpp.vz58",
-            "taplan2018_vz58"
+            "taplan2018_vz58",
+            "vz58"
+        ]
+    },
+
+    "Saco M60E3": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "m60e3"
         ]
     },
 
@@ -30011,7 +30393,11 @@
             "roundshieldslav",
             "skirmishshield",
             "romanparma",
-            "medievalshield"
+            "medievalshield",
+            "chinashield",
+            "egyptshield",
+            "heatershield",
+            "kalkan"
         ]
     },
 
@@ -30056,6 +30442,19 @@
         ]
     },
 
+
+    "Short Blade Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 75,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1
+        },
+        "items": [
+            "khopesh",
+            "macuahuitl"
+        ]
+    },
 
     "Short Spear Virtual Strike (Generic)": {
         "properties": {
@@ -30872,6 +31271,18 @@
         ]
     },
 
+    "Spanish Rapier Virtual Strike (Generic)": {
+        "properties": {
+            "RoundsPerMin": 66.6667,
+            "ReloadTime": 1,
+            "Dispersion": 0.2865,
+            "Damage": 1
+        },
+        "items": [
+            "rapier"
+        ]
+    },
+
     "SPAS-10 (Fictional)": {
         "properties": {
             "IssueDate": "1979",
@@ -31296,6 +31707,18 @@
         },
         "items": [
             "worldwar3_dbs"
+        ]
+    },
+
+    "Starship Troopers - Morita Mk I": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "morita"
         ]
     },
 
@@ -32213,6 +32636,7 @@
         "items": [
             "mmplus_mpp.m1927",
             "mpack.m1927",
+            "mpp.m1927",
             "taplan2018_mpack.m1927"
         ]
     },
@@ -33161,6 +33585,18 @@
         },
         "items": [
             "uplauncher"
+        ]
+    },
+
+    "USMC M40 Sniper Rifle (7.62x51mm, 24-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 777,
+            "RoundsPerMin": 30,
+            "ReloadTime": 65,
+            "Dispersion": 0.0159
+        },
+        "items": [
+            "m40original"
         ]
     },
 

@@ -2500,7 +2500,8 @@
             "shermanammo",
             "sigp226papammo",
             "uzipapammo",
-            "p89lammo"
+            "p89lammo",
+            "uspmatchammo"
         ]
     },
 
@@ -3130,6 +3131,19 @@
             "ncmc_shotgunammo",
             "pumpactionshotgunammo",
             "shotgunammo"
+        ]
+    },
+
+    "12-livre Gribeauval Solid Round Shot": {
+        "properties": {
+            "MuzzleVelocity": 390,
+            "Mass": 5889,
+            "PenetrationAt100m": 50,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "12-livre Gribeauval Field Gun"
+        },
+        "items": [
+            "12pndrshot"
         ]
     },
 
@@ -9655,6 +9669,19 @@
         ]
     },
 
+    "105mm Norinco GP105 (GP2) Gun-Launched Missile": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "Mass": 19800,
+            "PenetrationAt100m": 650,
+            "ExplosiveMassTNTKg": 4.77,
+            "AddToAmmoGroup": "105mm ZTL-11 Rifled Gun"
+        },
+        "items": [
+            "105mmmissile"
+        ]
+    },
+
     "105mm OCC 105 F1 HEAT (AMX-30)": {
         "properties": {
             "Mass": 10900,
@@ -10424,6 +10451,21 @@
         ]
     },
 
+    "120mm M1147 Advanced Multi-Purpose (AMP)": {
+        "properties": {
+            "MuzzleVelocity": 1150,
+            "Mass": 16000,
+            "PenetrationAt100m": 30,
+            "ExplosiveMassTNTKg": 2.3,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "120mm M256",
+            "FragType": "PREFORMED"
+        },
+        "items": [
+            "120mmamp"
+        ]
+    },
+
     "120mm NATO Smoothbore Smoke (Generic)": {
         "properties": {
             "AddToAmmoGroup": [
@@ -10672,7 +10714,8 @@
         },
         "items": [
             "ww2_shell_ussr122mmheat",
-            "122mmheatfs"
+            "122mmheatfs",
+            "122mmheat"
         ]
     },
 
@@ -10754,6 +10797,19 @@
         ]
     },
 
+    "122mm Rifled Tank Gun APDS (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 1400,
+            "Mass": 4500,
+            "PenetrationAt100m": 326,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "122mm D-49"
+        },
+        "items": [
+            "122mmapds"
+        ]
+    },
+
     "125mm 2A46M-5 Smoke (Generic)": {
         "properties": {
             "AddToAmmoGroup": "125mm 2A46M-5",
@@ -10785,6 +10841,36 @@
             "125mmheatfs",
             "gfs_125mmheat",
             "lw_ammo_125mm_heatfs"
+        ]
+    },
+
+    "125mm 3BK29 Breyk HEAT-FS": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "Mass": 18400,
+            "PenetrationAt100m": 650,
+            "ExplosiveMassTNTKg": 2.61,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "125mm 2A46",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "125mmsuperheat"
+        ]
+    },
+
+    "125mm 3BK31 Start HEAT-FS": {
+        "properties": {
+            "MuzzleVelocity": 915,
+            "Mass": 18400,
+            "PenetrationAt100m": 800,
+            "ExplosiveMassTNTKg": 2.58,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "125mm 2A46M-5",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "125mmsuperheatplus"
         ]
     },
 
@@ -10938,7 +11024,8 @@
             "PenetrationAt100m": 575.0
         },
         "items": [
-            "125mm3china"
+            "125mm3china",
+            "125mmapfsdschina"
         ]
     },
 
@@ -11050,6 +11137,7 @@
             "ExplosiveMassTNTKg": 5.16705
         },
         "items": [
+            "127mmmodernaa",
             "127mmproxy"
         ]
     },
@@ -16599,6 +16687,17 @@
             "depthcharge75",
             "depthcharge100",
             "fleet_depthcharge"
+        ]
+    },
+
+    "Dory Thrown Spear": {
+        "properties": {
+            "Mass": 1200,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "doryammo"
         ]
     },
 

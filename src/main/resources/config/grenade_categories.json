@@ -240,7 +240,8 @@
             "ww2mine",
             "anti-tankmine",
             "falloutpack_ww2mine",
-            "anti-vehiclemine"
+            "anti-vehiclemine",
+            "maustrap"
         ]
     },
 
@@ -336,6 +337,18 @@
             "mgc.rgd5",
             "syriabomb",
             "worldwar3_gasgrenade"
+        ]
+    },
+
+    "Composition C Demolition Block (Generic)": {
+        "properties": {
+            "Mass": 1021,
+            "ExplosiveMassTNTKg": 1.37,
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 18
+        },
+        "items": [
+            "compc"
         ]
     },
 
@@ -1405,6 +1418,17 @@
         },
         "items": [
             "throwingspear"
+        ]
+    },
+
+    "Timed Raiding Demolition Charge (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTKg": 1.5,
+            "FragType": "DEFAULT",
+            "Fuse": 400
+        },
+        "items": [
+            "raidingbombmagic"
         ]
     },
 
