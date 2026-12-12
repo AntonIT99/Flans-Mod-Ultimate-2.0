@@ -404,7 +404,7 @@
 
     "6-pounder smoothbore field gun (no specific national pattern)": {
         "properties": {
-            "IssueDate": "18th century (pattern unspecified)",
+            "IssueDate": "18C",
             "RealMassKg": 771,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -1737,7 +1737,7 @@
 
     "900 mm Super-Heavy Railgun Emplacement (Fictional)": {
         "properties": {
-            "IssueDate": "fictional, near-future; pack tier 6",
+            "IssueDate": "Future",
             "RealMassKg": 1920000,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -3514,7 +3514,6 @@
 
     "B-44 and a Half (Fictional, pack tier 2, T-55A exemplar)": {
         "properties": {
-            "IssueDate": "Fictional",
             "RealMassKg": 36000,
             "RealEnginePowerHp": 580,
             "RealMaxSpeedKmh": 50.0,
@@ -3654,7 +3653,7 @@
 
     "Battering ram (Neo-Assyrian siege ram beam)": {
         "properties": {
-            "IssueDate": "8th-7th century BC (type)",
+            "IssueDate": "8CBC",
             "RealMassKg": 1000,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -3834,7 +3833,7 @@
 
     "Bireme (archaic Greek two-level oared galley)": {
         "properties": {
-            "IssueDate": "archaic Greek, c. 8th-6th century BC (Phoenician origin; ancestor of the trireme)",
+            "IssueDate": "8CBC",
             "RealDisplacementT": 12,
             "DriveType": "MARINE",
             "RealDraftM": 0.9,
@@ -6935,7 +6934,7 @@
 
     "Chrysalis Motors Highwayman": {
         "properties": {
-            "IssueDate": "Pre-War design, available in Fallout 2",
+            "IssueDate": "Future",
             "RealMassKg": 1950,
             "RealEnginePowerHp": 800,
             "DriveType": "RWD",
@@ -6958,7 +6957,7 @@
 
     "Chryslus Corvega Atomic V-8": {
         "properties": {
-            "IssueDate": "Pre-War model",
+            "IssueDate": "Future",
             "RealMassKg": 1969,
             "RealEnginePowerHp": 195,
             "DriveType": "RWD",
@@ -6983,7 +6982,7 @@
 
     "Chryslus Corvega Styleline (pack designation unverified)": {
         "properties": {
-            "IssueDate": "Pre-War model",
+            "IssueDate": "Future",
             "RealMassKg": 1969,
             "RealEnginePowerHp": 195,
             "DriveType": "RWD",
@@ -7211,7 +7210,6 @@
 
     "Computer desk (flat-pack office desk, no identifiable model)": {
         "properties": {
-            "IssueDate": "n/a",
             "RealMassKg": 28.5,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -8587,7 +8585,6 @@
 
     "Domestic refrigerator (top-freezer, no identifiable model)": {
         "properties": {
-            "IssueDate": "n/a",
             "RealMassKg": 84,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -8877,7 +8874,7 @@
 
     "Fallout cargo truck": {
         "properties": {
-            "IssueDate": "Pre-War truck class, exact mark unconfirmed",
+            "IssueDate": "Future",
             "RealMassKg": 5087,
             "RealEnginePowerHp": 335,
             "DriveType": "RWD",
@@ -8900,7 +8897,7 @@
 
     "Fallout green sedan (Atomic V-8 basis)": {
         "properties": {
-            "IssueDate": "Pre-War vehicle class, exact model unconfirmed",
+            "IssueDate": "Future",
             "RealMassKg": 1969,
             "RealEnginePowerHp": 195,
             "DriveType": "RWD",
@@ -8922,7 +8919,7 @@
 
     "Fallout police cruiser (Atomic V-8 police-car basis)": {
         "properties": {
-            "IssueDate": "Pre-War vehicle class, exact model unconfirmed",
+            "IssueDate": "Future",
             "RealMassKg": 1877,
             "RealEnginePowerHp": 250,
             "DriveType": "RWD",
@@ -9851,7 +9848,7 @@
 
     "Field Repair Station (Generic)": {
         "properties": {
-            "IssueDate": "abstract generic, contemporary; pack tier 0",
+            "IssueDate": "Modern",
             "RealMassKg": 6000,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -12338,7 +12335,7 @@
 
     "HAWK M192-series towed launcher": {
         "properties": {
-            "IssueDate": "Improved HAWK era",
+            "IssueDate": "1971",
             "RealMassKg": 2033,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -16199,7 +16196,7 @@
 
     "Karo'etba-pattern Ghost (Type-32)": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 559.1,
             "RealEnginePowerHp": 120,
             "DriveType": "AWD",
@@ -16309,7 +16306,7 @@
 
     "Kemu-pattern Wraith (modern Type-58 basis)": {
         "properties": {
-            "IssueDate": "Post–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 42300,
             "RealEnginePowerHp": 970,
             "DriveType": "TRACKED",
@@ -16557,7 +16554,6 @@
 
     "Kotatsu (Japanese heated low table)": {
         "properties": {
-            "IssueDate": "n/a",
             "RealMassKg": 15.9,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -18869,7 +18865,7 @@
 
     "M1A1 Abrams with TUSK II-style kit": {
         "properties": {
-            "IssueDate": "M1A1 base with later urban kit",
+            "IssueDate": "~2009",
             "RealMassKg": 61326,
             "RealEnginePowerHp": 1500,
             "DriveType": "TRACKED",
@@ -19421,7 +19417,7 @@
 
     "M12 Chaingun Warthog (LRV)": {
         "properties": {
-            "IssueDate": "Documented during the Insurrection and Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 2948,
             "RealEnginePowerHp": 720,
             "DriveType": "AWD",
@@ -19484,7 +19480,7 @@
 
     "M12G1 Gauss Warthog": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 3175,
             "RealEnginePowerHp": 720,
             "DriveType": "AWD",
@@ -19505,7 +19501,7 @@
 
     "M12R Rocket Warthog": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 3500,
             "RealEnginePowerHp": 720,
             "DriveType": "AWD",
@@ -20107,7 +20103,7 @@
 
     "M274 Mongoose": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 406,
             "RealEnginePowerHp": 89,
             "DriveType": "AWD",
@@ -20129,7 +20125,7 @@
 
     "M313 Elephant mobile base": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 186000,
             "RealEnginePowerHp": 1483,
             "DriveType": "TRACKED",
@@ -20237,7 +20233,7 @@
 
     "M831 Troop Transport Warthog": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 3000,
             "RealEnginePowerHp": 720,
             "DriveType": "AWD",
@@ -23308,7 +23304,7 @@
 
     "Motor Cargo Ship (Generic)": {
         "properties": {
-            "IssueDate": "abstract generic, post-war merchant practice; pack tier 4",
+            "IssueDate": "Modern",
             "RealMassKg": 44000000,
             "RealEnginePowerKw": 9500,
             "DriveType": "MARINE",
@@ -23454,7 +23450,7 @@
 
     "Near-Future Casemate Tank Destroyer (Fictional)": {
         "properties": {
-            "IssueDate": "fictional, near-future; pack tier 6",
+            "IssueDate": "Future",
             "RealMassKg": 52000,
             "RealEnginePowerHp": 1400,
             "DriveType": "TRACKED",
@@ -23476,7 +23472,7 @@
 
     "Near-Future Main Battle Tank (Fictional)": {
         "properties": {
-            "IssueDate": "fictional, near-future; pack tier 6",
+            "IssueDate": "Future",
             "RealMassKg": 72000,
             "RealEnginePowerHp": 1750,
             "DriveType": "TRACKED",
@@ -23498,7 +23494,7 @@
 
     "Neo-Assyrian wheeled siege engine (ram housing with tower)": {
         "properties": {
-            "IssueDate": "9th-7th century BC",
+            "IssueDate": "9CBC",
             "RealMassKg": 4000,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -24465,7 +24461,7 @@
 
     "Ogab'd-pattern Anti-Air Wraith (Type-52)": {
         "properties": {
-            "IssueDate": "Late Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 47800,
             "RealEnginePowerHp": 1100,
             "DriveType": "TRACKED",
@@ -28750,7 +28746,6 @@
 
     "Riding lawn mower (garden tractor; Husqvarna TS 142T as the class analogue)": {
         "properties": {
-            "IssueDate": "n/a (generic machine; TS 142T current production)",
             "RealMassKg": 214,
             "RealEnginePowerKw": 17,
             "DriveType": "RWD",
@@ -30026,7 +30021,7 @@
 
     "Sekibune (Japanese mid-size oared warship)": {
         "properties": {
-            "IssueDate": "Sengoku period (16th century); after the early-Edo ban on warships above 500 koku the sekibune was the largest type built",
+            "IssueDate": "16C",
             "RealDisplacementT": 100,
             "DriveType": "MARINE",
             "RealDraftM": 1.1,
@@ -30263,7 +30258,6 @@
 
     "Siege ladder (scaling ladder)": {
         "properties": {
-            "IssueDate": "n/a (type in use from antiquity)",
             "RealMassKg": 62,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
@@ -39615,7 +39609,7 @@
 
     "Waffentrager Wiesel 1 MK 20 (Wiesel 1 with KUKA E6-II-A1 turret and Rh 202 20 mm cannon)": {
         "properties": {
-            "IssueDate": "Wiesel 1 family; 343 Wiesel 1 built, 133 as the MK 20 cannon variant",
+            "IssueDate": "1990",
             "RealMassKg": 3300,
             "RealEnginePowerPS": 87,
             "DriveType": "TRACKED",
@@ -39632,7 +39626,7 @@
 
     "Waffentrager Wiesel 1 TOW (Wiesel 1 with the TOW anti-tank missile system)": {
         "properties": {
-            "IssueDate": "Wiesel 1 family; 210 of 343 built as the TOW variant (TOW since replaced by MELLS)",
+            "IssueDate": "1990",
             "RealMassKg": 3300,
             "RealEnginePowerPS": 87,
             "DriveType": "TRACKED",
@@ -40680,7 +40674,7 @@
 
     "Zurdo-pattern Wraith (classic Type-26)": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 47000,
             "RealEnginePowerHp": 1080,
             "DriveType": "TRACKED",

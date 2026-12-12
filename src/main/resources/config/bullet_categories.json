@@ -18,8 +18,7 @@
             "Mass": 42.8,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 8,
-            "IssueDate": "fictional, undated"
+            "PenetrationAt100m": 8
         },
         "items": [
             "dwcloudpuncherammo"
@@ -116,7 +115,7 @@
             "Mass": 1.03,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "airgunammo"
@@ -128,7 +127,7 @@
             "Mass": 2.59,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "IssueDate": "1930s"
+            "IssueDate": "~1930"
         },
         "items": [
             "22bullet",
@@ -186,8 +185,7 @@
             "Mass": 3.4,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 4,
-            "IssueDate": "Undated in pack"
+            "PenetrationAt100m": 4
         },
         "items": [
             "dwmk47rcammo"
@@ -722,8 +720,7 @@
             "Mass": 3.56,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 4,
-            "IssueDate": "unknown (undated fictional content)"
+            "PenetrationAt100m": 4
         },
         "items": [
             "5mm",
@@ -942,8 +939,7 @@
             "Mass": 9.6,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented loading of a partial calibre designation"
+            "FlakParticles": 0
         },
         "items": [
             "dwheavydupletmgammo",
@@ -956,8 +952,7 @@
         "properties": {
             "Mass": 9.3,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwpar38ammo"
@@ -1045,7 +1040,7 @@
             "FallSpeed": 1.0,
             "FlakParticles": 0,
             "PenetrationAt100m": 3,
-            "IssueDate": "fictional, anchored on the 1964 M198"
+            "IssueDate": "1964"
         },
         "items": [
             "dwaegisdisrupterammo",
@@ -2330,8 +2325,7 @@
         "properties": {
             "Mass": 7.97,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Undated in pack"
+            "FlakParticles": 0
         },
         "items": [
             "dwmfp5compactammo"
@@ -2703,8 +2697,7 @@
         "properties": {
             "Mass": 8.04,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwwolfstedtm2088poisonammo"
@@ -2947,8 +2940,7 @@
         "properties": {
             "Mass": 11.66,
             "FallSpeed": 1,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwrurhicvtsy87ammo"
@@ -2959,8 +2951,7 @@
         "properties": {
             "Mass": 11.66,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented loading of a real calibre"
+            "FlakParticles": 0
         },
         "items": [
             "dwhawkthorn41ammo",
@@ -3078,8 +3069,7 @@
         "properties": {
             "Mass": 11.66,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwwolfstedtpoisonammo"
@@ -3113,8 +3103,7 @@
         "properties": {
             "Mass": 8.3,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented loading of a real cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwmatriarchsnubshortammo"
@@ -3125,8 +3114,7 @@
         "properties": {
             "Mass": 14.9,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwskychaserammo",
@@ -3414,8 +3402,7 @@
             "Mass": 42.87,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 8,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwironhoofm40ammo"
@@ -3696,8 +3683,7 @@
         "properties": {
             "Mass": 33,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "unknown (undated fictional content)"
+            "FlakParticles": 0
         },
         "items": [
             "dwsf112ammo"
@@ -3709,8 +3695,7 @@
             "Mass": 48.3,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 10,
-            "IssueDate": "unknown (undated fictional content)"
+            "PenetrationAt100m": 10
         },
         "items": [
             "dwsf116bpammo"
@@ -3722,8 +3707,7 @@
             "Mass": 42.87,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 8,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwkat3ammo"
@@ -3734,8 +3718,7 @@
         "properties": {
             "Mass": 42.83,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwpakatammo"
@@ -3746,8 +3729,7 @@
         "properties": {
             "Mass": 14.9,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwmfp33ammo"
@@ -3758,8 +3740,7 @@
         "properties": {
             "Mass": 14.9,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwmapmpammo",
@@ -3771,8 +3752,7 @@
         "properties": {
             "Mass": 14.9,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Undated in pack"
+            "FlakParticles": 0
         },
         "items": [
             "dwmfpk9ammo"
@@ -3783,8 +3763,7 @@
         "properties": {
             "Mass": 3.49,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwagmpredatorammo",
@@ -3796,8 +3775,7 @@
         "properties": {
             "Mass": 15.16,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwpwrammo",
@@ -3835,8 +3813,7 @@
         "properties": {
             "Mass": 21.06,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwgsmistralammo"
@@ -4056,7 +4033,7 @@
             "Mass": 0.13,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "IssueDate": "19th century"
+            "IssueDate": "19C"
         },
         "items": [
             "mpack28gaugebox"
@@ -4148,8 +4125,7 @@
             "Mass": 64,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 38,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwdzky103ammo"
@@ -4160,8 +4136,7 @@
         "properties": {
             "Mass": 2.92,
             "FallSpeed": 1,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwroselupammo"
@@ -4406,8 +4381,7 @@
         "properties": {
             "Mass": 3.49,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwshotgunpoisonammo"
@@ -5225,7 +5199,7 @@
             "Mass": 1.95,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "IssueDate": "19th-century gauge, still factory-loaded; no exact load identified"
+            "IssueDate": "19C"
         },
         "items": [
             "dwmatriarchscatterammo"
@@ -5236,8 +5210,7 @@
         "properties": {
             "Mass": 0.81,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwpepperboxammo"
@@ -7095,8 +7068,7 @@
             "Mass": 2.41,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 3,
-            "IssueDate": "fictional, undated"
+            "PenetrationAt100m": 3
         },
         "items": [
             "dwbreacher870ammo"
@@ -15790,8 +15762,7 @@
         "properties": {
             "Mass": 4.75,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwpup227ammo",
@@ -15829,8 +15800,7 @@
         "properties": {
             "Mass": 14.2,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwduskdusterwingammo"
@@ -15881,8 +15851,7 @@
         "properties": {
             "Mass": 21.06,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwmatriarchr015ammo"
@@ -15893,8 +15862,7 @@
         "properties": {
             "Mass": 22.7,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional, undated"
+            "FlakParticles": 0
         },
         "items": [
             "dwarcanepawgunammo"
@@ -15969,8 +15937,7 @@
         "properties": {
             "Mass": 22.68,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "fictional"
+            "FlakParticles": 0
         },
         "items": [
             "lw_ammo_500godslayerammo"
@@ -16106,8 +16073,7 @@
         "properties": {
             "Damage": 10,
             "MuzzleVelocity": 300,
-            "FallSpeed": 0,
-            "IssueDate": "fictional"
+            "FallSpeed": 0
         },
         "items": [
             "lw_ammo_laserrifleammo"
@@ -16530,8 +16496,7 @@
         "properties": {
             "Mass": 2.4,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented load"
+            "FlakParticles": 0
         },
         "items": [
             "dwgriffoniansweeperammo",
@@ -17427,8 +17392,7 @@
             "Mass": 4.02,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwfeathershockammo"
@@ -18551,8 +18515,7 @@
             "Mass": 4.0,
             "MuzzleVelocity": 1200,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 7,
-            "IssueDate": "fictional"
+            "PenetrationAt100m": 7
         },
         "items": [
             "lw_ammo_gs0826-001"
@@ -20447,8 +20410,7 @@
         "properties": {
             "Mass": 180,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwneurotoxinrifleammo"
@@ -20911,8 +20873,7 @@
         "properties": {
             "Mass": 8.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwpar60ammo"
@@ -21180,8 +21141,7 @@
         "properties": {
             "Damage": 2,
             "MuzzleVelocity": 30,
-            "FallSpeed": 0.5,
-            "IssueDate": "fictional, undated"
+            "FallSpeed": 0.5
         },
         "items": [
             "dwstumbreonsteamerammo"
@@ -21619,8 +21579,7 @@
         "properties": {
             "Mass": 2200,
             "ExplosiveMassTNTg": 400,
-            "PenetrationAt100m": 260,
-            "IssueDate": "n/a - invented rocket"
+            "PenetrationAt100m": 260
         },
         "items": [
             "dwlk103ammo",
@@ -21632,8 +21591,7 @@
         "properties": {
             "Mass": 22650,
             "ExplosiveMassTNTKg": 3.13,
-            "PenetrationAt100m": 800,
-            "IssueDate": "n/a - invented missile"
+            "PenetrationAt100m": 800
         },
         "items": [
             "dwkatyushaavmlammo"
@@ -21772,8 +21730,7 @@
         "properties": {
             "Mass": 71.4,
             "FallSpeed": 1,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwrivetrailgunammo"
@@ -21861,8 +21818,7 @@
     "RXP Tracking Drone Munition (Fictional)": {
         "properties": {
             "Mass": 2500,
-            "ExplosiveMassTNTg": 40,
-            "IssueDate": "n/a - invented munition"
+            "ExplosiveMassTNTg": 40
         },
         "items": [
             "dwdronedeployerammo"
@@ -22232,8 +22188,7 @@
             "Mass": 47.63,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 23,
-            "FlakParticles": 0,
-            "IssueDate": "n/a - invented cartridge"
+            "FlakParticles": 0
         },
         "items": [
             "dwkrystaloverwatchammo"
@@ -22244,8 +22199,7 @@
         "properties": {
             "Mass": 12.31,
             "FallSpeed": 1.0,
-            "FlakParticles": 0,
-            "IssueDate": "Fictional"
+            "FlakParticles": 0
         },
         "items": [
             "dwoverwatchammo"
@@ -22630,7 +22584,7 @@
             "Mass": 2.8,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "lw_ammo_taserammo",

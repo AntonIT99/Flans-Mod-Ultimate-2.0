@@ -1205,7 +1205,7 @@
 
     "AV-14 Hornet": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 3700,
             "RealEngineThrustKn": 41.7,
             "RealMaxSpeedKmh": 287,
@@ -3415,7 +3415,7 @@
 
     "Capital Air Battleship (Fictional)": {
         "properties": {
-            "IssueDate": "fictional, the pack's own invented empire; pack tier \"?\"",
+            "IssueDate": "Future",
             "RealMassKg": 370000,
             "RealEngineThrustKn": 980,
             "HasAfterBurner": "false",
@@ -4066,7 +4066,7 @@
 
     "D78-TC Pelican": {
         "properties": {
-            "IssueDate": "Post–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 138000,
             "RealEngineThrustKn": 1556.3,
             "RealMaxSpeedKmh": 833.4,
@@ -5398,7 +5398,6 @@
 
     "F-35X Hellcat II (Fictional)": {
         "properties": {
-            "IssueDate": "fictional",
             "RealMassKg": 22471,
             "RealEngineThrustKn": 191.0,
             "RealDryThrustKn": 125.0,
@@ -5849,7 +5848,7 @@
 
     "GA-TL1 Longsword (C712 basis)": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 180000,
             "RealEngineThrustKn": 488.1,
             "RealMaxSpeedKmh": 833.4,
@@ -7278,7 +7277,7 @@
 
     "Heavy VTOL Gunship (Fictional)": {
         "properties": {
-            "IssueDate": "fictional, near-future; pack tier 6",
+            "IssueDate": "Future",
             "RealMassKg": 28000,
             "RealEnginePowerHp": 15000,
             "HasAfterBurner": "false",
@@ -12459,7 +12458,7 @@
 
     "MXH-6S Quiet Two (fictional stealth variant of MD Helicopters MH-6 Little Bird)": {
         "properties": {
-            "IssueDate": "fictional stealth variant of the MH-6/AH-6 Little Bird (MD 530 family)",
+            "IssueDate": "Future",
             "RealMassKg": 1406,
             "RealEnginePowerHp": 650,
             "RealMaxSpeedKmh": 282,
@@ -16121,7 +16120,7 @@
 
     "Single-Seat Jet Strike Fighter (Generic)": {
         "properties": {
-            "IssueDate": "abstract generic, jet era; the pack is a modern-era (\"World War 3\") pack",
+            "IssueDate": "Modern",
             "RealMassKg": 13000,
             "RealEngineThrustKn": 75,
             "HasAfterBurner": "true",
@@ -16346,7 +16345,6 @@
 
     "SR-91A Aurora (Fictional)": {
         "properties": {
-            "IssueDate": "n/a",
             "RealMassKg": 78000,
             "RealEngineThrustKn": 290,
             "RealDryThrustKn": 170,
@@ -17446,7 +17444,7 @@
 
     "Type-25 Spirit (Dextro Xur pattern)": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 67900,
             "RealEngineThrustKn": 765.8,
             "RealMaxSpeedKmh": 1099,
@@ -17464,7 +17462,7 @@
 
     "Type-26 Banshee (Classic and Heretic)": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 2500,
             "RealEngineThrustKn": 28.2,
             "RealMaxSpeedKmh": 108,
@@ -17483,7 +17481,7 @@
 
     "Type-26 Banshee (Is'belox-pattern basis)": {
         "properties": {
-            "IssueDate": "Human–Covenant War",
+            "IssueDate": "Future",
             "RealMassKg": 1300,
             "RealEngineThrustKn": 14.7,
             "RealMaxSpeedKmh": 108,
@@ -17797,7 +17795,7 @@
 
     "Vertibird (first pack model, XVB02 basis)": {
         "properties": {
-            "IssueDate": "Pre-War and post-War service in Fallout 2",
+            "IssueDate": "Future",
             "RealMassKg": 13608,
             "RealEnginePowerHp": 7020,
             "RealMaxSpeedKmh": 804.67,
@@ -17815,7 +17813,7 @@
 
     "Vertibird (second pack model)": {
         "properties": {
-            "IssueDate": "Pre-War design, flown after the Great War",
+            "IssueDate": "Future",
             "RealMassKg": 13608,
             "RealEnginePowerHp": 7020,
             "RealMaxSpeedKmh": 804.67,

@@ -1276,7 +1276,7 @@
             "RoundsPerMin": 55,
             "ReloadTime": 60,
             "Dispersion": 0.034,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "dmr"
@@ -1946,7 +1946,7 @@
             "RoundsPerMin": 200,
             "ReloadTime": 60,
             "Dispersion": 0.28,
-            "IssueDate": "1980s"
+            "IssueDate": "~1980"
         },
         "items": [
             "lw_gun_10mm"
@@ -8129,8 +8129,7 @@
             "MuzzleVelocity": 838,
             "RoundsPerMin": 300,
             "ReloadTime": 60,
-            "Dispersion": 0.12,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.12
         },
         "items": [
             "dwaegisdisrupter"
@@ -8166,8 +8165,7 @@
             "RoundsPerMin": 240,
             "ReloadTime": 60,
             "Dispersion": 0.04,
-            "Damage": 1.0,
-            "IssueDate": "fictional"
+            "Damage": 1.0
         },
         "items": [
             "lw_gun_laserrifle"
@@ -8191,8 +8189,7 @@
             "MuzzleVelocity": 404,
             "RoundsPerMin": 300,
             "ReloadTime": 80,
-            "Dispersion": 1.27,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 1.27
         },
         "items": [
             "dwagmpredator"
@@ -8233,8 +8230,7 @@
             "MuzzleVelocity": 914,
             "RoundsPerMin": 650,
             "ReloadTime": 80,
-            "Dispersion": 0.15,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.15
         },
         "items": [
             "dwairmare"
@@ -8246,8 +8242,7 @@
             "MuzzleVelocity": 914,
             "RoundsPerMin": 3000,
             "ReloadTime": 80,
-            "Dispersion": 0.22,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.22
         },
         "items": [
             "dwairmareminigun"
@@ -8321,7 +8316,7 @@
             "RoundsPerMin": 700,
             "ReloadTime": 60,
             "Dispersion": 0.058,
-            "IssueDate": "fictional chambering of the 2018 AK-12"
+            "IssueDate": "2018"
         },
         "items": [
             "ak1265"
@@ -8663,8 +8658,7 @@
             "MuzzleVelocity": 427,
             "RoundsPerMin": 180,
             "ReloadTime": 40,
-            "Dispersion": 0.25,
-            "IssueDate": "fictional"
+            "Dispersion": 0.25
         },
         "items": [
             "lw_gun_500gs"
@@ -8901,7 +8895,7 @@
             "RoundsPerMin": 600,
             "ReloadTime": 80,
             "Dispersion": 0.13,
-            "IssueDate": "fictional, pack-dated 2097"
+            "IssueDate": "2097"
         },
         "items": [
             "dwautorifle2097"
@@ -8913,8 +8907,7 @@
             "MuzzleVelocity": 914,
             "RoundsPerMin": 35,
             "ReloadTime": 80,
-            "Dispersion": 0.045,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.045
         },
         "items": [
             "dwoverwatch"
@@ -8926,8 +8919,7 @@
             "MuzzleVelocity": 990,
             "RoundsPerMin": 2000,
             "ReloadTime": 100,
-            "Dispersion": 0.2,
-            "IssueDate": "unknown (undated fictional content)"
+            "Dispersion": 0.2
         },
         "items": [
             "dwscspinnaker"
@@ -9110,8 +9102,7 @@
             "MuzzleVelocity": 523,
             "RoundsPerMin": 300,
             "ReloadTime": 60,
-            "Dispersion": 0.28,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.28
         },
         "items": [
             "dwarcanepawgun"
@@ -9444,8 +9435,7 @@
             "MuzzleVelocity": 381,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.2,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.2
         },
         "items": [
             "dwat51sp"
@@ -9527,7 +9517,7 @@
             "RoundsPerMin": 12,
             "ReloadTime": 60,
             "Dispersion": 0.34,
-            "IssueDate": "2010s"
+            "IssueDate": "~2010"
         },
         "items": [
             "lw_gun_taser",
@@ -10329,7 +10319,7 @@
             "RoundsPerMin": 65,
             "ReloadTime": 60,
             "Dispersion": 0.05,
-            "IssueDate": "2010s"
+            "IssueDate": "~2010"
         },
         "items": [
             "lw_gun_arx16022lr"
@@ -11828,7 +11818,7 @@
             "RoundsPerMin": 65,
             "ReloadTime": 60,
             "Dispersion": 0.05,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "mpack.draco",
@@ -12140,8 +12130,7 @@
             "MuzzleVelocity": 887,
             "RoundsPerMin": 50,
             "ReloadTime": 60,
-            "Dispersion": 0.033,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.033
         },
         "items": [
             "dwcloudpuncher"
@@ -12819,8 +12808,7 @@
             "MuzzleVelocity": 838,
             "RoundsPerMin": 400,
             "ReloadTime": 60,
-            "Dispersion": 0.09,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.09
         },
         "items": [
             "dwcrm15"
@@ -13079,7 +13067,7 @@
             "RoundsPerMin": 35,
             "ReloadTime": 100,
             "Dispersion": 0.033,
-            "IssueDate": "1990s"
+            "IssueDate": "~1990"
         },
         "items": [
             "lw_gun_cz550"
@@ -13375,8 +13363,7 @@
             "MuzzleVelocity": 887,
             "RoundsPerMin": 80,
             "ReloadTime": 60,
-            "Dispersion": 0.04,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.04
         },
         "items": [
             "dwdawnfield7"
@@ -13388,8 +13375,7 @@
             "MuzzleVelocity": 840,
             "RoundsPerMin": 650,
             "ReloadTime": 60,
-            "Dispersion": 0.07,
-            "IssueDate": "n/a - invented weapon, pack gives no in-world date"
+            "Dispersion": 0.07
         },
         "items": [
             "dwdawnfield8s"
@@ -13793,7 +13779,7 @@
             "RoundsPerMin": 65,
             "ReloadTime": 60,
             "Dispersion": 0.025,
-            "IssueDate": "2010s"
+            "IssueDate": "~2010"
         },
         "items": [
             "mdr"
@@ -14108,8 +14094,7 @@
             "MuzzleVelocity": 30,
             "RoundsPerMin": 6,
             "ReloadTime": 120,
-            "Dispersion": 2.0,
-            "IssueDate": "n/a - invented weapon, pack gives no in-world date"
+            "Dispersion": 2.0
         },
         "items": [
             "dwdronedeployer"
@@ -14204,7 +14189,7 @@
             "RoundsPerMin": 40,
             "ReloadTime": 60,
             "Dispersion": 0.017,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "mpack.dsr",
@@ -14247,8 +14232,7 @@
             "MuzzleVelocity": 400,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.22,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.22
         },
         "items": [
             "dwdusterwing"
@@ -14260,8 +14244,7 @@
             "MuzzleVelocity": 976,
             "RoundsPerMin": 30,
             "ReloadTime": 60,
-            "Dispersion": 0.028,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.028
         },
         "items": [
             "dwdzky103"
@@ -15499,8 +15482,7 @@
             "MuzzleVelocity": 404,
             "RoundsPerMin": 240,
             "ReloadTime": 60,
-            "Dispersion": 0.85,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.85
         },
         "items": [
             "dwfeatherduster"
@@ -15512,8 +15494,7 @@
             "MuzzleVelocity": 905,
             "RoundsPerMin": 850,
             "ReloadTime": 60,
-            "Dispersion": 0.089,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.089
         },
         "items": [
             "dwfeathershock"
@@ -17785,8 +17766,7 @@
             "MuzzleVelocity": 404,
             "RoundsPerMin": 90,
             "ReloadTime": 60,
-            "Dispersion": 1.8,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 1.8
         },
         "items": [
             "dwgriffoniansweeper"
@@ -17842,8 +17822,7 @@
             "MuzzleVelocity": 430,
             "RoundsPerMin": 300,
             "ReloadTime": 60,
-            "Dispersion": 0.28,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.28
         },
         "items": [
             "dwgsmistral"
@@ -18630,8 +18609,7 @@
             "MuzzleVelocity": 390,
             "RoundsPerMin": 450,
             "ReloadTime": 60,
-            "Dispersion": 0.25,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.25
         },
         "items": [
             "dwhawkthorn9"
@@ -18643,8 +18621,7 @@
             "MuzzleVelocity": 400,
             "RoundsPerMin": 900,
             "ReloadTime": 100,
-            "Dispersion": 0.25,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.25
         },
         "items": [
             "dwhawkthorn41"
@@ -18712,8 +18689,7 @@
             "MuzzleVelocity": 850,
             "RoundsPerMin": 800,
             "ReloadTime": 120,
-            "Dispersion": 0.2,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.2
         },
         "items": [
             "dwheavydupletmg"
@@ -20248,8 +20224,7 @@
             "MuzzleVelocity": 745,
             "RoundsPerMin": 600,
             "ReloadTime": 100,
-            "Dispersion": 0.18,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.18
         },
         "items": [
             "dwhpar"
@@ -20349,8 +20324,7 @@
             "MuzzleVelocity": 854,
             "RoundsPerMin": 50,
             "ReloadTime": 60,
-            "Dispersion": 0.03,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.03
         },
         "items": [
             "dwhvfpeforator"
@@ -20906,8 +20880,7 @@
             "MuzzleVelocity": 260,
             "RoundsPerMin": 1000,
             "ReloadTime": 60,
-            "Dispersion": 0.28,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.28
         },
         "items": [
             "dwinkstriker45"
@@ -21764,8 +21737,7 @@
             "MuzzleVelocity": 870,
             "RoundsPerMin": 50,
             "ReloadTime": 60,
-            "Dispersion": 0.025,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.025
         },
         "items": [
             "dwkat3"
@@ -21833,8 +21805,7 @@
             "MuzzleVelocity": 329,
             "RoundsPerMin": 2,
             "ReloadTime": 200,
-            "Dispersion": 0.2,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.2
         },
         "items": [
             "dwkatyushaavml"
@@ -22306,8 +22277,7 @@
             "MuzzleVelocity": 404,
             "RoundsPerMin": 180,
             "ReloadTime": 60,
-            "Dispersion": 1.27,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 1.27
         },
         "items": [
             "dwkp12"
@@ -22319,8 +22289,7 @@
             "MuzzleVelocity": 404,
             "RoundsPerMin": 90,
             "ReloadTime": 60,
-            "Dispersion": 1.27,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 1.27
         },
         "items": [
             "dwkpss12"
@@ -22426,8 +22395,7 @@
             "MuzzleVelocity": 884,
             "RoundsPerMin": 30,
             "ReloadTime": 130,
-            "Dispersion": 0.07,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.07
         },
         "items": [
             "dwkrystaloverwatch"
@@ -23231,8 +23199,7 @@
             "MuzzleVelocity": 117,
             "RoundsPerMin": 5,
             "ReloadTime": 160,
-            "Dispersion": 2.0,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 2.0
         },
         "items": [
             "dwlk103"
@@ -23345,8 +23312,7 @@
             "MuzzleVelocity": 790,
             "RoundsPerMin": 550,
             "ReloadTime": 60,
-            "Dispersion": 0.07,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.07
         },
         "items": [
             "dwluabella"
@@ -24325,8 +24291,7 @@
             "MuzzleVelocity": 900,
             "RoundsPerMin": 650,
             "ReloadTime": 60,
-            "Dispersion": 0.086,
-            "IssueDate": "Undated in pack"
+            "Dispersion": 0.086
         },
         "items": [
             "dwmk47rc"
@@ -25218,8 +25183,7 @@
             "MuzzleVelocity": 300,
             "RoundsPerMin": 650,
             "ReloadTime": 60,
-            "Dispersion": 0.25,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.25
         },
         "items": [
             "dwmapmp"
@@ -25701,8 +25665,7 @@
             "MuzzleVelocity": 411,
             "RoundsPerMin": 240,
             "ReloadTime": 80,
-            "Dispersion": 0.25,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.25
         },
         "items": [
             "dwmatriarchr015"
@@ -25714,8 +25677,7 @@
             "MuzzleVelocity": 390,
             "RoundsPerMin": 120,
             "ReloadTime": 120,
-            "Dispersion": 1.6,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 1.6
         },
         "items": [
             "dwmatriarchscatter"
@@ -25727,8 +25689,7 @@
             "MuzzleVelocity": 250,
             "RoundsPerMin": 240,
             "ReloadTime": 80,
-            "Dispersion": 0.35,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.35
         },
         "items": [
             "dwmatriarchsnubshort"
@@ -26166,8 +26127,7 @@
             "MuzzleVelocity": 375,
             "RoundsPerMin": 900,
             "ReloadTime": 60,
-            "Dispersion": 0.17,
-            "IssueDate": "Undated in pack"
+            "Dispersion": 0.17
         },
         "items": [
             "dwmfp5compact"
@@ -26179,8 +26139,7 @@
             "MuzzleVelocity": 250,
             "RoundsPerMin": 750,
             "ReloadTime": 60,
-            "Dispersion": 0.3,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.3
         },
         "items": [
             "dwmfp15"
@@ -26192,8 +26151,7 @@
             "MuzzleVelocity": 250,
             "RoundsPerMin": 900,
             "ReloadTime": 60,
-            "Dispersion": 0.3,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.3
         },
         "items": [
             "dwmfp33"
@@ -26205,8 +26163,7 @@
             "MuzzleVelocity": 260,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.19,
-            "IssueDate": "Undated in pack"
+            "Dispersion": 0.19
         },
         "items": [
             "dwmfpk9"
@@ -27221,8 +27178,7 @@
             "MuzzleVelocity": 400,
             "RoundsPerMin": 800,
             "ReloadTime": 60,
-            "Dispersion": 0.2,
-            "IssueDate": "n/a - invented weapon"
+            "Dispersion": 0.2
         },
         "items": [
             "dwduskdusterwing"
@@ -28947,8 +28903,7 @@
             "MuzzleVelocity": 27.4,
             "RoundsPerMin": 60,
             "ReloadTime": 120,
-            "Dispersion": 2.1,
-            "IssueDate": "Undated in pack"
+            "Dispersion": 2.1
         },
         "items": [
             "dwneurotoxinrifle"
@@ -29042,7 +28997,7 @@
             "RoundsPerMin": 40,
             "ReloadTime": 60,
             "Dispersion": 0.017,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "mmplus_mpp.cslr4",
@@ -29327,7 +29282,7 @@
             "RoundsPerMin": 45,
             "ReloadTime": 60,
             "Dispersion": 0.017,
-            "IssueDate": "2010s"
+            "IssueDate": "~2010"
         },
         "items": [
             "lw_gun_t5000"
@@ -29419,8 +29374,7 @@
             "MuzzleVelocity": 853,
             "RoundsPerMin": 45,
             "ReloadTime": 60,
-            "Dispersion": 0.18,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.18
         },
         "items": [
             "dwpakat"
@@ -29591,8 +29545,7 @@
             "MuzzleVelocity": 840,
             "RoundsPerMin": 675,
             "ReloadTime": 60,
-            "Dispersion": 0.18,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.18
         },
         "items": [
             "dwpar38"
@@ -29604,8 +29557,7 @@
             "MuzzleVelocity": 745,
             "RoundsPerMin": 600,
             "ReloadTime": 90,
-            "Dispersion": 0.25,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.25
         },
         "items": [
             "dwpar60"
@@ -29687,8 +29639,7 @@
             "MuzzleVelocity": 404,
             "RoundsPerMin": 110,
             "ReloadTime": 60,
-            "Dispersion": 1.27,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 1.27
         },
         "items": [
             "dwbreacher870"
@@ -30202,7 +30153,7 @@
             "RoundsPerMin": 45,
             "ReloadTime": 60,
             "Dispersion": 0.05,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "airgun"
@@ -30742,8 +30693,7 @@
             "MuzzleVelocity": 728,
             "RoundsPerMin": 48,
             "ReloadTime": 60,
-            "Dispersion": 0.045,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.045
         },
         "items": [
             "dwpup762"
@@ -30755,8 +30705,7 @@
             "MuzzleVelocity": 317,
             "RoundsPerMin": 800,
             "ReloadTime": 60,
-            "Dispersion": 0.34,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.34
         },
         "items": [
             "dwpup227"
@@ -30768,8 +30717,7 @@
             "MuzzleVelocity": 280,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.19,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.19
         },
         "items": [
             "dwpwr57"
@@ -31588,7 +31536,7 @@
             "RoundsPerMin": 35,
             "ReloadTime": 60,
             "Dispersion": 0.025,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "lw_gun_r700"
@@ -31959,8 +31907,7 @@
             "MuzzleVelocity": 75,
             "RoundsPerMin": 20,
             "ReloadTime": 60,
-            "Dispersion": 0.4,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.4
         },
         "items": [
             "dwrivetrailgun"
@@ -32089,8 +32036,7 @@
             "MuzzleVelocity": 375,
             "RoundsPerMin": 66.67,
             "ReloadTime": 120,
-            "Dispersion": 0.462,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.462
         },
         "items": [
             "dwroselup"
@@ -32604,8 +32550,7 @@
             "MuzzleVelocity": 291,
             "RoundsPerMin": 30,
             "ReloadTime": 60,
-            "Dispersion": 0.276,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.276
         },
         "items": [
             "dwrurhicvtsy87"
@@ -32895,8 +32840,7 @@
             "MuzzleVelocity": 517,
             "RoundsPerMin": 45,
             "ReloadTime": 60,
-            "Dispersion": 0.027,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.027
         },
         "items": [
             "dwsc7"
@@ -32908,8 +32852,7 @@
             "MuzzleVelocity": 567,
             "RoundsPerMin": 50,
             "ReloadTime": 60,
-            "Dispersion": 0.024,
-            "IssueDate": "Fictional"
+            "Dispersion": 0.024
         },
         "items": [
             "dwsc7stnd"
@@ -33006,7 +32949,7 @@
             "RoundsPerMin": 45,
             "ReloadTime": 60,
             "Dispersion": 0.033,
-            "IssueDate": "2000s"
+            "IssueDate": "~2000"
         },
         "items": [
             "gm6"
@@ -33054,8 +32997,7 @@
             "MuzzleVelocity": 300,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.1,
-            "IssueDate": "unknown (undated fictional content)"
+            "Dispersion": 0.1
         },
         "items": [
             "dwsf112"
@@ -33067,8 +33009,7 @@
             "MuzzleVelocity": 840,
             "RoundsPerMin": 650,
             "ReloadTime": 60,
-            "Dispersion": 0.125,
-            "IssueDate": "unknown (undated fictional content)"
+            "Dispersion": 0.125
         },
         "items": [
             "dwsf116bp"
@@ -33092,8 +33033,7 @@
             "MuzzleVelocity": 400,
             "RoundsPerMin": 200,
             "ReloadTime": 60,
-            "Dispersion": 1.8,
-            "IssueDate": "unknown (designation suggests 2012; no in-universe date stated)"
+            "Dispersion": 1.8
         },
         "items": [
             "dwsf2012p"
@@ -34285,8 +34225,7 @@
             "MuzzleVelocity": 390,
             "RoundsPerMin": 120,
             "ReloadTime": 80,
-            "Dispersion": 1.6,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 1.6
         },
         "items": [
             "dwpepperbox"
@@ -35077,8 +35016,7 @@
             "RoundsPerMin": 600,
             "ReloadTime": 80,
             "Dispersion": 1.6,
-            "Damage": 1.0,
-            "IssueDate": "fictional, undated"
+            "Damage": 1.0
         },
         "items": [
             "dwstumbreonsteamer"
@@ -35535,7 +35473,7 @@
             "RoundsPerMin": 250,
             "ReloadTime": 80,
             "Dispersion": 0.25,
-            "IssueDate": "2010s"
+            "IssueDate": "~2010"
         },
         "items": [
             "lw_gun_rh44"
@@ -36605,8 +36543,7 @@
             "MuzzleVelocity": 254,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.2,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.2
         },
         "items": [
             "dwumx45"
@@ -37524,8 +37461,7 @@
             "MuzzleVelocity": 254,
             "RoundsPerMin": 600,
             "ReloadTime": 60,
-            "Dispersion": 0.25,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.25
         },
         "items": [
             "dwwinnowbp"
@@ -37549,8 +37485,7 @@
             "MuzzleVelocity": 390,
             "RoundsPerMin": 120,
             "ReloadTime": 80,
-            "Dispersion": 1.6,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 1.6
         },
         "items": [
             "greylightlegacy_dwpepperbox"
@@ -37562,8 +37497,7 @@
             "MuzzleVelocity": 381,
             "RoundsPerMin": 400,
             "ReloadTime": 60,
-            "Dispersion": 0.22,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.22
         },
         "items": [
             "dwwolfstedt"
@@ -37576,7 +37510,7 @@
             "RoundsPerMin": 600,
             "ReloadTime": 60,
             "Dispersion": 0.22,
-            "IssueDate": "fictional, pack-dated 2088"
+            "IssueDate": "2088"
         },
         "items": [
             "dwwolfstedtm2088"
@@ -37629,8 +37563,7 @@
             "MuzzleVelocity": 887,
             "RoundsPerMin": 50,
             "ReloadTime": 60,
-            "Dispersion": 0.025,
-            "IssueDate": "fictional, undated"
+            "Dispersion": 0.025
         },
         "items": [
             "dwthunderstriker"
