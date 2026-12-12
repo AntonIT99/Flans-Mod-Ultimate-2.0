@@ -8938,7 +8938,8 @@
             "IssueDate": "2010s"
         },
         "items": [
-            "lw_gun_taser"
+            "lw_gun_taser",
+            "taser"
         ]
     },
 
@@ -11032,6 +11033,7 @@
         },
         "items": [
             "m200",
+            "mpack.m200",
             "ransya_m200"
         ]
     },
@@ -11812,6 +11814,19 @@
         },
         "items": [
             "crv7"
+        ]
+    },
+
+    "Crye Precision SIX12": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "mpack.six12",
+            "mpp.six12"
         ]
     },
 
@@ -12846,7 +12861,8 @@
             "IssueDate": "2000s"
         },
         "items": [
-            "mpack.dsr"
+            "mpack.dsr",
+            "mpp.dsr"
         ]
     },
 
@@ -14598,6 +14614,19 @@
         ]
     },
 
+    "Franchi SPAS-15": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "mpack.spas15",
+            "mpp.spas15"
+        ]
+    },
+
     "Freedom Ordnance FM-9": {
         "properties": {
             "MuzzleVelocity": 403,
@@ -15962,6 +15991,18 @@
         "items": [
             "mpack.mk23",
             "mpp.mk23"
+        ]
+    },
+
+    "Heckler and Koch SL9 SD": {
+        "properties": {
+            "MuzzleVelocity": 315,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "mpack.sl9sd"
         ]
     },
 
@@ -18280,6 +18321,18 @@
         },
         "items": [
             "ppk20"
+        ]
+    },
+
+    "Kalashnikov SVCh (7.62x54mmR, 620 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 830,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.017
+        },
+        "items": [
+            "svch"
         ]
     },
 
@@ -24770,7 +24823,8 @@
             "IssueDate": "1960"
         },
         "items": [
-            "mpack.nambum60"
+            "mpack.nambum60",
+            "mpp.38specialnambum60"
         ]
     },
 
@@ -24838,7 +24892,20 @@
             "IssueDate": "2000s"
         },
         "items": [
+            "mmplus_mpp.cslr4",
             "mpack.cslr4"
+        ]
+    },
+
+    "Norinco CS/LS06 Chang Feng (9x19mm, 232 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "mpp.csls06"
         ]
     },
 
@@ -25401,6 +25468,17 @@
         },
         "items": [
             "dazzler"
+        ]
+    },
+
+    "Photon Laser Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 15,
+            "ReloadTime": 80,
+            "Dispersion": 0.045
+        },
+        "items": [
+            "photonlaser"
         ]
     },
 
@@ -26245,6 +26323,7 @@
         },
         "items": [
             "mpack.qbb95",
+            "mpp.qbb95",
             "qbb95"
         ]
     },
@@ -26410,6 +26489,19 @@
         ]
     },
 
+    "QCW-05 (5.8x21mm, 250 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 518,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "mpack.qcw",
+            "mpp.qcw"
+        ]
+    },
+
     "QJY-88": {
         "properties": {
             "IssueDate": "1990",
@@ -26570,6 +26662,18 @@
         },
         "items": [
             "qw2"
+        ]
+    },
+
+    "R218 Bolt-Action Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "r218"
         ]
     },
 
@@ -26999,9 +27103,11 @@
             "RoundsPerMin": 40,
             "ReloadTime": 100,
             "Dispersion": 0.033,
-            "IssueDate": "1992"
+            "IssueDate": "1992",
+            "AmmoMuzzleVelocity": "s.o.m24ammo 325"
         },
         "items": [
+            "specopsm24",
             "worldwar3_m24"
         ]
     },
@@ -28040,6 +28146,18 @@
             "saiga12adidas",
             "tapmk5_mpp.saiga12",
             "zihe12ctm"
+        ]
+    },
+
+    "Saiga-12K (12 gauge, 430 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "s12k"
         ]
     },
 
@@ -29378,6 +29496,18 @@
         ]
     },
 
+    "SR1 Bolt-Action Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 830,
+            "RoundsPerMin": 40,
+            "ReloadTime": 60,
+            "Dispersion": 0.055
+        },
+        "items": [
+            "worldwar3_sr1"
+        ]
+    },
+
     "SR-3M Vikhr": {
         "properties": {
             "MuzzleVelocity": 295,
@@ -29931,6 +30061,18 @@
         ]
     },
 
+    "Stugna-P Launcher": {
+        "properties": {
+            "RoundsPerMin": 5,
+            "ReloadTime": 300,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "130mm Stugna-P/Skif"
+        },
+        "items": [
+            "stugna-p"
+        ]
+    },
+
     "Stumbreon 25mm Vehicle Cannon (Fictional)": {
         "properties": {
             "MuzzleVelocity": 700,
@@ -30363,7 +30505,8 @@
             "IssueDate": "2011"
         },
         "items": [
-            "mpack.ragingjudge"
+            "mpack.ragingjudge",
+            "mpp.28gaugeragingjudge"
         ]
     },
 
@@ -30430,6 +30573,18 @@
         },
         "items": [
             "dwtimemarker"
+        ]
+    },
+
+    "Tinck Arms Perun X16 (5.56x45mm, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "x16"
         ]
     },
 
