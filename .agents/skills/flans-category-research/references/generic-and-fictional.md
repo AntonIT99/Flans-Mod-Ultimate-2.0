@@ -479,6 +479,13 @@ precedence rule is there so a category does not fight a pack's deliberate design
 pump-action shotgun on `ShootDelay 1000` is not a design. The band applies there; the
 sibling `efchlegacy` definition of that same MP-133 resolves to 60, inside the pump band.
 
+**Credibility, not authorship, decides.** The same test settles `ReloadTime`, where the
+convention and the definition disagree just as often. A pistol definition stating 40 ticks
+keeps it - two seconds is a magazine change - while a rifle stating 20 does not, because
+one second is not. Reach for the convention where the definition's figure is impossible,
+not where it merely differs from the convention; the shipped handgun labels carry 20, 40,
+60, 70 and 80, so there is no single figure to be consistent with.
+
 **The rate column is a band too, and it is screened.** Three consecutive batches authored
 semiautomatic pistols at 120 to 150 while this row says 180 to 400, each having justified
 the figure against the dispersion column and never looked at the one beside it. The file's

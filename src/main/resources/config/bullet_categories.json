@@ -219,7 +219,8 @@
             "5.45x39",
             "ak74papammo",
             "aktwoammo",
-            "dwsf94auammo"
+            "dwsf94auammo",
+            "samammo"
         ]
     },
 
@@ -586,7 +587,11 @@
             "x16ammo",
             "l86papammo",
             "m16a4papammo",
-            "m249papammo"
+            "m249papammo",
+            "fnscarpapammo",
+            "g36papammo",
+            "m4a1smag",
+            "mtarpapammo"
         ]
     },
 
@@ -622,6 +627,7 @@
             "mpp.fivesevenammo",
             "mpp.p90ammo",
             "p90ammo",
+            "p90papammo",
             "tapmk5_p90ammo",
             "worldwar3_p90ammo"
         ]
@@ -658,18 +664,6 @@
         ]
     },
 
-    "5.56x45mm Pack-a-Punch Intermediate Rifle Ball (Fictional)": {
-        "properties": {
-            "Mass": 4,
-            "PenetrationAt100m": 4.5,
-            "FallSpeed": 1,
-            "FlakParticles": 0
-        },
-        "items": [
-            "fnscarpapammo",
-            "g36papammo"
-        ]
-    },
 
     "5.56x45mm reduced-energy 'stun' loading (authored from short-range training ammunition)": {
         "properties": {
@@ -967,17 +961,6 @@
         ]
     },
 
-    "7.62x51mm Beard of Zeus Ball (Fictional)": {
-        "properties": {
-            "Mass": 9.5,
-            "PenetrationAt100m": 6,
-            "FallSpeed": 1,
-            "FlakParticles": 0
-        },
-        "items": [
-            "g3papammo"
-        ]
-    },
 
     "7.62x51mm Duplex Splitter Round (Fictional)": {
         "properties": {
@@ -988,21 +971,22 @@
             "IssueDate": "fictional, anchored on the 1964 M198"
         },
         "items": [
-            "dwaegisdisrupterammo"
+            "dwaegisdisrupterammo",
+            "r.a.r.bullet"
         ]
     },
 
 
 
-    "7.62x54mmR 115 Dragonslayer Ball (Fictional)": {
+
+    "7.62x54mmR Tranquilizer Round (Fictional)": {
         "properties": {
             "Mass": 9.6,
-            "PenetrationAt100m": 5.7,
-            "FallSpeed": 1,
+            "FallSpeed": 1.0,
             "FlakParticles": 0
         },
         "items": [
-            "dragunovpapammo"
+            "mosinnammo"
         ]
     },
 
@@ -1405,7 +1389,11 @@
             "worldwar3_r700ammo",
             "m14papammo",
             "l96papammo",
-            "m21papammo"
+            "m21papammo",
+            "g3papammo",
+            "m40a3papammo",
+            "m60papammo",
+            "minigunpapammo"
         ]
     },
 
@@ -1501,7 +1489,8 @@
             "sv98ammog",
             "svd98ammog",
             "svchammo",
-            "sr1ammo"
+            "sr1ammo",
+            "dragunovpapammo"
         ]
     },
 
@@ -2215,7 +2204,8 @@
             "64x918",
             "8x918",
             "9x18",
-            "bizonpapammo"
+            "bizonpapammo",
+            "makarovpapammo"
         ]
     },
 
@@ -2251,16 +2241,6 @@
         ]
     },
 
-    "9x19mm Neutralizer Ball (Fictional)": {
-        "properties": {
-            "Mass": 8,
-            "FallSpeed": 1,
-            "FlakParticles": 0
-        },
-        "items": [
-            "glockpapammo"
-        ]
-    },
 
     "9x19mm Parabellum": {
         "properties": {
@@ -2456,7 +2436,11 @@
             "9x19bbammo",
             "dwwolfstedtm2088ammo",
             "mpackp226ammo",
-            "mpp.csls06ammo"
+            "mpp.csls06ammo",
+            "glockpapammo",
+            "m9000papammo",
+            "mp5papammo",
+            "shermanammo"
         ]
     },
 
@@ -2497,6 +2481,17 @@
         },
         "items": [
             "k7ammo"
+        ]
+    },
+
+    "9x19mm Tranquilizer Round (Fictional)": {
+        "properties": {
+            "Mass": 10.2,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mk22ammo"
         ]
     },
 
@@ -2775,7 +2770,8 @@
             "6x44ammo",
             "hg_superredhawk_ammo",
             "lw_ammo_rh44ammo",
-            "ps44bullet"
+            "ps44bullet",
+            "revammo"
         ]
     },
 
@@ -3027,6 +3023,17 @@
             "hg_webleymk6_ammo",
             "redemption_webleyammo",
             "falloutpack_webleyammo"
+        ]
+    },
+
+    "12 Gauge Explosive Fin-Stabilised Shot (Fictional)": {
+        "properties": {
+            "Mass": 42,
+            "ExplosiveMassTNTg": 5.4,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "shotexpbullet"
         ]
     },
 
@@ -3601,6 +3608,7 @@
         "items": [
             "14.5mm_b-32_ammo_ap_",
             "lw_ammo_kpvammo",
+            "ptrs1941ammo",
             "tapmk5_14.5mm_b-32_ammo_ap_"
         ]
     },
@@ -3850,7 +3858,8 @@
             "mpp.spas15ammo",
             "s12kammo",
             "m1014papammo",
-            "m1887papammo"
+            "m1887papammo",
+            "obrezammo"
         ]
     },
 
@@ -6888,6 +6897,7 @@
         },
         "items": [
             "m72lawammo",
+            "m72lawpapammo",
             "redemption_m72lawammo"
         ]
     },
@@ -14752,7 +14762,8 @@
             "FlakParticles": 0
         },
         "items": [
-            ".45colt"
+            ".45colt",
+            "saaammo"
         ]
     },
 
@@ -16513,6 +16524,17 @@
         ]
     },
 
+    "Explosive Plastic Pig Round (Fictional)": {
+        "properties": {
+            "Mass": 180,
+            "ExplosiveMassTNTg": 43,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "pigunammo"
+        ]
+    },
+
     "F-1N-60 Rifle Grenade (F1 Fill Surrogate)": {
         "properties": {
             "Mass": 630,
@@ -17356,7 +17378,8 @@
         },
         "items": [
             "injektiondartsleep",
-            "injektiondartvenom"
+            "injektiondartvenom",
+            "neil"
         ]
     },
 
@@ -18125,6 +18148,16 @@
         ]
     },
 
+    "Man-Portable Nuclear Rocket Warhead (Fictional)": {
+        "properties": {
+            "Mass": 34000,
+            "ExplosiveMassTNTKg": 20000
+        },
+        "items": [
+            "nuclearroket"
+        ]
+    },
+
     "Marksman Rifle Round (Fictional)": {
         "properties": {
             "Mass": 9.5,
@@ -18321,6 +18354,17 @@
         "items": [
             "hawkrocket",
             "mim23ammo"
+        ]
+    },
+
+    "Mining Gun Stud (Fictional)": {
+        "properties": {
+            "Mass": 23,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "mininggunbullet"
         ]
     },
 
@@ -19379,6 +19423,7 @@
             "PenetrationAt100m": 30
         },
         "items": [
+            "prgbullet",
             "reilgunbullet",
             "rrclip"
         ]

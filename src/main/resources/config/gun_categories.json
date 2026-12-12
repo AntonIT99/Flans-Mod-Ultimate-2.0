@@ -9900,6 +9900,7 @@
             "lw_gun_beretta92fs",
             "lw_gun_m9",
             "m9",
+            "m9000",
             "m9ctm",
             "m9dayz",
             "m9mdwp",
@@ -11631,6 +11632,7 @@
             "m4a1cg",
             "m4a1dayz",
             "m4a1mdwp",
+            "m4a1s",
             "m4a1so",
             "mpack.m4a1",
             "mpp.stanag30.m4a1",
@@ -11884,7 +11886,8 @@
             "Dispersion": 0.35
         },
         "items": [
-            "peacemaker"
+            "peacemaker",
+            "ransya_saa"
         ]
     },
 
@@ -12958,7 +12961,8 @@
             "duavleup_up",
             "falloutpack_doublebarrelledshotgun",
             "olympia",
-            "taphip_olympia"
+            "taphip_olympia",
+            "twost"
         ]
     },
 
@@ -14784,6 +14788,7 @@
             "mpack.p90",
             "mpp.p90",
             "p90",
+            "p90pap",
             "stalmine_p90",
             "taplan2018_p90",
             "tapmk5_p90",
@@ -16483,6 +16488,18 @@
         ]
     },
 
+    "Hell's Angel M40A3 Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 777,
+            "RoundsPerMin": 120,
+            "ReloadTime": 64,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "m40a3pap"
+        ]
+    },
+
     "Hellriegel M1915": {
         "properties": {
             "IssueDate": "1915",
@@ -17150,7 +17167,8 @@
             "mp5mdwp",
             "mp5boxctm",
             "mp5ctm",
-            "mp5unctm"
+            "mp5unctm",
+            "mp5pap"
         ]
     },
 
@@ -17219,6 +17237,7 @@
         "items": [
             "hkmp5sd",
             "lw_gun_mp5sd",
+            "mp5sd",
             "mpack.mp5sd",
             "mpp.mp5sd"
         ]
@@ -21457,6 +21476,7 @@
         "items": [
             "legacym60_164",
             "m60",
+            "m60pap",
             "taphip_m60",
             "testermultis_m60",
             "worldwar3_m60"
@@ -21596,7 +21616,8 @@
             "ransya_m134",
             "stalmine_minigun",
             "falloutpack_minigun",
-            "minigunctm"
+            "minigunctm",
+            "minigunpap"
         ]
     },
 
@@ -21684,6 +21705,18 @@
         ]
     },
 
+
+    "M720 Anarchy M72 LAW Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 144.8,
+            "RoundsPerMin": 80,
+            "ReloadTime": 60,
+            "Dispersion": 0.8
+        },
+        "items": [
+            "m72paplaw"
+        ]
+    },
 
     "M1903 Springfield": {
         "properties": {
@@ -22198,6 +22231,7 @@
             "kvsurvivalz_makarov",
             "legacymakarov48",
             "makarov",
+            "makarovpap",
             "makarovpim",
             "makarovpm",
             "makarovpmm",
@@ -22246,6 +22280,18 @@
         },
         "items": [
             "dwmapmp"
+        ]
+    },
+
+    "Man-Portable Nuclear Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 5,
+            "ReloadTime": 240,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "nuclear_fusion_rocket"
         ]
     },
 
@@ -23044,6 +23090,18 @@
         ]
     },
 
+    "Metro Revolver (.44 Magnum) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 410,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "rev"
+        ]
+    },
+
     "MFP-5 Compact Submachine Gun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 375,
@@ -23652,6 +23710,18 @@
         ]
     },
 
+    "Mining Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 91,
+            "RoundsPerMin": 2000,
+            "ReloadTime": 100,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "mininggun"
+        ]
+    },
+
     "Mk22c Combat Shotgun (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -23715,6 +23785,18 @@
         "items": [
             "mk18",
             "mk18blk"
+        ]
+    },
+
+    "Mk 22 Mod 0 Hush Puppy": {
+        "properties": {
+            "MuzzleVelocity": 294,
+            "RoundsPerMin": 80,
+            "ReloadTime": 40,
+            "Dispersion": 0.35
+        },
+        "items": [
+            "mk22"
         ]
     },
 
@@ -24278,6 +24360,7 @@
             "Dispersion": 0.03
         },
         "items": [
+            "mosinn",
             "mosinnagantsn"
         ]
     },
@@ -24649,6 +24732,7 @@
             "legacymtar48",
             "mtar",
             "mtar21",
+            "mtarpap",
             "taphip_mtar",
             "worldwar3_mtar"
         ]
@@ -24966,6 +25050,18 @@
         },
         "items": [
             "m1014pap"
+        ]
+    },
+
+    "Needle Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 45,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.75
+        },
+        "items": [
+            "neilgun"
         ]
     },
 
@@ -26241,6 +26337,18 @@
         ]
     },
 
+    "Piggy Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 171,
+            "ReloadTime": 80,
+            "Dispersion": 0.4
+        },
+        "items": [
+            "pigun"
+        ]
+    },
+
     "Pilebunker (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -26964,6 +27072,18 @@
         ]
     },
 
+    "PTRS-41 (14.5x114mm B-32)": {
+        "properties": {
+            "MuzzleVelocity": 1013,
+            "RoundsPerMin": 30,
+            "ReloadTime": 100,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "ptrs1941"
+        ]
+    },
+
     "Pump-Action Shotgun (Generic)": {
         "properties": {
             "MuzzleVelocity": 404,
@@ -27543,6 +27663,7 @@
         },
         "items": [
             "gauss",
+            "prf_reirgun",
             "rsniper"
         ]
     },
@@ -27942,6 +28063,18 @@
         ]
     },
 
+    "RescueAR Automatic Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 838,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "rescuear"
+        ]
+    },
+
     "Revolver d'ordonnance Modele 1892": {
         "properties": {
             "IssueDate": "1892",
@@ -28157,6 +28290,18 @@
         },
         "items": [
             "roks2"
+        ]
+    },
+
+    "Roselup High Capacity Accelerator Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 393,
+            "RoundsPerMin": 171,
+            "ReloadTime": 180,
+            "Dispersion": 2.0
+        },
+        "items": [
+            "dwroseluphca"
         ]
     },
 
@@ -28824,6 +28969,18 @@
         ]
     },
 
+    "S.A.M.N.O. Automatic Rifle (5.45x39mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 1050,
+            "ReloadTime": 80,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "sam"
+        ]
+    },
+
     "Sa vz. 58": {
         "properties": {
             "MuzzleVelocity": 705,
@@ -29169,6 +29326,18 @@
         ]
     },
 
+    "Sherman Dual Machine Pistol (9x19mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "ncmc_sherman"
+        ]
+    },
+
     "Shield Bash (Generic)": {
         "properties": {
             "MeleeDamage": 2,
@@ -29328,6 +29497,18 @@
             "lw_gun_m4sbr",
             "mpack.m4a1pdw",
             "mpp.stanag30.m4a1pdw"
+        ]
+    },
+
+    "Shot Exp Automatic Explosive Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 274,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 1.6
+        },
+        "items": [
+            "shot_exp"
         ]
     },
 
@@ -29518,6 +29699,7 @@
             "lw_gun_mpx",
             "mpack.mpx",
             "mpp.mpx",
+            "mpx9mm",
             "worldwar3_mpx"
         ]
     },
@@ -29530,6 +29712,18 @@
         },
         "items": [
             "efchlegacy_mpx"
+        ]
+    },
+
+    "SIG Sauer MPX-SD (9x19mm, integrally suppressed)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.17
+        },
+        "items": [
+            "mpxsd"
         ]
     },
 
