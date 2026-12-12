@@ -27041,6 +27041,18 @@
         ]
     },
 
+    "MK Pack Worgen Gewerh (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 500,
+            "RoundsPerMin": 200,
+            "ReloadTime": 90,
+            "Dispersion": 0.18
+        },
+        "items": [
+            "worgengewerh"
+        ]
+    },
+
     "Mk V Pattern Grenade Launcher (Fictional)": {
         "properties": {
             "IssueDate": "Future",

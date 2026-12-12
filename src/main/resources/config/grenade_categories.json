@@ -646,6 +646,7 @@
             "FragType": "IED_SHRAPNEL"
         },
         "items": [
+            "colis",
             "ied"
         ]
     },
@@ -1123,6 +1124,18 @@
         "items": [
             "nuke",
             "testgrenade"
+        ]
+    },
+
+    "Omelet Pipe Bomb (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 80,
+            "FragType": "STD_FRAG",
+            "ThrowSpeedMs": 24,
+            "Fuse": 50
+        },
+        "items": [
+            "pipebomb"
         ]
     },
 

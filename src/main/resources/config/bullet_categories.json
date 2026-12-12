@@ -131,6 +131,7 @@
             "IssueDate": "1930s"
         },
         "items": [
+            "22bullet",
             "5x22ammo",
             "lw_ammo_22lr"
         ]
@@ -3596,6 +3597,7 @@
             "PenetrationAt100m": 20
         },
         "items": [
+            "10x50heammo",
             "barrettammog",
             "barrettexplosiveammo",
             "htiammog",
@@ -3996,7 +3998,8 @@
         },
         "items": [
             "ptrdammo",
-            "14.5mmammo"
+            "14.5mmammo",
+            "14.5x114"
         ]
     },
 
@@ -4240,7 +4243,8 @@
             "w1200papammo",
             "mppaa12ammo",
             "shottieshell",
-            "psriflebullet"
+            "psriflebullet",
+            "12ground"
         ]
     },
 
@@ -5382,7 +5386,8 @@
         },
         "items": [
             "25mmhe",
-            "gfs_ifv25mmhe"
+            "gfs_ifv25mmhe",
+            "m242"
         ]
     },
 
@@ -8850,6 +8855,13 @@
         },
         "items": [
             "76mmrunavalshell"
+        ]
+    },
+
+    "80mm S-8 Unguided Rocket (Generic)": {
+        "properties": {},
+        "items": [
+            "s8ammo"
         ]
     },
 
@@ -12599,7 +12611,8 @@
         "items": [
             "152mmheat",
             "152mm_m409a1_shell_heat_",
-            "m409shell"
+            "m409shell",
+            "m409"
         ]
     },
 
@@ -12616,6 +12629,7 @@
         "items": [
             "152mmmissile",
             "mgm-51_shillelagh_missile_heat_",
+            "mgm51",
             "mgm51shell"
         ]
     },
@@ -15909,6 +15923,7 @@
             "PenetrationAt100m": 7
         },
         "items": [
+            "7x408ammo",
             "m200ammo",
             "mpack408ct",
             "mpack408ctbox",
@@ -15970,6 +15985,7 @@
         },
         "items": [
             ".500ammo",
+            "500bullet",
             "lw_ammo_500mammo"
         ]
     },
@@ -16451,6 +16467,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "4qaa",
             "aim9x"
         ]
     },
@@ -17586,7 +17603,8 @@
         "items": [
             "adminammo",
             "debugammo",
-            "debugammoinfinite"
+            "debugammoinfinite",
+            "testammo"
         ]
     },
 
@@ -17723,6 +17741,32 @@
         },
         "items": [
             "ed"
+        ]
+    },
+
+    "Energia Booster Release Projectile (Fictional)": {
+        "properties": {
+            "Mass": 63500,
+            "MuzzleVelocity": 420,
+            "FallSpeed": 5,
+            "ExplosiveMassTNTg": 139,
+            "FragType": "LOW_FRAG",
+            "AddToAmmoGroup": "Buran Energia Booster Release"
+        },
+        "items": [
+            "energiasrb"
+        ]
+    },
+
+    "Energia External Fuel Tank Bomb (Fictional)": {
+        "properties": {
+            "Mass": 236000,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTKg": 25,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "energiaeft"
         ]
     },
 
@@ -17876,6 +17920,18 @@
         },
         "items": [
             "gl_kbkgwz.1960_ammo_he_"
+        ]
+    },
+
+    "F-15 Fuel-Air Explosive Bomb (Fictional)": {
+        "properties": {
+            "Mass": 227000,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTKg": 1.24,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "faeb"
         ]
     },
 
@@ -19975,6 +20031,31 @@
         ]
     },
 
+    "MAKS External Fuel Tank Bomb (Fictional)": {
+        "properties": {
+            "Mass": 236000,
+            "FallSpeed": 1,
+            "ExplosiveMassTNTKg": 2.55,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "makseft"
+        ]
+    },
+
+    "MAKS Starfighter Missile (Fictional)": {
+        "properties": {
+            "AddToAmmoGroup": "MAKS Fighter Secondary Missile",
+            "DamageVsLiving": 15,
+            "DamageVsVehicles": 2,
+            "FallSpeed": 0,
+            "Explosion": 5
+        },
+        "items": [
+            "maksfightermissile"
+        ]
+    },
+
     "Man-Portable Nuclear Rocket Warhead (Fictional)": {
         "properties": {
             "Mass": 34000,
@@ -21206,6 +21287,13 @@
         ]
     },
 
+    "R-27ER (AA-10 Alamo)": {
+        "properties": {},
+        "items": [
+            "r27er"
+        ]
+    },
+
     "R-27R": {
         "properties": {
             "Mass": 253000.0,
@@ -22298,6 +22386,31 @@
         ]
     },
 
+    "Space Shuttle Booster Projectile (Fictional)": {
+        "properties": {
+            "AddToAmmoGroup": "Space Shuttle Primary Booster Launcher",
+            "DamageVsLiving": 100,
+            "DamageVsVehicles": 500,
+            "FallSpeed": 5,
+            "Explosion": 10
+        },
+        "items": [
+            "srb"
+        ]
+    },
+
+    "Space Shuttle External Tank Drop (Fictional)": {
+        "properties": {
+            "Damage": 140,
+            "FallSpeed": 8,
+            "Explosion": 64,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "shuttleeft"
+        ]
+    },
+
     "Spar Torpedo": {
         "properties": {
             "Mass": 70000,
@@ -22476,6 +22589,7 @@
             "FallSpeed": 0
         },
         "items": [
+            "shuttlelaserammo",
             "tlsammo"
         ]
     },
@@ -23157,6 +23271,18 @@
         ]
     },
 
+    "XFAB Fuel-Air Blast Bomb (Fictional)": {
+        "properties": {
+            "Damage": 84,
+            "FallSpeed": 0.7,
+            "Explosion": 32,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "xfab"
+        ]
+    },
+
     "XM496 Foxcat Anti-Tank Missile (Fictional)": {
         "properties": {
             "FallSpeed": 0,
@@ -23166,6 +23292,19 @@
         },
         "items": [
             "xm496"
+        ]
+    },
+
+    "XMAA Medium-Range Air-to-Air Missile (Fictional)": {
+        "properties": {
+            "AddToAmmoGroup": "Warner F-15 SMTD Primary Air-to-Air Missiles",
+            "DamageVsLiving": 100,
+            "DamageVsVehicles": 500,
+            "FallSpeed": 0,
+            "Explosion": 3
+        },
+        "items": [
+            "xmaa"
         ]
     },
 
