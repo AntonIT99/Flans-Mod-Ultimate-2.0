@@ -52,7 +52,7 @@ import java.util.zip.ZipFile;
 final class MuzzleMeasurementCache
 {
     /** Raised whenever what is recorded, or how it is replayed, changes. */
-    private static final int FORMAT_VERSION = 7;
+    static final int FORMAT_VERSION = 7;
     private static final String FILE_NAME = "muzzle-measurements.json";
     /** Only the inputs of a pack that depends on every pack carry this one. */
     private static final String PACK_PROVIDERS = "pack providers";

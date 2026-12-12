@@ -320,8 +320,8 @@ class MuzzleMeasurementCacheTest
     @Test
     void explicitNullMapsInCacheAreRejected()
     {
-        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":6,\"state\":{\"packs\":null,\"files\":{}}}"));
-        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":6,\"state\":{\"packs\":{},\"files\":null}}"));
+        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":" + MuzzleMeasurementCache.FORMAT_VERSION + ",\"state\":{\"packs\":null,\"files\":{}}}"));
+        assertThrows(IllegalArgumentException.class, () -> MuzzleMeasurementCache.fromJson("{\"version\":" + MuzzleMeasurementCache.FORMAT_VERSION + ",\"state\":{\"packs\":{},\"files\":null}}"));
     }
 
     private static MuzzleMeasurementCache.Fingerprints fingerprints(List<IContentProvider> packs, Map<IContentProvider, String> definitions, InfoType... types)
