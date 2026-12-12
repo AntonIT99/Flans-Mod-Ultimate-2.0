@@ -934,19 +934,6 @@
     },
 
 
-    "7.92x57mm Mauser s.S. Patrone (heavy ball), 5-round charger": {
-        "properties": {
-            "Mass": 12.8,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "karabinerammo",
-            "mgc.k98ammo",
-            "type_24_ammo"
-        ]
-    },
 
     "7x57mm Mauser": {
         "properties": {
@@ -1629,7 +1616,7 @@
         "properties": {
             "Mass": 11.3,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 5.7,
+            "PenetrationAt100m": 4.5,
             "FlakParticles": 0
         },
         "items": [
@@ -1660,7 +1647,10 @@
             "greatwar_leeenfieldammo",
             "303_mk_vii_enfield_10_mag",
             "7756mm",
-            "303bullet"
+            "303bullet",
+            "hillammo",
+            "lewisammo",
+            "enfieldammo"
         ]
     },
 
@@ -1717,7 +1707,7 @@
         "properties": {
             "Mass": 12.8,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 7,
+            "PenetrationAt100m": 5,
             "FlakParticles": 0
         },
         "items": [
@@ -1766,7 +1756,10 @@
             "792bullet",
             "ps7x92x57mmmauser_60_",
             "mpack792",
-            "mpack792box"
+            "mpack792box",
+            "karabinerammo",
+            "mgc.k98ammo",
+            "type_24_ammo"
         ]
     },
 
@@ -6122,28 +6115,18 @@
         ]
     },
 
-    "45mm BR-240P APCR": {
-        "properties": {
-            "Mass": 850,
-            "MuzzleVelocity": 1070,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 96
-        },
-        "items": [
-            "45mmt26apcr"
-        ]
-    },
 
     "45mm BR-240P APCR (20-K)": {
         "properties": {
             "AddToAmmoGroup": "45mm 20-K",
             "Mass": 850,
-            "MuzzleVelocity": 985,
+            "MuzzleVelocity": 1070,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 87
+            "PenetrationAt100m": 111
         },
         "items": [
-            "44_45apcrshell"
+            "44_45apcrshell",
+            "45mmt26apcr"
         ]
     },
 
@@ -9943,27 +9926,17 @@
             "Mass": 4300.0,
             "MuzzleVelocity": 1670.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 468.0,
+            "PenetrationAt100m": 540,
             "AddToAmmoGroup": "120mm M256"
         },
         "items": [
             "120mmm829",
             "gfs_120mmm829",
-            "gfs_120mmapfsds"
-        ]
-    },
-
-    "120mm M829 APFSDS-DU": {
-        "properties": {
-            "Mass": 9000,
-            "MuzzleVelocity": 1675,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 700
-        },
-        "items": [
+            "gfs_120mmapfsds",
             "120mmdeathshell"
         ]
     },
+
 
     "120mm M829A1 APFSDS": {
         "properties": {
@@ -12686,14 +12659,15 @@
             "AddToAmmoGroup": "356mm/45 Mark 10",
             "Mass": 680400,
             "MuzzleVelocity": 792,
-            "PenetrationAt100m": 706,
-            "ExplosiveMassTNTKg": 8.84,
+            "PenetrationAt100m": 682,
+            "ExplosiveMassTNTKg": 9.87,
             "FallSpeed": 1.0
         },
         "items": [
             "14inapmk16shell",
             "14inapmk16shellsalvo",
-            "redemption_14inapmk16shell"
+            "redemption_14inapmk16shell",
+            "14inapmk16mod7shell"
         ]
     },
 
@@ -12703,11 +12677,12 @@
             "Mass": 578000,
             "MuzzleVelocity": 834,
             "PenetrationAt100m": 88,
-            "ExplosiveMassTNTKg": 40.21,
+            "ExplosiveMassTNTKg": 44.91,
             "FallSpeed": 1.0
         },
         "items": [
-            "14inhcmk19shell"
+            "14inhcmk19shell",
+            "14inhcmk19shellsalvo"
         ]
     },
 
@@ -12740,31 +12715,7 @@
         ]
     },
 
-    "356mm/45 Mark 16 AP Shell": {
-        "properties": {
-            "Mass": 680400,
-            "MuzzleVelocity": 792,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 10.2,
-            "PenetrationAt100m": 480
-        },
-        "items": [
-            "14inapmk16mod7shell"
-        ]
-    },
 
-    "356mm/45 Mark 19 HC Shell": {
-        "properties": {
-            "Mass": 680400,
-            "MuzzleVelocity": 792,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTKg": 45,
-            "PenetrationAt100m": 60
-        },
-        "items": [
-            "14inhcmk19shellsalvo"
-        ]
-    },
 
     "380mm French Naval Shell": {
         "properties": {
@@ -14625,30 +14576,7 @@
         ]
     },
 
-    ".303 British Cordite Ball Mark VII (Lewis pan and Farquhar-Hill drum)": {
-        "properties": {
-            "Mass": 11.3,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "hillammo",
-            "lewisammo"
-        ]
-    },
 
-    ".303 British Cordite Ball Mark VII, 5-round charger": {
-        "properties": {
-            "Mass": 11.3,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "enfieldammo"
-        ]
-    },
 
     ".408 CheyTac 400 gr tungsten-core armour-piercing": {
         "properties": {
