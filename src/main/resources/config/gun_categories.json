@@ -15493,17 +15493,6 @@
         ]
     },
 
-    "FB Vis wz. 35 (Radom) service pistol": {
-        "properties": {
-            "MuzzleVelocity": 345,
-            "RoundsPerMin": 120,
-            "ReloadTime": 50,
-            "Dispersion": 0.17
-        },
-        "items": [
-            "vis"
-        ]
-    },
 
     "Featherduster Electro-Shock Shotgun (Fictional)": {
         "properties": {
@@ -24763,7 +24752,8 @@
             "m1911oldg",
             "m1911tac",
             "psm1911",
-            "lw_gun_m1911"
+            "lw_gun_m1911",
+            "vis"
         ]
     },
 
