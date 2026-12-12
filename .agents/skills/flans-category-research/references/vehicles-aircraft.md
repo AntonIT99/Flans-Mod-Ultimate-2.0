@@ -317,11 +317,11 @@ Every aircraft category requires:
 | `RealDryThrustKn`, `RealDryPowerKw`, `RealDryPowerHp` or `RealDryPowerPS` | same source unit as the engine rating, optional | Unboosted rating: military thrust, or the highest rating usable without emergency boost. The engine rating and `RealMaxSpeedKmh` are then the **boosted** maxima; the unboosted top speed follows from it. |
 | `AfterBurnFuelPenalty` | ratio, optional | Boosted fuel flow relative to unboosted fuel flow at full throttle. Category values replace pack values. |
 | `AfterBurnName` | text, optional | HUD label, such as `Afterburner`, `WEP` or `Water Injection`. |
-| `RealTurnRateDegPerSec` | ground heading degrees/second, finite and > 0 | Full-input taxi turn rate at 10 km/h. It overrides ground yaw only, not flight rudder, banked-turn performance or rotor hover yaw. |
+| `RealTurnRateDegPerSec` | ground heading degrees/second, finite and >= 0 | Full-input taxi turn rate at 10 km/h. It overrides ground yaw only, not flight rudder, banked-turn performance or rotor hover yaw. **`0` is correct, not missing,** for a rotorcraft on skids and for a craft that does not taxi; see below. |
 
 The file already has a convention for that taxi rate, and it is worth following rather
 than deriving afresh. Across the aircraft carrying both a rate and a span, the median of
-`rate x span` is **265.3**, which is this formula with a centre-path radius of
+`rate x span` is **265.2**, which is this formula with a centre-path radius of
 **0.60 x span**:
 
     RealTurnRateDegPerSec = 265.2 / (RealWingSpanM or RealRotorDiameterM)
@@ -396,9 +396,13 @@ helicopter with real wings needs. Every other aircraft key stays mandatory: mass
 one engine key, maximum speed, and climb rate.
 
 An airship or balloon still has no lifting surface of either kind and normally
-should not receive an ordinary aircraft category. Defining both shaft power and
-thrust is technically allowed but normally signals mixed or unclear research;
-aircraft use thrust when both are present.
+should not receive an ordinary aircraft category.
+
+**Author exactly one engine key**, as the table above requires. The parser tolerates
+both a shaft power and a thrust on one category and resolves it by using the thrust,
+but that is a statement about the runtime, not permission: two ratings on one aircraft
+mean the research mixed a piston or turboprop source with a jet one. No aircraft
+category in the file carries both, and none should.
 
 The realistic profile activates only with valid mass, maximum speed, span, area,
 and engine power or thrust. `RealClimbRateMs` is also mandatory for category
