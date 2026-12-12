@@ -1891,7 +1891,7 @@
         "properties": {
             "Mass": 12.8,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 5.7,
+            "PenetrationAt100m": 4.6,
             "FlakParticles": 0
         },
         "items": [
@@ -1913,33 +1913,13 @@
             "tapmk5_lebelammo",
             "greatwar_chauchatammo",
             "greatwar_lebelammo",
-            "m1909ammo"
-        ]
-    },
-
-    "8x50mmR Lebel Balle D, 3-round Mannlicher clip": {
-        "properties": {
-            "Mass": 12.8,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "berthammo"
-        ]
-    },
-
-    "8x50mmR Lebel Balle D, RSC Mle 1917 clip": {
-        "properties": {
-            "Mass": 12.8,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 7,
-            "FlakParticles": 0
-        },
-        "items": [
+            "m1909ammo",
+            "berthammo",
             "rscammo"
         ]
     },
+
+
 
     "8x50mmR Mannlicher M.93 ball, 5-round en-bloc clip": {
         "properties": {
@@ -2005,11 +1985,12 @@
         "properties": {
             "Mass": 13.5,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 7.2,
+            "PenetrationAt100m": 5,
             "FlakParticles": 0
         },
         "items": [
-            "breda38ammo"
+            "breda38ammo",
+            "bredam37ammo"
         ]
     },
 
@@ -2038,17 +2019,6 @@
         ]
     },
 
-    "8x59mm RB Breda ball, Breda Mod. 37 ammunition box": {
-        "properties": {
-            "Mass": 13,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 8,
-            "FlakParticles": 0
-        },
-        "items": [
-            "bredam37ammo"
-        ]
-    },
 
     "9.3x62mm Mauser 285gr soft point": {
         "properties": {
@@ -7695,23 +7665,11 @@
         ]
     },
 
-    "76mm M1 HE Shell": {
-        "properties": {
-            "Mass": 5840,
-            "MuzzleVelocity": 792,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTg": 390,
-            "PenetrationAt100m": 12
-        },
-        "items": [
-            "76mmm1shellhe"
-        ]
-    },
 
     "76mm M42A1 HE": {
         "properties": {
             "AddToAmmoGroup": "76mm M1",
-            "Mass": 5840,
+            "Mass": 5743,
             "MuzzleVelocity": 823,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 390,
@@ -7720,7 +7678,8 @@
         },
         "items": [
             "ww2_shell_usa76mmhe",
-            "american76heshell"
+            "american76heshell",
+            "76mmm1shellhe"
         ]
     },
 
