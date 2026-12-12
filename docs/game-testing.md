@@ -51,8 +51,9 @@ so reused state is intentional, not a clean reset.
 Poll readiness rather than sending clicks during startup or sleeping for an
 assumed duration. Preserve logs with the active run directory: the isolated
 client uses `run/mcp-test`, the bridged client uses `run/bridge`, GameTests use
-`run/gametest`, and Mineflayer uses `build/mineflayer/server`. A different profile's `run/logs/latest.log` can be stale.
-Use distinct log filenames for restarts while a previous process holds its file.
+`run/gametest`, and Mineflayer uses `build/mineflayer/server`. A different
+profile's `run/logs/latest.log` can be stale. Use distinct log filenames for
+restarts while a previous process holds its file.
 
 ## Headless server scenarios
 

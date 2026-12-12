@@ -3,13 +3,18 @@
 The Test Bridge is a client-side development mod that answers HTTP on loopback, so a
 script or an agent can run commands, load a world, read game state and take
 screenshots without touching the keyboard. It lives in its own repository,
-`Minecraft-Test-Bridge`, with a branch per Minecraft version; this checkout uses the
-Forge 1.20.1 branch.
+`Minecraft-Test-Bridge`, with a branch per Minecraft version; this checkout uses
+the Forge 1.20.1 branch, `1.20.1-forge`, published as
+`dev.testbridge:testbridge-1.20.1`.
+
+The two versions are the same tool: the same endpoints, the same JSON shapes, the same
+item ids in a command. A script written against one drives the other unchanged, which is
+the point of keeping both.
 
 Use it when the scenario is scripted: arrange a scene with commands, assert on
 structured state, capture a frame. Use [Minecraft MCP](minecraft-mcp.md) instead when
-the test needs the UI itself — widget references, clicks, typing into an editor —
-which the bridge deliberately does not offer.
+the test needs the UI itself - widget references, clicks, typing into an editor - which
+the bridge deliberately does not offer.
 
 ## Prerequisites
 
@@ -35,7 +40,7 @@ The run uses its own game directory, `run/bridge`, and listens on 127.0.0.1:9876
 `-PbridgePort=` changes the port, `-PbridgeToken=` requires a shared secret.
 
 Poll `GET /health` until `clientReady` is true. It turns true once the game loop has
-ticked, which is later than the socket opening — a client that is still loading mods
+ticked, which is later than the socket opening - a client that is still loading mods
 already answers `/health`.
 
 | Endpoint | Method | Use |
@@ -52,34 +57,34 @@ already answers `/health`.
 
 Wait in ticks, not seconds: `POST /wait?ticks=40` is what makes a screenshot
 reproducible on a cold and a warm run alike. A 200 from `/command` means the command
-was sent, not that it did anything — assert the effect with `/state`.
+was sent, not that it did anything - assert the effect with `/state`.
 
 ## What a scenario must arrange itself
 
-**Item ids use the `flansmod` namespace, not the mod id.** A gun whose definition
-reads `ShortName ak47` is `flansmod:ak47`; `give @s flansmodultimate:ak47` answers
+**Item ids use the `flansmod` namespace, not the mod id.** A gun whose definition reads
+`ShortName ak47` is `flansmod:ak47`; `give @s flansmodultimate:ak47` answers
 `Unknown item`. The namespace is `FlansMod.FLANSMOD_ID`, which every content-pack
-registry in `FlansModRegistries` uses.
+registry in `FlansModRegistries` uses. This holds on both versions.
 
-**Warm a brand-new profile once before testing on it.** A `run/bridge` directory that
-has never been used crashes on its first start, during model baking:
-`NoClassDefFoundError: com/flansmodultimate/client/model/ItemIconExtrusion`, raised
-from `ItemModelGeneratorMixin` on a model-bakery worker thread. Starting the same run
-again on the now-initialised profile succeeds and stays stable. The cause is not
-established — the bridge is not implicated, since the mod had already bound its socket
-and no bridge class appears in the trace, and the run's JVM and program arguments are
-identical to `runClient` apart from the window size and the bridge's own two
-arguments. Treat the second start as the remedy and the crash report under
-`run/bridge/crash-reports` as the evidence if the behaviour changes. Observed on Forge
-1.20.1 at 47.4.29, mod version 2.4.
+**Do not start a second Gradle build in this project while a client is running.** The
+client reads this mod's classes from `build/classes/java/main` for its whole session, so
+a build that recompiles meanwhile deletes and rewrites files the running JVM has not
+loaded yet. The symptom is a class the project plainly contains going missing mid-run:
+`NoClassDefFoundError: com/flansmodultimate/client/model/ItemIconExtrusion`, raised from
+`ItemModelGeneratorMixin` during model baking, was traced to two Gradle daemons building
+this project at once, with every class file in that directory rewritten in the seconds
+around the crash. It is a fault in neither the mod nor the bridge, and a client started
+by the only running build does not hit it. Drive a running client over HTTP; when a
+change needs compiling, quit it first with `POST /quit`.
 
 ## Reporting this mod's own state
 
 The bridge's real value is `TestBridge.registerStateSource(...)`: the mod reports what
-its own code actually applied — the recoil a gun computed, the fog a renderer used
-this frame — and a question of "does this look right?" becomes a number a script
-compares. Nothing in this project registers one yet.
+its own code actually applied - the recoil a gun computed, the fog a renderer used this
+frame - and a question of "does this look right?" becomes a number a script compares.
+Nothing in this project registers one yet.
 
 When adding one, keep every mention of `dev.testbridge` inside a single class entered
 behind `ModList.get().isLoaded("testbridge")`, so a run without the bridge never loads
-it. The bridge is a `compileOnly` dependency and is absent from every other run.
+it. The bridge is a `compileOnly` dependency and is absent from every other run. Add it
+on both versions: the API is identical, so the hook class is the same file twice.
