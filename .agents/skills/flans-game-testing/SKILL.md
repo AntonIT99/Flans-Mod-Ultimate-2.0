@@ -34,6 +34,7 @@ condition. Choose the least expensive mode that can establish that outcome:
 | Pure decision, parser or calculation behavior | Focused unit tests; no game launch |
 | Real entity lifecycle, navigation or tick behavior | Headless GameTests; shared guide's server section |
 | Client GUI, rendering, sound, animation or modded vehicle physics | Real client; [Minecraft MCP](../../../docs/minecraft-mcp.md) |
+| Scripted client scene, structured state or a screenshot | Real client over HTTP; [Test Bridge](../../../docs/test-bridge.md) |
 | Server authority or behavior observed by multiple players | Dedicated server and [Mineflayer](../../../docs/mineflayer.md), adding real clients when Java client behavior matters |
 | Measured runtime cost | [spark](../../../docs/spark.md); repeat a warmed, comparable workload |
 
