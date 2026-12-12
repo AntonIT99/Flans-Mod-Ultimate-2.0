@@ -709,6 +709,7 @@
             "IssueDate": "unknown (undated fictional content)"
         },
         "items": [
+            "5mm",
             "dwscspinnakerammo",
             "dwsf370bammo"
         ]
@@ -2692,6 +2693,17 @@
         ]
     },
 
+    "9x33mmR .357 Magnum Incendiary (Fictional)": {
+        "properties": {
+            "Mass": 8.1,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "magnumfire"
+        ]
+    },
+
     "9x39mm PAB-9 armour-piercing": {
         "properties": {
             "Mass": 17.0,
@@ -2811,6 +2823,17 @@
     },
 
 
+    "10.8x33mmR .44-40 Winchester (200 gr lead)": {
+        "properties": {
+            "Mass": 12.96,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            ".44winchester"
+        ]
+    },
+
     "10mm .40 Spec Pistol Round (Fictional)": {
         "properties": {
             "Mass": 11.66,
@@ -2923,6 +2946,7 @@
             "IssueDate": "1983"
         },
         "items": [
+            "10mm",
             "lw_ammo_10mm"
         ]
     },
@@ -3322,6 +3346,7 @@
             "deserteaglepapammo",
             "dimmyammo",
             "lw_ammo_deserteagleammo",
+            "mammo",
             "mpack50ae",
             "mpack50aebox",
             "mpackdeagleammo",
@@ -16733,7 +16758,8 @@
         "items": [
             "dc15ammo",
             "dc19invisibleammo",
-            "e-11ammo"
+            "e-11ammo",
+            "starwarsbattle_blasterammo"
         ],
         "exceptions": {
             "MuzzleVelocity": [
@@ -17565,6 +17591,17 @@
         },
         "items": [
             "5000kg"
+        ]
+    },
+
+    "Fallout Microfusion Cell (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 80,
+            "FallSpeed": 0,
+            "Damage": 10
+        },
+        "items": [
+            "lazer"
         ]
     },
 

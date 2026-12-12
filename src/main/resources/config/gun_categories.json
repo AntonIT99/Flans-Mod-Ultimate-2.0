@@ -768,6 +768,80 @@
         ]
     },
 
+    "5mm Thompson Anomalous Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "tomson_anomaly"
+        ]
+    },
+
+    "5mm Thompson Legendary Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 400,
+            "ReloadTime": 40,
+            "Dispersion": 0.17
+        },
+        "items": [
+            "tomsonlegend"
+        ]
+    },
+
+    "5mm Thompson Rusted Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 400,
+            "ReloadTime": 50,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "tomson_skin"
+        ]
+    },
+
+    "5mm Thompson Submachine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 400,
+            "ReloadTime": 46,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "tomson",
+            "tomson_up"
+        ]
+    },
+
+    "5mm XL70E3 Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 240,
+            "ReloadTime": 55,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "xl70e3",
+            "xl70e3_up"
+        ]
+    },
+
+    "5mm XL70E3 Legendary Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 940,
+            "RoundsPerMin": 300,
+            "ReloadTime": 55,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "xl70e3_legend"
+        ]
+    },
+
     "6-inch Mark XII Single Mount": {
         "properties": {
             "IssueDate": "~1916",
@@ -1852,6 +1926,44 @@
         },
         "items": [
             "lw_gun_10mm"
+        ]
+    },
+
+    "10mm Service Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 314,
+            "RoundsPerMin": 150,
+            "ReloadTime": 55,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "mm",
+            "mm_oil",
+            "mm_up"
+        ]
+    },
+
+    "10mm Service Pistol, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 314,
+            "RoundsPerMin": 171.428571,
+            "ReloadTime": 45,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "legendmm"
+        ]
+    },
+
+    "10mm Service Pistol, Rusted (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 314,
+            "RoundsPerMin": 133.333333,
+            "ReloadTime": 55,
+            "Dispersion": 0.35
+        },
+        "items": [
+            "mm_med"
         ]
     },
 
@@ -7589,6 +7701,18 @@
         ]
     },
 
+    "A280 Blaster Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.11,
+            "Damage": 1
+        },
+        "items": [
+            "a280"
+        ]
+    },
+
     "AA-12": {
         "properties": {
             "IssueDate": "~1990",
@@ -11773,6 +11897,18 @@
         ]
     },
 
+    "Chinese Pistol, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 171.428571,
+            "ReloadTime": 45,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "luger_legend"
+        ]
+    },
+
     "Chu Ko Nu Repeating Crossbow": {
         "properties": {
             "MuzzleVelocity": 42,
@@ -13435,6 +13571,18 @@
         ]
     },
 
+    "DL-44 Heavy Blaster Pistol (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 400,
+            "ReloadTime": 40,
+            "Dispersion": 0.3,
+            "Damage": 1
+        },
+        "items": [
+            "dl-44"
+        ]
+    },
+
     "Doc's Holiday Model 1887 Shotgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 400,
@@ -13530,6 +13678,18 @@
             "redemption_dp28",
             "worldwar3_dp28",
             "dp"
+        ]
+    },
+
+    "DP-23 Blaster Shotgun (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 300,
+            "ReloadTime": 50,
+            "Dispersion": 1.6,
+            "Damage": 1
+        },
+        "items": [
+            "dp-23"
         ]
     },
 
@@ -14260,6 +14420,188 @@
         "items": [
             "mpack.pr15",
             "mpp.pr15"
+        ]
+    },
+
+    "Fallout Grapeshot Revolver, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 75,
+            "ReloadTime": 90,
+            "Dispersion": 0.29
+        },
+        "items": [
+            "grapeshot_legend"
+        ]
+    },
+
+    "Fallout Grapeshot Revolver, Upgraded (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 370,
+            "RoundsPerMin": 66.6667,
+            "ReloadTime": 90,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "grapeshot_up"
+        ]
+    },
+
+    "Fallout Hunting Revolver (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 386,
+            "RoundsPerMin": 66.6667,
+            "ReloadTime": 90,
+            "Dispersion": 0.26
+        },
+        "items": [
+            "hunterrevolver",
+            "hunterrevolver_up"
+        ]
+    },
+
+    "Fallout Hunting Revolver, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 386,
+            "RoundsPerMin": 80,
+            "ReloadTime": 90,
+            "Dispersion": 0.26
+        },
+        "items": [
+            "hunterrevolver_legend"
+        ]
+    },
+
+    "Fallout Laser Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 100,
+            "ReloadTime": 60,
+            "Dispersion": 0.105,
+            "Damage": 1
+        },
+        "items": [
+            "lazerrifle"
+        ]
+    },
+
+    "Fallout Laser Sniper Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 66.66666666666667,
+            "ReloadTime": 60,
+            "Dispersion": 0.0217,
+            "Damage": 1
+        },
+        "items": [
+            "snipalazer",
+            "snipalazer_up"
+        ]
+    },
+
+    "Fallout Legendary Laser Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 55,
+            "Dispersion": 0.075,
+            "Damage": 1
+        },
+        "items": [
+            "lazerrifle_legend"
+        ]
+    },
+
+    "Fallout Legendary Laser Sniper Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 75,
+            "ReloadTime": 55,
+            "Dispersion": 0.0217,
+            "Damage": 1
+        },
+        "items": [
+            "snipalazer_legend"
+        ]
+    },
+
+    "Fallout Legendary Plasma Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 92.3076923076923,
+            "ReloadTime": 50,
+            "Dispersion": 0.075,
+            "Damage": 1
+        },
+        "items": [
+            "plasma_legend"
+        ]
+    },
+
+    "Fallout Plasma Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 75,
+            "ReloadTime": 60,
+            "Dispersion": 0.105,
+            "Damage": 1
+        },
+        "items": [
+            "plasma"
+        ]
+    },
+
+    "Fallout Upgraded Laser Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 100,
+            "ReloadTime": 60,
+            "Dispersion": 0.09,
+            "Damage": 1
+        },
+        "items": [
+            "lazerrifle_up"
+        ]
+    },
+
+    "Fallout Upgraded Plasma Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 75,
+            "ReloadTime": 60,
+            "Dispersion": 0.09,
+            "Damage": 1
+        },
+        "items": [
+            "plasma_up"
+        ]
+    },
+
+    "Fallout Winchester .44 Repeater (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 379,
+            "RoundsPerMin": 63.16,
+            "ReloadTime": 85,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "falloutpack_win22"
+        ]
+    },
+
+    "Fallout Winchester .44 Repeater, Improved (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 379,
+            "RoundsPerMin": 70.59,
+            "ReloadTime": 85,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "win22_up"
+        ]
+    },
+
+    "Fallout Winchester .44 Repeater, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 379,
+            "RoundsPerMin": 80,
+            "ReloadTime": 95,
+            "Dispersion": 0.064
+        },
+        "items": [
+            "win22_legend"
         ]
     },
 
@@ -16745,6 +17087,33 @@
         ]
     },
 
+    "Halo M6 Magnum, Standard Cadence (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 450,
+            "RoundsPerMin": 300,
+            "ReloadTime": 38,
+            "Dispersion": 0.33
+        },
+        "items": [
+            "m6ga",
+            "mag",
+            "magc",
+            "mago"
+        ]
+    },
+
+    "Halo M6C Magnum (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 450,
+            "RoundsPerMin": 600,
+            "ReloadTime": 35,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "m6c"
+        ]
+    },
+
     "Han Gou Xiang Hooked Buckler Virtual Strike (Generic)": {
         "properties": {
             "RoundsPerMin": 80,
@@ -18960,6 +19329,56 @@
         },
         "items": [
             "lazor"
+        ]
+    },
+
+    "Improvised 10mm Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 120,
+            "ReloadTime": 50,
+            "Dispersion": 0.32
+        },
+        "items": [
+            "samopal",
+            "samopal_up"
+        ]
+    },
+
+    "Improvised 10mm Pistol, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 314,
+            "RoundsPerMin": 109.090909,
+            "ReloadTime": 55,
+            "Dispersion": 0.28
+        },
+        "items": [
+            "samopal_legend"
+        ]
+    },
+
+    "Improvised 10mm Single-Shot Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 92.307692,
+            "ReloadTime": 45,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "odnzarad",
+            "odnzarad_up"
+        ]
+    },
+
+    "Improvised 10mm Single-Shot Rifle, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 120,
+            "ReloadTime": 35,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "odnzarad_legend"
         ]
     },
 
@@ -26851,6 +27270,18 @@
         ]
     },
 
+    "NWD-JR5 Heavy Repeating Blaster (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.18,
+            "Damage": 1
+        },
+        "items": [
+            "nwd-jr5"
+        ]
+    },
+
     "Obrez": {
         "properties": {
             "IssueDate": "1918",
@@ -28838,6 +29269,18 @@
             "gauss",
             "prf_reirgun",
             "rsniper"
+        ]
+    },
+
+    "Rapid Fire Commando Blaster (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 32,
+            "Dispersion": 0.12,
+            "Damage": 1
+        },
+        "items": [
+            "starwarsbattle_rapidfire"
         ]
     },
 
@@ -33248,6 +33691,18 @@
         ]
     },
 
+    "Tusken Cycler Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 133.33333333333334,
+            "ReloadTime": 32,
+            "Dispersion": 0.07,
+            "Damage": 1
+        },
+        "items": [
+            "tuskencycler"
+        ]
+    },
+
     "Type 1 47mm Tank Gun": {
         "properties": {
             "IssueDate": "1942",
@@ -33824,6 +34279,18 @@
         },
         "items": [
             "lmg_ukm2013"
+        ]
+    },
+
+    "Umbaran Blaster Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 32,
+            "Dispersion": 0.11,
+            "Damage": 1
+        },
+        "items": [
+            "umbara"
         ]
     },
 
