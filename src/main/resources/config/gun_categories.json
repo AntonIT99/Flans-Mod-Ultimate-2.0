@@ -1533,7 +1533,8 @@
         },
         "items": [
             "8in55mk16gun",
-            "redemption_8in55mk16gun"
+            "redemption_8in55mk16gun",
+            "8inmk16"
         ]
     },
 
@@ -5427,13 +5428,16 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 618.0,
-            "RoundsPerMin": 20.0,
-            "Dispersion": 0.2
+            "MuzzleVelocity": 619,
+            "RoundsPerMin": 20,
+            "Dispersion": 0.1,
+            "ReloadTime": 60,
+            "UseAmmoGroup": "75mm M3"
         },
         "items": [
             "44_75mmcannon",
-            "ww2_gun_usa75mmcannon_1a"
+            "ww2_gun_usa75mmcannon_1a",
+            "75mmlee"
         ]
     },
 
@@ -5467,35 +5471,6 @@
         ]
     },
 
-    "75mm M3 Tank Gun": {
-        "properties": {
-            "IssueDate": "1941",
-            "RetirementDate": "~1960",
-            "Recoil": 0.7,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 619,
-            "RoundsPerMin": 10,
-            "Dispersion": 0.1,
-            "UseAmmoGroup": "75mm M3"
-        },
-        "items": [
-            "75mmlee"
-        ]
-    },
 
     "75mm SA 35 L/17": {
         "properties": {
@@ -6770,34 +6745,6 @@
         ]
     },
 
-    "203mm/55 Rapid-Fire Mark 16 Naval Gun (OHIO)": {
-        "properties": {
-            "IssueDate": "1948-11",
-            "RetirementDate": "1975-06",
-            "Recoil": 1,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.08,
-            "RandomRecoilYawRange": 0.1,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 762,
-            "RoundsPerMin": 10,
-            "Dispersion": 0.08
-        },
-        "items": [
-            "8inmk16"
-        ]
-    },
 
     "280mm SK L/50 Naval Gun": {
         "properties": {
@@ -8675,17 +8622,6 @@
         ]
     },
 
-    "Arisaka Type 38 sniper rifle (Type 97 sniper: scoped Type 38, 6.5x50mmSR, 2.5x sight)": {
-        "properties": {
-            "MuzzleVelocity": 762,
-            "RoundsPerMin": 35,
-            "ReloadTime": 80,
-            "Dispersion": 0.03
-        },
-        "items": [
-            "mosinsniper"
-        ]
-    },
 
     "Arisaka Type 97 Sniper Rifle": {
         "properties": {
@@ -8708,13 +8644,14 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 762,
-            "RoundsPerMin": 40,
+            "RoundsPerMin": 35,
             "ReloadTime": 80,
-            "Dispersion": 0.1
+            "Dispersion": 0.05
         },
         "items": [
             "geaw_ija_rifle_arisaka_type97",
-            "sr_arisakatype97sniper"
+            "sr_arisakatype97sniper",
+            "mosinsniper"
         ]
     },
 
@@ -9780,16 +9717,17 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 380.0,
+            "MuzzleVelocity": 389,
             "RoundsPerMin": 900.0,
             "ReloadTime": 60,
-            "Dispersion": 0.4
+            "Dispersion": 0.3
         },
         "items": [
             "beretta",
             "greatwar_beretta",
             "m1918",
-            "tapaow4_beretta"
+            "tapaow4_beretta",
+            "automatico1918"
         ]
     },
 
@@ -9814,10 +9752,12 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "RoundsPerMin": 600.0,
             "MuzzleVelocity": 420,
-            "Dispersion": 0.28
+            "Dispersion": 0.17,
+            "ReloadTime": 60
         },
         "items": [
-            "berettam38"
+            "berettam38",
+            "bm38"
         ]
     },
 
@@ -9855,25 +9795,16 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 290.0,
-            "RoundsPerMin": 40,
-            "Dispersion": 0.45
-        },
-        "items": [
-            "berettam1934"
-        ]
-    },
-
-    "Beretta Modello 1934 pistol": {
-        "properties": {
-            "MuzzleVelocity": 290,
             "RoundsPerMin": 120,
-            "ReloadTime": 60,
-            "Dispersion": 0.6
+            "Dispersion": 0.35,
+            "ReloadTime": 60
         },
         "items": [
+            "berettam1934",
             "bm1934"
         ]
     },
+
 
     "Beretta Mx4 Storm": {
         "properties": {
@@ -10333,24 +10264,15 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "RoundsPerMin": 500.0,
             "MuzzleVelocity": 630,
-            "Dispersion": 0.14
+            "Dispersion": 0.12,
+            "ReloadTime": 160
         },
         "items": [
-            "breda30"
-        ]
-    },
-
-    "Breda Modello 30 light machine gun": {
-        "properties": {
-            "MuzzleVelocity": 630,
-            "RoundsPerMin": 500,
-            "ReloadTime": 160,
-            "Dispersion": 0.12
-        },
-        "items": [
+            "breda30",
             "italianww2_bm30"
         ]
     },
+
 
     "Breda Modello 1938": {
         "properties": {
@@ -10544,17 +10466,6 @@
         ]
     },
 
-    "Browning Automatic Rifle M1918": {
-        "properties": {
-            "MuzzleVelocity": 818,
-            "RoundsPerMin": 500,
-            "ReloadTime": 60,
-            "Dispersion": 0.12
-        },
-        "items": [
-            "bar18"
-        ]
-    },
 
     "Browning Hi-Power": {
         "properties": {
@@ -21102,7 +21013,8 @@
             "taplan2018_springfield",
             "tapmk5_springfield",
             "greatwar_springfield",
-            "springfieldnormal"
+            "springfieldnormal",
+            "helomynamemafia_leeenfield"
         ]
     },
 
@@ -21297,11 +21209,12 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 860.0,
             "RoundsPerMin": 550.0,
-            "ReloadTime": 80,
-            "Dispersion": 0.3
+            "ReloadTime": 60,
+            "Dispersion": 0.12
         },
         "items": [
-            "bar1918"
+            "bar1918",
+            "bar18"
         ]
     },
 
@@ -23434,29 +23347,7 @@
         ]
     },
 
-    "Moschetto Automatico Beretta Modello 1918": {
-        "properties": {
-            "MuzzleVelocity": 389,
-            "RoundsPerMin": 120,
-            "ReloadTime": 60,
-            "Dispersion": 0.3
-        },
-        "items": [
-            "automatico1918"
-        ]
-    },
 
-    "Moschetto Automatico Beretta Modello 1938A (MAB 38A)": {
-        "properties": {
-            "MuzzleVelocity": 420,
-            "RoundsPerMin": 600,
-            "ReloadTime": 60,
-            "Dispersion": 0.5
-        },
-        "items": [
-            "bm38"
-        ]
-    },
 
     "Mosin-Nagant": {
         "properties": {
@@ -23478,8 +23369,9 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 865.0,
-            "RoundsPerMin": 45.0,
-            "Dispersion": 0.15
+            "RoundsPerMin": 38,
+            "Dispersion": 0.07,
+            "ReloadTime": 80
         },
         "items": [
             "nagant",
@@ -23499,7 +23391,8 @@
             "helomynamemafia_mosinnagant",
             "kvsurvivalz_mosin",
             "minez_mosin",
-            "mkpack_mosin"
+            "mkpack_mosin",
+            "mosinnagant"
         ]
     },
 
@@ -23595,30 +23488,6 @@
         ]
     },
 
-    "Mosin-Nagant M1891/30": {
-        "properties": {
-            "AmmoMuzzleVelocity": "helomynamemafia_SpringfieldAmmo 865",
-            "MuzzleVelocity": 865,
-            "RoundsPerMin": 38,
-            "ReloadTime": 80,
-            "Dispersion": 0.075
-        },
-        "items": [
-            "helomynamemafia_leeenfield"
-        ]
-    },
-
-    "Mosin-Nagant Model 1891 infantry rifle": {
-        "properties": {
-            "MuzzleVelocity": 865,
-            "RoundsPerMin": 38,
-            "ReloadTime": 80,
-            "Dispersion": 0.07
-        },
-        "items": [
-            "mosinnagant"
-        ]
-    },
 
     "Mosin-Nagant Model 1891 sniper (telescopic-sighted)": {
         "properties": {
@@ -29606,8 +29475,45 @@
         ]
     },
 
-    "Steyr Mannlicher M95 (8x50R M90)": {
+
+    "Steyr Repetierpistole M1912 ('Steyr-Hahn')": {
         "properties": {
+            "MuzzleVelocity": 375,
+            "RoundsPerMin": 120,
+            "ReloadTime": 70,
+            "Dispersion": 0.3,
+            "IssueDate": "1912",
+            "Recoil": 1.8,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.27,
+            "RandomRecoilYawRange": 0.396,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2
+        },
+        "items": [
+            "steyr12",
+            "m12",
+            "m1912"
+        ]
+    },
+
+
+    "Steyr-Mannlicher Repetiergewehr M.95": {
+        "properties": {
+            "MuzzleVelocity": 620,
+            "RoundsPerMin": 55,
+            "ReloadTime": 60,
+            "Dispersion": 0.07,
             "IssueDate": "1895",
             "RetirementDate": "1918",
             "Recoil": 5,
@@ -29625,68 +29531,13 @@
             "RecoilWalkingMultiplier": 1.15,
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 620.0,
-            "RoundsPerMin": 55.0,
-            "Dispersion": 0.06
+            "RecoilSprintingMultiplierYaw": 1.2
         },
         "items": [
+            "mann95",
             "m95",
             "manlincherm95",
             "tapaow4_manlincherm95"
-        ]
-    },
-
-    "Steyr Repetierpistole M1912 ('Steyr-Hahn')": {
-        "properties": {
-            "MuzzleVelocity": 375,
-            "RoundsPerMin": 120,
-            "ReloadTime": 70,
-            "Dispersion": 0.6
-        },
-        "items": [
-            "steyr12"
-        ]
-    },
-
-    "Steyr-Hahn M1912 (9x23mm Steyr)": {
-        "properties": {
-            "IssueDate": "1912",
-            "Recoil": 1.8,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.27,
-            "RandomRecoilYawRange": 0.396,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 370.0,
-            "RoundsPerMin": 40,
-            "Dispersion": 0.4
-        },
-        "items": [
-            "m12",
-            "m1912"
-        ]
-    },
-
-    "Steyr-Mannlicher Repetiergewehr M.95": {
-        "properties": {
-            "MuzzleVelocity": 620,
-            "RoundsPerMin": 55,
-            "ReloadTime": 50,
-            "Dispersion": 0.07
-        },
-        "items": [
-            "mann95"
         ]
     },
 
@@ -31207,8 +31058,13 @@
         ]
     },
 
-    "Villar Perosa M1915 (Twin Barrel)": {
+
+    "Villar-Perosa M1915 (Pistola Mitragliatrice FIAT Mod. 1915)": {
         "properties": {
+            "MuzzleVelocity": 320,
+            "RoundsPerMin": 2400,
+            "ReloadTime": 120,
+            "Dispersion": 0.15,
             "IssueDate": "1915",
             "RetirementDate": "~1918",
             "Recoil": 1.4,
@@ -31226,27 +31082,12 @@
             "RecoilWalkingMultiplier": 1.15,
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 320.0,
-            "RoundsPerMin": 3000.0,
-            "ReloadTime": 100,
-            "Dispersion": 0.42
+            "RecoilSprintingMultiplierYaw": 1.2
         },
         "items": [
+            "greatwar_perosa",
             "perosa",
             "villarperosa"
-        ]
-    },
-
-    "Villar-Perosa M1915 (Pistola Mitragliatrice FIAT Mod. 1915)": {
-        "properties": {
-            "MuzzleVelocity": 320,
-            "RoundsPerMin": 2400,
-            "ReloadTime": 120,
-            "Dispersion": 0.15
-        },
-        "items": [
-            "greatwar_perosa"
         ]
     },
 

@@ -1452,7 +1452,7 @@
         "properties": {
             "Mass": 9.7,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 6.2,
+            "PenetrationAt100m": 5,
             "FlakParticles": 0
         },
         "items": [
@@ -1491,7 +1491,8 @@
             "lw_ammo_m1garandammo",
             "lw_ammo_m1garandmodifiedammo",
             "3006ammot_",
-            "bm1919ammo"
+            "bm1919ammo",
+            "m1903ammo"
         ]
     },
 
@@ -14526,17 +14527,6 @@
         ]
     },
 
-    ".30-06 Springfield M2 ball, 5-round charger": {
-        "properties": {
-            "Mass": 9.7,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "m1903ammo"
-        ]
-    },
 
     ".30-06 Springfield M1906 ball, 20-round BAR magazine": {
         "properties": {
