@@ -62,6 +62,8 @@ public class ModelVehicle extends ModelDriveable
 
     public ModelRendererTurbo[] bodyDoorOpenModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] bodyDoorCloseModel = new ModelRendererTurbo[0];
+    /** Infantry riding on the hull (TaP tank desant models); drawn and damaged with the body */
+    public ModelRendererTurbo[] infantryModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] turretDoorOpenModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] turretDoorCloseModel = new ModelRendererTurbo[0];
     public ModelRendererTurbo[] rightSkirtModel = new ModelRendererTurbo[0];
@@ -382,6 +384,14 @@ public class ModelVehicle extends ModelDriveable
         return posed;
     }
 
+    /** Wheels, tracks and legs carry a vehicle; the fancy and animated track frames are drawn where the renderer puts them. */
+    @Override
+    public List<ModelRendererTurbo[]> groundContactGroups()
+    {
+        return List.of(bodyModel, frontWheelModel, backWheelModel, leftFrontWheelModel, rightFrontWheelModel, leftBackWheelModel, rightBackWheelModel, leftTrackModel, rightTrackModel,
+            leftTrackWheelModels, rightTrackWheelModels, leftFrontLegModel, rightFrontLegModel, leftBackLegModel, rightBackLegModel);
+    }
+
     private static void addAll(Set<ModelRendererTurbo> set, @Nullable ModelRendererTurbo[] parts)
     {
         if (parts != null)
@@ -459,6 +469,7 @@ public class ModelVehicle extends ModelDriveable
         renderTinted(driveable, EnumDriveablePart.LEFT_SKIRT, leftSkirtModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderTinted(driveable, EnumDriveablePart.CORE, state.doorProgress() >= 0.5F ? bodyDoorOpenModel : bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue,
             alpha, scale, renderPass);
+        renderTinted(driveable, EnumDriveablePart.CORE, infantryModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
 
         if (driveable.isPartDrawn(EnumDriveablePart.TURRET))
             renderTurret(driveable, state, poseStack, vertexConsumer, packedLight, packedOverlay, red * tint(driveable, EnumDriveablePart.TURRET), green * tint(driveable, EnumDriveablePart.TURRET),
@@ -509,6 +520,7 @@ public class ModelVehicle extends ModelDriveable
     {
         renderPart(bodyModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(bodyDoorCloseModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderPart(infantryModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPreviewGuns(driveableType, GunMountFilter.BODY, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(leftBackWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderPart(rightBackWheelModel, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
@@ -1086,6 +1098,7 @@ public class ModelVehicle extends ModelDriveable
         flip(fancyTrackModel2);
         flip(bodyDoorOpenModel);
         flip(bodyDoorCloseModel);
+        flip(infantryModel);
         flip(turretDoorOpenModel);
         flip(turretDoorCloseModel);
         flip(rightSkirtModel);
@@ -1140,6 +1153,7 @@ public class ModelVehicle extends ModelDriveable
         translate(fancyTrackModel2, x, y, z);
         translate(bodyDoorOpenModel, x, y, z);
         translate(bodyDoorCloseModel, x, y, z);
+        translate(infantryModel, x, y, z);
         translate(turretDoorOpenModel, x, y, z);
         translate(turretDoorCloseModel, x, y, z);
         translate(rightSkirtModel, x, y, z);

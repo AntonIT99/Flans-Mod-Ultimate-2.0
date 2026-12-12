@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.common.driveables.RemoteDroneViews;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.EntityTrackingPins;
 import com.flansmodultimate.common.entity.EntityTrackingRefresh;
@@ -8,6 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -15,6 +17,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Set;
@@ -26,6 +29,7 @@ import java.util.Set;
  * <li>Overrides the cached registration range only for managed entities, before vanilla server scaling.</li>
  * <li>Pairs driveables and their proxies up to that range, past the server view distance.</li>
  * <li>Keeps an entity pinned for a player paired with that player whatever the distance.</li>
+ * <li>Pairs a remote drone pilot with the entities around the drone they fly rather than around themselves.</li>
  * </ul>
  */
 @Mixin(targets = "net.minecraft.server.level.ChunkMap$TrackedEntity")
@@ -79,8 +83,9 @@ public abstract class EntityTrackingDistanceMixin implements EntityTrackingRefre
         if (player == entity || !EntityDistancePolicy.tracksBeyondViewDistance(entity) || EntityTrackingPins.isPinned(entity, player))
             return;
         double trackedRange = getEffectiveRange();
-        double dx = player.getX() - entity.getX();
-        double dz = player.getZ() - entity.getZ();
+        Entity viewer = RemoteDroneViews.viewAnchor(player);
+        double dx = viewer.getX() - entity.getX();
+        double dz = viewer.getZ() - entity.getZ();
         if (dx * dx + dz * dz <= trackedRange * trackedRange && entity.broadcastToPlayer(player))
         {
             if (seenBy.add(player.connection))
@@ -97,6 +102,14 @@ public abstract class EntityTrackingDistanceMixin implements EntityTrackingRefre
     public void flansmodultimateRefreshTracking(List<ServerPlayer> players)
     {
         updatePlayers(players);
+    }
+
+    // Remote drone views
+
+    @Redirect(method = "updatePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;position()Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 flansmodultimateRemoteViewPosition(ServerPlayer player)
+    {
+        return RemoteDroneViews.viewAnchor(player).position();
     }
 
     // Pinned entities

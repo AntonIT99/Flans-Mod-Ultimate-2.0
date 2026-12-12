@@ -61,6 +61,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   `.agents/skills/flans-version-porting/SKILL.md` before editing.
 - For merging `master` into a target version branch, also read
   `.agents/skills/flans-master-merge-port/SKILL.md` before starting the merge.
+- For finding or porting Labjac fork features that the Tyrants and Plebeians packs use
+  or that the fork hard-codes, read `.agents/skills/labjac-feature-port/SKILL.md` first.
 - For built-in `*_categories.json` research or maintenance, read
   `src/main/resources/config/AGENTS.md`, then
   `.agents/skills/flans-category-research/SKILL.md` and the references it routes to.
@@ -151,20 +153,26 @@ source sets, including NPCs. Keep at most one mixin class per target across the 
 
 ## External Reference Paths
 
-These sibling directories live outside this repository, next to it in the parent
-directory. Read them directly when behaviour, formats, or prior implementations need
-checking. They are read-only references: never edit them unless explicitly asked.
+These directories live outside this repository. The wiki is a sibling in the parent
+directory; the legacy and fork sources sit together in `../Flan's Mod Sources/`, whose
+name contains a space and an apostrophe, so quote it in shell commands. Read them
+directly when behaviour, formats, or prior implementations need checking. They are
+read-only references: never edit them unless explicitly asked.
 
 - `../Flans-Mod-Ultimate-2.0.wiki` - this project's wiki repository. Consult it for
   documented behaviour, and update it when a new mechanic or fundamental change
   needs explanation that benefits users or developers, following the documentation
   rule above.
-- `../Flans-Mod-Ultimate-1.7.10` - the original 1.7.10 project. **Primary** reference for
+- `../Flan's Mod Sources/FlansMod-1.7.10` - the original 1.7.10 project. **Primary** reference for
   legacy behaviour, content-pack formats, and expected gameplay semantics.
-- `../FlansMod` - the original 1.12.2 project. **Secondary** reference; use when 1.7.10 is
+- `../Flan's Mod Sources/FlansMod` - the original 1.12.2 project. **Secondary** reference; use when 1.7.10 is
   ambiguous or the question concerns newer-loader concerns. If the two disagree, 1.7.10
   wins unless the user says otherwise.
-- `../Mr-Monorisu-Brazila-master` - the newest source repository of the
+- `../Flan's Mod Sources/FlansMod-1.8` - Flan's Mod 5.3.1 for Minecraft 1.8, with the
+  original Apocalypse module. **Tertiary** reference: use it for behaviour specific to that
+  release, or to date when a feature appeared or changed between 1.7.10 and 1.12.2. It never
+  outranks 1.7.10. Content packs of that release sit in `run/Flan/`.
+- `../Flan's Mod Sources/Mr-Monorisu-Brazila-master` - the newest source repository of the
   Labjac Flan's Mod fork, used occasionally as an extra reference for alternative
   implementations. Treat it as inspiration, not authority.
 

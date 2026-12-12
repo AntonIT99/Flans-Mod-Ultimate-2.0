@@ -77,9 +77,19 @@ public final class NpcEquipment
     /** @return whether the NPC's switch is on; on the server, whether it uses up ammunition also follows the server's rule */
     public static boolean enabled(EntityNPCInterface npc, Feature feature)
     {
-        boolean own = ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions().enabled(feature);
-        own = NpcCombatPolicy.feature(npc, feature, own);
+        NpcWeaponOptions options = ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions();
+        // A battle profile and the server's ammunition rule refine what an NPC does with the mod's features; neither gives
+        // them back to one held to what Custom NPCs alone does.
+        if (feature != Feature.MOD_FEATURES && !options.enabled(Feature.MOD_FEATURES))
+            return false;
+        boolean own = NpcCombatPolicy.feature(npc, feature, options.enabled(feature));
         return feature == Feature.CONSUME_AMMO ? NpcServerRules.consumesAmmo(npc, own) : own;
+    }
+
+    /** @return whether the mod acts for this NPC at all, as its master switch says */
+    public static boolean modFeatures(EntityNPCInterface npc)
+    {
+        return enabled(npc, Feature.MOD_FEATURES);
     }
 
     public static boolean weaponAuthority(EntityNPCInterface npc)

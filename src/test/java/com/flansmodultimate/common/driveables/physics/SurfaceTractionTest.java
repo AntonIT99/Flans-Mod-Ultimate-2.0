@@ -40,6 +40,26 @@ class SurfaceTractionTest
     }
 
     @Test
+    void aTerrainPenaltyHoldsTheSpeedOffTheRoad()
+    {
+        assertTrue(SurfaceTraction.isOffRoad(Blocks.GRASS_BLOCK.defaultBlockState()));
+        assertTrue(SurfaceTraction.isOffRoad(Blocks.SAND.defaultBlockState()));
+        assertTrue(SurfaceTraction.isOffRoad(Blocks.OAK_LEAVES.defaultBlockState()));
+        assertFalse(SurfaceTraction.isOffRoad(Blocks.STONE.defaultBlockState()));
+        assertFalse(SurfaceTraction.isOffRoad(Blocks.DIRT_PATH.defaultBlockState()), "a path is a road");
+        assertFalse(SurfaceTraction.isOffRoad(Blocks.AIR.defaultBlockState()));
+
+        SurfaceTraction.Sample grass = SurfaceTraction.offRoad(SurfaceTraction.Sample.FIRM, Blocks.GRASS_BLOCK.defaultBlockState(), 0.8F);
+        assertEquals(0.8F, grass.speedFactor());
+        assertEquals(1F, grass.grip(), "only speed is held back");
+        assertEquals(SurfaceTraction.Sample.FIRM, SurfaceTraction.offRoad(SurfaceTraction.Sample.FIRM, Blocks.STONE.defaultBlockState(), 0.8F));
+        SurfaceTraction.Sample mud = SurfaceTraction.sample(SurfaceTraction.Kind.SOFT, EnumDriveType.RWD);
+        assertEquals(mud, SurfaceTraction.offRoad(mud, Blocks.MUD.defaultBlockState(), 0.8F), "the deeper of the two penalties applies");
+        assertEquals(SurfaceTraction.Sample.FIRM, SurfaceTraction.offRoad(SurfaceTraction.Sample.FIRM, Blocks.GRASS_BLOCK.defaultBlockState(), 1F));
+        assertEquals(SurfaceTraction.MIN_OFF_ROAD_SPEED, SurfaceTraction.offRoad(SurfaceTraction.Sample.FIRM, Blocks.DIRT.defaultBlockState(), 0F).speedFactor());
+    }
+
+    @Test
     void firmGroundLeavesEveryLayoutUntouched()
     {
         for (EnumDriveType driveType : EnumDriveType.values())

@@ -17,6 +17,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.*;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.io.IOException;
@@ -783,22 +785,35 @@ public class ContentManager
         }
     }
 
-    public static void logMissingModelTextures(ResourceManager resourceManager)
+    /**
+     * The model textures the types expect but no resource pack provides, as log lines in a stable order.
+     * Reads nothing the render thread owns, so a reload can run it on a worker.
+     */
+    public static List<String> findMissingModelTextures(ResourceManager resourceManager)
     {
+        // One listing per pack and folder: asking for each texture by itself makes every pack look for every texture.
+        Set<ResourceLocation> present = new HashSet<>();
+        List<PackResources> packs = resourceManager.listPacks().toList();
+        for (String folder : List.of(FOLDER_TEXTURES + "/" + FOLDER_TEXTURES_ITEM, FOLDER_TEXTURES + "/" + FOLDER_TEXTURES_BLOCK))
+        {
+            for (PackResources pack : packs)
+                pack.listResources(PackType.CLIENT_RESOURCES, FlansMod.FLANSMOD_ID, folder, (location, resource) -> present.add(location));
+        }
+
         List<MissingModelTexture> missingTextures = new ArrayList<>();
         for (Map.Entry<ResourceLocation, Set<TextureOrigin>> entry : modelTextureOrigins.entrySet())
         {
-            if (resourceManager.getResource(toTextureResource(entry.getKey())).isEmpty())
+            if (!present.contains(toTextureResource(entry.getKey())))
             {
                 for (TextureOrigin origin : entry.getValue())
                     missingTextures.add(new MissingModelTexture(entry.getKey(), origin));
             }
         }
 
-        missingTextures.stream()
+        return missingTextures.stream()
             .sorted(Comparator.comparing((MissingModelTexture missing) -> missing.origin().contentPackName()).thenComparing(missing -> missing.origin().typeFolderName())
                 .thenComparing(missing -> missing.origin().fileName()).thenComparing(missing -> missing.textureId().toString()))
-            .forEach(missing -> FlansLog.log.warn("Missing texture {}: {}", missing.textureId(), missing.origin()));
+            .map(missing -> "Missing texture " + missing.textureId() + ": " + missing.origin()).toList();
     }
 
     private static ResourceLocation toTextureResource(ResourceLocation textureId)

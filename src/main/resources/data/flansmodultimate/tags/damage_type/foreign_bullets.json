@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "tacz:bullet", "required": false },
+    { "id": "tacz:bullet_ignore_armor", "required": false },
+    { "id": "tacz:bullet_void", "required": false },
+    { "id": "tacz:bullet_void_ignore_armor", "required": false },
+    { "id": "superbwarfare:gunfire", "required": false },
+    { "id": "superbwarfare:gunfire_absolute", "required": false },
+    { "id": "superbwarfare:gunfire_headshot", "required": false },
+    { "id": "superbwarfare:gunfire_headshot_absolute", "required": false },
+    { "id": "superbwarfare:projectile_hit", "required": false },
+    { "id": "superbwarfare:projectile_hit_headshot", "required": false },
+    { "id": "superbwarfare:grapeshot_hit", "required": false }
+  ]
+}

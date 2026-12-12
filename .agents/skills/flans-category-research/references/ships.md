@@ -208,7 +208,9 @@ unscaled because a propeller is not traction limited the way a wheel is, and the
 grade response is neutral. It is deliberately **never inferred** — `Boat` and
 `FloatOnWater` are also carried by amphibious wheeled and tracked vehicles, so a
 hull that wants it has to declare it. Give an amphibious ground vehicle its real
-land layout instead: a Sd.Kfz. 2 Schwimmwagen is `AWD`, not `MARINE`.
+land layout instead: a Volkswagen Type 166 Schwimmwagen (Kfz. 1/20) is `AWD`, not
+`MARINE`. The discriminator is what carries the vehicle on land, so a tracked
+amphibian such as a BTR-50PK is `TRACKED` for the same reason.
 
 ## Health
 

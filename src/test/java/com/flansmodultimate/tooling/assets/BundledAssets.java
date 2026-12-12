@@ -39,6 +39,8 @@ public final class BundledAssets
     private static final String ASSETS = "assets";
     private static final String CONTENT = "flans_content";
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    /** Definitions write None for no texture, sound or overlay. */
+    private static final String NO_ASSET = "none";
     private static final Pattern MOD_ID = Pattern.compile("modId\\s*:\\s*['\"]([^'\"]+)['\"]");
     private static final Pattern LANG = Pattern.compile("lang/[^/]+\\.json");
     /** Definition keys whose values name textures, sounds, models or animations. */
@@ -319,7 +321,9 @@ public final class BundledAssets
 
     /**
      * Model and blockstate JSON and asset-naming definition lines may only use assets of the shared trees
-     * and of their own pack. A reference to an asset that only other packs ship in their own trees fails.
+     * and of their own pack. A reference to an asset that only other packs of the same module ship in their own
+     * trees fails, since that module's shared folder is where it belongs. Packs of other modules are not checked:
+     * an asset only they ship is one this pack is missing, whatever another module happens to provide.
      */
     private void crossPackReferences(List<String> violations) throws IOException
     {
@@ -346,7 +350,7 @@ public final class BundledAssets
                 {
                     if (sharedFiles.contains(reference) || tree.pack() != null && treeFiles.get(tree).contains(reference))
                         continue;
-                    List<Tree> owners = localTrees.stream().filter(owner -> owner != tree && treeFiles.get(owner).contains(reference)).toList();
+                    List<Tree> owners = localTrees.stream().filter(owner -> owner != tree && owner.module().equals(tree.module()) && treeFiles.get(owner).contains(reference)).toList();
                     if (!owners.isEmpty())
                         violations.add(tree.label() + " " + file + " refers to " + reference + ", which only " + treeLabels(owners) + " ship in their own assets; move it to shared assets");
                 }
@@ -363,7 +367,7 @@ public final class BundledAssets
         Map<Tree, Set<String>> foreignNames = new LinkedHashMap<>();
         for (Tree tree : localTrees)
         {
-            if (tree != own)
+            if (tree != own && tree.module().equals(pack.module()))
                 foreignNames.put(tree, names(treeFiles.get(tree)));
         }
         List<String> violations = new ArrayList<>();
@@ -378,10 +382,19 @@ public final class BundledAssets
                     String[] tokens = WHITESPACE.split(lines.get(line).strip());
                     if (tokens.length < 2 || tokens[0].startsWith("//") || !ASSET_KEY.matcher(tokens[0].toLowerCase(Locale.ROOT)).find())
                         continue;
-                    for (int i = 1; i < tokens.length; i++)
+                    String key = tokens[0].toLowerCase(Locale.ROOT);
+                    // Paintjob <icon> <texture> and AdvPaintjob <name> <icon> <texture> are followed by dye names and counts.
+                    int first = "advpaintjob".equals(key) ? 2 : 1;
+                    int last = switch (key)
+                    {
+                        case "paintjob" -> Math.min(2, tokens.length - 1);
+                        case "advpaintjob" -> Math.min(3, tokens.length - 1);
+                        default -> tokens.length - 1;
+                    };
+                    for (int i = first; i <= last; i++)
                     {
                         String name = assetName(tokens[i]);
-                        if (name.isEmpty() || sharedNames.contains(name) || ownNames.contains(name))
+                        if (name.isEmpty() || NO_ASSET.equals(name) || sharedNames.contains(name) || ownNames.contains(name))
                             continue;
                         List<Tree> owners = foreignNames.entrySet().stream().filter(entry -> entry.getValue().contains(name)).map(Map.Entry::getKey).toList();
                         if (!owners.isEmpty())

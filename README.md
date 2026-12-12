@@ -94,10 +94,11 @@ range in `src/npcs/resources/META-INF/neoforge.mods.toml`, and add `changelogs/w
 Content packs keep their existing independent versions; they do not use this API
 compatibility scheme. The published API artifact's `api_version` equals the main mod's `2.X` line.
 
-Each module also has a separate, opt-in CurseForge upload task. Configure its
+Each module also has separate, opt-in CurseForge and Modrinth upload tasks. Configure its
 project URL and ID in its `fmu-module.gradle`, then run a task such as `publishCurseForgeOfficialPacks` from
 the checkout for the Minecraft version you want to release. See
-[CurseForge releases](docs/curseforge-releases.md) for all tasks, token setup,
+[CurseForge releases](docs/curseforge-releases.md) and
+[Modrinth releases](docs/modrinth-releases.md) for all tasks, token setup,
 per-module settings, and upload previews.
 
 ## Repository Layout

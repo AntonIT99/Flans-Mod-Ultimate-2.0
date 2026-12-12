@@ -12,9 +12,9 @@ enum NpcMovementController
 
     static NpcMovementController of(NpcWeaponOptions options)
     {
-        if (!options.enabled(Feature.HULL_FACES_TRAVEL))
+        if (!options.stored(Feature.HULL_FACES_TRAVEL))
             return FREE;
-        return options.enabled(Feature.DRIVING) ? VEHICLE : HULL;
+        return options.stored(Feature.DRIVING) ? VEHICLE : HULL;
     }
 
     void apply(NpcWeaponOptions options)

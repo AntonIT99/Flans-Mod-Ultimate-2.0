@@ -30,6 +30,7 @@ import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.event.GunFiredEvent;
 import com.flansmodultimate.event.PlayerEnterSeatEvent;
@@ -492,6 +493,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected UUID ownerId;
     @Setter @Nullable
     protected Entity lastAtkEntity;
+    /** The last mapped round of another mod that struck, and when, so that a round delivered as two hits counts once. */
+    private int lastForeignRoundId = -1;
+    private long lastForeignRoundTime = Long.MIN_VALUE;
     /** Where a HEAT jet went through this tick, until the warhead's own explosion reads it. */
     @Nullable
     private ShapedChargeImpact shapedChargeImpact;
@@ -2941,7 +2945,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     protected boolean fireWeaponBank(boolean secondary)
     {
-        if (!canFireWeaponBank(secondary) || getControllingEntity() == null)
+        LivingEntity operator = getOperator();
+        if (!canFireWeaponBank(secondary) || operator == null && getControllingEntity() == null)
             return false;
         DriveableType type = initializedType();
         EnumWeaponType weapon = type.weaponType(secondary);
@@ -2974,7 +2979,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 continue;
             // A twin or quad mount fired from one point takes its barrels in turn.
             int barrel = nextBarrel(secondary, index, point.getBarrelCount());
-            if (fireFromPoint(point, barrel, weapon, secondary, getControllingEntity() instanceof LivingEntity living ? living : null))
+            if (fireFromPoint(point, barrel, weapon, secondary, operator))
             {
                 shootPointBarrelIndices[secondary ? 1 : 0][index] = (barrel + 1) % point.getBarrelCount();
                 fired.add(new FiredMuzzle(index, barrel));
@@ -2984,9 +2989,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         {
             recordWeaponHeat(fired.size());
             playBankEffects(secondary, fired);
-            DriveableType.ScreenShake shake = type.screenShake(secondary);
-            if (shake != null)
-                PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
+            sendShotShakes(type, secondary);
             if (weapon == EnumWeaponType.SHELL)
             {
                 beginRecoil();
@@ -3577,6 +3580,17 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         publishWeaponHeat();
     }
 
+    /** The fancy camera kick, and the Labjac {@code cannonRecoil} punch for those close by, of a shot from the bank. */
+    private void sendShotShakes(DriveableType type, boolean secondary)
+    {
+        DriveableType.ScreenShake shake = type.screenShake(secondary);
+        if (shake != null)
+            PacketHandler.sendToAllAround(new PacketDriveableScreenShake(shake), position(), type.getFancyScreenShakeRange(), level().dimension());
+        int recoilPunch = type.cannonRecoilShake(secondary);
+        if (recoilPunch > 0)
+            PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), 0D, recoilPunch), position(), DriveableType.CANNON_RECOIL_RANGE, level().dimension());
+    }
+
     protected void playBankEffects(boolean secondary, List<FiredMuzzle> fired)
     {
         DriveableType type = initializedType();
@@ -3601,6 +3615,10 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
             for (int copy = 1; copy <= 2 * type.getLoudCannonLevel(); copy++)
                 PacketPlaySound.sendSoundPacket(this, soundRange + 5D * copy, sound, false);
+            // The fork's simple screen shake rode on the shot sound, fading out to its range.
+            int punch = type.simpleScreenShake(secondary);
+            if (punch > 0)
+                PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), soundRange, punch), position(), soundRange, level().dimension());
         }
         if (fired.isEmpty())
             return;
@@ -4247,7 +4265,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     protected void updateLockOnTargeting()
     {
-        if (configType == null || !hasLockOnCapability() || !(getControllingEntity() instanceof LivingEntity controller))
+        LivingEntity controller = getOperator();
+        if (configType == null || !hasLockOnCapability() || controller == null)
         {
             clearLockOnTarget();
             return;
@@ -4397,6 +4416,25 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             destroyDriveable();
     }
 
+    /**
+     * The crew of a destroyed driveable or turret die at the hands of its last attacker, who is credited, as in the Labjac fork.
+     * Where the game refuses that attacker the hit, as between team mates, they die all the same.
+     */
+    private void killCrewMember(Entity passenger)
+    {
+        if (!passenger.hurt(crewKillSource(), Float.MAX_VALUE))
+            passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+    }
+
+    private DamageSource crewKillSource()
+    {
+        if (lastAtkEntity instanceof Player player && player != getControllingEntity())
+            return level().damageSources().playerAttack(player);
+        if (lastAtkEntity instanceof LivingEntity living && !(lastAtkEntity instanceof Player))
+            return level().damageSources().mobAttack(living);
+        return level().damageSources().generic();
+    }
+
     /** Those seated inside a turret, the driver included, die with it rather than being thrown clear. */
     protected void killTurretCrew(EnumDriveablePart turret)
     {
@@ -4409,7 +4447,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             for (Entity passenger : List.copyOf(seat.getPassengers()))
             {
                 passenger.stopRiding();
-                passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+                killCrewMember(passenger);
             }
         }
     }
@@ -4778,18 +4816,30 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         return DriveableInput.sanitize(mask);
     }
 
+    /** @return whether the player flies this driveable from afar, from its empty driver seat; see {@link Plane#isRemotelyPilotedBy} */
+    // Base implementation of a hook; overriding subclasses use the parameter.
+    @SuppressWarnings("java:S1172")
+    public boolean isRemotelyPilotedBy(@Nullable Player player)
+    {
+        return false;
+    }
+
     public void acceptInput(@NotNull ServerPlayer player, int mask, float aimYaw, float aimPitch, float flightPitch, float flightRoll, boolean mouseControl, int sequence)
     {
-        if (!isAlive() || player.level() != level() || player.distanceToSqr(this) > 4096D)
-            return;
         Seat seat = getSeat(player);
+        boolean remote = seat == null && isRemotelyPilotedBy(player);
+        if (remote)
+            seat = getDriverSeat();
+        if (!isAlive() || player.level() != level() || !remote && player.distanceToSqr(this) > 4096D)
+            return;
         if (seat == null || seat.getDriveable() != this || !seat.acceptInput(player, mask, aimYaw, aimPitch, sequence))
             return;
 
         markUsed();
         if (seat.isInputRising(DriveableInput.CHANGE_SEAT))
         {
-            cycleSeat(player, seat);
+            if (!remote)
+                cycleSeat(player, seat);
             return;
         }
         if (!seat.isDriverSeat() && seat.isInputRising(DriveableInput.MENU))
@@ -4917,8 +4967,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         double drag = ModPhysics.dragRetention(bullet.getDragInAir(), level());
         if (weapon == EnumWeaponType.BOMB)
             return new WeaponBallistics(0D, gravity, drag, true);
-        LivingEntity attacker = getControllingEntity() instanceof LivingEntity living ? living : null;
-        FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, attacker, ShootableItem.getRoundsFired(selection.stack()));
+        FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, getOperator(), ShootableItem.getRoundsFired(selection.stack()));
         float speed = shot.getMuzzleVelocity(false);
         // A round with speed-dependent drag has no constant air drag besides it, as Bullet.applyDragAndGravity flies it.
         double quadraticDrag = shot.getQuadraticDrag(level());
@@ -5205,6 +5254,16 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     {
         Seat driver = getDriverSeat();
         return driver == null ? null : driver.getRiddenByEntity();
+    }
+
+    /**
+     * The one who fires the driver's weapons and answers for what they and the driveable itself hit: the living driver, or a
+     * player flying it from afar.
+     */
+    @Nullable
+    public LivingEntity getOperator()
+    {
+        return getControllingEntity() instanceof LivingEntity living ? living : null;
     }
 
     @Override
@@ -5589,9 +5648,77 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         // Other mods' blasts and TNT break a wreck up too.
         if (destroyed)
             return damagePart(EnumDriveablePart.CORE, amount, source);
-        if (tryPickupOnAttack(source))
-            return true;
-        return damagePart(EnumDriveablePart.CORE, amount, source);
+        return hurtFromOutside(EnumDriveablePart.CORE, source, amount);
+    }
+
+    /**
+     * Damage reaching the hull, or the seat or wheel standing in for {@code proxyPart}, from outside the shooting
+     * pipeline: melee, the environment and the weapons of other mods.
+     *
+     * <p>
+     * Another mod's shot is not a click, so it never picks the driveable up. It is ignored when fired from aboard,
+     * from a seat that hides its occupant or at a crew the shooter may not harm, and otherwise meets the armour of the part it strikes.
+     * </p>
+     */
+    public boolean hurtFromOutside(@NotNull EnumDriveablePart proxyPart, @NotNull DamageSource source, float amount)
+    {
+        if (!ForeignWeapons.isRanged(source))
+            return tryPickupOnAttack(source) || damagePart(proxyPart, amount, source);
+        Entity shooter = source.getEntity();
+        if (shooter != null && (isAboard(shooter) || isRiderHiddenByDriveable(shooter)) || shooter instanceof LivingEntity living && ShootingHelper.carriesFriend(seats, living))
+            return false;
+        if (level().isClientSide || destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
+            return damagePart(proxyPart, amount, source);
+        return foreignShot(proxyPart, source, amount);
+    }
+
+    /** Whether the entity rides this driveable, in one of its seats or directly. */
+    public boolean isAboard(@NotNull Entity entity)
+    {
+        Entity mount = entity.getVehicle();
+        return mount == this || mount instanceof Seat seat && seat.driveable == this;
+    }
+
+    /** Whether the projectile behind the damage already struck this tick; TACZ and Superb Warfare deliver one round as two hits. */
+    private boolean isRepeatedForeignRound(DamageSource source)
+    {
+        Entity round = source.getDirectEntity();
+        if (round == null || round == source.getEntity())
+            return false;
+        long now = level().getGameTime();
+        boolean repeated = round.getId() == lastForeignRoundId && now == lastForeignRoundTime;
+        lastForeignRoundId = round.getId();
+        lastForeignRoundTime = now;
+        return repeated;
+    }
+
+    /** Traces another mod's shot onto the part it strikes and lets through only what defeats that part's armour. */
+    private boolean foreignShot(EnumDriveablePart proxyPart, DamageSource source, float amount)
+    {
+        ForeignWeapons.Shot shot = ForeignWeapons.trace(source).orElse(null);
+        if (shot == null)
+            return damagePartAfterMelee(proxyPart, amount, source);
+        double reach = getBoundingBoxForCulling().getSize();
+        Vec3 origin = shot.origin().subtract(shot.direction().scale(reach));
+        Vec3 motion = shot.direction().scale(origin.distanceTo(position()) + reach * 3D);
+        DriveableHit hit = attackFromBullet(origin, motion).stream().filter(DriveableHit.class::isInstance).map(DriveableHit.class::cast).findFirst().orElse(null);
+        EnumDriveablePart part = hit == null ? proxyPart : hit.getPart();
+        // A shot that struck a seat or wheel proxy without crossing a part box still arrives from its own direction.
+        Vec3 localDirection = hit == null ? partFrameToModelLocal(worldDirectionToModelLocal(shot.direction())) : hit.getLocalProjectileDirection();
+        EnumArmorFacing facing = hit == null ? EnumArmorFacing.fromOutwardNormal(localDirection.reverse()) : hit.getFacing();
+        ForeignMappings.WeaponProfile weapon = ForeignWeapons.profile(source);
+        // Kinetic damage comes from the round itself, so the second half of a split hit would count it twice.
+        if (weapon != null && weapon.velocityMs() > 0F && amount > 0F && isRepeatedForeignRound(source))
+            return false;
+        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), weapon != null && weapon.heat(),
+            this::isDefinedAndDestroyed);
+        float damage = ForeignWeapons.damageOnPart(weapon, amount, armor, shot.armourPiercing(), configType.getResolvedHealth().enabled());
+        if (damage <= 0F)
+        {
+            lastAtkEntity = source.getEntity();
+            return false;
+        }
+        return damagePartAfterMelee(part, damage, source);
     }
 
     /**
@@ -6188,6 +6315,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     public InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand)
     {
         ItemStack held = player.getItemInHand(hand);
+        if (this instanceof Plane plane && plane.isRemoteDrone() && RemoteDroneLink.isController(held))
+            return plane.interactWithController(player, held);
         if (held.getItem() instanceof ToolItem tool && tool.getConfigType().isKey())
             return InteractionResult.sidedSuccess(level().isClientSide || bindOrCheckKey(player, held));
         if (isWreck() || ToolItem.isHoldingRepairTool(player))
@@ -6444,13 +6573,13 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             for (Entity passenger : List.copyOf(seat.getPassengers()))
             {
                 passenger.stopRiding();
-                passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+                killCrewMember(passenger);
             }
         }
         for (Entity passenger : List.copyOf(getPassengers()))
         {
             passenger.stopRiding();
-            passenger.hurt(level().damageSources().generic(), Float.MAX_VALUE);
+            killCrewMember(passenger);
         }
         // Read before the cargo is dropped: what was aboard decides how it burns and whether it cooks off.
         wreckLoad = WreckLoad.of(chargesAboard(), fuelShare());
@@ -7106,6 +7235,17 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
 
     protected void createExplosion(DriveableExplosion settings, Vec3 centre)
     {
+        createExplosion(settings, centre, lastAtkEntity instanceof LivingEntity living ? living : null, settings.breaksBlocks() && FlansMod.teamsManager.isDriveablesBreakBlocks());
+    }
+
+    /**
+     * @param cause
+     *            who the blast's victims are credited to
+     * @param breaksBlocks
+     *            whether it breaks blocks, the server's rules already applied
+     */
+    protected void createExplosion(DriveableExplosion settings, Vec3 centre, @Nullable LivingEntity cause, boolean breaksBlocks)
+    {
         if (level().isClientSide || settings.explosionRadius() <= 0F)
             return;
 
@@ -7118,8 +7258,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         FlanExplosion.Stats stats = new FlanExplosion.Stats(settings.explosionRadius(), power, settings.explosionRadius() * 1.5F, blast, settings.explosionRadius(), 0F, fragments);
         // Drawn as a fire explosion whatever the type's fire radius: fuel and ammunition going up
         // burn, even when the wreck is not configured to set anything alight.
-        new FlanExplosion(level(), this, lastAtkEntity instanceof LivingEntity living ? living : null, centre.x, centre.y, centre.z, stats, settings.fireRadius() > 0F, true,
-            settings.breaksBlocks() && FlansMod.teamsManager.isDriveablesBreakBlocks(), 8, 4, false);
+        new FlanExplosion(level(), this, cause, centre.x, centre.y, centre.z, stats, settings.fireRadius() > 0F, true, breaksBlocks, 8, 4, false);
     }
 
     @NotNull
@@ -7692,6 +7831,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (configType == null || configType.getWheelPositions().isEmpty())
             return velocity;
         EnumDriveType surfaceDriveType = configType.getResolvedPhysics().driveType();
+        float offRoadSpeed = configType instanceof VehicleType vehicle ? vehicle.getTerrainPenalty() : 1F;
         double surfaceGripSum = 0D;
         double surfaceSpeedSum = 0D;
         float spring = Mth.clamp(configType.getWheelSpringStrength(), 0F, 1F);
@@ -7724,7 +7864,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             {
                 if (support == null)
                     support = carrying.getBlockPos();
-                SurfaceTraction.Sample wheelSample = SurfaceTraction.sample(SurfaceTraction.classify(level().getBlockState(carrying.getBlockPos())), surfaceDriveType);
+                BlockState ground = level().getBlockState(carrying.getBlockPos());
+                SurfaceTraction.Sample wheelSample = SurfaceTraction.offRoad(SurfaceTraction.sample(SurfaceTraction.classify(ground), surfaceDriveType), ground, offRoadSpeed);
                 surfaceGripSum += wheelSample.grip();
                 surfaceSpeedSum += wheelSample.speedFactor();
             }

@@ -158,6 +158,15 @@ also need a positive `RealMaxSpeedKmh`; crew-pushed emplacements are excluded.
   Check whether a quoted turning circle is a diameter, kerb-to-kerb, wall-to-wall,
   or outer-wheel path; it is not automatically a hull-centre radius. This is a
   simple steering approximation, not a high-speed grip or rollover model.
+  The radius form is the preferred one, because the linear speed scaling cancels
+  `RealMaxSpeedKmh` straight back out of it: the yaw rate the runtime applies at an
+  actual speed `v` is `degrees((v / 3.6) / R)` whatever the top speed is. The authored
+  number therefore encodes nothing but `R`, and two cars with the same turning radius
+  corner identically however far apart their authored rates are. Expect a fast car
+  with a tight circle to exceed every value already in the file - a 10.9 m circle at
+  330 km/h gives 964 - and do not cap or flatten it, which would make the effective
+  radius a function of top speed instead. Keep a flat fallback for a chassis with no
+  researchable radius at all, matching the generic entries already in the file.
 - Apply the normal source ladder. Published timed hull turns and exact manuals
   take priority. War Thunder's official vehicle profiles sometimes publish hull
   turn times (e.g. [ZiS-30](https://warthunder.com/en/news/3356--en)); its turret
@@ -245,6 +254,20 @@ The format is `<thicknessMm> [slopeDeg]`. Thickness is non-negative and slope is
 horizontal before converting. Preserve nominal plate thickness and authored slope
 separately; do not replace thickness with calculated line-of-sight thickness.
 
+**A slope outside 0–89 discards the whole line, thickness included.**
+`VehicleArmorSpecReader` warns and ignores the entry rather than clamping it, so
+`ArmorTopMm "60 90"` authors no armour at all, not 60 mm. This is the one
+transcription mistake in this file that destroys data silently.
+
+**The key's own reference axis differs between faces.** `VehicleArmorResolver`
+rotates each face's own outward normal, so for `ArmorFrontMm`, `ArmorRearMm`,
+`ArmorSideMm` and their turret equivalents a slope of 0 is a **vertical** plate, the
+usual from-the-vertical convention; but for `ArmorTopMm` and `ArmorBottomMm` the
+normal already points up or down, so a slope of 0 is a **flat** plate and the figure
+is measured from the **horizontal**. A flat roof is therefore thickness only, or
+thickness with 0 — never 90. Convert a from-vertical source figure before authoring a
+roof or floor.
+
 Available hull keys are `ArmorFrontMm`, `ArmorRearMm`, `ArmorSideMm`, `ArmorTopMm`,
 and `ArmorBottomMm`. Turret keys use the `Turret` prefix and also include an optional
 `TurretArmorBottomMm` when the represented layout and definition need it.
@@ -294,7 +317,20 @@ Every aircraft category requires:
 | `RealDryThrustKn`, `RealDryPowerKw`, `RealDryPowerHp` or `RealDryPowerPS` | same source unit as the engine rating, optional | Unboosted rating: military thrust, or the highest rating usable without emergency boost. The engine rating and `RealMaxSpeedKmh` are then the **boosted** maxima; the unboosted top speed follows from it. |
 | `AfterBurnFuelPenalty` | ratio, optional | Boosted fuel flow relative to unboosted fuel flow at full throttle. Category values replace pack values. |
 | `AfterBurnName` | text, optional | HUD label, such as `Afterburner`, `WEP` or `Water Injection`. |
-| `RealTurnRateDegPerSec` | ground heading degrees/second, finite and > 0 | Full-input taxi turn rate at 10 km/h. It overrides ground yaw only, not flight rudder, banked-turn performance or rotor hover yaw. |
+| `RealTurnRateDegPerSec` | ground heading degrees/second, finite and >= 0 | Full-input taxi turn rate at 10 km/h. It overrides ground yaw only, not flight rudder, banked-turn performance or rotor hover yaw. **`0` is correct, not missing,** for a rotorcraft on skids and for a craft that does not taxi; see below. |
+
+The file already has a convention for that taxi rate, and it is worth following rather
+than deriving afresh. Across the aircraft carrying both a rate and a span, the median of
+`rate x span` is **265.2**, which is this formula with a centre-path radius of
+**0.60 x span**:
+
+    RealTurnRateDegPerSec = 265.2 / (RealWingSpanM or RealRotorDiameterM)
+
+A rotorcraft on skids carries **0** instead, as the file's own skid helicopters do. Older
+entries use 318.3 instead, i.e. a radius of half the span, so expect two generations of
+value in the file; author the 265.2 form. Three independent research passes reverse-
+engineered this from the data before it was written down here, and inventing a derivation
+instead put a C-5B Galaxy at 12 deg/s where its 67.9 m span gives 3.9.
 
 Aircraft categories do not use the ground-vehicle armour keys.
 
@@ -360,9 +396,13 @@ helicopter with real wings needs. Every other aircraft key stays mandatory: mass
 one engine key, maximum speed, and climb rate.
 
 An airship or balloon still has no lifting surface of either kind and normally
-should not receive an ordinary aircraft category. Defining both shaft power and
-thrust is technically allowed but normally signals mixed or unclear research;
-aircraft use thrust when both are present.
+should not receive an ordinary aircraft category.
+
+**Author exactly one engine key**, as the table above requires. The parser tolerates
+both a shaft power and a thrust on one category and resolves it by using the thrust,
+but that is a statement about the runtime, not permission: two ratings on one aircraft
+mean the research mixed a piston or turboprop source with a jet one. No aircraft
+category in the file carries both, and none should.
 
 The realistic profile activates only with valid mass, maximum speed, span, area,
 and engine power or thrust. `RealClimbRateMs` is also mandatory for category

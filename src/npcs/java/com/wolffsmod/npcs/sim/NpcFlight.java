@@ -14,10 +14,12 @@ import lombok.Getter;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +41,9 @@ import java.util.Optional;
  * flies at its definition's speeds, climb rate and control rates: a plane with nothing to fight cruises just above the speed
  * it needs to fly and builds up to its top speed to fight, though no faster than lets it come round within its aggro
  * range, gains speed in a dive and loses it in a climb, never below the
- * speed it needs to fly, and turns as tightly as its steepest bank allows at its speed. One instance per NPC, server side.
+ * speed it needs to fly, and turns as tightly as its steepest bank allows at its speed. Before its turns carry it out of the
+ * area the server simulates, where it would stop dead in the air, a plane slows down and turns back toward the nearest player.
+ * One instance per NPC, server side.
  * </p>
  */
 public final class NpcFlight
@@ -112,6 +116,13 @@ public final class NpcFlight
     static final double PATH_GRAVITY = 0.098D;
     /** Fastest a plane flying its model turns, in degrees per tick, however slow it is. */
     static final float MAX_COORDINATED_TURN = 6F;
+    /**
+     * Ticks of flight beyond the circle it turns in that a plane looks ahead for the edge of the area the server simulates,
+     * and degrees off the way back within which one turning back has come round. An entity stops dead beyond that edge, frozen
+     * in the air until a player comes near, and a fast plane's turns are wide enough to carry it there.
+     */
+    static final int EDGE_LOOKAHEAD = 20;
+    static final float HOMED_ANGLE = 45F;
     /** Fastest combat speed looked for, in blocks per tick, and halvings that find it. */
     private static final double MAX_COMBAT_SPEED = 64D;
     private static final int COMBAT_SPEED_STEPS = 32;
@@ -138,6 +149,8 @@ public final class NpcFlight
     private boolean extending;
     /** Whether a plane flies straight on because its target lies too close beside it to turn onto, until it has room to. */
     private boolean gainingRoom;
+    /** Whether a plane is turning back, slowed to its cruise speed, toward where the server still simulates it. */
+    private boolean homing;
     private boolean flying;
     @Getter
     private final NpcAirCombat airCombat = new NpcAirCombat();
@@ -353,6 +366,8 @@ public final class NpcFlight
 
     private String planeState(EntityNPCInterface npc)
     {
+        if (homing)
+            return "HOMING";
         if (npc.getTarget() == null)
             return roams(npc) ? "ROAM" : "LOITER";
         if (extending)
@@ -392,6 +407,7 @@ public final class NpcFlight
             attackAllowed = true;
             extending = false;
             gainingRoom = false;
+            homing = false;
             passing = false;
             orbitTicks = 0;
             pitch = 0F;
@@ -556,7 +572,8 @@ public final class NpcFlight
         Vec3 aim = target != null && !state.isBombRun() ? state.aimDirection().orElse(toTarget) : toTarget;
         // The horizontal speed of a diving or climbing plane is only part of its airspeed.
         int turnRate = tuning.get(Value.FLIGHT_TURN_RATE);
-        double combat = target == null ? 0D : combatSpeed(NpcTargetSearch.range(npc), turnRate);
+        // Turning back from the edge of the simulated area, it slows to its cruise speed to come round in its tightest circle.
+        double combat = target == null || homing ? 0D : combatSpeed(NpcTargetSearch.range(npc), turnRate);
         double speed = flightSpeed(tuning, model, combat, motion.horizontalDistance() / Math.max(0.5D, Math.cos(Math.toRadians(pitch))));
         aim = flightAim(npc, target, state, speed, aim);
         flownSpeed = speed;
@@ -578,6 +595,10 @@ public final class NpcFlight
             passing = false;
             orbitTicks = 0;
         }
+        if (npc.level() instanceof ServerLevel level)
+            wanted = keepSimulated(npc, level, speed, wanted);
+        else
+            homing = false;
         float before = yaw;
         yaw = MountMotion.turn(yaw, wanted, planeTurn(turnRate, speed, circle, model != null));
         // Close to the ground it keeps its tail and wing tips out of it.
@@ -603,6 +624,47 @@ public final class NpcFlight
             pitch = Math.max(pitch + Mth.clamp((float) -Math.toDegrees(Math.atan2(climb, speed)) - pitch, -pitchRate, pitchRate), -lean);
         Vec3 forward = Vec3.directionFromRotation(0F, yaw);
         npc.setDeltaMovement(forward.x * horizontal, climb, forward.z * horizontal);
+    }
+
+    /**
+     * Turns a plane back before it flies out of the area the server simulates, where it would stop dead in the air: toward
+     * the nearest player, round whom that area lies, or its home without one. It keeps turning back until it heads that way
+     * and has room ahead again.
+     *
+     * @param wanted
+     *            the heading the plane wants otherwise
+     * @return the heading it flies toward
+     */
+    private float keepSimulated(EntityNPCInterface npc, ServerLevel level, double speed, float wanted)
+    {
+        Vec3 forward = Vec3.directionFromRotation(0F, yaw);
+        double reach = tightestCircle + speed * EDGE_LOOKAHEAD;
+        boolean edge = !level.isPositionEntityTicking(BlockPos.containing(npc.getX() + forward.x * reach, npc.getY(), npc.getZ() + forward.z * reach));
+        if (!edge && !homing)
+            return wanted;
+        Vec3 anchor = simulationAnchor(level, npc.position(), new Vec3(npc.getStartXPos(), npc.getY(), npc.getStartZPos()));
+        float back = MountMotion.yaw(anchor.subtract(npc.position()));
+        homing = edge || Math.abs(Mth.wrapDegrees(back - yaw)) > HOMED_ANGLE;
+        return homing ? back : wanted;
+    }
+
+    /** @return the nearest player who is not a spectator, round whom the server simulates the world, or home without one */
+    static Vec3 simulationAnchor(Level level, Vec3 position, Vec3 home)
+    {
+        Vec3 nearest = home;
+        double best = Double.POSITIVE_INFINITY;
+        for (Player player : level.players())
+        {
+            double x = player.getX() - position.x;
+            double z = player.getZ() - position.z;
+            double distance = x * x + z * z;
+            if (!player.isSpectator() && distance < best)
+            {
+                best = distance;
+                nearest = player.position();
+            }
+        }
+        return nearest;
     }
 
     /**

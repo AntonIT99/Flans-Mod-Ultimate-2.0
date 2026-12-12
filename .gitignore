@@ -32,6 +32,9 @@ logs
 # Python bytecode caches of helper scripts
 __pycache__/
 
+# Coverage report written by scripts/scanShortnames.py
+/missing_shortnames.csv
+
 # Files from Forge MDK
 forge*changelog.txt
 
@@ -40,6 +43,9 @@ src/*/resources/flan
 # AI agents
 .claude/*
 !.claude/settings.json
+
+# Playwright MCP traces and page dumps
+/.playwright-mcp/
 
 reports/temp
 

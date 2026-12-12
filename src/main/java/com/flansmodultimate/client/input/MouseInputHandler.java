@@ -1,5 +1,7 @@
 package com.flansmodultimate.client.input;
 
+import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.render.hud.MountedCameraView;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.entity.*;
@@ -75,6 +77,12 @@ public final class MouseInputHandler
             flightViewSynchronized = false;
             return;
         }
+        // A remote pilot's own head would stop at the vertical and swallow the stick's pitch, so it is levelled every tick.
+        if (player.getVehicle() == null)
+        {
+            player.setXRot(0F);
+            player.xRotO = 0F;
+        }
         synchronizedFlightViewYaw = player.getYRot();
         synchronizedFlightViewPitch = player.getXRot();
         flightViewSynchronized = true;
@@ -93,9 +101,9 @@ public final class MouseInputHandler
         if (isMouseFlightActive(player, driveable))
             return;
 
-        // Seats take their look input straight from Entity.turn, which runs at
-        // frame rate instead of once per tick and carries vanilla sensitivity.
-        if (player.getVehicle() instanceof Seat)
+        // Seats, and a remote drone's free-look camera, take their look input straight from Entity.turn,
+        // which runs at frame rate instead of once per tick and carries vanilla sensitivity.
+        if (player.getVehicle() instanceof Seat || RemoteDroneClient.isFreeLooking())
             return;
 
         IControllable controllable = KeyInputHandler.resolveControllable(player);
@@ -120,6 +128,9 @@ public final class MouseInputHandler
      */
     public static boolean turnMountedRider(Player player, double yawDelta, double pitchDelta)
     {
+        // Out of mouse flight, the mouse turns a remote drone's camera rather than its pilot's head.
+        if (RemoteDroneClient.turnFreeLook(player, (float) yawDelta * TURN_DEGREES_PER_UNIT, (float) pitchDelta * TURN_DEGREES_PER_UNIT))
+            return true;
         if (player.getVehicle() instanceof AAGun aaGun && aaGun.getFirstPassenger() == player)
         {
             float speed = aaGun.getConfigType() == null ? 0F : aaGun.getConfigType().getTraverseSpeed();
@@ -198,6 +209,8 @@ public final class MouseInputHandler
 
     private static boolean isMouseFlightActive(Player player, Driveable driveable)
     {
+        if (driveable != null && driveable == RemoteDroneClient.activeDrone(player))
+            return ModClient.isMouseControlEnabled();
         return player.getVehicle() instanceof Seat seat && seat.getDriveable() == driveable && seat.getRiddenByEntity() == player && MountedCameraView.isViewLockedToDriveable(driveable, seat);
     }
 

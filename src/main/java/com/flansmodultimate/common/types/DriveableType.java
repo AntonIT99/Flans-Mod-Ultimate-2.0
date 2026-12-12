@@ -54,6 +54,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** Legacy default rate applied when a weapon bank states neither a rate nor a delay. */
     private static final float DEFAULT_ROUNDS_PER_MIN = 60F;
     private static final float DEFAULT_WHEEL_GROUND_CLEARANCE = 0.375F;
+    /** No driveable rests this far below its origin, in blocks: a deeper measurement is not a resting height. */
+    private static final float MAX_MEASURED_CONTACT_DEPTH = 8F;
+    /** How far, in blocks, a {@code cannonRecoil} punch reaches, as in the Labjac fork. */
+    public static final double CANNON_RECOIL_RANGE = 10D;
+    /** The deepest field-of-view punch a single shot may ask for; the fork lowered anything higher. */
+    private static final int MAX_SCREEN_SHAKE = 599;
     /** The Labjac fork's default {@code explosionPush}, against which an authored value scales the push. */
     private static final float LABJAC_DEFAULT_EXPLOSION_PUSH = 0.25F;
 
@@ -274,6 +280,13 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      * </p>
      */
     protected float wheelContactClearance = Float.NaN;
+    /**
+     * How far below the origin the model draws the parts this driveable rests on, in model
+     * pixels, or {@link Float#NaN} until a measurement arrives. Unlike anything a definition
+     * states, it follows the model itself, so a scaled or oversized model rests on its own
+     * geometry instead of at a height the definition only implies.
+     */
+    protected float measuredModelDepth = Float.NaN;
     protected boolean canRoll = true;
     protected final List<DriveablePosition> collisionPoints = new ArrayList<>();
     protected float drag = 1F;
@@ -329,6 +342,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float collisionDamageThrottle;
     protected float collisionDamageTimes;
     protected boolean canMountEntity;
+    /** Labjac {@code hijackablePilot}: the driver can be punched out of the seat too, not only the passengers. */
+    protected boolean hijackablePilot;
     protected float bulletSpread;
     protected float bulletSpeed = 3F;
     protected boolean rangingGun;
@@ -453,6 +468,14 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float fancyScreenShakeCoaxDuration = 0.08F;
     /** How far from the driveable, in blocks, players feel the kick. */
     protected float fancyScreenShakeRange = 10F;
+    /**
+     * Labjac simple screen shake, the field-of-view punch of the infantry guns: {@code cannonRecoil} gives it to those within
+     * {@link #CANNON_RECOIL_RANGE} of a main gun shot unless the fancy kick replaces it, and {@code PrimaryScreenShake} /
+     * {@code SecondaryScreenShake}, which default to {@code cannonRecoil} / {@code cannonRecoilCoax}, to all who hear the bank fire.
+     */
+    protected int cannonRecoil;
+    protected int primaryScreenShake;
+    protected int secondaryScreenShake;
     protected boolean fixedPrimaryFire;
     protected Vector3f primaryFireAngle = new Vector3f();
     protected boolean fixedSecondaryFire;
@@ -530,7 +553,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      */
     private void readRealWorldSpec(TypeFile file)
     {
-        RealWorldSpecReader.Result result = RealWorldSpecReader.read(file);
+        RealWorldSpecReader.Result result = RealWorldSpecReader.read(file, readsLabjacWingKeys(file));
         realWorldSpec = result.spec();
         for (String warning : result.warnings())
             logError(warning, file);
@@ -639,6 +662,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         readSeatVectorLines("GunOrigin", file, SeatInfo::setGunOrigin, true);
         readSeatBooleanLines("invisiblePassenger", file, SeatInfo::setInvisiblePassenger);
         readSeatBooleanLines("SetPassengerInvisible", file, SeatInfo::setInvisiblePassenger);
+        hijackablePilot = readValue("hijackablePilot", hijackablePilot, file);
         if (readValue("SetDriverInvincible", false, file))
             driver.setInvincible(true);
         readSeatBooleanLines("invincible", file, SeatInfo::setInvincible);
@@ -872,11 +896,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         bulletSpread = readValue("BulletSpread", bulletSpread, file);
         rangingGun = readValue("RangingGun", rangingGun, file);
         recoilTime = Math.max(0F, readValue("RecoilTime", recoilTime, file));
-        float legacyRecoil = Math.max(0F, Math.min(599F, readValue("cannonRecoil", 0F, file)));
-        if (!Float.isFinite(legacyRecoil))
-            legacyRecoil = 0F;
-        fancyScreenShake = readValue("FancyScreenShake", legacyRecoil > 0F || fancyScreenShake, file);
-        fancyScreenShakePrimaryIntensity = legacyRecoil > 0F ? legacyRecoil : fancyScreenShakePrimaryIntensity;
+        cannonRecoil = readScreenShake("cannonRecoil", 0, file);
+        primaryScreenShake = readScreenShake("PrimaryScreenShake", cannonRecoil, file);
+        secondaryScreenShake = readScreenShake("SecondaryScreenShake", readScreenShake("cannonRecoilCoax", 0, file), file);
+        fancyScreenShake = readValue("FancyScreenShake", fancyScreenShake, file);
         coaxRecoil = readValue("CoaxRecoil", coaxRecoil, file);
         fancyScreenShakePrimaryIntensity = Math.max(0F, readValue("FancyScreenShakePrimaryIntensity", fancyScreenShakePrimaryIntensity, file));
         fancyScreenShakePrimaryDuration = Math.max(0F, readValue("FancyScreenShakePrimaryDuration", fancyScreenShakePrimaryDuration, file));
@@ -1235,6 +1258,13 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         return 1F;
     }
 
+    /** Whether the Labjac fork's fixed-wing {@code area} and {@code climbRate} may fill in the real-world wing area and climb rate. */
+    @SuppressWarnings("java:S1172") // PlaneType reads its Mode from the file; other driveables never take these keys
+    protected boolean readsLabjacWingKeys(TypeFile file)
+    {
+        return false;
+    }
+
     /** Which coupled real-world profile this type can qualify for. */
     protected EnumVehicleCategory physicsCategory()
     {
@@ -1531,6 +1561,41 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public float getWheelGroundClearance()
     {
         return Float.isNaN(wheelContactClearance) ? DEFAULT_WHEEL_GROUND_CLEARANCE : wheelContactClearance;
+    }
+
+    /**
+     * Takes the lowest point the model draws of the parts this driveable rests on, in model pixels,
+     * as the model measurement finds it while the content loads.
+     *
+     * @return whether the measurement was kept
+     */
+    public boolean applyMeasuredModelDepth(float pixels)
+    {
+        if (!Float.isFinite(pixels) || pixels <= 0F)
+            return false;
+        measuredModelDepth = pixels;
+        return true;
+    }
+
+    /**
+     * How far below the origin the model draws the parts this driveable rests on, in blocks, with
+     * {@code ModelScale} applied as the renderer applies it.
+     *
+     * <p>
+     * This is where the driveable meets the ground, taken from the model the player sees rather
+     * than inferred from the definition, which is why it is the one height that follows
+     * {@code ModelScale}: the renderer scales the model about the origin, so a model drawn at twice
+     * its size reaches twice as far below it.
+     * </p>
+     *
+     * @return the depth, or {@link Float#NaN} when the model was never measured or measures implausibly
+     */
+    public float getMeasuredContactDepth()
+    {
+        if (Float.isNaN(measuredModelDepth))
+            return Float.NaN;
+        float depth = measuredModelDepth / 16F * Math.max(1.0E-4F, getModelScale());
+        return depth > 0F && depth <= MAX_MEASURED_CONTACT_DEPTH ? depth : Float.NaN;
     }
 
     @Override
@@ -1958,6 +2023,24 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     {
         EnumWeaponType weapon = weaponType(secondaryWeapon);
         return weapon == EnumWeaponType.GUN || weapon == EnumWeaponType.SHELL;
+    }
+
+    private int readScreenShake(String key, int fallback, TypeFile file)
+    {
+        float value = readValue(key, (float) fallback, file);
+        return Float.isFinite(value) ? Math.round(Mth.clamp(value, 0F, MAX_SCREEN_SHAKE)) : fallback;
+    }
+
+    /** @return the field-of-view punch a shot from this bank gives all who hear it, fading with distance; 0 for none */
+    public int simpleScreenShake(boolean secondaryWeapon)
+    {
+        return secondaryWeapon ? secondaryScreenShake : primaryScreenShake;
+    }
+
+    /** @return the {@code cannonRecoil} punch a main gun shot gives those within {@link #CANNON_RECOIL_RANGE}; 0 when the fancy kick replaces it */
+    public int cannonRecoilShake(boolean secondaryWeapon)
+    {
+        return secondaryWeapon || fancyScreenShake ? 0 : cannonRecoil;
     }
 
     /**

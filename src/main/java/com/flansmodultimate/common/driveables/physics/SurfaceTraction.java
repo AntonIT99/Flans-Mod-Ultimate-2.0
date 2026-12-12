@@ -5,8 +5,11 @@ import lombok.NoArgsConstructor;
 
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.Set;
 
 /**
  * What the ground under the wheels is made of, and what that does to a ground vehicle.
@@ -31,6 +34,12 @@ public final class SurfaceTraction
     /** Share of the penalty tracks recover on ground that yields; all-wheel drive recovers half as much. */
     private static final float TRACKED_RELIEF = 0.6F;
     private static final float ALL_WHEEL_RELIEF = 0.3F;
+    /** Off-road ground never takes more than this share of a vehicle's speed away. */
+    static final float MIN_OFF_ROAD_SPEED = 0.05F;
+    /** Off-road blocks named for where no block tags are loaded, and those no tag covers. */
+    private static final Set<Block> OFF_ROAD_BLOCKS = Set.of(Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.MYCELIUM, Blocks.ROOTED_DIRT, Blocks.MUD,
+        Blocks.FARMLAND, Blocks.SAND, Blocks.RED_SAND, Blocks.GRAVEL, Blocks.SOUL_SAND, Blocks.SOUL_SOIL, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.POWDER_SNOW,
+        Blocks.OAK_LEAVES);
 
     /** The kinds of ground a wheel can stand on, with the penalties a plain wheeled layout takes there. */
     public enum Kind
@@ -85,6 +94,28 @@ public final class SurfaceTraction
             return Sample.FIRM;
         float relief = kind.reliefScale * layoutRelief(driveType);
         return new Sample(Mth.lerp(relief, kind.grip, 1F), Mth.lerp(relief, kind.speedFactor, 1F));
+    }
+
+    /**
+     * Natural ground off the paved road, where the Labjac fork's {@code terrainPenalty} slows a vehicle: earth and grass, sand and
+     * gravel, snow, leaves and farmland. Stone, concrete, paths and other built surfaces are the road.
+     */
+    public static boolean isOffRoad(BlockState state)
+    {
+        if (state == null || state.isAir())
+            return false;
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.SNOW) || state.is(BlockTags.LEAVES) || OFF_ROAD_BLOCKS.contains(state.getBlock());
+    }
+
+    /**
+     * @param offRoadSpeed the vehicle's Labjac {@code terrainPenalty}: the most of its speed it keeps off the road; 1 or more for none
+     * @return the sample, with its speed factor held to {@code offRoadSpeed} when the ground is off the road
+     */
+    public static Sample offRoad(Sample sample, BlockState ground, float offRoadSpeed)
+    {
+        if (!(offRoadSpeed < 1F) || !isOffRoad(ground))
+            return sample;
+        return new Sample(sample.grip(), Math.min(sample.speedFactor(), Math.max(MIN_OFF_ROAD_SPEED, offRoadSpeed)));
     }
 
     /** Averages per-wheel samples; {@link Sample#FIRM} without any. */

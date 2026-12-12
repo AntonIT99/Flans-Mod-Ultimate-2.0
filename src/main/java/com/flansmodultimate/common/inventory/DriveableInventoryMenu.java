@@ -3,6 +3,7 @@ package com.flansmodultimate.common.inventory;
 import com.flansmodultimate.FlansModMenus;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.PartItem;
 import com.flansmodultimate.common.item.ShootableItem;
@@ -54,6 +55,8 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
 
     @Nullable @Getter
     private final Driveable driveable;
+    /** Who has the menu open: only a creative player may rearm an aircraft in flight. */
+    private final Player viewer;
     private final Container driveableInventory;
     private final DriveableMappedSlot[] gridSlots = new DriveableMappedSlot[GRID_SLOT_COUNT];
     private final DriveableMappedSlot[] gunSlots = new DriveableMappedSlot[GUN_SLOT_COUNT];
@@ -93,6 +96,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     {
         super(FlansModMenus.driveableInventoryMenu.get(), containerId);
         this.driveable = driveable;
+        viewer = playerInventory.player;
         this.passengerSeatIndex = passengerSeatIndex;
         driveableInventory = driveable == null || driveable.getDriveableData() == null ? new SimpleContainer(1) : driveable.getDriveableData();
 
@@ -325,6 +329,12 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         }
     }
 
+    private boolean rearmingInFlight()
+    {
+        return driveable instanceof Plane plane && plane.getPlaneMode() != EnumPlaneMode.HELI && !plane.isSupportedByGround() && plane.getParkingSpot() == null
+            && (viewer == null || !viewer.isCreative());
+    }
+
     private boolean mayPlaceOnCurrentPage(ItemStack stack)
     {
         if (stack.isEmpty() || driveable == null || driveable.getConfigType() == null)
@@ -334,7 +344,8 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case MENU -> false;
             // Legacy FilterAmmunitionInput accepts bullets and grenades in all
             // weapon pages; when disabled it intentionally accepts any item.
-            case GUNS, BOMBS, MISSILES -> !driveable.getConfigType().isFilterAmmunition() || stack.getItem() instanceof ShootableItem;
+            // As in the Labjac fork, an aircraft in flight takes no new ammunition unless a creative player loads it.
+            case GUNS, BOMBS, MISSILES -> !rearmingInFlight() && (!driveable.getConfigType().isFilterAmmunition() || stack.getItem() instanceof ShootableItem);
             case CARGO -> true;
             case FUEL -> stack.getItem() instanceof PartItem part && part.getConfigType().getCategory() == PartType.Category.FUEL;
             // The mapped DriveableData slot enforces the exact mecha slot type,

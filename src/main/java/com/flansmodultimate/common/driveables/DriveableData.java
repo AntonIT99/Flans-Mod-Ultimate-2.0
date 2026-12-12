@@ -553,10 +553,7 @@ public final class DriveableData implements Container
         for (EnumMechaSlotType slot : EnumMechaSlotType.values())
             tag.remove(legacyMechaSlotName(slot));
         for (EnumDriveablePart part : EnumDriveablePart.values())
-        {
-            tag.remove(part.getShortName() + "_Health");
-            tag.remove(part.getShortName() + "_Fire");
-        }
+            DriveablePart.removeLegacyKeys(tag, part);
     }
 
     public ItemStack copyToStack(ItemStack stack)

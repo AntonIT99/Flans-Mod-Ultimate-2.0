@@ -52,6 +52,12 @@ public final class ClientRenderHooksNoop implements IClientRenderHooks
     }
 
     @Override
+    public void remoteDroneFeedLost(String staticSound)
+    {
+        // No camera feed on a server.
+    }
+
+    @Override
     public void spawnTracerBeam(Vec3 start, Vec3 end, float red, float green, float blue, float alpha, float width)
     {
         /* no-op */
@@ -222,6 +228,12 @@ public final class ClientRenderHooksNoop implements IClientRenderHooks
 
     @Override
     public void addVehicleScreenShake(float intensity, float durationSeconds)
+    {
+        /* no-op */
+    }
+
+    @Override
+    public void addScreenShakePunch(float strength)
     {
         /* no-op */
     }

@@ -533,6 +533,8 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         // spotless:off
         /** The settings most NPCs of the edited kind need, with links to the pages they come from; its rows depend on the kind. */
         ESSENTIALS(Section.START, Scope.ALL),
+        /** The master switch over everything the mod adds to this NPC; with it off, every other row of the tab is grey. */
+        MOD(Section.START, Scope.ALL, Tab.of(Feature.MOD_FEATURES)),
         MODEL_STATS(Section.MODEL, Scope.ALL, Tab.of(Feature.TYPE_PROPERTIES, Feature.MODEL_WEAPON_STATS)),
         MODEL(Section.MODEL, Scope.MODELS, Tab.of(Feature.ANIMATED_MODEL, Feature.DOORS_OPEN, Feature.GEAR_UP, Feature.WINGS_FOLDED, Feature.ENGINE_RUNNING, Feature.FULL_THROTTLE,
             Layout.COLUMN, Feature.RIDER_AT_SEAT, Feature.MODEL_CULLING)),
@@ -1640,7 +1642,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
 
     private boolean enabled(Feature feature)
     {
-        return ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions().enabled(feature);
+        return ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions().stored(feature);
     }
 
     /**
@@ -1788,6 +1790,12 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         return need != null && rows.contains(need.parent()) ? INDENT + indent(need.parent(), rows) : 0;
     }
 
+    /** @return whether the row sets something the mod does for this NPC, which its master switch may therefore turn off */
+    private static boolean modFeatureRow(Object row)
+    {
+        return row != Feature.MOD_FEATURES && !(row instanceof ServerRow) && !(row instanceof Range) && !(row instanceof Look);
+    }
+
     /** @return what the row needs to act, or null for a row that always acts */
     @Nullable
     private static Need requirement(Object row)
@@ -1802,26 +1810,36 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         Scope scope = scope(row);
         if (!scope.includes(kind))
             return Component.translatable(NEEDS + "kind", Component.translatable(scope.key()));
+        // The master switch outranks every row that sets what the mod does; the server's settings, the Custom NPCs ranges
+        // and the appearance switches are not its to turn off.
+        if (modFeatureRow(row) && !enabled(Feature.MOD_FEATURES))
+            return Component.translatable(NEEDS + "on", Component.translatable(labelKey(Feature.MOD_FEATURES)), Component.literal(location(Feature.MOD_FEATURES)));
         Need need = requirement(row);
         if (need == null)
             return null;
-        Enum<?> parent = need.parent();
-        if (!need.values().contains(current(parent)) || parent == Feature.DRIVING && movementController() != NpcMovementController.VEHICLE)
-        {
-            if (parent == Feature.HULL_FACES_TRAVEL || parent == Feature.DRIVING)
-                return Component.translatable(LOCOMOTION + (parent == Feature.DRIVING ? "needs_vehicle_controller" : "needs_hull_controller"), Component.literal(location(parent)));
-            Component name = Component.translatable(labelKey(parent));
-            Component where = Component.literal(location(parent));
-            if (parent instanceof Value value)
-            {
-                String choices = need.values().stream().sorted().map(choice -> I18n.get(labelKey(value) + "." + choices(value)[choice].name().toLowerCase(Locale.ROOT)))
-                    .collect(Collectors.joining(" / "));
-                return Component.translatable(NEEDS + "choice", name, choices, where);
-            }
-            return Component.translatable(NEEDS + (need.values().contains(1) ? "on" : "off"), name, where);
-        }
+        Component unmet = unmet(need);
         // What the row needs is set, but it may itself do nothing.
-        return inactive(parent);
+        return unmet != null ? unmet : inactive(need.parent());
+    }
+
+    /** @return why the row that holds this requirement does nothing, or null while the requirement is met */
+    @Nullable
+    private Component unmet(Need need)
+    {
+        Enum<?> parent = need.parent();
+        if (need.values().contains(current(parent)) && (parent != Feature.DRIVING || movementController() == NpcMovementController.VEHICLE))
+            return null;
+        if (parent == Feature.HULL_FACES_TRAVEL || parent == Feature.DRIVING)
+            return Component.translatable(LOCOMOTION + (parent == Feature.DRIVING ? "needs_vehicle_controller" : "needs_hull_controller"), Component.literal(location(parent)));
+        Component name = Component.translatable(labelKey(parent));
+        Component where = Component.literal(location(parent));
+        if (parent instanceof Value value)
+        {
+            String choices = need.values().stream().sorted().map(choice -> I18n.get(labelKey(value) + "." + choices(value)[choice].name().toLowerCase(Locale.ROOT)))
+                .collect(Collectors.joining(" / "));
+            return Component.translatable(NEEDS + "choice", name, choices, where);
+        }
+        return Component.translatable(NEEDS + (need.values().contains(1) ? "on" : "off"), name, where);
     }
 
     /** Sets a switch from its button: 1 for Yes, or the gear row's choice of down, up or dynamic. */

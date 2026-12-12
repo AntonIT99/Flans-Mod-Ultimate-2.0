@@ -703,6 +703,13 @@ public class Vehicle extends Driveable implements VehicleVisual
         setFlag(FLAG_COUNTERMEASURE_RELOADING, flareDelay > 0);
     }
 
+    /** The pedal's travel this tick: the Labjac fork's authored rate for the direction, else the usual one. */
+    private static float pedalStep(VehicleType type, boolean forward, float usual)
+    {
+        float authored = type.labjacPedalStep(forward);
+        return Float.isNaN(authored) ? usual : authored;
+    }
+
     private void updateThrottleAndSteering(VehicleType type)
     {
         int input = DriveableControlPhysics.vehicleThrottleInput(getInputMask());
@@ -742,15 +749,14 @@ public class Vehicle extends Driveable implements VehicleVisual
                 acceleration = Math.max(0.0005F, getEnginePower() / Math.max(1F, type.getMass()));
             else
                 acceleration = 0.01F;
-            acceleration *= damageMultiplier;
             if (DriveableInput.isDown(input, DriveableInput.FORWARD))
             {
-                throttle += acceleration * (throttle < 0F ? type.getBrakingModifier() : 1F);
+                throttle += pedalStep(type, true, acceleration) * damageMultiplier * (throttle < 0F ? type.getBrakingModifier() : 1F);
                 throttleDecayDelay = 10;
             }
             if (DriveableInput.isDown(input, DriveableInput.BACKWARD))
             {
-                throttle -= acceleration * (throttle > 0F ? type.getBrakingModifier() : 1F);
+                throttle -= pedalStep(type, false, acceleration) * damageMultiplier * (throttle > 0F ? type.getBrakingModifier() : 1F);
                 throttleDecayDelay = 10;
             }
             // Unlike the pedals the lever retains the selected demand after
@@ -760,7 +766,7 @@ public class Vehicle extends Driveable implements VehicleVisual
             // reverse is never swept.
             float leverStep = ThrottleLeverRamp.VEHICLE_LEVER_BASE_STEP * damageMultiplier * leverMultiplier;
             if (braking)
-                throttle = DriveableControlPhysics.brakedThrottle(throttle, leverStep * Math.max(0F, type.getBrakingModifier()));
+                throttle = DriveableControlPhysics.brakedThrottle(throttle, leverStep * Math.max(0F, type.getBrakingModifier()) * type.getLabjacBrakeStrength());
             else if (leverDirection > 0)
                 throttle += leverStep * (throttle < 0F ? type.getBrakingModifier() : 1F);
             else if (leverDirection < 0)
@@ -981,6 +987,30 @@ public class Vehicle extends Driveable implements VehicleVisual
                 ++intact;
         }
         return configured == 0 ? 1F : Mth.clamp((float) intact / configured, 0F, 1F);
+    }
+
+    /** Labjac {@code autoSmoke} launchers cannot be fired by hand. */
+    @Override
+    protected void deployFlare()
+    {
+        VehicleType type = getVehicleType();
+        if (type != null && type.isAutoSmoke())
+            return;
+        super.deployFlare();
+    }
+
+    /**
+     * Labjac passive protection with {@code PassiveAPSCanForceAim}: the system that threw a missile off also fires the smoke
+     * launchers, when they are loaded, whoever is at the controls.
+     */
+    public void answerPassiveAps()
+    {
+        VehicleType type = getVehicleType();
+        if (level().isClientSide || type == null || type.getSmokers().isEmpty() || isVarFlare() || isCountermeasureReloading())
+            return;
+        super.deployFlare();
+        if (isVarFlare())
+            dischargeSmoke();
     }
 
     public void dischargeSmoke()

@@ -44,6 +44,7 @@ public abstract class InfoType implements IContentType
 {
     private static final String KEY_RECIPE = "Recipe";
     private static final String KEY_SHAPELESS_RECIPE = "ShapelessRecipe";
+    private static final String RECIPE_ROW_COMMENT = "//";
     private static final String MODEL_CLASS_PREFIX = ".Model";
     private static final String LOOT_POOL_NAME = "FlansMod";
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -303,27 +304,43 @@ public abstract class InfoType implements IContentType
                 recipeTokens.addAll(Arrays.asList(split).subList(1, split.length));
                 shapeless = false;
 
-                int consumedRows = 0;
-                boolean gridEnded = false;
-                for (int row = 0; row < 3; row++)
+                List<String> rows = new ArrayList<>();
+                boolean commentedOut = false;
+                for (int row = 0; row < 3 && i + row + 1 < lines.size(); row++)
                 {
-                    String recipeRow = gridEnded ? StringUtils.EMPTY : getRecipeRow((i + row + 1 < lines.size()) ? lines.get(i + row + 1) : StringUtils.EMPTY);
-                    if (isDefinitionLine(recipeRow))
+                    String recipeRow = getRecipeRow(lines.get(i + row + 1));
+                    boolean comment = recipeRow.trim().startsWith(RECIPE_ROW_COMMENT);
+                    if (comment && row == 0)
+                    {
+                        commentedOut = true;
+                        break;
+                    }
+                    if (comment || isDefinitionLine(recipeRow))
                     {
                         TypeReaderUtils.logRecoverable("Recipe of " + originalShortName + " has fewer than three rows; '" + recipeRow + "' is not part of its grid", file);
-                        gridEnded = true;
-                        recipeRow = StringUtils.EMPTY;
+                        break;
                     }
-                    else if (!gridEnded)
-                        consumedRows++;
+                    rows.add(recipeRow);
+                }
+                if (commentedOut)
+                {
+                    // Authors disable a recipe by commenting out its grid; the remaining Recipe line has no shape.
+                    TypeReaderUtils.logRecoverable("Recipe grid of " + originalShortName + " is commented out; the recipe is not registered", file);
+                    clearRecipeDefinition();
+                    continue;
+                }
+                removeCommonIndent(rows, file);
 
+                for (int row = 0; row < 3; row++)
+                {
+                    String recipeRow = row < rows.size() ? rows.get(row) : StringUtils.EMPTY;
                     if (hasRecipeContentAfterGrid(recipeRow))
                         TypeReaderUtils.logError("Looks like a bad recipe in " + originalShortName + ". Double check whether '" + recipeRow + "' is supposed to be part of the recipe", file);
 
                     recipePattern.add(padRecipeRow(recipeRow));
                 }
                 addToRecipeGrid(recipePattern);
-                i += consumedRows;
+                i += rows.size();
             }
             else
             {
@@ -394,6 +411,21 @@ public abstract class InfoType implements IContentType
     private static boolean hasRecipeContentAfterGrid(String recipeRow)
     {
         return recipeRow.length() > 3 && StringUtils.isNotBlank(recipeRow.substring(3));
+    }
+
+    /**
+     * A grid indented as a whole, such as {@code " CIC"}, is one column too wide to mean a leading empty slot, so the
+     * shared indentation is dropped when that makes every row fit.
+     */
+    private void removeCommonIndent(List<String> rows, TypeFile file)
+    {
+        if (rows.stream().noneMatch(InfoType::hasRecipeContentAfterGrid))
+            return;
+        int indent = rows.stream().filter(StringUtils::isNotBlank).mapToInt(row -> row.length() - StringUtils.stripStart(row, StringUtils.SPACE).length()).min().orElse(0);
+        if (indent == 0 || rows.stream().anyMatch(row -> row.length() > indent && hasRecipeContentAfterGrid(row.substring(indent))))
+            return;
+        rows.replaceAll(row -> row.length() > indent ? row.substring(indent) : StringUtils.EMPTY);
+        TypeReaderUtils.logRecoverable("Recipe grid of " + originalShortName + " is indented by " + indent + "; ignoring the indentation", file);
     }
 
     private void addToRecipeGrid(List<String> recipeRows)

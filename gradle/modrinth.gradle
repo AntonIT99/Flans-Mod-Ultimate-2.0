@@ -1,0 +1,275 @@
+import groovy.json.JsonException
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.gradle.work.DisableCachingByDefault
+
+import java.nio.charset.StandardCharsets
+
+// Uses the Modrinth Labrinth v2 create-version API. Mirrors gradle/curseforge.gradle: every artifact
+// gets its own task, a blank project URL disables it, and no publishing task is attached to build,
+// assemble, or Maven publishing.
+@DisableCachingByDefault(because = 'Publishing is an explicit remote side effect')
+abstract class ModrinthRelease extends DefaultTask {
+    @Input abstract Property<String> getMinecraftVersion()
+    @Input abstract Property<String> getModLoader()
+    @Input abstract Property<String> getProjectId()
+    @Input abstract Property<String> getProjectUrl()
+    @Input abstract Property<String> getMainProjectId()
+    @Input abstract Property<String> getReleaseType()
+    @Input abstract Property<Boolean> getDryRun()
+    @Input abstract Property<Boolean> getUpload()
+    @Input abstract Property<Boolean> getContentPack()
+    @Input abstract Property<Boolean> getFeatured()
+    @Input abstract Property<String> getDisplayName()
+    @Input abstract Property<String> getVersionNumber()
+    @Input abstract Property<String> getApiBaseUrl()
+    @Input abstract ListProperty<String> getGameVersions()
+    @Input abstract ListProperty<String> getRequiredDependencies()
+    @Input abstract ListProperty<String> getOptionalDependencies()
+    @InputFile @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getChangelogFile()
+    @InputFile @Optional @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getArtifactFile()
+
+    // Modrinth project IDs are eight base62 characters; slugs are not accepted in version payloads.
+    private static final String ID_PATTERN = /[A-Za-z0-9]{8}/
+
+    @TaskAction
+    void publish() {
+        Map<String, String> supportedLoaders = ['1.20.1': 'forge', '1.21.1': 'neoforge']
+        if (supportedLoaders.get(minecraftVersion.get()) != modLoader.get())
+            throw new GradleException('Modrinth publishing supports only 1.20.1/forge and 1.21.1/neoforge. Use the matching branch; do not override minecraft_version.')
+        if (!(projectId.get() ==~ ID_PATTERN))
+            throw new GradleException('Set modrinth<Artifact>ProjectId to the eight-character project ID shown under the project\'s Technical information. A URL enables publishing; the API requires the ID, never the slug.')
+        if (!(projectUrl.get() ==~ /https:\/\/(?:www\.)?modrinth\.com\/(?:mod|project)\/[a-zA-Z0-9_.\-]+\/?/))
+            throw new GradleException('Use a Modrinth project URL: https://modrinth.com/mod/<slug>.')
+        if (!(releaseType.get() in ['release', 'beta', 'alpha']))
+            throw new GradleException('modrinthReleaseType must be release, beta, or alpha.')
+        List<String> versions = gameVersions.get()
+        if (versions.isEmpty())
+            throw new GradleException('modrinth<Artifact>GameVersions must list at least one Minecraft version.')
+        versions.each { String version ->
+            if (!(version ==~ /[0-9]+(?:\.[0-9]+)+(?:-[a-zA-Z0-9.]+)?/))
+                throw new GradleException("Modrinth game versions must be comma-separated Minecraft versions: '${version}'.")
+        }
+        if (!versions.contains(minecraftVersion.get()))
+            throw new GradleException("Modrinth game versions must include this checkout's Minecraft version ${minecraftVersion.get()}.")
+        String changelog = changelogFile.get().asFile.getText('UTF-8')
+        if (changelog.isBlank())
+            throw new GradleException('The Modrinth changelog must not be empty.')
+        List<Map<String, Object>> dependencies = new ArrayList<>()
+        if (contentPack.get()) {
+            if (!(mainProjectId.get() ==~ ID_PATTERN))
+                throw new GradleException('Set modrinthModProjectId to the main mod\'s Modrinth project ID so modules can require it.')
+            if (mainProjectId.get() == projectId.get())
+                throw new GradleException('The content pack and main mod must use separate Modrinth projects.')
+            dependencies.add([project_id: mainProjectId.get(), dependency_type: 'required'] as Map<String, Object>)
+        }
+        [required: requiredDependencies.get(), optional: optionalDependencies.get()].each { String type, List<String> configured ->
+            configured.each { String dependency ->
+                if (!(dependency ==~ ID_PATTERN))
+                    throw new GradleException("${type.capitalize()} dependencies must be comma-separated eight-character Modrinth project IDs.")
+                if (dependency == projectId.get())
+                    throw new GradleException('A Modrinth version cannot depend on its own project.')
+                if (!dependencies.any { it.project_id == dependency })
+                    dependencies.add([project_id: dependency, dependency_type: type] as Map<String, Object>)
+            }
+        }
+        Map<String, Object> metadata = [
+                name: displayName.get(),
+                version_number: versionNumber.get(),
+                changelog: changelog,
+                dependencies: dependencies,
+                game_versions: versions,
+                version_type: releaseType.get(),
+                loaders: [modLoader.get()],
+                featured: featured.get(),
+                status: 'listed',
+                project_id: projectId.get(),
+                file_parts: ['file'],
+                primary_file: 'file'
+        ]
+        // Read during execution; credentials are never serialized into the configuration cache.
+        String token = (System.getenv('MODRINTH_API_TOKEN') ?: System.getenv('MODRINTH_TOKEN') ?: '').trim()
+        if (!dryRun.get() && token.isEmpty())
+            throw new GradleException('Set MODRINTH_API_TOKEN to a Modrinth personal access token with the Create versions scope, or use -PmodrinthDryRun=true to preview.')
+        if (!upload.get()) {
+            logger.lifecycle("Validated Modrinth release: ${versionNumber.get()} -> project ${projectId.get()}")
+            return
+        }
+        File artifact = artifactFile.get().asFile
+        if (!artifact.isFile() || artifact.length() == 0)
+            throw new GradleException("Missing or empty release artifact: ${artifact}")
+        if (dryRun.get()) {
+            logger.lifecycle("Modrinth preview: ${artifact} -> ${projectUrl.get()} (ID ${projectId.get()})\n${JsonOutput.prettyPrint(JsonOutput.toJson(metadata))}")
+            return
+        }
+
+        String boundary = 'fmu-' + UUID.randomUUID()
+        byte[] header = ("--${boundary}\r\nContent-Disposition: form-data; name=\"data\"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+                JsonOutput.toJson(metadata) + "\r\n--${boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"${artifact.name}\"\r\nContent-Type: application/java-archive\r\n\r\n").getBytes(StandardCharsets.UTF_8)
+        byte[] footer = "\r\n--${boundary}--\r\n".getBytes(StandardCharsets.UTF_8)
+        HttpURLConnection connection = (HttpURLConnection) URI.create("${apiBaseUrl.get()}/v2/version").toURL().openConnection()
+        connection.requestMethod = 'POST'
+        connection.instanceFollowRedirects = false
+        connection.connectTimeout = 30000
+        connection.readTimeout = 120000
+        connection.doOutput = true
+        connection.setRequestProperty('Authorization', token)
+        // Modrinth asks API clients to identify themselves; the project repository carries no personal data.
+        connection.setRequestProperty('User-Agent', 'AntonIT99/Flans-Mod-Ultimate-2.0/release-tooling')
+        connection.setRequestProperty('Content-Type', "multipart/form-data; boundary=${boundary}")
+        connection.setFixedLengthStreamingMode(header.length + artifact.length() + footer.length)
+        logger.lifecycle("Uploading ${artifact.name} to Modrinth project ${projectId.get()}...")
+        try {
+            connection.outputStream.withCloseable { output ->
+                output.write(header)
+                artifact.withInputStream { input -> input.transferTo(output) }
+                output.write(footer)
+            }
+            int status = connection.responseCode
+            if (status < 200 || status >= 300)
+                throw new GradleException("Modrinth upload returned HTTP ${status}. Check the project version list before retrying; uploads are not automatically retried.")
+            Object response = connection.inputStream.withCloseable { InputStream input ->
+                new JsonSlurper().parse(input, 'UTF-8')
+            }
+            Object responseId = response instanceof Map ? ((Map<?, ?>) response).get('id') : null
+            if (!(responseId instanceof String) || ((String) responseId).isBlank())
+                throw new GradleException('Modrinth did not return a version ID. Check the project version list before retrying.')
+            logger.lifecycle("Modrinth accepted ${artifact.name}: version ID ${responseId}.")
+        } catch (IOException ignored) {
+            // Do not print server bodies or low-level exception text that might echo credentials.
+            throw new GradleException('Modrinth upload failed during network I/O. Check the project version list before retrying; the request may have reached the server.')
+        } catch (JsonException ignored) {
+            throw new GradleException('Modrinth returned an invalid upload response. Check the project version list before retrying.')
+        } finally {
+            connection.disconnect()
+        }
+    }
+}
+
+def setting = { String name, String fallback -> providers.gradleProperty(name).orElse(fallback) }
+def booleanSetting = { String name ->
+    setting(name, 'false').map { value ->
+        if (!(value in ['true', 'false']))
+            throw new GradleException("${name} must be true or false.")
+        value == 'true'
+    }
+}
+def dryRunSetting = booleanSetting('modrinthDryRun')
+def featuredSetting = booleanSetting('modrinthFeatured')
+def commonChangelog = setting('modrinthChangelog', "changelogs/${mod_id}/${mod_version}.md".toString())
+def mainId = setting('modrinthModProjectId', '').map { it.trim() }
+String loader = modrinthModLoader
+String minecraft = minecraft_version
+List<Map<String, Object>> releases = new ArrayList<>()
+releases.add([name: 'Mod', jar: 'jar', defaults: Collections.emptyMap()] as Map<String, Object>)
+releases.add([name: 'PacksManager', jar: 'packsManagerJar', defaults: Collections.emptyMap()] as Map<String, Object>)
+((List<TaskProvider<Jar>>) fmuModuleJars).each { TaskProvider<Jar> jarProvider ->
+    String jarName = jarProvider.name
+    Map<String, Object> moduleDefaults = (Map<String, Object>) (fmuModuleModrinthPublishing.get(jarName) ?: Collections.emptyMap())
+    releases.add([
+            name: jarName.replaceFirst(/Jar$/, '').capitalize(),
+            jar: jarName,
+            defaults: moduleDefaults
+    ] as Map<String, Object>)
+}
+// Explicit Gradle properties override module defaults, including a blank URL to disable publishing.
+Closure<Provider<String>> moduleSetting = { Map<String, Object> release, String key, String fallback ->
+    String propertySuffix = key.substring(0, 1).toUpperCase(Locale.ROOT) + key.substring(1)
+    Map<String, Object> defaults = (Map<String, Object>) (release.get('defaults') ?: Collections.emptyMap())
+    Object configured = defaults.get(key)
+    if (configured instanceof Collection)
+        configured = ((Collection<?>) configured).collect { Object value -> value.toString() }.join(',')
+    setting("modrinth${release.get('name')}${propertySuffix}", configured == null ? fallback : configured.toString())
+}
+List<Map<String, Object>> enabledReleases = releases.findAll { Map<String, Object> release ->
+    moduleSetting.call(release, 'projectUrl', '').get().trim()
+}
+List<String> validations = new ArrayList<>()
+for (Map<String, Object> release : enabledReleases) {
+    validations.add('validateModrinth' + release.get('name').toString())
+}
+List<String> artifacts = enabledReleases.collect { Map<String, Object> release -> (String) release.get('jar') }
+// packsManagerJar has no Minecraft calls and no Forge reobfuscation task.
+List<String> reobfuscations = loader == 'forge' ?
+        artifacts.findAll { String artifact -> artifact != 'packsManagerJar' }.collect { String artifact -> 'reobf' + artifact.capitalize() } : []
+
+releases.each { Map<String, Object> release ->
+    String name = (String) release.get('name')
+    String jarName = (String) release.get('jar')
+    boolean enabled = release in enabledReleases
+    Provider<String> projectUrlSetting = moduleSetting.call(release, 'projectUrl', '').map { String value -> value.trim() }
+    TaskProvider<Jar> jarTask = tasks.named(jarName, Jar.class)
+    def configureRelease = { ModrinthRelease task ->
+        task.group = 'publishing'
+        task.minecraftVersion.set(providers.gradleProperty('minecraft_version'))
+        task.modLoader.set(loader)
+        task.projectId.set(moduleSetting.call(release, 'projectId', '').map { String value -> value.trim() })
+        task.projectUrl.set(projectUrlSetting)
+        task.mainProjectId.set(mainId)
+        task.releaseType.set(moduleSetting.call(release, 'releaseType', setting('modrinthReleaseType', 'release').get()))
+        task.dryRun.set(dryRunSetting)
+        task.featured.set(featuredSetting)
+        task.contentPack.set(name != 'Mod')
+        // Jar files use modid-mcversion-version; Modrinth shows the readable title above the version number.
+        task.displayName.set(provider { jarTask.get().ext.has('modrinthDisplayName') ? (String) jarTask.get().ext.modrinthDisplayName : jarTask.get().archiveFileName.get().replaceFirst(/\.jar$/, '') })
+        // One project holds every Minecraft version, so version numbers carry theirs, as the manual uploads did.
+        task.versionNumber.set(provider { "${minecraft}-${jarTask.get().archiveVersion.get()}".toString() })
+        task.changelogFile.set(layout.projectDirectory.file(moduleSetting.call(release, 'changelog', commonChangelog.get())))
+        task.apiBaseUrl.set('https://api.modrinth.com')
+        task.gameVersions.set(moduleSetting.call(release, 'gameVersions', minecraft).map { String value ->
+            value.split(',').collect { String version -> version.trim() }.findAll { String version -> !version.isEmpty() }
+        })
+        Closure<Provider<List<String>>> projectIds = { String key ->
+            moduleSetting.call(release, key, '').map { String value ->
+                value.split(',').collect { String dependency -> dependency.trim() }.findAll { String dependency -> !dependency.isEmpty() }
+            }
+        }
+        task.requiredDependencies.set(projectIds.call('requiredDependencies'))
+        task.optionalDependencies.set(projectIds.call('optionalDependencies'))
+        task.onlyIf("modrinth${name}ProjectUrl is configured") { Task candidate ->
+            !((ModrinthRelease) candidate).projectUrl.get().isBlank()
+        }
+    }
+    def validation = tasks.register("validateModrinth${name}", ModrinthRelease) { task ->
+        configureRelease(task)
+        task.description = "Checks the Modrinth ${name} release settings without uploading."
+        task.upload.set(false)
+    }
+    tasks.register("publishModrinth${name}", ModrinthRelease) { task ->
+        configureRelease(task)
+        task.description = "Builds and uploads ${name} for this branch's Minecraft version (or previews with -PmodrinthDryRun=true)."
+        task.upload.set(true)
+        // Forge jars ship reobfuscated; ModDevGradle writes them apart from the dev jar. NeoForge jars ship as built.
+        boolean reobfuscated = loader == 'forge' && jarName != 'packsManagerJar'
+        if (enabled) {
+            TaskProvider<Jar> uploadedJar = reobfuscated ? tasks.named("reobf${jarName.capitalize()}", Jar.class) : jarTask
+            task.artifactFile.set(uploadedJar.flatMap { it.archiveFile })
+            task.dependsOn(validation)
+        }
+        // Finish every selected validation and artifact before the first upload.
+        task.mustRunAfter(validations, artifacts, reobfuscations)
+        // An artifact goes to CurseForge first, so a combined run publishes each one in a fixed order.
+        if (tasks.names.contains("publishCurseForge${name}".toString()))
+            task.mustRunAfter("publishCurseForge${name}")
+    }
+    jarTask.configure { mustRunAfter(validations) }
+}
+
+enabledReleases.eachWithIndex { Map<String, Object> release, int index ->
+    if (index > 0)
+        tasks.named("publishModrinth${release.get('name')}", ModrinthRelease.class) {
+            mustRunAfter("publishModrinth${enabledReleases[index - 1].get('name')}")
+        }
+}
+tasks.register('validateModrinth') {
+    group = 'publishing'
+    description = 'Checks all configured Modrinth destinations without building or uploading.'
+    dependsOn(validations)
+}
+tasks.register('publishModrinth') {
+    group = 'publishing'
+    description = 'Publishes the main mod and modules with configured Modrinth URLs for this branch only.'
+    dependsOn(enabledReleases.collect { Map<String, Object> release -> 'publishModrinth' + release.get('name').toString() })
+}

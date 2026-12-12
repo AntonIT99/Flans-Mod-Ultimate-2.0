@@ -30,8 +30,8 @@ import java.util.*;
  * Server side of what clients show beyond their entity tracking range. Players whose client can show it, on the far
  * terrain of Distant Horizons or as aircraft against the sky, ask for it with a
  * {@link com.flansmodultimate.network.server.driveable.PacketDistantSubscription}; they are then sent the driveables
- * beyond their entity tracking range, the entities standing in for one, and the large explosions beyond the range of
- * explosion particles. Display data only: nothing here changes
+ * beyond their entity tracking range, those parked in unloaded chunks ({@link DistantParkedDriveables}), the entities
+ * standing in for one, and the large explosions beyond the range of explosion particles. Display data only: nothing here changes
  * gameplay. Runs on the server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -105,15 +105,47 @@ public final class DistantSync
                 continue;
 
             Map<Entity, Double> shown = enabled ? shownEntities(level, viewRadius) : Map.of();
+            List<PacketDistantContacts.Contact> parked = enabled ? parkedContacts(level) : List.of();
             Map<Entity, Optional<PacketDistantContacts.Contact>> contacts = new HashMap<>();
             for (ServerPlayer player : receivers)
             {
                 List<PacketDistantContacts.Contact> selected = new ArrayList<>();
-                for (Entity entity : nearest(player, shown, range, maxCount))
-                    contacts.computeIfAbsent(entity, key -> Optional.ofNullable(toContact(key))).ifPresent(selected::add);
+                for (Object candidate : nearest(player, shown, parked, range, maxCount))
+                {
+                    if (candidate instanceof Entity entity)
+                        contacts.computeIfAbsent(entity, key -> Optional.ofNullable(toContact(key))).ifPresent(selected::add);
+                    else if (candidate instanceof PacketDistantContacts.Contact contact)
+                        selected.add(contact);
+                }
                 send(player, interval, selected);
             }
         }
+    }
+
+    /**
+     * Remembers a driveable whose chunk unloads, where players far away keep being shown it, or forgets it when it is
+     * removed in any other way.
+     */
+    public static void onDriveableRemoved(ServerLevel level, Driveable driveable)
+    {
+        Entity.RemovalReason reason = driveable.getRemovalReason();
+        if (reason == null)
+            return;
+        DistantParkedDriveables parked = DistantParkedDriveables.of(level);
+        if (DistantParkedDriveables.parksOn(reason) && driveable.getConfigType() != null)
+            parked.park(driveable.getUUID(), toContact(driveable, Vec3.ZERO));
+        else
+            parked.forget(driveable.getUUID());
+    }
+
+    /** The contacts of the driveables parked in unloaded chunks of a level, less those loaded again. */
+    private static List<PacketDistantContacts.Contact> parkedContacts(ServerLevel level)
+    {
+        DistantParkedDriveables parked = DistantParkedDriveables.of(level);
+        parked.forgetLoaded(level);
+        List<PacketDistantContacts.Contact> contacts = new ArrayList<>(parked.size());
+        parked.forEach(entry -> contacts.add(entry.contact()));
+        return contacts;
     }
 
     /** The driveables of a level and the entities standing in for one, each with the horizontal distance its contacts start from. */
@@ -146,23 +178,42 @@ public final class DistantSync
         return Math.max(0D, Math.min(viewRadius, configuredRange < 0 ? vanillaRange : configuredRange) - TRACKING_OVERLAP);
     }
 
-    private static List<Entity> nearest(ServerPlayer player, Map<Entity, Double> shown, double range, int maxCount)
+    /** A driveable a player may be shown, loaded or parked, and how far away it is squared. */
+    private record Candidate(Object shown, double distanceSquared)
+    {}
+
+    /**
+     * The nearest of the loaded entities beyond the player's tracking and of the parked driveables, at most
+     * {@code maxCount}: each an {@link Entity} or a parked driveable's {@link PacketDistantContacts.Contact}.
+     */
+    private static List<Object> nearest(ServerPlayer player, Map<Entity, Double> shown, List<PacketDistantContacts.Contact> parked, double range, int maxCount)
     {
         Entity ownVehicle = player.getRootVehicle();
         double rangeSquared = range * range;
-        List<Entity> candidates = new ArrayList<>();
+        List<Candidate> candidates = new ArrayList<>();
         for (Map.Entry<Entity, Double> entry : shown.entrySet())
         {
             Entity entity = entry.getKey();
             double trackedRadius = entry.getValue();
             double dx = entity.getX() - player.getX();
             double dz = entity.getZ() - player.getZ();
-            if (entity == ownVehicle || dx * dx + dz * dz <= trackedRadius * trackedRadius || entity.distanceToSqr(player) > rangeSquared)
+            double distanceSquared = entity.distanceToSqr(player);
+            if (entity == ownVehicle || dx * dx + dz * dz <= trackedRadius * trackedRadius || distanceSquared > rangeSquared)
                 continue;
-            candidates.add(entity);
+            candidates.add(new Candidate(entity, distanceSquared));
         }
-        candidates.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(player)));
-        return candidates.size() > maxCount ? candidates.subList(0, maxCount) : candidates;
+        // A parked driveable is in a chunk nobody has loaded, so no client tracks it
+        for (PacketDistantContacts.Contact contact : parked)
+        {
+            double distanceSquared = player.distanceToSqr(contact.x(), contact.y(), contact.z());
+            if (distanceSquared <= rangeSquared)
+                candidates.add(new Candidate(contact, distanceSquared));
+        }
+        candidates.sort(Comparator.comparingDouble(Candidate::distanceSquared));
+        List<Object> nearest = new ArrayList<>(Math.min(maxCount, candidates.size()));
+        for (int index = 0; index < candidates.size() && index < maxCount; index++)
+            nearest.add(candidates.get(index).shown());
+        return nearest;
     }
 
     private static void send(ServerPlayer player, int interval, List<PacketDistantContacts.Contact> contacts)

@@ -93,5 +93,8 @@ class TypeReaderUtilsTest
         assertEquals(Boolean.TRUE, TypeReaderUtils.recoverBoolean("Trues"));
         assertEquals(Boolean.FALSE, TypeReaderUtils.recoverBoolean("Flase"));
         assertNull(TypeReaderUtils.recoverBoolean("5"));
+        assertEquals(Boolean.TRUE, TypeReaderUtils.recoverBoolean("1.0"));
+        assertEquals(Boolean.FALSE, TypeReaderUtils.recoverBoolean("0.0"));
+        assertNull(TypeReaderUtils.recoverBoolean("0.5"));
     }
 }

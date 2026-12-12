@@ -47,6 +47,134 @@ the ceiling. When a task touches such an entry, re-check the source: a minigun a
 `1200` is wrong and should carry its real several-thousand RPM. A weapon whose
 researched rate genuinely is 1200 needs no change; say which it was in the report.
 
+### What to author when `ReloadTime` and `Dispersion` are not published
+
+Both are mandatory for a firing gun and neither is published for most historical
+weapons: the first weapons batches of this project found **no** reload time in seconds
+for 29 of 30 small arms, the Lewis pan's four seconds in the 1917 *Machine Gun Manual*
+being the single exception. A disclosed, derived figure is expected; silence is not an
+option and inventing a different scheme per batch makes batches incomparable. Use these.
+
+**`Dispersion` is the mechanical dispersion of gun plus ammunition**, not a
+shooter-inclusive practical spread. That is what period acceptance data measures, so it
+is what the authored figures mean. Convert as `degrees = MOA / 60`, and prefer a
+documented acceptance standard whenever one exists - the Kar98k's 4.1 MOA, the Gewehr 98's
+12 x 8 cm at 100 m from H.Dv. 240, the Lee-Enfield No. 4(T)'s 2.4 MOA are all published.
+Where none exists, band by class and say so.
+
+Those first two are **one standard, not two**: 12 cm at 100 m is 4.13 MOA, so H.Dv. 240's
+rectangle and the "4.1 MOA" figure are the same requirement quoted differently. A
+rectangle has two dimensions and a dispersion cone has one, so **use the larger dimension**,
+the 12 cm width, which gives 0.069 degrees; the 8 cm height is 2.75 MOA, or 0.046. The
+file is not consistent about this - `Gewehr 98` sits at 0.05, which is the height - and a
+Mauser family figure derived from the height is half a standard, not a tighter rifle.
+
+**Two cautions, both learned from figures this file already holds.** First, the shipped
+categories are not one population: an older set of figures sits at about **twice** the
+mechanical value. **The evidence for this is no longer in the file**, so do not go looking
+for it. It was three duplicate pairs that each held one weapon twice, once in each
+population:
+
+| weapon | legacy | mechanical |
+| --- | --- | --- |
+| Kar98k | 0.15 | 0.06 (`Karabiner 98 kurz`) |
+| Lee Enfield No.4 | 0.14 | 0.07 (`Lee-Enfield Rifle No. 4 Mk I`) |
+| Mosin-Nagant | 0.15 | 0.07 (`Mosin-Nagant Model 1891 infantry rifle`) |
+
+All three were merged when the duplicate labels were resolved, and each survivor now
+carries the mechanical figure alone: `Kar98k` 0.068, `Lee Enfield No.4` 0.07,
+`Mosin-Nagant` 0.07. The doubling was real and the caution stands - it is simply no longer
+demonstrable from two live labels, which is why it is written down here.
+
+So **never anchor a new figure on a shipped sibling without checking which population it
+belongs to**; a researched figure that matches a legacy figure is twice too wide. Where a
+category still carries an unreviewed legacy dispersion, it will be roughly double, and
+halving it is the right first guess rather than a reason to widen a researched neighbour.
+
+Second, a **handgun's** mechanical dispersion in the researched population falls between
+roughly **0.23 and 0.35** - the Makarov's published `normalnyy boy` standard, 15 cm at
+25 m, is 0.34, and it is a machine-rest figure already. A pistol authored finer than that
+is claiming rifle-class mechanical accuracy and needs a published machine-rest
+specification to stand on; a class band alone will not carry it.
+
+A scoped variant differs from its base rifle
+**in dispersion alone**, and takes its own category rather than sharing the base rifle's:
+the project split three such pairs in its first batches. The M1903A4 had no accuracy
+standard at all and is authored barely tighter than the service rifle.
+
+**`ReloadTime` follows the feed device**, in ticks at 20 per second, and the figure is
+the whole reload the player waits through. Anchor on the mechanism rather than the
+weapon: a five-round charger is about 80 ticks, and the same rifle with a scope mounted
+over the receiver is slower because the charger will not go in - the Warner & Swasey
+Springfield takes 100 where the Type 97's left-offset sight leaves the charger clear and
+keeps 80. Detachable boxes, pans and belt boxes are their own cases; the Lewis pan's
+documented four seconds is 80 ticks.
+
+A single-shot weapon slow enough that `RoundsPerMin >= 1` would still misrepresent it
+puts its slowness in `ReloadTime` instead: a black-powder Berdan documented at 6 to 8
+rounds a minute carries 30 RPM with a 150-tick reload, which cycles at about 8 a minute
+while leaving the action itself honest.
+
+**A modern detachable box magazine is 60 ticks**, three seconds, and no research will
+change that: no manufacturer publishes a magazine-change time, and the first nineteen
+modern rifles and submachine guns catalogued in this project found none between them.
+Sixty ticks is the file's own `3-Second Loading Cycle (Generic)`, so the figure is
+already the project's convention rather than a new invention. Do not differentiate an
+AK's rock-and-lock from a straight STANAG insert: the difference is well under a
+second, nothing measures it, and a per-batch guess at it makes batches incomparable.
+Deviate only where a device genuinely changes the drill - a drum, a belt box, a
+top-loading charger - and say what the device is.
+
+**Semiautomatic fire has a band, like the bolt actions above.** The arcade floor
+forbids authoring a semiautomatic below 30, which leaves the range open; close it on
+the US manual's 45 to 65 rounds a minute maximum rate for a self-loading service rifle.
+Author the low end for a heavy-recoiling or long-sighted rifle and the high end for a
+light intermediate-cartridge carbine, and say which. A semiautomatic-only variant of an
+automatic weapon - a sniper variant of an assault rifle, say - takes this band and not
+the parent's cyclic rate, which it cannot reach.
+
+### `PenetrationAt100m` for small arms: normalise and show the arithmetic
+
+The key says "preferably comparable RHA", but period small-arms data is quoted against
+unspecified "steel", "mild steel" or "iron", and the datasets disagree by a factor of two
+to four - German armour-steel figures against the 1914 British *Field Service Pocket
+Book*'s 19 mm of mild steel at 30 yards. Since the driveable armour gate is absolute,
+pick one anchor and scale to it rather than mixing datasets.
+
+This project's anchor is the documented **7.92x57 s.S. at 5 mm of steel at 100 m**
+(*Du und dein Heer*, 1943). Scale from it by sectional density times striking velocity
+and show the arithmetic in the row's notes. That puts full-power rifle ball at about
+5 mm, a blunt heavy round such as the 16 g Mannlicher M.93 at 4, and keeps the documented
+AP ladder above ball where it belongs - the .303 W Mk I at 10 mm at 100 yd and AP M2 at
+10.66 mm are both published. Author nothing for pistol rounds, black-powder balls and
+the like: below about 3 mm a figure and no figure behave identically.
+
+**The scaling holds only near the anchor, and it was measured.** Against the figures the
+file already carries, sectional density times velocity reproduces rifle ball almost
+exactly and collapses as soon as the projectile gets heavy:
+
+| round | the method predicts | the file carries | ratio |
+| --- | --- | --- | --- |
+| 7.7x56mmR .303 British Mk VII | 4.6 mm | 4.5 | **0.98** |
+| 12.7x99mm .50 BMG | 7.6 mm | 20 | 2.61 |
+| 12.7x108mm B-32 API | 8.3 mm | 20 | 2.42 |
+| 14.5x114mm B-32 API | 9.8 mm | 40 | 4.08 |
+
+So the method is for **full-power rifle ball of similar construction**, within roughly a
+calibre of the anchor, and the error grows with mass rather than staying constant. For
+heavy machine-gun ball and anything armour-piercing above rifle calibre, **take the file's
+researched figures instead** - the 12.7 mm family at 20 and the 14.5 mm family at 32 to 40
+- and say which row you anchored on. A 12.7 mm round derived from the s.S. would come out
+roughly a third of its real penetration, and nothing in the arithmetic would look wrong.
+
+**Sectional density times velocity under-reads a cored bullet, so step it up.** The
+anchor is a lead-cored full-power round, and the formula is blind to what is inside the
+jacket: it puts the steel-cored 7.62x39 PS at 2.9 mm, under the floor, for a round
+documented to defeat a steel helmet at 900 m. Scale first, then add one millimetre for a
+mild steel core and two for a hardened steel or tungsten penetrator, and say in the notes
+that you did and what the core is. Do not step up a plain lead or lead-antimony core, and
+do not step up twice for a round the AP ladder already covers with a published figure.
+
 `ReloadTime` and `RoundsPerMin` describe different halves of the same behaviour
 and are researched together. The wait after the round that empties the gun is
 `max(ReloadTime, the cadence)`, so a quick reload can never make a slow action
@@ -217,6 +345,17 @@ a category despite magazine capacity differences. Split tracer, AP, incendiary,
 subsonic, explosive, or otherwise materially different loadings. Do not add
 `AddRound`, `AddToAmmoGroup`, or ammo-level `MuzzleVelocity` unless the content
 actually uses an ammunition-authoritative cannon, shell, or missile pattern.
+
+That prohibition is about safety of representation, not tidiness, and a batch has
+already argued against it: a gun selects its ordinary ammunition through its own
+definition, which enumerates exactly what it loads, while an ammunition group makes
+every round in the family loadable by every consumer of it. Small-arms cartridges are
+not interchangeable that way. The batch that proposed a `7.92x57mm Mauser Service
+Rifle` family had itself established that an unconverted Gewehr 88 cannot safely fire
+7.92x57 IS, because its bore is .318 against the later .323, and that Parabellum
+pressure in a Glisenti-chambered pistol risks catastrophic failure - and its own
+family would have fed both. Shared cartridges between guns are expressed by each gun
+listing the round, not by a group.
 
 ### Shells and missiles: mandatory fields
 
@@ -540,16 +679,27 @@ ratio band only when it does not, and report the fallback.
 | Depth charge | 0.35 – 0.55 | `LOW_FRAG` |
 | Naval mine | 0.30 – 0.50 | `LOW_FRAG` |
 | Torpedo warhead section | as documented warhead mass | `THICK_CASE` |
-| Cluster dispenser | sum of submunition charges | `AIRBURST_AP` |
+| Cluster dispenser | see below: burster only, or the submunition sum | `AIRBURST_AP` |
 | Incendiary bomb | charge is the incendiary fill | `LOW_FRAG` |
 
 Then apply the filler's TNT equivalence: Amatol 80/20 about 0.90–1.0, TNT 1.0,
 Tritonal about 1.05–1.10, Trialen about 1.20–1.30, RDX and Composition B about
 1.30–1.35, Torpex about 1.40–1.50. Record the composition and the factor.
 
-A cluster or submunition dispenser sets its own `ExplosiveMassTNTg`/`ExplosiveMassTNTKg` from its own burster
-only; the submunition it spawns is a separate definition with its own category, and
-authoring the total payload on both double-counts the damage.
+**A cluster or submunition dispenser is authored from what the pack actually models**,
+and the discriminator is whether the submunition exists as its own definition.
+
+- The pack ships a submunition definition the dispenser spawns: the dispenser sets its
+  own `ExplosiveMassTNTg`/`ExplosiveMassTNTKg` from **its own burster only**. The
+  submunition carries its own charge in its own category, and authoring the total payload
+  on both double-counts the damage.
+- The pack models the dispenser as a **single store** with no submunition definition:
+  author the **sum of the submunition charges**, because nothing else will ever carry
+  them and the burster alone would misreport the weapon by an order of magnitude.
+
+Say in the row which case it is and what you looked at to decide. A dispenser whose
+payload mass is published but whose filler is not takes the fragmentation band from the
+table above, applied to the payload rather than to the all-up mass.
 
 Nuclear and thermonuclear stores need no special treatment in the category. Author
 the real yield as kilograms of TNT equivalent like any other charge - a 50 Mt device
@@ -570,6 +720,25 @@ Generic bombs whose only stated property is a nominal weight follow the generic
 doctrine in [generic-and-fictional.md](generic-and-fictional.md); the ratio table
 above is the correct derivation for them, using the general-purpose band unless the
 definition says otherwise.
+
+### When two shipped labels already describe the same thing
+
+The files were built in waves and hold parallel categories for a few subjects:
+`Kar98k` beside `Karabiner 98 kurz`, `12-gauge 00 buckshot shell (9 pellets)` beside
+`18.5x70mmR 12 Gauge 00 Buckshot`, `.32 ACP (7.65x17mm Browning) FMJ` beside
+`7.65x17mm Browning .32 ACP`. A new row that belongs to such a subject goes into **the
+label that already has more items**, and the duplicate is named in the report so a
+maintainer can merge the pair. Do not author a third, and do not pick on which label
+reads better: item count is the tie-break because it is the one that minimises how much
+has to move when the pair is finally merged.
+
+**That tie-break decides where a new row is filed, and nothing else.** When the pair is
+actually merged, the surviving label is the one that names the subject **correctly**, and
+item count does not enter into it - a category label is an identity key, so a merge is
+the moment to drop a wrong designation rather than entrench it. Two batches read the rule
+the other way and kept the wrong name because it held more items. Where a weapon family
+is already named consistently in the file, follow that family: the Japanese naval guns
+are written `3rd Year Type` even though most gun labels lead with a millimetre calibre.
 
 ## Grenades
 

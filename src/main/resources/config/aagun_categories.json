@@ -12,6 +12,7 @@
         },
         "items": [
             "legacyflakvierling",
+            "tapunified_flakvierling",
             "ww2_aagun_flak20mmvierling_1a",
             "ww2_aagun_flak20mmvierling_2a"
         ]
@@ -115,6 +116,7 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
+            "bfg",
             "legacybofors"
         ]
     },
@@ -143,6 +145,20 @@
         },
         "items": [
             "skyshield"
+        ]
+    },
+
+    "Swedish/Danish 3-pounder regimental field cannon, c. 1700": {
+        "properties": {
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 0.3,
+            "RealMassKg": 400.0,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "caroleancannon",
+            "danishcannon"
         ]
     },
 

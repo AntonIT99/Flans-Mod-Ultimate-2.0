@@ -121,6 +121,30 @@ captures of the same scenario and duration, with the same sampler and interval;
 keep background load comparable and inspect absolute tick/frame behavior as well
 as percentages. A large percentage alone does not prove a bottleneck.
 
+## Startup and resource loading
+
+spark starts too late to see mod construction, so startup is measured with the `clientProfile` run:
+debug timings in `run/logs` plus a Flight Recorder file, `run/startup.jfr`, of the first 180 seconds.
+
+```powershell
+powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -TimeoutSeconds 420 Gradle runClientProfile
+```
+
+- The client stays open at the title screen. Wait for the `Realms` line in `run/logs/latest.log`, then end the
+  run with `scripts/run-validation.ps1 -RunId <id from Status> Cancel` rather than waiting for the timeout.
+- Find the phases first: list the gaps between consecutive timestamps of `latest.log`, and read the per-pack
+  and summary timings in `flansmodultimate-debug.log` (`Loaded N content pack(s)`, `cache checks`).
+- Then read the samples of that time window:
+  `jfr print --events jdk.ExecutionSample,jdk.NativeMethodSample --stack-depth 64 run/startup.jfr`. Keep the
+  text form; `--json` runs to gigabytes. The render thread is recorded as `main`, the content loader as
+  `modloading-worker-0` and `Flan content loading N`. File system waits only appear in the native samples.
+- A run is cold for whatever changed since the last one: a changed pack rebuilds its texture index and is
+  measured again, together with the packs that borrow a model class from another pack; a changed measuring
+  class measures every model again. Take a second run on unchanged content for the warm figure, and compare
+  like with like. Another session editing packs in the same checkout makes every run partly cold.
+- The first twenty or so seconds of a development run are the loader walking the exploded source sets
+  (`Jar.getPackages`); packaged jars do not pay that, so leave it out of comparisons.
+
 ## Validation and maintenance
 
 ```powershell

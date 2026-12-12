@@ -1,0 +1,4 @@
+interface:
+  display_name: "Labjac Feature Port"
+  short_description: "Find and port Labjac fork features TaP packs rely on"
+  default_prompt: "Use $labjac-feature-port to find the Labjac fork features the Tyrants and Plebeians packs use that we still lack, rank them, and port the batch I choose."

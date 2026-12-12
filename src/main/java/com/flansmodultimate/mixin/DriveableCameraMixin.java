@@ -1,30 +1,36 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.client.RemoteDroneClient;
 import com.flansmodultimate.client.render.hud.MountedCameraView;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
 import com.flansmodultimate.common.entity.DeployedGun;
+import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.geometry.DeployedGunMuzzleGeometry;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.types.GunType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Anchors mounted cameras to their weapon or driveable. On 1.21.1 the requested
- * third-person distance comes from ClientGameEvents.onDetachedCameraDistance;
+ * Anchors mounted cameras to their weapon or driveable, and a remote drone's camera to its
+ * driver seat. On 1.21.1 the requested third-person distance comes from
+ * ClientGameEvents.onDetachedCameraDistance rather than from a constant in Camera.setup;
  * Camera still passes it through its vanilla getMaxZoom collision probes.
  */
 @Mixin(Camera.class)
@@ -58,6 +64,11 @@ public abstract class DriveableCameraMixin
     @Inject(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V", shift = At.Shift.AFTER))
     private void flansmodultimatePositionMountedCamera(BlockGetter level, Entity cameraEntity, boolean detached, boolean reverse, float partialTick, CallbackInfo callback)
     {
+        if (cameraEntity instanceof Plane drone && RemoteDroneClient.isActiveDrone(drone))
+        {
+            flansmodultimatePositionRemoteDroneCamera(drone, partialTick);
+            return;
+        }
         if (!detached && cameraEntity instanceof Player player && player.getVehicle() instanceof DeployedGun gun)
         {
             // Sable owns the interpolated camera position and roll of riders on retained entities.
@@ -108,6 +119,20 @@ public abstract class DriveableCameraMixin
         // with. The rider's own rotation only catches up once per tick, so a
         // boom hung off it lags both the driveable and the rider's own look.
         LegacyDriveableCoordinates.ViewAngles view = MountedCameraView.resolve(player, partialTick);
+        if (view != null)
+            setRotation(view.yaw(), view.pitch(), roll);
+    }
+
+    /** A remote drone's camera sits where its pilot's eyes would be, in its empty driver seat. */
+    @Unique
+    private void flansmodultimatePositionRemoteDroneCamera(Plane drone, float partialTick)
+    {
+        Player pilot = Minecraft.getInstance().player;
+        Seat seat = drone.getDriverSeat();
+        if (pilot == null || seat == null)
+            return;
+        setPosition(drone.getInterpolatedRiderWorldPosition(seat.getSeatIndex(), seat.getPassengerRidingOffset(pilot) + pilot.getEyeHeight(Pose.STANDING), partialTick));
+        LegacyDriveableCoordinates.ViewAngles view = MountedCameraView.resolve(drone, partialTick);
         if (view != null)
             setRotation(view.yaw(), view.pitch(), roll);
     }

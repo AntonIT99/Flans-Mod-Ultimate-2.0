@@ -18,7 +18,8 @@
     "ServerGamePacketListenerDriveableMixin",
     "ServerPlayerMixin",
     "SubLevelAssemblyHelperMixin",
-    "SyncRegistriesMixin"
+    "SyncRegistriesMixin",
+    "TaczEntityUtilMixin"
   ],
   "client": [
     "BufferSourceAccessor",
@@ -46,6 +47,7 @@
     "ScreenMixin",
     "SessionSearchTreesMixin",
     "SpriteLoaderMixin",
+    "SpriteSourceListMixin",
     "VehicleOpticsLightMixin",
     "WorldOpenFlowsApocalypseMixin"
   ],

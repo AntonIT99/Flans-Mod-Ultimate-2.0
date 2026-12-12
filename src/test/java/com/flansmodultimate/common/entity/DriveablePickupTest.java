@@ -47,6 +47,7 @@ class DriveablePickupTest
         when(driveable.level()).thenReturn(level);
         doCallRealMethod().when(driveable).tryPickupOnAttack(source);
         doCallRealMethod().when(driveable).hurt(source, 1F);
+        doCallRealMethod().when(driveable).hurtFromOutside(any(), eq(source), anyFloat());
     }
 
     @ParameterizedTest
@@ -58,6 +59,9 @@ class DriveablePickupTest
         {
             Seat seat = mock(Seat.class);
             seat.driveable = driveable;
+            // The punch-out check reads the level before the hull pickup.
+            var level = driveable.level();
+            when(seat.level()).thenReturn(level);
             doCallRealMethod().when(seat).hurt(source, 1F);
             hit = seat;
         }

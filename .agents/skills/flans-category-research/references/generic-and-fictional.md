@@ -199,10 +199,23 @@ Every non-historical category label ends with exactly one marker:
   category names a class, not one exact item.
 - `(Fictional)` — R4 categories for content with no real counterpart.
 
+**Exempt: a faction named by its franchise.** A label of the form
+`<Franchise> - <Faction>` that identifies one exact named faction takes **no**
+marker, because the franchise already says the content is not historical and the
+label names an item rather than a class. The shipped files follow this:
+`Star Wars - Galactic Empire`, `Warhammer 40k - Imperium of Man`, `Halo - UNSC`,
+`Command & Conquer - Brotherhood of Nod`. A pack's **own** invented faction is not
+covered by this and still takes `(Fictional)`, as does any class grouping with
+`(Generic)` — so `Royal Army of Malughistan (Fictional)` and
+`Scenario Attacker And Defender Factions (Generic)` keep their markers. The
+exemption is about identification, not about the type: it applies wherever a
+franchise names one exact item, not only to teams.
+
 The marker is a suffix so that existing ordering rules are untouched: a bullet label
 still begins with its known metric calibre and still sorts among the real rounds it
 is balanced against, which is exactly where a reviewer needs to see it. It also
-makes the whole non-historical population greppable:
+makes most of the non-historical population greppable — the franchise-named
+categories above are the deliberate exception and will not appear in this count:
 
 ```bash
 grep -c '(Generic)\|(Fictional)' src/main/resources/config/*_categories.json
@@ -322,9 +335,15 @@ written here:
 py -c "import json;d=json.load(open('src/main/resources/config/vehicle_categories.json'));print(max((v['properties'].get('RealMassKg',0),k) for k,v in d.items()))"
 ```
 
-At the time of writing, the real ceilings are: vehicles 188 000 kg (Maus), 305 mm
-front (T95), 105 km/h (Willys Jeep); aircraft 185 973 kg (B-36J), 2414 km/h (F-22A),
-330 m/s climb (Su-57); ammunition 706 mm penetration and 88.11 kg TNT equivalent.
+The figures this paragraph used to quote had gone stale by a factor of two or more,
+and a batch that trusted them placed an item it believed was at a cap when it was
+nowhere near one. **Run the command.** As of the phase-5 driveable work the ceilings
+are: vehicles 3 000 000 kg and 1000 mm front, of which the heaviest *real* entry is
+the Landkreuzer P. 1500 at 1 500 000 kg and the thickest real front is the T-90MS at
+800 mm RHAe; aircraft 381 018 kg (C-5M Super Galaxy, real) and 3700 km/h (SR-91A
+Aurora, fictional, with the real Lockheed SR-71A at 3540). Keep the real and the
+fictional ceiling apart when you anchor: `F0` to `F2` scale against the strongest
+**real** entry of the kind, and only `F3` may reach toward the file's absolute top.
 Vehicle medians are about 20 t, 40 km/h, 50 mm front; aircraft medians about 4720 kg,
 540 km/h, 10.2 m/s.
 
@@ -356,22 +375,146 @@ the file rather than at its top.
 ### Guns and AA guns
 
 `RoundsPerMin` and `Dispersion` stay mandatory. For R3, copy the exemplar. For R4,
-use these bands, which are the observed spread of the researched categories already
-in `gun_categories.json`:
+use these bands:
 
 | Class | Dispersion deg | Typical RPM |
 | --- | --- | --- |
-| Precision / sniper rifle | 0.09 – 0.15 | 30 – 60 |
-| Semiautomatic rifle, DMR | 0.14 – 0.22 | 220 – 320 |
-| Assault rifle, automatic carbine | 0.18 – 0.26 | 550 – 850 |
-| Light and medium machine gun | 0.25 – 0.35 | 450 – 1150 |
-| Submachine gun, PDW | 0.34 – 0.45 | 600 – 1200 |
-| Rotary / minigun | 0.40 – 0.50 | 2000 – 4000 |
-| Pistol, revolver | 0.60 – 0.78 | 180 – 400 |
-| Shotgun | 1.6 – 2.4 | 90 – 300 |
+| Service rifle, bolt action, unscoped | 0.045 – 0.075 | 30 – 60 |
+| Sniper variant of one, WWII era | 0.03 | 30 – 60 |
+| Modern precision rifle | the published guarantee, MOA / 60 | 30 – 60 |
+| Semiautomatic rifle, DMR | 0.07 – 0.11 | 45 – 65 |
+| Assault rifle, automatic carbine | 0.09 – 0.13 | 550 – 850 |
+| Light and medium machine gun | 0.13 – 0.18 | 450 – 1150 |
+| Submachine gun, PDW | 0.17 – 0.23 | 600 – 1200 |
+| Rotary / minigun | 0.20 – 0.25 | 2000 – 4000 |
+| Pistol, revolver | 0.23 – 0.35 | 180 – 400 |
+| Shotgun, pump | 1.6 – 2.4 | 45 – 100 |
+| Shotgun, break action | 1.6 – 2.4 | 60 – 150 |
+| Shotgun, self-loading | 1.6 – 2.4 | 200 – 300 |
 | Rocket / recoilless launcher | 2.0 – 2.2 | 5 – 15 |
 | Autocannon, light AA | 0.20 – 0.40 | 120 – 900 |
 | Tank and naval gun | 0.10 – 0.25 | 2 – 20 |
+
+**These bands were corrected.** They previously described themselves as the observed
+spread of the researched categories in `gun_categories.json`, and they were not: they were
+the spread of the *legacy* population, which sits at roughly twice the mechanical value.
+The pistol band read 0.60 – 0.78, which is exactly `M1911 Colt` 0.72, `Makarov` 0.68 and
+`Beretta M9` 0.60, while the researched entries for the same weapons are `Colt M1911A1`
+0.35 and `Beretta 92FS` 0.30. The precision-rifle band read 0.09 – 0.15, which is `Kar98k`
+0.15, `Lee Enfield No.4` 0.14 and `Mosin-Nagant` 0.15, against `Karabiner 98 kurz` 0.06 and
+`Gewehr 98` 0.05 researched.
+
+Those three legacy figures are **gone from the file**: each was a duplicate label of the
+researched entry beside it, and resolving the duplicates left one category per weapon
+holding the mechanical figure - `Kar98k` 0.068, `Lee Enfield No.4` 0.07, `Mosin-Nagant`
+0.07. The band above is still what it was derived from, and still wrong for that reason;
+the pairs are recorded in `guns-ammunition-grenades.md` so the derivation can be checked
+without them.
+
+**Only the small-arms rows were halved**, because that is where the doubling was
+demonstrated - the rifle and pistol anchors above sit at 2.0 to 2.7 times their researched
+counterparts. `Pistol, revolver` is set to the directly measured researched range recorded
+in `guns-ammunition-grenades.md` rather than to a halved figure.
+
+The last four rows are deliberately **unchanged**, because they are not the legacy
+population and halving them was an error that a research agent caught. The shotgun band is
+the published buckshot rule of one to one-and-a-half inches of spread per yard of range:
+`atan(1/36)` is 1.591 degrees and `atan(1.5/36)` is 2.386, which is the band to three
+digits. A physical pattern figure is already mechanical and has no doubling in it. The
+rocket, autocannon and tank rows were left alone for the same reason in reverse - nothing
+shows them to be legacy, so there is nothing to justify changing them.
+
+Do not halve any of these figures again. Where you can source a real acceptance standard
+for a class, prefer it over the band and say so in the notes.
+
+**The precision row was three populations, and 0.045 - 0.075 is only the first.** That
+band is 2.7 to 4.5 MOA, which is an unscoped bolt-action service rifle - `Kar98k` at 0.068
+is exactly it. The file then holds two tighter populations that the single row hid, and
+**51 of its labels already sit below the band floor**:
+
+| | the file's own convention |
+| --- | --- |
+| WWII-era sniper variant, telescopic-sighted | **0.03**, all three of them |
+| modern precision rifle with a 1 MOA guarantee | **0.0167**, seventeen labels at exactly that |
+| a tighter published guarantee | lower still - `MKE JNG-90` 0.005, `Lobaev DVL-10 M2` 0.0067 |
+
+So a modern rifle with a published sub-MOA specification does **not** get bent up into the
+WWII band. Convert its guarantee directly, MOA / 60, which is what the instruction to
+prefer a documented acceptance standard over the band already says; the row above simply
+could not express it.
+
+**A pack definition's own cadence outranks every band here.** `RoundsPerMin` overrides a
+definition's `ShootDelay`, so authoring a band figure over a definition that sets one
+silently changes how that weapon shoots. Where the definition carries `ShootDelay d`,
+author `1200 / d` and say so: a `ShootDelay 3` is 400 rounds a minute, and it stays 400
+even where the class band says 550 to 850. The bands below are for the far more common
+case of a definition that fixes nothing.
+
+**First check that `ShootDelay` is a tick count at all.** Some packs write rounds per
+minute into it. The `efch` pack is the clear case: 24 of its gun definitions carry the
+same number in `ShootDelay` and `RoundsPerMin`, which is what gives it away, and another
+29 carry only `ShootDelay`, at 200 to 1500. `ShotCooldown.baseDelay` reads the key as
+ticks, so those 29 guns fire once every 10 to 75 seconds as shipped — an `efch` AK-74 on
+`ShootDelay 600` waits half a minute between rounds. A category `RoundsPerMin` is the
+repair, and the author's own number is usually close to the real cyclic rate.
+
+Four batches in one wave divided 1200 by such a figure and authored about 1.5 rounds a
+minute, one of them noting that it was overriding the pack's own `RoundsPerMin 800` to do
+it. Two tests separate the cases, and a value failing either is not a tick count:
+
+- a tick delay for a small arm is single digits, because `1200 / d` has to land in the
+  hundreds. Three digits means minutes between shots.
+- large values are legitimate for heavy ordnance, and only there. `rainfire` and
+  `redemption` put naval guns and howitzers at 105 to 640 ticks — a 16-inch gun every 17
+  seconds — while keeping their small arms at 1 to 9. A three-digit `ShootDelay` on a
+  rifle is an RPM figure; on a battleship turret it is the reload.
+
+**A `ShootDelay` of 1 is not a cadence.** One tick is the engine's floor, so `1200 / 1`
+reads as 1200 rounds a minute for whatever the pack left unconfigured. Two labels were
+authored that way in the same wave, one of them an AK-107 whose real cyclic rate its own
+sources gave as 850. Treat a 1 as "unset" and research the rate.
+
+**A pack figure that the weapon cannot physically reach is not a cadence either.** The
+precedence rule is there so a category does not fight a pack's deliberate design, and a
+pump-action shotgun on `ShootDelay 1000` is not a design. The band applies there; the
+sibling `efchlegacy` definition of that same MP-133 resolves to 60, inside the pump band.
+
+**Credibility, not authorship, decides.** The same test settles `ReloadTime`, where the
+convention and the definition disagree just as often. A pistol definition stating 40 ticks
+keeps it - two seconds is a magazine change - while a rifle stating 20 does not, because
+one second is not. Reach for the convention where the definition's figure is impossible,
+not where it merely differs from the convention; the shipped handgun labels carry 20, 40,
+60, 70 and 80, so there is no single figure to be consistent with.
+
+**The rate column is a band too, and it is screened.** Three consecutive batches authored
+semiautomatic pistols at 120 to 150 while this row says 180 to 400, each having justified
+the figure against the dispersion column and never looked at the one beside it. The file's
+own researched anchors are `Colt M1911A1` **200** and `Beretta 92FS` **240**; use those
+rather than a shipped pistol picked at random, because the file's handgun rates have no
+convention at all - 66 entries spanning 3 to 2400, with 30 and 300 each appearing twelve
+times. A rate outside its band needs a source named in the notes, not a silent placement.
+
+**The shotgun row was split by action**, because the single 90 - 300 row merged
+populations the file keeps apart: nine pump guns running 45 to 100 with a median of 90,
+six break actions at 60 to 150, and four self-loaders at 200 to 300. The merged row
+flagged correct pump figures and admitted a gas semiautomatic at 100, which is slower
+than the pump guns beside it.
+
+Each of those three rows is the file's own census, not a judgement, and the break action
+is its own class for a mechanical reason: its two shots come as fast as the trigger, and
+only then does it reload. Folding it into the pump band - which the first version of this
+split did - puts a correct 120 or 150 out of band.
+
+The `Semiautomatic rifle, DMR` rate was also corrected, from 220 - 320. That was the
+**cyclic rate of the parent automatic weapon**, which a semiautomatic-only variant cannot
+reach - the very error `guns-ammunition-grenades.md` warns about. Its rule for this class is
+the US manual's 45 to 65 rounds a minute maximum rate for a self-loading service rifle, and
+that is now what this row says. Two research agents hit the contradiction independently and
+both followed the primary reference, which was right.
+
+Where the two files disagree, `guns-ammunition-grenades.md` wins: it carries the measured
+anchors and the acceptance standards, and this table is a fallback for subjects that have
+none.
 
 Fictional weapons take the band of the real class they play the part of: a blaster
 rifle is an assault rifle, a bolter is a heavy automatic weapon, a turbolaser is a
@@ -545,7 +688,9 @@ In addition to the checklist in
 [format-and-validation.md](format-and-validation.md):
 
 1. Every `(Generic)` or `(Fictional)` label carries exactly one marker, as a suffix,
-   and still satisfies the file's ordering rule.
+   and still satisfies the file's ordering rule. A franchise-named label exempted
+   under **Labels And Marking** carries none; confirm it really names one exact
+   faction or item of that franchise rather than a class.
 2. No `(Generic)` or `(Fictional)` label duplicates or shadows a historical label.
 3. Every R3 category names its exemplar in the working notes, and its values match
    that exemplar's set rather than a blend.

@@ -1,6 +1,7 @@
 package com.flansmodultimate.hooks.client;
 
 import com.flansmod.client.model.*;
+import com.flansmodultimate.client.DroneMunitionClient;
 import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.debug.DebugHelper;
 import com.flansmodultimate.client.input.EnumAimType;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -477,5 +479,11 @@ public class ClientGunHooksImpl implements IClientGunHooks
     public HitResult getClientHitResult()
     {
         return Minecraft.getInstance().hitResult;
+    }
+
+    @Override
+    public void flyingDroneMunition(@Nullable Entity owner)
+    {
+        DroneMunitionClient.flying(owner);
     }
 }

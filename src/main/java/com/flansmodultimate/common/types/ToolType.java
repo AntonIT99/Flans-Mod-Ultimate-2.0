@@ -45,6 +45,9 @@ public class ToolType extends InfoType
     protected int foodness;
     @Getter
     protected boolean key;
+    /** Labjac {@code RemoteDroneController}: links to a {@code RemoteDrone} aircraft and flies it from afar. */
+    @Getter
+    protected boolean remoteDroneController;
 
     @Override
     protected void read(TypeFile file)
@@ -53,6 +56,7 @@ public class ToolType extends InfoType
         parachute = readValue("Parachute", parachute, file);
         remote = readValue("ExplosiveRemote", remote, file);
         key = readValue("Key", key, file);
+        remoteDroneController = readValue("RemoteDroneController", remoteDroneController, file);
         healPlayers = readValue("Heal", healPlayers, file);
         healPlayers = readValue("HealPlayers", healPlayers, file);
         healDriveables = readValue("Repair", healDriveables, file);

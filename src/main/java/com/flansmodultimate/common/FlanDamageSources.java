@@ -34,6 +34,8 @@ public final class FlanDamageSources
     public static final ResourceKey<DamageType> MELEE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "melee"));
     public static final ResourceKey<DamageType> SHOOTABLE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "shootable"));
     public static final ResourceKey<DamageType> HEADSHOT = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "headshot"));
+    /** A round whose effect on another mod's vehicle Flan's damage model has already resolved; that vehicle takes the amount as it is. */
+    public static final ResourceKey<DamageType> SHOOTABLE_RESOLVED = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "shootable_resolved"));
     public static final ResourceKey<DamageType> EXPLOSION = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "explosion"));
 
     public static DamageSource createDamageSource(Level level, @Nullable Entity directAttacker, @Nullable Entity indirectAttacker, ResourceKey<DamageType> damageType)
@@ -136,7 +138,7 @@ public final class FlanDamageSources
 
     public static boolean isShootableDamage(DamageSource source)
     {
-        return source.is(FlanDamageSources.SHOOTABLE) || source.is(FlanDamageSources.HEADSHOT);
+        return source.is(FlanDamageSources.SHOOTABLE) || source.is(FlanDamageSources.HEADSHOT) || source.is(FlanDamageSources.SHOOTABLE_RESOLVED);
     }
 
     public static Optional<ShootableType> getShootableTypeFromSource(DamageSource source)

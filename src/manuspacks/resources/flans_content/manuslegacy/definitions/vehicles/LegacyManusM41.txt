@@ -12,6 +12,8 @@ RotateWheels True
 
 // Paintjobs
 AdvPaintJob Brown legacymanusm4_brown legacymanusm41_brown brown 8
+AdvPaintJob Alternate legacymanusm4 legacymanusm41_alternate green 8
+AdvPaintJob Japanese legacymanusm4_japanese legacymanusm41_japanese red 8
 
 // Recipe and Inventory
 FuelTankSize 2000

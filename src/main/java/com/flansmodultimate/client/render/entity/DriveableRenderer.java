@@ -233,6 +233,8 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         poseStack.mulPose(Axis.ZP.rotationDegrees(pitch));
         poseStack.mulPose(Axis.XP.rotationDegrees(roll));
         applyHullRecoil(driveable, poseStack, partialTick);
+        if (driveable instanceof Plane plane)
+            WingStoreRenderer.render(plane, poseStack, buffer, packedLight);
         LegacyTransformApplier.applyModelTransform(model, type, poseStack);
 
         // Legacy driveable renderers applied ModelScale to the complete model
@@ -309,10 +311,6 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
     }
 
     /**
-     * How far down a wreck is drawn: settled onto what is left of its springs as it cools, and sinking away into the
-     * ground over its last seconds, so a burnt-out hull is buried rather than blinking out of the world.
-     */
-    /**
      * Labjac {@code primaryRecoilStrength}: after a main gun shot the hull dips and tips back, away from the way the turret
      * points, and settles over a few seconds, as the fork drew it.
      */
@@ -326,6 +324,10 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         poseStack.mulPose(Axis.of(new org.joml.Vector3f(-Mth.sin(turret), 0F, Mth.cos(turret))).rotationDegrees(rock));
     }
 
+    /**
+     * How far down a wreck is drawn: settled onto what is left of its springs as it cools, and sinking away into the
+     * ground over its last seconds, so a burnt-out hull is buried rather than blinking out of the world.
+     */
     private static float wreckSettleOffset(Driveable driveable, float partialTick)
     {
         int age = driveable.getWreckAge();

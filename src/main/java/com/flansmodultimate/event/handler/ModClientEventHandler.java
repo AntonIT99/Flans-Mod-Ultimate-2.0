@@ -10,6 +10,7 @@ import com.flansmodultimate.client.model.BewlrRoutingModel;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.particle.*;
+import com.flansmodultimate.client.render.RemoteDroneFeedRenderer;
 import com.flansmodultimate.client.render.blockentity.CapturePointRenderer;
 import com.flansmodultimate.client.render.blockentity.ItemHolderRenderer;
 import com.flansmodultimate.client.render.blockentity.TeamBannerRenderer;
@@ -40,6 +41,7 @@ import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
+import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.*;
@@ -50,7 +52,9 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -276,13 +280,26 @@ public final class ModClientEventHandler
     @SubscribeEvent
     public static void onClientReload(RegisterClientReloadListenersEvent event)
     {
-        event.registerReloadListener((ResourceManagerReloadListener) rm ->
+        event.registerReloadListener(new SimplePreparableReloadListener<List<String>>()
         {
-            VehicleThermalRenderer.reset();
-            ModelCache.reload();
-            PlayerSkinOverrides.clearValidationCache();
-            ArmorCapeLayer.clearValidationCache();
-            ContentManager.logMissingModelTextures(rm);
+            // The texture check walks every pack: it runs on a reload worker, leaving the render thread the resets and the log.
+            @Override
+            @NotNull
+            protected List<String> prepare(@NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profiler)
+            {
+                return ContentManager.findMissingModelTextures(resourceManager);
+            }
+
+            @Override
+            protected void apply(@NotNull List<String> missingTextures, @NotNull ResourceManager resourceManager, @NotNull ProfilerFiller profiler)
+            {
+                VehicleThermalRenderer.reset();
+                RemoteDroneFeedRenderer.reset();
+                ModelCache.reload();
+                PlayerSkinOverrides.clearValidationCache();
+                ArmorCapeLayer.clearValidationCache();
+                missingTextures.forEach(FlansLog.log::warn);
+            }
         });
     }
 

@@ -60,9 +60,13 @@ public final class ApocalypseWorldgen
 
         // Ores, sulphur-pit acid lakes, dungeons, ravines and mineshafts are regular biome
         // features and structures in the flansmodapocalypse worldgen data.
-        ApocalypseRoads.generate(level, chunkPos);
+        // Roads and villages are laid out from world coordinates rather than this chunk random,
+        // so switching either off leaves every other feature on the same rolls.
+        if (ModApocalypseConfig.apocalypseRoadsEnabled())
+            ApocalypseRoads.generate(level, chunkPos);
         ApocalypseStructures.generateBossPillars(level, chunkPos, random);
-        ApocalypseVillage.generate(level, chunkPos);
+        if (ModApocalypseConfig.apocalypseVillagesEnabled())
+            ApocalypseVillage.generate(level, chunkPos);
 
         if (random.nextInt(ModApocalypseConfig.apocalypseDeadTreeRarity()) == 0)
             generateDeadTree(level, random, randomSurfacePos(level, chunkPos, random));

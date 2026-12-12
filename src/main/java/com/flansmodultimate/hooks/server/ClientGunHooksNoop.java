@@ -9,6 +9,7 @@ import com.flansmodultimate.hooks.IClientGunHooks;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -100,5 +101,11 @@ public class ClientGunHooksNoop implements IClientGunHooks
     public HitResult getClientHitResult()
     {
         return null;
+    }
+
+    @Override
+    public void flyingDroneMunition(@Nullable Entity owner)
+    {
+        // No drone keys on a server.
     }
 }

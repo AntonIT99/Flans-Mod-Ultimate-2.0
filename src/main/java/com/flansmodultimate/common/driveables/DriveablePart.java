@@ -12,6 +12,13 @@ import net.minecraft.util.Mth;
 public final class DriveablePart
 {
     private static final String NBT_HEALTH = "health";
+    private static final String NBT_HEALTH_FRACTION = "health_fraction";
+    private static final String NBT_FIRE_TICKS = "fire_ticks";
+    private static final String NBT_ON_FIRE = "on_fire";
+    private static final String NBT_DEAD = "dead";
+    private static final String LEGACY_HEALTH_SUFFIX = "_Health";
+    private static final String LEGACY_MAX_HEALTH_SUFFIX = "_MaxHealth";
+    private static final String LEGACY_FIRE_SUFFIX = "_Fire";
     private static final int DEFAULT_FIRE_TICKS = 20;
 
     private final EnumDriveablePart type;
@@ -122,41 +129,79 @@ public final class DriveablePart
         applyNetworkState(health, fireTicks, onFire, dead);
     }
 
+    /** Damage is persisted as this fraction, so changing a part's configured HP never looks like damage. */
+    public float getHealthFraction()
+    {
+        return maxHealth > 0F ? Mth.clamp(health / maxHealth, 0F, 1F) : 1F;
+    }
+
+    public static void removeLegacyKeys(CompoundTag tag, EnumDriveablePart part)
+    {
+        tag.remove(part.getShortName() + LEGACY_HEALTH_SUFFIX);
+        tag.remove(part.getShortName() + LEGACY_MAX_HEALTH_SUFFIX);
+        tag.remove(part.getShortName() + LEGACY_FIRE_SUFFIX);
+    }
+
     public CompoundTag save(CompoundTag tag)
     {
         tag.putString("part", type.getShortName());
         tag.putFloat(NBT_HEALTH, health);
-        tag.putInt("fire_ticks", fireTime);
-        tag.putBoolean("on_fire", onFire);
-        tag.putBoolean("dead", dead);
+        tag.putFloat(NBT_HEALTH_FRACTION, getHealthFraction());
+        tag.putInt(NBT_FIRE_TICKS, fireTime);
+        tag.putBoolean(NBT_ON_FIRE, onFire);
+        tag.putBoolean(NBT_DEAD, dead);
         return tag;
     }
 
+    /** The maximum is mirrored too, so legacy payloads can be rescaled instead of read as raw HP. */
     public void saveLegacy(CompoundTag tag)
     {
-        tag.putFloat(type.getShortName() + "_Health", health);
-        tag.putBoolean(type.getShortName() + "_Fire", onFire);
+        tag.putFloat(type.getShortName() + LEGACY_HEALTH_SUFFIX, health);
+        tag.putFloat(type.getShortName() + LEGACY_MAX_HEALTH_SUFFIX, maxHealth);
+        tag.putBoolean(type.getShortName() + LEGACY_FIRE_SUFFIX, onFire);
     }
 
     public void load(CompoundTag tag)
     {
-        if (tag.contains(NBT_HEALTH))
-        {
-            health = Mth.clamp(tag.getFloat(NBT_HEALTH), 0F, maxHealth);
-            fireTime = Math.max(0, tag.getInt("fire_ticks"));
-            onFire = tag.getBoolean("on_fire") && fireTime > 0;
-            dead = tag.getBoolean("dead") || maxHealth > 0F && health <= 0F;
-        }
+        if (!tag.contains(NBT_HEALTH) && !tag.contains(NBT_HEALTH_FRACTION))
+            return;
+        fireTime = Math.max(0, tag.getInt(NBT_FIRE_TICKS));
+        onFire = tag.getBoolean(NBT_ON_FIRE) && fireTime > 0;
+        boolean storedDead = tag.getBoolean(NBT_DEAD);
+        health = readSavedHealth(tag, storedDead);
+        dead = storedDead || maxHealth > 0F && health <= 0F;
+    }
+
+    private float readSavedHealth(CompoundTag tag, boolean storedDead)
+    {
+        if (tag.contains(NBT_HEALTH_FRACTION))
+            return Mth.clamp(tag.getFloat(NBT_HEALTH_FRACTION), 0F, 1F) * maxHealth;
+        // Payloads written before fractions stored raw HP, and zero for a part the driveable
+        // had no hitbox for. Only the dead flag tells those apart, so an intact zero means the
+        // part has gained a hitbox since and starts whole rather than destroyed.
+        float stored = tag.getFloat(NBT_HEALTH);
+        return stored <= 0F && !storedDead ? maxHealth : Mth.clamp(stored, 0F, maxHealth);
     }
 
     public void loadLegacy(CompoundTag tag)
     {
-        String healthKey = type.getShortName() + "_Health";
+        String healthKey = type.getShortName() + LEGACY_HEALTH_SUFFIX;
         if (!tag.contains(healthKey))
             return;
-        health = Mth.clamp(tag.getFloat(healthKey), 0F, maxHealth);
-        onFire = tag.getBoolean(type.getShortName() + "_Fire");
+        onFire = tag.getBoolean(type.getShortName() + LEGACY_FIRE_SUFFIX);
         fireTime = onFire ? DEFAULT_FIRE_TICKS : 0;
+        health = readLegacyHealth(tag, healthKey);
         dead = maxHealth > 0F && health <= 0F;
+    }
+
+    private float readLegacyHealth(CompoundTag tag, String healthKey)
+    {
+        String maxHealthKey = type.getShortName() + LEGACY_MAX_HEALTH_SUFFIX;
+        if (!tag.contains(maxHealthKey))
+            // True pre-2.0 payloads record neither the maximum nor a dead flag, so raw HP is the
+            // only reading available and a stored zero stays destroyed.
+            return Mth.clamp(tag.getFloat(healthKey), 0F, maxHealth);
+        float storedMaxHealth = tag.getFloat(maxHealthKey);
+        return storedMaxHealth > 0F ? Mth.clamp(tag.getFloat(healthKey) / storedMaxHealth, 0F, 1F) * maxHealth : maxHealth;
     }
 }

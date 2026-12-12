@@ -6,6 +6,8 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
+import java.nio.file.FileSystems
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 
 buildscript {
@@ -128,6 +130,7 @@ base {
 }
 tasks.named('jar') {
     ext.curseforgeDisplayName = "[$minecraft_version] $mod_name-$mod_version"
+    ext.modrinthDisplayName = "$mod_name $mod_version"
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -139,6 +142,7 @@ def modsTomlPath = 'META-INF/neoforge.mods.toml'
 String mainModId = mod_id
 File dataRunDirectory = file('run-data')
 File secondClientRunDirectory = file('run/second-client')
+File packProcessingRunDirectory = file('run/pack-processing')
 // runData output is only for inspection; it is not packaged.
 String dataOutputPath = layout.buildDirectory.dir('datagen').get().asFile.absolutePath
 String mainResourcesPath = file('src/main/resources/').absolutePath
@@ -172,6 +176,14 @@ neoForge {
             gameDirectory = secondClientRunDirectory
             programArguments.addAll('--username', 'Player2')
             systemProperty 'neoforge.enabledGameTestNamespaces', mainModId
+        }
+
+        // A client whose flan folder holds only the loose packs to process into the modern layout, for example
+        // before bundling them into a content-pack module; the user's own packs stay out of it.
+        clientPackProcessing {
+            client()
+            gameDirectory = packProcessingRunDirectory
+            programArguments.addAll('--username', 'Player1')
         }
 
         clientDebug {
@@ -251,13 +263,15 @@ configureModSourceSet(sourceSets.sablecompat, mod_id)
 /*
  * Registers an optional module described by src/<module>/fmu-module.gradle.
  * Required: sourceSet, modId, jarTask, displayName, archiveVersion.
- * The jar is named <modId>-<minecraft version>-<archiveVersion>.jar; displayName titles CurseForge uploads.
+ * The jar is named <modId>-<minecraft version>-<archiveVersion>.jar; displayName titles CurseForge and
+ * Modrinth uploads.
  * Optional: directory (defaults to sourceSet), implementationTitle (defaults to sourceSet),
  *           javaCompileJvmArgs, curseforge (projectUrl, projectId, changelog,
- *           releaseType, requiredDependencies).
+ *           releaseType, requiredDependencies), modrinth (the same keys plus gameVersions).
  */
 ext.fmuModuleJars = []
 ext.fmuModulePublishing = [:]
+ext.fmuModuleModrinthPublishing = [:]
 ext.registerFmuModule = { Map module ->
     def missing = ['sourceSet', 'modId', 'jarTask', 'displayName', 'archiveVersion'].findAll { !module[it]?.toString()?.trim() }
     if (missing)
@@ -266,13 +280,15 @@ ext.registerFmuModule = { Map module ->
     String name = module.sourceSet.toString()
     String modId = module.modId.toString()
     String moduleVersion = module.archiveVersion.toString()
-    if (module.curseforge != null && !(module.curseforge instanceof Map))
-        throw new GradleException("FMU module '${name}' curseforge settings must be a map")
-    Map publishing = new LinkedHashMap(module.curseforge ?: [:])
-    // A module with its own changelog folder must have notes for its version; others share the main mod's.
-    if (!publishing.containsKey('changelog') && file("changelogs/${modId}").isDirectory())
-        publishing.changelog = "changelogs/${modId}/${moduleVersion}.md".toString()
-    fmuModulePublishing[module.jarTask.toString()] = publishing
+    [curseforge: fmuModulePublishing, modrinth: fmuModuleModrinthPublishing].each { String platform, Map destinations ->
+        if (module[platform] != null && !(module[platform] instanceof Map))
+            throw new GradleException("FMU module '${name}' ${platform} settings must be a map")
+        Map publishing = new LinkedHashMap((Map) (module[platform] ?: [:]))
+        // A module with its own changelog folder must have notes for its version; others share the main mod's.
+        if (!publishing.containsKey('changelog') && file("changelogs/${modId}").isDirectory())
+            publishing.changelog = "changelogs/${modId}/${moduleVersion}.md".toString()
+        destinations[module.jarTask.toString()] = publishing
+    }
     File directory = file("src/${module.directory ?: name}")
     if (!directory.isDirectory())
         throw new GradleException("FMU module directory does not exist: ${directory}")
@@ -311,6 +327,7 @@ ext.registerFmuModule = { Map module ->
     fmuModuleJars << tasks.register(module.jarTask.toString(), Jar) {
         archiveBaseName = "$modId-$minecraft_version"
         ext.curseforgeDisplayName = "[$minecraft_version] ${module.displayName}-$moduleVersion"
+        ext.modrinthDisplayName = "${module.displayName} $moduleVersion"
         archiveVersion = moduleVersion
         from source.output
         manifest {
@@ -582,6 +599,7 @@ String packsManagerBaseName = "$packs_manager_mod_id-$minecraft_version"
 def packsManagerJar = tasks.register('packsManagerJar', Jar) { Jar jar ->
     jar.archiveBaseName.set(packsManagerBaseName)
     jar.ext.curseforgeDisplayName = "[$minecraft_version] $packs_manager_name-$packsManagerVersion"
+    jar.ext.modrinthDisplayName = "$packs_manager_name $packsManagerVersion"
     jar.archiveVersion.set(packsManagerVersion)
     jar.from(sourceSets.packsmanager.output)
     jar.from('run/flan') { CopySpec spec -> spec.into('flan') }
@@ -653,6 +671,8 @@ tasks.withType(PublishToMavenRepository).configureEach { PublishToMavenRepositor
 // Each checkout publishes only its own Minecraft version and loader.
 ext.curseforgeModLoader = 'NeoForge'
 apply from: 'gradle/curseforge.gradle'
+ext.modrinthModLoader = 'neoforge'
+apply from: 'gradle/modrinth.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

@@ -9,6 +9,12 @@
         "flansmod:paintjob": 2
       },
       "model": "flansmod:item/legacymanust34_kirby"
+    },
+    {
+      "predicate": {
+        "flansmod:paintjob": 3
+      },
+      "model": "flansmod:item/legacymanust34_italian"
     }
   ]
 }

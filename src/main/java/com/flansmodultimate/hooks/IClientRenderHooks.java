@@ -66,6 +66,9 @@ public interface IClientRenderHooks
     /** Shows the local player the flight of a TV-guided round they fired from a driveable seat, from the round itself, until it is gone. */
     void followGuidedProjectile(Entity projectile, @Nullable Entity owner);
 
+    /** Cuts the local player's remote drone feed to static, as its drone is lost, with the drone's static sound, if any. */
+    void remoteDroneFeedLost(String staticSound);
+
     /**
      * Emits a burst of particles scattered around the given point and keeps replacing them as they
      * expire for {@code durationTicks}, so the effect lasts without slowing any particle's animation.
@@ -167,6 +170,9 @@ public interface IClientRenderHooks
 
     /** Kicks the camera for a nearby driveable firing its main or coaxial gun. */
     void addVehicleScreenShake(float intensity, float durationSeconds);
+
+    /** Punches the field of view in, as a nearby driveable's Labjac simple screen shake does. */
+    void addScreenShakePunch(float strength);
 
     void addCombatFeedback(boolean explosion, float intensity, float direction);
 

@@ -32,10 +32,11 @@ require_changelog() {
     fi
 }
 
-# Upload task suffix, as derived in gradle/curseforge.gradle.
-upload_task() {
+# Upload tasks of one artifact, as derived in gradle/curseforge.gradle and gradle/modrinth.gradle.
+# A destination without a configured project URL skips its own task.
+upload_tasks() {
     local name="${1%Jar}"
-    echo "publishCurseForge${name^}"
+    echo "publishCurseForge${name^} publishModrinth${name^}"
 }
 
 tags=()
@@ -43,7 +44,7 @@ tasks=()
 jars=()
 pack_jars=()
 
-select_module() { # id, version, upload task
+select_module() { # id, version, upload tasks
     tasks+=("$3")
     jars+=("build/libs/$1-$minecraft-$2.jar")
 }
@@ -56,7 +57,7 @@ if ! is_released "$main_id" "$main_version"; then
     main_changelog="changelogs/$main_id/$main_version.md"
     require_changelog "$main_changelog" "$main_version"
     tags+=("$main_id-$minecraft-$main_version")
-    select_module "$main_id" "$main_version" publishCurseForgeMod
+    select_module "$main_id" "$main_version" "publishCurseForgeMod publishModrinthMod"
     cat "$main_changelog" >> "$notes"
     echo >> "$notes"
     echo "Main mod: $main_version"
@@ -70,7 +71,7 @@ if ! is_released "$npc_id" "$npc_version"; then
     npc_changelog="changelogs/$npc_id/$npc_version.md"
     require_changelog "$npc_changelog" "$npc_version"
     tags+=("$npc_id-$minecraft-$npc_version")
-    select_module "$npc_id" "$npc_version" "$(upload_task "$(field "$npc_descriptor" jarTask)")"
+    select_module "$npc_id" "$npc_version" "$(upload_tasks "$(field "$npc_descriptor" jarTask)")"
     cat "$npc_changelog" >> "$notes"
     echo >> "$notes"
     echo "NPC mod: $npc_version"
@@ -82,7 +83,7 @@ for descriptor in src/*/fmu-module.gradle; do
     id="$(field "$descriptor" modId)"
     version="$(field "$descriptor" archiveVersion)"
     is_released "$id" "$version" && continue
-    select_module "$id" "$version" "$(upload_task "$(field "$descriptor" jarTask)")"
+    select_module "$id" "$version" "$(upload_tasks "$(field "$descriptor" jarTask)")"
     pack_jars+=("$id-$minecraft-$version.jar")
     # A release needs a tag, so a pack-only release is named after its first pack.
     [[ "${#tags[@]}" -gt 0 ]] || tags+=("$id-$minecraft-$version")

@@ -66,6 +66,26 @@
         ]
     },
 
+    "40mm aerial flash-bang (stun) round": {
+        "properties": {
+            "ExplosiveMassTNTg": 4.5,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "40mmstungrenade"
+        ]
+    },
+
+    "40mm Launched Armour-Piercing Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 61,
+            "FragType": "THICK_CASE"
+        },
+        "items": [
+            "dw40mmap"
+        ]
+    },
+
     "40mm Launched Chemical Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 12,
@@ -76,7 +96,23 @@
             "Fuse": 20
         },
         "items": [
-            "grenadelaunchergasammo"
+            "40mmgasgrenade",
+            "40mmsmokegrenade",
+            "dw40mmgas",
+            "grenadelaunchergasammo",
+            "m320gammo",
+            "mgc.teargas",
+            "redemption_grenadelaunchergasammo"
+        ]
+    },
+
+    "40mm Launched Electro-Shock Grenade (Fictional)": {
+        "properties": {
+            "Mass": 230,
+            "ExplosiveMassTNTg": 4.5
+        },
+        "items": [
+            "dw40mmshock"
         ]
     },
 
@@ -88,8 +124,11 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "dw40mmfrag",
+            "dw40mmhe",
             "grenadelauncherammo",
-            "grenadelauncherbouncyammo"
+            "grenadelauncherbouncyammo",
+            "m320ammo"
         ]
     },
 
@@ -101,7 +140,105 @@
             "Fuse": 40
         },
         "items": [
-            "grenadelauncherincendiaryammo"
+            "40mmfiregrenade",
+            "dw40mmincendiary",
+            "grenadelauncherincendiaryammo",
+            "m320inammo"
+        ]
+    },
+
+    "40mm Launched Smoke Grenade (Generic)": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "dw40mmsmoke",
+            "grenade40mmara"
+        ]
+    },
+
+    "40mm Launched Timed Airburst Grenade (Generic)": {
+        "properties": {
+            "ExplosiveMassTNTg": 43,
+            "FragType": "SLEEVE_FRAG",
+            "Fuse": 100
+        },
+        "items": [
+            "dw40mmtimed"
+        ]
+    },
+
+    "40mm LBD GMSS Launched Obscurant Grenade (Fictional)": {
+        "properties": {
+            "Fuse": 20,
+            "FragType": "DEFAULT",
+            "SmokeTime": 400,
+            "SmokeRadius": 5
+        },
+        "items": [
+            "grenade40mmgmss"
+        ]
+    },
+
+    "40mm M397A1 jump-up fragmentation grenade": {
+        "properties": {
+            "ExplosiveMassTNTg": 40,
+            "FragType": "STD_FRAG"
+        },
+        "items": [
+            "40mmbouncegrenade",
+            "m320bammo"
+        ]
+    },
+
+    "AGS Can Fragmentation Bomb (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 110
+        },
+        "items": [
+            "dwfragambircon"
+        ]
+    },
+
+    "AGS Concussion Flash Bomb (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 4.5
+        },
+        "items": [
+            "dwflashambircon"
+        ]
+    },
+
+    "Ambircon Quick-Producing Steam Bomb (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 23
+        },
+        "items": [
+            "dwsmokeambircon"
+        ]
+    },
+
+    "Ammunition resupply bag (non-explosive field equipment)": {
+        "properties": {
+            "ThrowSpeedMs": 8,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "ammobag",
+            "regularammobagt_"
+        ]
+    },
+
+    "AN-M14 TH3 Incendiary Hand Grenade": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 60,
+            "ThrowSpeedMs": 21
+        },
+        "items": [
+            "incendiary"
         ]
     },
 
@@ -114,7 +251,10 @@
         },
         "items": [
             "ww2mine",
-            "anti-tankmine"
+            "anti-tankmine",
+            "falloutpack_ww2mine",
+            "anti-vehiclemine",
+            "maustrap"
         ]
     },
 
@@ -130,7 +270,8 @@
         },
         "items": [
             "bomb",
-            "grenadier"
+            "grenadier",
+            "handbomb"
         ]
     },
 
@@ -143,7 +284,33 @@
             "gorefried",
             "turretgore",
             "winggore",
-            "gore"
+            "gore",
+            "taphoiheroshooter_gorearm",
+            "taphoiheroshooter_gorehead",
+            "taphoiheroshooter_goreleg",
+            "deadbody"
+        ]
+    },
+
+    "Bomba a mano Breda Mod. 42": {
+        "properties": {
+            "ExplosiveMassTNTg": 600,
+            "FragType": "LOW_FRAG",
+            "ThrowSpeedMs": 18
+        },
+        "items": [
+            "mano42"
+        ]
+    },
+
+    "BR-34 Remote Breaching Charge (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTKg": 1,
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 10
+        },
+        "items": [
+            "breach"
         ]
     },
 
@@ -155,11 +322,27 @@
             "UnderhandThrowSpeedMultiplier": 0.4,
             "Mass": 1000,
             "ExplosiveMassTNTg": 760,
-            "FragType": "DEFAULT"
+            "FragType": "DEFAULT",
+            "IssueDate": "~1956"
         },
         "items": [
             "c4",
-            "remotebomb_c4"
+            "dwlupinec4",
+            "greylightlegacy_dwlupinec4",
+            "lastwinter_c4",
+            "ransya_c4",
+            "redemption_c4",
+            "remotebomb_c4",
+            "worldwar3_c4"
+        ]
+    },
+
+    "Cavalry Sabre (Generic)": {
+        "properties": {
+            "MeleeDamage": 8
+        },
+        "items": [
+            "cavalrysword_2"
         ]
     },
 
@@ -176,18 +359,24 @@
         },
         "items": [
             "gasgrenade",
-            "syriabomb"
+            "mgc.rgd5",
+            "syriabomb",
+            "worldwar3_gasgrenade"
         ]
     },
 
-    "Composition C-4 service period": {
+    "Composition C Demolition Block (Generic)": {
         "properties": {
-            "IssueDate": "~1956"
+            "Mass": 1021,
+            "ExplosiveMassTNTKg": 1.37,
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 18
         },
         "items": [
-            "c4"
+            "compc"
         ]
     },
+
 
     "Creeper Charge (Fictional)": {
         "properties": {
@@ -198,6 +387,20 @@
         },
         "items": [
             "creeperexplode"
+        ]
+    },
+
+    "Cruger92 Proximity Blast Mine (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 95,
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 0
+        },
+        "items": [
+            "cruger92",
+            "cruger92land",
+            "cruger92snow",
+            "cruger92wood"
         ]
     },
 
@@ -216,6 +419,27 @@
         ]
     },
 
+    "Disfunctional PokeBall (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 194,
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 23
+        },
+        "items": [
+            "pokeball"
+        ]
+    },
+
+    "DM51 Hand Grenade": {
+        "properties": {
+            "FragType": "SLEEVE_FRAG"
+        },
+        "items": [
+            "dm51"
+        ]
+    },
+
     "Dynamite Stick": {
         "properties": {
             "IssueDate": "~1867",
@@ -228,7 +452,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "44_dynamite"
+            "44_dynamite",
+            "dynamite"
         ]
     },
 
@@ -245,7 +470,10 @@
         },
         "items": [
             "44_f1frag",
-            "f1soviet"
+            "f1",
+            "f1soviet",
+            "metro_f1",
+            "tapaow4_44_f1frag"
         ]
     },
 
@@ -255,7 +483,8 @@
             "RetirementDate": "~1946"
         },
         "items": [
-            "44_f1frag"
+            "44_f1frag",
+            "tapaow4_44_f1frag"
         ]
     },
 
@@ -268,10 +497,23 @@
         ]
     },
 
+    "Feldfernsprecher 33 field telephone (prop)": {
+        "properties": {
+            "ThrowSpeedMs": 8,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "telephone"
+        ]
+    },
+
     "Field Utility Container (Generic)": {
         "properties": {
         },
         "items": [
+            "ammobox",
+            "ammocontainer",
+            "ammocrate",
             "bigammochest",
             "divingsuitactivator"
         ]
@@ -291,6 +533,18 @@
         },
         "items": [
             "wh40k_grenade_fraggrenade_1a"
+        ]
+    },
+
+    "G20 Blast Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 200,
+            "FragType": "DEFAULT",
+            "Fuse": 75,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "g20"
         ]
     },
 
@@ -315,10 +569,7 @@
             "ExplosiveMassTNTKg": 11021,
             "FragType": "LOW_FRAG"
         },
-        "items": [
-            "moab",
-            "throwablemoab"
-        ]
+        "items": ["throwablemoab"]
     },
 
     "Geballte Ladung 3kg": {
@@ -337,6 +588,27 @@
         ]
     },
 
+    "Halo Splinter Grenade (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "splinter"
+        ]
+    },
+
+    "Hand Signal Flare (Generic)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 25
+        },
+        "items": [
+            "minez_flare"
+        ]
+    },
+
     "Handheld Napalm Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 22,
@@ -347,6 +619,9 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
+            "dwflamelupine",
+            "firebomb",
+            "fmp",
             "napalmbomb"
         ]
     },
@@ -357,6 +632,7 @@
             "FragType": "IED_SHRAPNEL"
         },
         "items": [
+            "colis",
             "ied"
         ]
     },
@@ -384,7 +660,13 @@
             "t-hawk_tan",
             "lightsord",
             "vectorblade",
-            "bowler"
+            "bowler",
+            "redemption_rock",
+            "mospack_rock",
+            "bottle",
+            "paver",
+            "shuriken",
+            "sickle_axe"
         ]
     },
 
@@ -432,7 +714,11 @@
         },
         "items": [
             "44_landmine",
-            "mine"
+            "anti-personalmine",
+            "mine",
+            "ransya_mine",
+            "taplan2018_mine",
+            "trapbomb"
         ]
     },
 
@@ -445,7 +731,51 @@
             "FragType": "HE_SHELL"
         },
         "items": [
-            "wh40k_grenade_mkvgrenadelauncher"
+            "wh40k_grenade_mkvgrenadelauncher",
+            "worldwar3_40mmgrenade"
+        ]
+    },
+
+    "Launcher-Fired Sticky Demolition Charge (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 420,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "rdmine"
+        ]
+    },
+
+    "Launcher-Fired Sticky Proximity Mine (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 2.5,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "stickymine"
+        ]
+    },
+
+    "Lupine MP75 Frag Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 60,
+            "FragType": "STD_FRAG",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwfraglupine"
+        ]
+    },
+
+    "Lupine Primed RHA Rocket (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 65,
+            "FragType": "HE_GRENADE",
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwrocketlupine"
         ]
     },
 
@@ -464,7 +794,10 @@
             "Fuse": 100
         },
         "items": [
-            "44_smokem8smoke"
+            "44_smokem8smoke",
+            "minez_smoke",
+            "redemption_44_smokem8smoke",
+            "smoke"
         ]
     },
 
@@ -498,7 +831,9 @@
         },
         "items": [
             "claymore",
-            "mine_claymore"
+            "mine_claymore",
+            "redemption_claymore",
+            "worldwar3_claymore"
         ]
     },
 
@@ -516,7 +851,9 @@
             "Fuse": 90
         },
         "items": [
-            "m24frag"
+            "lastwinter_m24frag",
+            "m24frag",
+            "m26"
         ]
     },
 
@@ -534,7 +871,23 @@
         "items": [
             "legacym67_164",
             "m67",
-            "grenade_m67"
+            "grenade_m67",
+            "redemption_m67",
+            "ransya_m67",
+            "minez_m67",
+            "he"
+        ]
+    },
+
+    "M84 Stun Hand Grenade": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "csgo_flashbang",
+            "flashbang",
+            "m84",
+            "m84flash"
         ]
     },
 
@@ -552,7 +905,8 @@
             "Fuse": 80
         },
         "items": [
-            "m1914frag"
+            "m1914frag",
+            "plumeww1_rgd33"
         ]
     },
 
@@ -582,7 +936,10 @@
         },
         "items": [
             "legacymillsbomb164",
-            "millsbomb"
+            "mills_bomb",
+            "millsbomb",
+            "redemption_millsbomb",
+            "tapmk5_millsbomb"
         ]
     },
 
@@ -602,7 +959,9 @@
         "items": [
             "legacymk2frag164",
             "mk2frag",
-            "44_mk2frag"
+            "44_mk2frag",
+            "redemption_44_mk2frag",
+            "taplan2018_mk2frag"
         ]
     },
 
@@ -617,7 +976,33 @@
             "Fuse": 80
         },
         "items": [
-            "molotovcocktail"
+            "csgo_molotov",
+            "minez_molotov",
+            "molotov",
+            "molotovcocktail",
+            "redemption_molotovcocktail"
+        ]
+    },
+
+    "MSW-9 Throwable Baton (Fictional)": {
+        "properties": {
+            "MeleeDamage": 4
+        },
+        "items": [
+            "msw"
+        ]
+    },
+
+    "National flag standard (deployable prop: United States, Japan, Germany, Soviet Union)": {
+        "properties": {
+            "ThrowSpeedMs": 23,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "american_flag",
+            "japan_flag",
+            "nazi_flag",
+            "soviet_flag"
         ]
     },
 
@@ -636,7 +1021,8 @@
             "Fuse": 100
         },
         "items": [
-            "44_smokestielhandgranate"
+            "44_smokestielhandgranate",
+            "redemption_44_smokestielhandgranate"
         ]
     },
 
@@ -671,7 +1057,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "44_no73atgrenade"
+            "44_no73atgrenade",
+            "redemption_44_no73atgrenade"
         ]
     },
 
@@ -691,7 +1078,27 @@
             "motionsensormod1",
             "motionsensormod2",
             "decoy",
-            "m87_stungrenade"
+            "m87_stungrenade",
+            "redemption_mwammobag",
+            "csgo_decoy",
+            "falloutpack_beartrap",
+            "cannonballpile",
+            "surgeonkit",
+            "sandbag",
+            "targed",
+            "worldwar3_flare",
+            "dwlupineinjectorcombat",
+            "dwlupineinjectorheal",
+            "dwlupineinjectorspeed",
+            "sandvich",
+            "medicbag",
+            "barriere",
+            "barriere2",
+            "herse",
+            "plot",
+            "rubalise",
+            "bullets",
+            "stun"
         ]
     },
 
@@ -701,7 +1108,20 @@
             "FragType": "DEFAULT"
         },
         "items": [
+            "nuke",
             "testgrenade"
+        ]
+    },
+
+    "Omelet Pipe Bomb (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 80,
+            "FragType": "STD_FRAG",
+            "ThrowSpeedMs": 24,
+            "Fuse": 50
+        },
+        "items": [
+            "pipebomb"
         ]
     },
 
@@ -714,7 +1134,17 @@
         },
         "items": [
             "hx2mine",
-            "invisiblemine"
+            "invisiblemine",
+            "proxmine"
+        ]
+    },
+
+    "Proximity Flashbang Trap (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "flashmine"
         ]
     },
 
@@ -731,6 +1161,7 @@
             "SmokeRadius": 5
         },
         "items": [
+            "minez_rdg2",
             "rdg2"
         ]
     },
@@ -749,6 +1180,28 @@
         ]
     },
 
+    "Recoverable Commando Dagger (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 26,
+            "MeleeDamage": 6
+        },
+        "items": [
+            "commandodagger"
+        ]
+    },
+
+    "Recoverable Lightsaber (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 15,
+            "MeleeDamage": 20
+        },
+        "items": [
+            "bluelightsaber"
+        ]
+    },
+
     "RGD-5 Fragmentation Grenade": {
         "properties": {
             "IssueDate": "1954",
@@ -762,7 +1215,10 @@
             "Fuse": 74
         },
         "items": [
-            "rgd5"
+            "minez_rgd5",
+            "rgd5",
+            "tapaow3_rgd5",
+            "worldwar3_rgd5"
         ]
     },
 
@@ -781,7 +1237,18 @@
         },
         "items": [
             "legacyrgd33_164",
-            "rgd33"
+            "redemption_rgd33",
+            "rgd33",
+            "taplan2018_rgd33"
+        ]
+    },
+
+    "RGN Offensive Fragmentation Grenade": {
+        "properties": {
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "rgn"
         ]
     },
 
@@ -798,6 +1265,7 @@
             "Fuse": 74
         },
         "items": [
+            "minez_rgo",
             "rgo"
         ]
     },
@@ -815,7 +1283,8 @@
             "FragType": "THICK_CASE"
         },
         "items": [
-            "rkg3"
+            "rkg3",
+            "tapmk5_rkg3"
         ]
     },
 
@@ -850,7 +1319,8 @@
             "FragType": "DEFAULT"
         },
         "items": [
-            "44_satchelcharge"
+            "44_satchelcharge",
+            "redemption_44_satchelcharge"
         ]
     },
 
@@ -865,7 +1335,33 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
-            "semtexgrenademk2"
+            "semtex",
+            "semtexgrenademk2",
+            "stickygranate",
+            "worldwar3_semtex"
+        ]
+    },
+
+    "Skymare M214 Frag Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 90,
+            "FragType": "STD_FRAG",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwfragskymare"
+        ]
+    },
+
+    "Skymare R7 Shock Grenade (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwshockskymare"
         ]
     },
 
@@ -899,6 +1395,39 @@
         ]
     },
 
+    "Star Wars Battle EMP Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 150,
+            "FragType": "DEFAULT",
+            "Fuse": 60,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "emp"
+        ]
+    },
+
+    "Star Wars Lightsaber (Fictional)": {
+        "properties": {
+            "MeleeDamage": 20
+        },
+        "items": [
+            "greenlightsaber",
+            "purplelightsaber",
+            "redlightsaber",
+            "yellowlightsaber"
+        ]
+    },
+
+    "Star Wars Wookiee Throwing Axe (Fictional)": {
+        "properties": {
+            "MeleeDamage": 7
+        },
+        "items": [
+            "wookieaxe_2"
+        ]
+    },
+
     "Stielhandgranate 24": {
         "properties": {
             "IssueDate": "1924",
@@ -916,7 +1445,11 @@
             "legacystielhandgranate164",
             "stielhandgranate",
             "stielhandgranate24",
-            "44_stielhandgranate"
+            "44_stielhandgranate",
+            "redemption_44_stielhandgranate",
+            "taplan2018_stielhandgranate",
+            "falloutpack_stielhandgranate",
+            "plumeww1_stielhandgranate"
         ]
     },
 
@@ -954,7 +1487,9 @@
         "items": [
             "germangeballteladung",
             "geballteladung",
-            "44_stielhandgranateatbundle"
+            "44_stielhandgranateatbundle",
+            "taplan2018_geballteladung",
+            "tapmk5_geballteladung"
         ]
     },
 
@@ -969,7 +1504,8 @@
         },
         "items": [
             "healingbacta",
-            "invisibleeffect"
+            "invisibleeffect",
+            "sensorgrenade"
         ]
     },
 
@@ -1009,6 +1545,16 @@
         ]
     },
 
+    "Thermite Breaching Charge (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 60
+        },
+        "items": [
+            "thermitebomb"
+        ]
+    },
+
     "Thrown Wooden Hunting Stick (Generic)": {
         "properties": {
             "Mass": 500,
@@ -1018,6 +1564,36 @@
         },
         "items": [
             "throwingspear"
+        ]
+    },
+
+    "Timed Raiding Demolition Charge (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTKg": 1.5,
+            "FragType": "DEFAULT",
+            "Fuse": 400
+        },
+        "items": [
+            "raidingbombmagic"
+        ]
+    },
+
+    "TM-62M Anti-Tank Mine": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "tm62m"
+        ]
+    },
+
+    "Torinoko Ninja Smoke Bomb": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 26
+        },
+        "items": [
+            "ninjabomb"
         ]
     },
 
@@ -1035,6 +1611,30 @@
         ]
     },
 
+    "Type 4 Ceramic Hand Grenade": {
+        "properties": {
+            "ExplosiveMassTNTg": 64,
+            "FragType": "LOW_FRAG",
+            "ThrowSpeedMs": 25,
+            "Fuse": 90
+        },
+        "items": [
+            "type_4_ceramic_grenade"
+        ]
+    },
+
+    "Type 10 Grenade": {
+        "properties": {
+            "ExplosiveMassTNTg": 50,
+            "FragType": "STD_FRAG",
+            "ThrowSpeedMs": 24,
+            "Fuse": 140
+        },
+        "items": [
+            "geaw_type10"
+        ]
+    },
+
     "Type 97 Grenade": {
         "properties": {
             "IssueDate": "~1937",
@@ -1049,8 +1649,44 @@
             "Fuse": 80
         },
         "items": [
+            "geaw_type97",
             "legacytype97_164",
-            "type97"
+            "redemption_type97",
+            "tapmk5_type97",
+            "type97",
+            "type_97_mine"
+        ]
+    },
+
+    "Type 99 Magnetic Anti-Tank Mine": {
+        "properties": {
+            "ExplosiveMassTNTg": 680,
+            "FragType": "LOW_FRAG",
+            "Fuse": 140
+        },
+        "items": [
+            "type_99_mine"
+        ]
+    },
+
+    "Type N Nebelbombe": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 100,
+            "ThrowSpeedMs": 22
+        },
+        "items": [
+            "typen"
+        ]
+    },
+
+    "Volksempfanger VE 301 radio receiver (prop)": {
+        "properties": {
+            "ThrowSpeedMs": 8,
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "volksempfanger"
         ]
     },
 
@@ -1060,7 +1696,9 @@
             "FragType": "IED_SHRAPNEL"
         },
         "items": [
-            "bombdetonator"
+            "bombdetonator",
+            "suicidebomb",
+            "tapmk5_bombdetonator"
         ]
     },
 
@@ -1070,6 +1708,7 @@
             "RetirementDate": "WW2"
         },
         "items": [
+            "falloutpack_ww2mine",
             "ww2mine"
         ]
     },
@@ -1081,6 +1720,15 @@
         },
         "items": [
             "44_landmine"
+        ]
+    },
+
+    "Zarya-2 Stun Grenade": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "zarya2"
         ]
     }
 }

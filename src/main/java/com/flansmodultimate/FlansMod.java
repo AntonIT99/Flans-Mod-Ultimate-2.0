@@ -73,6 +73,7 @@ public class FlansMod
         EraRestrictions.addProvider(new TeamsEraScope());
         FriendlyFireRules.add(FlanBot::sparesFriendly);
         CategoryManager.loadAll();
+        ForeignMappings.load();
         ContentManager.reconcileContentPackLocations();
         ContentManager.findContentInFlanFolder();
         ContentManager.readContentPacks();

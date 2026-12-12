@@ -76,7 +76,7 @@ class LegacyGameplayConfigTest
     void commonListSettingsAcceptAnEmptyList()
     {
         for (String path : List.of("Penetration System Settings.blocks", "Digital Ammo System Settings.digitalAmmoSupplyBlocks", "World Physics Settings.dimensionGravityFactors",
-            "World Physics Settings.dimensionDragFactors", "Vehicle Fuel Settings.fluidFuels"))
+            "World Physics Settings.dimensionDragFactors", "Vehicle Fuel Settings.fluidFuels", "Mod Compatibility Settings.foreignHitscanWeapons"))
         {
             var value = ConfigSpecValues.valueSpec(ModCommonConfig.configSpec, ConfigSpecValues.splitPath(path));
             assertNotNull(value, path + " is missing");

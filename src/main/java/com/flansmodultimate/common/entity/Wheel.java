@@ -174,12 +174,8 @@ public class Wheel extends FlanEntity
     {
         if (driveable == null)
             return false;
-        // A click on the undercarriage is a click on the aircraft: offer the
-        // same pickup the hull would, before treating it as damage.
-        if (driveable.tryPickupOnAttack(source))
-            return true;
-        if (level().isClientSide)
-            return true;
-        return driveable.damagePart(getPart(), amount, source);
+        // A click on the undercarriage is a click on the aircraft: the hull
+        // offers the same pickup before treating it as damage.
+        return driveable.hurtFromOutside(getPart(), source, amount) || level().isClientSide;
     }
 }

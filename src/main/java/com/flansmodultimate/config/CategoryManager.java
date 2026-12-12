@@ -14,6 +14,7 @@ import com.google.gson.reflect.TypeToken;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,6 +54,18 @@ public final class CategoryManager
         for (Category category : itemCategories.get(shortname))
             if (category.getType() == file.getType())
                 file.addCategoryConfigMap(category, shortname);
+    }
+
+    /** @return the resolved properties of the named category of a type, or null when there is none */
+    @Nullable
+    public static Map<String, List<String>> propertiesOf(EnumType type, String name)
+    {
+        for (Category category : categories.getOrDefault(type, List.of()))
+        {
+            if (category.getName().equalsIgnoreCase(name))
+                return category.getProperties();
+        }
+        return null;
     }
 
     public static void loadAll()

@@ -47,7 +47,8 @@
             "RetirementDate": "~1940"
         },
         "items": [
-            "french1915helmet"
+            "french1915helmet",
+            "adrianfrench"
         ]
     },
 
@@ -82,15 +83,6 @@
         ]
     },
 
-    "Adrian M1915 Steel Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1915",
-            "RetirementDate": "~1940"
-        },
-        "items": [
-            "adrianfrench"
-        ]
-    },
 
     "Adrian M1915 Hellenic Steel Helmet Service Period": {
         "properties": {
@@ -203,7 +195,9 @@
             "cuirassierbritbong",
             "carabinier",
             "genericcuirassier",
-            "immortalcuirass"
+            "immortalcuirass",
+            "tapaow4_cuirassier",
+            "tapmk5_musketman"
         ]
     },
 
@@ -218,7 +212,9 @@
         },
         "items": [
             "byzantinecataphract",
-            "loricasegmentata"
+            "loricasegmentata",
+            "redemption_byzantinecataphract",
+            "redemption_loricasegmentata"
         ]
     },
 
@@ -252,7 +248,8 @@
             "norsegothic",
             "gendarme",
             "maximilian",
-            "savoyardcuirassier"
+            "savoyardcuirassier",
+            "tapmk5_fullplate"
         ]
     },
 
@@ -270,9 +267,32 @@
             "cataphractarii",
             "cataphractarmor",
             "dendrapanoply",
+            "heavymunitions",
             "loricadacia",
+            "malukmail",
             "palmyraguard",
             "parthiancataphract"
+        ]
+    },
+
+    "Ancient And Medieval Heavy Lamellar Armour": {
+        "properties": {
+            "Defence": "0.16",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "1.10",
+            "ArmorPoints": 6,
+            "Toughness": 1,
+            "MoveSpeedModifier": "0.98"
+        },
+        "items": [
+            "hanheavyarmor",
+            "jinlamellar",
+            "mongollancer",
+            "samurai_armor",
+            "samurai_taisho_do",
+            "songlamellar",
+            "tosei",
+            "toseitakeda"
         ]
     },
 
@@ -390,7 +410,53 @@
             "immortalhelm",
             "toseikabutoyasuke",
             "sipahihelmopen",
-            "sipahihelm"
+            "sipahihelm",
+            "redemption_byzantinecataphracthelmet",
+            "redemption_gallichelm",
+            "redemption_greekkettle",
+            "tapaow2_qinghelm",
+            "tapaow4_cuirassierhelm",
+            "closehelmopen",
+            "crusaderhelmet",
+            "hanhelm",
+            "hussarhelm",
+            "joseonarmor",
+            "joseonhelm",
+            "minggeneral",
+            "minggeneralhelmet",
+            "mongolhelmet",
+            "nusamuraihelm",
+            "nusamuraihelmtakeda",
+            "oldsamuraihelm",
+            "pagoda",
+            "romanhelmet",
+            "salletopen",
+            "yoroi",
+            "hachigane",
+            "hachigane_chonmage",
+            "samurai_helmet",
+            "samurai_taisho_kabuto",
+            "samurai_taisho_kabuto1",
+            "satsuma_helmet",
+            "tokugawa_jingasa",
+            "white_hachigane"
+        ]
+    },
+
+    "Ancient And Medieval Leg Armour": {
+        "properties": {
+            "Defence": "0.08",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "0.72",
+            "ArmorPoints": 3,
+            "Toughness": 0,
+            "MoveSpeedModifier": "0.99"
+        },
+        "items": [
+            "armored_hakama",
+            "armored_hakama_blue",
+            "armored_hakama_lightblue",
+            "samurai_taisho_hakama"
         ]
     },
 
@@ -428,7 +494,8 @@
             "westbrigandinewhite",
             "mingbrigandinefullmocha",
             "mingbrigandinefull",
-            "genericmail"
+            "genericmail",
+            "oldkoreanarmor"
         ]
     },
 
@@ -461,7 +528,11 @@
             "romanvigilesarmor",
             "sassanidheavyinfantry",
             "sealobster",
-            "numail"
+            "numail",
+            "ashigaruoda",
+            "ashigarutakeda",
+            "crusaderarmor",
+            "hanarmor"
         ]
     },
 
@@ -502,7 +573,8 @@
             "islamicpaddingwhite",
             "jappaddinggreen",
             "jappaddingred",
-            "jappaddingyellow"
+            "jappaddingyellow",
+            "egyptiangambeson"
         ]
     },
 
@@ -540,7 +612,10 @@
             "romanlegionaryloricasegmentata",
             "romanpraetorianloricasegmentata",
             "romansigniferarmor",
-            "krug"
+            "krug",
+            "redemption_byzantinelightarmor",
+            "musclecuirass",
+            "romanbody"
         ]
     },
 
@@ -645,29 +720,6 @@
         ]
     },
 
-    "British Brodie Mk I Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1915",
-            "RetirementDate": "1940"
-        },
-        "items": [
-            "44_britishbrodiehelmet"
-        ]
-    },
-
-    "British Brodie Mk II Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1936",
-            "RetirementDate": "1945"
-        },
-        "items": [
-            "britishhelmet",
-            "britishhelmet2",
-            "britishdeserthelmet",
-            "legacybritishdeserthelmet147",
-            "legacybritishhelmet147"
-        ]
-    },
 
     "British Household Cavalry Cuirass Service Period": {
         "properties": {
@@ -705,11 +757,16 @@
     "British Mk II steel helmet service period": {
         "properties": {
             "IssueDate": "1938",
-            "RetirementDate": "~1960"
+            "RetirementDate": "~1944"
         },
         "items": [
             "broadiemk2",
-            "broadiemk2desert"
+            "broadiemk2desert",
+            "britishhelmet",
+            "britishhelmet2",
+            "britishdeserthelmet",
+            "legacybritishdeserthelmet147",
+            "legacybritishhelmet147"
         ]
     },
 
@@ -765,7 +822,8 @@
             "RetirementDate": "~1940"
         },
         "items": [
-            "broadie"
+            "broadie",
+            "44_britishbrodiehelmet"
         ]
     },
 
@@ -819,7 +877,9 @@
         "items": [
             "byzantinecataphract",
             "byzantinecataphracthelmet",
-            "byzantinearmor"
+            "byzantinearmor",
+            "redemption_byzantinecataphract",
+            "redemption_byzantinecataphracthelmet"
         ]
     },
 
@@ -865,22 +925,14 @@
     "Corinthian Bronze Helmet Service Period": {
         "properties": {
             "IssueDate": "8CBC",
-            "RetirementDate": "4CBC"
+            "RetirementDate": "5CBC"
         },
         "items": [
-            "corinthian"
-        ]
-    },
-
-    "Corinthian Helmet Service Period": {
-        "properties": {
-            "IssueDate": "750BC",
-            "RetirementDate": "350BC"
-        },
-        "items": [
+            "corinthian",
             "ancientcorinthian"
         ]
     },
+
 
     "Cuman Helmet Service Period": {
         "properties": {
@@ -1035,7 +1087,8 @@
             "RetirementDate": "1915"
         },
         "items": [
-            "cuirassier"
+            "cuirassier",
+            "tapaow4_cuirassier"
         ]
     },
 
@@ -1045,7 +1098,8 @@
             "RetirementDate": "1915"
         },
         "items": [
-            "cuirassierhelm"
+            "cuirassierhelm",
+            "tapaow4_cuirassierhelm"
         ]
     },
 
@@ -1116,7 +1170,17 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "bluebody",
+            "blueboot",
+            "bluehelmet",
+            "bluepants",
+            "coreassaultchest",
+            "futurebody",
             "nscdbody",
+            "orangebody",
+            "orangeboot",
+            "orangehelmet",
+            "orangepants",
             "srbody",
             "ugfbody"
         ]
@@ -1132,6 +1196,14 @@
             "Toughness": 1
         },
         "items": [
+            "cerberus",
+            "coreassaulthelmet",
+            "dwcreeperlantern",
+            "dwlupinelantern",
+            "dwsecuritycamerahead",
+            "dwwingbreakerponyhead",
+            "futurehead",
+            "marinehelm",
             "nscdhelmet",
             "sr_helmet",
             "ugf_helmet"
@@ -1149,6 +1221,7 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "futurelegs",
             "nscdlegs",
             "srlegs",
             "ugflegs"
@@ -1193,11 +1266,20 @@
             "SmokeProtection": "true"
         },
         "items": [
+            "akvalang",
+            "dwgasmask",
             "germangasmask",
             "germanstahlhelmgasmask",
             "germanstahlhelmgasmaskblack",
             "germanstahlhelmgasmaskfeldgrau",
-            "russiangasmask"
+            "gp5",
+            "jgsdfgasmask",
+            "minez_respirator",
+            "nightvisiongasmask",
+            "pbf",
+            "respirator",
+            "russiangasmask",
+            "worldwar3_gasmask"
         ]
     },
 
@@ -1210,7 +1292,8 @@
             "Toughness": 0
         },
         "items": [
-            "fubuki"
+            "fubuki",
+            "m808_scorpion2"
         ]
     },
 
@@ -1518,7 +1601,388 @@
             "blackhelmet",
             "bananahat",
             "booniehat_blue",
-            "booniehat_red"
+            "booniehat_red",
+            "redemption_britadmiralcapdark",
+            "redemption_civiccrown",
+            "redemption_deutschadmiralcapdark",
+            "redemption_fancytophat",
+            "redemption_ijnadmiralcapdark",
+            "redemption_suomim36fieldcap",
+            "redemption_usnadmiralcap",
+            "redemption_usndixiecap",
+            "taphoiheroshooter_sikhturban",
+            "worldwar3_balaclava",
+            "mospack_ushanka",
+            "baronewwii_fedora",
+            "baronewwii_fez",
+            "baronewwii_ushanka",
+            "helomynamemafia_policehat",
+            "minez_balaclava1",
+            "minez_budenovka",
+            "minez_policehat",
+            "minez_ushanka",
+            "bowlerhatblack",
+            "bowlerhatgray",
+            "suithat",
+            "2erepberet",
+            "arabehat",
+            "bgsberet",
+            "csahelmet",
+            "egypthat",
+            "ermey",
+            "germancap",
+            "ghilliehelmetgreendayz",
+            "hanhat",
+            "joseongat",
+            "kepiblanc",
+            "m88kepi",
+            "magacamo",
+            "patrolcap",
+            "peakedhat",
+            "pilothatus",
+            "sascap",
+            "sniparhat",
+            "spetsnazhood",
+            "trumphat",
+            "vdvberet",
+            "gunganhelmet",
+            "tuskenhelmet",
+            "wookiehelmet",
+            "armycap",
+            "armyhat",
+            "beretblack",
+            "beretblue",
+            "beretgreen",
+            "beretred",
+            "budenovkagray",
+            "capboss",
+            "cherthat",
+            "hat",
+            "hatcat",
+            "hatjag",
+            "hatmar",
+            "hatpers",
+            "hatpolice",
+            "hatup",
+            "helmetcapushen",
+            "minez_hat",
+            "minez_scavcapblack",
+            "minez_scavcapblue",
+            "minez_scavcapod",
+            "minez_scavcapred",
+            "minez_scavcaptan",
+            "minez_useccap",
+            "panamab",
+            "panamag",
+            "panamat",
+            "pilot",
+            "tankisthat",
+            "ushankaarmy",
+            "bearoperator",
+            "dwcasualhat",
+            "dwcontractorhead",
+            "dwpenbarheadgear",
+            "dwsunnygear",
+            "dwwingbreakerhead",
+            "nakidka",
+            "scavcapblack",
+            "scavcapblue",
+            "scavcapod",
+            "scavcapred",
+            "scavcaptan",
+            "usecoperator",
+            "austriancap",
+            "austrianofficerhat",
+            "austrianpolishcap",
+            "blockolini_hat",
+            "brownfedora",
+            "caroleanhat",
+            "caroleanofficerhat",
+            "cossackofficerhat",
+            "danishgeneralhat",
+            "danishhat",
+            "feldmutze",
+            "feldmutzep",
+            "flatcap",
+            "frederikivhat",
+            "frenchforeignkepi",
+            "geaw_ija_senbou",
+            "geaw_ija_senbou_cover",
+            "geaw_ija_type90_helmet_hachimaki",
+            "geaw_kmt_fieldcap",
+            "germanhussarhat",
+            "germaninfantrycap",
+            "germanofficercap",
+            "germanpilothat",
+            "hachimaki",
+            "hachimaki_2",
+            "japanhat",
+            "japanofficerhat",
+            "karlxii_hat",
+            "kmt_fieldcap_blue",
+            "m43_feldmutze_feldgrau",
+            "mgc.beretmafia",
+            "mgc.beretmilitary",
+            "mgc.beretpolice",
+            "mgc.beretrebel",
+            "mgc.fez",
+            "mgc.ghilliesuit",
+            "mgc.karakul",
+            "mgc.kazakhfurhat",
+            "mgc.turkicborkhat",
+            "pilotika",
+            "polishcapru",
+            "romanianinfantryhat",
+            "romanianofficerhat",
+            "russiandoncossackhat",
+            "russiandoncossackhat2",
+            "russianinfantryhat",
+            "russianmilitiahat",
+            "russianofficerhat",
+            "russianpilothat",
+            "shaguma_black_bear",
+            "shaguma_red_bear",
+            "shaguma_white_bear",
+            "tenno_kamuri",
+            "trachten_hut",
+            "wintermuetze",
+            "1stcal",
+            "24th_sts",
+            "afganstall_blue",
+            "afganstall_red",
+            "afghanstall",
+            "b_cap",
+            "b_cap_black",
+            "b_cap_od",
+            "blackbird_pilot",
+            "britberet",
+            "bundeswehrtankhelmett_",
+            "cat",
+            "cca",
+            "cct",
+            "cgrs",
+            "chinacap",
+            "chinacapww2",
+            "cia",
+            "cityhat",
+            "cw_pilot",
+            "dea_rrt",
+            "delta_01",
+            "delta_06",
+            "delta_17",
+            "delta_77",
+            "delta_89",
+            "delta_93",
+            "delta_96",
+            "deserthat",
+            "devgru_b",
+            "devgru_blu",
+            "devgru_cru",
+            "devgru_gol",
+            "devgru_gre",
+            "devgru_gree",
+            "devgru_r",
+            "devgru_s",
+            "eod",
+            "force_recon",
+            "forresthat",
+            "frenchberet",
+            "frogman",
+            "fsovietinfantryhat",
+            "ghillihat",
+            "greenberet",
+            "heavy",
+            "hr",
+            "hrt",
+            "isa",
+            "knithat",
+            "liekoscollar",
+            "marsoc",
+            "metro_heavy",
+            "metro_m10",
+            "metro_treeyh",
+            "mkpack_m10",
+            "msrt",
+            "nightstalkers",
+            "pj",
+            "psu",
+            "qrf",
+            "raiders",
+            "ranger",
+            "redcell",
+            "sad",
+            "seal",
+            "sealsdvt1",
+            "sealsdvt2",
+            "sealt1",
+            "sealt10",
+            "sealt2",
+            "sealt3",
+            "sealt4",
+            "sealt5",
+            "sealt6",
+            "sealt7",
+            "sealt8",
+            "sealt9",
+            "sealv",
+            "sechat",
+            "snipercloak",
+            "snowhat",
+            "sowt",
+            "swathead",
+            "swcc",
+            "tacp",
+            "terroristhat",
+            "tfmheavychest",
+            "treeyh",
+            "unhatw",
+            "usa1800",
+            "usafmwpilot",
+            "usmc70s",
+            "fleethat",
+            "jvdayz_ghilliehelmetgreendayz"
+        ]
+    },
+
+    "Generic Cloth Uniform (Boots Slot)": {
+        "properties": {
+            "Defence": "0.01",
+            "BulletDefence": "0.00",
+            "PenetrationResistance": "0.35",
+            "ArmorPoints": 0,
+            "Toughness": 0
+        },
+        "items": [
+            "avsusec",
+            "bear",
+            "bear2",
+            "bear2blackblack",
+            "bear2blackbluesky",
+            "bear2blackcadpat",
+            "bear2blackgrey",
+            "bear2blackhonor",
+            "bear2blackmarpatblue",
+            "bear2blackmulticam",
+            "bear2blackmulticamtropic",
+            "bear2blackod",
+            "bear2blackredhexagon",
+            "bear2blacktan",
+            "bear2greyblack",
+            "bear2greybluesky",
+            "bear2greycadpat",
+            "bear2greygrey",
+            "bear2greyhonor",
+            "bear2greymarpatblue",
+            "bear2greymulticam",
+            "bear2greymulticamtropic",
+            "bear2greyod",
+            "bear2greyredhexagon",
+            "bear2greytan",
+            "bear2odblack",
+            "bear2odcadpat",
+            "bear2odgrey",
+            "bear2odhonor",
+            "bear2odmarpatblue",
+            "bear2odmulticam",
+            "bear2odmulticamtropic",
+            "bear2odod",
+            "bear2odtan",
+            "bear2tanblack",
+            "bear2tancadpat",
+            "bear2tangrey",
+            "bear2tanhonor",
+            "bear2tanmarpatblue",
+            "bear2tanmulticam",
+            "bear2tanmulticamtropic",
+            "bear2tanod",
+            "bear2tantan",
+            "bearblack",
+            "bearblackgorkablack",
+            "bearblackgorkasurpat",
+            "bearblackgorkayellow",
+            "bearcadpat",
+            "bearcap",
+            "bearcapod",
+            "bearcaptan",
+            "bearemr",
+            "bearemrdesert",
+            "bearflektarn",
+            "beargrey",
+            "bearmulticam",
+            "bearod",
+            "bearomon",
+            "bearpartizan",
+            "bearpartizanblack",
+            "bearpartizanblue",
+            "bearpartizangreen",
+            "bearpartizanyellow",
+            "bearsurpat",
+            "beartan",
+            "dikiy",
+            "dikiy1",
+            "lizhnik",
+            "reshala",
+            "reshalagay1",
+            "reshalagay2",
+            "usec",
+            "usecaor1",
+            "usecaor1black",
+            "usecaor1grey",
+            "usecaor1od",
+            "usecaor1tan",
+            "useccap",
+            "useccapod",
+            "useccaptan",
+            "useceti",
+            "usecetiblack",
+            "usecetigrey",
+            "usecetiod",
+            "usecetitan",
+            "useckryptek",
+            "useckryptekblack",
+            "useckryptekgrey",
+            "useckryptekod",
+            "useckryptektan",
+            "usecm81",
+            "usecm81black",
+            "usecm81grey",
+            "usecm81od",
+            "usecm81tan",
+            "usecmanda",
+            "usecmandablack",
+            "usecmandagrey",
+            "usecmandaod",
+            "usecmandatan",
+            "usecmarpat",
+            "usecmarpatblack",
+            "usecmarpatgrey",
+            "usecmarpatod",
+            "usecmarpattan",
+            "usecmulticam",
+            "usecmulticamblack",
+            "usecmulticamgrey",
+            "usecmulticamod",
+            "usecmulticamtan",
+            "usecmulticamtropic",
+            "usecmulticamtropicblack",
+            "usecmulticamtropicgrey",
+            "usecmulticamtropicod",
+            "usecmulticamtropictan",
+            "usecraid",
+            "usecraidblack",
+            "usecraidgrey",
+            "usecraidod",
+            "usecraidtan",
+            "usectyphon",
+            "usectyphonblack",
+            "usectyphongrey",
+            "usectyphonod",
+            "usectyphontan",
+            "usecucp",
+            "usecucpblack",
+            "usecucpgrey",
+            "usecucpod",
+            "usecucptan"
         ]
     },
 
@@ -2320,7 +2784,431 @@
             "katusha",
             "heisters",
             "44_czuniform",
-            "44_frenchuniform"
+            "44_frenchuniform",
+            "redemption_imperialrobe",
+            "redemption_suomim36uniform",
+            "tapaow3_rok90s",
+            "tapaow3_us50s",
+            "tapaow3_us80s",
+            "tapaow3_ussrafghanka",
+            "tapjihadescalation_germanarmyfleck",
+            "tapjihadescalation_germanarmyfleckd",
+            "tapjihadescalation_ruvsrjacket93",
+            "tapjihadescalation_ruvsrjacket98",
+            "tapjihadescalation_ussrafghanka",
+            "taplan2018_jsdfbody",
+            "tapmk5_germancoatschuetzepanzer",
+            "tapmk5_gopnikmilitia",
+            "tapmk5_nkbody",
+            "mospack_catear",
+            "mospack_foxear",
+            "cloneguycustomarmor_nkbody",
+            "docteurtrist_frenchcoat",
+            "italianww2_italiancoat",
+            "ww2armor_frenchcoat",
+            "ww2armor_italiancoat",
+            "bikeroutfit1",
+            "chemiseblanche",
+            "chemisebleu",
+            "chemisemarron",
+            "chemisenoir",
+            "chemiserblanche",
+            "chemiserose",
+            "chemiserouge",
+            "chemiseverte",
+            "eboueur",
+            "ezoyoutfit1",
+            "ezoyoutfit2",
+            "fermier",
+            "fmpdoutfit1",
+            "pokeroutfit1",
+            "pokeroutfit2",
+            "policebody",
+            "poloblanc",
+            "pologris",
+            "polorouge",
+            "pullblanc",
+            "pullbleu",
+            "pullgris",
+            "pullmarron",
+            "pullnoir",
+            "pullrouge",
+            "pullviolet",
+            "rettungbody",
+            "tenuemagistrat",
+            "tenuepompierdragon",
+            "tenuepompierf1",
+            "tenuepompierf1blanche",
+            "tenuepompierintervention",
+            "tenuepompierinterventionnoir",
+            "tenuepompierveterinaire",
+            "tshirt1",
+            "tshirt2",
+            "tshirt3",
+            "tshirt4",
+            "tshirt5",
+            "tshirt6",
+            "zollbody",
+            "10canadianarmy",
+            "10canadianarmyarctic",
+            "10canadianarmyarid",
+            "10germanarmy",
+            "10germanarmydesert",
+            "10irandpm",
+            "10jgsdf",
+            "10pla",
+            "10plaarid",
+            "10plauni",
+            "10roka",
+            "10rokmc",
+            "10russianarmy",
+            "10russianarmyarctic",
+            "10russianarmyarid",
+            "10ukarmymtp",
+            "10usarmydcu",
+            "10usarmyocp",
+            "10usarmyucp",
+            "30frencharmy",
+            "30frencharmyd",
+            "30pla",
+            "30sadf",
+            "30ukranianarmy",
+            "30yugoslavarmy",
+            "a2russiaarmy",
+            "a2russiamvd",
+            "a2russiaspetsnaz",
+            "a2usmc",
+            "a2usmcd",
+            "a2usmcfr",
+            "ausdesert",
+            "australia",
+            "australiadesert",
+            "australiagrey",
+            "auswoodland",
+            "bdushirt",
+            "belgium",
+            "botswana",
+            "brazil",
+            "brazilcrack",
+            "commander",
+            "csabody",
+            "cwddrarmy",
+            "cwfrgarmy",
+            "cwsovietafghan",
+            "cwsovietarmy",
+            "cwsovietklmk",
+            "cwukarmy",
+            "cwukarmydesert",
+            "cwusarmy",
+            "cwusarmydbdu",
+            "cwusarmydelta",
+            "dbdushirt",
+            "dcushirt",
+            "dinko",
+            "dpmdshirt",
+            "dpmwshirt",
+            "egyptarmor",
+            "estonianarmyuniform",
+            "fakechina",
+            "florashirt",
+            "frenchww1alt",
+            "gdrbody",
+            "germaninfantryearlywar",
+            "gothic",
+            "israelconscript",
+            "jaguarbody",
+            "jgsdfpara",
+            "jna",
+            "joseonpeasant",
+            "klmkbody",
+            "lithuanianarmor",
+            "marpatdshirt",
+            "marpatwshirt",
+            "mcdonaldsinfantry",
+            "microsoftinfantry",
+            "multicamshirt",
+            "nvauniformt_",
+            "plaold",
+            "polish",
+            "polishdesert",
+            "polishforest",
+            "prcww2",
+            "rocacold",
+            "rocww2",
+            "rokdes",
+            "rokmc",
+            "rusww1",
+            "saaarmor",
+            "serb10",
+            "serbianarmor",
+            "southafricanmodern",
+            "sovietbody",
+            "sunavybody",
+            "tracksuit",
+            "ttskoshirt",
+            "usaww1",
+            "vcuniformt_",
+            "vsrshirt",
+            "walterarmor",
+            "winteruniform",
+            "arabe",
+            "averageturk",
+            "belgianpara",
+            "canadacoldwar",
+            "chinamarine",
+            "frenchww1infantry",
+            "frenchww2",
+            "germancavalry",
+            "indianarmor",
+            "insurgent",
+            "kanonencostume",
+            "kimchi",
+            "lemuria",
+            "mexico",
+            "microsoftco",
+            "normalushanka",
+            "pickelhaube",
+            "prckorea",
+            "rebelarmor",
+            "rhodesia",
+            "rocacommander2",
+            "sadf",
+            "sovietinfantry",
+            "tapmk5_germaninfantry",
+            "terran",
+            "texas",
+            "ukrainianarmor",
+            "voltzstandard",
+            "yankee",
+            "bandagehand",
+            "banditsuit",
+            "chert",
+            "civi",
+            "darkholme",
+            "dpsform",
+            "eccorpform",
+            "fermbody",
+            "fermerarmor",
+            "fightgloves",
+            "heavysuitarmyrf",
+            "heavysuiteccorp",
+            "hoodieblack",
+            "hoodieblue",
+            "hoodiecolor",
+            "hoodiegray",
+            "hoodiejail",
+            "hoodiered",
+            "hoodiewhite",
+            "jag",
+            "mchs",
+            "medic",
+            "miloffice",
+            "miluniform",
+            "minez_hoodie",
+            "minez_pacapress",
+            "minez_police",
+            "noob",
+            "obitatel",
+            "omon",
+            "rainger_armor_hat",
+            "rosguard",
+            "security",
+            "shirtblack",
+            "shirtblue",
+            "shirtbrown",
+            "shirtgray",
+            "shirtjail",
+            "shirtred",
+            "shirtwhite",
+            "sportsuit",
+            "sportsuitblack",
+            "sportsuitmeteor",
+            "sportsuityellow",
+            "suit715",
+            "tacticaloutfit",
+            "tree",
+            "dwassaultbody",
+            "dwcasualbody",
+            "dwchamberlainbody",
+            "dwcontractorbody",
+            "dwfrostweatherbody",
+            "dwlupinearmorbasic",
+            "dwtacticalbody",
+            "dwvalkyriebody",
+            "dwwingbreakerbody",
+            "australian_militia",
+            "austrianinfantry",
+            "austrianinfantryofficer",
+            "bersagliere",
+            "bersagliereshorts",
+            "britishforeign",
+            "britishforeignriflemen",
+            "caroleanofficertunic",
+            "caroleantunic",
+            "civworkshirt",
+            "cossack",
+            "danishgeneraltunic",
+            "danishtunic",
+            "emilio_uniform",
+            "freikorpsuniform",
+            "frenchforeign_green",
+            "frenchforeign_shorts",
+            "geaw_ija_uniform_grenadier",
+            "geaw_ija_uniform_nco_shirt",
+            "geaw_ija_uniform_nco_t5_showa",
+            "geaw_ija_uniform_rifleman_shirt",
+            "geaw_ija_uniform_rifleman_t5_showa",
+            "geaw_ija_uniform_rifleman_tropic",
+            "geaw_kmt_uniform_nco",
+            "geaw_kmt_uniform_rifleman",
+            "geaw_snlf_uniform_type_3",
+            "gendarmerie",
+            "gendarmerie_uffz",
+            "germanhussar",
+            "germaninfantry",
+            "germanofficer",
+            "germanpilot",
+            "gestapo_suit",
+            "italiangeneral",
+            "japanofficer",
+            "japanuniform",
+            "jinshotai",
+            "karlxii_tunic",
+            "kmt_rifleman_8r",
+            "kmt_rifleman_north",
+            "luftschutzuniform",
+            "mgc.shirtarmy",
+            "mgc.shirtmafia",
+            "mgc.shirtpolice",
+            "mgc.shirtrebel",
+            "officer1",
+            "officerg",
+            "officerp",
+            "officerpg",
+            "oliver_hardy_suit",
+            "panzer_uniform",
+            "piofeld",
+            "pionier",
+            "pionier_uffz",
+            "polish_body",
+            "polishcommanderru",
+            "polishofficerru",
+            "polishsoldierru",
+            "polishsoldierru2",
+            "polpara",
+            "pzg",
+            "pzg_uffz",
+            "romanianinfantry",
+            "romanianofficer",
+            "russiandoncossackuniform",
+            "russianinfantry",
+            "russianinfantryofficer",
+            "russianmilitia",
+            "russianpilot",
+            "satsuma",
+            "satsuma_officer",
+            "satsuma_officer2",
+            "schlupf",
+            "shinsengumi_uniform",
+            "shinsengumi_uniform_black",
+            "shinsengumi_uniform_white",
+            "shogunate_brunat_uniform",
+            "spaeher",
+            "spaeher_uffz",
+            "stan_laurel_suit",
+            "tenno_body",
+            "tokugawa",
+            "tokugawa_officer",
+            "tokugawa_traditional_body",
+            "traditional_body",
+            "wehrmacht_m36_infanterie",
+            "whitetie",
+            "afghankavdv",
+            "afghanofficer",
+            "albezik",
+            "brits1960s",
+            "bundeswehrtankuniformt_",
+            "bundeswehruniformt_",
+            "chemisebloodz",
+            "chemisecrips",
+            "chemisecripsb",
+            "china40s",
+            "china50s",
+            "chinesebuddhist",
+            "civilianshirt1",
+            "civilianshirt1gray",
+            "civilianshirt1red",
+            "civilianshortshirt1",
+            "civilianshortshirt1gray",
+            "civilianshortshirt1red",
+            "combatmedicchest",
+            "cumbodia",
+            "detectivesoutfit",
+            "eastgermanofficer",
+            "eastgermanuniformt_",
+            "emprobe",
+            "frogskinusmc",
+            "frogskinusmcarid",
+            "fruniformt_",
+            "gayreek14",
+            "ghillibody",
+            "grez",
+            "gsuitsbbody",
+            "gsuitsjbody",
+            "gsuitsobody",
+            "gsuitssbody",
+            "hanfublu",
+            "hanfugray",
+            "heat",
+            "heat_gray",
+            "himza",
+            "hoodie",
+            "ijameiji",
+            "jsdfuniformt_",
+            "khimzaarmor",
+            "khimzahelm",
+            "khimzalight",
+            "kimono",
+            "kimonopink",
+            "kremp",
+            "liekosbra",
+            "m69uniformt_",
+            "mingdynastyrobe",
+            "monktibet",
+            "ninja",
+            "ninjaarmour",
+            "ninjaboots",
+            "ninjamask",
+            "ninjapants",
+            "nlfpjs",
+            "norikosoutfit",
+            "nva",
+            "pilotka",
+            "pscloth",
+            "psengineersuit",
+            "psshoescloth",
+            "qindynastyrobe",
+            "qingdynastyrobe",
+            "qingnewarmy",
+            "redkimono",
+            "reich",
+            "robeshogun",
+            "ru1800",
+            "seccore",
+            "swatvest",
+            "tribesmanrobes",
+            "uk1800",
+            "uskruniformt_",
+            "usvnuniformt_",
+            "wguniformt_",
+            "yukatab",
+            "yukatadouble",
+            "yukatag",
+            "zhuangclothes",
+            "tapaow2_satsuma",
+            "tappu42_10jgsdf",
+            "testerscoldwar_nvauniformt_",
+            "testerscoldwar_vcuniformt_"
         ]
     },
 
@@ -2452,7 +3340,241 @@
             "parapants",
             "pravdapants",
             "rommelpants",
-            "tsarpants"
+            "tsarpants",
+            "tapmk5_ludwigfeldhose",
+            "docteurtrist_frenchpants",
+            "italianww2_italianpants",
+            "ww2armor_frenchpants",
+            "ww2armor_italianpants",
+            "dres1",
+            "dres2",
+            "dres3",
+            "dres4",
+            "fischtoaster_policepants",
+            "jeans1",
+            "jeans2",
+            "jeans3",
+            "pantalonbeige",
+            "pantalonjean",
+            "pantalonnoir",
+            "policepants",
+            "rettungpants",
+            "suitpants",
+            "tenuedir",
+            "zollpants",
+            "2ereppants",
+            "australiapants",
+            "austriapants",
+            "banditpantsdayz",
+            "bdupants",
+            "belgiumpants",
+            "blutrousers",
+            "britishparapants",
+            "britmtppants",
+            "canadapants",
+            "canpantsw",
+            "chinampants",
+            "coreassaultpants",
+            "czpants",
+            "dbdupants",
+            "dcupants",
+            "ddrpants",
+            "deltapants",
+            "dpmdpants",
+            "dpmpants",
+            "dpmwpants",
+            "f1pants",
+            "fjpants",
+            "florapants",
+            "gdrpants",
+            "gerpants",
+            "ghilliepantsgreendayz",
+            "heropantsdayz",
+            "idfpants",
+            "iraqlegs",
+            "iraqpants",
+            "japanpilotpants",
+            "jsdfpants",
+            "jsgdfpants",
+            "klmkpants",
+            "m69pants",
+            "marineww2pants",
+            "marpatdpants",
+            "marpatwpants",
+            "mdeutschpants",
+            "moleskinpants",
+            "multicampants",
+            "nkoreapants",
+            "nkpants",
+            "nvapantst_",
+            "og107pants",
+            "plapants",
+            "redtrousers",
+            "rokapants",
+            "ruspantsw",
+            "russiapants",
+            "sanddeutschpants",
+            "sovietpants",
+            "sovietpantsklmk",
+            "strichpants",
+            "sunavypants",
+            "survivorpantsdayz",
+            "ttskopants",
+            "ukpantsm",
+            "ukpantsw",
+            "usapilotpants",
+            "usmcpants",
+            "uspants",
+            "uspantsd",
+            "uspantsm",
+            "uspantsw",
+            "ussrklmkpants",
+            "ussrpants",
+            "vcpantst_",
+            "vdvpants",
+            "vsrpants",
+            "gunganpants",
+            "tuskenpants",
+            "wookiepants",
+            "balaklav",
+            "balaklav_skin",
+            "balaklavup",
+            "combineson",
+            "drillpants",
+            "ghilliesuit",
+            "hatraid",
+            "hatraidup",
+            "hatraiduparm",
+            "minez_nakidka",
+            "minez_paltoblack",
+            "palto",
+            "paltoblack",
+            "paltoblue",
+            "shorts",
+            "sportpants",
+            "tacticalpants",
+            "telo",
+            "telobel",
+            "telobelwhite",
+            "teloghul",
+            "teloghul2",
+            "telomadmax",
+            "teloradghul",
+            "telosuper",
+            "dwassaultlegs",
+            "dwcasuallegs",
+            "dwchamberlainlegs",
+            "dwcontractorlegs",
+            "dwtacticallegs",
+            "dwvalkyrielegs",
+            "dwwingbreakerlegs",
+            "caroleancavalrypants",
+            "caroleanofficerpants",
+            "caroleanpants",
+            "civpants",
+            "civworkpants",
+            "danishgeneralpants",
+            "danishpants",
+            "frenchpants2",
+            "hakama",
+            "karlxii_pants",
+            "mgc.pantsarmy",
+            "mgc.pantsmafia",
+            "mgc.pantsmedic",
+            "mgc.pantspolice",
+            "mgc.pantsrebel",
+            "officer",
+            "pantalonallemand",
+            "pants",
+            "panzer_pants",
+            "polish_pants",
+            "satsuma_pants",
+            "satsuma_pants2",
+            "shogunate_brunat_pants",
+            "tenno_pants",
+            "americansnowcamopants",
+            "banditpants",
+            "bndpants",
+            "bundeswehrpantst_",
+            "bundeswehrtankpantst_",
+            "citytrousers",
+            "civilianpants1",
+            "clspants",
+            "combatmedicpants",
+            "ctmpantsb",
+            "ctmpantsdes",
+            "ctmpantsforw",
+            "ctmpantsg",
+            "ctmpantss",
+            "ctmpantswl",
+            "ctpants",
+            "deltalegs",
+            "desertghilliepants",
+            "deserttrousers",
+            "divingtrousers",
+            "eastgermanpantst_",
+            "enkctpants",
+            "fbipants",
+            "forresttrousers",
+            "frpantst_",
+            "ghilliepants",
+            "ghillilegs",
+            "gsuitsblegs",
+            "gsuitsjlegs",
+            "gsuitsolegs",
+            "gsuitsslegs",
+            "hazmatpants",
+            "heropants",
+            "jgsdfpants",
+            "jsdfpantst_",
+            "juggernauttrousers",
+            "legsc1",
+            "legsc2",
+            "liekospanties",
+            "lwgignpants",
+            "lwkskpants",
+            "lwpolicepants",
+            "lwsaspants",
+            "lwspetsnazpants",
+            "m69pantst_",
+            "medbag",
+            "militarytrousers",
+            "pantaloncrips",
+            "petpants",
+            "pilotpants",
+            "plagfpants",
+            "policetrousers",
+            "prisontrousers",
+            "psengineerlegs",
+            "psleggingscloth",
+            "pssoldierpants",
+            "russiansnowcamopants",
+            "seclegs",
+            "snowghilliepants",
+            "snowtrousers",
+            "survivorpants",
+            "swattrousers",
+            "terroristtrousers",
+            "tfmpants",
+            "uskrpantst_",
+            "usvnpantst_",
+            "wgpantst_",
+            "woodlandghilliepants",
+            "xgpilotpants",
+            "cloneguycoldwar_bdupants",
+            "cloneguycustomarmor_marpatdpants",
+            "cloneguycustomarmor_marpatwpants",
+            "ctmpants",
+            "jvdayz_banditpantsdayz",
+            "jvdayz_ghilliepantsgreendayz",
+            "jvdayz_heropantsdayz",
+            "jvdayz_survivorpantsdayz",
+            "minez_heropantsdayz",
+            "omelet_pants",
+            "robocoppants",
+            "taplan2018_bdupants",
+            "testerscoldwar_nvapantst_",
+            "testerscoldwar_vcpantst_"
         ]
     },
 
@@ -2489,7 +3611,90 @@
             "sokol",
             "jiro",
             "haribote",
-            "sox"
+            "sox",
+            "redemption_fancymonocle",
+            "redemption_macarthur",
+            "redemption_rockwell",
+            "mospack_bonnie",
+            "minez_jacket",
+            "bandeau",
+            "pokerglasses1",
+            "bascinetopen",
+            "heavymask",
+            "jaguarhat",
+            "vchelmett_",
+            "herectus",
+            "lasermarker",
+            "sniparshades",
+            "toast",
+            "toastjelly",
+            "voltzstandard2",
+            "baff",
+            "balaclava10",
+            "balaclava11",
+            "balaclava12",
+            "balaclava13",
+            "balaclava14",
+            "balaclava15",
+            "balaclava16",
+            "balaclava3",
+            "balaclava4",
+            "balaclava5",
+            "balaclava6",
+            "balaclava7",
+            "balaclava8",
+            "balaclava9",
+            "flamethrowermask",
+            "glases",
+            "glasesblack",
+            "glasesblack1",
+            "glasescub",
+            "glasescubvise",
+            "glasesdib",
+            "glasesup",
+            "glassretro",
+            "hairblond",
+            "hairborodbrown",
+            "mask1sh",
+            "mask1shadidas",
+            "mask1shz",
+            "mask1shzadidas",
+            "maskbully",
+            "maskleader",
+            "maskpsycho",
+            "minez_balaclava2",
+            "minez_glasesblack1",
+            "minez_glasesdib",
+            "minez_peltor",
+            "monokl",
+            "robot",
+            "weldingmask",
+            "weldingmaskfighter",
+            "zabiv",
+            "balaklava",
+            "balaklava2",
+            "balaklava2od",
+            "balaklavaod",
+            "peltor",
+            "peltortan",
+            "sordin",
+            "sordinbrown",
+            "allgemeine_visor_hat",
+            "hitlerglasses",
+            "iamatarget",
+            "mgc.balaclava",
+            "akirascollar",
+            "akirascombatchestpiece",
+            "akirascombatpants",
+            "akiraspants",
+            "akirasshirt",
+            "akirasvisor",
+            "fbihelmet",
+            "head_set",
+            "metro_monokol",
+            "monokol",
+            "naushnikimsa",
+            "testerscoldwar_vchelmett_"
         ]
     },
 
@@ -2541,7 +3746,83 @@
             "eyepro",
             "shemagh",
             "hamasbalaclava",
-            "headband"
+            "headband",
+            "galoncscmd",
+            "galoncscpt",
+            "galoncslntcl",
+            "galoneaux",
+            "galoneepsy",
+            "galoneex",
+            "galonessm",
+            "galong1cl",
+            "galongadju",
+            "galongadjuchef",
+            "galongcapo",
+            "galongcapochef",
+            "galongcln",
+            "galongcmd",
+            "galongcntrgn",
+            "galongcpt",
+            "galongltn",
+            "galongltncl",
+            "galongsrgnt",
+            "galongsrgntchef",
+            "galoninfcpt",
+            "galoninfltn",
+            "galoninfssltn",
+            "galonjsp1",
+            "galonjsp2",
+            "galonjsp3",
+            "galonjsp4",
+            "galonmdcasp",
+            "galonmdccln",
+            "galonmdccmd",
+            "galonmdccpt",
+            "galonmdcltn",
+            "galonmdcltncl",
+            "galonphcl",
+            "galonphcmd",
+            "galonphcpt",
+            "galonphltncl",
+            "galonvtcl",
+            "galonvtcmd",
+            "galonvtcpt",
+            "galonvtltncl",
+            "santiago",
+            "malta",
+            "mikado",
+            "philip2",
+            "sashimonohojo",
+            "sashimonooda",
+            "sashimonotakeda",
+            "sepulchre",
+            "templar",
+            "teutonic",
+            "anklavforma",
+            "hairerokez",
+            "hairerokezberserk",
+            "hairerokezblack",
+            "hairerokezred",
+            "hairewomanblond",
+            "hairman",
+            "hairmanblack",
+            "hairmanborod",
+            "hairmanborodblack",
+            "hairmanclassic",
+            "hairwoman",
+            "hairzaches",
+            "geaw_kmt_dadao",
+            "jap_uniform_foliage",
+            "jap_uniform_foliage_heavy",
+            "musketarmor",
+            "baklava",
+            "balaclava2",
+            "bandanabloodz",
+            "bandanacrips",
+            "glasses",
+            "sashimonomori",
+            "sashimonosatsuma",
+            "sashimonotokugawa"
         ]
     },
 
@@ -2589,7 +3870,14 @@
             "jerryww115",
             "italyww1",
             "redww1",
-            "serbww1late"
+            "serbww1late",
+            "redemption_fancytrenchcoatblack",
+            "redemption_fancytrenchcoatwhite",
+            "taplan2018_frenchww1",
+            "mantel",
+            "schneehemd",
+            "wehrmatch_mantel",
+            "reichshinel"
         ]
     },
 
@@ -2602,7 +3890,12 @@
             "Toughness": 0
         },
         "items": [
-            "casqmine"
+            "casqmine",
+            "engineerhelmet",
+            "policehelmet",
+            "protec",
+            "rettunghelmet",
+            "zollhelmet"
         ]
     },
 
@@ -2702,7 +3995,174 @@
             "parashoes",
             "pravdashoes",
             "rommelshoes",
-            "tsarboots"
+            "tsarboots",
+            "docteurtrist_frenchboots",
+            "italianww2_italianboots",
+            "ww2armor_frenchboots",
+            "ww2armor_italianboots",
+            "fischtoaster_policeboots",
+            "policeboots",
+            "rettungboots",
+            "shoes1",
+            "shoes2",
+            "shoes3",
+            "shoes4",
+            "shoes5",
+            "suitboots",
+            "zollboots",
+            "banditbootsdayz",
+            "bluboots",
+            "britishparaboots",
+            "britmtpboots",
+            "canhboots",
+            "cccpboots",
+            "chinamboots",
+            "coreboots",
+            "csaboots",
+            "czboots",
+            "ddrboots",
+            "fjboots",
+            "fraboots",
+            "futureboots",
+            "gdrboots",
+            "gerboots",
+            "ghilliebootsgreendayz",
+            "herobootsdayz",
+            "idfboots",
+            "iraqboots",
+            "jsdfboots",
+            "jsgdfboots",
+            "marpatdboots",
+            "marpatwboots",
+            "mdeutschboots",
+            "nkboots",
+            "nkoreaboots",
+            "nvabootst_",
+            "plaboots",
+            "redboots",
+            "rokaboots",
+            "rusbootsw",
+            "russiaboots",
+            "sovietboots",
+            "survivorbootsdayz",
+            "ukbootsm",
+            "ukbootsw",
+            "usbootsd",
+            "usbootsm",
+            "usbootsw",
+            "usmcboots",
+            "ussrboots",
+            "ussrklmkboots",
+            "vcbootst_",
+            "germanset",
+            "gunganboots",
+            "tuskenboots",
+            "wookieboots",
+            "recruitboots",
+            "sapogi",
+            "dwassaultboots",
+            "dwcasualboots",
+            "dwchamberlainboots",
+            "dwcontractorboots",
+            "dwtacticalboots",
+            "dwvalkyrieboots",
+            "dwwingbreakerboots",
+            "boots",
+            "bottesallemands",
+            "caroleanboots",
+            "caroleanofficerboots",
+            "civshoes",
+            "dak_boots",
+            "danishboots",
+            "danishgeneralboots",
+            "filzstiefel",
+            "frederikivboots",
+            "karlxii_boots",
+            "mgc.bootsarmy",
+            "mgc.bootsmafia",
+            "mgc.bootsmedic",
+            "mgc.bootspolice",
+            "mgc.bootsrebel",
+            "officer2",
+            "panzer_boots",
+            "polish_boots",
+            "shogunate_brunat_boots",
+            "tenno_boots",
+            "waraji",
+            "americansnowcamoboots",
+            "banditboots",
+            "bndboots",
+            "bootsc1",
+            "bootsc2",
+            "bootsc3",
+            "bundeswehrbootst_",
+            "bundeswehrtankbootst_",
+            "cityboots",
+            "civilianshoes1",
+            "clsboots",
+            "combatboots",
+            "combatmedicboots",
+            "ctboots",
+            "ctmbootsb",
+            "ctmbootsdes",
+            "ctmbootsforw",
+            "ctmbootsg",
+            "ctmbootss",
+            "ctmbootswl",
+            "deltaboots",
+            "desertboots",
+            "desertghillieboots",
+            "divingboots",
+            "eastgermanbootst_",
+            "enkctboots",
+            "fbiboots",
+            "forrestboots",
+            "frbootst_",
+            "ghilliboots",
+            "ghillieboots",
+            "gsuitsbboots",
+            "gsuitsjboots",
+            "gsuitsoboots",
+            "gsuitssboots",
+            "hazmatboots",
+            "heroboots",
+            "jgsdfboots",
+            "jsdfbootst_",
+            "lwgignboots",
+            "lwkskboots",
+            "lwpoliceboots",
+            "lwsasboots",
+            "lwspetsnazboots",
+            "m69bootst_",
+            "petboots",
+            "pilotboots",
+            "plagfboots",
+            "prisonboots",
+            "psengineerboots",
+            "pssoldierboots",
+            "russiansnowcamoboots",
+            "secchoes",
+            "snowboots",
+            "snowghillieboots",
+            "survivorboots",
+            "swatboots",
+            "terroristboots",
+            "tfmboots",
+            "uskrbootst_",
+            "usvnbootst_",
+            "wgbootst_",
+            "woodlandghillieboots",
+            "xgpilotboots",
+            "ctmboots",
+            "jvdayz_banditbootsdayz",
+            "jvdayz_ghilliebootsgreendayz",
+            "jvdayz_herobootsdayz",
+            "jvdayz_survivorbootsdayz",
+            "robocopboots",
+            "tapunified_germanset",
+            "testerscoldwar_nvabootst_",
+            "testerscoldwar_vcbootst_",
+            "worldwar3_policeboots"
         ]
     },
 
@@ -2720,7 +4180,97 @@
             "pravdacoat",
             "fsovietcoat",
             "rommelcoat",
-            "tsarcoat"
+            "tsarcoat",
+            "pokercoat1",
+            "policecoat",
+            "suitcoat",
+            "vestebeige",
+            "vesteblanche",
+            "vesteblancheo",
+            "vestenoir",
+            "vestenoiro",
+            "2erepbody",
+            "bdubody",
+            "bgsbody",
+            "blubody",
+            "britishparacoat",
+            "dbdubody",
+            "dpmbody",
+            "f1body",
+            "fjcoat",
+            "iceagecoat",
+            "iraqijacket",
+            "japanpilotcoat",
+            "m69body",
+            "m81body",
+            "marineww2coat",
+            "moleskinbody",
+            "nkoreacoat",
+            "og107body",
+            "redbody",
+            "sovietbodyklmk",
+            "strichbody",
+            "usapilotcoat",
+            "vdvbody",
+            "gungancoat",
+            "tuskencoat",
+            "wookiecoat",
+            "bikecool",
+            "bikecoolup",
+            "biker",
+            "bushlat",
+            "jacketbrown",
+            "kozhanka",
+            "minez_gorkahaki",
+            "minez_parka",
+            "plash",
+            "tacticaljacket",
+            "winterjacketblack",
+            "winterjacketblue",
+            "winterjacketgreen",
+            "winterjacketred",
+            "winterjacketyellow",
+            "austriantrenchcoat",
+            "blackjacket",
+            "brownovercoat",
+            "frenchcoat2",
+            "frenchcoat3",
+            "germantrenchcoat",
+            "manteauallemand",
+            "manteauallemand2",
+            "mgc.shirtmedic",
+            "russiantrenchcoat",
+            "urssovercoat",
+            "americansnowcamocoat",
+            "arvn",
+            "belgiancoatwallonieschuetze",
+            "belgiancoatwallonieschuetzefeldgrau",
+            "belgiansscoatwallonieschuetze",
+            "belgiansscoatwallonieschuetzefeldgrau",
+            "coat",
+            "desertghilliecoat",
+            "frenchcoatlvfschuetze",
+            "frenchcoatlvfschuetzefeldgrau",
+            "frenchsscoatcharlemagneschuetze",
+            "frenchsscoatcharlemagneschuetzefeldgrau",
+            "frf2",
+            "germancoathauptfeldwebel",
+            "germancoathauptfeldwebelfeldgrau",
+            "germancoatobergefreiterveteranfeldgrau",
+            "jap90s",
+            "japod",
+            "parka",
+            "per",
+            "pilotjacket",
+            "roc50",
+            "rok50s",
+            "ru90s",
+            "russiansnowcamocoat",
+            "snowghilliecoat",
+            "us40s",
+            "us40smc",
+            "woodlandghilliecoat",
+            "xgpilotjacket"
         ]
     },
 
@@ -2733,7 +4283,33 @@
             "Toughness": 0
         },
         "items": [
-            "jgsdf"
+            "jgsdf",
+            "mospack_jgsdf"
+        ]
+    },
+
+    "Generic Webbing And Load-Bearing Equipment (Boots)": {
+        "properties": {
+            "Defence": "0.01",
+            "BulletDefence": "0.00",
+            "PenetrationResistance": "0.35",
+            "ArmorPoints": 0,
+            "Toughness": 0
+        },
+        "items": [
+            "iraqigear",
+            "klmkgear",
+            "m69gear",
+            "m81gear",
+            "marineww2gear",
+            "pilotvestnippon",
+            "pilotvestus",
+            "suicidevest",
+            "vestblue",
+            "vestdesert",
+            "vestgreen",
+            "vestgrey",
+            "vestwhite"
         ]
     },
 
@@ -2746,9 +4322,61 @@
             "Toughness": 0
         },
         "items": [
+            "australiabody",
+            "austriabody",
+            "belgiumbody",
+            "britmodernbody",
+            "canadabody",
+            "chinambody",
+            "cityvest",
+            "clsvest",
+            "czbody",
+            "ddrbody",
+            "deltabody",
+            "desertvest",
+            "divingvest",
+            "eccorpequip",
+            "forrestvest",
+            "gerbody",
+            "hazmatvest",
+            "idfbody",
+            "iraqbody",
+            "jsgdfbody",
+            "juggernautvest",
+            "lwgignvest",
+            "lwkskvest",
+            "lwpolicevest",
+            "lwsasvest",
+            "marpatdbody",
+            "marpatwbody",
+            "mdeutschbody",
+            "minez_policevest",
+            "plabody",
+            "policevest",
+            "prisonvest",
+            "rokabody",
+            "rusbodyw",
+            "russiabody",
+            "sanddeutschbody",
+            "snowvest",
+            "terroristvest",
+            "ukbodym",
+            "ukbodyw",
+            "usbodym",
+            "usmcbody",
+            "ussrbody",
+            "ussrklmkbody",
             "vcheavy",
             "vcrifleman",
-            "vcscout"
+            "vcscout",
+            "vest",
+            "vestctmb",
+            "vestctmfbi",
+            "vestctmgr",
+            "vestmk1",
+            "vestmk2",
+            "vestmk3",
+            "workvest"
         ]
     },
 
@@ -2789,7 +4417,21 @@
             "frenchgear",
             "russiangear",
             "chicom",
-            "hamasvest"
+            "hamasvest",
+            "giletinfirmier",
+            "giletmedecin",
+            "giletpharmacien",
+            "giletveterinaire",
+            "cossackwebbing",
+            "geaw_ija_backpack",
+            "geaw_kmt_bedroll",
+            "geaw_snlf_gasmask",
+            "japanofficerwebbing",
+            "japanwebbing",
+            "romanianwebbinginfantry",
+            "satsuma_backpack",
+            "tokugawa_backpack",
+            "biohazardbag"
         ]
     },
 
@@ -2837,7 +4479,9 @@
         },
         "items": [
             "44_fallschirmjagercamom38stahlhelm",
-            "germanstahlhelmfallschirmjaeger"
+            "germanstahlhelmfallschirmjaeger",
+            "m38stahlhelm",
+            "m38stahlhelmjump"
         ]
     },
 
@@ -2996,20 +4640,11 @@
             "germanuniformstahlhelmfeldgrau",
             "legacygermanforesthelmet47",
             "legacygermanhelmet147",
-            "legacygermansnowhelmet164"
+            "legacygermansnowhelmet164",
+            "tapmk5_germanstahlhelm2"
         ]
     },
 
-    "German M38 Paratrooper Stahlhelm service period": {
-        "properties": {
-            "IssueDate": "1938",
-            "RetirementDate": "1945-05"
-        },
-        "items": [
-            "m38stahlhelm",
-            "m38stahlhelmjump"
-        ]
-    },
 
     "German M42 Leibermuster Stahlhelm Service Period": {
         "properties": {
@@ -3060,19 +4695,12 @@
             "RetirementDate": "~1936"
         },
         "items": [
-            "1916infanteriehelmet"
-        ]
-    },
-
-    "German M1916 Stahlhelm service period": {
-        "properties": {
-            "IssueDate": "1916",
-            "RetirementDate": "~1936"
-        },
-        "items": [
+            "1916infanteriehelmet",
+            "plumeww1_germanstahlhelm",
             "stahlhelm"
         ]
     },
+
 
     "German Model 1895 Pickelhaube service period": {
         "properties": {
@@ -3121,7 +4749,8 @@
             "RetirementDate": "~2010"
         },
         "items": [
-            "gk80"
+            "gk80",
+            "tapaow3_gk80"
         ]
     },
 
@@ -3179,7 +4808,8 @@
         "items": [
             "bulldozerboots",
             "juggernautboots",
-            "juggernautbootsbrown"
+            "juggernautbootsbrown",
+            "worldwar3_juggernautboots"
         ]
     },
 
@@ -3217,7 +4847,8 @@
             "droydhelmet",
             "natorhelmet",
             "jugghelmclosed",
-            "jugghelmopen"
+            "jugghelmopen",
+            "worldwar3_juggernauthelmet"
         ]
     },
 
@@ -3322,15 +4953,6 @@
         ]
     },
 
-    "Italian M33 Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1933",
-            "RetirementDate": "1945"
-        },
-        "items": [
-            "italianhelmet2"
-        ]
-    },
 
     "Japanese Akoda Nari Kabuto Service Period": {
         "properties": {
@@ -3408,20 +5030,12 @@
             "RetirementDate": "1945"
         },
         "items": [
-            "type90helmet"
-        ]
-    },
-
-    "Japanese Type 90 Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1930",
-            "RetirementDate": "1945-08"
-        },
-        "items": [
+            "type90helmet",
             "japanesehelmet",
             "japanesehelmet2"
         ]
     },
+
 
     "Kazakh Noble Armour and Helmet Service Period": {
         "properties": {
@@ -3516,7 +5130,8 @@
             "pilothelmet",
             "pp_afrikakorpstankcommanderhat",
             "pp_afrikakorpstankdrivercap",
-            "pilothatnippon"
+            "pilothatnippon",
+            "tf51basic_pilothelmet"
         ]
     },
 
@@ -3527,7 +5142,9 @@
         },
         "items": [
             "m1potmitchell",
-            "44_americanm1helmetmitchellcamo"
+            "44_americanm1helmetmitchellcamo",
+            "tapmk5_m1potmitchell",
+            "cloneguycoldwar_m1potmitchell"
         ]
     },
 
@@ -3537,17 +5154,19 @@
             "RetirementDate": "~1962"
         },
         "items": [
-            "m1potfrog"
+            "m1potfrog",
+            "tapaow3_m1potfrog"
         ]
     },
 
     "M33 Italian Steel Helmet Service Period": {
         "properties": {
-            "IssueDate": "~1934",
+            "IssueDate": "1934-11",
             "RetirementDate": "~1992"
         },
         "items": [
-            "m33helmet"
+            "m33helmet",
+            "italianhelmet2"
         ]
     },
 
@@ -3577,7 +5196,9 @@
             "RetirementDate": "1990-10"
         },
         "items": [
-            "m56"
+            "cloneguycoldwar_m56",
+            "m56",
+            "taplan2018_m56"
         ]
     },
 
@@ -3729,7 +5350,10 @@
             "swat_b",
             "raid",
             "sobr",
-            "cowjuggsuit"
+            "cowjuggsuit",
+            "mospack_raid",
+            "mospack_swat",
+            "minez_sobr"
         ]
     },
 
@@ -3840,7 +5464,112 @@
             "pasgtnakedtn",
             "pasgtnaked",
             "khb2000",
-            "mjerryhat"
+            "mjerryhat",
+            "tapaow3_pasgt",
+            "tapjihadescalation_g92woodland",
+            "tapjihadescalation_g92woodlanddesert",
+            "tapmk5_unpasgt",
+            "divisioncraft_altyn",
+            "tf51basic_swat",
+            "efch_altyn",
+            "efchlegacy_6b47",
+            "efchlegacy_altyn",
+            "minez_6b47",
+            "minez_altyn",
+            "canhelmw",
+            "gerhelm",
+            "jsgdfhelm",
+            "marpatdhelm",
+            "marpatwhelm",
+            "pasgthelmet",
+            "pasgthelmetdbdu",
+            "tapmk5_mk6",
+            "ushelmd",
+            "ushelmm",
+            "ushelmw",
+            "achblue",
+            "fastmt",
+            "minez_achblack",
+            "minez_achrailblack",
+            "minez_achrailblackh",
+            "minez_altynz",
+            "minez_kit",
+            "minez_kitz",
+            "minez_kiverm",
+            "minez_kivermz",
+            "minez_lhz2dt",
+            "minez_lhz2dtz",
+            "minez_vulkan5",
+            "minez_vulkan5z",
+            "minez_zh12m",
+            "minez_zh12mz",
+            "vityazc",
+            "vityazcz",
+            "achblack",
+            "achod",
+            "achrailblack",
+            "achrailblackh",
+            "achrailod",
+            "achrailodh",
+            "achrailtan",
+            "achrailtanh",
+            "achtan",
+            "altynz",
+            "efchlegacy_kiverm",
+            "efchlegacy_opscore",
+            "efchlegacy_opscorez",
+            "kit",
+            "kitz",
+            "kiverm",
+            "kivermz",
+            "lhz1",
+            "lhz1blk",
+            "lhz1h",
+            "lhz1hblk",
+            "lhz1m",
+            "lhz1mblk",
+            "lhz1s",
+            "lhz1sblk",
+            "lhz1z",
+            "lhz1zblk",
+            "lhz2dt",
+            "lhz2dtz",
+            "lzh1",
+            "lzh13",
+            "lzh1g",
+            "lzh1gz",
+            "lzh1z",
+            "mich2000",
+            "mich2000tan",
+            "opscore",
+            "opscoreb",
+            "opscoreblack",
+            "opscoreblackz",
+            "opscorebz",
+            "opscoreh",
+            "opscorehblack",
+            "opscorehod",
+            "opscorem",
+            "opscoremblack",
+            "opscoremod",
+            "opscoreod",
+            "opscoreodz",
+            "opscores",
+            "opscoresblack",
+            "opscoresod",
+            "opscorez",
+            "vulkan5",
+            "vulkan5z",
+            "zh12m",
+            "zh12mz",
+            "zsh12m",
+            "casquesentinelle",
+            "urss_m40",
+            "6b7",
+            "mk6british",
+            "pasgtjsdf",
+            "tapjihadescalation_ssh68m",
+            "zsh"
         ]
     },
 
@@ -3855,6 +5584,100 @@
         "items": [
             "scubamask",
             "snorkel"
+        ]
+    },
+
+    "Modern Fragmentation Vest (Chest)": {
+        "properties": {
+            "Defence": "0.11",
+            "BulletDefence": "0.05",
+            "PenetrationResistance": "1.25",
+            "ArmorPoints": 4,
+            "Toughness": 0,
+            "MoveSpeedModifier": "0.99"
+        },
+        "items": [
+            "admin",
+            "adminarmor",
+            "bakufuarmor",
+            "banditbody",
+            "banditbodydayz",
+            "bkz01",
+            "bndbody",
+            "bodyarmor",
+            "bodyc1",
+            "bodyc2",
+            "bodyc3",
+            "bt6b45",
+            "canbodyw",
+            "ctmbody",
+            "ctmbodyb",
+            "ctmbodydes",
+            "ctmbodyforw",
+            "ctmbodyg",
+            "ctmbodys",
+            "ctmbodywl",
+            "deltabodyarmor",
+            "docarmor",
+            "eastgerman",
+            "enkctbody",
+            "erissoutfit",
+            "fbibody",
+            "flamethrowerarmor",
+            "genericod",
+            "ghillibodya",
+            "ghillibootsa",
+            "ghilliebody",
+            "ghilliebodygreendayz",
+            "ghillihata",
+            "ghillilegsa",
+            "gorkaattacs",
+            "gorkahaki",
+            "gorkaolive",
+            "herobody",
+            "herobodydayz",
+            "hojohelmet",
+            "hojotosei",
+            "jgsdfbody",
+            "jvdayz_banditbodydayz",
+            "jvdayz_ghilliebodygreendayz",
+            "jvdayz_herobodydayz",
+            "jvdayz_survivorbodydayz",
+            "kojan",
+            "m69bodyarmor",
+            "metal",
+            "minggunner",
+            "moritakeda",
+            "odachest",
+            "petbody",
+            "piparmor",
+            "plagfbody",
+            "policearmor",
+            "pressarmor",
+            "pssoldierarmour",
+            "qinbodyarmor",
+            "qutaarmor",
+            "radistarmor",
+            "raidgodfu",
+            "raidgodup",
+            "raidmaster",
+            "satsumatakeda",
+            "shurisoutfit",
+            "sldfras",
+            "sovietarmor",
+            "sovietarmorww2",
+            "spetznaz",
+            "survivorbody",
+            "survivorbodydayz",
+            "tapmk5_ranger",
+            "tfmchest",
+            "tibethelm",
+            "tibetset",
+            "tokutakeda",
+            "usmcvietnam",
+            "uz11",
+            "veneciaarmor",
+            "vietnam"
         ]
     },
 
@@ -3874,6 +5697,80 @@
             "m1956",
             "pasgtvest",
             "vba"
+        ]
+    },
+
+    "Modern Rifle-Plate Carrier (Chest)": {
+        "properties": {
+            "Defence": "0.21",
+            "BulletDefence": "0.19",
+            "PenetrationResistance": "1.90",
+            "ArmorPoints": 7,
+            "Toughness": 2,
+            "MoveSpeedModifier": "0.97"
+        },
+        "items": [
+            "3m",
+            "6b13",
+            "6b13flora",
+            "6b13vsr",
+            "6b232",
+            "6b43",
+            "6b43a",
+            "6b43f",
+            "6b43m",
+            "battlebron",
+            "battlebron_black",
+            "bron",
+            "bronup",
+            "dwlupinearmorstandard",
+            "dwlupinearmorstandardb",
+            "dwlupinearmortactical",
+            "dwwingbreakerponybody",
+            "dwwingbreakerponyboots",
+            "efchlegacy_6b43",
+            "efchlegacy_gzhelk",
+            "gen4",
+            "gen4a",
+            "gen4f",
+            "gen4m",
+            "gzhelk",
+            "hard",
+            "hba",
+            "kustararmor",
+            "minez_3m",
+            "minez_6b13flora",
+            "minez_6b232",
+            "minez_6b43",
+            "minez_6b43a",
+            "minez_6b43f",
+            "minez_6b43m",
+            "minez_avs",
+            "minez_bkz01",
+            "minez_bt6b45",
+            "minez_gen4a",
+            "minez_gen4f",
+            "minez_gen4m",
+            "minez_gzhelk",
+            "minez_khimzalight",
+            "minez_redutm",
+            "minez_redutt5",
+            "minez_rosich",
+            "minez_uz11",
+            "platecarrierblack",
+            "platecarriergreen",
+            "platecarriertan",
+            "raidbron",
+            "raidbronup",
+            "rainger_armor",
+            "rainger_armor_moder",
+            "rainger_armor_zak",
+            "redutm",
+            "redutt5",
+            "redutt5blk",
+            "rosich",
+            "rosichfsb",
+            "tyajkostum"
         ]
     },
 
@@ -3923,7 +5820,37 @@
             "isapo",
             "smbfelin",
             "iotvtrk",
-            "spcusmc"
+            "spcusmc",
+            "tapaow1_idfarmor",
+            "tapjihadescalation_6b3",
+            "tapjihadescalation_interceptorbodyarmor",
+            "tapjihadescalation_iotv",
+            "tapjihadescalation_iotvucp",
+            "tapmk5_idfarmor",
+            "efch_6b23",
+            "efch_6b3",
+            "efch_6b5",
+            "minez_6b3",
+            "minez_6b5",
+            "xsapi",
+            "6b46",
+            "6b46b",
+            "avs",
+            "avstan",
+            "dwwingbreakerponylegs",
+            "efch_m2",
+            "efchlegacy_avs",
+            "efchlegacy_m2",
+            "m1",
+            "spcs",
+            "spcsmini",
+            "tactec",
+            "tt2",
+            "tv105",
+            "tv110",
+            "tv110black",
+            "tv110tan",
+            "vsrvest"
         ]
     },
 
@@ -3950,6 +5877,7 @@
             "Toughness": 0
         },
         "items": [
+            "divinghead",
             "scubahelmet"
         ]
     },
@@ -3966,6 +5894,54 @@
         "items": [
             "ppgendarmeriegilet",
             "ppgendarmeriegiletpj"
+        ]
+    },
+
+    "Modern Soft Ballistic Vest (Chest)": {
+        "properties": {
+            "Defence": "0.16",
+            "BulletDefence": "0.12",
+            "PenetrationResistance": "1.50",
+            "ArmorPoints": 6,
+            "Toughness": 1,
+            "MoveSpeedModifier": "0.98"
+        },
+        "items": [
+            "avtoritetarmor",
+            "ctbody",
+            "efchlegacy_paca",
+            "frenchmodern",
+            "ganza",
+            "ganzaheavy",
+            "idfarmormushroom",
+            "idfthot",
+            "lwspetsnazchest",
+            "metro_admin",
+            "metro_ganza",
+            "metro_hard",
+            "metro_kojan",
+            "metro_military",
+            "metro_per",
+            "metro_polis",
+            "mgc.bodyarmy",
+            "mgc.bodymafia",
+            "mgc.bodypolice",
+            "mgc.bodyrebel",
+            "military",
+            "minez_6b2",
+            "mkpack_red",
+            "paca",
+            "pacapress",
+            "polis",
+            "redarmor",
+            "satanistarmor",
+            "sovietheavy",
+            "tapmk5_ukrainemodern",
+            "untar",
+            "usbodyd",
+            "usbodyw",
+            "vdvafghan",
+            "zatmenie"
         ]
     },
 
@@ -4144,6 +6120,12 @@
             "NightVision": "true"
         },
         "items": [
+            "anpvs14",
+            "anpvs14s",
+            "efchlegacy_pnv",
+            "metro_pnv",
+            "nightvisiongoggles",
+            "pnv",
             "pnv-57"
         ]
     },
@@ -4290,7 +6272,13 @@
         },
         "items": [
             "exoskeletonboots",
-            "godboots"
+            "godboots",
+            "splegs",
+            "splegs1",
+            "splegs2",
+            "splegs3",
+            "splegs4",
+            "splegs5"
         ]
     },
 
@@ -4304,8 +6292,33 @@
             "MoveSpeedModifier": "0.95"
         },
         "items": [
+            "bulldobctm",
+            "bulldohelmetctm",
+            "bulldolctm",
+            "bulldosctm",
             "exoskeletonbody",
-            "godcoat"
+            "godcoat",
+            "greengg",
+            "powerarmor",
+            "powerarmor_legend",
+            "powerarmor_med",
+            "powerarmor_xo1",
+            "powerarmor_xo1white",
+            "powerarmor_xo1yellow",
+            "powerarmprt45",
+            "powerarmprt45xaker",
+            "robocopbody",
+            "sparmour",
+            "sparmour1",
+            "sparmour2",
+            "sparmour3",
+            "sparmour4",
+            "sparmour5",
+            "sparmour7",
+            "swiveldobctm",
+            "swiveldolctm",
+            "swiveldosctm",
+            "swivelhelmetctm"
         ]
     },
 
@@ -4318,8 +6331,27 @@
             "Toughness": 3
         },
         "items": [
+            "eva",
+            "evab",
+            "evabl",
+            "evagg",
+            "evap",
+            "evapu",
+            "evar",
+            "evay",
             "exoskeletonhelmet",
-            "godhat"
+            "godhat",
+            "mk5",
+            "mk5b",
+            "mk5c",
+            "mk5d",
+            "mk5e",
+            "mk5gg",
+            "mk5r",
+            "mk5r7",
+            "powerarmorhelmet",
+            "powerarmorhelmet_legend",
+            "powerarmorhelmet_med"
         ]
     },
 
@@ -4378,7 +6410,23 @@
             "qingbrigandineheavymocha",
             "qinghelm",
             "qinghelmblueberry",
-            "qinghelmmocha"
+            "qinghelmmocha",
+            "tapaow2_qinghelm"
+        ]
+    },
+
+    "Renaissance Munitions Plate Cuirass": {
+        "properties": {
+            "Defence": "0.16",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "1.10",
+            "ArmorPoints": 6,
+            "Toughness": 1,
+            "MoveSpeedModifier": "0.98"
+        },
+        "items": [
+            "hussararmor",
+            "munitionsarmor"
         ]
     },
 
@@ -4448,7 +6496,8 @@
             "RetirementDate": "3C"
         },
         "items": [
-            "gallichelm"
+            "gallichelm",
+            "redemption_gallichelm"
         ]
     },
 
@@ -4486,6 +6535,7 @@
         "items": [
             "loricasegmentata",
             "loricasegmentatapraetorian",
+            "redemption_loricasegmentata",
             "romanlegionaryloricasegmentata",
             "romanpraetorianloricasegmentata"
         ]
@@ -4501,15 +6551,6 @@
         ]
     },
 
-    "Roman Montefortino Helmet Service Period": {
-        "properties": {
-            "IssueDate": "3CBC",
-            "RetirementDate": "1CBC"
-        },
-        "items": [
-            "montefortino"
-        ]
-    },
 
     "Roman Niederbieber Helmet Service Period": {
         "properties": {
@@ -4549,7 +6590,8 @@
         },
         "items": [
             "romanmontefortinoblackhelmet",
-            "romanmontefortinoredhelmet"
+            "romanmontefortinoredhelmet",
+            "montefortino"
         ]
     },
 
@@ -4629,7 +6671,8 @@
         },
         "items": [
             "6b23",
-            "6b23tan"
+            "6b23tan",
+            "efch_6b23"
         ]
     },
 
@@ -4657,22 +6700,15 @@
 
     "Russian 6B45 Ratnik Body Armour Service Period": {
         "properties": {
-            "IssueDate": "2011"
+            "IssueDate": "2015"
         },
         "items": [
             "6b45beige",
-            "6b45tan"
-        ]
-    },
-
-    "Russian 6B45 vest service period": {
-        "properties": {
-            "IssueDate": "~2014"
-        },
-        "items": [
+            "6b45tan",
             "6b45"
         ]
     },
+
 
     "Russian 6B45-1 assault vest service period": {
         "properties": {
@@ -4689,27 +6725,26 @@
         },
         "items": [
             "6b47",
-            "6b47naked"
-        ]
-    },
-
-    "Russian 6B47 Ratnik Helmet Service Period": {
-        "properties": {
-            "IssueDate": "2011"
-        },
-        "items": [
+            "6b47naked",
+            "efchlegacy_6b47",
+            "minez_6b47",
             "6b47digibeige",
             "6b47snow",
             "6b47tan"
         ]
     },
 
+
     "Russian Altyn Helmet Service Period": {
         "properties": {
             "IssueDate": "1999"
         },
         "items": [
-            "altyn"
+            "altyn",
+            "divisioncraft_altyn",
+            "efch_altyn",
+            "efchlegacy_altyn",
+            "minez_altyn"
         ]
     },
 
@@ -4772,7 +6807,8 @@
             "RetirementDate": "~1998"
         },
         "items": [
-            "ruvsrjacket93"
+            "ruvsrjacket93",
+            "tapjihadescalation_ruvsrjacket93"
         ]
     },
 
@@ -4893,7 +6929,10 @@
         },
         "items": [
             "6b3",
-            "6b3tm"
+            "6b3tm",
+            "efch_6b3",
+            "minez_6b3",
+            "tapjihadescalation_6b3"
         ]
     },
 
@@ -4909,22 +6948,17 @@
 
     "Soviet 6B5 vest service period": {
         "properties": {
-            "IssueDate": "~1988",
-            "RetirementDate": "~2000"
+            "IssueDate": "1986-09",
+            "RetirementDate": "2000-07"
         },
         "items": [
-            "6b5"
-        ]
-    },
-
-    "Soviet 6B5 Zhilet Service Period": {
-        "properties": {
-            "IssueDate": "1985"
-        },
-        "items": [
+            "6b5",
+            "efch_6b5",
+            "minez_6b5",
             "6b5vsr"
         ]
     },
+
 
     "Soviet Afghanka khaki field uniform service period": {
         "properties": {
@@ -4932,6 +6966,8 @@
             "RetirementDate": "~1994"
         },
         "items": [
+            "tapaow3_ussrafghanka",
+            "tapjihadescalation_ussrafghanka",
             "ussrafghanka"
         ]
     },
@@ -4967,7 +7003,7 @@
 
     "Soviet SSh-40 Helmet Service Period": {
         "properties": {
-            "IssueDate": "1940",
+            "IssueDate": "1940-12",
             "RetirementDate": "1968"
         },
         "items": [
@@ -4975,19 +7011,11 @@
             "russianhelmet",
             "russianhelmet2",
             "legacyrussianhelmet147",
-            "ssh40amoeba"
-        ]
-    },
-
-    "Soviet SSh-40 Steel Helmet service period": {
-        "properties": {
-            "IssueDate": "1940",
-            "RetirementDate": "~1989"
-        },
-        "items": [
+            "ssh40amoeba",
             "ssh40"
         ]
     },
+
 
     "Soviet SSh-68 Helmet Service Period": {
         "properties": {
@@ -4997,18 +7025,15 @@
             "ssh68amoeba2",
             "ssh68flora",
             "ssh68nk",
-            "ssh68vsr"
+            "ssh68vsr",
+            "tapaow3_ssh68nk",
+            "cloneguycoldwar_ssh68",
+            "minez_ssh68",
+            "ssh68",
+            "taplan2018_ssh68"
         ]
     },
 
-    "SSh-68 Soviet Steel Helmet Service Period": {
-        "properties": {
-            "IssueDate": "~1968"
-        },
-        "items": [
-            "ssh68"
-        ]
-    },
 
     "Star Wars Battle Droid Chassis": {
         "properties": {
@@ -5092,8 +7117,11 @@
         },
         "items": [
             "highpoweredboots",
+            "jediboots",
             "jedibootspowered",
-            "sithbootspowered"
+            "sithboots",
+            "sithbootspowered",
+            "vaderboots"
         ]
     },
 
@@ -5108,7 +7136,10 @@
         },
         "items": [
             "jedicoat",
-            "sithcoat"
+            "sithcoat",
+            "starwarsbattle_jedicoat",
+            "starwarsbattle_sithcoat",
+            "vadercoat"
         ]
     },
 
@@ -5122,10 +7153,13 @@
             "Toughness": 0
         },
         "items": [
+            "jedihelmet",
             "jedihood",
             "sitheyes",
+            "sithhelmet",
             "sithhood",
-            "sithhoodwithsitheyes"
+            "sithhoodwithsitheyes",
+            "vaderhelmet"
         ]
     },
 
@@ -5140,7 +7174,10 @@
         },
         "items": [
             "jedipants",
-            "sithpants"
+            "sithpants",
+            "starwarsbattle_jedipants",
+            "starwarsbattle_sithpants",
+            "vaderpants"
         ]
     },
 
@@ -5169,6 +7206,11 @@
             "Toughness": 1
         },
         "items": [
+            "212thboots",
+            "327thboots",
+            "41stboots",
+            "501stboots",
+            "bacaraboots",
             "clone187iiboots",
             "clone212boots",
             "clone327boots",
@@ -5176,6 +7218,7 @@
             "clone41boots",
             "clone442boots",
             "clone501boots",
+            "cloneboots",
             "clonecaptainarcboots",
             "clonecaptainboots",
             "clonecommanderboots",
@@ -5190,10 +7233,23 @@
             "cloneshockiiboots",
             "clonetorrentboots",
             "clonetrooperboots",
+            "codyboots",
             "codycloneboots",
+            "droidboots",
+            "galaticboots",
+            "greeboots",
+            "grievousboots",
+            "mandaloreboots",
+            "oldrepublicboots",
+            "rebellionboots",
+            "rexboots",
             "rexcloneboots",
             "shadowtrooperboots",
-            "stormtrooperboots"
+            "sithempireboots",
+            "snowrebellionboots",
+            "snowsithempireboots",
+            "stormtrooperboots",
+            "umbaraboots"
         ]
     },
 
@@ -5208,6 +7264,11 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "212thcoat",
+            "327thcoat",
+            "41stcoat",
+            "501stcoat",
+            "bacaracoat",
             "clone187iiarmor",
             "clone212armor",
             "clone327armor",
@@ -5217,6 +7278,7 @@
             "clone501armor",
             "clonecaptainarcarmor",
             "clonecaptainarmor",
+            "clonecoat",
             "clonecommanderarmor",
             "cloneghostarmor",
             "clonegreenarmor",
@@ -5230,9 +7292,22 @@
             "clonetorrentarmor",
             "clonetrooperarmor",
             "codyclonearmor",
+            "codycoat",
+            "droidcoat",
+            "galaticcoat",
+            "greecoat",
+            "grievouscoat",
+            "mandalorecoat",
+            "oldrepubliccoat",
+            "rebellioncoat",
             "rexclonearmor",
+            "rexcoat",
             "shadowtrooperarmor",
-            "stormtrooperarmor"
+            "sithempirecoat",
+            "snowrebellioncoat",
+            "snowsithempirecoat",
+            "stormtrooperarmor",
+            "umbaracoat"
         ]
     },
 
@@ -5246,6 +7321,11 @@
             "Toughness": 1
         },
         "items": [
+            "212thhelmet",
+            "327thhelmet",
+            "41sthelmet",
+            "501sthelmet",
+            "bacarahelmet",
             "clone187iihelmet",
             "clone212helmet",
             "clone212iihelmet",
@@ -5259,6 +7339,7 @@
             "clonecommanderhelmet",
             "cloneghosthelmet",
             "clonegreenhelmet",
+            "clonehelmet",
             "clonekaminohelmet",
             "clonelieutnantarchelmet",
             "clonelieutnanthelmet",
@@ -5272,10 +7353,23 @@
             "clonetrooperhelmet",
             "clonetrooperiihelmet",
             "codyclonehelmet",
+            "codyhelmet",
+            "droidhelmet",
+            "galatichelmet",
+            "greehelmet",
+            "grievoushelmet",
             "jettrooperhelmet",
+            "mandalorehelmet",
+            "oldrepublichelmet",
+            "rebellionhelmet",
             "rexclonehelmet",
+            "rexhelmet",
             "shadowtrooperhelmet",
-            "stormtrooperhelmet"
+            "sithempirehelmet",
+            "snowrebellionhelmet",
+            "snowsithempirehelmet",
+            "stormtrooperhelmet",
+            "umbarahelmet"
         ]
     },
 
@@ -5290,6 +7384,11 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "212thpants",
+            "327thpants",
+            "41stpants",
+            "501stpants",
+            "bacarapants",
             "clone187iipants",
             "clone212pants",
             "clone327pants",
@@ -5305,6 +7404,7 @@
             "clonekaminopants",
             "clonelieutnantarcpants",
             "clonelieutnantpants",
+            "clonepants",
             "cloneriotpants",
             "clonesergentpants",
             "cloneshadowpants",
@@ -5312,10 +7412,23 @@
             "clonetorrentpants",
             "clonetrooperpants",
             "codyclonepants",
+            "codypants",
+            "droidpants",
+            "galaticpants",
+            "greepants",
+            "grievouspants",
             "jettrooperpants",
+            "mandalorepants",
+            "oldrepublicpants",
+            "rebellionpants",
             "rexclonepants",
+            "rexpants",
             "shadowtrooperpants",
-            "stormtrooperpants"
+            "sithempirepants",
+            "snowrebellionpants",
+            "snowsithempirepants",
+            "stormtrooperpants",
+            "umbarapants"
         ]
     },
 
@@ -5422,21 +7535,14 @@
         ]
     },
 
-    "U.S. Advanced Combat Helmet service period": {
-        "properties": {
-            "IssueDate": "2003"
-        },
-        "items": [
-            "achnaked"
-        ]
-    },
 
     "U.S. Improved Outer Tactical Vest (OCP) service period": {
         "properties": {
             "IssueDate": "2015"
         },
         "items": [
-            "iotv"
+            "iotv",
+            "tapjihadescalation_iotv"
         ]
     },
 
@@ -5446,7 +7552,8 @@
             "RetirementDate": "~2010"
         },
         "items": [
-            "interceptorbodyarmor"
+            "interceptorbodyarmor",
+            "tapjihadescalation_interceptorbodyarmor"
         ]
     },
 
@@ -5459,7 +7566,25 @@
             "44_americanm1helmetnetting",
             "44_americanm1helmetnonetting",
             "m1pot",
-            "m1potnetting"
+            "m1potnetting",
+            "tapaow3_m1pot",
+            "44_americanmpofficerhelmet",
+            "americanassaulthelmet",
+            "americanengineerhelmet",
+            "americanhelmet",
+            "americanhelmet2",
+            "americanmedichelmet",
+            "americanofficerhelmet",
+            "americansniperhelmet",
+            "americansnowhelmet",
+            "americansupporthelmet",
+            "legacyamericanhelmet147",
+            "legacyamericansnowhelmet164",
+            "m1potclouds",
+            "m1potcloudsmk1camo",
+            "m1potfrogarid",
+            "m1potwinter",
+            "tapaow3_m1potclouds"
         ]
     },
 
@@ -5556,7 +7681,14 @@
         },
         "items": [
             "pasgt",
-            "pasgtnaked"
+            "pasgtnaked",
+            "tapaow3_pasgt",
+            "pasgtafghan",
+            "pasgtdesert",
+            "pasgtnakedblk",
+            "pasgtnakedtn",
+            "tapmk5_unpasgt",
+            "unpasgt"
         ]
     },
 
@@ -5578,7 +7710,8 @@
             "ach3color",
             "achm81",
             "achocp",
-            "achucp"
+            "achucp",
+            "achnaked"
         ]
     },
 
@@ -5592,14 +7725,6 @@
         ]
     },
 
-    "US Army IOTV Service Period": {
-        "properties": {
-            "IssueDate": "2007"
-        },
-        "items": [
-            "usarmyiotv"
-        ]
-    },
 
     "US Improved Outer Tactical Vest Service Period": {
         "properties": {
@@ -5608,34 +7733,12 @@
         "items": [
             "iotvtrk",
             "iotvucp",
-            "iotvukraine"
+            "iotvukraine",
+            "tapjihadescalation_iotvucp",
+            "usarmyiotv"
         ]
     },
 
-    "US M1 Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1941",
-            "RetirementDate": "1985"
-        },
-        "items": [
-            "44_americanmpofficerhelmet",
-            "americanassaulthelmet",
-            "americanengineerhelmet",
-            "americanhelmet",
-            "americanhelmet2",
-            "americanmedichelmet",
-            "americanofficerhelmet",
-            "americansniperhelmet",
-            "americansnowhelmet",
-            "americansupporthelmet",
-            "legacyamericanhelmet147",
-            "legacyamericansnowhelmet164",
-            "m1potclouds",
-            "m1potcloudsmk1camo",
-            "m1potfrogarid",
-            "m1potwinter"
-        ]
-    },
 
     "US Marine Corps MTV Service Period": {
         "properties": {
@@ -5646,19 +7749,6 @@
         ]
     },
 
-    "US PASGT Helmet Service Period": {
-        "properties": {
-            "IssueDate": "1983",
-            "RetirementDate": "2010"
-        },
-        "items": [
-            "pasgtafghan",
-            "pasgtdesert",
-            "pasgtnakedblk",
-            "pasgtnakedtn",
-            "unpasgt"
-        ]
-    },
 
     "US Ranger Body Armor Service Period": {
         "properties": {
@@ -5858,15 +7948,6 @@
         ]
     },
 
-    "Western Brigandine Service Period": {
-        "properties": {
-            "IssueDate": "14C",
-            "RetirementDate": "16C"
-        },
-        "items": [
-            "brigandinewest"
-        ]
-    },
 
     "Western European Brigandine Service Period": {
         "properties": {
@@ -5878,7 +7959,8 @@
             "westbrigandinebrown",
             "westbrigandinegreen",
             "westbrigandinered",
-            "westbrigandinewhite"
+            "westbrigandinewhite",
+            "brigandinewest"
         ]
     },
 
@@ -6121,7 +8203,195 @@
             "gk80woodland",
             "americahat",
             "44_czhelmet",
-            "44_frenchadrianhelmet"
+            "44_frenchadrianhelmet",
+            "tapaow3_gk80",
+            "tapaow3_gk80woodland",
+            "tapaow3_m1pot",
+            "tapaow3_m1potclouds",
+            "tapaow3_m1potfrog",
+            "tapaow3_ssh68nk",
+            "taplan2018_m56",
+            "taplan2018_ssh68",
+            "tapmk5_germanstahlhelm2",
+            "tapmk5_m1potmitchell",
+            "cloneguycoldwar_m1potmitchell",
+            "cloneguycoldwar_m56",
+            "cloneguycoldwar_ssh68",
+            "italianww2_italianhelmet",
+            "minez_ssh68",
+            "ww2armor_frenchhelmet",
+            "ww2armor_italianhelmet",
+            "australiahelmet",
+            "austriahelmet",
+            "bandithelmetdayz",
+            "belgiumhelmet",
+            "bluhelmet",
+            "britishparahelmet",
+            "britmtphelmet",
+            "canadahelmet",
+            "chinamhelmet",
+            "czhelm",
+            "ddrhelm",
+            "fjhelmet",
+            "gdrhelmet",
+            "herohelmetdayz",
+            "idfhelmet",
+            "iraqhelmet",
+            "m1978",
+            "m1potbdu",
+            "m1potbrd",
+            "marineww2helmet",
+            "mdeutschhelmet",
+            "nkhelm",
+            "nkoreahelmet",
+            "nvahelmett_",
+            "plahelm",
+            "redhelmet",
+            "rokahelmet",
+            "rushelmw",
+            "russiahelmet",
+            "sanddeutschhelmet",
+            "soviethelmet",
+            "spetsnahelmet",
+            "ssh68kzs",
+            "survivorhelmetdayz",
+            "turkiyearmymanhelm",
+            "ukhelmm",
+            "ukhelmw",
+            "unm1",
+            "usmchelmet",
+            "ussrhelm",
+            "ussrklmkhelm",
+            "cherthelmet",
+            "hazmathelmet",
+            "heavyhelmetarmyrf",
+            "heavyhelmeteccorp",
+            "metalhelmet",
+            "nkrhelmet",
+            "retrohelmet",
+            "dwarmoredhelmet",
+            "dwassaulthead",
+            "dwchamberlainhead",
+            "dwriothelmet",
+            "dwspikedhead",
+            "dwtacticalhead",
+            "dwvalkyriehead",
+            "efchlegacy_un",
+            "adrianhelmetpolishrus",
+            "adrianhelmetrus",
+            "british_brodie",
+            "casqueallemand",
+            "casqueallemand2",
+            "casquepoilu",
+            "casquepoilu2",
+            "freikorpshelmet1",
+            "freikorpshelmet2",
+            "freikorpshelmet3",
+            "freikorpshelmet4",
+            "geaw_ija_type90_helmet",
+            "geaw_kmt_helmet_brodie",
+            "geaw_kmt_helmet_stahlhelm",
+            "geaw_snlf_helmet_type90",
+            "germanmedichelmet1",
+            "germanmedichelmet2",
+            "kmt_adrian",
+            "m35",
+            "m35_stahlhelm_feldgrau",
+            "m35_stahlhelm_winter",
+            "m35r",
+            "mgc.helmetarmy",
+            "mgc.helmetmafia",
+            "mgc.helmetpolice",
+            "mgc.helmetrebel",
+            "pithhelmet",
+            "polish_helmet",
+            "stahlhelm_kalkanstrich",
+            "type90helmet_net",
+            "americansnowcamohelmet",
+            "arvnhelm",
+            "bandithelmet",
+            "bndhelmet",
+            "bundeswehrhelmett_",
+            "combatmedichelmet",
+            "cthelmet",
+            "ctm610helmet",
+            "ctmhelmet",
+            "ctmhelmetb",
+            "ctmhelmetdes",
+            "ctmhelmetforw",
+            "ctmhelmetg",
+            "ctmhelmets",
+            "ctmhelmetwl",
+            "deltahelment",
+            "desertghilliehelmet",
+            "eastgermanhelmett_",
+            "enkcthelmet",
+            "f35pilothelmet",
+            "frhelmett_",
+            "ganzahel",
+            "ghilliehelmet",
+            "gsuitsbhelmet",
+            "gsuitsjhelmet",
+            "gsuitsohelmet",
+            "gsuitsshelmet",
+            "helmentreich",
+            "helmetc1",
+            "helmetc2",
+            "helmetc3",
+            "herohelmet",
+            "jgsdf80shelmet",
+            "jgsdfhelmet",
+            "jsdfhelmett_",
+            "lwgignhelmet",
+            "lwkskhelmet",
+            "lwsashelmet",
+            "lwspetsnazhelmet",
+            "m16stahlhelm",
+            "m16stahlhelmcamo",
+            "m17stahlhelm",
+            "m69helmett_",
+            "metro_ganzahel",
+            "metro_milhel",
+            "milhel",
+            "minggunnerhelm",
+            "mk1helmet",
+            "mk2helmet",
+            "mk3british",
+            "mk3helmet",
+            "morihelmet",
+            "odasamhelm",
+            "pethelmet",
+            "plagfhelmet",
+            "policehead",
+            "polishelmet",
+            "psenginnerhelmet",
+            "pssoldierhelmet",
+            "robocophelmet",
+            "rocm1",
+            "rok90helm",
+            "russiansnowcamohelmet",
+            "satsumatosei",
+            "snowghilliehelmet",
+            "spetsnazhelm",
+            "ssh68m",
+            "survivorhelmet",
+            "taiwanhelmww2",
+            "tfmhelmet",
+            "tokutosei",
+            "turkiyestahlhelm",
+            "uskrhelmett_",
+            "usmcm1erdl",
+            "usvnhelmett_",
+            "wghelmett_",
+            "woodlandghilliehelmet",
+            "xgpilothelmet",
+            "plumeww1_germanstahlhelm",
+            "jvdayz_bandithelmetdayz",
+            "jvdayz_herohelmetdayz",
+            "jvdayz_survivorhelmetdayz",
+            "lastwinter_hazmathelmet",
+            "mkpack_redhelmet",
+            "testerscoldwar_nvahelmett_"
         ]
     },
 
@@ -6171,6 +8441,8 @@
             "1914infanteriehelmetartillery",
             "1914infanteriehelmetuncovered",
             "1915infanteriehelmet",
+            "baronewwii_pickelhaube",
+            "germanpickelhaube",
             "pickehaube"
         ]
     },
@@ -6218,10 +8490,13 @@
             "frenchhelmet",
             "hungarianhelmet",
             "italianhelmet",
+            "italianww2_italianhelmet",
             "japanese64phelmet",
             "polishhelmet",
             "russianforesthelmet",
             "russiansnowhelmet",
+            "ww2armor_frenchhelmet",
+            "ww2armor_italianhelmet",
             "yugoslavianhelmet"
         ]
     },

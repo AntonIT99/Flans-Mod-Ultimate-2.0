@@ -96,6 +96,11 @@ For a moving-hull strike, place only the outer wing collision point in the path 
 
 For Aeronautics assembly tests, place equipment on distinct off-center support blocks. Rotate the deck a quarter turn and disassemble at a different dock. Compare entity UUIDs, support positions, facing and consumables after several ticks.
 
+The test area lies below the surface of the generated test world, so an aircraft placed relative to
+it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
+does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
+keep ticking, and release it on every path.
+
 Assert the real behavior over sufficient ticks with a timeout. For example,
 starting a retreat goal is different from reaching a safer position while
 retaining the target. Control random inputs and starting geometry where the

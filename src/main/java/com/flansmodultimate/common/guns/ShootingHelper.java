@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.FlansModSounds;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
 import com.flansmodultimate.common.FlanParticles;
+import com.flansmodultimate.common.ForeignTargets;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -399,7 +400,7 @@ public final class ShootingHelper
 
             if (damage > 0F && (entity instanceof LivingEntity victim
                 ? BloodEffects.hurt(victim, hit, shootingMotion, () -> hurt(entity, partHit, shot.getDamageSource(level, bullet), damage))
-                : hurt(entity, partHit, shot.getDamageSource(level, bullet), damage)) && entity instanceof LivingEntity living)
+                : hurtNonLiving(level, shot, bullet, entity, partHit, hit, shootingMotion, damage)) && entity instanceof LivingEntity living)
             {
                 if (!(entity instanceof Player) && !(entity instanceof com.flansmodultimate.api.entity.ILivingVisualEffects))
                     PacketHandler.sendToAllAround(new PacketParticle(FlanParticles.RED_DUST, hit.x, hit.y, hit.z, 0, 0, 0), hit, ModCommonConfig.entityHitParticleRange(), level.dimension());
@@ -473,7 +474,7 @@ public final class ShootingHelper
     }
 
     /** Whether a driveable carries someone the shooter's fire spares, so that the round leaves it unharmed. */
-    private static boolean carriesFriend(@Nullable Seat[] seats, @Nullable LivingEntity shooter)
+    public static boolean carriesFriend(@Nullable Seat[] seats, @Nullable LivingEntity shooter)
     {
         if (seats == null || shooter == null)
             return false;
@@ -483,6 +484,17 @@ public final class ShootingHelper
                 return true;
         }
         return false;
+    }
+
+    /** Vehicles of other mods take the hit the way their mapping or their own damage rules call for. */
+    // Every argument is one fact of the hit; a holder would only be built to be taken apart again.
+    @SuppressWarnings("java:S107")
+    private static boolean hurtNonLiving(Level level, FiredShot shot, @Nullable Bullet bullet, Entity entity, @Nullable PartBodyHit partHit, Vec3 hit, Vec3 shootingMotion, float damage)
+    {
+        if (partHit != null)
+            return hurt(entity, partHit, shot.getDamageSource(level, bullet), damage);
+        ForeignTargets.Delivery delivery = ForeignTargets.deliver(level, entity, shot, bullet, hit, shootingMotion, damage);
+        return delivery.damage() > 0F && hurt(entity, null, delivery.source(), delivery.damage());
     }
 
     private static boolean hurt(Entity entity, @Nullable PartBodyHit partHit, DamageSource source, float damage)

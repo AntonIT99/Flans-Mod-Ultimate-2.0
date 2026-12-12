@@ -80,11 +80,27 @@ class LegacyCombatCompatibilityTest
     }
 
     @Test
-    void legacyRecoilEnablesKickAndModernSettingsTakePriority()
+    void legacyRecoilPunchesTheViewUnlessTheFancyKickReplacesIt()
     {
-        assertEquals(new DriveableType.ScreenShake(2F, 0.18F), vehicle("Primary shell", "cannonRecoil 2").screenShake(false));
-        assertEquals(new DriveableType.ScreenShake(0.5F, 0.18F), vehicle("Primary shell", "cannonRecoil 2", "FancyScreenShakePrimaryIntensity 0.5").screenShake(false));
-        assertNull(vehicle("Primary shell", "cannonRecoil 2", "FancyScreenShake false").screenShake(false));
+        VehicleType plain = vehicle("Primary shell", "cannonRecoil 30");
+        assertNull(plain.screenShake(false), "cannonRecoil is the field-of-view punch, not the camera kick");
+        assertEquals(30, plain.cannonRecoilShake(false));
+        assertEquals(30, plain.simpleScreenShake(false), "PrimaryScreenShake defaults to it");
+        assertEquals(0, plain.cannonRecoilShake(true));
+
+        VehicleType fancy = vehicle("Primary shell", "cannonRecoil 30", "FancyScreenShake true");
+        assertEquals(new DriveableType.ScreenShake(1F, 0.18F), fancy.screenShake(false));
+        assertEquals(0, fancy.cannonRecoilShake(false));
+        assertEquals(30, fancy.simpleScreenShake(false), "the shake heard with the shot stays");
+
+        VehicleType hetzer = vehicle("Primary shell", "CannonRecoil 30", "CannonRecoilCoax 0", "PrimaryScreenShake 0", "SecondaryScreenShake 0");
+        assertEquals(30, hetzer.cannonRecoilShake(false));
+        assertEquals(0, hetzer.simpleScreenShake(false));
+
+        VehicleType bmp = vehicle("Primary shell", "cannonRecoil 50", "cannonRecoilCoax 12", "secondaryScreenShake 30");
+        assertEquals(30, bmp.simpleScreenShake(true));
+        assertEquals(12, vehicle("Primary shell", "cannonRecoilCoax 12").simpleScreenShake(true));
+        assertEquals(599, vehicle("Primary shell", "PrimaryScreenShake 5000").simpleScreenShake(false));
     }
 
     @Test

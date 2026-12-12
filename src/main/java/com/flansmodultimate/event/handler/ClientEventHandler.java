@@ -9,6 +9,7 @@ import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.client.eras.EraClientViews;
 import com.flansmodultimate.client.gui.TeamsDeployScreen;
+import com.flansmodultimate.client.gui.UpdateNoticeWidget;
 import com.flansmodultimate.client.gui.options.FlansOptionsScreen;
 import com.flansmodultimate.client.gui.options.MenuButtonPlacement;
 import com.flansmodultimate.client.input.*;
@@ -17,6 +18,7 @@ import com.flansmodultimate.client.particle.ParticleHelper;
 import com.flansmodultimate.client.particle.WeaponShotEffects;
 import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.OpStickConnectionRenderer;
+import com.flansmodultimate.client.render.RemoteDroneFeedRenderer;
 import com.flansmodultimate.client.render.effects.*;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -26,6 +28,7 @@ import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
+import com.flansmodultimate.client.update.UpdateCheck;
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionBypass;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.EnumFunction;
@@ -66,6 +69,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -123,7 +127,10 @@ public final class ClientEventHandler
             event.setNewScreen(new TeamsDeployScreen(((DeathScreenAccessor) death).flansmodultimateCauseOfDeath()));
     }
 
-    /** Adds the mod's options button to the vanilla options screen and pause menu, as configured. */
+    /**
+     * Adds the mod's options button to the vanilla options screen and pause menu, as configured, and the update
+     * notice to the title screen, where this launch's one update check also starts.
+     */
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event)
     {
@@ -132,6 +139,12 @@ public final class ClientEventHandler
             return;
 
         Screen screen = event.getScreen();
+        if (screen instanceof TitleScreen && config.checkForUpdates)
+        {
+            UpdateCheck.start();
+            event.addListener(new UpdateNoticeWidget(screen));
+        }
+
         boolean wanted = screen instanceof OptionsScreen && config.optionsButtonPlacement.inOptionsScreen() || screen instanceof PauseScreen && config.optionsButtonPlacement.inPauseMenu();
         if (!wanted)
             return;
@@ -316,6 +329,8 @@ public final class ClientEventHandler
     public static void onRenderLevelStage(RenderLevelStageEvent event)
     {
         VehicleThermalRenderer.render(event);
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
+            RemoteDroneFeedRenderer.render(ClientPlatform.partialTick(event));
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES)
         {
             DistantBoxRenderer.render(event.getPoseStack(), event.getCamera(), ClientPlatform.partialTick(event));
@@ -609,6 +624,7 @@ public final class ClientEventHandler
         DriveableCollisionBypass.reset();
         VehicleOpticsClient.reset();
         VehicleThermalRenderer.reset();
+        RemoteDroneFeedRenderer.reset();
         ThermalHotParticles.reset();
         VehicleScreenShake.reset();
         GunScreenShake.reset();

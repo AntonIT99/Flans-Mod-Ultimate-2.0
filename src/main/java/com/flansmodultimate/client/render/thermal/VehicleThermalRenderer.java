@@ -189,12 +189,17 @@ public final class VehicleThermalRenderer
 
     /**
      * Whether an entity is drawn hot: living things and driveables, and since the Labjac Edition flying rounds
-     * and grenades, except the viewer, the driveable they look out of, and team-mates between strobe pulses.
+     * and grenades, except the viewer, the driveable they look out of, the drone whose feed they watch, and team-mates
+     * between strobe pulses.
      */
     private static boolean inMask(Entity entity, @Nullable Seat occupied, Frustum frustum, float partialTick)
     {
         boolean hot = entity instanceof LivingEntity || entity instanceof Driveable || entity instanceof Bullet || entity instanceof Grenade;
-        if (!hot || entity == Minecraft.getInstance().player || !entity.isAlive() || entity.isInvisible())
+        Minecraft mc = Minecraft.getInstance();
+        if (!hot || entity == mc.player || !entity.isAlive() || entity.isInvisible())
+            return false;
+        // A remote drone's first-person feed looks out of the drone itself.
+        if (entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson())
             return false;
         if (occupied != null && entity == occupied.getDriveable() || !frustum.isVisible(entity.getBoundingBox()))
             return false;

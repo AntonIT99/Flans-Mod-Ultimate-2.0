@@ -55,6 +55,13 @@ public final class GunScreenShake
         sustainedFire = Math.min(MAX_SUSTAINED_FIRE, sustainedFire + SUSTAINED_FIRE_PER_SHOT);
     }
 
+    /** Adds a punch of the given strength without a shot of one's own, as a nearby driveable's gun gives. */
+    public static void addPunch(float strength)
+    {
+        if (strength > 0F && Float.isFinite(strength))
+            shake = Math.max(-MAX_SHAKE, shake - Math.round(strength));
+    }
+
     /** Advances the shake by one client tick. */
     public static void tick()
     {

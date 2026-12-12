@@ -87,16 +87,44 @@ public final class MixinTargetCheck
         List<String> targets = new ArrayList<>();
         for (Object type : list(value(annotation, "value")))
             targets.add(((Type) type).getInternalName());
+        // A class literal names something this build compiles against, so its absence is always a fault. A string
+        // target names a class by name because the build never sees it: the hooks for an optional foreign mod. Mixin
+        // skips such a mixin when the user has not installed that mod, which is what require = 0 on its injectors
+        // declares, so only a mixin that insists on injecting somewhere is reported for a target this build lacks.
+        List<String> named = new ArrayList<>();
         for (Object target : list(value(annotation, "targets")))
-            targets.add(((String) target).replace('.', '/'));
+            named.add(((String) target).replace('.', '/'));
+        boolean optional = !named.isEmpty() && !requiresInjection(mixin.get());
+        targets.addAll(named);
         for (String targetName : targets)
         {
             Optional<ClassNode> target = read(targetName);
             if (target.isEmpty())
-                problems.add(simpleName + ": target class " + targetName + " is missing");
+            {
+                if (!(optional && named.contains(targetName)))
+                    problems.add(simpleName + ": target class " + targetName + " is missing");
+            }
             else
                 checkMembers(simpleName, mixin.get(), target.get());
         }
+    }
+
+    /** Whether any injector of this mixin insists on finding at least one injection point. */
+    private boolean requiresInjection(ClassNode mixin)
+    {
+        for (MethodNode method : mixin.methods)
+        {
+            for (AnnotationNode injector : annotations(method.visibleAnnotations, method.invisibleAnnotations))
+            {
+                if (!INJECTORS.contains(injector.desc))
+                    continue;
+                Object requireValue = value(injector, "require");
+                int require = requireValue instanceof Integer explicit ? explicit : defaultRequire;
+                if (require > 0)
+                    return true;
+            }
+        }
+        return false;
     }
 
     private void checkMembers(String mixinName, ClassNode mixin, ClassNode target)

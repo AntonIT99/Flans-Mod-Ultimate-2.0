@@ -119,6 +119,59 @@ class DistantVoxelShapesTest
     }
 
     @Test
+    void anAerialOnAHullIsLeftOutButAShapeThinAllOverIsKept()
+    {
+        // A wire two hundredths of a block wide standing on a plate
+        float[] wire = {0F, 0F, 0F, 0F, 0F, 0.02F, 0F, 0F, 1F, 0F, 0.02F, 3F, 0F, 1F, 1F, 0F, 3F, 0F, 0F, 1F};
+        float[] plate = quad(1, 0F, -2F, 2F);
+        float[] both = new float[plate.length + wire.length];
+        System.arraycopy(plate, 0, both, 0, plate.length);
+        System.arraycopy(wire, 0, both, plate.length, wire.length);
+
+        DistantVoxelShapes.Model hull = DistantVoxelShapes.model(new float[][]{both}, ONE_COLOR);
+        assertNotNull(hull);
+        for (DistantBox box : unturned(hull, 1F, 0))
+            assertTrue(box.maxY() <= hull.voxel() + 1.0E-4F, "box reaches y " + box.maxY());
+
+        DistantVoxelShapes.Model alone = DistantVoxelShapes.model(new float[][]{wire}, ONE_COLOR);
+        assertNotNull(alone);
+        assertNotNull(unturned(alone, 1F, 0));
+    }
+
+    @Test
+    void aBarrelAlongTheBorderOfTwoRowsOfCubesStaysWhole()
+    {
+        // Two strips side by side a block above a plate, on either side of the border between two rows of cubes: neither
+        // holds enough for its row, and the left one holds more
+        float[] left = {-0.09F, 1F, -2F, 0F, 0F, 0F, 1F, -2F, 1F, 0F, 0F, 1F, 2F, 1F, 1F, -0.09F, 1F, 2F, 0F, 1F};
+        float[] right = {0F, 1F, -2F, 0F, 0F, 0.07F, 1F, -2F, 1F, 0F, 0.07F, 1F, 2F, 1F, 1F, 0F, 1F, 2F, 0F, 1F};
+        float[] plate = quad(1, 0F, -2F, 2F);
+        float[] both = new float[plate.length + left.length + right.length];
+        System.arraycopy(plate, 0, both, 0, plate.length);
+        System.arraycopy(left, 0, both, plate.length, left.length);
+        System.arraycopy(right, 0, both, plate.length + left.length, right.length);
+
+        DistantVoxelShapes.Model model = DistantVoxelShapes.model(new float[][]{both}, ONE_COLOR);
+        assertNotNull(model);
+        float from = Float.POSITIVE_INFINITY;
+        float to = Float.NEGATIVE_INFINITY;
+        float covered = 0F;
+        for (DistantBox box : unturned(model, 1F, 0))
+        {
+            if (box.minY() < 0.5F)
+                continue;
+            from = Math.min(from, box.minZ());
+            to = Math.max(to, box.maxZ());
+            covered += box.maxZ() - box.minZ();
+            // One row of cubes, not both
+            assertEquals(model.voxel(), box.maxX() - box.minX(), 1.0E-4F);
+        }
+        assertEquals(-2F, from, model.voxel() + 1.0E-4F);
+        assertEquals(2F, to, model.voxel() + 1.0E-4F);
+        assertEquals(to - from, covered, 1.0E-3F);
+    }
+
+    @Test
     void aShapeCanBeOneColourOrDarkened()
     {
         DistantVoxelShapes.Model model = DistantVoxelShapes.model(new float[][]{cube(1F)}, (u, v) -> u < 0.5F ? RED : BLUE);

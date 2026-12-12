@@ -239,7 +239,8 @@ public final class FlansEntityTypes
     /**
      * The share of its speed the ground a vehicle of this definition stands on leaves it: 1 on firm ground or with
      * surface traction switched off, less on sand, snow, mud and similar soft ground, with tracked and all-wheel-drive
-     * layouts recovering part of the penalty. Either side after content loading.
+     * layouts recovering part of the penalty, and at most a Labjac {@code terrainPenalty} anywhere off the paved road.
+     * Either side after content loading.
      *
      * @param type
      *            selected definition
@@ -251,7 +252,8 @@ public final class FlansEntityTypes
     {
         if (standingOn == null || !ModCommonConfig.surfaceTractionEnabled() || !(type instanceof VehicleType vehicle))
             return 1F;
-        return SurfaceTraction.sample(SurfaceTraction.classify(standingOn), vehicle.getResolvedPhysics().driveType()).speedFactor();
+        return SurfaceTraction.offRoad(SurfaceTraction.sample(SurfaceTraction.classify(standingOn), vehicle.getResolvedPhysics().driveType()), standingOn, vehicle.getTerrainPenalty())
+            .speedFactor();
     }
 
     /**

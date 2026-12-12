@@ -9,14 +9,20 @@ import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.PlaneVisual;
+import com.flansmodultimate.common.guns.ProjectileChunkLoader;
 import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
+import com.flansmodultimate.common.raytracing.hits.BulletHit;
+import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.PlaneType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.driveable.PacketRemoteDroneFeedLost;
 import com.flansmodultimate.network.client.effects.PacketParticle;
+import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
+import com.flansmodultimate.util.ModUtils;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -31,18 +37,27 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -95,6 +110,30 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<Float> DATA_HOVER_ALTITUDE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.FLOAT);
     /** Ticks left of a catapult launch, synced so the pilot's client leaves the launch to the server. */
     private static final EntityDataAccessor<Integer> DATA_CATAPULT_TICKS = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.INT);
+    /** The round a Labjac {@code missileVisible} aircraft shows under its wings, or empty. */
+    private static final EntityDataAccessor<String> DATA_WING_STORE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.STRING);
+    /** The player flying this {@code RemoteDrone} aircraft through a linked controller, if any. Synced so their client follows it. */
+    private static final EntityDataAccessor<Optional<UUID>> DATA_REMOTE_PILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final String NBT_REMOTE_OWNER = "remote_drone_owner";
+    /** Mouse flight's stick deflection, in flap degrees, that commands a quadcopter's full yaw or pitch rate. */
+    private static final float QUADCOPTER_MOUSE_RANGE = 20F;
+    /** Ticks between two looks at what the wings carry. */
+    private static final int WING_STORE_INTERVAL = 10;
+    /** How far past its top speed a supersonic aircraft may be driven, as a share of it. */
+    private static final double SUPERSONIC_NEVER_EXCEED = 1.2D;
+    /** The Labjac sonic boom: at most every seven seconds, from an afterburning aircraft above this speed, heard in a ring around it. */
+    private static final int SONIC_BOOM_INTERVAL = 140;
+    private static final double SONIC_BOOM_SPEED = 1.7D;
+    private static final float SONIC_BOOM_THROTTLE = 0.5F;
+    private static final double SONIC_BOOM_NEAR = 15D;
+    private static final double SONIC_BOOM_FAR = 120D;
+    private static final String SONIC_BOOM_FALLBACK = "minecraft:entity.lightning_bolt.thunder";
+    /** The Labjac fork's ramming: an aircraft above this speed within this reach of a vehicle's seat rams it, once in so many ticks. */
+    private static final double RAM_MIN_MPH = 20D;
+    private static final double RAM_REACH = 2D;
+    private static final int RAM_INTERVAL = 40;
+    private static final float RAM_MAX_DAMAGE = 31999F;
+    private static final double MPH_PER_BLOCK_PER_TICK = 20D * 2.23694D;
     /** Ticks between two refusals to land on a deck that is too weak for the aircraft. */
     private static final int DOCK_REFUSAL_INTERVAL = 60;
     /** Steam puffs the catapult blows out each tick of its stroke. */
@@ -127,6 +166,16 @@ public class Plane extends Driveable implements PlaneVisual
     private float angularYaw;
     private float angularPitch;
     private float angularRoll;
+    /** The Labjac G-meter's last reading, from the turn the airframe made at its airspeed; 1 in level flight. */
+    @Getter
+    private float gLoad = 1F;
+    /** Whether the airframe was last driven past the speed it may never exceed. */
+    @Getter
+    private boolean overspeed;
+    /** Ticks until this aircraft can boom again. Server side. */
+    private int sonicBoomCooldown;
+    /** Ticks until this aircraft can ram again. Server side. */
+    private int ramCooldown;
     /** Latches the one automatic door opening per landing, as in 1.7.10. */
     private boolean doorsAutoOpened;
     /** Prevents automatic closing from overriding a later manual reopen. */
@@ -155,6 +204,16 @@ public class Plane extends Driveable implements PlaneVisual
     private long nextDockRefusal;
     /** Whether the pilot has been told the dock key reaches a free spot, so the hint shows once per approach. Server side. */
     private boolean dockHintShown;
+    /** Thrust a quadcopter drone's held sticks have built up. */
+    private final QuadcopterPhysics.State quadcopterState = new QuadcopterPhysics.State();
+    /** The player whose controller was linked to this remote drone last; only they can fly it. Server side, saved. */
+    @Nullable
+    private UUID remoteOwner;
+    /** Where the airframe's centre was before this tick's move, for the kamikaze fuse. Server side. */
+    @Nullable
+    private Vec3 kamikazeSweepStart;
+    private boolean kamikazeSweepFromGround;
+    private boolean kamikazeDetonated;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -183,6 +242,167 @@ public class Plane extends Driveable implements PlaneVisual
         super.defineEntityData(data);
         data.define(DATA_HOVER_ALTITUDE, Float.NaN);
         data.define(DATA_CATAPULT_TICKS, 0);
+        data.define(DATA_WING_STORE, "");
+        data.define(DATA_REMOTE_PILOT, Optional.empty());
+    }
+
+    /** Labjac {@code missileVisible}: picks the store the clients draw under the wings, a few times a second. */
+    private void tickWingStore(PlaneType type)
+    {
+        if (level().isClientSide || !type.isMissileVisible() || driveableData == null || tickCount % WING_STORE_INTERVAL != 0)
+            return;
+        String store = WingStores.visibleStore(driveableData);
+        if (!store.equals(entityData.get(DATA_WING_STORE)))
+            entityData.set(DATA_WING_STORE, store);
+    }
+
+    /**
+     * Labjac ramming: an aircraft flying into a vehicle hurts it by the energy it carries, a ship on its bow, stern or sides and
+     * anything else on its core, and itself as much. Aircraft do not ram one another, and landing on a carrier is no ram.
+     */
+    private void tickRamming(PlaneType type)
+    {
+        if (level().isClientSide)
+            return;
+        if (ramCooldown > 0)
+        {
+            ramCooldown--;
+            return;
+        }
+        double speed = getDeltaMovement().length();
+        if (speed * MPH_PER_BLOCK_PER_TICK <= RAM_MIN_MPH || getCatapultTicks() > 0 || getParkingSpot() != null || landingOnDeck(type))
+            return;
+        AABB reach = new AABB(position(), position()).inflate(RAM_REACH);
+        List<Seat> struck = level().getEntitiesOfClass(Seat.class, reach, seat -> seat.getDriveable() instanceof Vehicle vehicle && vehicle.getVehicle() == null);
+        if (struck.isEmpty())
+            return;
+        ramCooldown = RAM_INTERVAL;
+        ram(type, (Vehicle) struck.get(0).getDriveable(), speed * 20D);
+    }
+
+    private boolean landingOnDeck(PlaneType type)
+    {
+        return type.isCarrierLandable() && getThrottle() < 0.2F && (isGearDeployed() || !type.isHasGear());
+    }
+
+    private void ram(PlaneType type, Vehicle victim, double speedMs)
+    {
+        float massKg = type.getResolvedPhysics().massKg() > 0F ? type.getResolvedPhysics().massKg() : type.getMass();
+        boolean ship = victim.getConfigType() != null && victim.getConfigType().isEpicShip();
+        float damage = ramDamage(speedMs, massKg, ship);
+        if (damage <= 0F)
+            return;
+        EnumDriveablePart struck = ship ? firstPart(victim, EnumDriveablePart.BOW, EnumDriveablePart.STERN, EnumDriveablePart.LEFT, EnumDriveablePart.RIGHT) : EnumDriveablePart.CORE;
+        victim.damagePartAfterMelee(struck, damage, ramSource());
+        damagePartAfterMelee(ship ? EnumDriveablePart.CORE : firstPart(this, EnumDriveablePart.AIRFRAME, EnumDriveablePart.CORE), damage, null);
+        if (level() instanceof ServerLevel server)
+        {
+            server.sendParticles(damage > 250F ? ParticleTypes.EXPLOSION_EMITTER : ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0D, 0D, 0D, 0D);
+            server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 8F, 0.7F);
+        }
+    }
+
+    /**
+     * @return what an aircraft of this mass ramming at this speed does to a ship or another vehicle, and itself, in the fork's
+     *         own energy scale: a ship takes ten times the share of the energy, over a fifth of the divisor
+     */
+    static float ramDamage(double speedMs, float massKg, boolean ship)
+    {
+        if (!Double.isFinite(speedMs) || !Float.isFinite(massKg) || massKg <= 0F)
+            return 0F;
+        double energy = speedMs * speedMs * (ship ? 0.5D : 0.05D) * massKg / 1000D;
+        return (float) Math.min(RAM_MAX_DAMAGE, energy / (ship ? 40D : 200D));
+    }
+
+    /** @return the first of these parts the driveable has, or the last one named */
+    private static EnumDriveablePart firstPart(Driveable driveable, EnumDriveablePart... parts)
+    {
+        for (EnumDriveablePart part : parts)
+            if (driveable.getDriveableData() != null && driveable.getDriveableData().getPart(part) != null)
+                return part;
+        return parts[parts.length - 1];
+    }
+
+    /** The ram is the pilot's doing, so a vehicle it destroys is theirs. */
+    private DamageSource ramSource()
+    {
+        LivingEntity pilot = getOperator();
+        if (pilot instanceof Player player)
+            return damageSources().playerAttack(player);
+        return pilot != null ? damageSources().mobAttack(pilot) : damageSources().flyIntoWall();
+    }
+
+    /** Labjac G overstress and sonic boom, on the server. */
+    private void tickFlightLimits(PlaneType type)
+    {
+        if (level().isClientSide)
+            return;
+        if (type.getHealth().containsKey(EnumDriveablePart.AIRFRAME) && isPartIntact(EnumDriveablePart.AIRFRAME) && driveableData != null)
+        {
+            DriveablePart airframe = driveableData.getParts().get(EnumDriveablePart.AIRFRAME);
+            float damage = AircraftOverload.overstressDamage(gLoad, type.overloadLimit(), airframe == null ? 0F : airframe.getMaxHealth());
+            if (damage > 0F)
+            {
+                damagePart(EnumDriveablePart.AIRFRAME, damage, null);
+                if (level() instanceof ServerLevel server)
+                    server.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + 1D, getZ(), 1, 0D, 0D, 0D, 0D);
+            }
+        }
+        tickSonicBoom(type);
+    }
+
+    private void tickSonicBoom(PlaneType type)
+    {
+        if (sonicBoomCooldown > 0)
+        {
+            sonicBoomCooldown--;
+            return;
+        }
+        if (!isAfterburnerBurning() || getThrottle() <= SONIC_BOOM_THROTTLE || getDeltaMovement().length() <= SONIC_BOOM_SPEED || !(level() instanceof ServerLevel server))
+            return;
+        sonicBoomCooldown = SONIC_BOOM_INTERVAL;
+        String sound = type.getSonicBoomSound();
+        if (sound == null || sound.isBlank() || FlansMod.getSoundEvent(sound).isEmpty())
+            sound = SONIC_BOOM_FALLBACK;
+        // The crew is inside the cone, so only those around it hear the boom.
+        for (ServerPlayer player : server.players())
+        {
+            double distance = player.distanceTo(this);
+            if (distance > SONIC_BOOM_NEAR && distance <= SONIC_BOOM_FAR)
+                PacketHandler.sendTo(new PacketPlaySound(position(), SONIC_BOOM_FAR, sound, false, false, null), player);
+        }
+    }
+
+    /** @return the share of control authority the Labjac G-meter leaves the pilot; all of it in a helicopter */
+    private float overloadAuthority(PlaneType type)
+    {
+        return getPlaneMode() == EnumPlaneMode.HELI ? 1F : AircraftOverload.controlAuthority(gLoad, type.overloadLimit());
+    }
+
+    /** Reads the G-meter from the turn just made, in flight only. */
+    private void measureOverload(PlaneType type, Vec3 velocity)
+    {
+        gLoad = getPlaneMode() == EnumPlaneMode.HELI || isSupportedByGround() ? 1F
+            : AircraftOverload.gLoad((float) VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(velocity.length()), angularYaw, angularPitch, angularRoll, type.topSpeedMph(),
+                isLandingFlapsDeployed());
+    }
+
+    /** An airframe past its never-exceed speed shudders on every axis, alike on the server and the predicting client. */
+    private void applyOverspeedShudder(double speed, double neverExceed)
+    {
+        overspeed = speed > neverExceed && neverExceed > 0D;
+        if (!overspeed)
+            return;
+        RandomSource random = RandomSource.create(getId() * 31L + tickCount);
+        axes.rotateLocalPitch(AircraftOverload.shudderDegrees(speed, neverExceed, random));
+        axes.rotateLocalYaw(AircraftOverload.shudderDegrees(speed, neverExceed, random));
+        axes.rotateLocalRoll(AircraftOverload.shudderDegrees(speed, neverExceed, random));
+    }
+
+    /** @return the short name of the round drawn under the wings, or an empty string for none */
+    public String getWingStore()
+    {
+        return entityData.get(DATA_WING_STORE);
     }
 
     @Override
@@ -190,6 +410,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         super.readAdditionalSaveData(tag);
         entityData.set(DATA_HOVER_ALTITUDE, tag.contains(NBT_HOVER_ALTITUDE, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(NBT_HOVER_ALTITUDE) : Float.NaN);
+        remoteOwner = tag.hasUUID(NBT_REMOTE_OWNER) ? tag.getUUID(NBT_REMOTE_OWNER) : null;
     }
 
     @Override
@@ -198,6 +419,399 @@ public class Plane extends Driveable implements PlaneVisual
         super.addAdditionalSaveData(tag);
         if (isHoverHoldEngaged())
             tag.putFloat(NBT_HOVER_ALTITUDE, entityData.get(DATA_HOVER_ALTITUDE));
+        if (remoteOwner != null)
+            tag.putUUID(NBT_REMOTE_OWNER, remoteOwner);
+    }
+
+    /** @return whether this aircraft is a Labjac {@code RemoteDrone}, flown from afar through a linked controller */
+    public boolean isRemoteDrone()
+    {
+        PlaneType type = getPlaneType();
+        return type != null && type.isRemoteDrone();
+    }
+
+    /** @return the player flying this remote drone now, or null */
+    @Nullable
+    public UUID getRemotePilotId()
+    {
+        return entityData.get(DATA_REMOTE_PILOT).orElse(null);
+    }
+
+    @Override
+    public boolean isRemotelyPilotedBy(@Nullable Player player)
+    {
+        return player != null && isRemoteDrone() && player.getUUID().equals(getRemotePilotId());
+    }
+
+    /** A remote drone's pilot fires its weapons from afar and answers for what it hits. */
+    @Override
+    @Nullable
+    public LivingEntity getOperator()
+    {
+        LivingEntity seated = super.getOperator();
+        UUID pilot = seated == null && isRemoteDrone() ? getRemotePilotId() : null;
+        return pilot == null ? seated : level().getPlayerByUUID(pilot);
+    }
+
+    /** Where this remote drone's pilot sees from: its pilot seat. */
+    public Vec3 getRemoteViewOrigin()
+    {
+        Seat driver = getDriverSeat();
+        return driver != null ? driver.position() : position();
+    }
+
+    /** Where this remote drone's pilot looks: out of its nose, as the remote camera does. */
+    public Vec3 getRemoteViewDirection()
+    {
+        return RemoteDroneLink.viewDirection(getYaw(), getPitch(), getRoll());
+    }
+
+    /** A remote pilot flies the aircraft as one in its seat would. */
+    @Override
+    protected boolean isUnderCommand()
+    {
+        return super.isUnderCommand() || isRemoteDrone() && getRemotePilotId() != null;
+    }
+
+    /** A remote drone's pilot is the one who has to be seated in it for it to be flown from afar. */
+    private boolean isPilotSeatFree()
+    {
+        Seat driver = getDriverSeat();
+        return driver != null && driver.getRiddenByEntity() == null;
+    }
+
+    /**
+     * Right-clicking this remote drone with a controller links the controller to it, and makes its user the only one who can fly it.
+     */
+    public InteractionResult interactWithController(@NotNull Player player, @NotNull ItemStack controller)
+    {
+        if (level().isClientSide)
+            return InteractionResult.SUCCESS;
+        RemoteDroneLink.Outcome outcome = linkController(player, controller);
+        if (outcome == RemoteDroneLink.Outcome.LINKED)
+            player.displayClientMessage(Component.translatable(outcome.translationKey(), ModUtils.getDisplayName(getPlaneType())), true);
+        else
+            player.displayClientMessage(Component.translatable(outcome.translationKey()), true);
+        return InteractionResult.CONSUME;
+    }
+
+    private RemoteDroneLink.Outcome linkController(@NotNull Player player, @NotNull ItemStack controller)
+    {
+        if (!isRemoteDrone() || !isAlive() || isWreck())
+            return RemoteDroneLink.Outcome.LOST;
+        if (!canPlayerAccess(player))
+            return RemoteDroneLink.Outcome.NOT_OWNER;
+        UUID pilot = getRemotePilotId();
+        if (pilot != null && !pilot.equals(player.getUUID()))
+            return RemoteDroneLink.Outcome.OCCUPIED;
+        remoteOwner = player.getUUID();
+        RemoteDroneLink.link(controller, this);
+        return RemoteDroneLink.Outcome.LINKED;
+    }
+
+    /** Starts flying this remote drone from the linked controller in the player's main hand. Server side. */
+    public RemoteDroneLink.Outcome startRemoteFlight(@NotNull ServerPlayer player, @NotNull ItemStack controller)
+    {
+        if (!RemoteDroneLink.isLinkedTo(controller, this))
+            return RemoteDroneLink.Outcome.NOT_LINKED;
+        if (!isRemoteDrone() || !isAlive() || isWreck())
+            return RemoteDroneLink.Outcome.LOST;
+        if (remoteOwner != null && !remoteOwner.equals(player.getUUID()) || !canPlayerAccessWithoutBinding(player))
+            return RemoteDroneLink.Outcome.NOT_OWNER;
+        UUID pilot = getRemotePilotId();
+        if (pilot != null && !pilot.equals(player.getUUID()) || !isPilotSeatFree() || player.isPassenger())
+            return RemoteDroneLink.Outcome.OCCUPIED;
+        if (player.level() != level())
+            return RemoteDroneLink.Outcome.NO_SIGNAL;
+        if (pilot == null)
+        {
+            entityData.set(DATA_REMOTE_PILOT, Optional.of(player.getUUID()));
+            EntityTrackingPins.pin(player, this);
+            // The pilot's view moves to the drone, wherever it is: chunks and entities are sent from around it from now on.
+            RemoteDroneViews.begin(player, this);
+            player.serverLevel().getChunkSource().move(player);
+        }
+        RemoteDroneLink.refreshEntityId(controller, this);
+        return RemoteDroneLink.Outcome.STARTED;
+    }
+
+    /**
+     * Server side, every tick: keeps the remote flight going while its pilot can still fly, the ground ahead of it loaded, the pilot's
+     * view on the drone and their own body loaded and ticking where they stand.
+     */
+    private void tickRemoteFlight()
+    {
+        UUID pilotId = getRemotePilotId();
+        if (pilotId == null || !(level() instanceof ServerLevel serverLevel))
+            return;
+        ServerPlayer pilot = serverLevel.getServer().getPlayerList().getPlayer(pilotId);
+        RemoteDroneLink.Outcome loss = remoteFlightLoss(pilot, serverLevel);
+        if (loss != null)
+        {
+            endRemoteFlight(pilot, loss);
+            return;
+        }
+        RemoteDroneLink.refreshEntityId(pilot.getMainHandItem(), this);
+        ProjectileChunkLoader.loadAhead(serverLevel, this, getDeltaMovement());
+        ProjectileChunkLoader.loadAhead(serverLevel, pilot, Vec3.ZERO);
+        // The pilot stands still, so nothing else moves their view along with the drone.
+        serverLevel.getChunkSource().move(pilot);
+    }
+
+    /** @return why the remote flight cannot go on, or null while it can */
+    @Nullable
+    private RemoteDroneLink.Outcome remoteFlightLoss(@Nullable ServerPlayer pilot, @NotNull ServerLevel serverLevel)
+    {
+        if (pilot == null || !pilot.isAlive() || pilot.isSpectator() || pilot.level() != serverLevel || pilot.isPassenger() || !RemoteDroneLink.isLinkedTo(pilot.getMainHandItem(), this))
+            return RemoteDroneLink.Outcome.ENDED;
+        return !isRemoteDrone() || !isAlive() || isWreck() || !isPilotSeatFree() ? RemoteDroneLink.Outcome.LOST : null;
+    }
+
+    /** Ends the remote flight, lets go of its controls and tells the pilot why. Server side. */
+    public void endRemoteFlight(@Nullable ServerPlayer pilot, @NotNull RemoteDroneLink.Outcome reason)
+    {
+        endRemoteFlight(pilot, reason, true);
+    }
+
+    /** @param updatePairing whether the pilot's tracking of the drone is settled at once; not for a drone being removed */
+    private void endRemoteFlight(@Nullable ServerPlayer pilot, @NotNull RemoteDroneLink.Outcome reason, boolean updatePairing)
+    {
+        UUID pilotId = getRemotePilotId();
+        if (pilotId == null)
+            return;
+        entityData.set(DATA_REMOTE_PILOT, Optional.empty());
+        RemoteDroneViews.end(pilotId, this);
+        previousInputMask = getInputMask();
+        setInputMask(0);
+        setFlightControls(0F, 0F, isMouseControlEnabled());
+        if (pilot == null)
+            return;
+        if (EntityTrackingPins.isPinned(this, pilot))
+        {
+            if (!updatePairing)
+                EntityTrackingPins.unpin(pilot.getUUID());
+            else
+                EntityTrackingPins.pin(pilot, null);
+        }
+        pilot.displayClientMessage(Component.translatable(reason.translationKey()), true);
+        // The view goes back to the pilot's body; later, as the drone may be on its way out of a chunk being unloaded.
+        MinecraftServer server = pilot.server;
+        server.tell(new TickTask(server.getTickCount(), () ->
+        {
+            if (!pilot.isRemoved())
+                pilot.serverLevel().getChunkSource().move(pilot);
+        }));
+        if (reason.cutsFeed())
+        {
+            PlaneType type = getPlaneType();
+            PacketHandler.sendTo(new PacketRemoteDroneFeedLost(type == null ? "" : type.getRemoteDroneStaticSound()), pilot);
+        }
+    }
+
+    /** A remote pilot may work the aircraft's switches, and leaves it with the exit key; anything that needs someone at it is ignored. */
+    @Override
+    protected void handleRisingInputs(@NotNull Seat seat, @NotNull Player player, int rising)
+    {
+        if (seat.getRiddenByEntity() == player || !isRemotelyPilotedBy(player))
+        {
+            super.handleRisingInputs(seat, player, rising);
+            return;
+        }
+        if (DriveableInput.isDown(rising, DriveableInput.EXIT))
+        {
+            endRemoteFlight(player instanceof ServerPlayer serverPlayer ? serverPlayer : null, RemoteDroneLink.Outcome.ENDED);
+            return;
+        }
+        super.handleRisingInputs(seat, player, rising & RemoteDroneLink.PERMITTED_ACTIONS);
+    }
+
+    /** Remote drones leave the blocks they fly into standing unless their type says otherwise. */
+    @Override
+    protected void breakCollisionBlock(@NotNull BlockPos pos, double collisionSpeed)
+    {
+        PlaneType type = getPlaneType();
+        if (type != null && type.isRemoteDrone() && !type.isRemoteDroneBreakBlocks())
+            return;
+        super.breakCollisionBlock(pos, collisionSpeed);
+    }
+
+    // Labjac kamikaze warheads
+
+    /** The strike that sets a kamikaze warhead off: how far along this tick's motion, and the driveable part or living thing struck. */
+    private record KamikazeStrike(double fraction, @Nullable DriveableHit part, @Nullable LivingEntity living)
+    {}
+
+    @Override
+    protected void moveWithCollisions(Vec3 velocity)
+    {
+        kamikazeSweepStart = getBoundingBox().getCenter();
+        kamikazeSweepFromGround = onGround();
+        super.moveWithCollisions(velocity);
+    }
+
+    /** A kamikaze warhead's impact fuse goes first: once it has gone off, the airframe is gone and strikes nothing. */
+    @Override
+    protected void sweepCollisionPointImpacts(@NotNull Vec3 impactVelocity)
+    {
+        if (tickKamikazeFuse(impactVelocity))
+            return;
+        super.sweepCollisionPointImpacts(impactVelocity);
+    }
+
+    /**
+     * The fork's swept impact fuse, on the motion asked for this tick, since a block or hull that stopped the airframe short still lies
+     * across it.
+     *
+     * @return whether the warhead went off
+     */
+    private boolean tickKamikazeFuse(Vec3 requested)
+    {
+        PlaneType type = getPlaneType();
+        KamikazeWarhead warhead = type == null ? null : type.getKamikaze();
+        Vec3 start = kamikazeSweepStart;
+        if (level().isClientSide || warhead == null || kamikazeDetonated || start == null || !warhead.isArmed(tickCount))
+            return false;
+        Vec3 moved = getBoundingBox().getCenter().subtract(start);
+        Vec3 travel = requested.lengthSqr() >= moved.lengthSqr() ? requested : moved;
+        // Resting on the ground, only driving along it counts: the pull of gravity into the ground is no strike.
+        double speed = kamikazeSweepFromGround ? travel.horizontalDistance() : travel.length();
+        if (speed < warhead.impactSpeed() || travel.lengthSqr() < 1.0E-8D)
+            return false;
+        KamikazeStrike strike = findKamikazeStrike(warhead.fuse(), start, travel);
+        if (strike == null)
+            return false;
+        if (strike.part() != null)
+            strikePart(warhead.direct(), strike.part());
+        Vec3 impact = start.add(travel.scale(strike.fraction()));
+        detonateKamikaze(warhead, impact, strike.living());
+        return true;
+    }
+
+    /** @return the first thing the fuse goes off on along {@code travel} from {@code start}, or null */
+    @Nullable
+    private KamikazeStrike findKamikazeStrike(KamikazeWarhead.Fuse fuse, Vec3 start, Vec3 travel)
+    {
+        Vec3 end = start.add(travel);
+        double length = travel.length();
+        KamikazeStrike first = null;
+        if (fuse.onBlock())
+        {
+            HitResult block = level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            if (block.getType() == HitResult.Type.BLOCK)
+                first = new KamikazeStrike(start.distanceTo(block.getLocation()) / length, null, null);
+        }
+        AABB swept = new AABB(start, end);
+        if (fuse.onDriveable())
+        {
+            for (Driveable target : level().getEntitiesOfClass(Driveable.class, swept.inflate(16D), candidate -> candidate != this && candidate.isAlive()))
+                first = earlier(first, driveableStrike(target, start, travel, end, length));
+        }
+        if (fuse.onEntity())
+        {
+            for (LivingEntity target : level().getEntitiesOfClass(LivingEntity.class, swept.inflate(0.75D), candidate -> candidate.isAlive() && candidate.getRootVehicle() != this))
+            {
+                double fraction = sweptFraction(target.getBoundingBox().inflate(0.35D), start, end, length);
+                if (fraction <= 1D)
+                    first = earlier(first, new KamikazeStrike(fraction, null, target));
+            }
+        }
+        return first;
+    }
+
+    /** A driveable is struck on its part boxes, or, when the step slips past them, anywhere in its hull's box, as the fork's fallback does. */
+    @Nullable
+    private static KamikazeStrike driveableStrike(Driveable target, Vec3 start, Vec3 travel, Vec3 end, double length)
+    {
+        for (BulletHit hit : target.attackFromBullet(start, travel))
+        {
+            if (hit instanceof DriveableHit part && part.getIntersectTime() >= 0F && part.getIntersectTime() <= 1F)
+                return new KamikazeStrike(part.getIntersectTime(), part, null);
+        }
+        double fraction = sweptFraction(target.getBoundingBox().inflate(0.35D), start, end, length);
+        return fraction <= 1D ? new KamikazeStrike(fraction, null, null) : null;
+    }
+
+    /** @return how far along the step from {@code start} to {@code end} it enters the box, 0 when it starts inside, or infinity */
+    private static double sweptFraction(AABB box, Vec3 start, Vec3 end, double length)
+    {
+        if (box.contains(start))
+            return 0D;
+        return box.clip(start, end).map(hit -> start.distanceTo(hit) / length).orElse(Double.POSITIVE_INFINITY);
+    }
+
+    @Nullable
+    private static KamikazeStrike earlier(@Nullable KamikazeStrike first, @Nullable KamikazeStrike other)
+    {
+        return other != null && (first == null || other.fraction() < first.fraction()) ? other : first;
+    }
+
+    /** The strike's own damage to the part hit, which the part's armour may stop, as the fork's kamikaze armour rule has it. */
+    private void strikePart(KamikazeWarhead.DirectHit direct, DriveableHit hit)
+    {
+        Driveable target = hit.getDriveable();
+        float damage = target instanceof Plane ? direct.damageVsPlanes() : direct.damageVsVehicles();
+        if (damage <= 0F || target.getConfigType() == null)
+            return;
+        float armor = target.getConfigType().getResolvedArmor()
+            .resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), direct.heat()).effectiveArmorMm();
+        damage = direct.throughArmor(damage, armor);
+        if (damage > 0F)
+            target.damagePartAfterMelee(hit.getPart(), damage, ramSource());
+    }
+
+    /** Sets the warhead off where it is, for the pilot's trigger: the blast and nothing struck directly. */
+    private boolean triggerKamikaze()
+    {
+        PlaneType type = getPlaneType();
+        KamikazeWarhead warhead = type == null ? null : type.getKamikaze();
+        boolean pulled = DriveableInput.isDown(getInputMask(), DriveableInput.PRIMARY_FIRE) && !DriveableInput.isDown(previousInputMask, DriveableInput.PRIMARY_FIRE);
+        if (warhead == null || !warhead.manualDetonation() || kamikazeDetonated || !warhead.isArmed(tickCount) || !pulled || getOperator() == null)
+            return false;
+        detonateKamikaze(warhead, getBoundingBox().getCenter(), null);
+        return true;
+    }
+
+    /** The blast first, then the strike on a living thing hit, which the blast must not shield; the airframe is gone afterwards. */
+    private void detonateKamikaze(KamikazeWarhead warhead, Vec3 at, @Nullable LivingEntity struck)
+    {
+        if (kamikazeDetonated)
+            return;
+        kamikazeDetonated = true;
+        setPos(at.x, at.y - getBbHeight() * 0.5D, at.z);
+        boolean breaksBlocks = warhead.blast().breaksBlocks() && FlansMod.teamsManager.isExplosionsBreakBlocks() && ModCommonConfig.get().explosionsBreakBlocks();
+        createExplosion(warhead.blast(), at, getOperator(), breaksBlocks);
+        if (struck != null && struck.isAlive() && warhead.direct().damageVsLiving() > 0F)
+        {
+            struck.invulnerableTime = 0;
+            struck.hurt(ramSource(), warhead.direct().damageVsLiving());
+        }
+        discard();
+    }
+
+    /** The trigger of a kamikaze warhead set to go off by hand sets it off instead of firing, once it is armed. */
+    @Override
+    protected void tickWeapons()
+    {
+        if (!level().isClientSide && triggerKamikaze())
+            return;
+        super.tickWeapons();
+    }
+
+    @Override
+    public void tick()
+    {
+        super.tick();
+        // Here rather than in tickDriveable, which a destroyed aircraft no longer runs.
+        if (!level().isClientSide)
+            tickRemoteFlight();
+    }
+
+    @Override
+    public void remove(@NotNull RemovalReason reason)
+    {
+        if (level() instanceof ServerLevel serverLevel && getRemotePilotId() != null)
+            endRemoteFlight(serverLevel.getServer().getPlayerList().getPlayer(getRemotePilotId()), RemoteDroneLink.Outcome.LOST, false);
+        super.remove(reason);
     }
 
     /** @return whether the helicopter's hover hold is engaged */
@@ -551,6 +1165,9 @@ public class Plane extends Driveable implements PlaneVisual
         PlaneType type = getPlaneType();
         if (type == null)
             return;
+        tickWingStore(type);
+        tickFlightLimits(type);
+        tickRamming(type);
         Seat parkingSpot = getParkingSpot();
         if (parkingSpot != null)
         {
@@ -945,7 +1562,7 @@ public class Plane extends Driveable implements PlaneVisual
         crashRotation = Vec3.ZERO;
         Vec3 velocity = switch (getPlaneMode())
         {
-            case HELI, VTOL -> helicopterPhysics(type);
+            case HELI, VTOL -> type.isQuadcopter() ? quadcopterPhysics(type) : helicopterPhysics(type);
             case SIXDOF -> sixDofPhysics(type);
             case PLANE -> fixedWingPhysics(type);
         };
@@ -1292,7 +1909,9 @@ public class Plane extends Driveable implements PlaneVisual
     @Override
     public boolean supportsClientPrediction()
     {
-        return !getFlag(FLAG_TIED_DOWN) && !isPassenger() && getCatapultTicks() == 0;
+        PlaneType type = getPlaneType();
+        // The quadcopter's built-up thrust lives on the server alone.
+        return !getFlag(FLAG_TIED_DOWN) && !isPassenger() && getCatapultTicks() == 0 && (type == null || !type.isQuadcopter());
     }
 
     /**
@@ -1845,7 +2464,7 @@ public class Plane extends Driveable implements PlaneVisual
         accelerationMs2 -= airBrakeDecelerationMs2(type, airspeedMs);
         accelerationMs2 -= landingFlapDecelerationMs2(type, airspeedMs);
         double newSpeed = Math.max(0D, airspeedBlocksPerTick + VehiclePhysicsUnits.metresPerSecondSquaredToBlocksPerTickSquared(accelerationMs2));
-        newSpeed = Math.min(newSpeed, terminalBlocksPerTick * (type.isSupersonic() ? 1.2D : 1D));
+        newSpeed = Math.min(newSpeed, terminalBlocksPerTick * (type.isSupersonic() ? SUPERSONIC_NEVER_EXCEED : 1D));
         // A closed throttle below walking pace on the ground is parked. Without
         // this floor the deceleration tail leaves a permanent crawl.
         if (rolling && throttleDemand <= 0D && VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(newSpeed) < VehiclePhysicsConstants.GROUND_PARKING_SPEED_MS)
@@ -1924,7 +2543,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         float pitchControl = (flapPitchLeft + flapPitchRight) * 0.5F;
         float rollControl = (flapPitchRight - flapPitchLeft) * 0.5F;
-        float authority = AircraftPerformancePhysics.normalizedControlAuthority(velocity.length(), terminalBlocksPerTick);
+        float authority = AircraftPerformancePhysics.normalizedControlAuthority(velocity.length(), terminalBlocksPerTick) * overloadAuthority(type);
         Vec3 forward = flightForwardVector();
         float levelingAuthority = AircraftPerformancePhysics.normalizedControlAuthority(LegacyPlanePhysics.forwardAirspeed(velocity.x, velocity.y, velocity.z, forward.x, forward.y, forward.z),
             terminalBlocksPerTick);
@@ -1957,6 +2576,8 @@ public class Plane extends Driveable implements PlaneVisual
         axes.rotateLocalYaw(angularYaw);
         axes.rotateLocalPitch(angularPitch);
         axes.rotateLocalRoll(-angularRoll);
+        measureOverload(type, velocity);
+        applyOverspeedShudder(velocity.length(), terminalBlocksPerTick * (type.isSupersonic() ? SUPERSONIC_NEVER_EXCEED : 1D));
         // A wing that has run out of speed stops holding the nose up. Simulation
         // pitch is negative nose-up, so the correction is added, and it is only
         // ever a bias back toward level: the pilot keeps full authority.
@@ -1994,6 +2615,38 @@ public class Plane extends Driveable implements PlaneVisual
         if (isHoverHoldEngaged() && getPlaneMode() == EnumPlaneMode.HELI && getControllingEntity() != null && isEngineActive() && isPartIntact(EnumDriveablePart.BLADES))
             return HoverHold.hold(velocity, entityData.get(DATA_HOVER_ALTITUDE) - getY());
         return velocity;
+    }
+
+    /**
+     * The Labjac quadcopter, by the stick's meaning rather than its keys: the pitch stick flies it forward and back, the roll stick
+     * strafes, the throttle climbs and sinks, and the rudder or the mouse turns it; in mouse flight the mouse also tilts its nose.
+     */
+    private Vec3 quadcopterPhysics(PlaneType type)
+    {
+        boolean powered = hasFlightController() && isEngineActive() && isPartIntact(EnumDriveablePart.CORE);
+        int input = getInputMask();
+        boolean mouse = isMouseControlEnabled();
+        float yaw = axis(input, DriveableInput.RIGHT, DriveableInput.LEFT) + (mouse ? getFlightRollControl() / QUADCOPTER_MOUSE_RANGE : 0F);
+        float pitch = mouse ? getFlightPitchControl() / QUADCOPTER_MOUSE_RANGE : 0F;
+        QuadcopterPhysics.Controls controls = new QuadcopterPhysics.Controls(axis(input, DriveableInput.DESCEND, DriveableInput.ASCEND),
+            axis(input, DriveableInput.ROLL_RIGHT, DriveableInput.ROLL_LEFT), axis(input, DriveableInput.FORWARD, DriveableInput.BACKWARD), Mth.clamp(yaw, -1F, 1F), pitch);
+        Vec3 front = flightForwardVector();
+        float pitchNow = QuadcopterPhysics.pitchUp(front);
+        float rollNow = QuadcopterPhysics.rollRight(front, flightUpVector());
+        QuadcopterPhysics.Step step = QuadcopterPhysics.step(quadcopterState, type.getQuadcopterProfile(), controls,
+            new QuadcopterPhysics.Flight(powered, !onGround(), getDeltaMovement(), front, pitchNow, rollNow, ModCommonConfig.gravityFactor(level())));
+        // Level the airframe, turn it and set its new attitude, through the local rotations the helicopter controls use.
+        axes.rotateLocalRoll(rollNow);
+        axes.rotateLocalPitch(-pitchNow);
+        axes.rotateLocalYaw(step.yawRight());
+        axes.rotateLocalPitch(step.pitchUp());
+        axes.rotateLocalRoll(-step.rollRight());
+        setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
+        angularYaw = 0F;
+        angularPitch = 0F;
+        angularRoll = 0F;
+        setThrottle(powered ? 1F : 0F);
+        return step.velocity();
     }
 
     /** @return the share of its lift the holed rotor still makes, and the hit engine still drives it to while it runs */
@@ -2219,13 +2872,16 @@ public class Plane extends Driveable implements PlaneVisual
             yawRate = 10F * getThrottle();
         }
 
-        angularYaw = LegacyPlanePhysics.approachMomentum(angularYaw, yawRate);
-        angularPitch = LegacyPlanePhysics.approachMomentum(angularPitch, pitchRate);
-        angularRoll = LegacyPlanePhysics.approachMomentum(angularRoll, rollRate);
+        float overload = overloadAuthority(type);
+        angularYaw = LegacyPlanePhysics.approachMomentum(angularYaw, yawRate * overload);
+        angularPitch = LegacyPlanePhysics.approachMomentum(angularPitch, pitchRate * overload);
+        angularRoll = LegacyPlanePhysics.approachMomentum(angularRoll, rollRate * overload);
         angularYaw = groundSteeringYaw(type, velocity, angularYaw);
         axes.rotateLocalYaw(angularYaw);
         axes.rotateLocalPitch(angularPitch);
         axes.rotateLocalRoll(-angularRoll);
+        measureOverload(type, velocity);
+        overspeed = false;
         setOrientation(axes.getYaw(), axes.getPitch(), axes.getRoll());
         angularYaw *= (float) ModPhysics.dragRetention(0.99D, level());
         angularPitch *= (float) ModPhysics.dragRetention(0.99D, level());

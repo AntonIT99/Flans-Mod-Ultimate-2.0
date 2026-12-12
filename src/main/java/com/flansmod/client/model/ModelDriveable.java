@@ -927,6 +927,52 @@ public class ModelDriveable extends ModelBase implements IFlanTypeModel<Driveabl
         return bounds;
     }
 
+    /**
+     * The part groups a resting driveable stands on: whatever reaches the ground,
+     * and the body with it so that nothing the model draws in place is left
+     * underground.
+     *
+     * <p>
+     * Groups the renderer moves while the driveable is driven, such as turrets,
+     * barrels, doors and retracted landing gear, are left out: where those are
+     * drawn says nothing about where the driveable rests.
+     * </p>
+     */
+    public List<ModelRendererTurbo[]> groundContactGroups()
+    {
+        return List.<ModelRendererTurbo[]>of(bodyModel);
+    }
+
+    /**
+     * How far below the origin the lowest of {@link #groundContactGroups()} is
+     * drawn, in model pixels.
+     *
+     * <p>
+     * A legacy model is authored with Y pointing down and mirrors itself in
+     * {@code flipAll} as it is built, which is the frame the renderer draws and
+     * {@code rotationPointY} is read in: Y points up, so the lowest drawn point
+     * is the smallest Y and the depth below the origin is its negative.
+     * </p>
+     *
+     * @return the depth, or {@link Float#NaN} when the model draws nothing measurable
+     */
+    public float groundContactDepth()
+    {
+        double deepest = Double.NEGATIVE_INFINITY;
+        for (ModelRendererTurbo[] group : groundContactGroups())
+        {
+            if (group == null)
+                continue;
+            for (ModelRendererTurbo part : group)
+            {
+                double[] bounds = part == null ? null : part.restBounds();
+                if (bounds != null)
+                    deepest = Math.max(deepest, -toRestPose(part, bounds)[1]);
+            }
+        }
+        return Double.isFinite(deepest) ? (float) deepest : Float.NaN;
+    }
+
     private static float forwardEnd(ModelRendererTurbo[] parts)
     {
         float furthest = Float.NEGATIVE_INFINITY;

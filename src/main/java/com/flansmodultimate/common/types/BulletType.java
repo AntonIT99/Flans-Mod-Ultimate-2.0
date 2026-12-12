@@ -257,12 +257,31 @@ public class BulletType extends ShootableType
     /** Labjac {@code earlyInfrared}: an early heat seeker that locks on only to a target flying away from it. */
     @Getter
     protected boolean earlyInfrared;
+    /** Labjac {@code wingVisible}: an aircraft with {@code missileVisible} shows this round under its wings while loaded. */
+    @Getter
+    protected boolean wingVisible;
     /** Labjac {@code BypassPassiveAPS} (or {@code PassiveAPSECCM}): soft-kill protection systems cannot throw the missile off. */
     @Getter
     protected boolean bypassPassiveAPS;
     /** Labjac {@code TVguided}: a player firing it from a driveable seat watches its flight from the round itself. */
     @Getter
     protected boolean tvGuided;
+    /**
+     * Labjac {@code TPVdrone}: a manually guided round its pilot, seated in a driveable, speeds up and brakes to a hover by tapping the
+     * missile up and down keys.
+     */
+    @Getter
+    protected boolean tpvDrone;
+    /** Labjac {@code droneSpeed}: a TPV drone's top speed is three tenths of it; 0 for three fifths of its speed three ticks after launch. */
+    @Getter
+    protected float droneSpeed;
+    /** Labjac {@code canDroneDrop}: a TPV drone lets its submunition go, once, on a tap of the missile left or right key. */
+    @Getter
+    protected boolean canDroneDrop;
+    /** Labjac {@code RotorcraftDroneFlight} (or {@code RotorcraftDrone}): the round flies as a small rotorcraft, so tuned; null otherwise. */
+    @Getter
+    @Nullable
+    protected RotorcraftDroneTuning rotorcraftDrone;
     /** Labjac {@code scoutBullet}: the player who fired it is told where it came down and how far that is from them. */
     @Getter
     protected boolean scoutBullet;
@@ -573,6 +592,7 @@ public class BulletType extends ShootableType
         seekerRange = nonNegative(readValue("seekerRange", seekerRange, file), 250F);
         antiRadiation = readValue("antiRadiation", antiRadiation, file);
         earlyInfrared = readValue("earlyInfrared", earlyInfrared, file);
+        wingVisible = readValue("wingVisible", wingVisible, file);
         bypassPassiveAPS = readValue("BypassPassiveAPS", bypassPassiveAPS, file);
         bypassPassiveAPS = readValue("PassiveAPSECCM", bypassPassiveAPS, file);
         tvGuided = readValue("TVguided", tvGuided, file);
@@ -631,6 +651,11 @@ public class BulletType extends ShootableType
         addEffects("PotionEffect", hitEffects, file, false, false);
 
         manualGuidance = readValue("ManualGuidance", manualGuidance, file);
+        tpvDrone = readValue("TPVdrone", tpvDrone, file);
+        droneSpeed = readValue("droneSpeed", droneSpeed, file);
+        canDroneDrop = readValue("canDroneDrop", canDroneDrop, file);
+        // The fork's DroneDropped is parsed there but never read, so it is not read here.
+        rotorcraftDrone = readValue("RotorcraftDroneFlight", false, file) || readValue("RotorcraftDrone", false, file) ? RotorcraftDroneTuning.read(file) : null;
         laserGuidance = readValue("LaserGuidance", laserGuidance, file);
         readMissileFlightProfile(file);
         readLongRangePerformance(file);
@@ -994,5 +1019,11 @@ public class BulletType extends ShootableType
         if (variant == null)
             variant = ammoModelTypeByGun.get(gun.getShortName().toLowerCase(Locale.ROOT));
         return variant == null ? 1 : variant;
+    }
+
+    /** @return whether the round is one of the fork's drone munitions, which the server steers from its pilot's drone controls */
+    public boolean isDroneMunition()
+    {
+        return tpvDrone || rotorcraftDrone != null;
     }
 }

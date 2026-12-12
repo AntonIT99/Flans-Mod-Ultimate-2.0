@@ -3,13 +3,16 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.damage.DriveableExplosion;
 import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
 import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -21,6 +24,8 @@ import static com.flansmodultimate.util.TypeReaderUtils.*;
 @NoArgsConstructor
 public class PlaneType extends DriveableType
 {
+    /** The fork's quadcopter defaults: 80 km/h, 8 m/s climb, 35 degrees of tilt and 4 degrees of yaw a tick. */
+    public static final QuadcopterPhysics.Profile DEFAULT_QUADCOPTER = new QuadcopterPhysics.Profile(80F, 8F, 35F, 4F);
     protected String stukaSound = "";
     protected int stukaSoundLength = 1;
     protected int stukaSoundRange = 50;
@@ -40,6 +45,33 @@ public class PlaneType extends DriveableType
     protected float projectileMass;
     /** Labjac {@code muzzleVelocity}: metres per second of the aircraft's cannon rounds, for their recoil. */
     protected float gunMuzzleVelocity = 1000F;
+    /**
+     * Labjac {@code missileVisible}: the last missile or bomb loaded hangs under each wing, at {@code missileWingSpan} to either
+     * side, {@code missileForward} and {@code missileElevation}, in the frame the fork drew it in.
+     */
+    protected boolean missileVisible;
+    protected float missileWingSpan = 4F;
+    protected float missileForward = -1F;
+    protected float missileElevation = -1F;
+    /** Labjac {@code maxG}: the load the airframe takes before the pilot loses authority and it is overstressed; NaN for the fork's default. */
+    protected float maxG = Float.NaN;
+    /** Labjac {@code sonicBoomSound}: what those around hear when an afterburning aircraft goes fast; vanilla thunder when the pack has none. */
+    protected String sonicBoomSound = "sonicboom";
+    /** Labjac {@code RemoteDrone}: the aircraft can be flown from afar through a linked {@code RemoteDroneController}. */
+    protected boolean remoteDrone;
+    /** Labjac {@code RemoteDroneFlightMode}: the flight model it flies by; it forces {@link #mode} unless it inherits it. */
+    protected EnumRemoteDroneFlightMode remoteDroneFlightMode = EnumRemoteDroneFlightMode.INHERIT;
+    /** Labjac {@code RemoteDroneBreakBlocks}: whether a remote drone breaks the blocks it flies into, as other aircraft do. */
+    protected boolean remoteDroneBreakBlocks;
+    /** Labjac {@code RemoteDronePilotHUD}: whether a remote drone's pilot sees the aircraft's HUD over its camera feed. */
+    protected boolean remoteDronePilotHud = true;
+    /** Labjac {@code RemoteDroneStaticSound}: what a remote drone's pilot hears when its feed is lost to static; none when blank. */
+    protected String remoteDroneStaticSound = StringUtils.EMPTY;
+    /** Labjac {@code Kamikaze} warhead, or null for an aircraft without one. */
+    @Nullable
+    protected KamikazeWarhead kamikaze;
+    /** Labjac {@code QuadcopterMaxSpeedKmh}, {@code QuadcopterMaxClimbMps}, {@code QuadcopterMaxTiltDegrees} and {@code QuadcopterYawRate}. */
+    protected QuadcopterPhysics.Profile quadcopterProfile = DEFAULT_QUADCOPTER;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
     protected float dockingMass = CarrierDocking.DEFAULT_AIRCRAFT_MASS;
 
@@ -211,11 +243,117 @@ public class PlaneType extends DriveableType
     protected boolean valkyrie;
     protected boolean invInflight = true;
 
+    /** The Labjac remote drone keys; a drone's flight mode forces its {@link #mode}. */
+    private void readRemoteDroneKeys(TypeFile file)
+    {
+        remoteDrone = readValue("RemoteDrone", remoteDrone, file);
+        remoteDroneBreakBlocks = readValue("RemoteDroneBreakBlocks", remoteDroneBreakBlocks, file);
+        remoteDronePilotHud = readValue("RemoteDronePilotHUD", remoteDronePilotHud, file);
+        remoteDroneStaticSound = readSound("RemoteDroneStaticSound", remoteDroneStaticSound, file);
+        for (String key : List.of("DroneFlightMode", "RemoteDroneFlightModel", "RemoteDroneFlightMode"))
+        {
+            if (file.hasConfigLine(key))
+                remoteDroneFlightMode = EnumRemoteDroneFlightMode.parse(readValue(key, remoteDroneFlightMode.name(), file));
+        }
+        if (remoteDrone)
+            mode = remoteDroneFlightMode.planeMode(mode);
+        // The fork's limits; QuadcopterMassKg, QuadcopterLinearDrag, QuadcopterAttitudeResponse and the mouse keys are never read there.
+        quadcopterProfile = new QuadcopterPhysics.Profile(readPositive("QuadcopterMaxSpeedKmh", DEFAULT_QUADCOPTER.maxSpeedKmh(), Float.MAX_VALUE, file),
+            readPositive("QuadcopterMaxClimbMps", DEFAULT_QUADCOPTER.maxClimbMps(), Float.MAX_VALUE, file), readPositive("QuadcopterMaxTiltDegrees", DEFAULT_QUADCOPTER.maxTiltDegrees(), 75F, file),
+            readPositive("QuadcopterYawRate", DEFAULT_QUADCOPTER.yawRate(), 20F, file));
+    }
+
+    /**
+     * Reads the fork's {@code Kamikaze*} keys, and their {@code Kamakazi*} spellings, under the fork's validation.
+     *
+     * @return the warhead, or null when the aircraft has none
+     */
+    @Nullable
+    private static KamikazeWarhead readKamikaze(TypeFile file)
+    {
+        if (!readValue(kamikazeKey("", file), false, file))
+            return null;
+        float impactSpeed = readValue(kamikazeKey("ImpactSpeed", file), KamikazeWarhead.DEFAULT_IMPACT_SPEED, file);
+        impactSpeed = Float.isFinite(impactSpeed) && impactSpeed > 0F ? Math.min(KamikazeWarhead.MAX_IMPACT_SPEED, impactSpeed) : KamikazeWarhead.DEFAULT_IMPACT_SPEED;
+        KamikazeWarhead.Fuse fuse = new KamikazeWarhead.Fuse(readValue(kamikazeKey("DetonateOnBlockImpact", file), true, file),
+            readValue(kamikazeKey("DetonateOnEntityImpact", file), true, file), readValue(kamikazeKey("DetonateOnDriveableImpact", file), true, file));
+        KamikazeWarhead.DirectHit direct = new KamikazeWarhead.DirectHit(readValue(kamikazeKey("HEAT", file), false, file),
+            Mth.clamp(readValue(kamikazeKey("ArmorPen", file), 2, file), 0, KamikazeWarhead.MAX_ARMOR_PEN), readNonNegative(kamikazeKey("DamageVsLiving", file), 0F, file),
+            readNonNegative(kamikazeKey("DamageVsVehicles", file), 0F, file), readNonNegative(kamikazeKey("DamageVsPlanes", file), 0F, file));
+        DriveableExplosion blast = new DriveableExplosion(0F, Math.min(KamikazeWarhead.MAX_EXPLOSION_RADIUS, readNonNegative(kamikazeKey("ExplosionRadius", file), 0F, file)),
+            readValue(kamikazeKey("ExplosionBreaksBlocks", file), false, file), readNonNegative(kamikazeKey("ExplosionDamageVsLiving", file), 1F, file),
+            readNonNegative(kamikazeKey("ExplosionDamageVsPlayer", file), 1F, file), readNonNegative(kamikazeKey("ExplosionDamageVsPlane", file), 1F, file),
+            readNonNegative(kamikazeKey("ExplosionDamageVsVehicle", file), 1F, file));
+        return new KamikazeWarhead(readValue(kamikazeKey("ManualDetonation", file), false, file),
+            Mth.clamp(readValue(kamikazeKey("ArmDelay", file), 20, file), 0, KamikazeWarhead.MAX_ARM_DELAY), impactSpeed, fuse, direct, blast);
+    }
+
+    /** @return the key with this suffix, as {@code Kamikaze} or, failing that, the fork's accepted misspelling {@code Kamakazi} */
+    private static String kamikazeKey(String suffix, TypeFile file)
+    {
+        String key = "Kamikaze" + suffix;
+        String misspelt = "Kamakazi" + suffix;
+        return !file.hasConfigLine(key) && file.hasConfigLine(misspelt) ? misspelt : key;
+    }
+
+    private static float readNonNegative(String key, float fallback, TypeFile file)
+    {
+        float value = readValue(key, fallback, file);
+        return Float.isFinite(value) && value >= 0F ? value : fallback;
+    }
+
+    /** @return whether this remote drone flies by the quadcopter flight model */
+    public boolean isQuadcopter()
+    {
+        return remoteDrone && remoteDroneFlightMode == EnumRemoteDroneFlightMode.QUADCOPTER;
+    }
+
+    /** A positive finite value capped at {@code max}, or the default otherwise, as the fork validates its quadcopter profile. */
+    private float readPositive(String key, float fallback, float max, TypeFile file)
+    {
+        float value = readValue(key, fallback, file);
+        return Float.isFinite(value) && value > 0F ? Math.min(max, value) : fallback;
+    }
+
+    @Override
+    protected boolean readsLabjacWingKeys(TypeFile file)
+    {
+        // The fork's helicopters fly without them; their area is a rough rotor disc.
+        return EnumPlaneMode.parse(readValue("Mode", mode.name(), file)) != EnumPlaneMode.HELI;
+    }
+
+    /** @return the real top speed in miles per hour, from a complete aircraft profile, or 0 when unknown */
+    public float topSpeedMph()
+    {
+        return getResolvedPhysics().hasAircraftProfile() ? AircraftOverload.mph(getResolvedPhysics().maxSpeedKmh()) : 0F;
+    }
+
+    /** @return the authored {@code maxG}, or the fork's default for the aircraft's top speed */
+    public float overloadLimit()
+    {
+        return Float.isNaN(maxG) ? AircraftOverload.defaultMaxG(topSpeedMph()) : maxG;
+    }
+
+    private float readFiniteValue(String key, float fallback, TypeFile file)
+    {
+        float value = readValue(key, fallback, file);
+        return Float.isFinite(value) ? value : fallback;
+    }
+
+    private float readControlBoost(String key, TypeFile file)
+    {
+        float boost = readValue(key, 1F, file);
+        if (Float.isFinite(boost) && boost > 0F)
+            return boost;
+        logError(key + " must be a finite value greater than zero; ignoring it", file);
+        return 1F;
+    }
+
     @Override
     protected void read(TypeFile file)
     {
         super.read(file);
-        stukaSound = readSound("StukaSound", stukaSound, file);
+        stukaSound =readSound("StukaSound", stukaSound, file);
         stukaSoundLength = Math.max(1, readValue("StukaSoundLength", stukaSoundLength, file));
         stukaSoundRange = Math.max(0, readValue("StukaSoundRange", stukaSoundRange, file));
         stukaSpeed = Math.max(0F, readValue("StukaSpeed", stukaSpeed, file));
@@ -226,6 +364,8 @@ public class PlaneType extends DriveableType
             flightCeiling = 0F;
         }
         mode = EnumPlaneMode.parse(readValue("Mode", mode.name(), file));
+        readRemoteDroneKeys(file);
+        kamikaze = readKamikaze(file);
         newFlightControl = readValue("NewFlightControl", newFlightControl, file);
         turnLeftModifier = readOptionalValue("TurnLeftSpeed", turnLeftModifier, file);
         turnRightModifier = readValue("TurnRightSpeed", turnRightModifier, file);
@@ -236,6 +376,16 @@ public class PlaneType extends DriveableType
         lookDownModifier = readValue("LookDownSpeed", lookDownModifier, file);
         rollLeftModifier = readValue("RollLeftSpeed", rollLeftModifier, file);
         rollRightModifier = readValue("RollRightSpeed", rollRightModifier, file);
+        // Labjac pitchBoost, rollBoost and yawBoost scale both directions of their axis on top of these trims, as the fork does.
+        float yawBoost = readControlBoost("yawBoost", file);
+        float pitchBoost = readControlBoost("pitchBoost", file);
+        float rollBoost = readControlBoost("rollBoost", file);
+        turnLeftModifier *= yawBoost;
+        turnRightModifier *= yawBoost;
+        lookUpModifier *= pitchBoost;
+        lookDownModifier *= pitchBoost;
+        rollLeftModifier *= rollBoost;
+        rollRightModifier *= rollBoost;
         lift = readValue("Lift", lift, file);
         takeoffSpeed = readValue("TakeoffSpeed", takeoffSpeed, file);
         maxSpeed = readValue("MaxSpeed", maxSpeed, file);
@@ -267,6 +417,13 @@ public class PlaneType extends DriveableType
             hasGear = false;
         projectileMass = Math.max(0F, readValue("projectileMass", projectileMass, file));
         gunMuzzleVelocity = Math.max(0F, readValue("muzzleVelocity", gunMuzzleVelocity, file));
+        missileVisible = readValue("missileVisible", missileVisible, file);
+        missileWingSpan = readFiniteValue("missileWingSpan", missileWingSpan, file);
+        missileForward = readFiniteValue("missileForward", missileForward, file);
+        missileElevation = readFiniteValue("missileElevation", missileElevation, file);
+        float authoredMaxG = readValue("maxG", Float.NaN, file);
+        maxG = Float.isFinite(authoredMaxG) && authoredMaxG > 0F ? authoredMaxG : Float.NaN;
+        sonicBoomSound = readSound("sonicBoomSound", sonicBoomSound, file);
         hasDoor = readValue("HasDoor", hasDoor, file);
         hasAirBrake = readValue("HasAirBrake", mode != EnumPlaneMode.HELI, file);
         hasAirBrake = readValue("AirBrake", hasAirBrake, file);
