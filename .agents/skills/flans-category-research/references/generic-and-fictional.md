@@ -386,7 +386,9 @@ use these bands:
 | Submachine gun, PDW | 0.17 – 0.23 | 600 – 1200 |
 | Rotary / minigun | 0.20 – 0.25 | 2000 – 4000 |
 | Pistol, revolver | 0.23 – 0.35 | 180 – 400 |
-| Shotgun | 1.6 – 2.4 | 90 – 300 |
+| Shotgun, pump | 1.6 – 2.4 | 45 – 100 |
+| Shotgun, break action | 1.6 – 2.4 | 60 – 150 |
+| Shotgun, self-loading | 1.6 – 2.4 | 200 – 300 |
 | Rocket / recoilless launcher | 2.0 – 2.2 | 5 – 15 |
 | Autocannon, light AA | 0.20 – 0.40 | 120 – 900 |
 | Tank and naval gun | 0.10 – 0.25 | 2 – 20 |
@@ -422,6 +424,25 @@ shows them to be legacy, so there is nothing to justify changing them.
 
 Do not halve any of these figures again. Where you can source a real acceptance standard
 for a class, prefer it over the band and say so in the notes.
+
+**The rate column is a band too, and it is screened.** Three consecutive batches authored
+semiautomatic pistols at 120 to 150 while this row says 180 to 400, each having justified
+the figure against the dispersion column and never looked at the one beside it. The file's
+own researched anchors are `Colt M1911A1` **200** and `Beretta 92FS` **240**; use those
+rather than a shipped pistol picked at random, because the file's handgun rates have no
+convention at all - 66 entries spanning 3 to 2400, with 30 and 300 each appearing twelve
+times. A rate outside its band needs a source named in the notes, not a silent placement.
+
+**The shotgun row was split by action**, because the single 90 - 300 row merged
+populations the file keeps apart: nine pump guns running 45 to 100 with a median of 90,
+six break actions at 60 to 150, and four self-loaders at 200 to 300. The merged row
+flagged correct pump figures and admitted a gas semiautomatic at 100, which is slower
+than the pump guns beside it.
+
+Each of those three rows is the file's own census, not a judgement, and the break action
+is its own class for a mechanical reason: its two shots come as fast as the trigger, and
+only then does it reload. Folding it into the pump band - which the first version of this
+split did - puts a correct 120 or 150 out of band.
 
 The `Semiautomatic rifle, DMR` rate was also corrected, from 220 - 320. That was the
 **cyclic rate of the parent automatic weapon**, which a semiautomatic-only variant cannot
