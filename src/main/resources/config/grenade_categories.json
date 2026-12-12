@@ -106,6 +106,16 @@
         ]
     },
 
+    "40mm Launched Electro-Shock Grenade (Fictional)": {
+        "properties": {
+            "Mass": 230,
+            "ExplosiveMassTNTg": 4.5
+        },
+        "items": [
+            "dw40mmshock"
+        ]
+    },
+
     "40mm Launched HE Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 12,
@@ -164,6 +174,24 @@
         },
         "items": [
             "40mmbouncegrenade"
+        ]
+    },
+
+    "AGS Can Fragmentation Bomb (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 110
+        },
+        "items": [
+            "dwfragambircon"
+        ]
+    },
+
+    "AGS Concussion Flash Bomb (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 4.5
+        },
+        "items": [
+            "dwflashambircon"
         ]
     },
 
@@ -468,6 +496,7 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
+            "dwflamelupine",
             "napalmbomb"
         ]
     },

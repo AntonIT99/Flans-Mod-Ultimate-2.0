@@ -28154,6 +28154,42 @@
         ]
     },
 
+    "SF Orel Anti-Materiel Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 976,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "dwsforel"
+        ]
+    },
+
+    "SF-94 Battle Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "dwsf94"
+        ]
+    },
+
+    "SF-94AU Assault Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "dwsf94au"
+        ]
+    },
+
     "SF-112 Large-Bore Assault Rifle (Fictional)": {
         "properties": {
             "MuzzleVelocity": 300,
@@ -28177,6 +28213,18 @@
         },
         "items": [
             "dwsf116bp"
+        ]
+    },
+
+    "SF-370B Light Machine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 990,
+            "RoundsPerMin": 750,
+            "ReloadTime": 105,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "dwsf370b"
         ]
     },
 
@@ -28738,6 +28786,18 @@
         ]
     },
 
+    "Silver Sec .28 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 317,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "dwsilversec"
+        ]
+    },
+
     "SKS": {
         "properties": {
             "IssueDate": "1949",
@@ -28780,6 +28840,78 @@
             "tapmk5_sks",
             "tapunified_sks",
             "tapunified_sksbayonet"
+        ]
+    },
+
+    "SkyChaser .45 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 254,
+            "RoundsPerMin": 400,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "dwskychaser"
+        ]
+    },
+
+    "SkyComm G80 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 745,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "dwskycomm",
+            "dwskycomm80"
+        ]
+    },
+
+    "SkyComm UP45 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "dwskycomm45"
+        ]
+    },
+
+    "Skyfire RKT Rocket Pod (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 15,
+            "ReloadTime": 100,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "dwskyfirerl"
+        ]
+    },
+
+    "Skylighter AEC (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 1200,
+            "RoundsPerMin": 120,
+            "ReloadTime": 90,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "dwskylighteraec"
+        ]
+    },
+
+    "Skylighter IAX (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 1200,
+            "RoundsPerMin": 400,
+            "ReloadTime": 70,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "dwskylighter"
         ]
     },
 
@@ -29410,6 +29542,18 @@
         ]
     },
 
+    "Steamflight MG Pod Turret (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 500,
+            "ReloadTime": 120,
+            "Dispersion": 0.15
+        },
+        "items": [
+            "dwsteamflightmg"
+        ]
+    },
+
     "Stechkin APS": {
         "properties": {
             "MuzzleVelocity": 340,
@@ -29424,6 +29568,18 @@
             "mkpack_aps",
             "ransya_aps",
             "stechkinaps"
+        ]
+    },
+
+    "Steel Monochromatic Bluss (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 90,
+            "ReloadTime": 80,
+            "Dispersion": 1.8
+        },
+        "items": [
+            "dwsteelbluss"
         ]
     },
 
@@ -29775,6 +29931,30 @@
         ]
     },
 
+    "Stumbreon 25mm Vehicle Cannon (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "RoundsPerMin": 200,
+            "ReloadTime": 120,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "dwstumbreoncannon"
+        ]
+    },
+
+    "Stumbreon MG Vehicle Mount (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 400,
+            "ReloadTime": 120,
+            "Dispersion": 0.16
+        },
+        "items": [
+            "dwstumbreonmg"
+        ]
+    },
+
     "Stumbreon Pneumatic Steamer (Fictional)": {
         "properties": {
             "MuzzleVelocity": 30,
@@ -29786,6 +29966,18 @@
         },
         "items": [
             "dwstumbreonsteamer"
+        ]
+    },
+
+    "Stumbreon SV (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "dwstumbreonsv"
         ]
     },
 
@@ -30226,6 +30418,18 @@
         },
         "items": [
             "threeeye"
+        ]
+    },
+
+    "Timemarker .38 Special (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 260,
+            "RoundsPerMin": 180,
+            "ReloadTime": 80,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "dwtimemarker"
         ]
     },
 
@@ -31841,6 +32045,18 @@
         ]
     },
 
+    "Winnow AP (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "dwwinnow"
+        ]
+    },
+
     "Winnow BP (Fictional)": {
         "properties": {
             "MuzzleVelocity": 254,
@@ -31851,6 +32067,18 @@
         },
         "items": [
             "dwwinnowbp"
+        ]
+    },
+
+    "Winnow MP36 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 310,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "dwwinnowmp"
         ]
     },
 
@@ -31890,6 +32118,18 @@
         },
         "items": [
             "dwwolfstedtm2088"
+        ]
+    },
+
+    "Wolfstedt Repeater (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 887,
+            "RoundsPerMin": 450,
+            "ReloadTime": 60,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "dwwolfstedtrep"
         ]
     },
 
@@ -32002,6 +32242,18 @@
         "items": [
             "xm214",
             "xm214microgun"
+        ]
+    },
+
+    "XM240 Blazite Flamethrower (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 40,
+            "RoundsPerMin": 600,
+            "ReloadTime": 80,
+            "Dispersion": 1.5
+        },
+        "items": [
+            "dwxm240"
         ]
     },
 

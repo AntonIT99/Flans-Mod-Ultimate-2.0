@@ -217,7 +217,8 @@
             "30x45mammo",
             "5.45x39",
             "ak74papammo",
-            "aktwoammo"
+            "aktwoammo",
+            "dwsf94auammo"
         ]
     },
 
@@ -272,7 +273,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "dwambirconsteamrifleammo"
+            "dwambirconsteamrifleammo",
+            "dwstumbreonsvammo"
         ]
     },
 
@@ -669,7 +671,8 @@
             "IssueDate": "unknown (undated fictional content)"
         },
         "items": [
-            "dwscspinnakerammo"
+            "dwscspinnakerammo",
+            "dwsf370bammo"
         ]
     },
 
@@ -864,7 +867,9 @@
             "IssueDate": "n/a - invented loading of a partial calibre designation"
         },
         "items": [
-            "dwheavydupletmgammo"
+            "dwheavydupletmgammo",
+            "dwsteamflightmgammo",
+            "dwstumbreonmgammo"
         ]
     },
 
@@ -1326,7 +1331,8 @@
             "r700ammog",
             "dmrammo",
             "mpackcslr4ammo",
-            "dwluabellaammo"
+            "dwluabellaammo",
+            "dwsf94ammo"
         ]
     },
 
@@ -2621,7 +2627,9 @@
             "mpack40box",
             "mpxmag",
             "mpackj941ammo",
-            "mpp.j941ammo"
+            "mpp.j941ammo",
+            "dwwinnowammo",
+            "dwwinnowmpammo"
         ]
     },
 
@@ -2752,6 +2760,7 @@
             "IssueDate": "fictional, undated"
         },
         "items": [
+            "dwskychaserammo",
             "dwumx45shockammo"
         ]
     },
@@ -2979,7 +2988,9 @@
             "dwdawnfield7ammo",
             "dwhparammo",
             "dwmparammo",
-            "dwsc7ammo"
+            "dwsc7ammo",
+            "dwskycomm80ammo",
+            "dwskycommammo"
         ]
     },
 
@@ -3021,7 +3032,8 @@
             "dwclockwingammo",
             "dwdawnfield8sammo",
             "dwmk47ammo",
-            "dwsc7stndammo"
+            "dwsc7stndammo",
+            "dwwolfstedtrepammo"
         ]
     },
 
@@ -3326,7 +3338,8 @@
             "IssueDate": "fictional, undated"
         },
         "items": [
-            "dwagmpredatorammo"
+            "dwagmpredatorammo",
+            "dwsf2012pammo"
         ]
     },
 
@@ -3338,7 +3351,8 @@
             "IssueDate": "Fictional"
         },
         "items": [
-            "dwpwrammo"
+            "dwpwrammo",
+            "dwskycomm45ammo"
         ]
     },
 
@@ -3639,6 +3653,18 @@
         "items": [
             "wtfrifleammo",
             "wtfboomrifleammo"
+        ]
+    },
+
+    "17.72mm Anti-Materiel Ball (Fictional)": {
+        "properties": {
+            "Mass": 66,
+            "PenetrationAt100m": 20,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwsforelammo"
         ]
     },
 
@@ -4716,6 +4742,32 @@
         },
         "items": [
             "gfs_air25mmtrcr"
+        ]
+    },
+
+    "25x56mm Autocannon APDS (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 810,
+            "Mass": 134,
+            "PenetrationAt100m": 48,
+            "FallSpeed": 1.0,
+            "AddToAmmoGroup": "25mm Skymare Aircraft Cannon"
+        },
+        "items": [
+            "dwskyfireclammo"
+        ]
+    },
+
+    "25x56mm Autocannon HEI (Fictional)": {
+        "properties": {
+            "Mass": 180,
+            "PenetrationAt100m": 20,
+            "ExplosiveMassTNTg": 20,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwstumbreoncannonammo"
         ]
     },
 
@@ -6697,6 +6749,18 @@
         ]
     },
 
+    "60KW Skylighter Rail Slug (Fictional)": {
+        "properties": {
+            "Mass": 9.5,
+            "PenetrationAt100m": 30,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwskylighterammo"
+        ]
+    },
+
     "60mm M6A3 Bazooka HEAT Rocket": {
         "properties": {
             "Mass": 1590,
@@ -8560,6 +8624,18 @@
             "44_piatammo",
             "piatammo",
             "redemption_piatammo"
+        ]
+    },
+
+    "90KW Skylighter Arc Rail Slug (Fictional)": {
+        "properties": {
+            "Mass": 15,
+            "PenetrationAt100m": 36,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "dwskylighteraecammo"
         ]
     },
 
@@ -14474,7 +14550,8 @@
             "IssueDate": "Fictional"
         },
         "items": [
-            "dwpup227ammo"
+            "dwpup227ammo",
+            "dwsilversecammo"
         ]
     },
 
@@ -14524,6 +14601,7 @@
             "IssueDate": "1898"
         },
         "items": [
+            "dwtimemarkerammo",
             "mpack38special",
             "mpack38specialbox"
         ]
@@ -15138,7 +15216,8 @@
             "IssueDate": "n/a - invented load"
         },
         "items": [
-            "dwgriffoniansweeperammo"
+            "dwgriffoniansweeperammo",
+            "dwsteelblussammo"
         ]
     },
 
@@ -16482,7 +16561,8 @@
             "flamethrowerammoww2",
             "flameammo",
             "flamethrowerhoggunammo",
-            "lpo50mkammo"
+            "lpo50mkammo",
+            "dwxm240ammo"
         ]
     },
 
@@ -17529,6 +17609,17 @@
         ]
     },
 
+    "KittyHawk-4 Guided Anti-Air Rocket (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "Mass": 140,
+            "ExplosiveMassTNTg": 80
+        },
+        "items": [
+            "dwflightchaserammo"
+        ]
+    },
+
     "KMGU-2 Submunition Dispenser": {
         "properties": {
             "MassKg": 240,
@@ -18155,7 +18246,8 @@
             "FallSpeed": 1.0
         },
         "items": [
-            "dwskyswatterammo"
+            "dwskyswatterammo",
+            "dwskyswattersmallammo"
         ]
     },
 
@@ -19259,6 +19351,20 @@
         ]
     },
 
+    "RHA Tank HE Shell (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 1000,
+            "Mass": 12900,
+            "PenetrationAt100m": 30,
+            "ExplosiveMassTNTKg": 2.6,
+            "FallSpeed": 1.0,
+            "AddToAmmoGroup": "Lupine K-II Timberwolf Main Gun"
+        },
+        "items": [
+            "dwtankshellhe"
+        ]
+    },
+
     "RHA-2097 HEAT Rocket (Fictional)": {
         "properties": {
             "Mass": 2200,
@@ -19835,6 +19941,17 @@
         ]
     },
 
+    "Skyfire Aircraft Rocket (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "Mass": 10400,
+            "ExplosiveMassTNTKg": 1.33
+        },
+        "items": [
+            "dwskyfirerlammo"
+        ]
+    },
+
     "Skyfire Anti-Materiel AP (Fictional)": {
         "properties": {
             "Mass": 47.63,
@@ -19857,6 +19974,17 @@
         },
         "items": [
             "dwoverwatchammo"
+        ]
+    },
+
+    "Skyfire Swarm Missile (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "Mass": 90,
+            "ExplosiveMassTNTg": 3
+        },
+        "items": [
+            "dwskyfiremlammo"
         ]
     },
 
@@ -20091,6 +20219,17 @@
         },
         "items": [
             "sturmkugelammo"
+        ]
+    },
+
+    "SW-75M Heavy Anti-Air Rocket (Fictional)": {
+        "properties": {
+            "Mass": 200,
+            "ExplosiveMassTNTg": 80,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "dwskyswatterlargeammo"
         ]
     },
 
