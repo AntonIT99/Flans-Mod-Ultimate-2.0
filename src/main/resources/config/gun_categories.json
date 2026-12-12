@@ -9599,6 +9599,28 @@
         ]
     },
 
+    "Baikal IZH-27 (12 gauge)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 65,
+            "Dispersion": 1.8
+        },
+        "items": [
+            "idj27"
+        ]
+    },
+
+    "Baikal IZH-27 Sawn-Off (12 gauge)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 65,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "idj27so"
+        ]
+    },
+
     "Baikal IZH-43 (12 gauge)": {
         "properties": {
             "RoundsPerMin": 80,
@@ -9606,6 +9628,7 @@
             "Dispersion": 1.8
         },
         "items": [
+            "idj43",
             "izh",
             "izh43dayz",
             "izh43oldg"
@@ -9620,7 +9643,8 @@
         },
         "items": [
             "izh43shortdayz",
-            "izh43shortoldg"
+            "izh43shortoldg",
+            "obrezidj43"
         ]
     },
 
@@ -9634,7 +9658,8 @@
         },
         "items": [
             "efchlegacy_mp133",
-            "mp133"
+            "mp133",
+            "mr133"
         ]
     },
 
@@ -9645,7 +9670,8 @@
             "Dispersion": 2
         },
         "items": [
-            "mp153"
+            "mp153",
+            "mr153"
         ]
     },
 
@@ -11947,6 +11973,18 @@
         ]
     },
 
+    "Chinese Pistol, Nitro (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 133.333333,
+            "ReloadTime": 50,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "luger_skin"
+        ]
+    },
+
     "Chu Ko Nu Repeating Crossbow": {
         "properties": {
             "MuzzleVelocity": 42,
@@ -13875,7 +13913,20 @@
         "items": [
             "mpack.sa58osw",
             "mpp.sa58osw",
-            "sa58"
+            "sa58",
+            "sa58osw"
+        ]
+    },
+
+    "DS Arms SA58 SPR (7.62x51mm, 19-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 803,
+            "RoundsPerMin": 45,
+            "ReloadTime": 65,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "sa58spr"
         ]
     },
 
@@ -14473,6 +14524,115 @@
         ]
     },
 
+    "Fallout 5.56mm SIG-Pattern Assault Rifle, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 400,
+            "ReloadTime": 40,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "sig_legend"
+        ]
+    },
+
+    "Fallout 6.5mm Homemade Carbine (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 660,
+            "RoundsPerMin": 50,
+            "ReloadTime": 90,
+            "Dispersion": 0.105
+        },
+        "items": [
+            "karabin"
+        ]
+    },
+
+    "Fallout 6.5mm Homemade Carbine, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 660,
+            "RoundsPerMin": 66.667,
+            "ReloadTime": 90,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "karabin_legend"
+        ]
+    },
+
+    "Fallout 6.5mm Homemade Carbine, Upgraded (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 660,
+            "RoundsPerMin": 54.545,
+            "ReloadTime": 90,
+            "Dispersion": 0.097
+        },
+        "items": [
+            "karabin_up"
+        ]
+    },
+
+    "Fallout 12.7mm Light Machine Gun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.17
+        },
+        "items": [
+            "handgun",
+            "handgun_up"
+        ]
+    },
+
+    "Fallout 12.7mm Light Machine Gun, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 240,
+            "ReloadTime": 50,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "handgun_legend"
+        ]
+    },
+
+    "Fallout Bergmann Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 220,
+            "RoundsPerMin": 133.333333,
+            "ReloadTime": 50,
+            "Dispersion": 0.31
+        },
+        "items": [
+            "bergmann"
+        ]
+    },
+
+    "Fallout Bergmann Pistol, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 264,
+            "RoundsPerMin": 171.428571,
+            "ReloadTime": 40,
+            "Dispersion": 0.26
+        },
+        "items": [
+            "bergmann_legend"
+        ]
+    },
+
+    "Fallout Bergmann Pistol, Upgraded (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 220,
+            "RoundsPerMin": 150,
+            "ReloadTime": 45,
+            "Dispersion": 0.31
+        },
+        "items": [
+            "bergmann_up"
+        ]
+    },
+
     "Fallout Chinese Assault Rifle (5.56mm) (Fictional)": {
         "properties": {
             "MuzzleVelocity": 910,
@@ -14523,6 +14683,18 @@
         ]
     },
 
+    "Fallout Double Homemade Crossbow (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "crossbowweaponup"
+        ]
+    },
+
     "Fallout Grapeshot Revolver, Legendary (Fictional)": {
         "properties": {
             "MuzzleVelocity": 370,
@@ -14543,6 +14715,7 @@
             "Dispersion": 0.32
         },
         "items": [
+            "grapeshot",
             "grapeshot_up"
         ]
     },
@@ -14569,6 +14742,42 @@
         },
         "items": [
             "hunterrevolver_legend"
+        ]
+    },
+
+    "Fallout Hunting Shotgun (12 gauge) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 413,
+            "RoundsPerMin": 66.6667,
+            "ReloadTime": 126,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "hunterdrob"
+        ]
+    },
+
+    "Fallout Hunting Shotgun, Legendary (12 gauge) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 413,
+            "RoundsPerMin": 80,
+            "ReloadTime": 126,
+            "Dispersion": 1.7
+        },
+        "items": [
+            "hunterdrob_legend"
+        ]
+    },
+
+    "Fallout Hunting Shotgun, Upgraded (12 gauge) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 413,
+            "RoundsPerMin": 70.5882,
+            "ReloadTime": 126,
+            "Dispersion": 2
+        },
+        "items": [
+            "hunterdrob_up"
         ]
     },
 
@@ -14656,6 +14865,79 @@
         ]
     },
 
+    "Fallout Minigun, Legendary (7.62mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 853,
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "minigun_legend"
+        ]
+    },
+
+    "Fallout Mosin Obrez (.303 British) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 600,
+            "RoundsPerMin": 50,
+            "ReloadTime": 75,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "mosinobrez"
+        ]
+    },
+
+    "Fallout Mosin-Pattern Rifle, Legendary (.303 British) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 60,
+            "ReloadTime": 65,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mosin_legend"
+        ]
+    },
+
+    "Fallout Mosin-Pattern Rifle, Upgraded (.303 British) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 52.173913,
+            "ReloadTime": 75,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "mosin_up"
+        ]
+    },
+
+    "Fallout Mushket Single-Barrel Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 200,
+            "ReloadTime": 52,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "mushket",
+            "mushket_up"
+        ]
+    },
+
+    "Fallout Mushket Single-Barrel Shotgun, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 1.6
+        },
+        "items": [
+            "mushket_legend"
+        ]
+    },
+
     "Fallout Nailgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 200,
@@ -14677,6 +14959,31 @@
         },
         "items": [
             "plasma"
+        ]
+    },
+
+    "Fallout Road Warrior Sawed-Off Shotgun (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 100,
+            "ReloadTime": 52,
+            "Dispersion": 2.4
+        },
+        "items": [
+            "obrez_madmax",
+            "obrez_madmax_up"
+        ]
+    },
+
+    "Fallout Road Warrior Sawed-Off Shotgun, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 100,
+            "ReloadTime": 40,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "obrez_madmax_legend"
         ]
     },
 
@@ -15544,6 +15851,17 @@
         ]
     },
 
+    "FN FAL 50.63 Para (7.62x51mm, 436 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 675,
+            "ReloadTime": 65,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "fnfalpara"
+        ]
+    },
+
     "FN FAL 50.64 Para (7.62x51mm, 533 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 840,
@@ -15844,6 +16162,7 @@
             "IssueDate": "2011"
         },
         "items": [
+            "fnscarssr",
             "mpack.mk20",
             "mpp.scarhaa.mk20",
             "scar20",
@@ -17246,6 +17565,19 @@
         ]
     },
 
+    "Halo 7.62mm Designated Marksman Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 171.428571,
+            "ReloadTime": 60,
+            "Dispersion": 0.08
+        },
+        "items": [
+            "dmrhalo",
+            "dmrrhalo"
+        ]
+    },
+
     "Halo Admin Energy Rifle (Fictional)": {
         "properties": {
             "RoundsPerMin": 800,
@@ -17542,6 +17874,15 @@
         "items": [
             "sniper",
             "sniperre"
+        ]
+    },
+
+    "Halo Type-1 Energy Sword (Fictional)": {
+        "properties": {
+            "MeleeDamage": 20
+        },
+        "items": [
+            "esword"
         ]
     },
 
@@ -19649,6 +19990,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "bulldozer",
             "flame"
         ]
     },
@@ -20549,6 +20891,18 @@
         ]
     },
 
+    "Izhmash Saiga-308 (.308 Winchester)": {
+        "properties": {
+            "MuzzleVelocity": 869,
+            "RoundsPerMin": 50,
+            "ReloadTime": 65,
+            "Dispersion": 0.057
+        },
+        "items": [
+            "saiga308"
+        ]
+    },
+
     "Izhmash Saiga-410": {
         "properties": {
             "MuzzleVelocity": 300,
@@ -20559,6 +20913,18 @@
         },
         "items": [
             "saiga410"
+        ]
+    },
+
+    "Izhmash Saiga-MK-03 (7.62x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 690,
+            "RoundsPerMin": 60,
+            "ReloadTime": 65,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "saigamk03"
         ]
     },
 
@@ -20730,6 +21096,17 @@
         ]
     },
 
+    "Kalashnikov RPK-16 (5.45x39mm)": {
+        "properties": {
+            "RoundsPerMin": 700,
+            "ReloadTime": 65,
+            "Dispersion": 0.14
+        },
+        "items": [
+            "rpk16"
+        ]
+    },
+
     "Kalashnikov Saiga-MK (5.45x39mm)": {
         "properties": {
             "RoundsPerMin": 65,
@@ -20737,6 +21114,7 @@
             "Dispersion": 0.09
         },
         "items": [
+            "saiga545",
             "saigamk"
         ]
     },
@@ -21612,6 +21990,17 @@
         ]
     },
 
+    "KS-23M Drozd": {
+        "properties": {
+            "RoundsPerMin": 54.545,
+            "ReloadTime": 65,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "ks23m"
+        ]
+    },
+
     "L1A1 Self-Loading Rifle": {
         "properties": {
             "MuzzleVelocity": 823,
@@ -22110,7 +22499,10 @@
             "greatwar_leeenfield",
             "enfielddayz",
             "enfieldoldg",
-            "enfield"
+            "enfield",
+            "leeenfield_crio",
+            "leeenfield_legend",
+            "leeenfield_up"
         ]
     },
 
@@ -22413,6 +22805,17 @@
         ]
     },
 
+    "Lobaev DVL-10 M1 Diversant (7.62x51mm, 500 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 37.5,
+            "ReloadTime": 85,
+            "Dispersion": 0.00833
+        },
+        "items": [
+            "dvl10m1"
+        ]
+    },
+
     "Lobaev DVL-10 M2 Urbana": {
         "properties": {
             "MuzzleVelocity": 900,
@@ -22507,7 +22910,8 @@
             "worldwar3_luger",
             "falloutpack_luger",
             "p08",
-            "fakep38"
+            "fakep38",
+            "luger_up"
         ]
     },
 
@@ -25897,6 +26301,31 @@
         ]
     },
 
+    "MineZ LPO-50MK Compact Flamethrower (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 18,
+            "RoundsPerMin": 480,
+            "ReloadTime": 145,
+            "Dispersion": 1.5,
+            "Damage": 1
+        },
+        "items": [
+            "lpo50mk"
+        ]
+    },
+
+    "MineZ Mosin-Nagant, 15-Round Conversion (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 865,
+            "RoundsPerMin": 30,
+            "ReloadTime": 120,
+            "Dispersion": 0.07
+        },
+        "items": [
+            "mosincustom"
+        ]
+    },
+
     "Mini Uzi": {
         "properties": {
             "IssueDate": "1980",
@@ -26653,6 +27082,9 @@
             "IssueDate": "1961"
         },
         "items": [
+            "mossberg500plastic",
+            "mossberg500tactic",
+            "mossberg500wood",
             "mpack.m500p",
             "mpp.sg.m500p"
         ]
@@ -29210,7 +29642,8 @@
         "items": [
             "divisioncraft_kedr",
             "pp91",
-            "pp9130rnd"
+            "pp9130rnd",
+            "pp91kedr"
         ]
     },
 
@@ -31532,7 +31965,8 @@
             "Dispersion": 2.0
         },
         "items": [
-            "s12k"
+            "s12k",
+            "saiga12k"
         ]
     },
 
@@ -31911,7 +32345,8 @@
             "dwballisticshield",
             "dwcontrolshield",
             "shielctm",
-            "shielrhctm"
+            "shielrhctm",
+            "jackalshield"
         ]
     },
 
@@ -34455,6 +34890,30 @@
             "minez_svu",
             "ransya_svu",
             "svu"
+        ]
+    },
+
+    "TsKIB SOO OTs-12 Tiss (9x39mm, 200 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 280,
+            "RoundsPerMin": 700,
+            "ReloadTime": 65,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "oc12"
+        ]
+    },
+
+    "TsKIB SOO VKS Vykhlop (12.7x55mm)": {
+        "properties": {
+            "MuzzleVelocity": 295,
+            "RoundsPerMin": 34.285714,
+            "ReloadTime": 85,
+            "Dispersion": 0.0401
+        },
+        "items": [
+            "minez_vssk"
         ]
     },
 
