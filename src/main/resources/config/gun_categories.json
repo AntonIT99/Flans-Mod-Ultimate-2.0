@@ -18275,7 +18275,8 @@
 
     "Halo Type-1 Energy Sword (Fictional)": {
         "properties": {
-            "MeleeDamage": 20
+            "MeleeDamage": 7,
+            "MeleeSpeed": 1.4
         },
         "items": [
             "esword",
