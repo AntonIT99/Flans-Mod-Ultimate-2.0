@@ -52,7 +52,7 @@ import java.util.zip.ZipFile;
 final class MuzzleMeasurementCache
 {
     /** Raised whenever what is recorded, or how it is replayed, changes. */
-    private static final int FORMAT_VERSION = 6;
+    private static final int FORMAT_VERSION = 7;
     private static final String FILE_NAME = "muzzle-measurements.json";
     /** Only the inputs of a pack that depends on every pack carry this one. */
     private static final String PACK_PROVIDERS = "pack providers";
@@ -84,6 +84,8 @@ final class MuzzleMeasurementCache
         final Map<String, List<Move>> driveables = new TreeMap<>();
         final Map<String, List<Spread>> mounts = new TreeMap<>();
         final Map<String, List<Pivot>> pivots = new TreeMap<>();
+        /** How far below its origin each driveable's model draws the parts it rests on, in model pixels. */
+        final Map<String, Float> modelDepths = new TreeMap<>();
         int models;
         int failed;
 
@@ -100,6 +102,7 @@ final class MuzzleMeasurementCache
             driveables.putAll(other.driveables);
             mounts.putAll(other.mounts);
             pivots.putAll(other.pivots);
+            modelDepths.putAll(other.modelDepths);
         }
 
     }
@@ -188,6 +191,11 @@ final class MuzzleMeasurementCache
         results.pivots.computeIfAbsent(typeKey(type), ignored -> new ArrayList<>()).add(pivot);
     }
 
+    static void recordModelDepth(Results results, DriveableType type, float pixels)
+    {
+        results.modelDepths.put(typeKey(type), pixels);
+    }
+
     /**
      * Applies stored results to types read from the same content they were measured on.
      *
@@ -219,6 +227,9 @@ final class MuzzleMeasurementCache
     private static int applyDriveable(Results results, String key, DriveableType driveable)
     {
         int moved = 0;
+        Float modelDepth = results.modelDepths.get(key);
+        if (modelDepth != null)
+            driveable.applyMeasuredModelDepth(modelDepth);
         for (Move move : results.driveables.getOrDefault(key, List.of()))
         {
             Vector3f position = new Vector3f(move.x(), move.y(), move.z());

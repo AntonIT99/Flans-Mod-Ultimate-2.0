@@ -54,6 +54,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     /** Legacy default rate applied when a weapon bank states neither a rate nor a delay. */
     private static final float DEFAULT_ROUNDS_PER_MIN = 60F;
     private static final float DEFAULT_WHEEL_GROUND_CLEARANCE = 0.375F;
+    /** No driveable rests this far below its origin, in blocks: a deeper measurement is not a resting height. */
+    private static final float MAX_MEASURED_CONTACT_DEPTH = 8F;
     /** How far, in blocks, a {@code cannonRecoil} punch reaches, as in the Labjac fork. */
     public static final double CANNON_RECOIL_RANGE = 10D;
     /** The deepest field-of-view punch a single shot may ask for; the fork lowered anything higher. */
@@ -278,6 +280,13 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
      * </p>
      */
     protected float wheelContactClearance = Float.NaN;
+    /**
+     * How far below the origin the model draws the parts this driveable rests on, in model
+     * pixels, or {@link Float#NaN} until a measurement arrives. Unlike anything a definition
+     * states, it follows the model itself, so a scaled or oversized model rests on its own
+     * geometry instead of at a height the definition only implies.
+     */
+    protected float measuredModelDepth = Float.NaN;
     protected boolean canRoll = true;
     protected final List<DriveablePosition> collisionPoints = new ArrayList<>();
     protected float drag = 1F;
@@ -1552,6 +1561,41 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     public float getWheelGroundClearance()
     {
         return Float.isNaN(wheelContactClearance) ? DEFAULT_WHEEL_GROUND_CLEARANCE : wheelContactClearance;
+    }
+
+    /**
+     * Takes the lowest point the model draws of the parts this driveable rests on, in model pixels,
+     * as the model measurement finds it while the content loads.
+     *
+     * @return whether the measurement was kept
+     */
+    public boolean applyMeasuredModelDepth(float pixels)
+    {
+        if (!Float.isFinite(pixels) || pixels <= 0F)
+            return false;
+        measuredModelDepth = pixels;
+        return true;
+    }
+
+    /**
+     * How far below the origin the model draws the parts this driveable rests on, in blocks, with
+     * {@code ModelScale} applied as the renderer applies it.
+     *
+     * <p>
+     * This is where the driveable meets the ground, taken from the model the player sees rather
+     * than inferred from the definition, which is why it is the one height that follows
+     * {@code ModelScale}: the renderer scales the model about the origin, so a model drawn at twice
+     * its size reaches twice as far below it.
+     * </p>
+     *
+     * @return the depth, or {@link Float#NaN} when the model was never measured or measures implausibly
+     */
+    public float getMeasuredContactDepth()
+    {
+        if (Float.isNaN(measuredModelDepth))
+            return Float.NaN;
+        float depth = measuredModelDepth / 16F * Math.max(1.0E-4F, getModelScale());
+        return depth > 0F && depth <= MAX_MEASURED_CONTACT_DEPTH ? depth : Float.NaN;
     }
 
     @Override

@@ -24,15 +24,28 @@ import static com.flansmodultimate.util.TypeReaderUtils.*;
 public class VehicleType extends DriveableType
 {
     /**
-     * Places the origin at {@code max(YOffset, -lowest wheel anchor)}. 1.7.10 vehicles rested
-     * their origin at a fixed height above the ground: the root bounding box hung
-     * {@code YOffset} below the origin, and each wheel stood on the ground at its anchor.
+     * Rests the model on the lowest point it draws, so that a vehicle of any size or
+     * {@code ModelScale} stands on its own wheels and tracks.
+     *
+     * <p>
+     * Only the fallback is the old convention, {@code max(YOffset, -lowest wheel anchor)}:
+     * 1.7.10 vehicles rested their origin at a fixed height above the ground, the root
+     * bounding box hanging {@code YOffset} below the origin while each wheel stood on the
+     * ground at its anchor. {@code YOffset} defaults to 10/16 and hardly any pack states
+     * it, so that convention parked almost every vehicle at the same height whatever its
+     * model measured, which buried large or scaled-up models and left shallow ones hovering.
+     * </p>
      */
     @Override
     public float getWheelGroundClearance()
     {
         float lowestAnchor = getLowestWheelAnchor();
-        return Float.isNaN(lowestAnchor) ? 0F : Math.max(0F, getYOffset() + lowestAnchor);
+        if (Float.isNaN(lowestAnchor))
+            return 0F;
+        float measured = getMeasuredContactDepth();
+        // The clearance is what the suspension holds between an unscaled anchor and the
+        // surface, so measuring from the origin leaves exactly the anchor to take off.
+        return Float.isNaN(measured) ? Math.max(0F, getYOffset() + lowestAnchor) : measured + lowestAnchor;
     }
 
     /**

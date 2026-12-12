@@ -384,6 +384,14 @@ public class ModelVehicle extends ModelDriveable
         return posed;
     }
 
+    /** Wheels, tracks and legs carry a vehicle; the fancy and animated track frames are drawn where the renderer puts them. */
+    @Override
+    public List<ModelRendererTurbo[]> groundContactGroups()
+    {
+        return List.of(bodyModel, frontWheelModel, backWheelModel, leftFrontWheelModel, rightFrontWheelModel, leftBackWheelModel, rightBackWheelModel, leftTrackModel, rightTrackModel,
+            leftTrackWheelModels, rightTrackWheelModels, leftFrontLegModel, rightFrontLegModel, leftBackLegModel, rightBackLegModel);
+    }
+
     private static void addAll(Set<ModelRendererTurbo> set, @Nullable ModelRendererTurbo[] parts)
     {
         if (parts != null)

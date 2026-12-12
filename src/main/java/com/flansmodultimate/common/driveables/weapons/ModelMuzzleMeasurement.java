@@ -281,6 +281,8 @@ public final class ModelMuzzleMeasurement
                 // After the correction, so a moved point spreads round where it now is.
                 spreadBarrels(driveableType, driveableModel, results);
                 measureGunPivots(driveableType, driveableModel, results);
+                // Geometry rather than an authored point: measured whether or not the definition is trusted.
+                measureGroundContact(driveableType, driveableModel, results);
             }
             return true;
         }
@@ -524,6 +526,26 @@ public final class ModelMuzzleMeasurement
             if (type.applyMeasuredGunPivot(seatGun.seatIndex(), pixels))
                 MuzzleMeasurementCache.recordPivot(results, type, new MuzzleMeasurementCache.Pivot(seatGun.seatIndex(), pixels.x, pixels.y, pixels.z));
         }
+    }
+
+    /**
+     * Records how far below its origin a driveable's model draws the parts it rests on, so that
+     * the physics can stand a model of any size and {@code ModelScale} on the ground instead of
+     * at the fixed height its definition implies.
+     *
+     * <p>
+     * A model class that transforms itself as it is constructed draws its parts somewhere other
+     * than where it builds them, so it is left unmeasured and keeps the height of its definition.
+     * </p>
+     */
+    private static void measureGroundContact(DriveableType type, ModelDriveable model, MuzzleMeasurementCache.Results results)
+    {
+        List<TransformOp> transforms = ClassLoaderUtils.getTransforms(model.getClass());
+        if (transforms != null && !transforms.isEmpty())
+            return;
+        float depth = model.groundContactDepth();
+        if (type.applyMeasuredModelDepth(depth))
+            MuzzleMeasurementCache.recordModelDepth(results, type, depth);
     }
 
     /** Whether a bank fires plain points that all stand on one muzzle, as one point or one written twice. */
