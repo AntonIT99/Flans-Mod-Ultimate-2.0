@@ -19612,6 +19612,18 @@
         ]
     },
 
+    "Kalashnikov AK-15 (7.62x39mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 700,
+            "ReloadTime": 65,
+            "Dispersion": 0.086
+        },
+        "items": [
+            "minez_ak15"
+        ]
+    },
+
     "Kalashnikov PPK-20": {
         "properties": {
             "MuzzleVelocity": 470,
@@ -34960,6 +34972,17 @@
         },
         "items": [
             "z6rotaryblaster"
+        ]
+    },
+
+    "Z-M Weapons LR-300-ML (5.56x45mm, 11.5-inch barrel)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 85,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "minez_lr300"
         ]
     },
 
