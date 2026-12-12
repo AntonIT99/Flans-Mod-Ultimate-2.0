@@ -2,7 +2,10 @@ package com.flansmodultimate.event.handler;
 
 import com.flansmodultimate.*;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
+import com.flansmodultimate.client.eras.EraClientState;
+import com.flansmodultimate.client.eras.EraClientViews;
 import com.flansmodultimate.client.input.KeyInputHandler;
+import com.flansmodultimate.client.integration.TestBridgeHooks;
 import com.flansmodultimate.client.model.BewlrRoutingModel;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
@@ -22,12 +25,11 @@ import com.flansmodultimate.platform.client.ClientPlatform;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.platform.registry.RegistryEntry;
 import com.flansmodultimate.util.FlansLog;
-import com.flansmodultimate.client.eras.EraClientState;
-import com.flansmodultimate.client.eras.EraClientViews;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -94,6 +96,12 @@ public final class ModClientEventHandler
             }
             ItemProperties.register(FlansModItems.opStick.get(), ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "teams_mode"),
                 (stack, level, entity, seed) -> ItemOpStick.getMode(stack).ordinal());
+
+            // The Test Bridge is a development tool that only one run loads, so its classes must
+            // not be touched before this check. The literal mod id is deliberate: naming a
+            // constant from the bridge would load a bridge class to read it.
+            if (ModList.get().isLoaded("testbridge"))
+                TestBridgeHooks.register();
         });
     }
 
