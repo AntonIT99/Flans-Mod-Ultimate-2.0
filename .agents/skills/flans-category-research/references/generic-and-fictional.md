@@ -425,6 +425,13 @@ shows them to be legacy, so there is nothing to justify changing them.
 Do not halve any of these figures again. Where you can source a real acceptance standard
 for a class, prefer it over the band and say so in the notes.
 
+**A pack definition's own cadence outranks every band here.** `RoundsPerMin` overrides a
+definition's `ShootDelay`, so authoring a band figure over a definition that sets one
+silently changes how that weapon shoots. Where the definition carries `ShootDelay d`,
+author `1200 / d` and say so: a `ShootDelay 3` is 400 rounds a minute, and it stays 400
+even where the class band says 550 to 850. The bands below are for the far more common
+case of a definition that fixes nothing.
+
 **The rate column is a band too, and it is screened.** Three consecutive batches authored
 semiautomatic pistols at 120 to 150 while this row says 180 to 400, each having justified
 the figure against the dispersion column and never looked at the one beside it. The file's

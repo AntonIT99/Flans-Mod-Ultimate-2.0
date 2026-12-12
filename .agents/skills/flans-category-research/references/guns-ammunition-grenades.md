@@ -149,6 +149,24 @@ AP ladder above ball where it belongs - the .303 W Mk I at 10 mm at 100 yd and A
 10.66 mm are both published. Author nothing for pistol rounds, black-powder balls and
 the like: below about 3 mm a figure and no figure behave identically.
 
+**The scaling holds only near the anchor, and it was measured.** Against the figures the
+file already carries, sectional density times velocity reproduces rifle ball almost
+exactly and collapses as soon as the projectile gets heavy:
+
+| round | the method predicts | the file carries | ratio |
+| --- | --- | --- | --- |
+| 7.7x56mmR .303 British Mk VII | 4.6 mm | 4.5 | **0.98** |
+| 12.7x99mm .50 BMG | 7.6 mm | 20 | 2.61 |
+| 12.7x108mm B-32 API | 8.3 mm | 20 | 2.42 |
+| 14.5x114mm B-32 API | 9.8 mm | 40 | 4.08 |
+
+So the method is for **full-power rifle ball of similar construction**, within roughly a
+calibre of the anchor, and the error grows with mass rather than staying constant. For
+heavy machine-gun ball and anything armour-piercing above rifle calibre, **take the file's
+researched figures instead** - the 12.7 mm family at 20 and the 14.5 mm family at 32 to 40
+- and say which row you anchored on. A 12.7 mm round derived from the s.S. would come out
+roughly a third of its real penetration, and nothing in the arithmetic would look wrong.
+
 **Sectional density times velocity under-reads a cored bullet, so step it up.** The
 anchor is a lead-cored full-power round, and the formula is blind to what is inside the
 jacket: it puts the steel-cored 7.62x39 PS at 2.9 mm, under the floor, for a round
