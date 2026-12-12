@@ -963,10 +963,10 @@
         "properties": {
             "IssueDate": "~1938",
             "RetirementDate": "~1955",
-            "Recoil": 0.7,
+            "Recoil": 0.12,
             "RecoilYaw": 0,
-            "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
+            "RandomRecoilRange": 0.01,
+            "RandomRecoilYawRange": 0.012,
             "CounterRecoilForce": 0.8,
             "CounterRecoilForceSneaking": 0.7,
             "CounterRecoilForceProne": 0.49,
@@ -979,13 +979,15 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 811,
+            "MuzzleVelocity": 744,
             "RoundsPerMin": 1150,
-            "Dispersion": 0.2
+            "Dispersion": 0.2,
+            "ReloadTime": 100
         },
         "items": [
             "browning303",
-            "pg_7.7mm_browning"
+            "pg_7.7mm_browning",
+            "ww2_mg_m1919_1a"
         ]
     },
 
@@ -1047,34 +1049,6 @@
         ]
     },
 
-    "7.7mm Type 97 Fixed Machine Gun": {
-        "properties": {
-            "IssueDate": "1937",
-            "RetirementDate": "1945-09",
-            "Recoil": 0.12,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.01,
-            "RandomRecoilYawRange": 0.012,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 750,
-            "RoundsPerMin": 1000,
-            "Dispersion": 0.2
-        },
-        "items": [
-            "type97mgzero"
-        ]
-    },
 
     "7.7mm Vickers Machine Gun": {
         "properties": {
@@ -2516,10 +2490,13 @@
             "RoundsPerMin": 5.0,
             "UseAmmoGroup": "155mm/60 3rd Year Type",
             "MuzzleVelocity": 920,
-            "Dispersion": 0.09
+            "Dispersion": 0.09,
+            "ReloadTime": 200
         },
         "items": [
-            "155mmtriplegun"
+            "155mmtriplegun",
+            "155x3",
+            "fleet_155x3"
         ]
     },
 
@@ -2856,34 +2833,6 @@
         ]
     },
 
-    "20mm Hispano Mark II": {
-        "properties": {
-            "IssueDate": "1941",
-            "RetirementDate": "1955",
-            "Recoil": 0.4,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.032,
-            "RandomRecoilYawRange": 0.04,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 840,
-            "RoundsPerMin": 600,
-            "Dispersion": 0.25
-        },
-        "items": [
-            "hispano20"
-        ]
-    },
 
     "20mm Hispano Mark V": {
         "properties": {
@@ -3314,10 +3263,12 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 600,
             "RoundsPerMin": 520,
-            "Dispersion": 0.3
+            "Dispersion": 0.3,
+            "ReloadTime": 100
         },
         "items": [
-            "99mk1"
+            "99mk1",
+            "ww2_mg_type99_1a"
         ]
     },
 
@@ -3552,7 +3503,7 @@
 
     "23mm VYa-23 Cannon": {
         "properties": {
-            "IssueDate": "1953",
+            "IssueDate": "1941-05",
             "Recoil": 0.4,
             "RecoilYaw": 0,
             "RandomRecoilRange": 0.032,
@@ -3569,12 +3520,15 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 905,
+            "MuzzleVelocity": 900,
             "RoundsPerMin": 600,
-            "Dispersion": 0.25
+            "Dispersion": 0.25,
+            "ReloadTime": 100,
+            "RetirementDate": "1955"
         },
         "items": [
-            "vya23"
+            "vya23",
+            "ww2_mg_wja23_1a"
         ]
     },
 
@@ -6640,36 +6594,6 @@
         ]
     },
 
-    "155mm Type 3 Naval Gun": {
-        "properties": {
-            "IssueDate": "1935",
-            "RetirementDate": "1945-09",
-            "Recoil": 0.7,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 920,
-            "RoundsPerMin": 5,
-            "Dispersion": 0.09,
-            "ReloadTime": 200
-        },
-        "items": [
-            "155x3",
-            "fleet_155x3"
-        ]
-    },
 
     "155mm/62 Mark 51 Advanced Gun System": {
         "properties": {
@@ -10559,34 +10483,6 @@
         ]
     },
 
-    "Browning .303 Mk II": {
-        "properties": {
-            "IssueDate": "~1938",
-            "RetirementDate": "~1955",
-            "Recoil": 0.12,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.01,
-            "RandomRecoilYawRange": 0.012,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 750.0,
-            "RoundsPerMin": 1150.0,
-            "Dispersion": 0.2
-        },
-        "items": [
-            "ww2_mg_m1919_1a"
-        ]
-    },
 
     "Browning AN/M2 .50Cal Aircraft": {
         "properties": {
@@ -16193,10 +16089,12 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 880.0,
             "RoundsPerMin": 600.0,
-            "Dispersion": 0.25
+            "Dispersion": 0.25,
+            "ReloadTime": 100
         },
         "items": [
-            "ww2_mg_mkii_1a"
+            "ww2_mg_mkii_1a",
+            "hispano20"
         ]
     },
 
@@ -30886,12 +30784,14 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 750.0,
+            "MuzzleVelocity": 747,
             "RoundsPerMin": 900.0,
-            "Dispersion": 0.2
+            "Dispersion": 0.2,
+            "ReloadTime": 100
         },
         "items": [
-            "ww2_mg_type97_1a"
+            "ww2_mg_type97_1a",
+            "type97mgzero"
         ]
     },
 
@@ -30974,34 +30874,6 @@
         ]
     },
 
-    "Type 99-1 cannon": {
-        "properties": {
-            "IssueDate": "1939",
-            "RetirementDate": "1945-09",
-            "Recoil": 0.4,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.032,
-            "RandomRecoilYawRange": 0.04,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 525.0,
-            "RoundsPerMin": 520.0,
-            "Dispersion": 0.3
-        },
-        "items": [
-            "ww2_mg_type99_1a"
-        ]
-    },
 
     "Type 99-2 Mod S Autocannon": {
         "properties": {
@@ -31491,34 +31363,6 @@
         ]
     },
 
-    "VYa-23": {
-        "properties": {
-            "IssueDate": "1940",
-            "RetirementDate": "1955",
-            "Recoil": 0.4,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.032,
-            "RandomRecoilYawRange": 0.04,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 880.0,
-            "RoundsPerMin": 550.0,
-            "Dispersion": 0.25
-        },
-        "items": [
-            "ww2_mg_wja23_1a"
-        ]
-    },
 
     "vz.61 Skorpion": {
         "properties": {
