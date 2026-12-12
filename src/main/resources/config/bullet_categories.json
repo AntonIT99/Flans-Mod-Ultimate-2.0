@@ -806,6 +806,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "chauchautammogreek",
             "hotchkissm26ammo",
             "manlicker6mmammo",
             "manlicker6mmammot",
@@ -5558,6 +5559,7 @@
             "AddToAmmoGroup": "30mm 2A42/2A72"
         },
         "items": [
+            "30mmapfsds",
             "bmp2apfsds"
         ]
     },
@@ -5571,6 +5573,7 @@
             "AddToAmmoGroup": "30mm 2A42/2A72"
         },
         "items": [
+            "30mmaa",
             "30mmhe",
             "gfs_ifv30mmhe",
             "lw_ammo_30mmhe"
@@ -6841,7 +6844,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "44_57apshell"
+            "44_57apshell",
+            "57mm"
         ]
     },
 
@@ -7184,6 +7188,20 @@
             "bazookaammo",
             "bazookaammom9a1",
             "redemption_bazookaammo"
+        ]
+    },
+
+    "65mm Modele 1891 Cast-Iron Common Shell": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "Mass": 4000,
+            "ExplosiveMassTNTg": 84,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "65mm/50 Modele 1891 Naval Gun",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "65mmammo"
         ]
     },
 
@@ -7710,6 +7728,19 @@
         ]
     },
 
+    "75mm Pattern 1892 Canet AP Shot": {
+        "properties": {
+            "MuzzleVelocity": 823,
+            "Mass": 4900,
+            "PenetrationAt100m": 114,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "75mm/50 Pattern 1892 Canet Naval Gun"
+        },
+        "items": [
+            "75mmrusammo"
+        ]
+    },
+
     "75mm PCOT-40 APCBC": {
         "properties": {
             "Mass": 6800,
@@ -7957,6 +7988,21 @@
         },
         "items": [
             "japanese75heshell"
+        ]
+    },
+
+    "75mm WWII Medium Tank HE (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 550,
+            "Mass": 5740,
+            "PenetrationAt100m": 10,
+            "ExplosiveMassTNTg": 725,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "TaP Mk4 75mm Medium Tank HE",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "75mmhe"
         ]
     },
 
@@ -8302,6 +8348,21 @@
         },
         "items": [
             "44_76apshell"
+        ]
+    },
+
+    "76mm OF-350 HE-Frag (D-56T)": {
+        "properties": {
+            "MuzzleVelocity": 680,
+            "Mass": 6200,
+            "PenetrationAt100m": 12,
+            "ExplosiveMassTNTg": 710,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "76mm D-56T/D-56TM/D-56TS",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "76mmhe"
         ]
     },
 
@@ -9102,7 +9163,8 @@
         },
         "items": [
             "ww2_shell_german88mmhelong",
-            "german88l71heshell"
+            "german88l71heshell",
+            "88mmhe"
         ]
     },
 
@@ -9443,7 +9505,8 @@
             "HEAT": "true"
         },
         "items": [
-            "100mmheat"
+            "100mmheat",
+            "100mmt55"
         ]
     },
 
@@ -9781,6 +9844,19 @@
         ]
     },
 
+    "105mm L7/M68 Tank HE (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "Mass": 12100,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "105mm L7",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "105mmhe"
+        ]
+    },
+
     "105mm L28A1 APDS": {
         "properties": {
             "Mass": 4000.0,
@@ -10017,6 +10093,18 @@
         },
         "items": [
             "105mm"
+        ]
+    },
+
+    "106mm M344A1 HEAT": {
+        "properties": {
+            "MuzzleVelocity": 503,
+            "Mass": 7960,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "106mm M40 Recoilless Rifle"
+        },
+        "items": [
+            "106mmheat"
         ]
     },
 
@@ -10394,7 +10482,9 @@
             "gfs_120mmdm63",
             "lw_ammo_120mmdm53",
             "dm53shellt_",
-            "dm53120mmapfsds"
+            "dm53120mmapfsds",
+            "120mmapfsdsrev",
+            "120mmdm63"
         ]
     },
 
@@ -10892,6 +10982,7 @@
             "HEAT": "true"
         },
         "items": [
+            "120mmguided",
             "gfs_120mmxm1111"
         ]
     },
@@ -11004,6 +11095,7 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "122mmhe",
             "russian122heshell"
         ]
     },
@@ -11192,6 +11284,7 @@
         },
         "items": [
             "125mmapfsdsbm70",
+            "125mmapfsdselite",
             "gfs_125mm3bm70"
         ]
     },
@@ -13181,6 +13274,20 @@
         ]
     },
 
+    "305mm Psgr. L/3.4 APC Shell": {
+        "properties": {
+            "MuzzleVelocity": 855,
+            "Mass": 405000,
+            "PenetrationAt100m": 550,
+            "ExplosiveMassTNTKg": 10.8,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "30.5 cm SK L/50 Naval Gun"
+        },
+        "items": [
+            "305mmshellkaiser"
+        ]
+    },
+
     "305mm/35 Mk VIII 850 lb AP Shot": {
         "properties": {
             "MuzzleVelocity": 716,
@@ -13390,7 +13497,8 @@
         },
         "items": [
             "13.5inchshellap",
-            "13.5inchshellapsalvo"
+            "13.5inchshellapsalvo",
+            "343mmbritshell"
         ]
     },
 
@@ -13573,6 +13681,20 @@
         },
         "items": [
             "280mmmortar"
+        ]
+    },
+
+    "380mm Psgr. L/3.5 APC Shell (SK L/45)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "Mass": 750000,
+            "PenetrationAt100m": 620,
+            "ExplosiveMassTNTKg": 23.8,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "38 cm SK L/45 Naval Gun"
+        },
+        "items": [
+            "380mmbayernammo"
         ]
     },
 
@@ -13919,6 +14041,19 @@
         ]
     },
 
+    "420mm M-Geraet Heavy Siege Shell (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 426,
+            "Mass": 810000,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "420mm M-Geraet Siege Howitzer",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "420mmbertha"
+        ]
+    },
+
     "450mm APR-1 Torpedo": {
         "properties": {
             "Mass": 650000,
@@ -13927,6 +14062,18 @@
         },
         "items": [
             "apr1"
+        ]
+    },
+
+    "450mm Armstrong 100-ton Palliser Shell (Generic)": {
+        "properties": {
+            "MuzzleVelocity": 472,
+            "Mass": 907000,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "450mm Armstrong 100-ton RML"
+        },
+        "items": [
+            "450mm"
         ]
     },
 
@@ -15262,7 +15409,8 @@
             "FragType": "GP_BOMB"
         },
         "items": [
-            "gfs_500kg"
+            "gfs_500kg",
+            "kab-500m64"
         ]
     },
 
@@ -15644,6 +15792,15 @@
         "items": [
             "aerialdepthcharge",
             "aerialdepthcharge40"
+        ]
+    },
+
+    "AGM Ship Killer Air-Launched Anti-Ship Missile (Fictional)": {
+        "properties": {
+            "AddToAmmoGroup": "TF51 AGM Ship Killer"
+        },
+        "items": [
+            "agmskrocket"
         ]
     },
 
@@ -16661,6 +16818,13 @@
         ]
     },
 
+    "Bomb Angel Visual Submunition (Fictional)": {
+        "properties": {},
+        "items": [
+            "250kgangel"
+        ]
+    },
+
     "Bomba da mortaio Mod. 35 (45 mm HE bomb for the Brixia)": {
         "properties": {
             "MassKg": 0.465,
@@ -17147,6 +17311,19 @@
         },
         "items": [
             "earlyatgm"
+        ]
+    },
+
+    "Ed Mk. 1 Anti-Vehicle Missile (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 475,
+            "Mass": 45400,
+            "PenetrationAt100m": 900,
+            "ExplosiveMassTNTKg": 9.4,
+            "AddToAmmoGroup": "TaP F-21 Craptor Missiles"
+        },
+        "items": [
+            "ed"
         ]
     },
 
@@ -19622,7 +19799,8 @@
             "hammerenergy",
             "macuahuitlenergy",
             "pikemommy",
-            "zm87ammo"
+            "zm87ammo",
+            "bluntenergyspike"
         ]
     },
 
@@ -21995,6 +22173,19 @@
         },
         "items": [
             "we177"
+        ]
+    },
+
+    "Wesley Mk. 1 HE-Frag Missile (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "Mass": 14800,
+            "ExplosiveMassTNTKg": 1.33,
+            "AddToAmmoGroup": "TaP F-21 Craptor Missiles",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "wesley"
         ]
     },
 

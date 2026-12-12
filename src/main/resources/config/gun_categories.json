@@ -3851,6 +3851,18 @@
         ]
     },
 
+    "30.5 cm SK L/50 Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 3,
+            "ReloadTime": 390,
+            "Dispersion": 0.15,
+            "UseAmmoGroup": "30.5 cm SK L/50 Naval Gun"
+        },
+        "items": [
+            "305mm"
+        ]
+    },
+
     "30mm 2A72-Class Automatic Cannon (Generic)": {
         "properties": {
             "Recoil": 0.4,
@@ -5038,6 +5050,18 @@
         ]
     },
 
+    "38 cm SK L/45 Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 2.5,
+            "ReloadTime": 460,
+            "Dispersion": 0.15,
+            "UseAmmoGroup": "38 cm SK L/45 Naval Gun"
+        },
+        "items": [
+            "380mmww1"
+        ]
+    },
+
     "40mm Launched Grenade Revolver Launcher (Fictional)": {
         "properties": {
             "MuzzleVelocity": 76,
@@ -5385,6 +5409,18 @@
         ]
     },
 
+    "65mm/50 Modele 1891 Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 0.19,
+            "UseAmmoGroup": "65mm/50 Modele 1891 Naval Gun"
+        },
+        "items": [
+            "65mm"
+        ]
+    },
+
     "73mm SPG-9 Recoilless Gun": {
         "properties": {
             "IssueDate": "1962",
@@ -5619,6 +5655,18 @@
         },
         "items": [
             "model1924"
+        ]
+    },
+
+    "75mm/50 Pattern 1892 Canet Naval Gun": {
+        "properties": {
+            "RoundsPerMin": 13.6364,
+            "ReloadTime": 88,
+            "Dispersion": 0.18,
+            "UseAmmoGroup": "75mm/50 Pattern 1892 Canet Naval Gun"
+        },
+        "items": [
+            "75mmrus"
         ]
     },
 
@@ -11548,6 +11596,18 @@
             "44_chauchat",
             "tapmk5_chauchaut",
             "greatwar_chauchat"
+        ]
+    },
+
+    "Chauchat CSRG M1915 (Greek 6.5x54mm)": {
+        "properties": {
+            "MuzzleVelocity": 655,
+            "RoundsPerMin": 240,
+            "ReloadTime": 100,
+            "Dispersion": 0.17
+        },
+        "items": [
+            "chauchautgreek"
         ]
     },
 
@@ -23868,6 +23928,7 @@
             "Damage": 1
         },
         "items": [
+            "cagecannon",
             "mcannon",
             "mechtankgun"
         ]
@@ -28788,6 +28849,17 @@
         ]
     },
 
+    "RASS Select-Fire Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "rass"
+        ]
+    },
+
     "Ratte Main Gun (Fictional)": {
         "properties": {
             "IssueDate": "~1942",
@@ -30631,6 +30703,7 @@
             "Damage": 1
         },
         "items": [
+            "2x4plank",
             "khopesh",
             "macuahuitl"
         ]
