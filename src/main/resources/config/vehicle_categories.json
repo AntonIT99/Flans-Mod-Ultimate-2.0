@@ -3549,27 +3549,6 @@
         ]
     },
 
-    "Austro-Daimler ADGZ (M35 mittlerer Panzerwagen)": {
-        "properties": {
-            "IssueDate": "~1935",
-            "RealMassKg": 12000,
-            "RealEnginePowerPS": 150,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 70,
-            "RealMaxReverseSpeedKmh": 70,
-            "RealTurnRateDegPerSec": 73.1,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "11",
-            "ArmorSideMm": "11",
-            "ArmorRearMm": "11",
-            "ArmorTopMm": "11",
-            "ArmorBottomMm": "11"
-        },
-        "items": [
-            "tapunified_adgz"
-        ]
-    },
 
     "AVGP Cougar (Mowag Piranha I 6x6 with FV101 Scorpion turret)": {
         "properties": {
@@ -11922,7 +11901,7 @@
     "Gatling gun, Model 1862 (.58 calibre)": {
         "properties": {
             "IssueDate": "1862",
-            "RealMassKg": 286,
+            "RealMassKg": 340,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": "0",
@@ -11933,10 +11912,13 @@
             "TurretArmorSideMm": "0",
             "TurretArmorRearMm": "0",
             "TurretArmorTopMm": "0",
-            "RoundsPerMinPrimary": 200
+            "RoundsPerMinPrimary": 200,
+            "RetirementDate": "~1866",
+            "ArmorBottomMm": 0
         },
         "items": [
-            "gatling"
+            "gatling",
+            "gatlinggun"
         ]
     },
 
@@ -13088,17 +13070,25 @@
             "ReadWeaponsFromGunTypes": "true",
             "RealDisplacementLongTons": 25250,
             "ArmorBeltMm": "305",
-            "ArmorDeckMm": "38",
+            "ArmorDeckMm": 76,
             "ArmorCitadelMm": "254",
             "ArmorBulkheadMm": "203",
             "ArmorConningTowerMm": "305",
             "ArmorTorpedoBulgeMm": "38",
-            "ArmorBowMm": "102",
-            "ArmorSternMm": "102"
+            "ArmorBowMm": 0,
+            "ArmorSternMm": 0,
+            "RealTurnRateDegPerSec": 1.05,
+            "ArmorMachineryMm": 305,
+            "ArmorSuperstructureMm": 0,
+            "TurretArmorFrontMm": 279,
+            "TurretArmorSideMm": 203,
+            "TurretArmorRearMm": 203,
+            "TurretArmorTopMm": 83
         },
         "items": [
             "ironallah",
-            "ironduke"
+            "ironduke",
+            "tnsreshadiye"
         ]
     },
 
@@ -15225,7 +15215,7 @@
             "IssueDate": "1944",
             "RetirementDate": "~1958",
             "SquashMobs": "true",
-            "RealTurnRateDegPerSec": 14,
+            "RealTurnRateDegPerSec": 11.5,
             "RealMassKg": 46000,
             "RealEnginePowerPS": 520,
             "RealMaxSpeedKmh": 37,
@@ -15234,12 +15224,12 @@
             "ArmorFrontMm": "100 60",
             "TurretArmorFrontMm": 100,
             "TurretArmorSideMm": "90 20",
-            "RealMaxReverseSpeedKmh": 14,
+            "RealMaxReverseSpeedKmh": 11.7,
             "ArmorSideMm": 90,
             "ArmorRearMm": 60,
             "ArmorTopMm": 30,
             "ArmorBottomMm": 20,
-            "TurretArmorRearMm": 100,
+            "TurretArmorRearMm": 90,
             "TurretArmorTopMm": 30,
             "PartArmorMm": ["leftTrack 20", "rightTrack 20"],
             "UseRealisticVehicleHealth": "true",
@@ -15275,100 +15265,41 @@
         "items": [
             "stalin1944",
             "44_is2",
-            "is2"
+            "is2",
+            "stalin1943",
+            "is2t_"
         ]
     },
 
-    "IS-2 Model 1943 (IS-122)": {
+
+    "IS-2 Model 1943 (stepped bow)": {
         "properties": {
-            "IssueDate": "~1943",
+            "IssueDate": "1943-10",
             "RealMassKg": 46000,
             "RealEnginePowerPS": 520,
             "DriveType": "TRACKED",
             "RealMaxSpeedKmh": 37,
             "RealMaxReverseSpeedKmh": 14,
-            "RealTurnRateDegPerSec": 11.5,
+            "RealTurnRateDegPerSec": 11.7,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": "120 30",
             "ArmorSideMm": "90 0",
             "ArmorRearMm": "60 41",
-            "ArmorTopMm": "30 0",
-            "ArmorBottomMm": "20 0"
+            "ArmorTopMm": "30",
+            "ArmorBottomMm": "20",
+            "TurretArmorFrontMm": "100",
+            "TurretArmorSideMm": "100",
+            "TurretArmorRearMm": "100",
+            "TurretArmorTopMm": "30"
         },
         "items": [
+            "is21943",
             "tapmk4_stalin1943"
         ]
     },
 
-    "IS-2 Model 1943 (stepped bow)": {
-        "properties": {
-            "IssueDate": "~1943",
-            "RealMassKg": 46000,
-            "RealEnginePowerPS": 520,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 37,
-            "RealMaxReverseSpeedKmh": 14,
-            "RealTurnRateDegPerSec": 11.7,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "120 35",
-            "ArmorSideMm": "90 11",
-            "ArmorRearMm": "60 48",
-            "ArmorTopMm": "30",
-            "ArmorBottomMm": "20",
-            "TurretArmorFrontMm": "100",
-            "TurretArmorSideMm": "100",
-            "TurretArmorRearMm": "100",
-            "TurretArmorTopMm": "30"
-        },
-        "items": [
-            "is21943"
-        ]
-    },
 
-    "IS-2 Model 1944": {
-        "properties": {
-            "IssueDate": "~1944",
-            "RealMassKg": 46000,
-            "RealEnginePowerPS": 520,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 37,
-            "RealMaxReverseSpeedKmh": 11.7,
-            "RealTurnRateDegPerSec": 11.5,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "stalin1943"
-        ]
-    },
-
-    "IS-2 Model 1944 (straight bow)": {
-        "properties": {
-            "IssueDate": "1944",
-            "RealMassKg": 46000,
-            "RealEnginePowerPS": 520,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 37,
-            "RealMaxReverseSpeedKmh": 14,
-            "RealTurnRateDegPerSec": 11.7,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "90",
-            "ArmorSideMm": "90 12",
-            "ArmorRearMm": "60",
-            "ArmorTopMm": "30",
-            "ArmorBottomMm": "20",
-            "TurretArmorFrontMm": "100",
-            "TurretArmorSideMm": "100",
-            "TurretArmorRearMm": "100",
-            "TurretArmorTopMm": "30"
-        },
-        "items": [
-            "is2t_"
-        ]
-    },
 
     "IS-2M (postwar modernization)": {
         "properties": {
@@ -15554,10 +15485,10 @@
         "properties": {
             "IssueDate": "1943-11",
             "SquashMobs": "true",
-            "RealTurnRateDegPerSec": 14,
-            "RealMassKg": 47300,
+            "RealTurnRateDegPerSec": 11.5,
+            "RealMassKg": 46000,
             "RealEnginePowerPS": 520,
-            "RealMaxSpeedKmh": 37,
+            "RealMaxSpeedKmh": 35,
             "DriveType": "TRACKED",
             "ArmorFrontMm": 90,
             "ArmorSideMm": 75,
@@ -15570,26 +15501,11 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "jagdstalin"
-        ]
-    },
-
-    "ISU-152 (Object 241)": {
-        "properties": {
-            "IssueDate": "1943",
-            "RealMassKg": 46000,
-            "RealEnginePowerPS": 520,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 35,
-            "RealMaxReverseSpeedKmh": 14,
-            "RealTurnRateDegPerSec": 11.5,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "jagdstalin",
             "jagdstalinraid"
         ]
     },
+
 
     "Isuzu Type 94": {
         "properties": {
@@ -21161,29 +21077,6 @@
         ]
     },
 
-    "M1862 Gatling Gun": {
-        "properties": {
-            "IssueDate": "~1864",
-            "RetirementDate": "~1866",
-            "RealTurnRateDegPerSec": 0,
-            "RealMassKg": 500,
-            "RealEnginePowerHp": 2,
-            "RealMaxSpeedKmh": 8,
-            "DriveType": "AWD",
-            "RealMaxReverseSpeedKmh": 3,
-            "RoundsPerMinPrimary": 200,
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "gatlinggun"
-        ]
-    },
 
     "M1895 Colt–Browning machine gun ('Potato Digger')": {
         "properties": {
@@ -23250,29 +23143,6 @@
         ]
     },
 
-    "Mitsubishi Type 90 main battle tank": {
-        "properties": {
-            "IssueDate": "1990",
-            "RealMassKg": 50000,
-            "RealEnginePowerPS": 1500,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 70,
-            "RealMaxReverseSpeedKmh": 34,
-            "RealTurnRateDegPerSec": 27.56,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "PartArmorMm": [
-                "leftTrack 25",
-                "rightTrack 25"
-            ],
-            "UseAmmoGroup": [
-                "120mm Rh-120 L/44"
-            ]
-        },
-        "items": [
-            "typ90"
-        ]
-    },
 
     "Mk 15 Phalanx CIWS mount": {
         "properties": {
@@ -23892,23 +23762,6 @@
         ]
     },
 
-    "Multi-Mission Launcher 15-cell demonstrator": {
-        "properties": {
-            "IssueDate": "~2016",
-            "RealMassKg": 4000,
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0,
-            "ShootDelayPrimarySeconds": 2,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "gfs_mmml"
-        ]
-    },
 
     "Nanchang (ex-IJN Uji, Hashidate-class gunboat, 1940)": {
         "properties": {
@@ -24754,22 +24607,6 @@
         ]
     },
 
-    "Norinco ZTZ-99A": {
-        "properties": {
-            "IssueDate": "~2014",
-            "RealMassKg": 55000,
-            "RealEnginePowerPS": 1500,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 80,
-            "RealMaxReverseSpeedKmh": 34,
-            "RealTurnRateDegPerSec": 25.74,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "norinco99a2"
-        ]
-    },
 
     "Normandie (as designed)": {
         "properties": {
@@ -31637,7 +31474,7 @@
 
     "Steyr-Daimler-Puch ADGZ (M35)": {
         "properties": {
-            "IssueDate": "1935",
+            "IssueDate": "1936",
             "RealMassKg": 12000,
             "RealEnginePowerPS": 150,
             "DriveType": "AWD",
@@ -31653,7 +31490,8 @@
             "ArmorBottomMm": "11"
         },
         "items": [
-            "adgz"
+            "adgz",
+            "tapunified_adgz"
         ]
     },
 
@@ -34492,36 +34330,6 @@
         ]
     },
 
-    "TCG Resadiye (1914)": {
-        "properties": {
-            "RealTurnRateDegPerSec": 1.05,
-            "RealDisplacementLongTons": 25250,
-            "RealEnginePowerHp": 26500,
-            "RealMaxSpeedKn": 21,
-            "DriveType": "MARINE",
-            "RealMaxReverseSpeedKn": 8,
-            "RealDraftM": 8.5,
-            "ArmorBeltMm": 305,
-            "ArmorDeckMm": 76,
-            "ArmorCitadelMm": 254,
-            "ArmorBulkheadMm": 203,
-            "ArmorConningTowerMm": 305,
-            "ArmorTorpedoBulgeMm": 0,
-            "ArmorMachineryMm": 305,
-            "ArmorSuperstructureMm": 0,
-            "ArmorBowMm": 0,
-            "ArmorSternMm": 0,
-            "TurretArmorFrontMm": 279,
-            "TurretArmorSideMm": 203,
-            "TurretArmorRearMm": 203,
-            "TurretArmorTopMm": 83,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "tnsreshadiye"
-        ]
-    },
 
     "Teapot Mk II (Fictional Centurion)": {
         "properties": {
@@ -36367,7 +36175,7 @@
 
     "Type 90": {
         "properties": {
-            "IssueDate": "1992-04",
+            "IssueDate": "1990-08",
             "RealMassKg": 50000,
             "RealMaxSpeedKmh": 70,
             "RealMaxReverseSpeedKmh": 34.0,
@@ -36388,12 +36196,14 @@
                 "leftTrack 20",
                 "rightTrack 20"
             ],
-            "ShootDelayPrimarySeconds": 5.0,
-            "RealEnginePowerPS": 1500
+            "ShootDelayPrimarySeconds": 4,
+            "RealEnginePowerPS": 1500,
+            "UseAmmoGroup": ["120mm Rh-120 L/44"]
         },
         "items": [
             "kyumaru",
-            "type90"
+            "type90",
+            "typ90"
         ]
     },
 
@@ -36642,48 +36452,28 @@
 
     "Type 96 Multi-Purpose Missile System launcher vehicle (Toyota Mega Cruiser / JGSDF High Mobility Vehicle, BXD10)": {
         "properties": {
-            "IssueDate": "~1990",
-            "RealMassKg": 2640,
+            "IssueDate": "1996",
+            "RealMassKg": 4100,
             "RealEnginePowerPS": 170,
             "DriveType": "AWD",
-            "RealMaxSpeedKmh": 100,
+            "RealMaxSpeedKmh": 105,
             "RealMaxReverseSpeedKmh": 25,
-            "RealTurnRateDegPerSec": 284,
+            "RealTurnRateDegPerSec": 298.42,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": "0",
             "ArmorSideMm": "0",
             "ArmorRearMm": "0",
             "ArmorTopMm": "0",
-            "ArmorBottomMm": "0"
-        },
-        "items": [
-            "type-96"
-        ]
-    },
-
-    "Type 96 multipurpose missile system carrier": {
-        "properties": {
-            "IssueDate": "~1996",
-            "RealMassKg": 4100,
-            "RealEnginePowerHp": 170,
-            "RealMaxSpeedKmh": 125,
-            "RealMaxReverseSpeedKmh": 25,
-            "DriveType": "AWD",
-            "RealTurnRateDegPerSec": 355.26,
-            "ArmorFrontMm": 0,
-            "ArmorSideMm": 0,
-            "ArmorRearMm": 0,
-            "ArmorTopMm": 0,
-            "ArmorBottomMm": 0,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
+            "ArmorBottomMm": "0",
             "ShootDelayPrimarySeconds": 2
         },
         "items": [
+            "type-96",
             "gfs_gfs_toyotampms"
         ]
     },
+
 
     "Type 97 Chi-Ha": {
         "properties": {
@@ -36968,10 +36758,17 @@
             "RealMaxReverseSpeedKmh": 15,
             "RealTurnRateDegPerSec": 149.61,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0,
+            "ShootDelayPrimarySeconds": 2
         },
         "items": [
-            "tapmk4_mmml"
+            "tapmk4_mmml",
+            "gfs_mmml"
         ]
     },
 
@@ -41323,10 +41120,10 @@
 
     "ZTZ-99A": {
         "properties": {
-            "IssueDate": "2011",
+            "IssueDate": "~2013",
             "RealMassKg": 55000,
             "RealEnginePowerHp": 1500,
-            "RealMaxSpeedKmh": 75.0,
+            "RealMaxSpeedKmh": 80,
             "RealMaxReverseSpeedKmh": 34.0,
             "DriveType": "TRACKED",
             "RealTurnRateDegPerSec": 28,
@@ -41346,12 +41143,14 @@
                 "rightTrack 20"
             ],
             "ShootDelayPrimarySeconds": 8.0,
-            "UseAmmoGroup": "125mm 2A46"
+            "UseAmmoGroup": "125mm 2A46",
+            "RealEnginePowerPS": 1500
         },
         "items": [
             "ztz99a",
             "gfs_type99a2",
-            "taplan2018_norinco99"
+            "taplan2018_norinco99",
+            "norinco99a2"
         ]
     },
 
