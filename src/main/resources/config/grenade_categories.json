@@ -322,7 +322,8 @@
             "UnderhandThrowSpeedMultiplier": 0.4,
             "Mass": 1000,
             "ExplosiveMassTNTg": 760,
-            "FragType": "DEFAULT"
+            "FragType": "DEFAULT",
+            "IssueDate": "~1956"
         },
         "items": [
             "c4",
@@ -376,18 +377,6 @@
         ]
     },
 
-    "Composition C-4 service period": {
-        "properties": {
-            "IssueDate": "~1956"
-        },
-        "items": [
-            "c4",
-            "lastwinter_c4",
-            "ransya_c4",
-            "redemption_c4",
-            "worldwar3_c4"
-        ]
-    },
 
     "Creeper Charge (Fictional)": {
         "properties": {
