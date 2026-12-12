@@ -16592,6 +16592,7 @@
             "IssueDate": "1974"
         },
         "items": [
+            "hkmp5sd",
             "mpp.mp5sd"
         ]
     },
@@ -19705,7 +19706,8 @@
             "IssueDate": "2012"
         },
         "items": [
-            "dvl10m2"
+            "dvl10m2",
+            "minez_dvl10m2"
         ]
     },
 
@@ -23474,6 +23476,7 @@
             "IssueDate": "1961"
         },
         "items": [
+            "mpack.m500p",
             "mpp.sg.m500p"
         ]
     },
