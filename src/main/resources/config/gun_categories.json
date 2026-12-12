@@ -10702,17 +10702,6 @@
         ]
     },
 
-    "Carcano Fucile Modello 1891": {
-        "properties": {
-            "MuzzleVelocity": 700,
-            "RoundsPerMin": 35,
-            "ReloadTime": 50,
-            "Dispersion": 0.07
-        },
-        "items": [
-            "carc"
-        ]
-    },
 
     "Carcano Fucile Modello 1891 (6.5x52mm M91 Ball)": {
         "properties": {
@@ -10734,13 +10723,16 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 700.0,
+            "MuzzleVelocity": 700,
             "RoundsPerMin": 40,
-            "Dispersion": 0.06
+            "Dispersion": 0.07,
+            "ReloadTime": 50
         },
         "items": [
             "m91carcano",
-            "tapaow4_m91carcano"
+            "tapaow4_m91carcano",
+            "carc",
+            "carcano"
         ]
     },
 
@@ -11316,19 +11308,6 @@
         ]
     },
 
-    "Colt M16A1 (5.56x45mm M193, 508 mm barrel)": {
-        "properties": {
-            "MuzzleVelocity": 990,
-            "RoundsPerMin": 800,
-            "ReloadTime": 60,
-            "Dispersion": 0.067
-        },
-        "items": [
-            "mgc.m16a1",
-            "mpack.m16a1",
-            "mpp.stanag30.m16a1"
-        ]
-    },
 
     "Colt M16A1 (M193 Ball)": {
         "properties": {
@@ -11353,7 +11332,7 @@
             "MuzzleVelocity": 990.0,
             "RoundsPerMin": 800.0,
             "ReloadTime": 60,
-            "Dispersion": 0.18
+            "Dispersion": 0.076
         },
         "items": [
             "lw_gun_m16a1",
@@ -11361,7 +11340,10 @@
             "m16a1t_",
             "m16ctm",
             "tappu42_m16a1",
-            "toyrifle"
+            "toyrifle",
+            "mgc.m16a1",
+            "mpack.m16a1",
+            "mpp.stanag30.m16a1"
         ]
     },
 
@@ -14574,17 +14556,6 @@
         ]
     },
 
-    "Fucile Modello 1891 (Mannlicher-Carcano)": {
-        "properties": {
-            "MuzzleVelocity": 730,
-            "RoundsPerMin": 40,
-            "ReloadTime": 50,
-            "Dispersion": 0.07
-        },
-        "items": [
-            "carcano"
-        ]
-    },
 
     "Fusil Automatique Modele 1917 (RSC Mle 1917)": {
         "properties": {
@@ -18209,8 +18180,9 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 760.0,
-            "RoundsPerMin": 45.0,
-            "Dispersion": 0.15
+            "RoundsPerMin": 38,
+            "Dispersion": 0.068,
+            "ReloadTime": 80
         },
         "items": [
             "kar98k",
@@ -18224,7 +18196,11 @@
             "taphoiheroshooter_kar98k",
             "tapmk5_kar98k",
             "mpack.kar98k",
-            "karabiner"
+            "karabiner",
+            "kar98",
+            "kar98oldg",
+            "mgc.k98",
+            "worldwar3_kar98"
         ]
     },
 
@@ -18327,20 +18303,6 @@
         ]
     },
 
-    "Karabiner 98 kurz": {
-        "properties": {
-            "MuzzleVelocity": 760,
-            "RoundsPerMin": 38,
-            "ReloadTime": 70,
-            "Dispersion": 0.06
-        },
-        "items": [
-            "kar98",
-            "kar98oldg",
-            "mgc.k98",
-            "worldwar3_kar98"
-        ]
-    },
 
     "Karabiner 98k with telescopic sight (Zf39/Zf41 sniper configuration)": {
         "properties": {
@@ -19424,9 +19386,10 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 745.0,
-            "RoundsPerMin": 60.0,
-            "Dispersion": 0.14
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 48,
+            "Dispersion": 0.07,
+            "ReloadTime": 100
         },
         "items": [
             "leeenfield",
@@ -19440,7 +19403,8 @@
             "geaw_leeenfield",
             "greatwar_leeenfield",
             "enfielddayz",
-            "enfieldoldg"
+            "enfieldoldg",
+            "enfield"
         ]
     },
 
@@ -19474,17 +19438,6 @@
         ]
     },
 
-    "Lee-Enfield Rifle No. 4 Mk I": {
-        "properties": {
-            "MuzzleVelocity": 744,
-            "RoundsPerMin": 48,
-            "ReloadTime": 100,
-            "Dispersion": 0.07
-        },
-        "items": [
-            "enfield"
-        ]
-    },
 
     "Lee-Enfield SMLE No.1 Mk III sniper (telescopic-sighted)": {
         "properties": {
@@ -20817,16 +20770,7 @@
             "MuzzleVelocity": 76,
             "RoundsPerMin": 6,
             "ReloadTime": 100,
-            "Dispersion": 0.3
-        },
-        "items": [
-            "mgc.grenadelauncher",
-            "mpack.m79"
-        ]
-    },
-
-    "M79 Grenade Launcher": {
-        "properties": {
+            "Dispersion": 0.3,
             "IssueDate": "1961",
             "RetirementDate": "~1971",
             "Recoil": 3.5,
@@ -20845,17 +20789,17 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 6.0,
-            "ReloadTime": 200,
-            "Dispersion": 2.0,
             "EjectCasings": "false"
         },
         "items": [
+            "mgc.grenadelauncher",
+            "mpack.m79",
             "m79",
             "tf51basic_m79",
             "toym79"
         ]
     },
+
 
     "M134 Minigun": {
         "properties": {
@@ -20946,8 +20890,9 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "TacticalReloadMultiplier": 1.0,
             "MuzzleVelocity": 915.0,
-            "RoundsPerMin": 850.0,
-            "Dispersion": 0.34
+            "RoundsPerMin": 725,
+            "Dispersion": 0.1,
+            "ReloadTime": 140
         },
         "items": [
             "legacym249_164",
@@ -20962,21 +20907,11 @@
             "redemption_m249",
             "taphip_m249",
             "tapmk5_m249",
-            "worldwar3_m249"
-        ]
-    },
-
-    "M249 Squad Automatic Weapon (FN Minimi)": {
-        "properties": {
-            "MuzzleVelocity": 915,
-            "RoundsPerMin": 725,
-            "ReloadTime": 140,
-            "Dispersion": 0.1
-        },
-        "items": [
+            "worldwar3_m249",
             "mpack.m249"
         ]
     },
+
 
     "M1903 Springfield": {
         "properties": {
