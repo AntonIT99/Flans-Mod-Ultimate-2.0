@@ -4148,32 +4148,18 @@
             "RealTurnRateDegPerSec": 7.7,
             "RealClimbRateMs": 9.4,
             "RealWingSpanM": 34.44,
-            "RealWingAreaM2": 119.4
-        },
-        "items": [
-            "b-46",
-            "tf51usafcoldwar_b-46"
-        ]
-    },
-
-    "Convair XB-46 (J35-A-3 prototype)": {
-        "properties": {
-            "IssueDate": "~1947",
-            "RealMassKg": 41276.91,
-            "RealMaxSpeedKmh": 877.09,
-            "RealWingSpanM": 34.442,
-            "RealWingAreaM2": 119.38,
-            "RealClimbRateMs": 9.358,
-            "RealTurnRateDegPerSec": 7.96,
+            "RealWingAreaM2": 119.4,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
-            "RealEngineThrustKn": 71.17,
             "ShootDelayPrimarySeconds": 0.5
         },
         "items": [
+            "b-46",
+            "tf51usafcoldwar_b-46",
             "b-46a"
         ]
     },
+
 
     "Convair XB-53": {
         "properties": {
@@ -8294,40 +8280,24 @@
         "properties": {
             "IssueDate": "1950",
             "RetirementDate": "~1977",
-            "RealTurnRateDegPerSec": 14.84,
+            "RealTurnRateDegPerSec": 12.36,
             "RealMassKg": 18400,
             "RealEngineThrustKn": 53,
             "RealMaxSpeedKmh": 902,
             "RealWingSpanM": 21.45,
             "RealWingAreaM2": 60,
             "RealClimbRateMs": 15,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "il28"
-        ]
-    },
-
-    "Ilyushin Il-28 Beagle": {
-        "properties": {
-            "IssueDate": "~1950",
-            "RealMassKg": 18400,
-            "RealEngineThrustKn": 53,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 902,
-            "RealTurnRateDegPerSec": 12.37,
-            "RealClimbRateMs": 15,
-            "RealWingSpanM": 21.45,
-            "RealWingAreaM2": 60,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
+            "HasAfterBurner": "false",
             "shortname": "il-28"
         },
         "items": [
+            "il28",
             "il-28"
         ]
     },
+
 
     "Ilyushin Il-76M": {
         "properties": {
@@ -10439,32 +10409,18 @@
             "RealTurnRateDegPerSec": 16.39,
             "RealClimbRateMs": 33.5,
             "RealWingSpanM": 16.18,
-            "RealWingAreaM2": 50.9
-        },
-        "items": [
-            "tf51usafcoldwar_xb-51",
-            "xb-51"
-        ]
-    },
-
-    "Martin XB-51 (three J47-GE-13)": {
-        "properties": {
-            "IssueDate": "~1947",
-            "RealMassKg": 26251.2,
-            "RealMaxSpeedKmh": 1036.42,
-            "RealWingSpanM": 16.18,
-            "RealWingAreaM2": 50.911,
-            "RealClimbRateMs": 33.528,
-            "RealTurnRateDegPerSec": 7.96,
+            "RealWingAreaM2": 50.9,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
-            "RealEngineThrustKn": 69.39,
             "ShootDelayPrimarySeconds": 0.5
         },
         "items": [
+            "tf51usafcoldwar_xb-51",
+            "xb-51",
             "b-51a"
         ]
     },
+
 
     "Martin XB-68 (Model 316)": {
         "properties": {
@@ -15184,7 +15140,7 @@
     "Polikarpov I-153 (M-62)": {
         "properties": {
             "IssueDate": "1939",
-            "RealTurnRateDegPerSec": 31.83,
+            "RealTurnRateDegPerSec": 26.52,
             "RealMassKg": 1960,
             "RealEnginePowerKw": 597,
             "HasAfterBurner": "false",
@@ -15196,28 +15152,11 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "chaika"
-        ]
-    },
-
-    "Polikarpov I-153 Chaika (M-62)": {
-        "properties": {
-            "IssueDate": "~1939",
-            "RealMassKg": 1960,
-            "RealEnginePowerHp": 801,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 444,
-            "RealTurnRateDegPerSec": 26.5,
-            "RealClimbRateMs": 15,
-            "RealWingSpanM": 10.0,
-            "RealWingAreaM2": 22.14,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "chaika",
             "zukovsky"
         ]
     },
+
 
     "Polikarpov Po-2": {
         "properties": {
@@ -16461,10 +16400,14 @@
             "RealMaxSpeedKmh": 196,
             "RealTurnRateDegPerSec": 15.54,
             "RealClimbRateMs": 7.6,
-            "RealRotorDiameterM": 17.07
+            "RealRotorDiameterM": 17.07,
+            "RetirementDate": "1973-10",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "tf51usvietnam_sh-34"
+            "tf51usvietnam_sh-34",
+            "uh-34d"
         ]
     },
 
@@ -17169,23 +17112,6 @@
         ]
     },
 
-    "Sikorsky UH-34D (H-34A flight-profile surrogate)": {
-        "properties": {
-            "IssueDate": "1957-02",
-            "RetirementDate": "1973-10",
-            "RealMassKg": 5383,
-            "RealEnginePowerHp": 1525,
-            "RealMaxSpeedKmh": 196,
-            "RealRotorDiameterM": 17.07,
-            "RealClimbRateMs": 7.62,
-            "RealTurnRateDegPerSec": 19.89,
-            "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
-        },
-        "items": [
-            "uh-34d"
-        ]
-    },
 
     "Sikorsky UH-60A (UH-60L flight-profile surrogate)": {
         "properties": {
@@ -17937,7 +17863,7 @@
     "Sukhoi Su-25": {
         "properties": {
             "IssueDate": "1981",
-            "RealTurnRateDegPerSec": 22.17,
+            "RealTurnRateDegPerSec": 18.47,
             "RealMassKg": 14600,
             "RealEngineThrustKn": 88.36,
             "HasAfterBurner": "false",
@@ -17951,29 +17877,12 @@
         "items": [
             "redemption_su25",
             "su25",
-            "tapmk5_su25"
-        ]
-    },
-
-    "Sukhoi Su-25 Frogfoot-A": {
-        "properties": {
-            "IssueDate": "~1981",
-            "RealMassKg": 14600,
-            "RealEngineThrustKn": 88.36,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 975,
-            "RealTurnRateDegPerSec": 18.47,
-            "RealClimbRateMs": 58,
-            "RealWingSpanM": 14.36,
-            "RealWingAreaM2": 33.7,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "tapmk5_su25",
             "su-25",
             "su-25_ukraine"
         ]
     },
+
 
     "Sukhoi Su-27S": {
         "properties": {
@@ -18742,7 +18651,7 @@
     "Tupolev Tu-22M3": {
         "properties": {
             "IssueDate": "~1983",
-            "RealTurnRateDegPerSec": 9.29,
+            "RealTurnRateDegPerSec": 7.74,
             "RealMassKg": 112000,
             "RealEngineThrustKn": 490,
             "RealDryThrustKn": 290,
@@ -18757,35 +18666,18 @@
             "ShootDelayPrimarySeconds": 0.5,
             "ShootDelayPrimary": 0,
             "ShootDelaySecondarySeconds": 6.0,
-            "ShootDelaySecondary": 0
+            "ShootDelaySecondary": 0,
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "tf51russia_tu22m3",
             "tu22m",
             "tu22m3",
-            "tu22mraiding"
-        ]
-    },
-
-    "Tupolev Tu-22M3 Backfire-C": {
-        "properties": {
-            "IssueDate": "~1983",
-            "RealMassKg": 112000,
-            "RealEngineThrustKn": 495.8,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 1997,
-            "RealTurnRateDegPerSec": 7.74,
-            "RealClimbRateMs": 15,
-            "RealWingSpanM": 34.28,
-            "RealWingAreaM2": 183.6,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "tu22mraiding",
             "tu22m3_ukraine"
         ]
     },
+
 
     "Tupolev Tu-22R Blinder-C": {
         "properties": {
@@ -20126,40 +20018,24 @@
     "Yakovlev Yak-15": {
         "properties": {
             "IssueDate": "1947",
-            "RealTurnRateDegPerSec": 34.6,
-            "RealMassKg": 2638,
-            "RealEngineThrustKn": 8.8,
-            "RealMaxSpeedKmh": 786,
-            "RealWingSpanM": 9.2,
-            "RealWingAreaM2": 14.85,
-            "RealClimbRateMs": 21.6,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "yak15"
-        ]
-    },
-
-    "Yakovlev Yak-15 Feather": {
-        "properties": {
-            "IssueDate": "~1947",
-            "RealMassKg": 2638,
-            "RealEngineThrustKn": 8.8,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 786,
             "RealTurnRateDegPerSec": 28.83,
-            "RealClimbRateMs": 21.6,
+            "RealMassKg": 2638,
+            "RealEngineThrustKn": 8.8,
+            "RealMaxSpeedKmh": 786,
             "RealWingSpanM": 9.2,
             "RealWingAreaM2": 14.85,
+            "RealClimbRateMs": 21.6,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
+            "HasAfterBurner": "false",
             "shortname": "yak-15"
         },
         "items": [
+            "yak15",
             "yak-15"
         ]
     },
+
 
     "Yakovlev Yak-17 Feather": {
         "properties": {
