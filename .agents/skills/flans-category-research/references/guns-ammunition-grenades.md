@@ -62,14 +62,34 @@ documented acceptance standard whenever one exists - the Kar98k's 4.1 MOA, the G
 12 x 8 cm at 100 m from H.Dv. 240, the Lee-Enfield No. 4(T)'s 2.4 MOA are all published.
 Where none exists, band by class and say so.
 
+Those first two are **one standard, not two**: 12 cm at 100 m is 4.13 MOA, so H.Dv. 240's
+rectangle and the "4.1 MOA" figure are the same requirement quoted differently. A
+rectangle has two dimensions and a dispersion cone has one, so **use the larger dimension**,
+the 12 cm width, which gives 0.069 degrees; the 8 cm height is 2.75 MOA, or 0.046. The
+file is not consistent about this - `Gewehr 98` sits at 0.05, which is the height - and a
+Mauser family figure derived from the height is half a standard, not a tighter rifle.
+
 **Two cautions, both learned from figures this file already holds.** First, the shipped
 categories are not one population: an older set of figures sits at about **twice** the
-mechanical value, and the duplicate labels make the offset visible on single weapons -
-`Kar98k` 0.15 against `Karabiner 98 kurz` 0.06, `Lee Enfield No.4` 0.14 against
-`Lee-Enfield Rifle No. 4 Mk I` 0.07, `Mosin-Nagant` 0.15 against
-`Mosin-Nagant Model 1891 infantry rifle` 0.07. So **never anchor a new figure on a
-shipped sibling without checking which population it belongs to**; a researched figure
-that matches its legacy twin is twice too wide.
+mechanical value. **The evidence for this is no longer in the file**, so do not go looking
+for it. It was three duplicate pairs that each held one weapon twice, once in each
+population:
+
+| weapon | legacy | mechanical |
+| --- | --- | --- |
+| Kar98k | 0.15 | 0.06 (`Karabiner 98 kurz`) |
+| Lee Enfield No.4 | 0.14 | 0.07 (`Lee-Enfield Rifle No. 4 Mk I`) |
+| Mosin-Nagant | 0.15 | 0.07 (`Mosin-Nagant Model 1891 infantry rifle`) |
+
+All three were merged when the duplicate labels were resolved, and each survivor now
+carries the mechanical figure alone: `Kar98k` 0.068, `Lee Enfield No.4` 0.07,
+`Mosin-Nagant` 0.07. The doubling was real and the caution stands - it is simply no longer
+demonstrable from two live labels, which is why it is written down here.
+
+So **never anchor a new figure on a shipped sibling without checking which population it
+belongs to**; a researched figure that matches a legacy figure is twice too wide. Where a
+category still carries an unreviewed legacy dispersion, it will be roughly double, and
+halving it is the right first guess rather than a reason to widen a researched neighbour.
 
 Second, a **handgun's** mechanical dispersion in the researched population falls between
 roughly **0.23 and 0.35** - the Makarov's published `normalnyy boy` standard, 15 cm at

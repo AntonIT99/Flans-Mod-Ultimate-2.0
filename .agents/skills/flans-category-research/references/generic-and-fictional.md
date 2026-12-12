@@ -400,6 +400,13 @@ The pistol band read 0.60 – 0.78, which is exactly `M1911 Colt` 0.72, `Makarov
 0.15, `Lee Enfield No.4` 0.14 and `Mosin-Nagant` 0.15, against `Karabiner 98 kurz` 0.06 and
 `Gewehr 98` 0.05 researched.
 
+Those three legacy figures are **gone from the file**: each was a duplicate label of the
+researched entry beside it, and resolving the duplicates left one category per weapon
+holding the mechanical figure - `Kar98k` 0.068, `Lee Enfield No.4` 0.07, `Mosin-Nagant`
+0.07. The band above is still what it was derived from, and still wrong for that reason;
+the pairs are recorded in `guns-ammunition-grenades.md` so the derivation can be checked
+without them.
+
 **Only the small-arms rows were halved**, because that is where the doubling was
 demonstrated - the rifle and pistol anchors above sit at 2.0 to 2.7 times their researched
 counterparts. `Pistol, revolver` is set to the directly measured researched range recorded
