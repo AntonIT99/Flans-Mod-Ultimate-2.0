@@ -569,10 +569,7 @@
             "ExplosiveMassTNTKg": 11021,
             "FragType": "LOW_FRAG"
         },
-        "items": [
-            "moab",
-            "throwablemoab"
-        ]
+        "items": ["throwablemoab"]
     },
 
     "Geballte Ladung 3kg": {

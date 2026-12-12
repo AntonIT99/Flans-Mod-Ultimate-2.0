@@ -9072,6 +9072,19 @@
         ]
     },
 
+    "APS Underwater Assault Rifle": {
+        "properties": {
+            "IssueDate": "1975",
+            "MuzzleVelocity": 350,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "testermultis_aps"
+        ]
+    },
+
     "AR-57 (5.7x28mm, 406 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 715,
@@ -17863,6 +17876,19 @@
         "items": [
             "dwgsx",
             "greylightlegacy_dwgsx"
+        ]
+    },
+
+    "GT-619-SRG Wasp Vehicle Gun (Fictional)": {
+        "properties": {
+            "IssueDate": "Modern",
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 60,
+            "ReloadTime": 40,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "btmilitary_gt619srg_wasp"
         ]
     },
 
@@ -29938,6 +29964,19 @@
         },
         "items": [
             "pipgun"
+        ]
+    },
+
+    "PK M1915 Nagant-Lietuva (Fictional)": {
+        "properties": {
+            "IssueDate": "GreatWar",
+            "MuzzleVelocity": 740,
+            "RoundsPerMin": 300,
+            "ReloadTime": 75,
+            "Dispersion": 0.2
+        },
+        "items": [
+            "lietuva"
         ]
     },
 

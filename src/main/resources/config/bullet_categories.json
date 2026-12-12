@@ -12480,11 +12480,7 @@
             "ExplosiveMassTNTKg": 4,
             "PenetrationAt100m": 30
         },
-        "items": [
-            "bofors152mmgun",
-            "redemption_bofors152mmgun",
-            "bofors152mmshellhe"
-        ]
+        "items": ["redemption_bofors152mmgun", "bofors152mmshellhe"]
     },
 
     "152mm CPC Shell": {
@@ -18112,6 +18108,15 @@
         ]
     },
 
+    "FK98 Explosive Round (Fictional)": {
+        "properties": {
+            "FlakParticles": 3
+        },
+        "items": [
+            "fk98ammo"
+        ]
+    },
+
     "Flamethrower Fuel (Generic)": {
         "properties": {
             "DamageVsLiving": 1.5,
@@ -18513,6 +18518,18 @@
         },
         "items": [
             "lw_ammo_gs0826-001"
+        ]
+    },
+
+    "GT-619-SRG Wasp Rounds (Fictional)": {
+        "properties": {
+            "FlakParticles": 0
+        },
+        "items": [
+            "btmilitary_gt619srg_wasp_explosive_ammo",
+            "btmilitary_gt619srg_wasp_incendiary_ammo",
+            "btmilitary_gt619srg_wasp_standard_ammo",
+            "btmilitary_gt619srg_wasp_tungsten_ammo"
         ]
     },
 
@@ -19876,6 +19893,15 @@
             "75mmhowitzershellsub",
             "76sub",
             "90apcrsub"
+        ]
+    },
+
+    "Lietuva 30-Round Magazine (Fictional)": {
+        "properties": {
+            "FlakParticles": 0
+        },
+        "items": [
+            "lietuvaammo"
         ]
     },
 
@@ -22551,10 +22577,7 @@
             "PenetrationAt100m": 10,
             "FragType": "HE_SHELL"
         },
-        "items": [
-            "monolith_railgun",
-            "railgun"
-        ]
+        "items": ["monolith_railgun"]
     },
 
     "Tank HEAT Shell (Generic)": {
