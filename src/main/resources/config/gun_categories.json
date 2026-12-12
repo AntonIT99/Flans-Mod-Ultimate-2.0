@@ -7568,6 +7568,17 @@
         ]
     },
 
+    "AC-130 Harpoon Launcher (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 12,
+            "ReloadTime": 980,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "harpoon"
+        ]
+    },
+
     "Accuracy International AW50": {
         "properties": {
             "IssueDate": "~2000",
@@ -8077,7 +8088,22 @@
             "testerssoviet_mpiak74n",
             "ak742",
             "ak74plum",
-            "ak74pap"
+            "ak74pap",
+            "lw_gun_aks"
+        ]
+    },
+
+    "AK-101 (5.56x45mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.1,
+            "IssueDate": "~1995"
+        },
+        "items": [
+            "ak101",
+            "efchlegacy_ak101"
         ]
     },
 
@@ -8089,6 +8115,8 @@
             "Dispersion": 0.067
         },
         "items": [
+            "ak102",
+            "efchlegacy_ak102",
             "lw_gun_ak102"
         ]
     },
@@ -8138,6 +8166,8 @@
             "Dispersion": 0.067
         },
         "items": [
+            "ak104",
+            "efchlegacy_ak104",
             "lw_gun_ak104"
         ]
     },
@@ -8157,6 +8187,19 @@
             "lw_gun_ak105",
             "mgc.ak105",
             "minez_ak105"
+        ]
+    },
+
+    "AK-107 (5.45x39mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "ak107",
+            "efchlegacy_ak107"
         ]
     },
 
@@ -8583,6 +8626,18 @@
         },
         "items": [
             "dwarcanepawgun"
+        ]
+    },
+
+    "ARES Amoeba M4-CCR AM-001 (6mm airsoft)": {
+        "properties": {
+            "MuzzleVelocity": 85,
+            "RoundsPerMin": 600,
+            "ReloadTime": 55,
+            "Dispersion": 0.23
+        },
+        "items": [
+            "m4ccr"
         ]
     },
 
@@ -9088,6 +9143,20 @@
             "tapaow4_flamethrowerww2",
             "tapmk5_flamethrowerww2",
             "worldwar3_flamethrower"
+        ]
+    },
+
+    "Baikal MP-133 (12 gauge)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 60,
+            "ReloadTime": 120,
+            "Dispersion": 2,
+            "IssueDate": "2000"
+        },
+        "items": [
+            "efchlegacy_mp133",
+            "mp133"
         ]
     },
 
@@ -9633,6 +9702,18 @@
         },
         "items": [
             "lw_gun_arx16022lr"
+        ]
+    },
+
+    "Beretta ARX200 (7.62x51mm, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 650,
+            "ReloadTime": 60,
+            "Dispersion": 0.025
+        },
+        "items": [
+            "lw_gun_arx200"
         ]
     },
 
@@ -14200,6 +14281,18 @@
         ]
     },
 
+    "FN FAL 50.64 Para (7.62x51mm, 533 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "lw_gun_fal50.63ris"
+        ]
+    },
+
     "FN Five-seveN": {
         "properties": {
             "MuzzleVelocity": 650,
@@ -16043,6 +16136,46 @@
         ]
     },
 
+    "Heckler & Koch HK416A5 (5.56x45mm, 11-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.0333,
+            "IssueDate": "~2013"
+        },
+        "items": [
+            "hk416a511",
+            "hk416a511blk"
+        ]
+    },
+
+    "Heckler & Koch HK416A5 (5.56x45mm, 16.5-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 890,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.0333,
+            "IssueDate": "~2013"
+        },
+        "items": [
+            "hk416a516",
+            "hk416a516blk"
+        ]
+    },
+
+    "Heckler & Koch HK416A5 (5.56x45mm, 20-inch barrel)": {
+        "properties": {
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.0333
+        },
+        "items": [
+            "hk416a520",
+            "hk416a520blk"
+        ]
+    },
+
     "Heckler & Koch HK416C (228 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 730,
@@ -16343,6 +16476,9 @@
         "items": [
             "enkct.hk417",
             "hk417",
+            "hk417a213fde",
+            "hk417a216fde",
+            "hk417a220fde",
             "lw_gun_hk417",
             "minez_hk417",
             "mpack.hk417",
@@ -18329,6 +18465,17 @@
         },
         "items": [
             "izh58s"
+        ]
+    },
+
+    "Izhmash AK-12 (7.62x39mm, Zlobin prototype)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "ak12762"
         ]
     },
 
@@ -20524,7 +20671,8 @@
             "m4",
             "efchlegacy_m4",
             "minez_m4",
-            "ransya_m4"
+            "ransya_m4",
+            "m4noveske"
         ]
     },
 
@@ -21183,6 +21331,17 @@
             "stalmine_minigun",
             "falloutpack_minigun",
             "minigunctm"
+        ]
+    },
+
+    "M192 Launcher for MIM-23 HAWK": {
+        "properties": {
+            "RoundsPerMin": 240,
+            "ReloadTime": 80,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "hawkcomponent"
         ]
     },
 
@@ -22145,6 +22304,18 @@
         "items": [
             "mas49",
             "tapaow3_mas49"
+        ]
+    },
+
+    "Masters Semblance (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 253,
+            "RoundsPerMin": 490,
+            "ReloadTime": 60,
+            "Dispersion": 0.31
+        },
+        "items": [
+            "lw_gun_masterssemblance"
         ]
     },
 
@@ -23245,6 +23416,29 @@
         ]
     },
 
+
+    "Mk 18 Mod 0 carbine (5.56x45mm)": {
+        "properties": {
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "mk18mod0"
+        ]
+    },
+
+    "Mk 18 Mod 1 carbine (5.56x45mm)": {
+        "properties": {
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "mk18",
+            "mk18blk"
+        ]
+    },
 
     "Mk 153 SMAW Launcher": {
         "properties": {
@@ -26043,6 +26237,15 @@
             "ironspear",
             "steelspear",
             "elephantspear"
+        ]
+    },
+
+    "Police Baton (Generic)": {
+        "properties": {
+            "MeleeDamage": 4
+        },
+        "items": [
+            "baton"
         ]
     },
 
@@ -28947,6 +29150,17 @@
         ]
     },
 
+    "SIG Sauer MPX (.40 S&W, announced configuration)": {
+        "properties": {
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "efchlegacy_mpx"
+        ]
+    },
+
     "SIG Sauer P220": {
         "properties": {
             "IssueDate": "1975",
@@ -29070,6 +29284,18 @@
             "ar_sg551",
             "lw_gun_sg551",
             "sg551"
+        ]
+    },
+
+    "SIG SG 552 Commando (5.56x45mm, 226 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 725,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.115
+        },
+        "items": [
+            "lw_gun_sg552"
         ]
     },
 
@@ -30976,6 +31202,18 @@
         },
         "items": [
             "tripletake"
+        ]
+    },
+
+    "TsKIB SOO OTs-03 SVU (7.62x54mmR, 520 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "lw_gun_ots_03_svu"
         ]
     },
 

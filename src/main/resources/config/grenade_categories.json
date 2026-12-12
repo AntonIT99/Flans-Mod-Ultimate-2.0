@@ -195,6 +195,17 @@
         ]
     },
 
+    "Ambircon Quick-Producing Steam Bomb (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 23
+        },
+        "items": [
+            "dwsmokeambircon"
+        ]
+    },
+
     "Ammunition resupply bag (non-explosive field equipment)": {
         "properties": {
             "ThrowSpeedMs": 8,
@@ -344,6 +355,15 @@
         },
         "items": [
             "nitrogenbomb"
+        ]
+    },
+
+    "DM51 Hand Grenade": {
+        "properties": {
+            "FragType": "SLEEVE_FRAG"
+        },
+        "items": [
+            "dm51"
         ]
     },
 
@@ -539,7 +559,9 @@
             "redemption_rock",
             "mospack_rock",
             "bottle",
-            "paver"
+            "paver",
+            "shuriken",
+            "sickle_axe"
         ]
     },
 
@@ -606,6 +628,29 @@
         "items": [
             "wh40k_grenade_mkvgrenadelauncher",
             "worldwar3_40mmgrenade"
+        ]
+    },
+
+    "Lupine MP75 Frag Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 60,
+            "FragType": "STD_FRAG",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwfraglupine"
+        ]
+    },
+
+    "Lupine Primed RHA Rocket (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 65,
+            "FragType": "HE_GRENADE",
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwrocketlupine"
         ]
     },
 
@@ -705,6 +750,15 @@
             "redemption_m67",
             "ransya_m67",
             "minez_m67"
+        ]
+    },
+
+    "M84 Stun Hand Grenade": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "m84flash"
         ]
     },
 
@@ -905,7 +959,8 @@
             "herse",
             "plot",
             "rubalise",
-            "bullets"
+            "bullets",
+            "stun"
         ]
     },
 
@@ -931,6 +986,15 @@
             "hx2mine",
             "invisiblemine",
             "proxmine"
+        ]
+    },
+
+    "Proximity Flashbang Trap (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "flashmine"
         ]
     },
 
@@ -1096,6 +1160,29 @@
         ]
     },
 
+    "Skymare M214 Frag Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 90,
+            "FragType": "STD_FRAG",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwfragskymare"
+        ]
+    },
+
+    "Skymare R7 Shock Grenade (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "dwshockskymare"
+        ]
+    },
+
     "Smart Fragmentation Grenade (Fictional)": {
         "properties": {
             "ThrowSpeedMs": 24,
@@ -1243,6 +1330,16 @@
         ]
     },
 
+    "Thermite Breaching Charge (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 60
+        },
+        "items": [
+            "thermitebomb"
+        ]
+    },
+
     "Thrown Wooden Hunting Stick (Generic)": {
         "properties": {
             "Mass": 500,
@@ -1252,6 +1349,15 @@
         },
         "items": [
             "throwingspear"
+        ]
+    },
+
+    "TM-62M Anti-Tank Mine": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "tm62m"
         ]
     },
 
