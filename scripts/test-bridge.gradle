@@ -5,16 +5,21 @@
 // at the end of its build.gradle, and put
 //     test_bridge_version=0.1.0
 // in its gradle.properties. Then:
-//     (in the bridge project)   ./gradlew install
-//     (in this project)         ./gradlew runClientBridge
+//     ./gradlew runClientBridge
+//
+// The bridge comes from the Maven repository that the bridge repository's `maven` branch serves
+// through GitHub Pages, so a fresh clone and a CI runner need nothing installed by hand. While the
+// bridge itself is being changed, `./gradlew install` in the bridge checkout publishes it to the
+// local Maven repository, which is consulted first.
 //
 // What it does, and what it deliberately does not do:
 //
 //  - The API goes on the compile classpath only (compileOnly), so the bridge can never end up in
 //    this project's own jar, and never on a server or datagen classpath.
-//  - At runtime the bridge is added to exactly ONE run, by pointing FML at the local Maven
-//    repository and naming the artifact. It is not copied into any mods folder, so no other run of
-//    this project — not the normal client, not a server — can pick it up by accident.
+//  - At runtime the bridge is added to exactly ONE run, by laying the resolved module out as a
+//    Maven repository under build/ and pointing FML at that one directory. It is not copied into
+//    any mods folder, so no other run of this project — not the normal client, not a server --
+//    can pick it up by accident.
 //  - Only this run sets testbridge.port, which is the bridge's on switch. Without it the mod loads
 //    and does nothing.
 //
@@ -25,19 +30,22 @@
 
 String testBridgeVersion = test_bridge_version
 // The artifact id carries the Minecraft version: the bridge's 1.21.1 branch publishes `testbridge`
-// into the same local repository, and a 1.20.1 run must not pick that one up.
+// into the same repository, and a 1.20.1 run must not pick that one up.
 String testBridgeCoordinate = "dev.testbridge:testbridge-1.20.1:${testBridgeVersion}"
-// The bridge is published with `./gradlew install` (publishToMavenLocal) in the bridge project.
-// Not named mavenLocal: that would shadow Gradle's own mavenLocal() repository method.
-String mavenLocalPath = new File(System.getProperty('user.home'), '.m2/repository').absolutePath
 String bridgePort = providers.gradleProperty('bridgePort').getOrElse('9876')
 // An optional shared secret. Worth setting on a machine other people can reach.
 String bridgeToken = providers.gradleProperty('bridgeToken').getOrElse('')
 
 repositories {
+    // Narrow on purpose, both of them: letting a repository kept for one tool answer for every
+    // dependency makes builds depend on whatever happens to be installed or published there.
+    // mavenLocal comes first, so an `install` of an unreleased bridge wins over the published one.
     mavenLocal {
-        // Narrow on purpose: mavenLocal is a developer's scratch repository, and letting it answer
-        // for every dependency makes builds depend on whatever happens to be installed.
+        content { includeGroup 'dev.testbridge' }
+    }
+    maven {
+        name = 'testBridge'
+        url = 'https://antonit99.github.io/Minecraft-Test-Bridge/'
         content { includeGroup 'dev.testbridge' }
     }
 }
@@ -46,7 +54,25 @@ dependencies {
     compileOnly testBridgeCoordinate
 }
 
+// Resolved for the driven run alone, never from a compile or runtime classpath of this project:
+// the bridge reaches the game as a mod file, not as a dependency. The pom travels with the jar so
+// the laid-out directory is a complete Maven module.
+FileCollection testBridgeModule = configurations.detachedConfiguration(
+        dependencies.create("$testBridgeCoordinate@jar"),
+        dependencies.create("$testBridgeCoordinate@pom"))
+
 File bridgeRunDirectory = file('run/bridge')
+// FML loads a mod named with --fml.mods out of a Maven-layout directory given with
+// --fml.mavenRoots. Laying the module out under build/ keeps the driven run working on a machine
+// that has never installed the bridge, and keeps the developer's ~/.m2 out of the run arguments.
+Directory bridgeMavenRoot = layout.buildDirectory.dir('testbridge-maven').get()
+
+def syncTestBridgeMod = tasks.register('syncTestBridgeMod', Sync) { Sync sync ->
+    sync.group = 'test bridge'
+    sync.description = 'Lays the Test Bridge out as the Maven repository the driven client loads it from.'
+    sync.from(testBridgeModule)
+    sync.into(bridgeMavenRoot.dir("dev/testbridge/testbridge-1.20.1/$testBridgeVersion"))
+}
 
 legacyForge.runs.create('clientBridge') {
     client()
@@ -58,8 +84,12 @@ legacyForge.runs.named('clientBridge') { run ->
     // keeps in the normal client's run folder.
     run.gameDirectory = bridgeRunDirectory
     run.programArguments.addAll('--width', '1280', '--height', '800')
-    run.programArguments.addAll('--fml.mavenRoots', mavenLocalPath, '--fml.mods', testBridgeCoordinate)
+    run.programArguments.addAll('--fml.mavenRoots', bridgeMavenRoot.asFile.absolutePath, '--fml.mods', testBridgeCoordinate)
     run.systemProperty 'testbridge.port', bridgePort
     if (!bridgeToken.isEmpty())
         run.systemProperty 'testbridge.token', bridgeToken
+}
+
+tasks.named('runClientBridge') {
+    dependsOn syncTestBridgeMod
 }
