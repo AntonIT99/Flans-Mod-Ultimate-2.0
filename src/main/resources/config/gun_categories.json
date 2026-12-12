@@ -465,7 +465,8 @@
             "Dispersion": 0.12
         },
         "items": [
-            "4in50mk9singlegun"
+            "4in50mk9singlegun",
+            "4in50gun"
         ]
     },
 
@@ -1259,7 +1260,8 @@
             "Dispersion": 0.2
         },
         "items": [
-            "shkas"
+            "shkas",
+            "ww2_mg_shkas_1a"
         ]
     },
 
@@ -3227,7 +3229,8 @@
         },
         "items": [
             "shvak",
-            "shvakdual"
+            "shvakdual",
+            "shvakcannon"
         ]
     },
 
@@ -3765,10 +3768,12 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 900,
             "RoundsPerMin": 220,
-            "Dispersion": 0.3
+            "Dispersion": 0.3,
+            "UseAmmoGroup": "25mm Type 96"
         },
         "items": [
-            "25mm"
+            "25mm",
+            "type96gun"
         ]
     },
 
@@ -4467,7 +4472,8 @@
             "Dispersion": 0.35
         },
         "items": [
-            "mk108"
+            "mk108",
+            "ww2_mg_mk108_1a"
         ]
     },
 
@@ -4658,41 +4664,15 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "RoundsPerMin": 550.0,
             "ReloadTime": 200,
-            "Dispersion": 0.3
-        },
-        "items": [
-            "35mmifvcannon"
-        ]
-    },
-
-    "35mm Oerlikon KDA (GDF Mount Gun)": {
-        "properties": {
-            "IssueDate": "~1959",
-            "Recoil": 0.7,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 550,
-            "ReloadTime": 200,
             "Dispersion": 0.3,
             "Damage": 1
         },
         "items": [
+            "35mmifvcannon",
             "gfs_35mmairgun"
         ]
     },
+
 
     "35mm Oerlikon KDE": {
         "properties": {
@@ -5212,7 +5192,8 @@
         },
         "items": [
             "51cmgun",
-            "tapmk5_51cmgun"
+            "tapmk5_51cmgun",
+            "51cmnavalgun"
         ]
     },
 
@@ -6049,34 +6030,6 @@
         ]
     },
 
-    "102mm/50 Mark 9 Naval Gun (OHIO)": {
-        "properties": {
-            "IssueDate": "~1918",
-            "RetirementDate": "~1945",
-            "Recoil": 0.7,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 884,
-            "RoundsPerMin": 8,
-            "Dispersion": 0.12
-        },
-        "items": [
-            "4in50gun"
-        ]
-    },
 
     "105mm M102 Howitzer": {
         "properties": {
@@ -7495,33 +7448,6 @@
         ]
     },
 
-    "510mm Type 98 Naval Gun (OHIO)": {
-        "properties": {
-            "IssueDate": "~1945",
-            "Recoil": 1,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.08,
-            "RandomRecoilYawRange": 0.1,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 780,
-            "RoundsPerMin": 1,
-            "Dispersion": 0.07
-        },
-        "items": [
-            "51cmnavalgun"
-        ]
-    },
 
     "533mm Soviet Surface Torpedo Tubes": {
         "properties": {
@@ -19897,26 +19823,17 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 745,
             "RoundsPerMin": 550,
-            "Dispersion": 0.12
+            "Dispersion": 0.12,
+            "ReloadTime": 80
         },
         "items": [
             "lewisgunm191x",
             "lewisair",
-            "lewisgunm1914"
-        ]
-    },
-
-    "Lewis gun (ground pattern, .303 British)": {
-        "properties": {
-            "MuzzleVelocity": 744,
-            "RoundsPerMin": 550,
-            "ReloadTime": 80,
-            "Dispersion": 0.12
-        },
-        "items": [
+            "lewisgunm1914",
             "lewis"
         ]
     },
+
 
     "Light Naval AA Gun (Generic)": {
         "properties": {
@@ -23253,34 +23170,6 @@
         ]
     },
 
-    "MK 108": {
-        "properties": {
-            "IssueDate": "1943",
-            "RetirementDate": "1945-05",
-            "Recoil": 0.4,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.032,
-            "RandomRecoilYawRange": 0.04,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 505.0,
-            "RoundsPerMin": 650.0,
-            "Dispersion": 0.35
-        },
-        "items": [
-            "ww2_mg_mk108_1a"
-        ]
-    },
 
     "Mk 153 SMAW Launcher": {
         "properties": {
@@ -28622,34 +28511,6 @@
         ]
     },
 
-    "ShKAS": {
-        "properties": {
-            "IssueDate": "1933",
-            "RetirementDate": "~1946",
-            "Recoil": 0.12,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.01,
-            "RandomRecoilYawRange": 0.012,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 825.0,
-            "RoundsPerMin": 1200.0,
-            "Dispersion": 0.2
-        },
-        "items": [
-            "ww2_mg_shkas_1a"
-        ]
-    },
 
     "Short Spear Virtual Strike (Generic)": {
         "properties": {
@@ -28719,34 +28580,6 @@
         ]
     },
 
-    "ShVAK 20mm Cannon": {
-        "properties": {
-            "IssueDate": "1936",
-            "RetirementDate": "1946",
-            "Recoil": 0.4,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.032,
-            "RandomRecoilYawRange": 0.04,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 815.0,
-            "RoundsPerMin": 800.0,
-            "Dispersion": 0.25
-        },
-        "items": [
-            "shvakcannon"
-        ]
-    },
 
     "SideWinder 7 Rocket Support Weapon (Fictional)": {
         "properties": {
@@ -31021,35 +30854,6 @@
         ]
     },
 
-    "Type 96 25mm Automatic Cannon": {
-        "properties": {
-            "IssueDate": "1936",
-            "RetirementDate": "1945-09",
-            "Recoil": 0.4,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.032,
-            "RandomRecoilYawRange": 0.04,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 900.0,
-            "RoundsPerMin": 220.0,
-            "Dispersion": 0.3,
-            "UseAmmoGroup": "25mm Type 96"
-        },
-        "items": [
-            "type96gun"
-        ]
-    },
 
     "Type 96 Light Machine Gun": {
         "properties": {

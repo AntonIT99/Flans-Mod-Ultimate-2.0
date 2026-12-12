@@ -148,7 +148,10 @@
             "mpackqbbammo",
             "mpackqbzammo",
             "mpp.qbz95zammo",
-            "qbzammo"
+            "qbzammo",
+            "dbp87",
+            "monolith_dbp87",
+            "qbb"
         ]
     },
 
@@ -631,17 +634,6 @@
         ]
     },
 
-    "5.8x42mm DBP87 Ball": {
-        "properties": {
-            "Mass": 4.15,
-            "FallSpeed": 1.0
-        },
-        "items": [
-            "dbp87",
-            "monolith_dbp87",
-            "qbb"
-        ]
-    },
 
     "5.8x42mm DBP88 Heavy Ball": {
         "properties": {
@@ -739,30 +731,21 @@
         ]
     },
 
-    "6.5x52mm Carcano Cartuccia a pallottola ordinaria Mod. 91-95 ball": {
-        "properties": {
-            "Mass": 10.45,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "bm30ammo",
-            "carcammo"
-        ]
-    },
 
     "6.5x52mm Carcano M91 Ball": {
         "properties": {
             "Mass": 10.5,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
         },
         "items": [
             "breda30ammo",
             "carcanoammo",
             "carcanoammot",
-            "greatwar_carcanoammo"
+            "greatwar_carcanoammo",
+            "bm30ammo",
+            "carcammo"
         ]
     },
 
@@ -950,17 +933,6 @@
         ]
     },
 
-    "7.92x57mm Mauser S Patrone (1903 spitzer ball), 5-round charger": {
-        "properties": {
-            "Mass": 9.9,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "gewehrammo"
-        ]
-    },
 
     "7.92x57mm Mauser s.S. Patrone (heavy ball), 5-round charger": {
         "properties": {
@@ -980,10 +952,12 @@
         "properties": {
             "Mass": 11.2,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
         },
         "items": [
-            "44_modell1915ammo"
+            "44_modell1915ammo",
+            "mauser1893ammo"
         ]
     },
 
@@ -1813,7 +1787,8 @@
         "properties": {
             "Mass": 10.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "PenetrationAt100m": 5
         },
         "items": [
             "g98ammo",
@@ -1824,7 +1799,8 @@
             "greatwar_madsenammo",
             "greatwar_mg15ammo",
             "mg08ammo250",
-            "gewehr98ammo"
+            "gewehr98ammo",
+            "gewehrammo"
         ]
     },
 
@@ -1863,17 +1839,6 @@
         ]
     },
 
-    "7x57mm Mauser original Spanish service ball": {
-        "properties": {
-            "Mass": 11.2,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 5,
-            "FlakParticles": 0
-        },
-        "items": [
-            "mauser1893ammo"
-        ]
-    },
 
     "8.6x70mm .338 Lapua Magnum AP485 armour-piercing": {
         "properties": {
@@ -2133,16 +2098,6 @@
         ]
     },
 
-    "9x17mm Browning Short (9 mm Corto) Italian service load": {
-        "properties": {
-            "Mass": 6.1,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "bm1934ammo"
-        ]
-    },
 
     "9x17mm Browning Short M34 Ball": {
         "properties": {
@@ -2153,7 +2108,8 @@
         "items": [
             "m1934ammo",
             "fn1903ammo",
-            "p232ammo"
+            "p232ammo",
+            "bm1934ammo"
         ]
     },
 
@@ -2662,16 +2618,6 @@
         ]
     },
 
-    "10.75x58mmR Berdan black-powder cartridge": {
-        "properties": {
-            "Mass": 23.7,
-            "FallSpeed": 1.0,
-            "FlakParticles": 0
-        },
-        "items": [
-            "berdanammo"
-        ]
-    },
 
     "10mm .40 Spec Pistol Round (Fictional)": {
         "properties": {
@@ -2755,7 +2701,8 @@
             "FlakParticles": 0
         },
         "items": [
-            "berdan2ammo"
+            "berdan2ammo",
+            "berdanammo"
         ]
     },
 
@@ -7568,21 +7515,6 @@
         ]
     },
 
-    "76mm BR-350A APBC (L-11)": {
-        "properties": {
-            "AddToAmmoGroup": "76mm L-11",
-            "Mass": 6300,
-            "MuzzleVelocity": 612,
-            "FallSpeed": 1.0,
-            "ExplosiveMassTNTg": 119,
-            "PenetrationAt100m": 69,
-            "HasSubmunitions": "false"
-        },
-        "items": [
-            "ww2_shell_ussr76mmap",
-            "russian76apshell"
-        ]
-    },
 
     "76mm BR-350A APHEBC (F-34)": {
         "properties": {
@@ -7605,10 +7537,14 @@
             "MuzzleVelocity": 612,
             "FallSpeed": 1.0,
             "ExplosiveMassTNTg": 119,
-            "PenetrationAt100m": 69
+            "PenetrationAt100m": 69,
+            "AddToAmmoGroup": "76mm L-11",
+            "HasSubmunitions": "false"
         },
         "items": [
-            "76mmaprushort"
+            "76mmaprushort",
+            "ww2_shell_ussr76mmap",
+            "russian76apshell"
         ]
     },
 
