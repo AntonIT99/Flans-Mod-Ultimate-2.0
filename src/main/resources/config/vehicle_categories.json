@@ -4,7 +4,6 @@
         "properties": {
             "IssueDate": "1937",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 4900,
             "RoundsPerMinPrimary": 600,
             "ReloadTimePrimary": 32,
@@ -80,7 +79,6 @@
         "properties": {
             "IssueDate": "1940",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1514,
             "RoundsPerMinPrimary": 1400,
             "ReloadTimePrimary": 51,
@@ -330,7 +328,6 @@
         "properties": {
             "IssueDate": "1936",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1544,
             "RoundsPerMinPrimary": 160,
             "ReloadTimePrimary": 45,
@@ -371,7 +368,6 @@
     "5-inch/25 Single Pedestal Mount Mark 19": {
         "properties": {
             "IssueDate": "1926",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 9700,
             "TurretArmorFrontMm": 6,
             "TurretArmorSideMm": 6,
@@ -391,7 +387,6 @@
         "properties": {
             "IssueDate": "1943-02",
             "RetirementDate": "1992-03",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 47900,
             "TurretArmorFrontMm": 51,
             "TurretArmorSideMm": 51,
@@ -428,7 +423,6 @@
         "properties": {
             "IssueDate": "~1942",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1425,
             "ShootDelayPrimarySeconds": 5,
             "ArmorFrontMm": 4,
@@ -523,7 +517,6 @@
         "properties": {
             "IssueDate": "1929-12",
             "RetirementDate": "1946",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 205000,
             "TurretArmorFrontMm": 203,
             "TurretArmorSideMm": 76,
@@ -553,9 +546,8 @@
 
     "8.8 cm FlaK 37": {
         "properties": {
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 5150,
-            "ShootDelayPrimarySeconds": 6,
+            "ShootDelayPrimarySeconds": 4,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
             "ArmorRearMm": 0,
@@ -587,7 +579,9 @@
             ],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "UseAmmoGroup": "88mm KwK/Flak 36"
+            "UseAmmoGroup": "88mm KwK/Flak 36",
+            "IssueDate": "1937",
+            "RetirementDate": "1945"
         },
         "items": [
             "44_flak88",
@@ -597,15 +591,6 @@
         ]
     },
 
-    "8.8 cm FlaK 37 Service Period": {
-        "properties": {
-            "IssueDate": "1939",
-            "RetirementDate": "1945"
-        },
-        "items": [
-            "44_flak88"
-        ]
-    },
 
     "8.8 cm Pak 43/41": {
         "properties": {
@@ -869,7 +854,6 @@
         "properties": {
             "IssueDate": "~1933",
             "RetirementDate": "1941-12",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 624000,
             "TurretArmorFrontMm": 457,
             "TurretArmorSideMm": 254,
@@ -932,7 +916,6 @@
     "16-inch/50 Mark 2 Six-Gun Turret": {
         "properties": {
             "IssueDate": "~1917",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1500000,
             "TurretArmorFrontMm": 457,
             "TurretArmorSideMm": 254,
@@ -1034,7 +1017,6 @@
         "properties": {
             "IssueDate": "1938-05",
             "RetirementDate": "1942-02",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 750000,
             "TurretArmorFrontMm": 360,
             "TurretArmorSideMm": 200,
@@ -1261,7 +1243,6 @@
     "51 cm Type 98 Twin Turret": {
         "properties": {
             "IssueDate": "~1941",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 2780000,
             "TurretArmorFrontMm": 650,
             "TurretArmorSideMm": 250,
@@ -1308,7 +1289,6 @@
         "properties": {
             "IssueDate": "1943",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1225,
             "ShootDelayPrimarySeconds": 4,
             "ArmorFrontMm": 6,
@@ -1446,7 +1426,6 @@
 
     "80 cm L/56 Twin Mount (Fictional)": {
         "properties": {
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 3000000,
             "TurretArmorFrontMm": 650,
             "TurretArmorSideMm": 300,
@@ -1646,7 +1625,6 @@
         "properties": {
             "IssueDate": "1932",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 29000,
             "ShootDelayPrimarySeconds": 4,
             "TurretArmorFrontMm": 0,
@@ -1666,7 +1644,6 @@
         "properties": {
             "IssueDate": "1939",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 16000,
             "ShootDelayPrimarySeconds": 10,
             "TurretArmorFrontMm": 30,
@@ -1706,7 +1683,6 @@
         "properties": {
             "IssueDate": "1935",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 175000,
             "ShootDelayPrimarySeconds": 12,
             "TurretArmorFrontMm": 25,
@@ -2000,22 +1976,6 @@
         ]
     },
 
-    "AGS-30 on tripod": {
-        "properties": {
-            "IssueDate": "~1990",
-            "RealMassKg": 16.5,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "ArmorFrontMm": "0",
-            "ArmorSideMm": "0",
-            "ArmorRearMm": "0",
-            "ArmorTopMm": "0",
-            "ArmorBottomMm": "0"
-        },
-        "items": [
-            "ags30tripod"
-        ]
-    },
 
     "AGS-30 tripod mount": {
         "properties": {
@@ -2029,11 +1989,12 @@
             "ArmorTopMm": 0,
             "ArmorBottomMm": 0,
             "RoundsPerMinPrimary": 400,
-            "ReloadRoundsPrimary": 30,
+            "ReloadRoundsPrimary": 29,
             "ReloadTimePrimary": 100
         },
         "items": [
-            "ags30"
+            "ags30",
+            "ags30tripod"
         ]
     },
 
@@ -2485,22 +2446,6 @@
         ]
     },
 
-    "AM General M1116 HMMWV": {
-        "properties": {
-            "IssueDate": "~2001",
-            "RealMassKg": 5488,
-            "RealEnginePowerHp": 190,
-            "DriveType": "AWD",
-            "RealMaxSpeedKmh": 113,
-            "RealMaxReverseSpeedKmh": 40.75,
-            "RealTurnRateDegPerSec": 256.92,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "m1116crows"
-        ]
-    },
 
     "AM General M1116 HMMWV (Mk 19 carrier)": {
         "properties": {
@@ -3109,14 +3054,6 @@
         ]
     },
 
-    "Asad Babil Lion of Babylon Service Period": {
-        "properties": {
-            "IssueDate": "~1989"
-        },
-        "items": [
-            "iraq"
-        ]
-    },
 
     "ASRAD HMMWV carrier": {
         "properties": {
@@ -4001,7 +3938,6 @@
         "properties": {
             "IssueDate": "1915",
             "RetirementDate": "1960",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 750000,
             "TurretArmorFrontMm": 330,
             "TurretArmorSideMm": 280,
@@ -4374,8 +4310,9 @@
                 "leftTrack 20",
                 "rightTrack 20"
             ],
-            "RealEnginePowerHp": 1000.0,
-            "ShootDelaySecondarySeconds": 2
+            "ShootDelaySecondarySeconds": 2,
+            "RealEnginePowerPS": 1000,
+            "IssueDate": "2013-09"
         },
         "items": [
             "bmpt",
@@ -4386,14 +4323,6 @@
         ]
     },
 
-    "BMPT-72 Terminator II (T-72 hull RHAe surrogate) Service Period": {
-        "properties": {
-            "IssueDate": "~2013"
-        },
-        "items": [
-            "gfs_bmpt72"
-        ]
-    },
 
     "BMW 507 Roadster": {
         "properties": {
@@ -4580,7 +4509,6 @@
     "Bofors 40mm L/60 Towed Mount": {
         "properties": {
             "IssueDate": "~1936",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1981,
             "RoundsPerMinPrimary": 120,
             "ReloadTimePrimary": 20,
@@ -4604,7 +4532,6 @@
     "Bofors 40mm Mark 4 Quadruple Mount": {
         "properties": {
             "IssueDate": "~1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 10600,
             "TurretArmorFrontMm": 0,
             "TurretArmorSideMm": 0,
@@ -4625,7 +4552,6 @@
     "Bofors 57mm SAK Mark 3": {
         "properties": {
             "IssueDate": "1998",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 14000,
             "TurretArmorFrontMm": 0,
             "TurretArmorSideMm": 0,
@@ -5734,14 +5660,6 @@
         ]
     },
 
-    "CATTB Abrams Service Period": {
-        "properties": {
-            "IssueDate": "~1990"
-        },
-        "items": [
-            "forestedabrams"
-        ]
-    },
 
     "CATTB Abrams Test Bed": {
         "properties": {
@@ -5770,7 +5688,8 @@
                 "rightTrack 30"
             ],
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "~1990"
         },
         "items": [
             "forestedabrams",
@@ -6938,7 +6857,6 @@
 
     "Chinese Junk": {
         "properties": {
-            "RealTurnRateDegPerSec": 0,
             "RealDisplacementT": 200,
             "RealDraftM": 1.5,
             "ArmorBeltMm": 0,
@@ -12000,7 +11918,7 @@
         "properties": {
             "SquashMobs": "true",
             "RealTurnRateDegPerSec": 240,
-            "RealMassKg": 1810,
+            "RealMassKg": 3310,
             "RealEnginePowerPS": 50,
             "RealMaxSpeedKmh": 70,
             "DriveType": "RWD",
@@ -12011,7 +11929,8 @@
             "ArmorTopMm": 0,
             "ArmorBottomMm": 0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1938"
         },
         "items": [
             "gazpeaceful",
@@ -12043,14 +11962,6 @@
         ]
     },
 
-    "GAZ-MM Service Period": {
-        "properties": {
-            "IssueDate": "~1938"
-        },
-        "items": [
-            "gazpeaceful"
-        ]
-    },
 
     "General Electric M61A1 Vulcan (pack ground mount)": {
         "properties": {
@@ -12138,7 +12049,6 @@
             "DriveType": "MARINE",
             "RealDisplacementT": 200,
             "RealDraftM": 1.5,
-            "RealTurnRateDegPerSec": 0,
             "ArmorBeltMm": 0,
             "ArmorDeckMm": 0,
             "ArmorBowMm": 0,
@@ -13698,7 +13608,6 @@
     "Hot Air Observation Balloon": {
         "properties": {
             "IssueDate": "1794-06",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 500,
             "ShootDelayPrimarySeconds": 3,
             "ArmorFrontMm": 0,
@@ -13718,7 +13627,6 @@
         "properties": {
             "IssueDate": "1914",
             "RetirementDate": "~1940",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 50,
             "RoundsPerMinPrimary": 450,
             "ArmorFrontMm": 0,
@@ -14041,12 +13949,12 @@
     "IJN Hashidate (1940)": {
         "properties": {
             "RealTurnRateDegPerSec": 2.87,
-            "RealDisplacementT": 1000,
+            "RealDisplacementT": 1110,
             "RealEnginePowerHp": 4600,
             "RealMaxSpeedKn": 19.5,
             "DriveType": "MARINE",
-            "RealMaxReverseSpeedKn": 7,
-            "RealDraftM": 3,
+            "RealMaxReverseSpeedKn": 7.8,
+            "RealDraftM": 2.45,
             "ArmorBeltMm": 0,
             "ArmorDeckMm": 0,
             "ArmorCitadelMm": 0,
@@ -14058,7 +13966,9 @@
             "ArmorBowMm": 0,
             "ArmorSternMm": 0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1940-06",
+            "RetirementDate": "1944-05"
         },
         "items": [
             "uji",
@@ -14067,15 +13977,6 @@
         ]
     },
 
-    "IJN Hashidate (1940) Service Period": {
-        "properties": {
-            "IssueDate": "1940-06",
-            "RetirementDate": "1944-05"
-        },
-        "items": [
-            "gunboat"
-        ]
-    },
 
     "IJN Hashidate Monolith 12cm HE shell": {
         "properties": {
@@ -15079,7 +14980,7 @@
 
     "Iraqi T-72M1 (Asad Babil / Lion of Babylon)": {
         "properties": {
-            "IssueDate": "~1990",
+            "IssueDate": "~1989",
             "RealMassKg": 41500,
             "RealEnginePowerPS": 780,
             "DriveType": "TRACKED",
@@ -15090,7 +14991,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "t72lion"
+            "t72lion",
+            "iraq"
         ]
     },
 
@@ -16718,15 +16620,6 @@
         ]
     },
 
-    "KV-1E (additional armour) Service Period": {
-        "properties": {
-            "IssueDate": "1941",
-            "RetirementDate": "~1944"
-        },
-        "items": [
-            "44_kv1e"
-        ]
-    },
 
     "KV-1E mod. 1941": {
         "properties": {
@@ -16774,7 +16667,9 @@
                 "shell 69",
                 "heshell 10"
             ],
-            "UseAmmoGroup": "76mm L-11"
+            "UseAmmoGroup": "76mm L-11",
+            "IssueDate": "1941",
+            "RetirementDate": "~1944"
         },
         "items": [
             "kv1",
@@ -16895,7 +16790,6 @@
         "properties": {
             "IssueDate": "1942",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 20,
             "RoundsPerMinPrimary": 1200,
             "ArmorFrontMm": 0,
@@ -17550,7 +17444,8 @@
             "TurretArmorRearMm": 320,
             "TurretArmorTopMm": 180,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "~1942"
         },
         "items": [
             "ratte",
@@ -17560,16 +17455,6 @@
         ]
     },
 
-    "Landkreuzer P.1000 Ratte Service Period": {
-        "properties": {
-            "IssueDate": "~1942"
-        },
-        "items": [
-            "ratte",
-            "ratte_ratte",
-            "worldoftanks_ratte"
-        ]
-    },
 
     "Landkreuzer P. 1500 Monster": {
         "properties": {
@@ -18172,7 +18057,8 @@
             ],
             "UseAmmoGroup": "120mm Rh-120 L/55",
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "~2010"
         },
         "items": [
             "leopard2a7",
@@ -18182,14 +18068,6 @@
         ]
     },
 
-    "Leopard 2A7+ PSO demonstrator Service Period": {
-        "properties": {
-            "IssueDate": "~2010"
-        },
-        "items": [
-            "leopard2a7"
-        ]
-    },
 
     "Leopard 2K": {
         "properties": {
@@ -19090,7 +18968,8 @@
                 "rightTrack 20"
             ],
             "ShootDelayPrimarySeconds": 6.0,
-            "UseAmmoGroup": "120mm M256"
+            "UseAmmoGroup": "120mm M256",
+            "IssueDate": "~1990"
         },
         "items": [
             "m1a1hcabrams",
@@ -19098,14 +18977,6 @@
         ]
     },
 
-    "M1A1HC Abrams Service Period": {
-        "properties": {
-            "IssueDate": "~1990"
-        },
-        "items": [
-            "m1a1hcabrams"
-        ]
-    },
 
     "M1A2 Abrams baseline Service Period": {
         "properties": {
@@ -19120,28 +18991,12 @@
         ]
     },
 
-    "M1A2 Abrams SEPv2": {
-        "properties": {
-            "IssueDate": "~2000",
-            "RealMassKg": 64592,
-            "RealEnginePowerHp": 1500,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 67.59,
-            "RealMaxReverseSpeedKmh": 40.2,
-            "RealTurnRateDegPerSec": 20.45,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "m1a2abramssep"
-        ]
-    },
 
     "M1A2 SEP v2": {
         "properties": {
-            "RealMassKg": 64400,
+            "RealMassKg": 64592,
             "RealEnginePowerHp": 1500,
-            "RealMaxSpeedKmh": 67.0,
+            "RealMaxSpeedKmh": 67.59,
             "RealMaxReverseSpeedKmh": 40.0,
             "DriveType": "TRACKED",
             "RealTurnRateDegPerSec": 28,
@@ -19157,25 +19012,19 @@
                 "rightTrack 20"
             ],
             "ShootDelayPrimarySeconds": 6.0,
-            "UseAmmoGroup": "120mm M256"
+            "UseAmmoGroup": "120mm M256",
+            "IssueDate": "~2008"
         },
         "items": [
             "m1a2sep",
             "m1a2",
             "tapmk4_m1a2",
             "tapunified_m1a2",
-            "tf51usmcmodernwarclassic_m1a2"
+            "tf51usmcmodernwarclassic_m1a2",
+            "m1a2abramssep"
         ]
     },
 
-    "M1A2 SEP v2 Service Period": {
-        "properties": {
-            "IssueDate": "~2009"
-        },
-        "items": [
-            "m1a2sep"
-        ]
-    },
 
     "M1A2 SEP v3": {
         "properties": {
@@ -19197,7 +19046,8 @@
                 "rightTrack 20"
             ],
             "ShootDelayPrimarySeconds": 6.0,
-            "UseAmmoGroup": "120mm M256"
+            "UseAmmoGroup": "120mm M256",
+            "IssueDate": 2020
         },
         "items": [
             "jewbrams",
@@ -19206,23 +19056,6 @@
         ]
     },
 
-    "M1A2 SEP v3 confirmed localization Service Period": {
-        "properties": {
-            "IssueDate": "2020"
-        },
-        "items": [
-            "jewbrams"
-        ]
-    },
-
-    "M1A2 SEP v3 Service Period": {
-        "properties": {
-            "IssueDate": "2020"
-        },
-        "items": [
-            "gfs_m1a2trophy"
-        ]
-    },
 
     "M1A2T Abrams": {
         "properties": {
@@ -19304,7 +19137,6 @@
     "M2 Browning on M3 Tripod": {
         "properties": {
             "IssueDate": "1933",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 58,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
@@ -19437,18 +19269,6 @@
         ]
     },
 
-    "M4 Sherman (75 mm) Service Period": {
-        "properties": {
-            "IssueDate": "1942",
-            "RetirementDate": "~1945"
-        },
-        "items": [
-            "legacysherman164",
-            "legacysherman47",
-            "m4sherman",
-            "44_m4sherman"
-        ]
-    },
 
     "M4A2 (76) W Sherman, Soviet Lend-Lease": {
         "properties": {
@@ -19476,16 +19296,6 @@
         ]
     },
 
-    "M4A3E8 Easy Eight service period (official pack)": {
-        "properties": {
-            "IssueDate": "1944",
-            "RetirementDate": "~1957"
-        },
-        "items": [
-            "falloutpack_sherman",
-            "sherman"
-        ]
-    },
 
     "M4A4 FL-10 Sherman": {
         "properties": {
@@ -19865,7 +19675,6 @@
     "M45 Quadmount .50 Cal": {
         "properties": {
             "IssueDate": "1943",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1087,
             "RoundsPerMinPrimary": 2300,
             "ArmorFrontMm": 6.35,
@@ -20046,7 +19855,7 @@
 
     "M60A1 RISE (Passive)": {
         "properties": {
-            "IssueDate": "~1970",
+            "IssueDate": "~1977",
             "RealMassKg": 53200,
             "RealEnginePowerHp": 750,
             "DriveType": "TRACKED",
@@ -20067,22 +19876,15 @@
             "PartArmorMm": [
                 "leftTrack 30",
                 "rightTrack 30"
-            ]
+            ],
+            "RetirementDate": 1991
         },
         "items": [
-            "tcm60"
-        ]
-    },
-
-    "M60A1 RISE Passive Service Period": {
-        "properties": {
-            "IssueDate": "~1977",
-            "RetirementDate": "1991"
-        },
-        "items": [
+            "tcm60",
             "m60tankera"
         ]
     },
+
 
     "M60A3 RISE passive": {
         "properties": {
@@ -20517,7 +20319,8 @@
             "ArmorTopMm": 0,
             "ArmorBottomMm": 0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": 1985
         },
         "items": [
             "hmmwv1",
@@ -20532,20 +20335,6 @@
         ]
     },
 
-    "M998 HMMWV baseline Service Period": {
-        "properties": {
-            "IssueDate": "1985"
-        },
-        "items": [
-            "hmmwv1",
-            "hmmwv2",
-            "hmmwv3",
-            "hmmwv4",
-            "humvee",
-            "m998",
-            "worldwar3_humvee"
-        ]
-    },
 
     "M998A1 HMMWV Service Period": {
         "properties": {
@@ -20696,36 +20485,30 @@
 
     "M1116 armoured HMMWV": {
         "properties": {
-            "RealMassKg": 5489,
+            "RealMassKg": 5488,
             "RealEnginePowerHp": 190,
-            "RealMaxSpeedKmh": 100.0,
-            "RealMaxReverseSpeedKmh": 25.0,
+            "RealMaxSpeedKmh": 113,
+            "RealMaxReverseSpeedKmh": 40.75,
             "DriveType": "AWD",
-            "RealTurnRateDegPerSec": 176.84,
+            "RealTurnRateDegPerSec": 291,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 10.0,
             "ArmorSideMm": 8.0,
             "ArmorRearMm": 8.0,
             "ArmorTopMm": 6.0,
-            "ArmorBottomMm": 8.0
+            "ArmorBottomMm": 8.0,
+            "IssueDate": "1998-02"
         },
         "items": [
             "m1116",
             "gfs_humv",
             "gfs_humgmv",
-            "gfs_hummk19"
+            "gfs_hummk19",
+            "m1116crows"
         ]
     },
 
-    "M1116 HMMWV Service Period": {
-        "properties": {
-            "IssueDate": "~1999"
-        },
-        "items": [
-            "m1116"
-        ]
-    },
 
     "M1126 Stryker ICV": {
         "properties": {
@@ -21061,7 +20844,6 @@
 
     "Man-pushed Anti-Tank Guns": {
         "properties": {
-            "RealTurnRateDegPerSec": 0,
             "PushSpeedKmh": 4,
             "MaxNegativeThrottle": 1,
             "TurnLeftSpeed": 1,
@@ -21221,7 +21003,6 @@
         "properties": {
             "IssueDate": "~1962",
             "RetirementDate": "2004",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 60000,
             "ShootDelayPrimarySeconds": 8,
             "UseRealisticVehicleHealth": "true",
@@ -21282,7 +21063,6 @@
         "properties": {
             "IssueDate": "1908",
             "RetirementDate": "~1942",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 62,
             "RoundsPerMinPrimary": 500,
             "ArmorFrontMm": 0,
@@ -21858,15 +21638,17 @@
                 "shell 102",
                 "heshell 10"
             ],
-            "UseAmmoGroup": "75mm M3"
+            "UseAmmoGroup": "75mm M3",
+            "IssueDate": 1942,
+            "RetirementDate": "~1945"
         },
         "items": [
             "legacysherman164",
             "legacysherman47",
             "m4sherman",
             "44_m4sherman",
-            "sherman",
-            "falloutpack_sherman"
+            "falloutpack_sherman",
+            "sherman"
         ]
     },
 
@@ -22712,7 +22494,6 @@
         "properties": {
             "IssueDate": "~1936",
             "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 36,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
@@ -23123,12 +22904,7 @@
     "ML-20 152mm Howitzer": {
         "properties": {
             "IssueDate": "1937",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 7270,
-            "RealEnginePowerHp": 6,
-            "RealMaxSpeedKmh": 8,
-            "DriveType": "AWD",
-            "RealMaxReverseSpeedKmh": 3,
             "ShootDelayPrimarySeconds": 15,
             "ArmorFrontMm": 13,
             "ArmorSideMm": 13,
@@ -24755,7 +24531,9 @@
             "ArmorBowMm": 0,
             "ArmorSternMm": 0,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1977-12",
+            "RetirementDate": "2015-09"
         },
         "items": [
             "ussstarkffg",
@@ -24764,15 +24542,6 @@
         ]
     },
 
-    "Oliver Hazard Perry-class Frigate Service Period": {
-        "properties": {
-            "IssueDate": "1977-12",
-            "RetirementDate": "2015-09"
-        },
-        "items": [
-            "ohp"
-        ]
-    },
 
     "Onager": {
         "properties": {
@@ -25013,7 +24782,6 @@
         "properties": {
             "IssueDate": "1937",
             "RetirementDate": "~1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 814,
             "ShootDelayPrimarySeconds": 3,
             "ArmorFrontMm": 10,
@@ -26862,7 +26630,6 @@
 
     "Pillbox (Generic)": {
         "properties": {
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 50000,
             "ArmorFrontMm": 600,
             "ArmorSideMm": 600,
@@ -27048,7 +26815,6 @@
     "PM M1910 Wheeled Mount": {
         "properties": {
             "IssueDate": "~1910",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 65,
             "RoundsPerMinPrimary": 600,
             "ArmorFrontMm": 0,
@@ -29034,7 +28800,6 @@
     "RIM-2 Terrier Launcher": {
         "properties": {
             "IssueDate": "1955-11",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 90000,
             "ShootDelayPrimarySeconds": 15,
             "UseRealisticVehicleHealth": "true",
@@ -29049,7 +28814,6 @@
         "properties": {
             "IssueDate": "1958-05",
             "RetirementDate": "1979",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 100000,
             "ShootDelayPrimarySeconds": 30,
             "UseRealisticVehicleHealth": "true",
@@ -29486,12 +29250,7 @@
     "Roman Field Ballista": {
         "properties": {
             "IssueDate": "Antiquity",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 350,
-            "RealEnginePowerHp": 1,
-            "RealMaxSpeedKmh": 5,
-            "DriveType": "AWD",
-            "RealMaxReverseSpeedKmh": 3,
             "ShootDelayPrimarySeconds": 30,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
@@ -30108,19 +29867,6 @@
         ]
     },
 
-    "Sd.Kfz. 251/1 family Service Period": {
-        "properties": {
-            "IssueDate": "1939",
-            "RetirementDate": "1945"
-        },
-        "items": [
-            "hanomag",
-            "sdkfz251",
-            "44_sdkfz251hanomag",
-            "apc_sd.kfz.251hanomag",
-            "modernvehicles_sdkfz251"
-        ]
-    },
 
     "Sd.Kfz. 251/1 mittlerer schützenpanzerwagen": {
         "properties": {
@@ -30145,7 +29891,9 @@
                 "rightTrack 10"
             ],
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": 1939,
+            "RetirementDate": 1945
         },
         "items": [
             "hanomag",
@@ -31233,15 +30981,6 @@
         ]
     },
 
-    "Standard Universal Carrier Service Period": {
-        "properties": {
-            "IssueDate": "1940",
-            "RetirementDate": "~1960"
-        },
-        "items": [
-            "universalcarrier"
-        ]
-    },
 
     "Static chair prop (Generic)": {
         "properties": {
@@ -33219,19 +32958,10 @@
                 "rightTrack 20"
             ],
             "ShootDelayPrimarySeconds": 8.0,
-            "UseAmmoGroup": "125mm 2A46"
+            "UseAmmoGroup": "125mm 2A46",
+            "IssueDate": 1979
         },
-        "items": [
-            "t72a",
-            "t72",
-            "iraq",
-            "gfs_t72m1",
-            "tapmk2_t72",
-            "tapmk4_t72",
-            "tapmk5_t72",
-            "lastwinter_t72a",
-            "cowpack_t72a"
-        ]
+        "items": ["t72a", "t72", "tapmk2_t72", "tapmk4_t72", "tapmk5_t72", "lastwinter_t72a", "cowpack_t72a"]
     },
 
     "T-72A Main Battle Tank own-bank ammunition": {
@@ -33295,20 +33025,6 @@
         ]
     },
 
-    "T-72A Soviet Service Period": {
-        "properties": {
-            "IssueDate": "1979"
-        },
-        "items": [
-            "t72a",
-            "t72",
-            "tapmk2_t72",
-            "tapmk4_t72",
-            "tapmk5_t72",
-            "lastwinter_t72a",
-            "cowpack_t72a"
-        ]
-    },
 
     "T-72B3 (2011)": {
         "properties": {
@@ -33457,18 +33173,11 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "t72m"
-        ]
-    },
-
-    "T-72M1 export Service Period": {
-        "properties": {
-            "IssueDate": "~1983"
-        },
-        "items": [
+            "t72m",
             "gfs_t72m1"
         ]
     },
+
 
     "T-72S": {
         "properties": {
@@ -33793,11 +33502,10 @@
     "T-90A": {
         "properties": {
             "RealMassKg": 46500,
-            "RealEnginePowerHp": 1000,
             "RealMaxSpeedKmh": 60.0,
             "RealMaxReverseSpeedKmh": 4.0,
             "DriveType": "TRACKED",
-            "RealTurnRateDegPerSec": 28,
+            "RealTurnRateDegPerSec": 21.6,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "ArmorFrontMm": 550.0,
@@ -33814,7 +33522,9 @@
                 "rightTrack 20"
             ],
             "ShootDelayPrimarySeconds": 8.6,
-            "UseAmmoGroup": "125mm 2A46"
+            "UseAmmoGroup": "125mm 2A46",
+            "RealEnginePowerPS": 1000,
+            "IssueDate": "~2004"
         },
         "items": [
             "t90a",
@@ -33822,26 +33532,11 @@
             "gfs_t90s",
             "t90aclassic",
             "tapmk5_t90a",
-            "monolith_t90a"
-        ]
-    },
-
-    "T-90A (Object 188A1)": {
-        "properties": {
-            "IssueDate": "~2004",
-            "RealMassKg": 46500,
-            "RealEnginePowerPS": 1000,
-            "DriveType": "TRACKED",
-            "RealMaxSpeedKmh": 60,
-            "RealMaxReverseSpeedKmh": 4.18,
-            "RealTurnRateDegPerSec": 21.6,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
+            "monolith_t90a",
             "t90acamo3"
         ]
     },
+
 
     "T-90A (obr. 2004, welded turret)": {
         "properties": {
@@ -33902,17 +33597,6 @@
         ]
     },
 
-    "T-90A Soviet/Russian Service Period": {
-        "properties": {
-            "IssueDate": "2005-04"
-        },
-        "items": [
-            "t90a",
-            "gfs_t90a",
-            "tapmk5_t90a",
-            "monolith_t90a"
-        ]
-    },
 
     "T-90M": {
         "properties": {
@@ -33993,7 +33677,8 @@
             ],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "UseAmmoGroup": "125mm 2A46M-5"
+            "UseAmmoGroup": "125mm 2A46M-5",
+            "IssueDate": "~2011"
         },
         "items": [
             "legacyt90",
@@ -34005,23 +33690,7 @@
         ]
     },
 
-    "T-90MS Legacy Service Period": {
-        "properties": {
-            "IssueDate": "~2011"
-        },
-        "items": [
-            "legacyt90"
-        ]
-    },
 
-    "T-90MS Service Period": {
-        "properties": {
-            "IssueDate": "~2011"
-        },
-        "items": [
-            "gfs_t90ms"
-        ]
-    },
 
     "T-90S Bhishma": {
         "properties": {
@@ -34116,12 +33785,7 @@
         "properties": {
             "IssueDate": "~1920",
             "RetirementDate": "~1939",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 600,
-            "RealEnginePowerHp": 4,
-            "RealMaxSpeedKmh": 20,
-            "DriveType": "AWD",
-            "RealMaxReverseSpeedKmh": 5,
             "RoundsPerMinPrimary": 600,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
@@ -34333,7 +33997,9 @@
             "ArmorTopMm": 8,
             "ArmorBottomMm": 6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": 1934,
+            "RetirementDate": "1939-10"
         },
         "items": [
             "tks",
@@ -34342,15 +34008,6 @@
         ]
     },
 
-    "TKS 20 mm Service Period": {
-        "properties": {
-            "IssueDate": "1939",
-            "RetirementDate": "1939-10"
-        },
-        "items": [
-            "tks20"
-        ]
-    },
 
     "TKS 20mm Nkm wz.38 conversion": {
         "properties": {
@@ -34370,23 +34027,16 @@
             "ReadWeaponsFromGunTypes": "true",
             "RoundsPerMinPrimary": 320,
             "ReloadRoundsPrimary": 5,
-            "ReloadTimePrimary": 80
-        },
-        "items": [
-            "llighttank_tks20mm"
-        ]
-    },
-
-    "TKS Service Period": {
-        "properties": {
-            "IssueDate": "1934",
+            "ReloadTimePrimary": 80,
+            "IssueDate": 1939,
             "RetirementDate": "1939-10"
         },
         "items": [
-            "tks",
-            "llighttank_tksmg"
+            "llighttank_tks20mm",
+            "tks20"
         ]
     },
+
 
     "TOG II own-bank ammunition": {
         "properties": {
@@ -35028,12 +34678,7 @@
 
     "Transport Wagon (Generic)": {
         "properties": {
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1000,
-            "RealEnginePowerHp": 4,
-            "RealMaxSpeedKmh": 10,
-            "DriveType": "AWD",
-            "RealMaxReverseSpeedKmh": 4,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
             "ArmorRearMm": 0,
@@ -35159,7 +34804,6 @@
         "properties": {
             "IssueDate": "1942",
             "RetirementDate": "1945-09",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 754,
             "ShootDelayPrimarySeconds": 5,
             "ArmorFrontMm": 4,
@@ -36073,7 +35717,6 @@
         "properties": {
             "IssueDate": "~1932",
             "RetirementDate": "1945-09",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 83,
             "ArmorFrontMm": 0,
             "ArmorSideMm": 0,
@@ -36242,7 +35885,6 @@
         "properties": {
             "IssueDate": "1941",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1800,
             "TurretArmorFrontMm": 0,
             "TurretArmorSideMm": 0,
@@ -36450,7 +36092,6 @@
         "properties": {
             "IssueDate": "~1938",
             "RetirementDate": "1945",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 373,
             "RoundsPerMinPrimary": 300,
             "ReloadTimePrimary": 120,
@@ -36702,7 +36343,9 @@
             "ArmorBottomMm": 7,
             "PartArmorMm": ["leftTrack 10", "rightTrack 10"],
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": 1940,
+            "RetirementDate": "~1960"
         },
         "items": [
             "universalcarrier",
@@ -37401,7 +37044,9 @@
             "TurretArmorRearMm": 95,
             "TurretArmorTopMm": 102,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "IssueDate": "1948-11",
+            "RetirementDate": "1961-07"
         },
         "items": [
             "ussdesmoines",
@@ -37411,17 +37056,6 @@
         ]
     },
 
-    "USS Des Moines CA-134 Service Period": {
-        "properties": {
-            "IssueDate": "1948-11",
-            "RetirementDate": "1961-07"
-        },
-        "items": [
-            "ussdesmoines",
-            "moines",
-            "tapmk5_moines"
-        ]
-    },
 
     "USS Enterprise CV-6 (1940)": {
         "properties": {
@@ -39408,7 +39042,6 @@
         "properties": {
             "IssueDate": "1912-11",
             "RetirementDate": "1968",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 50,
             "RoundsPerMinPrimary": 500,
             "ArmorFrontMm": 0,
@@ -40122,7 +39755,9 @@
             "ArmorTopMm": 0,
             "ArmorBottomMm": 0,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "IssueDate": "~1941",
+            "RetirementDate": "~1952"
         },
         "items": [
             "44_willys30cal",
@@ -40138,23 +39773,6 @@
         ]
     },
 
-    "Willys MB Jeep Base Service Period": {
-        "properties": {
-            "IssueDate": "~1941",
-            "RetirementDate": "~1952"
-        },
-        "items": [
-            "44_willys30cal",
-            "44_willys50cal",
-            "legacyjeep",
-            "willyjeepy",
-            "jeep",
-            "ww2_vehicle_willyjeep_1a",
-            "ww2_vehicle_willyjeep_1ausa",
-            "militarycar_willysmb",
-            "redemption_ww2_vehicle_willyjeep_1a"
-        ]
-    },
 
     "Willys MB With M45 Quadmount": {
         "properties": {
@@ -40567,7 +40185,6 @@
     "ZiS-2 57mm Anti-Tank Gun": {
         "properties": {
             "IssueDate": "1941",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1250,
             "ShootDelayPrimarySeconds": 4,
             "ArmorFrontMm": 6,
@@ -40591,7 +40208,6 @@
     "ZiS-3 76mm Divisional Gun": {
         "properties": {
             "IssueDate": "1942",
-            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1116,
             "ShootDelayPrimarySeconds": 5,
             "ArmorFrontMm": 5,
@@ -40937,7 +40553,6 @@
         "properties": {
             "IssueDate": "~2013",
             "RealMassKg": 55000,
-            "RealEnginePowerHp": 1500,
             "RealMaxSpeedKmh": 80,
             "RealMaxReverseSpeedKmh": 34.0,
             "DriveType": "TRACKED",
