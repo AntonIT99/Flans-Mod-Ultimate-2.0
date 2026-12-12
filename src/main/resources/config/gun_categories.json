@@ -12229,17 +12229,6 @@
         ]
     },
 
-    "Daewoo Precision Industries K2 (5.56x45mm, 465 mm barrel)": {
-        "properties": {
-            "MuzzleVelocity": 920,
-            "RoundsPerMin": 800,
-            "ReloadTime": 60,
-            "Dispersion": 0.067
-        },
-        "items": [
-            "mpack.k2"
-        ]
-    },
 
     "Danish cavalry flintlock pistol, c. 1700-1730": {
         "properties": {
@@ -18167,8 +18156,13 @@
         ]
     },
 
-    "IWI TAR-21": {
+
+    "IWI Tavor TAR-21 (5.56x45mm, 460 mm barrel)": {
         "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 825,
+            "ReloadTime": 60,
+            "Dispersion": 0.067,
             "IssueDate": "2001",
             "Recoil": 2,
             "RecoilYaw": 0,
@@ -18185,29 +18179,14 @@
             "RecoilWalkingMultiplier": 1.15,
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 920.0,
-            "RoundsPerMin": 850.0,
-            "ReloadTime": 60,
-            "Dispersion": 0.2
-        },
-        "items": [
-            "tar21"
-        ]
-    },
-
-    "IWI Tavor TAR-21 (5.56x45mm, 460 mm barrel)": {
-        "properties": {
-            "MuzzleVelocity": 920,
-            "RoundsPerMin": 825,
-            "ReloadTime": 70,
-            "Dispersion": 0.067
+            "RecoilSprintingMultiplierYaw": 1.2
         },
         "items": [
             "mpack.tar21",
             "mpp.stanag30.tar21",
             "mpp.tar21",
-            "pstar21"
+            "pstar21",
+            "tar21"
         ]
     },
 
@@ -28009,14 +27988,16 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 920,
-            "RoundsPerMin": 750,
-            "Dispersion": 0.08
+            "RoundsPerMin": 800,
+            "Dispersion": 0.067,
+            "ReloadTime": 60
         },
         "items": [
             "k2",
             "k2ar",
             "k2daweoo",
-            "worldwar3_k2"
+            "worldwar3_k2",
+            "mpack.k2"
         ]
     },
 
