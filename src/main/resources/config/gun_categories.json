@@ -13078,6 +13078,17 @@
     },
 
 
+    "Daewoo USAS-12": {
+        "properties": {
+            "RoundsPerMin": 400,
+            "ReloadTime": 95,
+            "Dispersion": 2
+        },
+        "items": [
+            "usas12"
+        ]
+    },
+
     "Dagger-Axe Virtual Strike (Generic)": {
         "properties": {
             "RoundsPerMin": 40,
@@ -14524,6 +14535,18 @@
         ]
     },
 
+    "Fallout 5.56mm SIG-Pattern Assault Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "sig_skin"
+        ]
+    },
+
     "Fallout 5.56mm SIG-Pattern Assault Rifle, Legendary (Fictional)": {
         "properties": {
             "MuzzleVelocity": 905,
@@ -14533,6 +14556,18 @@
         },
         "items": [
             "sig_legend"
+        ]
+    },
+
+    "Fallout 5.56mm SIG-Pattern Assault Rifle, Upgraded (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 905,
+            "RoundsPerMin": 300,
+            "ReloadTime": 55,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "sig_up"
         ]
     },
 
@@ -14594,6 +14629,31 @@
         },
         "items": [
             "handgun_legend"
+        ]
+    },
+
+    "Fallout .50-Caliber Anti-Materiel Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 30,
+            "ReloadTime": 100,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "snaiperkrupn",
+            "snaiperkrupn_up"
+        ]
+    },
+
+    "Fallout .50-Caliber Anti-Materiel Sniper Rifle, Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 780,
+            "RoundsPerMin": 30,
+            "ReloadTime": 70,
+            "Dispersion": 0.0167
+        },
+        "items": [
+            "snaiperkrupn_legend"
         ]
     },
 
@@ -15032,6 +15092,30 @@
         },
         "items": [
             "plasma_up"
+        ]
+    },
+
+    "Fallout Webley .442, Seven-Shot Legendary (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 240,
+            "RoundsPerMin": 85.714286,
+            "ReloadTime": 80,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "webley_legend"
+        ]
+    },
+
+    "Fallout Webley .442, Six-Shot Upgrade (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "RoundsPerMin": 75,
+            "ReloadTime": 80,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "webley_up"
         ]
     },
 
@@ -17882,7 +17966,8 @@
             "MeleeDamage": 20
         },
         "items": [
-            "esword"
+            "esword",
+            "stabby"
         ]
     },
 
@@ -17991,6 +18076,19 @@
         },
         "items": [
             "needler"
+        ]
+    },
+
+    "Halo UNSC Flame Turret (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 20,
+            "RoundsPerMin": 600,
+            "ReloadTime": 50,
+            "Dispersion": 1.5,
+            "Damage": 1
+        },
+        "items": [
+            "turretf"
         ]
     },
 
@@ -18129,7 +18227,8 @@
             "surgicalaxe",
             "rena",
             "omelet_handaxe",
-            "mpack.fireaxe"
+            "mpack.fireaxe",
+            "wookieaxe"
         ]
     },
 
@@ -20928,6 +21027,18 @@
         ]
     },
 
+    "Izhmash Tigr-308 (.308 Winchester, 565 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 869,
+            "RoundsPerMin": 45,
+            "ReloadTime": 92,
+            "Dispersion": 0.0344
+        },
+        "items": [
+            "omelet_tiger"
+        ]
+    },
+
     "Japanese Nodachi Virtual Strike (Generic)": {
         "properties": {
             "RoundsPerMin": 40,
@@ -21492,7 +21603,8 @@
         "items": [
             "minez_vsk94",
             "vsk",
-            "vsk94"
+            "vsk94",
+            "vsk94veteran"
         ]
     },
 
@@ -26722,6 +26834,40 @@
         ]
     },
 
+    "Molot Vepr SOK-94 (7.62x39mm, 520 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 740,
+            "RoundsPerMin": 60,
+            "ReloadTime": 90,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "veprsok94"
+        ]
+    },
+
+    "Molot Vepr-1V VPO-126 (7.62x39mm, 420 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 65,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "vpo126"
+        ]
+    },
+
+    "Molot Vepr-1V VPO-129 (7.62x54mmR, 420 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 45,
+            "ReloadTime": 65,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "vpo129"
+        ]
+    },
+
     "Molot Vepr-12": {
         "properties": {
             "IssueDate": "2003",
@@ -28516,6 +28662,19 @@
             "obrez",
             "tapaow4_obrez",
             "taphoiheroshooter_obrez"
+        ]
+    },
+
+    "Omelet AR-15 Hydra .308 (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "RoundsPerMin": 400,
+            "ReloadTime": 80,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "hydra762",
+            "hydra762c"
         ]
     },
 
@@ -31071,6 +31230,18 @@
         ]
     },
 
+    "RoboCop Auto-9 Machine Pistol (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 1100,
+            "ReloadTime": 40,
+            "Dispersion": 0.3
+        },
+        "items": [
+            "auto9"
+        ]
+    },
+
     "RockBuster (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -33511,6 +33682,7 @@
             "Dispersion": 0.24
         },
         "items": [
+            "sr3m",
             "vihr"
         ]
     },
@@ -34938,6 +35110,18 @@
         },
         "items": [
             "sr2"
+        ]
+    },
+
+    "TsNIITochMash VSSM Vintorez (6P29M, 9x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 55,
+            "ReloadTime": 65,
+            "Dispersion": 0.016
+        },
+        "items": [
+            "vssm"
         ]
     },
 
@@ -36804,6 +36988,19 @@
             "zastavam76",
             "m76",
             "zastava76"
+        ]
+    },
+
+    "Zastava M93 Black Arrow (.50 BMG)": {
+        "properties": {
+            "MuzzleVelocity": 840,
+            "RoundsPerMin": 30,
+            "ReloadTime": 43,
+            "Dispersion": 0.0638
+        },
+        "items": [
+            "m93bmg",
+            "m93bmgs"
         ]
     },
 

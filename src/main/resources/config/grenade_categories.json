@@ -290,6 +290,17 @@
         ]
     },
 
+    "BR-34 Remote Breaching Charge (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTKg": 1,
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 10
+        },
+        "items": [
+            "breach"
+        ]
+    },
+
     "C4 Plastic Explosive": {
         "properties": {
             "ThrowSpeedMs": 16,
@@ -374,6 +385,20 @@
         },
         "items": [
             "creeperexplode"
+        ]
+    },
+
+    "Cruger92 Proximity Blast Mine (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 95,
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 0
+        },
+        "items": [
+            "cruger92",
+            "cruger92land",
+            "cruger92snow",
+            "cruger92wood"
         ]
     },
 
@@ -509,6 +534,18 @@
         ]
     },
 
+    "G20 Blast Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 200,
+            "FragType": "DEFAULT",
+            "Fuse": 75,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "g20"
+        ]
+    },
+
     "Gas Mine (Fictional)": {
         "properties": {
             "ThrowSpeedMs": 6,
@@ -552,6 +589,27 @@
         ]
     },
 
+    "Halo Splinter Grenade (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "Fuse": 80,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "splinter"
+        ]
+    },
+
+    "Hand Signal Flare (Generic)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 25
+        },
+        "items": [
+            "minez_flare"
+        ]
+    },
+
     "Handheld Napalm Grenade (Generic)": {
         "properties": {
             "ThrowSpeedMs": 22,
@@ -564,6 +622,7 @@
         "items": [
             "dwflamelupine",
             "firebomb",
+            "fmp",
             "napalmbomb"
         ]
     },
@@ -827,6 +886,7 @@
         "items": [
             "csgo_flashbang",
             "flashbang",
+            "m84",
             "m84flash"
         ]
     },
@@ -921,6 +981,15 @@
             "molotov",
             "molotovcocktail",
             "redemption_molotovcocktail"
+        ]
+    },
+
+    "MSW-9 Throwable Baton (Fictional)": {
+        "properties": {
+            "MeleeDamage": 4
+        },
+        "items": [
+            "msw"
         ]
     },
 
@@ -1099,6 +1168,28 @@
         ]
     },
 
+    "Recoverable Commando Dagger (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 26,
+            "MeleeDamage": 6
+        },
+        "items": [
+            "commandodagger"
+        ]
+    },
+
+    "Recoverable Lightsaber (Fictional)": {
+        "properties": {
+            "FragType": "DEFAULT",
+            "ThrowSpeedMs": 15,
+            "MeleeDamage": 20
+        },
+        "items": [
+            "bluelightsaber"
+        ]
+    },
+
     "RGD-5 Fragmentation Grenade": {
         "properties": {
             "IssueDate": "1954",
@@ -1137,6 +1228,15 @@
             "redemption_rgd33",
             "rgd33",
             "taplan2018_rgd33"
+        ]
+    },
+
+    "RGN Offensive Fragmentation Grenade": {
+        "properties": {
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "rgn"
         ]
     },
 
@@ -1225,6 +1325,7 @@
         "items": [
             "semtex",
             "semtexgrenademk2",
+            "stickygranate",
             "worldwar3_semtex"
         ]
     },
@@ -1279,6 +1380,39 @@
         "items": [
             "gasdetonator",
             "smokedetonator"
+        ]
+    },
+
+    "Star Wars Battle EMP Grenade (Fictional)": {
+        "properties": {
+            "ExplosiveMassTNTg": 150,
+            "FragType": "DEFAULT",
+            "Fuse": 60,
+            "ThrowSpeedMs": 24
+        },
+        "items": [
+            "emp"
+        ]
+    },
+
+    "Star Wars Lightsaber (Fictional)": {
+        "properties": {
+            "MeleeDamage": 20
+        },
+        "items": [
+            "greenlightsaber",
+            "purplelightsaber",
+            "redlightsaber",
+            "yellowlightsaber"
+        ]
+    },
+
+    "Star Wars Wookiee Throwing Axe (Fictional)": {
+        "properties": {
+            "MeleeDamage": 7
+        },
+        "items": [
+            "wookieaxe_2"
         ]
     },
 
@@ -1574,6 +1708,15 @@
         },
         "items": [
             "44_landmine"
+        ]
+    },
+
+    "Zarya-2 Stun Grenade": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "zarya2"
         ]
     }
 }

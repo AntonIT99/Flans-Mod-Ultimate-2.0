@@ -419,6 +419,7 @@
             "FlakParticles": 0
         },
         "items": [
+            "5_56up",
             "arammoap",
             "lw_ammo_30rndstanagap",
             "mpackstanagap"
@@ -1507,7 +1508,9 @@
             "r700papammo",
             "r57ammo",
             "halo_dmrammo",
-            "aammo7"
+            "aammo7",
+            "minigunammoup",
+            "308m14"
         ]
     },
 
@@ -2406,6 +2409,29 @@
         ]
     },
 
+    "9x19mm Auto-9 Explosive Round (Fictional)": {
+        "properties": {
+            "Mass": 8,
+            "ExplosiveMassTNTg": 65,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "auto9explosiveammo"
+        ]
+    },
+
+    "9x19mm Auto-9 Hard Hitting Round (Fictional)": {
+        "properties": {
+            "Mass": 9.53,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "auto9hardammo"
+        ]
+    },
+
     "9x19mm Cartuccia Pallottola 38A (Italian high-power SMG load)": {
         "properties": {
             "Mass": 7.45,
@@ -2621,7 +2647,9 @@
             "uzipapammo",
             "p89lammo",
             "uspmatchammo",
-            "emr1battery"
+            "emr1battery",
+            "auto9ammo",
+            "auto9lockonammo"
         ]
     },
 
@@ -3431,6 +3459,7 @@
         },
         "items": [
             "12.7x55",
+            "20x12755",
             "5x12755",
             "5x12755clip",
             "ash12ammo"
@@ -3502,7 +3531,8 @@
             "7r50bmgxmammo",
             "ps50bmg",
             "htiammo",
-            "barrettpapammo"
+            "barrettpapammo",
+            "12_7"
         ]
     },
 
@@ -3522,6 +3552,18 @@
         ]
     },
 
+    "12.7x99mm M1 Incendiary": {
+        "properties": {
+            "Mass": 40.7,
+            "PenetrationAt100m": 20,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "5r50bmgm1ammo"
+        ]
+    },
+
     "12.7x99mm M8 API (Generic)": {
         "properties": {
             "Mass": 40.3,
@@ -3534,6 +3576,18 @@
             "gfs_12mminc",
             "tapmk5_twelvecalincendiary",
             "127ammot_"
+        ]
+    },
+
+    "12.7x99mm M21 Headlight Tracer": {
+        "properties": {
+            "Mass": 43,
+            "PenetrationAt100m": 20,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "5r50bmgm21ammo"
         ]
     },
 
@@ -3552,7 +3606,8 @@
             "dshkammo",
             "metro_dshkammo",
             "ubermgmk2bullet",
-            "5x127108"
+            "5x127108",
+            "50x127108"
         ]
     },
 
@@ -6517,6 +6572,17 @@
         },
         "items": [
             "40mm"
+        ]
+    },
+
+    "40x53mm AR385 Explosive Adaptation (Fictional)": {
+        "properties": {
+            "Mass": 250,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "32xar385"
         ]
     },
 
@@ -10658,6 +10724,20 @@
         ]
     },
 
+    "120mm Halo M310 Grizzly Anti-Armour Shell (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 1140,
+            "Mass": 13000,
+            "PenetrationAt100m": 480,
+            "ExplosiveMassTNTKg": 2.4,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "120mm Halo M310 Grizzly Cannon"
+        },
+        "items": [
+            "unscshelly"
+        ]
+    },
+
     "120mm KSTAM Top-Attack Shell": {
         "properties": {
             "Mass": 20000,
@@ -12121,6 +12201,20 @@
         "items": [
             "ww2_shell_german150mmhe",
             "hummel_shell__he_"
+        ]
+    },
+
+    "150mm Halo M990 Scorpion Common Shell (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "Mass": 45500,
+            "PenetrationAt100m": 180,
+            "ExplosiveMassTNTg": 900,
+            "FallSpeed": 1,
+            "AddToAmmoGroup": "150mm Halo M990 Scorpion Cannon"
+        },
+        "items": [
+            "unscshell"
         ]
     },
 
@@ -17709,6 +17803,17 @@
         ]
     },
 
+    "Fallout Flaming Wooden Arrow (Fictional)": {
+        "properties": {
+            "Mass": 32,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "arrowfire"
+        ]
+    },
+
     "Fallout Microfusion Cell (Fictional)": {
         "properties": {
             "MuzzleVelocity": 80,
@@ -17842,6 +17947,7 @@
         },
         "items": [
             "arrowup",
+            "arrowupfire",
             "flintarrow"
         ]
     },
@@ -18086,7 +18192,8 @@
             "FallSpeed": 1
         },
         "items": [
-            "nuclear"
+            "nuclear",
+            "starwarsbattle_bomb"
         ]
     },
 
@@ -18186,6 +18293,31 @@
         ]
     },
 
+    "Halo Anti-Air Wraith Fuel Rod (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "Mass": 880,
+            "PenetrationAt100m": 15,
+            "FallSpeed": 0.25,
+            "AddToAmmoGroup": "Halo Anti-Air Wraith Fuel Rod Cannon"
+        },
+        "items": [
+            "antiairwraithshell"
+        ]
+    },
+
+    "Halo Covenant Banshee Fuel Rod Missile (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "FallSpeed": 0.25,
+            "AddToAmmoGroup": "Halo Covenant Banshee Fuel Rod Launcher",
+            "Damage": 372
+        },
+        "items": [
+            "plasmarocket"
+        ]
+    },
+
     "Halo Covenant Vehicle Plasma Cannon Bolt (Fictional)": {
         "properties": {
             "MuzzleVelocity": 700,
@@ -18194,6 +18326,45 @@
         },
         "items": [
             "plaspack"
+        ]
+    },
+
+    "Halo Hannibal Canister Pulse (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "PenetrationAt100m": 5,
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "Halo Hannibal Canister Projector",
+            "Damage": 60
+        },
+        "items": [
+            "hamshellye"
+        ]
+    },
+
+    "Halo Hannibal Grizzly Laser Pulse (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "PenetrationAt100m": 330,
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "Halo Hannibal Grizzly Energy Cannon",
+            "Damage": 1490
+        },
+        "items": [
+            "hamshelly"
+        ]
+    },
+
+    "Halo Hannibal Scorpion Laser Pulse (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "PenetrationAt100m": 190,
+            "FallSpeed": 0,
+            "AddToAmmoGroup": "Halo XM820B4 Hannibal Scorpion Laser Cannon",
+            "Damage": 925
+        },
+        "items": [
+            "hamshell"
         ]
     },
 
@@ -18780,6 +18951,7 @@
         },
         "items": [
             "arrowupup",
+            "arrowupupfire",
             "ironarrow",
             "redemption_ironarrow"
         ]
@@ -19633,7 +19805,9 @@
         },
         "items": [
             "mediumcanister",
-            "120mmcanister"
+            "120mmcanister",
+            "canistar",
+            "canistar2"
         ]
     },
 
@@ -19941,7 +20115,8 @@
             "napalm",
             "hellbomb",
             "tapmk5_napalm",
-            "worldwar3_napalm"
+            "worldwar3_napalm",
+            "starwarsbattle_firebomb"
         ]
     },
 
@@ -20922,6 +21097,7 @@
             "PenetrationAt100m": 14
         },
         "items": [
+            "laserammo2",
             "railgunexplosivammo",
             "u.r.bullet"
         ]
@@ -22613,6 +22789,17 @@
         "items": [
             "incendiarymachinegun",
             "zcswipeoutammo"
+        ]
+    },
+
+    "Wooden-Pointed Arrow (Generic)": {
+        "properties": {
+            "Mass": 32.3,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "falloutpack_arrow"
         ]
     },
 
