@@ -11937,22 +11937,6 @@
     },
 
 
-    "Mil Mi-8MT": {
-        "properties": {
-            "IssueDate": "~1977",
-            "RealTurnRateDegPerSec": 12.46,
-            "RealMassKg": 11100,
-            "RealMaxSpeedKmh": 250,
-            "RealRotorDiameterM": 21.29,
-            "RealClimbRateMs": 4.5,
-            "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true",
-            "RealEnginePowerKw": 2870
-        },
-        "items": [
-            "mi8mt"
-        ]
-    },
 
     "Mil Mi-8MTV": {
         "properties": {
@@ -12066,7 +12050,7 @@
         "properties": {
             "IssueDate": "~1977",
             "RealMassKg": 11100,
-            "RealEnginePowerPS": 3900,
+            "RealEnginePowerPS": 3800,
             "RealMaxSpeedKmh": 250,
             "RealTurnRateDegPerSec": 12.46,
             "RealClimbRateMs": 9,
@@ -12075,7 +12059,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "mi-17_ukraine"
+            "mi-17_ukraine",
+            "mi8mt"
         ]
     },
 
@@ -16798,7 +16783,8 @@
             "shortname": "su-15t"
         },
         "items": [
-            "su-15t"
+            "su-15t",
+            "su-15t_ukraine"
         ]
     },
 
@@ -16822,26 +16808,6 @@
         ]
     },
 
-    "Sukhoi Su-15TM Flagon-F (pack names the Su-15T)": {
-        "properties": {
-            "IssueDate": "~1975",
-            "RealMassKg": 17200,
-            "RealEngineThrustKn": 140,
-            "RealDryThrustKn": 80.42,
-            "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "RealMaxSpeedKmh": 2230,
-            "RealTurnRateDegPerSec": 28.12,
-            "RealClimbRateMs": 228,
-            "RealWingSpanM": 9.43,
-            "RealWingAreaM2": 36.6,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "su-15t_ukraine"
-        ]
-    },
 
     "Sukhoi Su-17 Fitter-C (Su-17M4 airframe figures)": {
         "properties": {
@@ -17668,34 +17634,16 @@
         ]
     },
 
-    "Tupolev Tu-16 Badger": {
-        "properties": {
-            "IssueDate": "~1954",
-            "RealMassKg": 76000,
-            "RealEngineThrustKn": 186.4,
-            "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 1050,
-            "RealTurnRateDegPerSec": 8.04,
-            "RealClimbRateMs": 12.7,
-            "RealWingSpanM": 33,
-            "RealWingAreaM2": 165,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "tu-16_ukraine"
-        ]
-    },
 
     "Tupolev Tu-16 Badger-A": {
         "properties": {
             "IssueDate": "~1954",
-            "RealMassKg": 76000,
+            "RealMassKg": 72000,
             "RealEngineThrustKn": 186.4,
             "HasAfterBurner": "false",
-            "RealMaxSpeedKmh": 1050,
+            "RealMaxSpeedKmh": 992,
             "RealTurnRateDegPerSec": 8.04,
-            "RealClimbRateMs": 13.0,
+            "RealClimbRateMs": 16,
             "RealWingSpanM": 33,
             "RealWingAreaM2": 165,
             "UseRealisticVehicleHealth": "true",
@@ -17703,7 +17651,8 @@
             "shortname": "tu-16"
         },
         "items": [
-            "tu-16"
+            "tu-16",
+            "tu-16_ukraine"
         ]
     },
 
