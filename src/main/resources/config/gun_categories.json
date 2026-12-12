@@ -8747,6 +8747,7 @@
             "IssueDate": "1983"
         },
         "items": [
+            "mpackstriker",
             "mpp.sg.striker"
         ]
     },
@@ -9563,6 +9564,7 @@
             "IssueDate": "1979"
         },
         "items": [
+            "mpack.m93r",
             "mpp.m93r"
         ]
     },
@@ -9770,6 +9772,7 @@
             "IssueDate": "1961"
         },
         "items": [
+            "mpack.m12",
             "mpp.m12"
         ]
     },
@@ -9795,7 +9798,7 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 290.0,
-            "RoundsPerMin": 120,
+            "RoundsPerMin": 200,
             "Dispersion": 0.35,
             "ReloadTime": 60
         },
@@ -9815,7 +9818,20 @@
             "IssueDate": "2013"
         },
         "items": [
+            "mpack.mx4",
             "mpp.mx4"
+        ]
+    },
+
+    "Beretta PMX": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.pmx"
         ]
     },
 
@@ -10531,6 +10547,19 @@
         ]
     },
 
+    "Brugger and Thomet APC9": {
+        "properties": {
+            "MuzzleVelocity": 380,
+            "RoundsPerMin": 1080,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.acp9",
+            "mpp.acp9"
+        ]
+    },
+
     "Brugger and Thomet MP9": {
         "properties": {
             "MuzzleVelocity": 370,
@@ -10540,6 +10569,7 @@
             "IssueDate": "2004"
         },
         "items": [
+            "mpack.mp9",
             "mpp.mp9"
         ]
     },
@@ -10868,7 +10898,20 @@
             "IssueDate": "2000s"
         },
         "items": [
-            "mpack.draco"
+            "mpack.draco",
+            "mpp.ak3draco"
+        ]
+    },
+
+    "Chang Feng CS/LS06": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "RoundsPerMin": 800,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.csls06"
         ]
     },
 
@@ -11111,6 +11154,19 @@
         },
         "items": [
             "coldware2"
+        ]
+    },
+
+    "Colt 9mm SMG": {
+        "properties": {
+            "MuzzleVelocity": 396,
+            "RoundsPerMin": 900,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.9mmsmg",
+            "mpp.coltsmg"
         ]
     },
 
@@ -11887,6 +11943,7 @@
         },
         "items": [
             "lw_gun_evo3a1",
+            "mpack.evo",
             "scorpionevo",
             "taplan2018_mpack.evo"
         ]
@@ -12744,6 +12801,7 @@
             "IssueDate": "2006"
         },
         "items": [
+            "mpack.sa58osw",
             "mpp.sa58osw"
         ]
     },
@@ -13216,6 +13274,18 @@
         ]
     },
 
+    "FABARM FP6": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 60,
+            "ReloadTime": 100,
+            "Dispersion": 1.0
+        },
+        "items": [
+            "mpack.fp6"
+        ]
+    },
+
     "FABARM STF/12": {
         "properties": {
             "MuzzleVelocity": 349,
@@ -13225,6 +13295,7 @@
             "IssueDate": "2014"
         },
         "items": [
+            "mpack.stf12",
             "mpp.sg.stf12"
         ]
     },
@@ -13238,6 +13309,7 @@
             "IssueDate": "2006"
         },
         "items": [
+            "mpack.pm06",
             "mpp.pm06"
         ]
     },
@@ -13251,6 +13323,7 @@
             "IssueDate": "2019"
         },
         "items": [
+            "mpack.pr15",
             "mpp.pr15"
         ]
     },
@@ -14085,6 +14158,19 @@
         ]
     },
 
+    "FN FNX-45": {
+        "properties": {
+            "MuzzleVelocity": 253,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "mpack.fnx",
+            "mpp.fnx"
+        ]
+    },
+
     "FN HAMR (Heat Adaptive Modular Rifle) IAR candidate": {
         "properties": {
             "MuzzleVelocity": 900,
@@ -14263,6 +14349,7 @@
             "IssueDate": "2011"
         },
         "items": [
+            "mpack.mk20",
             "mpp.scarhaa.mk20"
         ]
     },
@@ -14432,6 +14519,7 @@
             "IssueDate": "2009"
         },
         "items": [
+            "mpack.scarhcqc",
             "mpp.scarhcqc"
         ]
     },
@@ -14452,6 +14540,18 @@
             "scarlblk",
             "scarlmdwp",
             "worldwar3_scar"
+        ]
+    },
+
+    "FN SLP (12 gauge, 18-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 200,
+            "ReloadTime": 120,
+            "Dispersion": 1.0
+        },
+        "items": [
+            "mpack.slp"
         ]
     },
 
@@ -14495,6 +14595,19 @@
             "hentai",
             "sr_fr-f2",
             "worldwar3_frf2"
+        ]
+    },
+
+    "Freedom Ordnance FM-9": {
+        "properties": {
+            "MuzzleVelocity": 403,
+            "RoundsPerMin": 800,
+            "ReloadTime": 120,
+            "Dispersion": 0.05
+        },
+        "items": [
+            "mpack.fm9",
+            "mpp.fm9"
         ]
     },
 
@@ -15847,6 +15960,7 @@
             "IssueDate": "1996"
         },
         "items": [
+            "mpack.mk23",
             "mpp.mk23"
         ]
     },
@@ -16470,6 +16584,7 @@
         },
         "items": [
             "mg36",
+            "mpackmg36",
             "mpp.mg36"
         ]
     },
@@ -16579,6 +16694,7 @@
             "IssueDate": "1991"
         },
         "items": [
+            "mpack.mp5kpdw",
             "mpp.mp5kpdw"
         ]
     },
@@ -16593,6 +16709,7 @@
         },
         "items": [
             "hkmp5sd",
+            "mpack.mp5sd",
             "mpp.mp5sd"
         ]
     },
@@ -16693,6 +16810,7 @@
             "IssueDate": "2000"
         },
         "items": [
+            "mpack.ump9",
             "mpp.ump9"
         ]
     },
@@ -16811,6 +16929,7 @@
             "IssueDate": "1998"
         },
         "items": [
+            "mpack.usp",
             "mpp.usp45"
         ]
     },
@@ -17476,6 +17595,7 @@
             "IssueDate": "2021"
         },
         "items": [
+            "mpack.ia2sniper",
             "mpp.ia2761sniper"
         ]
     },
@@ -17489,6 +17609,7 @@
             "IssueDate": "2021"
         },
         "items": [
+            "mpack.ia2762",
             "mpp.ia2762"
         ]
     },
@@ -17545,6 +17666,7 @@
             "IssueDate": "1982"
         },
         "items": [
+            "mpack.galil308",
             "mpp.galil308"
         ]
     },
@@ -17932,6 +18054,7 @@
             "Dispersion": 0.3
         },
         "items": [
+            "mpack.negev",
             "negev",
             "worldwar3_negev"
         ]
@@ -18615,6 +18738,7 @@
             "IssueDate": "2011"
         },
         "items": [
+            "mpack.ksg",
             "mpp.sg.ksg"
         ]
     },
@@ -20495,6 +20619,7 @@
         },
         "items": [
             "m39",
+            "mpack.m39emr",
             "mpp.m14.m39emr"
         ]
     },
@@ -20666,6 +20791,7 @@
         },
         "items": [
             "m60h",
+            "mpack.m60",
             "redemption_m60",
             "toymachinegun"
         ]
@@ -22817,6 +22943,7 @@
             "IssueDate": "1999"
         },
         "items": [
+            "mpack.pm9",
             "mpp.pm9"
         ]
     },
@@ -23510,6 +23637,7 @@
             "kvsurvivalz_mossberg590",
             "mossberg590",
             "mossberg590mdwp",
+            "mpack.m590a1",
             "mpp.sg.m590a1"
         ]
     },
@@ -26380,6 +26508,7 @@
             "Dispersion": 0.65
         },
         "items": [
+            "mpack.qsz92",
             "mpp.qsz92",
             "qsz92",
             "taplan2018_qsz92"
@@ -26771,6 +26900,19 @@
         ]
     },
 
+    "Remington 700 Police (.300 Winchester Magnum, 26-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 884,
+            "RoundsPerMin": 30,
+            "ReloadTime": 100,
+            "Dispersion": 0.017
+        },
+        "items": [
+            "mpack.r700pm",
+            "mpp.300winr700pm"
+        ]
+    },
+
     "Remington 700 XCR Tactical Long Range (.338 Lapua Magnum, 660 mm barrel)": {
         "properties": {
             "MuzzleVelocity": 890,
@@ -26836,6 +26978,18 @@
         },
         "items": [
             "mpp.sg.r870mcs"
+        ]
+    },
+
+    "Remington 870 MCS (18-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 60,
+            "ReloadTime": 120,
+            "Dispersion": 1.0
+        },
+        "items": [
+            "mpack.r870mcs"
         ]
     },
 
@@ -27179,6 +27333,18 @@
         },
         "items": [
             "dwroselup"
+        ]
+    },
+
+    "Rottweil Olympia 72": {
+        "properties": {
+            "MuzzleVelocity": 404,
+            "RoundsPerMin": 150,
+            "ReloadTime": 70,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "mpack.m72"
         ]
     },
 
@@ -27829,6 +27995,7 @@
             "Dispersion": 0.05
         },
         "items": [
+            "mpack.vz58",
             "mpp.vz58",
             "taplan2018_vz58"
         ]
@@ -28427,6 +28594,7 @@
             "IssueDate": "2015"
         },
         "items": [
+            "mpack.mpx",
             "mpp.mpx",
             "worldwar3_mpx"
         ]
@@ -28470,6 +28638,7 @@
             "IssueDate": "2013"
         },
         "items": [
+            "mpack.p227",
             "mpp.p227"
         ]
     },
@@ -29409,15 +29578,30 @@
             "Dispersion": 0.08
         },
         "items": [
-            "cowwestaughbar"
+            "cowwestaughbar",
+            "mpack.aughbar",
+            "mpp.aughbar"
         ]
     },
 
 
+    "Steyr AUG Para (9x19mm, 325 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "mpack.augpara",
+            "mpp.augpara"
+        ]
+    },
+
     "Steyr Repetierpistole M1912 ('Steyr-Hahn')": {
         "properties": {
             "MuzzleVelocity": 375,
-            "RoundsPerMin": 120,
+            "RoundsPerMin": 200,
             "ReloadTime": 70,
             "Dispersion": 0.3,
             "IssueDate": "1912",
@@ -29999,6 +30183,7 @@
             "Dispersion": 0.1
         },
         "items": [
+            "mpack.m1927",
             "taplan2018_mpack.m1927"
         ]
     },
@@ -30873,6 +31058,7 @@
             "IssueDate": "2012"
         },
         "items": [
+            "mpack.uts15",
             "mpp.sg.uts15"
         ]
     },
