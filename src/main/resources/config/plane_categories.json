@@ -211,7 +211,7 @@
     "Aerospatiale SA 341F Gazelle": {
         "properties": {
             "IssueDate": "1973",
-            "RealTurnRateDegPerSec": 25.26,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1800,
             "RealEnginePowerHp": 590,
             "RealMaxSpeedKmh": 310,
@@ -315,7 +315,7 @@
     "AH-1Z Viper": {
         "properties": {
             "IssueDate": "2011-02",
-            "RealTurnRateDegPerSec": 18.13,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 8391,
             "RealEnginePowerHp": 2680,
             "RealMaxSpeedKmh": 296,
@@ -1428,7 +1428,7 @@
     "Bell AH-1 Cobra": {
         "properties": {
             "IssueDate": "1967",
-            "RealTurnRateDegPerSec": 19.78,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 4309,
             "RealEnginePowerHp": 1400,
             "RealMaxSpeedKmh": 277,
@@ -1447,7 +1447,7 @@
         "properties": {
             "IssueDate": "~1979",
             "RetirementDate": "1999-03",
-            "RealTurnRateDegPerSec": 19.78,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 3990,
             "RealEnginePowerHp": 1800,
             "HasAfterBurner": "false",
@@ -1468,7 +1468,7 @@
     "Bell AH-1G Cobra": {
         "properties": {
             "IssueDate": "1967-08",
-            "RealTurnRateDegPerSec": 19.78,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 3680,
             "RealEnginePowerHp": 1400,
             "RealMaxSpeedKmh": 277.0,
@@ -1494,7 +1494,7 @@
         "properties": {
             "IssueDate": "1986",
             "RetirementDate": "2020-10",
-            "RealTurnRateDegPerSec": 18.13,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 6010,
             "RealEnginePowerHp": 3380,
             "RealMaxSpeedKmh": 287.0,
@@ -1758,7 +1758,7 @@
     "Bell OH-58D Kiowa Warrior": {
         "properties": {
             "IssueDate": "1988-02",
-            "RealTurnRateDegPerSec": 24.86,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1900,
             "RealEnginePowerHp": 650,
             "RealMaxSpeedKmh": 231.0,
@@ -7579,7 +7579,7 @@
 
     "Hughes OH-6B Cayuse": {
         "properties": {
-            "RealTurnRateDegPerSec": 33.03,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1200,
             "RealEnginePowerHp": 420,
             "RealMaxSpeedKmh": 251,
@@ -10593,7 +10593,7 @@
         "properties": {
             "IssueDate": "~1990",
             "RetirementDate": "~2010",
-            "RealTurnRateDegPerSec": 31.84,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1400,
             "RealEnginePowerHp": 650,
             "RealMaxSpeedKmh": 282,
@@ -10921,7 +10921,7 @@
 
     "MH-6 Little Bird": {
         "properties": {
-            "RealTurnRateDegPerSec": 31.84,
+            "RealTurnRateDegPerSec": 0,
             "RealMassKg": 1610,
             "RealEnginePowerHp": 425,
             "RealMaxSpeedKmh": 282,
