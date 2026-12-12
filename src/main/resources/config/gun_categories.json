@@ -8201,6 +8201,18 @@
         ]
     },
 
+    "AK-9 (9x39mm, 200 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 700,
+            "ReloadTime": 65,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "ak9"
+        ]
+    },
+
     "AK-12": {
         "properties": {
             "IssueDate": "2018",
@@ -8528,8 +8540,33 @@
         },
         "items": [
             "ak107",
+            "ak107tactic",
             "efchlegacy_ak107",
             "minez_ak107"
+        ]
+    },
+
+    "AK-108 (5.56x45mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 900,
+            "ReloadTime": 65,
+            "Dispersion": 0.095
+        },
+        "items": [
+            "ak108"
+        ]
+    },
+
+    "AK-109 (7.62x39mm, 415 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 750,
+            "RoundsPerMin": 900,
+            "ReloadTime": 65,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "ak109"
         ]
     },
 
@@ -8659,7 +8696,8 @@
             "romanianak",
             "aku94",
             "pak1",
-            "type56t_"
+            "type56t_",
+            "akgold"
         ]
     },
 
@@ -14423,6 +14461,68 @@
         ]
     },
 
+    "Fallout 5.56mm AKM-Pattern Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 400,
+            "ReloadTime": 50,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "akm_gold"
+        ]
+    },
+
+    "Fallout Chinese Assault Rifle (5.56mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 400,
+            "ReloadTime": 50,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "akm_skin",
+            "akm_up"
+        ]
+    },
+
+    "Fallout Chinese Assault Rifle, Legendary (5.56mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 910,
+            "RoundsPerMin": 400,
+            "ReloadTime": 40,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "akmlegend"
+        ]
+    },
+
+    "Fallout Combat Shotgun (12 gauge) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 120,
+            "ReloadTime": 70,
+            "Dispersion": 2.2
+        },
+        "items": [
+            "battledrob",
+            "battledrob_up"
+        ]
+    },
+
+    "Fallout Combat Shotgun, Legendary (12 gauge) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "RoundsPerMin": 120,
+            "ReloadTime": 70,
+            "Dispersion": 1.7
+        },
+        "items": [
+            "battledrob_legend"
+        ]
+    },
+
     "Fallout Grapeshot Revolver, Legendary (Fictional)": {
         "properties": {
             "MuzzleVelocity": 370,
@@ -17197,6 +17297,43 @@
         ]
     },
 
+    "Halo Brute Plasma Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 705.882353,
+            "ReloadTime": 50,
+            "Dispersion": 0.11,
+            "Damage": 1
+        },
+        "items": [
+            "bprifle"
+        ]
+    },
+
+    "Halo Covenant Carbine Family (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "RoundsPerMin": 600,
+            "ReloadTime": 48,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "carbine",
+            "carbine2"
+        ]
+    },
+
+    "Halo Covenant Class-2 Directed Energy Cannon (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.3,
+            "Damage": 1
+        },
+        "items": [
+            "ghostgun"
+        ]
+    },
+
     "Halo Handheld UNSC Chaingun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 850,
@@ -17222,6 +17359,18 @@
             "mag",
             "magc",
             "mago"
+        ]
+    },
+
+    "Halo M6 Spartan Laser (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 60,
+            "ReloadTime": 25,
+            "Dispersion": 0.1,
+            "Damage": 1
+        },
+        "items": [
+            "laser"
         ]
     },
 
@@ -17259,6 +17408,30 @@
         },
         "items": [
             "smg"
+        ]
+    },
+
+    "Halo M41 SPNKr Rocket Launcher (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 100,
+            "RoundsPerMin": 15,
+            "ReloadTime": 86,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "rpgy"
+        ]
+    },
+
+    "Halo M79 MLRS Rockethog Turret (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 75,
+            "ReloadTime": 50,
+            "Dispersion": 2.05,
+            "UseAmmoGroup": "Halo UNSC M79 Vehicle Rocket System"
+        },
+        "items": [
+            "halorocketturret"
         ]
     },
 
@@ -17372,6 +17545,54 @@
         ]
     },
 
+    "Halo Type-25 Brute Shot (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 76,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.6
+        },
+        "items": [
+            "bruteshot"
+        ]
+    },
+
+    "Halo Type-25 Brute Spiker (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 600,
+            "RoundsPerMin": 480,
+            "ReloadTime": 32,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "spiker"
+        ]
+    },
+
+    "Halo Type-25 Plasma Pistol (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 75,
+            "ReloadTime": 42,
+            "Dispersion": 0.3,
+            "Damage": 1
+        },
+        "items": [
+            "pp"
+        ]
+    },
+
+    "Halo Type-25 Plasma Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 52,
+            "Dispersion": 0.11,
+            "Damage": 1
+        },
+        "items": [
+            "prifle"
+        ]
+    },
+
     "Halo Type-27 Beam Rifle (Fictional)": {
         "properties": {
             "RoundsPerMin": 40,
@@ -17381,6 +17602,18 @@
         },
         "items": [
             "beamr"
+        ]
+    },
+
+    "Halo Type-33 Fuel Rod Cannon (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 85,
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "fuelrod"
         ]
     },
 
@@ -17396,6 +17629,30 @@
         ]
     },
 
+    "Halo Type-55 Storm Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 100,
+            "Dispersion": 0.11,
+            "Damage": 1
+        },
+        "items": [
+            "strifle"
+        ]
+    },
+
+    "Halo Type-56 Needler (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 600,
+            "ReloadTime": 60,
+            "Dispersion": 0.22
+        },
+        "items": [
+            "needler"
+        ]
+    },
+
     "Halo UNSC Tactical Pump Shotgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 400,
@@ -17407,6 +17664,91 @@
         "items": [
             "shot",
             "shotc"
+        ]
+    },
+
+    "Halo Wraith Heavy Plasma Mortar (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 16,
+            "ReloadTime": 190,
+            "Dispersion": 0.2,
+            "UseAmmoGroup": "Halo Wraith Heavy Plasma Mortar",
+            "Damage": 1
+        },
+        "items": [
+            "wraithgun"
+        ]
+    },
+
+    "Halo Z-110 Boltshot (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 400,
+            "ReloadTime": 22,
+            "Dispersion": 0.35,
+            "Damage": 1
+        },
+        "items": [
+            "bshot"
+        ]
+    },
+
+    "Halo Z-130 Suppressor (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 600,
+            "ReloadTime": 40,
+            "Dispersion": 0.2,
+            "Damage": 1
+        },
+        "items": [
+            "supressor"
+        ]
+    },
+
+    "Halo Z-180 Scattershot (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 80,
+            "ReloadTime": 60,
+            "Dispersion": 1.8,
+            "Damage": 1
+        },
+        "items": [
+            "scatshot"
+        ]
+    },
+
+    "Halo Z-250 LightRifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 300,
+            "ReloadTime": 60,
+            "Dispersion": 0.08,
+            "Damage": 1
+        },
+        "items": [
+            "lrifle"
+        ]
+    },
+
+    "Halo Z-390 Incineration Cannon, Halo 4 Single Shot (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 10,
+            "ReloadTime": 60,
+            "Dispersion": 2,
+            "Damage": 1
+        },
+        "items": [
+            "incin2"
+        ]
+    },
+
+    "Halo Z-390 Incineration Cannon, Halo 5 Burst (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 60,
+            "Dispersion": 2.2,
+            "Damage": 1
+        },
+        "items": [
+            "incin1"
         ]
     },
 
@@ -21077,6 +21419,30 @@
             "kord",
             "gfs_kord",
             "minez_kord"
+        ]
+    },
+
+    "Kord A-545 (6P67, 5.45x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 880,
+            "RoundsPerMin": 900,
+            "ReloadTime": 85,
+            "Dispersion": 0.095
+        },
+        "items": [
+            "a545"
+        ]
+    },
+
+    "Kord A-762 (6P68, 7.62x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 900,
+            "ReloadTime": 85,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "a762"
         ]
     },
 
@@ -25480,6 +25846,54 @@
             "mpack.pm9",
             "mpp.pm9",
             "pm9"
+        ]
+    },
+
+    "MineZ AR-15 (9x39mm suppressed) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 600,
+            "ReloadTime": 65,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "ar715"
+        ]
+    },
+
+    "MineZ AR-15 (.50 Beowulf automatic) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 547,
+            "RoundsPerMin": 615.38,
+            "ReloadTime": 85,
+            "Dispersion": 0.12
+        },
+        "items": [
+            "ar15beowulf"
+        ]
+    },
+
+    "MineZ AR-15 Skeleton (5.56x45mm) (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 906,
+            "RoundsPerMin": 600,
+            "ReloadTime": 85,
+            "Dispersion": 0.09
+        },
+        "items": [
+            "ar15skeleton"
+        ]
+    },
+
+    "MineZ EMV-1 Electromagnetic Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 385,
+            "RoundsPerMin": 34.285714,
+            "ReloadTime": 105,
+            "Dispersion": 0.075
+        },
+        "items": [
+            "emr1"
         ]
     },
 
@@ -33576,6 +33990,18 @@
         ]
     },
 
+    "Tamer 1102 Plasma Rifle (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 35.2941,
+            "ReloadTime": 50,
+            "Dispersion": 0.09,
+            "Damage": 1
+        },
+        "items": [
+            "tamer"
+        ]
+    },
+
     "Tanegashima Matchlock Arquebus": {
         "properties": {
             "IssueDate": "1543",
@@ -33781,6 +34207,18 @@
         },
         "items": [
             "threeeye"
+        ]
+    },
+
+    "Tikhar Improvised Pneumatic Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 160,
+            "RoundsPerMin": 300,
+            "ReloadTime": 65,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "tihar"
         ]
     },
 
@@ -34020,6 +34458,18 @@
         ]
     },
 
+    "TsNIITochMash ASM Val (6P30M, 9x39mm)": {
+        "properties": {
+            "MuzzleVelocity": 290,
+            "RoundsPerMin": 727.27,
+            "ReloadTime": 65,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "asm"
+        ]
+    },
+
     "TsNIITochMash SR-2 Veresk": {
         "properties": {
             "MuzzleVelocity": 415,
@@ -34080,6 +34530,17 @@
         },
         "items": [
             "tuskencycler"
+        ]
+    },
+
+    "Type12-B Anti-Tank Rocket Launcher (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 120,
+            "ReloadTime": 95,
+            "Dispersion": 2.1
+        },
+        "items": [
+            "type12b"
         ]
     },
 

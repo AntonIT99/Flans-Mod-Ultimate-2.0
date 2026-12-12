@@ -2032,6 +2032,18 @@
         ]
     },
 
+    "8.7x60mm Halo Type-57B Carbine Caseless Round (Fictional)": {
+        "properties": {
+            "Mass": 12.8,
+            "PenetrationAt100m": 5,
+            "FallSpeed": 0.25,
+            "FlakParticles": 2
+        },
+        "items": [
+            "cammo2"
+        ]
+    },
+
     "8x22mm Nambu": {
         "properties": {
             "Mass": 6.6,
@@ -2200,6 +2212,18 @@
         ]
     },
 
+
+    "8x60mm Halo Type-51 Carbine Caseless Round (Fictional)": {
+        "properties": {
+            "Mass": 9.5,
+            "PenetrationAt100m": 4,
+            "FallSpeed": 0.25,
+            "FlakParticles": 2
+        },
+        "items": [
+            "cammo"
+        ]
+    },
 
     "9.3x62mm Mauser 285gr soft point": {
         "properties": {
@@ -2596,7 +2620,8 @@
             "sigp226papammo",
             "uzipapammo",
             "p89lammo",
-            "uspmatchammo"
+            "uspmatchammo",
+            "emr1battery"
         ]
     },
 
@@ -7426,6 +7451,18 @@
             "mightymaouse",
             "mk4rocketctm",
             "unguidedrocket"
+        ]
+    },
+
+    "70mm Halo UNSC Vehicle Launched Guided Rocket (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "Mass": 14800,
+            "ExplosiveMassTNTg": 1400,
+            "AddToAmmoGroup": "Halo UNSC M79 Vehicle Rocket System"
+        },
+        "items": [
+            "unscrocketammo"
         ]
     },
 
@@ -16774,7 +16811,8 @@
             "FallSpeed": 0.0
         },
         "items": [
-            "dc15afullammo"
+            "dc15afullammo",
+            "tamerammo"
         ]
     },
 
@@ -17865,6 +17903,7 @@
             "FallSpeed": 0
         },
         "items": [
+            "bprammo",
             "nsrammo",
             "srrammo",
             "ugframmo"
@@ -17928,6 +17967,7 @@
             "FallSpeed": 0
         },
         "items": [
+            "boltshots",
             "m1911papammo",
             "nscdpammo",
             "srpammo",
@@ -18146,6 +18186,119 @@
         ]
     },
 
+    "Halo Covenant Vehicle Plasma Cannon Bolt (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 700,
+            "FallSpeed": 0.25,
+            "Damage": 38.3
+        },
+        "items": [
+            "plaspack"
+        ]
+    },
+
+    "Halo M6 Spartan Laser Beam (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 900,
+            "FallSpeed": 0,
+            "Damage": 317
+        },
+        "items": [
+            "laserammo3"
+        ]
+    },
+
+    "Halo M41 SPNKr Rocket (Fictional)": {
+        "properties": {
+            "Mass": 4100,
+            "PenetrationAt100m": 200,
+            "ExplosiveMassTNTg": 65,
+            "FallSpeed": 0.25
+        },
+        "items": [
+            "unscammor"
+        ]
+    },
+
+    "Halo Needler Guided Crystal Shard (Fictional)": {
+        "properties": {
+            "Mass": 2,
+            "FallSpeed": 0.25,
+            "FlakParticles": 0
+        },
+        "items": [
+            "needles"
+        ]
+    },
+
+    "Halo Storm Rifle Plasma Bolt (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "FallSpeed": 0,
+            "Damage": 10
+        },
+        "items": [
+            "stammo"
+        ]
+    },
+
+    "Halo Type-25 Brute Shot HE Grenade (Fictional)": {
+        "properties": {
+            "Mass": 170,
+            "ExplosiveMassTNTg": 43,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bruteshots"
+        ]
+    },
+
+    "Halo Type-25 Plasma Pistol Bolt (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 360,
+            "FallSpeed": 0.25,
+            "Damage": 5.2
+        },
+        "items": [
+            "ppistol"
+        ]
+    },
+
+    "Halo Type-25 Plasma Rifle Bolt (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "FallSpeed": 0.25,
+            "Damage": 10
+        },
+        "items": [
+            "prammo"
+        ]
+    },
+
+    "Halo Type-25 Spiker Solid Spike (Fictional)": {
+        "properties": {
+            "Mass": 9,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "spammo"
+        ]
+    },
+
+    "Halo Type-33 Fuel Rod Projectile (Fictional)": {
+        "properties": {
+            "Mass": 200,
+            "PenetrationAt100m": 30,
+            "ExplosiveMassTNTg": 55,
+            "FallSpeed": 1
+        },
+        "items": [
+            "foolrod"
+        ]
+    },
+
     "Halo UNSC Energy Pack (Fictional)": {
         "properties": {
             "MuzzleVelocity": 880,
@@ -18166,6 +18319,76 @@
         },
         "items": [
             "sumagammo"
+        ]
+    },
+
+    "Halo Wraith Heavy Plasma Mortar Shell (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 60,
+            "PenetrationAt100m": 20,
+            "FallSpeed": 0.65,
+            "AddToAmmoGroup": "Halo Wraith Heavy Plasma Mortar",
+            "Damage": 90
+        },
+        "items": [
+            "shellww"
+        ]
+    },
+
+    "Halo Z-130 Suppressor Hardlight (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "FallSpeed": 0.25,
+            "Damage": 5.2
+        },
+        "items": [
+            "lrammo"
+        ]
+    },
+
+    "Halo Z-180 Scattershot Hardlight Pellet (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 400,
+            "FallSpeed": 0.25,
+            "Damage": 3.7
+        },
+        "items": [
+            "scats"
+        ]
+    },
+
+    "Halo Z-250 LightRifle Hardlight (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 850,
+            "FallSpeed": 0.25,
+            "Damage": 13.1
+        },
+        "items": [
+            "lightammo"
+        ]
+    },
+
+    "Halo Z-390 Incineration Cannon Burst Charge (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 200,
+            "PenetrationAt100m": 75,
+            "FallSpeed": 0.25,
+            "Damage": 18.8
+        },
+        "items": [
+            "incin11"
+        ]
+    },
+
+    "Halo Z-390 Incineration Cannon Single Charge (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 230,
+            "PenetrationAt100m": 150,
+            "FallSpeed": 0.25,
+            "Damage": 57.5
+        },
+        "items": [
+            "incin22"
         ]
     },
 
@@ -20713,6 +20936,7 @@
             "HEAT": "true"
         },
         "items": [
+            "rocketammo",
             "rpgammohero",
             "rpgctmammo",
             "rpgpapammo"
@@ -21804,6 +22028,17 @@
         },
         "items": [
             "rpgthermobaric"
+        ]
+    },
+
+    "Tikhar Pneumatic Rifle Steel Bearing (Fictional)": {
+        "properties": {
+            "Mass": 0.35,
+            "FallSpeed": 1,
+            "FlakParticles": 0
+        },
+        "items": [
+            "tiharclip"
         ]
     },
 
