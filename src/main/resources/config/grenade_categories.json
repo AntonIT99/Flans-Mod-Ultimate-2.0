@@ -497,6 +497,7 @@
         },
         "items": [
             "dwflamelupine",
+            "firebomb",
             "napalmbomb"
         ]
     },
@@ -589,7 +590,8 @@
             "anti-personalmine",
             "mine",
             "ransya_mine",
-            "taplan2018_mine"
+            "taplan2018_mine",
+            "trapbomb"
         ]
     },
 
@@ -624,7 +626,8 @@
         "items": [
             "44_smokem8smoke",
             "minez_smoke",
-            "redemption_44_smokem8smoke"
+            "redemption_44_smokem8smoke",
+            "smoke"
         ]
     },
 
@@ -901,7 +904,8 @@
             "barriere2",
             "herse",
             "plot",
-            "rubalise"
+            "rubalise",
+            "bullets"
         ]
     },
 

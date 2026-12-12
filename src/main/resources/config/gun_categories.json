@@ -7975,6 +7975,18 @@
         ]
     },
 
+    "AK-50 .50 BMG Prototype": {
+        "properties": {
+            "MuzzleVelocity": 762,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.02
+        },
+        "items": [
+            "ak50"
+        ]
+    },
+
     "AK-74": {
         "properties": {
             "IssueDate": "1974",
@@ -8534,6 +8546,18 @@
         },
         "items": [
             "ao63dbr"
+        ]
+    },
+
+    "AR-57 (5.7x28mm, 406 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 715,
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.11
+        },
+        "items": [
+            "ar57"
         ]
     },
 
@@ -9328,6 +9352,7 @@
             "barrett",
             "barrettpap",
             "legacybarrett53",
+            "lw_gun_barrettm107",
             "m107",
             "m82a1",
             "mgc.m82",
@@ -9337,6 +9362,18 @@
             "taphip_barrett",
             "tapmk5_barrett",
             "worldwar3_barrett"
+        ]
+    },
+
+    "Barrett M98B (.338 Lapua Magnum, 686 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 908,
+            "RoundsPerMin": 30,
+            "ReloadTime": 60,
+            "Dispersion": 0.014
+        },
+        "items": [
+            "lw_gun_barrett98b"
         ]
     },
 
@@ -9565,6 +9602,8 @@
             "IssueDate": "1979"
         },
         "items": [
+            "93r",
+            "lw_gun_b93r",
             "mpack.m93r",
             "mpp.m93r"
         ]
@@ -11130,6 +11169,18 @@
         ]
     },
 
+    "CMMG Mk47 Mutant (7.62x39mm, 409 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 744,
+            "RoundsPerMin": 55,
+            "ReloadTime": 60,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "mk47"
+        ]
+    },
+
     "Cold War E2 Launcher (Fictional)": {
         "properties": {
             "IssueDate": "ColdWar",
@@ -11169,6 +11220,18 @@
         "items": [
             "mpack.9mmsmg",
             "mpp.coltsmg"
+        ]
+    },
+
+    "Colt 9mm Submachine Gun (Model 635)": {
+        "properties": {
+            "MuzzleVelocity": 396,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.19
+        },
+        "items": [
+            "lw_gun_colt9mm"
         ]
     },
 
@@ -11434,6 +11497,7 @@
             "cowpack_m16a2",
             "debug16",
             "lw_gun_m16a2",
+            "m16",
             "m16a2",
             "ransya_m16",
             "tapmk5_m16a2",
@@ -11958,9 +12022,21 @@
         },
         "items": [
             "lw_gun_evo3a1",
+            "mmplus_mpp.evo",
             "mpack.evo",
             "scorpionevo",
             "taplan2018_mpack.evo"
+        ]
+    },
+
+    "CZ Scorpion EVO 3 S1 Carbine (9x19mm, 412 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "lw_gun_evo3a1s1"
         ]
     },
 
@@ -12525,6 +12601,18 @@
             "deserteaglebl",
             "deserteaglepap",
             "dimmy"
+        ]
+    },
+
+    "Desert Eagle Mark XIX (.357 Magnum, 152 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 378,
+            "RoundsPerMin": 200,
+            "ReloadTime": 60,
+            "Dispersion": 0.25
+        },
+        "items": [
+            "lw_gun_deserteagle357"
         ]
     },
 
@@ -14187,6 +14275,18 @@
         ]
     },
 
+    "FN FNX-45 (.45 ACP, 114 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 259,
+            "RoundsPerMin": 240,
+            "ReloadTime": 60,
+            "Dispersion": 0.34
+        },
+        "items": [
+            "fnx45"
+        ]
+    },
+
     "FN HAMR (Heat Adaptive Modular Rifle) IAR candidate": {
         "properties": {
             "MuzzleVelocity": 900,
@@ -15464,7 +15564,8 @@
             "g17awc",
             "g17ps9",
             "g17v",
-            "g17zev"
+            "g17zev",
+            "lw_gun_glock17mck"
         ]
     },
 
@@ -15980,6 +16081,30 @@
         ]
     },
 
+    "Heckler and Koch G95K (HK416A7, 14.5-inch barrel)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 850,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "g95k"
+        ]
+    },
+
+    "Heckler and Koch HK433": {
+        "properties": {
+            "MuzzleVelocity": 800,
+            "RoundsPerMin": 700,
+            "ReloadTime": 60,
+            "Dispersion": 0.1
+        },
+        "items": [
+            "hk433"
+        ]
+    },
+
     "Heckler and Koch Mark 23 Mod 0": {
         "properties": {
             "MuzzleVelocity": 260,
@@ -15989,8 +16114,21 @@
             "IssueDate": "1996"
         },
         "items": [
+            "mk23",
             "mpack.mk23",
             "mpp.mk23"
+        ]
+    },
+
+    "Heckler and Koch MG4": {
+        "properties": {
+            "MuzzleVelocity": 920,
+            "RoundsPerMin": 830,
+            "ReloadTime": 140,
+            "Dispersion": 0.13
+        },
+        "items": [
+            "mg4"
         ]
     },
 
@@ -16750,6 +16888,7 @@
         },
         "items": [
             "hkmp5sd",
+            "lw_gun_mp5sd",
             "mpack.mp5sd",
             "mpp.mp5sd"
         ]
@@ -19118,6 +19257,7 @@
             "IssueDate": "1957"
         },
         "items": [
+            "lw_gun_l1a1slr",
             "slr"
         ]
     },
@@ -20030,6 +20170,18 @@
         ]
     },
 
+    "LWRC SIX8 / M6 Carbine (6.8mm Remington SPC, 409 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 750,
+            "ReloadTime": 60,
+            "Dispersion": 0.019
+        },
+        "items": [
+            "lw_gun_m6carbine"
+        ]
+    },
+
     "M1 Bazooka": {
         "properties": {
             "IssueDate": "1942",
@@ -20109,7 +20261,9 @@
             "tapmk4_m1garand",
             "tapmk5_m1garand",
             "lw_gun_m1garand",
-            "m1garandt_"
+            "m1garandt_",
+            "lw_gun_m1garandmodified",
+            "lw_gun_m1garandtactical"
         ]
     },
 
@@ -20501,6 +20655,18 @@
             "redemption_m14",
             "taphip_m14",
             "worldwar3_m14"
+        ]
+    },
+
+    "M14 Designated Marksman Rifle (USMC)": {
+        "properties": {
+            "MuzzleVelocity": 785,
+            "RoundsPerMin": 45,
+            "ReloadTime": 60,
+            "Dispersion": 0.017
+        },
+        "items": [
+            "lw_gun_m14dmr"
         ]
     },
 
@@ -21210,7 +21376,8 @@
             "m1911tacmdwp",
             "m1911oldg",
             "m1911tac",
-            "psm1911"
+            "psm1911",
+            "lw_gun_m1911"
         ]
     },
 
@@ -23073,6 +23240,7 @@
             "IssueDate": "2000"
         },
         "items": [
+            "mk11",
             "specopsmk11"
         ]
     },
@@ -27107,6 +27275,7 @@
             "AmmoMuzzleVelocity": "s.o.m24ammo 325"
         },
         "items": [
+            "lw_gun_m24",
             "specopsm24",
             "worldwar3_m24"
         ]
@@ -28107,6 +28276,17 @@
         ]
     },
 
+    "Saiga-9 (9x19mm, 345 mm barrel)": {
+        "properties": {
+            "RoundsPerMin": 65,
+            "ReloadTime": 60,
+            "Dispersion": 0.092
+        },
+        "items": [
+            "lw_gun_saiga9"
+        ]
+    },
+
     "Saiga-12": {
         "properties": {
             "IssueDate": "1997",
@@ -28760,6 +28940,7 @@
             "IssueDate": "2015"
         },
         "items": [
+            "lw_gun_mpx",
             "mpack.mpx",
             "mpp.mpx",
             "worldwar3_mpx"
@@ -29404,6 +29585,18 @@
         },
         "items": [
             "emp4"
+        ]
+    },
+
+    "Springfield Armory M1A (.308 Winchester, 559 mm barrel)": {
+        "properties": {
+            "MuzzleVelocity": 788,
+            "RoundsPerMin": 50,
+            "ReloadTime": 60,
+            "Dispersion": 0.024
+        },
+        "items": [
+            "lw_gun_m1a"
         ]
     },
 
@@ -30518,6 +30711,7 @@
             "Dispersion": 0.1
         },
         "items": [
+            "mmplus_mpp.m1927",
             "mpack.m1927",
             "taplan2018_mpack.m1927"
         ]

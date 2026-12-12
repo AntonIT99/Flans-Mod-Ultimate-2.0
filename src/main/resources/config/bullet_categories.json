@@ -1361,7 +1361,8 @@
             "dwluabellaammo",
             "dwsf94ammo",
             "mpp.cslr4ammo",
-            "r218ammo"
+            "r218ammo",
+            "worldwar3_r700ammo"
         ]
     },
 
@@ -3893,7 +3894,8 @@
             "mpackdr12gauge",
             "mpackdr12gaugebox",
             "mpacksaigadrammo",
-            "taphip_12gaugeshellincendiary"
+            "taphip_12gaugeshellincendiary",
+            "worldwar3_w1200incendiaryammo"
         ]
     },
 
