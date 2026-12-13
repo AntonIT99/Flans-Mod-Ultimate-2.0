@@ -431,6 +431,13 @@ tasks.register('checkMuzzleMeasurements', JavaExec) {
     mainClass = 'com.flansmodultimate.common.driveables.weapons.MuzzleMeasurementCheck'
 }
 
+// Each run writes the files of the modules it loads; a file left from an earlier run would name a module
+// that may no longer exist, so the run starts from an empty folder.
+tasks.matching { it.name == 'runMuzzleExport' }.configureEach {
+    File exportDirectory = muzzleExportDirectory
+    doFirst { exportDirectory.deleteDir() }
+}
+
 // Measures the bundled models once and keeps what it measured with the modules, so a player's first
 // launch replays them. Run it after changing the measuring code, pack definitions or pack models.
 tasks.register('exportMuzzleMeasurements') {
