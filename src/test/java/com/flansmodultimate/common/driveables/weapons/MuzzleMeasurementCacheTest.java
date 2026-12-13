@@ -3,6 +3,7 @@ package com.flansmodultimate.common.driveables.weapons;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.PlatformPaths;
@@ -257,21 +258,14 @@ class MuzzleMeasurementCacheTest
             MuzzleMeasurementCache.Fingerprints before = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
             MuzzleMeasurementCache.Fingerprints after = fingerprints(packs, Map.of(vehicles, "v1", guns, "g2", unrelated, "u1"), vehicle);
 
-            assertEquals(before.shared(unrelated), after.shared(unrelated));
-            assertNotEquals(before.shared(guns), after.shared(guns));
-            assertNotEquals(before.shared(vehicles), after.shared(vehicles));
+            assertEquals(before.own(unrelated), after.own(unrelated));
+            assertNotEquals(before.own(guns), after.own(guns));
             assertNotEquals(before.own(vehicles), after.own(vehicles));
-            assertEquals(List.of("seat gun definitions guns"), MuzzleMeasurementCache.changedInputs(new MuzzleMeasurementCache.Entry(before.shared(vehicles), null), after.shared(vehicles)));
+            assertEquals(List.of("seat gun definitions guns"), MuzzleMeasurementCache.changedInputs(new MuzzleMeasurementCache.Entry(before.own(vehicles), null), after.own(vehicles)));
 
             when(seat.getGunType()).thenReturn(null);
             MuzzleMeasurementCache.Fingerprints missingGun = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
-            assertNotEquals(before.shared(vehicles), missingGun.shared(vehicles));
-
-            Files.createDirectories(guns.getPath());
-            Files.writeString(guns.getPath().resolve("ModelGun.class"), "changed shared model");
-            MuzzleMeasurementCache.Fingerprints changedModel = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
-            for (IContentProvider pack : packs)
-                assertNotEquals(missingGun.shared(pack), changedModel.shared(pack));
+            assertNotEquals(before.own(vehicles), missingGun.own(vehicles));
         }
     }
 
@@ -290,7 +284,6 @@ class MuzzleMeasurementCacheTest
             paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
             MuzzleMeasurementCache.Fingerprints before = fingerprints(List.of(vehicles, guns), definitions);
             MuzzleMeasurementCache.Entry own = new MuzzleMeasurementCache.Entry(before.own(vehicles), new MuzzleMeasurementCache.Results());
-            MuzzleMeasurementCache.Entry shared = new MuzzleMeasurementCache.Entry(before.shared(vehicles), new MuzzleMeasurementCache.Results());
 
             // Another pack changes a model and a third pack is installed.
             Files.writeString(guns.getPath().resolve("ModelGun.class"), "changed model");
@@ -300,7 +293,6 @@ class MuzzleMeasurementCacheTest
             MuzzleMeasurementCache.Fingerprints after = fingerprints(List.of(vehicles, guns, added), Map.of(vehicles, "v1", guns, "g1", added, "a1"));
 
             assertNotNull(MuzzleMeasurementCache.matching(own, after.like(own, vehicles)));
-            assertNull(MuzzleMeasurementCache.matching(shared, after.like(shared, vehicles)));
             assertNotEquals(before.own(guns), after.own(guns));
 
             // Its own models still count.
@@ -308,6 +300,77 @@ class MuzzleMeasurementCacheTest
             Files.writeString(vehicles.getPath().resolve("ModelTank.class"), "model");
             MuzzleMeasurementCache.Fingerprints ownModelChanged = fingerprints(List.of(vehicles, guns, added), Map.of(vehicles, "v1", guns, "g1", added, "a1"));
             assertNull(MuzzleMeasurementCache.matching(own, ownModelChanged.like(own, vehicles)));
+        }
+    }
+
+    @Test
+    void aBorrowedModelCountsOnlyTheClassItResolvesTo(@TempDir Path folder) throws IOException
+    {
+        IContentProvider vehicles = new ContentPack("vehicles", folder.resolve("vehicles"));
+        IContentProvider guns = new ContentPack("guns", folder.resolve("guns"));
+        Files.createDirectories(guns.getPath());
+        Files.writeString(guns.getPath().resolve("ModelBorrowed.class"), "model");
+        Map<IContentProvider, String> definitions = Map.of(vehicles, "v1", guns, "g1");
+        Set<String> borrowed = Set.of("ModelBorrowed");
+
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            // ContentManager reads the game folder as it initializes, so the paths are stubbed before it is mocked.
+            paths.when(PlatformPaths::gameDir).thenReturn(folder);
+            paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
+            try (MockedStatic<ContentManager> content = mockStatic(ContentManager.class))
+            {
+            content.when(ContentManager::getContentPacks).thenReturn(List.of(vehicles, guns));
+            MuzzleMeasurementCache.Entry entry = new MuzzleMeasurementCache.Entry(fingerprints(List.of(vehicles, guns), definitions).borrowing(vehicles, borrowed),
+                new MuzzleMeasurementCache.Results());
+            assertTrue(MuzzleMeasurementCache.borrowsModels(entry));
+
+            // A pack that answers none of the borrowed names leaves the measurement alone.
+            IContentProvider unrelated = new ContentPack("unrelated", folder.resolve("unrelated"));
+            Files.createDirectories(unrelated.getPath());
+            Files.writeString(unrelated.getPath().resolve("ModelOther.class"), "model");
+            content.when(ContentManager::getContentPacks).thenReturn(List.of(vehicles, guns, unrelated));
+            MuzzleMeasurementCache.Fingerprints added = fingerprints(List.of(vehicles, guns, unrelated), Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"));
+            assertNotNull(MuzzleMeasurementCache.matching(entry, added.like(entry, vehicles)));
+
+            // The pack it borrows from changing that very class does not. A launch digests the model
+            // sources of a pack once, so the test says what a restart would see.
+            Files.writeString(guns.getPath().resolve("ModelBorrowed.class"), "changed model");
+            BundledMuzzleMeasurements.forget();
+            MuzzleMeasurementCache.Fingerprints changed = fingerprints(List.of(vehicles, guns, unrelated), Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"));
+            assertNull(MuzzleMeasurementCache.matching(entry, changed.like(entry, vehicles)));
+            }
+        }
+    }
+
+    @Test
+    void aBorrowedModelFollowsTheClassToAnotherPack(@TempDir Path folder) throws IOException
+    {
+        IContentProvider vehicles = new ContentPack("vehicles", folder.resolve("vehicles"));
+        IContentProvider guns = new ContentPack("guns", folder.resolve("guns"));
+        Files.createDirectories(guns.getPath());
+        Files.writeString(guns.getPath().resolve("ModelBorrowed.class"), "model");
+        Set<String> borrowed = Set.of("ModelBorrowed");
+
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            // ContentManager reads the game folder as it initializes, so the paths are stubbed before it is mocked.
+            paths.when(PlatformPaths::gameDir).thenReturn(folder);
+            paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
+            try (MockedStatic<ContentManager> content = mockStatic(ContentManager.class))
+            {
+            content.when(ContentManager::getContentPacks).thenReturn(List.of(vehicles, guns));
+            MuzzleMeasurementCache.Entry entry = new MuzzleMeasurementCache.Entry(
+                fingerprints(List.of(vehicles, guns), Map.of(vehicles, "v1", guns, "g1")).borrowing(vehicles, borrowed), new MuzzleMeasurementCache.Results());
+
+            // Packs are searched by name, so one sorting earlier takes the class over.
+            IContentProvider earlier = new ContentPack("earlier", folder.resolve("earlier"));
+            Files.createDirectories(earlier.getPath());
+            Files.writeString(earlier.getPath().resolve("ModelBorrowed.class"), "model");
+            content.when(ContentManager::getContentPacks).thenReturn(List.of(vehicles, guns, earlier));
+            MuzzleMeasurementCache.Fingerprints moved = fingerprints(List.of(vehicles, guns, earlier), Map.of(vehicles, "v1", guns, "g1", earlier, "e1"));
+            assertNull(MuzzleMeasurementCache.matching(entry, moved.like(entry, vehicles)));
+            }
         }
     }
 

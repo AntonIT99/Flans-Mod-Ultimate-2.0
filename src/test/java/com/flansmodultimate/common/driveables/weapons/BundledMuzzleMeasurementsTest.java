@@ -1,10 +1,12 @@
 package com.flansmodultimate.common.driveables.weapons;
 
 import com.flansmodultimate.content.IContentProvider;
+import com.flansmodultimate.util.ModelClassResolver;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
@@ -17,9 +19,9 @@ import java.util.TreeMap;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mockStatic;
 
 class BundledMuzzleMeasurementsTest
 {
@@ -33,7 +35,7 @@ class BundledMuzzleMeasurementsTest
     void forget()
     {
         System.clearProperty(EXPORT_PROPERTY);
-        BundledMuzzleMeasurements.load(List.of());
+        BundledMuzzleMeasurements.forget();
     }
 
     @Test
@@ -94,14 +96,30 @@ class BundledMuzzleMeasurementsTest
     }
 
     @Test
-    void shipsNoMeasurementOfAPackThatReadsTheModelsOfAnother() throws Exception
+    void replaysABorrowedModelClassThatStillResolvesWhereItWasMeasured() throws Exception
     {
         TestPack pack = pack();
+        TestPack lender = new TestPack("Lender Pack", root.resolve("lender"));
         model(pack, "one");
-        Map<String, String> borrowed = inputs(pack);
-        borrowed.put(MuzzleMeasurementCache.PACK_PROVIDERS, "[every pack]");
-        Path exported = export(pack, borrowed, results(2.5F));
-        assertFalse(Files.exists(exported), "a pack depending on every pack must ship no measurement");
+        model(lender, "the shared model");
+        String className = "com.flansmod.client.model.ModelShared";
+
+        try (MockedStatic<ModelClassResolver> resolver = mockStatic(ModelClassResolver.class))
+        {
+            resolver.when(() -> ModelClassResolver.find(pack, className, true)).thenReturn(new ModelClassResolver.ModelClassLocation(lender, className, false));
+            Map<String, String> inputs = inputs(pack);
+            inputs.put(MuzzleMeasurementCache.MODEL_CLASS + className, MuzzleMeasurementCache.resolvedInput(pack, className));
+            bundle(pack, inputs, results(2.5F));
+
+            // A run with nothing cached knows nothing of the borrowed class and still replays the measurement.
+            assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+
+            // The same name answered by another pack does not.
+            TestPack other = new TestPack("Other Pack", root.resolve("other"));
+            model(other, "another shared model");
+            resolver.when(() -> ModelClassResolver.find(pack, className, true)).thenReturn(new ModelClassResolver.ModelClassLocation(other, className, false));
+            assertNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+        }
     }
 
     /** The inputs a run computes for the pack, of which only the guarded ones decide a replay. */

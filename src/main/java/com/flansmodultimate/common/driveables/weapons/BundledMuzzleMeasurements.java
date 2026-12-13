@@ -26,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -57,7 +58,7 @@ final class BundledMuzzleMeasurements
     /** Name of the file, in the shared assets of the module whose packs it measures. */
     static final String FILE_NAME = "muzzle-measurements.json";
     /** Raised whenever what is recorded, or how it is validated, changes. */
-    static final int FORMAT_VERSION = 1;
+    static final int FORMAT_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().create();
     private static final String KEY_OPTIONS = "options";
     private static final String PREFIX_CODE = "code ";
@@ -78,13 +79,22 @@ final class BundledMuzzleMeasurements
 
     /** Entries by pack name, as the loaded modules ship them. */
     private static final Map<String, Bundle> bundles = new HashMap<>();
+    /** Digested model sources of this run, by pack: a borrowed class asks for the same pack as its own entry. */
+    private static final Map<String, String> treeDigests = new ConcurrentHashMap<>();
     /** The digest of an empty tree, which is what a game folder without loose meshes fingerprints to. */
     private static final String EMPTY_DIGEST = MuzzleMeasurementCache.hex(MuzzleMeasurementCache.newDigest());
+
+    /** Forgets what was read and digested for a run; a run never sees the content of a pack change. */
+    static void forget()
+    {
+        bundles.clear();
+        treeDigests.clear();
+    }
 
     /** Reads the file of every module holding read-only packs, once per run. */
     static void load(List<IContentProvider> packs)
     {
-        bundles.clear();
+        forget();
         Set<String> read = new HashSet<>();
         for (IContentProvider pack : packs)
         {
@@ -132,10 +142,17 @@ final class BundledMuzzleMeasurements
     static MuzzleMeasurementCache.Results matching(IContentProvider pack, Map<String, String> inputs)
     {
         Bundle bundle = bundles.get(pack.getName());
-        // A pack measuring a model another pack ships depends on every pack, which no bundled entry can promise.
-        if (bundle == null || inputs.containsKey(MuzzleMeasurementCache.PACK_PROVIDERS))
+        if (bundle == null)
             return null;
-        if (!bundle.inputs().equals(guarded(inputs)) || !withoutLooseModels(inputs))
+        Map<String, String> candidate = guarded(inputs);
+        // The entry names the model classes the measured pack read from another pack. A run with nothing
+        // cached never asked for them, so each is resolved here, which costs a lookup instead of a measurement.
+        for (String input : bundle.inputs().keySet())
+        {
+            if (input.startsWith(MuzzleMeasurementCache.MODEL_CLASS))
+                candidate.put(input, MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length())));
+        }
+        if (!bundle.inputs().equals(candidate) || !withoutLooseModels(inputs))
             return null;
         return bundle.trees().equals(treeDigest(pack)) ? bundle.results() : null;
     }
@@ -154,7 +171,7 @@ final class BundledMuzzleMeasurements
         Map<String, Map<String, Bundle>> byModule = new TreeMap<>();
         entries.forEach((pack, entry) ->
         {
-            if (!pack.isPreprocessed() || MuzzleMeasurementCache.dependsOnEveryPack(entry))
+            if (!pack.isPreprocessed())
                 return;
             String module = moduleName(pack);
             Map<String, String> guarded = guarded(entry.inputs());
@@ -239,7 +256,8 @@ final class BundledMuzzleMeasurements
         Map<String, String> guarded = new TreeMap<>();
         inputs.forEach((key, value) ->
         {
-            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.startsWith(PREFIX_SEAT_GUN_DEFINITIONS))
+            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.startsWith(PREFIX_SEAT_GUN_DEFINITIONS)
+                || key.startsWith(MuzzleMeasurementCache.MODEL_CLASS))
                 guarded.put(key, value);
         });
         return guarded;
@@ -256,6 +274,11 @@ final class BundledMuzzleMeasurements
      * size and checksum of every class, source and mesh file below each of its model roots.
      */
     static String treeDigest(IContentProvider pack)
+    {
+        return treeDigests.computeIfAbsent(pack.getName() + "!" + pack.getPath(), ignored -> digestTrees(pack));
+    }
+
+    private static String digestTrees(IContentProvider pack)
     {
         MessageDigest digest = MuzzleMeasurementCache.newDigest();
         try

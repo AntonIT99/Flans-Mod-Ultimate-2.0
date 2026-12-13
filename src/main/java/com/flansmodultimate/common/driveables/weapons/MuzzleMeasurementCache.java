@@ -52,10 +52,10 @@ import java.util.zip.ZipFile;
 final class MuzzleMeasurementCache
 {
     /** Raised whenever what is recorded, or how it is replayed, changes. */
-    static final int FORMAT_VERSION = 7;
+    static final int FORMAT_VERSION = 8;
     private static final String FILE_NAME = "muzzle-measurements.json";
-    /** Only the inputs of a pack that depends on every pack carry this one. */
-    static final String PACK_PROVIDERS = "pack providers";
+    /** Prefix of the inputs naming a model class a pack measures but does not ship: one per class name. */
+    static final String MODEL_CLASS = "model class ";
     private static final Gson GSON = new GsonBuilder().create();
 
     /** The code whose changes change what a measurement returns. */
@@ -312,9 +312,20 @@ final class MuzzleMeasurementCache
     }
 
     /** Whether the measurements were recorded against the models of every pack, see {@link Fingerprints#shared}. */
-    static boolean dependsOnEveryPack(Entry entry)
+    /** Whether a stored entry depends on a model class of another pack, which is resolved again every run. */
+    static boolean borrowsModels(Entry entry)
     {
-        return entry.inputs().containsKey(PACK_PROVIDERS);
+        return entry.inputs().keySet().stream().anyMatch(input -> input.startsWith(MODEL_CLASS));
+    }
+
+    /**
+     * Where a model class name resolves for a pack and what the pack answering it holds, by content
+     * rather than by location, so the answer is the same wherever the packs are installed.
+     */
+    static String resolvedInput(IContentProvider pack, String className)
+    {
+        ModelClassResolver.ModelClassLocation location = ModelClassResolver.find(pack, className, true);
+        return location.contentPack().getName() + "!" + location.className() + "!" + location.ownClassFile() + "!" + BundledMuzzleMeasurements.treeDigest(location.contentPack());
     }
 
     /** Names of changed dependencies, rather than an opaque digest mismatch. */
@@ -377,21 +388,34 @@ final class MuzzleMeasurementCache
             return inputs;
         }
 
-        /** The inputs of a pack that measures a model another pack ships, or lacks one: every pack's models count. */
-        Map<String, String> shared(IContentProvider pack)
+        /**
+         * The inputs of a pack that measures a model it does not ship itself, or finds none: where each
+         * of those class names resolves now, and what the pack answering it holds. Only those packs
+         * count, so installing or editing any other pack leaves the measurement valid.
+         */
+        Map<String, String> borrowing(IContentProvider pack, Set<String> modelClassNames)
         {
-            if (unreadable != null)
-                return Map.of("unreadable inputs", unreadable);
             Map<String, String> inputs = own(pack);
-            inputs.putAll(trees);
-            inputs.put(PACK_PROVIDERS, packs.stream().map(MuzzleMeasurementCache::providerInput).toList().toString());
+            if (unreadable != null)
+                return inputs;
+            for (String className : modelClassNames)
+                inputs.put(MODEL_CLASS + className, resolvedInput(pack, className));
             return inputs;
         }
 
         /** The inputs in the width the stored measurements were recorded with, which is the width they stay valid for. */
         Map<String, String> like(@Nullable Entry stored, IContentProvider pack)
         {
-            return stored != null && dependsOnEveryPack(stored) ? shared(pack) : own(pack);
+            Map<String, String> inputs = own(pack);
+            if (stored == null || unreadable != null)
+                return inputs;
+            // The stored entry names the model classes it depended on; each is resolved again now.
+            for (String input : stored.inputs().keySet())
+            {
+                if (input.startsWith(MODEL_CLASS))
+                    inputs.put(input, resolvedInput(pack, input.substring(MODEL_CLASS.length())));
+            }
+            return inputs;
         }
     }
 

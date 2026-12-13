@@ -28,6 +28,16 @@ class BundledAssetsTest
     }
 
     @Test
+    void measurementsOfTheSamePackInTwoModulesAreAConflict() throws IOException
+    {
+        write(OFFICIAL + "assets/flansmod/muzzle-measurements.json", "{\"version\":2,\"inputs\":{},\"packs\":{\"Shared Pack\":{\"trees\":\"a\"},\"Own Pack\":{\"trees\":\"b\"}}}");
+        write(WARFARE + "assets/flansmod/muzzle-measurements.json", "{\"version\":2,\"inputs\":{},\"packs\":{\"Shared Pack\":{\"trees\":\"c\"},\"Another Pack\":{\"trees\":\"d\"}}}");
+
+        // Each module ships the measurements of its own packs, so only the pack both claim is a conflict.
+        assertEquals(List.of("flansmod/muzzle-measurements.json > Shared Pack differs between officialpacks, warfare44pack"), scan().violations());
+    }
+
+    @Test
     void packFileDifferingFromSharedFileIsAConflict() throws IOException
     {
         write(OFFICIAL + "assets/flansmod/textures/item/ak47.png", "shared");

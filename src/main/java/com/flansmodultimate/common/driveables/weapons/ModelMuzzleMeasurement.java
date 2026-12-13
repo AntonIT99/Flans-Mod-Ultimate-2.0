@@ -98,7 +98,7 @@ public final class ModelMuzzleMeasurement
         int measuredModels = 0;
         int measuredPacks = 0;
         int failed = 0;
-        int sharingPacks = 0;
+        int borrowingPacks = 0;
         int bundledPacks = 0;
 
         // Resolving and loading a model class opens its pack archive several times over.
@@ -145,7 +145,7 @@ public final class ModelMuzzleMeasurement
                     measuredModels += entry.results().models;
                     measuredPacks++;
                     failed += entry.results().failed;
-                    sharingPacks += MuzzleMeasurementCache.dependsOnEveryPack(entry) ? 1 : 0;
+                    borrowingPacks += MuzzleMeasurementCache.borrowsModels(entry) ? 1 : 0;
                 }
                 next.put(pack.getName(), entry);
                 recorded.put(pack, entry);
@@ -164,8 +164,8 @@ public final class ModelMuzzleMeasurement
             reusedModels, reusedPacks, measuredModels, measuredPacks, System.currentTimeMillis() - startTime, fingerprintMillis, failed, MuzzleMeasurementCache.file());
         if (bundledPacks > 0)
             FlansLog.log.info("{} of the reused pack(s) were read from the measurements their own module ships.", bundledPacks);
-        if (sharingPacks > 0)
-            FlansLog.log.info("{} of the measured pack(s) use a model class they do not ship themselves; they are measured again whenever the models of any pack change.", sharingPacks);
+        if (borrowingPacks > 0)
+            FlansLog.log.info("{} of the measured pack(s) use a model class they do not ship themselves; they are measured again when that class moves or changes.", borrowingPacks);
     }
 
     /** Gathers what the jobs measured for one pack, under the inputs those measurements stay valid for. */
@@ -173,14 +173,15 @@ public final class ModelMuzzleMeasurement
     {
         MuzzleMeasurementCache.Results results = new MuzzleMeasurementCache.Results();
         Set<ModelClassLocation> packModels = new HashSet<>();
-        boolean ownModels = true;
+        Set<String> borrowedModelClasses = new TreeSet<>();
         for (InfoType type : packTypes)
         {
             Outcome outcome = outcomes.get(type);
             if (outcome != null)
             {
                 results.addAll(outcome.results());
-                ownModels &= outcome.ownModel();
+                if (!outcome.ownModel())
+                    borrowedModelClasses.add(outcome.className());
                 if (outcome.loaded())
                     packModels.add(outcome.location());
                 if (outcome.failed())
@@ -188,8 +189,9 @@ public final class ModelMuzzleMeasurement
             }
         }
         results.models = packModels.size();
-        // A pack that measured only its own class files stays valid whatever happens to the other packs.
-        return new MuzzleMeasurementCache.Entry(ownModels ? fingerprints.own(pack) : fingerprints.shared(pack), results);
+        // A pack that measured only its own class files stays valid whatever happens to the other packs;
+        // one that read another pack's model stays valid while that class resolves to the same content.
+        return new MuzzleMeasurementCache.Entry(fingerprints.borrowing(pack, borrowedModelClasses), results);
     }
 
     /**
@@ -222,7 +224,7 @@ public final class ModelMuzzleMeasurement
      *            the model class is one the type's own pack ships, or one of the mod's that no pack can stand in for:
      *            no other pack has a part in the result
      */
-    private record Outcome(ModelClassLocation location, MuzzleMeasurementCache.Results results, boolean loaded, boolean failed, boolean ownModel)
+    private record Outcome(ModelClassLocation location, String className, MuzzleMeasurementCache.Results results, boolean loaded, boolean failed, boolean ownModel)
     {}
 
     /**
@@ -268,7 +270,7 @@ public final class ModelMuzzleMeasurement
             {
                 MuzzleMeasurementCache.Results results = new MuzzleMeasurementCache.Results();
                 boolean failed = model == null || !measure(type, model, correctFlanFolderPacks, results);
-                outcomes.add(Map.entry(type, new Outcome(job.location(), results, model != null, failed, job.isOwnModelOf(type))));
+                outcomes.add(Map.entry(type, new Outcome(job.location(), job.className(), results, model != null, failed, job.isOwnModelOf(type))));
             }
             return outcomes;
         }

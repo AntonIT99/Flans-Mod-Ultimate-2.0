@@ -42,10 +42,15 @@ pack. `checkMuzzleMeasurements`, which every content-pack jar depends on, fails
 the build when a stored file was measured by other code, and names the classes
 that moved on; a module that ships no measurements yet passes.
 
-Two cases are deliberately never bundled, because no stored entry can promise
-them: a pack that measures a model another pack ships, and an installation whose
-game folder holds loose `.obj` or `.mtl` files, which any model may read instead
-of its own.
+A pack that measures a model another pack ships is bundled as well. Its entry
+names every such class, and a launch resolves each of those names again, which
+costs a lookup rather than loading and measuring the model: the entry holds while
+each name resolves to the same class in the same pack and that pack's model
+sources are unchanged, so installing or editing any other pack leaves it alone.
+
+One case is deliberately never bundled, because no stored entry can promise it:
+an installation whose game folder holds loose `.obj` or `.mtl` files, which any
+model may read instead of its own.
 
 The log says what a launch reused: `N of the reused pack(s) were read from the
 measurements their own module ships`, next to the line counting what it measured.

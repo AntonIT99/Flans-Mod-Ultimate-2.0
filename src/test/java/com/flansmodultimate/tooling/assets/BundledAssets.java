@@ -36,6 +36,7 @@ public final class BundledAssets
     private static final String FILE = "file";
     private static final String SOUNDS_JSON = "sounds.json";
     private static final String SOUND_LENGTHS_JSON = "sound-lengths.json";
+    private static final String MUZZLE_MEASUREMENTS_JSON = "muzzle-measurements.json";
     private static final String ASSETS = "assets";
     private static final String CONTENT = "flans_content";
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -242,10 +243,9 @@ public final class BundledAssets
                 int slash = relative.indexOf('/');
                 if (slash < 0)
                     continue;
-                String namespace = relative.substring(0, slash);
                 String path = relative.substring(slash + 1);
-                if (path.equals(SOUNDS_JSON) || path.equals(SOUND_LENGTHS_JSON) || LANG.matcher(path).matches())
-                    readMerged(tree, file, relative, path.equals(SOUND_LENGTHS_JSON) ? namespace : null);
+                if (path.equals(SOUNDS_JSON) || path.equals(SOUND_LENGTHS_JSON) || path.equals(MUZZLE_MEASUREMENTS_JSON) || LANG.matcher(path).matches())
+                    readMerged(tree, file, relative, mergedEntries(path));
                 else
                 {
                     treeFiles.get(tree).add(relative);
@@ -255,8 +255,20 @@ public final class BundledAssets
         }
     }
 
-    /** Merged files contribute one item per key. Sound lengths are keyed below their {@code sounds} object. */
-    private void readMerged(Tree tree, Path file, String kind, @Nullable String soundLengthsNamespace)
+    /** The object holding the entries of a merged file, where they do not sit at its root. */
+    @Nullable
+    private static String mergedEntries(String path)
+    {
+        if (path.equals(SOUND_LENGTHS_JSON))
+            return "sounds";
+        return path.equals(MUZZLE_MEASUREMENTS_JSON) ? "packs" : null;
+    }
+
+    /**
+     * Merged files contribute one item per key: every module may ship one, and the game reads them all.
+     * Sound lengths are keyed below their {@code sounds} object, bundled muzzle measurements below {@code packs}.
+     */
+    private void readMerged(Tree tree, Path file, String kind, @Nullable String entriesObject)
     {
         JsonElement root;
         try
@@ -268,7 +280,7 @@ public final class BundledAssets
             problems.add("Could not read " + tree.label() + " " + kind + ": " + e.getMessage());
             return;
         }
-        JsonElement entries = soundLengthsNamespace != null && root.isJsonObject() ? root.getAsJsonObject().get("sounds") : root;
+        JsonElement entries = entriesObject != null && root.isJsonObject() ? root.getAsJsonObject().get(entriesObject) : root;
         if (entries == null || !entries.isJsonObject())
         {
             problems.add(tree.label() + " " + kind + " is not a JSON object");
