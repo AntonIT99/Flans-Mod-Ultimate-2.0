@@ -384,8 +384,8 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
                 tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.MODE),
                     Component.translatable("tooltip.flansmodultimate.fire_mode." + configType.getFireMode(stack).name().toLowerCase(Locale.ROOT))));
 
-            if (configType.getKnockback() > 0F)
-                tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.SHOOTER_KNOCKBACK), IFlanItem.formatFloat(configType.getKnockback())));
+            if (configType.getShooterKnockback() > 0F)
+                tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.SHOOTER_KNOCKBACK), IFlanItem.formatFloat(configType.getShooterKnockback())));
 
             float scopeZoom = hasVariableZoom(stack) ? getCurrentVariableZoom(stack) : configType.getCurrentScope(stack).getZoomFactor();
             float zoomFactor = Math.max(scopeZoom, configType.getCurrentScope(stack).getFovFactor());

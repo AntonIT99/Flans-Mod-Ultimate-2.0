@@ -61,8 +61,9 @@ public final class PlayerShootingHandler implements ShootingHandler
 
         ModUtils.dropItem(level, player, gunType.getDropItemOnShoot(), gunType.getContentPack());
 
-        if (gunType.getKnockback() > 0F && !ProneSupport.isBraced(player))
-            knockbackOppositeLook(player, gunType.getKnockback());
+        float knockback = gunType.getShooterKnockback();
+        if (knockback > 0F && !ProneSupport.isBraced(player))
+            knockbackOppositeLook(player, knockback);
 
         ShootableItem.consumeRound(bulletStack);
 

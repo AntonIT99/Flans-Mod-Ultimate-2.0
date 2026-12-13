@@ -434,20 +434,30 @@ public final class ShootingHelper
 
     /**
      * Keeps only the round's {@code KnockbackModifier} share of the push the hit just gave the target: 0 cancels it, 1 keeps vanilla knockback,
-     * more strengthens it. Above 2 the vertical part is softened to its square root so strong rounds shove rather than launch.
+     * more strengthens it. The common config's gunHitKnockbackModifier scales every round on top. Above 2 the vertical part is softened to its square root
+     * so strong rounds shove rather than launch.
      */
-    public static void applyKnockbackModifier(Entity entity, Vec3 motionBefore, float knockbackModifier)
+    public static void applyKnockbackModifier(Entity entity, Vec3 motionBefore, float roundKnockbackModifier)
     {
-        Vec3 push = entity.getDeltaMovement().subtract(motionBefore);
+        Vec3 current = entity.getDeltaMovement();
+        Vec3 adjusted = knockbackMotion(motionBefore, current, roundKnockbackModifier * ModCommonConfig.gunHitKnockbackModifier());
+        if (adjusted != current)
+            entity.setDeltaMovement(adjusted);
+    }
+
+    /** Motion after keeping {@code knockbackModifier} of the push from {@code motionBefore} to {@code current}; {@code current} itself when nothing changes. */
+    static Vec3 knockbackMotion(Vec3 motionBefore, Vec3 current, float knockbackModifier)
+    {
+        Vec3 push = current.subtract(motionBefore);
         if (push.lengthSqr() == 0D || knockbackModifier == 1F)
-            return;
+            return current;
         Vec3 kept = push.scale(knockbackModifier);
         if (knockbackModifier > 2F)
         {
             double vertical = Math.abs(kept.y);
             kept = new Vec3(kept.x, Math.signum(kept.y) * Math.min(vertical, Math.sqrt(vertical)), kept.z);
         }
-        entity.setDeltaMovement(motionBefore.add(kept));
+        return motionBefore.add(kept);
     }
 
     /**
