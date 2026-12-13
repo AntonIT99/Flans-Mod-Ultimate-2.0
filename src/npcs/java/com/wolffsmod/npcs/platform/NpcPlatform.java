@@ -282,10 +282,11 @@ public final class NpcPlatform
     }
 
     /** Loads the ammunition into an uncharged crossbow, as many rounds as its enchantments fire; false when it cannot pay. */
-    public static boolean chargeCrossbow(LivingEntity shooter, ItemStack weapon, ItemStack ammo)
+    public static boolean chargeCrossbow(LivingEntity shooter, ItemStack weapon, ItemStack ammo, boolean consume)
     {
         ServerLevel level = (ServerLevel) shooter.level();
-        int usedAmmo = EnchantmentHelper.processAmmoUse(level, weapon, ammo, 1);
+        // A shooter that does not use its ammunition up keeps the stack, and every bolt it loads is no pickup.
+        int usedAmmo = consume ? EnchantmentHelper.processAmmoUse(level, weapon, ammo, 1) : 0;
         if (usedAmmo > ammo.getCount())
             return false;
         List<ItemStack> projectiles = new ArrayList<>();
