@@ -191,10 +191,11 @@ public enum EnumDriveablePart
 
     // Mecha parts
     LEFT_ARM(new EnumDriveablePart[]{}, "leftArm", "Arm (Left)"), RIGHT_ARM(new EnumDriveablePart[]{}, "rightArm", "Arm (Right)"), HEAD(new EnumDriveablePart[]{}, "head",
-        "Head"), HIPS(new EnumDriveablePart[]{}, "hips", "Hips"), BARREL(new EnumDriveablePart[]{}, "barrel", "Barrel"),
+        "Head"), HIPS(new EnumDriveablePart[]{}, "hips", "Hips"), BARREL(new EnumDriveablePart[]{}, "barrel", "Barrel"), LEFT_LEG(new EnumDriveablePart[]{}, "leftLeg",
+            "Leg (Left)"), RIGHT_LEG(new EnumDriveablePart[]{}, "rightLeg", "Leg (Right)"),
 
     // Shared part
-    CORE(new EnumDriveablePart[]{BAY, LEFT_WING, RIGHT_WING, NOSE, TURRET, CORE_WHEEL, LEFT_ARM, RIGHT_ARM, HEAD, HIPS, BLADES, SKIDS, BACK_WHEEL, FRONT_WHEEL, BACK_LEFT_WHEEL,
+    CORE(new EnumDriveablePart[]{BAY, LEFT_WING, RIGHT_WING, NOSE, TURRET, CORE_WHEEL, LEFT_ARM, RIGHT_ARM, HEAD, HIPS, LEFT_LEG, RIGHT_LEG, BLADES, SKIDS, BACK_WHEEL, FRONT_WHEEL, BACK_LEFT_WHEEL,
         FRONT_LEFT_WHEEL, BACK_RIGHT_WHEEL, FRONT_RIGHT_WHEEL, LEFT_TRACK, RIGHT_TRACK, TRAILER, HARVESTER, AIRFRAME, FRONTAL_ARMOR, LEFTSIDE_ARMOR, RIGHTSIDE_ARMOR,
         ADDITIONAL_ARMOR, ERA, APS, ADS, COMPOSITE, COMPOSITE_2, SPACED, COMPOSITE_LEFT, COMPOSITE_RIGHT, GENERIC_0, GENERIC_1, GENERIC_2, GENERIC_3, GENERIC_4, GENERIC_5,
         GENERIC_6, GENERIC_7, GENERIC_8, GENERIC_9, BIAS, ERA_1, ERA_2, ERA_3, INFANTRY, RIGHT_SKIRT, LEFT_SKIRT, SHIELD, TURRET_ARMOR, MORE_TURRET_ARMOR, TURRET_SIDE, TURRET_SKIRT,
@@ -233,6 +234,8 @@ public enum EnumDriveablePart
         parts.put("engine7", ENGINE_ROOM_7);
         parts.put("engine8", ENGINE_ROOM_8);
         parts.put("turretweak", TURRET_WEAK);
+        parts.put("leftlog", LEFT_LEG);
+        parts.put("rightlog", RIGHT_LEG);
         parts.put("turretweak2", TURRET_WEAK_2);
         BY_NAME = Collections.unmodifiableMap(parts);
     }

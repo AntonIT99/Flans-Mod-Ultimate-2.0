@@ -304,6 +304,15 @@ public abstract class InfoType implements IContentType
                 recipeTokens.addAll(Arrays.asList(split).subList(1, split.length));
                 shapeless = false;
 
+                // Some packs declare one symbol per Recipe line and put the grid after the last of them.
+                while (i + 1 < lines.size() && isRecipeSymbolContinuation(lines.get(i + 1).trim()))
+                {
+                    i++;
+                    String[] continuation = WHITESPACE.split(lines.get(i).trim());
+                    recipeTokens.addAll(Arrays.asList(continuation).subList(1, continuation.length));
+                    TypeReaderUtils.logRecoverable("Recipe of " + originalShortName + " names its symbols on more than one line; reading them as one recipe", file);
+                }
+
                 List<String> rows = new ArrayList<>();
                 boolean commentedOut = false;
                 for (int row = 0; row < 3 && i + row + 1 < lines.size(); row++)
@@ -394,6 +403,19 @@ public abstract class InfoType implements IContentType
      * Legacy content packs use both bare recipe rows and rows prefixed with
      * {@code Recipe}. The latter must not be interpreted as a new declaration.
      */
+    /**
+     * Whether a further {@code Recipe} line declares another symbol instead of being one of the grid rows that
+     * the same keyword also prefixes in established packs. Only a symbol declaration names an item for its
+     * single-character symbol, and a grid row never holds a word next to its three slots.
+     */
+    private static boolean isRecipeSymbolContinuation(String line)
+    {
+        if (!startsWithKey(line, KEY_RECIPE))
+            return false;
+        String[] split = WHITESPACE.split(getRecipeRow(line).trim());
+        return split.length > 1 && split[0].length() == 1 && split[1].length() > 1;
+    }
+
     private static String getRecipeRow(String recipeRow)
     {
         String row = Objects.requireNonNullElse(recipeRow, StringUtils.EMPTY);
@@ -603,19 +625,21 @@ public abstract class InfoType implements IContentType
             {
                 try
                 {
-                    int effectId = Integer.parseInt(effectValues[0]);
                     int duration = (effectValues.length > 1) ? Integer.parseInt(effectValues[1]) : defaultDuration;
                     int amplifier = (effectValues.length > 2) ? Integer.parseInt(effectValues[2]) : defaultAmplifier;
                     boolean isAmbient = (effectValues.length > 3) ? Boolean.parseBoolean(effectValues[3]) : ambient;
                     boolean isVisible = (effectValues.length > 4) ? Boolean.parseBoolean(effectValues[4]) : visible;
-                    MobEffectInstance effect = EffectPlatform.legacyEffect(effectId, duration, amplifier, isAmbient, isVisible);
+                    // Definitions name an effect either by its legacy numeric potion ID or by its registry name.
+                    MobEffectInstance effect = TypeReaderUtils.isPlainNumber(effectValues[0])
+                        ? EffectPlatform.legacyEffect(Integer.parseInt(effectValues[0]), duration, amplifier, isAmbient, isVisible)
+                        : EffectPlatform.namedEffect(effectValues[0], duration, amplifier, isAmbient, isVisible);
                     if (effect != null)
                     {
                         effects.add(effect);
                     }
                     else
                     {
-                        TypeReaderUtils.logError(String.format("Potion ID %s does not exist in '%s %s'", effectId, key, String.join(StringUtils.SPACE, effectValues)), file);
+                        TypeReaderUtils.logError(String.format("Potion '%s' does not exist in '%s %s'", effectValues[0], key, String.join(StringUtils.SPACE, effectValues)), file);
                     }
                 }
                 catch (NumberFormatException e)

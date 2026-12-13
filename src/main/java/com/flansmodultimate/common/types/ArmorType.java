@@ -2,7 +2,6 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.util.FileUtils;
-import com.flansmodultimate.util.FlansLog;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
+import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
 
 @NoArgsConstructor
@@ -198,25 +198,7 @@ public class ArmorType extends InfoType
         addEffects("AddPotionEffect", effects, file, true, false);
         addEffects("PotionEffect", effects, file, true, false);
 
-        switch (rawArmorItemType.toLowerCase(Locale.ROOT))
-        {
-            case "helmet", "hat", "head":
-                armorItemType = ArmorItem.Type.HELMET;
-                break;
-            case "chestplate", "chest", "body":
-                armorItemType = ArmorItem.Type.CHESTPLATE;
-                break;
-            case "leggings", "legs", "pants":
-                armorItemType = ArmorItem.Type.LEGGINGS;
-                break;
-            case "boots", "shoes", "feet":
-                armorItemType = ArmorItem.Type.BOOTS;
-                break;
-            default:
-                FlansLog.log.error("Armor Type '{}' not recognized! Defaulting to Helmet", rawArmorItemType);
-                armorItemType = ArmorItem.Type.HELMET;
-                break;
-        }
+        armorItemType = readArmorItemType(file);
 
         // Read after the slot is known so that an undeclared value falls back to the unarmoured slot resistance
         penetrationResistance = readValue("PenetrationResistance", getUnarmoredPenetrationResistance(armorItemType), file);
@@ -225,6 +207,33 @@ public class ArmorType extends InfoType
             logError("PenetrationResistance must be a finite non-negative value; using the unarmoured value of the slot", file);
             penetrationResistance = getUnarmoredPenetrationResistance(armorItemType);
         }
+    }
+
+    /**
+     * The armour slot the definition declares. Toolbox-generated armour leaves the {@code Type} key out
+     * altogether, which the helmet default covers, so only a value none of the spellings below matches is
+     * worth an error.
+     */
+    private ArmorItem.Type readArmorItemType(TypeFile file)
+    {
+        if (StringUtils.isBlank(rawArmorItemType))
+        {
+            logRecoverable("No armour Type declared; using Helmet", file);
+            return ArmorItem.Type.HELMET;
+        }
+
+        return switch (rawArmorItemType.trim().toLowerCase(Locale.ROOT))
+        {
+            case "helmet", "helmets", "hat", "hats", "head", "cap", "caps", "mask", "hood" -> ArmorItem.Type.HELMET;
+            case "chestplate", "chestplates", "chest", "body", "tunic", "tunics", "coat", "coats", "jacket", "vest", "shirt" -> ArmorItem.Type.CHESTPLATE;
+            case "leggings", "legging", "legs", "leg", "pants", "trousers" -> ArmorItem.Type.LEGGINGS;
+            case "boots", "boot", "shoes", "shoe", "feet", "foot" -> ArmorItem.Type.BOOTS;
+            default ->
+            {
+                logError("Armour Type '" + rawArmorItemType + "' is not one of Helmet, Chestplate, Leggings, Boots; using Helmet", file);
+                yield ArmorItem.Type.HELMET;
+            }
+        };
     }
 
     private void readZoneArmor(TypeFile file)

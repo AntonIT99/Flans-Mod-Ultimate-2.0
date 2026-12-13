@@ -7,6 +7,7 @@ import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.util.ModUtils;
 import com.flansmodultimate.util.ResourceUtils;
 import lombok.Getter;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.resources.ResourceLocation;
@@ -15,16 +16,20 @@ import net.minecraft.world.item.ItemStack;
 import java.util.*;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
+import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
 
 public class ArmorBoxType extends BlockType
 {
     @Getter
     protected List<ArmourBoxEntry> pages = new ArrayList<>();
     protected String guiTexturePath;
+    /** The first line no page has claimed yet, so that armour pieces are not read as pages of their own. */
+    private int nextPageLineIndex;
 
     @Override
     protected void read(TypeFile file)
     {
+        nextPageLineIndex = 0;
         super.read(file);
         guiTexturePath = readFileNameResource("GuiTexture", guiTexturePath, file);
     }
@@ -40,19 +45,82 @@ public class ArmorBoxType extends BlockType
     {
         super.readLine(split, lineIndex, file);
 
-        if (split.length > 0 && (split[0].equalsIgnoreCase("AddArmour") || split[0].equalsIgnoreCase("AddArmor")))
+        if (!isAddArmourKey(split) || lineIndex < nextPageLineIndex)
+            return;
+
+        try
         {
-            try
+            if (split.length < 2 || split[1].isBlank())
             {
-                ArmourBoxEntry entry = createArmourBoxEntry(split, contentPack);
-                readArmourPieces(entry, file, lineIndex, contentPack);
-                pages.add(entry);
+                // Toolbox-generated boxes end their list with a bare AddArmour line, which names no piece at all.
+                logRecoverable("AddArmour names no armour item; ignoring the line", file);
+                nextPageLineIndex = lineIndex + 1;
+                return;
             }
-            catch (Exception ex)
+
+            if (split.length == 2)
             {
-                logError("Adding armor to box failed", file, ex);
+                nextPageLineIndex = readFlatArmourPage(file, lineIndex, contentPack);
+                return;
             }
+
+            ArmourBoxEntry entry = createArmourBoxEntry(split, contentPack);
+            nextPageLineIndex = readArmourPieces(entry, file, lineIndex, contentPack);
+            pages.add(entry);
         }
+        catch (Exception ex)
+        {
+            logError("Adding armor to box failed", file, ex);
+            nextPageLineIndex = lineIndex + 1;
+        }
+    }
+
+    private static boolean isAddArmourKey(String[] split)
+    {
+        return split.length > 0 && (split[0].equalsIgnoreCase("AddArmour") || split[0].equalsIgnoreCase("AddArmor"));
+    }
+
+    /**
+     * Reads a page written in the dialect of the Minecraft-SMP Toolbox, where every line repeats the
+     * {@code AddArmour} keyword and names one armour piece instead of a page followed by its four pieces.
+     * Four consecutive piece lines make up one page, which the first piece names.
+     *
+     * @return the index of the first line this page did not consume
+     */
+    protected int readFlatArmourPage(TypeFile file, int lineIndex, @Nullable IContentProvider contentPack)
+    {
+        List<String> lines = file.getLines();
+        ArmourBoxEntry entry = null;
+        int armorSlot = 0;
+        int index = lineIndex;
+
+        while (armorSlot < 4 && index < lines.size())
+        {
+            String line = lines.get(index);
+            if (line == null || line.isBlank() || line.trim().startsWith("//"))
+            {
+                index++;
+                continue;
+            }
+
+            String[] split = line.trim().split("\\s+");
+            if (!isAddArmourKey(split) || split.length > 2)
+                break;
+
+            index++;
+            if (split.length < 2 || split[1].isBlank())
+                continue;
+
+            String pieceLine = String.join(" ", Arrays.copyOfRange(split, 1, split.length));
+            if (entry == null)
+                entry = new ArmourBoxEntry(ResourceUtils.sanitize(split[1]), StringUtils.EMPTY, contentPack);
+            parseArmourLine(entry, armorSlot, pieceLine, file, contentPack);
+            armorSlot++;
+        }
+
+        if (entry != null)
+            pages.add(entry);
+        return Math.max(index, lineIndex + 1);
     }
 
     protected static ArmourBoxEntry createArmourBoxEntry(String[] split, @Nullable IContentProvider contentPack)
@@ -61,7 +129,8 @@ public class ArmorBoxType extends BlockType
         return new ArmourBoxEntry(split[1], name, contentPack);
     }
 
-    protected void readArmourPieces(ArmourBoxEntry entry, TypeFile file, int lineIndex, IContentProvider contentPack)
+    /** @return the index of the first line after the four armour pieces this page consumed */
+    protected int readArmourPieces(ArmourBoxEntry entry, TypeFile file, int lineIndex, IContentProvider contentPack)
     {
         List<String> lines = file.getLines();
         int armorSlot = 0;
@@ -79,6 +148,7 @@ public class ArmorBoxType extends BlockType
             parseArmourLine(entry, armorSlot, line, file, contentPack);
             armorSlot++;
         }
+        return lineIndex + offset;
     }
 
     protected void parseArmourLine(ArmourBoxEntry entry, int armorSlot, String line, TypeFile file, IContentProvider contentPack)
@@ -109,7 +179,6 @@ public class ArmorBoxType extends BlockType
     {
         @Getter
         final String shortName;
-        @Getter
         final String name;
         final String[] armors = new String[4];
         final ArmorType[] resolvedArmors = new ArmorType[4];
@@ -130,6 +199,15 @@ public class ArmorBoxType extends BlockType
             this.contentPack = contentPack;
             for (int i = 0; i < 4; i++)
                 requiredStackRefs.add(new ArrayList<>());
+        }
+
+        /** The page title; boxes written without one are named after the first armour piece they offer. */
+        public String getName()
+        {
+            if (StringUtils.isNotBlank(name))
+                return name;
+            ArmorType first = getArmorType(0);
+            return first != null ? first.getName() : shortName;
         }
 
         public void setArmor(int armorSlot, String armorShortName, TypeFile file, String sourceLine)

@@ -90,6 +90,17 @@ class InfoTypeRecipeParsingTest
         assertEquals('M', type.getRecipeGrid()[0][1]);
     }
 
+    @Test
+    void symbolsDeclaredOnSeveralRecipeLinesMakeOneRecipe()
+    {
+        InfoType type = load(List.of("ShortName test_recipe", "Recipe F fiberglass", "Recipe R redstone", "FFF", "FFF", " R "));
+
+        assertEquals(List.of("F", "fiberglass", "R", "redstone"), type.getRecipeTokens());
+        assertEquals('F', type.getRecipeGrid()[0][0]);
+        assertEquals('F', type.getRecipeGrid()[1][2]);
+        assertEquals('R', type.getRecipeGrid()[2][1]);
+    }
+
     private static InfoType load(List<String> lines)
     {
         InfoType type = new InfoType()

@@ -24,7 +24,10 @@ public class TypeReaderUtils
     private static final Pattern NUMBER_THEN_NAME = Pattern.compile("([+-]?\\d+(?:\\.\\d*)?)([A-Za-z]\\S*)");
     private static final Pattern PLAIN_NUMBER = Pattern.compile("[+-]?(\\d+(\\.\\d*)?|\\.\\d+)");
     private static final Set<String> TRUE_TYPOS = Set.of("ture", "treu", "tru");
-    private static final Set<String> FALSE_TYPOS = Set.of("flase", "fasle", "fales", "flse", "fals");
+    private static final Set<String> FALSE_TYPOS = Set.of("flase", "fasle", "fales", "flse", "fals", "faslse");
+    /** Words established packs write in place of true and false for a switch. */
+    private static final Set<String> TRUE_WORDS = Set.of("yes", "on", "enabled", "enable");
+    private static final Set<String> FALSE_WORDS = Set.of("no", "off", "none", "null", "disabled", "disable");
 
     private TypeReaderUtils()
     {}
@@ -691,6 +694,8 @@ public class TypeReaderUtils
     @Nullable
     public static Integer recoverInteger(String raw)
     {
+        if (meansNoAmount(raw))
+            return 0;
         Matcher matcher = LEADING_INTEGER.matcher(raw.trim());
         if (!matcher.find())
             return null;
@@ -708,6 +713,8 @@ public class TypeReaderUtils
     @Nullable
     public static Double recoverDecimal(String raw)
     {
+        if (meansNoAmount(raw))
+            return 0D;
         String value = raw.trim();
         if (value.indexOf('.') < 0)
             value = value.replace(',', '.');
@@ -715,23 +722,31 @@ public class TypeReaderUtils
         return matcher.find() ? Double.valueOf(matcher.group()) : null;
     }
 
+    /** Whether a value names the absence of an amount, which established packs write where a number belongs. */
+    private static boolean meansNoAmount(@Nullable String raw)
+    {
+        return raw != null && FALSE_WORDS.contains(raw.trim().toLowerCase(Locale.ROOT));
+    }
+
     /** Reads common misspellings of true and false, or returns null for anything else. */
     @Nullable
     public static Boolean recoverBoolean(String raw)
     {
         String value = raw.trim().toLowerCase(Locale.ROOT);
-        if (value.startsWith("true") || TRUE_TYPOS.contains(value))
+        if (value.startsWith("true") || TRUE_TYPOS.contains(value) || TRUE_WORDS.contains(value))
             return Boolean.TRUE;
-        if (value.startsWith("false") || FALSE_TYPOS.contains(value))
+        if (value.startsWith("false") || FALSE_TYPOS.contains(value) || FALSE_WORDS.contains(value))
             return Boolean.FALSE;
-        // Some packs write the 0 and 1 the parser accepts as decimals, e.g. "NegateFallDamage 1.0".
+        // Some packs write the 0 and 1 the parser accepts as decimals, e.g. "NegateFallDamage 1.0", and some
+        // write a count or a strength where the field only switches the behaviour on, e.g. "DistortSound 9".
+        // A fraction is neither, so it stays unrecognized rather than becoming a guess.
         try
         {
             double number = Double.parseDouble(value);
-            if (number == 1D)
-                return Boolean.TRUE;
             if (number == 0D)
                 return Boolean.FALSE;
+            if (Double.isFinite(number) && number == Math.rint(number))
+                return Boolean.TRUE;
         }
         catch (NumberFormatException ignored)
         {

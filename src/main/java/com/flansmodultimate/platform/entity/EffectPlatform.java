@@ -2,6 +2,8 @@ package com.flansmodultimate.platform.entity;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
@@ -17,5 +19,33 @@ public final class EffectPlatform
     {
         MobEffect effect = MobEffect.byId(legacyId);
         return effect == null ? null : new MobEffectInstance(effect, duration, amplifier, ambient, visible);
+    }
+
+    /**
+     * An effect instance for a registry name, with or without a namespace, or null when nothing is registered
+     * under it. Definitions name effects the way the game shows them, so {@code NightVision} and
+     * {@code night_vision} both resolve.
+     */
+    @Nullable
+    public static MobEffectInstance namedEffect(String name, int duration, int amplifier, boolean ambient, boolean visible)
+    {
+        ResourceLocation id = ResourceLocation.tryParse(normalize(name));
+        MobEffect effect = id == null ? null : BuiltInRegistries.MOB_EFFECT.get(id);
+        return effect == null ? null : new MobEffectInstance(effect, duration, amplifier, ambient, visible);
+    }
+
+    /** Turns a display spelling such as {@code NightVision} or {@code Night Vision} into a registry path. */
+    private static String normalize(String name)
+    {
+        String trimmed = name.trim().replace(' ', '_').replace('-', '_');
+        StringBuilder path = new StringBuilder(trimmed.length() + 4);
+        for (int i = 0; i < trimmed.length(); i++)
+        {
+            char character = trimmed.charAt(i);
+            if (Character.isUpperCase(character) && i > 0 && trimmed.charAt(i - 1) != '_' && !Character.isUpperCase(trimmed.charAt(i - 1)))
+                path.append('_');
+            path.append(Character.toLowerCase(character));
+        }
+        return path.toString();
     }
 }
