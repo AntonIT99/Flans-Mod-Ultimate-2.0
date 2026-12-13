@@ -101,6 +101,10 @@ then saves and quits to title so the test can run again. It accepts the remember
 hub selection on repeat runs. Control mode is released in `finally`, including
 after a failed check. Without `--fixture`, no world is opened.
 
+For a client startup log audit that includes recipe and advancement loading,
+open **Singleplayer → Create New World** and wait for the world setup screen.
+This loads the default datapacks. Cancel from setup to return without creating a save.
+
 Use these tools for subsequent tests:
 
 - `ui_state`: current screen, unique widget paths, labels and translation keys,
