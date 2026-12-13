@@ -55,7 +55,7 @@ final class MuzzleMeasurementCache
     static final int FORMAT_VERSION = 7;
     private static final String FILE_NAME = "muzzle-measurements.json";
     /** Only the inputs of a pack that depends on every pack carry this one. */
-    private static final String PACK_PROVIDERS = "pack providers";
+    static final String PACK_PROVIDERS = "pack providers";
     private static final Gson GSON = new GsonBuilder().create();
 
     /** The code whose changes change what a measurement returns. */
@@ -447,12 +447,7 @@ final class MuzzleMeasurementCache
     private static void commonInputs(Map<String, String> common, boolean correctFlanFolderPacks, State state) throws IOException
     {
         common.put("options", "correct " + correctFlanFolderPacks + " defaultCategories " + ContentLoadingConfig.isUseDefaultCategories());
-        for (Class<?> code : MEASURING_CODE)
-        {
-            MessageDigest digest = newDigest();
-            update(digest, code.getName(), classBytes(code));
-            common.put("code " + code.getName(), hex(digest));
-        }
+        common.putAll(codeInputs());
         // Legacy imported models may also read loose OBJ files outside their pack.
         for (String root : List.of("resources/models", "resources/mod/models", "Flan", "flan"))
         {
@@ -460,6 +455,19 @@ final class MuzzleMeasurementCache
             fingerprintMeshes(resources, PlatformPaths.gameDir().resolve(root), state);
             common.put("loose model resources " + root, hex(resources));
         }
+    }
+
+    /** The digest of every class whose changes change what a measurement returns, by input name. */
+    static Map<String, String> codeInputs() throws IOException
+    {
+        Map<String, String> inputs = new TreeMap<>();
+        for (Class<?> code : MEASURING_CODE)
+        {
+            MessageDigest digest = newDigest();
+            update(digest, code.getName(), classBytes(code));
+            inputs.put("code " + code.getName(), hex(digest));
+        }
+        return inputs;
     }
 
     /** The class file and mesh trees of every pack, each named by the pack location that owns it. */
@@ -619,7 +627,7 @@ final class MuzzleMeasurementCache
         return files;
     }
 
-    private static boolean relevant(String name, boolean definitions, boolean categories)
+    static boolean relevant(String name, boolean definitions, boolean categories)
     {
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(".class") || lower.endsWith(".java") || mesh(lower) || definitions && lower.endsWith(".txt") || categories && lower.endsWith(".json");
@@ -689,7 +697,7 @@ final class MuzzleMeasurementCache
         return old != null && old.size() == attributes.size() && old.modified().equals(attributes.lastModifiedTime().toString());
     }
 
-    private static MessageDigest newDigest()
+    static MessageDigest newDigest()
     {
         try
         {
@@ -701,7 +709,7 @@ final class MuzzleMeasurementCache
         }
     }
 
-    private static String hex(MessageDigest digest)
+    static String hex(MessageDigest digest)
     {
         return HexFormat.of().formatHex(digest.digest());
     }
@@ -716,7 +724,7 @@ final class MuzzleMeasurementCache
         }
     }
 
-    private static void update(MessageDigest digest, String text, byte... bytes)
+    static void update(MessageDigest digest, String text, byte... bytes)
     {
         digest.update(text.getBytes(StandardCharsets.UTF_8));
         digest.update((byte) 0);

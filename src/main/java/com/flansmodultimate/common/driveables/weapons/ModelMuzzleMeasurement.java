@@ -92,16 +92,19 @@ public final class ModelMuzzleMeasurement
         for (InfoType type : types)
             byPack.computeIfAbsent(type.getContentPack(), ignored -> new ArrayList<>()).add(type);
         Map<String, MuzzleMeasurementCache.Entry> next = new TreeMap<>();
+        Map<IContentProvider, MuzzleMeasurementCache.Entry> recorded = new HashMap<>();
         int reusedModels = 0;
         int reusedPacks = 0;
         int measuredModels = 0;
         int measuredPacks = 0;
         int failed = 0;
         int sharingPacks = 0;
+        int bundledPacks = 0;
 
         // Resolving and loading a model class opens its pack archive several times over.
         try (FileUtils.ArchiveFileSystemCache ignored = FileUtils.cacheArchiveFileSystems())
         {
+            BundledMuzzleMeasurements.load(contentPacks);
             Map<IContentProvider, MuzzleMeasurementCache.Entry> replayed = new HashMap<>();
             List<InfoType> toMeasure = new ArrayList<>();
             for (IContentProvider pack : fingerprints.packs())
@@ -110,6 +113,12 @@ public final class ModelMuzzleMeasurement
                 // Stored measurements are checked against the inputs they were recorded with.
                 Map<String, String> inputs = fingerprints.like(stored, pack);
                 MuzzleMeasurementCache.Results results = MuzzleMeasurementCache.matching(stored, inputs);
+                if (results == null)
+                {
+                    // A pack read for the first time still has the measurements its own module ships.
+                    results = BundledMuzzleMeasurements.matching(pack, inputs);
+                    bundledPacks += results != null ? 1 : 0;
+                }
                 if (results != null)
                     replayed.put(pack, new MuzzleMeasurementCache.Entry(inputs, results));
                 else
@@ -139,7 +148,9 @@ public final class ModelMuzzleMeasurement
                     sharingPacks += MuzzleMeasurementCache.dependsOnEveryPack(entry) ? 1 : 0;
                 }
                 next.put(pack.getName(), entry);
+                recorded.put(pack, entry);
             }
+            BundledMuzzleMeasurements.export(recorded);
         }
         // An unchanged warm launch only reads the cache; refreshed file stamps are saved after a rebuild.
         if (measuredPacks > 0 || !next.keySet().equals(state.packs.keySet()) || !previousFiles.equals(state.files))
@@ -151,6 +162,8 @@ public final class ModelMuzzleMeasurement
         FlansLog.log.info(
             "Reused cached measurements of {} model(s) from {} pack(s); measured {} model(s) from {} pack(s) in {} ms (cache checks: {} ms), {} type(s) could not be measured. Delete {} to measure everything again.",
             reusedModels, reusedPacks, measuredModels, measuredPacks, System.currentTimeMillis() - startTime, fingerprintMillis, failed, MuzzleMeasurementCache.file());
+        if (bundledPacks > 0)
+            FlansLog.log.info("{} of the reused pack(s) were read from the measurements their own module ships.", bundledPacks);
         if (sharingPacks > 0)
             FlansLog.log.info("{} of the measured pack(s) use a model class they do not ship themselves; they are measured again whenever the models of any pack change.", sharingPacks);
     }

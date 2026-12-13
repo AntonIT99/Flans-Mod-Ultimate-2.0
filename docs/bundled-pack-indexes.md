@@ -1,0 +1,51 @@
+# Bundled pack indexes
+
+A first launch used to work out two things for itself that cannot change in a
+read-only pack: which legacy textures of different packs really differ, and where
+the muzzles of every bundled model sit. On a full install that was most of the
+time content loading took, and it was paid again after every mod update, because
+both results are kept in `<game>/.flansmod-cache` and keyed on the content and
+code they came from. The modules therefore ship both, measured once at build time.
+
+Each index is read only for a preprocessed (bundled) pack and only where the run
+computes the same inputs it was recorded with. A pack of the flan folder is
+indexed and measured as before, and so is any bundled pack whose index no longer
+fits: a mismatch costs the time it used to cost, it never loads the wrong data.
+
+## Legacy texture index
+
+`assets/flansmod/texture-index.json`, one per asset tree, holds the legacy
+texture names of that tree with a signature of their pixels. It is written by
+`generate<Module>TextureIndexes` straight into the module's packaged resources,
+with the game's own indexing code, so a jar always carries an index of the
+textures it ships and nothing is committed. The task reruns whenever a file below
+`textures/armor`, `textures/gui` or `textures/skins` of the module changes.
+
+## Muzzle measurements
+
+`assets/flansmod/muzzle-measurements.json`, one per module, holds what measuring
+the models of its packs produced, with the inputs those measurements stay valid
+for: the measuring code, the options that decide what a measurement returns, the
+pack's definitions with their categories and aliases, the definitions of any pack
+a seat gun comes from, and a digest of the model sources the pack ships.
+Measuring needs the loaded content, so unlike the texture index this file is
+produced by a run and committed:
+
+```
+gradlew exportMuzzleMeasurements
+```
+
+It starts a dedicated server in `run/muzzle-export`, measures everything once and
+stores each module's file in `src/<module>/resources/assets/flansmod`. Run it
+after changing the measuring code, the definitions or the models of a bundled
+pack. `checkMuzzleMeasurements`, which every content-pack jar depends on, fails
+the build when a stored file was measured by other code, and names the classes
+that moved on; a module that ships no measurements yet passes.
+
+Two cases are deliberately never bundled, because no stored entry can promise
+them: a pack that measures a model another pack ships, and an installation whose
+game folder holds loose `.obj` or `.mtl` files, which any model may read instead
+of its own.
+
+The log says what a launch reused: `N of the reused pack(s) were read from the
+measurements their own module ships`, next to the line counting what it measured.

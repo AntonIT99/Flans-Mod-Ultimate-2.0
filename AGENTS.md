@@ -109,6 +109,10 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   generator or its input instead.
 - Keep the main mod, bundled packs, and official packs as separate artifacts. Run
   `packsManagerJar` and/or `officialPacksJar` when their inputs or packaging change.
+- Bundled packs ship generated indexes of their textures and measured models; read
+  `docs/bundled-pack-indexes.md` before touching them. Never hand-edit
+  `texture-index.json` (the build writes it) or `muzzle-measurements.json` (run
+  `exportMuzzleMeasurements`, which needs a live run and therefore the user's request).
 - Create or update documentation only when it adds practical value for users or
   developers by explaining a new mechanic or a fundamental change. Routine content
   additions, such as textures, paintjobs, or new items, do not warrant documentation
