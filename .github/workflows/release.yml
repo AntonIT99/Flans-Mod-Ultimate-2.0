@@ -77,6 +77,14 @@ jobs:
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/archivepacks
 
+      - name: Checkout Tyrants and Plebeians Archive Packs
+        uses: actions/checkout@v5
+        with:
+          repository: AntonIT99/Flans-Mod-Ultimate-2-TaP-Archive-Packs
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.PACK_REPOS_TOKEN }}
+          path: src/taparchivepacks
+
       - name: Checkout Wolff Flag Pack
         uses: actions/checkout@v5
         with:
