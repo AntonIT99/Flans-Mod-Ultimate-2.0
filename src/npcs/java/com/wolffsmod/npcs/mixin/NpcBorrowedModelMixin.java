@@ -38,6 +38,10 @@ public abstract class NpcBorrowedModelMixin
         }
         else
         {
+            // Custom NPCs gives the detached model entity the NPC's equipment once, when it builds it, so a weapon the NPC
+            // changes afterwards would go on being drawn, and posed for, as the one it replaced.
+            if (owner instanceof EntityCustomNpc holder)
+                NpcBorrowedArms.equip(borrowed, holder);
             // Another mob's own animation reads that mob, never the NPC: a villager checks for an unhappy trade, a zombie
             // for raised arms. The head rotations it is handed are the NPC's, so the equipment poses follow it afterwards.
             model.setupAnim(borrowed, swing, amount, age, yaw, pitch);
