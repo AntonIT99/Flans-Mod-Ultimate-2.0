@@ -104,6 +104,10 @@ after a failed check. Without `--fixture`, no world is opened.
 For a client startup log audit that includes recipe and advancement loading,
 open **Singleplayer → Create New World** and wait for the world setup screen.
 This loads the default datapacks. Cancel from setup to return without creating a save.
+Reopening the fixture world also loads them, but that world remembers registry ids: after
+renaming short names, Forge's "did not get ID it asked for" and "unidentified mapping"
+lines are expected there, not content errors. Compare counts with an earlier log of the
+same profile, and check that the earlier session reached the title screen cleanly.
 
 Use these tools for subsequent tests:
 
