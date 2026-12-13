@@ -72,7 +72,8 @@ spotless {
     enforceCheck false
 
     java {
-        target 'src/*/java/**/*.java'
+        // Modules sharing one repository sit one level deeper: src/<repository>/<module>.
+        target 'src/*/java/**/*.java', 'src/*/*/java/**/*.java'
 
         toggleOffOn()
 
@@ -92,7 +93,7 @@ spotless {
     }
 
     format 'json', {
-        target 'src/*/resources/**/*.json'
+        target 'src/*/resources/**/*.json', 'src/*/*/resources/**/*.json'
 
         // Match quoted strings first so array-like text inside strings remains untouched.
         // Keep numeric arrays inline; preserve wrapping for strings, objects and mixed arrays.
@@ -269,6 +270,8 @@ configureModSourceSet(sourceSets.tapcompat, mod_id)
  *           releaseType, requiredDependencies), modrinth (the same keys plus gameVersions).
  */
 ext.fmuModuleJars = []
+// Source set name to module folder; modules sharing one repository live below src/<repository>/<module>.
+ext.fmuModuleDirectories = [:]
 ext.fmuModulePublishing = [:]
 ext.fmuModuleModrinthPublishing = [:]
 ext.registerFmuModule = { Map module ->
@@ -291,6 +294,7 @@ ext.registerFmuModule = { Map module ->
     File directory = file("src/${module.directory ?: name}")
     if (!directory.isDirectory())
         throw new GradleException("FMU module directory does not exist: ${directory}")
+    fmuModuleDirectories[name] = directory
     if (name in sourceSets.names)
         throw new GradleException("FMU module source set '${name}' is already registered")
 
@@ -435,6 +439,7 @@ tasks.register('exportMuzzleMeasurements') {
     dependsOn 'runMuzzleExport'
     // Captured at configuration time; the action keeps no reference to the project.
     File sourceRoot = file('src')
+    Map<String, File> moduleDirectories = fmuModuleDirectories
     String storedName = 'muzzle-measurements.json'
     doLast {
         File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') } as java.io.FileFilter)
@@ -442,7 +447,7 @@ tasks.register('exportMuzzleMeasurements') {
             throw new GradleException("The run measured nothing: no file in ${muzzleExportDirectory}")
         exported.sort { it.name }.each { File measurements ->
             String module = measurements.name - '.json'
-            File target = new File(sourceRoot, "${module}/resources/assets/flansmod")
+            File target = new File(moduleDirectories[module] ?: new File(sourceRoot, module), 'resources/assets/flansmod')
             if (!target.isDirectory())
                 throw new GradleException("No module ships the measurements of '${module}': ${target} does not exist")
             Files.copy(measurements.toPath(), new File(target, storedName).toPath(), StandardCopyOption.REPLACE_EXISTING)

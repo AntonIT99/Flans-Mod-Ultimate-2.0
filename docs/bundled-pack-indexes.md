@@ -36,7 +36,8 @@ gradlew exportMuzzleMeasurements
 ```
 
 It starts a dedicated server in `run/muzzle-export`, measures everything once and
-stores each module's file in `src/<module>/resources/assets/flansmod`. Run it
+stores each module's file in `resources/assets/flansmod` of the module's folder (`src/<module>`, or
+`src/<repository>/<module>` for modules that share one repository). Run it
 after changing the measuring code, the definitions or the models of a bundled
 pack. `checkMuzzleMeasurements`, which every content-pack jar depends on, fails
 the build when a stored file was measured by other code, and names the classes

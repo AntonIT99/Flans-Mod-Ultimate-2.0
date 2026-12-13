@@ -26,7 +26,8 @@ $SourceSets = @($SourceSets | ForEach-Object { $_ -split '[;,]' } | Where-Object
 if (-not $SourceSets.Count)
 {
     $SourceSets = @($selected | ForEach-Object {
-        if ($_ -match '^src/([^/]+)/java/')
+        # A module is any src/<dir> or src/<dir>/<module> with its own java folder.
+        if ($_ -match '^src/((?:[^/]+/)*?[^/]+)/java/')
         {
             $directory = $Matches[1]
             $module = Join-Path $root "src/$directory/fmu-module.gradle"
@@ -80,7 +81,7 @@ gradle.projectsEvaluated {
     def owned = [__PATHS__]
     rootProject.spotless {
         java { target(owned.findAll { it.endsWith('.java') }) }
-        format('json') { target(owned.findAll { it ==~ /.*\/src\/[^\/]+\/resources\/.*\.json/ }) }
+        format('json') { target(owned.findAll { it ==~ /.*\/src\/(?:[^\/]+\/)+?resources\/.*\.json/ }) }
         format('misc') { target(owned.findAll { it.endsWith('.md') || it.endsWith('.gradle') || it.endsWith('.properties') || it.endsWith('/.gitignore') }) }
     }
     def canonical = owned.collect { new File(it).canonicalPath } as Set

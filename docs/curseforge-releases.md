@@ -35,7 +35,9 @@ Every additional module registered by `src/*/fmu-module.gradle` gets its own tas
 automatically. The suffix is its JAR task name with a trailing `Jar` removed and
 the first letter capitalized: `myPackJar` gets `publishCurseForgeMyPack` and the
 prefix `curseforgeMyPack`. If a JAR task has no `Jar` suffix, its name is otherwise
-unchanged. List the tasks, including local/private modules, with:
+unchanged. Several modules may share one repository: its `src/<repository>/fmu-module.gradle`
+applies the descriptor of each module in `src/<repository>/<module>`, which registers with
+`directory: '<repository>/<module>'`. List the tasks, including local/private modules, with:
 
 ```powershell
 .\gradlew.bat tasks --group publishing

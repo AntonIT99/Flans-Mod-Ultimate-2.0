@@ -66,9 +66,10 @@ def iter_flans_content_dirs(source_root: Path) -> Iterable[Path]:
     if not source_root.exists():
         return []
     definition_dirs: List[Path] = []
-    for source_folder in source_root.iterdir():
-        if not source_folder.is_dir():
-            continue
+    # A module sits at src/<module> or, when several share one repository, at src/<repository>/<module>.
+    module_folders = [folder for folder in source_root.iterdir() if folder.is_dir()]
+    module_folders += [child for folder in module_folders for child in folder.iterdir() if child.is_dir()]
+    for source_folder in module_folders:
         flans_content_dir = source_folder / "resources" / "flans_content"
         if flans_content_dir.is_dir():
             definition_dirs.extend(

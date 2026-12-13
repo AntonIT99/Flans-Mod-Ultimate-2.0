@@ -6,7 +6,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.jetbrains.annotations.Nullable;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.awt.image.ColorModel;
+import java.awt.image.IndexColorModel;
+import java.awt.image.WritableRaster;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -108,7 +114,7 @@ public final class BundledAssets
     public record Difference(Item item, List<Occurrence> occurrences, boolean allowed)
     {}
 
-    /** A file that several modules ship byte for byte. */
+    /** A file that several modules ship byte for byte, or for a PNG pixel for pixel. */
     public record Duplicate(Item item, List<Occurrence> occurrences)
     {}
 
@@ -181,23 +187,45 @@ public final class BundledAssets
         return modIds.getOrDefault(module, module);
     }
 
-    private void discover(Path src) throws IOException
+    /**
+     * Every src/<dir> with resources is a module; a src/<dir> without resources but with an fmu-module.gradle
+     * holds several modules, one per subdirectory with resources, that share one repository.
+     */
+    private static List<Path> moduleDirectories(Path src) throws IOException
     {
+        List<Path> modules = new ArrayList<>();
         try (Stream<Path> sets = Files.list(src))
         {
             for (Path set : sets.filter(Files::isDirectory).sorted().toList())
             {
-                String module = set.getFileName().toString();
-                Path resources = set.resolve("resources");
-                if (EXCLUDED_SOURCE_SETS.contains(module) || !Files.isDirectory(resources))
+                if (Files.isDirectory(set.resolve("resources")) || !Files.isRegularFile(set.resolve("fmu-module.gradle")))
+                {
+                    modules.add(set);
                     continue;
-                modIds.put(module, readModId(set, module));
-                if (Files.isDirectory(resources.resolve(ASSETS)))
-                    addTree(new Tree(module, null, resources.resolve(ASSETS)));
-                Path content = resources.resolve(CONTENT);
-                if (Files.isDirectory(content))
-                    discoverPacks(module, content);
+                }
+                try (Stream<Path> children = Files.list(set))
+                {
+                    children.filter(child -> Files.isDirectory(child.resolve("resources"))).sorted().forEach(modules::add);
+                }
             }
+        }
+        return modules;
+    }
+
+    private void discover(Path src) throws IOException
+    {
+        for (Path set : moduleDirectories(src))
+        {
+            String module = set.getFileName().toString();
+            Path resources = set.resolve("resources");
+            if (EXCLUDED_SOURCE_SETS.contains(module) || !Files.isDirectory(resources))
+                continue;
+            modIds.put(module, readModId(set, module));
+            if (Files.isDirectory(resources.resolve(ASSETS)))
+                addTree(new Tree(module, null, resources.resolve(ASSETS)));
+            Path content = resources.resolve(CONTENT);
+            if (Files.isDirectory(content))
+                discoverPacks(module, content);
         }
     }
 
@@ -303,8 +331,66 @@ public final class BundledAssets
                 byte[] bytes = Files.readAllBytes(copy.getValue());
                 occurrences.add(new Occurrence(copy.getKey(), HexFormat.of().formatHex(sha256().digest(bytes)), bytes.length));
             }
+            if (item.getKey().name().endsWith(".png") && occurrences.stream().map(Occurrence::value).distinct().count() > 1)
+                occurrences = pixelOccurrences(item.getValue(), occurrences);
             items.put(item.getKey(), occurrences);
         }
+    }
+
+    /**
+     * PNG copies whose bytes differ are compared by their pixels, as the game decodes them: a losslessly
+     * recompressed copy is the same texture. A copy that cannot be decoded keeps its file digest.
+     */
+    private static List<Occurrence> pixelOccurrences(List<Map.Entry<Tree, Path>> copies, List<Occurrence> occurrences) throws IOException
+    {
+        List<Occurrence> result = new ArrayList<>();
+        for (int i = 0; i < copies.size(); i++)
+        {
+            Occurrence occurrence = occurrences.get(i);
+            String pixels = pixelDigest(copies.get(i).getValue());
+            result.add(pixels == null ? occurrence : new Occurrence(occurrence.tree(), pixels, occurrence.size()));
+        }
+        return result;
+    }
+
+    /** A digest of the image's size and its samples as 8-bit RGBA, without colour management, like stb_image. */
+    @Nullable
+    private static String pixelDigest(Path file) throws IOException
+    {
+        BufferedImage image = ImageIO.read(file.toFile());
+        if (image == null)
+            return null;
+        WritableRaster raster = image.getRaster();
+        ColorModel model = image.getColorModel();
+        int bands = raster.getNumBands();
+        int bits = model.getComponentSize(0);
+        int[] sample = new int[bands];
+        MessageDigest digest = sha256();
+        digest.update(ByteBuffer.allocate(8).putInt(image.getWidth()).putInt(image.getHeight()).array());
+        ByteBuffer row = ByteBuffer.allocate(image.getWidth() * 4);
+        for (int y = 0; y < image.getHeight(); y++)
+        {
+            row.clear();
+            for (int x = 0; x < image.getWidth(); x++)
+            {
+                raster.getPixel(x, y, sample);
+                row.putInt(model instanceof IndexColorModel indexed ? indexed.getRGB(sample[0]) : argb(sample, bands, bits));
+            }
+            digest.update(row.array());
+        }
+        return "pixels:" + HexFormat.of().formatHex(digest.digest());
+    }
+
+    private static int argb(int[] sample, int bands, int bits)
+    {
+        int[] value = new int[bands];
+        for (int i = 0; i < bands; i++)
+            value[i] = bits == 16 ? sample[i] >> 8 : bits < 8 ? sample[i] * 255 / ((1 << bits) - 1) : sample[i];
+        int red = value[0];
+        int green = bands >= 3 ? value[1] : red;
+        int blue = bands >= 3 ? value[2] : red;
+        int alpha = bands == 2 ? value[1] : bands == 4 ? value[3] : 255;
+        return alpha << 24 | red << 16 | green << 8 | blue;
     }
 
     private void compare()
