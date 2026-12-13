@@ -387,6 +387,7 @@
             "w44_fallschirmjager",
             "w44_germanarmy",
             "waffenss",
+            "specialcorps",
             "warnersnordic_germanteam",
             "wolffgermany_afrikakorps",
             "wolffgermany_croatianlegionfeldgrau",
@@ -458,7 +459,8 @@
             "IssueDate": "1987-12"
         },
         "items": [
-            "hamas"
+            "hamas",
+            "resistance"
         ]
     },
 
@@ -516,7 +518,9 @@
         },
         "items": [
             "isis",
-            "isisattack"
+            "insurgentforces",
+            "isisattack",
+            "insurgentattack"
         ]
     },
 
@@ -1111,7 +1115,8 @@
             "IssueDate": "1994-09"
         },
         "items": [
-            "taliban"
+            "taliban",
+            "militia"
         ]
     },
 

@@ -25404,7 +25404,8 @@
         },
         "items": [
             "panzer1",
-            "panzer1nazi"
+            "panzer1nazi",
+            "panzer1party"
         ]
     },
 
@@ -34327,6 +34328,7 @@
         "items": [
             "hilux",
             "isishilux",
+            "insurgenthilux",
             "jihadmobile"
         ]
     },
