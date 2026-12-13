@@ -278,17 +278,21 @@ public final class NpcPlatform
         return new BowShot(arrow, infinite ? 0 : 1);
     }
 
-    /** Loads one round of the ammunition, three with Multishot, into an uncharged crossbow; false when it cannot pay. */
+    /**
+     * Loads one round of the ammunition, three with Multishot, into an uncharged crossbow; false when it cannot pay. A
+     * shooter that does not use its ammunition up keeps the stack; a bolt it fires is no pickup, since only a player's is.
+     */
     // The shooter supplies 1.21's enchantment context.
     @SuppressWarnings({"java:S1172", "unused"})
-    public static boolean chargeCrossbow(LivingEntity shooter, ItemStack weapon, ItemStack ammo)
+    public static boolean chargeCrossbow(LivingEntity shooter, ItemStack weapon, ItemStack ammo, boolean consume)
     {
         ListTag projectiles = new ListTag();
         int count = multishotLevel(shooter, weapon) > 0 ? 3 : 1;
         for (int i = 0; i < count; i++)
             projectiles.add(ammo.copyWithCount(1).save(new CompoundTag()));
         weapon.getOrCreateTag().put("ChargedProjectiles", projectiles);
-        ammo.shrink(1);
+        if (consume)
+            ammo.shrink(1);
         CrossbowItem.setCharged(weapon, true);
         return true;
     }

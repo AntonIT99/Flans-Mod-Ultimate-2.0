@@ -374,16 +374,18 @@ public final class NpcItemAttacks
         if (shot == null)
             return false;
         AbstractArrow arrow = shot.arrow();
+        // Use up ammunition governs the NPC's arrows as it governs its rounds; without it the projectile slot keeps its stack.
+        int used = NpcEquipment.enabled(npc, Feature.CONSUME_AMMO) ? shot.usedAmmo() : 0;
         arrow.setCritArrow(true);
         float speed = speed(npc, 3F);
         // An arrow deals its base damage times its speed, so the NPC's own damage is spread over the speed it leaves at.
         if (!NpcEquipment.inherits(npc, EquipmentProperty.RANGED_DAMAGE))
             arrow.setBaseDamage(npc.stats.ranged.getStrength() / speed);
         shoot(arrow, npc, target, speed, inaccuracy(npc), 0.05D);
-        arrow.pickup = shot.usedAmmo() == 0 ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
+        arrow.pickup = used == 0 ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
         if (!npc.level().addFreshEntity(arrow))
             return false;
-        ammo.shrink(shot.usedAmmo());
+        ammo.shrink(used);
         NpcPlatform.hurtAndBreak(weapon, 1, npc, EquipmentSlot.MAINHAND);
         npc.playSound(SoundEvents.ARROW_SHOOT, 1F, 1F);
         return true;
@@ -411,7 +413,8 @@ public final class NpcItemAttacks
         ItemStack ammo = ItemStackWrapper.MCItem(npc.inventory.getProjectile());
         if (ammo.isEmpty() || !crossbow.getAllSupportedProjectiles().test(ammo))
             return false;
-        return NpcPlatform.chargeCrossbow(npc, weapon, ammo);
+        // Use up ammunition governs the NPC's bolts as it governs its rounds; without it the projectile slot keeps its stack.
+        return NpcPlatform.chargeCrossbow(npc, weapon, ammo, NpcEquipment.enabled(npc, Feature.CONSUME_AMMO));
     }
 
     private static boolean throwable(EntityNPCInterface npc, LivingEntity target, ItemStack weapon)
