@@ -72,6 +72,7 @@ public abstract class InfoType implements IContentType
     @Getter
     protected String name = StringUtils.EMPTY;
     @Getter
+    @Setter
     protected String originalShortName;
     /**
      * Unique name of an item-less type, assigned by its {@link ItemlessTypeRegistry} and differing

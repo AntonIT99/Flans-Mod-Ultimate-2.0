@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.config.Category;
 import com.flansmodultimate.config.CategoryPropertyMode;
 import com.flansmodultimate.content.IContentProvider;
+import com.flansmodultimate.util.TypeReaderUtils;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import java.util.regex.Pattern;
 public class TypeFile
 {
     private static final Pattern CONFIG_LINE_SEPARATOR = Pattern.compile("\\s+");
+    private static final String KEY_SHORT_NAME = "shortname";
     /**
      * Lower-case keys whose values reach generated assets or data: item models and icons (Icon, Texture,
      * Model, paintjobs), localization (Name, ShortName) and recipes. Recipe patterns are read from the raw
@@ -34,6 +36,10 @@ public class TypeFile
     @Getter
     private final List<String> lines = new ArrayList<>();
     private final Map<String, List<String>> configMap = new HashMap<>();
+    /** The ShortName the pack wrote, where a category replaced it with the canonical one of its subject. */
+    @Getter
+    private String writtenShortName;
+    private boolean categoryShortNameApplied;
 
     public TypeFile(String name, EnumType type, IContentProvider contentPack, List<String> lines)
     {
@@ -81,6 +87,11 @@ public class TypeFile
             String key = field.toLowerCase(Locale.ROOT);
             List<String> categoryValues = value == null ? List.of() : value;
             CategoryPropertyMode mode = category.getPropertyMode(field);
+            if (KEY_SHORT_NAME.equals(key) && !categoryShortNameApplied && !categoryValues.isEmpty() && mode != CategoryPropertyMode.IF_ABSENT)
+            {
+                writtenShortName = TypeReaderUtils.readValue(key, null, this);
+                categoryShortNameApplied = true;
+            }
 
             switch (mode)
             {

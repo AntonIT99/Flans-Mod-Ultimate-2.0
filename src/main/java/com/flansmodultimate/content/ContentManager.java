@@ -706,15 +706,21 @@ public class ContentManager
                 }
                 InfoType config = constructor.newInstance();
                 config.load(typeFile);
-                String shortName = config.getOriginalShortName();
+                String originalId = config.getOriginalShortName();
 
-                if (!shortName.isBlank())
+                if (!originalId.isBlank())
                 {
                     if (type.isHasItem())
                     {
-                        shortName = findNewValidShortName(shortName, contentPack, typeFile);
+                        String shortName = findNewValidShortName(config, contentPack, typeFile);
                         if (!shortName.isBlank())
                         {
+                            if (!config.getOriginalShortName().equals(originalId))
+                            {
+                                byte[] restoredId = ("restored-item-id:" + shortName + '\n').getBytes(StandardCharsets.UTF_8);
+                                generationInput.update(restoredId);
+                                definitionInput.update(restoredId);
+                            }
                             registerItem(shortName, config, typeFile);
                             if (type.isHasBlock())
                                 registerBlock(shortName, config);
@@ -773,7 +779,11 @@ public class ContentManager
 
     private static void registerModelTextureOrigin(String textureFolder, @Nullable String textureName, TextureOrigin origin)
     {
-        String texturePath = String.format("%s/%s", textureFolder, ResourceUtils.sanitize(textureName));
+        String sanitized = ResourceUtils.sanitize(textureName);
+        if (StringUtils.isBlank(sanitized))
+            return;
+
+        String texturePath = String.format("%s/%s", textureFolder, sanitized);
         try
         {
             ResourceLocation textureId = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, texturePath);
@@ -821,8 +831,9 @@ public class ContentManager
         return ResourceLocation.fromNamespaceAndPath(textureId.getNamespace(), FOLDER_TEXTURES + "/" + textureId.getPath() + FileUtils.PNG_EXTENSION);
     }
 
-    private static String findNewValidShortName(String originalShortname, IContentProvider provider, TypeFile file)
+    private static String findNewValidShortName(InfoType config, IContentProvider provider, TypeFile file)
     {
+        String originalShortname = config.getOriginalShortName();
         String shortname = originalShortname;
         // Item shortname already registered and this content pack already has an alias shortname for this item
         if (registeredItems.containsKey(originalShortname) && shortnameReferences.get(provider).containsKey(originalShortname))
@@ -844,16 +855,29 @@ public class ContentManager
             String otherFileOriginal = registeredItems.get(originalShortname);
             Optional<String> otherFileAlias = Optional.ofNullable(shortnameReferences.get(provider).get(originalShortname)).map(DynamicReference::get).map(registeredItems::get);
 
-            // Conflict is in the same Content Pack -> Ignore file
             Optional<String> conflictingFileInSamePack = Optional.of(otherFileOriginal).filter(conflictingFile -> contentPackName.equals(TypeFile.getContentPackName(conflictingFile)))
                 .or(() -> otherFileAlias.filter(conflictingFile -> contentPackName.equals(TypeFile.getContentPackName(conflictingFile))));
+            String writtenShortname = ResourceUtils.sanitize(file.getWrittenShortName());
+            boolean categoryRenamed = StringUtils.isNotBlank(writtenShortname) && !writtenShortname.equals(originalShortname);
             if (conflictingFileInSamePack.isPresent())
             {
-                FlansLog.log.warn("Detected conflict for item id '{}' in same content pack: {} and {}. Ignoring {}", originalShortname, file, conflictingFileInSamePack.get(), fileName);
-                return StringUtils.EMPTY;
+                if (!categoryRenamed || registeredItems.containsKey(writtenShortname))
+                {
+                    FlansLog.log.warn("Detected conflict for item id '{}' in same content pack: {} and {}. Ignoring {}", originalShortname, file, conflictingFileInSamePack.get(), fileName);
+                    return StringUtils.EMPTY;
+                }
+                FlansLog.log.debug("The id '{}' a category gives {} belongs to {} in its own pack; keeping its own '{}'", originalShortname, file, conflictingFileInSamePack.get(),
+                    writtenShortname);
+                // Keep the canonical item's reference intact and use the pack ID for this item's lookups.
+                config.setOriginalShortName(writtenShortname);
+                DynamicReference.storeOrUpdate(writtenShortname, writtenShortname, shortnameReferences.get(provider));
+                return writtenShortname;
             }
 
-            FlansLog.log.warn("Detected conflict for item id '{}': {} and {}. Creating id alias '{}' in [{}]", originalShortname, file, otherFileOriginal, newShortname, contentPackName);
+            if (categoryRenamed)
+                FlansLog.log.debug("The id '{}' a category gives {} is taken by {}. Creating id alias '{}' in [{}]", originalShortname, file, otherFileOriginal, newShortname, contentPackName);
+            else
+                FlansLog.log.warn("Detected conflict for item id '{}': {} and {}. Creating id alias '{}' in [{}]", originalShortname, file, otherFileOriginal, newShortname, contentPackName);
             shortname = newShortname;
         }
 
