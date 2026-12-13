@@ -58,7 +58,21 @@ public final class SoundPriorityConfig
     static void saveIfChanged(CommentedFileConfig config, Path file) throws IOException
     {
         String text = TomlFormat.instance().createWriter().writeToString(config);
-        if (!Files.isRegularFile(file) || !Files.readString(file).equals(text))
-            config.save();
+        String newline = System.lineSeparator();
+        StringBuilder spaced = new StringBuilder(text.length());
+        boolean previousWasProperty = false;
+        // The default writer emits each assignment on one line and escapes newlines in strings.
+        for (String line : text.lines().toList())
+        {
+            String content = line.stripLeading();
+            if (previousWasProperty && !content.isEmpty())
+                spaced.append(newline);
+            spaced.append(line).append(newline);
+            previousWasProperty = !content.isEmpty() && !content.startsWith("#") && !content.startsWith("[");
+        }
+
+        String formatted = spaced.toString();
+        if (!Files.isRegularFile(file) || !Files.readString(file).equals(formatted))
+            Files.writeString(file, formatted);
     }
 }
