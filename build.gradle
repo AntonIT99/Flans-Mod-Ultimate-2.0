@@ -212,7 +212,7 @@ legacyForge {
             type = 'gameTestServer'
             gameDirectory = muzzleExportRunDirectory
             systemProperty 'flansmod.muzzleExportDirectory', muzzleExportDirectory.absolutePath
-            systemProperty 'forge.enabledGameTestNamespaces', mainModId
+            // No game test namespace: the server loads the content, writes the measurements and exits.
         }
 
         data {
@@ -433,16 +433,19 @@ tasks.register('exportMuzzleMeasurements') {
     group = 'flans tooling'
     description = 'Measures every bundled model in a dedicated server run and stores the result in the modules.'
     dependsOn 'runMuzzleExport'
+    // Captured at configuration time; the action keeps no reference to the project.
+    File sourceRoot = file('src')
+    String storedName = 'muzzle-measurements.json'
     doLast {
-        File[] exported = muzzleExportDirectory.listFiles({ File file -> file.name.endsWith('.json') } as java.io.FileFilter)
+        File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') } as java.io.FileFilter)
         if (!exported)
             throw new GradleException("The run measured nothing: no file in ${muzzleExportDirectory}")
-        exported.sort { it.name }.each { File file ->
-            String module = file.name - '.json'
-            File target = file("src/${module}/resources/assets/flansmod")
+        exported.sort { it.name }.each { File measurements ->
+            String module = measurements.name - '.json'
+            File target = new File(sourceRoot, "${module}/resources/assets/flansmod")
             if (!target.isDirectory())
                 throw new GradleException("No module ships the measurements of '${module}': ${target} does not exist")
-            Files.copy(file.toPath(), new File(target, file.name).toPath(), StandardCopyOption.REPLACE_EXISTING)
+            Files.copy(measurements.toPath(), new File(target, storedName).toPath(), StandardCopyOption.REPLACE_EXISTING)
             logger.lifecycle("Stored the measurements of ${module} in ${target}")
         }
     }
