@@ -13,6 +13,7 @@ import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.world.flag.FeatureFlagSet;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Consumer;
 
 /** Supplies enabled packaged assets and recipes as required, top-priority built-in packs. */
@@ -30,12 +31,19 @@ public final class PackagedContentRepositorySource
         {
             if (packType == PackType.CLIENT_RESOURCES)
             {
-                addPack(acceptor, packType, module.modId() + ":assets", "Official Flan content assets", module.resourceRoot());
+                // Several packs of the module keep their item models in its shared assets.
+                addPack(acceptor, packType, module.modId() + ":assets", "Official Flan content assets",
+                    packId -> new FilteringPackResources(new PathPackResources(packId, module.resourceRoot(), true), packType, ModernAssetAliases.forRenamedEntries(module.providers())));
                 for (PackagedContentProvider provider : module.providers())
                 {
                     // Enabled packs only: a disabled pack's own textures, models and sounds stay unloaded.
                     if (provider.hasLocalAssets())
-                        addPack(acceptor, packType, localAssetsPackId(module.modId(), provider.getPackId()), provider.getName() + " assets", module.contentRoot().resolve(provider.getPackId()));
+                    {
+                        Path root = module.contentRoot().resolve(provider.getPackId());
+                        // An entry renamed for an ID another pack holds still finds its model under the new ID.
+                        addPack(acceptor, packType, localAssetsPackId(module.modId(), provider.getPackId()), provider.getName() + " assets",
+                            packId -> new FilteringPackResources(new PathPackResources(packId, root, true), packType, ModernAssetAliases.forRenamedEntries(List.of(provider))));
+                    }
                 }
                 addEncryptedResourcePack(acceptor, module);
                 continue;
@@ -86,9 +94,13 @@ public final class PackagedContentRepositorySource
 
     private static void addPack(Consumer<Pack> acceptor, PackType packType, String id, String displayName, Path root)
     {
+        addPack(acceptor, packType, id, displayName, packId -> new PathPackResources(packId, root, true));
+    }
+
+    private static void addPack(Consumer<Pack> acceptor, PackType packType, String id, String displayName, Pack.ResourcesSupplier resources)
+    {
         int packFormat = SharedConstants.getCurrentVersion().getPackVersion(packType);
         Pack.Info info = new Pack.Info(Component.literal(displayName), packFormat, packFormat, FeatureFlagSet.of(), false);
-        Pack.ResourcesSupplier resources = packId -> new PathPackResources(packId, root, true);
         Pack pack = Pack.create(id, Component.literal(displayName), true, resources, info, packType, Pack.Position.TOP, true, PackSource.BUILT_IN);
         acceptor.accept(pack);
     }

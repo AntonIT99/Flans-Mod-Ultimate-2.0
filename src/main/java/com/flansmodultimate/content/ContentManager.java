@@ -73,6 +73,11 @@ public class ContentManager
 
     private static final List<IContentProvider> contentPacks = new ArrayList<>();
     private static final Map<IContentProvider, ArrayList<InfoType>> configs = new HashMap<>();
+    /**
+     * For read-only packs, the item ID each item's built model is named after, mapped to the ID it was
+     * registered under where the two differ: a category's canonical ID, or an alias for an ID already taken.
+     */
+    private static final Map<IContentProvider, Map<String, String>> renamedBuiltItems = new HashMap<>();
     private static final Map<IContentProvider, String> generationInputs = new HashMap<>();
     /** Digest of each pack's full definitions, category stats included, for caches of measured values. */
     private static final Map<IContentProvider, String> definitionInputs = new HashMap<>();
@@ -722,6 +727,14 @@ public class ContentManager
                                 definitionInput.update(restoredId);
                             }
                             registerItem(shortName, config, typeFile);
+                            if (contentPack.isPreprocessed())
+                            {
+                                // The build named the pack's models after the ShortName the pack wrote.
+                                String written = ResourceUtils.sanitize(typeFile.getWrittenShortName());
+                                String built = StringUtils.isNotBlank(written) ? written : originalId;
+                                if (!built.equals(shortName))
+                                    renamedBuiltItems.computeIfAbsent(contentPack, ignored -> new LinkedHashMap<>()).put(built, shortName);
+                            }
                             if (type.isHasBlock())
                                 registerBlock(shortName, config);
                             config.onItemRegistration(shortName);
@@ -944,6 +957,12 @@ public class ContentManager
         {
             FlansLog.log.warn("Java model source compilation is unavailable for content pack '{}': {}", provider.getName(), e.toString());
         }
+    }
+
+    /** For a read-only pack, the ID each renamed item's built model and blockstate carry, mapped to its registered ID. */
+    static Map<String, String> renamedBuiltItems(IContentProvider provider)
+    {
+        return Collections.unmodifiableMap(renamedBuiltItems.getOrDefault(provider, Map.of()));
     }
 
     @Unmodifiable
