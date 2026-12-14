@@ -11,14 +11,16 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The conflict solver exists for community packs. Packs this repository publishes must not need it: an item ID written twice in one
- * pack loses the second item, and one written in two packs gives the second a runtime alias.
+ * The conflict solver exists for community packs. Packs this repository publishes must not need it: an ID written twice in one pack
+ * loses the second definition, and one written in two packs gives the second a runtime alias. Items share one ID space; teams, player
+ * classes and the other itemless types each have their own.
  */
 class BundledPackShortNamesTest
 {
@@ -26,12 +28,12 @@ class BundledPackShortNamesTest
     private static final String CONTENT = "flans_content";
     private static final String DEFINITIONS = "definitions";
 
-    /** One definition file that writes an item ID. */
+    /** One definition file that writes an ID. */
     private record Definition(String pack, Path file)
     {}
 
     @Test
-    void bundledPacksNeverWriteTheSameItemIdTwice() throws IOException
+    void bundledPacksNeverWriteTheSameIdTwice() throws IOException
     {
         Map<String, List<Definition>> byId = new TreeMap<>();
         for (Path definitions : definitionFolders())
@@ -41,15 +43,17 @@ class BundledPackShortNamesTest
             {
                 for (Path folder : folders.filter(Files::isDirectory).toList())
                 {
-                    if (EnumType.getType(folder.getFileName().toString()).filter(EnumType::isHasItem).isEmpty())
+                    Optional<EnumType> type = EnumType.getType(folder.getFileName().toString());
+                    if (type.isEmpty())
                         continue;
+                    String space = type.get().isHasItem() ? "item" : type.get().getIdentifier();
                     try (Stream<Path> files = Files.walk(folder))
                     {
                         for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".txt")).toList())
                         {
                             String id = ResourceUtils.sanitize(shortName(file));
                             if (!id.isBlank())
-                                byId.computeIfAbsent(id, ignored -> new ArrayList<>()).add(new Definition(pack, file));
+                                byId.computeIfAbsent(space + " '" + id + "'", ignored -> new ArrayList<>()).add(new Definition(pack, file));
                         }
                     }
                 }
@@ -58,7 +62,7 @@ class BundledPackShortNamesTest
 
         List<String> conflicts = byId.entrySet().stream().filter(entry -> entry.getValue().size() > 1)
             .map(entry -> entry.getKey() + ": " + entry.getValue().stream().map(definition -> definition.file().toString()).toList()).toList();
-        assertTrue(conflicts.isEmpty(), conflicts.size() + " item IDs are written by several definitions:\n" + String.join("\n", conflicts));
+        assertTrue(conflicts.isEmpty(), conflicts.size() + " IDs are written by several definitions:\n" + String.join("\n", conflicts));
     }
 
     /** Every {@code flans_content/<pack>/definitions} folder of the source sets and nested pack repositories. */

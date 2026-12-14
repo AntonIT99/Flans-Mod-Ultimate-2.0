@@ -165,7 +165,7 @@ public final class PackagedContentLoader
         Path root = packRoot.resolve(ASSETS).resolve(FlansMod.FLANSMOD_ID);
         if (!Files.isDirectory(root))
             return new LocalAssets(null, null);
-        FlansLog.log.info("Packaged content pack '{}' from {} ships assets of its own.", packId, modId);
+        FlansLog.log.debug("Packaged content pack '{}' from {} ships assets of its own.", packId, modId);
         return new LocalAssets(root, joinArchivePath(archivePackRoot, ASSETS, FlansMod.FLANSMOD_ID));
     }
 
