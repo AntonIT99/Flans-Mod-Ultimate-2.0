@@ -9,10 +9,8 @@ import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.nio.ByteBuffer;
 import java.nio.file.*;
 import java.nio.file.FileSystem;
-import java.security.MessageDigest;
 import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -24,7 +22,8 @@ final class PackAssetIndex
 {
     // 2: name-only entries; older loaders must not compare their empty signatures.
     // 3: a fingerprint of the file stamps and the source path instead of every stamp.
-    private static final int VERSION = 3;
+    // 4: pixel signatures read from the raster, so a PNG's encoding no longer changes them.
+    private static final int VERSION = 4;
     private static final List<String> LEGACY_FOLDERS = List.of(FOLDER_TEXTURES_ARMOR, FOLDER_TEXTURES_GUI, FOLDER_TEXTURES_SKINS);
     private record Data(String source, int version, String files, Map<String, Map<String, Map<String, String>>> legacy, ModernAssetAliases.Assets modern, Map<String, String> pixels)
     {}
@@ -366,7 +365,7 @@ final class PackAssetIndex
                 FlansLog.log.warn("Invalid PNG texture '{}'", file);
                 return "invalid:" + file.getFileName();
             }
-            signature = pixelSignature(image);
+            signature = PixelSignature.of(image);
         }
         signed.put(content, signature);
         return signature;
@@ -379,22 +378,5 @@ final class PackAssetIndex
             // Decoded in memory: ImageIO would otherwise buffer the stream in a temporary file.
             return ImageIO.read(new MemoryCacheImageInputStream(input));
         }
-    }
-
-    private static String pixelSignature(BufferedImage image)
-    {
-        MessageDigest digest = ContentFileCache.newDigest();
-        digest.update(ByteBuffer.allocate(8).putInt(image.getWidth()).putInt(image.getHeight()).array());
-        ByteBuffer row = ByteBuffer.allocate(image.getWidth() * Integer.BYTES);
-        int[] rgb = new int[image.getWidth()];
-        for (int y = 0; y < image.getHeight(); y++)
-        {
-            row.clear();
-            image.getRGB(0, y, image.getWidth(), 1, rgb, 0, image.getWidth());
-            for (int pixel : rgb)
-                row.putInt(pixel);
-            digest.update(row.array());
-        }
-        return HexFormat.of().formatHex(digest.digest());
     }
 }

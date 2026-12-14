@@ -34,7 +34,8 @@ final class BundledTextureIndex
 {
     static final String FILE_NAME = "texture-index.json";
     /** Raised whenever what is recorded, or how it is read, changes. */
-    static final int FORMAT_VERSION = 1;
+    // 2: pixel signatures read from the raster instead of through the image's colour space.
+    static final int FORMAT_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().create();
 
     /** Texture names and pixel signatures by legacy folder, as {@link PackAssetIndex} records them. */

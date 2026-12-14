@@ -1,5 +1,6 @@
 package com.flansmodultimate.tooling.assets;
 
+import com.flansmodultimate.util.PixelSignature;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -8,11 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
-import java.awt.image.IndexColorModel;
-import java.awt.image.WritableRaster;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -353,44 +350,12 @@ public final class BundledAssets
         return result;
     }
 
-    /** A digest of the image's size and its samples as 8-bit RGBA, without colour management, like stb_image. */
+    /** The runtime's pixel signature, so the build check and the loader agree on which copies are the same. */
     @Nullable
     private static String pixelDigest(Path file) throws IOException
     {
         BufferedImage image = ImageIO.read(file.toFile());
-        if (image == null)
-            return null;
-        WritableRaster raster = image.getRaster();
-        ColorModel model = image.getColorModel();
-        int bands = raster.getNumBands();
-        int bits = model.getComponentSize(0);
-        int[] sample = new int[bands];
-        MessageDigest digest = sha256();
-        digest.update(ByteBuffer.allocate(8).putInt(image.getWidth()).putInt(image.getHeight()).array());
-        ByteBuffer row = ByteBuffer.allocate(image.getWidth() * 4);
-        for (int y = 0; y < image.getHeight(); y++)
-        {
-            row.clear();
-            for (int x = 0; x < image.getWidth(); x++)
-            {
-                raster.getPixel(x, y, sample);
-                row.putInt(model instanceof IndexColorModel indexed ? indexed.getRGB(sample[0]) : argb(sample, bands, bits));
-            }
-            digest.update(row.array());
-        }
-        return "pixels:" + HexFormat.of().formatHex(digest.digest());
-    }
-
-    private static int argb(int[] sample, int bands, int bits)
-    {
-        int[] value = new int[bands];
-        for (int i = 0; i < bands; i++)
-            value[i] = bits == 16 ? sample[i] >> 8 : bits < 8 ? sample[i] * 255 / ((1 << bits) - 1) : sample[i];
-        int red = value[0];
-        int green = bands >= 3 ? value[1] : red;
-        int blue = bands >= 3 ? value[2] : red;
-        int alpha = bands == 2 ? value[1] : bands == 4 ? value[3] : 255;
-        return alpha << 24 | red << 16 | green << 8 | blue;
+        return image == null ? null : "pixels:" + PixelSignature.of(image);
     }
 
     private void compare()
