@@ -42,6 +42,8 @@ import static com.flansmodultimate.util.TypeReaderUtils.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class InfoType implements IContentType
 {
+    /** The value a sound key takes for no sound. An empty value means the same; see {@link #isNoSound}. */
+    public static final String NO_SOUND = "None";
     private static final String KEY_RECIPE = "Recipe";
     private static final String KEY_SHAPELESS_RECIPE = "ShapelessRecipe";
     private static final String RECIPE_ROW_COMMENT = "//";
@@ -508,14 +510,20 @@ public abstract class InfoType implements IContentType
         if (!file.hasConfigLine(key))
             return defaultValue;
 
-        // A number of established content packs use a key without a value, or
-        // the literal "None", to explicitly disable a sound. Treat both forms
-        // as valid legacy syntax instead of emitting a misleading parse error
-        // or attempting to register a resource named "none".
+        // A key without a value disables the sound, like "None" does.
         if (!hasValueForConfigField(key, file))
             return StringUtils.EMPTY;
 
         return registerConfiguredSound(readValue(key, defaultValue, file), file);
+    }
+
+    /**
+     * Whether a configured sound value means "no sound". The accepted forms are an empty value and
+     * {@value #NO_SOUND}, in any case; every other value names a sound.
+     */
+    public static boolean isNoSound(@Nullable String configuredSound)
+    {
+        return StringUtils.isBlank(configuredSound) || StringUtils.equalsIgnoreCase(configuredSound.trim(), NO_SOUND);
     }
 
     /**
@@ -524,7 +532,7 @@ public abstract class InfoType implements IContentType
      */
     protected static String registerConfiguredSound(String configuredSound, TypeFile file)
     {
-        if (StringUtils.isBlank(configuredSound) || StringUtils.equalsIgnoreCase(configuredSound, "none"))
+        if (isNoSound(configuredSound))
             return StringUtils.EMPTY;
 
         String sound = ResourceUtils.sanitize(configuredSound);
@@ -542,7 +550,7 @@ public abstract class InfoType implements IContentType
             return 0;
 
         String configuredLength = readValue(key, (String) null, file);
-        if (StringUtils.equalsIgnoreCase(configuredLength, "none"))
+        if (isNoSound(configuredLength))
             return 0;
         try
         {
