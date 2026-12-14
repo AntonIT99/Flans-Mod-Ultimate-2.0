@@ -9,6 +9,7 @@ import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.SimpleRemapper;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -74,6 +75,18 @@ public final class ClassLoaderUtils
     private static final Map<String, ClassNameIndex> CLASS_NAME_INDEXES = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<String, String> classMappings = Map.ofEntries(Map.entry("net/minecraft/client/model/ModelRenderer", "com/flansmodultimate/client/model/ModelRenderer"),
         Map.entry("net/minecraft/entity/Entity", "net/minecraft/world/entity/Entity"), Map.entry("net/minecraft/entity/EntityLivingBase", "net/minecraft/world/entity/LivingEntity"));
+
+    private static final String LEGACY_SHIMS = "com/flansmodultimate/client/model/legacy/";
+    /**
+     * Legacy models that draw Wavefront meshes in immediate mode, such as the Soviet Flan's Mod cars, run their own
+     * render code. Only those classes get the 1.7.10 API they call redirected to shims that draw into the frame's buffers.
+     */
+    private static final Map<String, String> legacyMeshMappings = Map.of("net/minecraft/util/ResourceLocation", LEGACY_SHIMS + "LegacyResourceLocation",
+        "net/minecraftforge/client/model/IModelCustom", LEGACY_SHIMS + "LegacyModelCustom", "net/minecraftforge/client/model/obj/WavefrontObject", LEGACY_SHIMS + "LegacyObjModel",
+        "net/minecraftforge/client/model/AdvancedModelLoader", LEGACY_SHIMS + "LegacyAdvancedModelLoader", "net/minecraft/client/Minecraft", LEGACY_SHIMS + "LegacyMinecraft",
+        "net/minecraft/client/renderer/texture/TextureManager", LEGACY_SHIMS + "LegacyMinecraft$LegacyTextureManager", "org/lwjgl/opengl/GL11", LEGACY_SHIMS + "LegacyGL11");
+    private static final List<String> LEGACY_MESH_MARKERS = List.of("net/minecraftforge/client/model/IModelCustom", "com/flansmod/client/model/SovietModelVehicle",
+        "com/flansmod/client/model/ModelWrapperDisplayList");
 
     private static final String LEGACY_MODELBASE = "net/minecraft/client/model/ModelBase";
     private static final String NEW_MODELBASE = "com/flansmodultimate/client/model/ModelBase";
@@ -203,6 +216,8 @@ public final class ClassLoaderUtils
 
         Map<String, String> map = new HashMap<>(classMappings);
         map.put(LEGACY_MODELBASE, INTERFACE_MODELBASE);
+        if (drawsLegacyMeshes(classData))
+            map.putAll(legacyMeshMappings);
 
         List<TransformOp> modelTransforms = new ArrayList<>();
         ClassWriter cw = new SafeClassWriter(cr, ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS, classLoader);
@@ -211,6 +226,13 @@ public final class ClassLoaderUtils
 
         cr.accept(transformVisitor, 0);
         return new ModifiedClass(cw.toByteArray(), List.copyOf(modelTransforms));
+    }
+
+    /** Whether a legacy class uses the 1.7.10 mesh API, judged by the names in its constant pool. */
+    static boolean drawsLegacyMeshes(byte[] classData)
+    {
+        String constants = new String(classData, StandardCharsets.ISO_8859_1);
+        return LEGACY_MESH_MARKERS.stream().anyMatch(constants::contains);
     }
 
     @NotNull

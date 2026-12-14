@@ -1,5 +1,6 @@
 package com.flansmodultimate.event.handler;
 
+import com.flansmodultimate.client.model.legacy.LegacyMeshRenderer;
 import com.flansmodultimate.*;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.eras.EraClientState;
@@ -290,6 +291,7 @@ public final class ModClientEventHandler
                 VehicleThermalRenderer.reset();
                 RemoteDroneFeedRenderer.reset();
                 ModelCache.reload();
+                LegacyMeshRenderer.clearCache();
                 PlayerSkinOverrides.clearValidationCache();
                 ArmorCapeLayer.clearValidationCache();
                 missingTextures.forEach(FlansLog.log::warn);
