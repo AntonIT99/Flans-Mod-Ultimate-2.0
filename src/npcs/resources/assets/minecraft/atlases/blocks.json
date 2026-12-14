@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "customnpcs:models/mailbox1"
+    },
+    {
+      "type": "single",
+      "resource": "customnpcs:models/mailbox2"
+    },
+    {
+      "type": "single",
+      "resource": "customnpcs:models/mailbox3"
+    },
+    {
+      "type": "single",
+      "resource": "customnpcs:models/carpentrybench"
+    }
+  ]
+}

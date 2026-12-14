@@ -47,6 +47,7 @@ public final class BundledAssets
     private static final String NO_ASSET = "none";
     private static final Pattern MOD_ID = Pattern.compile("modId\\s*:\\s*['\"]([^'\"]+)['\"]");
     private static final Pattern LANG = Pattern.compile("lang/[^/]+\\.json");
+    private static final Pattern ATLAS = Pattern.compile("atlases/[^/]+\\.json");
     /** Definition keys whose values name textures, sounds, models or animations. */
     private static final Pattern ASSET_KEY = Pattern.compile("sound|texture|icon|paintjob|overlay|skin|model|scope|gui|animation");
     private static final Pattern REFERENCE = Pattern.compile("(?:([a-z0-9_.-]+):)?([a-z0-9_./-]+)");
@@ -269,6 +270,9 @@ public final class BundledAssets
                 if (slash < 0)
                     continue;
                 String path = relative.substring(slash + 1);
+                // The game appends the sources of every pack's atlas definition, so differing copies never conflict.
+                if (ATLAS.matcher(path).matches())
+                    continue;
                 if (path.equals(SOUNDS_JSON) || path.equals(SOUND_LENGTHS_JSON) || path.equals(MUZZLE_MEASUREMENTS_JSON) || LANG.matcher(path).matches())
                     readMerged(tree, file, relative, mergedEntries(path));
                 else
