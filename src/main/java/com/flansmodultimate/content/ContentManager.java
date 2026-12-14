@@ -720,21 +720,10 @@ public class ContentManager
                         String shortName = findNewValidShortName(config, contentPack, typeFile);
                         if (!shortName.isBlank())
                         {
-                            if (!config.getOriginalShortName().equals(originalId))
-                            {
-                                byte[] restoredId = ("restored-item-id:" + shortName + '\n').getBytes(StandardCharsets.UTF_8);
-                                generationInput.update(restoredId);
-                                definitionInput.update(restoredId);
-                            }
                             registerItem(shortName, config, typeFile);
-                            if (contentPack.isPreprocessed())
-                            {
-                                // The build named the pack's models after the ShortName the pack wrote.
-                                String written = ResourceUtils.sanitize(typeFile.getWrittenShortName());
-                                String built = StringUtils.isNotBlank(written) ? written : originalId;
-                                if (!built.equals(shortName))
-                                    renamedBuiltItems.computeIfAbsent(contentPack, ignored -> new LinkedHashMap<>()).put(built, shortName);
-                            }
+                            // The build named a read-only pack's models after the ShortName the pack wrote.
+                            if (contentPack.isPreprocessed() && !originalId.equals(shortName))
+                                renamedBuiltItems.computeIfAbsent(contentPack, ignored -> new LinkedHashMap<>()).put(originalId, shortName);
                             if (type.isHasBlock())
                                 registerBlock(shortName, config);
                             config.onItemRegistration(shortName);
@@ -870,27 +859,13 @@ public class ContentManager
 
             Optional<String> conflictingFileInSamePack = Optional.of(otherFileOriginal).filter(conflictingFile -> contentPackName.equals(TypeFile.getContentPackName(conflictingFile)))
                 .or(() -> otherFileAlias.filter(conflictingFile -> contentPackName.equals(TypeFile.getContentPackName(conflictingFile))));
-            String writtenShortname = ResourceUtils.sanitize(file.getWrittenShortName());
-            boolean categoryRenamed = StringUtils.isNotBlank(writtenShortname) && !writtenShortname.equals(originalShortname);
             if (conflictingFileInSamePack.isPresent())
             {
-                if (!categoryRenamed || registeredItems.containsKey(writtenShortname))
-                {
-                    FlansLog.log.warn("Detected conflict for item id '{}' in same content pack: {} and {}. Ignoring {}", originalShortname, file, conflictingFileInSamePack.get(), fileName);
-                    return StringUtils.EMPTY;
-                }
-                FlansLog.log.debug("The id '{}' a category gives {} belongs to {} in its own pack; keeping its own '{}'", originalShortname, file, conflictingFileInSamePack.get(),
-                    writtenShortname);
-                // Keep the canonical item's reference intact and use the pack ID for this item's lookups.
-                config.setOriginalShortName(writtenShortname);
-                DynamicReference.storeOrUpdate(writtenShortname, writtenShortname, shortnameReferences.get(provider));
-                return writtenShortname;
+                FlansLog.log.warn("Detected conflict for item id '{}' in same content pack: {} and {}. Ignoring {}", originalShortname, file, conflictingFileInSamePack.get(), fileName);
+                return StringUtils.EMPTY;
             }
 
-            if (categoryRenamed)
-                FlansLog.log.debug("The id '{}' a category gives {} is taken by {}. Creating id alias '{}' in [{}]", originalShortname, file, otherFileOriginal, newShortname, contentPackName);
-            else
-                FlansLog.log.warn("Detected conflict for item id '{}': {} and {}. Creating id alias '{}' in [{}]", originalShortname, file, otherFileOriginal, newShortname, contentPackName);
+            FlansLog.log.warn("Detected conflict for item id '{}': {} and {}. Creating id alias '{}' in [{}]", originalShortname, file, otherFileOriginal, newShortname, contentPackName);
             shortname = newShortname;
         }
 

@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class CategoryPropertyModeTest
 {
@@ -70,36 +69,14 @@ class CategoryPropertyModeTest
     }
 
     @Test
-    void aCanonicalShortNameRemembersTheOneThePackWrote()
+    void aCategoryNeverRenamesAnItem()
     {
-        TypeFile file = file("ShortName placeholder", "ShortName ww2_plane_il2m_3a", "Name Ilyushin Il-2M - Guns and Bombs");
+        TypeFile file = file("ShortName ww2_plane_il2m_3a", "Name Ilyushin Il-2M - Guns and Bombs");
 
         file.addCategoryConfigMap(category("ShortName", "intermediate", "replace"), "ww2_plane_il2m_3a");
         file.addCategoryConfigMap(category("ShortName", "il-2m", null), "ww2_plane_il2m_3a");
 
-        // The canonical id wins, and the written one stays available where another item of the category already holds it.
-        assertEquals(List.of("intermediate", "il-2m"), file.getConfigLines("ShortName"));
-        assertEquals("ww2_plane_il2m_3a", file.getWrittenShortName());
-    }
-
-    @Test
-    void aShortNameNoCategoryTouchedIsNotRemembered()
-    {
-        TypeFile file = file("ShortName ww2_plane_il2m_3a");
-
-        file.addCategoryConfigMap(category("AddRound", "AP 1 162 0 800 45", "replace"), "ww2_plane_il2m_3a");
-
-        assertNull(file.getWrittenShortName());
-    }
-
-    @Test
-    void aCategoryRepeatingTheWrittenShortNameChangesNothing()
-    {
-        TypeFile file = file("ShortName il-2m");
-
-        file.addCategoryConfigMap(category("ShortName", "il-2m", "replace"), "il-2m");
-
-        assertEquals("il-2m", file.getWrittenShortName());
+        assertEquals(List.of("ww2_plane_il2m_3a"), file.getConfigLines("ShortName"));
     }
 
     private static TypeFile file(String... lines)

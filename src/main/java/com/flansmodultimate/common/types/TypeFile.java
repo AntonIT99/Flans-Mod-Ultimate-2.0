@@ -3,7 +3,6 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.config.Category;
 import com.flansmodultimate.config.CategoryPropertyMode;
 import com.flansmodultimate.content.IContentProvider;
-import com.flansmodultimate.util.TypeReaderUtils;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -36,10 +35,6 @@ public class TypeFile
     @Getter
     private final List<String> lines = new ArrayList<>();
     private final Map<String, List<String>> configMap = new HashMap<>();
-    /** The ShortName the pack wrote, where a category replaced it with the canonical one of its subject. */
-    @Getter
-    private String writtenShortName;
-    private boolean categoryShortNameApplied;
 
     public TypeFile(String name, EnumType type, IContentProvider contentPack, List<String> lines)
     {
@@ -85,13 +80,11 @@ public class TypeFile
         category.getPropertiesFor(shortname).forEach((field, value) ->
         {
             String key = field.toLowerCase(Locale.ROOT);
+            // Item IDs belong to the pack that wrote them; a category never renames an item.
+            if (KEY_SHORT_NAME.equals(key))
+                return;
             List<String> categoryValues = value == null ? List.of() : value;
             CategoryPropertyMode mode = category.getPropertyMode(field);
-            if (KEY_SHORT_NAME.equals(key) && !categoryShortNameApplied && !categoryValues.isEmpty() && mode != CategoryPropertyMode.IF_ABSENT)
-            {
-                writtenShortName = TypeReaderUtils.readValue(key, null, this);
-                categoryShortNameApplied = true;
-            }
 
             switch (mode)
             {
