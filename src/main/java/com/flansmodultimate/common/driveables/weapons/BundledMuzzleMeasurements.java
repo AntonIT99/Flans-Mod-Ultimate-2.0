@@ -20,7 +20,6 @@ import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -38,8 +37,8 @@ import java.util.zip.ZipFile;
  * <p>
  * A bundled entry is accepted only where the run computes the same inputs it was recorded with:
  * the measuring code, the options that decide what a measurement returns, the pack's own
- * definitions with their categories and aliases, the definitions of any pack a seat gun of it
- * comes from, and the model sources the pack ships. Paths never take part, because an entry has to
+ * definitions with their categories and aliases, the resolved seat gun inputs, and the model
+ * sources the pack ships. Paths never take part, because an entry has to
  * hold wherever the jar is installed, so the model sources are digested by content under
  * {@link #treeDigest}: a jar reads the sizes and checksums of its own directory, a development
  * folder computes the same two for every file. Anything the digest does not cover - loose meshes
@@ -63,7 +62,6 @@ final class BundledMuzzleMeasurements
     private static final String KEY_OPTIONS = "options";
     private static final String PREFIX_CODE = "code ";
     private static final String PREFIX_DEFINITIONS = "definitions ";
-    private static final String PREFIX_SEAT_GUN_DEFINITIONS = "seat gun definitions ";
     private static final String PREFIX_LOOSE_MODELS = "loose model resources ";
     /** Set on a development run that writes what it measured for the modules to ship. */
     private static final String EXPORT_PROPERTY = "flansmod.muzzleExportDirectory";
@@ -77,8 +75,9 @@ final class BundledMuzzleMeasurements
     private record Stored(int version, Map<String, String> inputs, Map<String, Bundle> packs)
     {}
 
-    /** Entries by pack name, as the loaded modules ship them. */
-    private static final Map<String, Bundle> bundles = new HashMap<>();
+    /** Entries by pack name within each module's measurement file. */
+    private static final Map<String, Map<String, Bundle>> bundles = new HashMap<>();
+    private static long bundleReadNanos;
     /** Digested model sources of this run, by pack: a borrowed class asks for the same pack as its own entry. */
     private static final Map<String, String> treeDigests = new ConcurrentHashMap<>();
     /** The digest of an empty tree, which is what a game folder without loose meshes fingerprints to. */
@@ -89,59 +88,84 @@ final class BundledMuzzleMeasurements
     {
         bundles.clear();
         treeDigests.clear();
+        bundleReadNanos = 0;
     }
 
-    /** Reads the file of every module holding read-only packs, once per run. */
+    /** Starts a run. Each module's measurement file is read on its first local cache miss. */
     static void load(List<IContentProvider> packs)
     {
         forget();
-        Set<String> read = new HashSet<>();
-        for (IContentProvider pack : packs)
+    }
+
+    @Nullable
+    private static Bundle find(IContentProvider pack)
+    {
+        if (!pack.isPreprocessed())
+            return null;
+        try
         {
-            if (!pack.isPreprocessed())
-                continue;
             FileSystem fs = FileUtils.createFileSystem(pack);
             try
             {
                 Path file = pack.getAssetsPath(fs).resolve(FILE_NAME);
-                if (read.add(pack.getPath() + "!" + file) && Files.isRegularFile(file))
-                    read(file);
-            }
-            catch (IOException | RuntimeException e)
-            {
-                FlansLog.log.warn("Could not read the bundled muzzle measurements of '{}': {}", pack.getName(), e.toString());
+                return bundles.computeIfAbsent(pack.getPath() + "!" + file, key -> read(file)).get(pack.getName());
             }
             finally
             {
                 FileUtils.closeFileSystem(fs, pack);
             }
         }
+        catch (RuntimeException e)
+        {
+            FlansLog.log.warn("Could not locate bundled muzzle measurements of '{}': {}", pack.getName(), e.toString());
+            return null;
+        }
     }
 
-    private static void read(Path file) throws IOException
+    private static Map<String, Bundle> read(Path file)
+    {
+        long start = System.nanoTime();
+        try
+        {
+            return Files.isRegularFile(file) ? readBundles(file) : Map.of();
+        }
+        catch (IOException | RuntimeException e)
+        {
+            FlansLog.log.warn("Could not read bundled muzzle measurements '{}': {}", file, e.toString());
+            return Map.of();
+        }
+        finally
+        {
+            bundleReadNanos += System.nanoTime() - start;
+        }
+    }
+
+    private static Map<String, Bundle> readBundles(Path file) throws IOException
     {
         Stored stored = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Stored.class);
         if (stored == null || stored.version() != FORMAT_VERSION || stored.inputs() == null || stored.packs() == null)
         {
             FlansLog.log.info("Ignoring the bundled muzzle measurements '{}': they were written in another format", file);
-            return;
+            return Map.of();
         }
+        Map<String, Bundle> entries = new HashMap<>();
         stored.packs().forEach((name, bundle) ->
         {
             if (bundle != null && bundle.trees() != null && bundle.results() != null)
             {
                 Map<String, String> inputs = new TreeMap<>(stored.inputs());
                 inputs.putAll(bundle.inputs() == null ? Map.of() : bundle.inputs());
-                bundles.putIfAbsent(name, new Bundle(inputs, bundle.trees(), bundle.results()));
+                entries.put(name, new Bundle(inputs, bundle.trees(), bundle.results()));
             }
         });
+        return entries;
     }
 
     /** The measurements bundled for {@code pack}, where the run reads the content they were taken from. */
     @Nullable
     static MuzzleMeasurementCache.Results matching(IContentProvider pack, Map<String, String> inputs)
     {
-        Bundle bundle = bundles.get(pack.getName());
+        Bundle bundle = find(pack);
         if (bundle == null)
             return null;
         Map<String, String> candidate = guarded(inputs);
@@ -152,7 +176,7 @@ final class BundledMuzzleMeasurements
             if (input.startsWith(MuzzleMeasurementCache.MODEL_CLASS))
                 candidate.put(input, MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length())));
         }
-        if (!bundle.inputs().equals(candidate) || !withoutLooseModels(inputs))
+        if (!bundle.inputs().equals(MuzzleMeasurementCache.comparableInputs(bundle.inputs(), candidate)) || !withoutLooseModels(inputs))
             return null;
         return bundle.trees().equals(treeDigest(pack)) ? bundle.results() : null;
     }
@@ -164,6 +188,7 @@ final class BundledMuzzleMeasurements
      */
     static void export(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries)
     {
+        FlansLog.log.info("Checked {} bundled muzzle cache file(s) in {} ms.", bundles.size(), bundleReadNanos / 1_000_000L);
         String target = System.getProperty(EXPORT_PROPERTY);
         if (target == null || target.isBlank())
             return;
@@ -174,7 +199,7 @@ final class BundledMuzzleMeasurements
             if (!pack.isPreprocessed())
                 return;
             String module = moduleName(pack);
-            Map<String, String> guarded = guarded(entry.inputs());
+            Map<String, String> guarded = guarded(MuzzleMeasurementCache.comparableInputs(entry.inputs(), entry.inputs()));
             Map<String, String> shared = new TreeMap<>();
             Map<String, String> own = new TreeMap<>();
             guarded.forEach((key, value) -> (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) ? shared : own).put(key, value));
@@ -256,7 +281,8 @@ final class BundledMuzzleMeasurements
         Map<String, String> guarded = new TreeMap<>();
         inputs.forEach((key, value) ->
         {
-            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.startsWith(PREFIX_SEAT_GUN_DEFINITIONS)
+            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.equals(MuzzleMeasurementCache.SEAT_GUN_INPUTS)
+                || key.startsWith(MuzzleMeasurementCache.LEGACY_SEAT_GUN_DEFINITIONS)
                 || key.startsWith(MuzzleMeasurementCache.MODEL_CLASS))
                 guarded.put(key, value);
         });

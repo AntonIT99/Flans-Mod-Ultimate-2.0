@@ -236,7 +236,7 @@ class MuzzleMeasurementCacheTest
     }
 
     @Test
-    void definitionEditsInvalidateOnlyTheirPackAndItsSeatGunConsumers(@TempDir Path folder) throws IOException
+    void seatGunConsumersReuseMeasurementsUntilASeatBindingChanges(@TempDir Path folder) throws IOException
     {
         IContentProvider vehicles = new ContentPack("vehicles", folder.resolve("vehicles"));
         IContentProvider guns = new ContentPack("guns", folder.resolve("guns"));
@@ -249,6 +249,7 @@ class MuzzleMeasurementCacheTest
         when(vehicle.getNumPassengers()).thenReturn(1);
         when(vehicle.getSeat(1)).thenReturn(seat);
         when(seat.getGunType()).thenReturn(gun);
+        when(seat.getGunName()).thenReturn("turret");
         when(gun.getContentPack()).thenReturn(guns);
 
         try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
@@ -260,12 +261,21 @@ class MuzzleMeasurementCacheTest
 
             assertEquals(before.own(unrelated), after.own(unrelated));
             assertNotEquals(before.own(guns), after.own(guns));
-            assertNotEquals(before.own(vehicles), after.own(vehicles));
-            assertEquals(List.of("seat gun definitions guns"), MuzzleMeasurementCache.changedInputs(new MuzzleMeasurementCache.Entry(before.own(vehicles), null), after.own(vehicles)));
+            MuzzleMeasurementCache.Results results = new MuzzleMeasurementCache.Results();
+            MuzzleMeasurementCache.Entry recorded = new MuzzleMeasurementCache.Entry(before.own(vehicles), results);
+            assertSame(results, MuzzleMeasurementCache.matching(recorded, after.own(vehicles)));
+            assertEquals(List.of(), MuzzleMeasurementCache.changedInputs(recorded, after.own(vehicles)));
+
+            Map<String, String> legacy = new TreeMap<>(recorded.inputs());
+            legacy.remove(MuzzleMeasurementCache.SEAT_GUN_INPUTS);
+            MuzzleMeasurementCache.Entry oldEntry = new MuzzleMeasurementCache.Entry(legacy, results);
+            assertSame(results, MuzzleMeasurementCache.matching(oldEntry, before.own(vehicles)));
+            assertNull(MuzzleMeasurementCache.matching(oldEntry, after.own(vehicles)));
 
             when(seat.getGunType()).thenReturn(null);
             MuzzleMeasurementCache.Fingerprints missingGun = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
-            assertNotEquals(before.own(vehicles), missingGun.own(vehicles));
+            assertNull(MuzzleMeasurementCache.matching(recorded, missingGun.own(vehicles)));
+            assertEquals(List.of(MuzzleMeasurementCache.SEAT_GUN_INPUTS), MuzzleMeasurementCache.changedInputs(recorded, missingGun.own(vehicles)));
         }
     }
 

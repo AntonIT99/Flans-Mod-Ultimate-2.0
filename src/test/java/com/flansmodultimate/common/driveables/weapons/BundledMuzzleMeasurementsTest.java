@@ -51,6 +51,39 @@ class BundledMuzzleMeasurementsTest
     }
 
     @Test
+    void firstMissReadsTheModulesMeasurementsAndReusesThemForLaterMisses() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        Map<String, String> inputs = inputs(pack);
+        bundle(pack, inputs, results(2.5F));
+        Path file = pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.FILE_NAME);
+        Path parked = Files.move(file, file.resolveSibling("parked.json"));
+        BundledMuzzleMeasurements.load(List.of(pack));
+        Files.move(parked, file);
+
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs));
+        Files.delete(file);
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs));
+    }
+
+    @Test
+    void legacyBundleStillRequiresTheSeatGunPacksDefinitionsToMatch() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        Map<String, String> inputs = inputs(pack);
+        String oldKey = MuzzleMeasurementCache.LEGACY_SEAT_GUN_DEFINITIONS + "Guns";
+        inputs.put(oldKey, "original");
+        bundle(pack, inputs, results(2.5F));
+
+        inputs.put(MuzzleMeasurementCache.SEAT_GUN_INPUTS, "binding");
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs));
+        inputs.put(oldKey, "edited");
+        assertNull(BundledMuzzleMeasurements.matching(pack, inputs));
+    }
+
+    @Test
     void measuresAgainWhenTheMeasuringCodeChanged() throws Exception
     {
         TestPack pack = pack();

@@ -56,6 +56,8 @@ final class MuzzleMeasurementCache
     private static final String FILE_NAME = "muzzle-measurements.json";
     /** Prefix of the inputs naming a model class a pack measures but does not ship: one per class name. */
     static final String MODEL_CLASS = "model class ";
+    static final String SEAT_GUN_INPUTS = "seat gun inputs";
+    static final String LEGACY_SEAT_GUN_DEFINITIONS = "seat gun definitions ";
     private static final Gson GSON = new GsonBuilder().create();
 
     /** The code whose changes change what a measurement returns. */
@@ -259,7 +261,10 @@ final class MuzzleMeasurementCache
         }
         try
         {
-            return fromJson(Files.readString(file, StandardCharsets.UTF_8));
+            long start = System.nanoTime();
+            State state = fromJson(Files.readString(file, StandardCharsets.UTF_8));
+            FlansLog.log.info("Read local muzzle cache in {} ms.", elapsedMillis(start));
+            return state;
         }
         catch (IOException | RuntimeException e)
         {
@@ -308,7 +313,23 @@ final class MuzzleMeasurementCache
     @Nullable
     static Results matching(@Nullable Entry stored, Map<String, String> inputs)
     {
-        return stored != null && inputs.equals(stored.inputs()) ? stored.results() : null;
+        return stored != null && comparableInputs(stored.inputs(), stored.inputs()).equals(comparableInputs(stored.inputs(), inputs)) ? stored.results() : null;
+    }
+
+    /** Older entries still require their original pack-wide dependencies to match. */
+    static Map<String, String> comparableInputs(Map<String, String> recorded, Map<String, String> current)
+    {
+        Map<String, String> inputs = new TreeMap<>(current);
+        if (recorded.containsKey(SEAT_GUN_INPUTS))
+            inputs.keySet().removeIf(key -> key.startsWith(LEGACY_SEAT_GUN_DEFINITIONS));
+        else
+            inputs.remove(SEAT_GUN_INPUTS);
+        return inputs;
+    }
+
+    static long elapsedMillis(long start)
+    {
+        return (System.nanoTime() - start) / 1_000_000L;
     }
 
     /** Whether the measurements were recorded against the models of every pack, see {@link Fingerprints#shared}. */
@@ -333,9 +354,11 @@ final class MuzzleMeasurementCache
     {
         if (stored == null)
             return List.of("no stored measurements");
-        Set<String> names = new TreeSet<>(inputs.keySet());
-        names.addAll(stored.inputs().keySet());
-        return names.stream().filter(name -> !Objects.equals(inputs.get(name), stored.inputs().get(name))).toList();
+        Map<String, String> before = comparableInputs(stored.inputs(), stored.inputs());
+        Map<String, String> after = comparableInputs(stored.inputs(), inputs);
+        Set<String> names = new TreeSet<>(before.keySet());
+        names.addAll(after.keySet());
+        return names.stream().filter(name -> !Objects.equals(before.get(name), after.get(name))).toList();
     }
 
     static Path file()
@@ -439,18 +462,20 @@ final class MuzzleMeasurementCache
         try
         {
             commonInputs(result.common, correctFlanFolderPacks, state);
+            long treeStart = System.nanoTime();
             treeInputs(result, state, workers);
+            FlansLog.log.info("Fingerprinted muzzle model trees in {} ms.", elapsedMillis(treeStart));
             Map<IContentProvider, String> definitions = new HashMap<>();
             for (IContentProvider pack : packs)
                 definitions.put(pack, definitionInput(pack, definitionDigests, state));
-            Map<IContentProvider, Set<IContentProvider>> dependencies = seatGunDependencies(types);
+            Map<IContentProvider, Map<String, String>> seatInputs = seatGunInputs(types, definitions);
             for (IContentProvider pack : packs)
             {
                 Map<String, String> inputs = new TreeMap<>();
                 inputs.put("provider", providerInput(pack));
                 inputs.put("definitions " + pack.getName(), definitions.get(pack));
-                for (IContentProvider dependency : dependencies.getOrDefault(pack, Set.of()))
-                    inputs.put("seat gun definitions " + dependency.getName(), definitions.get(dependency));
+                inputs.putAll(seatInputs.getOrDefault(pack, Map.of()));
+                inputs.putIfAbsent(SEAT_GUN_INPUTS, hex(newDigest()));
                 result.packInputs.put(pack, inputs);
             }
         }
@@ -554,9 +579,10 @@ final class MuzzleMeasurementCache
         return hex(digest);
     }
 
-    private static Map<IContentProvider, Set<IContentProvider>> seatGunDependencies(List<InfoType> types)
+    private static Map<IContentProvider, Map<String, String>> seatGunInputs(List<InfoType> types, Map<IContentProvider, String> definitions)
     {
-        Map<IContentProvider, Set<IContentProvider>> dependencies = new HashMap<>();
+        Map<IContentProvider, Map<String, String>> inputs = new HashMap<>();
+        Map<IContentProvider, Map<String, String>> bindings = new HashMap<>();
         for (InfoType type : types)
         {
             if (!(type instanceof DriveableType driveable))
@@ -564,11 +590,25 @@ final class MuzzleMeasurementCache
             for (int seat = 1; seat <= driveable.getNumPassengers(); seat++)
             {
                 SeatInfo info = driveable.getSeat(seat);
-                if (info != null && info.getGunType() != null)
-                    dependencies.computeIfAbsent(type.getContentPack(), ignored -> new HashSet<>()).add(info.getGunType().getContentPack());
+                GunType gun = info == null ? null : info.getGunType();
+                if (gun != null)
+                {
+                    IContentProvider pack = type.getContentPack();
+                    IContentProvider dependency = gun.getContentPack();
+                    // Position and scale are covered by the vehicle's own definitions.
+                    // Measurement uses the seat name and whether it resolves to a gun.
+                    bindings.computeIfAbsent(pack, ignored -> new TreeMap<>()).put(typeKey(type) + ":" + seat, Objects.toString(info.getGunName(), ""));
+                    inputs.computeIfAbsent(pack, ignored -> new TreeMap<>()).put(LEGACY_SEAT_GUN_DEFINITIONS + dependency.getName(), definitions.get(dependency));
+                }
             }
         }
-        return dependencies;
+        bindings.forEach((pack, seats) ->
+        {
+            MessageDigest digest = newDigest();
+            seats.forEach((seat, name) -> update(digest, seat, name.getBytes(StandardCharsets.UTF_8)));
+            inputs.get(pack).put(SEAT_GUN_INPUTS, hex(digest));
+        });
+        return inputs;
     }
 
     private static List<IContentProvider> sortedPacks(List<IContentProvider> packs)

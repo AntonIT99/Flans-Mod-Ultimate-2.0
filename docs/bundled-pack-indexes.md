@@ -26,8 +26,10 @@ textures it ships and nothing is committed. The task reruns whenever a file belo
 `assets/flansmod/muzzle-measurements.json`, one per module, holds what measuring
 the models of its packs produced, with the inputs those measurements stay valid
 for: the measuring code, the options that decide what a measurement returns, the
-pack's definitions with their categories and aliases, the definitions of any pack
-a seat gun comes from, and a digest of the model sources the pack ships.
+pack's definitions with their categories and aliases, the vehicle seats with
+resolved gun bindings, and a digest of the model sources the pack ships. Older
+entries use the definitions of the packs that supply those guns. Startup checks
+the local cache first and reads a module's shipped index only on a local miss.
 Measuring needs the loaded content, so unlike the texture index this file is
 produced by a run and committed:
 
