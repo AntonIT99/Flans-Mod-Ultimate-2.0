@@ -30,8 +30,8 @@ import java.util.Set;
  * Lists the content-pack item icons ({@code flansmod:item/...}). The item icon atlas uses it with the configured size
  * limit. The block atlas uses it as a {@code fallback} after filtering the icons out, keeping 16 pixel copies for the
  * particles and block models that still sample icons there. Item holder icons keep their size there, since item holder
- * blocks draw them on their faces in the world. Both atlases load in parallel and share each icon's decoded pixels
- * through {@link ItemIconDecodes}, so an icon is usually decoded once.
+ * blocks draw them on their faces in the world. Both atlases share the resource listing and usually decode each
+ * icon once through {@link ItemIconDecodes}.
  */
 public final class ItemIconSpriteSource implements SpriteSource
 {
@@ -54,7 +54,7 @@ public final class ItemIconSpriteSource implements SpriteSource
         Set<String> fullSize = ContentManager.itemHolderIcons();
         ItemIconDecodes<NativeImage> decodes = ItemIconDecodes.forReload(resourceManager);
         Set<ResourceLocation> listed = new HashSet<>();
-        ICON_FILES.listMatchingResources(resourceManager).forEach((file, resource) ->
+        decodes.iconResources(() -> ICON_FILES.listMatchingResources(resourceManager)).forEach((file, resource) ->
         {
             if (!FlansMod.FLANSMOD_ID.equals(file.getNamespace()))
                 return;
@@ -63,7 +63,7 @@ public final class ItemIconSpriteSource implements SpriteSource
             listed.add(id);
             boolean blockFaces = fullSize.contains(name.getPath());
             if (fallback && blockFaces)
-                output.add(id, resource);
+                output.add(id, () -> loadVanillaSprite(id, resource));
             else if (fallback)
                 output.add(id, () -> loadFallback(id, resource, decodes));
             else
@@ -85,7 +85,11 @@ public final class ItemIconSpriteSource implements SpriteSource
     {
         try
         {
-            return resource.metadata() != ResourceMetadata.EMPTY;
+            // Both atlases can read the same Resource, whose lazy metadata cache is unsynchronized.
+            synchronized (resource)
+            {
+                return resource.metadata() != ResourceMetadata.EMPTY;
+            }
         }
         catch (IOException e)
         {
@@ -94,10 +98,19 @@ public final class ItemIconSpriteSource implements SpriteSource
     }
 
     @Nullable
+    private static SpriteContents loadVanillaSprite(ResourceLocation id, Resource resource)
+    {
+        synchronized (resource)
+        {
+            return SpriteLoader.loadSprite(id, resource);
+        }
+    }
+
+    @Nullable
     private static SpriteContents loadIcon(ResourceLocation id, Resource resource, int limit, boolean blockCopy, ItemIconDecodes<NativeImage> decodes)
     {
         if (hasMetadata(resource))
-            return SpriteLoader.loadSprite(id, resource);
+            return loadVanillaSprite(id, resource);
         NativeImage image = decodes.forIconAtlas(id, () -> decode(id, resource), blockCopy ? ItemIconAtlas.FALLBACK_ICON_SIZE : 0);
         if (image == null)
             return null;
@@ -116,7 +129,7 @@ public final class ItemIconSpriteSource implements SpriteSource
     private static SpriteContents loadFallback(ResourceLocation id, Resource resource, ItemIconDecodes<NativeImage> decodes)
     {
         if (hasMetadata(resource))
-            return SpriteLoader.loadSprite(id, resource);
+            return loadVanillaSprite(id, resource);
         NativeImage image = decodes.forBlockAtlas(id, () -> decode(id, resource), ItemIconAtlas.FALLBACK_ICON_SIZE);
         return image == null ? null : contents(id, image);
     }

@@ -5,8 +5,10 @@ import com.mojang.blaze3d.platform.NativeImage;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -34,6 +36,8 @@ final class ItemIconDecodes<I>
     private final Map<ResourceLocation, Object> states = new ConcurrentHashMap<>();
     private final AtomicInteger shared = new AtomicInteger();
     private final AtomicInteger downscaled = new AtomicInteger();
+    @Nullable
+    private Map<ResourceLocation, Resource> iconResources;
 
     /** An image one atlas decoded and left for the other: the full icon, or the block atlas copy. */
     private record Left<I>(I image, boolean full)
@@ -79,6 +83,14 @@ final class ItemIconDecodes<I>
     int sharedDecodes()
     {
         return shared.get();
+    }
+
+    /** Both sprite sources use the same resource list; the first caller resolves it on its reload worker. */
+    synchronized Map<ResourceLocation, Resource> iconResources(Supplier<Map<ResourceLocation, Resource>> listResources)
+    {
+        if (iconResources == null)
+            iconResources = Collections.unmodifiableMap(listResources.get());
+        return iconResources;
     }
 
     void countDownscaled()
