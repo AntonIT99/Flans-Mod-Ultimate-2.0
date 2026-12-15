@@ -3,8 +3,8 @@
   <groupId>com.flansmodultimate</groupId>
   <artifactId>flansmodultimate-api</artifactId>
   <versioning>
-    <latest>1.21.1-2.3</latest>
-    <release>1.21.1-2.3</release>
+    <latest>1.20.1-2.4</latest>
+    <release>1.20.1-2.4</release>
     <versions>
       <version>1.20.1-0.1</version>
       <version>1.20.1-0.2</version>
@@ -13,7 +13,8 @@
       <version>1.21.1-1.24</version>
       <version>1.20.1-2.3</version>
       <version>1.21.1-2.3</version>
+      <version>1.20.1-2.4</version>
     </versions>
-    <lastUpdated>20261116065416</lastUpdated>
+    <lastUpdated>20261215222341</lastUpdated>
   </versioning>
 </metadata>
