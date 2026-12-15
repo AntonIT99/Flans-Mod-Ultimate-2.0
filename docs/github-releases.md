@@ -50,12 +50,30 @@ The workflow needs these repository secrets, and must exist on the branch being 
   The archive repository holds three modules; each is released once its
   `fmu-module.gradle` names a destination.
 
-If an upload fails, the tag already exists, so a rerun will skip that module.
-Check that project's file or version list, then run its `publishCurseForge<Name>`
-or `publishModrinth<Name>` task from the tag as described in the platform guide.
-CurseForge uploads run before Modrinth ones, so a CurseForge failure leaves the
-Modrinth version unpublished. Content packs without a changelog of their own
-upload the main mod's.
+### Resume platform uploads
+
+Start a new **Release** run on the matching branch and enter the existing
+GitHub tag in `resume_release`. Keep `dry_run` checked to preview the
+decisions, then uncheck it to upload. The workflow downloads the JARs from
+that GitHub release. The checkout must still configure the matching module
+versions and destinations. It skips confirmed uploads and continues through
+the other targets when an upload fails. The run summary reports every target.
+
+The workflow records upload acceptance in GitHub commit statuses, keyed by
+platform task, project ID and GitHub asset ID. The accepted uploads from
+Release #7 and #8 are already recognized. An interrupted or unconfirmed
+request is held for review. Check the destination's author dashboard,
+including files awaiting approval, then enter an `upload_overrides` value:
+
+- `publishCurseForgeArchiveModern=published` records a file already uploaded
+  through the dashboard.
+- `publishCurseForgeArchiveModern=missing` allows another attempt after you
+  verify the file is absent. Use the same check for older releases without
+  recorded upload history.
+
+Separate multiple entries with spaces or commas. Enter any manual uploads
+before resuming so they can be skipped. Content packs without their own
+changelog use the main mod's.
 
 ## Update JSON
 

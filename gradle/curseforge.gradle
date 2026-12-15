@@ -18,6 +18,8 @@ abstract class CurseForgeRelease extends DefaultTask {
     @Input abstract Property<String> getReleaseType()
     @Input abstract Property<Boolean> getDryRun()
     @Input abstract Property<Boolean> getUpload()
+    @Input abstract Property<Boolean> getReleasePlan()
+    @Input abstract Property<String> getArtifactName()
     @Input abstract Property<Boolean> getContentPack()
     @Input abstract Property<String> getDisplayName()
     @Input abstract Property<String> getApiBaseUrl()
@@ -29,6 +31,10 @@ abstract class CurseForgeRelease extends DefaultTask {
 
     @TaskAction
     void publish() {
+        if (releasePlan.get()) {
+            logger.lifecycle("FMU_RELEASE_TARGET ${name} ${projectId.get() ?: '-'} ${artifactName.get()}")
+            return
+        }
         Map<String, String> supportedLoaders = ['1.20.1': 'Forge', '1.21.1': 'NeoForge']
         if (supportedLoaders.get(minecraftVersion.get()) != modLoader.get())
             throw new GradleException('CurseForge publishing supports only 1.20.1/Forge and 1.21.1/NeoForge. Use the matching branch; do not override minecraft_version.')
@@ -191,6 +197,8 @@ releases.each { Map<String, Object> release ->
         task.mainProjectSlug.set(mainSlug)
         task.releaseType.set(moduleSetting.call(release, 'releaseType', setting('curseforgeReleaseType', 'release').get()))
         task.dryRun.set(dryRunSetting)
+        task.releasePlan.set(false)
+        task.artifactName.set(provider { jarTask.get().archiveFileName.get() })
         task.contentPack.set(name != 'Mod')
         // Jar files use modid-mcversion-version; CurseForge keeps the readable title.
         task.displayName.set(provider { jarTask.get().ext.has('curseforgeDisplayName') ? (String) jarTask.get().ext.curseforgeDisplayName : jarTask.get().archiveFileName.get().replaceFirst(/\.jar$/, '') })
@@ -212,9 +220,15 @@ releases.each { Map<String, Object> release ->
         configureRelease(task)
         task.description = "Builds and uploads ${name} for this branch's Minecraft version (or previews with -PcurseforgeDryRun=true)."
         task.upload.set(true)
+        boolean planning = providers.gradleProperty('fmuReleasePlan').isPresent()
+        def releaseAssets = providers.gradleProperty('fmuReleaseAssets')
+        task.releasePlan.set(planning)
         // Forge jars ship reobfuscated; ModDevGradle writes them apart from the dev jar. NeoForge jars ship as built.
         boolean reobfuscated = loader == 'Forge' && jarName != 'packsManagerJar'
-        if (enabled) {
+        if (enabled && !planning && releaseAssets.isPresent()) {
+            task.artifactFile.set(layout.file(task.artifactName.map { String filename -> new File(releaseAssets.get(), filename) }))
+        }
+        else if (enabled && !planning) {
             TaskProvider<Jar> uploadedJar = reobfuscated ? tasks.named("reobf${jarName.capitalize()}", Jar.class) : jarTask
             task.artifactFile.set(uploadedJar.flatMap { it.archiveFile })
             task.dependsOn(validation)
