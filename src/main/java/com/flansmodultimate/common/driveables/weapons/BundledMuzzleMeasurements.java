@@ -224,7 +224,8 @@ final class BundledMuzzleMeasurements
         Map<String, String> candidate = MuzzleMeasurementCache.comparableInputs(expected, guarded(inputs));
         List<String> borrowed = expected.keySet().stream().filter(input -> input.startsWith(MuzzleMeasurementCache.MODEL_CLASS)).toList();
         borrowed.forEach(expected::remove);
-        borrowed.forEach(candidate::remove);
+        // The inputs are shaped like the local entry that missed, whose borrowed classes may no longer be borrowed.
+        candidate.keySet().removeIf(input -> input.startsWith(MuzzleMeasurementCache.MODEL_CLASS));
         if (!expected.equals(candidate) || !bundle.trees().equals(treeDigest(pack)))
             return null;
 

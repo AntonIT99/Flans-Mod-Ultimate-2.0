@@ -156,6 +156,18 @@ class BundledMuzzleMeasurementsTest
     }
 
     @Test
+    void replaysAfterAStaleLocalEntryThatBorrowedAClassThePackNowShips() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        // Shaped like a local entry from before the pack shipped the model class it used to miss.
+        Map<String, String> stale = inputs(pack);
+        stale.put(MuzzleMeasurementCache.MODEL_CLASS + "com.flansmod.client.model.Tutorial.ModelMG08", "unresolved");
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, stale));
+    }
+
+    @Test
     void measuresAgainWhenTheGameFolderHoldsLooseMeshes() throws Exception
     {
         TestPack pack = pack();
