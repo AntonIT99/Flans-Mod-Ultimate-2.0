@@ -149,6 +149,9 @@ powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -
   The upload call's wall time measures time spent on the render thread. GPU completion requires
   GPU timing. Sprite preparation runs in parallel, so report the span from the first PNG read
   to the last separately from the sum of individual read times.
+- For model baking, time `ModelBakery.bakeModels` within `ModelManager.loadModels`.
+  Model preparation starts after the atlases are stitched and includes work beyond the bake.
+  Time `ItemModelGenerator.generateBlockModel` inside the bake to isolate flat item geometry.
 - When comparing item icon size limits, start a fresh client for each limit with the same packs
   and warm content caches. Resource reloads use the current atlas dimensions as their minimum,
   so lowering the limit in a running client can leave the allocation at its previous size.
