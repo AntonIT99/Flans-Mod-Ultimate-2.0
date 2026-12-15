@@ -20,6 +20,7 @@ import net.minecraft.util.RandomSource;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 
@@ -42,6 +43,8 @@ public final class ItemIconAtlas
     private static final AtomicReference<Map<ResourceLocation, TextureAtlasSprite>> fallbackSprites = new AtomicReference<>(Map.of());
     private static final AtomicReference<Map<BakedModel, BakedModel>> wrappedModels = new AtomicReference<>(new ConcurrentHashMap<>());
     private static final Map<List<RenderType>, List<RenderType>> iconRenderTypes = new ConcurrentHashMap<>();
+    /** The bytes of video memory the atlas may take; read on the render thread, where the OpenGL context is current. */
+    private static final AtomicLong videoMemoryBudget = new AtomicLong(Long.MAX_VALUE);
 
     private ItemIconAtlas()
     {}
@@ -50,6 +53,7 @@ public final class ItemIconAtlas
     public static Map<ResourceLocation, ResourceLocation> withIconAtlas(Map<ResourceLocation, ResourceLocation> atlases)
     {
         spriteSourceType();
+        videoMemoryBudget.set(ItemIconAtlasFit.queryVideoMemoryBudget());
         Map<ResourceLocation, ResourceLocation> withIcons = new HashMap<>(atlases);
         withIcons.put(ATLAS, ATLAS_INFO);
         return withIcons;
@@ -65,6 +69,12 @@ public final class ItemIconAtlas
             spriteSourceType.set(type);
         }
         return type;
+    }
+
+    /** The bytes of video memory the icon atlas may take, or {@link Long#MAX_VALUE} when the driver does not report it. */
+    public static long videoMemoryBudget()
+    {
+        return videoMemoryBudget.get();
     }
 
     /** The configured largest icon side in pixels, or 0 when icons keep their size. */
