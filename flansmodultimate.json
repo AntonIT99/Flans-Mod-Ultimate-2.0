@@ -1,0 +1,25 @@
+{
+  "homepage": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases",
+  "promos": {
+    "1.20.1-latest": "2.4",
+    "1.20.1-recommended": "2.4",
+    "1.21.1-latest": "2.3.1",
+    "1.21.1-recommended": "2.3.1"
+  },
+  "1.20.1": {
+    "2.4": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.4",
+    "2.3.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.3.1",
+    "2.3": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.3",
+    "2.2.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.2.1",
+    "2.2": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.2",
+    "2.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.1",
+    "2.0": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.0"
+  },
+  "1.21.1": {
+    "2.3.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.3.1",
+    "2.3": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.3",
+    "2.2.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.2.1",
+    "2.2": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.2",
+    "2.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.1"
+  }
+}
