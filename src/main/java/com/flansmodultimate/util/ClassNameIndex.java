@@ -20,6 +20,12 @@ final class ClassNameIndex
         classNames.stream().sorted().forEach(name -> ignoringCase.putIfAbsent(name.toLowerCase(Locale.ROOT), name));
     }
 
+    /** @return whether the pack ships the class under exactly this name */
+    boolean contains(String className)
+    {
+        return exact.contains(className);
+    }
+
     /** @return the name as the pack spells it, or null when the pack does not ship the class */
     @Nullable
     String resolve(String className)

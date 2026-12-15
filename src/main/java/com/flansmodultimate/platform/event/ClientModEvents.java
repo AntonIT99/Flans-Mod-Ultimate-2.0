@@ -86,6 +86,7 @@ public final class ClientModEvents
     public static void registerItemIconAtlas(RegisterMaterialAtlasesEvent event)
     {
         event.register(ItemIconAtlas.ATLAS, ItemIconAtlas.ATLAS_INFO);
+        ItemIconAtlas.readVideoMemoryBudget();
     }
 
     /** Vanilla's own registration would put the type in the minecraft namespace. */

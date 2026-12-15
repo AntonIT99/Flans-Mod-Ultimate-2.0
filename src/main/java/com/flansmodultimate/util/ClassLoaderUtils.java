@@ -130,14 +130,25 @@ public final class ClassLoaderUtils
     public static String ownClassName(IContentProvider contentProvider, String className)
     {
         if (!contentProvider.isPreprocessed() && (contentProvider.isDirectory() || contentProvider.isArchive()))
-            return CLASS_NAME_INDEXES.computeIfAbsent(contentProvider.getModelSourceId(), id -> indexClassNames(contentProvider)).resolve(className);
+            return classNameIndex(contentProvider).resolve(className);
         return hasClassFile(contentProvider, className) ? className : null;
+    }
+
+    /** The class files of a pack's model tree, listed once: a missing model class is looked up in every other pack. */
+    private static ClassNameIndex classNameIndex(IContentProvider contentProvider)
+    {
+        return CLASS_NAME_INDEXES.computeIfAbsent(contentProvider.getModelSourceId(), id -> indexClassNames(contentProvider));
     }
 
     private static ClassNameIndex indexClassNames(IContentProvider contentProvider)
     {
         FileSystem fs = FileUtils.createFileSystem(contentProvider);
         Path root = contentProvider.getModelPath("Model", fs).getParent();
+        if (root == null || !Files.isDirectory(root))
+        {
+            FileUtils.closeFileSystem(fs, contentProvider);
+            return new ClassNameIndex(List.of());
+        }
         try (java.util.stream.Stream<Path> files = Files.walk(root))
         {
             return new ClassNameIndex(files.filter(file -> file.toString().endsWith(FileUtils.CLASS_EXTENSION)).map(file -> {
@@ -166,22 +177,13 @@ public final class ClassLoaderUtils
         return findModClass(className) != null;
     }
 
+    /**
+     * Whether the pack ships a class file of exactly this name. Answered from the pack's listed class files rather
+     * than one file system call per question, so it matches by exact case on every platform, as an archive does.
+     */
     public static boolean hasClassFile(IContentProvider contentProvider, String className)
     {
-        FileSystem fs = FileUtils.createFileSystem(contentProvider);
-        try
-        {
-            return (contentProvider.isDirectory() || contentProvider.isArchive()) && Files.isRegularFile(contentProvider.getModelPath(className, fs));
-        }
-        // A name read from a content pack may be no legal path on this platform, and then names no class file.
-        catch (InvalidPathException e)
-        {
-            return false;
-        }
-        finally
-        {
-            FileUtils.closeFileSystem(fs, contentProvider);
-        }
+        return (contentProvider.isDirectory() || contentProvider.isArchive()) && classNameIndex(contentProvider).contains(className);
     }
 
     /** The OpenGL transforms a legacy model class applies to itself, or {@code null} if it has none. */
