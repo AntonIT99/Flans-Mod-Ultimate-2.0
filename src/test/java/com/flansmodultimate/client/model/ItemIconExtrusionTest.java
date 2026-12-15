@@ -9,6 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /** Coarse outline walls must sit and sample where vanilla's per-pixel walls would, without bridging gaps. */
 class ItemIconExtrusionTest
@@ -65,6 +66,26 @@ class ItemIconExtrusionTest
         List<BlockElement> walls = walls(2, new String[] {"#...", "..#.", "....", "...."});
 
         assertEquals(2, walls.stream().filter(element -> element.faces.containsKey(Direction.UP)).count());
+    }
+
+    @Test
+    void unevenCellBoundariesKeepPixelsInTheOriginalCells()
+    {
+        var outline = ItemIconExtrusion.Outline.of(7, 5, 3, (x, y) -> switch (y)
+        {
+            case 1 -> x == 3;
+            case 2 -> x == 2 || x == 4;
+            case 3 -> x == 4;
+            default -> false;
+        });
+
+        assertEquals(2, outline.sample(Direction.DOWN, 0, 0));
+        assertEquals(2, outline.sample(Direction.WEST, 0, 0));
+        assertEquals(1, outline.sample(Direction.UP, 1, 0));
+        assertEquals(3, outline.sample(Direction.EAST, 1, 0));
+        assertEquals(4, outline.sample(Direction.WEST, 1, 0));
+        assertEquals(3, outline.sample(Direction.UP, 1, 1));
+        assertFalse(outline.solid(2, 0));
     }
 
     private static List<BlockElement> walls(int resolution, String[] rows)

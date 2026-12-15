@@ -113,6 +113,9 @@ public final class ItemIconExtrusion
             int width = Math.max(1, Math.round(sourceWidth * scale));
             int height = Math.max(1, Math.round(sourceHeight * scale));
             Outline outline = new Outline(width, height, sourceWidth, sourceHeight);
+            int[] columns = new int[sourceWidth];
+            for (int x = 0; x < sourceWidth; x++)
+                columns[x] = x * width / sourceWidth;
             for (int y = 0; y < sourceHeight; y++)
             {
                 int row = y * height / sourceHeight * width;
@@ -120,9 +123,9 @@ public final class ItemIconExtrusion
                 {
                     if (!opacity.opaque(x, y))
                         continue;
-                    int cell = row + x * width / sourceWidth;
+                    int cell = row + columns[x];
                     outline.top[cell] = Math.min(outline.top[cell], y);
-                    outline.bottom[cell] = Math.max(outline.bottom[cell], y);
+                    outline.bottom[cell] = y;
                     outline.left[cell] = Math.min(outline.left[cell], x);
                     outline.right[cell] = Math.max(outline.right[cell], x);
                 }
