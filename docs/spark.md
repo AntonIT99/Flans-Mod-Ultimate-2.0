@@ -156,6 +156,9 @@ powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -
   from a real reload. Check that each sprite is placed once, in bounds, without overlap and
   aligned to the mip level. Compare atlas area and packing time, then measure the reload
   with the candidate because different atlases can stitch concurrently.
+- `flansmodultimate-debug.log` reports each atlas's packing time (`Skyline stitcher:`). In a
+  launch it reads several times the offline figure because packing competes with sprite
+  preparation on the same workers; compare packers offline and launches by total load time.
 - When comparing item icon size limits, start a fresh client for each limit with the same packs
   and warm content caches. Resource reloads use the current atlas dimensions as their minimum,
   so lowering the limit in a running client can leave the allocation at its previous size.

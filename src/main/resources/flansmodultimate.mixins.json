@@ -49,6 +49,7 @@
       "SpriteLoaderMixin",
       "SpriteResourceLoaderMixin",
       "SpriteSourcesAccessor",
+      "StitcherMixin",
       "VehicleOpticsLightMixin",
       "WorldOpenFlowsApocalypseMixin"
   ],
