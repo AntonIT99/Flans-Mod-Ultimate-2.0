@@ -739,7 +739,7 @@ public abstract class InfoType implements IContentType
                     FlansLog.log.error("'{}' of content pack {} cannot name a model class; no model is loaded for it.", modelName, contentPack.getName());
                     return StringUtils.EMPTY;
                 }
-                FlansLog.log.warn("Model '{}' of content pack {} carries characters no class name holds; reading it as '{}'.", modelName, contentPack.getName(), resolvedModelName);
+                FlansLog.log.debug("Model '{}' of content pack {} carries characters no class name holds; reading it as '{}'.", modelName, contentPack.getName(), resolvedModelName);
             }
 
             String[] modelNameSplit = resolvedModelName.split("\\.");
