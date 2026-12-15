@@ -1,34 +1,28 @@
 package com.flansmodultimate.client.update;
 
 import com.flansmodultimate.FlansMod;
-import com.flansmodultimate.common.update.ModuleRelease;
-import com.flansmodultimate.common.update.ReleaseCatalog;
 import com.flansmodultimate.common.update.ReleaseVersion;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import com.flansmodultimate.util.FlansLog;
+import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Looks once per launch for a newer release of the installed modules, so that a player who downloaded from
- * CurseForge also learns about a release that is already on GitHub. Only releases tagged for the Minecraft
- * version this game runs count, because every version has its own tags, releases and jars.
+ * Tells the title screen about a newer release of the installed modules, so that a player who downloaded from
+ * CurseForge also learns about a release that is already on GitHub.
  * <p>
- * The check runs off the client thread and keeps its answer for the title screen to show. It never fails
- * loudly: no answer, an unreadable one or a version that is not a version at all simply means no notice.
+ * The loader's own update check does the request, once per launch and off the client thread: it reads the update
+ * JSON each module names in its metadata, which the release workflow writes from the release tags and which lists
+ * only releases for the Minecraft version this game runs. That file is served without the rate limit of the GitHub
+ * API, however many players share an address. No answer, an unreadable one or a version that is not a version at
+ * all simply means no notice.
  */
 public final class UpdateCheck
 {
@@ -49,83 +43,62 @@ public final class UpdateCheck
     /** The page every notice falls back to, and the one it opens when several modules are out of date. */
     public static final String RELEASES_PAGE = "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases";
 
-    private static final String RELEASES_API = "https://api.github.com/repos/AntonIT99/Flans-Mod-Ultimate-2.0/releases?per_page=50";
     private static final String NAME_KEY_PREFIX = "gui." + FlansMod.MOD_ID + ".update.module.";
-    /** The mod ids this repository releases; a release tag names its module by the same id. */
+    /** The mod ids this repository releases with an update JSON. */
     private static final List<String> MODULES = List.of(FlansMod.MOD_ID, "wolffsmodnpcs");
-    private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
-    private static final AtomicBoolean started = new AtomicBoolean();
-    private static final AtomicReference<List<Outdated>> outdated = new AtomicReference<>(List.of());
+    /** The answer once the loader finished checking every module; null until then. */
+    private static final AtomicReference<List<Outdated>> finished = new AtomicReference<>();
 
     private UpdateCheck()
     {}
 
-    /** Starts this launch's one check, unless it already ran or the player turned it off. */
-    public static void start()
-    {
-        ModClientConfig config = ModClientConfig.get();
-        if (config == null || !config.checkForUpdates || !started.compareAndSet(false, true))
-            return;
-
-        // The repository, the Minecraft version and the installed versions are all this request carries
-        HttpRequest request = HttpRequest.newBuilder(URI.create(RELEASES_API)).timeout(TIMEOUT).header("Accept", "application/vnd.github+json")
-            .header("X-GitHub-Api-Version", "2022-11-28").header("User-Agent", FlansMod.MOD_ID + "-update-check").GET().build();
-        HttpClient.newBuilder().connectTimeout(TIMEOUT).followRedirects(HttpClient.Redirect.NORMAL).build().sendAsync(request, HttpResponse.BodyHandlers.ofString())
-            .whenComplete(UpdateCheck::completed);
-    }
-
-    /** The modules a newer release exists for, empty while the check is still running or found nothing. */
+    /** The modules a newer release exists for, empty while the loader is still checking, when it found nothing or when the player turned notices off. */
     public static List<Outdated> outdated()
     {
-        return outdated.get();
+        ModClientConfig config = ModClientConfig.get();
+        if (config == null || !config.checkForUpdates)
+            return List.of();
+
+        List<Outdated> known = finished.get();
+        if (known != null)
+            return known;
+
+        boolean allFinished = true;
+        List<Outdated> found = new ArrayList<>();
+        for (String modId : MODULES)
+        {
+            PlatformEnvironment.UpdateCheckResult result = PlatformEnvironment.updateCheckResult(modId);
+            allFinished &= result.finished();
+            Outdated entry = compare(modId, result);
+            if (entry != null)
+                found.add(entry);
+        }
+        if (!allFinished)
+            return List.of();
+
+        List<Outdated> answer = List.copyOf(found);
+        if (finished.compareAndSet(null, answer))
+            answer.forEach(entry -> FlansLog.log.info("{} {} is available; this game runs {}", entry.modId(), entry.latest(), entry.installed()));
+        return finished.get();
     }
 
     /** Where a notice sends the player: the one newer release, or the list of releases when there are several. */
     public static String pageUrl()
     {
-        List<Outdated> found = outdated.get();
+        List<Outdated> found = outdated();
         return found.size() == 1 ? found.get(0).pageUrl() : RELEASES_PAGE;
     }
 
-    private static void completed(HttpResponse<String> response, Throwable error)
+    @Nullable
+    private static Outdated compare(String modId, PlatformEnvironment.UpdateCheckResult result)
     {
-        if (error != null)
-        {
-            FlansLog.log.info("Could not check the GitHub releases for updates: {}", error.getMessage());
-            return;
-        }
-        if (response.statusCode() != 200)
-        {
-            FlansLog.log.info("Could not check the GitHub releases for updates: HTTP {}", response.statusCode());
-            return;
-        }
-
-        try
-        {
-            outdated.set(compare(ReleaseCatalog.parse(response.body())));
-        }
-        catch (RuntimeException e)
-        {
-            FlansLog.log.info("Could not read the GitHub releases for updates: {}", e.getMessage());
-        }
-    }
-
-    private static List<Outdated> compare(List<ModuleRelease> releases)
-    {
-        String minecraftVersion = SharedConstants.getCurrentVersion().getName();
-        List<Outdated> found = new ArrayList<>();
-        for (String modId : MODULES)
-        {
-            // A development build names no version it could compare, so it never reports an update
-            ReleaseVersion installed = ReleaseVersion.parse(PlatformEnvironment.modVersion(modId));
-            ModuleRelease newest = ReleaseCatalog.newest(releases, modId, minecraftVersion);
-            if (installed == null || newest == null || !newest.version().isNewerThan(installed))
-                continue;
-
-            found.add(new Outdated(modId, installed, newest.version(), newest.pageUrl().isEmpty() ? RELEASES_PAGE : newest.pageUrl()));
-            FlansLog.log.info("{} {} is available for Minecraft {}; this game runs {}", modId, newest.version(), minecraftVersion, installed);
-        }
-        return List.copyOf(found);
+        // A development build names no version it could compare, so it never reports an update
+        ReleaseVersion installed = ReleaseVersion.parse(PlatformEnvironment.modVersion(modId));
+        ReleaseVersion latest = ReleaseVersion.parse(result.newerVersion());
+        if (installed == null || latest == null || !latest.isNewerThan(installed))
+            return null;
+        String pageUrl = result.pageUrl();
+        return new Outdated(modId, installed, latest, pageUrl == null || !pageUrl.startsWith("https://") ? RELEASES_PAGE : pageUrl);
     }
 }

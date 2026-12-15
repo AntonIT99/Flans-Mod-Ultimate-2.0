@@ -57,6 +57,22 @@ CurseForge uploads run before Modrinth ones, so a CurseForge failure leaves the
 Modrinth version unpublished. Content packs without a changelog of their own
 upload the main mod's.
 
+## Update JSON
+
+The main mod and the NPC mod name an update JSON in the `updateJSONURL` of their
+`mods.toml`. Forge and NeoForge read it once per launch for their update check,
+whose result the title-screen notice shows. The files live on the `update-json`
+branch and are served through `raw.githubusercontent.com`, which, unlike the
+GitHub API, has no per-address rate limit.
+
+After creating the tags, the release workflow runs `scripts/write_update_json.py`,
+which derives `<modid>.json` for both mods from all release tags, and pushes the
+result to `update-json`; a dry run prints the files instead. Each Minecraft
+version lists its versions with the release page that ships them, and its newest
+version as both `latest` and `recommended`. After creating tags by hand, run the
+script with `--out` pointing at a checkout of `update-json`, then commit and push
+that branch.
+
 ## Create and push tags manually
 
 Create an annotated tag with `git tag -a`. Replace `<commit-hash>` with the

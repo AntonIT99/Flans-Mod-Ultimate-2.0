@@ -962,7 +962,7 @@
   "options.flansmodultimate.bulletTrackingRange": "Zasięg śledzenia pocisków",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "Przerwij przeładowanie po zmianie broni",
   "options.flansmodultimate.checkForUpdates": "Sprawdzaj aktualizacje",
-  "options.flansmodultimate.checkForUpdates.tooltip": "Raz na uruchomienie sprawdza wydania na GitHubie i pokazuje powiadomienie w menu głównym, gdy istnieje nowsze wydanie dla tej wersji Minecrafta. Nic nie jest instalowane automatycznie.",
+  "options.flansmodultimate.checkForUpdates.tooltip": "Pokazuje powiadomienie w menu głównym, gdy sprawdzanie aktualizacji przez mod loader znajdzie nowsze wydanie dla tej wersji Minecrafta. Samo sprawdzanie odbywa się raz na uruchomienie, chyba że versionCheck jest wyłączone w fml.toml. Nic nie jest instalowane automatycznie.",
   "options.flansmodultimate.chestshotDamageModifier": "Mnożnik obrażeń klatki piersiowej",
   "options.flansmodultimate.combineAmmoOnReload": "Łącz amunicję przy przeładowaniu",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Domyślny mnożnik rozrzutu przy celowaniu",

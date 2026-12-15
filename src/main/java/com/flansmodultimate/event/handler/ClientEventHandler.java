@@ -28,7 +28,6 @@ import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
-import com.flansmodultimate.client.update.UpdateCheck;
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionBypass;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.EnumFunction;
@@ -129,7 +128,7 @@ public final class ClientEventHandler
 
     /**
      * Adds the mod's options button to the vanilla options screen and pause menu, as configured, and the update
-     * notice to the title screen, where this launch's one update check also starts.
+     * notice to the title screen, which shows what the loader's update check found.
      */
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event)
@@ -140,10 +139,7 @@ public final class ClientEventHandler
 
         Screen screen = event.getScreen();
         if (screen instanceof TitleScreen && config.checkForUpdates)
-        {
-            UpdateCheck.start();
             event.addListener(new UpdateNoticeWidget(screen));
-        }
 
         boolean wanted = screen instanceof OptionsScreen && config.optionsButtonPlacement.inOptionsScreen() || screen instanceof PauseScreen && config.optionsButtonPlacement.inPauseMenu();
         if (!wanted)

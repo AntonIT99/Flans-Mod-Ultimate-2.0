@@ -175,6 +175,44 @@ jobs:
           # shellcheck disable=SC2086
           gh release create "$TITLE" $JARS --verify-tag --title "$TITLE" --notes-file "$RELEASE_NOTES_FILE" --latest="$LATEST"
 
+      # The mod loaders' update check reads these files through raw.githubusercontent.com, which has no API rate limit.
+      # They follow from the tags alone, so a push that lost a race to the other branch's release just writes them again.
+      - name: Publish update JSON
+        if: steps.detect.outputs.release == 'true'
+        env:
+          TITLE: ${{ steps.detect.outputs.title }}
+        run: |
+          dir="$RUNNER_TEMP/update-json"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3; do
+            git fetch --quiet --force --tags origin
+            rm -rf "$dir"
+            if git ls-remote --exit-code --heads origin update-json > /dev/null; then
+              git clone --quiet --depth 1 --branch update-json "$remote" "$dir"
+            else
+              git init --quiet -b update-json "$dir"
+              git -C "$dir" remote add origin "$remote"
+            fi
+            python3 scripts/write_update_json.py --out "$dir"
+            if [ "$DRY_RUN" = "true" ]; then
+              cat "$dir"/*.json
+              exit 0
+            fi
+            git -C "$dir" add -A
+            if git -C "$dir" diff --cached --quiet; then
+              echo "The update JSON is current."
+              exit 0
+            fi
+            git -C "$dir" -c user.name="github-actions[bot]" -c user.email="41898333+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Update JSON for $TITLE"
+            if git -C "$dir" push --quiet origin update-json; then
+              exit 0
+            fi
+            echo "Attempt $attempt lost a race with another release; writing the files again."
+          done
+          echo "::error::Could not publish the update JSON."
+          exit 1
+
       - name: Upload to CurseForge and Modrinth
         if: steps.detect.outputs.release == 'true' && inputs.dry_run == false
         env:

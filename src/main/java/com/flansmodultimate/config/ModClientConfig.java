@@ -369,9 +369,9 @@ public final class ModClientConfig
             BOTH: in either one. NONE: nowhere; the screen stays reachable from the mod list.
             """).defineEnum("optionsButtonPlacement", EnumOptionsButtonPlacement.OPTIONS_SCREEN);
         CHECK_FOR_UPDATES = builder.comment("""
-            Look up the mod's GitHub releases once per launch and show a notice on the title screen when a newer
-            release exists for this Minecraft version. Only the installed modules and the Minecraft version are
-            compared; clicking the notice offers to open the release page in a browser. No update is ever installed.
+            Show a notice on the title screen when the loader's update check finds a newer release for this
+            Minecraft version. The loader reads the mod's update JSON once per launch unless versionCheck is off in
+            fml.toml; clicking the notice offers to open the release page in a browser. No update is ever installed.
             """).define("checkForUpdates", true);
         ADDITIONAL_THERMAL_HOT_PARTICLES = ConfigSpecValues.defineList(builder.comment("""
             Extra particle type ids, such as somemod:plasma, that thermal sights show hot. Explosions, fire,
