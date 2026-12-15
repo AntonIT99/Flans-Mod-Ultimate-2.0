@@ -55,6 +55,7 @@
       "GuiNpcRemoteEditorMixin",
       "GuiNpcSpawnerMixin",
       "GuiNPCManageFactionsMixin",
+      "ModelHeadwearMixin",
       "NpcArmorControlsMixin",
       "NpcBorrowedLayersMixin",
       "NpcBorrowedModelMixin",
