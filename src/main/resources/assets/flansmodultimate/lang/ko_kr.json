@@ -632,7 +632,7 @@
   "options.flansmodultimate.bulletTrackingRange": "탄환 추적 범위",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "무기 교체 시 재장전 취소",
   "options.flansmodultimate.checkForUpdates": "업데이트 확인",
-  "options.flansmodultimate.checkForUpdates.tooltip": "실행할 때마다 한 번 GitHub 릴리스를 확인하고, 이 마인크래트 버전에 맞는 최신 릴리스가 있으면 타이틀 화면에 알림을 표시합니다. 자동으로 설치되지는 않습니다.",
+  "options.flansmodultimate.checkForUpdates.tooltip": "모드 로더의 업데이트 확인이 이 마인크래프트 버전에 맞는 최신 릴리스를 찾으면 타이틀 화면에 알림을 표시합니다. 확인 자체는 fml.toml에서 versionCheck를 끄지 않는 한 실행할 때마다 한 번 이루어집니다. 자동으로 설치되지는 않습니다.",
   "options.flansmodultimate.chestshotDamageModifier": "가슴 명중 피해 배율",
   "options.flansmodultimate.combineAmmoOnReload": "재장전 시 탄약 합치기",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "조준 시 기본 탄퍼짐 배율",

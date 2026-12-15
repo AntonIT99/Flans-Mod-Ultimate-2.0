@@ -632,7 +632,7 @@
   "options.flansmodultimate.bulletTrackingRange": "Portée de suivi des balles",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "Annuler le rechargement au changement d’arme",
   "options.flansmodultimate.checkForUpdates": "Rechercher des mises à jour",
-  "options.flansmodultimate.checkForUpdates.tooltip": "Consulte les versions publiées sur GitHub une fois par lancement et affiche un avis dans le menu principal lorsqu'une version plus récente existe pour cette version de Minecraft. Rien n'est installé automatiquement.",
+  "options.flansmodultimate.checkForUpdates.tooltip": "Affiche un avis dans le menu principal lorsque la vérification des mises à jour du chargeur de mods trouve une version plus récente pour cette version de Minecraft. La vérification s'exécute une fois par lancement, sauf si versionCheck est désactivé dans fml.toml. Rien n'est installé automatiquement.",
   "options.flansmodultimate.chestshotDamageModifier": "Multiplicateur de dégâts au torse",
   "options.flansmodultimate.combineAmmoOnReload": "Regrouper les munitions au rechargement",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Multiplicateur de dispersion par défaut en visée",

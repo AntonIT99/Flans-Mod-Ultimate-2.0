@@ -632,7 +632,7 @@
   "options.flansmodultimate.bulletTrackingRange": "弾丸の追跡範囲",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "武器切替時にリロードを中断",
   "options.flansmodultimate.checkForUpdates": "更新を確認する",
-  "options.flansmodultimate.checkForUpdates.tooltip": "起動ごとに一度 GitHub のリリースを確認し、この Minecraft バージョン向けの新しいリリースがある場合はタイトル画面に通知を表示します。自動でインストールされることはありません。",
+  "options.flansmodultimate.checkForUpdates.tooltip": "モッドローダーの更新確認がこの Minecraft バージョン向けの新しいリリースを見つけた場合、タイトル画面に通知を表示します。確認自体は fml.toml の versionCheck が無効でない限り、起動ごとに一度行われます。自動でインストールされることはありません。",
   "options.flansmodultimate.chestshotDamageModifier": "胸へのダメージ倍率",
   "options.flansmodultimate.combineAmmoOnReload": "リロード時に弾薬をまとめる",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "照準時の既定拡散倍率",

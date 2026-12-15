@@ -953,7 +953,7 @@
   "options.flansmodultimate.bulletTrackingRange": "Verfolgungsreichweite Geschosse",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "Nachladen bei Waffenwechsel abbrechen",
   "options.flansmodultimate.checkForUpdates": "Nach Updates suchen",
-  "options.flansmodultimate.checkForUpdates.tooltip": "Prüft einmal pro Start die GitHub-Releases und zeigt im Hauptmenü einen Hinweis, wenn für diese Minecraft-Version eine neuere Veröffentlichung vorliegt. Es wird nichts automatisch installiert.",
+  "options.flansmodultimate.checkForUpdates.tooltip": "Zeigt im Hauptmenü einen Hinweis, wenn die Update-Prüfung des Mod-Loaders eine neuere Veröffentlichung für diese Minecraft-Version findet. Die Prüfung selbst läuft einmal pro Start, sofern versionCheck in fml.toml nicht ausgeschaltet ist. Es wird nichts automatisch installiert.",
   "options.flansmodultimate.chestshotDamageModifier": "Schadensfaktor Brusttreffer",
   "options.flansmodultimate.combineAmmoOnReload": "Munition beim Nachladen zusammenlegen",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Standard-Streuungsfaktor beim Zielen",

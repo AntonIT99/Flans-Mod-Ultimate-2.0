@@ -632,7 +632,7 @@
   "options.flansmodultimate.bulletTrackingRange": "Alcance de rastreamento das balas",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "Cancelar recarga ao trocar de arma",
   "options.flansmodultimate.checkForUpdates": "Procurar atualizações",
-  "options.flansmodultimate.checkForUpdates.tooltip": "Consulta as versões do GitHub uma vez por inicialização e mostra um aviso no menu principal quando existe uma versão mais recente para esta versão do Minecraft. Nada é instalado automaticamente.",
+  "options.flansmodultimate.checkForUpdates.tooltip": "Mostra um aviso no menu principal quando a verificação de atualizações do carregador de mods encontra uma versão mais recente para esta versão do Minecraft. A verificação é feita uma vez por inicialização, a menos que versionCheck esteja desativado em fml.toml. Nada é instalado automaticamente.",
   "options.flansmodultimate.chestshotDamageModifier": "Multiplicador de dano no peito",
   "options.flansmodultimate.combineAmmoOnReload": "Combinar munição ao recarregar",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Multiplicador padrão de dispersão ao mirar",

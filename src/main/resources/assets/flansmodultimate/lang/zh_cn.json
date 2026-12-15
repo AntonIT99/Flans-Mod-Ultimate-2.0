@@ -632,7 +632,7 @@
   "options.flansmodultimate.bulletTrackingRange": "子弹追踪范围",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "切换武器时取消换弹",
   "options.flansmodultimate.checkForUpdates": "检查更新",
-  "options.flansmodultimate.checkForUpdates.tooltip": "每次启动检查一次 GitHub 发布，如果存在适用于当前 Minecraft 版本的更新，则在主界面显示提示。不会自动安装任何内容。",
+  "options.flansmodultimate.checkForUpdates.tooltip": "当模组加载器的更新检查发现适用于当前 Minecraft 版本的更新时，在主界面显示提示。除非在 fml.toml 中关闭 versionCheck，检查本身每次启动执行一次。不会自动安装任何内容。",
   "options.flansmodultimate.chestshotDamageModifier": "胸部命中伤害倍率",
   "options.flansmodultimate.combineAmmoOnReload": "换弹时合并弹药",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "默认开镜散布倍率",

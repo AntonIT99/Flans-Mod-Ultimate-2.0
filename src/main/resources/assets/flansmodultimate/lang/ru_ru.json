@@ -632,7 +632,7 @@
   "options.flansmodultimate.bulletTrackingRange": "Дальность отслеживания пуль",
   "options.flansmodultimate.cancelReloadOnWeaponSwitch": "Отменять перезарядку при смене оружия",
   "options.flansmodultimate.checkForUpdates": "Проверять обновления",
-  "options.flansmodultimate.checkForUpdates.tooltip": "Один раз за запуск проверяет релизы на GitHub и показывает уведомление в главном меню, если для этой версии Minecraft есть более новый релиз. Ничего не устанавливается автоматически.",
+  "options.flansmodultimate.checkForUpdates.tooltip": "Показывает уведомление в главном меню, если проверка обновлений загрузчика модов находит более новый релиз для этой версии Minecraft. Сама проверка выполняется один раз за запуск, если versionCheck не отключён в fml.toml. Ничего не устанавливается автоматически.",
   "options.flansmodultimate.chestshotDamageModifier": "Множитель урона в грудь",
   "options.flansmodultimate.combineAmmoOnReload": "Объединять боеприпасы при перезарядке",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Множитель разброса при прицеливании по умолчанию",
