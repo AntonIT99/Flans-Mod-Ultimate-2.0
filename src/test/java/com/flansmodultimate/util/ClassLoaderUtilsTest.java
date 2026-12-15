@@ -133,6 +133,40 @@ class ClassLoaderUtilsTest
         assertEquals(1, modelBoxCount.get());
     }
 
+    @Test
+    void preprocessedPacksAnswerClassFilesByTheirExactName() throws Exception
+    {
+        Path modelsRoot = writeClassFile(Files.createDirectories(tempDir.resolve("indexed_mod/flans_models")), PACK_CLASS, 1F);
+        IContentProvider pack = new PreprocessedTestProvider("Indexed Pack", modelsRoot);
+        String otherCase = PACK_CLASS.replace("ModelPackTestModel", "ModelPacktestModel");
+
+        assertTrue(ClassLoaderUtils.hasClassFile(pack, PACK_CLASS));
+        assertFalse(ClassLoaderUtils.hasClassFile(pack, otherCase));
+        assertFalse(ClassLoaderUtils.hasClassFile(pack, "com.flansmod.client.model.test.ModelMissing"));
+        assertFalse(ClassLoaderUtils.hasClassFile(pack, "com.flansmod.client.model.test.Model<Invalid>"));
+        assertEquals(PACK_CLASS, ClassLoaderUtils.ownClassName(pack, PACK_CLASS));
+        assertNull(ClassLoaderUtils.ownClassName(pack, otherCase));
+    }
+
+    @Test
+    void folderPacksResolveTheirOwnClassesIgnoringCaseButLendOnlyExactNames() throws Exception
+    {
+        IContentProvider pack = createContentPack("CaseLegacyPack", PACK_CLASS);
+        String otherCase = PACK_CLASS.replace("ModelPackTestModel", "ModelPacktestModel");
+
+        assertEquals(PACK_CLASS, ClassLoaderUtils.ownClassName(pack, otherCase));
+        assertTrue(ClassLoaderUtils.hasClassFile(pack, PACK_CLASS));
+        assertFalse(ClassLoaderUtils.hasClassFile(pack, otherCase));
+    }
+
+    @Test
+    void packsWithoutAModelsFolderShipNoClassFiles()
+    {
+        IContentProvider pack = new PreprocessedTestProvider("Texture Pack", tempDir.resolve("texture_mod/flans_models"));
+
+        assertFalse(ClassLoaderUtils.hasClassFile(pack, PACK_CLASS));
+    }
+
     private static void assertTranslation(Class<?> modelClass, float expectedX)
     {
         List<TransformOp> ops = ClassLoaderUtils.getTransforms(modelClass);
@@ -186,6 +220,46 @@ class ClassLoaderUtilsTest
         public void update(String name, Path path)
         {
             throw new UnsupportedOperationException();
+        }
+    }
+
+    /** A pack of a content-pack mod, whose class files are only ever looked up by their exact name. */
+    private record PreprocessedTestProvider(String packName, Path modelsRoot) implements IContentProvider
+    {
+        @Override
+        public String getName()
+        {
+            return packName;
+        }
+
+        @Override
+        public Path getPath()
+        {
+            return modelsRoot;
+        }
+
+        @Override
+        public String getRunId()
+        {
+            return packName;
+        }
+
+        @Override
+        public void update(String name, Path path)
+        {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean isPreprocessed()
+        {
+            return true;
+        }
+
+        @Override
+        public boolean isDirectory()
+        {
+            return true;
         }
     }
 
