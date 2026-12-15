@@ -12,6 +12,12 @@ on:
         description: Build and preview only; create no tag, release or published file
         type: boolean
         default: true
+      resume_release:
+        description: Existing GitHub release tag whose platform uploads should be resumed
+        type: string
+      upload_overrides:
+        description: Dashboard checks for this release, e.g. publishCurseForgeArchiveModern=published (or =missing)
+        type: string
 
 permissions:
   contents: read
@@ -27,9 +33,11 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: write
+      statuses: write
     env:
       GH_TOKEN: ${{ github.token }}
       DRY_RUN: ${{ inputs.dry_run }}
+      RESUME_RELEASE: ${{ inputs.resume_release }}
       RELEASE_NOTES_FILE: ${{ github.workspace }}/.release-notes.md
     steps:
       - name: Check branch and secrets
@@ -37,8 +45,6 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name }}
           PACK_REPOS_TOKEN: ${{ secrets.PACK_REPOS_TOKEN }}
-          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
-          MODRINTH_API_TOKEN: ${{ secrets.MODRINTH_API_TOKEN }}
         run: |
           case "$BRANCH" in
             master) echo "jdk=17" >> "$GITHUB_OUTPUT" ;;
@@ -47,12 +53,6 @@ jobs:
           esac
           if [ -z "$PACK_REPOS_TOKEN" ]; then
             echo "::error::Add the PACK_REPOS_TOKEN repository secret."; exit 1
-          fi
-          if [ "$DRY_RUN" != "true" ] && [ -z "$CURSEFORGE_API_TOKEN" ]; then
-            echo "::error::Add the CURSEFORGE_API_TOKEN repository secret."; exit 1
-          fi
-          if [ "$DRY_RUN" != "true" ] && [ -z "$MODRINTH_API_TOKEN" ]; then
-            echo "::error::Add the MODRINTH_API_TOKEN repository secret."; exit 1
           fi
 
       # The archive packs alone need about 10 GB for their checkout, resources and jars; the runner's
@@ -127,17 +127,18 @@ jobs:
 
       - name: Detect unreleased versions
         id: detect
+        if: inputs.resume_release == ''
         run: bash scripts/detect-release.sh
 
       - name: Setup JDK ${{ steps.setup.outputs.jdk }}
-        if: steps.detect.outputs.release == 'true'
+        if: steps.detect.outputs.release == 'true' || inputs.resume_release != ''
         uses: actions/setup-java@v5
         with:
           java-version: ${{ steps.setup.outputs.jdk }}
           distribution: temurin
 
       - name: Setup Gradle
-        if: steps.detect.outputs.release == 'true'
+        if: steps.detect.outputs.release == 'true' || inputs.resume_release != ''
         uses: gradle/actions/setup-gradle@v5
 
       - name: Test, build and preview
@@ -158,6 +159,7 @@ jobs:
           if-no-files-found: error
 
       - name: Create tags and GitHub release
+        id: create
         if: steps.detect.outputs.release == 'true' && inputs.dry_run == false
         env:
           TITLE: ${{ steps.detect.outputs.title }}
@@ -214,12 +216,12 @@ jobs:
           exit 1
 
       - name: Upload to CurseForge and Modrinth
-        if: steps.detect.outputs.release == 'true' && inputs.dry_run == false
+        if: inputs.resume_release != '' || steps.create.outcome == 'success'
         env:
-          TASKS: ${{ steps.detect.outputs.tasks }}
+          NEW_RELEASE: ${{ steps.create.outcome == 'success' && steps.detect.outputs.title || '' }}
+          UPLOAD_OVERRIDES: ${{ inputs.upload_overrides }}
           CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
           MODRINTH_API_TOKEN: ${{ secrets.MODRINTH_API_TOKEN }}
-        # Never retried automatically: a failed request may still have been accepted.
         run: |
-          # shellcheck disable=SC2086 # the task list is deliberately split
-          ./gradlew $TASKS --stacktrace --console=plain
+          chmod +x gradlew
+          python3 scripts/publish-release.py
