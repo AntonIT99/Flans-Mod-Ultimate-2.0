@@ -11,6 +11,7 @@ import tempfile
 
 
 TARGET = re.compile(r"(publish(CurseForge|Modrinth)\w+) (\S+) ([\w.+-]+\.jar)")
+CURSEFORGE_DASHBOARD_THRESHOLD = 500_000_000
 
 # The first two partial releases predate recording upload state. Job logs for
 # #7 (152963840773) and #8 (152963987930) confirm these three accepted uploads
@@ -92,7 +93,8 @@ def download(repository, asset, directory):
             raise ValueError(f"{asset['name']}: GitHub asset checksum mismatch.")
 
 
-def publish_target(target, asset, state, legacy, overrides, initialized, dry_run, repository):
+def publish_target(target, asset, state, legacy, overrides, initialized, dry_run, repository,
+                   *, skip_large_curseforge=False):
     task, platform, project, _ = target
     valid_id = r"[1-9][0-9]*" if platform == "CurseForge" else r"[A-Za-z0-9]{8}"
     if not re.fullmatch(valid_id, project):
@@ -109,6 +111,8 @@ def publish_target(target, asset, state, legacy, overrides, initialized, dry_run
         if not dry_run:
             state.save(context, "success", "Confirmed on the destination by the operator")
         return True, "Confirmed published by operator"
+    if skip_large_curseforge and platform == "CurseForge" and asset["size"] >= CURSEFORGE_DASHBOARD_THRESHOLD:
+        return True, "Skipped (500 MB or more). Open for dashboard upload"
     if override != "missing" and (
         previous in ("pending", "error") or (previous is None and not initialized and legacy_state is None)
     ):
@@ -139,6 +143,7 @@ def main():
     resume = os.environ.get("RESUME_RELEASE", "").strip()
     tag = resume or new_release
     dry_run = os.environ["DRY_RUN"] == "true"
+    skip_large_curseforge = os.environ.get("SKIP_LARGE_CURSEFORGE_UPLOADS") == "true"
     if not re.fullmatch(r"[\w.+-]+", tag):
         raise ValueError("Enter the existing GitHub release tag.")
 
@@ -190,6 +195,7 @@ def main():
         try:
             success, result = publish_target(
                 target, assets[name], state, legacy, overrides, initialized, dry_run, repository,
+                skip_large_curseforge=skip_large_curseforge,
             )
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"{task}: {error}", flush=True)

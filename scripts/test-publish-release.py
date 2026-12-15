@@ -13,7 +13,8 @@ workflow = publish_target.__globals__
 
 
 class ReleaseUploads(unittest.TestCase):
-    def publish(self, *, status=None, lines=(), legacy=None, overrides=None, initialized=True, dry_run=False):
+    def publish(self, *, status=None, lines=(), legacy=None, overrides=None,
+                initialized=True, dry_run=False, skip_large_curseforge=False):
         if status:
             self.state.latest[self.key] = status
         with patch.dict(os.environ, {"CURSEFORGE_API_TOKEN": "fixture"}), patch.dict(
@@ -22,7 +23,7 @@ class ReleaseUploads(unittest.TestCase):
             self.gradle.return_value = (1, lines)
             return publish_target(
                 self.target, self.asset, self.state, legacy, overrides or {},
-                initialized, dry_run, "owner/repository",
+                initialized, dry_run, "owner/repository", skip_large_curseforge=skip_large_curseforge,
             )
 
     def setUp(self):
@@ -58,6 +59,25 @@ class ReleaseUploads(unittest.TestCase):
         self.assertTrue(self.publish(dry_run=True)[0])
         self.download.assert_not_called()
         self.state.save.assert_not_called()
+
+    def test_large_curseforge_asset_is_skipped_at_decimal_threshold(self):
+        self.asset["size"] = 499_999_999
+        self.assertEqual(self.publish(dry_run=True, skip_large_curseforge=True)[1], "Would upload")
+        self.asset["size"] = 500_000_000
+        for dry_run in (True, False):
+            self.assertIn("Open for dashboard upload", self.publish(
+                dry_run=dry_run, skip_large_curseforge=True,
+            )[1])
+        self.assertEqual(self.publish(dry_run=True)[1], "Would upload")
+        self.download.assert_not_called()
+        self.state.save.assert_not_called()
+        self.assertTrue(self.publish(overrides={self.target[0]: "published"}, skip_large_curseforge=True)[0])
+        self.assertEqual(self.state.latest[self.key], "success")
+
+    def test_large_modrinth_asset_remains_eligible(self):
+        self.asset["size"] = 600_000_000
+        self.target = ("publishModrinthMod", "Modrinth", "lUaUdY0j", self.asset["name"])
+        self.assertEqual(self.publish(dry_run=True, skip_large_curseforge=True)[1], "Would upload")
 
     def test_unconfirmed_result_is_never_retried_automatically(self):
         self.assertFalse(self.publish()[0])

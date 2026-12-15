@@ -15,6 +15,10 @@ on:
       resume_release:
         description: Existing GitHub release tag whose platform uploads should be resumed
         type: string
+      skip_large_curseforge_uploads:
+        description: Skip CurseForge uploads of 500 MB or more for manual dashboard upload
+        type: boolean
+        default: false
       upload_overrides:
         description: Dashboard checks for this release, e.g. publishCurseForgeArchiveModern=published (or =missing)
         type: string
@@ -220,6 +224,7 @@ jobs:
         env:
           NEW_RELEASE: ${{ steps.create.outcome == 'success' && steps.detect.outputs.title || '' }}
           UPLOAD_OVERRIDES: ${{ inputs.upload_overrides }}
+          SKIP_LARGE_CURSEFORGE_UPLOADS: ${{ inputs.skip_large_curseforge_uploads }}
           CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
           MODRINTH_API_TOKEN: ${{ secrets.MODRINTH_API_TOKEN }}
         run: |

@@ -75,6 +75,10 @@ Separate multiple entries with spaces or commas. Enter any manual uploads
 before resuming so they can be skipped. Content packs without their own
 changelog use the main mod's.
 
+Enable `skip_large_curseforge_uploads` to leave CurseForge JARs of 500 MB
+(500,000,000 bytes) or more open for manual dashboard upload. The run summary
+lists them as skipped, and the same option applies to a resume dry run.
+
 ## Update JSON
 
 The main mod and the NPC mod name an update JSON in the `updateJSONURL` of their
