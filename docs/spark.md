@@ -144,6 +144,21 @@ powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -
   like with like. Another session editing packs in the same checkout makes every run partly cold.
 - The first twenty or so seconds of a development run are the loader walking the exploded source sets
   (`Jar.getPackages`); packaged jars do not pay that, so leave it out of comparisons.
+- The atlas `Created:` line is logged before texture allocation and sprite uploads. Time the
+  render-thread upload call separately from the worker-thread sprite preparation and stitching.
+  The upload call's wall time measures time spent on the render thread. GPU completion requires
+  GPU timing. Sprite preparation runs in parallel, so report the span from the first PNG read
+  to the last separately from the sum of individual read times.
+- For model baking, time `ModelBakery.bakeModels` within `ModelManager.loadModels`.
+  Model preparation starts after the atlases are stitched and includes work beyond the bake.
+  Time `ItemModelGenerator.generateBlockModel` inside the bake to isolate flat item geometry.
+- To compare atlas packers offline, capture the same sprite IDs, dimensions, and mip level
+  from a real reload. Check that each sprite is placed once, in bounds, without overlap and
+  aligned to the mip level. Compare atlas area and packing time, then measure the reload
+  with the candidate because different atlases can stitch concurrently.
+- When comparing item icon size limits, start a fresh client for each limit with the same packs
+  and warm content caches. Resource reloads use the current atlas dimensions as their minimum,
+  so lowering the limit in a running client can leave the allocation at its previous size.
 
 ## Validation and maintenance
 

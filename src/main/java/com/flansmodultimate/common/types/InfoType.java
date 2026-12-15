@@ -42,6 +42,8 @@ import static com.flansmodultimate.util.TypeReaderUtils.*;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class InfoType implements IContentType
 {
+    /** The value a sound key takes for no sound. An empty value means the same; see {@link #isNoSound}. */
+    public static final String NO_SOUND = "None";
     private static final String KEY_RECIPE = "Recipe";
     private static final String KEY_SHAPELESS_RECIPE = "ShapelessRecipe";
     private static final String RECIPE_ROW_COMMENT = "//";
@@ -72,6 +74,7 @@ public abstract class InfoType implements IContentType
     @Getter
     protected String name = StringUtils.EMPTY;
     @Getter
+    @Setter
     protected String originalShortName;
     /**
      * Unique name of an item-less type, assigned by its {@link ItemlessTypeRegistry} and differing
@@ -304,6 +307,15 @@ public abstract class InfoType implements IContentType
                 recipeTokens.addAll(Arrays.asList(split).subList(1, split.length));
                 shapeless = false;
 
+                // Some packs declare one symbol per Recipe line and put the grid after the last of them.
+                while (i + 1 < lines.size() && isRecipeSymbolContinuation(lines.get(i + 1).trim()))
+                {
+                    i++;
+                    String[] continuation = WHITESPACE.split(lines.get(i).trim());
+                    recipeTokens.addAll(Arrays.asList(continuation).subList(1, continuation.length));
+                    TypeReaderUtils.logRecoverable("Recipe of " + originalShortName + " names its symbols on more than one line; reading them as one recipe", file);
+                }
+
                 List<String> rows = new ArrayList<>();
                 boolean commentedOut = false;
                 for (int row = 0; row < 3 && i + row + 1 < lines.size(); row++)
@@ -394,6 +406,19 @@ public abstract class InfoType implements IContentType
      * Legacy content packs use both bare recipe rows and rows prefixed with
      * {@code Recipe}. The latter must not be interpreted as a new declaration.
      */
+    /**
+     * Whether a further {@code Recipe} line declares another symbol instead of being one of the grid rows that
+     * the same keyword also prefixes in established packs. Only a symbol declaration names an item for its
+     * single-character symbol, and a grid row never holds a word next to its three slots.
+     */
+    private static boolean isRecipeSymbolContinuation(String line)
+    {
+        if (!startsWithKey(line, KEY_RECIPE))
+            return false;
+        String[] split = WHITESPACE.split(getRecipeRow(line).trim());
+        return split.length > 1 && split[0].length() == 1 && split[1].length() > 1;
+    }
+
     private static String getRecipeRow(String recipeRow)
     {
         String row = Objects.requireNonNullElse(recipeRow, StringUtils.EMPTY);
@@ -485,14 +510,20 @@ public abstract class InfoType implements IContentType
         if (!file.hasConfigLine(key))
             return defaultValue;
 
-        // A number of established content packs use a key without a value, or
-        // the literal "None", to explicitly disable a sound. Treat both forms
-        // as valid legacy syntax instead of emitting a misleading parse error
-        // or attempting to register a resource named "none".
+        // A key without a value disables the sound, like "None" does.
         if (!hasValueForConfigField(key, file))
             return StringUtils.EMPTY;
 
         return registerConfiguredSound(readValue(key, defaultValue, file), file);
+    }
+
+    /**
+     * Whether a configured sound value means "no sound". The accepted forms are an empty value and
+     * {@value #NO_SOUND}, in any case; every other value names a sound.
+     */
+    public static boolean isNoSound(@Nullable String configuredSound)
+    {
+        return StringUtils.isBlank(configuredSound) || StringUtils.equalsIgnoreCase(configuredSound.trim(), NO_SOUND);
     }
 
     /**
@@ -501,7 +532,7 @@ public abstract class InfoType implements IContentType
      */
     protected static String registerConfiguredSound(String configuredSound, TypeFile file)
     {
-        if (StringUtils.isBlank(configuredSound) || StringUtils.equalsIgnoreCase(configuredSound, "none"))
+        if (isNoSound(configuredSound))
             return StringUtils.EMPTY;
 
         String sound = ResourceUtils.sanitize(configuredSound);
@@ -519,7 +550,7 @@ public abstract class InfoType implements IContentType
             return 0;
 
         String configuredLength = readValue(key, (String) null, file);
-        if (StringUtils.equalsIgnoreCase(configuredLength, "none"))
+        if (isNoSound(configuredLength))
             return 0;
         try
         {
@@ -603,19 +634,21 @@ public abstract class InfoType implements IContentType
             {
                 try
                 {
-                    int effectId = Integer.parseInt(effectValues[0]);
                     int duration = (effectValues.length > 1) ? Integer.parseInt(effectValues[1]) : defaultDuration;
                     int amplifier = (effectValues.length > 2) ? Integer.parseInt(effectValues[2]) : defaultAmplifier;
                     boolean isAmbient = (effectValues.length > 3) ? Boolean.parseBoolean(effectValues[3]) : ambient;
                     boolean isVisible = (effectValues.length > 4) ? Boolean.parseBoolean(effectValues[4]) : visible;
-                    MobEffectInstance effect = EffectPlatform.legacyEffect(effectId, duration, amplifier, isAmbient, isVisible);
+                    // Definitions name an effect either by its legacy numeric potion ID or by its registry name.
+                    MobEffectInstance effect = TypeReaderUtils.isPlainNumber(effectValues[0])
+                        ? EffectPlatform.legacyEffect(Integer.parseInt(effectValues[0]), duration, amplifier, isAmbient, isVisible)
+                        : EffectPlatform.namedEffect(effectValues[0], duration, amplifier, isAmbient, isVisible);
                     if (effect != null)
                     {
                         effects.add(effect);
                     }
                     else
                     {
-                        TypeReaderUtils.logError(String.format("Potion ID %s does not exist in '%s %s'", effectId, key, String.join(StringUtils.SPACE, effectValues)), file);
+                        TypeReaderUtils.logError(String.format("Potion '%s' does not exist in '%s %s'", effectValues[0], key, String.join(StringUtils.SPACE, effectValues)), file);
                     }
                 }
                 catch (NumberFormatException e)

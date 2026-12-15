@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.item;
 
+import com.flansmodultimate.client.model.legacy.LegacyMeshRenderer;
 import com.flansmod.client.model.ModelDriveable;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.EnumRenderPass;
@@ -64,6 +65,8 @@ public final class DriveableItemRenderer
             model.render(type, poseStack, buffer.getBuffer(renderPass.getRenderType(texture, translucent, cull)), packedLight, packedOverlay == 0 ? OverlayTexture.NO_OVERLAY : packedOverlay, red,
                 green, blue, 1F, 1F, renderPass);
         }
+        LegacyMeshRenderer.renderMeshes(model, null, ModelDriveable.RenderState.ITEM, buffer, poseStack, packedLight, packedOverlay == 0 ? OverlayTexture.NO_OVERLAY : packedOverlay,
+            new float[] {red, green, blue});
         poseStack.popPose();
     }
 

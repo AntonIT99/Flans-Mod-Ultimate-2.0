@@ -118,12 +118,14 @@ public class MechaType extends DriveableType implements IMechaType
         takeFallDamage = readValue("TakeFallDamage", takeFallDamage, file);
         damageBlocksFromFalling = readValue("DamageBlocksFromFalling", damageBlocksFromFalling, file);
         legSwingLimit = Math.max(0F, readValue("LegSwingLimit", legSwingLimit, file));
-        readValues("LimitHeadTurn", file, 2).ifPresent(values ->
+        readValues("LimitHeadTurn", file, 1).ifPresent(values ->
         {
             try
             {
                 limitHeadTurn = "1".equals(values[0]) || Boolean.parseBoolean(values[0]);
-                limitHeadTurnValue = Float.parseFloat(values[1]);
+                // Definitions that only switch the limit off name no angle; the default stands for them.
+                if (values.length > 1)
+                    limitHeadTurnValue = Float.parseFloat(values[1]);
             }
             catch (RuntimeException ex)
             {

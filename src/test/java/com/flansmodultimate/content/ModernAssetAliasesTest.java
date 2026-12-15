@@ -18,6 +18,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -220,6 +221,43 @@ class ModernAssetAliasesTest
                 assertEquals("server data", new String(stream.readAllBytes(), StandardCharsets.UTF_8));
             }
         }
+    }
+
+    /** A read-only bundled pack keeps its built files; an entry renamed at runtime must still find its model. */
+    @Test
+    void renamedEntriesOfAReadOnlyPackServeTheirOwnFilesUnderTheirNewIds() throws Exception
+    {
+        Path pack = pack("bundled");
+        write(pack, "models/item/mi-24p.json", "{\"textures\":{\"layer0\":\"flansmod:item/mi-24p\"}}");
+        write(pack, "models/item/kept.json", "{\"textures\":{\"layer0\":\"flansmod:item/kept\"}}");
+        write(pack, "blockstates/box.json", "{\"variants\":{\"\":{\"model\":\"flansmod:block/box\"}}}");
+        ModernAssetAliases.View view = ModernAssetAliases.renamedEntries(Map.of("mi-24p", "mi-24p_2"), Map.of("box", "box_2"));
+        try (FilteringPackResources resources = new FilteringPackResources(new PathPackResources(new PackLocationInfo("test", Component.literal("test"), PackSource.DEFAULT, Optional.empty()), pack.getParent().getParent()), PackType.CLIENT_RESOURCES, view))
+        {
+            assertEquals(read(pack, "models/item/mi-24p.json"), read(resources, "models/item/mi-24p_2.json"));
+            assertEquals(read(pack, "blockstates/box.json"), read(resources, "blockstates/box_2.json"));
+            // The ID now belongs to another pack, whose file must not be replaced by this one.
+            assertNull(resources.getResource(PackType.CLIENT_RESOURCES, id("models/item/mi-24p.json")));
+            assertNull(resources.getResource(PackType.CLIENT_RESOURCES, id("blockstates/box.json")));
+            assertNotNull(resources.getResource(PackType.CLIENT_RESOURCES, id("models/item/kept.json")));
+            Set<String> listed = new HashSet<>();
+            resources.listResources(PackType.CLIENT_RESOURCES, "flansmod", "models", (location, supplier) -> listed.add(location.getPath()));
+            assertEquals(Set.of("models/item/mi-24p_2.json", "models/item/kept.json"), listed);
+        }
+        assertSame(ModernAssetAliases.View.EMPTY, ModernAssetAliases.renamedEntries(Map.of(), Map.of()));
+    }
+
+    private static String read(FilteringPackResources resources, String path) throws Exception
+    {
+        try (var stream = resources.getResource(PackType.CLIENT_RESOURCES, id(path)).get())
+        {
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String read(Path pack, String path) throws Exception
+    {
+        return Files.readString(pack.resolve(path), StandardCharsets.UTF_8);
     }
 
     private Path pack(String name) throws Exception

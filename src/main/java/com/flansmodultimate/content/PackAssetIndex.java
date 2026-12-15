@@ -3,15 +3,14 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.util.*;
 import com.google.gson.JsonObject;
 import org.apache.commons.io.FilenameUtils;
+import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import java.awt.image.BufferedImage;
 import java.io.*;
-import java.nio.ByteBuffer;
 import java.nio.file.*;
 import java.nio.file.FileSystem;
-import java.security.MessageDigest;
 import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -23,7 +22,8 @@ final class PackAssetIndex
 {
     // 2: name-only entries; older loaders must not compare their empty signatures.
     // 3: a fingerprint of the file stamps and the source path instead of every stamp.
-    private static final int VERSION = 3;
+    // 4: pixel signatures read from the raster, so a PNG's encoding no longer changes them.
+    private static final int VERSION = 4;
     private static final List<String> LEGACY_FOLDERS = List.of(FOLDER_TEXTURES_ARMOR, FOLDER_TEXTURES_GUI, FOLDER_TEXTURES_SKINS);
     private record Data(String source, int version, String files, Map<String, Map<String, Map<String, String>>> legacy, ModernAssetAliases.Assets modern, Map<String, String> pixels)
     {}
@@ -79,8 +79,7 @@ final class PackAssetIndex
         Data data = ContentFileCache.read(ContentFileCache.Kind.ASSET_INDEX, key, Data.class);
         if (data == null || data.version() != VERSION || data.files() == null)
             return null;
-        if (data.legacy() != null && (!data.legacy().keySet().equals(Set.copyOf(LEGACY_FOLDERS))
-            || data.legacy().values().stream().anyMatch(groups -> groups == null || groups.values().stream().anyMatch(layers -> layers == null || layers.containsValue(null)))))
+        if (data.legacy() != null && !validLegacy(data.legacy()))
             return null;
         ModernAssetAliases.Assets modern = data.modern();
         if (modern != null && (modern.textures() == null || modern.models() == null || modern.blockstates() == null || modern.metadata() == null || modern.textures().containsValue(null)
@@ -148,6 +147,13 @@ final class PackAssetIndex
         return legacy(provider, fs, null);
     }
 
+    /** Whether a stored index holds every legacy folder with complete groups, as an index this loader reads must. */
+    static boolean validLegacy(@Nullable Map<String, Map<String, Map<String, String>>> legacy)
+    {
+        return legacy != null && legacy.keySet().equals(Set.copyOf(LEGACY_FOLDERS))
+            && legacy.values().stream().noneMatch(groups -> groups == null || groups.values().stream().anyMatch(layers -> layers == null || layers.containsValue(null)));
+    }
+
     static boolean needsSignatures(Map<String, Map<String, Map<String, String>>> legacy, Map<String, Set<String>> signatureNames)
     {
         return legacy == null || legacy.entrySet().stream().anyMatch(folder -> folder.getValue().entrySet().stream()
@@ -156,7 +162,30 @@ final class PackAssetIndex
 
     private static Map<String, Map<String, Map<String, String>>> legacy(IContentProvider provider, FileSystem fs, Map<String, Set<String>> signatureNames) throws IOException
     {
+        Map<String, Map<String, Map<String, String>>> bundled = bundled(provider.getAssetsPath(fs), provider.isPreprocessed(), signatureNames);
+        if (bundled != null)
+            return bundled;
         return legacy(new PackAssetIndex(provider, fs), provider.getTextureSourcePath(fs), provider.getName(), signatureNames);
+    }
+
+    /**
+     * The index a read-only tree ships beside its textures, or null where none answers this scan.
+     * It describes the assets of the jar it travels in, so it needs no fingerprint of its own.
+     */
+    @Nullable
+    private static Map<String, Map<String, Map<String, String>>> bundled(Path assets, boolean preprocessed, Map<String, Set<String>> signatureNames)
+    {
+        if (!preprocessed)
+            return null;
+        Map<String, Map<String, Map<String, String>>> legacy = BundledTextureIndex.read(assets);
+        return legacy != null && !needsSignatures(legacy, signatureNames) ? legacy : null;
+    }
+
+    /** Indexes one asset tree as the build bundles it: every texture signed, nothing left for a later collision. */
+    static String bundle(Path assets) throws IOException
+    {
+        PackAssetIndex index = new PackAssetIndex(assets, null, assets);
+        return BundledTextureIndex.toJson(legacy(index, assets.resolve(FOLDER_TEXTURES), assets.toString(), null));
     }
 
     /**
@@ -174,8 +203,12 @@ final class PackAssetIndex
             else
             {
                 Path assets = provider.getIndexedAssetsPaths(fs.get()).get(tree);
-                trees.add(legacy(new PackAssetIndex(assets, provider.isArchive() ? provider.getPath() : null, provider.getPath()), assets.resolve(FOLDER_TEXTURES), provider.getName(),
-                    signatureNames));
+                Map<String, Map<String, Map<String, String>>> bundled = bundled(assets, provider.isPreprocessed(), signatureNames);
+                if (bundled != null)
+                    trees.add(bundled);
+                else
+                    trees.add(legacy(new PackAssetIndex(assets, provider.isArchive() ? provider.getPath() : null, provider.getPath()), assets.resolve(FOLDER_TEXTURES), provider.getName(),
+                        signatureNames));
             }
         });
         Map<String, Map<String, Map<String, String>>> merged = new LinkedHashMap<>();
@@ -332,7 +365,7 @@ final class PackAssetIndex
                 FlansLog.log.warn("Invalid PNG texture '{}'", file);
                 return "invalid:" + file.getFileName();
             }
-            signature = pixelSignature(image);
+            signature = PixelSignature.of(image);
         }
         signed.put(content, signature);
         return signature;
@@ -345,22 +378,5 @@ final class PackAssetIndex
             // Decoded in memory: ImageIO would otherwise buffer the stream in a temporary file.
             return ImageIO.read(new MemoryCacheImageInputStream(input));
         }
-    }
-
-    private static String pixelSignature(BufferedImage image)
-    {
-        MessageDigest digest = ContentFileCache.newDigest();
-        digest.update(ByteBuffer.allocate(8).putInt(image.getWidth()).putInt(image.getHeight()).array());
-        ByteBuffer row = ByteBuffer.allocate(image.getWidth() * Integer.BYTES);
-        int[] rgb = new int[image.getWidth()];
-        for (int y = 0; y < image.getHeight(); y++)
-        {
-            row.clear();
-            image.getRGB(0, y, image.getWidth(), 1, rgb, 0, image.getWidth());
-            for (int pixel : rgb)
-                row.putInt(pixel);
-            digest.update(row.array());
-        }
-        return HexFormat.of().formatHex(digest.digest());
     }
 }

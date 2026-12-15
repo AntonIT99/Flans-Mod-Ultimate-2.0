@@ -68,6 +68,17 @@ class CategoryPropertyModeTest
         assertEquals(List.of("AP 1 162 0 800 45"), file.getConfigLines("AddRound"));
     }
 
+    @Test
+    void aCategoryNeverRenamesAnItem()
+    {
+        TypeFile file = file("ShortName ww2_plane_il2m_3a", "Name Ilyushin Il-2M - Guns and Bombs");
+
+        file.addCategoryConfigMap(category("ShortName", "intermediate", "replace"), "ww2_plane_il2m_3a");
+        file.addCategoryConfigMap(category("ShortName", "il-2m", null), "ww2_plane_il2m_3a");
+
+        assertEquals(List.of("ww2_plane_il2m_3a"), file.getConfigLines("ShortName"));
+    }
+
     private static TypeFile file(String... lines)
     {
         return new TypeFile("syntheticBullet", EnumType.BULLET, PACK, List.of(lines));

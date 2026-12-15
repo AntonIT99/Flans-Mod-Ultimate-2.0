@@ -2152,6 +2152,12 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         return stackRecoilYaw * ModCommonConfig.get().gunRecoilModifier();
     }
 
+    /** Push-back firing gives the shooter: the Knockback value scaled by the common config's gunShooterKnockbackModifier. */
+    public float getShooterKnockback()
+    {
+        return knockback * ModCommonConfig.gunShooterKnockbackModifier();
+    }
+
     /**
      * The muzzle velocity this gun supplies on its own, honouring a secondary grip but not the
      * attachment multipliers. Ammunition that declares a {@code MuzzleVelocity} replaces this value;

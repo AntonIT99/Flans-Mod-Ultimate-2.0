@@ -47,6 +47,29 @@ class SoundPriorityConfigTest
     }
 
     @Test
+    void insertsBlankLinesBetweenPropertiesAndKeepsCommentsTogether() throws Exception
+    {
+        Path file = root.resolve("content-loading.toml");
+        Files.writeString(file, """
+            contentLoadingThreads = 2
+            # First comment line
+            # Second comment line
+            contentPacksRelativePath = "flan"
+            useDefaultCategories = false
+            """);
+
+        try (var config = CommentedFileConfig.builder(file, TomlFormat.instance()).preserveInsertionOrder().sync().build())
+        {
+            config.load();
+            SoundPriorityConfig.saveIfChanged(config, file);
+        }
+
+        // NeoForge's NightConfig 3.8 writer ends the file after the last property; Forge's 3.6.4 adds a blank line.
+        assertEquals(List.of("contentLoadingThreads = 2", "", "# First comment line", "# Second comment line", "contentPacksRelativePath = \"flan\"", "",
+            "useDefaultCategories = false"), Files.readAllLines(file));
+    }
+
+    @Test
     void removesInvalidAndDuplicateEntriesWithoutLosingValidPriorities()
     {
         assertEquals(List.of("pack:b", "pack:a", "mod:new"), SoundPriorityConfig.reconcile(List.of(" pack:b ", "", 42, "pack:b", "pack:a"), List.of("pack:a", "mod:new")));

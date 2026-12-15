@@ -55,6 +55,7 @@
       "GuiNpcSpawnerMixin",
       "GuiNPCManageFactionsMixin",
       "GuiWrapperMixin",
+      "ModelHeadwearMixin",
       "NpcArmorControlsMixin",
       "NpcBorrowedLayersMixin",
       "NpcBorrowedModelMixin",

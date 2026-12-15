@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.gui;
 
+import com.flansmodultimate.client.model.legacy.LegacyMeshRenderer;
 import com.flansmod.client.model.ModelDriveable;
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.client.model.ModelCache;
@@ -316,6 +317,7 @@ public final class DriveableCraftingScreen extends AbstractContainerScreen<Drive
             model.render(selected, pose, buffers.getBuffer(renderPass.getRenderType(texture, translucent, cull)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, red, green, blue, 1F, 1F,
                 renderPass);
         }
+        LegacyMeshRenderer.renderMeshes(model, null, ModelDriveable.RenderState.ITEM, buffers, pose, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, new float[] {red, green, blue});
         buffers.endBatch();
         Lighting.setupFor3DItems();
         pose.popPose();

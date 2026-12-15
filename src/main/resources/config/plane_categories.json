@@ -2202,8 +2202,7 @@
             "RealWingSpanM": 50.6,
             "RealWingAreaM2": 300,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "a-50"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "a-50"
@@ -3083,7 +3082,6 @@
             "RealMassKg": 5307,
             "RealMaxSpeedKmh": 407.44,
             "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 0,
             "RealWingSpanM": 6.34,
             "RealWingAreaM2": 32.05,
             "UseRealisticVehicleHealth": "true",
@@ -7781,7 +7779,6 @@
             "RealWingAreaM2": 38.5,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "il-2",
             "RetirementDate": "~1943",
             "RealDryPowerPS": 1500
         },
@@ -7819,8 +7816,7 @@
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "IssueDate": "~1942",
-            "HasAfterBurner": "false",
-            "shortname": "il-2m"
+            "HasAfterBurner": "false"
         },
         "items": ["il237", "ww2_plane_il2m_1a", "ww2_plane_il2m_1b", "ww2_plane_il2m_1c", "ww2_plane_il2m_3a", "ww2_plane_il2m_3b", "ww2_plane_il2m_3c", "ww2_plane_il2m_4a", "ww2_plane_il2m_6a", "redemption_ww2_plane_il2m_6a", "il-2m"]
     },
@@ -7873,8 +7869,7 @@
             "RealClimbRateMs": 15,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "HasAfterBurner": "false",
-            "shortname": "il-28"
+            "HasAfterBurner": "false"
         },
         "items": [
             "il28",
@@ -7933,8 +7928,7 @@
             "RealWingSpanM": 50.5,
             "RealWingAreaM2": 300,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "il-78m"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "il-78m"
@@ -8211,7 +8205,6 @@
             "RealRotorCount": 2,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "ka-25",
             "RetirementDate": "~1995",
             "ShootDelaySecondarySeconds": 1.0,
             "ShootDelaySecondary": 0
@@ -8252,8 +8245,7 @@
             "RealRotorDiameterM": 15.8,
             "RealRotorCount": 2,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "ka-27m"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "ka-27m"
@@ -8328,8 +8320,7 @@
             "RealRotorDiameterM": 15.9,
             "RealRotorCount": 2,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "ka-31"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "ka-31"
@@ -8392,8 +8383,7 @@
             "RealRotorDiameterM": 13.5,
             "RealRotorCount": 1,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "ka-60"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "ka60",
@@ -9693,7 +9683,6 @@
             "RealEngineThrustKn": 58.84,
             "RealMaxSpeedKmh": 900,
             "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 0,
             "RealWingSpanM": 12.5,
             "RealWingAreaM2": 81.5,
             "UseRealisticVehicleHealth": "true",
@@ -11096,8 +11085,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
-            "AfterBurnName": "Afterburner",
-            "shortname": "mig-29k"
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "mig29k",
@@ -11120,8 +11108,7 @@
             "RealWingSpanM": 11.99,
             "RealWingAreaM2": 45,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-29kub"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-29kub"
@@ -11141,8 +11128,7 @@
             "RealWingSpanM": 11.36,
             "RealWingAreaM2": 38,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-29smt"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-29smt"
@@ -11164,8 +11150,7 @@
             "RealWingSpanM": 13.456,
             "RealWingAreaM2": 61.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-31"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-31",
@@ -11187,8 +11172,7 @@
             "RealWingSpanM": 13.456,
             "RealWingAreaM2": 61.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-31bm"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-31bm"
@@ -11209,8 +11193,7 @@
             "RealWingSpanM": 12,
             "RealWingAreaM2": 41,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-35d"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-35d"
@@ -11231,7 +11214,6 @@
             "RealWingAreaM2": 92.5,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-44",
             "RealDryThrustKn": 219.67
         },
         "items": [
@@ -11277,7 +11259,6 @@
             "RealWingAreaM2": 18.2,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-9",
             "RetirementDate": "~1950"
         },
         "items": [
@@ -11301,8 +11282,7 @@
             "RealWingSpanM": 10.085,
             "RealWingAreaM2": 20.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-15bis"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-15bis",
@@ -11351,8 +11331,7 @@
             "RealWingSpanM": 9.628,
             "RealWingAreaM2": 22.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-17"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mig-17"
@@ -11395,7 +11374,6 @@
             "RealWingAreaM2": 25,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mig-19s",
             "RetirementDate": "~1972",
             "AfterBurnFuelPenalty": 2.7,
             "ShootDelaySecondarySeconds": 4.0,
@@ -11575,8 +11553,7 @@
             "RealRotorDiameterM": 14.5,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "HasAfterBurner": "false",
-            "shortname": "mi-2urn_russia"
+            "HasAfterBurner": "false"
         },
         "items": [
             "mi-2urn_ukraine",
@@ -11617,8 +11594,7 @@
             "RealClimbRateMs": 5.6,
             "RealRotorDiameterM": 21,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mi-4"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mi-4"
@@ -11636,8 +11612,7 @@
             "RealClimbRateMs": 6.5,
             "RealRotorDiameterM": 35,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mi-6"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mi-6"
@@ -11655,8 +11630,7 @@
             "RealClimbRateMs": 9,
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
-            "HasAfterBurner": "false",
-            "shortname": "mi-8amtsh"
+            "HasAfterBurner": "false"
         },
         "items": [
             "mi8amtsh",
@@ -11680,8 +11654,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
-            "HasAfterBurner": "false",
-            "shortname": "mi-8mtv"
+            "HasAfterBurner": "false"
         },
         "items": [
             "mi8mtv",
@@ -11701,8 +11674,7 @@
             "RealRotorDiameterM": 21.29,
             "RealClimbRateMs": 5,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true",
-            "shortname": "mi-8t"
+            "UseRealisticVehicleHealth": "true"
         },
         "items": [
             "mi8t",
@@ -11726,8 +11698,7 @@
             "RealRotorDiameterM": 21.29,
             "RealRotorCount": 1,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mi-8tv"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "lastwinter_mi8tv",
@@ -11767,8 +11738,7 @@
             "RealClimbRateMs": 7.0,
             "RealRotorDiameterM": 21.29,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mi-14"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mi-14"
@@ -11847,8 +11817,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 1.0,
             "ShootDelaySecondary": 0,
-            "HasAfterBurner": "false",
-            "shortname": "mi-24d"
+            "HasAfterBurner": "false"
         },
         "items": [
             "mi24d",
@@ -11870,8 +11839,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
-            "HasAfterBurner": "false",
-            "shortname": "mi-24p"
+            "HasAfterBurner": "false"
         },
         "items": [
             "mi24p",
@@ -11930,8 +11898,7 @@
             "RealClimbRateMs": 13.6,
             "RealRotorDiameterM": 17.2,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "mi-28"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "mi-28"
@@ -12456,8 +12423,7 @@
             "RealWingSpanM": 50.5,
             "RealWingAreaM2": 326.35,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "m-4"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "m-4"
@@ -12477,8 +12443,7 @@
             "RealWingSpanM": 25.1,
             "RealWingAreaM2": 290.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "m-50a"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "m-50a"
@@ -12497,8 +12462,7 @@
             "RealWingSpanM": 37.46,
             "RealWingAreaM2": 131.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "m-55"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "m-55"
@@ -12705,7 +12669,6 @@
             "RealEngineThrustKn": 53.38,
             "RealMaxSpeedKmh": 364,
             "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 0,
             "RealWingSpanM": 23.79,
             "RealWingAreaM2": 249.63,
             "UseRealisticVehicleHealth": "true",
@@ -13679,7 +13642,6 @@
             "RealEngineThrustKn": 172.6,
             "RealMaxSpeedKmh": 312,
             "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 0,
             "RealWingSpanM": 23.92,
             "RealWingAreaM2": 250,
             "UseRealisticVehicleHealth": "true",
@@ -13697,7 +13659,6 @@
             "RealEngineThrustKn": 58.84,
             "RealMaxSpeedKmh": 900,
             "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 0,
             "RealWingSpanM": 12.5,
             "RealWingAreaM2": 81.5,
             "UseRealisticVehicleHealth": "true",
@@ -14929,7 +14890,6 @@
             "RealEngineThrustKn": 0.503,
             "RealMaxSpeedKmh": 307.38,
             "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 0,
             "RealWingSpanM": 7,
             "RealWingAreaM2": 29.1,
             "UseRealisticVehicleHealth": "true",
@@ -16312,8 +16272,7 @@
             "RealWingSpanM": 9.31,
             "RealWingAreaM2": 34,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-7"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-7"
@@ -16334,8 +16293,7 @@
             "RealWingSpanM": 8.536,
             "RealWingAreaM2": 34,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-9"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-9"
@@ -16355,8 +16313,7 @@
             "RealWingSpanM": 8.536,
             "RealWingAreaM2": 34,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-11"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-11"
@@ -16377,8 +16334,7 @@
             "RealWingSpanM": 9.43,
             "RealWingAreaM2": 36.6,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-15t"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-15t",
@@ -16420,8 +16376,7 @@
             "RealWingSpanM": 13.68,
             "RealWingAreaM2": 38.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-17"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-17"
@@ -16478,8 +16433,7 @@
             "RealWingSpanM": 13.68,
             "RealWingAreaM2": 38.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-22"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-22"
@@ -16504,8 +16458,7 @@
             "ReadWeaponsFromGunTypes": "true",
             "AfterBurnFuelPenalty": 3.7,
             "ShootDelaySecondarySeconds": 0.25,
-            "ShootDelaySecondary": 0,
-            "shortname": "su-24m"
+            "ShootDelaySecondary": 0
         },
         "items": [
             "su-24m_ukraine",
@@ -16600,8 +16553,7 @@
             "RealWingSpanM": 14.7,
             "RealWingAreaM2": 62,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-30"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "su-30"
@@ -16691,7 +16643,6 @@
             "RealWingAreaM2": 67.84,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-33",
             "AfterBurnFuelPenalty": 4,
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0
@@ -16747,8 +16698,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
-            "AfterBurnName": "Afterburner",
-            "shortname": "su-35"
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "su35",
@@ -16775,8 +16725,7 @@
             "ReadWeaponsFromGunTypes": "true",
             "UseRealisticVehicleHealth": "true",
             "HasAfterBurner": "true",
-            "AfterBurnName": "Afterburner",
-            "shortname": "su-37"
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "tf51russiaclassic_su-37",
@@ -16801,8 +16750,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
-            "HasAfterBurner": "false",
-            "shortname": "su-39"
+            "HasAfterBurner": "false"
         },
         "items": [
             "su39",
@@ -16826,8 +16774,7 @@
             "HasAfterBurner": "true",
             "AfterBurnName": "Afterburner",
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "su-47"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "tf51russiaclassic_su-47",
@@ -16876,8 +16823,7 @@
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
             "IssueDate": "2020",
-            "AfterBurnName": "Afterburner",
-            "shortname": "su-57"
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "sugoisu57m",
@@ -16903,8 +16849,7 @@
             "RealWingSpanM": 22,
             "RealWingAreaM2": 295.7,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "t-4"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "t-4"
@@ -16925,8 +16870,7 @@
             "RealWingSpanM": 14.1,
             "RealWingAreaM2": 78.8,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "pak_fa"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "pak_fa"
@@ -17184,8 +17128,7 @@
             "RealWingSpanM": 33,
             "RealWingAreaM2": 165,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "tu-16"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "tu-16",
@@ -17238,8 +17181,7 @@
             "RealWingSpanM": 23.17,
             "RealWingAreaM2": 162,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "tu-22c"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "tu-22c",
@@ -17307,8 +17249,7 @@
             "RealWingSpanM": 17.53,
             "RealWingAreaM2": 96.94,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "tu-128"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "tu-128"
@@ -17327,8 +17268,7 @@
             "RealWingSpanM": 50,
             "RealWingAreaM2": 311.1,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "tu-142m"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "tu-142m"
@@ -18408,8 +18348,7 @@
             "RealWingSpanM": 9.2,
             "RealWingAreaM2": 14.85,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "yak-15p"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "yak-15p"
@@ -18525,8 +18464,7 @@
             "RealWingSpanM": 9.74,
             "RealWingAreaM2": 17.15,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "yak-9u"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "yak-9u"
@@ -18554,8 +18492,7 @@
             "RealClimbRateMs": 21.6,
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
-            "HasAfterBurner": "false",
-            "shortname": "yak-15"
+            "HasAfterBurner": "false"
         },
         "items": [
             "yak15",
@@ -18576,8 +18513,7 @@
             "RealWingSpanM": 9.2,
             "RealWingAreaM2": 14.85,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "yak-17"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "yak-17"
@@ -18612,8 +18548,7 @@
             "RealWingSpanM": 8.73,
             "RealWingAreaM2": 13.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "yak-23"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "yak-23"
@@ -18676,8 +18611,7 @@
             "RealWingSpanM": 7.32,
             "RealWingAreaM2": 18.5,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true",
-            "shortname": "yak-38m"
+            "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
             "yak-38m"
@@ -18701,8 +18635,7 @@
             "UseRealisticVehicleHealth": "true",
             "ShootDelaySecondarySeconds": 0.25,
             "ShootDelaySecondary": 0,
-            "AfterBurnName": "Afterburner",
-            "shortname": "yak-141"
+            "AfterBurnName": "Afterburner"
         },
         "items": [
             "yak141",

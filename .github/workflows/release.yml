@@ -55,11 +55,35 @@ jobs:
             echo "::error::Add the MODRINTH_API_TOKEN repository secret."; exit 1
           fi
 
+      # The archive packs alone need about 10 GB for their checkout, resources and jars; the runner's
+      # preinstalled SDKs leave too little of its disk for that.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
           fetch-tags: true
+
+      # One repository holds the three archive modules (historical, modern, survival) below src/archivepacks.
+      - name: Checkout Archive Packs
+        uses: actions/checkout@v5
+        with:
+          repository: AntonIT99/Flans-Mod-Ultimate-2-Archive-Packs
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.PACK_REPOS_TOKEN }}
+          path: src/archivepacks
+
+      - name: Checkout Tyrants and Plebeians Archive Packs
+        uses: actions/checkout@v5
+        with:
+          repository: AntonIT99/Flans-Mod-Ultimate-2-TaP-Archive-Packs
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.PACK_REPOS_TOKEN }}
+          path: src/taparchivepacks
 
       - name: Checkout Wolff Flag Pack
         uses: actions/checkout@v5

@@ -33,6 +33,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -52,10 +53,12 @@ import java.util.zip.ZipFile;
 final class MuzzleMeasurementCache
 {
     /** Raised whenever what is recorded, or how it is replayed, changes. */
-    static final int FORMAT_VERSION = 7;
+    static final int FORMAT_VERSION = 8;
     private static final String FILE_NAME = "muzzle-measurements.json";
-    /** Only the inputs of a pack that depends on every pack carry this one. */
-    private static final String PACK_PROVIDERS = "pack providers";
+    /** Prefix of the inputs naming a model class a pack measures but does not ship: one per class name. */
+    static final String MODEL_CLASS = "model class ";
+    static final String SEAT_GUN_INPUTS = "seat gun inputs";
+    static final String LEGACY_SEAT_GUN_DEFINITIONS = "seat gun definitions ";
     private static final Gson GSON = new GsonBuilder().create();
 
     /** The code whose changes change what a measurement returns. */
@@ -146,7 +149,7 @@ final class MuzzleMeasurementCache
     record Entry(Map<String, String> inputs, Results results)
     {}
 
-    record FileHash(long size, String modified, String hash)
+    record FileHash(long size, String modified, String hash, @Nullable Long crc)
     {}
 
     static final class State
@@ -259,7 +262,10 @@ final class MuzzleMeasurementCache
         }
         try
         {
-            return fromJson(Files.readString(file, StandardCharsets.UTF_8));
+            long start = System.nanoTime();
+            State state = fromJson(Files.readString(file, StandardCharsets.UTF_8));
+            FlansLog.log.info("Read local muzzle cache in {} ms.", elapsedMillis(start));
+            return state;
         }
         catch (IOException | RuntimeException e)
         {
@@ -308,13 +314,40 @@ final class MuzzleMeasurementCache
     @Nullable
     static Results matching(@Nullable Entry stored, Map<String, String> inputs)
     {
-        return stored != null && inputs.equals(stored.inputs()) ? stored.results() : null;
+        return stored != null && comparableInputs(stored.inputs(), stored.inputs()).equals(comparableInputs(stored.inputs(), inputs)) ? stored.results() : null;
+    }
+
+    /** Older entries still require their original pack-wide dependencies to match. */
+    static Map<String, String> comparableInputs(Map<String, String> recorded, Map<String, String> current)
+    {
+        Map<String, String> inputs = new TreeMap<>(current);
+        if (recorded.containsKey(SEAT_GUN_INPUTS))
+            inputs.keySet().removeIf(key -> key.startsWith(LEGACY_SEAT_GUN_DEFINITIONS));
+        else
+            inputs.remove(SEAT_GUN_INPUTS);
+        return inputs;
+    }
+
+    static long elapsedMillis(long start)
+    {
+        return (System.nanoTime() - start) / 1_000_000L;
     }
 
     /** Whether the measurements were recorded against the models of every pack, see {@link Fingerprints#shared}. */
-    static boolean dependsOnEveryPack(Entry entry)
+    /** Whether a stored entry depends on a model class of another pack, which is resolved again every run. */
+    static boolean borrowsModels(Entry entry)
     {
-        return entry.inputs().containsKey(PACK_PROVIDERS);
+        return entry.inputs().keySet().stream().anyMatch(input -> input.startsWith(MODEL_CLASS));
+    }
+
+    /**
+     * Where a model class name resolves for a pack and what the pack answering it holds, by content
+     * rather than by location, so the answer is the same wherever the packs are installed.
+     */
+    static String resolvedInput(IContentProvider pack, String className)
+    {
+        ModelClassResolver.ModelClassLocation location = ModelClassResolver.find(pack, className, true);
+        return location.contentPack().getName() + "!" + location.className() + "!" + location.ownClassFile() + "!" + BundledMuzzleMeasurements.treeDigest(location.contentPack());
     }
 
     /** Names of changed dependencies, rather than an opaque digest mismatch. */
@@ -322,9 +355,11 @@ final class MuzzleMeasurementCache
     {
         if (stored == null)
             return List.of("no stored measurements");
-        Set<String> names = new TreeSet<>(inputs.keySet());
-        names.addAll(stored.inputs().keySet());
-        return names.stream().filter(name -> !Objects.equals(inputs.get(name), stored.inputs().get(name))).toList();
+        Map<String, String> before = comparableInputs(stored.inputs(), stored.inputs());
+        Map<String, String> after = comparableInputs(stored.inputs(), inputs);
+        Set<String> names = new TreeSet<>(before.keySet());
+        names.addAll(after.keySet());
+        return names.stream().filter(name -> !Objects.equals(before.get(name), after.get(name))).toList();
     }
 
     static Path file()
@@ -377,21 +412,34 @@ final class MuzzleMeasurementCache
             return inputs;
         }
 
-        /** The inputs of a pack that measures a model another pack ships, or lacks one: every pack's models count. */
-        Map<String, String> shared(IContentProvider pack)
+        /**
+         * The inputs of a pack that measures a model it does not ship itself, or finds none: where each
+         * of those class names resolves now, and what the pack answering it holds. Only those packs
+         * count, so installing or editing any other pack leaves the measurement valid.
+         */
+        Map<String, String> borrowing(IContentProvider pack, Set<String> modelClassNames)
         {
-            if (unreadable != null)
-                return Map.of("unreadable inputs", unreadable);
             Map<String, String> inputs = own(pack);
-            inputs.putAll(trees);
-            inputs.put(PACK_PROVIDERS, packs.stream().map(MuzzleMeasurementCache::providerInput).toList().toString());
+            if (unreadable != null)
+                return inputs;
+            for (String className : modelClassNames)
+                inputs.put(MODEL_CLASS + className, resolvedInput(pack, className));
             return inputs;
         }
 
         /** The inputs in the width the stored measurements were recorded with, which is the width they stay valid for. */
         Map<String, String> like(@Nullable Entry stored, IContentProvider pack)
         {
-            return stored != null && dependsOnEveryPack(stored) ? shared(pack) : own(pack);
+            Map<String, String> inputs = own(pack);
+            if (stored == null || unreadable != null)
+                return inputs;
+            // The stored entry names the model classes it depended on; each is resolved again now.
+            for (String input : stored.inputs().keySet())
+            {
+                if (input.startsWith(MODEL_CLASS))
+                    inputs.put(input, resolvedInput(pack, input.substring(MODEL_CLASS.length())));
+            }
+            return inputs;
         }
     }
 
@@ -412,21 +460,25 @@ final class MuzzleMeasurementCache
     {
         List<IContentProvider> packs = sortedPacks(contentPacks);
         Fingerprints result = new Fingerprints(packs);
+        BundledMuzzleMeasurements.clearModelSnapshots();
+        BundledMuzzleMeasurements.prepareVerification(contentPacks, workers);
         try
         {
             commonInputs(result.common, correctFlanFolderPacks, state);
+            long treeStart = System.nanoTime();
             treeInputs(result, state, workers);
+            FlansLog.log.info("Fingerprinted muzzle model trees in {} ms.", elapsedMillis(treeStart));
             Map<IContentProvider, String> definitions = new HashMap<>();
             for (IContentProvider pack : packs)
                 definitions.put(pack, definitionInput(pack, definitionDigests, state));
-            Map<IContentProvider, Set<IContentProvider>> dependencies = seatGunDependencies(types);
+            Map<IContentProvider, Map<String, String>> seatInputs = seatGunInputs(types, definitions);
             for (IContentProvider pack : packs)
             {
                 Map<String, String> inputs = new TreeMap<>();
                 inputs.put("provider", providerInput(pack));
                 inputs.put("definitions " + pack.getName(), definitions.get(pack));
-                for (IContentProvider dependency : dependencies.getOrDefault(pack, Set.of()))
-                    inputs.put("seat gun definitions " + dependency.getName(), definitions.get(dependency));
+                inputs.putAll(seatInputs.getOrDefault(pack, Map.of()));
+                inputs.putIfAbsent(SEAT_GUN_INPUTS, hex(newDigest()));
                 result.packInputs.put(pack, inputs);
             }
         }
@@ -447,12 +499,7 @@ final class MuzzleMeasurementCache
     private static void commonInputs(Map<String, String> common, boolean correctFlanFolderPacks, State state) throws IOException
     {
         common.put("options", "correct " + correctFlanFolderPacks + " defaultCategories " + ContentLoadingConfig.isUseDefaultCategories());
-        for (Class<?> code : MEASURING_CODE)
-        {
-            MessageDigest digest = newDigest();
-            update(digest, code.getName(), classBytes(code));
-            common.put("code " + code.getName(), hex(digest));
-        }
+        common.putAll(codeInputs());
         // Legacy imported models may also read loose OBJ files outside their pack.
         for (String root : List.of("resources/models", "resources/mod/models", "Flan", "flan"))
         {
@@ -460,6 +507,19 @@ final class MuzzleMeasurementCache
             fingerprintMeshes(resources, PlatformPaths.gameDir().resolve(root), state);
             common.put("loose model resources " + root, hex(resources));
         }
+    }
+
+    /** The digest of every class whose changes change what a measurement returns, by input name. */
+    static Map<String, String> codeInputs() throws IOException
+    {
+        Map<String, String> inputs = new TreeMap<>();
+        for (Class<?> code : MEASURING_CODE)
+        {
+            MessageDigest digest = newDigest();
+            update(digest, code.getName(), classBytes(code));
+            inputs.put("code " + code.getName(), hex(digest));
+        }
+        return inputs;
     }
 
     /** The class file and mesh trees of every pack, each named by the pack location that owns it. */
@@ -501,7 +561,10 @@ final class MuzzleMeasurementCache
         MessageDigest digest = newDigest();
         try
         {
-            fingerprint(digest, models, false, false, state);
+            // A bundled index can verify this directory using the same walk and file reads.
+            List<BundledMuzzleMeasurements.ModelFile> snapshot = new ArrayList<>();
+            fingerprint(digest, models, false, false, state, snapshot);
+            BundledMuzzleMeasurements.rememberModelSnapshot(models, snapshot);
         }
         catch (IOException e)
         {
@@ -522,9 +585,10 @@ final class MuzzleMeasurementCache
         return hex(digest);
     }
 
-    private static Map<IContentProvider, Set<IContentProvider>> seatGunDependencies(List<InfoType> types)
+    private static Map<IContentProvider, Map<String, String>> seatGunInputs(List<InfoType> types, Map<IContentProvider, String> definitions)
     {
-        Map<IContentProvider, Set<IContentProvider>> dependencies = new HashMap<>();
+        Map<IContentProvider, Map<String, String>> inputs = new HashMap<>();
+        Map<IContentProvider, Map<String, String>> bindings = new HashMap<>();
         for (InfoType type : types)
         {
             if (!(type instanceof DriveableType driveable))
@@ -532,11 +596,25 @@ final class MuzzleMeasurementCache
             for (int seat = 1; seat <= driveable.getNumPassengers(); seat++)
             {
                 SeatInfo info = driveable.getSeat(seat);
-                if (info != null && info.getGunType() != null)
-                    dependencies.computeIfAbsent(type.getContentPack(), ignored -> new HashSet<>()).add(info.getGunType().getContentPack());
+                GunType gun = info == null ? null : info.getGunType();
+                if (gun != null)
+                {
+                    IContentProvider pack = type.getContentPack();
+                    IContentProvider dependency = gun.getContentPack();
+                    // Position and scale are covered by the vehicle's own definitions.
+                    // Measurement uses the seat name and whether it resolves to a gun.
+                    bindings.computeIfAbsent(pack, ignored -> new TreeMap<>()).put(typeKey(type) + ":" + seat, Objects.toString(info.getGunName(), ""));
+                    inputs.computeIfAbsent(pack, ignored -> new TreeMap<>()).put(LEGACY_SEAT_GUN_DEFINITIONS + dependency.getName(), definitions.get(dependency));
+                }
             }
         }
-        return dependencies;
+        bindings.forEach((pack, seats) ->
+        {
+            MessageDigest digest = newDigest();
+            seats.forEach((seat, name) -> update(digest, seat, name.getBytes(StandardCharsets.UTF_8)));
+            inputs.get(pack).put(SEAT_GUN_INPUTS, hex(digest));
+        });
+        return inputs;
     }
 
     private static List<IContentProvider> sortedPacks(List<IContentProvider> packs)
@@ -552,6 +630,12 @@ final class MuzzleMeasurementCache
 
     /** ZIP central-directory checksums avoid decompressing models on warm runs. */
     static void fingerprint(MessageDigest digest, Path path, boolean definitions, boolean categories, State state) throws IOException
+    {
+        fingerprint(digest, path, definitions, categories, state, null);
+    }
+
+    private static void fingerprint(MessageDigest digest, Path path, boolean definitions, boolean categories, State state, @Nullable List<BundledMuzzleMeasurements.ModelFile> snapshot)
+        throws IOException
     {
         if (Files.isRegularFile(path))
         {
@@ -572,7 +656,7 @@ final class MuzzleMeasurementCache
                     update(entriesDigest, entry.getName() + " " + entry.getSize() + " " + entry.getCrc());
             }
             String hash = hex(entriesDigest);
-            remember(state, key, new FileHash(attributes.size(), attributes.lastModifiedTime().toString(), hash));
+            remember(state, key, new FileHash(attributes.size(), attributes.lastModifiedTime().toString(), hash, null));
             update(digest, "archive " + hash);
             return;
         }
@@ -588,7 +672,12 @@ final class MuzzleMeasurementCache
                 fingerprint(digest, file, definitions, categories, state);
             }
             else if (relevant(name, definitions, categories))
-                update(digest, path.relativize(file) + " " + fileHash(file, entry.getValue(), state));
+            {
+                FileHash stamp = hashFile(file, entry.getValue(), state);
+                update(digest, path.relativize(file) + " " + stamp.hash());
+                if (snapshot != null)
+                    snapshot.add(new BundledMuzzleMeasurements.ModelFile(file, stamp.size(), stamp.crc()));
+            }
         }
     }
 
@@ -619,7 +708,7 @@ final class MuzzleMeasurementCache
         return files;
     }
 
-    private static boolean relevant(String name, boolean definitions, boolean categories)
+    static boolean relevant(String name, boolean definitions, boolean categories)
     {
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(".class") || lower.endsWith(".java") || mesh(lower) || definitions && lower.endsWith(".txt") || categories && lower.endsWith(".json");
@@ -648,22 +737,31 @@ final class MuzzleMeasurementCache
 
     private static String fileHash(Path file, BasicFileAttributes attributes, State state) throws IOException
     {
+        return hashFile(file, attributes, state).hash();
+    }
+
+    private static FileHash hashFile(Path file, BasicFileAttributes attributes, State state) throws IOException
+    {
         String key = file.toAbsolutePath().normalize().toString();
         String modified = attributes.lastModifiedTime().toString();
         FileHash old = known(state, key);
         if (sameStamp(old, attributes))
-            return old.hash();
+            return old;
         MessageDigest digest = newDigest();
+        CRC32 crc = new CRC32();
         try (InputStream in = Files.newInputStream(file))
         {
             byte[] buffer = new byte[8192];
             int length;
             while ((length = in.read(buffer)) != -1)
+            {
                 digest.update(buffer, 0, length);
+                crc.update(buffer, 0, length);
+            }
         }
-        String hash = hex(digest);
-        remember(state, key, new FileHash(attributes.size(), modified, hash));
-        return hash;
+        FileHash current = new FileHash(attributes.size(), modified, hex(digest), crc.getValue());
+        remember(state, key, current);
+        return current;
     }
 
     /** The stamps are shared by the workers that fingerprint the model trees. */
@@ -689,7 +787,7 @@ final class MuzzleMeasurementCache
         return old != null && old.size() == attributes.size() && old.modified().equals(attributes.lastModifiedTime().toString());
     }
 
-    private static MessageDigest newDigest()
+    static MessageDigest newDigest()
     {
         try
         {
@@ -701,7 +799,7 @@ final class MuzzleMeasurementCache
         }
     }
 
-    private static String hex(MessageDigest digest)
+    static String hex(MessageDigest digest)
     {
         return HexFormat.of().formatHex(digest.digest());
     }
@@ -716,7 +814,7 @@ final class MuzzleMeasurementCache
         }
     }
 
-    private static void update(MessageDigest digest, String text, byte... bytes)
+    static void update(MessageDigest digest, String text, byte... bytes)
     {
         digest.update(text.getBytes(StandardCharsets.UTF_8));
         digest.update((byte) 0);

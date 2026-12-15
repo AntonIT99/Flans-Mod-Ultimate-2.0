@@ -61,7 +61,7 @@ public class PartType extends InfoType
     {
         super.read(file);
         // Generic
-        category = readValue("Category", category, Category.class, file);
+        category = readCategory(file);
         stackSize = Math.max(1, Math.min(64, readValue("StackSize", stackSize, file)));
 
         // Engine
@@ -99,6 +99,32 @@ public class PartType extends InfoType
         }
 
         registerAsDefaultEngine();
+    }
+
+    /**
+     * Community packs label parts with words of their own, such as a material or a wheel disc. The category only
+     * decides which group of the part box a part is offered in, so a label none of the built-in categories holds
+     * files the part under its nearest category instead of failing to read it.
+     */
+    private Category readCategory(TypeFile file)
+    {
+        String raw = readValue("Category", null, file);
+        if (raw == null || raw.isBlank())
+            return category;
+
+        for (Category candidate : Category.values())
+        {
+            if (candidate.name().equalsIgnoreCase(raw.trim()))
+                return candidate;
+        }
+
+        Category mapped = switch (raw.trim().toLowerCase(Locale.ROOT))
+        {
+            case "disk", "disc", "rim", "rims", "tyre", "tire", "track", "tracks" -> Category.WHEEL;
+            default -> Category.MISC;
+        };
+        logRecoverable("Category '" + raw + "' is not one of the built-in part categories; filing the part under " + mapped, file);
+        return mapped;
     }
 
     void registerAsDefaultEngine()

@@ -57,8 +57,14 @@ public abstract class PaintableType extends InfoType
     {
         super.read(file);
 
-        readValuesInLines("Paintjob", file, 2).ifPresent(lines -> lines.forEach(split ->
+        readValuesInLines("Paintjob", file).ifPresent(lines -> lines.forEach(split ->
         {
+            if (split.length < 2)
+            {
+                // A paintjob needs a name and a texture; a stray line naming only one of them is no paintjob.
+                logRecoverable("Paintjob '" + String.join(StringUtils.SPACE, split) + "' names no texture; ignoring the line", file);
+                return;
+            }
             List<Supplier<ItemStack>> dyeStacks = new ArrayList<>((split.length - 2) / 2);
             boolean isLegendary = false;
             for (int i = 0; i < (split.length - 2) / 2; i++)

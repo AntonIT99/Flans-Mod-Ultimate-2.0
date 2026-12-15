@@ -77,7 +77,9 @@ if ! is_released "$npc_id" "$npc_version"; then
     echo "NPC mod: $npc_version"
 fi
 
-for descriptor in src/*/fmu-module.gradle; do
+# Modules sharing one repository have their descriptors one level deeper.
+for descriptor in src/*/fmu-module.gradle src/*/*/fmu-module.gradle; do
+    [[ -f "$descriptor" ]] || continue
     [[ "$descriptor" == "$npc_descriptor" ]] && continue
     [[ -n "$(field "$descriptor" projectUrl)" ]] || continue
     id="$(field "$descriptor" modId)"

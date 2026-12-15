@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
@@ -18,6 +19,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Supplies enabled packaged assets and recipes as required, top-priority built-in packs. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,12 +36,19 @@ public final class PackagedContentRepositorySource
         {
             if (packType == PackType.CLIENT_RESOURCES)
             {
-                addPack(acceptor, module.modId() + ":assets", "Official Flan content assets", module.resourceRoot());
+                // Several packs of the module keep their item models in its shared assets.
+                addPack(acceptor, module.modId() + ":assets", "Official Flan content assets",
+                    location -> new FilteringPackResources(new PathPackResources(location, module.resourceRoot()), packType, ModernAssetAliases.forRenamedEntries(module.providers())));
                 for (PackagedContentProvider provider : module.providers())
                 {
                     // Enabled packs only: a disabled pack's own textures, models and sounds stay unloaded.
                     if (provider.hasLocalAssets())
-                        addPack(acceptor, localAssetsPackId(module.modId(), provider.getPackId()), provider.getName() + " assets", module.contentRoot().resolve(provider.getPackId()));
+                    {
+                        Path root = module.contentRoot().resolve(provider.getPackId());
+                        // An entry renamed for an ID another pack holds still finds its model under the new ID.
+                        addPack(acceptor, localAssetsPackId(module.modId(), provider.getPackId()), provider.getName() + " assets",
+                            location -> new FilteringPackResources(new PathPackResources(location, root), packType, ModernAssetAliases.forRenamedEntries(List.of(provider))));
+                    }
                 }
                 addEncryptedResourcePack(acceptor, module);
                 continue;
@@ -70,13 +79,13 @@ public final class PackagedContentRepositorySource
         Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier()
         {
             @Override
-            public net.minecraft.server.packs.PackResources openPrimary(PackLocationInfo info)
+            public PackResources openPrimary(PackLocationInfo info)
             {
                 return new EncryptedResourcePack(info, module.modId(), bundlePath);
             }
 
             @Override
-            public net.minecraft.server.packs.PackResources openFull(PackLocationInfo info, Pack.Metadata metadata)
+            public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata)
             {
                 return new EncryptedResourcePack(info, module.modId(), bundlePath);
             }
@@ -103,7 +112,25 @@ public final class PackagedContentRepositorySource
 
     private static void addPack(Consumer<Pack> acceptor, String id, String displayName, Path root)
     {
-        Pack.ResourcesSupplier resources = new PathPackResources.PathResourcesSupplier(root);
+        addPack(acceptor, id, displayName, location -> new PathPackResources(location, root));
+    }
+
+    private static void addPack(Consumer<Pack> acceptor, String id, String displayName, Function<PackLocationInfo, PackResources> opener)
+    {
+        Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier()
+        {
+            @Override
+            public PackResources openPrimary(PackLocationInfo location)
+            {
+                return opener.apply(location);
+            }
+
+            @Override
+            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata)
+            {
+                return opener.apply(location);
+            }
+        };
         PackLocationInfo location = new PackLocationInfo(id, Component.literal(displayName), PackSource.BUILT_IN, Optional.empty());
         PackSelectionConfig selection = new PackSelectionConfig(true, Pack.Position.TOP, true);
         // Logical pack directories contain data but no pack.mcmeta. Supply the

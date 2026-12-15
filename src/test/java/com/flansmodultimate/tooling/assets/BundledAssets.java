@@ -1,11 +1,14 @@
 package com.flansmodultimate.tooling.assets;
 
+import com.flansmodultimate.util.PixelSignature;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.jetbrains.annotations.Nullable;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -36,6 +39,7 @@ public final class BundledAssets
     private static final String FILE = "file";
     private static final String SOUNDS_JSON = "sounds.json";
     private static final String SOUND_LENGTHS_JSON = "sound-lengths.json";
+    private static final String MUZZLE_MEASUREMENTS_JSON = "muzzle-measurements.json";
     private static final String ASSETS = "assets";
     private static final String CONTENT = "flans_content";
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -43,6 +47,7 @@ public final class BundledAssets
     private static final String NO_ASSET = "none";
     private static final Pattern MOD_ID = Pattern.compile("modId\\s*:\\s*['\"]([^'\"]+)['\"]");
     private static final Pattern LANG = Pattern.compile("lang/[^/]+\\.json");
+    private static final Pattern ATLAS = Pattern.compile("atlases/[^/]+\\.json");
     /** Definition keys whose values name textures, sounds, models or animations. */
     private static final Pattern ASSET_KEY = Pattern.compile("sound|texture|icon|paintjob|overlay|skin|model|scope|gui|animation");
     private static final Pattern REFERENCE = Pattern.compile("(?:([a-z0-9_.-]+):)?([a-z0-9_./-]+)");
@@ -107,7 +112,7 @@ public final class BundledAssets
     public record Difference(Item item, List<Occurrence> occurrences, boolean allowed)
     {}
 
-    /** A file that several modules ship byte for byte. */
+    /** A file that several modules ship byte for byte, or for a PNG pixel for pixel. */
     public record Duplicate(Item item, List<Occurrence> occurrences)
     {}
 
@@ -180,23 +185,45 @@ public final class BundledAssets
         return modIds.getOrDefault(module, module);
     }
 
-    private void discover(Path src) throws IOException
+    /**
+     * Every src/<dir> with resources is a module; a src/<dir> without resources but with an fmu-module.gradle
+     * holds several modules, one per subdirectory with resources, that share one repository.
+     */
+    private static List<Path> moduleDirectories(Path src) throws IOException
     {
+        List<Path> modules = new ArrayList<>();
         try (Stream<Path> sets = Files.list(src))
         {
             for (Path set : sets.filter(Files::isDirectory).sorted().toList())
             {
-                String module = set.getFileName().toString();
-                Path resources = set.resolve("resources");
-                if (EXCLUDED_SOURCE_SETS.contains(module) || !Files.isDirectory(resources))
+                if (Files.isDirectory(set.resolve("resources")) || !Files.isRegularFile(set.resolve("fmu-module.gradle")))
+                {
+                    modules.add(set);
                     continue;
-                modIds.put(module, readModId(set, module));
-                if (Files.isDirectory(resources.resolve(ASSETS)))
-                    addTree(new Tree(module, null, resources.resolve(ASSETS)));
-                Path content = resources.resolve(CONTENT);
-                if (Files.isDirectory(content))
-                    discoverPacks(module, content);
+                }
+                try (Stream<Path> children = Files.list(set))
+                {
+                    children.filter(child -> Files.isDirectory(child.resolve("resources"))).sorted().forEach(modules::add);
+                }
             }
+        }
+        return modules;
+    }
+
+    private void discover(Path src) throws IOException
+    {
+        for (Path set : moduleDirectories(src))
+        {
+            String module = set.getFileName().toString();
+            Path resources = set.resolve("resources");
+            if (EXCLUDED_SOURCE_SETS.contains(module) || !Files.isDirectory(resources))
+                continue;
+            modIds.put(module, readModId(set, module));
+            if (Files.isDirectory(resources.resolve(ASSETS)))
+                addTree(new Tree(module, null, resources.resolve(ASSETS)));
+            Path content = resources.resolve(CONTENT);
+            if (Files.isDirectory(content))
+                discoverPacks(module, content);
         }
     }
 
@@ -242,10 +269,12 @@ public final class BundledAssets
                 int slash = relative.indexOf('/');
                 if (slash < 0)
                     continue;
-                String namespace = relative.substring(0, slash);
                 String path = relative.substring(slash + 1);
-                if (path.equals(SOUNDS_JSON) || path.equals(SOUND_LENGTHS_JSON) || LANG.matcher(path).matches())
-                    readMerged(tree, file, relative, path.equals(SOUND_LENGTHS_JSON) ? namespace : null);
+                // The game appends the sources of every pack's atlas definition, so differing copies never conflict.
+                if (ATLAS.matcher(path).matches())
+                    continue;
+                if (path.equals(SOUNDS_JSON) || path.equals(SOUND_LENGTHS_JSON) || path.equals(MUZZLE_MEASUREMENTS_JSON) || LANG.matcher(path).matches())
+                    readMerged(tree, file, relative, mergedEntries(path));
                 else
                 {
                     treeFiles.get(tree).add(relative);
@@ -255,8 +284,20 @@ public final class BundledAssets
         }
     }
 
-    /** Merged files contribute one item per key. Sound lengths are keyed below their {@code sounds} object. */
-    private void readMerged(Tree tree, Path file, String kind, @Nullable String soundLengthsNamespace)
+    /** The object holding the entries of a merged file, where they do not sit at its root. */
+    @Nullable
+    private static String mergedEntries(String path)
+    {
+        if (path.equals(SOUND_LENGTHS_JSON))
+            return "sounds";
+        return path.equals(MUZZLE_MEASUREMENTS_JSON) ? "packs" : null;
+    }
+
+    /**
+     * Merged files contribute one item per key: every module may ship one, and the game reads them all.
+     * Sound lengths are keyed below their {@code sounds} object, bundled muzzle measurements below {@code packs}.
+     */
+    private void readMerged(Tree tree, Path file, String kind, @Nullable String entriesObject)
     {
         JsonElement root;
         try
@@ -268,7 +309,7 @@ public final class BundledAssets
             problems.add("Could not read " + tree.label() + " " + kind + ": " + e.getMessage());
             return;
         }
-        JsonElement entries = soundLengthsNamespace != null && root.isJsonObject() ? root.getAsJsonObject().get("sounds") : root;
+        JsonElement entries = entriesObject != null && root.isJsonObject() ? root.getAsJsonObject().get(entriesObject) : root;
         if (entries == null || !entries.isJsonObject())
         {
             problems.add(tree.label() + " " + kind + " is not a JSON object");
@@ -291,8 +332,34 @@ public final class BundledAssets
                 byte[] bytes = Files.readAllBytes(copy.getValue());
                 occurrences.add(new Occurrence(copy.getKey(), HexFormat.of().formatHex(sha256().digest(bytes)), bytes.length));
             }
+            if (item.getKey().name().endsWith(".png") && occurrences.stream().map(Occurrence::value).distinct().count() > 1)
+                occurrences = pixelOccurrences(item.getValue(), occurrences);
             items.put(item.getKey(), occurrences);
         }
+    }
+
+    /**
+     * PNG copies whose bytes differ are compared by their pixels, as the game decodes them: a losslessly
+     * recompressed copy is the same texture. A copy that cannot be decoded keeps its file digest.
+     */
+    private static List<Occurrence> pixelOccurrences(List<Map.Entry<Tree, Path>> copies, List<Occurrence> occurrences) throws IOException
+    {
+        List<Occurrence> result = new ArrayList<>();
+        for (int i = 0; i < copies.size(); i++)
+        {
+            Occurrence occurrence = occurrences.get(i);
+            String pixels = pixelDigest(copies.get(i).getValue());
+            result.add(pixels == null ? occurrence : new Occurrence(occurrence.tree(), pixels, occurrence.size()));
+        }
+        return result;
+    }
+
+    /** The runtime's pixel signature, so the build check and the loader agree on which copies are the same. */
+    @Nullable
+    private static String pixelDigest(Path file) throws IOException
+    {
+        BufferedImage image = ImageIO.read(file.toFile());
+        return image == null ? null : "pixels:" + PixelSignature.of(image);
     }
 
     private void compare()

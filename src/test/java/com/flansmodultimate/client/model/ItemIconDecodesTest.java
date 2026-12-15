@@ -3,11 +3,15 @@ package com.flansmodultimate.client.model;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 /** Each image must end up owned by exactly one atlas or freed once, whichever atlas reaches an icon first. */
 class ItemIconDecodesTest
@@ -17,6 +21,31 @@ class ItemIconDecodesTest
 
     private final AtomicInteger decodes = new AtomicInteger();
     private final ItemIconDecodes<Image> handoff = new ItemIconDecodes<>(null, (image, size) -> image.size > size ? new Image(size) : null, Image::close);
+
+    @Test
+    void atlasesShareTheResourceListingUntilTheReloadFinishes()
+    {
+        ResourceManager manager = mock(ResourceManager.class);
+        Resource first = mock(Resource.class);
+        Resource second = mock(Resource.class);
+
+        try
+        {
+            var itemAtlas = ItemIconDecodes.forReload(manager).iconResources(() -> Map.of(ICON, first));
+            var blockAtlas = ItemIconDecodes.forReload(manager).iconResources(() -> fail("Scanned resources twice in the same reload"));
+            assertSame(itemAtlas, blockAtlas);
+            assertSame(first, blockAtlas.get(ICON));
+
+            ItemIconDecodes.finishReload();
+
+            var nextReload = ItemIconDecodes.forReload(manager).iconResources(() -> Map.of(ICON, second));
+            assertSame(second, nextReload.get(ICON));
+        }
+        finally
+        {
+            ItemIconDecodes.finishReload();
+        }
+    }
 
     @Test
     void iconAtlasFirstLeavesTheBlockAtlasItsCopy()

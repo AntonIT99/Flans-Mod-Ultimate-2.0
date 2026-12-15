@@ -23,7 +23,7 @@ foreach ($relative in $selected)
         if ([string]::IsNullOrWhiteSpace($text)) { throw "Empty JSON document: $relative" }
         $null = ConvertFrom-Json -InputObject $text -ErrorAction Stop
         # Match the existing Spotless JSON rule for resource numeric arrays; preserve all other layout.
-        if ($relative -match '^src/[^/]+/resources/')
+        if ($relative -match '^src/(?:[^/]+/)+?resources/')
         {
             $number = '-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?'
             $pattern = '"(?:\\.|[^"\\])*"|\[\s*' + $number + '(?:\s*,\s*' + $number + ')*\s*\]'

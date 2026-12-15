@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.entity;
 
+import com.flansmodultimate.client.model.legacy.LegacyMeshRenderer;
 import com.flansmod.client.model.*;
 import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmod.common.vector.Vector3f;
@@ -295,6 +296,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
                     GpuModelCache.end(consumer);
                 }
             }
+            LegacyMeshRenderer.renderMeshes(model, driveable, state, buffer, poseStack, packedLight, OverlayTexture.NO_OVERLAY, new float[] {red, green, blue});
             poseStack.popPose();
             if (driveable instanceof Mecha mecha && model instanceof ModelMecha mechaModel && type instanceof MechaType mechaType)
                 renderMechaAddons(mecha, mechaType, mechaModel, state, history, poseStack, buffer, packedLight);

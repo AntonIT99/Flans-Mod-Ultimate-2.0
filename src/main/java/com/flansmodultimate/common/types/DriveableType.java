@@ -1176,18 +1176,25 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         emittersRequireOccupant = readValue("EmittersRequireOccupant", emittersRequireOccupant, file);
         Consumer<String[]> parser = values ->
         {
+            if (isPlainNumber(values[0]))
+            {
+                logRecoverable("Particle emitter names no particle; ignoring the line", file);
+                return;
+            }
             Vector3f origin = parseVector(values[2], 1F / 16F);
             Vector3f extents = parseVector(values[3], 1F / 16F);
             Vector3f velocity = parseVector(values[4], 1F / 16F);
+            // The part the emitter dies with is optional; established packs leave it off for hull-mounted effects.
+            EnumDriveablePart part = values.length > 9 ? EnumDriveablePart.getPart(values[9]) : EnumDriveablePart.CORE;
             emitters.add(new ParticleEmitter(values[0], Integer.parseInt(values[1]), origin, extents, velocity, Float.parseFloat(values[5]), Float.parseFloat(values[6]), Float.parseFloat(values[7]),
-                Float.parseFloat(values[8]), EnumDriveablePart.getPart(values[9])));
+                Float.parseFloat(values[8]), part));
         };
         Consumer<String[]> afterburnParser = values -> afterburnEmitters.add(new ParticleEmitter(values[0], Integer.parseInt(values[1]), parseVector(values[2], 1F / 16F), parseVector(values[3], 1F / 16F),
             parseVector(values[4], 1F / 16F), -1F, 1F, 0F, 1F, EnumDriveablePart.getPart(values[5])));
         forEachLine("particleAfterBurn", file, 6, afterburnParser);
         forEachLine("particleTrailBurner", file, 6, afterburnParser);
-        forEachLine("AddParticle", file, 10, parser);
-        forEachLine("AddEmitter", file, 10, parser);
+        forEachLine("AddParticle", file, 9, parser);
+        forEachLine("AddEmitter", file, 9, parser);
     }
 
     /**
@@ -2415,7 +2422,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     {
         return switch (key)
         {
-            case "SetupArmoredPart", "RotatedPassengerOffset", "PassengerAimSpeed" -> true;
+            case "SetupPart", "SetupArmoredPart", "RotatedPassengerOffset", "PassengerAimSpeed" -> true;
             default -> false;
         };
     }

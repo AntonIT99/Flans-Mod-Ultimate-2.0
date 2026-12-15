@@ -73,6 +73,11 @@ public class ContentManager
 
     private static final List<IContentProvider> contentPacks = new ArrayList<>();
     private static final Map<IContentProvider, ArrayList<InfoType>> configs = new HashMap<>();
+    /**
+     * For read-only packs, the item ID each item's built model is named after, mapped to the ID it was
+     * registered under where the two differ: a category's canonical ID, or an alias for an ID already taken.
+     */
+    private static final Map<IContentProvider, Map<String, String>> renamedBuiltItems = new HashMap<>();
     private static final Map<IContentProvider, String> generationInputs = new HashMap<>();
     /** Digest of each pack's full definitions, category stats included, for caches of measured values. */
     private static final Map<IContentProvider, String> definitionInputs = new HashMap<>();
@@ -706,16 +711,19 @@ public class ContentManager
                 }
                 InfoType config = constructor.newInstance();
                 config.load(typeFile);
-                String shortName = config.getOriginalShortName();
+                String originalId = config.getOriginalShortName();
 
-                if (!shortName.isBlank())
+                if (!originalId.isBlank())
                 {
                     if (type.isHasItem())
                     {
-                        shortName = findNewValidShortName(shortName, contentPack, typeFile);
+                        String shortName = findNewValidShortName(config, contentPack, typeFile);
                         if (!shortName.isBlank())
                         {
                             registerItem(shortName, config, typeFile);
+                            // The build named a read-only pack's models after the ShortName the pack wrote.
+                            if (contentPack.isPreprocessed() && !originalId.equals(shortName))
+                                renamedBuiltItems.computeIfAbsent(contentPack, ignored -> new LinkedHashMap<>()).put(originalId, shortName);
                             if (type.isHasBlock())
                                 registerBlock(shortName, config);
                             config.onItemRegistration(shortName);
@@ -773,7 +781,11 @@ public class ContentManager
 
     private static void registerModelTextureOrigin(String textureFolder, @Nullable String textureName, TextureOrigin origin)
     {
-        String texturePath = String.format("%s/%s", textureFolder, ResourceUtils.sanitize(textureName));
+        String sanitized = ResourceUtils.sanitize(textureName);
+        if (StringUtils.isBlank(sanitized))
+            return;
+
+        String texturePath = String.format("%s/%s", textureFolder, sanitized);
         try
         {
             ResourceLocation textureId = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, texturePath);
@@ -821,8 +833,9 @@ public class ContentManager
         return ResourceLocation.fromNamespaceAndPath(textureId.getNamespace(), FOLDER_TEXTURES + "/" + textureId.getPath() + FileUtils.PNG_EXTENSION);
     }
 
-    private static String findNewValidShortName(String originalShortname, IContentProvider provider, TypeFile file)
+    private static String findNewValidShortName(InfoType config, IContentProvider provider, TypeFile file)
     {
+        String originalShortname = config.getOriginalShortName();
         String shortname = originalShortname;
         // Item shortname already registered and this content pack already has an alias shortname for this item
         if (registeredItems.containsKey(originalShortname) && shortnameReferences.get(provider).containsKey(originalShortname))
@@ -844,7 +857,6 @@ public class ContentManager
             String otherFileOriginal = registeredItems.get(originalShortname);
             Optional<String> otherFileAlias = Optional.ofNullable(shortnameReferences.get(provider).get(originalShortname)).map(DynamicReference::get).map(registeredItems::get);
 
-            // Conflict is in the same Content Pack -> Ignore file
             Optional<String> conflictingFileInSamePack = Optional.of(otherFileOriginal).filter(conflictingFile -> contentPackName.equals(TypeFile.getContentPackName(conflictingFile)))
                 .or(() -> otherFileAlias.filter(conflictingFile -> contentPackName.equals(TypeFile.getContentPackName(conflictingFile))));
             if (conflictingFileInSamePack.isPresent())
@@ -920,6 +932,12 @@ public class ContentManager
         {
             FlansLog.log.warn("Java model source compilation is unavailable for content pack '{}': {}", provider.getName(), e.toString());
         }
+    }
+
+    /** For a read-only pack, the ID each renamed item's built model and blockstate carry, mapped to its registered ID. */
+    static Map<String, String> renamedBuiltItems(IContentProvider provider)
+    {
+        return Collections.unmodifiableMap(renamedBuiltItems.getOrDefault(provider, Map.of()));
     }
 
     @Unmodifiable

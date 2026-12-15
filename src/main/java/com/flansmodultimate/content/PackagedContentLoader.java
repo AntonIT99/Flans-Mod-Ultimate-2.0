@@ -121,7 +121,8 @@ public final class PackagedContentLoader
             throw new IllegalStateException("Display names were configured for unknown packaged content packs in " + contentRoot + ": " + unknown);
         }
 
-        Set<String> enabled = loadEarlySelection(context, modId, discoveredPackIds, enforced);
+        Path selectionPath = PlatformPaths.configDir().resolve(modId + "-content-packs.toml");
+        Set<String> enabled = loadEarlySelection(context, selectionPath, discoveredPackIds, enforced, displayNames);
         List<PackagedContentProvider> providers = new ArrayList<>();
         boolean indexSharedAssets = true;
         for (String packId : orderPackIds(discoveredPackIds, enforced))
@@ -163,7 +164,7 @@ public final class PackagedContentLoader
         Path root = packRoot.resolve(ASSETS).resolve(FlansMod.FLANSMOD_ID);
         if (!Files.isDirectory(root))
             return new LocalAssets(null, null);
-        FlansLog.log.info("Packaged content pack '{}' from {} ships assets of its own.", packId, modId);
+        FlansLog.log.debug("Packaged content pack '{}' from {} ships assets of its own.", packId, modId);
         return new LocalAssets(root, joinArchivePath(archivePackRoot, ASSETS, FlansMod.FLANSMOD_ID));
     }
 
@@ -192,7 +193,7 @@ public final class PackagedContentLoader
         }
     }
 
-    private static Set<String> loadEarlySelection(ModContainer context, String modId, List<String> packIds, Set<String> enforced)
+    static Set<String> loadEarlySelection(ModContainer context, Path configPath, List<String> packIds, Set<String> enforced, Map<String, String> displayNames)
     {
         Builder builder = new Builder();
         Map<String, BooleanValue> values = new LinkedHashMap<>();
@@ -200,19 +201,17 @@ public final class PackagedContentLoader
         for (String packId : packIds)
         {
             if (!enforced.contains(packId))
-                values.put(packId, builder.comment("Load the packaged content pack '" + packId + "'.").define(packId, true));
+                values.put(packId, builder.comment("Load the packaged content pack '" + displayNames.getOrDefault(packId, displayName(packId)) + "'.").define(packId, true));
         }
         builder.pop();
         ModConfigSpec spec = builder.build();
-        String fileName = modId + "-content-packs.toml";
-        context.registerConfig(ModConfig.Type.COMMON, spec, fileName);
+        context.registerConfig(ModConfig.Type.COMMON, spec, configPath.getFileName().toString());
 
         Set<String> enabled = new LinkedHashSet<>(enforced);
-        Path configPath = PlatformPaths.configDir().resolve(fileName);
         try
         {
             Files.createDirectories(configPath.getParent());
-            try (CommentedFileConfig config = CommentedFileConfig.builder(configPath).sync().build())
+            try (CommentedFileConfig config = CommentedFileConfig.builder(configPath).backingMapCreator(TreeMap::new).sync().build())
             {
                 if (Files.isRegularFile(configPath))
                     config.load();

@@ -10,6 +10,10 @@
     {
       "type": "flansmodultimate:item_icons",
       "fallback": true
+    },
+    {
+      "type": "single",
+      "resource": "flansmod:entity/banner"
     }
   ]
 }

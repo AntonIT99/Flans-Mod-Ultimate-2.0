@@ -21,7 +21,13 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ASSETS_GLOBS = ("src/*/resources/assets/flansmod", "src/*/resources/flans_content/*/assets/flansmod")
+# A module sits at src/<module> or, when several share one repository, at src/<repository>/<module>.
+ASSETS_GLOBS = (
+    "src/*/resources/assets/flansmod",
+    "src/*/resources/flans_content/*/assets/flansmod",
+    "src/*/*/resources/assets/flansmod",
+    "src/*/*/resources/flans_content/*/assets/flansmod",
+)
 SOUNDS_FOLDER_NAME = "sounds"
 INDEX_FILE_NAME = "sound-lengths.json"
 

@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 public class TypeFile
 {
     private static final Pattern CONFIG_LINE_SEPARATOR = Pattern.compile("\\s+");
+    private static final String KEY_SHORT_NAME = "shortname";
     /**
      * Lower-case keys whose values reach generated assets or data: item models and icons (Icon, Texture,
      * Model, paintjobs), localization (Name, ShortName) and recipes. Recipe patterns are read from the raw
@@ -79,6 +80,9 @@ public class TypeFile
         category.getPropertiesFor(shortname).forEach((field, value) ->
         {
             String key = field.toLowerCase(Locale.ROOT);
+            // Item IDs belong to the pack that wrote them; a category never renames an item.
+            if (KEY_SHORT_NAME.equals(key))
+                return;
             List<String> categoryValues = value == null ? List.of() : value;
             CategoryPropertyMode mode = category.getPropertyMode(field);
 

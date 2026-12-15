@@ -45,7 +45,10 @@ The workflow needs these repository secrets, and must exist on the branch being 
 - `CURSEFORGE_API_TOKEN`: see [CurseForge releases](curseforge-releases.md).
 - `MODRINTH_API_TOKEN`: see [Modrinth releases](modrinth-releases.md).
 - `PACK_REPOS_TOKEN`: a fine-grained token with read-only Contents access to the
-  five `Wolff-*` pack repositories, each of which needs the same branch name.
+  five `Wolff-*` pack repositories, `Flans-Mod-Ultimate-2-Archive-Packs` and
+  `Flans-Mod-Ultimate-2-TaP-Archive-Packs`, each of which needs the same branch name.
+  The archive repository holds three modules; each is released once its
+  `fmu-module.gradle` names a destination.
 
 If an upload fails, the tag already exists, so a rerun will skip that module.
 Check that project's file or version list, then run its `publishCurseForge<Name>`

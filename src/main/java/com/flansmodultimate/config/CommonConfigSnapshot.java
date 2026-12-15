@@ -72,6 +72,8 @@ public record CommonConfigSnapshot(
     boolean gunDevMode,
     float gunDamageModifier,
     float gunRecoilModifier,
+    float gunHitKnockbackModifier,
+    float gunShooterKnockbackModifier,
     float gunDispersionModifier,
     float gunAccuracySpreadModifier,
     float defaultADSSpreadMultiplier,
@@ -217,7 +219,7 @@ public record CommonConfigSnapshot(
     boolean mirrorTeamsToScoreboard
 )
 {
-    public static final int CURRENT_VERSION = 63;
+    public static final int CURRENT_VERSION = 64;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -286,6 +288,8 @@ public record CommonConfigSnapshot(
         buf.writeBoolean(s.gunDevMode);
         buf.writeFloat(s.gunDamageModifier);
         buf.writeFloat(s.gunRecoilModifier);
+        buf.writeFloat(s.gunHitKnockbackModifier);
+        buf.writeFloat(s.gunShooterKnockbackModifier);
         buf.writeFloat(s.gunDispersionModifier);
         buf.writeFloat(s.gunAccuracySpreadModifier);
         buf.writeFloat(s.defaultADSSpreadMultiplier);
@@ -509,6 +513,8 @@ public record CommonConfigSnapshot(
             buf.readBoolean(),
             buf.readBoolean(),
             buf.readBoolean(),
+            buf.readFloat(),
+            buf.readFloat(),
             buf.readFloat(),
             buf.readFloat(),
             buf.readFloat(),

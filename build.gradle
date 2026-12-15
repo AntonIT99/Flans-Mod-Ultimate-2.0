@@ -82,7 +82,8 @@ spotless {
     enforceCheck false
 
     java {
-        target 'src/*/java/**/*.java'
+        // Modules sharing one repository sit one level deeper: src/<repository>/<module>.
+        target 'src/*/java/**/*.java', 'src/*/*/java/**/*.java'
 
         toggleOffOn()
 
@@ -102,7 +103,7 @@ spotless {
     }
 
     format 'json', {
-        target 'src/*/resources/**/*.json'
+        target 'src/*/resources/**/*.json', 'src/*/*/resources/**/*.json'
 
         // Match quoted strings first so array-like text inside strings remains untouched.
         // Keep numeric arrays inline; preserve wrapping for strings, objects and mixed arrays.
@@ -143,6 +144,8 @@ String mainModId = mod_id
 File dataRunDirectory = file('run-data')
 File secondClientRunDirectory = file('run/second-client')
 File packProcessingRunDirectory = file('run/pack-processing')
+File muzzleExportRunDirectory = file('run/muzzle-export')
+File muzzleExportDirectory = layout.buildDirectory.dir('generated/muzzleMeasurements').get().asFile
 // runData output is only for inspection; it is not packaged.
 String dataOutputPath = layout.buildDirectory.dir('datagen').get().asFile.absolutePath
 String mainResourcesPath = file('src/main/resources/').absolutePath
@@ -211,6 +214,15 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', mainModId
         }
 
+        // Loads every bundled pack once and writes what it measured for the modules to ship, then exits.
+        // Its own game directory keeps the measurement away from the packs and caches of the other runs.
+        muzzleExport {
+            type = 'gameTestServer'
+            gameDirectory = muzzleExportRunDirectory
+            systemProperty 'flansmod.muzzleExportDirectory', muzzleExportDirectory.absolutePath
+            // No game test namespace: the server loads the content, writes the measurements and exits.
+        }
+
         data {
             data()
             gameDirectory = dataRunDirectory
@@ -270,6 +282,8 @@ configureModSourceSet(sourceSets.sablecompat, mod_id)
  *           releaseType, requiredDependencies), modrinth (the same keys plus gameVersions).
  */
 ext.fmuModuleJars = []
+// Source set name to module folder; modules sharing one repository live below src/<repository>/<module>.
+ext.fmuModuleDirectories = [:]
 ext.fmuModulePublishing = [:]
 ext.fmuModuleModrinthPublishing = [:]
 ext.registerFmuModule = { Map module ->
@@ -292,6 +306,7 @@ ext.registerFmuModule = { Map module ->
     File directory = file("src/${module.directory ?: name}")
     if (!directory.isDirectory())
         throw new GradleException("FMU module directory does not exist: ${directory}")
+    fmuModuleDirectories[name] = directory
     if (name in sourceSets.names)
         throw new GradleException("FMU module source set '${name}' is already registered")
 
@@ -319,6 +334,38 @@ ext.registerFmuModule = { Map module ->
         }
     }
 
+    File moduleResources = new File(directory, 'resources')
+    if (new File(moduleResources, 'flans_content').isDirectory()) {
+        // A read-only pack travels with the legacy texture index of its assets, so a first launch reads
+        // the names and pixel signatures of bundled content instead of decoding every texture. The index
+        // is written from the module's own resources before they are packaged, never committed.
+        File generatedIndexes = layout.buildDirectory.dir("generated/textureIndex/${name}").get().asFile
+        List<String> legacyTextures = ['armor', 'gui', 'skins'].collectMany { String folder ->
+            ["assets/flansmod/textures/${folder}/**".toString(), "flans_content/*/assets/flansmod/textures/${folder}/**".toString()]
+        }
+        def textureIndexTask = tasks.register("generate${name.capitalize()}TextureIndexes", JavaExec) {
+            group = 'flans mod ultimate'
+            description = "Indexes the legacy textures bundled in ${name}."
+            dependsOn sourceSets.test.classesTaskName
+            classpath = sourceSets.test.runtimeClasspath
+            mainClass = 'com.flansmodultimate.content.TextureIndexGenerator'
+            // Only the indexed textures decide the result, so edited definitions do not index them again.
+            inputs.files(fileTree(moduleResources) { include legacyTextures })
+                    .withPropertyName('legacyTextures')
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+            outputs.dir(generatedIndexes).withPropertyName('textureIndexes')
+            args moduleResources.absolutePath,
+                    generatedIndexes.absolutePath,
+                    layout.buildDirectory.dir("tmp/textureIndex/${name}").get().asFile.absolutePath
+        }
+        tasks.named(source.processResourcesTaskName, ProcessResources) { ProcessResources task ->
+            task.from(textureIndexTask)
+        }
+    }
+
+    if (new File(moduleResources, 'flans_content').isDirectory())
+        tasks.named('checkMuzzleMeasurements', JavaExec) { args name, moduleResources.absolutePath }
+
     tasks.named(source.processResourcesTaskName, ProcessResources) {
         inputs.property('moduleVersion', moduleVersion)
         filesMatching(modsTomlPath) { expand(module_version: moduleVersion) }
@@ -334,6 +381,9 @@ ext.registerFmuModule = { Map module ->
         // the compiled legacy model classes leave the jar before this task and are written back after reobfuscation,
         // which keeps the count down; this branch has no such step and packs everything here in one pass.
         zip64 = true
+        // No module ships measurements the current measuring code would no longer produce.
+        if (new File(moduleResources, 'flans_content').isDirectory())
+            dependsOn 'checkMuzzleMeasurements'
         manifest {
             attributes([
                     'Implementation-Title'  : (module.implementationTitle ?: name).toString(),
@@ -353,6 +403,48 @@ ext.registerFmuModule = { Map module ->
 
 // Custom NPCs: optional at runtime for the main mod, a compile dependency of modules built on it.
 ext.customNpcsDependency = files("libs/CustomNPCs-Unofficial-NeoForge-${version_custom_npcs}.jar") as DefaultConfigurableFileCollection
+
+// Keeps the measurements bundled in the modules honest: every content-pack jar depends on this, so a
+// jar never ships measurements the current measuring code would no longer produce. Modules add themselves.
+tasks.register('checkMuzzleMeasurements', JavaExec) {
+    group = 'verification'
+    description = 'Fails when a module ships muzzle measurements that no longer match the measuring code.'
+    dependsOn sourceSets.test.classesTaskName
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.flansmodultimate.common.driveables.weapons.MuzzleMeasurementCheck'
+}
+
+// Each run writes the files of the modules it loads; a file left from an earlier run would name a module
+// that may no longer exist, so the run starts from an empty folder.
+tasks.matching { it.name == 'runMuzzleExport' }.configureEach {
+    File exportDirectory = muzzleExportDirectory
+    doFirst { exportDirectory.deleteDir() }
+}
+
+// Measures the bundled models once and keeps what it measured with the modules, so a player's first
+// launch replays them. Run it after changing the measuring code, pack definitions or pack models.
+tasks.register('exportMuzzleMeasurements') {
+    group = 'flans tooling'
+    description = 'Measures every bundled model in a dedicated server run and stores the result in the modules.'
+    dependsOn 'runMuzzleExport'
+    // Captured at configuration time; the action keeps no reference to the project.
+    File sourceRoot = file('src')
+    Map<String, File> moduleDirectories = fmuModuleDirectories
+    String storedName = 'muzzle-measurements.json'
+    doLast {
+        File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') } as java.io.FileFilter)
+        if (!exported)
+            throw new GradleException("The run measured nothing: no file in ${muzzleExportDirectory}")
+        exported.sort { it.name }.each { File measurements ->
+            String module = measurements.name - '.json'
+            File target = new File(moduleDirectories[module] ?: new File(sourceRoot, module), 'resources/assets/flansmod')
+            if (!target.isDirectory())
+                throw new GradleException("No module ships the measurements of '${module}': ${target} does not exist")
+            Files.copy(measurements.toPath(), new File(target, storedName).toPath(), StandardCopyOption.REPLACE_EXISTING)
+            logger.lifecycle("Stored the measurements of ${module} in ${target}")
+        }
+    }
+}
 
 // Any src/<dir> with an fmu-module.gradle becomes a module, so private packs need no entry here.
 file('src').listFiles()

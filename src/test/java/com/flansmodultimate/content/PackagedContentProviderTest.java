@@ -1,6 +1,7 @@
 package com.flansmodultimate.content;
 
 import com.flansmodultimate.util.TapCompatModels;
+import net.neoforged.fml.ModContainer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 class PackagedContentProviderTest
 {
@@ -179,6 +181,32 @@ class PackagedContentProviderTest
             """);
 
         assertEquals(Map.of("modernwarfare", "Modern Warfare Content Pack", "parts", "Parts Content Pack"), PackagedContentLoader.loadDisplayNames(mapping));
+    }
+
+    @Test
+    void rewritesPackSelectionInIdOrderWithDisplayNamesAndPreservesDisabledPacks() throws Exception
+    {
+        Path selection = tempDir.resolve("example-content-packs.toml");
+        Files.writeString(selection, """
+            [contentPacks]
+            #Load the packaged content pack 'zpack'.
+            zpack = false
+            apack2 = true
+            """);
+
+        Set<String> enabled = PackagedContentLoader.loadEarlySelection(mock(ModContainer.class), selection,
+            List.of("apack1", "apack2", "required", "zpack"), Set.of("required"), Map.of("apack1", "Zulu Pack", "apack2", "Beta Pack"));
+
+        assertEquals(Set.of("apack1", "apack2", "required"), enabled);
+        assertEquals(List.of(
+            "#Pack selection is applied during item registration and therefore requires a game restart.",
+            "[contentPacks]",
+            "#Load the packaged content pack 'Zulu Pack'.",
+            "apack1 = true",
+            "#Load the packaged content pack 'Beta Pack'.",
+            "apack2 = true",
+            "#Load the packaged content pack 'Zpack'.",
+            "zpack = false"), Files.readAllLines(selection).stream().map(String::strip).filter(line -> !line.isEmpty()).toList());
     }
 
     private static PackagedContentProvider provider(Path modulePath, Path content, Path assets, Path models, boolean archiveBacked)

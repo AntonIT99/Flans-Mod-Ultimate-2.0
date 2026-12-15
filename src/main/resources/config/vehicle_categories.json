@@ -2883,7 +2883,7 @@
             "RealEnginePowerHp": 305,
             "RealMaxSpeedKmh": 249,
             "RealTurnRateDegPerSec": 711.5,
-            "DriveType": "CAR",
+            "DriveType": "RWD",
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
@@ -16283,7 +16283,7 @@
             "RealEnginePowerHp": 150,
             "RealMaxSpeedKmh": 88,
             "RealTurnRateDegPerSec": 212.2,
-            "DriveType": "CAR",
+            "DriveType": "AWD",
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
@@ -16298,7 +16298,7 @@
             "RealEnginePowerHp": 170,
             "RealMaxSpeedKmh": 76,
             "RealTurnRateDegPerSec": 190.0,
-            "DriveType": "CAR",
+            "DriveType": "AWD",
             "ArmorFrontMm": "13",
             "ArmorFrontSlopeDeg": "20",
             "ArmorSideMm": "8",
@@ -16319,7 +16319,7 @@
             "RealEnginePowerHp": 170,
             "RealMaxSpeedKmh": 82,
             "RealTurnRateDegPerSec": 195.0,
-            "DriveType": "CAR",
+            "DriveType": "AWD",
             "ArmorFrontMm": "13",
             "ArmorFrontSlopeDeg": "20",
             "ArmorSideMm": "8",
@@ -25404,7 +25404,8 @@
         },
         "items": [
             "panzer1",
-            "panzer1nazi"
+            "panzer1nazi",
+            "panzer1party"
         ]
     },
 
@@ -31274,7 +31275,7 @@
             "RealEnginePowerHp": 170,
             "RealMaxSpeedKmh": 70,
             "RealTurnRateDegPerSec": 180.0,
-            "DriveType": "CAR",
+            "DriveType": "AWD",
             "ArmorFrontMm": "20",
             "ArmorFrontSlopeDeg": "20",
             "ArmorSideMm": "12",
@@ -31295,7 +31296,7 @@
             "RealEnginePowerHp": 170,
             "RealMaxSpeedKmh": 78,
             "RealTurnRateDegPerSec": 190.0,
-            "DriveType": "CAR",
+            "DriveType": "AWD",
             "ArmorFrontMm": "13",
             "ArmorFrontSlopeDeg": "20",
             "ArmorSideMm": "8",
@@ -31316,7 +31317,7 @@
             "RealEnginePowerHp": 150,
             "RealMaxSpeedKmh": 85,
             "RealTurnRateDegPerSec": 205.0,
-            "DriveType": "CAR",
+            "DriveType": "AWD",
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
@@ -34327,6 +34328,7 @@
         "items": [
             "hilux",
             "isishilux",
+            "insurgenthilux",
             "jihadmobile"
         ]
     },

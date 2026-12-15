@@ -203,6 +203,8 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> GUN_DEV_MODE;
     private static final Supplier<Double> GUN_DAMAGE_MODIFIER;
     private static final Supplier<Double> GUN_RECOIL_MODIFIER;
+    private static final Supplier<Double> GUN_HIT_KNOCKBACK_MODIFIER;
+    private static final Supplier<Double> GUN_SHOOTER_KNOCKBACK_MODIFIER;
     private static final Supplier<Double> GUN_DISPERSION_MODIFIER;
     private static final Supplier<Double> GUN_ACCURACY_SPREAD_MODIFIER;
     private static final Supplier<Double> DEFAULT_ADS_SPREAD_MULTIPLIER;
@@ -540,6 +542,12 @@ public final class ModCommonConfig
             .define("gunDevMode", false);
         GUN_DAMAGE_MODIFIER = builder.comment("All gun damage will be modified by this amount").defineInRange("gunDamageModifier", 1.0, 0.0, 100.0);
         GUN_RECOIL_MODIFIER = builder.comment("All gun recoil will be modified by this amount").defineInRange("gunRecoilModifier", 1.0, 0.0, 100.0);
+        GUN_HIT_KNOCKBACK_MODIFIER = builder
+            .comment("Multiplies the knockback that bullet hits give their targets, on top of each round's KnockbackModifier.", "0 disables bullet hit knockback, 1 is the default.")
+            .defineInRange("gunHitKnockbackModifier", 1.0, 0.0, 100.0);
+        GUN_SHOOTER_KNOCKBACK_MODIFIER = builder
+            .comment("Multiplies the push-back a gun's Knockback gives its shooter when firing. This is not recoil.", "0 disables the push-back, 1 is the default.")
+            .defineInRange("gunShooterKnockbackModifier", 1.0, 0.0, 100.0);
         GUN_DISPERSION_MODIFIER = builder.comment("All gun dispersion will be modified by this amount (only applies to 'Dispersion')").defineInRange("gunDispersionModifier", 1.0, 0.0, 100.0);
         GUN_ACCURACY_SPREAD_MODIFIER = builder.comment("All gun accuracy / spread will be modified by this amount (applies to 'Accuracy' and 'Spread')").defineInRange("gunAccuracySpreadModifier", 1.0,
             0.0, 100.0);
@@ -918,7 +926,8 @@ public final class ModCommonConfig
             AMBIENT_MOB_ARMOR_DROP_RATE.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX.get(), ADD_CHEST_LOOT.get(),
 
             GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE.get(), FORCE_ALLOW_ALL_ATTACHMENTS.get(), DISABLE_DUAL_WIELDING.get(), RELOAD_ON_EMPTY_FIRE.get(), GUN_DEV_MODE.get(),
-            GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_DISPERSION_MODIFIER.get().floatValue(), GUN_ACCURACY_SPREAD_MODIFIER.get().floatValue(),
+            GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_HIT_KNOCKBACK_MODIFIER.get().floatValue(),
+            GUN_SHOOTER_KNOCKBACK_MODIFIER.get().floatValue(), GUN_DISPERSION_MODIFIER.get().floatValue(), GUN_ACCURACY_SPREAD_MODIFIER.get().floatValue(),
             DEFAULT_ADS_SPREAD_MULTIPLIER.get().floatValue(), DEFAULT_ADS_SPREAD_MULTIPLIER_SHOTGUN.get().floatValue(), CANCEL_RELOAD_ON_WEAPON_SWITCH.get(), COMBINE_AMMO_ON_RELOAD.get(),
             AMMO_TO_UPPER_INVENTORY_ON_RELOAD.get(), PREFER_OFFHAND_AMMO_ON_RELOAD.get(), REALISTIC_RECOIL.get(), ENABLE_SIGHT_DOWNWARD_MOVEMENT.get(), DISABLE_SPRINT_HIP_FIRE_BY_DEFAULT.get(),
             MUZZLE_FLASH_PARTICLES_DEFAULT.get(), PLAYER_AIM_POSE.get(), ENTITY_AIM_POSE.get(), ALLOW_PRONE.get(),
@@ -1333,6 +1342,20 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null ? DEFAULT_VEHICLE_KNOCKBACK_REFERENCE_MASS_KG : config.vehicleKnockbackReferenceMassKg();
+    }
+
+    /** Global share of bullet hit knockback that targets keep, on top of each round's KnockbackModifier. */
+    public static float gunHitKnockbackModifier()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 1F : config.gunHitKnockbackModifier();
+    }
+
+    /** Global multiplier of the push-back a gun's Knockback gives its shooter. */
+    public static float gunShooterKnockbackModifier()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? 1F : config.gunShooterKnockbackModifier();
     }
 
     /** Impulse mass in kg assumed for a driveable of this class that declares no usable mass. */

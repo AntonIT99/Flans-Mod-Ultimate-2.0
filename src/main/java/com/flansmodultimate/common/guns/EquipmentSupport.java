@@ -335,8 +335,9 @@ public final class EquipmentSupport
         ShootableType ammunition = ((ShootableItem) loaded.stack().getItem()).getConfigType();
         ModUtils.dropItem(holder.level(), holder, ammunition.getDropItemOnShoot(), ammunition.getContentPack());
         ModUtils.dropItem(holder.level(), holder, type.getDropItemOnShoot(), type.getContentPack());
-        if (type.getKnockback() > 0F && !ProneSupport.isBraced(holder))
-            holder.setDeltaMovement(holder.getDeltaMovement().subtract(holder.getLookAngle().scale(type.getKnockback() * 0.1D)));
+        float knockback = type.getShooterKnockback();
+        if (knockback > 0F && !ProneSupport.isBraced(holder))
+            holder.setDeltaMovement(holder.getDeltaMovement().subtract(holder.getLookAngle().scale(knockback * 0.1D)));
         ShootableItem.consumeRound(loaded.stack());
         item.setBulletItemStack(stack, loaded.stack(), loaded.slot(), holder.level().registryAccess());
         if (type.isConsumeGunUponUse() && !(holder instanceof Player player && player.getAbilities().instabuild))

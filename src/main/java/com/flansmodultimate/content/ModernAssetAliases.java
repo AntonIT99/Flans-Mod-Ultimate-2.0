@@ -1,6 +1,7 @@
 package com.flansmodultimate.content;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.config.ContentLoadingConfig;
 import com.flansmodultimate.util.FlansLog;
 import com.google.gson.Gson;
@@ -62,6 +63,54 @@ final class ModernAssetAliases
     static View forPack(Path path)
     {
         return views.get().getOrDefault(path.toAbsolutePath().normalize(), View.EMPTY);
+    }
+
+    /**
+     * The aliases a read-only bundled pack needs. The build named its item models and blockstates after the
+     * ShortNames the pack wrote, but at runtime a category can give an entry its subject's canonical ID, and an
+     * ID another pack registered first gives it an alias. The pack's own file is served under the registered
+     * ID and hidden under the built one, so it cannot replace the file of the pack that holds that ID.
+     * <p>
+     * A module's shared assets hold the files of several of its packs, so they take the entries of all of them.
+     * An entry whose file lies in another asset tree finds nothing there and is left out.
+     */
+    static View forRenamedEntries(Collection<? extends IContentProvider> providers)
+    {
+        Map<String, String> items = new LinkedHashMap<>();
+        Map<String, String> blocks = new LinkedHashMap<>();
+        for (IContentProvider provider : providers)
+        {
+            Map<String, String> renamed = ContentManager.renamedBuiltItems(provider);
+            if (renamed.isEmpty())
+                continue;
+            items.putAll(renamed);
+            Set<String> registeredBlocks = new HashSet<>();
+            for (InfoType config : ContentManager.listBlocks(provider))
+                registeredBlocks.add(config.getShortName());
+            renamed.forEach((built, registered) ->
+            {
+                if (registeredBlocks.contains(registered))
+                    blocks.put(built, registered);
+            });
+        }
+        return renamedEntries(items, blocks);
+    }
+
+    /** The view serving each renamed item's model and each renamed block's blockstate under the ID it was given. */
+    static View renamedEntries(Map<String, String> items, Map<String, String> blocks)
+    {
+        Map<String, String> sources = new LinkedHashMap<>();
+        Set<String> hidden = new HashSet<>();
+        items.forEach((original, alias) -> alias(MODELS_PREFIX + ITEM_PREFIX, original, alias, sources, hidden));
+        blocks.forEach((original, alias) -> alias(BLOCKSTATES_PREFIX, original, alias, sources, hidden));
+        return sources.isEmpty() ? View.EMPTY : new View(Map.copyOf(sources), Map.of(), Set.copyOf(hidden));
+    }
+
+    private static void alias(String folder, String original, String alias, Map<String, String> sources, Set<String> hidden)
+    {
+        String source = folder + original + JSON_EXTENSION;
+        sources.put(folder + alias + JSON_EXTENSION, source);
+        hidden.add(source);
     }
 
     /** Called during resource discovery, after generated models and modern texture copies are available. */
