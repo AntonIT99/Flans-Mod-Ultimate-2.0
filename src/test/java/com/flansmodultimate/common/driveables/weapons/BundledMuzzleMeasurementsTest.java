@@ -18,6 +18,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -166,23 +168,44 @@ class BundledMuzzleMeasurementsTest
     }
 
     @Test
-    void replaysABorrowedModelClassThatStillResolvesWhereItWasMeasured() throws Exception
+    void checksBorrowedModelsTogetherAfterTheOtherInputsMatch() throws Exception
     {
         TestPack pack = pack();
         TestPack lender = new TestPack("Lender Pack", root.resolve("lender"));
         model(pack, "one");
         model(lender, "the shared model");
         String className = "com.flansmod.client.model.ModelShared";
+        String secondClass = "com.flansmod.client.model.ModelSharedOther";
 
         try (MockedStatic<ModelClassResolver> resolver = mockStatic(ModelClassResolver.class))
         {
             resolver.when(() -> ModelClassResolver.find(pack, className, true)).thenReturn(new ModelClassResolver.ModelClassLocation(lender, className, false));
+            resolver.when(() -> ModelClassResolver.find(pack, secondClass, true)).thenReturn(new ModelClassResolver.ModelClassLocation(lender, secondClass, false));
             Map<String, String> inputs = inputs(pack);
             inputs.put(MuzzleMeasurementCache.MODEL_CLASS + className, MuzzleMeasurementCache.resolvedInput(pack, className));
+            inputs.put(MuzzleMeasurementCache.MODEL_CLASS + secondClass, MuzzleMeasurementCache.resolvedInput(pack, secondClass));
             bundle(pack, inputs, results(2.5F));
+
+            AtomicInteger batchSize = new AtomicInteger();
+            BundledMuzzleMeasurements.prepareVerification(List.of(pack, lender), new ModelMuzzleMeasurement.ParallelMap()
+            {
+                @Override
+                public <I, O> List<O> map(List<I> tasks, Function<? super I, ? extends O> lookup)
+                {
+                    batchSize.set(tasks.size());
+                    return tasks.stream().<O>map(lookup).toList();
+                }
+            });
+
+            resolver.clearInvocations();
+            Map<String, String> edited = inputs(pack);
+            edited.put("definitions " + PACK, "edited");
+            assertNull(BundledMuzzleMeasurements.matching(pack, edited));
+            resolver.verifyNoInteractions();
 
             // A run with nothing cached knows nothing of the borrowed class and still replays the measurement.
             assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+            assertEquals(2, batchSize.get());
 
             // The same name answered by another pack does not.
             TestPack other = new TestPack("Other Pack", root.resolve("other"));

@@ -82,6 +82,10 @@ final class BundledMuzzleMeasurements
     private static final Map<String, Map<String, Bundle>> bundles = new HashMap<>();
     private static long bundleReadNanos;
     private static long bundleVerificationNanos;
+    private static long borrowedLookupNanos;
+    private static int borrowedEntries;
+    @Nullable
+    private static ModelMuzzleMeasurement.ParallelMap lookupWorkers;
     private static final Map<Path, List<ModelFile>> modelSnapshots = new ConcurrentHashMap<>();
     /** Digested model sources of this run, by pack: a borrowed class asks for the same pack as its own entry. */
     private static final Map<String, String> treeDigests = new ConcurrentHashMap<>();
@@ -93,6 +97,7 @@ final class BundledMuzzleMeasurements
     {
         resetBundleLookup();
         clearModelSnapshots();
+        lookupWorkers = null;
     }
 
     /** Starts a run. Each module's measurement file is read on its first local cache miss. */
@@ -107,6 +112,14 @@ final class BundledMuzzleMeasurements
         treeDigests.clear();
         bundleReadNanos = 0;
         bundleVerificationNanos = 0;
+        borrowedLookupNanos = 0;
+        borrowedEntries = 0;
+    }
+
+    static void prepareVerification(List<IContentProvider> packs, ModelMuzzleMeasurement.ParallelMap workers)
+    {
+        // Archive lookups reuse the filesystem cache on the calling thread.
+        lookupWorkers = packs.stream().anyMatch(IContentProvider::isArchive) ? null : workers;
     }
 
     static void clearModelSnapshots()
@@ -204,17 +217,40 @@ final class BundledMuzzleMeasurements
     @Nullable
     private static MuzzleMeasurementCache.Results verify(IContentProvider pack, Map<String, String> inputs, Bundle bundle)
     {
-        Map<String, String> candidate = guarded(inputs);
-        // The entry names the model classes the measured pack read from another pack. A run with nothing
-        // cached never asked for them, so each is resolved here, which costs a lookup instead of a measurement.
-        for (String input : bundle.inputs().keySet())
-        {
-            if (input.startsWith(MuzzleMeasurementCache.MODEL_CLASS))
-                candidate.put(input, MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length())));
-        }
-        if (!bundle.inputs().equals(MuzzleMeasurementCache.comparableInputs(bundle.inputs(), candidate)) || !withoutLooseModels(inputs))
+        if (!withoutLooseModels(inputs))
             return null;
-        return bundle.trees().equals(treeDigest(pack)) ? bundle.results() : null;
+
+        Map<String, String> expected = new TreeMap<>(bundle.inputs());
+        Map<String, String> candidate = MuzzleMeasurementCache.comparableInputs(expected, guarded(inputs));
+        List<String> borrowed = expected.keySet().stream().filter(input -> input.startsWith(MuzzleMeasurementCache.MODEL_CLASS)).toList();
+        borrowed.forEach(expected::remove);
+        borrowed.forEach(candidate::remove);
+        if (!expected.equals(candidate) || !bundle.trees().equals(treeDigest(pack)))
+            return null;
+
+        return borrowed.isEmpty() || borrowedModelsMatch(pack, bundle, borrowed) ? bundle.results() : null;
+    }
+
+    private static boolean borrowedModelsMatch(IContentProvider pack, Bundle bundle, List<String> borrowed)
+    {
+        borrowedEntries++;
+        long start = System.nanoTime();
+        try
+        {
+            // Lookups are independent, and each resolver still searches packs in its usual order.
+            if (lookupWorkers == null)
+                return borrowed.stream().allMatch(input -> borrowedModelMatches(pack, bundle, input));
+            return lookupWorkers.map(borrowed, input -> borrowedModelMatches(pack, bundle, input)).stream().allMatch(Boolean::booleanValue);
+        }
+        finally
+        {
+            borrowedLookupNanos += System.nanoTime() - start;
+        }
+    }
+
+    private static boolean borrowedModelMatches(IContentProvider pack, Bundle bundle, String input)
+    {
+        return bundle.inputs().get(input).equals(MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length())));
     }
 
     /**
@@ -226,6 +262,7 @@ final class BundledMuzzleMeasurements
     {
         FlansLog.log.info("Checked {} bundled muzzle cache file(s) in {} ms.", bundles.size(), bundleReadNanos / 1_000_000L);
         FlansLog.log.info("Verified bundled muzzle measurement inputs in {} ms.", bundleVerificationNanos / 1_000_000L);
+        FlansLog.log.info("Checked borrowed model classes for {} bundled muzzle cache entries in {} ms.", borrowedEntries, borrowedLookupNanos / 1_000_000L);
         String target = System.getProperty(EXPORT_PROPERTY);
         try
         {
@@ -235,6 +272,7 @@ final class BundledMuzzleMeasurements
         finally
         {
             clearModelSnapshots();
+            lookupWorkers = null;
         }
     }
 

@@ -461,6 +461,7 @@ final class MuzzleMeasurementCache
         List<IContentProvider> packs = sortedPacks(contentPacks);
         Fingerprints result = new Fingerprints(packs);
         BundledMuzzleMeasurements.clearModelSnapshots();
+        BundledMuzzleMeasurements.prepareVerification(contentPacks, workers);
         try
         {
             commonInputs(result.common, correctFlanFolderPacks, state);
