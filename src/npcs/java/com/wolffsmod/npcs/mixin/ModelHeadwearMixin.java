@@ -13,7 +13,7 @@ public abstract class ModelHeadwearMixin
 {
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE",
         target = "Lnoppes/npcs/shared/client/model/Model2DRenderer;<init>(IIIIIILnet/minecraft/resources/ResourceLocation;)V"), index = 6)
-    private static ResourceLocation wolffsmodnpcsSkipEmptyHeadwearTexture(ResourceLocation texture)
+    private ResourceLocation wolffsmodnpcsSkipEmptyHeadwearTexture(ResourceLocation texture)
     {
         return texture != null && texture.getPath().isEmpty() ? null : texture;
     }
