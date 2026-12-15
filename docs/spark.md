@@ -152,6 +152,10 @@ powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -
 - For model baking, time `ModelBakery.bakeModels` within `ModelManager.loadModels`.
   Model preparation starts after the atlases are stitched and includes work beyond the bake.
   Time `ItemModelGenerator.generateBlockModel` inside the bake to isolate flat item geometry.
+- To compare atlas packers offline, capture the same sprite IDs, dimensions, and mip level
+  from a real reload. Check that each sprite is placed once, in bounds, without overlap and
+  aligned to the mip level. Compare atlas area and packing time, then measure the reload
+  with the candidate because different atlases can stitch concurrently.
 - When comparing item icon size limits, start a fresh client for each limit with the same packs
   and warm content caches. Resource reloads use the current atlas dimensions as their minimum,
   so lowering the limit in a running client can leave the allocation at its previous size.
