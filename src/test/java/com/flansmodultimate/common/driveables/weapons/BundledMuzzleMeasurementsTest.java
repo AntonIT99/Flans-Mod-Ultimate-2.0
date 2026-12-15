@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.driveables.weapons;
 
 import com.flansmodultimate.content.IContentProvider;
+import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.util.ModelClassResolver;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -20,6 +21,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mockStatic;
 
@@ -65,6 +67,41 @@ class BundledMuzzleMeasurementsTest
         assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs));
         Files.delete(file);
         assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs));
+    }
+
+    @Test
+    void modelFingerprintSnapshotKeepsTheShippedDigestAndDetectsEdits() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        Path mesh = pack.getAssetsPath(null).resolve("models/vehicle/body.obj");
+        Files.createDirectories(mesh.getParent());
+        Files.writeString(mesh, "mesh");
+        String shipped = BundledMuzzleMeasurements.treeDigest(pack);
+        MuzzleMeasurementCache.State state = new MuzzleMeasurementCache.State();
+
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(root);
+            paths.when(PlatformPaths::configDir).thenReturn(root.resolve("config"));
+            List<IContentProvider> packs = List.of(pack);
+            Map<IContentProvider, String> definitions = Map.of(pack, "definitions");
+            MuzzleMeasurementCache.fingerprints(packs, definitions, List.of(), true, state);
+            BundledMuzzleMeasurements.load(packs);
+            assertEquals(shipped, BundledMuzzleMeasurements.treeDigest(pack));
+
+            MuzzleMeasurementCache.fingerprints(packs, definitions, List.of(), true, state);
+            BundledMuzzleMeasurements.load(packs);
+            assertEquals(shipped, BundledMuzzleMeasurements.treeDigest(pack));
+
+            Files.writeString(mesh, "edited mesh");
+            MuzzleMeasurementCache.fingerprints(packs, definitions, List.of(), true, state);
+            BundledMuzzleMeasurements.load(packs);
+            String edited = BundledMuzzleMeasurements.treeDigest(pack);
+            assertNotEquals(shipped, edited);
+            BundledMuzzleMeasurements.forget();
+            assertEquals(edited, BundledMuzzleMeasurements.treeDigest(pack));
+        }
     }
 
     @Test

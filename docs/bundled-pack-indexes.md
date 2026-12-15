@@ -30,6 +30,8 @@ pack's definitions with their categories and aliases, the vehicle seats with
 resolved gun bindings, and a digest of the model sources the pack ships. Older
 entries use the definitions of the packs that supply those guns. Startup checks
 the local cache first and reads a module's shipped index only on a local miss.
+In development, verification reuses the model inventory and checksums from the
+local cache scan. Startup logs time shipped index reads and verification separately.
 Measuring needs the loaded content, so unlike the texture index this file is
 produced by a run and committed:
 

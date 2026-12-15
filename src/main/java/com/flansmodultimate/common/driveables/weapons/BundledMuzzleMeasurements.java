@@ -75,9 +75,14 @@ final class BundledMuzzleMeasurements
     private record Stored(int version, Map<String, String> inputs, Map<String, Bundle> packs)
     {}
 
+    record ModelFile(Path path, long size, @Nullable Long crc)
+    {}
+
     /** Entries by pack name within each module's measurement file. */
     private static final Map<String, Map<String, Bundle>> bundles = new HashMap<>();
     private static long bundleReadNanos;
+    private static long bundleVerificationNanos;
+    private static final Map<Path, List<ModelFile>> modelSnapshots = new ConcurrentHashMap<>();
     /** Digested model sources of this run, by pack: a borrowed class asks for the same pack as its own entry. */
     private static final Map<String, String> treeDigests = new ConcurrentHashMap<>();
     /** The digest of an empty tree, which is what a game folder without loose meshes fingerprints to. */
@@ -86,15 +91,32 @@ final class BundledMuzzleMeasurements
     /** Forgets what was read and digested for a run; a run never sees the content of a pack change. */
     static void forget()
     {
-        bundles.clear();
-        treeDigests.clear();
-        bundleReadNanos = 0;
+        resetBundleLookup();
+        clearModelSnapshots();
     }
 
     /** Starts a run. Each module's measurement file is read on its first local cache miss. */
     static void load(List<IContentProvider> packs)
     {
-        forget();
+        resetBundleLookup();
+    }
+
+    private static void resetBundleLookup()
+    {
+        bundles.clear();
+        treeDigests.clear();
+        bundleReadNanos = 0;
+        bundleVerificationNanos = 0;
+    }
+
+    static void clearModelSnapshots()
+    {
+        modelSnapshots.clear();
+    }
+
+    static void rememberModelSnapshot(Path root, List<ModelFile> files)
+    {
+        modelSnapshots.put(root, List.copyOf(files));
     }
 
     @Nullable
@@ -168,6 +190,20 @@ final class BundledMuzzleMeasurements
         Bundle bundle = find(pack);
         if (bundle == null)
             return null;
+        long start = System.nanoTime();
+        try
+        {
+            return verify(pack, inputs, bundle);
+        }
+        finally
+        {
+            bundleVerificationNanos += System.nanoTime() - start;
+        }
+    }
+
+    @Nullable
+    private static MuzzleMeasurementCache.Results verify(IContentProvider pack, Map<String, String> inputs, Bundle bundle)
+    {
         Map<String, String> candidate = guarded(inputs);
         // The entry names the model classes the measured pack read from another pack. A run with nothing
         // cached never asked for them, so each is resolved here, which costs a lookup instead of a measurement.
@@ -189,9 +225,21 @@ final class BundledMuzzleMeasurements
     static void export(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries)
     {
         FlansLog.log.info("Checked {} bundled muzzle cache file(s) in {} ms.", bundles.size(), bundleReadNanos / 1_000_000L);
+        FlansLog.log.info("Verified bundled muzzle measurement inputs in {} ms.", bundleVerificationNanos / 1_000_000L);
         String target = System.getProperty(EXPORT_PROPERTY);
-        if (target == null || target.isBlank())
-            return;
+        try
+        {
+            if (target != null && !target.isBlank())
+                writeExport(entries, Paths.get(target));
+        }
+        finally
+        {
+            clearModelSnapshots();
+        }
+    }
+
+    private static void writeExport(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries, Path directory)
+    {
         Map<String, Map<String, String>> sharedInputs = new TreeMap<>();
         Map<String, Map<String, Bundle>> byModule = new TreeMap<>();
         entries.forEach((pack, entry) ->
@@ -206,7 +254,6 @@ final class BundledMuzzleMeasurements
             sharedInputs.putIfAbsent(module, shared);
             byModule.computeIfAbsent(module, ignored -> new TreeMap<>()).put(pack.getName(), new Bundle(own, treeDigest(pack), entry.results()));
         });
-        Path directory = Paths.get(target);
         byModule.forEach((module, packs) ->
         {
             Path file = directory.resolve(module + ".json");
@@ -355,12 +402,26 @@ final class BundledMuzzleMeasurements
         for (int root = 0; root < roots.size(); root++)
         {
             Path directory = roots.get(root);
-            if (directory == null || !Files.isDirectory(directory))
+            if (directory == null)
                 continue;
             String label = TREE_LABELS.get(root);
-            for (Path file : files(directory))
-                MuzzleMeasurementCache.update(digest, label + "|" + directory.relativize(file).toString().replace('\\', '/') + " " + Files.size(file) + " " + checksum(file));
+            List<ModelFile> snapshot = modelSnapshots.get(directory);
+            if (snapshot != null)
+            {
+                for (ModelFile file : snapshot)
+                    updateTreeDigest(digest, label, directory, file.path(), file.size(), file.crc() == null ? checksum(file.path()) : file.crc());
+            }
+            else if (Files.isDirectory(directory))
+            {
+                for (Path file : files(directory))
+                    updateTreeDigest(digest, label, directory, file, Files.size(file), checksum(file));
+            }
         }
+    }
+
+    private static void updateTreeDigest(MessageDigest digest, String label, Path directory, Path file, long size, long crc)
+    {
+        MuzzleMeasurementCache.update(digest, label + "|" + directory.relativize(file).toString().replace('\\', '/') + " " + size + " " + crc);
     }
 
     private static List<Path> files(Path directory) throws IOException

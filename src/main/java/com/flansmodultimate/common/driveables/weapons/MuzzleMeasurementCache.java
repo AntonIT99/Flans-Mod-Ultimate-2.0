@@ -33,6 +33,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -148,7 +149,7 @@ final class MuzzleMeasurementCache
     record Entry(Map<String, String> inputs, Results results)
     {}
 
-    record FileHash(long size, String modified, String hash)
+    record FileHash(long size, String modified, String hash, @Nullable Long crc)
     {}
 
     static final class State
@@ -459,6 +460,7 @@ final class MuzzleMeasurementCache
     {
         List<IContentProvider> packs = sortedPacks(contentPacks);
         Fingerprints result = new Fingerprints(packs);
+        BundledMuzzleMeasurements.clearModelSnapshots();
         try
         {
             commonInputs(result.common, correctFlanFolderPacks, state);
@@ -558,7 +560,10 @@ final class MuzzleMeasurementCache
         MessageDigest digest = newDigest();
         try
         {
-            fingerprint(digest, models, false, false, state);
+            // A bundled index can verify this directory using the same walk and file reads.
+            List<BundledMuzzleMeasurements.ModelFile> snapshot = new ArrayList<>();
+            fingerprint(digest, models, false, false, state, snapshot);
+            BundledMuzzleMeasurements.rememberModelSnapshot(models, snapshot);
         }
         catch (IOException e)
         {
@@ -625,6 +630,12 @@ final class MuzzleMeasurementCache
     /** ZIP central-directory checksums avoid decompressing models on warm runs. */
     static void fingerprint(MessageDigest digest, Path path, boolean definitions, boolean categories, State state) throws IOException
     {
+        fingerprint(digest, path, definitions, categories, state, null);
+    }
+
+    private static void fingerprint(MessageDigest digest, Path path, boolean definitions, boolean categories, State state, @Nullable List<BundledMuzzleMeasurements.ModelFile> snapshot)
+        throws IOException
+    {
         if (Files.isRegularFile(path))
         {
             BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class);
@@ -644,7 +655,7 @@ final class MuzzleMeasurementCache
                     update(entriesDigest, entry.getName() + " " + entry.getSize() + " " + entry.getCrc());
             }
             String hash = hex(entriesDigest);
-            remember(state, key, new FileHash(attributes.size(), attributes.lastModifiedTime().toString(), hash));
+            remember(state, key, new FileHash(attributes.size(), attributes.lastModifiedTime().toString(), hash, null));
             update(digest, "archive " + hash);
             return;
         }
@@ -660,7 +671,12 @@ final class MuzzleMeasurementCache
                 fingerprint(digest, file, definitions, categories, state);
             }
             else if (relevant(name, definitions, categories))
-                update(digest, path.relativize(file) + " " + fileHash(file, entry.getValue(), state));
+            {
+                FileHash stamp = hashFile(file, entry.getValue(), state);
+                update(digest, path.relativize(file) + " " + stamp.hash());
+                if (snapshot != null)
+                    snapshot.add(new BundledMuzzleMeasurements.ModelFile(file, stamp.size(), stamp.crc()));
+            }
         }
     }
 
@@ -720,22 +736,31 @@ final class MuzzleMeasurementCache
 
     private static String fileHash(Path file, BasicFileAttributes attributes, State state) throws IOException
     {
+        return hashFile(file, attributes, state).hash();
+    }
+
+    private static FileHash hashFile(Path file, BasicFileAttributes attributes, State state) throws IOException
+    {
         String key = file.toAbsolutePath().normalize().toString();
         String modified = attributes.lastModifiedTime().toString();
         FileHash old = known(state, key);
         if (sameStamp(old, attributes))
-            return old.hash();
+            return old;
         MessageDigest digest = newDigest();
+        CRC32 crc = new CRC32();
         try (InputStream in = Files.newInputStream(file))
         {
             byte[] buffer = new byte[8192];
             int length;
             while ((length = in.read(buffer)) != -1)
+            {
                 digest.update(buffer, 0, length);
+                crc.update(buffer, 0, length);
+            }
         }
-        String hash = hex(digest);
-        remember(state, key, new FileHash(attributes.size(), modified, hash));
-        return hash;
+        FileHash current = new FileHash(attributes.size(), modified, hex(digest), crc.getValue());
+        remember(state, key, current);
+        return current;
     }
 
     /** The stamps are shared by the workers that fingerprint the model trees. */
