@@ -365,6 +365,8 @@ ext.registerFmuModule = { Map module ->
         ext.modrinthDisplayName = "${module.displayName} $moduleVersion"
         archiveVersion = moduleVersion
         from source.output
+        // Every module shares the license of the mod.
+        from rootProject.file('LICENSE')
         manifest {
             attributes([
                     'Implementation-Title'  : (module.implementationTitle ?: name).toString(),
@@ -709,6 +711,7 @@ def packsManagerJar = tasks.register('packsManagerJar', Jar) { Jar jar ->
     jar.ext.modrinthDisplayName = "$packs_manager_name $packsManagerVersion"
     jar.archiveVersion.set(packsManagerVersion)
     jar.from(sourceSets.packsmanager.output)
+    jar.from('LICENSE')
     jar.from('run/flan') { CopySpec spec -> spec.into('flan') }
     jar.manifest.attributes([
             'Implementation-Title'  : 'packsManager',
