@@ -1,6 +1,8 @@
 package com.wolffsmod.npcs.network;
 
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import io.netty.buffer.Unpooled;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,6 +14,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class NpcRemotePacketTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void radiusUsesExactInclusiveDistanceAndOrdersNumerically()
     {

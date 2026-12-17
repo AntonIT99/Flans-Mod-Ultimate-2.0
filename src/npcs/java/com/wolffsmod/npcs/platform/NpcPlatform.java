@@ -4,6 +4,7 @@ import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.combat.EquipmentAttributes;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.NeoForgeMod;
@@ -75,6 +76,12 @@ public final class NpcPlatform
     public static boolean isHumanoidArmor(EquipmentSlot slot)
     {
         return slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
+    }
+
+    /** CNPCPlus-Fix supplies its own shared wand and cloner browser on both sides. */
+    public static boolean hasCnpcPlus()
+    {
+        return ModList.get().isLoaded("cnpcplus");
     }
 
     public static float width(EntityDimensions dimensions)

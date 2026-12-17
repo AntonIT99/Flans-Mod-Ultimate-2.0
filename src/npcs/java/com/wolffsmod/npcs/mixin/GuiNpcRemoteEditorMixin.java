@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.mixin;
 
 import com.wolffsmod.npcs.client.NpcRemoteReceiver;
 import com.wolffsmod.npcs.network.NpcRemotePacket;
+import com.wolffsmod.npcs.platform.NpcPlatform;
 import noppes.npcs.client.gui.GuiNpcRemoteEditor;
 import noppes.npcs.client.gui.util.GuiNPCInterface;
 import noppes.npcs.packets.Packets;
@@ -43,6 +44,8 @@ public abstract class GuiNpcRemoteEditorMixin extends GuiNPCInterface implements
     @Inject(method = "init", at = @At("TAIL"))
     private void wolffsmodnpcsControls(CallbackInfo callback)
     {
+        if (NpcPlatform.hasCnpcPlus())
+            return;
         wolffsmodnpcsAddButton(100, 156, wolffsmodnpcsRadiusLabel(), I18n.get("wolffsmodnpcs.remote.radius.help"));
         wolffsmodnpcsAddButton(101, 178, wolffsmodnpcsFactionLabel(), wolffsmodnpcsFactionLabel());
         wolffsmodnpcsAddButton(102, 200, I18n.get("wolffsmodnpcs.remote.refresh"), I18n.get("wolffsmodnpcs.remote.refresh.help"));
@@ -85,6 +88,8 @@ public abstract class GuiNpcRemoteEditorMixin extends GuiNPCInterface implements
     @Override
     public void wolffsmodnpcsReceive(NpcRemotePacket packet)
     {
+        if (NpcPlatform.hasCnpcPlus())
+            return;
         wolffsmodnpcsSnapshot = packet;
         if (packet.entries().stream().noneMatch(entry -> Objects.equals(entry.factionId(), wolffsmodnpcsFaction)))
             wolffsmodnpcsFaction = null;

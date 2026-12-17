@@ -9,6 +9,7 @@
       "CombatHandlerMixin",
       "CustomNpcsMixin",
       "DataInventoryMixin",
+      "EntityAIFollowMixin",
       "EntityAIRangedAttackMixin",
       "EntityAIReturnMixin",
       "EntityNPCInterfaceMixin",

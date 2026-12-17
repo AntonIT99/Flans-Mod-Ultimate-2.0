@@ -6,6 +6,7 @@ import com.wolffsmod.npcs.diag.NpcWatch;
 import com.wolffsmod.npcs.sim.NpcFlightPaths;
 import com.wolffsmod.npcs.sim.NpcMobility;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
+import com.wolffsmod.npcs.sim.NpcPathWorkers.FollowPath;
 import com.wolffsmod.npcs.sim.NpcPursuit;
 import com.wolffsmod.npcs.tactics.NpcSafetyState;
 import com.wolffsmod.npcs.tactics.NpcTacticState;
@@ -43,6 +44,7 @@ import java.util.Set;
  * search of a navigator runs at a time, superseded requests are cancelled, and overload defers new work. A worker
  * failure keeps its synchronous fallback, under the path budget. A move order that got no path while its search ran
  * follows the path once it is found, even if nothing asks for it again; another path set meanwhile supersedes it.</li>
+ * <li>Followers distinguish a deferred path search from a failed move, and take up the path while their owner moves.</li>
  * <li>Aircraft: a plane, and a helicopter that sees its goal, take a straight path to it instead of searching, which is
  * not a search either; see {@link NpcFlightPaths}.</li>
  * <li>Efficient path searches in the air: as on the ground, a search reaches only as far as its goal plus the detour
@@ -83,6 +85,14 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
     /** Speed of the move order waiting for {@link #wolffsmodnpcsPathSearch}, or NaN while nothing waits to move along it. */
     @Unique
     private double wolffsmodnpcsPendingSpeed = Double.NaN;
+    /** Whether the last search was deferred by the path budget or worker queue. */
+    @Unique
+    private boolean wolffsmodnpcsSearchDeferred;
+    @Unique @Nullable
+    private Entity wolffsmodnpcsFollowTarget;
+    /** Pending worker search or a completed failed move to report to the follow goal on its next update. */
+    @Unique @Nullable
+    private FollowPath wolffsmodnpcsFollowResult;
     /** Created on the first pursuit of an NPC in the air, so that other mobs' navigators carry none. */
     @Unique @Nullable
     private NpcPursuit wolffsmodnpcsPursuit;
@@ -129,7 +139,10 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
         if (wolffsmodnpcsPathSearch != null)
             return wolffsmodnpcsWorkerSearch(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
         if (!wolffsmodnpcsMaySearch(server))
+        {
+            wolffsmodnpcsSearchDeferred = true;
             return wolffsmodnpcsUntimed(null);
+        }
         NpcPathWorkers.Submission submitted = NpcPathWorkers.submit(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes, wolffsmodnpcsUrgentPath());
         wolffsmodnpcsPathSearch = submitted.search();
         // Only a move order that follows this request waits for its path; a search asked for its own sake does not.
@@ -152,6 +165,7 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
     @Nullable
     private Path wolffsmodnpcsPendingPath(Set<BlockPos> targets)
     {
+        wolffsmodnpcsSearchDeferred = true;
         boolean matches = path != null && !path.isDone() && path.getTarget() != null && targets.contains(path.getTarget());
         return wolffsmodnpcsUntimed(matches ? path : null);
     }
@@ -160,6 +174,7 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
     private void wolffsmodnpcsCancelPathSearch(CallbackInfo callback)
     {
         wolffsmodnpcsCancelSearch();
+        wolffsmodnpcsFollowTarget = null;
         wolffsmodnpcsPathWaitingSince = Long.MIN_VALUE;
     }
 
@@ -172,7 +187,37 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
             wolffsmodnpcsPathSearch = null;
         }
         wolffsmodnpcsPendingSpeed = Double.NaN;
+        wolffsmodnpcsFollowResult = null;
     }
+
+    @Override
+    public FollowPath wolffsmodnpcsFollow(Entity target, double speed)
+    {
+        if (wolffsmodnpcsFollowTarget != null && wolffsmodnpcsFollowTarget != target)
+            wolffsmodnpcsCancelSearch();
+        wolffsmodnpcsFollowTarget = target;
+        if (wolffsmodnpcsFollowResult == FollowPath.PENDING)
+            return FollowPath.PENDING;
+        if (wolffsmodnpcsFollowResult == FollowPath.FAILED)
+        {
+            wolffsmodnpcsFollowResult = null;
+            return FollowPath.FAILED;
+        }
+        wolffsmodnpcsSearchDeferred = false;
+        boolean moving = moveTo(target, speed);
+        if (!wolffsmodnpcsSearchDeferred)
+            return moving ? FollowPath.STARTED : FollowPath.FAILED;
+        if (wolffsmodnpcsPathSearch != null)
+        {
+            // moveTo(Entity) can return before calling moveTo(Path) when the worker is still searching.
+            wolffsmodnpcsPendingSpeed = speed;
+            wolffsmodnpcsFollowResult = FollowPath.PENDING;
+        }
+        return FollowPath.PENDING;
+    }
+
+    @Shadow
+    public abstract boolean moveTo(Entity entity, double speed);
 
     /**
      * A move order that got no path while its search runs waits for it at its speed; another path supersedes the search.
@@ -195,13 +240,19 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
         NpcPathWorkers.Search running = wolffsmodnpcsPathSearch;
         if (running == null || !running.done() || Double.isNaN(wolffsmodnpcsPendingSpeed))
             return;
+        boolean following = wolffsmodnpcsFollowResult == FollowPath.PENDING;
         double speed = wolffsmodnpcsPendingSpeed;
-        wolffsmodnpcsPathSearch = null;
         wolffsmodnpcsPendingSpeed = Double.NaN;
+        wolffsmodnpcsFollowResult = null;
+        // Keep a failed worker search for the follow goal's budgeted synchronous retry.
+        if (following && running.failed())
+            return;
+        wolffsmodnpcsPathSearch = null;
         // A failed worker leaves the destination to the next request, which searches on the server thread.
         Path found = running.failed() ? null : running.path();
-        if (found != null)
-            moveTo(found, speed);
+        boolean moving = found != null && moveTo(found, speed);
+        if (following && !moving)
+            wolffsmodnpcsFollowResult = FollowPath.FAILED;
     }
 
     @Shadow
@@ -232,13 +283,14 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
         boolean precise = searcher instanceof NpcTacticState.Holder holder && holder.wolffsmodnpcsTacticState().getSafety().getAction() != NpcSafetyState.Action.NONE;
         if (!running.matches(targets, precise))
         {
-            running.cancel();
-            wolffsmodnpcsPathSearch = null;
+            wolffsmodnpcsCancelSearch();
             return wolffsmodnpcsLimitPathSearches(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
         }
         if (!running.done() || running.failed() && !wolffsmodnpcsMaySearch(java.util.Objects.requireNonNull(level.getServer())))
             return wolffsmodnpcsPendingPath(targets);
         wolffsmodnpcsPathSearch = null;
+        wolffsmodnpcsPendingSpeed = Double.NaN;
+        wolffsmodnpcsFollowResult = null;
         // A worker that failed leaves its search to the server thread, which is timed and counted as usual.
         return running.failed() ? finder.findPath(region, searcher, targets, followRange, accuracy, maxVisitedNodes) : wolffsmodnpcsUntimed(running.path());
     }
