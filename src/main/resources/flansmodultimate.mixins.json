@@ -15,6 +15,7 @@
       "LevelDriveableHullsMixin",
       "LivingEntityWaterWalkingMixin",
       "PathPackResourcesMixin",
+      "PillagerMixin",
       "PlayerDriveableEdgeMixin",
       "ProjectileUtilAAGunHullMixin",
       "ServerGamePacketListenerDriveableMixin",

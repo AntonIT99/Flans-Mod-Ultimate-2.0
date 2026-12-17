@@ -878,6 +878,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Paracadute vulnerabili",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "I colpi diretti distruggono i paracadute aperti di giocatori e PNG. Disattivato per impostazione predefinita; le esplosioni non li distruggono mai.",
   "options.flansmodultimate.particleDistanceScale": "Scala distanza particelle",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Probabilità di generazione di predoni con armi da fuoco",
   "options.flansmodultimate.planePitchAt100": "Tonalità degli aerei al 100% dell'acceleratore",
   "options.flansmodultimate.planePitchAt50": "Tonalità degli aerei al 50% dell'acceleratore",
   "options.flansmodultimate.planePitchBase": "Tonalità degli aerei al minimo",

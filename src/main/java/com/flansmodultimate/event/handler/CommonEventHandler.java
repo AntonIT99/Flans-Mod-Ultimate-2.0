@@ -69,6 +69,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -94,9 +95,11 @@ public final class CommonEventHandler
     private static final Map<UUID, Integer> regenTimers = new HashMap<>();
     private static boolean contentReferencesValidated;
 
-    /** Marks naturally spawned zombies and skeletons that will receive ambient armor. */
+    /** Rolls content-pack equipment for eligible mob spawns. */
     public static void onMobFinalizeSpawn(Mob mob, MobSpawnType spawnType)
     {
+        if (mob instanceof Pillager pillager)
+            PillagerGuns.onSpawn(pillager, spawnType, ModCommonConfig.pillagerGunSpawnRate());
         if (!(mob instanceof Zombie) && !(mob instanceof AbstractSkeleton) || spawnType != MobSpawnType.NATURAL && spawnType != MobSpawnType.CHUNK_GENERATION)
             return;
 
@@ -108,10 +111,13 @@ public final class CommonEventHandler
     @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event)
     {
-        if (!event.getLevel().isClientSide && event.getEntity() instanceof Mob mob)
+        if (event.getLevel().isClientSide)
+            return;
+        if (event.getEntity() instanceof Mob mob)
             AmbientMobArmor.equipIfPending(mob);
-        if (!event.getLevel().isClientSide)
-            EraEntities.checkJoined(event.getEntity());
+        if (event.getEntity() instanceof Pillager pillager)
+            PillagerGuns.equipIfPending(pillager);
+        EraEntities.checkJoined(event.getEntity());
     }
 
     @SubscribeEvent

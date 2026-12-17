@@ -878,6 +878,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Parachutes vulnérables",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Les coups directs détruisent les parachutes ouverts des joueurs et PNJ. Désactivé par défaut ; les explosions les épargnent toujours.",
   "options.flansmodultimate.particleDistanceScale": "Échelle de distance des particules",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Probabilité d’apparition de pillards armés",
   "options.flansmodultimate.planePitchAt100": "Hauteur du son des avions à 100 % des gaz",
   "options.flansmodultimate.planePitchAt50": "Hauteur du son des avions à 50 % des gaz",
   "options.flansmodultimate.planePitchBase": "Hauteur du son des avions au ralenti",

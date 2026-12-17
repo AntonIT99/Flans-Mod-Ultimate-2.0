@@ -878,6 +878,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "낙하산 피격 허용",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "직격 시 플레이어와 NPC의 펼쳐진 낙하산이 파괴됩니다. 기본값은 꺼짐이며 폭발로는 파괴되지 않습니다.",
   "options.flansmodultimate.particleDistanceScale": "파티클 거리 배율",
+  "options.flansmodultimate.pillagerGunSpawnRate": "총기를 든 약탈자 생성 확률",
   "options.flansmodultimate.planePitchAt100": "항공기 스로틀 100% 음높이",
   "options.flansmodultimate.planePitchAt50": "항공기 스로틀 50% 음높이",
   "options.flansmodultimate.planePitchBase": "항공기 공회전 음높이",

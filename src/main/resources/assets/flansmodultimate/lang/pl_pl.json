@@ -1199,6 +1199,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Spadochrony można trafić",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Zezwala na składanie otwartych spadochronów graczy i NPC przez bezpośrednie trafienia. Domyślnie wyłączone; wybuchy nigdy ich nie składają.",
   "options.flansmodultimate.particleDistanceScale": "Skala odległości cząsteczek",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Szansa pojawienia się grabieżców z bronią palną",
   "options.flansmodultimate.planePitchAt100": "Wysokość dźwięku samolotu przy 100% ciągu",
   "options.flansmodultimate.planePitchAt50": "Wysokość dźwięku samolotu przy 50% ciągu",
   "options.flansmodultimate.planePitchBase": "Wysokość dźwięku samolotu na biegu jałowym",
