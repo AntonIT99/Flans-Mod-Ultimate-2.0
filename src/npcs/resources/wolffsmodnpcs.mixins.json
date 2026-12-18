@@ -11,6 +11,7 @@
       "CustomNpcsMixin",
       "DataInventoryMixin",
       "EntityAIDodgeShootMixin",
+      "EntityAIFollowMixin",
       "EntityAIRangedAttackMixin",
       "EntityAIReturnMixin",
       "EntityNPCInterfaceMixin",

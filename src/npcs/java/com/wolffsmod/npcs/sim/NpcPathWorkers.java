@@ -9,6 +9,7 @@ import noppes.npcs.ai.NpcWalkNodeEvaluator;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.pathfinder.FlyNodeEvaluator;
@@ -58,11 +59,19 @@ public final class NpcPathWorkers
     /** A navigator whose worker search can be taken up without the path being asked for again. */
     public interface Navigator
     {
+        /** Starts following an entity or reports whether the path search is deferred or has finished without a usable path. */
+        FollowPath wolffsmodnpcsFollow(Entity target, double speed);
+
         /**
          * Starts following the path of a finished worker search that a move order is waiting for. A goal that asks for a path
          * once, as Custom NPCs' wandering does, would otherwise never get it. Server thread, once a tick.
          */
         void wolffsmodnpcsTakeUpPathSearch();
+    }
+
+    public enum FollowPath
+    {
+        STARTED, PENDING, FAILED
     }
 
     /** An unsupported search runs synchronously; overload waits instead of moving work back onto the server thread. */

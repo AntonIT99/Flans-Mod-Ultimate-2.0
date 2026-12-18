@@ -4,6 +4,7 @@ import com.wolffsmod.npcs.names.FactionDisplayName;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.network.NpcRemotePacket;
+import com.wolffsmod.npcs.platform.NpcPlatform;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.packets.server.SPacketRemoteNpcsGet;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,6 +26,8 @@ public abstract class SPacketRemoteNpcsGetMixin
     @SuppressWarnings("AutoCloseableResource") // The server owns the level; scanning must not close it.
     private static void wolffsmodnpcsScan(ServerPlayer player, CallbackInfo callback)
     {
+        if (NpcPlatform.hasCnpcPlus())
+            return;
         List<NpcRemotePacket.Entry> entries = new ArrayList<>();
         for (Entity entity : player.serverLevel().getAllEntities())
         {

@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.ToolActions;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import net.minecraft.nbt.CompoundTag;
@@ -49,6 +50,12 @@ public final class NpcPlatform
     public enum Effect
     {
         DAMAGE, KNOCKBACK, PROTECTION
+    }
+
+    /** CNPCPlus-Fix supplies its own shared wand and cloner browser on both sides. */
+    public static boolean hasCnpcPlus()
+    {
+        return ModList.get().isLoaded("cnpcplus");
     }
 
     /** An enchanted bow's arrow and the ammunition it costs; zero means the shot is free and the arrow cannot be picked up. */

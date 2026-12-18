@@ -42,6 +42,12 @@ Keep game mutations server-authoritative. Do not repurpose a user's save or
 weaken normal gameplay/network validation to make a test pass. Check nested pack
 repositories when identifying the source of a scene's items or models.
 
+For follower tests on Forge 1.20.1, summon a Custom NPC with its default data.
+Set `StartPosNew` to the test location, disable `ReturnToStart`, and teleport
+the NPC there before assigning its role. Check its position and ground contact
+before measuring movement. A role assigned to an NPC that returned to its spawn
+can trigger a normal long-distance teleport and give a false regression result.
+
 For Forge 1.20.1 GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-forge-1201).
 The reusable NPC editor fixture is one example, not a required scene for unrelated
 features. The profile respects saved GUI scale; choose a representative window
