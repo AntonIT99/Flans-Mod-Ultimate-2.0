@@ -194,6 +194,7 @@ public final class ModCommonConfig
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_RATE;
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN;
     private static final Supplier<Integer> AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX;
+    private static final Supplier<Integer> PILLAGER_GUN_SPAWN_RATE;
     private static final Supplier<Boolean> ADD_CHEST_LOOT;
 
     private static final Supplier<Boolean> GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE;
@@ -528,6 +529,8 @@ public final class ModCommonConfig
         builder.pop();
 
         builder.push("Gun Settings");
+        PILLAGER_GUN_SPAWN_RATE = builder.comment("Percentage chance for a new outpost, patrol or raid pillager to carry a loaded Flan gun. 0 disables gun spawns.")
+            .defineInRange("pillagerGunSpawnRate", 0, 0, 100);
         THROWN_GUN_DESPAWN_SECONDS = builder
             .comment("Default time in seconds before a recoverable thrown gun despawns while stuck in the ground. 0 disables despawning.",
                 "Override per world with /thrownGunDespawn <seconds>, or use /thrownGunDespawn reset to restore this default.")
@@ -1755,6 +1758,12 @@ public final class ModCommonConfig
 
         FlansLog.log.warn("Ignoring invalid {} in {}: {}. Expected integer in range [{}, {}].", key, configPath, raw, MIN_ENTITY_TRACKING_RANGE, MAX_ENTITY_TRACKING_RANGE);
         return defaultValue;
+    }
+
+    /** Server-side spawn setting. */
+    public static int pillagerGunSpawnRate()
+    {
+        return PILLAGER_GUN_SPAWN_RATE.get();
     }
 
     public static double lockOnRange()

@@ -887,6 +887,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Уязвимые парашюты",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Прямые попадания уничтожают раскрытые парашюты игроков и NPC. По умолчанию выключено; взрывы их не уничтожают.",
   "options.flansmodultimate.particleDistanceScale": "Масштаб дальности частиц",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Шанс появления разбойников с огнестрельным оружием",
   "options.flansmodultimate.planePitchAt100": "Высота звука самолётов при 100% газа",
   "options.flansmodultimate.planePitchAt50": "Высота звука самолётов при 50% газа",
   "options.flansmodultimate.planePitchBase": "Высота звука самолётов на холостом ходу",

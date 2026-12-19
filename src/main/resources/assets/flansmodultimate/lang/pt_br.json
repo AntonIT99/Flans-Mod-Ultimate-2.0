@@ -887,6 +887,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Paraquedas vulneráveis",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Impactos diretos destroem paraquedas abertos de jogadores e NPCs. Desativado por padrão; explosões nunca os destroem.",
   "options.flansmodultimate.particleDistanceScale": "Escala de distância das partículas",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Chance de saqueadores surgirem com armas de fogo",
   "options.flansmodultimate.planePitchAt100": "Tom das aeronaves a 100% do acelerador",
   "options.flansmodultimate.planePitchAt50": "Tom das aeronaves a 50% do acelerador",
   "options.flansmodultimate.planePitchBase": "Tom das aeronaves em marcha lenta",

@@ -1208,6 +1208,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Parachutes can be hit",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Allow direct hits to collapse open parachutes for players and NPCs. Disabled by default; explosions never collapse them.",
   "options.flansmodultimate.particleDistanceScale": "Particle Distance Scale",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Pillager Gun Spawn Chance",
   "options.flansmodultimate.planePitchAt100": "Plane Pitch At 100% Throttle",
   "options.flansmodultimate.planePitchAt50": "Plane Pitch At 50% Throttle",
   "options.flansmodultimate.planePitchBase": "Plane Pitch At Idle",

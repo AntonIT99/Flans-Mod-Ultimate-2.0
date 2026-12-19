@@ -887,6 +887,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Paracaídas vulnerables",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Los impactos directos destruyen los paracaídas abiertos de jugadores y PNJ. Desactivado por defecto; las explosiones nunca los destruyen.",
   "options.flansmodultimate.particleDistanceScale": "Escala de distancia de partículas",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Probabilidad de aparición de saqueadores con armas de fuego",
   "options.flansmodultimate.planePitchAt100": "Tono de aeronaves al 100% de acelerador",
   "options.flansmodultimate.planePitchAt50": "Tono de aeronaves al 50% de acelerador",
   "options.flansmodultimate.planePitchBase": "Tono de aeronaves al ralentí",

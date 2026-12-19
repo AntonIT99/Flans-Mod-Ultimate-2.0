@@ -1208,6 +1208,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "Fallschirme treffbar",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "Direkte Treffer lassen offene Fallschirme von Spielern und NPCs zusammenbrechen. Standardmäßig aus; Explosionen zerstören sie nie.",
   "options.flansmodultimate.particleDistanceScale": "Partikel-Distanzfaktor",
+  "options.flansmodultimate.pillagerGunSpawnRate": "Spawnchance für Plünderer mit Schusswaffen",
   "options.flansmodultimate.planePitchAt100": "Flugzeug-Tonhöhe bei 100 % Gas",
   "options.flansmodultimate.planePitchAt50": "Flugzeug-Tonhöhe bei 50 % Gas",
   "options.flansmodultimate.planePitchBase": "Flugzeug-Tonhöhe im Leerlauf",

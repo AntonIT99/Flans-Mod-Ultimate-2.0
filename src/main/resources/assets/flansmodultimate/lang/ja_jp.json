@@ -887,6 +887,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "パラシュートへの被弾",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "直撃でプレイヤーと NPC の開いたパラシュートが壊れます。初期設定は無効。爆発では壊れません。",
   "options.flansmodultimate.particleDistanceScale": "パーティクル距離倍率",
+  "options.flansmodultimate.pillagerGunSpawnRate": "銃を持つピリジャーの出現率",
   "options.flansmodultimate.planePitchAt100": "航空機のスロットル100%時の音程",
   "options.flansmodultimate.planePitchAt50": "航空機のスロットル50%時の音程",
   "options.flansmodultimate.planePitchBase": "航空機のアイドリング時の音程",

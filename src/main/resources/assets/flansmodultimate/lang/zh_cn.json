@@ -887,6 +887,7 @@
   "options.flansmodultimate.parachutesCanBeHit": "降落伞可被击毁",
   "options.flansmodultimate.parachutesCanBeHit.tooltip": "允许直接命中摧毁玩家和 NPC 的已展开降落伞。默认关闭；爆炸不会摧毁降落伞。",
   "options.flansmodultimate.particleDistanceScale": "粒子距离倍率",
+  "options.flansmodultimate.pillagerGunSpawnRate": "掠夺者携枪生成概率",
   "options.flansmodultimate.planePitchAt100": "飞机满油门音调",
   "options.flansmodultimate.planePitchAt50": "飞机半油门音调",
   "options.flansmodultimate.planePitchBase": "飞机怠速音调",

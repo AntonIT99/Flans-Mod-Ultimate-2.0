@@ -18,6 +18,7 @@ import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcInactiveReturn;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.sim.NpcServerRules;
+import com.wolffsmod.npcs.sim.SpawnerProtection;
 import com.wolffsmod.npcs.tactics.NpcTacticCommands;
 import com.wolffsmod.npcs.teams.AllyNameTags;
 import com.wolffsmod.npcs.teams.BotCommands;
@@ -37,6 +38,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -54,6 +56,13 @@ import net.minecraft.server.level.ServerPlayer;
 @EventBusSubscriber(modid = NpcsMod.MOD_ID)
 public final class NpcsGameEvents
 {
+    @SubscribeEvent
+    public static void spawnerDespawn(MobDespawnEvent event)
+    {
+        if (event.getResult() == MobDespawnEvent.Result.DEFAULT && SpawnerProtection.active(event.getEntity()))
+            event.setResult(MobDespawnEvent.Result.DENY);
+    }
+
     @SubscribeEvent
     @SuppressWarnings({"unused", "java:S1172"}) // NeoForge invokes this subscriber; startup needs no event data.
     public static void serverStarting(ServerStartingEvent event)

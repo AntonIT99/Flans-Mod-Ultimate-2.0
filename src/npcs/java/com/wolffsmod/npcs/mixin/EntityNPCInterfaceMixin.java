@@ -128,6 +128,7 @@ import java.util.*;
  * <li>Bound content names remain translatable components for nameplates, chat and death messages; raw display fields stay canonical.</li>
  * <li>Diagnostics: while a benchmark or the profiler measures, or an editor shows the NPC's live statistics, the whole tick of
  * the NPC is timed; the editor also counts its attacks. The movement and aim debug switches draw what the NPC is doing.</li>
+ * <li>Spawner jobs temporarily protect their NPCs from distance-based despawning.</li>
  * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns.</li>
  * </ul>
  *
@@ -163,10 +164,13 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         NpcCrewHolder,
         NpcMeleeState.Holder,
         NpcDriver.Holder,
+        SpawnerProtection,
         AllyNameTags.Holder
 {
     @Shadow
     private int taskCount;
+    @Unique
+    private long wolffsmodnpcsProtectedUntil;
 
     // Named by Custom NPCs.
     @SuppressWarnings("java:S116") @Shadow @Final
@@ -282,6 +286,18 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     protected EntityNPCInterfaceMixin(EntityType<? extends PathfinderMob> type, Level level)
     {
         super(type, level);
+    }
+
+    @Override
+    public void wolffsmodnpcsProtectUntil(long tick)
+    {
+        wolffsmodnpcsProtectedUntil = tick;
+    }
+
+    @Override
+    public long wolffsmodnpcsProtectedUntil()
+    {
+        return wolffsmodnpcsProtectedUntil;
     }
 
     @Inject(method = "getName", at = @At("RETURN"), cancellable = true)
