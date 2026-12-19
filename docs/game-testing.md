@@ -48,6 +48,10 @@ the NPC there before assigning its role. Check its position and ground contact
 before measuring movement. A role assigned to an NPC that returned to its spawn
 can trigger a normal long-distance teleport and give a false regression result.
 
+To test another value of an addon's `serverconfig` option, leave the world, edit the
+file in the save and reopen the world. An edit made while the world was running
+did not take effect for CNPCPlus-Fix on Forge 1.20.1, although the file showed it.
+
 For Forge 1.20.1 GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-forge-1201).
 The reusable NPC editor fixture is one example, not a required scene for unrelated
 features. The profile respects saved GUI scale; choose a representative window
