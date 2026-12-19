@@ -23,9 +23,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -132,18 +131,19 @@ public abstract class DriveableCameraMixin
             setRotation(view.yaw(), view.pitch());
     }
 
-    @ModifyConstant(method = "setup", constant = @Constant(doubleValue = 4.0D))
-    private double flansmodultimateDriveableCameraDistance(double vanillaDistance)
+    // Let other mods supply the initial distance before applying Flan's vehicle-specific zoom.
+    @ModifyArg(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(D)D"), index = 0)
+    private double flansmodultimateDriveableCameraDistance(double currentDistance)
     {
         Player player = Minecraft.getInstance().player;
         if (player == null)
-            return vanillaDistance;
+            return currentDistance;
 
         var controllable = KeyInputHandler.resolveControllable(player);
         if (controllable == null)
-            return vanillaDistance;
+            return currentDistance;
 
         float requestedDistance = controllable.getCameraDistance();
-        return Float.isFinite(requestedDistance) ? Mth.clamp(requestedDistance, 1F, 64F) : vanillaDistance;
+        return Float.isFinite(requestedDistance) ? Mth.clamp(requestedDistance, 1F, 64F) : currentDistance;
     }
 }
