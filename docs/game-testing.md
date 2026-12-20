@@ -110,6 +110,11 @@ for later batches, so a test that needs dry ground clears its area first. A conf
 changes through `ForgeConfigSpec` is saved to `run/gametest/config` and outlives the run: restore it
 on every path, failures included, and check that file when results change between identical runs.
 
+To check a mixin against another mod's injection into the same call, reproduce that injection in a
+temporary mixin of the `npcGameTest` source set, register its config with `mixin.config` before the
+module's in `src/npcs/fmu-module.gradle`, and let the handler log once. Both hooks must apply and the
+suite must pass; remove the mixin, its config and the registration afterwards.
+
 ## Evidence and recovery
 
 Prefer structured state for navigation and waiting. Save and open an image when

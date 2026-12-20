@@ -25,5 +25,8 @@ Mixins live in `src/main/java/com/flansmodultimate/mixin` (config
   on `(Target) (Object) this` casts, `java:S1905` on a required `(Object) this instanceof`
   cast, or `FieldCanBeLocal` on `@Shadow` fields.
 
+- Only one mod may `@Redirect` a given call, and a lost conflict crashes startup. In the NPC module, use
+  MixinExtras' `@WrapOperation` for calls other mods plausibly redirect too, and pass unaffected cases to
+  the original operation.
 - Keep each Mixin's source, JSON entry, target, and signature synchronized.
 - Avoid early static registry access.

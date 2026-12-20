@@ -13,6 +13,13 @@ def npcsSourceSet = registerFmuModule(
 // Custom NPCs is a mandatory dependency of this module; the main mod already loads it in dev runs.
 dependencies.add(obfuscation.createRemappingConfiguration(configurations.named(npcsSourceSet.compileOnlyConfigurationName).get()).name, customNpcsDependency)
 dependencies.add(npcsSourceSet.annotationProcessorConfigurationName, "org.spongepowered:mixin:$version_mixin:processor")
+// MixinExtras lets the module wrap calls that other mods redirect. Forge does not provide it, so npcsJar nests it and
+// Forge loads the newest copy among all installed mods; its processor writes the wrapped targets to the refmap.
+dependencies.add(npcsSourceSet.compileOnlyConfigurationName, "io.github.llamalad7:mixinextras-common:$version_mixin_extras")
+dependencies.add(npcsSourceSet.annotationProcessorConfigurationName, "io.github.llamalad7:mixinextras-common:$version_mixin_extras")
+dependencies.add(npcsSourceSet.getTaskName(null, 'jarJar'), "io.github.llamalad7:mixinextras-forge:$version_mixin_extras")
+// Dev runs use the main mod's runtime classpath.
+dependencies.add('runtimeOnly', "io.github.llamalad7:mixinextras-forge:$version_mixin_extras")
 // Geometry-framing tests use the module's client helper without loading Custom NPCs.
 dependencies.add('testImplementation', npcsSourceSet.output)
 // Equipment integration tests exercise the installed NPC inventory; dev runtime already provides the dependency.
