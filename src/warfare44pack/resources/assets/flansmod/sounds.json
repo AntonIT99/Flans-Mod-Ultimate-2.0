@@ -862,5 +862,23 @@
     "sounds": [
       "flansmod:yak_37mmshoot"
     ]
+  },
+  "bomb": {
+    "category": "player",
+    "sounds": [
+      "flansmod:bomb"
+    ]
+  },
+  "brenreload": {
+    "category": "player",
+    "sounds": [
+      "flansmod:brenreload"
+    ]
+  },
+  "smokedeploy": {
+    "category": "player",
+    "sounds": [
+      "flansmod:smokedeploy"
+    ]
   }
 }

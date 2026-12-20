@@ -73,7 +73,7 @@ WheelPosition 1 20 -8 35
 WheelPosition 2 -150 23 0
 Pilot -9 31 0
 Passengers 1
-Passenger 1 -33 30 0 core 150 210 0 50 mg42 PassengerGun1
+Passenger 1 -33 30 0 core 150 210 0 50 WW2_MG_MG42ZB_1A PassengerGun1
 SetupPart core 350 -62 20 -10 124 24 20
 SetupPart tail 250 -155 23 -7 93 21 20
 SetupPart nose 150 62 25 -7 12 14 14

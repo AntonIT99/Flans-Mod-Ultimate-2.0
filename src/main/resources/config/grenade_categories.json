@@ -127,8 +127,11 @@
             "dw40mmfrag",
             "dw40mmhe",
             "grenadelauncherammo",
+            "tapmk5_grenadelauncherammo",
             "grenadelauncherbouncyammo",
-            "m320ammo"
+            "tapmk5_grenadelauncherbouncyammo",
+            "m320ammo",
+            "hk69a1ammo"
         ]
     },
 
@@ -143,6 +146,7 @@
             "40mmfiregrenade",
             "dw40mmincendiary",
             "grenadelauncherincendiaryammo",
+            "tapmk5_grenadelauncherincendiaryammo",
             "m320inammo"
         ]
     },
@@ -270,7 +274,9 @@
         },
         "items": [
             "bomb",
+            "britishmilitary_bomb",
             "grenadier",
+            "tapmk5_grenadier",
             "handbomb"
         ]
     },
@@ -359,6 +365,7 @@
         },
         "items": [
             "gasgrenade",
+            "tapmk5_gasgrenade",
             "mgc.rgd5",
             "syriabomb",
             "worldwar3_gasgrenade"
@@ -386,7 +393,8 @@
             "Fuse": 30
         },
         "items": [
-            "creeperexplode"
+            "creeperexplode",
+            "tapmk5_creeperexplode"
         ]
     },
 
@@ -415,7 +423,8 @@
             "FragType": "LOW_FRAG"
         },
         "items": [
-            "nitrogenbomb"
+            "nitrogenbomb",
+            "tapunified_nitrogenbomb"
         ]
     },
 
@@ -622,7 +631,8 @@
             "dwflamelupine",
             "firebomb",
             "fmp",
-            "napalmbomb"
+            "napalmbomb",
+            "tapmk5_napalmbomb"
         ]
     },
 
@@ -656,11 +666,13 @@
         "items": [
             "rock",
             "fleshlump",
+            "tapmk5_fleshlump",
             "t-hawk",
             "t-hawk_tan",
             "lightsord",
             "vectorblade",
             "bowler",
+            "tapmk5_bowler",
             "redemption_rock",
             "mospack_rock",
             "bottle",
@@ -872,6 +884,7 @@
             "legacym67_164",
             "m67",
             "grenade_m67",
+            "ez8coldwar_grenade_m67",
             "redemption_m67",
             "ransya_m67",
             "minez_m67",
@@ -1073,12 +1086,14 @@
             "44_medicalkit",
             "44_smallammopouch",
             "beartrap",
+            "tapmk5_beartrap",
             "mwammobag",
             "mwmedicbag",
             "motionsensormod1",
             "motionsensormod2",
             "decoy",
             "m87_stungrenade",
+            "tapmk5_m87_stungrenade",
             "redemption_mwammobag",
             "csgo_decoy",
             "falloutpack_beartrap",
@@ -1098,7 +1113,9 @@
             "plot",
             "rubalise",
             "bullets",
-            "stun"
+            "stun",
+            "tapmk5_mwammobag",
+            "tapmk5_mwmedicbag"
         ]
     },
 
@@ -1176,7 +1193,8 @@
             "FragType": "STD_FRAG"
         },
         "items": [
-            "bananabomb"
+            "bananabomb",
+            "tapmk5_bananabomb"
         ]
     },
 
@@ -1239,7 +1257,8 @@
             "legacyrgd33_164",
             "redemption_rgd33",
             "rgd33",
-            "taplan2018_rgd33"
+            "taplan2018_rgd33",
+            "tapmk5_rgd33"
         ]
     },
 

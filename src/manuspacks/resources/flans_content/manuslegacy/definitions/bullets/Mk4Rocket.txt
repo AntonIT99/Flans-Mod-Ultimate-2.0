@@ -1,0 +1,52 @@
+// Identity
+Name Mk. 4 FFAR "Mighty Mouse" Rocket
+ShortName manuslegacy_mk4rocket
+WeaponType Missile
+
+// Item and rendering
+Model Manus_WW2.Misc.WW2_Misc_HVAR_1
+Texture Skin_WW2_Misc_HVAR
+Colour 255 255 255
+Icon Mk4Rocket
+
+// Recipe
+RecipeOutput 1
+Recipe B WW2_Bomb_USA100lbs F SMP_Part_Mat_Plate_Plastic I ingotIron
+BF 
+FIF
+ FI
+
+// Ammunition
+MaxStackSize 4
+RoundsPerItem 1
+
+// Ballistics
+FallSpeed 0
+BreaksGlass True
+HitBoxSize 0.1
+Penetrates False
+LockOnToDriveables False
+LockOnToPlayers False
+LockOnToLivings False
+MaxLockOnAngle 20.0
+Mass 10400
+MuzzleVelocity 700
+
+// Damage and detonation
+DamageVsLiving 4000
+DamageVsVehicles 4000
+Explosion 3
+ExplodeOnImpact True
+Fuse 0
+Fire 0
+ExplosiveMassTNTKg 1.33
+
+// Sounds and particles
+FlakParticles 0
+HitSound bullet
+SmokeTrail True
+NumExplodeParticles 8
+ExplodeParticleType explode
+FlareParticleCount 5
+DebrisParticleCount 4
+TrailParticleType smoke

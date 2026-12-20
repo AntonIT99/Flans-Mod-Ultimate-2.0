@@ -16,11 +16,11 @@ AddPrimary g36 14 g36Ammo 4
 AddPrimary fnscar 18 fnscarAmmo 6
 AddPrimary m14 24 m14Ammo 3
 AddPrimary acr 28 acrAmmo 3
-AddPrimary m1014 0 w1200Ammo 20
-AddPrimary w1200 8 w1200Ammo 28
-AddSecondary judge 11 w1200Ammo 15
-AddPrimary r870 15 r870Ammo 21
-AddSecondary executioner 21 w1200Ammo 8
+AddPrimary m1014 0 12gbuckshotAmmo 20
+AddPrimary w1200 8 12gbuckshotAmmo 28
+AddSecondary judge 11 12gbuckshotAmmo 15
+AddPrimary r870 15 12gbuckshotAmmo 21
+AddSecondary executioner 21 12gbuckshotAmmo 8
 AddPrimary aa12 25 aa12Ammo 2
 AddSecondary m9 0 m9Ammo 2
 AddSecondary makarov 4 makarovAmmo 4
@@ -41,9 +41,9 @@ AddSpecial claymore 23
 AddSpecial c4Remote 27 c4 4
 AddPrimary rpg 0 rpgAmmo 3
 AddPrimary gl1 9 grenadeLauncherAmmo 2
-AddPrimary r700 1 r700Ammo 24
+AddPrimary r700 1 sniperAmmo 24
 AddPrimary dragunov 5 dragunovAmmo 5
-AddPrimary m40a3 13 r700Ammo 20
+AddPrimary m40a3 13 sniperAmmo 20
 AddPrimary m21 17 m21Ammo 4
 AddPrimary barrett 26 barrettCompactAmmo 3
 AddPrimary flanMWSilencer 1

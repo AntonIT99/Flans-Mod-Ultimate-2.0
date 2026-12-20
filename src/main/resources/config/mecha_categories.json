@@ -51,7 +51,9 @@
             "alphatitan",
             "hapa",
             "prinzmech",
+            "tapmk5_prinzmech",
             "bm",
+            "tapmk5_bm",
             "omega",
             "bfpa",
             "bfpw",
@@ -89,7 +91,9 @@
         },
         "items": [
             "delandephant",
+            "tapmk5_delandephant",
             "romaphant",
+            "tapmk5_romaphant",
             "mughalphant",
             "generiphant"
         ]
@@ -114,7 +118,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "bm"
+            "bm",
+            "tapmk5_bm"
         ]
     },
 
@@ -158,7 +163,8 @@
             "RetirementDate": "201BC"
         },
         "items": [
-            "delandephant"
+            "delandephant",
+            "tapmk5_delandephant"
         ]
     },
 
@@ -181,7 +187,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "coloradomech"
+            "coloradomech",
+            "tapmk5_coloradomech"
         ]
     },
 
@@ -203,9 +210,11 @@
         },
         "items": [
             "delandephant",
+            "tapmk5_delandephant",
             "elephant",
             "generiphant",
-            "romaphant"
+            "romaphant",
+            "tapmk5_romaphant"
         ]
     },
 
@@ -237,11 +246,13 @@
         },
         "items": [
             "coloradomech",
+            "tapmk5_coloradomech",
             "madcat",
             "wh40k_mecha_warhound_1a",
             "zerotitan",
             "hbm",
             "fafnir",
+            "tapmk5_fafnir",
             "peregrine",
             "peregrineb",
             "peregrined",
@@ -250,7 +261,9 @@
             "peregrinew",
             "zerotitanii",
             "rex",
+            "tapmk5_rex",
             "monster",
+            "tapmk5_monster",
             "monsternavy",
             "monsterwhite",
             "ed209",
@@ -309,6 +322,7 @@
         },
         "items": [
             "monster",
+            "tapmk5_monster",
             "monsternavy",
             "monsterwhite"
         ]
@@ -442,7 +456,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "prinzmech"
+            "prinzmech",
+            "tapmk5_prinzmech"
         ]
     },
 
@@ -510,7 +525,8 @@
             "RetirementDate": "46BC"
         },
         "items": [
-            "romaphant"
+            "romaphant",
+            "tapmk5_romaphant"
         ]
     },
 
@@ -531,7 +547,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "rex"
+            "rex",
+            "tapmk5_rex"
         ]
     },
 
@@ -575,7 +592,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "fafnir"
+            "fafnir",
+            "tapmk5_fafnir"
         ]
     },
 

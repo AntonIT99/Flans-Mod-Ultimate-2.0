@@ -30,6 +30,7 @@ AddRecipeParts rightTrack 1 SMP_Part_Wheel_Tanktrack
 AddDye 5 gray
 AllowAllAmmo False
 AddAmmo shell
+AddAmmo ww2_shell
 
 // Movement and Physics
 MaxThrottle 0.4
