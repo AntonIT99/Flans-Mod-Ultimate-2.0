@@ -81,7 +81,6 @@ public class AttachmentType extends PaintableType implements IScope
     protected float moveSpeedMultiplier = 1F;
     /** If set to anything other than null, then this attachment will override the weapon's default firing mode */
     protected EnumFireMode modeOverride = null;
-    protected String modeOverrideString = StringUtils.EMPTY;
     protected EnumSpreadPattern spreadPattern = null;
 
     // Underbarrel functions
@@ -165,7 +164,8 @@ public class AttachmentType extends PaintableType implements IScope
         toggleOffSound = readSound("ToggleOffSound", toggleOffSound, file);
 
         // Mode override
-        modeOverrideString = readValue("ModeOverride", modeOverrideString, file);
+        String configuredModeOverride = readValue("ModeOverride", null, file);
+        modeOverride = StringUtils.isBlank(configuredModeOverride) ? null : EnumFireMode.getFireMode(configuredModeOverride);
 
         // Secondary Stuff
         secondaryFire = readValue("SecondaryMode", secondaryFire, file);
@@ -224,8 +224,6 @@ public class AttachmentType extends PaintableType implements IScope
         thermalVision = readValue("HasThermalVision", thermalVision, file);
         thermalVision = readValue("HasThermal", thermalVision, file);
 
-        if (modeOverrideString != null)
-            modeOverride = EnumFireMode.getFireMode(modeOverrideString);
         if (secondaryFireModeString != null)
             secondaryFireMode = EnumFireMode.getFireMode(secondaryFireModeString);
 
