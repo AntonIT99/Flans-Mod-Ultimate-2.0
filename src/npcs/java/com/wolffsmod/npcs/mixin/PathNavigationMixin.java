@@ -1,5 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wolffsmod.npcs.diag.NpcBudgets;
 import com.wolffsmod.npcs.diag.NpcProfiler;
 import com.wolffsmod.npcs.diag.NpcWatch;
@@ -50,6 +52,8 @@ import java.util.Set;
  * <li>Efficient path searches in the air: as on the ground, a search reaches only as far as its goal plus the detour
  * margin, and a pursuit keeps its path for the retry interval. Custom NPCs' own ground navigator does this itself.</li>
  * </ul>
+ *
+ * The path search is wrapped rather than redirected: only one mod may redirect a call, and others redirect this one.
  */
 @Mixin(PathNavigation.class)
 // The (Object) casts are required: the mixin class itself is unrelated to the navigator subclasses until merged, which
@@ -126,18 +130,20 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
 
     // Limits
 
-    @Redirect(method = WOLFFSMODNPCS_CREATE_PATH, at = @At(value = "INVOKE", target = WOLFFSMODNPCS_FIND_PATH))
-    private Path wolffsmodnpcsLimitPathSearches(PathFinder finder, PathNavigationRegion region, Mob searcher, Set<BlockPos> targets, float followRange, int accuracy, float maxVisitedNodes)
+    // Mirrors the path finder's own call, plus the original operation a wrapper receives.
+    @SuppressWarnings("java:S107")
+    @WrapOperation(method = WOLFFSMODNPCS_CREATE_PATH, at = @At(value = "INVOKE", target = WOLFFSMODNPCS_FIND_PATH))
+    private Path wolffsmodnpcsLimitPathSearches(PathFinder finder, PathNavigationRegion region, Mob searcher, Set<BlockPos> targets, float followRange, int accuracy, float maxVisitedNodes, Operation<Path> search)
     {
         MinecraftServer server = level.getServer();
         if (!(searcher instanceof EntityNPCInterface) || level.isClientSide || server == null)
-            return finder.findPath(region, searcher, targets, followRange, accuracy, maxVisitedNodes);
+            return search.call(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
         Path direct = NpcFlightPaths.direct(searcher, targets);
         if (direct != null)
             return wolffsmodnpcsUntimed(direct);
         // A pursuit result must never become the path of a retreat requested while that search was running.
         if (wolffsmodnpcsPathSearch != null)
-            return wolffsmodnpcsWorkerSearch(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
+            return wolffsmodnpcsWorkerSearch(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes, search);
         if (!wolffsmodnpcsMaySearch(server))
         {
             wolffsmodnpcsSearchDeferred = true;
@@ -148,7 +154,7 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
         // Only a move order that follows this request waits for its path; a search asked for its own sake does not.
         wolffsmodnpcsPendingSpeed = Double.NaN;
         // A search handed to a worker is timed and counted when it is taken up, not now.
-        return wolffsmodnpcsPathSearch != null || submitted.deferred() ? wolffsmodnpcsPendingPath(targets) : finder.findPath(region, searcher, targets, followRange, accuracy, maxVisitedNodes);
+        return wolffsmodnpcsPathSearch != null || submitted.deferred() ? wolffsmodnpcsPendingPath(targets) : search.call(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
     }
 
     @Unique
@@ -275,7 +281,7 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
     @SuppressWarnings("java:S107")
     @Unique
     @Nullable
-    private Path wolffsmodnpcsWorkerSearch(PathFinder finder, PathNavigationRegion region, Mob searcher, Set<BlockPos> targets, float followRange, int accuracy, float maxVisitedNodes)
+    private Path wolffsmodnpcsWorkerSearch(PathFinder finder, PathNavigationRegion region, Mob searcher, Set<BlockPos> targets, float followRange, int accuracy, float maxVisitedNodes, Operation<Path> search)
     {
         NpcPathWorkers.Search running = wolffsmodnpcsPathSearch;
         if (running == null)
@@ -284,7 +290,7 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
         if (!running.matches(targets, precise))
         {
             wolffsmodnpcsCancelSearch();
-            return wolffsmodnpcsLimitPathSearches(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
+            return wolffsmodnpcsLimitPathSearches(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes, search);
         }
         if (!running.done() || running.failed() && !wolffsmodnpcsMaySearch(java.util.Objects.requireNonNull(level.getServer())))
             return wolffsmodnpcsPendingPath(targets);
@@ -292,7 +298,7 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
         wolffsmodnpcsPendingSpeed = Double.NaN;
         wolffsmodnpcsFollowResult = null;
         // A worker that failed leaves its search to the server thread, which is timed and counted as usual.
-        return running.failed() ? finder.findPath(region, searcher, targets, followRange, accuracy, maxVisitedNodes) : wolffsmodnpcsUntimed(running.path());
+        return running.failed() ? search.call(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes) : wolffsmodnpcsUntimed(running.path());
     }
 
     /**

@@ -22,8 +22,10 @@ import java.util.*;
 public final class MixinTargetCheck
 {
     private static final String INJECTION = "Lorg/spongepowered/asm/mixin/injection/";
+    private static final String WRAP_OPERATION = "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;";
+    private static final Type OPERATION = Type.getObjectType("com/llamalad7/mixinextras/injector/wrapoperation/Operation");
     private static final Set<String> INJECTORS = Set.of(INJECTION + "Inject;", INJECTION + "Redirect;", INJECTION + "ModifyVariable;", INJECTION + "ModifyArg;", INJECTION + "ModifyArgs;",
-        INJECTION + "ModifyConstant;");
+        INJECTION + "ModifyConstant;", WRAP_OPERATION);
     private static final String MODIFY_CONSTANT = INJECTION + "ModifyConstant;";
     private static final String INJECT = INJECTION + "Inject;";
     private static final String REDIRECT = INJECTION + "Redirect;";
@@ -221,7 +223,7 @@ public final class MixinTargetCheck
             problems.add(where + ": " + found + " of " + require + " required injection points found in " + selectors + " for " + describe(points, constants));
     }
 
-    /** Mixin rejects a handler whose parameters do not fit the target method or the redirected call. */
+    /** Mixin rejects a handler whose parameters do not fit the target method or the redirected or wrapped call. */
     private void checkHandler(String where, AnnotationNode injector, MethodNode handler, MethodNode method, List<AnnotationNode> points)
     {
         Type[] targetArguments = Type.getArgumentTypes(method.desc);
@@ -238,7 +240,8 @@ public final class MixinTargetCheck
                 problems.add(where + ": parameters " + handler.desc + " do not fit " + method.name + method.desc);
             return;
         }
-        if (!injector.desc.equals(REDIRECT))
+        boolean wraps = injector.desc.equals(WRAP_OPERATION);
+        if (!wraps && !injector.desc.equals(REDIRECT))
             return;
         for (AnnotationNode point : points)
         {
@@ -252,11 +255,13 @@ public final class MixinTargetCheck
                     if (call.getOpcode() != org.objectweb.asm.Opcodes.INVOKESTATIC)
                         expected.add(Type.getObjectType(call.owner));
                     expected.addAll(List.of(Type.getArgumentTypes(call.desc)));
+                    if (wraps)
+                        expected.add(OPERATION);
                     Type[] prefix = expected.toArray(Type[]::new);
                     boolean fits = startsWith(handlerArguments, prefix) && (handlerArguments.length == prefix.length || handlerArguments.length == prefix.length + targetArguments.length
                         && startsWith(Arrays.copyOfRange(handlerArguments, prefix.length, handlerArguments.length), targetArguments));
                     if (!fits || !Type.getReturnType(handler.desc).equals(Type.getReturnType(call.desc)))
-                        problems.add(where + ": " + handler.desc + " does not fit the redirected " + call.owner + "." + call.name + call.desc + " in " + method.name);
+                        problems.add(where + ": " + handler.desc + " does not fit the intercepted " + call.owner + "." + call.name + call.desc + " in " + method.name);
                     return;
                 }
             }
