@@ -10,10 +10,12 @@ import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.physics.MechaMorale;
 import com.flansmodultimate.common.driveables.physics.MechaPhysics;
 import com.flansmodultimate.common.driveables.visual.MechaVisual;
+import com.flansmodultimate.common.driveables.weapons.MechaHandAim;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.inventory.MechaInventoryMenu;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.physics.ModPhysics;
+import com.flansmodultimate.common.raytracing.Raytracer;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.event.GunFiredEvent;
@@ -678,7 +680,7 @@ public class Mecha extends Driveable implements MechaVisual
         if (mechaType == null)
             return false;
         Vec3 origin = handGunOrigin(mechaType, left);
-        Vec3 direction = aimDirection();
+        Vec3 direction = handGunDirection(origin);
         ShootingHelper.fireGun(level(), shot, Math.max(1, gunType.getNumBullets(gunStack, loaded.bulletType())), origin, direction, () ->
         {
             if (consumeAmmo)
@@ -803,9 +805,21 @@ public class Mecha extends Driveable implements MechaVisual
     {
         com.flansmod.common.vector.Vector3f arm = left ? type.getLeftArmOrigin() : type.getRightArmOrigin();
         Vec3 localArm = LegacyDriveableCoordinates.toLocal(arm);
-        Vec3 legacyExtension = new Vec3(type.getArmLength() + 1.2F * type.getHeldItemScale(), 0.5F * type.getHeldItemScale(), 0D);
-        Vec3 extension = rotateTurretLocalDirection(LegacyDriveableCoordinates.toLocal(legacyExtension), getTurretYaw(), getTurretPitch());
+        Vec3 legacyExtension = MechaHandAim.muzzleExtension(type.getArmLength(), type.getHeldItemScale(), type.getModelScale());
+        float armPitch = MechaHandAim.armPitch(getTurretPitch(), type.getUpperArmLimit(), type.getLowerArmLimit());
+        Vec3 extension = rotateTurretLocalDirection(LegacyDriveableCoordinates.toLocal(legacyExtension), getTurretYaw(), armPitch);
         return modelLocalToWorld(localArm.add(extension));
+    }
+
+    /** A player aims with the view, so the hand gun fires at what it rests on. Automated drivers aim from the hand itself. */
+    private Vec3 handGunDirection(Vec3 muzzle)
+    {
+        Vec3 look = aimDirection();
+        if (!(getControllingEntity() instanceof Player player))
+            return look;
+        Vec3 eye = player.getEyePosition();
+        Vec3 sightPoint = Raytracer.getDriverSightPoint(this, eye, eye.add(look.scale(MechaHandAim.SIGHT_RANGE)));
+        return sightPoint == null ? look : MechaHandAim.converge(muzzle, sightPoint, look);
     }
 
     private static boolean shouldFireHandGun(EnumFireMode mode, boolean held, boolean rising, int heldTicks, int burstRemaining)

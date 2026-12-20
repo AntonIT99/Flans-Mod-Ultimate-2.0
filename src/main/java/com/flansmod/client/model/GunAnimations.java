@@ -323,7 +323,7 @@ public class GunAnimations
         {
             switchAnimationProgress += 1F;
             // If we are done, reset
-            if (switchAnimationProgress == switchAnimationLength)
+            if (switchAnimationProgress >= switchAnimationLength)
                 switchAnimationLength = 0;
         }
 

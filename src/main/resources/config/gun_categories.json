@@ -479,7 +479,8 @@
             "nagant91",
             "tapaow4_manlincherm95",
             "toysmg",
-            "toysniper"
+            "toysniper",
+            "redemption_5in38mk30gun"
         ]
     },
 
@@ -1364,7 +1365,8 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 825,
             "RoundsPerMin": 800,
-            "Dispersion": 0.15
+            "Dispersion": 0.15,
+            "ReloadTime": 160
         },
         "items": [
             "besamg",
@@ -1624,7 +1626,10 @@
             "mg3",
             "50calaagun",
             "taplan2018_mg3",
-            "tappu42_mg3"
+            "tappu42_mg3",
+            "m1919",
+            "mg34tank",
+            "ayanamigun"
         ]
     },
 
@@ -1878,6 +1883,21 @@
         },
         "items": [
             "psssmg"
+        ]
+    },
+
+    "10-Second Loading Cycle (Generic)": {
+        "properties": {
+            "ReloadTime": 200
+        },
+        "items": [
+            "hydrapod",
+            "gsh30single",
+            "torpedotubemodern",
+            "ez8coldwar_hydrapod",
+            "torpedotube4",
+            "torpedotubeevil",
+            "chinarocket"
         ]
     },
 
@@ -6350,7 +6370,8 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 808,
             "RoundsPerMin": 10,
-            "Dispersion": 0.1
+            "Dispersion": 0.1,
+            "ReloadTime": 120
         },
         "items": [
             "4.7indual"
@@ -6539,7 +6560,8 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 870,
             "RoundsPerMin": 8,
-            "Dispersion": 0.1
+            "Dispersion": 0.1,
+            "ReloadTime": 150
         },
         "items": [
             "13cm",
@@ -7660,18 +7682,6 @@
         },
         "items": [
             "torpedotubemodernrussia"
-        ]
-    },
-
-    "600-Second Loading Cycle (Generic)": {
-        "properties": {
-            "ReloadTime": 12000
-        },
-        "items": [
-            "hydrapod",
-            "gsh30single",
-            "torpedotubemodern",
-            "ez8coldwar_hydrapod"
         ]
     },
 
@@ -13711,11 +13721,13 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 40,
             "RoundsPerMin": 2,
-            "Dispersion": 0.5
+            "Dispersion": 0.5,
+            "ReloadTime": 600
         },
         "items": [
             "depthdumper",
-            "depthdumperprojector"
+            "depthdumperprojector",
+            "depthdumper_2"
         ]
     },
 

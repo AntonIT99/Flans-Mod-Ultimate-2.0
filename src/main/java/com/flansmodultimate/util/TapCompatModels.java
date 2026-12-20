@@ -25,12 +25,16 @@ public final class TapCompatModels
     private static final List<String> PACK_DESCRIPTIONS = List.of("tyrants and plebeians", "tyrants & plebeians");
     /** Models the pack ships under another package than its definitions name. */
     private static final Map<String, String> MOVED_CLASSES = Map.of(LEGACY_PACKAGE + "NewAge.ModelZF41Scope", LEGACY_PACKAGE + "W44.ModelZF41Scope");
+    /** Models the bundled edition of the pack names neutrally, by their original names. */
+    private static final Map<String, String> RENAMED_CLASSES = Map.of(LEGACY_PACKAGE + "monolith.ModelCultMaskMovie", LEGACY_PACKAGE + "monolith.ModelKlanMaskMovie",
+        LEGACY_PACKAGE + "monolith.ModelCultRobeMovie", LEGACY_PACKAGE + "monolith.ModelKlanRobeMovie");
     private static final Map<String, Boolean> DETECTED_PACKS = new ConcurrentHashMap<>();
 
     /** @return the compatibility class standing in for a legacy model class, or null when the name is outside the legacy package */
     public static String compatClassName(String modelClassName)
     {
-        return modelClassName.startsWith(LEGACY_PACKAGE) ? COMPAT_PACKAGE + modelClassName.substring(LEGACY_PACKAGE.length()) : null;
+        String originalName = RENAMED_CLASSES.getOrDefault(modelClassName, modelClassName);
+        return originalName.startsWith(LEGACY_PACKAGE) ? COMPAT_PACKAGE + originalName.substring(LEGACY_PACKAGE.length()) : null;
     }
 
     /** @return where the pack really ships a model class it names wrongly, or null */

@@ -34,6 +34,7 @@ import com.flansmodultimate.common.guns.EnumFunction;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.config.*;
+import com.flansmodultimate.hooks.client.ClientGunHooksImpl;
 import com.flansmodultimate.mixin.DeathScreenAccessor;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.driveable.PacketDriveableDamage;
@@ -259,6 +260,7 @@ public final class ClientEventHandler
     public static void onClientTick()
     {
         PacketDriveableDamage.applyPending(Minecraft.getInstance().level);
+        ClientGunHooksImpl.releaseEmptyHands(Minecraft.getInstance().player);
         GunInputState.tick();
         GrenadeThrowInput.tick();
         GunScreenShake.tick();

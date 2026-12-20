@@ -17,6 +17,13 @@ class TapCompatModelsTest
     }
 
     @Test
+    void findsTheOriginalModelsOfNeutrallyNamedOnes()
+    {
+        assertEquals("com.flansmodultimate.compat.tap.model.monolith.ModelKlanMaskMovie", TapCompatModels.compatClassName("com.flansmod.client.model.monolith.ModelCultMaskMovie"));
+        assertEquals("com.flansmodultimate.compat.tap.model.monolith.ModelKlanRobeMovie", TapCompatModels.compatClassName("com.flansmod.client.model.monolith.ModelCultRobeMovie"));
+    }
+
+    @Test
     void knowsModelsThePackShipsElsewhere()
     {
         assertEquals("com.flansmod.client.model.W44.ModelZF41Scope", TapCompatModels.movedClassName("com.flansmod.client.model.NewAge.ModelZF41Scope"));

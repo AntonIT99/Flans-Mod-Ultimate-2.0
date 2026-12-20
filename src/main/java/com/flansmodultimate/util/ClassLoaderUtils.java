@@ -129,9 +129,7 @@ public final class ClassLoaderUtils
     @Nullable
     public static String ownClassName(IContentProvider contentProvider, String className)
     {
-        if (!contentProvider.isPreprocessed() && (contentProvider.isDirectory() || contentProvider.isArchive()))
-            return classNameIndex(contentProvider).resolve(className);
-        return hasClassFile(contentProvider, className) ? className : null;
+        return contentProvider.isDirectory() || contentProvider.isArchive() ? classNameIndex(contentProvider).resolve(className) : null;
     }
 
     /** The class files of a pack's model tree, listed once: a missing model class is looked up in every other pack. */
