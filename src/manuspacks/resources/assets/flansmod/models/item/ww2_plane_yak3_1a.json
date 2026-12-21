@@ -27,6 +27,12 @@
         "flansmod:paintjob": 2
       },
       "model": "flansmod:item/icon_ww2_plane_yak3_1a_thunderbolt"
+    },
+    {
+      "predicate": {
+        "flansmod:paintjob": 3
+      },
+      "model": "flansmod:item/icon_ww2_plane_yak3_1a_la7green"
     }
   ]
 }

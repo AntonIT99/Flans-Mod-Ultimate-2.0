@@ -27,6 +27,12 @@
         "flansmod:paintjob": 4
       },
       "model": "flansmod:item/do17"
+    },
+    {
+      "predicate": {
+        "flansmod:paintjob": 5
+      },
+      "model": "flansmod:item/lancaster_b24gray"
     }
   ]
 }

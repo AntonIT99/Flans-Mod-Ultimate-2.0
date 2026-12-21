@@ -8,6 +8,9 @@ FlashModel DefaultFlash
 Icon Icon_WW2_Plane_Hurricane_1A
 Texture Skin_WW2_Plane_Hurricane_1A
 
+// Paintjobs
+AdvPaintJob GreenGray icon_ww2_plane_hurricane_1a_greengray skin_ww2_plane_hurricane_1a_greengray green 4 gray 4
+
 // Recipe and Inventory
 FuelTankSize 6000
 BombSlots 3
