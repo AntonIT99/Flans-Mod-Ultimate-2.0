@@ -62,42 +62,6 @@ public final class ApocalypseLoot
         () -> ItemStackData.potion(Items.POTION, Potions.NIGHT_VISION), () -> ItemStackData.potion(Items.POTION, Potions.STRENGTH), () -> ItemStackData.potion(Items.POTION, Potions.LEAPING),
         () -> ItemStackData.potion(Items.POTION, Potions.WATER_BREATHING), () -> ItemStackData.potion(Items.POTION, Potions.INVISIBILITY));
 
-    public static ItemStack randomLoot(RandomSource random, boolean gunsOnly)
-    {
-        if (gunsOnly || random.nextInt(3) != 0)
-        {
-            Optional<ItemStack> gun = ApocalypseGunHelper.randomLoadedGun(random, false);
-            if (gun.isPresent())
-                return gun.get();
-        }
-
-        if (random.nextInt(5) == 0)
-            return survivorJournal(random);
-        if (random.nextInt(4) == 0)
-            return new ItemStack(ApocalypseContent.SULPHUR.get(), 1 + random.nextInt(4));
-        if (random.nextBoolean())
-        {
-            Optional<ItemStack> ammo = ApocalypseGunHelper.randomAmmoStack(random);
-            if (ammo.isPresent())
-                return ammo.get();
-        }
-        return randomPart(random).orElseGet(() -> randomFood(random));
-    }
-
-    public static void fillContainer(RandomSource random, Container container)
-    {
-        int stacks = 3 + random.nextInt(6);
-        for (int i = 0; i < stacks; i++)
-        {
-            ItemStack stack = randomLoot(random, false);
-            if (stack.isEmpty())
-                continue;
-            int slot = random.nextInt(container.getContainerSize());
-            if (container.getItem(slot).isEmpty())
-                container.setItem(slot, stack);
-        }
-    }
-
     /** 1.12.2 {@code fillVillageChest}: parts, ammo, fuel, raw food, and sometimes a mecha item or tool. */
     public static void fillVillageChest(RandomSource random, Container container)
     {
@@ -278,7 +242,7 @@ public final class ApocalypseLoot
         RandomSource random = mob.getRandom();
         int foodCount = random.nextInt(5);
         for (int i = 0; i < foodCount; i++)
-            Containers.dropItemStack(level, mob.getX(), mob.getY(), mob.getZ(), randomFood(random, 5));
+            Containers.dropItemStack(level, mob.getX(), mob.getY(), mob.getZ(), randomFood(random));
 
         if (random.nextInt(5) == 0)
             Containers.dropItemStack(level, mob.getX(), mob.getY(), mob.getZ(), new ItemStack(Items.OAK_LOG, 5 + random.nextInt(10)));
@@ -308,19 +272,6 @@ public final class ApocalypseLoot
         if (entry == 7)
             ItemStackData.setBookGeneration(book, 3);
         return book;
-    }
-
-    public static Optional<ItemStack> randomPart(RandomSource random)
-    {
-        List<PartType> parts = new ArrayList<>();
-        for (InfoType type : InfoType.getInfoTypes().values())
-        {
-            if (type instanceof PartType part && !part.isAiChip() && ModUtils.getItemStack(part).isPresent())
-                parts.add(part);
-        }
-        if (parts.isEmpty())
-            return Optional.empty();
-        return ModUtils.getItemStack(parts.get(random.nextInt(parts.size())), 1 + random.nextInt(2));
     }
 
     private static void equipRandomArmorPiece(LivingEntity entity, RandomSource random)
@@ -378,19 +329,13 @@ public final class ApocalypseLoot
 
     private static ItemStack randomFood(RandomSource random)
     {
-        return randomFood(random, 6);
-    }
-
-    private static ItemStack randomFood(RandomSource random, int choices)
-    {
-        return switch (random.nextInt(choices))
+        return switch (random.nextInt(5))
         {
             case 0 -> new ItemStack(Items.COOKED_BEEF);
             case 1 -> new ItemStack(Items.BREAD);
             case 2 -> new ItemStack(Items.MUSHROOM_STEW);
             case 3 -> new ItemStack(Items.COOKED_RABBIT);
-            case 4 -> new ItemStack(Items.COOKED_CHICKEN);
-            default -> new ItemStack(Items.BAKED_POTATO, 1 + random.nextInt(3));
+            default -> new ItemStack(Items.COOKED_CHICKEN);
         };
     }
 }

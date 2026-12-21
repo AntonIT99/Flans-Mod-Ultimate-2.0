@@ -18,7 +18,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.world.item.ItemStack;
 
 @Mod.EventBusSubscriber(modid = FlansMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -39,7 +38,7 @@ public final class ModClientEventHandler
     {
         event.registerEntityRenderer(ApocalypseContent.survivor.get(), SurvivorRenderer::new);
         event.registerEntityRenderer(ApocalypseContent.worldgenSpawnMarker.get(), NoopRenderer::new);
-        event.registerEntityRenderer(ApocalypseContent.teleporter.get(), ctx -> new ItemEntityRenderer<>(ctx, () -> new ItemStack(ApocalypseContent.BLOCK_POWER_CUBE_ITEM.get()), 2.0F));
+        event.registerEntityRenderer(ApocalypseContent.teleporter.get(), TeleporterRenderer::new);
         event.registerEntityRenderer(ApocalypseContent.nukeDrop.get(), NukeDropRenderer::new);
         event.registerEntityRenderer(ApocalypseContent.skullDrone.get(), SkullDroneRenderer::new);
         event.registerEntityRenderer(ApocalypseContent.skullBoss.get(), SkullBossRenderer::new);

@@ -79,21 +79,23 @@ public final class CommonEventHandler
     {
         if (!(event.getEntity() instanceof ServerPlayer player) || !ModApocalypseConfig.apocalypseDimensionEnabled())
             return;
-        if (player.serverLevel().dimension().equals(ApocalypseContent.APOCALYPSE_LEVEL))
-            ApocalypseSavedData.get(player.serverLevel()).setDeathPoint(player.getUUID(), player.blockPosition());
+        boolean inApocalypse = player.serverLevel().dimension().equals(ApocalypseContent.APOCALYPSE_LEVEL);
+        ApocalypseSavedData.get(player.serverLevel()).recordDeath(player.getUUID(), inApocalypse ? player.blockPosition() : null);
     }
 
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event)
     {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !ModApocalypseConfig.apocalypseDimensionEnabled() || !ModApocalypseConfig.apocalypseRespawnInApocalypse())
+        // Leaving the End also counts as a respawn, but nobody died.
+        if (event.isEndConquered() || !(event.getEntity() instanceof ServerPlayer player) || !ModApocalypseConfig.apocalypseDimensionEnabled()
+            || !ModApocalypseConfig.apocalypseRespawnInApocalypse())
             return;
 
         ServerLevel targetLevel = player.server.getLevel(ApocalypseContent.APOCALYPSE_LEVEL);
         if (targetLevel == null)
             return;
 
-        ApocalypseSavedData.get(targetLevel).getDeathPoint(player.getUUID())
+        ApocalypseSavedData.get(targetLevel).takeDeathPoint(player.getUUID())
             .flatMap(deathPoint -> ApocalypseWorldgen.findSafeSurface(targetLevel, deathPoint, ModApocalypseConfig.apocalypseSpawnRadius(), targetLevel.random))
             .ifPresent(pos -> player.teleportTo(targetLevel, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, Collections.emptySet(), player.getYRot(), player.getXRot()));
     }

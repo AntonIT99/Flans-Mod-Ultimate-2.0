@@ -26,7 +26,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -58,15 +57,13 @@ public final class ApocalypseWorldgen
 
         RandomSource random = chunkRandom(level, chunkPos);
 
-        // Ores, sulphur-pit acid lakes, dungeons, ravines and mineshafts are regular biome
-        // features and structures in the flansmodapocalypse worldgen data.
-        // Roads and villages are laid out from world coordinates rather than this chunk random,
-        // so switching either off leaves every other feature on the same rolls.
+        // Ores, sulphur-pit acid lakes, dungeons, ravines, mineshafts and villages are regular
+        // biome features and structures in the flansmodapocalypse worldgen data.
+        // Roads are laid out from world coordinates rather than this chunk random, so switching
+        // them off leaves every other feature on the same rolls.
         if (ModApocalypseConfig.apocalypseRoadsEnabled())
             ApocalypseRoads.generate(level, chunkPos);
         ApocalypseStructures.generateBossPillars(level, chunkPos, random);
-        if (ModApocalypseConfig.apocalypseVillagesEnabled())
-            ApocalypseVillage.generate(level, chunkPos);
 
         if (random.nextInt(ModApocalypseConfig.apocalypseDeadTreeRarity()) == 0)
             generateDeadTree(level, random, randomSurfacePos(level, chunkPos, random));
@@ -287,24 +284,6 @@ public final class ApocalypseWorldgen
         if (!isClear(level, ground))
             return;
         ApocalypseDriveableHelper.spawnGuardMecha(level, ground, random);
-    }
-
-    static void placeChest(WorldGenLevel level, RandomSource random, BlockPos pos)
-    {
-        if (!level.getBlockState(pos).isAir())
-            return;
-        BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
-        if (setBlock(level, pos, chest) && level.getBlockEntity(pos) instanceof Container container)
-            ApocalypseLoot.fillContainer(random, container);
-    }
-
-    static void placeItemHolder(WorldGenLevel level, RandomSource random, Block block, BlockPos pos, Direction facing, boolean gunsOnly)
-    {
-        BlockState state = block.defaultBlockState();
-        if (state.hasProperty(HorizontalDirectionalBlock.FACING))
-            state = state.setValue(HorizontalDirectionalBlock.FACING, facing);
-        if (setBlock(level, pos, state) && level.getBlockEntity(pos) instanceof ItemHolderBlockEntity holder)
-            holder.setStack(ApocalypseLoot.randomLoot(random, gunsOnly));
     }
 
     private static RandomSource chunkRandom(WorldGenLevel level, ChunkPos chunkPos)

@@ -5,6 +5,8 @@ import com.flansmodultimate.apocalyse.client.SulphuricAcidFluidExtensions;
 import com.flansmodultimate.apocalyse.common.block.*;
 import com.flansmodultimate.apocalyse.common.block.entity.PowerCubeBlockEntity;
 import com.flansmodultimate.apocalyse.common.entity.*;
+import com.flansmodultimate.apocalyse.common.world.AbandonedVillagePiece;
+import com.flansmodultimate.apocalyse.common.world.AbandonedVillageStructure;
 import com.flansmodultimate.apocalyse.common.world.ApocalypseChunkFeature;
 import lombok.NoArgsConstructor;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -27,6 +29,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.*;
 
 import java.util.function.Consumer;
@@ -61,6 +65,8 @@ public final class ApocalypseContent
     private static final DeferredRegister<BlockEntityType<?>> blockEntityRegistry = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, FlansMod.APOCALYPSE_ID);
     private static final DeferredRegister<EntityType<?>> entityRegistry = DeferredRegister.create(Registries.ENTITY_TYPE, FlansMod.APOCALYPSE_ID);
     private static final DeferredRegister<Feature<?>> featureRegistry = DeferredRegister.create(Registries.FEATURE, FlansMod.APOCALYPSE_ID);
+    private static final DeferredRegister<StructureType<?>> structureTypeRegistry = DeferredRegister.create(Registries.STRUCTURE_TYPE, FlansMod.APOCALYPSE_ID);
+    private static final DeferredRegister<StructurePieceType> structurePieceRegistry = DeferredRegister.create(Registries.STRUCTURE_PIECE, FlansMod.APOCALYPSE_ID);
 
     // Fluid Types
     public static final Supplier<FluidType> sulphuricAcidFluidType = fluidTypeRegistry.register("sulphuric_acid",
@@ -83,7 +89,7 @@ public final class ApocalypseContent
     public static final Supplier<? extends Block> blockLabStone = blockRegistry.register("blocklabstone",
         () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0F, 5.0F).sound(SoundType.STONE).requiresCorrectToolForDrops()));
     public static final Supplier<? extends Block> blockPowerCube = blockRegistry.register("blockpowercube", () -> new PowerCubeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
-        .strength(3.0F, 5.0F).sound(SoundType.METAL).lightLevel(state -> 8).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)));
+        .strength(3.0F, 5.0F).sound(SoundType.METAL).lightLevel(state -> 8).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final Supplier<? extends SulphuricAcidBlock> blockSulphuricAcid = blockRegistry.register("blocksulphuricacid",
         () -> new SulphuricAcidBlock(sulphuricAcid, BlockBehaviour.Properties.copy(Blocks.WATER).mapColor(MapColor.COLOR_YELLOW).noLootTable()));
 
@@ -102,6 +108,13 @@ public final class ApocalypseContent
     // Worldgen features, placed by the apocalypse biomes and by an overworld biome modifier
     public static final Supplier<? extends Feature<NoneFeatureConfiguration>> wastelandFeature = featureRegistry.register("wasteland", () -> new ApocalypseChunkFeature(true));
     public static final Supplier<? extends Feature<NoneFeatureConfiguration>> abandonedPortalFeature = featureRegistry.register("abandoned_portal", () -> new ApocalypseChunkFeature(false));
+
+    // Structures, placed by the structure sets of the flansmodapocalypse worldgen data
+    static
+    {
+        structureTypeRegistry.register("abandoned_village", () -> AbandonedVillageStructure.STRUCTURE_TYPE);
+        structurePieceRegistry.register("abandoned_village", () -> AbandonedVillagePiece.PIECE_TYPE);
+    }
 
     // Entities
     public static final Supplier<? extends EntityType<TeleporterEntity>> teleporter = entityRegistry.register("teleporter", () -> EntityType.Builder.of(TeleporterEntity::new, MobCategory.MISC)
@@ -137,6 +150,8 @@ public final class ApocalypseContent
         itemRegistry.register(modEventBus);
         entityRegistry.register(modEventBus);
         featureRegistry.register(modEventBus);
+        structureTypeRegistry.register(modEventBus);
+        structurePieceRegistry.register(modEventBus);
     }
 
     private static ForgeFlowingFluid.Properties sulphuricAcidProperties()

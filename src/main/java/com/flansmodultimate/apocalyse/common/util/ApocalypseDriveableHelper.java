@@ -44,8 +44,8 @@ public final class ApocalypseDriveableHelper
      */
     public static Optional<FlyByPlaneEntity> spawnFlyBy(ServerLevel level, Vec3 target, RandomSource random)
     {
-        Optional<PlaneType> planeType = randomType(PlaneType.class, random);
-        if (planeType.isEmpty())
+        List<PlaneType> planes = fixedWingPlanes();
+        if (planes.isEmpty())
             return Optional.empty();
 
         double angle = random.nextDouble() * Math.PI * 2D;
@@ -55,7 +55,7 @@ public final class ApocalypseDriveableHelper
         // Point the nose back down the approach so the aircraft passes over the target.
         float yaw = (float) (Mth.atan2(-offsetZ, -offsetX) * RADIANS_TO_DEGREES);
 
-        FlyByPlaneEntity plane = new FlyByPlaneEntity(level, planeType.get(),
+        FlyByPlaneEntity plane = new FlyByPlaneEntity(level, planes.get(random.nextInt(planes.size())),
             target.x + offsetX, altitude, target.z + offsetZ, yaw);
         // The aircraft boards its own crew once its seats exist, on its first tick.
         return level.addFreshEntity(plane) ? Optional.of(plane) : Optional.empty();
@@ -104,9 +104,7 @@ public final class ApocalypseDriveableHelper
      */
     public static Optional<Driveable> spawnParkedPlane(ServerLevel level, double x, double y, double z, RandomSource random)
     {
-        List<PlaneType> planes = sortedTypes(PlaneType.class).stream()
-            .filter(type -> type.getMode() == EnumPlaneMode.PLANE)
-            .toList();
+        List<PlaneType> planes = fixedWingPlanes();
         if (planes.isEmpty())
             return Optional.empty();
 
@@ -176,6 +174,14 @@ public final class ApocalypseDriveableHelper
     {
         List<T> candidates = sortedTypes(kind);
         return candidates.isEmpty() ? Optional.empty() : Optional.of(candidates.get(random.nextInt(candidates.size())));
+    }
+
+    /** The planes 1.12.2 drew from: helicopters and other hovering aircraft are left out. */
+    private static List<PlaneType> fixedWingPlanes()
+    {
+        return sortedTypes(PlaneType.class).stream()
+            .filter(type -> type.getMode() == EnumPlaneMode.PLANE)
+            .toList();
     }
 
     private static <T extends DriveableType> List<T> sortedTypes(Class<T> kind)

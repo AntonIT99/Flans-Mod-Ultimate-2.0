@@ -1,0 +1,6 @@
+{
+  "type": "flansmodapocalypse:abandoned_village",
+  "biomes": "#flansmodapocalypse:has_structure/abandoned_village",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

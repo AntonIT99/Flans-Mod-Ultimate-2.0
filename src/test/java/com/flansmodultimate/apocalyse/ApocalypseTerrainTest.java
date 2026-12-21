@@ -14,6 +14,8 @@ import net.minecraft.resources.*;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -86,6 +88,20 @@ class ApocalypseTerrainTest
         assertEquals("flansmodapocalypse:high_plateau", biomes.findValue(Climate.target(0F, 0F, 0.5F, -0.6F, 0F, 0.5F)).toString());
         assertEquals("flansmodapocalypse:apocalypse", biomes.findValue(Climate.target(0F, 0F, 0.5F, 0.5F, 0F, 0.5F)).toString());
         assertEquals("flansmodapocalypse:deep_canyon", biomes.findValue(Climate.target(0F, 0F, -0.6F, 0.5F, 0F, 0.5F)).toString());
+    }
+
+    @Test
+    void villagesKeepTheirLegacySpacing() throws IOException
+    {
+        JsonObject set = read("structure_set/abandoned_villages.json").getAsJsonObject();
+        var placement = assertInstanceOf(RandomSpreadStructurePlacement.class,
+            StructurePlacement.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, vanilla), set.get("placement")).getOrThrow(false, Assertions::fail));
+
+        assertEquals(20, placement.spacing());
+        assertEquals(8, placement.separation());
+        String structure = set.getAsJsonArray("structures").get(0).getAsJsonObject().get("structure").getAsString();
+        assertEquals("flansmodapocalypse:abandoned_village", structure);
+        assertEquals(structure, read("structure/abandoned_village.json").getAsJsonObject().get("type").getAsString());
     }
 
     private static void assertFloor(double continents, double erosion, double ridges, int floor) throws IOException
