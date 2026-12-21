@@ -24,6 +24,7 @@ abstract class CurseForgeRelease extends DefaultTask {
     @Input abstract Property<String> getDisplayName()
     @Input abstract Property<String> getApiBaseUrl()
     @Input abstract ListProperty<String> getRequiredDependencies()
+    @Input abstract ListProperty<String> getOptionalDependencies()
     @InputFile @PathSensitive(PathSensitivity.NONE)
     abstract RegularFileProperty getChangelogFile()
     @InputFile @Optional @PathSensitive(PathSensitivity.NONE)
@@ -72,6 +73,12 @@ abstract class CurseForgeRelease extends DefaultTask {
                 throw new GradleException('Required dependencies must be comma-separated CurseForge project slugs.')
             if (!relations.any { it.slug == slug })
                 relations.add([slug: slug, type: 'requiredDependency'] as Map<String, Object>)
+        }
+        optionalDependencies.get().each { slug ->
+            if (!(slug ==~ /[a-z0-9]+(?:-[a-z0-9]+)*/))
+                throw new GradleException('Optional dependencies must be comma-separated CurseForge project slugs.')
+            if (!relations.any { it.slug == slug })
+                relations.add([slug: slug, type: 'optionalDependency'] as Map<String, Object>)
         }
         if (!relations.isEmpty())
             metadata.relations = [projects: relations]
@@ -205,6 +212,9 @@ releases.each { Map<String, Object> release ->
         task.changelogFile.set(layout.projectDirectory.file(moduleSetting.call(release, 'changelog', commonChangelog.get())))
         task.apiBaseUrl.set('https://minecraft.curseforge.com')
         task.requiredDependencies.set(moduleSetting.call(release, 'requiredDependencies', '').map { String value ->
+            value.split(',').collect { String dependency -> dependency.trim() }.findAll { String dependency -> !dependency.isEmpty() }
+        })
+        task.optionalDependencies.set(moduleSetting.call(release, 'optionalDependencies', '').map { String value ->
             value.split(',').collect { String dependency -> dependency.trim() }.findAll { String dependency -> !dependency.isEmpty() }
         })
         task.onlyIf("curseforge${name}ProjectUrl is configured") { Task candidate ->
