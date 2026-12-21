@@ -447,7 +447,9 @@
             "samurai_taisho_kabuto1",
             "satsuma_helmet",
             "tokugawa_jingasa",
-            "white_hachigane"
+            "white_hachigane",
+            "whitehachigane",
+            "cuirassierhead"
         ]
     },
 
@@ -625,7 +627,8 @@
             "krug",
             "redemption_byzantinelightarmor",
             "musclecuirass",
-            "romanbody"
+            "romanbody",
+            "cuirassierbody"
         ]
     },
 
@@ -1103,7 +1106,8 @@
         },
         "items": [
             "cuirassier",
-            "tapaow4_cuirassier"
+            "tapaow4_cuirassier",
+            "cuirassierbody"
         ]
     },
 
@@ -1114,7 +1118,8 @@
         },
         "items": [
             "cuirassierhelm",
-            "tapaow4_cuirassierhelm"
+            "tapaow4_cuirassierhelm",
+            "cuirassierhead"
         ]
     },
 
@@ -1221,7 +1226,9 @@
             "marinehelm",
             "nscdhelmet",
             "sr_helmet",
-            "ugf_helmet"
+            "srhelmet",
+            "ugf_helmet",
+            "ugfhelmet"
         ]
     },
 
@@ -1807,6 +1814,7 @@
             "shaguma_white_bear",
             "tenno_kamuri",
             "trachten_hut",
+            "trachtenhut",
             "wintermuetze",
             "1stcal",
             "24th_sts",
@@ -1902,7 +1910,13 @@
             "usafmwpilot",
             "usmc70s",
             "fleethat",
-            "jvdayz_ghilliehelmetgreendayz"
+            "jvdayz_ghilliehelmetgreendayz",
+            "uksikhturban",
+            "furhat",
+            "fleethathax",
+            "mongolhat",
+            "scouthat",
+            "tapunified_scouthat"
         ]
     },
 
@@ -3206,6 +3220,7 @@
             "danishgeneraltunic",
             "danishtunic",
             "emilio_uniform",
+            "emiliouniform",
             "freikorpsuniform",
             "frenchforeign_green",
             "frenchforeign_shorts",
@@ -3243,6 +3258,7 @@
             "officerp",
             "officerpg",
             "oliver_hardy_suit",
+            "oliverhardysuit",
             "panzer_uniform",
             "piofeld",
             "pionier",
@@ -3267,12 +3283,14 @@
             "satsuma_officer2",
             "schlupf",
             "shinsengumi_uniform",
+            "shinsengumiuniform",
             "shinsengumi_uniform_black",
             "shinsengumi_uniform_white",
             "shogunate_brunat_uniform",
             "spaeher",
             "spaeher_uffz",
             "stan_laurel_suit",
+            "stanlaurelsuit",
             "tenno_body",
             "tokugawa",
             "tokugawa_officer",
@@ -3376,7 +3394,9 @@
             "taplan2018_japanesecoat",
             "taplan2018_russiancoat",
             "tapmk5_americancoat",
-            "tappu42_britishcoat"
+            "tappu42_britishcoat",
+            "japanesemonk",
+            "qinginfantry"
         ]
     },
 
@@ -4036,7 +4056,9 @@
             "glasses",
             "sashimonomori",
             "sashimonosatsuma",
-            "sashimonotokugawa"
+            "sashimonotokugawa",
+            "taplan2018_un",
+            "balaclavaoneholegreen"
         ]
     },
 
@@ -5130,7 +5152,8 @@
             "juggernautbodybrown",
             "taplan2018_juggernautbodybrown",
             "cirasvest",
-            "vdv"
+            "vdv",
+            "juggsuit"
         ]
     },
 
@@ -8690,6 +8713,7 @@
             "pithhelmet",
             "polish_helmet",
             "stahlhelm_kalkanstrich",
+            "stahlhelmkalkanstrich",
             "type90helmet_net",
             "americansnowcamohelmet",
             "arvnhelm",

@@ -95,7 +95,8 @@
             "romaphant",
             "tapmk5_romaphant",
             "mughalphant",
-            "generiphant"
+            "generiphant",
+            "indiaphant"
         ]
     },
 
@@ -393,7 +394,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "mughalphant"
+            "mughalphant",
+            "indiaphant"
         ]
     },
 

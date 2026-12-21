@@ -31,7 +31,9 @@ row qualifies or shares another category's statistics. Inspect every definition
 and neighboring file.
 
 Match category `items` to sanitized content-pack `ShortName`, never display name,
-file name, or registry ID. Add short names in lowercase. Search all bundled,
+file name, or registry ID. Add short names in lowercase. The game removes
+`/ \ : * ? " < > |` and joins the words of a multi-word short name, so `F/A-18C` is
+`fa-18c` and `Type 94 Nambu` is `type94nambu`, not an underscore form. Search all bundled,
 official, and available runtime packs for aliases, skins, variants, and duplicate
 representations before considering membership complete.
 

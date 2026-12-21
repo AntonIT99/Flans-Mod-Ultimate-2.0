@@ -96,12 +96,15 @@ def extract_shortnames_from_text(text: str) -> List[str]:
     for line in text.splitlines():
         match = SHORTNAME_RE.match(line)
         if match:
-            shortnames.append(sanitize_shortname(match.group(1).strip()))
+            # Same rule as TypeReaderUtils.readValue: the words of a multi-word short name are joined.
+            shortnames.append(sanitize_shortname("".join(match.group(1).split())))
     return shortnames
 
 
 def sanitize_shortname(value: str) -> str:
-    return re.sub(r"[^a-z0-9._\-]", "_", value.lower())
+    # Same rule as ResourceUtils.sanitize: characters no file name can hold vanish, other invalid ones become '_'.
+    value = re.sub(r'[:*?"<>|/\\]', "", value.lower())
+    return re.sub(r"[^a-z0-9._\-]", "_", value)
 
 
 def display_path(path: Path) -> str:

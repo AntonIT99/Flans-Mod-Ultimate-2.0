@@ -640,7 +640,8 @@
             "mtarpapammo",
             "sg550papammo",
             "55645mkbt",
-            "pspulserounds"
+            "pspulserounds",
+            "ar91ammo"
         ]
     },
 
@@ -1551,7 +1552,10 @@
             "minigunammoup",
             "308m14",
             "n26ammo",
-            "7625175"
+            "7625175",
+            "tapmk5_r700ammo",
+            "tappu42_m40a3ammo",
+            "modernarmour_m40a3ammo"
         ]
     },
 
@@ -2705,7 +2709,8 @@
             "uspmatchammo",
             "emr1battery",
             "auto9ammo",
-            "auto9lockonammo"
+            "auto9lockonammo",
+            "k5ammo"
         ]
     },
 
@@ -4133,7 +4138,8 @@
             "earlyball",
             "cornball",
             "musketballjap",
-            "gunpowder"
+            "gunpowder",
+            "cocomusket_gunpowder"
         ]
     },
 
@@ -5460,7 +5466,8 @@
             "type96ammotriple",
             "type96ammotracer",
             "type96ammotracertriple",
-            "25mmtype96"
+            "25mmtype96",
+            "25cal"
         ]
     },
 
@@ -5475,7 +5482,8 @@
         },
         "items": [
             "type96ammohe",
-            "type96ammohetriple"
+            "type96ammohetriple",
+            "25mmflakammo"
         ]
     },
 
@@ -5500,7 +5508,8 @@
             "AddToAmmoGroup": "25mm ZPT90"
         },
         "items": [
-            "25mmhechina"
+            "25mmhechina",
+            "25mmaarounds"
         ]
     },
 
@@ -5859,7 +5868,8 @@
             "PenetrationAt100m": 51.25
         },
         "items": [
-            "gfs_30mmdu2"
+            "gfs_30mmdu2",
+            "30mmsu25"
         ]
     },
 
@@ -6091,7 +6101,8 @@
             "30mma10",
             "goalkeeperammo",
             "fleet_goalkeeperammo",
-            "gau-8ammo"
+            "gau-8ammo",
+            "thirtycal170"
         ]
     },
 
@@ -6382,7 +6393,8 @@
         },
         "items": [
             "37mmpak36",
-            "3.7cm_sd.kfz.251_10_shell_ap_"
+            "3.7cm_sd.kfz.251_10_shell_ap_",
+            "3.7cm_sd.kfz.25110_shell_ap_"
         ]
     },
 
@@ -6428,6 +6440,50 @@
         ]
     },
 
+    "37x94mmR QF 1-pdr AP Shot (Penetration Estimate)": {
+        "properties": {
+            "IssueDate": "~1890",
+            "RetirementDate": "~1918",
+            "Mass": 454,
+            "MuzzleVelocity": 549,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 20
+        },
+        "items": [
+            "37mmpompomap"
+        ]
+    },
+
+    "37x94mmR QF 1-pdr Canister (Common Shell Weight Surrogate)": {
+        "properties": {
+            "IssueDate": "~1890",
+            "RetirementDate": "~1918",
+            "Mass": 454,
+            "MuzzleVelocity": 549,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 5
+        },
+        "items": [
+            "37mmpompomcanister"
+        ]
+    },
+
+    "37x94mmR QF 1-pdr Common Shell": {
+        "properties": {
+            "IssueDate": "~1890",
+            "RetirementDate": "~1918",
+            "Mass": 454,
+            "MuzzleVelocity": 549,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 8.5,
+            "PenetrationAt100m": 8
+        },
+        "items": [
+            "37mmpompom",
+            "ww1_37mmqf"
+        ]
+    },
+
     "37x145mmR M4": {
         "properties": {
             "Mass": 608,
@@ -6452,7 +6508,8 @@
         "items": [
             "thirty7cal",
             "tf51france_thirty7cal",
-            "37mmnudelammo"
+            "37mmnudelammo",
+            "37mmshellyak"
         ]
     },
 
@@ -6773,7 +6830,8 @@
             "aagun_40mm_bofors_ammo_aa_",
             "40mmaaammo",
             "redemption_boforsammo",
-            "falloutpack_boforsammo"
+            "falloutpack_boforsammo",
+            "boforsfletcher"
         ]
     },
 
@@ -6878,7 +6936,8 @@
             "45mmt26",
             "45shell",
             "45shellt_",
-            "vg_45mm_m1934_ammo_ap_"
+            "vg_45mm_m1934_ammo_ap_",
+            "45mmshell"
         ]
     },
 
@@ -7066,7 +7125,8 @@
         },
         "items": [
             "50mmapcr",
-            "44_50apcrshelllong"
+            "44_50apcrshelllong",
+            "50mmshell"
         ]
     },
 
@@ -7150,6 +7210,18 @@
         ]
     },
 
+    "57mm Bofors L/70 APDS (Fictional)": {
+        "properties": {
+            "Mass": 1470,
+            "MuzzleVelocity": 1326,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 160
+        },
+        "items": [
+            "cw_ifv57mm"
+        ]
+    },
+
     "57mm Bofors Mark 3 3P Shell": {
         "properties": {
             "Mass": 2400,
@@ -7160,7 +7232,8 @@
         },
         "items": [
             "bofors57ammoaa",
-            "redemption_bofors57ammoaa"
+            "redemption_bofors57ammoaa",
+            "bofors57ammoprox"
         ]
     },
 
@@ -7188,7 +7261,8 @@
         },
         "items": [
             "bofors57ammoap",
-            "redemption_bofors57ammoap"
+            "redemption_bofors57ammoap",
+            "cw_ifv57mmhe"
         ]
     },
 
@@ -7488,7 +7562,8 @@
             "44_bazookaammo",
             "bazookaammo",
             "bazookaammom9a1",
-            "redemption_bazookaammo"
+            "redemption_bazookaammo",
+            "bazookaammotf2"
         ]
     },
 
@@ -7637,7 +7712,8 @@
             "mightymaouse",
             "mk4rocketctm",
             "taphip_mk4rocketctm",
-            "unguidedrocket"
+            "unguidedrocket",
+            "cw_mightymouse"
         ]
     },
 
@@ -7697,7 +7773,8 @@
             "HEAT": "true"
         },
         "items": [
-            "planeammo_mk.4_mightymouse_rocket_heat_"
+            "planeammo_mk.4_mightymouse_rocket_heat_",
+            "planeammo_mk.4mightymouserocket_heat_"
         ]
     },
 
@@ -8554,7 +8631,8 @@
         "items": [
             "ww2_shell_usa76mmhe",
             "american76heshell",
-            "76mmm1shellhe"
+            "76mmm1shellhe",
+            "76mmheww2"
         ]
     },
 
@@ -8588,7 +8666,8 @@
             "taphip_ww2_shell_usa76mmap",
             "76mmapus",
             "american76apshell",
-            "44_76apcbcshell"
+            "44_76apcbcshell",
+            "76mmapww2"
         ]
     },
 
@@ -9381,7 +9460,8 @@
             "8.8cmkwk36shellap",
             "88mmap",
             "pz.6etiger_ahell_ap_",
-            "aagun_8.8cm_flak18_shell_ap_"
+            "aagun_8.8cm_flak18_shell_ap_",
+            "tsm88mmap"
         ]
     },
 
@@ -9801,7 +9881,8 @@
             "PenetrationAt100m": 150
         },
         "items": [
-            "94mmap"
+            "94mmap",
+            "tsm94mmap"
         ]
     },
 
@@ -10203,7 +10284,8 @@
         "items": [
             "105apds",
             "105apdsshellyest_",
-            "apds105"
+            "apds105",
+            "dm13shell"
         ]
     },
 
@@ -10611,7 +10693,8 @@
         },
         "items": [
             "115mm_3uof6_shell_he_",
-            "3uof6"
+            "3uof6",
+            "115mmhe"
         ]
     },
 
@@ -11011,6 +11094,39 @@
         ]
     },
 
+    "120mm M358 APBC-T (M58)": {
+        "properties": {
+            "IssueDate": "1958",
+            "RetirementDate": "1963",
+            "Mass": 23100,
+            "MuzzleVelocity": 1067,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 298,
+            "HasSubmunitions": "false"
+        },
+        "items": [
+            "120mmap",
+            "120mmapsub"
+        ]
+    },
+
+    "120mm M469 HEAT-T (M58)": {
+        "properties": {
+            "IssueDate": "1958",
+            "RetirementDate": "1963",
+            "Mass": 23800,
+            "MuzzleVelocity": 1143,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 2.7,
+            "PenetrationAt100m": 380,
+            "HEAT": "true",
+            "FragType": "HE_SHELL"
+        },
+        "items": [
+            "120mmheatm103"
+        ]
+    },
+
     "120mm M829 APFSDS": {
         "properties": {
             "Mass": 4300.0,
@@ -11221,7 +11337,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "120mmbaguete"
+            "120mmbaguete",
+            "120mmbaguetesub"
         ]
     },
 
@@ -11328,7 +11445,8 @@
         },
         "items": [
             "type10ap",
-            "type10apfsds"
+            "type10apfsds",
+            "jm33improved"
         ]
     },
 
@@ -11969,7 +12087,8 @@
         },
         "items": [
             "5in38shellap",
-            "redemption_5in38shellap"
+            "redemption_5in38shellap",
+            "fiveinchusa"
         ]
     },
 
@@ -12286,6 +12405,18 @@
         },
         "items": [
             "14cmsubmarineshell"
+        ]
+    },
+
+    "140mm XM112 Guided HVAT Shell (Fictional)": {
+        "properties": {
+            "Mass": 10000,
+            "MuzzleVelocity": 1700,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 1000
+        },
+        "items": [
+            "gfs_140mmxm112"
         ]
     },
 
@@ -13067,7 +13198,8 @@
             "FragType": "HE_SHELL"
         },
         "items": [
-            "hesh165"
+            "hesh165",
+            "165mmhesh"
         ]
     },
 
@@ -13522,7 +13654,8 @@
         "items": [
             "28cmrocket",
             "rocketlauncher_28cm_wurfgerat40_rocket_he_",
-            "28cm_sd.kfz.251_1wurfrahmen40_rocket_he_"
+            "28cm_sd.kfz.251_1wurfrahmen40_rocket_he_",
+            "28cm_sd.kfz.2511wurfrahmen40_rocket_he_"
         ]
     },
 
@@ -13783,7 +13916,8 @@
             "PenetrationAt100m": 20
         },
         "items": [
-            "320mmhe"
+            "320mmhe",
+            "320mmmortar"
         ]
     },
 
@@ -14309,7 +14443,8 @@
         },
         "items": [
             "16inapmk3",
-            "redemption_16inapmk3"
+            "redemption_16inapmk3",
+            "redemption_16inmk3"
         ]
     },
 
@@ -14836,7 +14971,8 @@
         "items": [
             "21intorpedomk15",
             "mark15torpedousa",
-            "21intorpedo"
+            "21intorpedo",
+            "usa533torpedomark15"
         ]
     },
 
@@ -14980,7 +15116,8 @@
         "items": [
             "533mmtorpedo",
             "533mmtorpedosmart",
-            "533mmtorpedosub"
+            "533mmtorpedosub",
+            "ww2generic533torpsub"
         ]
     },
 
@@ -15294,7 +15431,8 @@
             "HasSubmunitions": "false"
         },
         "items": [
-            "fleyta"
+            "fleyta",
+            "cw_fleyta"
         ]
     },
 
@@ -15419,7 +15557,8 @@
         },
         "items": [
             "9m117",
-            "gfs_100mm9m117"
+            "gfs_100mm9m117",
+            "115mmmissile"
         ]
     },
 
@@ -15467,7 +15606,8 @@
         "items": [
             "refleks",
             "gfs_125mm9m119",
-            "monolith_refleks"
+            "monolith_refleks",
+            "refleks125mmsub"
         ]
     },
 
@@ -15846,7 +15986,9 @@
             "1000kgbomb",
             "1000kgraid",
             "1000kgraidstack",
-            "gfs_1000kg"
+            "gfs_1000kg",
+            "1000kgguidedsubmunition",
+            "1000kgtest"
         ]
     },
 
@@ -16592,6 +16734,19 @@
         ]
     },
 
+    "AIR-2A Genie (W25 Nuclear Warhead)": {
+        "properties": {
+            "IssueDate": "1957",
+            "RetirementDate": "1985",
+            "Mass": 372900,
+            "MuzzleVelocity": 1122,
+            "ExplosiveMassTNTKg": 1500000
+        },
+        "items": [
+            "air2"
+        ]
+    },
+
     "Aircraft Laser-Guided General-Purpose Bomb (Generic)": {
         "properties": {
             "Mass": 227000,
@@ -16718,7 +16873,10 @@
         "items": [
             "artillery240mm",
             "artillery240mmraiding",
-            "artilleryheshell"
+            "artilleryheshell",
+            "lightartillery",
+            "mediumartillery",
+            "heavyartillery"
         ]
     },
 
@@ -17393,6 +17551,16 @@
         },
         "items": [
             "timedcanistersub"
+        ]
+    },
+
+    "Catapult Small-Stone Load (Generic)": {
+        "properties": {
+            "Mass": 1400,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "flackrock"
         ]
     },
 
@@ -18292,6 +18460,7 @@
             "taphip_hydrogencartridge",
             "flamethrower_fuel",
             "pz.iii_fl__sd.kfz.141_3_fuel",
+            "pz.iii_fl__sd.kfz.1413_fuel",
             "worldwar3_flamethrowerammo",
             "flamethrowerammoww2",
             "flameammo",
@@ -18628,7 +18797,8 @@
         },
         "items": [
             "nuclear",
-            "starwarsbattle_bomb"
+            "starwarsbattle_bomb",
+            "legitnuke"
         ]
     },
 
@@ -19081,7 +19251,8 @@
         },
         "items": [
             "12.7cmshellaa",
-            "fleet_12.7cmshellaa"
+            "fleet_12.7cmshellaa",
+            "nsa127mmaa"
         ]
     },
 
@@ -20307,6 +20478,18 @@
         ]
     },
 
+    "Mech Rotary Cannon AP Round (Fictional)": {
+        "properties": {
+            "Mass": 99.79,
+            "MuzzleVelocity": 1030,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 34
+        },
+        "items": [
+            "mechrotaryammo"
+        ]
+    },
+
     "Medium Canister Shot (Generic)": {
         "properties": {
             "Mass": 20000,
@@ -20901,7 +21084,24 @@
             "macuahuitlenergy",
             "pikemommy",
             "zm87ammo",
-            "bluntenergyspike"
+            "bluntenergyspike",
+            "bluntenergy",
+            "doryenergy",
+            "persiaenergy",
+            "spathaenergy",
+            "lanceenergy",
+            "sarissamommy",
+            "ez8coldwar_sound_horn"
+        ]
+    },
+
+    "Novelty Filth Bomb (Fictional)": {
+        "properties": {
+            "Mass": 1000,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "shit"
         ]
     },
 
@@ -21170,7 +21370,8 @@
             "DamageVsVehicles": 6
         },
         "items": [
-            "pikesub"
+            "pikesub",
+            "sarissasub"
         ]
     },
 
@@ -21428,7 +21629,8 @@
             "ExplosiveMassTNTKg": 708.5
         },
         "items": [
-            "ballisticmissile"
+            "ballisticmissile",
+            "cw_ballisticmissile"
         ]
     },
 
@@ -21803,7 +22005,8 @@
         },
         "items": [
             "redemption_rim2terrierw45",
-            "rim2terrierw45"
+            "rim2terrierw45",
+            "redemption_nsmrim2terrierw45"
         ]
     },
 
@@ -21815,7 +22018,8 @@
         },
         "items": [
             "redemption_rim2terrier",
-            "rim2terrier"
+            "rim2terrier",
+            "redemption_nsmrim2terrier"
         ]
     },
 
@@ -21955,6 +22159,19 @@
         "items": [
             "rocketpunch_ammo",
             "rocketpunchmk2_ammo"
+        ]
+    },
+
+    "RPK-1 Vikhr Nuclear ASW Rocket": {
+        "properties": {
+            "IssueDate": "1968",
+            "RetirementDate": "~1991",
+            "Mass": 1800000,
+            "MuzzleVelocity": 612,
+            "ExplosiveMassTNTKg": 10000000
+        },
+        "items": [
+            "vikhraswrocket"
         ]
     },
 
@@ -22330,6 +22547,7 @@
         },
         "items": [
             "5.56mm_ammo",
+            "5.56mmammo",
             "arammo"
         ]
     },
@@ -22342,7 +22560,8 @@
             "PenetrationAt100m": 150
         },
         "items": [
-            "3kg_of_crude_tnt_filling"
+            "3kg_of_crude_tnt_filling",
+            "3kgofcrudetntfilling"
         ]
     },
 
@@ -22378,7 +22597,8 @@
             "hornenergygun",
             "arabeenergy",
             "scoutlaser",
-            "horn"
+            "horn",
+            "sahornenergy"
         ]
     },
 
@@ -22770,7 +22990,8 @@
             "PenetrationAt100m": 10,
             "FragType": "HE_SHELL"
         },
-        "items": ["monolith_railgun"]
+        "items": ["monolith_railgun",
+            "taphip_railgun"]
     },
 
     "Tank HEAT Shell (Generic)": {
@@ -23204,6 +23425,20 @@
         ]
     },
 
+    "Virtual Arachnid Strike (Fictional)": {
+        "properties": {
+            "Damage": 12,
+            "DamageVsLiving": 12,
+            "DamageVsVehicles": 12,
+            "DamageVsPlanes": 12,
+            "MuzzleVelocity": 40,
+            "FallSpeed": 0
+        },
+        "items": [
+            "bugammo"
+        ]
+    },
+
     "Virtual Bayonet Strike (Fictional)": {
         "properties": {
             "Damage": 6,
@@ -23229,6 +23464,21 @@
         },
         "items": [
             "clawammo"
+        ]
+    },
+
+    "Virtual Excavator Fist Strike (Fictional)": {
+        "properties": {
+            "Damage": 100,
+            "DamageVsLiving": 100,
+            "DamageVsVehicles": 100,
+            "DamageVsPlanes": 100,
+            "MuzzleVelocity": 160,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 25
+        },
+        "items": [
+            "fistammo"
         ]
     },
 

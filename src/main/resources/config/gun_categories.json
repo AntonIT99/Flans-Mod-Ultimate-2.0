@@ -142,7 +142,8 @@
             "stalmine_deagle",
             "efch_g17",
             "efchlegacy_g17",
-            "kvsurvivalz_l9a1"
+            "kvsurvivalz_l9a1",
+            "type94nambu"
         ]
     },
 
@@ -484,7 +485,8 @@
             "tapaow4_manlincherm95",
             "toysmg",
             "toysniper",
-            "redemption_5in38mk30gun"
+            "redemption_5in38mk30gun",
+            "redemption_ng5in38mk30gun"
         ]
     },
 
@@ -641,7 +643,8 @@
         },
         "items": [
             "5in38mk30gun",
-            "redemption_5in38mk30gun"
+            "redemption_5in38mk30gun",
+            "redemption_ng5in38mk30gun"
         ]
     },
 
@@ -1615,7 +1618,9 @@
         "items": [
             "8in55mk16gun",
             "redemption_8in55mk16gun",
-            "8inmk16"
+            "8inmk16",
+            "8in55mk16placeholder",
+            "8inmk16advanced"
         ]
     },
 
@@ -2160,6 +2165,35 @@
         ]
     },
 
+    "12.7mm Afanasev A-12.7": {
+        "properties": {
+            "IssueDate": "1953",
+            "Recoil": 0.22,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.018,
+            "RandomRecoilYawRange": 0.022,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 818,
+            "RoundsPerMin": 950,
+            "Dispersion": 0.3,
+            "ReloadTime": 200
+        },
+        "items": [
+            "cw_afanaseva"
+        ]
+    },
+
     "12.7mm Breda-SAFAT": {
         "properties": {
             "IssueDate": "1935",
@@ -2392,6 +2426,35 @@
         "items": [
             "13.5inchgunmkvi",
             "343mmbrit"
+        ]
+    },
+
+    "14-inch/45 Mark 3 Naval Gun": {
+        "properties": {
+            "IssueDate": "1914",
+            "RetirementDate": "~1935",
+            "Recoil": 1,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.08,
+            "RandomRecoilYawRange": 0.1,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 792,
+            "RoundsPerMin": 1.75,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "14in45mk3gun"
         ]
     },
 
@@ -2651,7 +2714,8 @@
             "bofors152mmgun",
             "tapmk5_bofors152mmgun",
             "bofors152mmsinglegun",
-            "redemption_bofors152mmgun"
+            "redemption_bofors152mmgun",
+            "redemption_ng152mmboforsgun"
         ]
     },
 
@@ -2902,6 +2966,35 @@
             "20.3cmskc34gun",
             "redemption_20.3cmskc34gun",
             "ships_mg_20cmgun_1a"
+        ]
+    },
+
+    "20mm AN/M2 Aircraft Cannon": {
+        "properties": {
+            "IssueDate": "~1942",
+            "Recoil": 0.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.032,
+            "RandomRecoilYawRange": 0.04,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 869,
+            "RoundsPerMin": 650,
+            "Dispersion": 0.25,
+            "ReloadTime": 200
+        },
+        "items": [
+            "cw_anm3"
         ]
     },
 
@@ -5472,6 +5565,35 @@
         ]
     },
 
+    "57mm Bofors Mark 1 Naval Gun": {
+        "properties": {
+            "IssueDate": "1966",
+            "Recoil": 0.7,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.056,
+            "RandomRecoilYawRange": 0.07,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 1025,
+            "RoundsPerMin": 200,
+            "Dispersion": 0.15,
+            "ReloadTime": 320
+        },
+        "items": [
+            "cw_57mmcannon"
+        ]
+    },
+
     "57mm Bofors Mark 110 Naval Gun": {
         "properties": {
             "IssueDate": "2008-08",
@@ -5497,7 +5619,8 @@
         },
         "items": [
             "bofors57mmgun",
-            "redemption_bofors57mmgun"
+            "redemption_bofors57mmgun",
+            "redemption_bofors57mmgun_mk110"
         ]
     },
 
@@ -5899,7 +6022,8 @@
             "Dispersion": 0.2
         },
         "items": [
-            "34k"
+            "34k",
+            "ng76mm34k"
         ]
     },
 
@@ -6579,7 +6703,8 @@
         },
         "items": [
             "13cm",
-            "fleet_13cm"
+            "fleet_13cm",
+            "ng13cm"
         ]
     },
 
@@ -6781,7 +6906,8 @@
             "Dispersion": 0.09
         },
         "items": [
-            "152french1930"
+            "152french1930",
+            "ng152mmfrenchy"
         ]
     },
 
@@ -6867,7 +6993,8 @@
             "Dispersion": 0.09
         },
         "items": [
-            "b38"
+            "b38",
+            "ng152mmb38"
         ]
     },
 
@@ -7121,7 +7248,8 @@
             "Dispersion": 0.07
         },
         "items": [
-            "280l50ww1"
+            "280l50ww1",
+            "ng280mml50ww1"
         ]
     },
 
@@ -7485,7 +7613,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "380french1935"
+            "380french1935",
+            "ng380french1935"
         ]
     },
 
@@ -7605,7 +7734,8 @@
         "items": [
             "16in50mk7",
             "16in50mk7gun",
-            "16in50mk7gfcs"
+            "16in50mk7gfcs",
+            "16in50mk7placeholder"
         ]
     },
 
@@ -7634,7 +7764,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "410l45"
+            "410l45",
+            "ng410mm"
         ]
     },
 
@@ -8247,7 +8378,9 @@
         "items": [
             "bombseatru",
             "bombseatus",
-            "taphoiheroshooter_bombseatru"
+            "taphoiheroshooter_bombseatru",
+            "manualbomb",
+            "tf51russia_manualbomb"
         ]
     },
 
@@ -9067,7 +9200,37 @@
             "NumBullets": 1
         },
         "items": [
-            "animalclaw"
+            "animalclaw",
+            "bugclaw"
+        ]
+    },
+
+    "Animal Jaw Virtual Strike (Generic)": {
+        "properties": {
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "RoundsPerMin": 26.6667,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 2,
+            "NumBullets": 1
+        },
+        "items": [
+            "bugjaw"
         ]
     },
 
@@ -11000,7 +11163,8 @@
             "boforsair",
             "gfs_40mmcannon",
             "40mmcannon",
-            "40mmaa"
+            "40mmaa",
+            "airbofors"
         ]
     },
 
@@ -11961,6 +12125,35 @@
         },
         "items": [
             "ribey"
+        ]
+    },
+
+    "Chemical Artillery Projector (Fictional)": {
+        "properties": {
+            "Recoil": 3.5,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.35,
+            "RandomRecoilYawRange": 0.49,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 100,
+            "RoundsPerMin": 7.5,
+            "ReloadTime": 160,
+            "Dispersion": 0.3,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "chemartillery"
         ]
     },
 
@@ -14678,6 +14871,35 @@
         },
         "items": [
             "pollaxe"
+        ]
+    },
+
+    "Excavator Fist Virtual Strike (Fictional)": {
+        "properties": {
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "RoundsPerMin": 40,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1,
+            "NumBullets": 1
+        },
+        "items": [
+            "mechfist"
         ]
     },
 
@@ -21524,7 +21746,8 @@
             "Dispersion": 3.0
         },
         "items": [
-            "javelin"
+            "javelin",
+            "verutum"
         ]
     },
 
@@ -21891,7 +22114,8 @@
             "redemption_samuraisword",
             "worldwar3_katana",
             "geaw_geaw_ija_katana",
-            "pskatana"
+            "pskatana",
+            "cvtspack_katana"
         ]
     },
 
@@ -23624,7 +23848,8 @@
             "44_bazooka",
             "legacybazooka44",
             "redemption_bazooka",
-            "tapmk5_bazooka"
+            "tapmk5_bazooka",
+            "bazookatf2"
         ]
     },
 
@@ -23925,7 +24150,8 @@
             "RoundsPerMin": 800,
             "Dispersion": 0.09
         },
-        "items": ["m4carbine", "m4a1", "redemption_m4carbine", "tapaow3_m4a1", "taphoiheroshooter_m4carbine", "tappu42_m4a1", "tapmk5_m4a1", "efch_m4a1", "falloutpack_m4a1", "kvsurvivalz_m4a1", "minez_m4a1", "m4", "efchlegacy_m4", "minez_m4", "m4noveske"]
+        "items": ["m4carbine", "m4a1", "redemption_m4carbine", "tapaow3_m4a1", "taphoiheroshooter_m4carbine", "tappu42_m4a1", "tapmk5_m4a1", "efch_m4a1", "falloutpack_m4a1", "kvsurvivalz_m4a1", "minez_m4a1", "m4", "efchlegacy_m4", "minez_m4", "m4noveske",
+            "taphip_m4carbine"]
     },
 
     "M6 Survival Rifle (.410 Bore)": {
@@ -24455,6 +24681,35 @@
             "mpack.m60",
             "redemption_m60",
             "toymachinegun"
+        ]
+    },
+
+    "M60C": {
+        "properties": {
+            "IssueDate": "~1963",
+            "Recoil": 0.12,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.01,
+            "RandomRecoilYawRange": 0.012,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 853.0,
+            "RoundsPerMin": 550.0,
+            "ReloadTime": 160,
+            "Dispersion": 0.33
+        },
+        "items": [
+            "cw_m60c"
         ]
     },
 
@@ -27887,7 +28142,10 @@
             "worldwar3_mp40",
             "falloutpack_mp40",
             "mp40_up",
-            "mp40_legend"
+            "mp40_legend",
+            "falloutpack_mp40_822",
+            "falloutpack_mp40_legend",
+            "falloutpack_mp40_up"
         ]
     },
 
@@ -28314,7 +28572,8 @@
         },
         "items": [
             "geaw_ija_pistol_type94",
-            "type_94_nambu"
+            "type_94_nambu",
+            "type94nambu"
         ]
     },
 
@@ -29133,7 +29392,9 @@
             "tutorial",
             "briefcasectm",
             "coco.camera",
-            "coco.perche"
+            "coco.perche",
+            "samuraichant",
+            "cvtspack_flag"
         ]
     },
 
@@ -29267,7 +29528,8 @@
             "Damage": 1
         },
         "items": [
-            "nuclear_mega_reiser"
+            "nuclear_mega_reiser",
+            "nuclearmegareiser"
         ]
     },
 
@@ -30357,7 +30619,8 @@
             "taphip_spear",
             "ironspear",
             "steelspear",
-            "elephantspear"
+            "elephantspear",
+            "dory"
         ]
     },
 
@@ -31443,6 +31706,7 @@
         "items": [
             "gauss",
             "prf_reirgun",
+            "prfreirgun",
             "rsniper"
         ]
     },
@@ -31617,7 +31881,8 @@
             "Dispersion": 0.42
         },
         "items": [
-            "reiser_gun"
+            "reiser_gun",
+            "reisergun"
         ]
     },
 
@@ -33503,7 +33768,8 @@
             "Dispersion": 1.6
         },
         "items": [
-            "shot_exp"
+            "shot_exp",
+            "shotexp"
         ]
     },
 
@@ -34742,6 +35008,18 @@
         ]
     },
 
+    "Starship Troopers - Morita Mk I Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 60,
+            "ReloadTime": 60,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "moritasnipar"
+        ]
+    },
+
     "Starstreak HVM Launcher": {
         "properties": {
             "IssueDate": "2000",
@@ -35435,7 +35713,8 @@
             "spatha",
             "tapmk5_spatha",
             "hunnicsword",
-            "persiansword"
+            "persiansword",
+            "sassanidsword"
         ]
     },
 
@@ -36650,7 +36929,8 @@
         },
         "items": [
             "s5pod",
-            "gfs_s5pod"
+            "gfs_s5pod",
+            "cw_s5pod"
         ]
     },
 

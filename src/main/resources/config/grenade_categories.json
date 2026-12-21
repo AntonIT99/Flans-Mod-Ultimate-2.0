@@ -55,6 +55,15 @@
         ]
     },
 
+    "23x75mmR Zvezda Flash-Bang Burst": {
+        "properties": {
+            "FragType": "DEFAULT"
+        },
+        "items": [
+            "stungrenadeshotgun"
+        ]
+    },
+
     "25mm HE Airburst Grenade": {
         "properties": {
             "Mass": 200,
@@ -102,7 +111,8 @@
             "grenadelaunchergasammo",
             "m320gammo",
             "mgc.teargas",
-            "redemption_grenadelaunchergasammo"
+            "redemption_grenadelaunchergasammo",
+            "happygas"
         ]
     },
 
@@ -262,6 +272,21 @@
         ]
     },
 
+    "Artillery Chemical Shell Discharge (Fictional)": {
+        "properties": {
+            "ThrowSpeedMs": 12,
+            "Mass": 5300,
+            "FragType": "DEFAULT",
+            "SmokeTime": 800,
+            "SmokeRadius": 10,
+            "Fuse": 50
+        },
+        "items": [
+            "ebolagrenade",
+            "cancergrenade"
+        ]
+    },
+
     "Black-Powder Hand Bomb (Generic)": {
         "properties": {
             "ThrowSpeedMs": 22,
@@ -277,7 +302,8 @@
             "britishmilitary_bomb",
             "grenadier",
             "tapmk5_grenadier",
-            "handbomb"
+            "handbomb",
+            "miscbomb"
         ]
     },
 
@@ -776,7 +802,8 @@
             "ThrowSpeedMs": 24
         },
         "items": [
-            "dwfraglupine"
+            "dwfraglupine",
+            "dwlpmmp75frag"
         ]
     },
 
@@ -1013,9 +1040,13 @@
         },
         "items": [
             "american_flag",
+            "americanflag",
             "japan_flag",
+            "japanflag",
             "nazi_flag",
-            "soviet_flag"
+            "soviet_flag",
+            "sovietflag",
+            "partyflag"
         ]
     },
 
@@ -1116,6 +1147,15 @@
             "stun",
             "tapmk5_mwammobag",
             "tapmk5_mwmedicbag"
+        ]
+    },
+
+    "Non-Projectile Utility Token (Generic)": {
+        "properties": {},
+        "items": [
+            "invisibilitything",
+            "redemption_flagenergy",
+            "tapunified_radar"
         ]
     },
 
