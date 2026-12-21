@@ -169,6 +169,8 @@ public final class ApocalypseWorldgen
         {
             int x = center.getX() + random.nextInt(radius * 2 + 1) - radius;
             int z = center.getZ() + random.nextInt(radius * 2 + 1) - radius;
+            // Heights are only known in loaded chunks, and nobody may be near this place yet.
+            level.getChunkAt(new BlockPos(x, center.getY(), z));
             BlockPos pos = surfacePos(level, x, z);
             if (isClear(level, pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP))
                 return Optional.of(pos);

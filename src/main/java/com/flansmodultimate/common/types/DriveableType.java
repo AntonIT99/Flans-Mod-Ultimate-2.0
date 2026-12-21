@@ -295,6 +295,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean placeableOnLand = true;
     protected boolean placeableOnWater;
     protected boolean placeableOnSponge;
+    protected boolean placeableOnPumpkin;
     protected float buoyancy = 0.0165F;
     /** Opt-in Labjac naval compartment damage, listing and sinking rules. */
     protected boolean epicShip;
@@ -1043,6 +1044,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         placeableOnLand = readValue("PlaceableOnLand", placeableOnLand, file);
         placeableOnWater = readValue("PlaceableOnWater", placeableOnWater, file);
         placeableOnSponge = readValue("PlaceableOnSponge", placeableOnSponge, file);
+        placeableOnPumpkin = readValue("PlaceableOnPumpkin", placeableOnPumpkin, file);
         worksUnderWater = readValue("WorksUnderwater", worksUnderWater, file);
         worksUnderWater = readValue("WorksUnderWater", worksUnderWater, file);
         floatOnWater = readValue("FloatOnWater", floatOnWater, file);
