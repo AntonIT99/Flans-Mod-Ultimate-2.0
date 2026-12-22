@@ -137,18 +137,20 @@ public final class NpcPresetControls
         if (setting == NpcPresetSetting.WALKING_RANGE && value == 0)
             return Component.translatable(PREFIX + "unlimited");
         int display = setting.displayValue(value);
-        if (setting == NpcPresetSetting.TERRAIN || setting == NpcPresetSetting.FLIGHT_TYPE || setting == NpcPresetSetting.TACTIC)
+        if (setting == NpcPresetSetting.TERRAIN || setting == NpcPresetSetting.FLIGHT_TYPE || setting == NpcPresetSetting.TACTIC || setting == NpcPresetSetting.COLLISION)
         {
             String name = switch (setting)
             {
                 case TERRAIN -> NpcTuning.Terrain.values()[value].name();
                 case FLIGHT_TYPE -> NpcTuning.Flight.values()[value].name();
+                case COLLISION -> NpcTuning.Collision.values()[value].name();
                 default -> NpcTuning.Tactic.values()[value].name();
             };
             String prefix = switch (setting)
             {
                 case TERRAIN -> "terrain";
                 case FLIGHT_TYPE -> "flight_type";
+                case COLLISION -> "collision";
                 default -> "tactic";
             };
             return Component.translatable("wolffsmodnpcs.tuning." + prefix + "." + name.toLowerCase(Locale.ROOT));

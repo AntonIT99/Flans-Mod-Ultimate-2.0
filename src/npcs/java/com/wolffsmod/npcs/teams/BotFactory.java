@@ -474,6 +474,9 @@ public final class BotFactory
         NpcTuning tuning = NpcTuning.of(npc);
         if (tuning.get(Value.ALERT_RADIUS) == 0)
             tuning.set(Value.ALERT_RADIUS, ALERT_RADIUS);
+        // A soldier walks through the rest of its squad, as the Human preset has it, unless its clone chose otherwise.
+        if (membership == Membership.SOLDIER && tuning.collision() == NpcTuning.Collision.EVERYTHING)
+            tuning.set(Value.COLLISION, NpcTuning.Collision.PLAYERS.ordinal());
         boolean vehicle = membership == Membership.VEHICLE;
         BotTag.write(npc, new BotTag.Data(order.instance(), order.slot().getId(), order.team().getShortName(), vehicle, settings.getNameplates(), membership == Membership.CREW, false));
         float weight = switch (membership)

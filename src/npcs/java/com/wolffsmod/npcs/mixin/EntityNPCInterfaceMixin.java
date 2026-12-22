@@ -129,6 +129,9 @@ import java.util.*;
  * <li>Diagnostics: while a benchmark or the profiler measures, or an editor shows the NPC's live statistics, the whole tick of
  * the NPC is timed; the editor also counts its attacks. The movement and aim debug switches draw what the NPC is doing.</li>
  * <li>Spawner jobs temporarily protect their NPCs from distance-based despawning.</li>
+ * <li>Pushing: what may push an NPC aside follows its collision setting; whatever may not is still pushed away by it.</li>
+ * <li>Retargeting: an NPC already fighting turns on a nearer attacker as Custom NPCs does only under that retarget policy;
+ * {@link NpcRetargeting} decides for the others.</li>
  * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns.</li>
  * </ul>
  *
@@ -1153,12 +1156,17 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         return faction.isFriendlyToPlayer(player) && !FriendlyFire.lands((EntityNPCInterface) (Object) this, player);
     }
 
-    /** A hit from a friend, landed or not, does not turn the NPC on that friend. */
+    /**
+     * A hit from a friend, landed or not, does not turn the NPC on that friend. Nor does Custom NPCs turn an NPC already fighting
+     * on an attacker nearer than its target unless its retarget policy is that rule: {@link NpcRetargeting} decides for the
+     * others once the combat handler has counted the hit. Only that turn finds the NPC fighting and with a target here.
+     */
     @Redirect(method = {"hurt", "m_6469_"}, at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;setTarget(Lnet/minecraft/world/entity/LivingEntity;)V", remap = true))
     private void wolffsmodnpcsFriendlyFireTarget(EntityNPCInterface npc, LivingEntity target)
     {
-        if (target == null || !FriendlyFire.areFriends(npc, target))
-            npc.setTarget(target);
+        if (target != null && (FriendlyFire.areFriends(npc, target) || npc.isAttacking() && npc.getTarget() != null && !NpcRetargeting.customNpcsDecides(npc)))
+            return;
+        npc.setTarget(target);
     }
 
     /** Nor does it call the NPC's faction to defend it against that friend. */
@@ -1334,6 +1342,48 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     {
         EntityNPCInterface npc = (EntityNPCInterface) (Object) this;
         return NpcEquipment.enabled(npc, Feature.PART_HITBOXES) && NpcEquipment.enabled(npc, Feature.SOLID_HITBOXES) && flansmodultimatePartBody().isPresent();
+    }
+
+    // Collision setting
+
+    /** Nothing moves the NPC, so its own search for entities to push would only push them away, which theirs does too. */
+    @Inject(method = {"pushEntities", "m_6138_"}, at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsPushedByNothing(CallbackInfo callback)
+    {
+        if (NpcPushing.movedByNothing((EntityNPCInterface) (Object) this))
+            callback.cancel();
+    }
+
+    /** The entity touching the NPC pushes it, as it pushes the entity back, only where its collision setting allows. */
+    @Override
+    public void push(Entity entity)
+    {
+        if (NpcPushing.movedBy((EntityNPCInterface) (Object) this, entity))
+        {
+            super.push(entity);
+            return;
+        }
+        Vec3 motion = getDeltaMovement();
+        boolean impulse = hasImpulse;
+        super.push(entity);
+        setDeltaMovement(motion);
+        hasImpulse = impulse;
+    }
+
+    /** The NPC pushing an entity it touches is pushed back by it only where its collision setting allows. */
+    @Override
+    protected void doPush(Entity entity)
+    {
+        if (NpcPushing.movedBy((EntityNPCInterface) (Object) this, entity))
+        {
+            super.doPush(entity);
+            return;
+        }
+        Vec3 motion = getDeltaMovement();
+        boolean impulse = hasImpulse;
+        super.doPush(entity);
+        setDeltaMovement(motion);
+        hasImpulse = impulse;
     }
 
     @Override

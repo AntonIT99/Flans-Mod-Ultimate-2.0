@@ -217,7 +217,13 @@ public final class NpcTuning
         /** Index into {@link WreckLifetime}: whether a retained wreck lasts as long as Flan's driveable wrecks or this NPC's Wreck time. */
         WRECK_LIFETIME(0, 0, WreckLifetime.values().length - 1),
         /** Seconds a retained wreck of the NPC stays with a custom wreck lifetime; 0 keeps it until it is removed. */
-        WRECK_TIME(300, 0, 86400);
+        WRECK_TIME(300, 0, 86400),
+        /** Index into {@link Collision}: what pushes the NPC aside when it walks into it. */
+        COLLISION(0, 0, Collision.values().length - 1),
+        /** Index into {@link Retarget}: whom an NPC already fighting turns on when someone else hurts it. */
+        RETARGET(0, 0, Retarget.values().length - 1),
+        /** Percent chance that an NPC with the chance policy turns on an attacker nearer than its target. */
+        RETARGET_CHANCE(25, 0, 100);
 
         private final int fallback;
         private final int minimum;
@@ -355,6 +361,61 @@ public final class NpcTuning
         SERVER_DEFAULT,
         /** The NPC's own Wreck time. */
         CUSTOM
+    }
+
+    /**
+     * What pushes an NPC aside when they touch. The NPC still pushes whatever it touches away, as a wall would, only it is not
+     * moved itself. Saves hold the index, so a new choice goes at the end.
+     */
+    public enum Collision
+    {
+        /** Anything that pushes, as for any mob. */
+        EVERYTHING,
+        /** Nothing. */
+        NOTHING,
+        /** Other NPCs only. */
+        NPCS,
+        /** Players only. */
+        PLAYERS,
+        /** Other NPCs and players. */
+        NPCS_AND_PLAYERS,
+        /** Other NPCs that show a Flan's vehicle, mecha, aircraft, ship or gun model, so that vehicles do not sink into each other. */
+        VEHICLES;
+
+        /**
+         * @param npc whether the entity is another NPC
+         * @param vehicle whether the entity is another NPC that shows a Flan's driveable model
+         * @param player whether the entity is a player
+         * @return whether an NPC with this choice is pushed by the entity
+         */
+        public boolean movedBy(boolean npc, boolean vehicle, boolean player)
+        {
+            return switch (this)
+            {
+                case EVERYTHING -> true;
+                case NOTHING -> false;
+                case NPCS -> npc;
+                case PLAYERS -> player;
+                case NPCS_AND_PLAYERS -> npc || player;
+                case VEHICLES -> vehicle;
+            };
+        }
+    }
+
+    /**
+     * Whom an NPC already fighting turns on when someone other than its target hurts it. Saves hold the index, so a new
+     * policy goes at the end.
+     */
+    public enum Retarget
+    {
+        /** The attacker, when it is nearer than the target, as Custom NPCs does. */
+        NEAREST,
+        /** Nobody: the NPC keeps fighting its target. */
+        NEVER,
+        /** The attacker, when it is nearer than the target, by the chance set beside it. */
+        CHANCE,
+        /** The attacker, once it has hurt the NPC more in this fight than its target has. */
+        MOST_DAMAGE
     }
 
     /** What an NPC that uses up its ammunition does once the gun it holds has none left. */
@@ -592,6 +653,16 @@ public final class NpcTuning
     public Duty duty()
     {
         return Duty.values()[get(Value.DUTY)];
+    }
+
+    public Collision collision()
+    {
+        return Collision.values()[get(Value.COLLISION)];
+    }
+
+    public Retarget retarget()
+    {
+        return Retarget.values()[get(Value.RETARGET)];
     }
 
     /** @return the strategy a {@link Throwing} value holds */

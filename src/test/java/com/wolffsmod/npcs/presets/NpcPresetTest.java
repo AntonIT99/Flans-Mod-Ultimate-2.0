@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.presets;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.wolffsmod.npcs.presets.NpcPreset.Target;
+import com.wolffsmod.npcs.sim.NpcTuning.Collision;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -48,6 +49,22 @@ class NpcPresetTest
         assertTrue(NpcPreset.MOB.getTargets().contains(new Target(NpcPresetSetting.NPC_INTERACTING, 0)));
         assertTrue(NpcPreset.MOB.getTargets().contains(new Target(NpcPresetSetting.RESPAWN, 3)));
         assertTrue(NpcPreset.MOB.getTargets().contains(new Target(NpcPresetSetting.HIDE_BODY, 1)));
+    }
+
+    @Test
+    void peopleWalkThroughOtherNpcsVehiclesArePushedByVehiclesTurretsByNothing()
+    {
+        for (NpcPreset preset : NpcPreset.values())
+        {
+            Collision expected = switch (preset)
+            {
+                case HUMAN, PLAYER -> Collision.PLAYERS;
+                case VEHICLE, PLANE, SHIP -> Collision.VEHICLES;
+                case TURRET -> Collision.NOTHING;
+                case MOB, PASSIVE_CREATURE -> Collision.EVERYTHING;
+            };
+            assertTrue(preset.getTargets().contains(new Target(NpcPresetSetting.COLLISION, expected.ordinal())), preset + " is not pushed by " + expected);
+        }
     }
 
     @Test

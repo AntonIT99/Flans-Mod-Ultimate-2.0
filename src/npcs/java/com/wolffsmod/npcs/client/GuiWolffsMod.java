@@ -474,6 +474,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         Map.entry(Feature.GUN_STABILISER, Need.on(Feature.UNSTEADY_GUNS)),
         Map.entry(Value.CORPSE_TIME, Need.on(Feature.KEEP_CORPSE)),
         Map.entry(Value.WRECK_TIME, Need.choice(Value.WRECK_LIFETIME, NpcTuning.WreckLifetime.CUSTOM)),
+        Map.entry(Value.RETARGET_CHANCE, Need.choice(Value.RETARGET, NpcTuning.Retarget.CHANCE)),
         Map.entry(Feature.DRIVING, Need.on(Feature.HULL_FACES_TRAVEL)),
         Map.entry(Value.HULL_TURN_RATE, Need.on(Feature.HULL_FACES_TRAVEL)),
         Map.entry(Value.DRIVE_PRESET, Need.on(Feature.DRIVING)),
@@ -564,7 +565,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         TACTICS(Section.PLANNING, Scope.ALL,
             Tab.named("tactic_movement", Value.TACTIC, Value.TACTIC_DISTANCE, Value.COVER_RADIUS, Feature.WAIT_FOR_SIGNAL, Layout.COLUMN, Feature.OWN_BLAST_IMMUNE,
                 Feature.BLAST_STANDOFF, Value.BLAST_MARGIN, Feature.SHIP_WEAPON_BEARING),
-            Tab.named("return_fire", Value.THREAT_MEMORY, Value.ALERT_RADIUS, Feature.OUTRANGED_COVER, Feature.SUPPRESSIBLE),
+            Tab.named("return_fire", Value.RETARGET, Value.RETARGET_CHANCE, Value.THREAT_MEMORY, Value.ALERT_RADIUS, Feature.OUTRANGED_COVER, Feature.SUPPRESSIBLE),
             Tab.named("survival", Scope.STANDARD, Feature.TACTICAL_COVER, Feature.AVOID_UNWINNABLE_FIGHTS, Feature.VEHICLE_EVASION, Feature.ADAPTIVE_FLANKING),
             Tab.named("advance", Scope.STANDARD, Feature.COMBAT_ADVANCE, Feature.COVERING_FIRE, Feature.TACTICAL_POSTURES, Value.ADVANCE_DISTANCE, Value.ADVANCE_FIRE_TICKS),
             Tab.named("movement_limits", Value.TACTICAL_PROFILE, Value.COMBAT_MOVEMENT, Value.MANOEUVRE_RADIUS, Value.WITHDRAW_DISTANCE, Feature.ALLY_SPACING, Value.ALLY_GAP),
@@ -576,6 +577,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             Tab.named("movement_terrain", Value.TERRAIN, Value.MAX_WADE_DEPTH, Value.MIN_WATER_DEPTH, Feature.STEP_CLIMB, Value.STEP_HEIGHT, Layout.COLUMN, Feature.SLOPE_PHYSICS,
                 Feature.SURFACE_TRACTION, Feature.VEHICLE_PATHS, Feature.AVOID_LEDGES),
             Tab.named("movement_speed", Value.LAND_SPEED, Value.WATER_SPEED),
+            Tab.named("movement_pushing", Value.COLLISION),
             Tab.named("movement_watercraft", Value.SUBMARINE_DEPTH, Value.DIVE_RATE, Feature.SUBMARINE_TRIM),
             Tab.named("movement_flight", Scope.PLANES_AND_VEHICLES, Value.FLIGHT_TYPE, Value.AIRCRAFT_ROLE, Value.AIR_SEARCH_RANGE, Value.ATTACK_ALTITUDE, Feature.MODEL_FLIGHT, Layout.COLUMN, Value.FLIGHT_SPEED, Value.CRUISE_SPEED,
                 Value.FLIGHT_TURN_RATE, Value.CLIMB_RATE)),
@@ -2046,6 +2048,8 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             case SKILL_LEVEL -> NpcSkill.Level.values();
             case DUTY -> NpcTuning.Duty.values();
             case WRECK_LIFETIME -> NpcTuning.WreckLifetime.values();
+            case COLLISION -> NpcTuning.Collision.values();
+            case RETARGET -> NpcTuning.Retarget.values();
             default -> new Enum<?>[0];
         };
     }
