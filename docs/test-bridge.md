@@ -3,8 +3,8 @@
 The Test Bridge is a client-side development mod that answers HTTP on loopback, so a
 script or an agent can run commands, load a world, read game state and take
 screenshots without touching the keyboard. It lives in its own repository,
-`Minecraft-Test-Bridge`, with a branch per Minecraft version; this checkout uses
-the Forge 1.20.1 branch, `1.20.1-forge`, published as
+`Minecraft-Test-Bridge`, with a module per Minecraft version; this checkout uses
+`forge-1.20.1`, published as
 `dev.testbridge:testbridge-1.20.1`.
 
 The two versions are the same tool: the same endpoints, the same JSON shapes, the same
@@ -22,12 +22,12 @@ None. The bridge is resolved from the Maven repository the bridge repository's `
 branch serves at <https://antonit99.github.io/Minecraft-Test-Bridge/>, so a fresh clone
 and the CI runner both build without anything installed by hand.
 
-While the bridge itself is being changed, install the working copy from its own worktree
+While the bridge itself is being changed, install the working copy from its own checkout
 and it wins over the published one, because the local Maven repository is consulted first:
 
 ```powershell
-cd ../Minecraft-Test-Bridge-1.20.1
-./gradlew install
+cd ../Minecraft-Test-Bridge
+./gradlew :forge-1.20.1:install
 ```
 
 `test_bridge_version` in `gradle.properties` pins the version this project compiles

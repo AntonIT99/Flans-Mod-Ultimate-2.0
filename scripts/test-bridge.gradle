@@ -1,4 +1,4 @@
-// Test Bridge integration for a consuming Forge 1.20.1 project.
+// Test Bridge integration for a consuming ModDevGradle project: NeoForge 1.21.1 or Forge 1.20.1.
 //
 // Copy this file into the consuming project's scripts/ folder, add
 //     apply from: 'scripts/test-bridge.gradle'
@@ -23,15 +23,18 @@
 //  - Only this run sets testbridge.port, which is the bridge's on switch. Without it the mod loads
 //    and does nothing.
 //
-// No remapping configuration, unlike every other external mod a 1.20.1 project consumes: the
-// bridge is published from its own build in named mappings, because it is only ever loaded into a
-// development run. Its public API mentions no Minecraft type either, so there is nothing in it for
-// a remapper to do.
+// On Forge 1.20.1 there is no remapping configuration, unlike for every other external mod such a
+// project consumes: the bridge is published in named mappings, because it is only ever loaded into
+// a development run, and its public API mentions no Minecraft type.
+
+// The same extension under two names. Which one is there says which Minecraft version this is, and
+// with it which artifact to load: both are published from one group into one repository.
+def testBridgeLegacyLoader = extensions.findByName('legacyForge')
+def testBridgeLoader = testBridgeLegacyLoader ?: extensions.getByName('neoForge')
+String testBridgeArtifact = testBridgeLegacyLoader ? 'testbridge-1.20.1' : 'testbridge'
 
 String testBridgeVersion = test_bridge_version
-// The artifact id carries the Minecraft version: the bridge's 1.21.1 branch publishes `testbridge`
-// into the same repository, and a 1.20.1 run must not pick that one up.
-String testBridgeCoordinate = "dev.testbridge:testbridge-1.20.1:${testBridgeVersion}"
+String testBridgeCoordinate = "dev.testbridge:${testBridgeArtifact}:${testBridgeVersion}"
 String bridgePort = providers.gradleProperty('bridgePort').getOrElse('9876')
 // An optional shared secret. Worth setting on a machine other people can reach.
 String bridgeToken = providers.gradleProperty('bridgeToken').getOrElse('')
@@ -71,15 +74,15 @@ def syncTestBridgeMod = tasks.register('syncTestBridgeMod', Sync) { Sync sync ->
     sync.group = 'test bridge'
     sync.description = 'Lays the Test Bridge out as the Maven repository the driven client loads it from.'
     sync.from(testBridgeModule)
-    sync.into(bridgeMavenRoot.dir("dev/testbridge/testbridge-1.20.1/$testBridgeVersion"))
+    sync.into(bridgeMavenRoot.dir("dev/testbridge/$testBridgeArtifact/$testBridgeVersion"))
 }
 
-legacyForge.runs.create('clientBridge') {
+testBridgeLoader.runs.create('clientBridge') {
     client()
     programArguments.addAll('--username', 'Player1')
 }
 
-legacyForge.runs.named('clientBridge') { run ->
+testBridgeLoader.runs.named('clientBridge') { run ->
     // Its own game directory, so a driven run cannot disturb the world and options a developer
     // keeps in the normal client's run folder.
     run.gameDirectory = bridgeRunDirectory
