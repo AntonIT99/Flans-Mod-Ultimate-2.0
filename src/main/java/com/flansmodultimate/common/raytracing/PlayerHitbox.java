@@ -15,6 +15,7 @@ import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.ArmorZone;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.config.ModCommonConfig;
+import com.flansmodultimate.platform.entity.EffectPlatform;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import com.flansmodultimate.platform.item.ItemStackData;
 import org.jetbrains.annotations.Nullable;
@@ -259,7 +260,7 @@ public class PlayerHitbox
         if (bulletType.isSetEntitiesOnFire())
             EntityPlatform.igniteForSeconds(entity, 20);
 
-        bulletType.getHitEffects().forEach(effect -> entity.addEffect(new MobEffectInstance(effect)));
+        bulletType.getHitEffects().forEach(effect -> EffectPlatform.apply(entity, effect, bullet, shot.getAttacker().orElse(null)));
 
         float totalPenetrationResistance = getArmorPenetrationResistance(entity, type);
 

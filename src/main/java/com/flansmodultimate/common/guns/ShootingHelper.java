@@ -27,6 +27,7 @@ import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.*;
 import com.flansmodultimate.network.client.gun.PacketHitMarker;
+import com.flansmodultimate.platform.entity.EffectPlatform;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import com.flansmodultimate.util.ModUtils;
 import lombok.AccessLevel;
@@ -42,7 +43,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -401,7 +401,9 @@ public final class ShootingHelper
             {
                 if (!(entity instanceof Player) && !(entity instanceof com.flansmodultimate.api.entity.ILivingVisualEffects))
                     PacketHandler.sendToAllAround(new PacketParticle(FlanParticles.RED_DUST, hit.x, hit.y, hit.z, 0, 0, 0), hit, ModCommonConfig.entityHitParticleRange(), level.dimension());
-                bulletType.getHitEffects().forEach(effect -> living.addEffect(new MobEffectInstance(effect)));
+                // An instant effect such as Instant Damage hurts on its own, which the round's invulnerability would otherwise swallow
+                clearDamageCooldown(living);
+                bulletType.getHitEffects().forEach(effect -> EffectPlatform.apply(living, effect, bullet, shot.getAttacker().orElse(null)));
                 // If the attack was allowed, we should remove their immortality cooldown so we can shoot them again. Without this, any rapid fire gun become useless
                 living.invulnerableTime = living.hurtDuration / 2;
             }

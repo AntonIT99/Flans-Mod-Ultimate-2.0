@@ -16,6 +16,7 @@ import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.*;
 import com.flansmodultimate.platform.PlatformEvents;
+import com.flansmodultimate.platform.entity.EffectPlatform;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.util.*;
@@ -35,7 +36,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -809,7 +809,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
             {
                 if (configType.isFlashEffects())
                 {
-                    configType.getFlashEffectInstances().forEach(effect -> entity.addEffect(new MobEffectInstance(effect)));
+                    configType.getFlashEffectInstances().forEach(effect -> EffectPlatform.apply(entity, effect, this, getOwner().orElse(null)));
                 }
                 entity.hurt(getDamageSource(), configType.getFlashDamage());
             }
