@@ -252,7 +252,6 @@
             "federov",
             "famasf1",
             "g36k",
-            "k2daweoo",
             "m16a2",
             "m4a1",
             "g3a1",
@@ -480,7 +479,6 @@
             "ReloadTime": 80
         },
         "items": [
-            "nagant91",
             "toysmg",
             "toysniper",
             "redemption_5in38mk30gun",
@@ -8964,7 +8962,6 @@
 
     "AKS-74U CowPack Ammunition Configuration": {
         "properties": {
-            "IssueDate": "1979",
             "AmmoMass": [
                 "5.56mm_ammo 3.43"
             ],
