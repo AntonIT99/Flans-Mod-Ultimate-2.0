@@ -259,6 +259,7 @@ public final class NpcItemAttacks
         var launched = shot.launch(npc.getEyePosition(), NpcSkill.aimError(npc, target).apply(direction), NpcEquipment.enabled(npc, Feature.THROW_SOUNDS));
         if (launched.isEmpty())
             return false;
+        AttackWarnings.launched(npc, weapon, shot, launched);
         finishThrow(npc, weapon, launched);
         return true;
     }
@@ -349,6 +350,7 @@ public final class NpcItemAttacks
         var launched = shot.launch(npc.getEyePosition(), NpcSkill.aimError(npc, target).apply(direction), NpcEquipment.enabled(npc, Feature.THROW_SOUNDS));
         if (launched.isEmpty())
             return false;
+        AttackWarnings.launched(npc, weapon, shot, launched);
         finishThrow(npc, weapon, launched);
         if (weapon == npc.getMainHandItem())
             npc.setItemSlot(EquipmentSlot.MAINHAND, weapon.isEmpty() ? ItemStack.EMPTY : weapon);

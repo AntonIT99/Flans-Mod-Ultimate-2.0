@@ -151,6 +151,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
     private static final int SERVER_CINEMATIC_ID = 1228;
     private static final int SERVER_ARMOR_DURABILITY_ID = 1229;
     private static final int SERVER_MELEE_DURABILITY_ID = 1230;
+    private static final int SERVER_ATTACK_WARNINGS_ID = 1231;
     /** The first of the labels a page of read-only lines lays out, one per line or table cell. */
     private static final int LINE_LABEL_ID = 1500;
     /** Room for the lines of a page of read-only lines. */
@@ -298,7 +299,8 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         NAME_TAG_RANGE(SERVER_NAME_TAG_RANGE_ID, Setting.NAME_TAG_RANGE), ITEM_DROPS(SERVER_ITEM_DROPS_ID, Setting.ITEM_DROPS),
         FRIENDLY_FIRE_NPCS(SERVER_FRIENDLY_FIRE_NPCS_ID, Setting.FRIENDLY_FIRE_NPCS), FRIENDLY_FIRE_PLAYERS(SERVER_FRIENDLY_FIRE_PLAYERS_ID, Setting.FRIENDLY_FIRE_PLAYERS),
         PEACEFUL_COMBAT(SERVER_PEACEFUL_COMBAT_ID, Setting.PEACEFUL_COMBAT), CINEMATIC(SERVER_CINEMATIC_ID, Setting.CINEMATIC),
-        ARMOR_DURABILITY(SERVER_ARMOR_DURABILITY_ID, Setting.ARMOR_DURABILITY), MELEE_DURABILITY(SERVER_MELEE_DURABILITY_ID, Setting.MELEE_DURABILITY);
+        ARMOR_DURABILITY(SERVER_ARMOR_DURABILITY_ID, Setting.ARMOR_DURABILITY), MELEE_DURABILITY(SERVER_MELEE_DURABILITY_ID, Setting.MELEE_DURABILITY),
+        ATTACK_WARNINGS(SERVER_ATTACK_WARNINGS_ID, Setting.ATTACK_WARNINGS);
         // spotless:on
 
         private final int id;
@@ -337,6 +339,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             {
                 case AMMO_POLICY -> NpcServerSettings.AmmoPolicy.values();
                 case FRIENDLY_FIRE_NPCS, FRIENDLY_FIRE_PLAYERS -> FriendlyFire.Setting.values();
+                case ATTACK_WARNINGS -> AttackWarnings.Mode.values();
                 default -> new Enum<?>[0];
             };
         }
@@ -615,7 +618,8 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         SERVER_LIMITS(Section.SERVER_PERFORMANCE, Scope.ALL, Tab.of(ServerRow.FREEZE_AI, ServerRow.STAY_ACTIVE_LIMIT, ServerRow.PATH_BUDGET)),
         SERVER_RANGES(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.AGGRO_RANGE, ServerRow.FIRING_RANGE, ServerRow.MODEL_AGGRO_RANGE, ServerRow.MODEL_FIRING_RANGE)),
         SERVER_RULES(Section.SERVER_RULES, Scope.ALL,
-            Tab.of(ServerRow.HEALTH_PERCENT, ServerRow.AMMO_POLICY, ServerRow.NAME_TAG_RANGE, ServerRow.ITEM_DROPS, ServerRow.PEACEFUL_COMBAT, ServerRow.CINEMATIC)),
+            Tab.of(ServerRow.HEALTH_PERCENT, ServerRow.AMMO_POLICY, ServerRow.NAME_TAG_RANGE, ServerRow.ITEM_DROPS, ServerRow.PEACEFUL_COMBAT, ServerRow.CINEMATIC,
+                ServerRow.ATTACK_WARNINGS)),
         SERVER_FRIENDLY_FIRE(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.FRIENDLY_FIRE_NPCS, ServerRow.FRIENDLY_FIRE_PLAYERS)),
         SERVER_EQUIPMENT(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.ARMOR_DURABILITY, ServerRow.MELEE_DURABILITY)),
         FACTIONS(Section.SERVER_WORLD, Scope.ALL, Tab.named("team_factions")),

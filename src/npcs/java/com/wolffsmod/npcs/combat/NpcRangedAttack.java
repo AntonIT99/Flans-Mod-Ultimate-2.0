@@ -240,8 +240,10 @@ public final class NpcRangedAttack
             if (shot.dropped() && !state.bombDrop(npc, from, shot.gravity(), shot.drag(), NpcBlastSafety.reach(selectedAmmo), aimed, options).hits())
                 return false;
             Vec3 direction = direction(shot, from, aimed, barrels, fixed);
-            if (shot.launch(from, direction, options.enabled(Feature.THROW_SOUNDS) && !soundPlayed && shotIndex == 0).isEmpty())
+            var launched = shot.launch(from, direction, options.enabled(Feature.THROW_SOUNDS) && !soundPlayed && shotIndex == 0);
+            if (launched.isEmpty())
                 return false;
+            AttackWarnings.launched(npc, selectedAmmo, shot, launched);
             // A bomb falls away from the bay without a flash.
             boolean flashes = !FlansProjectiles.isGrenade(selectedAmmo) && !shot.dropped();
             if (modelMuzzles && shotIndex == 0 && flashes)

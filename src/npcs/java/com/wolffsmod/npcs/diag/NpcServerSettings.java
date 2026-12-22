@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.diag;
 
 import com.wolffsmod.npcs.NpcsMod;
+import com.wolffsmod.npcs.combat.AttackWarnings;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.platform.world.NpcSavedData;
 import lombok.Getter;
@@ -88,7 +89,9 @@ public final class NpcServerSettings extends NpcSavedData
         /** Whether armor worn by NPCs loses durability and breaks, as a player's does. Off unless an operator turns it on. */
         ARMOR_DURABILITY(0, 0, 1, "ArmorDurability"),
         /** Whether melee weapons held by NPCs lose durability and break, as a player's do. Off unless an operator turns it on. */
-        MELEE_DURABILITY(0, 0, 1, "MeleeDurability");
+        MELEE_DURABILITY(0, 0, 1, "MeleeDurability"),
+        /** Index into {@link AttackWarnings.Mode}: which explosive rounds NPCs launch are marked where they land. All unless an operator narrows it. */
+        ATTACK_WARNINGS(AttackWarnings.Mode.ALL.ordinal(), 0, AttackWarnings.Mode.values().length - 1, "AttackWarnings");
 
         @Getter
         private final int fallback;
@@ -279,6 +282,12 @@ public final class NpcServerSettings extends NpcSavedData
     public boolean meleeDurability()
     {
         return get(Setting.MELEE_DURABILITY) == 1;
+    }
+
+    /** @return which explosive rounds NPCs launch are marked where they land */
+    public AttackWarnings.Mode attackWarnings()
+    {
+        return AttackWarnings.Mode.values()[get(Setting.ATTACK_WARNINGS)];
     }
 
     /**

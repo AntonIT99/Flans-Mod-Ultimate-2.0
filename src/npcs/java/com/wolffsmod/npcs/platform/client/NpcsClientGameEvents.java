@@ -61,6 +61,7 @@ public final class NpcsClientGameEvents
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)
         {
             BotWaypoints.render(event.getPoseStack(), event.getCamera());
+            AttackWarningRenderer.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             NpcMuzzleFlashRenderer.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
             NpcDebugLabels.render(event.getPoseStack(), event.getCamera(), event.getPartialTick());
         }
@@ -70,6 +71,7 @@ public final class NpcsClientGameEvents
     public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event)
     {
         BotWaypoints.clear();
+        AttackWarningRenderer.clear();
         GunnerSeatInput.clear();
         NpcMuzzleFlashRenderer.clear();
         NpcDebugLabels.clear();
