@@ -74,6 +74,8 @@ class NpcGrenadeDeviceGoalTest
         equipment.when(() -> NpcEquipment.enabled(eq(npc), any())).thenReturn(true);
         // The soldier keeps clear of its own charges, as an unedited one does; the immunity switch is the opt-in exception.
         equipment.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.OWN_BLAST_IMMUNE)).thenReturn(false);
+        // A frozen NPC does nothing at all.
+        equipment.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.FROZEN)).thenReturn(false);
         kinds.when(() -> TacticKind.of(npc)).thenReturn(TacticKind.STANDARD);
     }
 
