@@ -1,9 +1,9 @@
 package com.wolffsmod.npcs.network;
 
 import com.flansmodultimate.api.FlansModApi;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
 import com.wolffsmod.npcs.teams.TeamFactions;
-import noppes.npcs.CustomItems;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -33,7 +33,7 @@ public record TeamFactionPacket(int entityId, String team, String playerClass, b
     public void handle(ServerPlayer player)
     {
         EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
-        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && player.getInventory().getSelected().getItem() == CustomItems.wand
+        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
             && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.GLOBAL_FACTION) && (!apply || CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_ADVANCED));
         if (!allowed)
         {

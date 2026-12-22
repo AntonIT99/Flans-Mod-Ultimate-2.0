@@ -34,6 +34,7 @@ public final class NpcsClientGameEvents
         SeatChangeInput.tick();
         NpcSeatMarkers.tick();
         NpcDebugLabels.tick();
+        CloneEditing.tick();
     }
 
     @SubscribeEvent
@@ -72,6 +73,7 @@ public final class NpcsClientGameEvents
         GunnerSeatInput.clear();
         NpcMuzzleFlashRenderer.clear();
         NpcDebugLabels.clear();
+        CloneEditing.clear();
     }
 
     @SubscribeEvent

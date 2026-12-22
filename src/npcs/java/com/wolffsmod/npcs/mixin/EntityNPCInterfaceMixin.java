@@ -19,6 +19,7 @@ import com.wolffsmod.npcs.model.*;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.platform.NpcPlatform;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.properties.*;
 import com.wolffsmod.npcs.sim.*;
 import com.wolffsmod.npcs.tactics.*;
@@ -135,6 +136,7 @@ import java.util.*;
  * <li>Despawning: whether an NPC far from every player is removed follows its despawn setting, and a hired follower or
  * companion never is.</li>
  * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns.</li>
+ * <li>Clone editing: a saved clone open in the editor is not reset when it closes, as it is not in the world.</li>
  * </ul>
  *
  * <p>
@@ -326,10 +328,15 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     }
 
     /** A respawning NPC with Retain wreck leaves a copy of its dead body behind as it comes back; a revived one is no wreck. */
-    @Inject(method = "reset", at = @At("HEAD"))
+    @Inject(method = "reset", at = @At("HEAD"), cancellable = true)
     private void wolffsmodnpcsLeaveWreck(CallbackInfo callback)
     {
-        NpcWrecks.onReset((EntityNPCInterface) (Object) this);
+        EntityNPCInterface npc = (EntityNPCInterface) (Object) this;
+        // Closing the editor resets the NPC. A saved clone would run its spawner job and scripts without being in the world.
+        if (CloneEditor.isClone(npc))
+            callback.cancel();
+        else
+            NpcWrecks.onReset(npc);
     }
 
     /**

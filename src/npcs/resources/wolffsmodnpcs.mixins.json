@@ -26,6 +26,7 @@
       "ModelDataMixin",
       "NoppesUtilServerMixin",
       "NPCAttackSelectorMixin",
+      "NpcEditorContainersMixin",
       "NpcEquipmentAttackAiMixin",
       "NpcGroundPathNavigatorMixin",
       "NpcManoeuvreGoalsMixin",
@@ -37,15 +38,19 @@
       "NpcTypeModelLoadMixin",
       "NpcWalkNodeEvaluatorMixin",
       "NpcWeaponSettingsMixin",
+      "PacketServerBasicMixin",
       "PathFinderAccessor",
       "PathNavigationMixin",
       "PlayerFactionDataMixin",
+      "ServerCloneControllerMixin",
       "SPacketGuiOpenMixin",
       "SPacketRemoteNpcsGetMixin",
       "SPacketToolMobSpawnerMixin",
-      "SummonCommandMixin"
+      "SummonCommandMixin",
+      "VisibilityControllerMixin"
   ],
   "client": [
+      "ClientLevelMixin",
       "EntityRenderDispatcherMixin",
       "GuiButtonNopMixin",
       "GuiNPCInvMixin",

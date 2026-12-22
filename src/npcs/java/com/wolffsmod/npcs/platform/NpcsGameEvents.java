@@ -13,6 +13,7 @@ import com.wolffsmod.npcs.diag.ServerBenchmark;
 import com.wolffsmod.npcs.names.SoldierNameAssociations;
 import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.network.ServerControlPacket;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.sim.NpcActivity;
 import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcInactiveReturn;
@@ -90,7 +91,10 @@ public final class NpcsGameEvents
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
     {
         if (event.getEntity() instanceof ServerPlayer player)
+        {
+            CloneEditor.finish(player);
             NpcCrew.loggingOut(player);
+        }
     }
 
     @SubscribeEvent
@@ -118,6 +122,7 @@ public final class NpcsGameEvents
         NpcSuppression.serverTick(event.getServer());
         NpcDuties.serverTick(event.getServer());
         AllyNameTags.serverTick(event.getServer());
+        CloneEditor.serverTick(event.getServer());
     }
 
     /** Runs first, so that a player Cinematic mode keeps alive counts as no death to anyone. */
@@ -157,6 +162,7 @@ public final class NpcsGameEvents
     public static void serverStopping(ServerStoppingEvent event)
     {
         ServerBenchmark.serverStopping(event.getServer());
+        CloneEditor.serverStopping(event.getServer());
         TeamsBots.serverStopping(event.getServer());
         NpcActivity.clear();
         NpcCombatants.clear();

@@ -55,6 +55,18 @@ public final class NpcNetwork
         NpcNetworkPlatform.toClient("ally_factions", AllyFactionsPacket.class, AllyFactionsPacket::write, AllyFactionsPacket::read, () -> com.wolffsmod.npcs.client.ClientAllyFactions::receive);
         NpcNetworkPlatform.bidirectional("npc_status", NpcStatusPacket.class, NpcStatusPacket::write, NpcStatusPacket::read, () -> com.wolffsmod.npcs.client.NpcStatusView::receive,
             NpcStatusPacket::handle);
+        NpcNetworkPlatform.toServer("clone_edit_request", CloneEditRequestPacket.class, CloneEditRequestPacket::write, CloneEditRequestPacket::read, CloneEditRequestPacket::handle);
+        NpcNetworkPlatform.toClient("clone_edit", CloneEditPacket.class, CloneEditPacket::write, CloneEditPacket::read, () -> com.wolffsmod.npcs.client.CloneEditing::receive);
+    }
+
+    public static void sendTo(ServerPlayer player, CloneEditPacket packet)
+    {
+        NpcNetworkPlatform.sendToPlayer(player, packet);
+    }
+
+    public static void sendToServer(CloneEditRequestPacket packet)
+    {
+        NpcNetworkPlatform.sendToServer(packet);
     }
 
     public static void sendTo(ServerPlayer player, ServerReportPacket packet)

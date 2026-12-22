@@ -52,6 +52,19 @@ class NpcCreationHookContractTest
             Set.of("isInRange"), "(Lnet/minecraft/world/entity/Entity;D)Z"));
     }
 
+    /** The editor works on a clone outside the world only while it checks its tool and finds its NPC in these places. */
+    @Test
+    void theEditorChecksItsToolAndFindsItsNpcOnce() throws IOException
+    {
+        assertEquals(1, calls("noppes/npcs/packets/PacketServerBasic", Set.of("lambda$handle$0"), "(Lnoppes/npcs/packets/PacketServerBasic;Ljava/util/function/Supplier;)V", "noppes/npcs/packets/PacketServerBasic",
+            Set.of("toolAllowed"), "(Lnet/minecraft/world/item/ItemStack;)Z"));
+        for (String page : Set.of("ContainerNPCInv", "ContainerNPCFollowerSetup", "ContainerNPCTraderSetup", "ContainerNpcItemGiver"))
+            assertEquals(1, calls("noppes/npcs/containers/" + page, Set.of("<init>"), "(ILnet/minecraft/world/entity/player/Inventory;I)V", "net/minecraft/world/level/Level",
+                Set.of("getEntity", "m_6815_"), "(I)Lnet/minecraft/world/entity/Entity;"), page);
+        assertEquals(1, calls("noppes/npcs/packets/server/SPacketMenuClose", Set.of("handle"), "()V", "noppes/npcs/NoppesUtilServer", Set.of("setEditingNpc"),
+            "(Lnet/minecraft/world/entity/player/Player;Lnoppes/npcs/entity/EntityNPCInterface;)V"));
+    }
+
     private static int calls(String type, Set<String> methods, String descriptor, String owner, Set<String> names, String targetDescriptor) throws IOException
     {
         try (ZipFile jar = new ZipFile(CUSTOM_NPCS.toFile()))

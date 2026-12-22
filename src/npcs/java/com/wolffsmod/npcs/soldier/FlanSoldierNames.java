@@ -4,9 +4,9 @@ import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.names.SoldierNameAssociations;
 import com.wolffsmod.npcs.names.SoldierNames;
 import com.wolffsmod.npcs.network.SoldierNamePacket;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import noppes.npcs.CustomItems;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -39,7 +39,7 @@ public final class FlanSoldierNames
         if (gender != -1 && gender != 1 && gender != 2)
             return Optional.empty();
         EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
-        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && player.getInventory().getSelected().getItem() == CustomItems.wand
+        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
             && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_DISPLAY);
         if (!allowed)
         {

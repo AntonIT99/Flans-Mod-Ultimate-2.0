@@ -2,11 +2,11 @@ package com.wolffsmod.npcs.network;
 
 import com.wolffsmod.npcs.names.FactionDisplayName;
 import com.wolffsmod.npcs.platform.network.NpcPacketIO;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.teams.FactionAllies;
 import com.wolffsmod.npcs.teams.FactionJoining;
 import com.wolffsmod.npcs.teams.FactionMembers;
 import com.wolffsmod.npcs.teams.FactionRelations;
-import noppes.npcs.CustomItems;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.controllers.FactionController;
@@ -113,7 +113,7 @@ public record FactionRelationsPacket(int entityId, @Nullable FactionRelations.Re
     static boolean allowed(ServerPlayer player, int entityId)
     {
         EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
-        return npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && player.getInventory().getSelected().getItem() == CustomItems.wand
+        return npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
             && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.GLOBAL_FACTION);
     }
 
