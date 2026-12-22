@@ -57,6 +57,18 @@ public final class NpcNetwork
             NpcStatusPacket::handle);
         NpcNetworkPlatform.toServer("clone_edit_request", CloneEditRequestPacket.class, CloneEditRequestPacket::write, CloneEditRequestPacket::read, CloneEditRequestPacket::handle);
         NpcNetworkPlatform.toClient("clone_edit", CloneEditPacket.class, CloneEditPacket::write, CloneEditPacket::read, () -> com.wolffsmod.npcs.client.CloneEditing::receive);
+        NpcNetworkPlatform.toServer("clone_folder_request", CloneFolderRequestPacket.class, CloneFolderRequestPacket::write, CloneFolderRequestPacket::read, CloneFolderRequestPacket::handle);
+        NpcNetworkPlatform.toClient("clone_catalog", CloneCatalogPacket.class, CloneCatalogPacket::write, CloneCatalogPacket::read, () -> com.wolffsmod.npcs.client.CloneFolderControls::receive);
+    }
+
+    public static void sendTo(ServerPlayer player, CloneCatalogPacket packet)
+    {
+        NpcNetworkPlatform.sendToPlayer(player, packet);
+    }
+
+    public static void sendToServer(CloneFolderRequestPacket packet)
+    {
+        NpcNetworkPlatform.sendToServer(packet);
     }
 
     public static void sendTo(ServerPlayer player, CloneEditPacket packet)

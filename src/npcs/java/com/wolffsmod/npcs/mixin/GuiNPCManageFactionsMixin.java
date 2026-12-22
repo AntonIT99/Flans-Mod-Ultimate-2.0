@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.mixin;
 import com.wolffsmod.npcs.client.FactionNameScroll;
 import com.wolffsmod.npcs.names.FactionDisplayName;
 import com.wolffsmod.npcs.teams.FactionMobSettings;
+import com.wolffsmod.npcs.teams.PeacefulFaction;
 import noppes.npcs.client.gui.global.GuiNPCManageFactions;
 import noppes.npcs.client.gui.util.GuiNPCInterface2;
 import noppes.npcs.controllers.data.Faction;
@@ -27,6 +28,7 @@ import net.minecraft.client.gui.screens.Screen;
  *
  * <ul>
  * <li>Adds the faction's saved Attack Mobs toggle below Attacked by mobs.</li>
+ * <li>Adds the faction's Peaceful toggle in the free column beside the switches.</li>
  * <li>Shows team factions by their translated names in the faction and hostile lists and the Name field; an untouched
  * translation in the Name field keeps the stored name, so the faction is not renamed.</li>
  * </ul>
@@ -37,6 +39,9 @@ public abstract class GuiNPCManageFactionsMixin extends GuiNPCInterface2
 {
     @Unique
     private static final int WOLFFSMODNPCS_NAME_FIELD = 0;
+    /** Id of the Peaceful label and button, which the page's own controls leave free. */
+    @Unique
+    private static final int WOLFFSMODNPCS_PEACEFUL = 7;
 
     @Shadow
     private Faction faction;
@@ -62,6 +67,24 @@ public abstract class GuiNPCManageFactionsMixin extends GuiNPCInterface2
     {
         if (button.id == 5)
             ((FactionMobSettings) faction).wolffsmodnpcsSetAttackMobs(button.getValue() == 1);
+    }
+
+    // --- Peaceful ---
+
+    @Inject(method = {"init", "m_7856_"}, at = @At("TAIL"))
+    private void wolffsmodnpcsAddPeaceful(CallbackInfo callback)
+    {
+        if (faction.id == -1)
+            return;
+        addLabel(new GuiLabel(WOLFFSMODNPCS_PEACEFUL, "wolffsmodnpcs.faction.peaceful", guiLeft + 152, guiTop + 53));
+        addButton(new GuiButtonYesNo(this, WOLFFSMODNPCS_PEACEFUL, guiLeft + 152, guiTop + 64, 60, 20, ((PeacefulFaction) faction).wolffsmodnpcsPeaceful()));
+    }
+
+    @Inject(method = "buttonEvent", at = @At("TAIL"))
+    private void wolffsmodnpcsSetPeaceful(GuiButtonNop button, CallbackInfo callback)
+    {
+        if (button.id == WOLFFSMODNPCS_PEACEFUL)
+            ((PeacefulFaction) faction).wolffsmodnpcsSetPeaceful(button.getValue() == 1);
     }
 
     // --- Translated team names ---
