@@ -5,12 +5,38 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
-/** Version boundary for looking up mob effects by their legacy numeric potion IDs. */
+/** Version boundary for looking up mob effects by their legacy numeric potion IDs and applying the effects definitions list. */
 public final class EffectPlatform
 {
     private EffectPlatform()
     {}
+
+    /**
+     * Gives the target an effect a definition lists. An instant effect, such as Instant Health or Instant Damage, takes hold once,
+     * the way a splash potion's does: added as a lasting effect, the game would repeat it every tick for its whole duration, where
+     * 1.7.10 never fired it at all.
+     *
+     * @param direct
+     *            the entity that brought the effect, such as a bullet or grenade, or null
+     * @param owner
+     *            the entity credited with it, such as the shooter, or null
+     * @return whether the effect took hold
+     */
+    public static boolean apply(LivingEntity target, MobEffectInstance effect, @Nullable Entity direct, @Nullable Entity owner)
+    {
+        // 1.21 effect instances hold a registry holder rather than the effect itself.
+        if (effect.getEffect().value().isInstantenous())
+        {
+            if (!target.isAlive() || !target.canBeAffected(effect))
+                return false;
+            effect.getEffect().value().applyInstantenousEffect(direct, owner, target, effect.getAmplifier(), 1D);
+            return true;
+        }
+        return target.addEffect(new MobEffectInstance(effect), owner != null ? owner : direct);
+    }
 
     /** An effect instance for the legacy 1-based potion ID, or null if no effect has that ID. */
     @Nullable

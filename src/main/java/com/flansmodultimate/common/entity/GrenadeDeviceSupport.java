@@ -7,6 +7,7 @@ import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.types.GrenadeType;
+import com.flansmodultimate.platform.entity.EffectPlatform;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -162,7 +163,7 @@ public final class GrenadeDeviceSupport
         boolean used = heal(recipient, type);
         for (MobEffectInstance effect : type.getPotionEffects())
             if (usefulEffect(recipient, effect))
-                used |= recipient.addEffect(new MobEffectInstance(effect));
+                used |= EffectPlatform.apply(recipient, effect, bag, grenade.getOwner().orElse(null));
         used |= rearm(weapon, type.getNumClips(), receiver);
         if (used && --grenade.numUsesRemaining <= 0)
             grenade.discard();

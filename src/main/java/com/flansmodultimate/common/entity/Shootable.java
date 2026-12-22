@@ -19,7 +19,6 @@ import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -39,6 +38,8 @@ public abstract class Shootable extends FlanSpawnEntity implements SpawnDataEnti
     public static final String NBT_SMOKE_TIME = "smoke_time";
     public static final String NBT_DETONATED = "detonated";
     public static final String NBT_SPARES_ALLIES = "spares_allies";
+    /** Ticks between the instant effects, such as Instant Damage, that a smoke cloud repeats. */
+    private static final int SMOKE_INSTANT_EFFECT_INTERVAL = 20;
 
     protected static final EntityDataAccessor<String> DATA_SHOOTABLE_TYPE = SynchedEntityData.defineId(Shootable.class, EntityDataSerializers.STRING);
     protected static final EntityDataAccessor<Float> DATA_HITBOX_SIZE = SynchedEntityData.defineId(Shootable.class, EntityDataSerializers.FLOAT);
@@ -232,11 +233,16 @@ public abstract class Shootable extends FlanSpawnEntity implements SpawnDataEnti
         double radius = type.getSmokeRadius();
         double radiusSquared = radius * radius;
         AABB bounds = getBoundingBox().inflate(radius, radius, radius);
+        LivingEntity owner = getOwner().orElse(null);
+        // Like a lingering potion's cloud, the smoke repeats an instant effect once a second rather than every tick
+        boolean instantTick = smokeTime % SMOKE_INSTANT_EFFECT_INTERVAL == 0;
         for (LivingEntity entity : ModUtils.queryLivingEntities(level, bounds))
         {
             if (entity.distanceToSqr(this) >= radiusSquared || hasSmokeProtection(entity))
                 continue;
-            type.getSmokeEffects().forEach(effect -> entity.addEffect(new MobEffectInstance(effect)));
+            type.getSmokeEffects().stream()
+                .filter(effect -> instantTick || !effect.getEffect().value().isInstantenous())
+                .forEach(effect -> EffectPlatform.apply(entity, effect, this, owner));
         }
 
         if (--smokeTime <= 0)
