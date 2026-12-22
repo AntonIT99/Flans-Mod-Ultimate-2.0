@@ -1,9 +1,9 @@
 package com.wolffsmod.npcs.diag;
 
 import com.wolffsmod.npcs.crew.NpcCrew;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.sim.NpcActivity;
 import com.wolffsmod.npcs.sim.NpcDormancy;
+import com.wolffsmod.npcs.sim.NpcFreeze;
 import com.wolffsmod.npcs.sim.NpcRepairs;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.sim.NpcVehicleStateHolder;
@@ -89,7 +89,7 @@ public record NpcStatus(Activity activity, float health, float maxHealth, Behavi
     {
         if (npc.isKilled())
             return Activity.KILLED;
-        if (CustomNpcsPlatform.frozen())
+        if (NpcFreeze.frozen(npc))
             return Activity.FROZEN;
         if (NpcDormancy.dormant(npc))
             return Activity.DORMANT;

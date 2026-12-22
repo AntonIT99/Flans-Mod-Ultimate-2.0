@@ -173,6 +173,10 @@ public final class NpcWeaponOptions
          * damage, still lands as before.
          */
         OWN_BLAST_IMMUNE(false),
+        /** No NPC and no other creature takes the NPC as its target. It still fights, and can still be hit. */
+        NEVER_TARGETED(false),
+        /** Holds this one NPC still as Custom NPCs' freeze switch holds all of them: no movement, no AI, no damage. */
+        FROZEN(false),
         /**
          * The master switch over everything this mod adds to one NPC. No holds the NPC to what Custom NPCs alone does: every
          * other switch here reads as off, so no Flan weapon, ammunition, armour, animation, sound, tactic or vehicle

@@ -23,9 +23,10 @@ public final class MixinTargetCheck
 {
     private static final String INJECTION = "Lorg/spongepowered/asm/mixin/injection/";
     private static final String WRAP_OPERATION = "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;";
+    private static final String WRAP_METHOD = "Lcom/llamalad7/mixinextras/injector/wrapmethod/WrapMethod;";
     private static final Type OPERATION = Type.getObjectType("com/llamalad7/mixinextras/injector/wrapoperation/Operation");
     private static final Set<String> INJECTORS = Set.of(INJECTION + "Inject;", INJECTION + "Redirect;", INJECTION + "ModifyVariable;", INJECTION + "ModifyArg;", INJECTION + "ModifyArgs;",
-        INJECTION + "ModifyConstant;", WRAP_OPERATION);
+        INJECTION + "ModifyConstant;", WRAP_OPERATION, WRAP_METHOD);
     private static final String MODIFY_CONSTANT = INJECTION + "ModifyConstant;";
     private static final String INJECT = INJECTION + "Inject;";
     private static final String REDIRECT = INJECTION + "Redirect;";
@@ -211,7 +212,9 @@ public final class MixinTargetCheck
             if (selectors.stream().noneMatch(selector -> selects(selector, method)))
                 continue;
             selected = true;
-            if (injector.desc.equals(MODIFY_CONSTANT))
+            if (injector.desc.equals(WRAP_METHOD))
+                found++;
+            else if (injector.desc.equals(MODIFY_CONSTANT))
                 found += (int) constants.stream().filter(constant -> hasConstant(method, constant)).count();
             else
                 found += (int) points.stream().filter(point -> matches(point, method)).count();
@@ -238,6 +241,14 @@ public final class MixinTargetCheck
             }
             if (callback < 0 || callback > 0 && (callback != targetArguments.length || !startsWith(handlerArguments, targetArguments)))
                 problems.add(where + ": parameters " + handler.desc + " do not fit " + method.name + method.desc);
+            return;
+        }
+        if (injector.desc.equals(WRAP_METHOD))
+        {
+            boolean fits = handlerArguments.length == targetArguments.length + 1 && startsWith(handlerArguments, targetArguments) && handlerArguments[targetArguments.length].equals(OPERATION)
+                && Type.getReturnType(handler.desc).equals(Type.getReturnType(method.desc));
+            if (!fits)
+                problems.add(where + ": " + handler.desc + " does not wrap " + method.name + method.desc);
             return;
         }
         boolean wraps = injector.desc.equals(WRAP_OPERATION);

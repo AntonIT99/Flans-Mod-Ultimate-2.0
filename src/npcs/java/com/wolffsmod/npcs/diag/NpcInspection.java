@@ -11,7 +11,9 @@ import com.wolffsmod.npcs.properties.NpcTypeProperty;
 import com.wolffsmod.npcs.sim.NpcActivity;
 import com.wolffsmod.npcs.sim.NpcDormancy;
 import com.wolffsmod.npcs.sim.NpcFlight;
+import com.wolffsmod.npcs.sim.NpcFreeze;
 import com.wolffsmod.npcs.sim.NpcMobility;
+import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.sim.NpcTargetSearch;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
@@ -58,6 +60,11 @@ public final class NpcInspection
         lines.add(range("aggro", NpcWeaponRange.aggro(npc), properties.covers(NpcTypeProperty.AGGRO_RANGE), weapon > npc.stats.aggroRange));
         lines.add(range("firing", NpcWeaponRange.firing(npc), properties.covers(NpcTypeProperty.RANGE), weapon > 0));
         lines.add(threats(tuning));
+        int chase = NpcTargetRules.chaseLimit(npc);
+        if (chase > 0)
+            lines.add(Component.translatable(KEY + "chase", chase));
+        if (NpcEquipment.enabled(npc, Feature.NEVER_TARGETED))
+            lines.add(Component.translatable(KEY + "never_targeted"));
         if (options.enabled(Feature.PROGRESSIVE_SEARCH))
         {
             lines.add(Component.translatable(KEY + "search", interval(tuning.get(Value.SEARCH_NEAR_INTERVAL), settings.getSearchNearInterval()),
@@ -173,6 +180,8 @@ public final class NpcInspection
     {
         if (CustomNpcsPlatform.frozen())
             return Component.translatable(KEY + "live_frozen");
+        if (NpcFreeze.own(npc))
+            return Component.translatable(KEY + "live_frozen_own");
         if (NpcDormancy.dormant(npc))
             return Component.translatable(KEY + "live_dormant");
         boolean held = npc.level() instanceof ServerLevel level && NpcActivity.held(level).ids().contains(npc.getId());

@@ -557,7 +557,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
                 Feature.TURRET_LOCKED),
             Tab.named("human_limits", Value.SKILL_LEVEL, Value.REACTION_TIME, Value.AIM_SETTLE_TIME, Value.AIM_ERROR, Value.LEAD_SHARE, Value.PLAYER_DAMAGE, Feature.NON_LETHAL)),
         /** Its single tab keeps the General name, which {@link #changes(Tab)} uses to count the knockback and minimum-hit controls. */
-        DAMAGE(Section.PROTECTION, Scope.ALL, Tab.named(GENERAL_TAB, Feature.INVULNERABLE, Feature.FLAN_DAMAGE_TYPES, Feature.LIMB_HITBOXES)),
+        DAMAGE(Section.PROTECTION, Scope.ALL, Tab.named(GENERAL_TAB, Feature.INVULNERABLE, Feature.NEVER_TARGETED, Feature.FLAN_DAMAGE_TYPES, Feature.LIMB_HITBOXES)),
         MODEL_ARMOUR(Section.PROTECTION, Scope.MODELS, Tab.of(Feature.VEHICLE_DAMAGE, Feature.MODEL_ARMOUR)),
         PARTS(Section.PROTECTION, Scope.DRIVEABLES, Tab.of(Feature.PART_HITBOXES, Feature.PART_HEALTH, Feature.PART_EFFECTS, Feature.AUTOMATIC_REPAIRS,
             Feature.PART_REPAIR, Feature.SOLID_HITBOXES)),
@@ -567,7 +567,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             Tab.named("return_fire", Value.THREAT_MEMORY, Value.ALERT_RADIUS, Feature.OUTRANGED_COVER, Feature.SUPPRESSIBLE),
             Tab.named("survival", Scope.STANDARD, Feature.TACTICAL_COVER, Feature.AVOID_UNWINNABLE_FIGHTS, Feature.VEHICLE_EVASION, Feature.ADAPTIVE_FLANKING),
             Tab.named("advance", Scope.STANDARD, Feature.COMBAT_ADVANCE, Feature.COVERING_FIRE, Feature.TACTICAL_POSTURES, Value.ADVANCE_DISTANCE, Value.ADVANCE_FIRE_TICKS),
-            Tab.named("movement_limits", Value.TACTICAL_PROFILE, Value.COMBAT_MOVEMENT, Value.MANOEUVRE_RADIUS, Value.WITHDRAW_DISTANCE, Feature.ALLY_SPACING, Value.ALLY_GAP),
+            Tab.named("movement_limits", Value.TACTICAL_PROFILE, Value.COMBAT_MOVEMENT, Value.MANOEUVRE_RADIUS, Value.WITHDRAW_DISTANCE, Value.CHASE_LIMIT, Feature.ALLY_SPACING, Value.ALLY_GAP),
             Tab.named("vehicle_tactics", Feature.ADAPTIVE_VEHICLE_COMBAT, Feature.DEFENSIVE_GUNNERS, Feature.FRONTAL_ARMOR_ANGLING, Feature.UNSTEADY_GUNS, Feature.GUN_STABILISER,
                 Value.MOVING_SPREAD),
             Tab.named("duties", Scope.STANDARD, Value.DUTY, Value.RETREAT_HEALTH, Feature.SUITED_TARGETS)),
@@ -602,7 +602,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             Tab.named("target_search", Feature.PROGRESSIVE_SEARCH, Value.SEARCH_NEAR_INTERVAL, Value.SEARCH_FAR_INTERVAL, Feature.STAGGER_NEAR_SEARCH),
             Tab.named("search_bands", Feature.ADVANCED_SEARCH_INTERVALS, Value.SEARCH_BAND_0_INTERVAL, Value.SEARCH_BAND_1_INTERVAL, Value.SEARCH_BAND_2_INTERVAL,
                 Value.SEARCH_BAND_3_INTERVAL, Value.SEARCH_BAND_4_INTERVAL, Value.SEARCH_BAND_5_INTERVAL)),
-        ACTIVITY(Section.PERFORMANCE, Scope.ALL, Tab.of(Feature.STAY_ACTIVE, Value.ACTIVE_RANGE, Value.DORMANT_RANGE, Feature.RETURN_WHEN_INACTIVE)),
+        ACTIVITY(Section.PERFORMANCE, Scope.ALL, Tab.of(Feature.STAY_ACTIVE, Value.ACTIVE_RANGE, Value.DORMANT_RANGE, Feature.RETURN_WHEN_INACTIVE, Feature.FROZEN)),
         /** What the server finds of this NPC: the values it acts on, and what it is doing; both lay out lines, not rows. */
         EFFECTIVE_VALUES(Section.INSPECTION, Scope.ALL, Tab.named(EFFECTIVE_TAB)),
         LIVE_STATE(Section.INSPECTION, Scope.ALL, Tab.named(LIVE_TAB)),

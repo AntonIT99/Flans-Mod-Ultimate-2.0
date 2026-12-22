@@ -217,7 +217,9 @@ public final class NpcTuning
         /** Index into {@link WreckLifetime}: whether a retained wreck lasts as long as Flan's driveable wrecks or this NPC's Wreck time. */
         WRECK_LIFETIME(0, 0, WreckLifetime.values().length - 1),
         /** Seconds a retained wreck of the NPC stays with a custom wreck lifetime; 0 keeps it until it is removed. */
-        WRECK_TIME(300, 0, 86400);
+        WRECK_TIME(300, 0, 86400),
+        /** Blocks from its start position beyond which the NPC takes on no enemy and lets the one it has go; 0 sets no limit. */
+        CHASE_LIMIT(0, 0, 512);
 
         private final int fallback;
         private final int minimum;

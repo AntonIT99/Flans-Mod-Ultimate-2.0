@@ -1,7 +1,7 @@
 package com.wolffsmod.npcs.network;
 
 import com.wolffsmod.npcs.crew.CrewSource;
-import noppes.npcs.CustomItems;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.controllers.ServerCloneController;
@@ -50,7 +50,7 @@ public record CrewClonePreviewPacket(int entityId, int tab, String name, UUID to
     public void handle(ServerPlayer player)
     {
         EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
-        if (!request || npc == null || npc.getId() != entityId || !npc.isAlive() || npc.level() != player.level() || player.getInventory().getSelected().getItem() != CustomItems.wand
+        if (!request || npc == null || npc.getId() != entityId || !npc.isAlive() || npc.level() != player.level() || !CloneEditor.holdsTool(player)
             || !CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_CLONE))
             return;
         CompoundTag clone = null;

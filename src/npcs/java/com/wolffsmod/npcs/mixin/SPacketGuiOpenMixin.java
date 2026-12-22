@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
 import com.flansmodultimate.api.FlansModApi;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import noppes.npcs.constants.EnumGuiType;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.packets.server.SPacketGuiOpen;
@@ -25,7 +26,7 @@ public abstract class SPacketGuiOpenMixin
     private static void wolffsmodnpcsPinEditedNpc(Player player, EnumGuiType gui, EntityNPCInterface npc, BlockPos pos, CallbackInfo callback)
     {
         // Every tab of the editor main menu; its other screens reopen with the same NPC, which keeps the pin
-        if (player instanceof ServerPlayer serverPlayer && npc != null && gui.name().startsWith("MainMenu"))
+        if (player instanceof ServerPlayer serverPlayer && npc != null && !CloneEditor.isClone(npc) && gui.name().startsWith("MainMenu"))
             FlansModApi.pinEntityTracking(serverPlayer, npc);
     }
 }

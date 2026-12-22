@@ -1,7 +1,10 @@
 package com.wolffsmod.npcs.teams;
 
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.wolffsmod.npcs.combat.NpcWeaponSettings;
+import com.wolffsmod.npcs.sim.NpcTuning;
 import noppes.npcs.entity.EntityNPCInterface;
+import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +38,8 @@ class BotCommanderIntelligenceTest
         Battleground ground = mock(Battleground.class);
         when(ground.sideCount()).thenReturn(2);
         EntityNPCInterface observer = mock(EntityNPCInterface.class);
+        observer.stats = mock(DataStats.class, withSettings().extraInterfaces(NpcWeaponSettings.class));
+        when(((NpcWeaponSettings) observer.stats).wolffsmodnpcsTuning()).thenReturn(new NpcTuning());
         LivingEntity enemy = mock(LivingEntity.class);
         UUID observerId = UUID.randomUUID();
         UUID enemyId = UUID.randomUUID();

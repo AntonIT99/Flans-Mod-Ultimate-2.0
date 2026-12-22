@@ -10,7 +10,7 @@ public record CrewResultPacket(int entityId, Result result, int count)
 {
     public enum Result
     {
-        CREWED, REMOVED, DENIED, NO_SEATS;
+        CREWED, REMOVED, DENIED, NO_SEATS, NOT_SPAWNED;
 
         public String key()
         {

@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
 import com.wolffsmod.npcs.sim.NpcSpawnerRange;
+import com.wolffsmod.npcs.sim.SpawnerDelay;
 import com.wolffsmod.npcs.sim.SpawnerRanges;
 import noppes.npcs.client.gui.roles.GuiNpcSpawner;
 import noppes.npcs.client.gui.util.GuiNPCInterface2;
@@ -21,7 +22,8 @@ import java.util.Locale;
 
 /**
  * Custom NPCs' Spawner job page. Adds the spawner's own roam range for spawned creatures, vehicles and aircraft beside the
- * first slots, each left at 0 to take the server default the hint below them names.
+ * first slots, each left at 0 to take the server default the hint below them names, and the delay between two waves, laid out
+ * as newer Custom NPCs builds have it.
  */
 @SuppressWarnings({"java:S110", "AddedMixinMembersNamePattern", "UnresolvedMixinReference"}) // Uses the target's screen hierarchy and controls.
 @Mixin(value = GuiNpcSpawner.class, remap = false)
@@ -33,12 +35,33 @@ public abstract class GuiNpcSpawnerMixin extends GuiNPCInterface2
     @Unique
     private static final int WOLFFSMODNPCS_HINT_ID = 50;
 
+    /** Text field and label ids and the page row of the delay in newer Custom NPCs builds. */
+    @Unique
+    private static final int WOLFFSMODNPCS_DELAY_ID = 11;
+    @Unique
+    private static final int WOLFFSMODNPCS_DELAY_LABEL_ID = 12;
+    @Unique
+    private static final int WOLFFSMODNPCS_DELAY_ROW = 7;
+
     @Shadow
     private JobSpawner job;
 
     protected GuiNpcSpawnerMixin(EntityNPCInterface npc)
     {
         super(npc);
+    }
+
+    // --- Spawn delay ---
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void wolffsmodnpcsAddDelay(CallbackInfo callback)
+    {
+        int y = guiTop + 6 + WOLFFSMODNPCS_DELAY_ROW * 23;
+        addLabel(new GuiLabel(WOLFFSMODNPCS_DELAY_LABEL_ID, "Delay:", guiLeft + 197, y + 5));
+        GuiTextFieldNop field = new GuiTextFieldNop(WOLFFSMODNPCS_DELAY_ID, this, guiLeft + 227, y, 60, 20, String.valueOf(((SpawnerDelay) job).wolffsmodnpcsSpawnDelay()));
+        field.numbersOnly = true;
+        field.setMinMaxDefault(0, Integer.MAX_VALUE, 0);
+        addTextField(field);
     }
 
     // --- Roam range ---
@@ -63,11 +86,13 @@ public abstract class GuiNpcSpawnerMixin extends GuiNPCInterface2
     }
 
     @Inject(method = "unFocused", at = @At("TAIL"))
-    private void wolffsmodnpcsSetRange(GuiTextFieldNop textfield, CallbackInfo callback)
+    private void wolffsmodnpcsApplySettings(GuiTextFieldNop textfield, CallbackInfo callback)
     {
         int index = textfield.id - WOLFFSMODNPCS_RANGE_ID;
         NpcSpawnerRange.Kind[] kinds = NpcSpawnerRange.Kind.values();
         if (index >= 0 && index < kinds.length)
             ((SpawnerRanges) job).wolffsmodnpcsSetSpawnerRange(kinds[index], textfield.getInteger());
+        else if (textfield.id == WOLFFSMODNPCS_DELAY_ID)
+            ((SpawnerDelay) job).wolffsmodnpcsSetSpawnDelay(textfield.getInteger());
     }
 }

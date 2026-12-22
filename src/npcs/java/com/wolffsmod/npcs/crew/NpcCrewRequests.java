@@ -3,9 +3,9 @@ package com.wolffsmod.npcs.crew;
 import com.wolffsmod.npcs.network.CrewResultPacket;
 import com.wolffsmod.npcs.network.CrewResultPacket.Result;
 import com.wolffsmod.npcs.network.NpcNetwork;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import noppes.npcs.CustomItems;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -31,12 +31,18 @@ public final class NpcCrewRequests
     public static void request(ServerPlayer player, int entityId, boolean crew, CompoundTag settings)
     {
         EntityNPCInterface vehicle = NoppesUtilServer.getEditingNpc(player);
-        boolean allowed = vehicle != null && vehicle.getId() == entityId && vehicle.isAlive() && vehicle.level() == player.level() && player.getInventory().getSelected().getItem() == CustomItems.wand
+        boolean allowed = vehicle != null && vehicle.getId() == entityId && vehicle.isAlive() && vehicle.level() == player.level() && CloneEditor.holdsTool(player)
             && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_STATS)
             && CustomNpcsPermissions.hasPermission(player, crew ? CustomNpcsPermissions.NPC_CREATE : CustomNpcsPermissions.NPC_DELETE);
         if (!allowed)
         {
             reply(player, entityId, Result.DENIED, 0);
+            return;
+        }
+        // A saved clone being edited is not in the world; its crew boards when it spawns.
+        if (CloneEditor.isClone(vehicle))
+        {
+            reply(player, entityId, Result.NOT_SPAWNED, 0);
             return;
         }
         if (!crew)

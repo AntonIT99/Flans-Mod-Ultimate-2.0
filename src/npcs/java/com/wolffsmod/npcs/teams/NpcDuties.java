@@ -489,7 +489,7 @@ public final class NpcDuties
         if (target != null && armoured.test(target))
             return;
         fighters.stream().filter(other -> other.side() != self.side() && armoured.test(other.entity())).filter(other -> other.entity().distanceTo(soldier) <= ARMOUR_RANGE)
-            .filter(other -> soldier.hasLineOfSight(other.entity())).min(Comparator.comparingDouble(other -> other.entity().distanceToSqr(soldier)))
+            .filter(other -> NpcTargetRules.mayTarget(soldier, other.entity())).filter(other -> soldier.hasLineOfSight(other.entity())).min(Comparator.comparingDouble(other -> other.entity().distanceToSqr(soldier)))
             .ifPresent(other -> soldier.setTarget(other.entity()));
     }
 

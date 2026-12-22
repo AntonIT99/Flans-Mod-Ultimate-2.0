@@ -5,6 +5,7 @@ import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.equipment.WeaponKind;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.wolffsmod.npcs.combat.*;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.*;
@@ -180,7 +181,7 @@ public final class FlanSoldierLoadout
     public static void request(ServerPlayer player, int entityId, String team, String playerClass)
     {
         EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
-        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && player.getInventory().getSelected().getItem() == CustomItems.wand
+        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
             && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_INVENTORY) && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_STATS);
         if (!allowed)
         {

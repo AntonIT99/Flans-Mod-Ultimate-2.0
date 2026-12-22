@@ -7,7 +7,7 @@ import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
+import com.wolffsmod.npcs.sim.NpcFreeze;
 import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
 import com.wolffsmod.npcs.teams.FriendlyFire;
@@ -53,7 +53,7 @@ public final class NpcEmplacementGoal extends Goal
 
     private boolean enabled()
     {
-        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && npc.ais.onAttack == 0 && !CustomNpcsPlatform.frozen()
+        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && npc.ais.onAttack == 0 && !NpcFreeze.frozen(npc)
             && NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS) && TeamsBots.mayManEmplacements(npc) && NpcModels.flan(npc) == null && NpcCrew.seat(npc) < 0;
     }
 

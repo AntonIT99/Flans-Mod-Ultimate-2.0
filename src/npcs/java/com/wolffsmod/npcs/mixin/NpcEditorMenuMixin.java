@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.mixin;
 
+import com.wolffsmod.npcs.client.CloneEditing;
 import com.wolffsmod.npcs.client.GuiWolffsMod;
 import noppes.npcs.client.gui.util.GuiNpcMenu;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Arrays;
 
-/** Adds the module's page to Custom NPCs' shared editor navigation. */
+/** Adds the module's page to Custom NPCs' shared editor navigation, and takes Delete off it for a saved clone. */
 @Mixin(value = GuiNpcMenu.class, remap = false)
 public abstract class NpcEditorMenuMixin
 {
@@ -43,5 +44,6 @@ public abstract class NpcEditorMenuMixin
         }
         topButtons = Arrays.copyOf(topButtons, topButtons.length + 1);
         topButtons[topButtons.length - 1] = tab;
+        topButtons = CloneEditing.menu(npc, topButtons);
     }
 }

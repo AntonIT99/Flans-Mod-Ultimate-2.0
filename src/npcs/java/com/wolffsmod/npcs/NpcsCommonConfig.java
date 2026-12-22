@@ -7,7 +7,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The module's common configuration, {@code wolffsmodnpcs-common.toml}: the defaults every world starts from, which operators
  * can override per world and per faction with commands, the performance settings that decide how a large battle gives
- * way under load, and how far Custom NPCs spawners let what they spawn roam.
+ * way under load, how far Custom NPCs spawners let what they spawn roam, and how armed players use NPCs.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcsCommonConfig
@@ -26,6 +26,9 @@ public final class NpcsCommonConfig
     private static final ModConfigSpec.IntValue SPAWNER_RANGE;
     private static final ModConfigSpec.IntValue SPAWNER_VEHICLE_RANGE;
     private static final ModConfigSpec.IntValue SPAWNER_AIRCRAFT_RANGE;
+    private static final ModConfigSpec.BooleanValue TALK_WHILE_ARMED;
+    private static final ModConfigSpec.BooleanValue SHOW_NPC_ROUTES;
+    private static final ModConfigSpec.BooleanValue SHOW_NPC_HITBOXES;
 
     static
     {
@@ -58,6 +61,16 @@ public final class NpcsCommonConfig
             .defineInRange("spawnerVehicleRange", 128, 16, 1024);
         SPAWNER_AIRCRAFT_RANGE = builder.comment("The same range for a spawned NPC flying as an aircraft, or a creature aboard a Flan's aircraft, which flies on past its target and turns wide.")
             .defineInRange("spawnerAircraftRange", 256, 16, 1024);
+        builder.pop();
+        builder.push("Interaction");
+        TALK_WHILE_ARMED = builder.comment("Whether right-clicking an NPC with a gun in hand talks to it, although aiming is a right-click too.",
+            "While this is off, sneak to talk to an NPC without putting the gun away. Vehicle NPCs can be boarded either way.", "Every player's own setting; a server's does not matter.").define("talkWhileArmed", false);
+        builder.pop();
+        builder.push("Editing Aids");
+        SHOW_NPC_ROUTES = builder.comment("Whether the moving paths of nearby NPCs are drawn while you hold the NPC wand, cloner, scripter or pather.",
+            "Gold paths are in use; gray ones belong to NPCs whose movement is set to something else. Every player's own setting.").define("showNpcRoutes", true);
+        SHOW_NPC_HITBOXES = builder.comment("Whether the hitboxes of nearby NPCs, the part boxes of vehicle NPCs included, are drawn while you hold the NPC wand, cloner or scripter.",
+            "Every player's own setting.").define("showNpcHitboxes", true);
         builder.pop();
         SPEC = builder.build();
     }
@@ -132,6 +145,24 @@ public final class NpcsCommonConfig
     public static int spawnerAircraftRange()
     {
         return read(SPAWNER_AIRCRAFT_RANGE);
+    }
+
+    /** @return whether this client's right-click with a gun in hand talks to the NPC under the crosshair without sneaking */
+    public static boolean talkWhileArmed()
+    {
+        return read(TALK_WHILE_ARMED);
+    }
+
+    /** @return whether this client draws the moving paths of NPCs while the player holds a tool that edits them */
+    public static boolean showNpcRoutes()
+    {
+        return read(SHOW_NPC_ROUTES);
+    }
+
+    /** @return whether this client draws the hitboxes of NPCs while the player holds a tool that edits them */
+    public static boolean showNpcHitboxes()
+    {
+        return read(SHOW_NPC_HITBOXES);
     }
 
     /** Reads a value, or its default before the configuration is loaded. */

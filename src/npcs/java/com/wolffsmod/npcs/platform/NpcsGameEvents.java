@@ -13,11 +13,13 @@ import com.wolffsmod.npcs.diag.ServerBenchmark;
 import com.wolffsmod.npcs.names.SoldierNameAssociations;
 import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.network.ServerControlPacket;
+import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.sim.NpcActivity;
 import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcInactiveReturn;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.sim.NpcServerRules;
+import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.sim.SpawnerProtection;
 import com.wolffsmod.npcs.tactics.NpcTacticCommands;
 import com.wolffsmod.npcs.teams.AllyNameTags;
@@ -35,6 +37,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -47,6 +50,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Version boundary for the module's game events: hands NeoForge's events to loader-neutral handlers. NeoForge posts the
@@ -90,7 +94,10 @@ public final class NpcsGameEvents
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
     {
         if (event.getEntity() instanceof ServerPlayer player)
+        {
+            CloneEditor.finish(player);
             NpcCrew.loggingOut(player);
+        }
     }
 
     @SubscribeEvent
@@ -119,6 +126,16 @@ public final class NpcsGameEvents
         NpcSuppression.serverTick(event.getServer());
         NpcDuties.serverTick(event.getServer());
         AllyNameTags.serverTick(event.getServer());
+        CloneEditor.serverTick(event.getServer());
+    }
+
+    /** Covers every way a creature gets a target, Custom NPCs' own, other mods' and scripts' included; it keeps the one it had. */
+    @SubscribeEvent
+    public static void changeTarget(LivingChangeTargetEvent event)
+    {
+        LivingEntity target = event.getNewAboutToBeSetTarget();
+        if (target != null && !event.getEntity().level().isClientSide && !NpcTargetRules.mayTarget(event.getEntity(), target))
+            event.setCanceled(true);
     }
 
     /** Runs first, so that a player Cinematic mode keeps alive counts as no death to anyone. */
@@ -158,6 +175,7 @@ public final class NpcsGameEvents
     public static void serverStopping(ServerStoppingEvent event)
     {
         ServerBenchmark.serverStopping(event.getServer());
+        CloneEditor.serverStopping(event.getServer());
         TeamsBots.serverStopping(event.getServer());
         NpcActivity.clear();
         NpcCombatants.clear();

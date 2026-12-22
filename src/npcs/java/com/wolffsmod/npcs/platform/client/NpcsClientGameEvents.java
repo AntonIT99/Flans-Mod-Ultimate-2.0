@@ -35,12 +35,14 @@ public final class NpcsClientGameEvents
         SeatChangeInput.tick();
         NpcSeatMarkers.tick();
         NpcDebugLabels.tick();
+        NpcEditingOverlay.tick();
+        CloneEditing.tick();
     }
 
     @SubscribeEvent
     public static void interactionKey(InputEvent.InteractionKeyMappingTriggered event)
     {
-        if (event.isUseItem() && SeatBoardingInput.use(event.getHand()))
+        if (event.isUseItem() && (SeatBoardingInput.use(event.getHand()) || ArmedNpcUse.leavesAlone(event.getHand())))
         {
             event.setCanceled(true);
             event.setSwingHand(false);
@@ -58,7 +60,9 @@ public final class NpcsClientGameEvents
     @SubscribeEvent
     public static void renderLevel(RenderLevelStageEvent event)
     {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)
+            NpcEditingOverlay.render(event.getPoseStack(), event.getCamera(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)
         {
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
             BotWaypoints.render(event.getPoseStack(), event.getCamera());
@@ -74,6 +78,8 @@ public final class NpcsClientGameEvents
         GunnerSeatInput.clear();
         NpcMuzzleFlashRenderer.clear();
         NpcDebugLabels.clear();
+        NpcEditingOverlay.clear();
+        CloneEditing.clear();
     }
 
     @SubscribeEvent

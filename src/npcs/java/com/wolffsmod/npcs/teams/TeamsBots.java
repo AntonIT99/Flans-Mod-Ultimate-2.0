@@ -7,6 +7,7 @@ import com.wolffsmod.npcs.combat.NpcAirCombat;
 import com.wolffsmod.npcs.model.FlanModelEntity;
 import com.wolffsmod.npcs.model.FlanModelNpcs;
 import com.wolffsmod.npcs.properties.NpcCorpses;
+import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.sim.NpcTargetSearch;
 import com.wolffsmod.npcs.tactics.*;
 import lombok.AccessLevel;
@@ -157,6 +158,12 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
         return BotTag.read(npc).flatMap(data -> BotBattles.get(data.instance())).map(battle -> battle.getSettings().isPlayerSeatDeployment()).orElse(true);
     }
 
+    /** Whether the NPC is a bot of a running battle, which goes where its squad is ordered rather than keeping to a place of its own. */
+    public static boolean underOrders(EntityNPCInterface npc)
+    {
+        return BotTag.isBot(npc) && BotBattles.of(npc).isPresent();
+    }
+
     /** Whether this NPC occupies the physical commander slot of its battle. */
     public static boolean isCommander(EntityNPCInterface npc)
     {
@@ -219,7 +226,7 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
                 if (!contact.intercept() || !contact.airborne())
                     continue;
                 Entity entity = level.getEntity(contact.enemy());
-                if (entity instanceof LivingEntity enemy && enemy.isAlive() && observer.distanceToSqr(enemy) <= range * range && battle.getGround().areEnemies(observer, enemy)
+                if (entity instanceof LivingEntity enemy && enemy.isAlive() && observer.distanceToSqr(enemy) <= range * range && battle.getGround().areEnemies(observer, enemy) && NpcTargetRules.mayTarget(observer, enemy)
                     && observer.getSensing().hasLineOfSight(enemy) && usable.test(enemy))
                     return enemy;
             }

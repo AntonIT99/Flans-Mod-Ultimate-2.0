@@ -4,7 +4,6 @@ import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.network.NpcPresetPacket;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import noppes.npcs.CustomItems;
 import noppes.npcs.CustomNpcsPermissions;
 import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -99,7 +98,7 @@ public final class NpcPresetRequests
 
     private static Optional<EntityNPCInterface> permitted(ServerPlayer player, int entityId)
     {
-        return editing(player, entityId).filter(npc -> player.getInventory().getSelected().getItem() == CustomItems.wand && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_AI)
+        return editing(player, entityId).filter(npc -> CloneEditor.holdsTool(player) && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_AI)
             && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_STATS));
     }
 
