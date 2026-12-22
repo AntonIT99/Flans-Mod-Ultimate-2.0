@@ -1,0 +1,322 @@
+# Moving 1.20.1 and 1.21.1 onto one branch
+
+Status: decided on 2026-12-22, not started. Work begins once 2.5 is released on both versions.
+
+## Goal
+
+`master` builds Forge 1.20.1 and NeoForge 1.21.1 from one checkout. Both versions behave the same, and
+the `1.21.1` branch and its merges go away.
+
+A difference between the versions is allowed for three reasons only:
+
+1. **API**: Minecraft or the loader forces different code for the same behaviour.
+2. **Sable**: the mod is supported on 1.21.1 only, by intention.
+3. **Custom NPCs**: one version's Custom NPCs build lacks or breaks something the other has, and our
+   code makes up for it so that both end up the same.
+
+Everything else is drift and gets removed.
+
+Minecraft 26.x is not part of this plan.
+
+## Starting point
+
+Measured on `master` 53f69cc66 and `1.21.1` 8c74bfe65, with a simulated merge of the two:
+
+| What | Count |
+| --- | --- |
+| Java files that exist in both versions with different content | 372 |
+| Of those in the main mod and NPC module | 270 (123 in `platform/` or `mixin/`, 147 elsewhere) |
+| Java files only on 1.21.1 / only on 1.20.1 | 53 / 12 |
+| Files the next merge into 1.21.1 conflicts on | 38 |
+
+The counts include conflicted files, so they will shift once 2.5 is merged. A keyword scan of the 147
+files outside `platform/` and `mixin/` found Sable hooks in 24, API names in 57, and neither in 70.
+The 70 need reading: the ones sampled were mostly renamed methods such as `isChunkCompiled` and
+`isSectionCompiled`, with a few cases of real drift.
+
+A throwaway project confirmed the build approach. One Gradle 9.7.0 build applied both ModDevGradle
+2.0.143 plugins, compiled the same shared class and mixin for each version, and remapped the 1.20.1
+jar with a correct refmap. It did not cover run configurations, tests, Lombok or IntelliJ import.
+
+`../Minecraft-Test-Bridge` already works this way: shared code in `common/`, one module per version, and a
+shared `gradle/version-module.gradle`. Use it as the model for the build and the workflows. It is much
+smaller and has no mixin refmaps, packs or NPC module.
+
+## Target layout
+
+```
+build.gradle, settings.gradle     plugin versions and tasks that cover both versions
+gradle/*.gradle                   build logic shared by both versions
+src/<module>/{java,resources}     shared code and resources, at today's paths
+versions/1.20.1/                  project :forge-1.20.1
+  build.gradle, gradle.properties
+  src/<module>/{java,resources}   code and resources for this version only
+versions/1.21.1/                  project :neoforge-1.21.1
+  build.gradle, gradle.properties
+  src/<module>/{java,resources}
+  src/sablecompat/
+```
+
+Shared files stay where they are, so their history, the guides and the pack folders keep working.
+
+Rules:
+
+- **Each version compiles `src/` plus its own folder.** There is no common jar, because the shared code
+  uses Minecraft classes that differ between the versions.
+- **A file is shared or version-specific, never both.** A class in both places is a compile error. The
+  resource tasks must fail on duplicates too.
+- **Shared code is limited to Java 17.** The 1.20.1 compile enforces this. Do not set
+  `options.release = 17` on 1.21.1: NeoForge's dependencies then fail to resolve.
+- **Language files are always shared.** Text for a 1.21.1-only feature may sit unused in the 1.20.1 jar.
+- **No preprocessor comments.** Version differences go behind a `platform/` class.
+
+## Phase 0: Sync the branches
+
+1. Get the `Build` workflow green on both branches. On 2026-12-22 it failed on both with the same seven
+   tests in `NpcGrenadeDeviceGoalTest`.
+2. Finish 2.5 on `master` and release it.
+3. Merge `master` into `1.21.1` one last time with the `flans-master-merge-port` skill. The branch is
+   still at 2.4.1, so this is the full 2.5 port.
+4. Do the same for the seven nested pack repositories. Most of their 1.21.1 branches are a version behind.
+5. Finish all pending CurseForge and Modrinth uploads. Resuming one needs the version numbers and the
+   layout it was released with.
+6. Pause feature work on both branches until phase 6. Fixes that cannot wait go to both.
+
+**Done when** both branches build with all tests passing, and each pack's two branches differ only in
+the entry class, metadata, `pack.mcmeta` and muzzle measurements.
+
+## Phase 1: Remove the drift
+
+Do this before moving files, so that the move itself changes no behaviour.
+
+1. List every file that differs and give it one reason: API, Sable, Custom NPCs or drift.
+2. Fix each drift entry on the branch that is behind.
+3. For code that differs although a shared helper exists, use the helper on both branches.
+
+Known entries to start with:
+
+| File | Finding |
+| --- | --- |
+| `util/ModLogFile.java` | Done on 2026-12-22: the log level fix from 1.21.1 was also needed on 1.20.1 and is ported. |
+| `model/NpcSkins.java` (`keepEditedLooks`) | Keeps model editor changes during server updates, on 1.21.1 only. Check whether the 1.20.1 Custom NPCs build has the same problem, then port it or record the reason. |
+| `common/ForeignWeapons.java` | 1.20.1 reads the stack tag directly. Use `ItemStackData` as 1.21.1 does. |
+| `client/sound/SoundHelper.java` | 1.20.1 names the vanilla sound directly. Use `PlatformSounds`. |
+| `client/gui/centre/SettingsPresetsScreen.java` | 1.20.1 draws the background directly. Use `ClientPlatform.renderBackground`. |
+| `client/gui/centre/RulesPage.java`, `client/EntityCullingCompat.java` | Field order, formatting and one comment. Make them identical. |
+
+`docs/minecraft-version-code-differences.md` on 1.21.1 already explains most API entries.
+
+**Done when** the list has no drift entries left and both branches pass their tests.
+
+## Phase 2: Prove the build
+
+Work on a new branch, `multi-version`, in its own worktree.
+
+1. Move the wrapper to Gradle 9.7.0. `master` is on 8.14.5 and 1.21.1 is already on 9.7.0.
+2. Create both version projects and move the common build logic into `gradle/`. Both loader extensions
+   accept the same `runs`, `mods` and `addModdingDependenciesTo` calls. Reobfuscation, refmaps and the
+   legacy model class step stay in the 1.20.1 project; `zip64` and the Sable setup go to 1.21.1.
+3. Try it with the main mod, Packs Manager and one small pack such as `wolffromepack`.
+4. Test the points the throwaway project left open:
+   - client, server and GameTest run configurations;
+   - unit tests. 120 test files read paths such as `src/...`, so tests must run from the repository root;
+   - Lombok, Spotless, SonarLint and the configuration cache;
+   - IntelliJ import, described below.
+
+**IntelliJ** shows a shared source folder under only one of the two modules, as the Test Bridge README
+notes. Command-line builds are not affected. If that makes the other version's files unpleasant to edit, add
+a Gradle property that chooses which version IntelliJ imports `src/` for.
+
+**Run folders** stay separate because worlds do not carry over. 1.20.1 keeps `run/`, which the Packs
+Manager jar also reads. 1.21.1 uses `versions/1.21.1/run/`.
+
+**Go or no-go:** continue only if both versions compile, test and start from this branch and IntelliJ
+is usable. If not, stop here. Phases 0 and 1 are still worth having.
+
+## Phase 3: Split the files
+
+This is a scripted move with no edits.
+
+1. Start from `master` and record `1.21.1` as a second parent with `git merge -s ours --no-commit 1.21.1`,
+   so its history stays reachable.
+2. For every file under `src/`: if both branches have the same content, leave it. Otherwise move each
+   branch's copy into its version folder. Merge the language files by hand first.
+3. Prove the result. For each version, the shared files plus its own folder must match the old branch
+   byte for byte, apart from the language files.
+4. Build the jars from the old branches and from the new layout, and compare their contents. Only
+   timestamps and the merged language files may differ.
+
+**Done when** both comparisons are clean and the full test suite passes for both versions.
+
+## Phase 4: Tooling and GitHub Actions
+
+### Local tooling
+
+| Area | Change |
+| --- | --- |
+| `scripts/validate.ps1` | Shared files check both versions; files under `versions/` check only their own. Add a `-Versions` option. |
+| Spotless, SonarLint, Qodana | Compare against `origin/master` only. Analyse shared code once. |
+| `tools/*/target.json`, `.mcp.json` | One target file per version and both sets of servers registered. The Minecraft and Mineflayer ports already differ. |
+| Changelogs | One file per release. Name a version only for lasting differences such as Sable. |
+| `AGENTS.md`, skills, guides | Describe the new layout. Retire `flans-master-merge-port` and rewrite `flans-version-porting`. |
+
+Both versions then share one validation queue. Today two agents can validate the two worktrees at the
+same time; afterwards that needs a second worktree of `master`.
+
+### GitHub Actions
+
+All three workflows pick the version, the JDK and the pack branches from the branch name. With one branch,
+the version becomes an explicit choice. Every job installs JDK 17 and 21, with 21 listed last so that Gradle
+runs on it, as the Test Bridge does.
+
+**`build.yml`**
+
+- One job per version from a matrix, on every push and pull request to `master`, and on `multi-version`
+  until phase 6. Set `fail-fast: false`, so that one failing version does not hide the other's result.
+- Each job runs only its own project, for example `:forge-1.20.1:test` and `:forge-1.20.1:build`.
+- Remove the 26.x jobs.
+- Once both jobs are reliably green, consider requiring them for `master`, which has no protection today.
+
+**`release.yml`**
+
+- Add a `minecraft` input: `both` (default), `1.20.1` or `1.21.1`. Run one job per version, because the archive
+  packs need about 10 GB each, with `fail-fast: false`.
+- Publishing is allowed from `master` only. Dry runs are allowed from any branch.
+- `resume_release` takes the version from the tag and ignores the input.
+- Check the packs out from `multi-version` until phase 6, then from `master`. Fail when one is missing.
+- Give the kept jars one artifact name per version, because both jobs belong to the same run.
+
+**`publish-api.yml`**
+
+- Use the same `minecraft` input, from `master` only. The published API versions already contain the
+  Minecraft version.
+- The commit message step reads a single version. Adjust it for two.
+
+**Scripts and upload tasks behind them**
+
+| File | Change |
+| --- | --- |
+| `scripts/detect-release.sh` | Take the version as an argument. Read the Minecraft version from `versions/<version>/gradle.properties`, look for jars in that project's `build/libs`, and prefix the task names with the project. It reads `fmu-module.gradle` as text, so module ID, version and jar task must stay in the shared file. |
+| `scripts/publish-release.py` | Run the upload tasks of one project only. Keep the task names in upload records and overrides free of the project prefix, so that existing records and instructions stay valid. |
+| `gradle/curseforge.gradle`, `gradle/modrinth.gradle` | Read `minecraft_version` from the project: `providers.gradleProperty` does not see a version folder's `gradle.properties`. Resolve changelog paths from the repository root, and reword the errors that mention the matching branch. |
+| `scripts/write_update_json.py` | No change. It works from the tags and already keeps versions apart when they share a commit. |
+| Script tests | Update `test-publish-release.py`, `testCurseForgePublishing.py`, `testModrinthPublishing.py` and `test_write_update_json.py`, and add a case with both versions tagged on one commit. |
+
+**What stays the same:** tag names, jar names, the secrets, the `update-json` branch and the project pages.
+Players and existing downloads notice nothing.
+
+**Rehearsal.** GitHub runs a workflow as it exists on the selected branch, so all of this can be tested from
+`multi-version`:
+
+1. Push the branch and get both build jobs green.
+2. Run a release dry run for both versions with all packs. This is also the only CI run that builds the pack
+   repositories: they have no workflows of their own, and `build.yml` does not check them out.
+3. Compare its jars, tags and upload targets with those of the last real release.
+
+**Done when** both build jobs are green and the dry run lists the expected jars, tags and targets.
+
+## Phase 5: Content pack repositories
+
+Seven packs are independent repositories below `src/`, each with its own `master` and `1.21.1` branch
+and its own remote: `archivepacks` (three modules), `taparchivepacks`, `wolffflagpack`,
+`wolffgermanypack`, `wolffmoderntechpack`, `wolffromepack` and `wolffstarwarspack`. Each moves to a
+single `master` branch and stays a separate repository.
+
+**What differs today.** Compared with the point where the branches split, every 1.21.1 branch changes
+the same few files per module: `PacksMod.java`, the mod metadata, `pack.mcmeta`, the muzzle
+measurements and sometimes the module version. The one exception is `ModelLaser.java` in
+`wolffmoderntechpack`, which differs in formatting only. The thousands of other differences in the two
+archive repositories are new content on `master` that 1.21.1 has not received yet.
+
+**Layout of a module after the move:**
+
+```
+fmu-module.gradle                 one module version for both Minecraft versions
+java/, resources/                 shared models, definitions and assets
+versions/1.20.1/java/             PacksMod for Forge
+versions/1.20.1/resources/        mods.toml, muzzle measurements
+versions/1.21.1/java/             PacksMod for NeoForge
+versions/1.21.1/resources/        neoforge.mods.toml, muzzle measurements
+```
+
+These folders live inside the pack's repository, so that it stays complete on its own. In
+`archivepacks` each of the three modules has its own `versions/` folder. The build fills in the
+`pack.mcmeta` format number. Generating the two metadata files from one description can follow later.
+
+**Steps for each repository:**
+
+1. Merge `master` into `1.21.1` one last time (phase 0), and take the formatting from `master`.
+2. Create a `multi-version` branch from `master` and record `1.21.1` as a second parent, as in phase 3.
+3. Move the version-specific files into `versions/`.
+4. Prove it as in phase 3: for each version, shared plus version files must match the old branch.
+5. Build the jars for both versions and compare their contents with jars from the old branches.
+
+Start with `wolffromepack`, already used in phase 2, then the other Wolff packs, `taparchivepacks`,
+and `archivepacks` last because of its size. The packs bundled in the main repository
+(`manuspacks`, `officialpacks`, `warfare44pack`) use the same layout and move with phase 3.
+
+**Things to watch:**
+
+- **Switch together.** The new pack layout does not build with the old main build, or the other way
+  round. Keep all packs on `multi-version` until phase 6 and make CI check out that branch until then.
+- **Fail when a pack is missing.** Today a pack without a branch for a version silently drops out of that
+  release. One branch removes the cause. The release workflow should also check for the full pack list.
+- **Two clones.** The 1.21.1 worktree holds separate clones of all seven packs, not linked worktrees.
+  Both sets were clean and pushed on 2026-12-22. Check again before removing the second set.
+- **Shared module version.** A version bump now covers both Minecraft versions. A module whose measurements
+  change for only one of them still gets one new version, and is released for both.
+
+**Done when** every module builds for both versions from one branch, and its jars match the old ones.
+
+## Phase 6: Switch over
+
+1. Tag the last commit of both old branches, in the main repository and in every pack repository.
+2. Merge `multi-version` into `master`, in the main repository and all seven pack repositories, and point
+   the workflows at the packs' `master`.
+3. Run the client and server checks for both versions, on request, using the game testing skill.
+4. Release the next version from the new layout, 1.20.1 first and 1.21.1 after checking the result.
+5. Keep `1.21.1` frozen until that release is out, then move it to `archive/`, in the packs
+   too. Its old release workflow refuses to run under the new name. Remove its worktree and the pack clones inside it after saving anything needed from its `run/` folder.
+
+**Going back:** until step 2, the old branches are untouched and work can simply resume on them. After
+it, the tags restore the old state, but newer changes would have to be ported to 1.21.1 again.
+
+## Phase 7: Shrink the version folders
+
+Directly after the split, every pair of version-specific files still has to be edited twice. This phase
+is where most of the benefit comes from, and it can run alongside normal feature work.
+
+1. **Add a guard test** that lists every class with a copy in both version folders and its reason. Like
+   the allowlist in `LoaderBoundaryTest`, the list may only shrink.
+2. **Config files:** 1.20.1 and 1.21.1 use differently named config classes with the same methods. Put a
+   small wrapper in `platform/` and share the files.
+3. **Renamed methods:** move calls such as `isSectionCompiled` behind existing `platform/` classes.
+4. **Event subscribers and entry points:** keep thin version-specific classes that call shared code.
+5. **Sable hooks:** see below.
+6. **Mixins:** last. Many target different code and will stay separate.
+
+### Sable
+
+`src/sablecompat/` and its tests live in `versions/1.21.1/` only.
+
+The 24 files with Sable hooks include `Driveable`, `Grenade`, `Plane` and `ExplosionCrater`. Keeping two
+copies of those would invite new drift. The hooks already go through `EmplacementFrame`, which returns
+plain terrain unless Sable support installs something else, and the helper classes around it use no
+Sable or NeoForge code. So they are shared, and on 1.20.1 they do nothing. A test on 1.20.1 must
+confirm that nothing installs a Sable frame there.
+
+## Risks
+
+| Risk | Answer |
+| --- | --- |
+| IntelliJ handles the shared folder badly | Tested in phase 2, before anything is moved |
+| Builds take longer because shared changes compile twice | Both versions build in parallel, and version-specific changes build only their own |
+| One version blocks a release of the other | Releases stay separate per version |
+| Open work collides with the move | Phase 0 empties both worktrees and all pack clones first |
+| A release goes wrong in the new workflows | Full dry run from `multi-version`, then one version at a time |
+
+## Decisions
+
+1. **Start:** after 2.5 is released on both versions.
+2. **Sable hooks:** shared, and inactive on 1.20.1. Sable support itself stays on 1.21.1 only.
+3. **Version numbers:** one mod version for both, normally released together.
