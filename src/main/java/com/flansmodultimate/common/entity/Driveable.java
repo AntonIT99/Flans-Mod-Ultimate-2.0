@@ -6356,6 +6356,23 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         return fallback;
     }
 
+    /**
+     * Seats a rider that was put on the hull itself, as a mob-mounting tool or the {@code /ride} command does, in the first
+     * free seat, the driver's first. The hull carries nobody: left on it, the rider would sit on top of the driveable,
+     * away from every seat, and could neither drive nor man a gun. Server thread.
+     *
+     * @return whether a seat took the rider
+     */
+    public boolean seatHullRider(@NotNull LivingEntity rider)
+    {
+        for (Seat seat : seats)
+        {
+            if (isUsableSeat(seat) && !seat.isAircraftSpot() && seat.getPassengers().isEmpty() && rider.startRiding(seat, true))
+                return true;
+        }
+        return false;
+    }
+
     public boolean isUsableSeat(@Nullable Seat seat)
     {
         return !destroyed && seat != null && seat.isAlive() && isPartIntact(seat.getSeatInfo() == null ? EnumDriveablePart.CORE : seat.getSeatInfo().getPart());

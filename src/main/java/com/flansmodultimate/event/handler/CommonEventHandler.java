@@ -41,6 +41,7 @@ import com.flansmodultimate.common.eras.EraEntities;
 import lombok.*;
 import net.minecraftforge.event.*;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -118,6 +119,17 @@ public final class CommonEventHandler
         if (event.getEntity() instanceof Pillager pillager)
             PillagerGuns.equipIfPending(pillager);
         EraEntities.checkJoined(event.getEntity());
+    }
+
+    /** A rider put on a driveable's hull, as a mob-mounting tool or the ride command does, is seated in it instead. */
+    @SubscribeEvent
+    public static void onEntityMount(EntityMountEvent event)
+    {
+        if (!event.isMounting() || event.getLevel().isClientSide || !(event.getEntityBeingMounted() instanceof Driveable driveable))
+            return;
+        event.setCanceled(true);
+        if (event.getEntityMounting() instanceof LivingEntity rider)
+            driveable.seatHullRider(rider);
     }
 
     @SubscribeEvent
