@@ -6,9 +6,11 @@ import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.appender.FileAppender;
 import org.apache.logging.log4j.core.config.Configuration;
 import org.apache.logging.log4j.core.config.LoggerConfig;
+import org.apache.logging.log4j.core.config.Property;
 import org.apache.logging.log4j.core.filter.AbstractFilter;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.status.StatusLogger;
@@ -32,11 +34,15 @@ public final class ModLogFile
     public static synchronized void initialize(String modId)
     {
         LoggerContext context = (LoggerContext) LogManager.getContext(false);
+        initialize(context, PlatformPaths.gameDir().resolve("logs"), modId);
+    }
+
+    static void initialize(LoggerContext context, Path logDirectory, String modId)
+    {
         Configuration configuration = context.getConfiguration();
         if (configuration.getAppender(INFO_APPENDER_NAME) != null)
             return;
 
-        Path logDirectory = PlatformPaths.gameDir().resolve("logs");
         try
         {
             Files.createDirectories(logDirectory);
@@ -53,7 +59,21 @@ public final class ModLogFile
             LoggerConfig loggerConfig = configuration.getLoggers().get(LOGGER_NAMESPACE);
             if (loggerConfig == null)
             {
-                loggerConfig = new LoggerConfig(LOGGER_NAMESPACE, Level.ALL, true);
+                LoggerConfig parent = configuration.getLoggerConfig(LOGGER_NAMESPACE);
+                loggerConfig = new LoggerConfig(LOGGER_NAMESPACE, Level.ALL, false);
+                // Additive routing skips the parent's level check. Apply it before forwarding to Minecraft's appenders.
+                AbstractAppender parentAppender = new AbstractAppender("FlansModUltimateParent", null, null, true, Property.EMPTY_ARRAY)
+                {
+                    @Override
+                    public void append(LogEvent event)
+                    {
+                        if (event.getLevel().isMoreSpecificThan(parent.getLevel()))
+                            parent.log(event);
+                    }
+                };
+                parentAppender.start();
+                configuration.addAppender(parentAppender);
+                loggerConfig.addAppender(parentAppender, null, null);
                 configuration.addLogger(LOGGER_NAMESPACE, loggerConfig);
             }
             loggerConfig.addAppender(infoAppender, null, null);
