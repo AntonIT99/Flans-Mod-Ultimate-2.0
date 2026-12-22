@@ -8,7 +8,7 @@ import com.flansmodultimate.api.projectiles.IProximityTarget;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
+import com.wolffsmod.npcs.sim.NpcFreeze;
 import com.wolffsmod.npcs.sim.NpcRepairs;
 import com.wolffsmod.npcs.sim.TacticKind;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
@@ -91,7 +91,7 @@ public final class NpcGrenadeDeviceGoal extends Goal
 
     private boolean enabled()
     {
-        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && !CustomNpcsPlatform.frozen() && !npc.isPassenger() && NpcEquipment.enabled(npc, Feature.GRENADES)
+        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && !NpcFreeze.frozen(npc) && !npc.isPassenger() && NpcEquipment.enabled(npc, Feature.GRENADES)
             && TacticKind.of(npc) == TacticKind.STANDARD && !NpcRepairs.active(npc) && !NpcThrowGoal.throwing(npc);
     }
 

@@ -7,7 +7,7 @@ import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
+import com.wolffsmod.npcs.sim.NpcFreeze;
 import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
@@ -54,8 +54,8 @@ public final class NpcEmplacementGoal extends Goal
 
     private boolean enabled()
     {
-        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && npc.ais.onAttack == 0 && !CustomNpcsPlatform.frozen()
-            && NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS) && TeamsBots.mayManEmplacements(npc) && NpcModels.flan(npc) == null && NpcCrew.seat(npc) < 0;
+        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && npc.ais.onAttack == 0 && !NpcFreeze.frozen(npc) && NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS)
+            && TeamsBots.mayManEmplacements(npc) && NpcModels.flan(npc) == null && NpcCrew.seat(npc) < 0;
     }
 
     @Override
@@ -197,9 +197,8 @@ public final class NpcEmplacementGoal extends Goal
     /** Only allies the rounds would really hurt hold the gun's fire; friendly fire that is off leaves the line clear. */
     private boolean clearOfAllies(Vec3 origin, Vec3 point)
     {
-        return npc.level()
-            .getEntities(npc, new AABB(origin, point).inflate(0.5D), entity -> entity instanceof LivingEntity && NpcDrivers.ally(npc, entity) && FriendlyFire.harms(entity, npc))
-            .stream().noneMatch(ally -> ally.getBoundingBox().inflate(0.2D).clip(origin, point).isPresent());
+        return npc.level().getEntities(npc, new AABB(origin, point).inflate(0.5D), entity -> entity instanceof LivingEntity && NpcDrivers.ally(npc, entity) && FriendlyFire.harms(entity, npc)).stream()
+            .noneMatch(ally -> ally.getBoundingBox().inflate(0.2D).clip(origin, point).isPresent());
     }
 
     private void board(IEmplacement emplacement)

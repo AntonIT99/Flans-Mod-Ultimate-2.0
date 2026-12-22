@@ -6,7 +6,6 @@ import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.model.FlanModelKind;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import lombok.Getter;
 import noppes.npcs.entity.EntityNPCInterface;
 
@@ -110,7 +109,7 @@ public final class NpcRepairs
             remaining = 0;
             return;
         }
-        if (CustomNpcsPlatform.frozen())
+        if (NpcFreeze.frozen(npc))
             return;
         RepairProperties settings = FlansRepairs.properties(body.getType()).orElse(null);
         if (settings == null)

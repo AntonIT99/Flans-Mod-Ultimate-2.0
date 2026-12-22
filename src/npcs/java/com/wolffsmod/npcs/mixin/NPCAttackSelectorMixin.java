@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
 import com.flansmodultimate.api.driveables.FlansDriveables;
+import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.tactics.NpcWeaponRange;
 import com.wolffsmod.npcs.teams.EvilMachines;
 import com.wolffsmod.npcs.teams.FactionMobSettings;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.monster.Enemy;
 /**
  * Hooks into the selector that decides which entities an NPC may pick as its target:
  * <ul>
+ * <li>Target rules: an NPC that is never targeted and an enemy beyond the NPC's chase limit are passed over.</li>
  * <li>Hostile mobs: allows faction aggression toward hostile mobs after the selector's normal range and home-distance
  * checks. Every hostile mob counts, not only those extending {@code Monster}: slimes, magma cubes, ghasts, phantoms,
  * shulkers and hoglins carry the {@link Enemy} marker without being {@code Monster}s, as do hostile mobs added by other
@@ -33,6 +35,15 @@ public abstract class NPCAttackSelectorMixin
 {
     @Shadow
     private EntityNPCInterface npc;
+
+    // Target rules
+
+    @Inject(method = "isEntityApplicable", at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsTargetRules(LivingEntity entity, CallbackInfoReturnable<Boolean> callback)
+    {
+        if (entity != null && !NpcTargetRules.mayTarget(npc, entity))
+            callback.setReturnValue(false);
+    }
 
     // Hostile mobs
 

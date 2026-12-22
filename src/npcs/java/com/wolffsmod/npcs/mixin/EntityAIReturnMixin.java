@@ -1,10 +1,12 @@
 package com.wolffsmod.npcs.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.sim.NpcReturnHome;
 import noppes.npcs.ai.EntityAIReturn;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -33,15 +35,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings({"AddedMixinMembersNamePattern", "UnresolvedMixinReference"})
 public abstract class EntityAIReturnMixin
 {
+    /** Ticks after which Custom NPCs gives up walking home. */
+    @Unique
+    private static final int WOLFFSMODNPCS_RETURN_TICKS = 600;
+
     @Shadow @Final
     private EntityNPCInterface npc;
     @Shadow @SuppressWarnings("FieldCanBeLocal") // Resets the target goal's continuation timeout; this is not a local counter.
     private int totalTicks;
+    @Shadow
+    private boolean wasAttacked;
     @Unique
     private final NpcReturnHome wolffsmodnpcsReturn = new NpcReturnHome();
 
     @Shadow
     private void navigate(boolean intermediate)
+    {
+        throw new AssertionError();
+    }
+
+    @Shadow
+    private boolean isTooFar()
     {
         throw new AssertionError();
     }
@@ -54,10 +68,25 @@ public abstract class EntityAIReturnMixin
     }
 
     // Both the test to start and the test to go on ask whether the NPC rides.
-    @WrapOperation(method = {"canUse", "m_8036_", "canContinueToUse", "m_8045_"}, at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;isPassenger()Z", remap = true), require = 2)
+    @WrapOperation(method = {"canUse", "m_8036_", "canContinueToUse",
+        "m_8045_"}, at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;isPassenger()Z", remap = true), require = 2)
     private boolean wolffsmodnpcsReturnAtTheWheel(EntityNPCInterface entity, Operation<Boolean> riding)
     {
         return riding.call(entity) && !NpcDrivers.drivesErrands(entity);
+    }
+
+    /**
+     * CNPCPlus-Fix decides on its own whether the goal goes on and ends it for every rider. An NPC driving home keeps Custom
+     * NPCs' own conditions instead; one on foot is left to CNPCPlus-Fix.
+     */
+    @WrapMethod(method = {"canContinueToUse", "m_8045_"})
+    private boolean wolffsmodnpcsKeepDrivingHome(Operation<Boolean> goesOn)
+    {
+        if (!NpcPlatform.hasCnpcPlus() || !NpcDrivers.drivesErrands(npc))
+            return goesOn.call();
+        if (npc.isFollower() || npc.isKilled() || npc.isAttacking() || npc.isVeryNearAssignedPlace() || npc.isInteracting())
+            return false;
+        return totalTicks <= WOLFFSMODNPCS_RETURN_TICKS && (!npc.getNavigation().isDone() || !wasAttacked || isTooFar());
     }
 
     @WrapOperation(method = {"canUse", "m_8036_"}, at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;isVeryNearAssignedPlace()Z"))

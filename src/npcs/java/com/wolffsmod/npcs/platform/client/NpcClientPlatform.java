@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.platform.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.client.gui.custom.components.CustomGuiEntityDisplay;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /** Version boundary for the client screen and render calls the module's screens and labels make. Client side. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -52,5 +54,14 @@ public final class NpcClientPlatform
     public static void scaleCameraFacingLabel(PoseStack pose, float scale)
     {
         pose.scale(-scale, -scale, scale);
+    }
+
+    /** Adds a line of the given ARGB colour to a buffer of the lines render type. */
+    public static void line(PoseStack pose, VertexConsumer vertices, Vec3 from, Vec3 to, int colour)
+    {
+        PoseStack.Pose last = pose.last();
+        Vec3 way = to.subtract(from).normalize();
+        vertices.vertex(last.pose(), (float) from.x, (float) from.y, (float) from.z).color(colour).normal(last.normal(), (float) way.x, (float) way.y, (float) way.z).endVertex();
+        vertices.vertex(last.pose(), (float) to.x, (float) to.y, (float) to.z).color(colour).normal(last.normal(), (float) way.x, (float) way.y, (float) way.z).endVertex();
     }
 }

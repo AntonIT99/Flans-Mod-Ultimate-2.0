@@ -225,7 +225,9 @@ public final class NpcTuning
         /** Index into {@link Retarget}: whom an NPC already fighting turns on when someone else hurts it. */
         RETARGET(0, 0, Retarget.values().length - 1),
         /** Percent chance that an NPC with the chance policy turns on an attacker nearer than its target. */
-        RETARGET_CHANCE(25, 0, 100);
+        RETARGET_CHANCE(25, 0, 100),
+        /** Blocks from its start position beyond which the NPC takes on no enemy and lets the one it has go; 0 sets no limit. */
+        CHASE_LIMIT(0, 0, 512);
 
         private final int fallback;
         private final int minimum;
@@ -385,9 +387,12 @@ public final class NpcTuning
         VEHICLES;
 
         /**
-         * @param npc whether the entity is another NPC
-         * @param vehicle whether the entity is another NPC that shows a Flan's driveable model
-         * @param player whether the entity is a player
+         * @param npc
+         *            whether the entity is another NPC
+         * @param vehicle
+         *            whether the entity is another NPC that shows a Flan's driveable model
+         * @param player
+         *            whether the entity is a player
          * @return whether an NPC with this choice is pushed by the entity
          */
         public boolean movedBy(boolean npc, boolean vehicle, boolean player)

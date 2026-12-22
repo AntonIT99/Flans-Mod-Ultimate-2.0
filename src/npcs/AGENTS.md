@@ -12,6 +12,18 @@
   in `EntityAIRangedAttackMixin`, following the shared one-mixin-per-target rule in
   `src/main/java/com/flansmodultimate/mixin/AGENTS.md`.
 
+## CNPCPlus-Fix
+
+CNPCPlus-Fix (mod id `cnpcplus`) is an optional addon that patches the same Custom NPCs classes. Every feature and fix of
+this module works without it, and the module works with it installed.
+
+- Before hooking a Custom NPCs method, check whether CNPCPlus-Fix hooks it too, and state in the Javadoc which of the two
+  decides. Prefer a hook that gives the same result with or without it; use `NpcPlatform.hasCnpcPlus()` only where the two
+  would otherwise conflict.
+- It often answers a method early with a cancelled `HEAD` injection, which skips every injection at `RETURN` or `TAIL`. A
+  result this module has to adjust in every case needs MixinExtras' `@WrapMethod`, and a call `@WrapOperation` rather than
+  `@Redirect`.
+
 ## Older Custom NPCs build on 1.21.1
 
 The NeoForge 1.21.1 Custom NPCs build is older than the Forge 1.20.1 one and lacks some of its

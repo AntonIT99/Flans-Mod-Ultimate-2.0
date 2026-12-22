@@ -9,6 +9,9 @@ import com.flansmodultimate.api.equipment.*;
 import com.flansmodultimate.api.parts.*;
 import com.flansmodultimate.api.projectiles.IProximityTarget;
 import com.flansmodultimate.api.teams.FlansTeams;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.*;
@@ -17,7 +20,6 @@ import com.wolffsmod.npcs.diag.NpcWatch;
 import com.wolffsmod.npcs.drivers.*;
 import com.wolffsmod.npcs.model.*;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.properties.*;
@@ -60,7 +62,8 @@ import java.util.*;
 
 /**
  * Teams controls passive regeneration for round soldiers; medical healing and vehicle repairs stay independent.
- * Every hook into the Custom NPCs entity base class. Retained wrecks remain inert after death instead of being removed, a respawning one leaving a copy behind, and kept corpses lie in their death pose for their corpse time.
+ * Every hook into the Custom NPCs entity base class. Retained wrecks remain inert after death instead of being removed, a respawning one leaving a copy behind, and kept corpses lie in their death
+ * pose for their corpse time.
  *
  * <ul>
  * <li>Equipment owns native combat; Custom NPCs' stored stats remain fallback/editor data, and stand in for each melee statistic
@@ -130,13 +133,18 @@ import java.util.*;
  * <li>Diagnostics: while a benchmark or the profiler measures, or an editor shows the NPC's live statistics, the whole tick of
  * the NPC is timed; the editor also counts its attacks. The movement and aim debug switches draw what the NPC is doing.</li>
  * <li>Spawner jobs temporarily protect their NPCs from distance-based despawning.</li>
+ * <li>Collisions: an NPC searches for the entities it touches only while a script or an addon receives the outcome.</li>
  * <li>Pushing: what may push an NPC aside follows its collision setting; whatever may not is still pushed away by it.</li>
  * <li>Retargeting: an NPC already fighting turns on a nearer attacker as Custom NPCs does only under that retarget policy;
  * {@link NpcRetargeting} decides for the others.</li>
  * <li>Despawning: whether an NPC far from every player is removed follows its despawn setting, and a hired follower or
  * companion never is.</li>
- * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns.</li>
+ * <li>Death and respawn: dead bodies push nobody, and a respawning NPC comes back on the ground of its start position.</li>
+ * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns; a single NPC's own setting
+ * holds it the way that switch does all of them.</li>
+ * <li>Editing aids: the moving path the NPC was given reaches clients with its spawn data, for the overlay drawn to its editors.</li>
  * <li>Clone editing: a saved clone open in the editor is not reset when it closes, as it is not in the world.</li>
+ * <li>Target rules: a target the NPC may no longer have, beyond its chase limit or never targeted, is let go.</li>
  * </ul>
  *
  * <p>
@@ -172,6 +180,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         NpcMeleeState.Holder,
         NpcDriver.Holder,
         SpawnerProtection,
+        NpcStartGround,
         AllyNameTags.Holder
 {
     @Unique
@@ -337,6 +346,25 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             callback.cancel();
         else
             NpcWrecks.onReset(npc);
+    }
+
+    @Shadow
+    private double calculateStartYPos(BlockPos start)
+    {
+        throw new AssertionError();
+    }
+
+    @Override
+    public double wolffsmodnpcsStartGround()
+    {
+        return calculateStartYPos(((EntityNPCInterface) (Object) this).ais.startPos());
+    }
+
+    /** A respawning NPC comes back standing at its start position instead of a block above it. CNPCPlus-Fix redirects the same call to the same height. */
+    @WrapOperation(method = "reset", at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;getStartYPos()D"))
+    private double wolffsmodnpcsRespawnOnTheGround(EntityNPCInterface npc, Operation<Double> startHeight)
+    {
+        return wolffsmodnpcsStartGround();
     }
 
     /**
@@ -754,12 +782,15 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             refreshDimensions();
     }
 
-    /** The dependency's walking-speed getter bypasses the vanilla sprint attribute boost. */
-    @Inject(method = {"getSpeed", "m_6113_"}, at = @At("RETURN"), cancellable = true)
-    private void wolffsmodnpcsSprintSpeed(CallbackInfoReturnable<Float> callback)
+    /**
+     * The dependency's walking-speed getter bypasses the vanilla sprint attribute boost. The whole method is wrapped because
+     * CNPCPlus-Fix answers it early with its decimal speed, which an injection at the end would never see.
+     */
+    @WrapMethod(method = {"getSpeed", "m_6113_"})
+    private float wolffsmodnpcsSprintSpeed(Operation<Float> walkingSpeed)
     {
         EntityNPCInterface npc = (EntityNPCInterface) (Object) this;
-        callback.setReturnValue(NpcTacticalPosture.speed(npc, NpcSprinting.movementSpeed(npc, callback.getReturnValue())));
+        return NpcTacticalPosture.speed(npc, NpcSprinting.movementSpeed(npc, walkingSpeed.call()));
     }
 
     @ModifyVariable(method = "setCurrentAnimation", at = @At("HEAD"), argsOnly = true)
@@ -798,7 +829,8 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             return;
         }
         NpcSkill.watch(npc);
-        NpcDuties.tick(npc);
+        if (!NpcFreeze.frozen(npc))
+            NpcDuties.tick(npc);
         NpcTacticalPosture.update(npc);
         NpcSprinting.tick(npc, goalSelector.getRunningGoals().anyMatch(goal -> goal.getGoal() == wolffsmodnpcsObjectiveGoal));
         NpcParachutes.tick(npc);
@@ -1294,6 +1326,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         callback.getReturnValue().put(WOLFFSMODNPCS_TYPE_DEFAULTS, NpcTypeProperties.of(npc).syncDefaults(npc));
         BotTag.writeClient(npc, callback.getReturnValue());
         AllyNameTags.writeClient(npc, callback.getReturnValue());
+        NpcRoute.writeClient(npc, callback.getReturnValue());
     }
 
     @ModifyVariable(method = "readSpawnData(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), argsOnly = true)
@@ -1312,6 +1345,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             NpcTypeProperties.of(npc).readSyncedDefaults(npc, tag.getCompound(WOLFFSMODNPCS_TYPE_DEFAULTS));
         BotTag.readClient(npc, tag);
         AllyNameTags.readClient(npc, tag);
+        NpcRoute.readClient(npc, tag);
         NpcSkins.resolveOnClient(npc);
     }
 
@@ -1338,11 +1372,19 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             callback.setReturnValue(false);
     }
 
+    /** Skips the search for neighbours whose only outcome is an event nobody receives. CNPCPlus-Fix does the same, so either may answer. */
+    @Inject(method = "onCollide", at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsSkipUnusedCollisions(CallbackInfo callback)
+    {
+        if (!level().isClientSide && !NpcCollisions.observed((EntityNPCInterface) (Object) this))
+            callback.cancel();
+    }
+
     @Inject(method = {"pushEntities", "m_6138_"}, at = @At("HEAD"), cancellable = true)
     private void wolffsmodnpcsNoHullPushOthers(CallbackInfo callback)
     {
-        // isPushable only protects this NPC; its own pushEntities still calls player.push(this).
-        if (wolffsmodnpcsHasSolidHull())
+        // isPushable only protects this NPC; its own pushEntities still calls player.push(this). A dead body pushes nobody either.
+        if (wolffsmodnpcsHasSolidHull() || ((EntityNPCInterface) (Object) this).isKilled())
             callback.cancel();
     }
 
@@ -1395,6 +1437,13 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         hasImpulse = impulse;
     }
 
+    /** Only the server holds a single NPC still, so that clients go on placing it where the server says it is. */
+    @WrapOperation(method = {"aiStep", "m_8107_", "hurt", "m_6469_"}, at = @At(value = "FIELD", target = "Lnoppes/npcs/CustomNpcs;FreezeNPCs:Z", opcode = Opcodes.GETSTATIC))
+    private boolean wolffsmodnpcsFreezeOne(Operation<Boolean> original)
+    {
+        return original.call() || !level().isClientSide && NpcFreeze.own((EntityNPCInterface) (Object) this);
+    }
+
     // Despawning
 
     /** Custom NPCs removes only NPCs whose respawn setting is Naturally; the despawn setting and the hire rule decide instead. */
@@ -1421,9 +1470,10 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         NpcVehicleState state = wolffsmodnpcsVehicleState();
         boolean server = !level().isClientSide;
         // Frozen NPCs neither fly, drive nor man guns, as Custom NPCs holds their own AI still.
-        boolean acting = server && !CustomNpcsPlatform.frozen();
+        boolean acting = server && !NpcFreeze.frozen(npc);
         if (acting)
         {
+            NpcTargetRules.release(npc);
             // Before the model state, which reads the heading these leave the NPC with.
             if (!NpcRepairs.active(npc))
                 state.getFlight().tick(npc);
@@ -1448,6 +1498,8 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             wolffsmodnpcsDriverGuns.tick(npc);
             NpcDrivers.tick(npc);
         }
+        else if (server)
+            NpcFreeze.tick(npc);
         if (server)
             wolffsmodnpcsExternalImpulses.settle(npc.getDeltaMovement());
         if (wolffsmodnpcsTickStarted != 0L)

@@ -3,6 +3,8 @@ package com.wolffsmod.npcs.platform;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomNpcs;
+import noppes.npcs.api.event.NpcEvent;
+import noppes.npcs.api.wrapper.WrapperNpcAPI;
 import noppes.npcs.client.CustomNpcResourceListener;
 import noppes.npcs.controllers.FactionController;
 import noppes.npcs.controllers.data.Faction;
@@ -65,6 +67,12 @@ public final class CustomNpcsPlatform
     public static void setFrozen(boolean frozen)
     {
         CustomNpcs.FreezeNPCs = frozen;
+    }
+
+    /** @return whether an addon listens to NPCs touching other entities on Custom NPCs' event bus; server thread */
+    public static boolean listensToCollisions(EntityNPCInterface npc)
+    {
+        return EventListeners.any(WrapperNpcAPI.EVENT_BUS, new NpcEvent.CollideEvent(npc.wrappedNPC, npc));
     }
 
     /**

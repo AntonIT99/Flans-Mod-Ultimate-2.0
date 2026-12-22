@@ -2,6 +2,8 @@ package com.wolffsmod.npcs.mixin;
 
 import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.client.teams.FlansTeamsClient;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wolffsmod.npcs.client.ClientAllyFactions;
@@ -19,6 +21,7 @@ import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataDisplay;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -28,12 +31,16 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 /**
  * Sets the name tag and name text ranges from the server settings, raises Flan labels above their model, preserves tint with hurt flashes disabled, hides killed bodies without death rotation
  * and hides the name tags of Teams bots from players of the other sides, and of other NPCs from players their faction is not friendly to, when only allies should see them. Resolves bound titles
- * through the viewer's resources.
+ * through the viewer's resources. Limits the shadow of very wide NPCs.
  */
 @Mixin(value = RenderNPCInterface.class, remap = false)
 @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
 public abstract class NpcNameplateMixin
 {
+    /** Width of the giant, whose shadow is the largest vanilla draws for a mob; Custom NPCs gives a shadow 0.8 of the width as its radius. */
+    @Unique
+    private static final float WOLFFSMODNPCS_WIDEST_SHADOW = 3.75F;
+
     @Redirect(method = "renderLivingLabel", at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/data/DataDisplay;getTitle()Ljava/lang/String;"))
     private String wolffsmodnpcsContentTitle(DataDisplay display)
     {
@@ -56,6 +63,16 @@ public abstract class NpcNameplateMixin
     {
         if (!NpcPresentation.of(npc).isDeathRotation() && npc.stats.hideKilledBody && npc.isKilled())
             callback.cancel();
+    }
+
+    /**
+     * Vanilla looks at every block under a shadow each frame, hundreds of them under a tank or ship. CNPCPlus-Fix may scale the
+     * width further or cap the radius lower; both still apply.
+     */
+    @WrapOperation(method = "render(Lnoppes/npcs/entity/EntityNPCInterface;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;getBbWidth()F", remap = true))
+    private float wolffsmodnpcsShadowWidth(EntityNPCInterface npc, Operation<Float> width)
+    {
+        return Math.min(WOLFFSMODNPCS_WIDEST_SHADOW, width.call(npc));
     }
 
     /**

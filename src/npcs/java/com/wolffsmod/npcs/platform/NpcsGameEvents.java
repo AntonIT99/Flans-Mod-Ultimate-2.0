@@ -19,6 +19,7 @@ import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcInactiveReturn;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.sim.NpcServerRules;
+import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.sim.SpawnerProtection;
 import com.wolffsmod.npcs.tactics.NpcTacticCommands;
 import com.wolffsmod.npcs.teams.AllyNameTags;
@@ -34,6 +35,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -48,6 +50,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Version boundary for the module's game events: hands Forge's events to loader-neutral handlers. Forge 1.20.1 posts one
@@ -123,6 +126,15 @@ public final class NpcsGameEvents
         NpcDuties.serverTick(event.getServer());
         AllyNameTags.serverTick(event.getServer());
         CloneEditor.serverTick(event.getServer());
+    }
+
+    /** Covers every way a creature gets a target, Custom NPCs' own, other mods' and scripts' included; it keeps the one it had. */
+    @SubscribeEvent
+    public static void changeTarget(LivingChangeTargetEvent event)
+    {
+        LivingEntity target = event.getNewTarget();
+        if (target != null && !event.getEntity().level().isClientSide && !NpcTargetRules.mayTarget(event.getEntity(), target))
+            event.setCanceled(true);
     }
 
     /** Runs first, so that a player Cinematic mode keeps alive counts as no death to anyone. */

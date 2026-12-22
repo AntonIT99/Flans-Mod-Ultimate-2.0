@@ -13,6 +13,7 @@ import noppes.npcs.NoppesUtilServer;
 import noppes.npcs.constants.EnumGuiType;
 import noppes.npcs.controllers.ServerCloneController;
 import noppes.npcs.controllers.VisibilityController;
+import noppes.npcs.controllers.data.MarkData;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.packets.Packets;
 import noppes.npcs.packets.client.PacketNpcUpdate;
@@ -125,6 +126,8 @@ public final class CloneEditor
         npc.ais.setStartPos(player.blockPosition());
         // Loading its display listed it among the NPCs shown and hidden by availability, which would send it to clients.
         VisibilityController.instance.remove(npc);
+        // Custom NPCs adds the list of marks to an NPC that has none once it is asked for, which is no change of the player's.
+        MarkData.get(npc).save();
         Tag passengers = clone.get(PASSENGERS);
         Optional<CompoundTag> before = snapshot(npc, passengers);
         if (before.isEmpty())
