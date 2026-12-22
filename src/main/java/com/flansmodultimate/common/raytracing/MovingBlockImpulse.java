@@ -4,6 +4,7 @@ import com.flansmodultimate.common.guns.FiredShot;
 import lombok.Setter;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -37,7 +38,7 @@ public final class MovingBlockImpulse
     /** A round stopped by, or slowed in, a block that may belong to a moving structure. */
     public static void impact(Level level, BlockPos block, Vec3 worldPoint, FiredShot shot, Vec3 direction, double absorbed)
     {
-        Vec3 momentum = momentum(shot.getProjectileMass(), shot.getMuzzleVelocity(), direction).scale(Math.clamp(absorbed, 0D, 1D));
+        Vec3 momentum = momentum(shot.getProjectileMass(), shot.getMuzzleVelocity(), direction).scale(Mth.clamp(absorbed, 0D, 1D));
         if (momentum.lengthSqr() > 0D)
             impact.strike(level, block, worldPoint, momentum);
     }

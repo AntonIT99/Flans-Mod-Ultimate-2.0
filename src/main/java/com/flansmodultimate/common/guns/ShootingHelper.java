@@ -539,6 +539,7 @@ public final class ShootingHelper
                 return penetratingPower;
 
             PenetrableBlock penetrableBlock = PenetrableBlock.get(state);
+
             if (penetrableBlock != null && penetrableBlock.breaksOnPenetration() && !level.isClientSide)
                 ModUtils.destroyBlock((ServerLevel) level, pos, shot.getAttacker().orElse(null), false);
 

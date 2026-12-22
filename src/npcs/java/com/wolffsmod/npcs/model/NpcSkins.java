@@ -30,6 +30,9 @@ public final class NpcSkins
     /** The NPC wears its content-pack model's texture, in the paintjob recorded in its extra data. */
     public static final String MODEL_SKIN_KEY = "WolffsModModelSkin";
 
+    /** Custom NPCs' own tag for the extra data inside its model data. */
+    private static final String EXTRA_DATA_KEY = "ExtraData";
+
     private static Consumer<EntityCustomNpc> clientResolver = npc ->
     {
         // Replaced on clients; a dedicated server resolves nothing.
@@ -55,14 +58,14 @@ public final class NpcSkins
         if (!npc.level().isClientSide || !(npc instanceof EntityCustomNpc custom) || !clientEditing.test(custom))
             return tag;
         CompoundTag edited = custom.modelData.save();
-        CompoundTag serverExtra = tag.getCompound("ModelData").getCompound("ExtraData");
-        CompoundTag extra = edited.getCompound("ExtraData");
+        CompoundTag serverExtra = tag.getCompound("ModelData").getCompound(EXTRA_DATA_KEY);
+        CompoundTag extra = edited.getCompound(EXTRA_DATA_KEY);
         for (String key : new String[] {CLASS_SKIN_KEY, MODEL_SKIN_KEY})
         {
             if (serverExtra.contains(key))
                 extra.putString(key, serverExtra.getString(key));
         }
-        edited.put("ExtraData", extra);
+        edited.put(EXTRA_DATA_KEY, extra);
         CompoundTag kept = tag.copy();
         kept.put("ModelData", edited);
         kept.putString("Texture", custom.display.getSkinTexture());

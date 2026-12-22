@@ -6353,7 +6353,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             return false;
         // Tracks and hulls have no wheels to chock, so they are lashed down.
         boolean wheeled = !aircraft && getConfigType() instanceof VehicleType type && !type.isTracked() && !type.isShip();
-        String message = "message.flansmodultimate.driveable." + (aircraft ? "tie_down." : wheeled ? "chocks." : "lashing.");
+        String groundMessage = wheeled ? "chocks." : "lashing.";
+        String message = "message.flansmodultimate.driveable." + (aircraft ? "tie_down." : groundMessage);
         if (tieDown != null)
         {
             clearTieDown();

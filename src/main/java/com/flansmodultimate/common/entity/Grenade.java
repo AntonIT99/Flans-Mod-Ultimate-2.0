@@ -765,7 +765,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     private void setDeckAttachment(EmplacementFrame frame, BlockPos support, Vec3 localPoint)
     {
         var attachment = new DeckAttachment(frame.deckId(), support, localPoint, new Vec3(axes.getYaw(), axes.getPitch(), axes.getRoll()));
-        entityData.set(DATA_DECK_ATTACHMENT, (CompoundTag) DeckAttachment.CODEC.encodeStart(NbtOps.INSTANCE, attachment).getOrThrow());
+        entityData.set(DATA_DECK_ATTACHMENT, (CompoundTag) DeckAttachment.CODEC.encodeStart(NbtOps.INSTANCE, attachment).result().orElseThrow());
     }
 
     private void alignToFace(Direction face)

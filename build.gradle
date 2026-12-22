@@ -538,6 +538,8 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // One process runs every test; decoding the bundled textures does not fit reliably into Gradle's default of 512 MB.
+    maxHeapSize = '1g'
 }
 
 // Developer tooling: measures gun and driveable model muzzles for flash and particle placement.

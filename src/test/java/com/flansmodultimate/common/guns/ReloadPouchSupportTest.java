@@ -3,10 +3,14 @@ package com.flansmodultimate.common.guns;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.config.ContentLoadingConfig;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -19,10 +23,18 @@ import static org.mockito.Mockito.*;
 
 class ReloadPouchSupportTest
 {
+    @TempDir
+    static Path configFolder;
+
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::configDir).thenReturn(configFolder);
+            ContentLoadingConfig.isShowAllParsingIssuesInErrorLog();
+        }
     }
 
     @Test

@@ -1,6 +1,7 @@
 # Moving 1.20.1 and 1.21.1 onto one branch
 
-Status: decided on 2026-12-22, not started. Work begins once 2.5 is released on both versions.
+Status: decided on 2026-12-22, phase 1 in progress. 2.5 is finished on both branches but not released: it will
+be the first release from the new layout.
 
 ## Goal
 
@@ -29,7 +30,7 @@ Measured on `master` 53f69cc66 and `1.21.1` 8c74bfe65, with a simulated merge of
 | Java files only on 1.21.1 / only on 1.20.1 | 53 / 12 |
 | Files the next merge into 1.21.1 conflicts on | 38 |
 
-The counts include conflicted files, so they will shift once 2.5 is merged. A keyword scan of the 147
+The counts are from before 2.5 was merged into `1.21.1`. A keyword scan of the 147
 files outside `platform/` and `mixin/` found Sable hooks in 24, API names in 57, and neither in 70.
 The 70 need reading: the ones sampled were mostly renamed methods such as `isChunkCompiled` and
 `isSectionCompiled`, with a few cases of real drift.
@@ -72,15 +73,13 @@ Rules:
 
 ## Phase 0: Sync the branches
 
-1. Get the `Build` workflow green on both branches. On 2026-12-22 it failed on both with the same seven
-   tests in `NpcGrenadeDeviceGoalTest`.
-2. Finish 2.5 on `master` and release it.
-3. Merge `master` into `1.21.1` one last time with the `flans-master-merge-port` skill. The branch is
-   still at 2.4.1, so this is the full 2.5 port.
-4. Do the same for the seven nested pack repositories. Most of their 1.21.1 branches are a version behind.
-5. Finish all pending CurseForge and Modrinth uploads. Resuming one needs the version numbers and the
-   layout it was released with.
-6. Pause feature work on both branches until phase 6. Fixes that cannot wait go to both.
+1. Done on 2026-12-22: the `Build` workflow is green on both branches.
+2. Done on 2026-12-22: `master` with 2.5 is merged into `1.21.1`, in the main repository and the seven nested
+   pack repositories.
+3. Finish all pending CurseForge and Modrinth uploads of earlier releases. Resuming one needs the version
+   numbers and the layout it was released with.
+4. Pause feature work on both branches until phase 6. Fixes that cannot wait go to both.
+5. Keep the jars built from `1.21.1` 398214a94 and the matching `master` for the comparisons in phases 3 to 5.
 
 **Done when** both branches build with all tests passing, and each pack's two branches differ only in
 the entry class, metadata, `pack.mcmeta` and muzzle measurements.
@@ -98,11 +97,17 @@ Known entries to start with:
 | File | Finding |
 | --- | --- |
 | `util/ModLogFile.java` | Done on 2026-12-22: the log level fix from 1.21.1 was also needed on 1.20.1 and is ported. |
-| `model/NpcSkins.java` (`keepEditedLooks`) | Keeps model editor changes during server updates, on 1.21.1 only. Check whether the 1.20.1 Custom NPCs build has the same problem, then port it or record the reason. |
-| `common/ForeignWeapons.java` | 1.20.1 reads the stack tag directly. Use `ItemStackData` as 1.21.1 does. |
-| `client/sound/SoundHelper.java` | 1.20.1 names the vanilla sound directly. Use `PlatformSounds`. |
-| `client/gui/centre/SettingsPresetsScreen.java` | 1.20.1 draws the background directly. Use `ClientPlatform.renderBackground`. |
-| `client/gui/centre/RulesPage.java`, `client/EntityCullingCompat.java` | Field order, formatting and one comment. Make them identical. |
+| `model/NpcSkins.java` (`keepEditedLooks`) | Done on 2026-12-23: the 1.20.1 Custom NPCs build applies updates the same way, so the fix is ported. |
+| `common/raytracing/Raytracer.java`, `common/guns/ShootingHelper.java` | Done on 2026-12-23: on 1.20.1, bullets died at the first block even with block penetration on. The files are now the same. |
+| Files with Sable hooks | Done on 2026-12-23: shared with 1.20.1, where nothing installs anything behind them. Moved here from phase 7, because the terrain fixes sat in the same files. |
+| `common/recipe/RecipeBookAdvancement.java`, `RecipeJsonGenerator.java` | Done on 2026-12-23: 1.20.1 wrote unlocks for the 1.21 layout in the old notation. |
+| `CarrierLandable` in six bundled plane definitions | Done on 2026-12-23: was on 1.21.1 only. |
+| `common/ForeignWeapons.java` | Done on 2026-12-23: uses `ItemStackData` on both. |
+| `client/sound/SoundHelper.java` | Done on 2026-12-23: uses `PlatformSounds` on both. |
+| `client/gui/centre/SettingsPresetsScreen.java` | Done on 2026-12-23: uses `ClientPlatform.renderBackground` on both. |
+| `client/gui/centre/RulesPage.java` | Done on 2026-12-23: field order. |
+| `common/types/PlaneType.java` | One comment. Muzzle measurements depend on the exact class files, line numbers included, so even a comment here makes every bundled measurement out of date. Align it together with the next measurement export. |
+| `client/EntityCullingCompat.java` | Formatting, and a comment on a call that each loader makes at a different time. |
 
 `docs/minecraft-version-code-differences.md` on 1.21.1 already explains most API entries.
 
@@ -156,6 +161,7 @@ This is a scripted move with no edits.
 | --- | --- |
 | `scripts/validate.ps1` | Shared files check both versions; files under `versions/` check only their own. Add a `-Versions` option. |
 | Spotless, SonarLint, Qodana | Compare against `origin/master` only. Analyse shared code once. |
+| `src/mcpDev` | Port the `run_command`, `flan_explode` and `interact_entity` test commands, which only 1.21.1 has. |
 | `tools/*/target.json`, `.mcp.json` | One target file per version and both sets of servers registered. The Minecraft and Mineflayer ports already differ. |
 | Changelogs | One file per release. Name a version only for lasting differences such as Sable. |
 | `AGENTS.md`, skills, guides | Describe the new layout. Retire `flans-master-merge-port` and rewrite `flans-version-porting`. |
@@ -211,7 +217,8 @@ Players and existing downloads notice nothing.
 1. Push the branch and get both build jobs green.
 2. Run a release dry run for both versions with all packs. This is also the only CI run that builds the pack
    repositories: they have no workflows of their own, and `build.yml` does not check them out.
-3. Compare its jars, tags and upload targets with those of the last real release.
+3. Compare its jars with those built from the old branches, and its tags and upload targets with the ones a dry
+   run of the old workflow lists for 2.5.
 
 **Done when** both build jobs are green and the dry run lists the expected jars, tags and targets.
 
@@ -274,7 +281,7 @@ and `archivepacks` last because of its size. The packs bundled in the main repos
 2. Merge `multi-version` into `master`, in the main repository and all seven pack repositories, and point
    the workflows at the packs' `master`.
 3. Run the client and server checks for both versions, on request, using the game testing skill.
-4. Release the next version from the new layout, 1.20.1 first and 1.21.1 after checking the result.
+4. Release 2.5 from the new layout, 1.20.1 first and 1.21.1 after checking the result.
 5. Keep `1.21.1` frozen until that release is out, then move it to `archive/`, in the packs
    too. Its old release workflow refuses to run under the new name. Remove its worktree and the pack clones inside it after saving anything needed from its `run/` folder.
 
@@ -292,7 +299,7 @@ is where most of the benefit comes from, and it can run alongside normal feature
    small wrapper in `platform/` and share the files.
 3. **Renamed methods:** move calls such as `isSectionCompiled` behind existing `platform/` classes.
 4. **Event subscribers and entry points:** keep thin version-specific classes that call shared code.
-5. **Sable hooks:** see below.
+5. **Sable hooks:** shared in phase 1; see below.
 6. **Mixins:** last. Many target different code and will stay separate.
 
 ### Sable
@@ -302,8 +309,8 @@ is where most of the benefit comes from, and it can run alongside normal feature
 The 24 files with Sable hooks include `Driveable`, `Grenade`, `Plane` and `ExplosionCrater`. Keeping two
 copies of those would invite new drift. The hooks already go through `EmplacementFrame`, which returns
 plain terrain unless Sable support installs something else, and the helper classes around it use no
-Sable or NeoForge code. So they are shared, and on 1.20.1 they do nothing. A test on 1.20.1 must
-confirm that nothing installs a Sable frame there.
+Sable or NeoForge code. So they are shared, and on 1.20.1 they do nothing. `MovingStructureHooksTest`
+confirms that shared code installs nothing behind them.
 
 ## Risks
 
@@ -313,10 +320,10 @@ confirm that nothing installs a Sable frame there.
 | Builds take longer because shared changes compile twice | Both versions build in parallel, and version-specific changes build only their own |
 | One version blocks a release of the other | Releases stay separate per version |
 | Open work collides with the move | Phase 0 empties both worktrees and all pack clones first |
-| A release goes wrong in the new workflows | Full dry run from `multi-version`, then one version at a time |
+| 2.5 goes wrong in the new workflows | Full dry run from `multi-version`, then one version at a time. Until phase 6 the old branches can still release 2.5 |
 
 ## Decisions
 
-1. **Start:** after 2.5 is released on both versions.
+1. **Start:** before 2.5 is released. 2.5 is the first release from the new layout and tests its workflow.
 2. **Sable hooks:** shared, and inactive on 1.20.1. Sable support itself stays on 1.21.1 only.
 3. **Version numbers:** one mod version for both, normally released together.
