@@ -218,6 +218,8 @@ public final class NpcTuning
         WRECK_LIFETIME(0, 0, WreckLifetime.values().length - 1),
         /** Seconds a retained wreck of the NPC stays with a custom wreck lifetime; 0 keeps it until it is removed. */
         WRECK_TIME(300, 0, 86400),
+        /** Index into {@link Despawn}: whether the NPC is removed, as mobs are, once it is far from every player. */
+        DESPAWN(0, 0, Despawn.values().length - 1),
         /** Index into {@link Collision}: what pushes the NPC aside when it walks into it. */
         COLLISION(0, 0, Collision.values().length - 1),
         /** Index into {@link Retarget}: whom an NPC already fighting turns on when someone else hurts it. */
@@ -416,6 +418,20 @@ public final class NpcTuning
         CHANCE,
         /** The attacker, once it has hurt the NPC more in this fight than its target has. */
         MOST_DAMAGE
+    }
+
+    /**
+     * Whether an NPC is removed for good, as mobs are, once it is far from every player: at once beyond 128 blocks, now and
+     * then after a while beyond 32. A hired follower or companion never is. Saves hold the index, so a new choice goes at the end.
+     */
+    public enum Despawn
+    {
+        /** Only when its Custom NPCs respawn setting is Naturally, as Custom NPCs gives its natural spawns. */
+        RESPAWN_SETTING,
+        /** Whatever its respawn setting. */
+        YES,
+        /** Never, not even when its respawn setting is Naturally. */
+        NO
     }
 
     /** What an NPC that uses up its ammunition does once the gun it holds has none left. */
@@ -663,6 +679,11 @@ public final class NpcTuning
     public Retarget retarget()
     {
         return Retarget.values()[get(Value.RETARGET)];
+    }
+
+    public Despawn despawn()
+    {
+        return Despawn.values()[get(Value.DESPAWN)];
     }
 
     /** @return the strategy a {@link Throwing} value holds */

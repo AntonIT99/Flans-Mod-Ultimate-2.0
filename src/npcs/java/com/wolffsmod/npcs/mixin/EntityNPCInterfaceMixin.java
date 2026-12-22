@@ -132,6 +132,8 @@ import java.util.*;
  * <li>Pushing: what may push an NPC aside follows its collision setting; whatever may not is still pushed away by it.</li>
  * <li>Retargeting: an NPC already fighting turns on a nearer attacker as Custom NPCs does only under that retarget policy;
  * {@link NpcRetargeting} decides for the others.</li>
+ * <li>Despawning: whether an NPC far from every player is removed follows its despawn setting, and a hired follower or
+ * companion never is.</li>
  * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns.</li>
  * </ul>
  *
@@ -1384,6 +1386,17 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         super.doPush(entity);
         setDeltaMovement(motion);
         hasImpulse = impulse;
+    }
+
+    // Despawning
+
+    /** Custom NPCs removes only NPCs whose respawn setting is Naturally; the despawn setting and the hire rule decide instead. */
+    @Inject(method = {"removeWhenFarAway", "m_6785_"}, at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsDespawnSetting(double distanceToPlayer, CallbackInfoReturnable<Boolean> callback)
+    {
+        // Asked for while the entity is still being constructed, before it has settings to look at.
+        if (((EntityNPCInterface) (Object) this).stats != null)
+            callback.setReturnValue(NpcDespawning.despawns((EntityNPCInterface) (Object) this));
     }
 
     @Override

@@ -604,7 +604,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             Tab.named("target_search", Feature.PROGRESSIVE_SEARCH, Value.SEARCH_NEAR_INTERVAL, Value.SEARCH_FAR_INTERVAL, Feature.STAGGER_NEAR_SEARCH),
             Tab.named("search_bands", Feature.ADVANCED_SEARCH_INTERVALS, Value.SEARCH_BAND_0_INTERVAL, Value.SEARCH_BAND_1_INTERVAL, Value.SEARCH_BAND_2_INTERVAL,
                 Value.SEARCH_BAND_3_INTERVAL, Value.SEARCH_BAND_4_INTERVAL, Value.SEARCH_BAND_5_INTERVAL)),
-        ACTIVITY(Section.PERFORMANCE, Scope.ALL, Tab.of(Feature.STAY_ACTIVE, Value.ACTIVE_RANGE, Value.DORMANT_RANGE, Feature.RETURN_WHEN_INACTIVE)),
+        ACTIVITY(Section.PERFORMANCE, Scope.ALL, Tab.of(Feature.STAY_ACTIVE, Value.ACTIVE_RANGE, Value.DORMANT_RANGE, Feature.RETURN_WHEN_INACTIVE, Value.DESPAWN)),
         /** What the server finds of this NPC: the values it acts on, and what it is doing; both lay out lines, not rows. */
         EFFECTIVE_VALUES(Section.INSPECTION, Scope.ALL, Tab.named(EFFECTIVE_TAB)),
         LIVE_STATE(Section.INSPECTION, Scope.ALL, Tab.named(LIVE_TAB)),
@@ -2050,6 +2050,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             case WRECK_LIFETIME -> NpcTuning.WreckLifetime.values();
             case COLLISION -> NpcTuning.Collision.values();
             case RETARGET -> NpcTuning.Retarget.values();
+            case DESPAWN -> NpcTuning.Despawn.values();
             default -> new Enum<?>[0];
         };
     }
