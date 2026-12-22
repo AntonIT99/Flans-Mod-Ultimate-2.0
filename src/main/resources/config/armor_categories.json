@@ -111,6 +111,9 @@
             "RetirementDate": "1943-05"
         },
         "items": [
+            "kedak2",
+            "kedak3",
+            "kedak4",
             "pp_afrikakorpsboots",
             "pp_afrikakorpscap",
             "pp_afrikakorpschest",
@@ -1304,7 +1307,9 @@
             "pbf",
             "respirator",
             "russiangasmask",
-            "worldwar3_gasmask"
+            "worldwar3_gasmask",
+            "ksgehelmet",
+            "ksukhelmet"
         ]
     },
 
@@ -1916,7 +1921,8 @@
             "fleethathax",
             "mongolhat",
             "scouthat",
-            "tapunified_scouthat"
+            "tapunified_scouthat",
+            "kefredarmyhelmet"
         ]
     },
 
@@ -3396,7 +3402,23 @@
             "tapmk5_americancoat",
             "tappu42_britishcoat",
             "japanesemonk",
-            "qinginfantry"
+            "qinginfantry",
+            "kefusajacket",
+            "kefwehrmachtjacket",
+            "kefredarmyjacket",
+            "ksgejacket",
+            "ksukjacket",
+            "scirujacket",
+            "sciusajacket",
+            "usjacket",
+            "kedak2",
+            "kefall2",
+            "keheer2",
+            "keheerau2",
+            "keheerwi2",
+            "keusai2",
+            "keusap2",
+            "kewaffen2"
         ]
     },
 
@@ -3804,7 +3826,23 @@
             "taplan2018_japanesepants",
             "taplan2018_russianpants",
             "tapmk5_americanpants",
-            "tappu42_britishpants"
+            "tappu42_britishpants",
+            "kefusapants",
+            "kefwehrmachtpants",
+            "kefredarmypants",
+            "ksgepants",
+            "ksukpants",
+            "scirupants",
+            "sciusapants",
+            "kirbyarmor_uspants",
+            "kedak3",
+            "kefall3",
+            "keheer3",
+            "keheerau3",
+            "keheerwi3",
+            "keusai3",
+            "keusap3",
+            "kewaffen3"
         ]
     },
 
@@ -4440,7 +4478,23 @@
             "taplan2018_russianboots",
             "taplan2018_romanboots",
             "tapmk5_americanboots",
-            "taplan2018_sovietspetsnazboots"
+            "taplan2018_sovietspetsnazboots",
+            "kefusaboots",
+            "kefwehrmachtboots",
+            "kefredarmyboots",
+            "ksgeboots",
+            "ksukboots",
+            "sciruboots",
+            "sciusaboots",
+            "usboots",
+            "kedak4",
+            "kefall4",
+            "keheer4",
+            "keheerau4",
+            "keheerwi4",
+            "keusai4",
+            "keusap4",
+            "kewaffen4"
         ]
     },
 
@@ -4761,7 +4815,8 @@
             "germanstahlhelm2desert",
             "stahlhelmdak",
             "taphip_germandeserthelmet",
-            "taplan2018_germandeserthelmet"
+            "taplan2018_germandeserthelmet",
+            "kedak1"
         ]
     },
 
@@ -4775,7 +4830,8 @@
             "germanstahlhelmfallschirmjaeger",
             "tapmk5_germanstahlhelmfallschirmjaeger",
             "m38stahlhelm",
-            "m38stahlhelmjump"
+            "m38stahlhelmjump",
+            "kefall1"
         ]
     },
 
@@ -4953,7 +5009,11 @@
             "tapmk5_germanstahlhelm2",
             "taphip_germanhelmet",
             "taplan2018_germanforesthelmet",
-            "taplan2018_germanhelmet"
+            "taplan2018_germanhelmet",
+            "kefwehrmachthelmet",
+            "keheer1",
+            "keheerau1",
+            "keheerwi1"
         ]
     },
 
@@ -5045,7 +5105,8 @@
             "stahlhelmspecialcorpsoakleafautumn",
             "stahlhelmwaffenssoakleafsummer",
             "stahlhelmspecialcorpsoakleafsummer",
-            "pp_waffenhelmet"
+            "pp_waffenhelmet",
+            "kewaffen1"
         ]
     },
 
@@ -5919,7 +5980,9 @@
             "mk6british",
             "pasgtjsdf",
             "tapjihadescalation_ssh68m",
-            "zsh"
+            "zsh",
+            "sciruhelmet",
+            "sciusahelmet"
         ]
     },
 
@@ -7962,7 +8025,11 @@
             "tapaow3_m1potclouds",
             "taphip_americanhelmet",
             "taplan2018_americansnowhelmet",
-            "tapmk5_americanhelmet"
+            "tapmk5_americanhelmet",
+            "ushelmet",
+            "kefusahelmet",
+            "keusai1",
+            "keusap1"
         ]
     },
 
@@ -7974,6 +8041,9 @@
         "items": [
             "44_americanm42airbornechest",
             "44_americanm42airbornepants",
+            "keusap2",
+            "keusap3",
+            "keusap4",
             "usairborne"
         ]
     },
@@ -7986,6 +8056,8 @@
         "items": [
             "44_americanm1941combatfielduniformchest",
             "44_americanm1941combatfielduniformpants",
+            "keusai2",
+            "keusai3",
             "usm1941"
         ]
     },
@@ -7998,6 +8070,9 @@
         "items": [
             "44_americanm1943combatfielduniformchest",
             "44_americanm1943combatfielduniformpants",
+            "kirbyarmor_uspants",
+            "usboots",
+            "usjacket",
             "usm1943"
         ]
     },
@@ -8812,7 +8887,18 @@
             "taplan2018_japanesehelmet",
             "taplan2018_russianhelmet",
             "tapmk5_americanhelmet",
-            "tappu42_britishhelmet"
+            "tappu42_britishhelmet",
+            "kefusahelmet",
+            "kefwehrmachthelmet",
+            "ushelmet",
+            "kedak1",
+            "kefall1",
+            "keheer1",
+            "keheerau1",
+            "keheerwi1",
+            "keusai1",
+            "keusap1",
+            "kewaffen1"
         ]
     },
 
@@ -8879,6 +8965,8 @@
             "britishww1helmet",
             "french1914helmet",
             "germanww1helmet",
+            "ksgehelmet",
+            "ksukhelmet",
             "russianww1helmet"
         ]
     },
