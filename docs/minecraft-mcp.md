@@ -116,13 +116,18 @@ Use these tools for subsequent tests:
 - `ui_click`: requires that revision, widget path and `expected_screen`; waits
   for `result_screen` within a bounded timeout. For edits within the same screen,
   poll `ui_state` for the expected control or value as well.
+- `ui_press`: presses a position in GUI coordinates, for what `ui_state` does not
+  list: rows of Custom NPCs' lists (the first lies below the search box), its text
+  fields and the tabs above its editor. Then type with the upstream `type_text`.
 - `ui_capture`: captures the complete framebuffer with dimensions and sampled
   color count. Files must be PNGs directly inside `build/minecraft-mcp/captures`.
   Open the returned image for actual visual verification; these diagnostics alone
   do not prove correct layout or rendering.
 - `ui_close`: calls the observed screen's mapped close/save handler and verifies
   the resulting screen. It avoids upstream Escape injection reporting success
-  while a text field or custom GUI keeps the editor open.
+  while a text field or custom GUI keeps the editor open. Custom NPCs
+  leaves its screens by grabbing the mouse, which fails while the game window is in
+  the background; `ui_close` completes that step.
 
 Prefer structured state polling for progress; take screenshots at visual
 checkpoints or on failure. After one failed capture and one recovery attempt,
@@ -191,6 +196,8 @@ and other-version limitations still require their own checks.
 | Forge warns that `mcpDev` has no valid resource pack info | Keep `src/mcpDev/resources/pack.mcmeta` with the branch's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
 | `execute_command` fails with "no command method found" | The remapped upstream mod cannot find its command method on Forge 1.20.1. Use `open_chat`, then `type_text` with `press_enter`, and confirm the `[CHAT]` reply in the active log. |
 | `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
+| A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Behaviour while sneaking needs a person at the keyboard; report it as untested. |
+| Reopening the fixture world stops at a black or empty screen | The game asks for confirmation the second time: `ConfirmScreen` with **Proceed** on 1.20.1, `BackupConfirmScreen` on 1.21.1. Accept it for the fixture world before sending chat commands, which replace the screen. |
 | Upstream labels are blank or widget IDs repeat | Use mapped `ui_state` labels, translation keys and snapshot/widget references. Do not guess from a stale button index. |
 | A menu action returns success but the expected page is absent | Use `ui_click` with a resulting screen, plus widget/value assertions for changes within `GuiWolffsMod`. Refresh state after changes; old snapshots are deliberately rejected. |
 | NPC editor opens with every control disabled | The fixture needs the server's editing NPC and the CustomNPCs wand in hand. `fixture_editor` supplies both; wait for enabled hub controls before testing. |

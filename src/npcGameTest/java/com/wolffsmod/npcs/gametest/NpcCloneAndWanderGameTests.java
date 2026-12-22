@@ -30,6 +30,8 @@ import java.util.List;
 @PrefixGameTestTemplate(false)
 public class NpcCloneAndWanderGameTests
 {
+    // Tests in which an NPC walks use the npc_field template, which spans their whole floor: only the chunks under the
+    // template are sure to tick entities, and an NPC in or crossing into another one would freeze.
     private static final int WANDERING = 1;
 
     @GameTest(template = "npc_empty", batch = "npc_clone_settings", timeoutTicks = 200)
@@ -88,7 +90,7 @@ public class NpcCloneAndWanderGameTests
      * Wandering only starts on a tick vanilla lets goals start, which the far tick level of detail used to skip for NPCs
      * spawned on an odd server tick.
      */
-    @GameTest(template = "npc_empty", batch = "npc_wander", timeoutTicks = 600)
+    @GameTest(template = "npc_field", batch = "npc_wander", timeoutTicks = 600)
     public static void wanderingNpcWalksAround(GameTestHelper helper)
     {
         floor(helper, 12);
@@ -114,7 +116,7 @@ public class NpcCloneAndWanderGameTests
     }
 
     /** A single move order gets no path while its worker search runs; the NPC must follow the path once it is found. */
-    @GameTest(template = "npc_empty", batch = "npc_single_move", timeoutTicks = 200)
+    @GameTest(template = "npc_field", batch = "npc_single_move", timeoutTicks = 200)
     public static void singleMoveOrderIsFollowed(GameTestHelper helper)
     {
         floor(helper, 12);
