@@ -1833,6 +1833,7 @@
             "FallSpeed": 1.0
         },
         "items": [
+            "77mmtracerammo",
             "monolith_sevencaltracer",
             "sevencaltracer"
         ]
@@ -1888,7 +1889,9 @@
             "hillammo",
             "lewisammo",
             "enfieldammo",
-            "tankbullets"
+            "tankbullets",
+            "77mmammo",
+            "huotammo"
         ]
     },
 
@@ -2308,21 +2311,44 @@
     },
 
     "9M113M Konkurs-M": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "~1991",
+            "Mass": 14600,
+            "MuzzleVelocity": 208,
+            "ExplosiveMassTNTKg": 5.28,
+            "PenetrationAt100m": 750,
+            "HEAT": "true",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "konkurmissile"
         ]
     },
 
     "9M133M-2 Kornet-M": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "~2012",
+            "Mass": 31000,
+            "MuzzleVelocity": 300,
+            "ExplosiveMassTNTKg": 6.88,
+            "PenetrationAt100m": 1300,
+            "HEAT": "true",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "kornetmissile"
         ]
     },
 
     "9M342 Igla-S": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "~2004",
+            "Mass": 11700,
+            "MuzzleVelocity": 600,
+            "ExplosiveMassTNTKg": 0.8,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "iglaammoevolved"
         ]
@@ -3618,7 +3644,9 @@
             "ps50bmg",
             "htiammo",
             "barrettpapammo",
-            "12_7"
+            "12_7",
+            "127mmammo",
+            "127mmtracerammo"
         ]
     },
 
@@ -3666,6 +3694,19 @@
         ]
     },
 
+    "12.7x99mm M17 Tracer": {
+        "properties": {
+            "IssueDate": "~1944",
+            "Mass": 40.0,
+            "PenetrationAt100m": 20,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "gfs_12mmtr"
+        ]
+    },
+
     "12.7x99mm M21 Headlight Tracer": {
         "properties": {
             "Mass": 43,
@@ -3709,7 +3750,6 @@
         "items": [
             "twelvecalru",
             "twelvecaltracer",
-            "gfs_12mmtr",
             "monolith_twelvecaltracer"
         ]
     },
@@ -4479,6 +4519,18 @@
         ]
     },
 
+    "15 kt Nuclear Gravity Bomb (Generic)": {
+        "properties": {
+            "Mass": 4400000,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 15000000,
+            "FragType": "LOW_FRAG"
+        },
+        "items": [
+            "canadian_nuke"
+        ]
+    },
+
     "20 Gauge 70mm No. 3 Buckshot Pellet (Generic)": {
         "properties": {
             "Mass": 1.52,
@@ -4926,7 +4978,6 @@
             "ww2_shell_german20mmaa",
             "tapunified_ww2_shell_german20mmaa",
             "ships_shell_german20mmaa",
-            "20mmpz280rnd",
             "20mmpz280rndhe",
             "pz.2f_shell_he_",
             "tapmk5_flakvierlingammo",
@@ -4962,10 +5013,22 @@
     },
 
     "20x138mmB Pzgr. 40 APCR": {
-        "properties": {},
+        "properties": {
+            "AddToAmmoGroup": "20mm Flak 38",
+            "Mass": 100,
+            "MuzzleVelocity": 1050,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 54
+        },
         "items": [
-            "20mmpz2"
-        ]
+            "20mmpz2",
+            "20mmpz280rnd"
+        ],
+        "exceptions": {
+            "AddToAmmoGroup": [
+                "20mmpz2"
+            ]
+        }
     },
 
     "20x138mmB Pzgr. Lspur AP-T": {
@@ -5649,7 +5712,15 @@
     },
 
     "30x29mm Automatic Grenade Launcher HEDP (Fictional)": {
-        "properties": {},
+        "properties": {
+            "Mass": 275,
+            "MuzzleVelocity": 185,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 65,
+            "PenetrationAt100m": 57,
+            "HEAT": "true",
+            "FragType": "HE_SHELL"
+        },
         "items": [
             "30mmgrenade"
         ]
@@ -6154,7 +6225,13 @@
     },
 
     "35mm Proximity-Fuzed HE (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 550,
+            "MuzzleVelocity": 1175,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 110,
+            "FragType": "HE_SHELL"
+        },
         "items": [
             "35mmaaproxi"
         ]
@@ -7318,18 +7395,6 @@
         ]
     },
 
-    "57mm M70 AP Shot (57mm M1)": {
-        "properties": {
-            "Mass": 2850,
-            "MuzzleVelocity": 853,
-            "FallSpeed": 1.0,
-            "PenetrationAt100m": 88
-        },
-        "items": [
-            "57mmapusa"
-        ]
-    },
-
     "57mm M86 APC-T (57mm M1)": {
         "properties": {
             "AddToAmmoGroup": "57mm M1",
@@ -7340,6 +7405,7 @@
             "PenetrationAt100m": 118
         },
         "items": [
+            "57mmapusa",
             "american57apshell"
         ]
     },
@@ -7381,6 +7447,7 @@
             "FragType": "HE_SHELL"
         },
         "items": [
+            "57mmhe",
             "british6pdrheshell"
         ]
     },
@@ -7422,7 +7489,8 @@
             "PenetrationAt100m": 106
         },
         "items": [
-            "british6pdrapshell"
+            "british6pdrapshell",
+            "canadian_57mmap"
         ]
     },
 
@@ -7535,6 +7603,18 @@
         },
         "items": [
             "rl_rpg-16_ammo"
+        ]
+    },
+
+    "50kg General-Purpose Bomb (Generic)": {
+        "properties": {
+            "Mass": 50000,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 25,
+            "FragType": "GP_BOMB"
+        },
+        "items": [
+            "canadian_50kg"
         ]
     },
 
@@ -8238,14 +8318,29 @@
     },
 
     "75mm Short Tank Gun HEAT (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 4800,
+            "MuzzleVelocity": 450,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 530,
+            "PenetrationAt100m": 100,
+            "HEAT": "true"
+        },
         "items": [
             "75mmheat"
         ]
     },
 
     "75mm Short Tank Gun Howitzer Shell (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 5700,
+            "MuzzleVelocity": 420,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTg": 686,
+            "PenetrationAt100m": 6,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "75mmhowitzershell"
         ]
@@ -8478,7 +8573,12 @@
     },
 
     "76mm Early Tank APDS (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 3570,
+            "MuzzleVelocity": 1203,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 231
+        },
         "items": [
             "76mmapcr"
         ]
@@ -8573,6 +8673,7 @@
         },
         "items": [
             "76mmhesh",
+            "canadian_76mmhesh",
             "hesh76"
         ]
     },
@@ -8851,7 +8952,13 @@
     },
 
     "76mm Tank AP-T with Legacy Submunitions (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 6800,
+            "MuzzleVelocity": 792,
+            "FallSpeed": 1.0,
+            "PenetrationAt100m": 132,
+            "HasSubmunitions": "false"
+        },
         "items": [
             "76mmap"
         ]
@@ -8977,7 +9084,13 @@
     },
 
     "80mm S-8 Unguided Rocket (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 11300,
+            "MuzzleVelocity": 600,
+            "ExplosiveMassTNTKg": 1.54,
+            "PenetrationAt100m": 420,
+            "HEAT": "true"
+        },
         "items": [
             "s8ammo"
         ]
@@ -9312,7 +9425,14 @@
     },
 
     "85mm 3BK-7 HEAT (D-70)": {
-        "properties": {},
+        "properties": {
+            "Mass": 7220,
+            "MuzzleVelocity": 925,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 1.069,
+            "PenetrationAt100m": 240,
+            "HEAT": "true"
+        },
         "items": [
             "85mmheat"
         ]
@@ -12218,6 +12338,18 @@
         ]
     },
 
+    "100kg General-Purpose Bomb (Generic)": {
+        "properties": {
+            "Mass": 100000,
+            "FallSpeed": 1.0,
+            "ExplosiveMassTNTKg": 50,
+            "FragType": "GP_BOMB"
+        },
+        "items": [
+            "canadian_100kg"
+        ]
+    },
+
     "130 mm semi-armour-piercing shell PB-46A (130 mm/50 B-13 Pattern 1936)": {
         "properties": {
             "MassKg": 33.5,
@@ -13490,17 +13622,6 @@
         ]
     },
 
-    "210mm Wurfgranate 42 Spreng": {
-        "properties": {
-            "Mass": 112600,
-            "MuzzleVelocity": 320,
-            "ExplosiveMassTNTKg": 10.2
-        },
-        "items": [
-            "38cmrocket"
-        ]
-    },
-
     "220mm TOS Thermobaric Rocket (Generic Loading)": {
         "properties": {
             "Mass": 173000,
@@ -13966,7 +14087,8 @@
         },
         "items": [
             "12.75intorpmk46",
-            "mark46"
+            "mark46",
+            "tapaow3_moderntorpedo"
         ]
     },
 
@@ -14255,6 +14377,7 @@
             "PenetrationAt100m": 60
         },
         "items": [
+            "38cmrocket",
             "38cmrockethe",
             "38cmtest",
             "spg_38cm_sturmtiger_rocket_he_"
@@ -15045,8 +15168,7 @@
         },
         "items": [
             "mark48torp",
-            "moderntorpedo",
-            "tapaow3_moderntorpedo"
+            "moderntorpedo"
         ]
     },
 
@@ -15956,6 +16078,7 @@
             "FragType": "GP_BOMB"
         },
         "items": [
+            "canadian_500kg",
             "gfs_500kg",
             "kab-500m64"
         ]
@@ -15988,7 +16111,8 @@
             "1000kgraidstack",
             "gfs_1000kg",
             "1000kgguidedsubmunition",
-            "1000kgtest"
+            "1000kgtest",
+            "canadian_1000kg"
         ]
     },
 
@@ -16561,10 +16685,27 @@
     },
 
     "AGM-130C": {
-        "properties": {},
+        "properties": {
+            "Mass": 1323000,
+            "MuzzleVelocity": 290,
+            "ExplosiveMassTNTKg": 260,
+            "FragType": "THICK_CASE",
+            "HasSubmunitions": "false"
+        },
         "items": [
-            "blueferret",
             "agm130"
+        ]
+    },
+
+    "AGM-130C Blue Ferret Kinetic Missile (Fictional)": {
+        "properties": {
+            "Mass": 80000,
+            "MuzzleVelocity": 1500,
+            "PenetrationAt100m": 775,
+            "HEAT": "false"
+        },
+        "items": [
+            "blueferret"
         ]
     },
 
@@ -16582,7 +16723,14 @@
     },
 
     "AGM-158C LRASM": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "2018-12",
+            "Mass": 1250000,
+            "MuzzleVelocity": 300,
+            "ExplosiveMassTNTKg": 136.0777,
+            "FragType": "THICK_CASE",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "agm158c"
         ]
@@ -17633,7 +17781,13 @@
     },
 
     "CITEFA AS-25K": {
-        "properties": {},
+        "properties": {
+            "Mass": 160000,
+            "MuzzleVelocity": 455,
+            "ExplosiveMassTNTKg": 39,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "argentinastrong"
         ]
@@ -18126,6 +18280,7 @@
             "HasSubmunitions": "false"
         },
         "items": [
+            "canadian_eryxammo",
             "eryxammo",
             "eryxsub"
         ]
@@ -21646,7 +21801,14 @@
     },
 
     "R-27ER (AA-10 Alamo)": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "~1990",
+            "Mass": 350000,
+            "MuzzleVelocity": 1530,
+            "ExplosiveMassTNTKg": 24.0,
+            "FragType": "HE_SHELL",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "r27er"
         ]
@@ -21764,14 +21926,27 @@
     },
 
     "Raduga Kh-20": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "1960",
+            "Mass": 12000000,
+            "MuzzleVelocity": 680,
+            "ExplosiveMassTNTKg": 3000000000,
+            "HasSubmunitions": "false"
+        },
         "items": [
             "kh20"
         ]
     },
 
     "Raduga Kh-59MK": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "~2008",
+            "Mass": 930000,
+            "MuzzleVelocity": 290,
+            "ExplosiveMassTNTKg": 186.2,
+            "FragType": "THICK_CASE",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "kh59"
         ]
@@ -23046,7 +23221,10 @@
     },
 
     "Timed Artillery Canister Shot (Fictional)": {
-        "properties": {},
+        "properties": {
+            "Mass": 43000,
+            "PenetrationAt100m": 5
+        },
         "items": [
             "artillerycanistertimed"
         ]
@@ -23205,7 +23383,14 @@
     },
 
     "Type 80 ASM-1 Air-to-Ship Missile": {
-        "properties": {},
+        "properties": {
+            "IssueDate": "1980",
+            "Mass": 600000,
+            "MuzzleVelocity": 306,
+            "ExplosiveMassTNTKg": 66.2,
+            "FragType": "THICK_CASE",
+            "HasSubmunitions": "false"
+        },
         "items": [
             "asm1"
         ]
@@ -23650,7 +23835,11 @@
     },
 
     "White Phosphorus Aircraft Store (Generic)": {
-        "properties": {},
+        "properties": {
+            "Mass": 59400,
+            "ExplosiveMassTNTg": 125,
+            "FragType": "LOW_FRAG"
+        },
         "items": [
             "legitbomwp",
             "tf51russia_legitbomwp"

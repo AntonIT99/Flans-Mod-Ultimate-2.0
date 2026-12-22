@@ -55,6 +55,7 @@
             "britishdesertteam",
             "britishlate",
             "britishmidwar",
+            "britishnavy",
             "britishteam",
             "legacybritishaltteam",
             "legacybritishdesertteam",
@@ -101,7 +102,8 @@
         "items": [
             "canadamoderndesert",
             "cancucks",
-            "cancucksdesert"
+            "cancucksdesert",
+            "tapmk5_canadamodern"
         ]
     },
 
@@ -264,6 +266,7 @@
             "gign",
             "legacyfrenchteam",
             "tapmk5_gign",
+            "tapmk5_raid",
             "w39_frencharmy"
         ]
     },
@@ -422,7 +425,9 @@
             "wolffgermany_specialcorpssteingrau",
             "wolffgermany_specialcorpsukrainiansteingrau",
             "wolffgermany_specialcorpswinter",
-            "wolffgermany_walloonlegionfeldgrau"
+            "wolffgermany_walloonlegionfeldgrau",
+            "germannavy",
+            "taphip_panzerkorps"
         ]
     },
 
@@ -560,7 +565,8 @@
             "VictoryFlagTexture": "replace"
         },
         "items": [
-            "jgsdf"
+            "jgsdf",
+            "jsdf"
         ]
     },
 
@@ -579,6 +585,7 @@
             "japaneselate",
             "japanesenavy",
             "japaneseteam",
+            "japguadal",
             "legacyjapanesealtteam",
             "tapmk5_japanese",
             "w44_japanesearmy",
@@ -632,6 +639,16 @@
         },
         "items": [
             "malughi_police"
+        ]
+    },
+
+    "Mongol Empire service period": {
+        "properties": {
+            "IssueDate": "1206",
+            "RetirementDate": "1368"
+        },
+        "items": [
+            "mongols"
         ]
     },
 
@@ -730,6 +747,7 @@
             "IssueDate": "Prehistory"
         },
         "items": [
+            "cavemen",
             "cavemen2"
         ]
     },
@@ -769,6 +787,7 @@
             "RetirementDate": "27BC"
         },
         "items": [
+            "spqr",
             "wolffrome_republic"
         ]
     },
@@ -782,6 +801,7 @@
         },
         "items": [
             "imperator",
+            "spqr",
             "wolffrome_empire",
             "wolffrome_republic"
         ]
@@ -854,6 +874,7 @@
         "items": [
             "pyongyangdefense",
             "pyongyangoffense",
+            "taipeidefense",
             "taipeiinvaders"
         ]
     },
@@ -869,7 +890,8 @@
         },
         "items": [
             "sovietcw",
-            "soviettankists"
+            "soviettankists",
+            "taphip_soviettankists"
         ]
     },
 
@@ -995,6 +1017,7 @@
         },
         "items": [
             "snow_rebel",
+            "snowrebel",
             "starwarsbattle_rebel"
         ]
     },
@@ -1020,7 +1043,8 @@
         },
         "items": [
             "empire",
-            "snow2_sith_empire"
+            "snow2_sith_empire",
+            "snow2sithempire"
         ]
     },
 
@@ -1062,6 +1086,24 @@
         },
         "items": [
             "wookie"
+        ]
+    },
+
+    "Starship Troopers - Arachnids": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "tapmk5_arachnid"
+        ]
+    },
+
+    "Starship Troopers - Terran Federation": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "tapmk5_terran"
         ]
     },
 
@@ -1131,6 +1173,14 @@
         ]
     },
 
+    "Team Fortress 2 - RED And BLU": {
+        "properties": {},
+        "items": [
+            "bluetf2",
+            "redtf2"
+        ]
+    },
+
     "Toy Army Men (Fictional)": {
         "properties": {},
         "items": [
@@ -1194,6 +1244,7 @@
             "britishelalamein",
             "britishlate",
             "britishmidwar",
+            "britishnavy",
             "britishteam",
             "britmodern",
             "legacybritishaltteam",
@@ -1237,12 +1288,14 @@
             "us_pilot",
             "usa",
             "usa80s",
+            "usalate",
             "usamodern",
             "usamodernarmy",
             "usamodernwoodland",
             "usavietnam",
             "usmc",
             "usmcdesert",
+            "uspilot",
             "wintermarines"
         ]
     },
@@ -1279,6 +1332,7 @@
             "marinesww2",
             "officialww2_americaninfantryteam",
             "redemption_american",
+            "usguadal",
             "w44_usairborne",
             "w44_usarmy",
             "wolffgermany_americangeneralcorps",
@@ -1293,7 +1347,8 @@
             "RetirementDate": "1989"
         },
         "items": [
-            "usa80s"
+            "usa80s",
+            "usalate"
         ]
     },
 
@@ -1324,6 +1379,15 @@
         },
         "items": [
             "nlf"
+        ]
+    },
+
+    "Vietnam People's Army service period": {
+        "properties": {
+            "IssueDate": "1944-12"
+        },
+        "items": [
+            "tapmk5_pavn"
         ]
     },
 
@@ -1358,6 +1422,7 @@
         "items": [
             "survivors",
             "tapmk5_survivors",
+            "tapmk5_zombies",
             "zombies"
         ]
     }

@@ -199,9 +199,7 @@
             "cuirassierbritbong",
             "carabinier",
             "genericcuirassier",
-            "immortalcuirass",
-            "tapaow4_cuirassier",
-            "tapmk5_musketman"
+            "immortalcuirass"
         ]
     },
 
@@ -252,8 +250,7 @@
             "norsegothic",
             "gendarme",
             "maximilian",
-            "savoyardcuirassier",
-            "tapmk5_fullplate"
+            "savoyardcuirassier"
         ]
     },
 
@@ -277,7 +274,8 @@
             "tapmk5_loricadacia",
             "malukmail",
             "palmyraguard",
-            "parthiancataphract"
+            "parthiancataphract",
+            "tapmk5_fullplate"
         ]
     },
 
@@ -293,12 +291,14 @@
         "items": [
             "hanheavyarmor",
             "jinlamellar",
+            "minggeneral",
             "mongollancer",
             "samurai_armor",
             "samurai_taisho_do",
             "songlamellar",
             "tosei",
-            "toseitakeda"
+            "toseitakeda",
+            "yoroi"
         ]
     },
 
@@ -431,9 +431,7 @@
             "crusaderhelmet",
             "hanhelm",
             "hussarhelm",
-            "joseonarmor",
             "joseonhelm",
-            "minggeneral",
             "minggeneralhelmet",
             "mongolhelmet",
             "nusamuraihelm",
@@ -442,7 +440,6 @@
             "pagoda",
             "romanhelmet",
             "salletopen",
-            "yoroi",
             "hachigane",
             "hachigane_chonmage",
             "samurai_helmet",
@@ -452,7 +449,9 @@
             "tokugawa_jingasa",
             "white_hachigane",
             "whitehachigane",
-            "cuirassierhead"
+            "cuirassierhead",
+            "hojohelmet",
+            "tibethelm"
         ]
     },
 
@@ -547,7 +546,8 @@
             "ashigaruoda",
             "ashigarutakeda",
             "crusaderarmor",
-            "hanarmor"
+            "hanarmor",
+            "joseonarmor"
         ]
     },
 
@@ -631,7 +631,9 @@
             "redemption_byzantinelightarmor",
             "musclecuirass",
             "romanbody",
-            "cuirassierbody"
+            "cuirassierbody",
+            "tapaow4_cuirassier",
+            "tapmk5_musketman"
         ]
     },
 
@@ -642,6 +644,32 @@
         },
         "items": [
             "byrnie"
+        ]
+    },
+
+    "Armoured Ghillie Suit (Boots)": {
+        "properties": {
+            "Defence": "0.04",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "0.44",
+            "ArmorPoints": 2,
+            "Toughness": 0
+        },
+        "items": [
+            "ghillibootsa"
+        ]
+    },
+
+    "Armoured Ghillie Suit (Helmet)": {
+        "properties": {
+            "Defence": "0.04",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "1.25",
+            "ArmorPoints": 2,
+            "Toughness": 0
+        },
+        "items": [
+            "ghillihata"
         ]
     },
 
@@ -912,6 +940,16 @@
         ]
     },
 
+    "Canadian Pre-World War I Uniform Service Period": {
+        "properties": {
+            "IssueDate": "~1903",
+            "RetirementDate": "~1914"
+        },
+        "items": [
+            "canadian"
+        ]
+    },
+
     "Celtic Montefortino Helmet Service Period": {
         "properties": {
             "IssueDate": "4CBC",
@@ -1176,7 +1214,10 @@
             "Toughness": 1
         },
         "items": [
+            "blueboot",
+            "dwwingbreakerponyboots",
             "nscdboots",
+            "orangeboot",
             "srboots",
             "ugfboots"
         ]
@@ -1194,16 +1235,10 @@
         },
         "items": [
             "bluebody",
-            "blueboot",
-            "bluehelmet",
-            "bluepants",
             "coreassaultchest",
             "futurebody",
             "nscdbody",
             "orangebody",
-            "orangeboot",
-            "orangehelmet",
-            "orangepants",
             "srbody",
             "ugfbody"
         ]
@@ -1219,6 +1254,7 @@
             "Toughness": 1
         },
         "items": [
+            "bluehelmet",
             "cerberus",
             "coreassaulthelmet",
             "dwcreeperlantern",
@@ -1228,6 +1264,7 @@
             "futurehead",
             "marinehelm",
             "nscdhelmet",
+            "orangehelmet",
             "sr_helmet",
             "srhelmet",
             "ugf_helmet",
@@ -1246,8 +1283,10 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "bluepants",
             "futurelegs",
             "nscdlegs",
+            "orangepants",
             "srlegs",
             "ugflegs"
         ]
@@ -1908,12 +1947,9 @@
             "swcc",
             "tacp",
             "terroristhat",
-            "tfmheavychest",
             "treeyh",
             "unhatw",
-            "usa1800",
             "usafmwpilot",
-            "usmc70s",
             "fleethat",
             "jvdayz_ghilliehelmetgreendayz",
             "uksikhturban",
@@ -1922,7 +1958,20 @@
             "mongolhat",
             "scouthat",
             "tapunified_scouthat",
-            "kefredarmyhelmet"
+            "kefredarmyhelmet",
+            "bearcap",
+            "bearcapod",
+            "bearcaptan",
+            "useccap",
+            "useccapod",
+            "useccaptan",
+            "normalushanka",
+            "pickelhaube",
+            "khimzahelm",
+            "ninjamask",
+            "jvdayz_bandithelmetdayz",
+            "jvdayz_herohelmetdayz",
+            "jvdayz_survivorhelmetdayz"
         ]
     },
 
@@ -1935,7 +1984,6 @@
             "Toughness": 0
         },
         "items": [
-            "avsusec",
             "bear",
             "bear2",
             "bear2blackblack",
@@ -1984,9 +2032,6 @@
             "bearblackgorkasurpat",
             "bearblackgorkayellow",
             "bearcadpat",
-            "bearcap",
-            "bearcapod",
-            "bearcaptan",
             "bearemr",
             "bearemrdesert",
             "bearflektarn",
@@ -2004,6 +2049,8 @@
             "dikiy",
             "dikiy1",
             "lizhnik",
+            "ninjaboots",
+            "psshoescloth",
             "reshala",
             "reshalagay1",
             "reshalagay2",
@@ -2013,9 +2060,6 @@
             "usecaor1grey",
             "usecaor1od",
             "usecaor1tan",
-            "useccap",
-            "useccapod",
-            "useccaptan",
             "useceti",
             "usecetiblack",
             "usecetigrey",
@@ -3142,8 +3186,6 @@
             "lemuria",
             "mexico",
             "microsoftco",
-            "normalushanka",
-            "pickelhaube",
             "prckorea",
             "rebelarmor",
             "rhodesia",
@@ -3181,7 +3223,6 @@
             "miloffice",
             "miluniform",
             "minez_hoodie",
-            "minez_pacapress",
             "minez_police",
             "noob",
             "obitatel",
@@ -3347,7 +3388,6 @@
             "ijameiji",
             "jsdfuniformt_",
             "khimzaarmor",
-            "khimzahelm",
             "khimzalight",
             "kimono",
             "kimonopink",
@@ -3358,16 +3398,12 @@
             "monktibet",
             "ninja",
             "ninjaarmour",
-            "ninjaboots",
-            "ninjamask",
-            "ninjapants",
             "nlfpjs",
             "norikosoutfit",
             "nva",
             "pilotka",
             "pscloth",
             "psengineersuit",
-            "psshoescloth",
             "qindynastyrobe",
             "qingdynastyrobe",
             "qingnewarmy",
@@ -3418,7 +3454,13 @@
             "keheerwi2",
             "keusai2",
             "keusap2",
-            "kewaffen2"
+            "kewaffen2",
+            "canadian",
+            "usa1800",
+            "usmc70s",
+            "minez_jacket",
+            "akirascombatchestpiece",
+            "akirasshirt"
         ]
     },
 
@@ -3842,7 +3884,10 @@
             "keheerwi3",
             "keusai3",
             "keusap3",
-            "kewaffen3"
+            "kewaffen3",
+            "ninjapants",
+            "akirascombatpants",
+            "akiraspants"
         ]
     },
 
@@ -3854,14 +3899,12 @@
             "Toughness": 0
         },
         "items": [
-            "admirallee",
             "cloakergoggles",
             "redemption_cloakergoggles",
             "fancymonocle",
             "macarthur",
             "pierce",
             "rockwell",
-            "roundglasses",
             "dronehat",
             "tankistvision",
             "taplan2018_tankistvision",
@@ -3882,11 +3925,7 @@
             "jiro",
             "haribote",
             "sox",
-            "redemption_fancymonocle",
-            "redemption_macarthur",
-            "redemption_rockwell",
             "mospack_bonnie",
-            "minez_jacket",
             "bandeau",
             "pokerglasses1",
             "bascinetopen",
@@ -3925,10 +3964,6 @@
             "glassretro",
             "hairblond",
             "hairborodbrown",
-            "mask1sh",
-            "mask1shadidas",
-            "mask1shz",
-            "mask1shzadidas",
             "maskbully",
             "maskleader",
             "maskpsycho",
@@ -3936,7 +3971,6 @@
             "minez_glasesblack1",
             "minez_glasesdib",
             "minez_peltor",
-            "monokl",
             "robot",
             "weldingmask",
             "weldingmaskfighter",
@@ -3955,10 +3989,6 @@
             "iamatarget",
             "mgc.balaclava",
             "akirascollar",
-            "akirascombatchestpiece",
-            "akirascombatpants",
-            "akiraspants",
-            "akirasshirt",
             "akirasvisor",
             "fbihelmet",
             "head_set",
@@ -4096,7 +4126,13 @@
             "sashimonosatsuma",
             "sashimonotokugawa",
             "taplan2018_un",
-            "balaclavaoneholegreen"
+            "balaclavaoneholegreen",
+            "admirallee",
+            "roundglasses",
+            "redemption_fancymonocle",
+            "redemption_macarthur",
+            "redemption_rockwell",
+            "monokl"
         ]
     },
 
@@ -4701,8 +4737,10 @@
             "rusbodyw",
             "russiabody",
             "sanddeutschbody",
+            "satsuma_backpack",
             "snowvest",
             "terroristvest",
+            "tokugawa_backpack",
             "ukbodym",
             "ukbodyw",
             "usbodym",
@@ -4773,8 +4811,6 @@
             "japanofficerwebbing",
             "japanwebbing",
             "romanianwebbinginfantry",
-            "satsuma_backpack",
-            "tokugawa_backpack",
             "biohazardbag"
         ]
     },
@@ -4943,8 +4979,6 @@
         },
         "items": [
             "m35stahlhelm",
-            "germanflakvest",
-            "germanflakvestd",
             "germanbasicstahlhelm",
             "germanengineerhelmet",
             "germanforesthelmet",
@@ -5074,6 +5108,16 @@
         ]
     },
 
+
+    "German Mehler Body Armour Service Period": {
+        "properties": {
+            "IssueDate": "~1997"
+        },
+        "items": [
+            "germanflakvest",
+            "germanflakvestd"
+        ]
+    },
 
     "German Model 1895 Pickelhaube service period": {
         "properties": {
@@ -5982,7 +6026,11 @@
             "tapjihadescalation_ssh68m",
             "zsh",
             "sciruhelmet",
-            "sciusahelmet"
+            "sciusahelmet",
+            "mask1sh",
+            "mask1shz",
+            "mask1shadidas",
+            "mask1shzadidas"
         ]
     },
 
@@ -6040,17 +6088,13 @@
             "flamethrowerarmor",
             "genericod",
             "ghillibodya",
-            "ghillibootsa",
             "ghilliebody",
             "ghilliebodygreendayz",
-            "ghillihata",
-            "ghillilegsa",
             "gorkaattacs",
             "gorkahaki",
             "gorkaolive",
             "herobody",
             "herobodydayz",
-            "hojohelmet",
             "hojotosei",
             "jgsdfbody",
             "jvdayz_banditbodydayz",
@@ -6085,7 +6129,6 @@
             "survivorbodydayz",
             "tapmk5_ranger",
             "tfmchest",
-            "tibethelm",
             "tibetset",
             "tokutakeda",
             "usmcvietnam",
@@ -6108,6 +6151,7 @@
             "fragvest",
             "fragvestjap",
             "fragvestsork",
+            "ghillilegsa",
             "m1956",
             "pasgtvest",
             "vba"
@@ -6141,7 +6185,7 @@
             "dwlupinearmorstandardb",
             "dwlupinearmortactical",
             "dwwingbreakerponybody",
-            "dwwingbreakerponyboots",
+            "efch_6b23",
             "efchlegacy_6b43",
             "efchlegacy_gzhelk",
             "gen4",
@@ -6155,10 +6199,12 @@
             "minez_3m",
             "minez_6b13flora",
             "minez_6b232",
+            "minez_6b3",
             "minez_6b43",
             "minez_6b43a",
             "minez_6b43f",
             "minez_6b43m",
+            "minez_6b5",
             "minez_avs",
             "minez_bkz01",
             "minez_bt6b45",
@@ -6184,6 +6230,9 @@
             "redutt5blk",
             "rosich",
             "rosichfsb",
+            "tapaow1_idfarmor",
+            "tapmk5_idfarmor",
+            "tfmheavychest",
             "tyajkostum"
         ]
     },
@@ -6235,17 +6284,12 @@
             "smbfelin",
             "iotvtrk",
             "spcusmc",
-            "tapaow1_idfarmor",
             "tapjihadescalation_6b3",
             "tapjihadescalation_interceptorbodyarmor",
             "tapjihadescalation_iotv",
             "tapjihadescalation_iotvucp",
-            "tapmk5_idfarmor",
-            "efch_6b23",
             "efch_6b3",
             "efch_6b5",
-            "minez_6b3",
-            "minez_6b5",
             "xsapi",
             "6b46",
             "6b46b",
@@ -6264,7 +6308,8 @@
             "tv110",
             "tv110black",
             "tv110tan",
-            "vsrvest"
+            "vsrvest",
+            "avsusec"
         ]
     },
 
@@ -6343,6 +6388,7 @@
             "mgc.bodyrebel",
             "military",
             "minez_6b2",
+            "minez_pacapress",
             "mkpack_red",
             "paca",
             "pacapress",
@@ -6707,7 +6753,9 @@
             "splegs2",
             "splegs3",
             "splegs4",
-            "splegs5"
+            "splegs5",
+            "bulldosctm",
+            "swiveldosctm"
         ]
     },
 
@@ -6722,9 +6770,6 @@
         },
         "items": [
             "bulldobctm",
-            "bulldohelmetctm",
-            "bulldolctm",
-            "bulldosctm",
             "exoskeletonbody",
             "godcoat",
             "taplan2018_godcoat",
@@ -6745,10 +6790,7 @@
             "sparmour4",
             "sparmour5",
             "sparmour7",
-            "swiveldobctm",
-            "swiveldolctm",
-            "swiveldosctm",
-            "swivelhelmetctm"
+            "swiveldobctm"
         ]
     },
 
@@ -6782,7 +6824,9 @@
             "mk5r7",
             "powerarmorhelmet",
             "powerarmorhelmet_legend",
-            "powerarmorhelmet_med"
+            "powerarmorhelmet_med",
+            "bulldohelmetctm",
+            "swivelhelmetctm"
         ]
     },
 
@@ -6799,7 +6843,9 @@
             "exoskeletonlegs",
             "sotnikskeleton",
             "godpants",
-            "taplan2018_godpants"
+            "taplan2018_godpants",
+            "bulldolctm",
+            "swiveldolctm"
         ]
     },
 
@@ -8871,9 +8917,6 @@
             "woodlandghilliehelmet",
             "xgpilothelmet",
             "plumeww1_germanstahlhelm",
-            "jvdayz_bandithelmetdayz",
-            "jvdayz_herohelmetdayz",
-            "jvdayz_survivorhelmetdayz",
             "lastwinter_hazmathelmet",
             "mkpack_redhelmet",
             "testerscoldwar_nvahelmett_",

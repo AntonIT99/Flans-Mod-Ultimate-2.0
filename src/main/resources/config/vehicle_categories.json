@@ -592,7 +592,19 @@
             "flak88",
             "aagun_8.8cm_flak18",
             "redemption_flak88"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "flak88",
+                "aagun_8.8cm_flak18",
+                "redemption_flak88"
+            ],
+            "RetirementDate": [
+                "flak88",
+                "aagun_8.8cm_flak18",
+                "redemption_flak88"
+            ]
+        }
     },
 
 
@@ -3398,6 +3410,27 @@
         ]
     },
 
+    "Audi R8 DTM Race Car (Fictional)": {
+        "properties": {
+            "RealMassKg": 1400,
+            "RealEnginePowerPS": 500,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 285,
+            "RealMaxReverseSpeedKmh": 55,
+            "RealTurnRateDegPerSec": 768.8,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "r8dtm"
+        ]
+    },
+
     "Audi R8 GT Spyder (Type 42)": {
         "properties": {
             "IssueDate": "2011-06",
@@ -3568,6 +3601,29 @@
     },
 
 
+    "Audi TT RS Roadster (8J)": {
+        "properties": {
+            "IssueDate": "2009",
+            "RealMassKg": 1585,
+            "RealEnginePowerPS": 340,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 250,
+            "RealMaxReverseSpeedKmh": 50,
+            "RealTurnRateDegPerSec": 723.43,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "jamalslegacy_tt",
+            "ttyoko"
+        ]
+    },
+
     "AVGP Cougar (Mowag Piranha I 6x6 with FV101 Scorpion turret)": {
         "properties": {
             "IssueDate": "~1977",
@@ -3586,7 +3642,8 @@
             "ArmorBottomMm": "4"
         },
         "items": [
-            "avgp"
+            "avgp",
+            "canadian_avgp"
         ]
     },
 
@@ -4027,6 +4084,7 @@
         },
         "items": [
             "bike",
+            "japanesecars_bike",
             "luigi_bike"
         ]
     },
@@ -7955,6 +8013,36 @@
         ]
     },
 
+    "Cruiser Tank Ram Mk II": {
+        "properties": {
+            "IssueDate": "1942",
+            "RetirementDate": "~1945",
+            "SquashMobs": "true",
+            "RealTurnRateDegPerSec": 18,
+            "RealMassKg": 29500,
+            "RealEnginePowerHp": 400,
+            "RealMaxSpeedKmh": 40,
+            "DriveType": "TRACKED",
+            "RealMaxReverseSpeedKmh": 5,
+            "ShootDelayPrimarySeconds": 4,
+            "ArmorFrontMm": 76,
+            "ArmorSideMm": 64,
+            "ArmorRearMm": 38,
+            "ArmorTopMm": 38,
+            "ArmorBottomMm": 25,
+            "TurretArmorFrontMm": 87,
+            "TurretArmorSideMm": 76,
+            "TurretArmorRearMm": 64,
+            "TurretArmorTopMm": 38,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "UseAmmoGroup": "57mm QF 6-pdr L/43"
+        },
+        "items": [
+            "ram"
+        ]
+    },
+
     "Crystal Labs containment unit van (Fictional, generic van basis)": {
         "properties": {
             "IssueDate": "Future",
@@ -8791,6 +8879,28 @@
         ]
     },
 
+    "Dodge Challenger R/T Scat Pack (LC)": {
+        "properties": {
+            "IssueDate": "2014",
+            "RealMassKg": 1920,
+            "RealEnginePowerHp": 485,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 293,
+            "RealMaxReverseSpeedKmh": 60,
+            "RealTurnRateDegPerSec": 818.11,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "2015challenger"
+        ]
+    },
+
     "Dodge Challenger SRT8 (LC)": {
         "properties": {
             "IssueDate": "2008",
@@ -8938,6 +9048,28 @@
             "pokerchargersrt82",
             "pokerchargersrt83",
             "pokerchargersrt84"
+        ]
+    },
+
+    "Dodge Charger SRT Hellcat": {
+        "properties": {
+            "IssueDate": "2015",
+            "RealMassKg": 2150,
+            "RealEnginePowerHp": 707,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 328,
+            "RealMaxReverseSpeedKmh": 65,
+            "RealTurnRateDegPerSec": 889.71,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "jamals_hellcat"
         ]
     },
 
@@ -9979,12 +10111,14 @@
             "ArmorBottomMm": 0
         },
         "items": [
+            "alcara_f40",
             "f40",
             "f40-1",
             "f40-2",
             "f40-3",
             "f40-4",
-            "f40-5"
+            "f40-5",
+            "jamalslegacy_f40"
         ]
     },
 
@@ -10109,6 +10243,28 @@
         },
         "items": [
             "f430"
+        ]
+    },
+
+    "Ferrari FXX": {
+        "properties": {
+            "IssueDate": "2005",
+            "RealMassKg": 1305,
+            "RealEnginePowerPS": 800,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 345,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 892.82,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "fxx"
         ]
     },
 
@@ -10244,6 +10400,29 @@
             "pokerferrarif70laferrari3",
             "pokerferrarif70laferrari4",
             "pokerferrarif70laferrari5"
+        ]
+    },
+
+    "Ferrari Testarossa": {
+        "properties": {
+            "IssueDate": "1984",
+            "RealMassKg": 1700,
+            "RealEnginePowerPS": 390,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 290,
+            "RealMaxReverseSpeedKmh": 45,
+            "RealTurnRateDegPerSec": 769.25,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "f-idk",
+            "testa"
         ]
     },
 
@@ -12583,15 +12762,6 @@
         ]
     },
 
-    "GAZ-AA truck Service Period": {
-        "properties": {
-            "IssueDate": "~1932"
-        },
-        "items": [
-            "gazaa"
-        ]
-    },
-
     "GAZ-MM": {
         "properties": {
             "SquashMobs": "true",
@@ -13094,7 +13264,10 @@
             "civil_vehicle_lkw2_2b",
             "civil_vehicle_lkw2_3a",
             "tapmk5_civil_vehicle_lkw2_3a",
-            "tapmk5_civil_vehicle_lkw2_2b"
+            "tapmk5_civil_vehicle_lkw2_2b",
+            "lkw",
+            "lkwdhl",
+            "kipper"
         ]
     },
 
@@ -14302,6 +14475,28 @@
     },
 
 
+    "Honda Odyssey 2.4 (RB1)": {
+        "properties": {
+            "IssueDate": "2003",
+            "RealMassKg": 1695,
+            "RealEnginePowerPS": 160,
+            "DriveType": "FWD",
+            "RealMaxSpeedKmh": 190,
+            "RealMaxReverseSpeedKmh": 40,
+            "RealTurnRateDegPerSec": 559.99,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "odyssey"
+        ]
+    },
+
     "Honda S2000 (AP1)": {
         "properties": {
             "IssueDate": "1999",
@@ -14321,6 +14516,28 @@
         },
         "items": [
             "honda_amuse_s2000_gt1"
+        ]
+    },
+
+    "Honda Super Cub 50 (AA01)": {
+        "properties": {
+            "IssueDate": "~1999",
+            "RealMassKg": 155,
+            "RealEnginePowerPS": 4,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 70,
+            "RealMaxReverseSpeedKmh": 5,
+            "RealTurnRateDegPerSec": 618.94,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "supercub"
         ]
     },
 
@@ -14727,7 +14944,15 @@
             "gunboat",
             "taphip_gunboat",
             "fleet_uji"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "fleet_uji"
+            ],
+            "RetirementDate": [
+                "fleet_uji"
+            ]
+        }
     },
 
 
@@ -15289,8 +15514,7 @@
             "RetirementDate": "1945"
         },
         "items": [
-            "fleet_uji",
-            "uji"
+            "fleet_uji"
         ]
     },
 
@@ -15754,7 +15978,8 @@
         "items": [
             "t72lion",
             "iraq",
-            "taphip_iraq"
+            "taphip_iraq",
+            "gfs_t72m1"
         ]
     },
 
@@ -16324,6 +16549,28 @@
         },
         "items": [
             "pokerjaguarcx75"
+        ]
+    },
+
+    "Jaguar F-Type V6 S Convertible (X152)": {
+        "properties": {
+            "IssueDate": "2013",
+            "RealMassKg": 1689,
+            "RealEnginePowerPS": 380,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 275,
+            "RealMaxReverseSpeedKmh": 55,
+            "RealTurnRateDegPerSec": 818.09,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "f-type"
         ]
     },
 
@@ -17532,7 +17779,6 @@
             "RetirementDate": "~1944"
         },
         "items": [
-            "kv1",
             "taphip_kv1",
             "redemption_kv1"
         ]
@@ -17594,7 +17840,17 @@
             "taphip_kv1",
             "44_kv1e",
             "redemption_kv1"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "taphip_kv1",
+                "redemption_kv1"
+            ],
+            "RetirementDate": [
+                "taphip_kv1",
+                "redemption_kv1"
+            ]
+        }
     },
 
     "KV-2 mod. 1940": {
@@ -17792,7 +18048,9 @@
             "pokerlamborghiniaventadorpolice",
             "pokerlamborghiniaventadorsv",
             "aventador",
-            "aveng"
+            "aveng",
+            "aven",
+            "aven2"
         ]
     },
 
@@ -18269,6 +18527,28 @@
     },
 
 
+    "Lamborghini Murciélago LP640 Coupe": {
+        "properties": {
+            "IssueDate": "2006",
+            "RealMassKg": 1840,
+            "RealEnginePowerPS": 640,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 340,
+            "RealMaxReverseSpeedKmh": 70,
+            "RealTurnRateDegPerSec": 858.93,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "lambomurgruen"
+        ]
+    },
+
     "Lamborghini Murciélago LP670-4 SuperVeloce": {
         "properties": {
             "IssueDate": "2009",
@@ -18550,7 +18830,12 @@
             "crackratte",
             "ratte_ratte",
             "worldoftanks_ratte"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "crackratte"
+            ]
+        }
     },
 
 
@@ -19173,7 +19458,12 @@
             "l2a7",
             "gfs_l2a7",
             "leopard2a7pso"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "l2a7"
+            ]
+        }
     },
 
 
@@ -19296,7 +19586,31 @@
             "ArmorBottomMm": 0
         },
         "items": [
+            "lfa",
+            "lfapink",
+            "lfapoli",
             "pokerretrolfa"
+        ]
+    },
+
+    "Lexus LFA Off-Road Conversion (Fictional)": {
+        "properties": {
+            "RealMassKg": 1675,
+            "RealEnginePowerPS": 560,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 280,
+            "RealMaxReverseSpeedKmh": 55,
+            "RealTurnRateDegPerSec": 730.55,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "lfaoffroad"
         ]
     },
 
@@ -19671,7 +19985,15 @@
         },
         "items": [
             "llighttank_tks20mm"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "llighttank_tks20mm"
+            ],
+            "RetirementDate": [
+                "llighttank_tks20mm"
+            ]
+        }
     },
 
     "LightTank_Type95 Ha-Go ammunition family": {
@@ -19955,9 +20277,6 @@
             "mbt_m1abrams",
             "tapmk5_m1abrams105",
             "worldwar3_m1abrams",
-            "abrams",
-            "legacyabrams",
-            "taphip_abrams",
             "tapmk4_m1",
             "cw_m1"
         ]
@@ -20116,7 +20435,12 @@
         "items": [
             "m1a1hcabrams",
             "gfs_m1a1fep"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "gfs_m1a1fep"
+            ]
+        }
     },
 
 
@@ -20126,10 +20450,11 @@
         },
         "items": [
             "m1a2",
-            "gfs_m1a2",
-            "tapmk4_m1a2",
             "tapunified_m1a2",
-            "tf51usmcmodernwarclassic_m1a2"
+            "tf51usmcmodernwarclassic_m1a2",
+            "legacyabrams",
+            "abrams",
+            "taphip_abrams"
         ]
     },
 
@@ -20163,8 +20488,21 @@
             "tapmk4_m1a2",
             "tapunified_m1a2",
             "tf51usmcmodernwarclassic_m1a2",
-            "m1a2abramssep"
-        ]
+            "m1a2abramssep",
+            "legacyabrams",
+            "abrams",
+            "taphip_abrams"
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "m1a2",
+                "tapunified_m1a2",
+                "tf51usmcmodernwarclassic_m1a2",
+                "legacyabrams",
+                "abrams",
+                "taphip_abrams"
+            ]
+        }
     },
 
 
@@ -20718,7 +21056,6 @@
         "items": [
             "44_m18hellcat",
             "hellcat",
-            "jamals_hellcat",
             "m18",
             "tapmk5_m18",
             "taplan2018_m18",
@@ -21456,7 +21793,13 @@
             "m998a1",
             "gmv",
             "worldwar3_humvee"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "gmv",
+                "m998a1"
+            ]
+        }
     },
 
 
@@ -22127,6 +22470,48 @@
         ]
     },
 
+    "Mario Kart Bolt Buggy (Fictional)": {
+        "properties": {
+            "RealMassKg": 180,
+            "RealEnginePowerPS": 25,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 90,
+            "RealMaxReverseSpeedKmh": 18,
+            "RealTurnRateDegPerSec": 477.46,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "22028_boltbuggy_standard"
+        ]
+    },
+
+    "Mario Kart Pipe Frame (Fictional)": {
+        "properties": {
+            "RealMassKg": 158,
+            "RealEnginePowerPS": 20,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 75,
+            "RealMaxReverseSpeedKmh": 15,
+            "RealTurnRateDegPerSec": 477.46,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "22038_pipeframe_standard"
+        ]
+    },
+
     "Mark 13 Guided Missile Launching System": {
         "properties": {
             "IssueDate": "~1962",
@@ -22548,6 +22933,28 @@
         },
         "items": [
             "mbt_m1abrams"
+        ]
+    },
+
+    "McLaren 650S Coupe": {
+        "properties": {
+            "IssueDate": "2014",
+            "RealMassKg": 1503,
+            "RealEnginePowerPS": 650,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 333,
+            "RealMaxReverseSpeedKmh": 65,
+            "RealTurnRateDegPerSec": 861.77,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "650s"
         ]
     },
 
@@ -23199,10 +23606,12 @@
             "ArmorBottomMm": 0
         },
         "items": [
+            "300sl",
             "300sl1",
             "300sl2",
             "300sl3",
-            "300sl4"
+            "300sl4",
+            "300slr"
         ]
     },
 
@@ -23505,6 +23914,28 @@
             "pokerglc2",
             "pokerglc3",
             "pokerglc4"
+        ]
+    },
+
+    "Mercedes-Benz S 65 AMG (W221 facelift)": {
+        "properties": {
+            "IssueDate": "2010",
+            "RealMassKg": 2275,
+            "RealEnginePowerPS": 630,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 250,
+            "RealMaxReverseSpeedKmh": 50,
+            "RealTurnRateDegPerSec": 652.27,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "s65amg"
         ]
     },
 
@@ -24029,6 +24460,28 @@
         },
         "items": [
             "mitsubishi_fto"
+        ]
+    },
+
+    "Mitsubishi Lancer Evolution IV GSR (CN9A)": {
+        "properties": {
+            "IssueDate": "1996-08",
+            "RealMassKg": 1425,
+            "RealEnginePowerPS": 280,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 237,
+            "RealMaxReverseSpeedKmh": 45,
+            "RealTurnRateDegPerSec": 685.81,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "japanesecars_lancer"
         ]
     },
 
@@ -25473,12 +25926,15 @@
             "ArmorBottomMm": 0
         },
         "items": [
+            "gtr",
             "nissan_skyline_police",
             "nissan_skyline_r34",
             "nissan_skyline_r34_stock",
             "nissanr34",
             "pokerretroskyliner34",
-            "r34"
+            "r34",
+            "skyline1",
+            "skyline2"
         ]
     },
 
@@ -25904,7 +26360,15 @@
             "ussstarkffg",
             "usschesapeakeffg",
             "ohp"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "ussstarkffg"
+            ],
+            "RetirementDate": [
+                "ussstarkffg"
+            ]
+        }
     },
 
 
@@ -28569,6 +29033,7 @@
             "ArmorBottomMm": 0
         },
         "items": [
+            "c911g",
             "c911l",
             "c911s"
         ]
@@ -29614,7 +30079,10 @@
                 "leftTrack 20",
                 "rightTrack 20"
             ],
-            "ShootDelayPrimarySeconds": 8.0
+            "ShootDelayPrimarySeconds": 8.0,
+            "AmmoMass": "76mmap 6300",
+            "AmmoMuzzleVelocity": "76mmap 655",
+            "AmmoPenetrationAt100m": "76mmap 78"
         },
         "items": [
             "pt76",
@@ -31229,6 +31697,29 @@
         ]
     },
 
+    "Sauber-Mercedes C9": {
+        "properties": {
+            "IssueDate": "1987",
+            "RealMassKg": 1055,
+            "RealEnginePowerPS": 720,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 400,
+            "RealMaxReverseSpeedKmh": 60,
+            "RealTurnRateDegPerSec": 1136.82,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "c9",
+            "c9g"
+        ]
+    },
+
     "Schneider CA 1": {
         "properties": {
             "IssueDate": "1917-04",
@@ -31518,7 +32009,21 @@
             "sdkfz251dsnow",
             "apc_sd.kfz.251hanomag",
             "modernvehicles_sdkfz251"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "sdkfz251d",
+                "sdkfz251dambush",
+                "sdkfz251ddesert",
+                "sdkfz251dsnow"
+            ],
+            "RetirementDate": [
+                "sdkfz251d",
+                "sdkfz251dambush",
+                "sdkfz251ddesert",
+                "sdkfz251dsnow"
+            ]
+        }
     },
 
     "Sd.Kfz. 251/10 3.7cm PaK half-track": {
@@ -33065,7 +33570,8 @@
             "taphip_stugnormal",
             "monolith_stug",
             "stug3f",
-            "tapmk5_stug3f"
+            "tapmk5_stug3f",
+            "taphip_stug"
         ]
     },
 
@@ -33173,8 +33679,7 @@
         "items": [
             "44_stugiv",
             "redemption_44_stugiv",
-            "stug",
-            "taphip_stug"
+            "stug"
         ]
     },
 
@@ -33624,6 +34129,28 @@
         "items": [
             "t28",
             "t95gmc"
+        ]
+    },
+
+    "Suzuki Alto Lapin (HE21S)": {
+        "properties": {
+            "IssueDate": "2002",
+            "RealMassKg": 865,
+            "RealEnginePowerPS": 54,
+            "DriveType": "FWD",
+            "RealMaxSpeedKmh": 140,
+            "RealMaxReverseSpeedKmh": 28,
+            "RealTurnRateDegPerSec": 530.52,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "lapin"
         ]
     },
 
@@ -34851,8 +35378,7 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "t72m",
-            "gfs_t72m1"
+            "t72m"
         ]
     },
 
@@ -35220,7 +35746,12 @@
             "monolith_t90a",
             "t90acamo3",
             "globalfirestormlegacy_t90a"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "gfs_t90s"
+            ]
+        }
     },
 
 
@@ -35692,7 +36223,6 @@
         },
         "items": [
             "tks",
-            "tks20",
             "llighttank_tksmg"
         ]
     },
@@ -36021,6 +36551,72 @@
         ]
     },
 
+    "Toyota Crown Comfort 2.0 LPG Taxi (TSS10)": {
+        "properties": {
+            "IssueDate": "2008-08",
+            "RealMassKg": 1415,
+            "RealEnginePowerPS": 116,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 160,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 499.31,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "taxi"
+        ]
+    },
+
+    "Toyota GT86 (ZN6)": {
+        "properties": {
+            "IssueDate": "2012",
+            "RealMassKg": 1315,
+            "RealEnginePowerPS": 200,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 226,
+            "RealMaxReverseSpeedKmh": 45,
+            "RealTurnRateDegPerSec": 666.09,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "gt86"
+        ]
+    },
+
+    "Toyota HiAce Wagon 2.7 (H200)": {
+        "properties": {
+            "IssueDate": "2004-08",
+            "RealMassKg": 1995,
+            "RealEnginePowerPS": 151,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 160,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 489.71,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "hiace"
+        ]
+    },
+
     "Toyota Hilux 3.0 D-4D Double Cab 4WD": {
         "properties": {
             "IssueDate": "~2012",
@@ -36179,6 +36775,28 @@
             "toyotas5",
             "gfs_technicalmlrs",
             "globalfirestorm_gfs_technicalmlrs"
+        ]
+    },
+
+    "Toyota HiMedic Ambulance (H200)": {
+        "properties": {
+            "IssueDate": "2006-04",
+            "RealMassKg": 2500,
+            "RealEnginePowerPS": 151,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 150,
+            "RealMaxReverseSpeedKmh": 30,
+            "RealTurnRateDegPerSec": 391.36,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "hiaceam"
         ]
     },
 
@@ -36419,6 +37037,30 @@
         },
         "items": [
             "trollsherman"
+        ]
+    },
+
+    "Tron Light Cycle (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 300,
+            "RealEnginePowerHp": 200,
+            "DriveType": "RWD",
+            "RealMaxSpeedKmh": 250,
+            "RealMaxReverseSpeedKmh": 5,
+            "RealTurnRateDegPerSec": 994.72,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "tronbikeblue",
+            "tronbikegrey",
+            "tronbikeorange"
         ]
     },
 
@@ -38081,7 +38723,12 @@
         "items": [
             "universalcarrier",
             "uc2pdr"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "uc2pdr"
+            ]
+        }
     },
 
     "Universal Carrier 2-Pounder": {
@@ -38785,7 +39432,15 @@
             "usssalem",
             "moines",
             "tapmk5_moines"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "usssalem"
+            ],
+            "RetirementDate": [
+                "usssalem"
+            ]
+        }
     },
 
 
@@ -41531,6 +42186,27 @@
         ]
     },
 
+    "Wheeled Excavator (Generic)": {
+        "properties": {
+            "RealMassKg": 16600,
+            "RealEnginePowerKw": 94,
+            "DriveType": "AWD",
+            "RealMaxSpeedKmh": 20,
+            "RealMaxReverseSpeedKmh": 20,
+            "RealTurnRateDegPerSec": 48.97,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true",
+            "ArmorFrontMm": 0,
+            "ArmorSideMm": 0,
+            "ArmorRearMm": 0,
+            "ArmorTopMm": 0,
+            "ArmorBottomMm": 0
+        },
+        "items": [
+            "lieb"
+        ]
+    },
+
     "Williams Gun": {
         "properties": {
             "IssueDate": "1862-05",
@@ -41581,7 +42257,15 @@
             "ww2_vehicle_willyjeep_1ausa",
             "militarycar_willysmb",
             "redemption_ww2_vehicle_willyjeep_1a"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "sasjeep"
+            ],
+            "RetirementDate": [
+                "sasjeep"
+            ]
+        }
     },
 
 
@@ -42050,9 +42734,18 @@
             "ArmorRearMm": 0,
             "ArmorTopMm": 0,
             "ArmorBottomMm": 0,
-            "AmmoMass": "44_76apshell 6300",
-            "AmmoMuzzleVelocity": "44_76apshell 655",
-            "AmmoPenetrationAt100m": "44_76apshell 78",
+            "AmmoMass": [
+                "44_76apshell 6300",
+                "76mmap 6300"
+            ],
+            "AmmoMuzzleVelocity": [
+                "44_76apshell 655",
+                "76mmap 655"
+            ],
+            "AmmoPenetrationAt100m": [
+                "44_76apshell 78",
+                "76mmap 78"
+            ],
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true",
             "UseAmmoGroup": [

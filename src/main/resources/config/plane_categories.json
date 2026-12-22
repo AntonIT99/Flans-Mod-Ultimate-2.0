@@ -1979,6 +1979,7 @@
             "RealRotorDiameterM": 13.41
         },
         "items": [
+            "tf51usvietnam_uh-1g",
             "uh-1g"
         ]
     },
@@ -2044,7 +2045,17 @@
             "tf51usvietnam_uh-1p",
             "uh-1f",
             "uh-1p"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "tf51usvietnam_uh-1p",
+                "uh-1p"
+            ],
+            "RetirementDate": [
+                "tf51usvietnam_uh-1p",
+                "uh-1p"
+            ]
+        }
     },
 
 
@@ -2068,21 +2079,6 @@
         ]
     },
 
-
-    "Bell UH-1H Iroquois gunship": {
-        "properties": {
-            "IssueDate": "1967",
-            "RealMassKg": 4100,
-            "RealEnginePowerHp": 1100,
-            "RealMaxSpeedKmh": 204,
-            "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 8.1,
-            "RealRotorDiameterM": 14.63
-        },
-        "items": [
-            "tf51usvietnam_uh-1g"
-        ]
-    },
 
     "Bell UH-1N Service Period": {
         "properties": {
@@ -2451,9 +2447,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "apacheblack",
-            "tapunified_apacheblack",
-            "britishmilitary_apacheblack"
+            "apacheblack"
         ]
     },
 
@@ -3146,7 +3140,6 @@
             "ch-46e",
             "tf51usmcmodernwar_ch-46e",
             "tf51usmcmodernwarclassic2_ch-46e",
-            "tf51usmcmodernwarclassic2_vh-46f",
             "tf51usmcmodernwarclassic_ch-46e"
         ]
     },
@@ -3401,7 +3394,9 @@
             "apachegreen",
             "taphip_apachegreen",
             "tf51greatbritain_apache",
-            "worldwar3_apache"
+            "worldwar3_apache",
+            "britishmilitary_apacheblack",
+            "tapunified_apacheblack"
         ]
     },
 
@@ -4753,7 +4748,15 @@
             "tapunified_a-1h",
             "tapmk5_a-1h",
             "tf51usvietnam_a-1h"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "skyraider"
+            ],
+            "RetirementDate": [
+                "skyraider"
+            ]
+        }
     },
 
 
@@ -5516,7 +5519,8 @@
         },
         "items": [
             "a10c",
-            "a-10a"
+            "a-10a",
+            "tapmk5_a-10c"
         ]
     },
 
@@ -5541,7 +5545,6 @@
             "gfs_a10c",
             "a-10c",
             "tapunified_a-10c",
-            "tapmk5_a-10c",
             "worldwar3_a10",
             "tf51usafmodernwarclassic_a-10c"
         ]
@@ -7205,7 +7208,12 @@
         "items": [
             "hurricanequad20",
             "hurricanetrop"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "hurricanetrop"
+            ]
+        }
     },
 
 
@@ -7711,7 +7719,13 @@
             "oh-6a",
             "oh-6b",
             "tf51usavietnamwar_oh-6a"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "oh-6a",
+                "tf51usavietnamwar_oh-6a"
+            ]
+        }
     },
 
 
@@ -7942,7 +7956,21 @@
             "IssueDate": "~1942",
             "HasAfterBurner": "false"
         },
-        "items": ["il237", "ww2_plane_il2m_1a", "ww2_plane_il2m_1b", "ww2_plane_il2m_1c", "ww2_plane_il2m_3a", "ww2_plane_il2m_3b", "ww2_plane_il2m_3c", "ww2_plane_il2m_4a", "ww2_plane_il2m_6a", "redemption_ww2_plane_il2m_6a", "il-2m"]
+        "items": ["il237", "ww2_plane_il2m_1a", "ww2_plane_il2m_1b", "ww2_plane_il2m_1c", "ww2_plane_il2m_3a", "ww2_plane_il2m_3b", "ww2_plane_il2m_3c", "ww2_plane_il2m_4a", "ww2_plane_il2m_6a", "redemption_ww2_plane_il2m_6a", "il-2m"],
+        "exceptions": {
+            "IssueDate": [
+                "il237",
+                "ww2_plane_il2m_1a",
+                "ww2_plane_il2m_1b",
+                "ww2_plane_il2m_1c",
+                "ww2_plane_il2m_3a",
+                "ww2_plane_il2m_3b",
+                "ww2_plane_il2m_3c",
+                "ww2_plane_il2m_4a",
+                "ww2_plane_il2m_6a",
+                "redemption_ww2_plane_il2m_6a"
+            ]
+        }
     },
 
 
@@ -8139,7 +8167,12 @@
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
-        "items": ["ww2_plane_ju87_1a", "ww2_plane_ju87_2a", "taplan2018_ww2_plane_ju87_1a"]
+        "items": [
+            "ww2_plane_ju87_1a",
+            "ww2_plane_ju87_2a",
+            "taplan2018_ww2_plane_ju87_1a",
+            "tapunified_ww2_plane_ju87_1a"
+        ]
     },
 
     "Junkers Ju 87 D-3 (D-1 flight-profile surrogate)": {
@@ -9331,7 +9364,6 @@
             "tf51usmcmodernwar_f-35b",
             "tf51usmcmodernwarclassic_f-35b",
             "lightning_ii_uk",
-            "tapunified_j31",
             "tapmk2_f-35b"
         ]
     },
@@ -10819,7 +10851,19 @@
             "bf109",
             "legacybf109",
             "taphip_bf109"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "bf109",
+                "legacybf109",
+                "taphip_bf109"
+            ],
+            "RetirementDate": [
+                "bf109",
+                "legacybf109",
+                "taphip_bf109"
+            ]
+        }
     },
 
 
@@ -11039,7 +11083,14 @@
             "mh6",
             "tf51usamodernwar_mh-6e",
             "tf51usamodernwarclassic_mh-6e"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "mh-6e",
+                "tf51usamodernwar_mh-6e",
+                "tf51usamodernwarclassic_mh-6e"
+            ]
+        }
     },
 
 
@@ -12286,7 +12337,8 @@
             "RealWingAreaM2": 21.17
         },
         "items": [
-            "f-1"
+            "f-1",
+            "tapaow3_mitsut2"
         ]
     },
 
@@ -12524,7 +12576,6 @@
         },
         "items": [
             "mitsut2",
-            "tapaow3_mitsut2",
             "t-2"
         ]
     },
@@ -13038,7 +13089,12 @@
         "items": [
             "b25j",
             "b25b"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "b25b"
+            ]
+        }
     },
 
 
@@ -13375,16 +13431,7 @@
         },
         "items": [
             "legacymustang",
-            "ww2_plane_p51_1a",
-            "taphip_ww2_plane_p51_1a",
-            "ww2_plane_p51_1b",
-            "ww2_plane_p51_1c",
-            "mustang",
-            "redemption_ww2_plane_p51_1c",
-            "taphip_mustang",
-            "taphip_ww2_plane_p51_1b",
-            "taphoiheroshooter_ww2_plane_p51_1c",
-            "tapmk5_ww2_plane_p51_1c"
+            "taphip_mustang"
         ]
     },
 
@@ -13444,7 +13491,17 @@
             "tapmk5_ww2_plane_p51_1c",
             "p-51d_china",
             "j_26"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "legacymustang",
+                "taphip_mustang"
+            ],
+            "RetirementDate": [
+                "legacymustang",
+                "taphip_mustang"
+            ]
+        }
     },
 
 
@@ -14462,7 +14519,12 @@
             "p47b",
             "cloneguy_p47silver",
             "p47snafu"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "p47b"
+            ]
+        }
     },
 
 
@@ -14858,7 +14920,8 @@
         },
         "items": [
             "gfs_j31",
-            "tapmk2_j31"
+            "tapmk2_j31",
+            "tapunified_j31"
         ]
     },
 
@@ -17327,6 +17390,26 @@
         ]
     },
 
+    "Tron Hover Board (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 150,
+            "RealEnginePowerHp": 150,
+            "RealMaxSpeedKmh": 160,
+            "RealWingSpanM": 1.0,
+            "RealWingAreaM2": 2.1,
+            "RealClimbRateMs": 15,
+            "RealTurnRateDegPerSec": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "tronboard",
+            "tronboardgrey",
+            "tronboardorange"
+        ]
+    },
+
     "Tupolev Tu-4": {
         "properties": {
             "IssueDate": "~1949",
@@ -17996,6 +18079,7 @@
             "RealRotorCount": 2
         },
         "items": [
+            "tf51usmcmodernwarclassic2_vh-46f",
             "tf51usmcmodernwarclassic_vh-46f",
             "vh-46f"
         ]
