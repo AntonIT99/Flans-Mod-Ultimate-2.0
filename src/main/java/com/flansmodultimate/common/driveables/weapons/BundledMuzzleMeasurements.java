@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,9 +47,11 @@ import java.util.zip.ZipFile;
  * </p>
  *
  * <p>
- * Written by {@code gradlew exportMuzzleMeasurements}, which runs a dedicated server once and
- * stores what it measured in the modules; {@code checkMuzzleMeasurements} fails a build whose
- * measuring code or model sources have moved on since.
+ * Written by {@code gradlew exportMuzzleMeasurements}, which runs a dedicated server once. A module
+ * whose measurements came out as it already ships them keeps its file, and the mod confirms that file
+ * for the new inputs instead, see {@link MuzzleMeasurementConfirmations}: a change of the mod alone
+ * never changes a content pack. {@code checkMuzzleMeasurements} fails a build whose measuring code
+ * has moved on without either.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -69,7 +72,7 @@ final class BundledMuzzleMeasurements
     private static final List<String> TREE_LABELS = List.of("models", "assets models", "local assets models");
 
     /** What one pack of the module was measured with, beside the shared inputs of the file. */
-    private record Bundle(Map<String, String> inputs, String trees, MuzzleMeasurementCache.Results results)
+    record Bundle(Map<String, String> inputs, String trees, MuzzleMeasurementCache.Results results)
     {}
 
     private record Stored(int version, Map<String, String> inputs, Map<String, Bundle> packs)
@@ -86,6 +89,9 @@ final class BundledMuzzleMeasurements
     private static int borrowedEntries;
     @Nullable
     private static ModelMuzzleMeasurement.ParallelMap lookupWorkers;
+    /** What the mod confirms about shipped files, read on the first entry its own inputs do not match. */
+    @Nullable
+    private static MuzzleMeasurementConfirmations confirmations;
     private static final Map<Path, List<ModelFile>> modelSnapshots = new ConcurrentHashMap<>();
     /** Digested model sources of this run, by pack: a borrowed class asks for the same pack as its own entry. */
     private static final Map<String, String> treeDigests = new ConcurrentHashMap<>();
@@ -98,6 +104,20 @@ final class BundledMuzzleMeasurements
         resetBundleLookup();
         clearModelSnapshots();
         lookupWorkers = null;
+        confirmations = null;
+    }
+
+    /** Replaces what the mod confirms, which is otherwise read from its own resources. */
+    static void confirmWith(MuzzleMeasurementConfirmations replacement)
+    {
+        confirmations = replacement;
+    }
+
+    private static MuzzleMeasurementConfirmations confirmations()
+    {
+        if (confirmations == null)
+            confirmations = MuzzleMeasurementConfirmations.shipped();
+        return confirmations;
     }
 
     /** Starts a run. Each module's measurement file is read on its first local cache miss. */
@@ -183,6 +203,12 @@ final class BundledMuzzleMeasurements
             FlansLog.log.info("Ignoring the bundled muzzle measurements '{}': they were written in another format", file);
             return Map.of();
         }
+        return bundles(stored);
+    }
+
+    /** The entries of a file, each with the shared inputs of the file among its own. */
+    private static Map<String, Bundle> bundles(Stored stored)
+    {
         Map<String, Bundle> entries = new HashMap<>();
         stored.packs().forEach((name, bundle) ->
         {
@@ -206,7 +232,11 @@ final class BundledMuzzleMeasurements
         long start = System.nanoTime();
         try
         {
-            return verify(pack, inputs, bundle);
+            MuzzleMeasurementCache.Results results = verify(pack, inputs, bundle);
+            if (results != null)
+                return results;
+            Bundle confirmed = confirmations().confirmed(pack.getName(), bundle);
+            return confirmed == null ? null : verify(pack, inputs, confirmed);
         }
         finally
         {
@@ -255,8 +285,8 @@ final class BundledMuzzleMeasurements
     }
 
     /**
-     * Writes what this run measured, one file per module, where
-     * {@code -Dflansmod.muzzleExportDirectory} names where to put them. Packs of the flan folder and packs
+     * Writes what this run measured where {@code -Dflansmod.muzzleExportDirectory} names where to put it:
+     * one file per module whose measurements changed, and the confirmations of every other module. Packs of the flan folder and packs
      * that measure a model another pack ships are left out: no bundled entry can promise either.
      */
     static void export(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries)
@@ -279,41 +309,91 @@ final class BundledMuzzleMeasurements
 
     private static void writeExport(Map<IContentProvider, MuzzleMeasurementCache.Entry> entries, Path directory)
     {
-        Map<String, Map<String, String>> sharedInputs = new TreeMap<>();
-        Map<String, Map<String, Bundle>> byModule = new TreeMap<>();
+        Map<String, Map<IContentProvider, MuzzleMeasurementCache.Entry>> byModule = new TreeMap<>();
         entries.forEach((pack, entry) ->
         {
-            if (!pack.isPreprocessed())
-                return;
-            String module = moduleName(pack);
-            Map<String, String> guarded = guarded(MuzzleMeasurementCache.comparableInputs(entry.inputs(), entry.inputs()));
-            Map<String, String> shared = new TreeMap<>();
-            Map<String, String> own = new TreeMap<>();
-            guarded.forEach((key, value) -> (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) ? shared : own).put(key, value));
-            sharedInputs.putIfAbsent(module, shared);
-            byModule.computeIfAbsent(module, ignored -> new TreeMap<>()).put(pack.getName(), new Bundle(own, treeDigest(pack), entry.results()));
+            if (pack.isPreprocessed())
+                byModule.computeIfAbsent(moduleName(pack), ignored -> new HashMap<>()).put(pack, entry);
         });
+        MuzzleMeasurementConfirmations confirmed = new MuzzleMeasurementConfirmations();
         byModule.forEach((module, packs) ->
         {
-            Path file = directory.resolve(module + ".json");
-            try
+            Map<IContentProvider, Bundle> shipped = new HashMap<>();
+            packs.keySet().forEach(pack -> shipped.put(pack, find(pack)));
+            if (packs.entrySet().stream().allMatch(pack -> sameResults(shipped.get(pack.getKey()), pack.getValue().results())))
             {
-                Files.createDirectories(directory);
-                Files.writeString(file, GSON.toJson(new Stored(FORMAT_VERSION, sharedInputs.get(module), packs)), StandardCharsets.UTF_8);
-                FlansLog.log.info("Exported the measurements of {} pack(s) of '{}' to {}", packs.size(), module, file);
+                packs.forEach((pack, entry) -> confirm(confirmed, pack, entry, shipped.get(pack)));
+                FlansLog.log.info("The measurements '{}' ships still hold; its file stays as it is.", module);
             }
-            catch (IOException | RuntimeException e)
-            {
-                FlansLog.log.error("Could not export the measurements of '{}' to {}: {}", module, file, e.toString());
-            }
+            else if (packs.values().stream().allMatch(entry -> isEmpty(entry.results())) && shipped.values().stream().allMatch(Objects::isNull))
+                FlansLog.log.info("'{}' has nothing to measure and ships no measurements.", module);
+            else
+                writeModule(directory, module, packs);
         });
+        writeFile(directory.resolve(MuzzleMeasurementConfirmations.FILE_NAME), confirmed.toJson());
+    }
+
+    /** Confirms a shipped entry for the inputs of this run, unless it already holds for them by itself. */
+    private static void confirm(MuzzleMeasurementConfirmations confirmed, IContentProvider pack, MuzzleMeasurementCache.Entry entry, Bundle shipped)
+    {
+        if (verify(pack, entry.inputs(), shipped) != null)
+            return;
+        // An entry replayed from a confirmation may not name its borrowed models; the confirmation does.
+        Bundle earlier = confirmations().confirmed(pack.getName(), shipped);
+        Bundle current = earlier != null && verify(pack, entry.inputs(), earlier) != null
+            ? earlier
+            : new Bundle(guarded(MuzzleMeasurementCache.comparableInputs(entry.inputs(), entry.inputs())), treeDigest(pack), shipped.results());
+        confirmed.add(pack.getName(), shipped, current.inputs(), current.trees());
+    }
+
+    private static boolean sameResults(@Nullable Bundle shipped, MuzzleMeasurementCache.Results measured)
+    {
+        return shipped != null && GSON.toJsonTree(shipped.results()).equals(GSON.toJsonTree(measured));
+    }
+
+    private static boolean isEmpty(MuzzleMeasurementCache.Results results)
+    {
+        return GSON.toJsonTree(results).equals(GSON.toJsonTree(new MuzzleMeasurementCache.Results()));
+    }
+
+    private static void writeModule(Path directory, String module, Map<IContentProvider, MuzzleMeasurementCache.Entry> packs)
+    {
+        Map<String, String> sharedInputs = new TreeMap<>();
+        Map<String, Bundle> bundled = new TreeMap<>();
+        packs.forEach((pack, entry) ->
+        {
+            Map<String, String> own = new TreeMap<>();
+            guarded(MuzzleMeasurementCache.comparableInputs(entry.inputs(), entry.inputs())).forEach((key, value) -> (isShared(key) ? sharedInputs : own).put(key, value));
+            bundled.put(pack.getName(), new Bundle(own, treeDigest(pack), entry.results()));
+        });
+        writeFile(directory.resolve(module + ".json"), GSON.toJson(new Stored(FORMAT_VERSION, sharedInputs, bundled)));
+        FlansLog.log.info("Exported the measurements of {} pack(s) of '{}'.", bundled.size(), module);
+    }
+
+    /** Whether an input is the same for every pack of a run, so a file names it once. */
+    static boolean isShared(String input)
+    {
+        return KEY_OPTIONS.equals(input) || input.startsWith(PREFIX_CODE);
+    }
+
+    private static void writeFile(Path file, String json)
+    {
+        try
+        {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, json, StandardCharsets.UTF_8);
+        }
+        catch (IOException | RuntimeException e)
+        {
+            FlansLog.log.error("Could not export muzzle measurements to {}: {}", file, e.toString());
+        }
     }
 
     /**
      * Why a bundled file is no longer the one this code would write, for the build to report. A module
      * that ships no measurements yet is no fault and reports nothing.
      */
-    static List<String> staleReasons(Path file, Map<String, String> codeInputs)
+    static List<String> staleReasons(Path file, Map<String, String> codeInputs, MuzzleMeasurementConfirmations confirmations)
     {
         if (!Files.isRegularFile(file))
             return List.of();
@@ -338,11 +418,25 @@ final class BundledMuzzleMeasurements
                 measuredBy.put(key, value);
         });
         Map<String, String> current = new TreeMap<>(codeInputs);
-        if (!measuredBy.equals(current))
+        if (!measuredBy.equals(current) && !confirmedFor(current, bundles(stored), confirmations))
             reasons.add("was measured by other code: " + changedCode(measuredBy, current));
         if (stored.packs().isEmpty())
             reasons.add("names no pack");
         return reasons;
+    }
+
+    /** Whether the mod confirms every pack of a file for the current measuring code. */
+    private static boolean confirmedFor(Map<String, String> code, Map<String, Bundle> packs, MuzzleMeasurementConfirmations confirmations)
+    {
+        return packs.entrySet().stream().allMatch(pack ->
+        {
+            Bundle confirmed = confirmations.confirmed(pack.getKey(), pack.getValue());
+            if (confirmed == null)
+                return false;
+            Map<String, String> confirmedCode = new TreeMap<>(confirmed.inputs());
+            confirmedCode.keySet().removeIf(input -> !input.startsWith(PREFIX_CODE));
+            return confirmedCode.equals(code);
+        });
     }
 
     /** The classes whose measurements would come out differently now, shortest names first. */
@@ -350,7 +444,7 @@ final class BundledMuzzleMeasurements
     {
         Set<String> keys = new java.util.TreeSet<>(stored.keySet());
         keys.addAll(current.keySet());
-        List<String> changed = keys.stream().filter(key -> !java.util.Objects.equals(stored.get(key), current.get(key))).map(key -> key.substring(PREFIX_CODE.length())).toList();
+        List<String> changed = keys.stream().filter(key -> !Objects.equals(stored.get(key), current.get(key))).map(key -> key.substring(PREFIX_CODE.length())).toList();
         return String.join(", ", changed);
     }
 

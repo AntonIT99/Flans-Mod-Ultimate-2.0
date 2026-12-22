@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
@@ -22,15 +23,18 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 class BundledMuzzleMeasurementsTest
 {
     private static final String EXPORT_PROPERTY = "flansmod.muzzleExportDirectory";
     private static final String PACK = "Bundled Pack";
+    private static final String CODE = "code com.flansmodultimate.common.types.DriveableType";
     private static final String TYPE_KEY = PACK + "/tank";
 
     @TempDir Path root;
@@ -40,6 +44,91 @@ class BundledMuzzleMeasurementsTest
     {
         System.clearProperty(EXPORT_PROPERTY);
         BundledMuzzleMeasurements.forget();
+    }
+
+    @Test
+    void unchangedResultsKeepTheShippedFileAndAreConfirmedByTheMod() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        Map<String, String> changed = changedInputs(pack);
+
+        assertFalse(Files.exists(export(pack, changed, results(2.5F))));
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, changed));
+
+        // It holds for those inputs only, and only while the models are the measured ones.
+        Map<String, String> other = changedInputs(pack);
+        other.put(CODE, "yet another");
+        assertNull(BundledMuzzleMeasurements.matching(pack, other));
+        model(pack, "a longer model class");
+        BundledMuzzleMeasurements.load(List.of(pack));
+        assertNull(BundledMuzzleMeasurements.matching(pack, changed));
+    }
+
+    @Test
+    void changedResultsAreExportedToTheModule() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        assertTrue(Files.exists(export(pack, changedInputs(pack), results(3F))));
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
+        assertNull(BundledMuzzleMeasurements.matching(pack, changedInputs(pack)));
+    }
+
+    @Test
+    void confirmationHoldsForTheExactShippedEntryOnly() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        export(pack, changedInputs(pack), results(2.5F));
+        MuzzleMeasurementConfirmations confirmations = exportedConfirmations();
+        Files.delete(pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.FILE_NAME));
+        BundledMuzzleMeasurements.load(List.of(pack));
+        bundle(pack, inputs(pack), results(3F));
+        BundledMuzzleMeasurements.confirmWith(confirmations);
+        assertNull(BundledMuzzleMeasurements.matching(pack, changedInputs(pack)));
+    }
+
+    @Test
+    void modulesWithoutModelsShipNoMeasurements() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        assertFalse(Files.exists(export(pack, inputs(pack), new MuzzleMeasurementCache.Results())));
+    }
+
+    @Test
+    void buildCheckAcceptsOtherMeasuringCodeOnlyWhenConfirmed() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        export(pack, changedInputs(pack), results(2.5F));
+        Path file = pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.FILE_NAME);
+        Map<String, String> code = Map.of(CODE, "changed code");
+        assertEquals(1, BundledMuzzleMeasurements.staleReasons(file, code, new MuzzleMeasurementConfirmations()).size());
+        assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, code, exportedConfirmations()));
+        assertEquals(1, BundledMuzzleMeasurements.staleReasons(file, Map.of(CODE, "yet another"), exportedConfirmations()).size());
+    }
+
+    private MuzzleMeasurementConfirmations exportedConfirmations() throws Exception
+    {
+        try (Reader reader = Files.newBufferedReader(root.resolve("export").resolve(MuzzleMeasurementConfirmations.FILE_NAME)))
+        {
+            return MuzzleMeasurementConfirmations.read(reader);
+        }
+    }
+
+    private static Map<String, String> changedInputs(TestPack pack)
+    {
+        Map<String, String> changed = inputs(pack);
+        changed.put(CODE, "changed code");
+        changed.put("definitions " + PACK, "definitions with another category");
+        return changed;
     }
 
     @Test
@@ -265,12 +354,15 @@ class BundledMuzzleMeasurementsTest
     }
 
     /** @return where the export writes the module's file, which it does not when there is nothing to ship */
-    private Path export(TestPack pack, Map<String, String> inputs, MuzzleMeasurementCache.Results results)
+    private Path export(TestPack pack, Map<String, String> inputs, MuzzleMeasurementCache.Results results) throws Exception
     {
         Path directory = root.resolve("export");
         System.setProperty(EXPORT_PROPERTY, directory.toString());
+        Path file = directory.resolve(pack.getPath().getFileName() + ".json");
+        // The export task starts from an empty folder as well.
+        Files.deleteIfExists(file);
         BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(inputs, results)));
-        return directory.resolve(pack.getPath().getFileName() + ".json");
+        return file;
     }
 
     private TestPack pack()

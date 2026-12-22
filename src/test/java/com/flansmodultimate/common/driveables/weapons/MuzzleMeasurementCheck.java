@@ -13,8 +13,8 @@ import java.util.Map;
  *
  * <p>
  * Run by {@code checkMuzzleMeasurements}, which every content-pack jar depends on. A module that
- * ships no measurements yet passes; one whose file was written by other measuring code, or in an
- * older format, fails and asks for {@code gradlew exportMuzzleMeasurements}. Definitions and model
+ * ships no measurements yet passes; one whose file was written by other measuring code the mod does not
+ * confirm it for, or in an older format, fails and asks for {@code gradlew exportMuzzleMeasurements}. Definitions and model
  * sources are not checked here, because reading them needs the content loader: the game checks
  * those itself and measures again what has moved on, which costs time but is never wrong.
  * </p>
@@ -35,12 +35,13 @@ public final class MuzzleMeasurementCheck
         if (args.length == 0 || args.length % 2 != 0)
             throw new IllegalArgumentException("Usage: MuzzleMeasurementCheck <module> <resources directory> [<module> <resources directory>...]");
         Map<String, String> codeInputs = MuzzleMeasurementCache.codeInputs();
+        MuzzleMeasurementConfirmations confirmations = MuzzleMeasurementConfirmations.shipped();
         List<String> stale = new ArrayList<>();
         int checked = 0;
         for (int index = 0; index < args.length; index += 2)
         {
             Path file = Paths.get(args[index + 1]).resolve(ASSETS).resolve(BundledMuzzleMeasurements.FILE_NAME);
-            List<String> reasons = BundledMuzzleMeasurements.staleReasons(file, codeInputs);
+            List<String> reasons = BundledMuzzleMeasurements.staleReasons(file, codeInputs, confirmations);
             for (String reason : reasons)
                 stale.add(args[index] + ": " + reason);
             checked += reasons.isEmpty() ? 1 : 0;
