@@ -72,6 +72,23 @@ The old broad source-audit caveats for dye factories, runways, pillars and mob g
 
 Changes to terrain and generated ruins apply to new chunks. Existing chunks and active portals are preserved, and terrain seams can appear at explored boundaries. Existing drone reserves and entity save keys remain compatible.
 
+### Remaining Apocalypse differences
+
+Known from source comparison and left as they are. None blocks play; they are listed so they can be picked up later.
+
+| Area | Reference 1.12.2 | Current target | To align |
+| ---- | ---------------- | -------------- | -------- |
+| Water colour | Grey `6316128` in every biome | Bright green `894731` in five biomes, yellow-green `11052604` in the sulphur pits | Set `water_color` in `data/flansmodapocalypse/worldgen/biome/*.json`. Decide first whether the green is intentional. |
+| Night sky | Constant orange-brown day and night; only the fog darkens | Sky and fog both darken, because biome colours follow the time of day | Needs client dimension effects or a sky-colour hook; data alone cannot do it. |
+| Village ground level | Averaged from the blocks of the first generated chunk | Sampled from the terrain noise before any chunk exists, so caves or acid basins under a plot are not seen | Only worth changing if in-game checks show floating or buried buildings. |
+| Village extent | Roads branch until the piece limits stop them | No plot lies more than 120 blocks from the well, so none is cut off by the structure reference range | `AbandonedVillageLayout.MAX_REACH`; the engine's limit leaves little room. |
+| Village stairs and torches | Several face the wrong way after 1.12's metadata conversion | Corrected | Keep. |
+| Boss position | Hovers around y=180 above x=0, z=0, wherever it was summoned | Hovers around its summoning place | Keep; the reference drags the boss away from the fight. |
+| Boss damage | Immune to explosions only | Immune to explosions and fire | `SkullBossEntity#hurt` and `fireImmune()` in `ApocalypseContent`. |
+| Boss attacks | Laugh, drones, TNT | Also calls nukes, unless `apocalypseNukeDropsEnabled` is off | Keep, or give the attack its own option. |
+| Boss without a target | Floats on without attacking anyone | Takes on the nearest survival player within 128 blocks | Keep. |
+| Drone gun drop | Vanilla 8.5% chance | 25% chance | `setDropChance` in `SkullDroneEntity`. |
+
 ## Physics comparison boundaries
 
 The deeper source comparison resolves the old blanket claim that numeric parity can only be judged in play: several formula differences are provable statically. They do not each become feature gaps merely because the implementation was modernized, and 1.7.10 remains the primary legacy authority for this project.
@@ -88,7 +105,7 @@ Evidence: `R/common/driveables/EntityPlane.java` and `EntityVehicle.java` update
 
 ## Summary
 
-No open MISSING, PARTIAL or UNCERTAIN findings remain from the deeper audit. Closed implementation differences are bounded above; this does not establish exhaustive or runtime parity.
+No open MISSING, PARTIAL or UNCERTAIN findings remain from the deeper audit. The minor Apocalypse differences still open are listed under "Remaining Apocalypse differences". Closed implementation differences are bounded above; this does not establish exhaustive or runtime parity.
 
 ## Areas requiring deeper audit
 
