@@ -48,6 +48,18 @@ the NPC there before assigning its role. Check its position and ground contact
 before measuring movement. A role assigned to an NPC that returned to its spawn
 can trigger a normal long-distance teleport and give a false regression result.
 
+For scenes with Custom NPCs built by commands or a datapack:
+
+- Merge data into an NPC a moment after `/summon`, which fills it with defaults. Clients
+  only get the merged data when they load the NPC again: teleport the player away and back.
+- `MovingState` 1 wanders and 2 follows `MovingPathNew`; `MovementType` only chooses
+  between walking, flying and swimming. A spawner's job needs a `SpawnerId`.
+- NPCs respawn after `/kill`. Merge `SpawnCycle:4` into all of them before clearing a scene,
+  with the player near it: commands miss NPCs in chunks that are not loaded.
+- `/noppes` is refused inside functions; send it as the player. `/noppes clone add` also
+  saves the NPC's scoreboard tags, so select the source by position.
+- Fighters must belong to hostile factions, and the player must stay within about 25 blocks.
+
 For GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-mapped-companion).
 The reusable NPC editor fixture is one example, not a required scene for unrelated
 features. The profile respects saved GUI scale; choose a representative window
@@ -106,6 +118,10 @@ The test area lies below the surface of the generated test world, so an aircraft
 it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
 does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
 keep ticking, and release it on every path.
+For a walking NPC use a template that spans its area, as `npc_field` does: only chunks under the template are
+active when the test starts, and a chunk forced later can take longer than the test, whose ticks are not throttled
+on 1.21.1. Elsewhere it freezes at the chunk border, and only now and then, because test positions are random there:
+compare the position it stopped at with multiples of 16.
 
 Assert the real behavior over sufficient ticks with a timeout. For example,
 starting a retreat goal is different from reaching a safer position while

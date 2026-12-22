@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -112,20 +113,49 @@ final class McpUi
         Screen screen = minecraft.screen;
         double x = widget.getX() + widget.getWidth() * 0.5D;
         double y = widget.getY() + widget.getHeight() * 0.5D;
-        boolean consumed = screen.mouseClicked(x, y, 0);
-        screen.mouseReleased(x, y, 0);
+        boolean consumed = clickAt(screen, x, y);
         JsonObject result = state();
         result.addProperty("input_consumed", consumed);
         result.addProperty("changed", result.get(SNAPSHOT).getAsLong() != before.get(SNAPSHOT).getAsLong());
         return result;
     }
 
+    /** Presses a position in GUI coordinates, for what is drawn without a widget of its own, such as the rows of Custom NPCs' lists. */
+    JsonObject press(JsonObject request)
+    {
+        validateSnapshot(request);
+        Screen screen = minecraft.screen;
+        if (screen == null)
+            throw new IllegalArgumentException("No screen is open");
+        double x = request.get("x").getAsDouble();
+        double y = request.get("y").getAsDouble();
+        boolean consumed = clickAt(screen, x, y);
+        JsonObject result = state();
+        result.addProperty("input_consumed", consumed);
+        return result;
+    }
+
+    /** Draws one frame with the pointer there first, since some controls only take a click after a frame has marked them as hovered. */
+    private boolean clickAt(Screen screen, double x, double y)
+    {
+        GuiGraphics graphics = new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource());
+        screen.render(graphics, (int) x, (int) y, 0F);
+        graphics.flush();
+        boolean consumed = screen.mouseClicked(x, y, 0);
+        screen.mouseReleased(x, y, 0);
+        return consumed;
+    }
+
     JsonObject close(JsonObject request)
     {
         validateSnapshot(request);
-        if (minecraft.screen == null)
+        Screen screen = minecraft.screen;
+        if (screen == null)
             throw new IllegalArgumentException("No screen is open");
-        minecraft.screen.onClose();
+        screen.onClose();
+        // Custom NPCs leaves its screens by grabbing the mouse, which does nothing while the game window is in the background.
+        if (minecraft.screen == screen && !minecraft.isWindowActive())
+            minecraft.setScreen(null);
         return state();
     }
 

@@ -86,6 +86,9 @@ const mappedTools = [
     snapshot: z.number().int(), expected_screen: z.string(), result_screen: z.string(),
     timeout_ms: z.number().int().min(100).max(10000).default(5000),
   }],
+  ["ui_press", "Press a position in GUI coordinates, for what is no widget of its own: list rows, text fields and tabs of Custom NPCs' screens. Returns the new state; assert the outcome. Requires control mode and a current snapshot.", {
+    snapshot: z.number().int(), expected_screen: z.string(), x: z.number(), y: z.number(),
+  }],
   ["ui_click", "Click a widget from a current UI snapshot and wait for the required resulting screen. Rejects stale references. Requires control mode.", {
     snapshot: z.number().int(), widget: z.string(), expected_screen: z.string(), result_screen: z.string(),
     timeout_ms: z.number().int().min(100).max(10000).default(5000),
