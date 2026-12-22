@@ -811,6 +811,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
                 Plane.parkFromItem(this, player, hand, planeItem);
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (driveable.toggleTieDown(player, hand))
+            return InteractionResult.CONSUME;
         if (!SeatOccupants.canEnter(this, player, false))
             return InteractionResult.sidedSuccess(level().isClientSide);
         if (level().isClientSide)

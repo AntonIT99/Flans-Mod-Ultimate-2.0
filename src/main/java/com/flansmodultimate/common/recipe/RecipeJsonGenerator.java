@@ -24,7 +24,6 @@ public final class RecipeJsonGenerator
     private static final String KEY_COUNT = "count";
     private static final String KEY_INGREDIENT = "ingredient";
     private static final String KEY_INGREDIENTS = "ingredients";
-    private static final List<String> ADVANCEMENT_LAYOUTS = List.of("advancements", "advancement");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String SHAPED_SUFFIX = "_shaped";
     private static final String SHAPELESS_SUFFIX = "_shapeless";
@@ -93,7 +92,13 @@ public final class RecipeJsonGenerator
 
     private static List<Path> advancementFolders(Path dataFolder)
     {
-        return ADVANCEMENT_LAYOUTS.stream().map(folder -> dataFolder.resolve(folder).resolve("recipes")).toList();
+        return Arrays.stream(RecipeDataCompatibility.Format.values()).map(format -> advancementFolder(dataFolder, format)).toList();
+    }
+
+    /** 1.20.1 reads unlocks from {@code advancements}, 1.21 from {@code advancement}. */
+    private static Path advancementFolder(Path dataFolder, RecipeDataCompatibility.Format format)
+    {
+        return dataFolder.resolve(format == RecipeDataCompatibility.Format.LEGACY ? "advancements" : "advancement").resolve("recipes");
     }
 
     public static void writeRecipes(InfoType config, Path dataFolder)
@@ -136,11 +141,11 @@ public final class RecipeJsonGenerator
         if (recipe.has(KEY_INGREDIENT))
             ingredients.add(recipe.getAsJsonObject(KEY_INGREDIENT));
         String recipeId = FlansMod.FLANSMOD_ID + ":" + fileName.substring(0, fileName.length() - FileUtils.JSON_EXTENSION.length());
-        JsonObject advancement = RecipeBookAdvancement.create(recipeId, ingredients);
-        for (Path output : advancementFolders(dataFolder))
+        for (RecipeDataCompatibility.Format format : RecipeDataCompatibility.Format.values())
         {
+            Path output = advancementFolder(dataFolder, format);
             if (FileUtils.tryCreateDirectories(output))
-                writeRecipe(output.resolve(fileName), advancement);
+                writeRecipe(output.resolve(fileName), RecipeBookAdvancement.create(recipeId, ingredients, format));
         }
     }
 

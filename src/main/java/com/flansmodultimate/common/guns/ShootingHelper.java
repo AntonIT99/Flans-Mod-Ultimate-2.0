@@ -18,6 +18,7 @@ import com.flansmodultimate.common.guns.penetration.PenetrableBlock;
 import com.flansmodultimate.common.guns.penetration.PenetrationLoss;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.raytracing.LagCompensation;
+import com.flansmodultimate.common.raytracing.MovingBlockImpulse;
 import com.flansmodultimate.common.raytracing.Raytracer;
 import com.flansmodultimate.common.raytracing.hits.*;
 import com.flansmodultimate.common.types.*;
@@ -167,6 +168,8 @@ public final class ShootingHelper
             else
                 level.addFreshEntity(ShootableFactory.createBullet(level, firedShot, shootingOrigin, shootingDirection));
         }
+        if (!level.isClientSide)
+            firedShot.getCausingEntity().ifPresent(shooter -> MovingBlockImpulse.recoil(shooter, shootingOrigin, firedShot, shootingDirection, numBullets));
     }
 
     public record HitData(float penetratingPower, float lastHitPenAmount, boolean lastHitHeadshot, Set<DriveablePart> resolvedDriveableParts)
@@ -251,7 +254,7 @@ public final class ShootingHelper
         }
         else if (bulletHit instanceof BlockHit bh && bh.getHitResult().getType() == HitResult.Type.BLOCK)
         {
-            penetratingPower = handleBlockHit(level, bh.getHitResult(), shootingMotion, shot, penetratingPower, bullet);
+            penetratingPower = handleBlockHit(level, bh, shootingMotion, shot, penetratingPower, bullet);
 
             spawnHitDebugDot(level, hit, 0F, 1F, 0F);
         }
@@ -514,19 +517,24 @@ public final class ShootingHelper
         return entity.hurt(source, damage);
     }
 
-    private static float handleBlockHit(Level level, BlockHitResult hitResult, Vec3 shootingMotion, FiredShot shot, float penetratingPower, @Nullable Bullet bullet)
+    static float handleBlockHit(Level level, BlockHit blockHit, Vec3 shootingMotion, FiredShot shot, float penetratingPower, @Nullable Bullet bullet)
     {
+        BlockHitResult hitResult = blockHit.getHitResult();
         BlockPos pos = hitResult.getBlockPos();
-        Vec3 hitVec = hitResult.getLocation();
+        Vec3 hitVec = blockHit.getWorldPosition();
         BlockState state = level.getBlockState(pos);
 
-        // Block penetration (may consume power and let the bullet continue)
-        if (ModCommonConfig.get().enableBlockPenetration())
-        {
-            float hardness = getBlockPenetrationDecrease(level, state, pos, shot.getBulletType());
-            penetratingPower -= hardness;
+        playImpactSound(level, pos, hitVec, state, shot.getBulletType());
+        spawnBlockHitParticles(level, blockHit, hitVec, shootingMotion, shot.getBulletType(), bullet);
 
-            // No penetration
+        boolean penetrationEnabled = ModCommonConfig.get().enableBlockPenetration();
+        float hardness = penetrationEnabled ? getBlockPenetrationDecrease(level, state, pos, shot.getBulletType()) : 0F;
+        // A round that goes through leaves only the share of its momentum the block cost it.
+        if (!level.isClientSide)
+            MovingBlockImpulse.impact(level, pos, hitVec, shot, shootingMotion, penetrationEnabled && hardness < penetratingPower ? hardness / penetratingPower : 1D);
+        if (penetrationEnabled)
+        {
+            penetratingPower -= hardness;
             if (penetratingPower < 0F)
                 return penetratingPower;
 
@@ -539,18 +547,11 @@ public final class ShootingHelper
                 bullet.getPenetrationLosses().add(new PenetrationLoss(hardness, PenetrationLoss.EnumType.BLOCK));
         }
 
-        // Special handling: glass breaking
         handleGlassBreak(level, pos, state, shot.getAttacker().orElse(null), shot.getBulletType());
-
-        // Impact sound
-        playImpactSound(level, pos, state, shot.getBulletType());
-
-        // Particles
-        spawnBlockHitParticles(level, hitResult, shootingMotion, shot.getBulletType(), bullet);
-
-        // Bounce / ricochet or stop
-        if (bullet != null)
-            bullet.handleBounceOrStop(level, hitResult, hitVec);
+        if (!penetrationEnabled && bullet == null)
+            return 0F;
+        if (bullet != null && (!penetrationEnabled || penetratingPower <= 0F))
+            bullet.handleBounceOrStop(level, blockHit.getWorldNormal(), hitVec);
 
         return penetratingPower;
     }
@@ -565,15 +566,20 @@ public final class ShootingHelper
 
     static void playImpactSound(Level level, BlockPos pos, BlockState state, BulletType type)
     {
+        playImpactSound(level, pos, pos.getCenter(), state, type);
+    }
+
+    private static void playImpactSound(Level level, BlockPos pos, Vec3 soundPosition, BlockState state, BulletType type)
+    {
         if (level.isClientSide || !type.isHitSoundEnable())
             return;
 
         String authored = type.getHitSound();
         if (StringUtils.isNotBlank(authored))
-            PacketPlaySound.sendSoundPacket(pos.getCenter(), type.getHitSoundRange(), level.dimension(), authored, true, null);
+            PacketPlaySound.sendSoundPacket(soundPosition, type.getHitSoundRange(), level.dimension(), authored, true, null);
         if (type.usesMaterialImpactSounds())
             resolveMaterialImpactSound(level, pos, state).filter(sound -> !sound.equals(authored)).ifPresent(sound ->
-                PacketPlaySound.sendSoundPacket(pos.getCenter(), type.getHitSoundRange(), level.dimension(), sound, true, null));
+                PacketPlaySound.sendSoundPacket(soundPosition, type.getHitSoundRange(), level.dimension(), sound, true, null));
     }
 
     private static Optional<String> resolveMaterialImpactSound(Level level, BlockPos pos, BlockState state)
@@ -608,19 +614,20 @@ public final class ShootingHelper
         return Optional.empty();
     }
 
-    private static void spawnBlockHitParticles(Level level, BlockHitResult hitResult, Vec3 shootingMotion, BulletType type, @Nullable Bullet bullet)
+    private static void spawnBlockHitParticles(Level level, BlockHit blockHit, Vec3 hitVec, Vec3 shootingMotion, BulletType type, @Nullable Bullet bullet)
     {
         if (level.isClientSide)
             return;
 
-        BlockPos pos = hitResult.getBlockPos();
+        BlockPos pos = blockHit.getHitResult().getBlockPos();
         BlockState state = level.getBlockState(pos);
 
         if (state.isAir())
             return;
 
-        Vec3 hitVec = hitResult.getLocation();
-        Direction direction = hitResult.getDirection();
+        // The struck face as it points in the world, which on a turned structure is not the block's own side.
+        Vec3 normal = blockHit.getWorldNormal();
+        Direction direction = Direction.getNearest(normal.x, normal.y, normal.z);
         PacketHandler.sendToAllAround(new PacketBlockHitEffect(hitVec, shootingMotion, pos, direction, type.getExplosionStats(bullet).explosionRadius(), type.getBlockHitFXScale(),
             bullet != null ? bullet.getBbWidth() : Shootable.DEFAULT_HITBOX_SIZE), hitVec, ModCommonConfig.blockHitParticleRange(), level.dimension());
     }

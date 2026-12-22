@@ -27,7 +27,7 @@ class RecipeBookAdvancementTest
     {
         JsonObject item = JsonParser.parseString("{\"item\":\"minecraft:iron_ingot\"}").getAsJsonObject();
         JsonObject tag = JsonParser.parseString("{\"tag\":\"minecraft:planks\"}").getAsJsonObject();
-        JsonObject advancement = RecipeBookAdvancement.create("flansmod:test", List.of(item, tag));
+        JsonObject advancement = RecipeBookAdvancement.create("flansmod:test", List.of(item, tag), RecipeDataCompatibility.Format.LEGACY);
 
         assertEquals("minecraft:recipes/root", advancement.get("parent").getAsString());
         assertFalse(advancement.has("display"));
@@ -41,6 +41,19 @@ class RecipeBookAdvancementTest
         JsonArray requirements = advancement.getAsJsonArray("requirements");
         assertEquals(1, requirements.size(), "Criteria must be ORed, not require every ingredient");
         assertEquals(criteria.size(), requirements.get(0).getAsJsonArray().size());
+    }
+
+    @Test
+    void modernUnlocksNameTagsInTheItemsPredicate()
+    {
+        JsonObject item = JsonParser.parseString("{\"item\":\"minecraft:iron_ingot\"}").getAsJsonObject();
+        JsonObject tag = JsonParser.parseString("{\"tag\":\"minecraft:planks\"}").getAsJsonObject();
+        JsonObject criteria = RecipeBookAdvancement.create("flansmod:test", List.of(item, tag), RecipeDataCompatibility.Format.MODERN).getAsJsonObject("criteria");
+        JsonObject itemPredicate = criteria.getAsJsonObject("has_ingredient_0").getAsJsonObject("conditions").getAsJsonArray("items").get(0).getAsJsonObject();
+        assertEquals("minecraft:iron_ingot", itemPredicate.getAsJsonArray("items").get(0).getAsString());
+        JsonObject tagPredicate = criteria.getAsJsonObject("has_ingredient_1").getAsJsonObject("conditions").getAsJsonArray("items").get(0).getAsJsonObject();
+        assertEquals("#minecraft:planks", tagPredicate.get("items").getAsString());
+        assertFalse(tagPredicate.has("tag"), "1.21 ignores the tag field, which would match every item");
     }
 
     @Test

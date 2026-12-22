@@ -69,6 +69,12 @@ public class Plane extends Driveable implements PlaneVisual
 {
     private float afterburnerSpool;
     private int stukaSoundDelay;
+    /** Ticks the pilot of a secured carrier aircraft has held the throttle forward. Server side. */
+    private int catapultHoldTicks;
+    /** Ticks left of a catapult stroke. Server side; clients follow {@link #FLAG_CATAPULT}. */
+    private int catapultTicks;
+    /** An arrested landing is under way, so the aircraft is secured when it stops. */
+    private boolean arrested;
     private static final Vec3 MODEL_FLIGHT_FORWARD = LegacyDriveableCoordinates.applyPlaneModelFacing(LegacyDriveableCoordinates.toLocal(new Vec3(1D, 0D, 0D)));
     private static final Vec3 MODEL_FLIGHT_UP = LegacyDriveableCoordinates.toLocal(new Vec3(0D, 1D, 0D));
     /** Legacy gear toggle required clear air three blocks below the plane. */
@@ -77,8 +83,6 @@ public class Plane extends Driveable implements PlaneVisual
     private static final int LANDING_APPROACH_CLEARANCE = 10;
     /** Legacy automatic doors scanned three blocks below the plane. */
     private static final int DOOR_CLEARANCE = 3;
-    /** Throttle at or below which the legacy plane counted as parked. */
-    private static final float PARKED_THROTTLE = 0.05F;
     /** Visual engine idle speed; it does not contribute thrust or consume throttle-based fuel. */
     private static final float IDLE_ENGINE_ANIMATION_THROTTLE = 0.08F;
     /** Slowest the visible rotor disc turns while the governor holds it at speed. */
@@ -1170,6 +1174,14 @@ public class Plane extends Driveable implements PlaneVisual
             tickParked(type, parkingSpot);
             return;
         }
+        // A Sable deck carries a secured aircraft; only its catapult is armed here.
+        if (followTieDown())
+        {
+            if (!level().isClientSide)
+                armCatapult(type);
+            advanceAnimations();
+            return;
+        }
         tickStukaSound(type);
         int catapult = getCatapultTicks();
         Vec3 startVelocity = getDeltaMovement();
@@ -1198,6 +1210,7 @@ public class Plane extends Driveable implements PlaneVisual
             liftingOff = velocity.y > 0.01D;
         if (!ModCommonConfig.forceLegacyPlanePhysics())
             velocity = enforceSpeedCap(velocity, ModCommonConfig.maxPlaneSpeedKmh());
+        BlockPos previousSupport = wheelSupport;
         if (isGearDeployed() && !liftingOff)
         {
             velocity = applyWheelContactPhysics(velocity, !type.isEpicShip() || !isFloatingOnWater());
@@ -1210,10 +1223,13 @@ public class Plane extends Driveable implements PlaneVisual
             // the next tick from reading a stale contact from the takeoff roll
             // and treating an airborne aircraft as still rolling.
             clearWheelContact();
+        velocity = applyCarrierDeck(type, velocity, requiredTakeoffSpeed);
         // An aircraft on the ground with nobody flying it, or its engine off, is
         // chocked and braked rather than free to roll away from a push.
         if (!hasFlightController() || !isEngineActive())
             velocity = applyMinimumGroundDeceleration(startVelocity, velocity, VehiclePhysicsConstants.PARKED_GROUND_FRICTION_DECELERATION_MS2);
+        if (previousSupport != null && wheelSupport == null)
+            velocity = velocity.add(VehicleDeckContact.release(this, previousSupport));
         moveWithCollisions(velocity);
         handleGroundImpact(type, impactVelocity);
         slideOnBelly(type);
@@ -1889,13 +1905,13 @@ public class Plane extends Driveable implements PlaneVisual
         tickValkyrieAnimation();
     }
 
-    /** A parked aircraft moves with its spot, and a catapult launch is the server's to run, so neither is predicted. */
+    /** A parked or Sable-secured aircraft moves with its deck, and a carrier-spot catapult launch is the server's to run, so none is predicted. */
     @Override
     public boolean supportsClientPrediction()
     {
         PlaneType type = getPlaneType();
         // The quadcopter's built-up thrust lives on the server alone.
-        return !isPassenger() && getCatapultTicks() == 0 && (type == null || !type.isQuadcopter());
+        return !getFlag(FLAG_TIED_DOWN) && !isPassenger() && getCatapultTicks() == 0 && (type == null || !type.isQuadcopter());
     }
 
     /**
@@ -2037,6 +2053,65 @@ public class Plane extends Driveable implements PlaneVisual
     {
         PlaneType type = getPlaneType();
         return type != null && type.isSpinWithoutTail() && !isPartIntact(EnumDriveablePart.TAIL);
+    }
+
+    /** A secured carrier aircraft is launched once its pilot has held the throttle forward for a moment. */
+    private void armCatapult(PlaneType type)
+    {
+        boolean called = type.isCarrierLandable() && CarrierOperations.enabled() && isEngineActive() && hasFlightController()
+            && ThrottleLeverRamp.direction(getInputMask(), DriveableInput.FORWARD, DriveableInput.BACKWARD) > 0;
+        catapultHoldTicks = called ? catapultHoldTicks + 1 : 0;
+        if (catapultHoldTicks < CarrierOperations.CATAPULT_HOLD_TICKS)
+            return;
+        catapultHoldTicks = 0;
+        catapultTicks = CarrierOperations.CATAPULT_TICKS;
+        releaseTieDown();
+        setFlag(FLAG_CATAPULT, true);
+        setThrottle(1F);
+    }
+
+    /**
+     * The catapult stroke and the arrested landing of a carrier aircraft. Both act on the speed over the deck, which is
+     * what {@code velocity} is while a moving deck carries the aircraft, and both run on a predicting client as well.
+     */
+    private Vec3 applyCarrierDeck(PlaneType type, Vec3 velocity, double takeoffSpeed)
+    {
+        boolean server = !level().isClientSide;
+        Vec3 changed = velocity;
+        if (getFlag(FLAG_CATAPULT))
+        {
+            Vec3 nose = flightForwardVector();
+            Vec3 along = new Vec3(nose.x, 0D, nose.z);
+            if (along.lengthSqr() > 1.0E-8D)
+            {
+                along = along.normalize();
+                changed = velocity.add(along.scale(CarrierOperations.catapultStep(velocity.dot(along), takeoffSpeed)));
+            }
+            if (server)
+            {
+                setThrottle(1F);
+                if (--catapultTicks <= 0)
+                    setFlag(FLAG_CATAPULT, false);
+            }
+        }
+        else if (type.isCarrierLandable() && CarrierOperations.enabled() && getThrottle() < CarrierOperations.ARREST_THROTTLE && onMovingDeck())
+        {
+            double speed = velocity.horizontalDistance();
+            if (speed > CarrierOperations.STOPPED_SPEED)
+            {
+                double scale = CarrierOperations.arrestedSpeed(speed) / speed;
+                changed = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
+                if (speed > CarrierOperations.LANDING_SPEED)
+                    arrested = true;
+            }
+            else if (server && arrested && secureToDeck())
+                arrested = false;
+        }
+        else if (wheelSupport == null || getThrottle() >= CarrierOperations.ARREST_THROTTLE)
+            arrested = false;
+        if (server && wheelSupport != null && changed != velocity)
+            VehicleDeckContact.brace(this, wheelSupport, changed.subtract(velocity));
+        return changed;
     }
 
     private void updateThrottle(PlaneType type)

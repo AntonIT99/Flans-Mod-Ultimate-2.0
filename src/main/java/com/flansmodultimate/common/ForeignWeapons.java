@@ -6,6 +6,7 @@ import com.flansmodultimate.common.driveables.armor.VehicleProjectileDamageResol
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
+import com.flansmodultimate.platform.item.ItemStackData;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -199,8 +200,8 @@ public final class ForeignWeapons
 
     private static void addHeldIds(List<String> ids, ItemStack stack)
     {
-        if (stack.getTag() != null && stack.getTag().contains(GUN_ID_TAG, net.minecraft.nbt.Tag.TAG_STRING))
-            ids.add(stack.getTag().getString(GUN_ID_TAG));
+        if (ItemStackData.has(stack) && ItemStackData.view(stack).contains(GUN_ID_TAG, net.minecraft.nbt.Tag.TAG_STRING))
+            ids.add(ItemStackData.view(stack).getString(GUN_ID_TAG));
         ids.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
     }
 

@@ -5,6 +5,7 @@ import com.flansmodultimate.common.teams.centre.PresetFiles;
 import com.flansmodultimate.common.teams.centre.SettingsPresets;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.teams.PacketPresetAction;
+import com.flansmodultimate.platform.client.ClientPlatform;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
@@ -357,7 +358,7 @@ public final class SettingsPresetsScreen extends Screen
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
     {
-        renderBackground(graphics);
+        ClientPlatform.renderBackground(this, graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, 10, CentreStyle.TEXT);
         String shownTarget = previewJson.isEmpty() ? target : previewTarget;
         CentreStyle.drawText(graphics, font, tr("scope", library, shownTarget.isEmpty() ? tr("global") : shownTarget), 12, 23, width - 24, CentreStyle.MUTED);

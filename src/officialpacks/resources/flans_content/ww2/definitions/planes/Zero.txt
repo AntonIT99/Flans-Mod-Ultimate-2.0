@@ -55,6 +55,7 @@ WheelSpringStrength 0.125
 
 // Weaponry
 Mode Plane
+CarrierLandable true
 Primary Gun
 Secondary Bomb
 ShootDelayPrimary 3

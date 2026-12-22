@@ -10,7 +10,14 @@ import java.util.Collection;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RecipeBookAdvancement
 {
-    public static JsonObject create(String recipeId, Collection<JsonObject> ingredients)
+    private static final String KEY_ITEMS = "items";
+
+    /**
+     * Creates the unlock in the item-predicate format of the loader that reads the given layout. 1.20.1 names a tag in a
+     * separate {@code tag} field; 1.21 ignores that field, which would make the criterion match any item, and expects
+     * {@code #tag} in {@code items} instead.
+     */
+    public static JsonObject create(String recipeId, Collection<JsonObject> ingredients, RecipeDataCompatibility.Format format)
     {
         JsonObject criteria = new JsonObject();
         JsonObject unlocked = new JsonObject();
@@ -28,8 +35,10 @@ public final class RecipeBookAdvancement
             {
                 JsonArray items = new JsonArray();
                 items.add(ingredient.get("item"));
-                predicate.add("items", items);
+                predicate.add(KEY_ITEMS, items);
             }
+            else if (ingredient.has("tag") && format == RecipeDataCompatibility.Format.MODERN)
+                predicate.addProperty(KEY_ITEMS, "#" + ingredient.get("tag").getAsString());
             else if (ingredient.has("tag"))
                 predicate.add("tag", ingredient.get("tag"));
             else
@@ -37,7 +46,7 @@ public final class RecipeBookAdvancement
             JsonArray items = new JsonArray();
             items.add(predicate);
             JsonObject conditions = new JsonObject();
-            conditions.add("items", items);
+            conditions.add(KEY_ITEMS, items);
             JsonObject criterion = new JsonObject();
             criterion.addProperty("trigger", "minecraft:inventory_changed");
             criterion.add("conditions", conditions);

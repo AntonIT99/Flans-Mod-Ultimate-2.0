@@ -40,6 +40,10 @@ final class RulesPage extends TeamsPage
     private static final String SEA_LEVEL = "sea_level";
     private static final String SEA_LEVEL_FIELD = "sea_level_field";
 
+    /** Rows of the health tab: the switch, four fields and the two lines of help under them. */
+    private static final int HEALTH_ROWS = 7;
+    private static final List<String> HEALTH_FIELDS = List.of("playerHealth", "botHealth", "playerRegenSeconds", "botRegenSeconds");
+
     private enum Tab
     {
         PROTECTION, COMBAT, HEALTH, CLEANUP, GAME_TYPE, MINECRAFT
@@ -89,10 +93,6 @@ final class RulesPage extends TeamsPage
             return top + (row - first) * ROW;
         }
     }
-
-    /** Rows of the health tab: the switch, four fields and the two lines of help under them. */
-    private static final int HEALTH_ROWS = 7;
-    private static final List<String> HEALTH_FIELDS = List.of("playerHealth", "botHealth", "playerRegenSeconds", "botRegenSeconds");
 
     private int totalRows(Tab tab)
     {

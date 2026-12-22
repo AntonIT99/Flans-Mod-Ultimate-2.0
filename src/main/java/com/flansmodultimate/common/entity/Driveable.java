@@ -14,6 +14,8 @@ import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
+import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
+import com.flansmodultimate.common.entity.geometry.DeckTieDown;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
@@ -54,6 +56,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -79,6 +82,7 @@ import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.*;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 
 /**
@@ -152,6 +156,13 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     protected static final int FLAG_AIR_BRAKE = 1 << 8;
     protected static final int FLAG_REPAIR = 1 << 9;
     protected static final int FLAG_LANDING_FLAPS = 1 << 10;
+    protected static final float PARKED_THROTTLE = 0.05F;
+    protected static final int FLAG_TIED_DOWN = 1 << 12;
+    /** A catapult stroke is under way; the predicting client applies it too. */
+    protected static final int FLAG_CATAPULT = 1 << 13;
+    private static final String NBT_TIE_DOWN = "deck_tie_down";
+    @Nullable
+    private DeckTieDown tieDown;
     protected static final int FLAG_AFTERBURNER = 1 << 11;
     /** The radar is switched to passive: it no longer emits. Clear by default, so a radar starts active as in the fork. */
     protected static final int FLAG_RADAR_PASSIVE = 1 << 12;
@@ -273,6 +284,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     public static final double PASSENGER_GUN_MOUNTED_OFFSET = 1.35D;
 
     protected Wheel[] wheels = new Wheel[0];
+    @Nullable
+    protected BlockPos wheelSupport;
     protected int groundedWheelCount;
     /** What the grounded wheels last stood on, averaged; firm ground while airborne or unsampled. */
     protected SurfaceTraction.Sample wheelSurface = SurfaceTraction.Sample.FIRM;
@@ -1335,6 +1348,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         setThrottle(tag.getFloat(NBT_THROTTLE));
         setTurretAim(tag.getFloat(NBT_TURRET_YAW), tag.getFloat(NBT_TURRET_PITCH));
         entityData.set(DATA_FLAGS, tag.contains(NBT_FLAGS) ? tag.getInt(NBT_FLAGS) : FLAG_GEAR);
+        // Clients follow the synchronized flag and server poses while secured. Replaying a spawn-time anchor during driver prediction would pin the vehicle after release.
+        if (!level().isClientSide)
+        {
+            tieDown = tag.contains(NBT_TIE_DOWN) ? DeckTieDown.CODEC.parse(NbtOps.INSTANCE, tag.get(NBT_TIE_DOWN)).result().orElse(null) : null;
+            setFlag(FLAG_TIED_DOWN, tieDown != null);
+        }
         // Spawn data can describe an engine which was already running before this client began
         // tracking it. Seed the edge detector so joining the area does not replay its startup.
         wasEngineActive = isEngineActive();
@@ -1461,6 +1480,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         tag.putFloat(NBT_TURRET_YAW, getTurretYaw());
         tag.putFloat(NBT_TURRET_PITCH, getTurretPitch());
         tag.putInt(NBT_FLAGS, entityData.get(DATA_FLAGS));
+        if (tieDown != null)
+            DeckTieDown.CODEC.encodeStart(NbtOps.INSTANCE, tieDown).result().ifPresent(value -> tag.put(NBT_TIE_DOWN, value));
         tag.putInt(NBT_MODE, getDriveableMode());
         if (ownerId != null)
             tag.putUUID(NBT_OWNER, ownerId);
@@ -4698,12 +4719,17 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         Vec3 forward = new Vec3(-right.z, 0D, right.x);
         Vec3 nearSide = getSeatWorldPosition(seatIndex).subtract(origin).dot(right) < 0D ? right.reverse() : right;
 
+        BlockPos support = tieDown != null ? tieDown.support() : wheelSupport;
+        EmplacementFrame frame = support == null ? EmplacementFrame.TERRAIN : EmplacementFrame.at(level(), support);
         double minDistance = Math.max(1.5D, (getBbWidth() + passenger.getBbWidth()) * 0.5D + 0.1D);
         for (Vec3 direction : new Vec3[]{nearSide, nearSide.reverse(), forward, forward.reverse()})
         {
             for (double distance = minDistance; distance <= MAX_DISMOUNT_DISTANCE; distance += DISMOUNT_DISTANCE_STEP)
             {
-                Vec3 spot = findDismountSpot(passenger, origin.add(direction.scale(distance)));
+                Vec3 column = origin.add(direction.scale(distance));
+                Vec3 spot = frame == EmplacementFrame.TERRAIN ? findDismountSpot(passenger, column) : frame.deckExit(passenger, column, support);
+                if (frame != EmplacementFrame.TERRAIN && spot != null && !isClearOfHulls(passenger, spot))
+                    continue;
                 if (spot != null)
                     return spot;
             }
@@ -6301,6 +6327,9 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (level().isClientSide)
             return InteractionResult.SUCCESS;
 
+        if (toggleTieDown(player, hand))
+            return InteractionResult.CONSUME;
+
         // A seat proxy can be hidden behind the much larger vehicle hitbox.
         // Continue the click ray through that hitbox so clicking a passenger
         // position does not silently fall back to the driver seat.
@@ -6312,6 +6341,127 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         if (target == null)
             return InteractionResult.PASS;
         return target.tryEnter(player) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    boolean toggleTieDown(Player player, InteractionHand hand)
+    {
+        if (level().isClientSide || hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getItemInHand(hand).isEmpty()
+            || player.isSpectator() || isWreck() || !canPlayerAccess(player) || !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ENTER))
+            return false;
+        boolean aircraft = this instanceof Plane;
+        if (!aircraft && !(this instanceof Vehicle && getConfigType() instanceof VehicleType type && !type.getWheelPositions().isEmpty()))
+            return false;
+        // Tracks and hulls have no wheels to chock, so they are lashed down.
+        boolean wheeled = !aircraft && getConfigType() instanceof VehicleType type && !type.isTracked() && !type.isShip();
+        String groundMessage = wheeled ? "chocks." : "lashing.";
+        String message = "message.flansmodultimate.driveable." + (aircraft ? "tie_down." : groundMessage);
+        if (tieDown != null)
+        {
+            clearTieDown();
+            player.displayClientMessage(Component.translatable(message + "released"), true);
+            return true;
+        }
+        if (wheelSupport == null)
+            return false;
+        EmplacementFrame frame = EmplacementFrame.at(level(), wheelSupport);
+        if (frame.deckId() == null)
+            return false;
+        if ((aircraft && !isGearDeployed()) || Math.abs(getThrottle()) > PARKED_THROTTLE || getDeltaMovement().lengthSqr() > 0.0004D)
+        {
+            player.displayClientMessage(Component.translatable(message + "stop"), true);
+            return true;
+        }
+        secure(frame);
+        player.displayClientMessage(Component.translatable(message + "secured"), true);
+        return true;
+    }
+
+    private void secure(EmplacementFrame frame)
+    {
+        boolean aircraft = this instanceof Plane;
+        DriveableAttitude attitude = aircraft ? attitudeAt(getYaw(), getPitch(), getRoll()) : DriveableAttitude.of(getEntityFacingYaw(), getPitch(), getRoll());
+        tieDown = DeckTieDown.capture(frame, wheelSupport, position(), attitude);
+        setFlag(FLAG_TIED_DOWN, true);
+    }
+
+    /** Secures the driveable where it stands if its wheels are on a moving deck. Server side. */
+    protected boolean secureToDeck()
+    {
+        if (tieDown != null || wheelSupport == null)
+            return false;
+        EmplacementFrame frame = EmplacementFrame.at(level(), wheelSupport);
+        if (frame.deckId() == null)
+            return false;
+        secure(frame);
+        return true;
+    }
+
+    /** Whether the wheels stand on a moving deck. */
+    protected boolean onMovingDeck()
+    {
+        return wheelSupport != null && EmplacementFrame.at(level(), wheelSupport).deckId() != null;
+    }
+
+    protected void releaseTieDown()
+    {
+        if (tieDown != null)
+            clearTieDown();
+    }
+
+    protected boolean followTieDown()
+    {
+        if (tieDown == null)
+            return false;
+        EmplacementFrame frame = EmplacementFrame.at(level(), tieDown.support());
+        if (!tieDown.deck().equals(frame.deckId()) || level().isEmptyBlock(tieDown.support()))
+        {
+            clearTieDown();
+            return false;
+        }
+        DriveableAttitude pose = tieDown.worldAttitude(frame);
+        setPos(frame.worldPosition(tieDown.position()));
+        boolean aircraft = this instanceof Plane;
+        setOrientation(LegacyDriveableCoordinates.driveableYawFromRenderedForward(pose.heading(), aircraft), aircraft ? -pose.pitch() : pose.pitch(), aircraft ? -pose.roll() : pose.roll());
+        setDeltaMovement(Vec3.ZERO);
+        setThrottle(0F);
+        if (!level().isClientSide)
+            VehicleDeckContact.load(this, tieDown.support());
+        return true;
+    }
+
+    /** The deck block a secured driveable is tied to, in its deck's grid. */
+    @Nullable
+    public BlockPos tieDownSupport()
+    {
+        return tieDown == null ? null : tieDown.support();
+    }
+
+    /** Where a secured driveable stands, in its deck's grid. */
+    @Nullable
+    public Vec3 tieDownPosition()
+    {
+        return tieDown == null ? null : tieDown.position();
+    }
+
+    /**
+     * Follows a tie-down whose blocks were moved to another grid, where {@code turn} maps the old grid's
+     * directions. Blocks that left for the open world release the driveable where it stands.
+     */
+    public void moveTieDown(@Nullable UUID deck, BlockPos support, Vec3 position, UnaryOperator<Vec3> turn)
+    {
+        if (tieDown == null)
+            return;
+        if (deck == null)
+            clearTieDown();
+        else
+            tieDown = new DeckTieDown(deck, support.immutable(), position, turn.apply(tieDown.front()), turn.apply(tieDown.roof()));
+    }
+
+    private void clearTieDown()
+    {
+        tieDown = null;
+        setFlag(FLAG_TIED_DOWN, false);
+        clearWheelContact();
     }
 
     @Nullable
@@ -7358,6 +7508,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             velocity = DriveableTerrainProbes.clampHorizontal(velocity, terrainProbes(), this::probeInTerrain, (probe, motion) -> Entity.collideBoundingBox(this, motion, probe, level(), List.of()));
             extremityContact = DriveableTerrainProbes.blocked(requested, velocity);
         }
+        double hullTravel = clipMovingHull(velocity);
+        if (hullTravel < 1D)
+        {
+            extremityContact = true;
+            velocity = velocity.scale(hullTravel);
+        }
         setDeltaMovement(velocity);
         // Vanilla only steps a collision body that rests on the ground itself,
         // which one held clear of the terrain by its suspension never does. The
@@ -7687,6 +7843,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
      */
     protected Vec3 applyWheelContactPhysics(@NotNull Vec3 velocity, boolean alignToTerrain, double appliedGravity)
     {
+        boolean wasSupported = wheelSupport != null;
+        wheelSupport = null;
         groundedWheelCount = 0;
         wheelSurface = SurfaceTraction.Sample.FIRM;
         if (configType == null || configType.getWheelPositions().isEmpty())
@@ -7712,6 +7870,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         WheelTerrainSampler sampler = new WheelTerrainSampler(this::clipWheelTerrain,
             new WheelTerrainSampler.Reach(step + 0.6D, poseProbeDroop + 0.45D, wheelGroundClearance(), maximumCompression, poseProbeDroop, suspensionDroop), wheelPrediction(velocity, resolvedPhysics),
             false);
+        BlockPos support = null;
         for (int index = 0; index < configType.getWheelPositions().size(); index++)
         {
             DriveablePosition definition = configType.getWheelPosition(index);
@@ -7722,10 +7881,23 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                 definition.getPosition().y);
             if (carrying != null)
             {
+                if (support == null)
+                    support = carrying.getBlockPos();
                 BlockState ground = level().getBlockState(carrying.getBlockPos());
                 SurfaceTraction.Sample wheelSample = SurfaceTraction.offRoad(SurfaceTraction.sample(SurfaceTraction.classify(ground), surfaceDriveType), ground, offRoadSpeed);
                 surfaceGripSum += wheelSample.grip();
                 surfaceSpeedSum += wheelSample.speedFactor();
+            }
+        }
+        wheelSupport = support;
+        if (support != null)
+        {
+            VehicleDeckContact.apply(this, support);
+            if (!level().isClientSide)
+            {
+                if (!wasSupported)
+                    VehicleDeckContact.touchdown(this, support, velocity);
+                VehicleDeckContact.load(this, support);
             }
         }
         groundedWheelCount = sampler.grounded();
@@ -7784,7 +7956,12 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     private BlockHitResult clipWheelTerrain(Vec3 from, Vec3 to)
     {
         BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        return hit.getType() == HitResult.Type.BLOCK ? hit : null;
+        if (hit.getType() != HitResult.Type.BLOCK)
+            return null;
+        EmplacementFrame frame = EmplacementFrame.at(level(), hit.getBlockPos());
+        if (frame != EmplacementFrame.TERRAIN)
+            return new BlockHitResult(frame.worldPosition(hit.getLocation()), hit.getDirection(), hit.getBlockPos(), hit.isInside());
+        return hit;
     }
 
     /** See {@link DriveableType#getWheelGroundClearance()}. */
@@ -7807,6 +7984,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
     /** Forgets the last wheel contact sample, for a tick that does not take one. */
     protected void clearWheelContact()
     {
+        wheelSupport = null;
         groundedWheelCount = 0;
         wheelSurface = SurfaceTraction.Sample.FIRM;
     }
@@ -8026,6 +8204,8 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             if (hit.getType() != HitResult.Type.BLOCK)
                 continue;
             BlockPos blockPos = hit.getBlockPos();
+            if (EmplacementFrame.at(level(), blockPos) != EmplacementFrame.TERRAIN)
+                continue;
             BlockState state = level().getBlockState(blockPos);
             float fraction = DriveableImpactDamage.blockStrikeHealthFraction(state.getDestroySpeed(level(), blockPos), speed);
             if (fraction <= 0F)
@@ -8047,6 +8227,52 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
                     return;
             }
         }
+    }
+
+    private double clipMovingHull(Vec3 motion)
+    {
+        var clipper = VehicleDeckContact.getHullClipper();
+        if (clipper == null || destroyed || configType == null || driveableData == null || tieDown != null)
+            return 1D;
+        VehicleDeckContact.Strike nearest = null;
+        DriveablePart struck = null;
+        for (DriveablePosition point : configType.getCollisionPoints())
+        {
+            if (point == null)
+                continue;
+            DriveablePart part = driveableData.getPart(point.getPart());
+            if (part == null || part.isDestroyed() || part.getMaxHealth() <= 0F)
+                continue;
+            Vec3 local = LegacyDriveableCoordinates.toLocal(point.getPosition());
+            var hit = clipper.clip(this, previousLocalToWorld(local), localToWorld(local.x, local.y, local.z), motion);
+            if (hit != null && (nearest == null || hit.fraction() < nearest.fraction()))
+            {
+                nearest = hit;
+                struck = part;
+            }
+        }
+        if (nearest == null)
+            return 1D;
+        if (!level().isClientSide)
+        {
+            VehicleDeckContact.react(this, nearest);
+            BlockPos pos = nearest.block();
+            float fraction = DriveableImpactDamage.blockStrikeHealthFraction(level().getBlockState(pos).getDestroySpeed(level(), pos), nearest.closingSpeed());
+            if (fraction > 0F)
+            {
+                float damage = struck.getMaxHealth() * fraction;
+                boolean survives = damage < struck.getHealth();
+                damagePart(struck.getType(), damage, level().damageSources().flyIntoWall());
+                if (survives)
+                    breakCollisionBlock(pos, nearest.closingSpeed());
+                else
+                {
+                    Vec3 centre = nearest.worldPoint();
+                    level().explode(this, centre.x, centre.y, centre.z, 1F, false, Level.ExplosionInteraction.NONE);
+                }
+            }
+        }
+        return nearest.fraction();
     }
 
     /** The world position a hull-local point occupied at the start of this tick. */

@@ -97,11 +97,17 @@ Known entries to start with:
 | File | Finding |
 | --- | --- |
 | `util/ModLogFile.java` | Done on 2026-12-22: the log level fix from 1.21.1 was also needed on 1.20.1 and is ported. |
-| `model/NpcSkins.java` (`keepEditedLooks`) | Keeps model editor changes during server updates, on 1.21.1 only. Check whether the 1.20.1 Custom NPCs build has the same problem, then port it or record the reason. |
-| `common/ForeignWeapons.java` | 1.20.1 reads the stack tag directly. Use `ItemStackData` as 1.21.1 does. |
-| `client/sound/SoundHelper.java` | 1.20.1 names the vanilla sound directly. Use `PlatformSounds`. |
-| `client/gui/centre/SettingsPresetsScreen.java` | 1.20.1 draws the background directly. Use `ClientPlatform.renderBackground`. |
-| `client/gui/centre/RulesPage.java`, `client/EntityCullingCompat.java` | Field order, formatting and one comment. Make them identical. |
+| `model/NpcSkins.java` (`keepEditedLooks`) | Done on 2026-12-23: the 1.20.1 Custom NPCs build applies updates the same way, so the fix is ported. |
+| `common/raytracing/Raytracer.java`, `common/guns/ShootingHelper.java` | Done on 2026-12-23: on 1.20.1, bullets died at the first block even with block penetration on. The files are now the same. |
+| Files with Sable hooks | Done on 2026-12-23: shared with 1.20.1, where nothing installs anything behind them. Moved here from phase 7, because the terrain fixes sat in the same files. |
+| `common/recipe/RecipeBookAdvancement.java`, `RecipeJsonGenerator.java` | Done on 2026-12-23: 1.20.1 wrote unlocks for the 1.21 layout in the old notation. |
+| `CarrierLandable` in six bundled plane definitions | Done on 2026-12-23: was on 1.21.1 only. |
+| `common/ForeignWeapons.java` | Done on 2026-12-23: uses `ItemStackData` on both. |
+| `client/sound/SoundHelper.java` | Done on 2026-12-23: uses `PlatformSounds` on both. |
+| `client/gui/centre/SettingsPresetsScreen.java` | Done on 2026-12-23: uses `ClientPlatform.renderBackground` on both. |
+| `client/gui/centre/RulesPage.java` | Done on 2026-12-23: field order. |
+| `common/types/PlaneType.java` | One comment. Muzzle measurements depend on the exact class files, line numbers included, so even a comment here makes every bundled measurement out of date. Align it together with the next measurement export. |
+| `client/EntityCullingCompat.java` | Formatting, and a comment on a call that each loader makes at a different time. |
 
 `docs/minecraft-version-code-differences.md` on 1.21.1 already explains most API entries.
 
@@ -155,6 +161,7 @@ This is a scripted move with no edits.
 | --- | --- |
 | `scripts/validate.ps1` | Shared files check both versions; files under `versions/` check only their own. Add a `-Versions` option. |
 | Spotless, SonarLint, Qodana | Compare against `origin/master` only. Analyse shared code once. |
+| `src/mcpDev` | Port the `run_command`, `flan_explode` and `interact_entity` test commands, which only 1.21.1 has. |
 | `tools/*/target.json`, `.mcp.json` | One target file per version and both sets of servers registered. The Minecraft and Mineflayer ports already differ. |
 | Changelogs | One file per release. Name a version only for lasting differences such as Sable. |
 | `AGENTS.md`, skills, guides | Describe the new layout. Retire `flans-master-merge-port` and rewrite `flans-version-porting`. |
@@ -292,7 +299,7 @@ is where most of the benefit comes from, and it can run alongside normal feature
    small wrapper in `platform/` and share the files.
 3. **Renamed methods:** move calls such as `isSectionCompiled` behind existing `platform/` classes.
 4. **Event subscribers and entry points:** keep thin version-specific classes that call shared code.
-5. **Sable hooks:** see below.
+5. **Sable hooks:** shared in phase 1; see below.
 6. **Mixins:** last. Many target different code and will stay separate.
 
 ### Sable
@@ -302,8 +309,8 @@ is where most of the benefit comes from, and it can run alongside normal feature
 The 24 files with Sable hooks include `Driveable`, `Grenade`, `Plane` and `ExplosionCrater`. Keeping two
 copies of those would invite new drift. The hooks already go through `EmplacementFrame`, which returns
 plain terrain unless Sable support installs something else, and the helper classes around it use no
-Sable or NeoForge code. So they are shared, and on 1.20.1 they do nothing. A test on 1.20.1 must
-confirm that nothing installs a Sable frame there.
+Sable or NeoForge code. So they are shared, and on 1.20.1 they do nothing. `MovingStructureHooksTest`
+confirms that shared code installs nothing behind them.
 
 ## Risks
 

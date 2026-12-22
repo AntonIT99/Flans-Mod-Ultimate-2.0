@@ -5,6 +5,7 @@ import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.guns.GunSoundPermissions.Kind;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.effects.PacketRequestPlaySound;
+import com.flansmodultimate.platform.PlatformSounds;
 import com.flansmodultimate.platform.registry.RegistryEntry;
 import com.flansmodultimate.util.FlansLog;
 import lombok.AccessLevel;
@@ -20,7 +21,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -271,7 +271,7 @@ public final class SoundHelper
             return;
         RandomSource random = RandomSource.create();
         float pitch = Mth.clamp(1F - (float) (distance / range) * 0.45F, 0.5F, 1F) * (0.9F + random.nextFloat() * 0.15F);
-        SoundInstance blast = new SimpleSoundInstance(SoundEvents.GENERIC_EXPLODE.getLocation(), SoundSource.BLOCKS, getVolumeFromRange(range, false), pitch, random, false, 0,
+        SoundInstance blast = new SimpleSoundInstance(PlatformSounds.genericExplode().getLocation(), SoundSource.BLOCKS, getVolumeFromRange(range, false), pitch, random, false, 0,
             SoundInstance.Attenuation.LINEAR, position.x, position.y, position.z, false);
         minecraft.getSoundManager().playDelayed(blast, (int) (distance / SOUND_BLOCKS_PER_TICK));
     }
