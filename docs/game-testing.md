@@ -110,6 +110,13 @@ with its first ticks, so seat a rider a few ticks after placing it. Arm it with
 `System.out` lands in the run's `stdout.log` under `.gradle/validation-runs/<run id>`, not in
 `run/gametest/logs/latest.log`.
 
+Batches are laid out a few blocks apart and their entities stay: a free tank left by one test is
+boarded by the NPC of the next, and old rounds are still in the air. Discard the entities round the
+test first, as `NpcDriverGameTests.clear` does. The test world is saved between runs, so blocks set
+outside the template, such as a runway on the surface, are still there next time. An aircraft needs
+a levelled strip on the real surface along its heading (a placed plane heads east) and about 16
+forced chunks round it; from a strip high in the air it dives at speeds no pilot recovers from.
+
 The test area lies below the surface of the generated test world, so an aircraft placed relative to
 it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
 does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
@@ -125,13 +132,6 @@ retaining the target. Control random inputs and starting geometry where the
 scenario depends on them. Use actual fixtures and source-set membership rather
 than inventing Gradle filters or mixing JUnit `--tests` with GameTest discovery.
 Check both the process result and test summary; inspect failures in the active
-Batches are laid out a few blocks apart and their entities stay: a free tank left by one test is
-boarded by the NPC of the next, and old rounds are still in the air. Discard the entities round the
-test first, as `NpcDriverGameTests.clear` does. The test world is saved between runs, so blocks set
-outside the template, such as a runway on the surface, are still there next time. An aircraft needs
-a levelled strip on the real surface along its heading (a placed plane heads east) and about 16
-forced chunks round it; from a strip high in the air it dives at speeds no pilot recovers from.
-
 profile's log. Keep development-only fixtures out of published artifacts.
 
 Batches run one after another at the same test position, and only the template's bounds are
