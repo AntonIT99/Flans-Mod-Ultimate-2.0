@@ -98,6 +98,16 @@ public final class NpcDrivers
         return drivenSeat(npc).filter(seat -> BotDriveables.mayUse(npc, seat)).isPresent() && enabled(npc);
     }
 
+    /**
+     * Whether the NPC is at the wheel of a driveable that takes it on its own errands, as its legs would on foot: wandering,
+     * back into its range, and back to its post after a fight. A vehicle, a mecha and a ship do; an aircraft is flown by
+     * its pilot's own patrol. Server thread.
+     */
+    public static boolean drivesErrands(EntityNPCInterface npc)
+    {
+        return !npc.level().isClientSide && isDriver(npc) && drivenSeat(npc).filter(seat -> !aircraft(seat)).isPresent();
+    }
+
     private static SeatReservations reservations(EntityNPCInterface npc)
     {
         return RESERVATIONS.computeIfAbsent(npc.level(), ignored -> new SeatReservations());

@@ -253,9 +253,19 @@ public final class NpcDriver
         double meleeReach = mechaReach(seat, mecha);
         arrival = mechaArrival(npc, meleeReach, arrival);
         Route route = fightingCourse(npc, seat, position, heading);
-        if (route == null)
+        boolean errand = route == null;
+        if (errand)
             // A ship keeps to its own waters; only a vehicle's hull is kept off the terrain beside its path.
             route = route(npc, ship(seat) || mecha ? null : driveable, position, lookahead(driveable, ship(seat)), NpcDrivers.pathSize(npc).map(size -> size.width() * 0.5D).orElse(0.5D));
+        // An errand of the NPC's own, such as wandering or going back to its post, ends where the hull arrives: the
+        // navigator ends a path only under the NPC's own feet, which a seat never sets on its last node. A pursuit is left
+        // its path, which the combat goals keep and renew.
+        if (errand && route != null && route.distance() <= arrival && !fighting(npc))
+        {
+            npc.getNavigation().stop();
+            path = null;
+            route = null;
+        }
         if (route == null)
         {
             anchor = null;
@@ -324,6 +334,12 @@ public final class NpcDriver
             clearing = null;
             clearingProgress = 0D;
         }
+    }
+
+    private static boolean fighting(EntityNPCInterface npc)
+    {
+        LivingEntity enemy = npc.getTarget();
+        return enemy != null && enemy.isAlive();
     }
 
     private static double mechaReach(ISeat seat, boolean mecha)
@@ -1147,6 +1163,10 @@ public final class NpcDriver
             progress = 0;
         }
         progress = nearest(current, position, Math.min(progress, current.getNodeCount() - 1), middle);
+        // The navigator moves a path on as the NPC itself steps on its nodes, which one in a seat does not: told how far
+        // the hull has come, it does not give the path up as one the NPC makes no headway on.
+        if (progress > current.getNextNodeIndex())
+            current.setNextNodeIndex(progress);
         // Steering for a node further along keeps the driveable from turning back to one it has just passed.
         Vec3 steer = node(current, progress, middle);
         int furthest = progress;

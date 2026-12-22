@@ -91,6 +91,12 @@ not a source set loads when its archive is copied into the run's `run/gametest/f
 one fails with a message naming it. Reach protected physics stages through reflection only while
 diagnosing, and assert the settled outcome in the kept test.
 
+A driveable spawned from a bare item stack has an empty tank, and NPCs leave one without fuel alone:
+fill the stack through `DriveableData` first, as `NpcDriverGameTests` does. Its seats join the world
+with its first ticks, so seat a rider a few ticks after placing it. What a test prints with
+`System.out` lands in the run's `stdout.log` under `.gradle/validation-runs/<run id>`, not in
+`run/gametest/logs/latest.log`.
+
 The test area lies below the surface of the generated test world, so an aircraft placed relative to
 it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
 does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
