@@ -9,6 +9,7 @@ import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.sim.NpcModels;
+import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
 import com.wolffsmod.npcs.teams.FriendlyFire;
 import com.wolffsmod.npcs.teams.TeamsBots;
@@ -218,7 +219,7 @@ public final class NpcEmplacementGoal extends Goal
             if (!npc.startRiding(mount))
                 boarding = BOARD_TIMEOUT;
         }
-        else if ((boarding == 1 || boarding % 20 == 0) && !npc.getNavigation().moveTo(position.x, position.y, position.z, 1D))
+        else if ((boarding == 1 || boarding % 20 == 0) && !NpcPathWorkers.ordered(npc.getNavigation(), () -> npc.getNavigation().moveTo(position.x, position.y, position.z, 1D)))
             boarding = BOARD_TIMEOUT;
     }
 

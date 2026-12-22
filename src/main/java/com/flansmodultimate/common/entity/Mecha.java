@@ -7,6 +7,7 @@ import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.equipment.MechaMeleeProperties;
 import com.flansmodultimate.common.FlanEntityPermissions;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.driveables.physics.MechaMorale;
 import com.flansmodultimate.common.driveables.physics.MechaPhysics;
 import com.flansmodultimate.common.driveables.visual.MechaVisual;
@@ -673,7 +674,7 @@ public class Mecha extends Driveable implements MechaVisual
         FireableGun fireable = new FireableGun(gunType, gunStack, attacker, otherHand, attacker == null ? EnumMovement.NONE : ModUtils.getEnumMovement(attacker), !onGround());
         fireable.applyAmmunition(loaded.bulletType());
         FiredShot shot = new FiredShot(fireable, loaded.bulletType(), this, attacker, ShootableItem.getRoundsFired(loaded.stack()));
-        boolean creative = attacker instanceof Player player && player.getAbilities().instabuild;
+        boolean creative = SparedAmmunition.spares(attacker);
         boolean consumeAmmo = !creative && !infiniteAmmo();
         boolean lastBullet = countLoadedHandRounds(gunItem, gunType, gunStack) <= 1;
         MechaType mechaType = getMechaType();
@@ -724,7 +725,7 @@ public class Mecha extends Driveable implements MechaVisual
         if (gunType.getAmmoTypes().isEmpty())
             return false;
         String preferred = ItemStackData.copy(gunStack).getString(GunItem.NBT_PREFERRED_AMMO);
-        boolean creative = getControllingEntity() instanceof Player player && player.getAbilities().instabuild;
+        boolean creative = SparedAmmunition.spares(getControllingEntity());
         boolean preserveSource = creative || infiniteAmmo();
         boolean reloaded = false;
 

@@ -122,7 +122,7 @@ public final class NpcFlight
      * in the air until a player comes near, and a fast plane's turns are wide enough to carry it there.
      */
     static final int EDGE_LOOKAHEAD = 20;
-    static final float HOMED_ANGLE = 45F;
+    public static final float HOMED_ANGLE = 45F;
     /** Fastest combat speed looked for, in blocks per tick, and halvings that find it. */
     private static final double MAX_COMBAT_SPEED = 64D;
     private static final int COMBAT_SPEED_STEPS = 32;
@@ -649,7 +649,7 @@ public final class NpcFlight
     }
 
     /** @return the nearest player who is not a spectator, round whom the server simulates the world, or home without one */
-    static Vec3 simulationAnchor(Level level, Vec3 position, Vec3 home)
+    public static Vec3 simulationAnchor(Level level, Vec3 position, Vec3 home)
     {
         Vec3 nearest = home;
         double best = Double.POSITIVE_INFINITY;

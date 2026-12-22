@@ -4,6 +4,7 @@ import com.flansmodultimate.api.driveables.*;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import com.wolffsmod.npcs.combat.NpcAirCombat;
 import com.wolffsmod.npcs.sim.MountMotion;
+import com.wolffsmod.npcs.sim.NpcFlight;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import lombok.AccessLevel;
@@ -38,15 +39,25 @@ final class NpcPilot
     /** Blocks above the terrain below which an aircraft in the air pulls up, wings level, whatever else it wants. */
     private static final double FLOOR = 7D;
     private static final int TICKS_PER_SECOND = 20;
-    /** Ticks ahead the ground is looked for, at the aircraft's speed and down its path, and the sink rate projected. */
-    private static final int[] TERRAIN_LOOKAHEAD = {0, 20, 40, 60};
+    /**
+     * Ticks ahead the ground is looked for, at the aircraft's speed and down its path, and blocks between the places it
+     * is looked at. A fast aircraft covers some fifty blocks a second: looked at once a second only, a ridge, a tower or
+     * a cliff narrower than that falls between two looks and the aircraft flies into its side.
+     */
+    private static final int TERRAIN_LOOKAHEAD = 60;
+    private static final double TERRAIN_SPACING = 4D;
+    private static final int TERRAIN_LOOKS = 48;
+    /** Blocks an aircraft climbs for each block it flies with its nose up, cautiously, and ticks its nose takes to come up. */
+    private static final double CLIMB_SHARE = 0.08D;
+    private static final int CLIMB_DELAY = 20;
     private static final int SINK_LOOKAHEAD = 30;
     /**
      * Ticks ahead a plane diving on its target projects its sink rate. A dive on a ground target is a wanted descent,
      * so projecting it as far as level flight does would read the ground as rushing up and level the wings off every
-     * attacking pass; the dive is broken off by its own break-off height instead.
+     * attacking pass; the dive is broken off by its own break-off height instead. It still has to leave a real aircraft
+     * the time its nose takes to come up: with 10 ticks a fighter flown from the driver's seat hit the ground pulling out.
      */
-    private static final int DIVE_SINK_LOOKAHEAD = 10;
+    private static final int DIVE_SINK_LOOKAHEAD = 20;
     /** Degrees of nose-up a plane rolls for take-off with. */
     private static final float TAKEOFF_PITCH = 10F;
     /** Degrees of nose-up with which an aircraft pulls away from the ground. */
@@ -64,11 +75,23 @@ final class NpcPilot
     private static final double STALL_GUARD = 0.35D;
     /** Horizontal blocks from its target within which a plane dives on it, and within which it breaks off. */
     private static final double DIVE_DISTANCE = 160D;
+    /** Share of its attack height a plane has to have under it to begin a dive. */
+    private static final double DIVE_ENTRY_SHARE = 0.75D;
     private static final double BREAK_DISTANCE = 24D;
     /** Blocks above the terrain below which a diving plane breaks off. */
     private static final double BREAK_HEIGHT = 10D;
     /** Ticks a plane that broke off flies on before it turns back, and blocks away it must be by then. */
     private static final int EXTEND_TICKS = 60;
+    /** Ticks a plane tries to come round on the ground, and the degrees it has to turn in that time to be getting anywhere. */
+    private static final int TAXI_TICKS = 100;
+    private static final float TAXI_PROGRESS = 5F;
+    /** Blocks from the nearest player, or its home, beyond which a plane turns back: room for a fast fighter's passes and turns. */
+    private static final double LEASH = 256D;
+    private static final float HOMING_THROTTLE = 0.6F;
+    private static final float DIVE_THROTTLE = 0.5F;
+    /** Blocks a tick up to which a dive's pull-out is as tuned, and how many times longer a faster one is allowed for at most. */
+    private static final double PULL_OUT_SPEED = 2D;
+    private static final double PULL_OUT_HASTE = 3D;
     private static final double REENGAGE_DISTANCE = 80D;
     /** Steepest a plane dives on its target, and climbs at it, in degrees. */
     private static final float MAX_DIVE = 40F;
@@ -129,6 +152,11 @@ final class NpcPilot
     private Float runway;
     /** Whether a plane is flying on past its target after a strafing run, until when, and on which heading. */
     private boolean extending;
+    /** Ticks a plane has taxied without coming round by {@link #TAXI_PROGRESS} degrees, and the heading it counts from. */
+    private int taxiing;
+    private float taxiHeading;
+    /** Whether a plane is turning back from the edge of the area the server simulates. */
+    private boolean homing;
     private long extendUntil;
     private float extendHeading;
     /** Ticks a rotorcraft has hovered with nothing to do. */
@@ -240,6 +268,8 @@ final class NpcPilot
         lastPosition = null;
         runway = null;
         extending = false;
+        homing = false;
+        taxiing = 0;
         idleTicks = 0;
         rolling = false;
         landing.abort();
@@ -309,8 +339,15 @@ final class NpcPilot
         Level level = aircraft.level();
         double ground = groundAt(level, position.x, position.z, position.y);
         double terrain = ground;
-        for (int ticks : TERRAIN_LOOKAHEAD)
-            terrain = Math.max(terrain, groundAt(level, position.x + velocity.x * ticks, position.z + velocity.z * ticks, ground));
+        int looks = Mth.clamp(Mth.ceil(velocity.horizontalDistance() * TERRAIN_LOOKAHEAD / TERRAIN_SPACING), 3, TERRAIN_LOOKS);
+        for (int look = 1; look <= looks; look++)
+        {
+            double ticks = TERRAIN_LOOKAHEAD * (double) look / looks;
+            // Ground further off counts for less by what the aircraft can climb on its way there, once its nose is up: a
+            // hill a long way ahead is no reason to level the wings now, a cliff just ahead is.
+            double climbed = velocity.horizontalDistance() * CLIMB_SHARE * Math.max(0D, ticks - CLIMB_DELAY);
+            terrain = Math.max(terrain, groundAt(level, position.x + velocity.x * ticks, position.z + velocity.z * ticks, ground) - climbed);
+        }
         double resting = FlansEntityTypes.getDriveableType(aircraft).map(type -> (double) type.getRestingHeight()).orElse(0D);
         Flight flight = new Flight(attitude, (float) FlansEntityTypes.getThrottle(aircraft).orElse(0D), FlansEntityTypes.isGrounded(aircraft), position, velocity, ground, terrain,
             settings.shortOfFuel(FlansEntityTypes.getFuelShare(aircraft).orElse(1D)), resting);
@@ -349,7 +386,7 @@ final class NpcPilot
             extending = false;
             return ground(flight, flight.lowOnFuel() ? null : goal, target);
         }
-        return airborne(level, flight, place, target);
+        return airborne(level, flight, place, target, home);
     }
 
     /** @return whether a plane is to land: it is short of fuel, or has had nothing to do for a while; otherwise the landing is given up */
@@ -364,11 +401,11 @@ final class NpcPilot
     }
 
     /** Flies a plane in the air: on its target, or to a place and round it, keeping clear of the ground and above a stall. */
-    private FlightControl.Command airborne(Level level, Flight flight, Vec3 place, @Nullable LivingEntity target)
+    private FlightControl.Command airborne(Level level, Flight flight, Vec3 place, @Nullable LivingEntity target, Vec3 home)
     {
         runway = null;
         float heading = flight.attitude().heading();
-        Course course = target != null ? attack(level, flight, target) : travel(flight, place);
+        Course course = keepSimulated(level, flight, target != null ? attack(level, flight, target) : travel(flight, place), home);
         // A dive set up by the attack above is flown as it asked, down to the hard floor; it breaks itself off below.
         if (tooLow(flight, phase == Phase.DIVE))
         {
@@ -381,7 +418,31 @@ final class NpcPilot
         float bank = Mth.clamp(Mth.wrapDegrees(course.heading() - heading) * BANK_PER_DEGREE, -MAX_BANK, MAX_BANK);
         if (phase == Phase.CRUISE || phase == Phase.CIRCLE)
             cruiseSpeed = cruiseSpeed <= 0D ? flight.velocity().length() : Mth.lerp(CRUISE_LEARNING, cruiseSpeed, flight.velocity().length());
-        return new FlightControl.Command(pitch, bank, course.heading(), 1F);
+        // Turning back from the edge, it comes off the power to come round in a tighter circle.
+        // Diving, it comes off the power as well: at full power a long dive builds more speed than it can pull out of.
+        return new FlightControl.Command(pitch, bank, course.heading(), homing ? HOMING_THROTTLE : phase == Phase.DIVE ? DIVE_THROTTLE : 1F);
+    }
+
+    /**
+     * Keeps a plane within reach of the nearest player, or of its home without one, so that it does not fly off across the
+     * world loading chunks as it goes: the chunks along its way are kept simulated while it flies, which carries it through
+     * its wide turns but would as readily carry it anywhere. Farther out than its leash it turns back, off the power to come
+     * round tighter, until it heads that way again; then it takes up its target or its way afresh.
+     */
+    private Course keepSimulated(Level level, Flight flight, Course wanted, Vec3 home)
+    {
+        Vec3 position = flight.position();
+        Vec3 anchor = NpcFlight.simulationAnchor(level, position, home);
+        boolean edge = horizontal(position, anchor) > LEASH;
+        if (!edge && !homing)
+            return wanted;
+        float back = bearing(position, anchor);
+        homing = edge || Math.abs(Mth.wrapDegrees(back - flight.attitude().heading())) > NpcFlight.HOMED_ANGLE;
+        if (!homing)
+            return wanted;
+        extending = false;
+        phase = Phase.CRUISE;
+        return new Course(back, holdHeight(flight, flight.terrain() + settings.cruiseHeight()));
     }
 
     /** Brings the plane down at the site, unless the ground ahead rises into its way, when it climbs away to try again. */
@@ -421,13 +482,19 @@ final class NpcPilot
             return new FlightControl.Command(0F, 0F, heading, 0F);
         }
         float off = Mth.wrapDegrees(bearing(flight.position(), destination) - heading);
-        if (runway == null && Math.abs(off) > TAXI_ANGLE && flight.velocity().horizontalDistance() < STALL_GUARD)
+        // A plane that does not come round on the ground, as one that will not roll at taxiing power, takes off the way it
+        // stands and turns for its goal in the air rather than standing there until its pilot gives it up.
+        if (runway == null && Math.abs(off) > TAXI_ANGLE && flight.velocity().horizontalDistance() < STALL_GUARD && taxiing < TAXI_TICKS)
         {
+            taxiing = Math.abs(Mth.wrapDegrees(heading - taxiHeading)) < TAXI_PROGRESS ? taxiing + 1 : 0;
+            if (taxiing == 0)
+                taxiHeading = heading;
             phase = Phase.TAXI;
             return new FlightControl.Command(0F, 0F, heading + off, TAXI_THROTTLE);
         }
         if (runway == null)
             runway = heading;
+        taxiing = 0;
         phase = Phase.TAKEOFF;
         return new FlightControl.Command(TAKEOFF_PITCH, 0F, runway, 1F);
     }
@@ -445,7 +512,9 @@ final class NpcPilot
         long now = level.getGameTime();
         if (extending && now >= extendUntil && distance > REENGAGE_DISTANCE)
             extending = false;
-        boolean diving = distance < DIVE_DISTANCE;
+        // A dive is begun with height to dive from: a plane just off the ground beside its target flies on and comes round
+        // for its pass rather than nosing over where it has no room to pull out.
+        boolean diving = distance < DIVE_DISTANCE && (phase == Phase.DIVE || flight.height() >= settings.attackHeight() * DIVE_ENTRY_SHARE);
         // It breaks off before its own rounds could catch it, and never later than its usual break-off distance.
         if (!extending && (distance < Math.max(BREAK_DISTANCE, standoff) || diving && flight.height() < BREAK_HEIGHT && flight.velocity().y < 0D))
         {
@@ -682,7 +751,9 @@ final class NpcPilot
      */
     private static boolean tooLow(Flight flight, boolean diving)
     {
-        return !flight.grounded() && tooLow(flight.position().y - flight.terrain(), flight.velocity().y, diving);
+        // The faster it flies, the longer its sink carries it on while its nose comes up.
+        double haste = Mth.clamp(flight.velocity().length() / PULL_OUT_SPEED, 1D, PULL_OUT_HASTE);
+        return !flight.grounded() && tooLow(flight.position().y - flight.terrain(), flight.velocity().y * (diving ? haste : 1D), diving);
     }
 
     /**

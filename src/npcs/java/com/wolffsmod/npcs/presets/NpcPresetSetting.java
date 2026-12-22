@@ -72,6 +72,8 @@ public enum NpcPresetSetting
     WATER_SPEED(Value.WATER_SPEED),
     /** What pushes the NPC aside, as an index into {@link NpcTuning.Collision}. */
     COLLISION(Value.COLLISION),
+    /** Which free driveables the NPC takes, as an index into {@link NpcTuning.Claim}. */
+    TAKE_DRIVEABLES(Value.TAKE_DRIVEABLES),
     /** Consume ammo. */
     CONSUME_AMMO(Feature.CONSUME_AMMO),
     /** Item weapons. */

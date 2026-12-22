@@ -8,12 +8,14 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.entity.EntityNPCInterface;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
@@ -36,6 +38,10 @@ public final class NpcActivity
     private static final int LIFETIME = INTERVAL * 3;
     /** Distance that puts the NPC's own chunk at the entity-ticking level. */
     private static final int TICKET_DISTANCE = 2;
+    /** Ticks between renewals of an aircraft's tickets, how many such steps ahead of it they reach, and their distance: one chunk round each ticks entities. */
+    public static final int FLIGHT_INTERVAL = 10;
+    private static final int FLIGHT_STEPS = 4;
+    private static final int FLIGHT_DISTANCE = 3;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("wolffsmodnpcs_active", Comparator.comparingLong(ChunkPos::toLong), LIFETIME);
 
     /** Per level, the NPCs that hold a ticket since the last renewal, and those the server's limit turned away. Server thread. */
@@ -97,6 +103,25 @@ public final class NpcActivity
             level.getChunkSource().addRegionTicket(TICKET, candidate.npc().chunkPosition(), TICKET_DISTANCE, candidate.npc().chunkPosition());
         }
         held.put(level.dimension(), new Held(Set.copyOf(ids), refused));
+    }
+
+    /**
+     * Keeps the way ahead of an aircraft an NPC flies simulated. A fighter at speed turns wider than the area a server
+     * simulates round its players, and the server stops ticking it, pilot and all, the moment it leaves that area: it then
+     * hangs in the air until a player comes by. Short-lived tickets under it and along the next seconds of its flight carry
+     * it through its turn; they expire on their own once it lands, is left or is lost. Server thread, every
+     * {@link #FLIGHT_INTERVAL} ticks of its flight.
+     *
+     * @param velocity
+     *            blocks the aircraft moves a tick
+     */
+    public static void keepFlying(ServerLevel level, Vec3 position, Vec3 velocity)
+    {
+        for (int step = 0; step <= FLIGHT_STEPS; step++)
+        {
+            ChunkPos chunk = new ChunkPos(BlockPos.containing(position.add(velocity.scale(step * (double) FLIGHT_INTERVAL))));
+            level.getChunkSource().addRegionTicket(TICKET, chunk, FLIGHT_DISTANCE, chunk);
+        }
     }
 
     /** @return the NPCs of the level that Stay active held at the last renewal; none while no player is in it */

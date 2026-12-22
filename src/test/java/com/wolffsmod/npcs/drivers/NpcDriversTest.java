@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class NpcDriversTest
 {
     @Test
-    void anNpcTakesDriveablesNobodyOwnsOrItsSidesUnlessItIsToldOtherwise()
+    void anNpcTakesDriveablesNobodyOwnsOrNoEnemyOwnsUnlessItIsToldOtherwise()
     {
         assertEquals(Claim.ALLIED, new NpcTuning().claim());
         assertTrue(NpcDrivers.mayTake(Claim.ALLIED, false, false, false));

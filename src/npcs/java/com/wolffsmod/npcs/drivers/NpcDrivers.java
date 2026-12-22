@@ -81,10 +81,14 @@ public final class NpcDrivers
     public record PathSize(int width, int height)
     {}
 
-    /** Lets NPCs following a player board the troop hold of a driveable that player drives with the recall key. While the mod loads. */
+    /**
+     * Lets NPCs following a player board the troop hold of a driveable that player drives with the recall key, and NPCs told
+     * to spare a driveable's ammunition fire its weapons without using it up. While the mod loads.
+     */
     public static void register()
     {
         FlansDriveables.addTroopBoardingRule(DriveableCrew::boardsHold);
+        FlansDriveables.addSparedAmmunitionRule(user -> user instanceof EntityNPCInterface npc && NpcEquipment.enabled(npc, Feature.SPARE_VEHICLE_AMMO));
     }
 
     public static boolean enabled(EntityNPCInterface npc)
@@ -477,7 +481,7 @@ public final class NpcDrivers
     private static boolean mayTake(EntityNPCInterface npc, Entity driveable)
     {
         Optional<UUID> owner = FlansEntityTypes.getOwner(driveable);
-        return mayTake(NpcTuning.of(npc).claim(), FlansEntityTypes.isLocked(driveable), owner.isPresent(), owner.map(id -> alliedOwner(npc, id)).orElse(false));
+        return mayTake(NpcTuning.of(npc).claim(), FlansEntityTypes.isLocked(driveable), owner.isPresent(), owner.map(id -> ownerAllows(npc, id)).orElse(false));
     }
 
     /**
@@ -486,10 +490,10 @@ public final class NpcDrivers
      *
      * @param owned
      *            whether a player owns it
-     * @param ownerAllied
-     *            whether its owner is on the NPC's side
+     * @param ownerAllows
+     *            whether its owner is about and no enemy of the NPC
      */
-    static boolean mayTake(Claim claim, boolean locked, boolean owned, boolean ownerAllied)
+    static boolean mayTake(Claim claim, boolean locked, boolean owned, boolean ownerAllows)
     {
         if (locked)
             return false;
@@ -497,18 +501,24 @@ public final class NpcDrivers
         {
             case ANY -> true;
             case UNOWNED -> !owned;
-            case ALLIED -> !owned || ownerAllied;
+            case ALLIED -> !owned || ownerAllows;
         };
     }
 
     /**
-     * Whether the player who owns a driveable is on the NPC's side: the NPC follows them, they play on its Teams team, or
-     * its faction is friendly to them. An owner who is not about is not.
+     * Whether the player who owns a driveable lets the NPC have it: they are about and no enemy of it. An owner on its side
+     * always does, and so does one its faction is merely neutral to, who placed it where the NPC stands. A battle bot fights
+     * for its team alone, so a player on no team, such as whoever set the battle up, is no enemy of it whatever its faction
+     * thinks of them. An owner who is not about cannot be asked: their driveable is left alone.
      */
-    private static boolean alliedOwner(EntityNPCInterface npc, UUID owner)
+    private static boolean ownerAllows(EntityNPCInterface npc, UUID owner)
     {
         Player player = npc.level().getPlayerByUUID(owner);
-        return player != null && ally(npc, player);
+        if (player == null)
+            return false;
+        if (ally(npc, player) || BotTag.isBot(npc) && FlansTeams.getTeam(player).isEmpty())
+            return true;
+        return !hostile(npc, player);
     }
 
     /**

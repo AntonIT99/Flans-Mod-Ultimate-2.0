@@ -17,6 +17,7 @@ import com.flansmodultimate.common.driveables.physics.*;
 import com.flansmodultimate.common.driveables.visual.DriveableVisual;
 import com.flansmodultimate.common.driveables.weapons.PilotGun;
 import com.flansmodultimate.common.driveables.weapons.ShootPoint;
+import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.guns.handler.ShootingHandler;
@@ -3023,7 +3024,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         Vec3 direction = getShootDirection(point, secondary);
         if (shootableType instanceof BulletType bullet)
             direction = applyFireControl(direction, fireable, bullet, attacker, selection.stack(), weapon);
-        boolean creative = attacker instanceof Player player && player.getAbilities().instabuild;
+        boolean creative = SparedAmmunition.spares(attacker);
         ShootingHandler handler = () ->
         {
             if (!creative)
@@ -3797,7 +3798,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
             passengerBarrelIndices[index] = (barrel + 1) % info.getGunBarrelCount();
         Vec3 origin = getPassengerShootOrigin(seat, info, barrel);
         Vec3 direction = aimedDirection(seat.getHullAimYaw(), seat.getAimPitch());
-        boolean creative = attacker instanceof Player player && player.getAbilities().instabuild;
+        boolean creative = SparedAmmunition.spares(attacker);
         ShootingHelper.fireWeapon(level(), fireable, shootableType, gun.getNumBullets(null, shootableType), origin, direction, this, attacker, ShootableItem.getRoundsFired(ammo), () ->
         {
             if (!creative)

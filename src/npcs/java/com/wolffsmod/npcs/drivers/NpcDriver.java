@@ -15,6 +15,7 @@ import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -447,9 +448,13 @@ public final class NpcDriver
         return seat.getDriveableType().filter(IMechaType.class::isInstance).isPresent() && MechaCombat.meleeReach(seat) > 0D;
     }
 
+    /**
+     * Whether the mecha fights at range: only with a gun in a hand. One that carries nothing to shoot with has no reason to
+     * keep its distance, and would otherwise stand off at its NPC's firing range for good; it follows the NPC's path instead.
+     */
     private static boolean adaptiveMecha(ISeat seat, boolean adaptive)
     {
-        return seat.getDriveableType().filter(IMechaType.class::isInstance).isPresent() && adaptive;
+        return adaptive && seat.getDriveableType().filter(IMechaType.class::isInstance).isPresent() && (rangedBank(seat, false) || rangedBank(seat, true));
     }
 
     @Nullable
@@ -787,6 +792,9 @@ public final class NpcDriver
         begin(now);
         refreshWeapons(seat, now);
         Set<DriveControl> controls = pilot.fly(npc, aircraft, mode, goal(npc), NpcBlastSafety.standoff(npc, fireReach()), bombRun(npc, seat, aircraft));
+        // In the air it outruns the area the server simulates, where it would stop dead with its pilot.
+        if (now % NpcActivity.FLIGHT_INTERVAL == 0 && !FlansEntityTypes.isGrounded(aircraft) && npc.level() instanceof ServerLevel level)
+            NpcActivity.keepFlying(level, aircraft.position(), aircraft.getDeltaMovement());
         report = new Report(pilot.getPhase().name().toLowerCase(Locale.ROOT), pilot.getPoint(), controls, pilot::describe);
         // An aircraft that cannot get off the ground, for want of fuel or of room, is given up.
         if (stuck(aircraft.position(), 0F, pilot.isRolling(), false, now) && ++recoveries > GIVE_UP)

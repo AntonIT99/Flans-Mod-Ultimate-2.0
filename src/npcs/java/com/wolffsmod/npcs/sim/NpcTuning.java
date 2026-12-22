@@ -268,7 +268,7 @@ public final class NpcTuning
     /** Which free driveables an NPC that drives them takes; never one locked with a key. */
     public enum Claim
     {
-        /** One no player owns, or one whose owner is on the NPC's side. */
+        /** One no player owns, or one whose owner is about and no enemy of the NPC. */
         ALLIED,
         /** Any no enemy of the NPC rides. */
         ANY,
