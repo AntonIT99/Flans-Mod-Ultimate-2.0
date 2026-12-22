@@ -6,6 +6,7 @@ import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import net.minecraft.nbt.CompoundTag;
+
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
