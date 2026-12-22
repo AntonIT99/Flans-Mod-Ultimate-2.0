@@ -7,6 +7,7 @@ package com.flansmodultimate.api.driveables;
 
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.TroopHold;
+import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.entity.DriveableSeatSupport;
@@ -92,6 +93,20 @@ public final class FlansDriveables
     public static void addTroopBoardingRule(BiPredicate<LivingEntity, Player> rule)
     {
         TroopHold.registerBoardingRule(rule);
+    }
+
+    /**
+     * Lets entities the rule accepts fire a driveable's weapons without using their ammunition up, as a player in creative
+     * mode does: the driver's banks, the gun of the seat they man and the guns in a mecha's hands. The rounds still have
+     * to be loaded; they are only not taken off the stack, so an empty weapon stays empty. Server thread; register once
+     * while the mod loads.
+     *
+     * @param rule
+     *            given whoever fires, whether the rounds they fire stay in the driveable
+     */
+    public static void addSparedAmmunitionRule(Predicate<LivingEntity> rule)
+    {
+        SparedAmmunition.register(rule);
     }
 
     /**

@@ -218,6 +218,14 @@ public final class NpcTuning
         WRECK_LIFETIME(0, 0, WreckLifetime.values().length - 1),
         /** Seconds a retained wreck of the NPC stays with a custom wreck lifetime; 0 keeps it until it is removed. */
         WRECK_TIME(300, 0, 86400),
+        /** Index into {@link Despawn}: whether the NPC is removed, as mobs are, once it is far from every player. */
+        DESPAWN(0, 0, Despawn.values().length - 1),
+        /** Index into {@link Collision}: what pushes the NPC aside when it walks into it. */
+        COLLISION(0, 0, Collision.values().length - 1),
+        /** Index into {@link Retarget}: whom an NPC already fighting turns on when someone else hurts it. */
+        RETARGET(0, 0, Retarget.values().length - 1),
+        /** Percent chance that an NPC with the chance policy turns on an attacker nearer than its target. */
+        RETARGET_CHANCE(25, 0, 100),
         /** Blocks from its start position beyond which the NPC takes on no enemy and lets the one it has go; 0 sets no limit. */
         CHASE_LIMIT(0, 0, 512);
 
@@ -262,7 +270,7 @@ public final class NpcTuning
     /** Which free driveables an NPC that drives them takes; never one locked with a key. */
     public enum Claim
     {
-        /** One no player owns, or one whose owner is on the NPC's side. */
+        /** One no player owns, or one whose owner is about and no enemy of the NPC. */
         ALLIED,
         /** Any no enemy of the NPC rides. */
         ANY,
@@ -357,6 +365,78 @@ public final class NpcTuning
         SERVER_DEFAULT,
         /** The NPC's own Wreck time. */
         CUSTOM
+    }
+
+    /**
+     * What pushes an NPC aside when they touch. The NPC still pushes whatever it touches away, as a wall would, only it is not
+     * moved itself. Saves hold the index, so a new choice goes at the end.
+     */
+    public enum Collision
+    {
+        /** Anything that pushes, as for any mob. */
+        EVERYTHING,
+        /** Nothing. */
+        NOTHING,
+        /** Other NPCs only. */
+        NPCS,
+        /** Players only. */
+        PLAYERS,
+        /** Other NPCs and players. */
+        NPCS_AND_PLAYERS,
+        /** Other NPCs that show a Flan's vehicle, mecha, aircraft, ship or gun model, so that vehicles do not sink into each other. */
+        VEHICLES;
+
+        /**
+         * @param npc
+         *            whether the entity is another NPC
+         * @param vehicle
+         *            whether the entity is another NPC that shows a Flan's driveable model
+         * @param player
+         *            whether the entity is a player
+         * @return whether an NPC with this choice is pushed by the entity
+         */
+        public boolean movedBy(boolean npc, boolean vehicle, boolean player)
+        {
+            return switch (this)
+            {
+                case EVERYTHING -> true;
+                case NOTHING -> false;
+                case NPCS -> npc;
+                case PLAYERS -> player;
+                case NPCS_AND_PLAYERS -> npc || player;
+                case VEHICLES -> vehicle;
+            };
+        }
+    }
+
+    /**
+     * Whom an NPC already fighting turns on when someone other than its target hurts it. Saves hold the index, so a new
+     * policy goes at the end.
+     */
+    public enum Retarget
+    {
+        /** The attacker, when it is nearer than the target, as Custom NPCs does. */
+        NEAREST,
+        /** Nobody: the NPC keeps fighting its target. */
+        NEVER,
+        /** The attacker, when it is nearer than the target, by the chance set beside it. */
+        CHANCE,
+        /** The attacker, once it has hurt the NPC more in this fight than its target has. */
+        MOST_DAMAGE
+    }
+
+    /**
+     * Whether an NPC is removed for good, as mobs are, once it is far from every player: at once beyond 128 blocks, now and
+     * then after a while beyond 32. A hired follower or companion never is. Saves hold the index, so a new choice goes at the end.
+     */
+    public enum Despawn
+    {
+        /** Only when its Custom NPCs respawn setting is Naturally, as Custom NPCs gives its natural spawns. */
+        RESPAWN_SETTING,
+        /** Whatever its respawn setting. */
+        YES,
+        /** Never, not even when its respawn setting is Naturally. */
+        NO
     }
 
     /** What an NPC that uses up its ammunition does once the gun it holds has none left. */
@@ -594,6 +674,21 @@ public final class NpcTuning
     public Duty duty()
     {
         return Duty.values()[get(Value.DUTY)];
+    }
+
+    public Collision collision()
+    {
+        return Collision.values()[get(Value.COLLISION)];
+    }
+
+    public Retarget retarget()
+    {
+        return Retarget.values()[get(Value.RETARGET)];
+    }
+
+    public Despawn despawn()
+    {
+        return Despawn.values()[get(Value.DESPAWN)];
     }
 
     /** @return the strategy a {@link Throwing} value holds */

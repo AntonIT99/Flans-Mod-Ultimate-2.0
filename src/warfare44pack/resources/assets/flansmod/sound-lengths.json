@@ -61,6 +61,11 @@
       "size": 24071,
       "ticks": 29
     },
+    "bomb.ogg": {
+      "key": "bomb",
+      "size": 8023,
+      "ticks": 7
+    },
     "bombdrop.ogg": {
       "key": "bombdrop",
       "size": 23436,
@@ -70,6 +75,11 @@
       "key": "breach",
       "size": 38815,
       "ticks": 56
+    },
+    "brenreload.ogg": {
+      "key": "brenreload",
+      "size": 180791,
+      "ticks": 62
     },
     "brenshoot.ogg": {
       "key": "brenshoot",
@@ -590,6 +600,11 @@
       "key": "smallimpact",
       "size": 13622,
       "ticks": 14
+    },
+    "smokedeploy.ogg": {
+      "key": "smokedeploy",
+      "size": 51984,
+      "ticks": 52
     },
     "smokegrenadeshoot.ogg": {
       "key": "smokegrenadeshoot",

@@ -25,6 +25,7 @@ public final class MixinTargetCheck
     private static final String WRAP_OPERATION = "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;";
     private static final String WRAP_METHOD = "Lcom/llamalad7/mixinextras/injector/wrapmethod/WrapMethod;";
     private static final Type OPERATION = Type.getObjectType("com/llamalad7/mixinextras/injector/wrapoperation/Operation");
+    private static final String LOCAL = "Lcom/llamalad7/mixinextras/sugar/Local;";
     private static final Set<String> INJECTORS = Set.of(INJECTION + "Inject;", INJECTION + "Redirect;", INJECTION + "ModifyVariable;", INJECTION + "ModifyArg;", INJECTION + "ModifyArgs;",
         INJECTION + "ModifyConstant;", WRAP_OPERATION, WRAP_METHOD);
     private static final String MODIFY_CONSTANT = INJECTION + "ModifyConstant;";
@@ -254,6 +255,8 @@ public final class MixinTargetCheck
         boolean wraps = injector.desc.equals(WRAP_OPERATION);
         if (!wraps && !injector.desc.equals(REDIRECT))
             return;
+        if (wraps)
+            handlerArguments = withoutLocals(where, handler, handlerArguments, targetArguments);
         for (AnnotationNode point : points)
         {
             if (!"INVOKE".equals(value(point, "value")))
@@ -280,6 +283,33 @@ public final class MixinTargetCheck
     }
 
     /** A method holding only the call, so the target matcher can test that one instruction. */
+    /** @return the handler's arguments without the captured target arguments MixinExtras adds at their end, each of which must exist */
+    private Type[] withoutLocals(String where, MethodNode handler, Type[] handlerArguments, Type[] targetArguments)
+    {
+        int length = handlerArguments.length;
+        while (length > 0)
+        {
+            AnnotationNode local = annotation(parameterAnnotations(handler.visibleParameterAnnotations, length - 1), parameterAnnotations(handler.invisibleParameterAnnotations, length - 1), LOCAL);
+            if (local == null)
+                break;
+            Type type = handlerArguments[--length];
+            // Locals of the method body have no reliable type here, so only captured arguments are checked.
+            if (Boolean.TRUE.equals(value(local, "argsOnly")))
+            {
+                long candidates = Arrays.stream(targetArguments).filter(type::equals).count();
+                Integer ordinal = (Integer) value(local, "ordinal");
+                if (ordinal == null || ordinal < 0 ? candidates != 1 : candidates <= ordinal)
+                    problems.add(where + ": captures an argument of type " + type.getClassName() + " the target does not have, or has more than once");
+            }
+        }
+        return Arrays.copyOf(handlerArguments, length);
+    }
+
+    private static List<AnnotationNode> parameterAnnotations(List<AnnotationNode>[] annotations, int index)
+    {
+        return annotations == null || index >= annotations.length ? null : annotations[index];
+    }
+
     private static MethodNode singleCall(MethodNode method, MethodInsnNode call)
     {
         MethodNode single = new MethodNode(method.access, method.name, method.desc, null, null);

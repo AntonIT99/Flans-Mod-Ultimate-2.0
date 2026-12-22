@@ -35,6 +35,11 @@ Before writing to a changelog, determine the file to write to:
    with the new version's heading in the same form as the module's previous file. If an unreleased
    version moves again, rename its file and update the heading rather than leaving a stale file.
 
+Content packs use two-figure versions, for example `2.1` to `2.2`, never `2.1.1`. Compare a pack with
+the jar of its last release and raise `Y` once when its content changed. A pack that is unchanged, or
+differs only in metadata players do not notice, such as an optional dependency entry, keeps its version;
+such a change ships with the next real update.
+
 ## Writing entries
 
 - Keep release notes selective: include major features, meaningful gameplay or usability changes,

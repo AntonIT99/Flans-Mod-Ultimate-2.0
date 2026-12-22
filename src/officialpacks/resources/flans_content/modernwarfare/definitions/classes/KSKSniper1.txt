@@ -8,5 +8,5 @@ AddItem glock
 AddItem m67 2
 AddItem mwKnife
 AddItem mwBinoculars
-AddItem m40a3Ammo 3
+AddItem sniperAmmo 20
 AddItem glockAmmo 2

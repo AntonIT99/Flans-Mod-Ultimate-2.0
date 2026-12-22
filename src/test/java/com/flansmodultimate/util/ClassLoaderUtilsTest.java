@@ -134,7 +134,7 @@ class ClassLoaderUtilsTest
     }
 
     @Test
-    void preprocessedPacksAnswerClassFilesByTheirExactName() throws Exception
+    void preprocessedPacksResolveTheirOwnClassesIgnoringCaseButLendOnlyExactNames() throws Exception
     {
         Path modelsRoot = writeClassFile(Files.createDirectories(tempDir.resolve("indexed_mod/flans_models")), PACK_CLASS, 1F);
         IContentProvider pack = new PreprocessedTestProvider("Indexed Pack", modelsRoot);
@@ -145,7 +145,9 @@ class ClassLoaderUtilsTest
         assertFalse(ClassLoaderUtils.hasClassFile(pack, "com.flansmod.client.model.test.ModelMissing"));
         assertFalse(ClassLoaderUtils.hasClassFile(pack, "com.flansmod.client.model.test.Model<Invalid>"));
         assertEquals(PACK_CLASS, ClassLoaderUtils.ownClassName(pack, PACK_CLASS));
-        assertNull(ClassLoaderUtils.ownClassName(pack, otherCase));
+        assertEquals(PACK_CLASS, ClassLoaderUtils.ownClassName(pack, otherCase));
+        assertEquals(PACK_CLASS, ClassLoaderUtils.loadModelClass(pack, PACK_CLASS, true).getName());
+        assertNull(ClassLoaderUtils.ownClassName(pack, "com.flansmod.client.model.test.ModelMissing"));
     }
 
     @Test

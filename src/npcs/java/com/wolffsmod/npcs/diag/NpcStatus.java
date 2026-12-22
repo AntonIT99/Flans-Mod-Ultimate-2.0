@@ -80,8 +80,8 @@ public record NpcStatus(Activity activity, float health, float maxHealth, Behavi
         double dz = npc.getZ() - npc.zo;
         return new NpcStatus(activity(npc), Math.max(0F, npc.getHealth()), npc.getMaxHealth(), behaviour(tactic.getSafety(), target != null, now), target == null ? null : target.getName(),
             target == null ? Float.NaN : (float) Math.sqrt(npc.distanceToSqr(target)), target != null && npc.getSensing().hasLineOfSight(target),
-            threat == null || threat == target ? null : threat.getName(), tactic.isReloading(now), outOfAmmunition(npc), seats > 0 ? NpcCrew.seating(npc).size() : NO_CREW,
-            seats > 0 ? seats : NO_CREW, NpcRepairs.active(npc), respawnSeconds(npc), (float) Math.sqrt(home.distToCenterSqr(npc.position())),
+            threat == null || threat == target ? null : threat.getName(), tactic.isReloading(now), outOfAmmunition(npc), seats > 0 ? NpcCrew.seating(npc).size() : NO_CREW, seats > 0 ? seats : NO_CREW,
+            NpcRepairs.active(npc), respawnSeconds(npc), (float) Math.sqrt(home.distToCenterSqr(npc.position())),
             npc.isKilled() ? 0F : (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * TICKS_PER_SECOND);
     }
 

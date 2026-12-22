@@ -33,7 +33,9 @@ class EventListenersTest
     @Test
     void aListenerForAnotherEventDoesNotCount()
     {
-        bus.addListener(EventPriority.NORMAL, false, OtherEvent.class, event -> {});
+        bus.addListener(EventPriority.NORMAL, false, OtherEvent.class, event ->
+        {
+        });
         assertFalse(EventListeners.any(bus, new TouchEvent()));
     }
 
@@ -53,7 +55,9 @@ class EventListenersTest
     @Test
     void aListenerForAParentEventCounts()
     {
-        bus.addListener(EventPriority.NORMAL, false, ParentEvent.class, event -> {});
+        bus.addListener(EventPriority.NORMAL, false, ParentEvent.class, event ->
+        {
+        });
         assertTrue(EventListeners.any(bus, new TouchEvent()));
     }
 }

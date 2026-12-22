@@ -55,7 +55,8 @@
         },
         "items": [
             "monolithclassic_zoe",
-            "zoe"
+            "zoe",
+            "taplan2018_zoe"
         ]
     },
 
@@ -74,7 +75,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "morgan"
+            "morgan",
+            "tapmk5_morgan"
         ]
     },
 
@@ -257,8 +259,11 @@
         },
         "items": [
             "af12",
+            "taphip_af12",
             "af12a",
+            "taphip_af12a",
             "af12d",
+            "taphip_af12d",
             "af12w"
         ]
     },
@@ -333,6 +338,7 @@
             "ah1z",
             "gfs_ah1z",
             "ah-1z",
+            "tapmk2_ah-1z",
             "legacymanusah1",
             "tf51usmcmodernwar_ah-1z",
             "tf51usmcmodernwarclassic_ah-1z"
@@ -508,13 +514,16 @@
             "b-52f",
             "b-52g",
             "b-52h",
+            "tapunified_b-52h",
             "b-57b",
+            "tapmk5_b-57b",
             "b-57c",
             "b-57g",
             "b-58a",
             "b-60a",
             "b-66b",
             "f-111f",
+            "tapmk5_f-111f",
             "mh-60r",
             "mh-60s",
             "tf51usafcoldwar_xb-70a",
@@ -559,6 +568,7 @@
         },
         "items": [
             "ka-27",
+            "tapaow3_ka-27",
             "tf51russia_ka-27"
         ]
     },
@@ -574,7 +584,9 @@
             "f-16d",
             "f112a",
             "f_a-18d",
+            "fa-18d",
             "f_a-18f",
+            "fa-18f",
             "hh-3a",
             "sh-3a",
             "sh-3b",
@@ -584,7 +596,9 @@
             "tf51usafmodernwarclassic_f-16b",
             "tf51usafmodernwarclassic_f-16d",
             "tf51usnmodernwarclassic_f_a-18f",
-            "tsr2"
+            "tf51usnmodernwarclassic_fa-18f",
+            "tsr2",
+            "tapmk5_tsr2"
         ]
     },
 
@@ -624,6 +638,7 @@
             "f-86d",
             "f-87a",
             "f-89d",
+            "f89",
             "tf51usafcoldwarclassic_f-86d"
         ]
     },
@@ -687,6 +702,7 @@
         },
         "items": [
             "mxh-60s",
+            "tapmk5_mxh-60s",
             "tf51usamodernwar_mxh-60s"
         ]
     },
@@ -717,11 +733,13 @@
         },
         "items": [
             "a-1h",
+            "tapunified_a-1h",
             "a-1j",
             "ad-4n",
             "f-105d",
             "f-105g",
             "gfs_f18e",
+            "taphip_fa-18e",
             "gfs_tornadogr4",
             "tapmk5_a-1h",
             "tf51usvietnam_a-1h",
@@ -761,14 +779,17 @@
             "f-8d",
             "f-8h",
             "f_a-37a",
+            "fa-37a",
             "fanga",
+            "taphip_fanga",
             "prototypescificlassic_vf1",
             "tf51usafcoldwar_f-84f",
             "tf51usafcoldwarclassic_f-84f",
             "tf51usnmodernwar_a-7e",
             "tf51usnmodernwarclassic_f-14d",
             "tf51usvietnam_a-7e",
-            "vf1"
+            "vf1",
+            "tapmk5_vf1"
         ]
     },
 
@@ -796,7 +817,8 @@
         },
         "items": [
             "monolith_shinden",
-            "shinden"
+            "shinden",
+            "taphip_shinden"
         ]
     },
 
@@ -822,7 +844,9 @@
         },
         "items": [
             "fangb",
+            "taphip_fangb",
             "fangc",
+            "taphip_fangc",
             "gfs_a10c",
             "gfs_f35b2"
         ]
@@ -834,8 +858,10 @@
         },
         "items": [
             "a-10c",
+            "tapunified_a-10c",
             "a-6a",
             "ah-6s",
+            "tapmk4_ah-6s",
             "cl13a5",
             "gfs_f18e2",
             "prototypescificlassic_vf1g",
@@ -870,7 +896,8 @@
         },
         "items": [
             "monolithclassic_zoe",
-            "zoe"
+            "zoe",
+            "taplan2018_zoe"
         ]
     },
 
@@ -883,8 +910,11 @@
             "a144da",
             "ach-67a",
             "af12",
+            "taphip_af12",
             "af12a",
+            "taphip_af12a",
             "af12d",
+            "taphip_af12d",
             "af12w",
             "ah-56a",
             "ah-60l",
@@ -892,9 +922,12 @@
             "ar15m",
             "b-52g",
             "b-52h",
+            "tapunified_b-52h",
             "ea-18g",
             "f-100c",
+            "f100",
             "f-101b",
+            "f101",
             "f-105b",
             "f-107a",
             "f-109a",
@@ -906,6 +939,7 @@
             "f-23a",
             "f-32a",
             "f-35b",
+            "tapunified_f-35b",
             "f-35c",
             "f-35f",
             "f-52a-1",
@@ -915,8 +949,11 @@
             "f112a",
             "f3l",
             "f_a-18d",
+            "fa-18d",
             "f_a-18e",
+            "fa-18e",
             "f_a-18f",
+            "fa-18f",
             "fv-12a",
             "gfs_f35b",
             "gfs_f35c",
@@ -924,9 +961,13 @@
             "gfs_su37",
             "harpy",
             "harrier",
+            "tapmk5_harrier",
             "jaguar",
+            "tapaow3_jaguar",
             "jaguartan",
+            "taphip_jaguartan",
             "morgan",
+            "tapmk5_morgan",
             "rah-66a",
             "starwarsbattle_xwing",
             "tf51usafcoldwarclassic_f-107a",
@@ -940,12 +981,16 @@
             "tf51usnmodernwarclassic_ea-18g",
             "tf51usnmodernwarclassic_f-35c",
             "tf51usnmodernwarclassic_f_a-18e",
+            "tf51usnmodernwarclassic_fa-18e",
             "tf51usnmodernwarclassic_f_a-18f",
+            "tf51usnmodernwarclassic_fa-18f",
             "tf51usnvietnamwar_f-8e",
             "tf51usvietnam_f-8e",
             "tsr2",
+            "tapmk5_tsr2",
             "utfs",
-            "xwing"
+            "xwing",
+            "tapmk2_f-35b"
         ]
     },
 
@@ -1021,7 +1066,8 @@
         "items": [
             "cl13b",
             "f86f40",
-            "mitsut2"
+            "mitsut2",
+            "tapaow3_mitsut2"
         ]
     },
 
@@ -1041,6 +1087,7 @@
         },
         "items": [
             "albadros",
+            "albatrosdiiiturkiye",
             "albatrosdiii"
         ]
     },
@@ -1115,7 +1162,8 @@
         },
         "items": [
             "ar196",
-            "ww2_plane_arado196_1a"
+            "ww2_plane_arado196_1a",
+            "tapmk5_ww2_plane_arado196_1a"
         ]
     },
 
@@ -1126,7 +1174,8 @@
         },
         "items": [
             "ar196",
-            "ww2_plane_arado196_1a"
+            "ww2_plane_arado196_1a",
+            "tapmk5_ww2_plane_arado196_1a"
         ]
     },
 
@@ -1307,7 +1356,9 @@
         },
         "items": [
             "lancaster",
+            "tapunified_lancaster",
             "lancaster_b_mk_i",
+            "lancasterbmki",
             "heavybomber_lancaster"
         ]
     },
@@ -1324,7 +1375,8 @@
             "RealWingAreaM2": 368.3
         },
         "items": [
-            "vulcan_b.2"
+            "vulcan_b.2",
+            "vulcanb.2"
         ]
     },
 
@@ -1366,7 +1418,8 @@
         },
         "items": [
             "tsr-2",
-            "tsr2"
+            "tsr2",
+            "tapmk5_tsr2"
         ]
     },
 
@@ -1386,7 +1439,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "harrier"
+            "harrier",
+            "tapmk5_harrier"
         ]
     },
 
@@ -1439,6 +1493,7 @@
         },
         "items": [
             "cobra",
+            "taphip_cobra",
             "lastwinter_cobra"
         ]
     },
@@ -1485,7 +1540,8 @@
             "tapmk5_ah-1g",
             "tf51usavietnamwar_ah-1g",
             "ah1gv2",
-            "ah1qv2"
+            "ah1qv2",
+            "cw_ah1g"
         ]
     },
 
@@ -1771,6 +1827,7 @@
         },
         "items": [
             "oh-58d",
+            "taplan2018_oh-58d",
             "tf51original_oh-58d",
             "tf51pack_oh-58d",
             "tf51usamodernwar_oh-58d",
@@ -1862,7 +1919,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "uh-1a"
+            "uh-1a",
+            "tapmk4_uh-1a"
         ]
     },
 
@@ -1880,7 +1938,8 @@
         },
         "items": [
             "uh-1b",
-            "uh1bv2"
+            "uh1bv2",
+            "taphip_uh1bv2"
         ]
     },
 
@@ -1903,7 +1962,9 @@
             "tf51usavietnamwar_uh-1c",
             "tf51usvietnam_uh-1c",
             "uh-1c",
-            "uh1c"
+            "uh1c",
+            "taphip_uh1c",
+            "cw_uh1c"
         ]
     },
 
@@ -1918,6 +1979,7 @@
             "RealRotorDiameterM": 13.41
         },
         "items": [
+            "tf51usvietnam_uh-1g",
             "uh-1g"
         ]
     },
@@ -1942,7 +2004,8 @@
             "tf51usavietnamwar_uh-1d",
             "tf51usvietnam_uh-1d",
             "tf51usvietnamclassic_uh-1d",
-            "uh-1d"
+            "uh-1d",
+            "cw_uh1d"
         ]
     },
 
@@ -1982,7 +2045,17 @@
             "tf51usvietnam_uh-1p",
             "uh-1f",
             "uh-1p"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "tf51usvietnam_uh-1p",
+                "uh-1p"
+            ],
+            "RetirementDate": [
+                "tf51usvietnam_uh-1p",
+                "uh-1p"
+            ]
+        }
     },
 
 
@@ -2006,21 +2079,6 @@
         ]
     },
 
-
-    "Bell UH-1H Iroquois gunship": {
-        "properties": {
-            "IssueDate": "1967",
-            "RealMassKg": 4100,
-            "RealEnginePowerHp": 1100,
-            "RealMaxSpeedKmh": 204,
-            "RealTurnRateDegPerSec": 0,
-            "RealClimbRateMs": 8.1,
-            "RealRotorDiameterM": 14.63
-        },
-        "items": [
-            "tf51usvietnam_uh-1g"
-        ]
-    },
 
     "Bell UH-1N Service Period": {
         "properties": {
@@ -2320,6 +2378,7 @@
         },
         "items": [
             "civil_plane_boeing707_1a",
+            "tapmk5_civil_plane_boeing707_1a",
             "civil_plane_boeing707_1b",
             "civil_plane_boeing707_1c",
             "civil_plane_boeing707_1d",
@@ -2388,8 +2447,7 @@
             "ShootDelaySecondary": 0
         },
         "items": [
-            "apacheblack",
-            "britishmilitary_apacheblack"
+            "apacheblack"
         ]
     },
 
@@ -2476,6 +2534,7 @@
         },
         "items": [
             "ww2_ww2_plane_b17g_1a",
+            "taphip_ww2_ww2_plane_b17g_1a",
             "ww2_ww2_plane_b17g_1b",
             "ww2_ww2_plane_b17g_1c",
             "ww2_ww2_plane_b17g_1d",
@@ -2671,6 +2730,7 @@
         "items": [
             "b52",
             "b-52h",
+            "tapunified_b-52h",
             "tf51usafmodernwar_b-52h",
             "tf51usafmodernwarclassic_b-52h"
         ]
@@ -2691,6 +2751,7 @@
         },
         "items": [
             "bird_of_prey",
+            "birdofprey",
             "bbop"
         ]
     },
@@ -2768,7 +2829,8 @@
         "items": [
             "ch-47",
             "tf51pack_ch-47",
-            "ch-47d"
+            "ch-47d",
+            "tapmk5_ch-47d"
         ]
     },
 
@@ -2824,6 +2886,7 @@
         },
         "items": [
             "e3d",
+            "tapmk5_e3d",
             "e-3d"
         ]
     },
@@ -2899,9 +2962,12 @@
         },
         "items": [
             "gfs_f18e",
+            "taphip_fa-18e",
             "gfs_f18e2",
             "f_a-18e",
-            "tf51usnmodernwarclassic_f_a-18e"
+            "fa-18e",
+            "tf51usnmodernwarclassic_f_a-18e",
+            "tf51usnmodernwarclassic_fa-18e"
         ]
     },
 
@@ -2920,7 +2986,9 @@
         },
         "items": [
             "f_a-18f",
-            "tf51usnmodernwarclassic_f_a-18f"
+            "fa-18f",
+            "tf51usnmodernwarclassic_f_a-18f",
+            "tf51usnmodernwarclassic_fa-18f"
         ]
     },
 
@@ -2937,7 +3005,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "f_o-53a"
+            "f_o-53a",
+            "fo-53a"
         ]
     },
 
@@ -3071,7 +3140,6 @@
             "ch-46e",
             "tf51usmcmodernwar_ch-46e",
             "tf51usmcmodernwarclassic2_ch-46e",
-            "tf51usmcmodernwarclassic2_vh-46f",
             "tf51usmcmodernwarclassic_ch-46e"
         ]
     },
@@ -3322,9 +3390,13 @@
         },
         "items": [
             "apache",
+            "taphip_apache",
             "apachegreen",
+            "taphip_apachegreen",
             "tf51greatbritain_apache",
-            "worldwar3_apache"
+            "worldwar3_apache",
+            "britishmilitary_apacheblack",
+            "tapunified_apacheblack"
         ]
     },
 
@@ -3407,6 +3479,7 @@
             "cl13b",
             "cl-13_germany",
             "cl13",
+            "tapmk5_cl13",
             "f-86f"
         ]
     },
@@ -3652,6 +3725,7 @@
         "items": [
             "j-20",
             "chengdu",
+            "tapmk2_chengdu",
             "gfs_j20",
             "monolith_chengdu",
             "tapmk5_chengdu"
@@ -4098,7 +4172,8 @@
         "items": [
             "ouragan",
             "tapmk5_ouragan",
-            "tf51france_ouragan"
+            "tf51france_ouragan",
+            "t2fouragan"
         ]
     },
 
@@ -4670,9 +4745,18 @@
         "items": [
             "skyraider",
             "a-1h",
+            "tapunified_a-1h",
             "tapmk5_a-1h",
             "tf51usvietnam_a-1h"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "skyraider"
+            ],
+            "RetirementDate": [
+                "skyraider"
+            ]
+        }
     },
 
 
@@ -5233,7 +5317,9 @@
         },
         "items": [
             "ec665",
-            "redemption_ec665"
+            "tapmk2_ec665",
+            "redemption_ec665",
+            "eurotiger"
         ]
     },
 
@@ -5349,7 +5435,9 @@
         "items": [
             "britishmilitary_typhoon",
             "typhoon",
-            "typhoon_uk"
+            "tapjihadescalation_typhoon",
+            "typhoon_uk",
+            "eurofighter"
         ]
     },
 
@@ -5431,7 +5519,8 @@
         },
         "items": [
             "a10c",
-            "a-10a"
+            "a-10a",
+            "tapmk5_a-10c"
         ]
     },
 
@@ -5450,11 +5539,12 @@
         },
         "items": [
             "a10",
+            "taphip_a10",
             "legacymanusa10",
             "modernwarfare_a10",
             "gfs_a10c",
             "a-10c",
-            "tapmk5_a-10c",
+            "tapunified_a-10c",
             "worldwar3_a10",
             "tf51usafmodernwarclassic_a-10c"
         ]
@@ -5690,6 +5780,7 @@
         "items": [
             "taphip_ww2_plane_fw190_1b",
             "ww2_plane_fw190_1a",
+            "taphip_ww2_plane_fw190_1a",
             "ww2_plane_fw190_1b",
             "ww2_plane_fw190_1c"
         ]
@@ -5799,7 +5890,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "fokkerdxxi"
+            "fokkerdxxi",
+            "d21"
         ]
     },
 
@@ -5819,9 +5911,12 @@
         },
         "items": [
             "fokker",
+            "tapunified_fokker",
             "fokkerbaron",
             "redemption_fokker",
-            "tapmk5_fokker"
+            "tapmk5_fokker",
+            "fokkerdr1blue",
+            "fokkerdr1red"
         ]
     },
 
@@ -5880,7 +5975,9 @@
         },
         "items": [
             "galmone",
-            "galmtwo"
+            "taphip_galmone",
+            "galmtwo",
+            "taphip_galmtwo"
         ]
     },
 
@@ -5985,6 +6082,7 @@
         },
         "items": [
             "f-16c",
+            "tapjihadescalation_f-16c",
             "tf51original_f-16c",
             "tf51usafmodernwar_f-16c",
             "tf51usafmodernwarclassic_f-16c"
@@ -6087,6 +6185,7 @@
         },
         "items": [
             "f-111f",
+            "tapmk5_f-111f",
             "tf51usvietnam_f-111f"
         ]
     },
@@ -6336,6 +6435,26 @@
         },
         "items": [
             "e-1b"
+        ]
+    },
+
+    "Grumman E-2C Hawkeye": {
+        "properties": {
+            "IssueDate": "1973",
+            "RealMassKg": 19535,
+            "RealEnginePowerHp": 10200,
+            "RealMaxSpeedKmh": 650,
+            "RealWingSpanM": 24.56,
+            "RealWingAreaM2": 65,
+            "RealClimbRateMs": 12,
+            "RealTurnRateDegPerSec": 10.8,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "e2",
+            "e2gear",
+            "e2wing"
         ]
     },
 
@@ -7055,7 +7174,8 @@
         "items": [
             "hurricane",
             "redemption_ww2_plane_hurricane_1a",
-            "ww2_plane_hurricane_1a"
+            "ww2_plane_hurricane_1a",
+            "tapjihadescalation_ww2_plane_hurricane_1a"
         ]
     },
 
@@ -7088,7 +7208,12 @@
         "items": [
             "hurricanequad20",
             "hurricanetrop"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "hurricanetrop"
+            ]
+        }
     },
 
 
@@ -7341,6 +7466,7 @@
         "items": [
             "legacymanushe111",
             "ww2_plane_he111_1a",
+            "tapunified_ww2_plane_he111_1a",
             "he111h",
             "tapmk5_ww2_plane_he111_1a"
         ]
@@ -7354,7 +7480,8 @@
         "items": [
             "legacymanushe111",
             "tapmk5_ww2_plane_he111_1a",
-            "ww2_plane_he111_1a"
+            "ww2_plane_he111_1a",
+            "tapunified_ww2_plane_he111_1a"
         ]
     },
 
@@ -7452,8 +7579,11 @@
         },
         "items": [
             "fanga",
+            "taphip_fanga",
             "fangb",
-            "fangc"
+            "taphip_fangb",
+            "fangc",
+            "taphip_fangc"
         ]
     },
 
@@ -7540,7 +7670,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "md500gun"
+            "md500gun",
+            "globalfirestormlegacy_md500gun"
         ]
     },
 
@@ -7557,7 +7688,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "md500tow"
+            "md500tow",
+            "globalfirestormlegacy_md500tow"
         ]
     },
 
@@ -7587,7 +7719,13 @@
             "oh-6a",
             "oh-6b",
             "tf51usavietnamwar_oh-6a"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "oh-6a",
+                "tf51usavietnamwar_oh-6a"
+            ]
+        }
     },
 
 
@@ -7818,7 +7956,21 @@
             "IssueDate": "~1942",
             "HasAfterBurner": "false"
         },
-        "items": ["il237", "ww2_plane_il2m_1a", "ww2_plane_il2m_1b", "ww2_plane_il2m_1c", "ww2_plane_il2m_3a", "ww2_plane_il2m_3b", "ww2_plane_il2m_3c", "ww2_plane_il2m_4a", "ww2_plane_il2m_6a", "redemption_ww2_plane_il2m_6a", "il-2m"]
+        "items": ["il237", "ww2_plane_il2m_1a", "ww2_plane_il2m_1b", "ww2_plane_il2m_1c", "ww2_plane_il2m_3a", "ww2_plane_il2m_3b", "ww2_plane_il2m_3c", "ww2_plane_il2m_4a", "ww2_plane_il2m_6a", "redemption_ww2_plane_il2m_6a", "il-2m"],
+        "exceptions": {
+            "IssueDate": [
+                "il237",
+                "ww2_plane_il2m_1a",
+                "ww2_plane_il2m_1b",
+                "ww2_plane_il2m_1c",
+                "ww2_plane_il2m_3a",
+                "ww2_plane_il2m_3b",
+                "ww2_plane_il2m_3c",
+                "ww2_plane_il2m_4a",
+                "ww2_plane_il2m_6a",
+                "redemption_ww2_plane_il2m_6a"
+            ]
+        }
     },
 
 
@@ -8015,7 +8167,12 @@
             "UseRealisticVehicleHealth": "true",
             "ReadWeaponsFromGunTypes": "true"
         },
-        "items": ["ww2_plane_ju87_1a", "ww2_plane_ju87_2a", "taplan2018_ww2_plane_ju87_1a"]
+        "items": [
+            "ww2_plane_ju87_1a",
+            "ww2_plane_ju87_2a",
+            "taplan2018_ww2_plane_ju87_1a",
+            "tapunified_ww2_plane_ju87_1a"
+        ]
     },
 
     "Junkers Ju 87 D-3 (D-1 flight-profile surrogate)": {
@@ -8098,6 +8255,7 @@
         },
         "items": [
             "ww2_plane_ju87_1a",
+            "tapunified_ww2_plane_ju87_1a",
             "ju87d3",
             "taplan2018_ww2_plane_ju87_1a"
         ]
@@ -8270,6 +8428,7 @@
         "items": [
             "ka27",
             "ka-27",
+            "tapaow3_ka-27",
             "tf51russia_ka-27"
         ]
     },
@@ -8365,6 +8524,7 @@
         },
         "items": [
             "ka52",
+            "tappu42_ka52",
             "gfs_ka52",
             "ka-52",
             "cloneguy_ka52"
@@ -8668,7 +8828,8 @@
         },
         "items": [
             "monolith_shinden",
-            "shinden"
+            "shinden",
+            "taphip_shinden"
         ]
     },
 
@@ -8712,7 +8873,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "civil_plane_learjet28_1a"
+            "civil_plane_learjet28_1a",
+            "tapmk5_civil_plane_learjet28_1a"
         ]
     },
 
@@ -8755,7 +8917,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "ac130a"
+            "ac130a",
+            "tapmk4_ac130a"
         ]
     },
 
@@ -8943,8 +9106,10 @@
         },
         "items": [
             "c-130",
+            "japc130",
             "c130",
             "c130hairforce",
+            "tapunified_c130hairforce",
             "c130hnavy",
             "taphip_c130hnavy",
             "tapmk5_c130hairforce",
@@ -9029,6 +9194,7 @@
         },
         "items": [
             "f-104",
+            "f104",
             "f-104g_marineflieger",
             "f-104g"
         ]
@@ -9073,9 +9239,13 @@
         },
         "items": [
             "f_a-70",
+            "fa-70",
             "f_a-70a",
+            "fa-70a",
             "tapmk5_f_a-70a",
-            "tf51tf52_f_a-70a"
+            "tapmk5_fa-70a",
+            "tf51tf52_f_a-70a",
+            "tf51tf52_fa-70a"
         ]
     },
 
@@ -9189,11 +9359,12 @@
             "gfs_f35b",
             "gfs_f35b2",
             "f-35b",
+            "tapunified_f-35b",
             "f35b",
             "tf51usmcmodernwar_f-35b",
             "tf51usmcmodernwarclassic_f-35b",
             "lightning_ii_uk",
-            "tapunified_j31"
+            "tapmk2_f-35b"
         ]
     },
 
@@ -9421,6 +9592,7 @@
         "items": [
             "taphip_ww2_plane_p38_1b",
             "ww2_plane_p38_1a",
+            "taphip_ww2_plane_p38_1a",
             "ww2_plane_p38_1b"
         ]
     },
@@ -9441,6 +9613,7 @@
         },
         "items": [
             "p80",
+            "tapmk5_p80",
             "f-80c"
         ]
     },
@@ -9499,7 +9672,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "sr-71a"
+            "sr-71a",
+            "tapaow3_sr-71a"
         ]
     },
 
@@ -9732,6 +9906,7 @@
         "items": [
             "canberra",
             "b-57b",
+            "tapmk5_b-57b",
             "b-57"
         ]
     },
@@ -9962,7 +10137,8 @@
         "items": [
             "harrierusmc",
             "av-8b",
-            "av8b"
+            "av8b",
+            "taphip_av8b"
         ]
     },
 
@@ -10168,6 +10344,7 @@
         },
         "items": [
             "f15smtd",
+            "f15mtd",
             "f15smtd_grabacr",
             "f15smtd_isaf",
             "f15smtd_osean",
@@ -10308,7 +10485,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f_a-18a"
+            "f_a-18a",
+            "fa-18a"
         ]
     },
 
@@ -10329,7 +10507,9 @@
         },
         "items": [
             "f_a-18c",
-            "tf51usmcmodernwar_f_a-18c"
+            "fa-18c",
+            "tf51usmcmodernwar_f_a-18c",
+            "tf51usmcmodernwar_fa-18c"
         ]
     },
 
@@ -10347,7 +10527,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f_a-18d"
+            "f_a-18d",
+            "fa-18d"
         ]
     },
 
@@ -10474,7 +10655,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-101b"
+            "f-101b",
+            "f101"
         ]
     },
 
@@ -10553,7 +10735,8 @@
         "items": [
             "ah6j",
             "gfs_ah6j",
-            "taplan2018_ah6j"
+            "taplan2018_ah6j",
+            "globalfirestormlegacy_ah6j"
         ]
     },
 
@@ -10571,6 +10754,7 @@
         },
         "items": [
             "ah-6s",
+            "tapmk4_ah-6s",
             "tf51usamodernwar_ah-6s",
             "tf51usamodernwarclassic_ah-6s"
         ]
@@ -10596,8 +10780,11 @@
         "items": [
             "bf109e3",
             "ww2_plane_bf109e_1a",
+            "taphip_ww2_plane_bf109e_1a",
             "ww2_plane_bf109e_1b",
-            "ww2_plane_bf109e_1c"
+            "taphip_ww2_plane_bf109e_1b",
+            "ww2_plane_bf109e_1c",
+            "tapmk5_ww2_plane_bf109e_1c"
         ]
     },
 
@@ -10664,7 +10851,19 @@
             "bf109",
             "legacybf109",
             "taphip_bf109"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "bf109",
+                "legacybf109",
+                "taphip_bf109"
+            ],
+            "RetirementDate": [
+                "bf109",
+                "legacybf109",
+                "taphip_bf109"
+            ]
+        }
     },
 
 
@@ -10823,6 +11022,7 @@
             "redemption_ww2_plane_me262a_1b",
             "tapmk5_ww2_plane_me262a_1b",
             "ww2_plane_me262a_1a",
+            "taphip_ww2_plane_me262a_1a",
             "ww2_plane_me262a_1b"
         ]
     },
@@ -10846,6 +11046,25 @@
         ]
     },
 
+    "Messerschmitt Me 410 A-1": {
+        "properties": {
+            "IssueDate": "1943-01",
+            "RetirementDate": "1945-05",
+            "RealMassKg": 9650,
+            "RealEnginePowerPS": 3500,
+            "RealMaxSpeedKmh": 624,
+            "RealWingSpanM": 16.35,
+            "RealWingAreaM2": 36.2,
+            "RealClimbRateMs": 10.4,
+            "RealTurnRateDegPerSec": 19.2,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "me410"
+        ]
+    },
+
     "MH-6 Little Bird": {
         "properties": {
             "RealTurnRateDegPerSec": 0,
@@ -10864,7 +11083,14 @@
             "mh6",
             "tf51usamodernwar_mh-6e",
             "tf51usamodernwarclassic_mh-6e"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "mh-6e",
+                "tf51usamodernwar_mh-6e",
+                "tf51usamodernwarclassic_mh-6e"
+            ]
+        }
     },
 
 
@@ -11287,6 +11513,7 @@
         "items": [
             "mig-15bis",
             "mig15",
+            "taphip_mig15",
             "tapmk5_mig15",
             "j-2"
         ]
@@ -11462,6 +11689,7 @@
         },
         "items": [
             "mig-23",
+            "taplan2018_mig-23",
             "tf51russia_mig-23",
             "tf51russiaclassic_mig-23"
         ]
@@ -11776,7 +12004,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "hind"
+            "hind",
+            "taphip_hind"
         ]
     },
 
@@ -11800,7 +12029,8 @@
         "items": [
             "mi24a",
             "mi-24a",
-            "tf51russia_mi-24a"
+            "tf51russia_mi-24a",
+            "cw_mi24"
         ]
     },
 
@@ -11843,6 +12073,7 @@
         },
         "items": [
             "mi24p",
+            "tapmk5_mi24p",
             "tapaow3_mi24p",
             "utilityheli_mi24phind",
             "mi-24p",
@@ -11981,10 +12212,12 @@
             "zero2",
             "zero2ace",
             "ww2_plane_a6m_1a",
+            "taphip_ww2_plane_a6m_1a",
             "ww2_plane_a6m_1b",
             "ww2_plane_a6m_1c",
             "ww2_plane_a6m_1d",
             "zero",
+            "taphip_zero",
             "fighter-bomber_a6m2",
             "taphip_ww2_plane_a6m_1b",
             "taphip_ww2_plane_a6m_1c"
@@ -12068,7 +12301,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "reppuukai"
+            "reppuukai",
+            "a7m3"
         ]
     },
 
@@ -12103,7 +12337,8 @@
             "RealWingAreaM2": 21.17
         },
         "items": [
-            "f-1"
+            "f-1",
+            "tapaow3_mitsut2"
         ]
     },
 
@@ -12160,7 +12395,9 @@
         "items": [
             "f-15j",
             "f15j",
-            "tf51japanclassic_f-15j"
+            "taphip_f15j",
+            "tf51japanclassic_f-15j",
+            "tapaow3_f-15j"
         ]
     },
 
@@ -12391,6 +12628,7 @@
         },
         "items": [
             "mxh-60s",
+            "tapmk5_mxh-60s",
             "tf51usamodernwar_mxh-60s"
         ]
     },
@@ -12851,7 +13089,12 @@
         "items": [
             "b25j",
             "b25b"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "b25b"
+            ]
+        }
     },
 
 
@@ -12957,7 +13200,8 @@
         },
         "items": [
             "f-86a",
-            "tapmk5_f-86a"
+            "tapmk5_f-86a",
+            "taphip_f-86a"
         ]
     },
 
@@ -13040,7 +13284,8 @@
             "tf51japanclassic_f-86f",
             "tf51usafcoldwar_f-86f",
             "tapmk4_f-86japan",
-            "f-86f-40_japan"
+            "f-86f-40_japan",
+            "tapmk5_f-86f"
         ]
     },
 
@@ -13059,7 +13304,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-100c"
+            "f-100c",
+            "f100"
         ]
     },
 
@@ -13185,15 +13431,7 @@
         },
         "items": [
             "legacymustang",
-            "ww2_plane_p51_1a",
-            "ww2_plane_p51_1b",
-            "ww2_plane_p51_1c",
-            "mustang",
-            "redemption_ww2_plane_p51_1c",
-            "taphip_mustang",
-            "taphip_ww2_plane_p51_1b",
-            "taphoiheroshooter_ww2_plane_p51_1c",
-            "tapmk5_ww2_plane_p51_1c"
+            "taphip_mustang"
         ]
     },
 
@@ -13240,6 +13478,7 @@
             "legacymustang",
             "liberionp51d",
             "ww2_plane_p51_1a",
+            "taphip_ww2_plane_p51_1a",
             "ww2_plane_p51_1b",
             "ww2_plane_p51_1c",
             "44_p51dmustang",
@@ -13252,7 +13491,17 @@
             "tapmk5_ww2_plane_p51_1c",
             "p-51d_china",
             "j_26"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "legacymustang",
+                "taphip_mustang"
+            ],
+            "RetirementDate": [
+                "legacymustang",
+                "taphip_mustang"
+            ]
+        }
     },
 
 
@@ -13421,7 +13670,8 @@
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
-            "f-89d"
+            "f-89d",
+            "f89"
         ]
     },
 
@@ -13461,6 +13711,7 @@
         },
         "items": [
             "b-2a",
+            "b2araid",
             "tf51original_b-2a",
             "tf51usafmodernwar_b-2a",
             "tf51usafmodernwarclassic2_b-2a",
@@ -13538,7 +13789,9 @@
         },
         "items": [
             "f_a-37",
-            "f_a-37a"
+            "fa-37",
+            "f_a-37a",
+            "fa-37a"
         ]
     },
 
@@ -13555,6 +13808,7 @@
         },
         "items": [
             "tacit_blue",
+            "tacitblue",
             "tf51usafmodernwar_tacitblue"
         ]
     },
@@ -13575,6 +13829,7 @@
         },
         "items": [
             "b-49d",
+            "b49",
             "yb-49",
             "b-49a"
         ]
@@ -13745,6 +14000,7 @@
         },
         "items": [
             "tornado",
+            "taplan2018_tornado",
             "gfs_tornadogr4",
             "redemption_tornado",
             "tapmk5_tornado"
@@ -13915,6 +14171,24 @@
         },
         "items": [
             "l4grasshopper"
+        ]
+    },
+
+    "Piper PA-28-161 Warrior II (Cherokee family)": {
+        "properties": {
+            "IssueDate": "1977",
+            "RealMassKg": 1055,
+            "RealEnginePowerHp": 160,
+            "RealMaxSpeedKmh": 230,
+            "RealWingSpanM": 10.67,
+            "RealWingAreaM2": 15.79,
+            "RealClimbRateMs": 3.3,
+            "RealTurnRateDegPerSec": 27.5,
+            "ReadWeaponsFromGunTypes": "true",
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "piperpa28"
         ]
     },
 
@@ -14240,11 +14514,17 @@
         },
         "items": [
             "p47silver",
+            "tapmk2_p47silver",
             "44_p47d",
             "p47b",
             "cloneguy_p47silver",
             "p47snafu"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "p47b"
+            ]
+        }
     },
 
 
@@ -14310,6 +14590,8 @@
         },
         "items": [
             "b-1b",
+            "tapmk4_b-1b",
+            "taphip_b-1b",
             "gfs_b1b",
             "tf51original_b-1b",
             "tf51usafmodernwar_b-1b",
@@ -14548,8 +14830,10 @@
         },
         "items": [
             "jaguar",
+            "tapaow3_jaguar",
             "jaguar_uk",
-            "jaguartan"
+            "jaguartan",
+            "taphip_jaguartan"
         ]
     },
 
@@ -14636,7 +14920,8 @@
         },
         "items": [
             "gfs_j31",
-            "tapmk2_j31"
+            "tapmk2_j31",
+            "tapunified_j31"
         ]
     },
 
@@ -15382,6 +15667,7 @@
         },
         "items": [
             "mh-53j",
+            "tapmk5_mh-53j",
             "tf51usafmodernwar_mh-53j",
             "tf51usafmodernwarclassic_mh-53j"
         ]
@@ -15421,6 +15707,7 @@
         },
         "items": [
             "mh-60l",
+            "tapmk5_mh-60l",
             "tf51pack_mh-60l",
             "tf51usamodernwar_mh-60l",
             "tf51usamodernwarclassic_mh-60l"
@@ -16012,6 +16299,7 @@
         },
         "items": [
             "biplane",
+            "tapmk5_biplane",
             "biplaneclassic",
             "taphoiheroshooter_biplaneclassic"
         ]
@@ -16169,8 +16457,10 @@
         },
         "items": [
             "camel",
+            "tapunified_camel",
             "lightfighter-biplane_sopwithcamel",
-            "redemption_camel"
+            "redemption_camel",
+            "sopwithcamel"
         ]
     },
 
@@ -16486,6 +16776,7 @@
         "items": [
             "redemption_su25",
             "su25",
+            "tapunified_su25",
             "tapmk5_su25",
             "su-25",
             "su-25_ukraine"
@@ -16755,7 +17046,8 @@
         "items": [
             "su39",
             "gfs_su39",
-            "su-39"
+            "su-39",
+            "globalfirestormlegacy_su39"
         ]
     },
 
@@ -16873,7 +17165,8 @@
             "ReadWeaponsFromGunTypes": "true"
         },
         "items": [
-            "pak_fa"
+            "pak_fa",
+            "pakfa"
         ]
     },
 
@@ -16997,8 +17290,10 @@
             "ww2_plane_spitfiremkvb_1b",
             "ww2_plane_spitfiremkvb_1c",
             "ww2_plane_spitfire_1a",
+            "taphip_ww2_plane_spitfire_1a",
             "ww2_plane_spitfire_1b",
             "spitfire",
+            "taphip_spitfire",
             "redemption_ww2_plane_spitfire_1b",
             "taphip_ww2_plane_spitfire_1b",
             "tapmk5_ww2_plane_spitfire_1b"
@@ -17092,6 +17387,26 @@
         "items": [
             "legacymanustieinter",
             "tieinterceptor"
+        ]
+    },
+
+    "Tron Hover Board (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 150,
+            "RealEnginePowerHp": 150,
+            "RealMaxSpeedKmh": 160,
+            "RealWingSpanM": 1.0,
+            "RealWingAreaM2": 2.1,
+            "RealClimbRateMs": 15,
+            "RealTurnRateDegPerSec": 0,
+            "UseRealisticVehicleHealth": "true",
+            "ReadWeaponsFromGunTypes": "true"
+        },
+        "items": [
+            "tronboard",
+            "tronboardgrey",
+            "tronboardorange"
         ]
     },
 
@@ -17390,7 +17705,8 @@
         },
         "items": [
             "blackhawk",
-            "lastwinter_blackhawk"
+            "lastwinter_blackhawk",
+            "uh60"
         ]
     },
 
@@ -17725,6 +18041,7 @@
         "items": [
             "vf1g",
             "vf1",
+            "tapmk5_vf1",
             "prototypescificlassic_vf1",
             "prototypescificlassic_vf1g"
         ]
@@ -17762,6 +18079,7 @@
             "RealRotorCount": 2
         },
         "items": [
+            "tf51usmcmodernwarclassic2_vh-46f",
             "tf51usmcmodernwarclassic_vh-46f",
             "vh-46f"
         ]
@@ -17867,6 +18185,7 @@
         "items": [
             "f4u4",
             "ww2_plane_f4u_1a",
+            "tapmk5_ww2_plane_f4u_1a",
             "ww2_plane_f4u_2a",
             "f4u-4"
         ]
@@ -18371,6 +18690,7 @@
         },
         "items": [
             "ww2_plane_yak3_1a",
+            "taphip_ww2_plane_yak3_1a",
             "ww2_plane_yak3_1aneu",
             "ww2_plane_yak3_1b",
             "ww2_plane_yak3_1c",
@@ -18447,6 +18767,7 @@
         },
         "items": [
             "yak9",
+            "tapmk2_yak9",
             "44_yak9",
             "redemption_yak9"
         ]

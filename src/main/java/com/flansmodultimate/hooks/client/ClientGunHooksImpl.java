@@ -6,6 +6,7 @@ import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.debug.DebugHelper;
 import com.flansmodultimate.client.input.EnumAimType;
 import com.flansmodultimate.client.input.GunInputState;
+import com.flansmodultimate.client.input.HeldGunTracker;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.effects.GunScreenShake;
 import com.flansmodultimate.common.PlayerData;
@@ -40,14 +41,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.EnumMap;
-import java.util.Map;
-
 public class ClientGunHooksImpl implements IClientGunHooks
 {
-    /** Last held gun per hand and last selected hotbar slot, used to detect weapon switches client side */
-    private static final Map<InteractionHand, GunItem> lastHeldGuns = new EnumMap<>(InteractionHand.class);
-    private static int lastSelectedSlot = -1;
+    /** The local player's guns, used to detect weapon switches client side */
+    private static final HeldGunTracker<GunItem> heldGuns = new HeldGunTracker<>();
+
+    /** Forgets the gun of every hand that holds none now, which gun ticks alone never see. Once per client tick. */
+    public static void releaseEmptyHands(@Nullable Player player)
+    {
+        for (InteractionHand hand : InteractionHand.values())
+        {
+            if (player == null || !(player.getItemInHand(hand).getItem() instanceof GunItem))
+                heldGuns.release(hand);
+        }
+    }
 
     @Override
     public void secondaryModeSwitch(Player player, InteractionHand hand, int ticks)
@@ -339,16 +346,8 @@ public class ClientGunHooksImpl implements IClientGunHooks
      */
     private static boolean hasSwitchedGun(GunItem gunItem, InteractionHand hand)
     {
-        boolean switched = lastHeldGuns.put(hand, gunItem) != gunItem;
-
-        if (hand == InteractionHand.MAIN_HAND)
-        {
-            int selectedSlot = Minecraft.getInstance().player == null ? -1 : Minecraft.getInstance().player.getInventory().selected;
-            switched |= selectedSlot != lastSelectedSlot;
-            lastSelectedSlot = selectedSlot;
-        }
-
-        return switched;
+        Player player = Minecraft.getInstance().player;
+        return heldGuns.hold(hand, gunItem, player == null ? -1 : player.getInventory().selected);
     }
 
     public void accelerateMinigun(Player player, InteractionHand hand, float rotationSpeed)

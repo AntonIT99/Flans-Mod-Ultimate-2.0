@@ -14,7 +14,8 @@ public final class CloneFiles
      * Replaces the target in one step, so that a failure leaves the old clone rather than none. The written file is gone
      * afterwards either way.
      *
-     * @throws IOException when the target could not be replaced; it then still holds what it held before
+     * @throws IOException
+     *             when the target could not be replaced; it then still holds what it held before
      */
     public static void replace(Path written, Path target) throws IOException
     {

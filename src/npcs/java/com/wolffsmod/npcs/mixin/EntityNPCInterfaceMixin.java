@@ -20,7 +20,6 @@ import com.wolffsmod.npcs.diag.NpcWatch;
 import com.wolffsmod.npcs.drivers.*;
 import com.wolffsmod.npcs.model.*;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
-import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.properties.*;
@@ -63,7 +62,8 @@ import java.util.*;
 
 /**
  * Teams controls passive regeneration for round soldiers; medical healing and vehicle repairs stay independent.
- * Every hook into the Custom NPCs entity base class. Retained wrecks remain inert after death instead of being removed, a respawning one leaving a copy behind, and kept corpses lie in their death pose for their corpse time.
+ * Every hook into the Custom NPCs entity base class. Retained wrecks remain inert after death instead of being removed, a respawning one leaving a copy behind, and kept corpses lie in their death
+ * pose for their corpse time.
  *
  * <ul>
  * <li>Equipment owns native combat; Custom NPCs' stored stats remain fallback/editor data, and stand in for each melee statistic
@@ -134,6 +134,11 @@ import java.util.*;
  * the NPC is timed; the editor also counts its attacks. The movement and aim debug switches draw what the NPC is doing.</li>
  * <li>Spawner jobs temporarily protect their NPCs from distance-based despawning.</li>
  * <li>Collisions: an NPC searches for the entities it touches only while a script or an addon receives the outcome.</li>
+ * <li>Pushing: what may push an NPC aside follows its collision setting; whatever may not is still pushed away by it.</li>
+ * <li>Retargeting: an NPC already fighting turns on a nearer attacker as Custom NPCs does only under that retarget policy;
+ * {@link NpcRetargeting} decides for the others.</li>
+ * <li>Despawning: whether an NPC far from every player is removed follows its despawn setting, and a hired follower or
+ * companion never is.</li>
  * <li>Death and respawn: dead bodies push nobody, and a respawning NPC comes back on the ground of its start position.</li>
  * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns; a single NPC's own setting
  * holds it the way that switch does all of them.</li>
@@ -1218,12 +1223,17 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         return faction.isFriendlyToPlayer(player) && !FriendlyFire.lands((EntityNPCInterface) (Object) this, player);
     }
 
-    /** A hit from a friend, landed or not, does not turn the NPC on that friend. */
+    /**
+     * A hit from a friend, landed or not, does not turn the NPC on that friend. Nor does Custom NPCs turn an NPC already fighting
+     * on an attacker nearer than its target unless its retarget policy is that rule: {@link NpcRetargeting} decides for the
+     * others once the combat handler has counted the hit. Only that turn finds the NPC fighting and with a target here.
+     */
     @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;setTarget(Lnet/minecraft/world/entity/LivingEntity;)V", remap = true))
     private void wolffsmodnpcsFriendlyFireTarget(EntityNPCInterface npc, LivingEntity target)
     {
-        if (target == null || !FriendlyFire.areFriends(npc, target))
-            npc.setTarget(target);
+        if (target != null && (FriendlyFire.areFriends(npc, target) || npc.isAttacking() && npc.getTarget() != null && !NpcRetargeting.customNpcsDecides(npc)))
+            return;
+        npc.setTarget(target);
     }
 
     /** Nor does it call the NPC's faction to defend it against that friend. */
@@ -1411,11 +1421,64 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         return NpcEquipment.enabled(npc, Feature.PART_HITBOXES) && NpcEquipment.enabled(npc, Feature.SOLID_HITBOXES) && flansmodultimatePartBody().isPresent();
     }
 
+    // Collision setting
+
+    /** Nothing moves the NPC, so its own search for entities to push would only push them away, which theirs does too. */
+    @Inject(method = "pushEntities", at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsPushedByNothing(CallbackInfo callback)
+    {
+        if (NpcPushing.movedByNothing((EntityNPCInterface) (Object) this))
+            callback.cancel();
+    }
+
+    /** The entity touching the NPC pushes it, as it pushes the entity back, only where its collision setting allows. */
+    @Override
+    public void push(Entity entity)
+    {
+        if (NpcPushing.movedBy((EntityNPCInterface) (Object) this, entity))
+        {
+            super.push(entity);
+            return;
+        }
+        Vec3 motion = getDeltaMovement();
+        boolean impulse = hasImpulse;
+        super.push(entity);
+        setDeltaMovement(motion);
+        hasImpulse = impulse;
+    }
+
+    /** The NPC pushing an entity it touches is pushed back by it only where its collision setting allows. */
+    @Override
+    protected void doPush(Entity entity)
+    {
+        if (NpcPushing.movedBy((EntityNPCInterface) (Object) this, entity))
+        {
+            super.doPush(entity);
+            return;
+        }
+        Vec3 motion = getDeltaMovement();
+        boolean impulse = hasImpulse;
+        super.doPush(entity);
+        setDeltaMovement(motion);
+        hasImpulse = impulse;
+    }
+
     /** Only the server holds a single NPC still, so that clients go on placing it where the server says it is. */
     @WrapOperation(method = {"aiStep", "hurt"}, at = @At(value = "FIELD", target = "Lnoppes/npcs/CustomNpcs;FreezeNPCs:Z", opcode = Opcodes.GETSTATIC))
     private boolean wolffsmodnpcsFreezeOne(Operation<Boolean> original)
     {
         return original.call() || !level().isClientSide && NpcFreeze.own((EntityNPCInterface) (Object) this);
+    }
+
+    // Despawning
+
+    /** Custom NPCs removes only NPCs whose respawn setting is Naturally; the despawn setting and the hire rule decide instead. */
+    @Inject(method = "removeWhenFarAway", at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsDespawnSetting(double distanceToPlayer, CallbackInfoReturnable<Boolean> callback)
+    {
+        // Asked for while the entity is still being constructed, before it has settings to look at.
+        if (((EntityNPCInterface) (Object) this).stats != null)
+            callback.setReturnValue(NpcDespawning.despawns((EntityNPCInterface) (Object) this));
     }
 
     @Override

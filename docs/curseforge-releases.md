@@ -57,8 +57,8 @@ curseforge: [
 
 All existing module descriptors, including Wolff's packs, have a blank map ready
 to fill in. Optional keys are `changelog` (path relative to the checkout root),
-`releaseType`, and `requiredDependencies` (a list of project slugs or a
-comma-separated string). For example:
+`releaseType`, `requiredDependencies` and `optionalDependencies` (each a list of
+project slugs or a comma-separated string). For example:
 
 ```groovy
 curseforge: [
@@ -66,7 +66,8 @@ curseforge: [
     projectId: '123456',
     changelog: 'release-notes/my-pack.md',
     releaseType: 'beta',
-    requiredDependencies: ['your-custom-npcs-port-slug']
+    requiredDependencies: ['your-custom-npcs-port-slug'],
+    optionalDependencies: ['flans-ultimate-2-classic-packs']
 ],
 ```
 
@@ -112,8 +113,9 @@ curseforgeOfficialPacksReleaseType=beta
 curseforgeNpcsRequiredDependencies=your-custom-npcs-port-slug
 ```
 
-Release types are `release`, `beta`, and `alpha`. Required dependencies are
-comma-separated CurseForge project slugs. Modules automatically declare the main
+Release types are `release`, `beta`, and `alpha`. Required and optional
+dependencies are comma-separated CurseForge project slugs; a slug listed as both
+stays required. Modules automatically declare the main
 mod as required, using its configured URL's slug and optional Project ID. If the
 main mod URL is blank, its dependency slug defaults to `flans-mod-ultimate-2`;
 override `curseforgeModSlug` to point to another main-mod project. This lets you

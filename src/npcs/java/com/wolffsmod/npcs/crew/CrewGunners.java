@@ -473,8 +473,10 @@ public final class CrewGunners
         if (shot == null)
             return false;
         Vec3 direction = aimError(context, gunner, gun).apply(context.state().seatBarrelDirection(context.vehicle(), mount));
-        if (shot.launch(origin, direction, false).isEmpty())
+        var launched = shot.launch(origin, direction, false);
+        if (launched.isEmpty())
             return false;
+        AttackWarnings.launched(gunner, ammo, shot, launched);
         NpcMuzzleFlashes.fired(context.vehicle(), muzzle, direction, context.state().getHullYaw(), false);
         return true;
     }

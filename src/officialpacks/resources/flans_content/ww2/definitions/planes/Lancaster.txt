@@ -15,6 +15,7 @@ AdvPaintJob AC130 lancaster_ac130 b-24_ac130 gray 8
 AdvPaintJob B24 lancaster_b24 b-24_b24 green 8
 AdvPaintJob B71 lancasterb71 b-24_b71 green 8
 AdvPaintJob Do17 do17 b-24_do17 gray 8
+AdvPaintJob B24Gray lancaster_b24gray b-24_b24gray gray 8
 
 // Recipe
 AddRecipeParts nose 1 vehicleSeat

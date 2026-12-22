@@ -26,6 +26,11 @@
       "size": 84173,
       "ticks": 116
     },
+    "75mmshoot.ogg": {
+      "key": "75mmshoot",
+      "size": 96835,
+      "ticks": 176
+    },
     "88mmshoot.ogg": {
       "key": "88mmshoot",
       "size": 45144,
@@ -191,6 +196,21 @@
       "size": 19834,
       "ticks": 29
     },
+    "flamethrowercooldown.ogg": {
+      "key": "flamethrowercooldown",
+      "size": 19031,
+      "ticks": 28
+    },
+    "flamethrowerloop.ogg": {
+      "key": "flamethrowerloop",
+      "size": 22396,
+      "ticks": 35
+    },
+    "flamethrowerwarmup.ogg": {
+      "key": "flamethrowerwarmup",
+      "size": 15834,
+      "ticks": 28
+    },
     "gatling.ogg": {
       "key": "gatling",
       "size": 20392,
@@ -241,6 +261,16 @@
       "size": 22876,
       "ticks": 60
     },
+    "jetengine2.ogg": {
+      "key": "jetengine2",
+      "size": 24057,
+      "ticks": 47
+    },
+    "jetidle.ogg": {
+      "key": "jetidle",
+      "size": 120497,
+      "ticks": 169
+    },
     "kamazenginerun.ogg": {
       "key": "kamazenginerun",
       "size": 52306,
@@ -250,6 +280,11 @@
       "key": "lancasterprop",
       "size": 21143,
       "ticks": 49
+    },
+    "largeimpact.ogg": {
+      "key": "largeimpact",
+      "size": 12793,
+      "ticks": 12
     },
     "lasgun_fire.ogg": {
       "key": "lasgun_fire",
@@ -341,6 +376,26 @@
       "size": 14740,
       "ticks": 27
     },
+    "m60shoot.ogg": {
+      "key": "m60shoot",
+      "size": 88113,
+      "ticks": 30
+    },
+    "mediumimpact.ogg": {
+      "key": "mediumimpact",
+      "size": 15934,
+      "ticks": 16
+    },
+    "mg34reload.ogg": {
+      "key": "mg34reload",
+      "size": 59711,
+      "ticks": 88
+    },
+    "mg34shoot.ogg": {
+      "key": "mg34shoot",
+      "size": 29220,
+      "ticks": 35
+    },
     "mg42reload.ogg": {
       "key": "mg42reload",
       "size": 26327,
@@ -350,6 +405,11 @@
       "key": "mg42shoot",
       "size": 15654,
       "ticks": 10
+    },
+    "minigunshoot.ogg": {
+      "key": "minigunshoot",
+      "size": 202756,
+      "ticks": 72
     },
     "modernengine.ogg": {
       "key": "modernengine",
@@ -511,6 +571,16 @@
       "size": 42124,
       "ticks": 69
     },
+    "tankback2.ogg": {
+      "key": "tankback2",
+      "size": 35323,
+      "ticks": 40
+    },
+    "tankback3.ogg": {
+      "key": "tankback3",
+      "size": 34578,
+      "ticks": 40
+    },
     "tankidle.ogg": {
       "key": "tankidle",
       "size": 11266,
@@ -535,6 +605,21 @@
       "key": "tankmove",
       "size": 27180,
       "ticks": 62
+    },
+    "tankplace.ogg": {
+      "key": "tankplace",
+      "size": 35035,
+      "ticks": 52
+    },
+    "tankrun2.ogg": {
+      "key": "tankrun2",
+      "size": 35208,
+      "ticks": 40
+    },
+    "tankrun3.ogg": {
+      "key": "tankrun3",
+      "size": 34773,
+      "ticks": 40
     },
     "tankshell.ogg": {
       "key": "tankshell",

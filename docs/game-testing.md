@@ -60,6 +60,10 @@ For scenes with Custom NPCs built by commands or a datapack:
   saves the NPC's scoreboard tags, so select the source by position.
 - Fighters must belong to hostile factions, and the player must stay within about 25 blocks.
 
+To test another value of an addon's `serverconfig` option, leave the world, edit the
+file in the save and reopen the world. An edit made while the world was running
+did not take effect for CNPCPlus-Fix, although the file showed it.
+
 For GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-mapped-companion).
 The reusable NPC editor fixture is one example, not a required scene for unrelated
 features. The profile respects saved GUI scale; choose a representative window
@@ -114,6 +118,20 @@ For a moving-hull strike, place only the outer wing collision point in the path 
 
 For Aeronautics assembly tests, place equipment on distinct off-center support blocks. Rotate the deck a quarter turn and disassemble at a different dock. Compare entity UUIDs, support positions, facing and consumables after several ticks.
 
+A driveable spawned from a bare item stack has an empty tank, and NPCs leave one without fuel alone:
+fill the stack through `DriveableData` first, as `NpcDriverGameTests` does. Its seats join the world
+with its first ticks, so seat a rider a few ticks after placing it. Arm it with
+`DriveableAmmoLoader.load`; a mecha's hand gun reloads from its cargo slots instead. What a test prints with
+`System.out` lands in the run's `stdout.log` under `.gradle/validation-runs/<run id>`, not in
+`run/gametest/logs/latest.log`.
+
+Batches are laid out a few blocks apart and their entities stay: a free tank left by one test is
+boarded by the NPC of the next, and old rounds are still in the air. Discard the entities round the
+test first, as `NpcDriverGameTests.clear` does. The test world is saved between runs, so blocks set
+outside the template, such as a runway on the surface, are still there next time. An aircraft needs
+a levelled strip on the real surface along its heading (a placed plane heads east) and about 16
+forced chunks round it; from a strip high in the air it dives at speeds no pilot recovers from.
+
 The test area lies below the surface of the generated test world, so an aircraft placed relative to
 it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
 does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
@@ -136,6 +154,11 @@ reset between them. Blocks a test sets beyond `npc_empty` (the flotation tests' 
 for later batches, so a test that needs dry ground clears its area first. A config value a test
 changes through `ForgeConfigSpec` is saved to `run/gametest/config` and outlives the run: restore it
 on every path, failures included, and check that file when results change between identical runs.
+
+To check a mixin against another mod's injection into the same call, reproduce that injection in a
+temporary mixin of the `npcGameTest` source set, register its config with `mixin.config` before the
+module's in `src/npcs/fmu-module.gradle`, and let the handler log once. Both hooks must apply and the
+suite must pass; remove the mixin, its config and the registration afterwards.
 
 ## Evidence and recovery
 

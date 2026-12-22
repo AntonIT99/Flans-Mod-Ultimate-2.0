@@ -10,6 +10,7 @@ import com.wolffsmod.npcs.teams.FactionJoining;
 import com.wolffsmod.npcs.teams.FactionMembers;
 import com.wolffsmod.npcs.teams.FactionMobSettings;
 import com.wolffsmod.npcs.teams.FriendlyFire;
+import com.wolffsmod.npcs.teams.PeacefulFaction;
 import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +35,7 @@ import java.util.Set;
 /**
  * Custom NPCs' factions.
  * Persists the optional aggression toward hostile mobs, display-only team name bindings, the
- * factions it is allied with, its own friendly fire settings and who may join it.
+ * factions it is allied with, its own friendly fire settings, who may join it and whether it is peaceful.
  *
  * <ul>
  * <li>Teams bots: while a round runs, the faction of a Flan team treats a player by the team the player fights for, rather
@@ -48,7 +49,7 @@ import java.util.Set;
  */
 @Mixin(value = Faction.class, remap = false)
 @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
-public abstract class FactionMixin implements FactionMobSettings, FactionDisplayName, FactionAllies, FactionFriendlyFire, FactionJoining
+public abstract class FactionMixin implements FactionMobSettings, FactionDisplayName, FactionAllies, FactionFriendlyFire, FactionJoining, PeacefulFaction
 {
     @Unique
     private static final String WOLFFSMODNPCS_NAME_BINDING = "WolffsModNameBinding";
@@ -62,9 +63,13 @@ public abstract class FactionMixin implements FactionMobSettings, FactionDisplay
     private static final String WOLFFSMODNPCS_REJOIN_COOLDOWN = "WolffsModRejoinCooldown";
     @Unique
     private static final String WOLFFSMODNPCS_FRIENDLY_FIRE = "WolffsModFriendlyFire";
+    @Unique
+    private static final String WOLFFSMODNPCS_PEACEFUL = "WolffsModPeaceful";
 
     @Unique
     private boolean wolffsmodnpcsAttackMobs;
+    @Unique
+    private boolean wolffsmodnpcsPeaceful;
     @Unique @Nullable
     private ContentNameBinding wolffsmodnpcsName;
     @Unique
@@ -101,6 +106,18 @@ public abstract class FactionMixin implements FactionMobSettings, FactionDisplay
     public void wolffsmodnpcsSetAttackMobs(boolean enabled)
     {
         wolffsmodnpcsAttackMobs = enabled;
+    }
+
+    @Override
+    public boolean wolffsmodnpcsPeaceful()
+    {
+        return wolffsmodnpcsPeaceful;
+    }
+
+    @Override
+    public void wolffsmodnpcsSetPeaceful(boolean peaceful)
+    {
+        wolffsmodnpcsPeaceful = peaceful;
     }
 
     @Override
@@ -161,6 +178,7 @@ public abstract class FactionMixin implements FactionMobSettings, FactionDisplay
     private void wolffsmodnpcsReadMobSettings(CompoundTag tag, CallbackInfo callback)
     {
         wolffsmodnpcsAttackMobs = tag.getBoolean("WolffsModAttackMobs");
+        wolffsmodnpcsPeaceful = tag.getBoolean(WOLFFSMODNPCS_PEACEFUL);
         wolffsmodnpcsName = ContentNameBinding.read(tag.getCompound(WOLFFSMODNPCS_NAME_BINDING), ((Faction) (Object) this).name).orElse(null);
         wolffsmodnpcsAllies.clear();
         Arrays.stream(tag.getIntArray(WOLFFSMODNPCS_ALLIES)).forEach(wolffsmodnpcsAllies::add);
@@ -176,6 +194,9 @@ public abstract class FactionMixin implements FactionMobSettings, FactionDisplay
     {
         callback.getReturnValue().putBoolean("WolffsModAttackMobs", wolffsmodnpcsAttackMobs);
         CompoundTag result = callback.getReturnValue();
+        result.remove(WOLFFSMODNPCS_PEACEFUL);
+        if (wolffsmodnpcsPeaceful)
+            result.putBoolean(WOLFFSMODNPCS_PEACEFUL, true);
         result.remove(WOLFFSMODNPCS_NAME_BINDING);
         if (wolffsmodnpcsName != null && wolffsmodnpcsName.literal().equals(((Faction) (Object) this).name))
             result.put(WOLFFSMODNPCS_NAME_BINDING, wolffsmodnpcsName.save());

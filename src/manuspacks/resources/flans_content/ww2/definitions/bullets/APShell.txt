@@ -1,0 +1,45 @@
+// Identity
+Name AP Tank Shell
+ShortName ww2_shell
+Bomb False
+Shell True
+
+// Item and rendering
+Model Bullet
+Colour 255 255 255
+Icon TankShellAP
+
+// Recipe
+RecipeOutput 3
+Recipe I ingotIron G gunpowder
+   
+GGG
+III
+
+// Ammunition
+RoundsPerItem 1
+MaxStackSize 16
+
+// Ballistics
+FallSpeed 1.0
+BreaksGlass True
+HitBoxSize 1.0
+Penetrates False
+Mass 6790.0
+MuzzleVelocity 618
+PenetrationAt100m 102
+
+// Damage and detonation
+Damage 50
+DamageVsLiving 25
+DamageVsVehicles 100
+Explosion 1
+ExplodeOnImpact True
+Fuse 200
+Fire 0
+ExplosiveMassTNTg 65
+
+// Sounds and particles
+FlakParticles 0
+HitSound
+SmokeTrail True

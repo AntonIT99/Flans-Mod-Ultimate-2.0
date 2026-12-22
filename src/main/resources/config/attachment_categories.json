@@ -239,6 +239,7 @@
             "44_zf4scope",
             "44_zf39scope",
             "44_zf41scope",
+            "tapjihadescalation_44_zf41scope",
             "acog",
             "barrettscope",
             "coltscope",
@@ -268,6 +269,7 @@
             "m95bayonet",
             "mannlichery1903bayonet",
             "musketbayonet",
+            "taphoiheroshooter_musketbayonet",
             "seitengewehr98"
         ]
     },
@@ -362,7 +364,8 @@
             "RetirementDate": "1945-05"
         },
         "items": [
-            "44_zf41scope"
+            "44_zf41scope",
+            "tapjihadescalation_44_zf41scope"
         ]
     }
 }

@@ -47,6 +47,7 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -124,6 +125,17 @@ public final class CommonEventHandler
         if (event.getEntity() instanceof Pillager pillager)
             PillagerGuns.equipIfPending(pillager);
         EraEntities.checkJoined(event.getEntity());
+    }
+
+    /** A rider put on a driveable's hull, as a mob-mounting tool or the ride command does, is seated in it instead. */
+    @SubscribeEvent
+    public static void onEntityMount(EntityMountEvent event)
+    {
+        if (!event.isMounting() || event.getLevel().isClientSide || !(event.getEntityBeingMounted() instanceof Driveable driveable))
+            return;
+        event.setCanceled(true);
+        if (event.getEntityMounting() instanceof LivingEntity rider)
+            driveable.seatHullRider(rider);
     }
 
     @SubscribeEvent

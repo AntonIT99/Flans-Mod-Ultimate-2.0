@@ -64,6 +64,19 @@ class LabjacSmallFeaturesTest
     }
 
     @Test
+    void raidVehiclesReadTheirPumpkinPlacement()
+    {
+        VehicleType raid = new VehicleType();
+        raid.read(new TypeFile("raidGun", EnumType.VEHICLE, PACK, List.of("Driver 0 0 0", "placeableOnPumpkin true", "PlaceableOnLand false")));
+        assertTrue(raid.isPlaceableOnPumpkin());
+        assertFalse(raid.isPlaceableOnLand());
+
+        VehicleType plain = new VehicleType();
+        plain.read(new TypeFile("plainGun", EnumType.VEHICLE, PACK, List.of("Driver 0 0 0")));
+        assertFalse(plain.isPlaceableOnPumpkin(), "only where authored");
+    }
+
+    @Test
     void theFireControlReadoutReadsItsLayoutPerSight()
     {
         VehicleType type = new VehicleType();

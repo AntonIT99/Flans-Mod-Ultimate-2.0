@@ -152,15 +152,23 @@ public class ApocalypseSavedData extends FlanSavedData
         return Optional.ofNullable(entryPoints.get(uuid));
     }
 
-    public void setDeathPoint(UUID uuid, BlockPos pos)
+    /** Remembers where a player died in the Apocalypse, or forgets it when the latest death was elsewhere. */
+    public void recordDeath(UUID uuid, @Nullable BlockPos apocalypsePos)
     {
-        deathPoints.put(uuid, pos.immutable());
+        if (apocalypsePos != null)
+            deathPoints.put(uuid, apocalypsePos.immutable());
+        else if (deathPoints.remove(uuid) == null)
+            return;
         setDirty();
     }
 
-    public Optional<BlockPos> getDeathPoint(UUID uuid)
+    /** Where the player last died, if that was in the Apocalypse. It answers once, for the respawn that death leads to. */
+    public Optional<BlockPos> takeDeathPoint(UUID uuid)
     {
-        return Optional.ofNullable(deathPoints.get(uuid));
+        BlockPos pos = deathPoints.remove(uuid);
+        if (pos != null)
+            setDirty();
+        return Optional.ofNullable(pos);
     }
 
     @NotNull

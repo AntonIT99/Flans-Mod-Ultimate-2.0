@@ -6,6 +6,7 @@ import com.wolffsmod.npcs.drivers.DriveSteering.Situation;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Set;
 
 import static com.flansmodultimate.api.driveables.DriveControl.*;
@@ -162,5 +163,14 @@ class DriveSteeringTest
     {
         assertTrue(DriveSteering.stoppingDistance(0.5D, 40D) > DriveSteering.stoppingDistance(0.5D, 8D));
         assertEquals(DriveSteering.SHIP_BRAKE_LEAD * 0.5D, DriveSteering.stoppingDistance(0.5D, 0D), 1.0E-6D);
+    }
+
+    @Test
+    void aDriveableHoldingNoControlHaltsWithoutOne()
+    {
+        // A mecha holding its place to shoot holds no control, in a set that is no EnumSet.
+        assertEquals(Set.of(), DriveSteering.halt(Set.of(), 0D));
+        assertEquals(Set.of(DriveControl.BRAKE), DriveSteering.halt(Set.of(DriveControl.FORWARD), 1D));
+        assertEquals(Set.of(DriveControl.LEFT), DriveSteering.halt(new HashSet<>(Set.of(DriveControl.LEFT, DriveControl.FORWARD)), 0D));
     }
 }

@@ -111,6 +111,9 @@
             "RetirementDate": "1943-05"
         },
         "items": [
+            "kedak2",
+            "kedak3",
+            "kedak4",
             "pp_afrikakorpsboots",
             "pp_afrikakorpscap",
             "pp_afrikakorpschest",
@@ -196,9 +199,7 @@
             "cuirassierbritbong",
             "carabinier",
             "genericcuirassier",
-            "immortalcuirass",
-            "tapaow4_cuirassier",
-            "tapmk5_musketman"
+            "immortalcuirass"
         ]
     },
 
@@ -249,8 +250,7 @@
             "norsegothic",
             "gendarme",
             "maximilian",
-            "savoyardcuirassier",
-            "tapmk5_fullplate"
+            "savoyardcuirassier"
         ]
     },
 
@@ -267,12 +267,15 @@
             "byzantinearmor",
             "cataphractarii",
             "cataphractarmor",
+            "tapmk5_cataphractarmor",
             "dendrapanoply",
             "heavymunitions",
             "loricadacia",
+            "tapmk5_loricadacia",
             "malukmail",
             "palmyraguard",
-            "parthiancataphract"
+            "parthiancataphract",
+            "tapmk5_fullplate"
         ]
     },
 
@@ -288,12 +291,14 @@
         "items": [
             "hanheavyarmor",
             "jinlamellar",
+            "minggeneral",
             "mongollancer",
             "samurai_armor",
             "samurai_taisho_do",
             "songlamellar",
             "tosei",
-            "toseitakeda"
+            "toseitakeda",
+            "yoroi"
         ]
     },
 
@@ -316,7 +321,9 @@
             "burghcastle",
             "byzantinecataphracthelmet",
             "coolus",
+            "tapmk5_coolus",
             "corinthian",
+            "tapmk5_corinthian",
             "cuirassierhelm",
             "cumanhelm",
             "footcombathelm",
@@ -331,6 +338,7 @@
             "nupolishduck",
             "palmyrahelm",
             "phrygian",
+            "tapmk5_phrygian",
             "phrygianbeard",
             "qinghelm",
             "ridgehelm",
@@ -352,6 +360,7 @@
             "spangenhelm",
             "triarii",
             "veiledhelm",
+            "tapmk5_veiledhelm",
             "veiledkkk",
             "veiledcult",
             "yoroikabutolate",
@@ -422,9 +431,7 @@
             "crusaderhelmet",
             "hanhelm",
             "hussarhelm",
-            "joseonarmor",
             "joseonhelm",
-            "minggeneral",
             "minggeneralhelmet",
             "mongolhelmet",
             "nusamuraihelm",
@@ -433,7 +440,6 @@
             "pagoda",
             "romanhelmet",
             "salletopen",
-            "yoroi",
             "hachigane",
             "hachigane_chonmage",
             "samurai_helmet",
@@ -441,7 +447,11 @@
             "samurai_taisho_kabuto1",
             "satsuma_helmet",
             "tokugawa_jingasa",
-            "white_hachigane"
+            "white_hachigane",
+            "whitehachigane",
+            "cuirassierhead",
+            "hojohelmet",
+            "tibethelm"
         ]
     },
 
@@ -517,9 +527,11 @@
             "byrnie",
             "gaulmail",
             "hamata",
+            "tapmk5_hamata",
             "hamatabyzantine",
             "hastati",
             "linothorax",
+            "tapmk5_linothorax",
             "palmyramail",
             "romanauxiliaarcherarmor",
             "romanhastatiarmor",
@@ -534,7 +546,8 @@
             "ashigaruoda",
             "ashigarutakeda",
             "crusaderarmor",
-            "hanarmor"
+            "hanarmor",
+            "joseonarmor"
         ]
     },
 
@@ -617,7 +630,10 @@
             "krug",
             "redemption_byzantinelightarmor",
             "musclecuirass",
-            "romanbody"
+            "romanbody",
+            "cuirassierbody",
+            "tapaow4_cuirassier",
+            "tapmk5_musketman"
         ]
     },
 
@@ -628,6 +644,32 @@
         },
         "items": [
             "byrnie"
+        ]
+    },
+
+    "Armoured Ghillie Suit (Boots)": {
+        "properties": {
+            "Defence": "0.04",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "0.44",
+            "ArmorPoints": 2,
+            "Toughness": 0
+        },
+        "items": [
+            "ghillibootsa"
+        ]
+    },
+
+    "Armoured Ghillie Suit (Helmet)": {
+        "properties": {
+            "Defence": "0.04",
+            "BulletDefence": "0.02",
+            "PenetrationResistance": "1.25",
+            "ArmorPoints": 2,
+            "Toughness": 0
+        },
+        "items": [
+            "ghillihata"
         ]
     },
 
@@ -767,6 +809,7 @@
             "britishhelmet",
             "britishhelmet2",
             "britishdeserthelmet",
+            "taplan2018_britishdeserthelmet",
             "legacybritishdeserthelmet147",
             "legacybritishhelmet147"
         ]
@@ -825,7 +868,9 @@
         },
         "items": [
             "broadie",
-            "44_britishbrodiehelmet"
+            "44_britishbrodiehelmet",
+            "tapmk5_44_britishbrodiehelmet",
+            "tappu42_britishhelmet"
         ]
     },
 
@@ -895,6 +940,16 @@
         ]
     },
 
+    "Canadian Pre-World War I Uniform Service Period": {
+        "properties": {
+            "IssueDate": "~1903",
+            "RetirementDate": "~1914"
+        },
+        "items": [
+            "canadian"
+        ]
+    },
+
     "Celtic Montefortino Helmet Service Period": {
         "properties": {
             "IssueDate": "4CBC",
@@ -931,6 +986,7 @@
         },
         "items": [
             "corinthian",
+            "tapmk5_corinthian",
             "ancientcorinthian"
         ]
     },
@@ -975,7 +1031,8 @@
             "Submarine": "true"
         },
         "items": [
-            "divingsuit"
+            "divingsuit",
+            "tapmk5_divingsuit"
         ]
     },
 
@@ -1090,7 +1147,8 @@
         },
         "items": [
             "cuirassier",
-            "tapaow4_cuirassier"
+            "tapaow4_cuirassier",
+            "cuirassierbody"
         ]
     },
 
@@ -1101,7 +1159,8 @@
         },
         "items": [
             "cuirassierhelm",
-            "tapaow4_cuirassierhelm"
+            "tapaow4_cuirassierhelm",
+            "cuirassierhead"
         ]
     },
 
@@ -1155,7 +1214,10 @@
             "Toughness": 1
         },
         "items": [
+            "blueboot",
+            "dwwingbreakerponyboots",
             "nscdboots",
+            "orangeboot",
             "srboots",
             "ugfboots"
         ]
@@ -1173,16 +1235,10 @@
         },
         "items": [
             "bluebody",
-            "blueboot",
-            "bluehelmet",
-            "bluepants",
             "coreassaultchest",
             "futurebody",
             "nscdbody",
             "orangebody",
-            "orangeboot",
-            "orangehelmet",
-            "orangepants",
             "srbody",
             "ugfbody"
         ]
@@ -1198,6 +1254,7 @@
             "Toughness": 1
         },
         "items": [
+            "bluehelmet",
             "cerberus",
             "coreassaulthelmet",
             "dwcreeperlantern",
@@ -1207,8 +1264,11 @@
             "futurehead",
             "marinehelm",
             "nscdhelmet",
+            "orangehelmet",
             "sr_helmet",
-            "ugf_helmet"
+            "srhelmet",
+            "ugf_helmet",
+            "ugfhelmet"
         ]
     },
 
@@ -1223,8 +1283,10 @@
             "MoveSpeedModifier": "0.98"
         },
         "items": [
+            "bluepants",
             "futurelegs",
             "nscdlegs",
+            "orangepants",
             "srlegs",
             "ugflegs"
         ]
@@ -1272,8 +1334,11 @@
             "dwgasmask",
             "germangasmask",
             "germanstahlhelmgasmask",
+            "tapmk5_germanstahlhelmgasmask",
             "germanstahlhelmgasmaskblack",
+            "tapmk5_germanstahlhelmgasmaskblack",
             "germanstahlhelmgasmaskfeldgrau",
+            "tapmk5_germanstahlhelmgasmaskfeldgrau",
             "gp5",
             "jgsdfgasmask",
             "minez_respirator",
@@ -1281,7 +1346,9 @@
             "pbf",
             "respirator",
             "russiangasmask",
-            "worldwar3_gasmask"
+            "worldwar3_gasmask",
+            "ksgehelmet",
+            "ksukhelmet"
         ]
     },
 
@@ -1344,12 +1411,14 @@
             "44_germanofficerhat",
             "44_germanofficerhatfeldgrau",
             "44_japanesetype3fieldcap",
+            "tapmk5_44_japanesetype3fieldcap",
             "44_japaneseheadband",
             "44_philippinecombatfieldhat",
             "achaemenidheadwrap",
             "americangeneralschirmmuetze",
             "americanallssschirmmuetze",
             "balaclava",
+            "tapmk5_balaclava",
             "britadmiralcapdark",
             "britishmaroonberet",
             "civiccrown",
@@ -1378,21 +1447,33 @@
             "germanfeldmuetzeblackmilitia",
             "germanfeldmuetzeblackvolkssturm",
             "germanfeldmuetzem38",
+            "taplan2018_germanfeldmuetzem38",
             "germanfeldmuetzem38black",
+            "tapmk5_germanfeldmuetzem38black",
             "germanfeldmuetzem38desert",
+            "taplan2018_germanfeldmuetzem38desert",
             "germanfeldmuetzem38feldgrau",
+            "taplan2018_germanfeldmuetzem38feldgrau",
             "germanfeldmuetzem38forest",
+            "taplan2018_germanfeldmuetzem38forest",
             "germanfeldmuetzem38luftwaffe",
             "germanfeldmuetzem38snow",
+            "taplan2018_germanfeldmuetzem38snow",
             "germanfeldmuetzem43",
+            "taplan2018_germanfeldmuetzem43",
             "germanfeldmuetzem43black",
+            "tapmk5_germanfeldmuetzem43black",
             "germanfeldmuetzem43desert",
+            "taplan2018_germanfeldmuetzem43desert",
             "germanfeldmuetzem43feldgrau",
+            "tapmk5_germanfeldmuetzem43feldgrau",
             "germanfeldmuetzem43feldgraurussia",
             "germanfeldmuetzem43forest",
+            "taplan2018_germanfeldmuetzem43forest",
             "germanfeldmuetzem43luftwaffe",
             "germanfeldmuetzem43russia",
             "germanfeldmuetzem43snow",
+            "taplan2018_germanfeldmuetzem43snow",
             "germancommanderschirmmuetze",
             "germanfuehrerschirmmuetze",
             "germancommanderschirmmuetze2",
@@ -1403,8 +1484,10 @@
             "germanofficerhat",
             "germanrommelschirmmuetze",
             "germanschirmmuetze",
+            "taplan2018_germanschirmmuetze",
             "germanschirmmuetzedesert",
             "germanschirmmuetzefeldgrau",
+            "taplan2018_germanschirmmuetzefeldgrau",
             "germanschirmmuetzeluftwaffe",
             "germansecurityschirmmuetze",
             "germansdschirmmuetze",
@@ -1478,7 +1561,9 @@
             "norwayhat",
             "nursehat",
             "persianhat",
+            "tapmk5_persianhat",
             "policehat",
+            "tapmk5_policehat",
             "pp_afrikakorpscap",
             "pp_afrikakorpsofficercap",
             "pp_britishofficerhat",
@@ -1506,6 +1591,7 @@
             "wh40k_armor_catachanbandana_1a",
             "wh40k_armor_commissarhat_1a",
             "wolfskin",
+            "tapmk5_wolfskin",
             "indiahair",
             "bigsteppehat",
             "manchuhat",
@@ -1612,13 +1698,21 @@
             "tedhair",
             "yakubbrain",
             "brithat",
+            "taplan2018_brithat",
             "parahat",
+            "taplan2018_parahat",
             "pravdahat",
+            "taphip_pravdahat",
             "rommelhat",
+            "taplan2018_rommelhat",
             "tsarhat",
+            "taplan2018_tsarhat",
             "fsoviethat",
+            "taplan2018_fsoviethat",
             "blackhelmet",
+            "taplan2018_blackhelmet",
             "bananahat",
+            "taplan2018_bananahat",
             "booniehat_blue",
             "booniehat_red",
             "redemption_britadmiralcapdark",
@@ -1764,6 +1858,7 @@
             "shaguma_white_bear",
             "tenno_kamuri",
             "trachten_hut",
+            "trachtenhut",
             "wintermuetze",
             "1stcal",
             "24th_sts",
@@ -1852,14 +1947,31 @@
             "swcc",
             "tacp",
             "terroristhat",
-            "tfmheavychest",
             "treeyh",
             "unhatw",
-            "usa1800",
             "usafmwpilot",
-            "usmc70s",
             "fleethat",
-            "jvdayz_ghilliehelmetgreendayz"
+            "jvdayz_ghilliehelmetgreendayz",
+            "uksikhturban",
+            "furhat",
+            "fleethathax",
+            "mongolhat",
+            "scouthat",
+            "tapunified_scouthat",
+            "kefredarmyhelmet",
+            "bearcap",
+            "bearcapod",
+            "bearcaptan",
+            "useccap",
+            "useccapod",
+            "useccaptan",
+            "normalushanka",
+            "pickelhaube",
+            "khimzahelm",
+            "ninjamask",
+            "jvdayz_bandithelmetdayz",
+            "jvdayz_herohelmetdayz",
+            "jvdayz_survivorhelmetdayz"
         ]
     },
 
@@ -1872,7 +1984,6 @@
             "Toughness": 0
         },
         "items": [
-            "avsusec",
             "bear",
             "bear2",
             "bear2blackblack",
@@ -1921,9 +2032,6 @@
             "bearblackgorkasurpat",
             "bearblackgorkayellow",
             "bearcadpat",
-            "bearcap",
-            "bearcapod",
-            "bearcaptan",
             "bearemr",
             "bearemrdesert",
             "bearflektarn",
@@ -1941,6 +2049,8 @@
             "dikiy",
             "dikiy1",
             "lizhnik",
+            "ninjaboots",
+            "psshoescloth",
             "reshala",
             "reshalagay1",
             "reshalagay2",
@@ -1950,9 +2060,6 @@
             "usecaor1grey",
             "usecaor1od",
             "usecaor1tan",
-            "useccap",
-            "useccapod",
-            "useccaptan",
             "useceti",
             "usecetiblack",
             "usecetigrey",
@@ -2053,6 +2160,7 @@
             "44_americanm42airbornechest",
             "44_americanmpofficerchest",
             "44_british40patternchest",
+            "tapmk5_44_british40patternchest",
             "44_fallschirmjagercamochest",
             "44_germanofficerchest",
             "44_germanpalmenmusterchest",
@@ -2062,9 +2170,11 @@
             "44_germansumpftarnm43camosmock",
             "44_germansumpftarnm45chest",
             "44_japanesetype98chestkhaki",
+            "tapmk5_44_japanesetype98chestkhaki",
             "44_philippinecombatfieldchest",
             "44_philippinecombatfieldchest2",
             "44_sovietsummerobr43chest",
+            "tapmk5_44_sovietsummerobr43chest",
             "44_waffenm42camochest",
             "44_waffenm44camochest",
             "adolf",
@@ -2099,10 +2209,12 @@
             "austrianww1coat",
             "belgiancoat",
             "blacksweater",
+            "taplan2018_blacksweater",
             "britishairborne",
             "britishcoat",
             "britishcoat2",
             "britishdesertcoat",
+            "taplan2018_britishdesertcoat",
             "britishww1coat",
             "britww2",
             "butternutuniform",
@@ -2198,23 +2310,33 @@
             "germanassaultchestswamp",
             "germancoat",
             "germancoatfeldwebel",
+            "taplan2018_germancoatfeldwebel",
             "germancoatfeldwebelfeldgrau",
+            "taplan2018_germancoatfeldwebelfeldgrau",
             "germancoatfliegerfallschirmjaeger",
+            "tapmk5_germancoatfliegerfallschirmjaeger",
             "germancoatcommander",
             "germancoatfuehrer",
             "germancoatcommander2",
             "germancoatfuehrer2",
             "germancoatgefreiter",
+            "taplan2018_germancoatgefreiter",
             "germancoatgefreiterfeldgrau",
+            "taplan2018_germancoatgefreiterfeldgrau",
             "germancoatgefreiterveteran",
+            "taplan2018_germancoatgefreiterveteran",
             "germancoatgefreiterveteranfeldgrau",
             "germancoatstabsfeldwebel",
             "germancoatstabsfeldwebelfeldgrau",
             "germancoathauptmann",
+            "taplan2018_germancoathauptmann",
             "germancoathauptmannfeldgrau",
+            "taplan2018_germancoathauptmannfeldgrau",
             "germancoatleutnant",
+            "taplan2018_germancoatleutnant",
             "germancoatleutnantdesert",
             "germancoatleutnantfeldgrau",
+            "taplan2018_germancoatleutnantfeldgrau",
             "germancoatleutnantpanzer",
             "germancoatmajor",
             "germancoatmajorfeldgrau",
@@ -2224,13 +2346,21 @@
             "germancoatmedicforest",
             "germancoatmedicwinter",
             "germancoatoberfeldwebel",
+            "taplan2018_germancoatoberfeldwebel",
             "germancoatoberfeldwebelfeldgrau",
+            "taplan2018_germancoatoberfeldwebelfeldgrau",
             "germancoatobergefreiter",
+            "taplan2018_germancoatobergefreiter",
             "germancoatobergefreiterfeldgrau",
+            "taplan2018_germancoatobergefreiterfeldgrau",
             "germancoatoberleutnant",
+            "taplan2018_germancoatoberleutnant",
             "germancoatoberleutnantfeldgrau",
+            "taplan2018_germancoatoberleutnantfeldgrau",
             "germancoatoberoberschuetzefeldgrau",
+            "taplan2018_germancoatoberoberschuetzefeldgrau",
             "germancoatoberschuetze",
+            "taplan2018_germancoatoberschuetze",
             "germancoatoberst",
             "germancoatoberstfeldgrau",
             "germancoatoberstleutnant",
@@ -2242,22 +2372,34 @@
             "germancoatrommel",
             "germancoatrommeldesert",
             "germancoatschuetze",
+            "tapmk5_germancoatschuetze",
             "germancoatschuetzedesert",
+            "tapmk5_germancoatschuetzedesert",
             "germancoatschuetzedesert2",
+            "tapmk5_germancoatschuetzedesert2",
             "germancoatschuetzefeldgrau",
+            "tapmk5_germancoatschuetzefeldgrau",
             "germanspecialuniformjacke",
             "germanspecialuniformjackefeldgrau",
             "germanuniformjacke",
             "germanuniformjackefeldgrau",
             "germancoatschuetzeforest",
+            "tapmk5_germancoatschuetzeforest",
             "germancoatschuetzepanzer",
             "germancoatschuetzewinter",
+            "tapmk5_germancoatschuetzewinter",
             "germancoatstabsgefreiter",
+            "taplan2018_germancoatstabsgefreiter",
             "germancoatstabsgefreiterfeldgrau",
+            "taplan2018_germancoatstabsgefreiterfeldgrau",
             "germancoatunterfeldwebel",
+            "taplan2018_germancoatunterfeldwebel",
             "germancoatunterfeldwebelfeldgrau",
+            "taplan2018_germancoatunterfeldwebelfeldgrau",
             "germancoatunteroffizier",
+            "taplan2018_germancoatunteroffizier",
             "germancoatunteroffizierfeldgrau",
+            "taplan2018_germancoatunteroffizierfeldgrau",
             "germandesertcoat",
             "germanengineerchest",
             "germanengineerchestleiber",
@@ -2331,6 +2473,7 @@
             "germansniperchest",
             "germansniperchestsplinter",
             "germansnowcoat",
+            "taplan2018_germansnowcoat",
             "germansscoat",
             "germanspecialcorpscoat",
             "germanspecialcoatbrigadecommander",
@@ -2504,9 +2647,13 @@
             "germansscoatuntersturmfuehrerpanzer",
             "germanspecialcorpscoatuntersturmcommanderpanzer",
             "germansummercoatschuetze",
+            "tapmk5_germansummercoatschuetze",
             "germansummercoatschuetzedesert",
+            "tapmk5_germansummercoatschuetzedesert",
             "germansummercoatschuetzedesert2",
+            "tapmk5_germansummercoatschuetzedesert2",
             "germansummercoatschuetzefeldgrau",
+            "tapmk5_germansummercoatschuetzefeldgrau",
             "germansupportchest",
             "germansupportchestleiber",
             "germansupportchestoak",
@@ -2514,6 +2661,7 @@
             "germansupportchestsplinter",
             "germansupportchestswamp",
             "germanwehrmachtcoatschuetzeleibermuster",
+            "tapmk5_germanwehrmachtcoatschuetzeleibermuster",
             "germanww1coat",
             "goblinoirish",
             "goblinooriginal",
@@ -2542,6 +2690,7 @@
             "kukmilitia",
             "kulturterror",
             "labcoat",
+            "tapmk5_labcoat",
             "lacreatura",
             "lagoblina",
             "legacyamericancoat147",
@@ -2555,6 +2704,7 @@
             "legacyrussiancoat147",
             "limitanei",
             "ludwigcoat",
+            "taplan2018_ludwigcoat",
             "luzextinguido",
             "luzextinguidocute",
             "m36spain",
@@ -2568,6 +2718,7 @@
             "maozedong",
             "minoanlady",
             "mongolgambeson",
+            "tapmk5_mongolgambeson",
             "mussolini",
             "mvssolini",
             "nkvduni",
@@ -2577,7 +2728,9 @@
             "parteifuehreruniform",
             "paul",
             "persiangambeson",
+            "tapmk5_persiangambeson",
             "policejacket",
+            "tapmk5_policejacket",
             "polishcoat",
             "poortugal",
             "pp_afrikakorpschest",
@@ -2602,6 +2755,7 @@
             "ppgendarmerievestepj",
             "ppgendarmerievestepsig",
             "romangambeson",
+            "tapmk5_romangambeson",
             "russiancoat",
             "russiancoat2",
             "russianforestcoat",
@@ -2616,6 +2770,7 @@
             "serbtunic",
             "shapurrobe",
             "shopkeepersapron",
+            "tapmk5_shopkeepersapron",
             "showa",
             "slavpad",
             "spearchucker",
@@ -2829,14 +2984,23 @@
             "cultrobe",
             "neanderthalloin",
             "catear",
+            "taplan2018_catear",
             "catear2",
+            "taplan2018_catear2",
             "catear3",
+            "taplan2018_catear3",
             "dogear",
+            "taplan2018_dogear",
             "dogear2",
+            "taplan2018_dogear2",
             "foxear",
+            "taplan2018_foxear",
             "foxear2",
+            "taplan2018_foxear2",
             "americavest",
+            "taplan2018_americavest",
             "bananavest",
+            "taplan2018_bananavest",
             "katusha",
             "heisters",
             "44_czuniform",
@@ -3022,8 +3186,6 @@
             "lemuria",
             "mexico",
             "microsoftco",
-            "normalushanka",
-            "pickelhaube",
             "prckorea",
             "rebelarmor",
             "rhodesia",
@@ -3061,7 +3223,6 @@
             "miloffice",
             "miluniform",
             "minez_hoodie",
-            "minez_pacapress",
             "minez_police",
             "noob",
             "obitatel",
@@ -3106,6 +3267,7 @@
             "danishgeneraltunic",
             "danishtunic",
             "emilio_uniform",
+            "emiliouniform",
             "freikorpsuniform",
             "frenchforeign_green",
             "frenchforeign_shorts",
@@ -3143,6 +3305,7 @@
             "officerp",
             "officerpg",
             "oliver_hardy_suit",
+            "oliverhardysuit",
             "panzer_uniform",
             "piofeld",
             "pionier",
@@ -3167,12 +3330,14 @@
             "satsuma_officer2",
             "schlupf",
             "shinsengumi_uniform",
+            "shinsengumiuniform",
             "shinsengumi_uniform_black",
             "shinsengumi_uniform_white",
             "shogunate_brunat_uniform",
             "spaeher",
             "spaeher_uffz",
             "stan_laurel_suit",
+            "stanlaurelsuit",
             "tenno_body",
             "tokugawa",
             "tokugawa_officer",
@@ -3223,7 +3388,6 @@
             "ijameiji",
             "jsdfuniformt_",
             "khimzaarmor",
-            "khimzahelm",
             "khimzalight",
             "kimono",
             "kimonopink",
@@ -3234,16 +3398,12 @@
             "monktibet",
             "ninja",
             "ninjaarmour",
-            "ninjaboots",
-            "ninjamask",
-            "ninjapants",
             "nlfpjs",
             "norikosoutfit",
             "nva",
             "pilotka",
             "pscloth",
             "psengineersuit",
-            "psshoescloth",
             "qindynastyrobe",
             "qingdynastyrobe",
             "qingnewarmy",
@@ -3265,7 +3425,42 @@
             "tapaow2_satsuma",
             "tappu42_10jgsdf",
             "testerscoldwar_nvauniformt_",
-            "testerscoldwar_vcuniformt_"
+            "testerscoldwar_vcuniformt_",
+            "taphip_americancoat",
+            "taphip_germancoat",
+            "taphip_germandesertcoat",
+            "taplan2018_americansnowcoat",
+            "taplan2018_germancoat",
+            "taplan2018_germandesertcoat",
+            "taplan2018_germanforestcoat",
+            "taplan2018_japanesecoat",
+            "taplan2018_russiancoat",
+            "tapmk5_americancoat",
+            "tappu42_britishcoat",
+            "japanesemonk",
+            "qinginfantry",
+            "kefusajacket",
+            "kefwehrmachtjacket",
+            "kefredarmyjacket",
+            "ksgejacket",
+            "ksukjacket",
+            "scirujacket",
+            "sciusajacket",
+            "usjacket",
+            "kedak2",
+            "kefall2",
+            "keheer2",
+            "keheerau2",
+            "keheerwi2",
+            "keusai2",
+            "keusap2",
+            "kewaffen2",
+            "canadian",
+            "usa1800",
+            "usmc70s",
+            "minez_jacket",
+            "akirascombatchestpiece",
+            "akirasshirt"
         ]
     },
 
@@ -3282,13 +3477,16 @@
             "44_americanm1943combatfielduniformpants",
             "44_americanm42airbornepants",
             "44_british40patternpants",
+            "tapmk5_44_british40patternpants",
             "44_germanfeldgraupants",
             "44_germanofficerpants",
             "44_germansumpftarnm45pants",
             "44_japanesetype98pantskhaki",
+            "tapmk5_44_japanesetype98pantskhaki",
             "44_philippinecombatfieldpants",
             "44_philippinecombatfieldshorts",
             "44_sovietsummerobr43pants",
+            "tapmk5_44_sovietsummerobr43pants",
             "44_waffenm44camopants",
             "americanpants",
             "americanpants2",
@@ -3300,7 +3498,9 @@
             "austrianww1pants",
             "belgianpants",
             "blacktrousers",
+            "taplan2018_blacktrousers",
             "britishdesertpants",
+            "taplan2018_britishdesertpants",
             "britishpants",
             "britishpants2",
             "britishww1pants",
@@ -3313,29 +3513,43 @@
             "frenchpants",
             "germandesertpants",
             "germanfeldhose",
+            "tapmk5_germanfeldhose",
             "germanfeldhoseblack",
+            "tapmk5_germanfeldhoseblack",
             "germanfeldhosebrown",
             "germanfeldhosedarkbrown",
             "germanfeldhosedesert",
+            "tapmk5_germanfeldhosedesert",
             "germanfeldhoseeichenlaubmusterautumn",
+            "tapmk5_germanfeldhoseeichenlaubmusterautumn",
             "germanfeldhoseeichenlaubmusterspring",
             "germanfeldhoseerbsenmuster",
+            "tapmk5_germanfeldhoseerbsenmuster",
             "germanfeldhosefallschirmjaeger",
+            "tapmk5_germanfeldhosefallschirmjaeger",
             "germanfeldhosefeldgrau",
+            "tapmk5_germanfeldhosefeldgrau",
             "germanuniformhose",
             "germanuniformhosefeldgrau",
             "germanfeldhoseforest",
+            "tapmk5_germanfeldhoseforest",
             "germanfeldhoseleibermuster",
+            "tapmk5_germanfeldhoseleibermuster",
             "germanfeldhosewinter",
+            "tapmk5_germanfeldhosewinter",
             "germanforestpants",
             "germangeneralfeldhose",
+            "tapmk5_germangeneralfeldhose",
             "germangeneralfeldhosefeldgrau",
+            "tapmk5_germangeneralfeldhosefeldgrau",
             "germanluftwaffefeldhose",
+            "tapmk5_germanluftwaffefeldhose",
             "germanpants",
             "germanpants2",
             "germansniperpants",
             "germansniperpantssplinter",
             "germansnowpants",
+            "taplan2018_germansnowpants",
             "germansspants",
             "germanspecialcorpspants",
             "germanuniformpants",
@@ -3391,14 +3605,23 @@
             "farmerpants",
             "fishingpants",
             "americapants",
+            "taphip_americapants",
             "bananapants",
+            "taplan2018_bananapants",
             "blackpants",
+            "taplan2018_blackpants",
             "britpants",
+            "taplan2018_britpants",
             "fsovietpants",
+            "taplan2018_fsovietpants",
             "parapants",
+            "taplan2018_parapants",
             "pravdapants",
+            "taplan2018_pravdapants",
             "rommelpants",
+            "taplan2018_rommelpants",
             "tsarpants",
+            "taplan2018_tsarpants",
             "tapmk5_ludwigfeldhose",
             "docteurtrist_frenchpants",
             "italianww2_italianpants",
@@ -3567,6 +3790,7 @@
             "ctmpantswl",
             "ctpants",
             "deltalegs",
+            "taplan2018_deltalegs",
             "desertghilliepants",
             "deserttrousers",
             "divingtrousers",
@@ -3600,6 +3824,7 @@
             "pantaloncrips",
             "petpants",
             "pilotpants",
+            "tapmk5_pilotpants",
             "plagfpants",
             "policetrousers",
             "prisontrousers",
@@ -3632,7 +3857,37 @@
             "robocoppants",
             "taplan2018_bdupants",
             "testerscoldwar_nvapantst_",
-            "testerscoldwar_vcpantst_"
+            "testerscoldwar_vcpantst_",
+            "taphip_americanpants",
+            "taphip_germandesertpants",
+            "taphip_germanpants",
+            "taplan2018_americansnowpants",
+            "taplan2018_germandesertpants",
+            "taplan2018_germanforestpants",
+            "taplan2018_germanpants",
+            "taplan2018_japanesepants",
+            "taplan2018_russianpants",
+            "tapmk5_americanpants",
+            "tappu42_britishpants",
+            "kefusapants",
+            "kefwehrmachtpants",
+            "kefredarmypants",
+            "ksgepants",
+            "ksukpants",
+            "scirupants",
+            "sciusapants",
+            "kirbyarmor_uspants",
+            "kedak3",
+            "kefall3",
+            "keheer3",
+            "keheerau3",
+            "keheerwi3",
+            "keusai3",
+            "keusap3",
+            "kewaffen3",
+            "ninjapants",
+            "akirascombatpants",
+            "akiraspants"
         ]
     },
 
@@ -3644,15 +3899,15 @@
             "Toughness": 0
         },
         "items": [
-            "admirallee",
             "cloakergoggles",
+            "redemption_cloakergoggles",
             "fancymonocle",
             "macarthur",
             "pierce",
             "rockwell",
-            "roundglasses",
             "dronehat",
             "tankistvision",
+            "taplan2018_tankistvision",
             "fmask",
             "fmask2",
             "ika",
@@ -3670,11 +3925,7 @@
             "jiro",
             "haribote",
             "sox",
-            "redemption_fancymonocle",
-            "redemption_macarthur",
-            "redemption_rockwell",
             "mospack_bonnie",
-            "minez_jacket",
             "bandeau",
             "pokerglasses1",
             "bascinetopen",
@@ -3713,10 +3964,6 @@
             "glassretro",
             "hairblond",
             "hairborodbrown",
-            "mask1sh",
-            "mask1shadidas",
-            "mask1shz",
-            "mask1shzadidas",
             "maskbully",
             "maskleader",
             "maskpsycho",
@@ -3724,7 +3971,6 @@
             "minez_glasesblack1",
             "minez_glasesdib",
             "minez_peltor",
-            "monokl",
             "robot",
             "weldingmask",
             "weldingmaskfighter",
@@ -3743,10 +3989,6 @@
             "iamatarget",
             "mgc.balaclava",
             "akirascollar",
-            "akirascombatchestpiece",
-            "akirascombatpants",
-            "akiraspants",
-            "akirasshirt",
             "akirasvisor",
             "fbihelmet",
             "head_set",
@@ -3882,7 +4124,15 @@
             "glasses",
             "sashimonomori",
             "sashimonosatsuma",
-            "sashimonotokugawa"
+            "sashimonotokugawa",
+            "taplan2018_un",
+            "balaclavaoneholegreen",
+            "admirallee",
+            "roundglasses",
+            "redemption_fancymonocle",
+            "redemption_macarthur",
+            "redemption_rockwell",
+            "monokl"
         ]
     },
 
@@ -3900,6 +4150,7 @@
             "1914kuktrenchcoat",
             "1916frontoviktrenchcoat",
             "44_americangreatcoat",
+            "tapmk5_44_americangreatcoat",
             "44_germanm43greatcoat",
             "fancytrenchcoat",
             "fancytrenchcoatblack",
@@ -3916,9 +4167,13 @@
             "germancoatgeneraloberst",
             "germancoatgeneraloberstfeldgrau",
             "germangreatcoatschuetze",
+            "tapmk5_germangreatcoatschuetze",
             "germangreatcoatschuetzeblack",
+            "tapmk5_germangreatcoatschuetzeblack",
             "germangreatcoatschuetzefeldgrau",
+            "tapmk5_germangreatcoatschuetzefeldgrau",
             "germangreatcoatschuetzesnow",
+            "tapmk5_germangreatcoatschuetzesnow",
             "japanesetrenchcoat",
             "pp_afrikakorpstrenchcoat",
             "sovietovercoat",
@@ -3970,11 +4225,14 @@
         "items": [
             "44_americanboots",
             "44_britishboots",
+            "tapmk5_44_britishboots",
             "44_germanboots",
             "44_germanofficerboots",
             "44_japaneseboots",
+            "tapmk5_44_japaneseboots",
             "44_philippinecombatfieldboots",
             "44_sovietsummerobr43boots",
+            "tapmk5_44_sovietsummerobr43boots",
             "americanboots",
             "americanboots2",
             "americansnowboots",
@@ -3984,8 +4242,10 @@
             "azaboots",
             "belgianboots",
             "britishboots",
+            "taplan2018_britishboots",
             "britishboots2",
             "britishdesertboots",
+            "taplan2018_britishdesertboots",
             "britishww1boots",
             "chineseboots",
             "dutchboots",
@@ -3999,14 +4259,17 @@
             "germandesertboots",
             "germanforestboots",
             "germansnowboots",
+            "taplan2018_germansnowboots",
             "germanssboots",
             "germanspecialcorpsboots",
             "germanstiefel",
+            "tapmk5_germanstiefel",
             "germanuniformstiefel",
             "germantropenstiefel",
             "germanuniformboots",
             "germanww1boots",
             "gignboots",
+            "taplan2018_gignboots",
             "hungarianboots",
             "italianboots",
             "italianboots2",
@@ -4014,6 +4277,7 @@
             "japaneseboots",
             "japaneseboots2",
             "kskboots",
+            "taplan2018_kskboots",
             "legacyamericanboots147",
             "legacyamericansnowboots164",
             "legacybritishboots147",
@@ -4026,6 +4290,7 @@
             "legacyrussianboots147",
             "legacyspetsnazboots147",
             "marineboots",
+            "taplan2018_marineboots",
             "nofalldamageboots",
             "opafboots",
             "polishboots",
@@ -4040,23 +4305,35 @@
             "russiansnowboots",
             "russianww1boots",
             "sasboots",
+            "taplan2018_sasboots",
             "speedboots",
             "spetsnazboots",
+            "tapmk4_spetsnazboots",
             "usarmyboots",
             "waterwalkingboots",
             "wh40k_armor_catachanboots_1a",
             "wh40k_armor_commissarboots_1a",
             "yugoslavianboots",
             "americashoes",
+            "taphip_americashoes",
             "bananashoes",
+            "taplan2018_bananashoes",
             "blackshoes",
+            "taplan2018_blackshoes",
             "britshoes",
+            "taplan2018_britshoes",
             "fsovietboots",
+            "taplan2018_fsovietboots",
             "mjerryboots",
+            "taplan2018_mjerryboots",
             "parashoes",
+            "taplan2018_parashoes",
             "pravdashoes",
+            "taplan2018_pravdashoes",
             "rommelshoes",
+            "taplan2018_rommelshoes",
             "tsarboots",
+            "taplan2018_tsarboots",
             "docteurtrist_frenchboots",
             "italianww2_italianboots",
             "ww2armor_frenchboots",
@@ -4171,6 +4448,7 @@
             "ctmbootss",
             "ctmbootswl",
             "deltaboots",
+            "taplan2018_deltaboots",
             "desertboots",
             "desertghillieboots",
             "divingboots",
@@ -4197,6 +4475,7 @@
             "m69bootst_",
             "petboots",
             "pilotboots",
+            "tapmk5_pilotboots",
             "plagfboots",
             "prisonboots",
             "psengineerboots",
@@ -4223,7 +4502,35 @@
             "tapunified_germanset",
             "testerscoldwar_nvabootst_",
             "testerscoldwar_vcbootst_",
-            "worldwar3_policeboots"
+            "worldwar3_policeboots",
+            "taphip_americanboots",
+            "taphip_germanboots",
+            "taphip_germandesertboots",
+            "taplan2018_americansnowboots",
+            "taplan2018_germanboots",
+            "taplan2018_germandesertboots",
+            "taplan2018_germanforestboots",
+            "taplan2018_japaneseboots",
+            "taplan2018_russianboots",
+            "taplan2018_romanboots",
+            "tapmk5_americanboots",
+            "taplan2018_sovietspetsnazboots",
+            "kefusaboots",
+            "kefwehrmachtboots",
+            "kefredarmyboots",
+            "ksgeboots",
+            "ksukboots",
+            "sciruboots",
+            "sciusaboots",
+            "usboots",
+            "kedak4",
+            "kefall4",
+            "keheer4",
+            "keheerau4",
+            "keheerwi4",
+            "keusai4",
+            "keusap4",
+            "kewaffen4"
         ]
     },
 
@@ -4237,11 +4544,17 @@
         },
         "items": [
             "blackcoat",
+            "taplan2018_blackcoat",
             "britcoat",
+            "taplan2018_britcoat",
             "pravdacoat",
+            "taplan2018_pravdacoat",
             "fsovietcoat",
+            "taplan2018_fsovietcoat",
             "rommelcoat",
+            "taplan2018_rommelcoat",
             "tsarcoat",
+            "taplan2018_tsarcoat",
             "pokercoat1",
             "policecoat",
             "suitcoat",
@@ -4327,6 +4640,7 @@
             "parka",
             "per",
             "pilotjacket",
+            "tapmk5_pilotjacket",
             "roc50",
             "rok50s",
             "ru90s",
@@ -4423,8 +4737,10 @@
             "rusbodyw",
             "russiabody",
             "sanddeutschbody",
+            "satsuma_backpack",
             "snowvest",
             "terroristvest",
+            "tokugawa_backpack",
             "ukbodym",
             "ukbodyw",
             "usbodym",
@@ -4495,8 +4811,6 @@
             "japanofficerwebbing",
             "japanwebbing",
             "romanianwebbinginfantry",
-            "satsuma_backpack",
-            "tokugawa_backpack",
             "biohazardbag"
         ]
     },
@@ -4531,10 +4845,14 @@
             "germandeserthelmet",
             "legacygermandeserthelmet147",
             "germanstahlhelmdesert",
+            "tapmk5_germanstahlhelmdesert",
             "germanstahlhelmglassesdesert",
             "germanstahlhelmplaindesert",
             "germanstahlhelm2desert",
-            "stahlhelmdak"
+            "stahlhelmdak",
+            "taphip_germandeserthelmet",
+            "taplan2018_germandeserthelmet",
+            "kedak1"
         ]
     },
 
@@ -4546,8 +4864,10 @@
         "items": [
             "44_fallschirmjagercamom38stahlhelm",
             "germanstahlhelmfallschirmjaeger",
+            "tapmk5_germanstahlhelmfallschirmjaeger",
             "m38stahlhelm",
-            "m38stahlhelmjump"
+            "m38stahlhelmjump",
+            "kefall1"
         ]
     },
 
@@ -4659,8 +4979,6 @@
         },
         "items": [
             "m35stahlhelm",
-            "germanflakvest",
-            "germanflakvestd",
             "germanbasicstahlhelm",
             "germanengineerhelmet",
             "germanforesthelmet",
@@ -4669,6 +4987,7 @@
             "germanluftwaffestahlhelm",
             "germanmedichelmet",
             "germansnowhelmet",
+            "taplan2018_germansnowhelmet",
             "germanspecialstahlhelm",
             "germanspecialstahlhelmblack",
             "germanspecialstahlhelmfeldgrau",
@@ -4689,12 +5008,16 @@
             "germanssstahlhelmwinter",
             "germanspecialcorpsstahlhelmwinter",
             "germanstahlhelm",
+            "tapmk5_germanstahlhelm",
             "germanstahlhelm2",
             "germanstahlhelm2feldgrau",
             "germanstahlhelmblack",
+            "tapmk5_germanstahlhelmblack",
             "germanstahlhelmfeldgrau",
+            "tapmk5_germanstahlhelmfeldgrau",
             "germanstahlhelmfeldgraugd",
             "germanstahlhelmforest",
+            "tapmk5_germanstahlhelmforest",
             "germanstahlhelmforest2",
             "germanstahlhelmgd",
             "germanstahlhelmglasses",
@@ -4703,11 +5026,13 @@
             "germanstahlhelmglassesforest",
             "germanstahlhelmglasseswinter",
             "germanstahlhelmmedic",
+            "tapmk5_germanstahlhelmmedic",
             "germanstahlhelmplain",
             "germanstahlhelmplainfeldgrau",
             "germanstahlhelmplainforest",
             "germanstahlhelmplainwinter",
             "germanstahlhelmwinter",
+            "tapmk5_germanstahlhelmwinter",
             "germanstahlhelmwinter2",
             "germansupporthelmet",
             "germanuniformstahlhelm",
@@ -4715,7 +5040,14 @@
             "legacygermanforesthelmet47",
             "legacygermanhelmet147",
             "legacygermansnowhelmet164",
-            "tapmk5_germanstahlhelm2"
+            "tapmk5_germanstahlhelm2",
+            "taphip_germanhelmet",
+            "taplan2018_germanforesthelmet",
+            "taplan2018_germanhelmet",
+            "kefwehrmachthelmet",
+            "keheer1",
+            "keheerau1",
+            "keheerwi1"
         ]
     },
 
@@ -4727,7 +5059,8 @@
         },
         "items": [
             "44_germanm42leibermusterstahlhelm",
-            "germanstahlhelmleibermuster"
+            "germanstahlhelmleibermuster",
+            "tapmk5_germanstahlhelmleibermuster"
         ]
     },
 
@@ -4776,6 +5109,16 @@
     },
 
 
+    "German Mehler Body Armour Service Period": {
+        "properties": {
+            "IssueDate": "~1997"
+        },
+        "items": [
+            "germanflakvest",
+            "germanflakvestd"
+        ]
+    },
+
     "German Model 1895 Pickelhaube service period": {
         "properties": {
             "IssueDate": "1895",
@@ -4795,8 +5138,10 @@
             "44_waffenm42camostahlhelm",
             "44_waffenm44camostahlhelm",
             "germanstahlhelmeichenlaubmusterautumn",
+            "tapmk5_germanstahlhelmeichenlaubmusterautumn",
             "germanstahlhelmeichenlaubmusterspring",
             "germanstahlhelmerbsenmuster",
+            "tapmk5_germanstahlhelmerbsenmuster",
             "germanstahlhelmsplittermuster",
             "stahlhelmwaffenssdot",
             "stahlhelmspecialcorpsdot",
@@ -4804,7 +5149,8 @@
             "stahlhelmspecialcorpsoakleafautumn",
             "stahlhelmwaffenssoakleafsummer",
             "stahlhelmspecialcorpsoakleafsummer",
-            "pp_waffenhelmet"
+            "pp_waffenhelmet",
+            "kewaffen1"
         ]
     },
 
@@ -4858,7 +5204,8 @@
             "RetirementDate": "3CBC"
         },
         "items": [
-            "linothorax"
+            "linothorax",
+            "tapmk5_linothorax"
         ]
     },
 
@@ -4884,8 +5231,11 @@
         },
         "items": [
             "bulldozerboots",
+            "taplan2018_bulldozerboots",
             "juggernautboots",
+            "taplan2018_juggernautboots",
             "juggernautbootsbrown",
+            "taplan2018_juggernautbootsbrown",
             "worldwar3_juggernautboots"
         ]
     },
@@ -4901,10 +5251,14 @@
         },
         "items": [
             "bulldozerbody",
+            "taplan2018_bulldozerbody",
             "juggernautbody",
+            "taplan2018_juggernautbody",
             "juggernautbodybrown",
+            "taplan2018_juggernautbodybrown",
             "cirasvest",
-            "vdv"
+            "vdv",
+            "juggsuit"
         ]
     },
 
@@ -4918,13 +5272,18 @@
         },
         "items": [
             "bulldozerhelmet",
+            "taplan2018_bulldozerhelmet",
             "juggernauthelmet",
+            "taplan2018_juggernauthelmet",
             "juggernauthelmetbrown",
+            "taplan2018_juggernauthelmetbrown",
             "stonikhelm",
             "droydhelmet",
             "natorhelmet",
             "jugghelmclosed",
+            "tapmk5_jugghelmclosed",
             "jugghelmopen",
+            "tapmk5_jugghelmopen",
             "worldwar3_juggernauthelmet"
         ]
     },
@@ -4940,8 +5299,11 @@
         },
         "items": [
             "bulldozerlegs",
+            "taplan2018_bulldozerlegs",
             "juggernautpants",
-            "juggernautpantsbrown"
+            "tapunified_juggernautpants",
+            "juggernautpantsbrown",
+            "taplan2018_juggernautpantsbrown"
         ]
     },
 
@@ -4965,7 +5327,8 @@
             "MoveSpeedModifier": "0.99"
         },
         "items": [
-            "dustbinlidchestplate"
+            "dustbinlidchestplate",
+            "tapmk5_dustbinlidchestplate"
         ]
     },
 
@@ -4978,7 +5341,8 @@
             "Toughness": 0
         },
         "items": [
-            "panhelmet"
+            "panhelmet",
+            "tapmk5_panhelmet"
         ]
     },
 
@@ -5109,7 +5473,8 @@
         "items": [
             "type90helmet",
             "japanesehelmet",
-            "japanesehelmet2"
+            "japanesehelmet2",
+            "taplan2018_japanesehelmet"
         ]
     },
 
@@ -5208,7 +5573,8 @@
             "pp_afrikakorpstankcommanderhat",
             "pp_afrikakorpstankdrivercap",
             "pilothatnippon",
-            "tf51basic_pilothelmet"
+            "tf51basic_pilothelmet",
+            "tapmk5_pilothelmet"
         ]
     },
 
@@ -5316,6 +5682,7 @@
         },
         "items": [
             "phrygian",
+            "tapmk5_phrygian",
             "phrygianbeard"
         ]
     },
@@ -5459,9 +5826,13 @@
         },
         "items": [
             "bodyarmour",
+            "taplan2018_bodyarmour",
             "swatbody",
+            "taplan2018_swatbody",
             "fsovietinfantrycoat",
-            "paracoat"
+            "taplan2018_fsovietinfantrycoat",
+            "paracoat",
+            "taplan2018_paracoat"
         ]
     },
 
@@ -5476,15 +5847,21 @@
         "items": [
             "azahelmet",
             "gignhelmet",
+            "taplan2018_gignhelmet",
             "kskhelmet",
+            "taplan2018_kskhelmet",
             "legacymarinehelmet147",
             "legacyspetsnazhelmet147",
             "marinehelmet",
+            "taplan2018_marinehelmet",
             "opafhelmet",
             "ppcasquepsig",
             "sashelmet",
+            "tapmk5_sashelmet",
             "spetsnazhelmet",
+            "taplan2018_spetsnazhelmet",
             "swathelmet",
+            "taplan2018_swathelmet",
             "usarmyhelmet",
             "ushelmetachdcu",
             "6b27",
@@ -5542,6 +5919,7 @@
             "pasgtnaked",
             "khb2000",
             "mjerryhat",
+            "taplan2018_mjerryhat",
             "tapaow3_pasgt",
             "tapjihadescalation_g92woodland",
             "tapjihadescalation_g92woodlanddesert",
@@ -5646,7 +6024,13 @@
             "mk6british",
             "pasgtjsdf",
             "tapjihadescalation_ssh68m",
-            "zsh"
+            "zsh",
+            "sciruhelmet",
+            "sciusahelmet",
+            "mask1sh",
+            "mask1shz",
+            "mask1shadidas",
+            "mask1shzadidas"
         ]
     },
 
@@ -5695,6 +6079,7 @@
             "ctmbodys",
             "ctmbodywl",
             "deltabodyarmor",
+            "taplan2018_deltabodyarmor",
             "docarmor",
             "eastgerman",
             "enkctbody",
@@ -5703,17 +6088,13 @@
             "flamethrowerarmor",
             "genericod",
             "ghillibodya",
-            "ghillibootsa",
             "ghilliebody",
             "ghilliebodygreendayz",
-            "ghillihata",
-            "ghillilegsa",
             "gorkaattacs",
             "gorkahaki",
             "gorkaolive",
             "herobody",
             "herobodydayz",
-            "hojohelmet",
             "hojotosei",
             "jgsdfbody",
             "jvdayz_banditbodydayz",
@@ -5748,7 +6129,6 @@
             "survivorbodydayz",
             "tapmk5_ranger",
             "tfmchest",
-            "tibethelm",
             "tibetset",
             "tokutakeda",
             "usmcvietnam",
@@ -5771,6 +6151,7 @@
             "fragvest",
             "fragvestjap",
             "fragvestsork",
+            "ghillilegsa",
             "m1956",
             "pasgtvest",
             "vba"
@@ -5804,7 +6185,7 @@
             "dwlupinearmorstandardb",
             "dwlupinearmortactical",
             "dwwingbreakerponybody",
-            "dwwingbreakerponyboots",
+            "efch_6b23",
             "efchlegacy_6b43",
             "efchlegacy_gzhelk",
             "gen4",
@@ -5818,10 +6199,12 @@
             "minez_3m",
             "minez_6b13flora",
             "minez_6b232",
+            "minez_6b3",
             "minez_6b43",
             "minez_6b43a",
             "minez_6b43f",
             "minez_6b43m",
+            "minez_6b5",
             "minez_avs",
             "minez_bkz01",
             "minez_bt6b45",
@@ -5847,6 +6230,9 @@
             "redutt5blk",
             "rosich",
             "rosichfsb",
+            "tapaow1_idfarmor",
+            "tapmk5_idfarmor",
+            "tfmheavychest",
             "tyajkostum"
         ]
     },
@@ -5898,17 +6284,12 @@
             "smbfelin",
             "iotvtrk",
             "spcusmc",
-            "tapaow1_idfarmor",
             "tapjihadescalation_6b3",
             "tapjihadescalation_interceptorbodyarmor",
             "tapjihadescalation_iotv",
             "tapjihadescalation_iotvucp",
-            "tapmk5_idfarmor",
-            "efch_6b23",
             "efch_6b3",
             "efch_6b5",
-            "minez_6b3",
-            "minez_6b5",
             "xsapi",
             "6b46",
             "6b46b",
@@ -5927,7 +6308,8 @@
             "tv110",
             "tv110black",
             "tv110tan",
-            "vsrvest"
+            "vsrvest",
+            "avsusec"
         ]
     },
 
@@ -6006,6 +6388,7 @@
             "mgc.bodyrebel",
             "military",
             "minez_6b2",
+            "minez_pacapress",
             "mkpack_red",
             "paca",
             "pacapress",
@@ -6052,16 +6435,23 @@
         "items": [
             "azabody",
             "gignbody",
+            "taplan2018_gignbody",
             "kskbody",
+            "taplan2018_kskbody",
             "legacymarinebody147",
             "legacyspetsnazbody147",
             "marinebody",
+            "taplan2018_marinebody",
             "opafbody",
             "sasbody",
+            "taplan2018_sasbody",
             "spetsnazbody",
             "pmc",
             "mjerryvest",
-            "usarmycoat"
+            "taplan2018_mjerryvest",
+            "usarmycoat",
+            "taplan2018_spetsnazbody",
+            "taplan2018_sovietspetsnazbody"
         ]
     },
 
@@ -6076,15 +6466,22 @@
         "items": [
             "azapants",
             "gignpants",
+            "taplan2018_gignpants",
             "kskpants",
+            "taplan2018_kskpants",
             "legacymarinepants147",
             "legacyspetsnazpants147",
             "marinepants",
+            "taplan2018_marinepants",
             "opafpants",
             "saspants",
+            "taplan2018_saspants",
             "spetsnazpants",
             "mjerrypants",
-            "usarmypants"
+            "taplan2018_mjerrypants",
+            "usarmypants",
+            "taplan2018_spetsnazpants",
+            "taplan2018_sovietspetsnazpants"
         ]
     },
 
@@ -6350,12 +6747,15 @@
         "items": [
             "exoskeletonboots",
             "godboots",
+            "taplan2018_godboots",
             "splegs",
             "splegs1",
             "splegs2",
             "splegs3",
             "splegs4",
-            "splegs5"
+            "splegs5",
+            "bulldosctm",
+            "swiveldosctm"
         ]
     },
 
@@ -6370,11 +6770,9 @@
         },
         "items": [
             "bulldobctm",
-            "bulldohelmetctm",
-            "bulldolctm",
-            "bulldosctm",
             "exoskeletonbody",
             "godcoat",
+            "taplan2018_godcoat",
             "greengg",
             "powerarmor",
             "powerarmor_legend",
@@ -6392,10 +6790,7 @@
             "sparmour4",
             "sparmour5",
             "sparmour7",
-            "swiveldobctm",
-            "swiveldolctm",
-            "swiveldosctm",
-            "swivelhelmetctm"
+            "swiveldobctm"
         ]
     },
 
@@ -6418,6 +6813,7 @@
             "evay",
             "exoskeletonhelmet",
             "godhat",
+            "taplan2018_godhat",
             "mk5",
             "mk5b",
             "mk5c",
@@ -6428,7 +6824,9 @@
             "mk5r7",
             "powerarmorhelmet",
             "powerarmorhelmet_legend",
-            "powerarmorhelmet_med"
+            "powerarmorhelmet_med",
+            "bulldohelmetctm",
+            "swivelhelmetctm"
         ]
     },
 
@@ -6444,7 +6842,10 @@
         "items": [
             "exoskeletonlegs",
             "sotnikskeleton",
-            "godpants"
+            "godpants",
+            "taplan2018_godpants",
+            "bulldolctm",
+            "swiveldolctm"
         ]
     },
 
@@ -6543,7 +6944,8 @@
             "RetirementDate": "1C"
         },
         "items": [
-            "coolus"
+            "coolus",
+            "tapmk5_coolus"
         ]
     },
 
@@ -6553,7 +6955,8 @@
             "RetirementDate": "3C"
         },
         "items": [
-            "loricadacia"
+            "loricadacia",
+            "tapmk5_loricadacia"
         ]
     },
 
@@ -6600,6 +7003,7 @@
         },
         "items": [
             "hamata",
+            "tapmk5_hamata",
             "romanlegionaryloricahamata"
         ]
     },
@@ -7085,11 +7489,13 @@
         },
         "items": [
             "44_sovietsummerobr43helmet",
+            "tapaow3_44_sovietsummerobr43helmet",
             "russianhelmet",
             "russianhelmet2",
             "legacyrussianhelmet147",
             "ssh40amoeba",
-            "ssh40"
+            "ssh40",
+            "taplan2018_russianhelmet"
         ]
     },
 
@@ -7641,6 +8047,7 @@
         },
         "items": [
             "44_americanm1helmetnetting",
+            "tapaow3_44_americanm1helmetnetting",
             "44_americanm1helmetnonetting",
             "m1pot",
             "m1potnetting",
@@ -7661,7 +8068,14 @@
             "m1potcloudsmk1camo",
             "m1potfrogarid",
             "m1potwinter",
-            "tapaow3_m1potclouds"
+            "tapaow3_m1potclouds",
+            "taphip_americanhelmet",
+            "taplan2018_americansnowhelmet",
+            "tapmk5_americanhelmet",
+            "ushelmet",
+            "kefusahelmet",
+            "keusai1",
+            "keusap1"
         ]
     },
 
@@ -7673,6 +8087,9 @@
         "items": [
             "44_americanm42airbornechest",
             "44_americanm42airbornepants",
+            "keusap2",
+            "keusap3",
+            "keusap4",
             "usairborne"
         ]
     },
@@ -7685,6 +8102,8 @@
         "items": [
             "44_americanm1941combatfielduniformchest",
             "44_americanm1941combatfielduniformpants",
+            "keusai2",
+            "keusai3",
             "usm1941"
         ]
     },
@@ -7697,6 +8116,9 @@
         "items": [
             "44_americanm1943combatfielduniformchest",
             "44_americanm1943combatfielduniformpants",
+            "kirbyarmor_uspants",
+            "usboots",
+            "usjacket",
             "usm1943"
         ]
     },
@@ -7798,7 +8220,8 @@
             "RetirementDate": "1945"
         },
         "items": [
-            "flakjacket"
+            "flakjacket",
+            "tapmk5_flakjacket"
         ]
     },
 
@@ -8066,13 +8489,16 @@
             "1917russianhelmet",
             "44_americanm1helmetmitchellcamo",
             "44_americanm1helmetnetting",
+            "tapaow3_44_americanm1helmetnetting",
             "44_americanm1helmetnonetting",
             "44_americanmpofficerhelmet",
             "44_britishbrodiehelmet",
+            "tapmk5_44_britishbrodiehelmet",
             "44_fallschirmjagercamom38stahlhelm",
             "44_germanm42feldgraustahlhelm",
             "44_germanm42leibermusterstahlhelm",
             "44_sovietsummerobr43helmet",
+            "tapaow3_44_sovietsummerobr43helmet",
             "44_waffenm42camostahlhelm",
             "44_waffenm44camostahlhelm",
             "americanassaulthelmet",
@@ -8088,6 +8514,7 @@
             "austrianww1helmet",
             "belgianhelmet",
             "britishdeserthelmet",
+            "taplan2018_britishdeserthelmet",
             "britishhelmet",
             "britishhelmet2",
             "britishww1helmet",
@@ -8108,6 +8535,7 @@
             "germanluftwaffestahlhelm",
             "germanmedichelmet",
             "germansnowhelmet",
+            "taplan2018_germansnowhelmet",
             "germansshelmet",
             "germanspecialcorpshelmet",
             "germanspecialstahlhelm",
@@ -8156,6 +8584,7 @@
             "germanssstahlhelmwinter",
             "germanspecialcorpsstahlhelmwinter",
             "germanstahlhelm",
+            "tapmk5_germanstahlhelm",
             "germanbasicstahlhelm",
             "germanstahlhelmplain",
             "germanstahlhelm2",
@@ -8165,13 +8594,19 @@
             "germanstahlhelmplainfeldgrau",
             "germanstahlhelmbelgian",
             "germanstahlhelmblack",
+            "tapmk5_germanstahlhelmblack",
             "germanstahlhelmcroatia",
             "germanstahlhelmdesert",
+            "tapmk5_germanstahlhelmdesert",
             "germanstahlhelmeichenlaubmusterautumn",
+            "tapmk5_germanstahlhelmeichenlaubmusterautumn",
             "germanstahlhelmeichenlaubmusterspring",
             "germanstahlhelmerbsenmuster",
+            "tapmk5_germanstahlhelmerbsenmuster",
             "germanstahlhelmfallschirmjaeger",
+            "tapmk5_germanstahlhelmfallschirmjaeger",
             "germanstahlhelmfeldgrau",
+            "tapmk5_germanstahlhelmfeldgrau",
             "germanspecialuniformstahlhelm",
             "germanspecialuniformstahlhelmfeldgrau",
             "germanuniformstahlhelm",
@@ -8183,6 +8618,7 @@
             "germanstahlhelmfeldgraurussia",
             "germanstahlhelmfeldgrauspain",
             "germanstahlhelmforest",
+            "tapmk5_germanstahlhelmforest",
             "germanstahlhelmforest2",
             "germanstahlhelmplainforest",
             "germanstahlhelmfrench",
@@ -8194,11 +8630,14 @@
             "germanstahlhelmglassesforest",
             "germanstahlhelmglasseswinter",
             "germanstahlhelmleibermuster",
+            "tapmk5_germanstahlhelmleibermuster",
             "germanstahlhelmmedic",
+            "tapmk5_germanstahlhelmmedic",
             "germanstahlhelmrussia",
             "germanstahlhelmspain",
             "germanstahlhelmsplittermuster",
             "germanstahlhelmwinter",
+            "tapmk5_germanstahlhelmwinter",
             "germanstahlhelmwinter2",
             "germanstahlhelmplainwinter",
             "germansupporthelmet",
@@ -8290,6 +8729,7 @@
             "gk80",
             "gk80woodland",
             "americahat",
+            "taphip_americahat",
             "44_czhelmet",
             "44_frenchadrianhelmet",
             "tapaow3_gk80",
@@ -8394,6 +8834,7 @@
             "pithhelmet",
             "polish_helmet",
             "stahlhelm_kalkanstrich",
+            "stahlhelmkalkanstrich",
             "type90helmet_net",
             "americansnowcamohelmet",
             "arvnhelm",
@@ -8411,10 +8852,12 @@
             "ctmhelmets",
             "ctmhelmetwl",
             "deltahelment",
+            "taplan2018_deltahelment",
             "desertghilliehelmet",
             "eastgermanhelmett_",
             "enkcthelmet",
             "f35pilothelmet",
+            "tapmk5_f35pilothelmet",
             "frhelmett_",
             "ganzahel",
             "ghilliehelmet",
@@ -8474,12 +8917,31 @@
             "woodlandghilliehelmet",
             "xgpilothelmet",
             "plumeww1_germanstahlhelm",
-            "jvdayz_bandithelmetdayz",
-            "jvdayz_herohelmetdayz",
-            "jvdayz_survivorhelmetdayz",
             "lastwinter_hazmathelmet",
             "mkpack_redhelmet",
-            "testerscoldwar_nvahelmett_"
+            "testerscoldwar_nvahelmett_",
+            "taphip_americanhelmet",
+            "taphip_germandeserthelmet",
+            "taphip_germanhelmet",
+            "taplan2018_americansnowhelmet",
+            "taplan2018_germandeserthelmet",
+            "taplan2018_germanforesthelmet",
+            "taplan2018_germanhelmet",
+            "taplan2018_japanesehelmet",
+            "taplan2018_russianhelmet",
+            "tapmk5_americanhelmet",
+            "tappu42_britishhelmet",
+            "kefusahelmet",
+            "kefwehrmachthelmet",
+            "ushelmet",
+            "kedak1",
+            "kefall1",
+            "keheer1",
+            "keheerau1",
+            "keheerwi1",
+            "keusai1",
+            "keusap1",
+            "kewaffen1"
         ]
     },
 
@@ -8546,6 +9008,8 @@
             "britishww1helmet",
             "french1914helmet",
             "germanww1helmet",
+            "ksgehelmet",
+            "ksukhelmet",
             "russianww1helmet"
         ]
     },
@@ -8560,7 +9024,8 @@
             "MoveSpeedModifier": "0.99"
         },
         "items": [
-            "flakjacket"
+            "flakjacket",
+            "tapmk5_flakjacket"
         ]
     },
 

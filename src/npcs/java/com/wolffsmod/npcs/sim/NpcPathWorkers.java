@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.pathfinder.FlyNodeEvaluator;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
@@ -22,6 +23,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 
 /**
  * Runs NPC path searches on worker threads, so that a crowd asking for paths does not lengthen the server tick.
@@ -67,6 +69,25 @@ public final class NpcPathWorkers
          * once, as Custom NPCs' wandering does, would otherwise never get it. Server thread, once a tick.
          */
         void wolffsmodnpcsTakeUpPathSearch();
+
+        /**
+         * Gives a move order and tells one whose path is still being searched for from one there is no path for: the order
+         * itself reports both as not moving.
+         *
+         * @return whether the NPC moves or will once its search is done; false when there is no path
+         */
+        boolean wolffsmodnpcsOrder(BooleanSupplier order);
+    }
+
+    /**
+     * Gives a move order for a goal that gives its destination up when there is no path to it. With path searches on
+     * worker threads the order finds no path at first, which such a goal must not take for a destination out of reach.
+     *
+     * @return whether the NPC moves or will once its search is done; false when there is no path
+     */
+    public static boolean ordered(PathNavigation navigation, BooleanSupplier order)
+    {
+        return navigation instanceof Navigator navigator ? navigator.wolffsmodnpcsOrder(order) : order.getAsBoolean();
     }
 
     public enum FollowPath

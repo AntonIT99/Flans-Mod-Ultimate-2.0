@@ -142,7 +142,8 @@
             "stalmine_deagle",
             "efch_g17",
             "efchlegacy_g17",
-            "kvsurvivalz_l9a1"
+            "kvsurvivalz_l9a1",
+            "type94nambu"
         ]
     },
 
@@ -251,7 +252,6 @@
             "federov",
             "famasf1",
             "g36k",
-            "k2daweoo",
             "m16a2",
             "m4a1",
             "g3a1",
@@ -327,13 +327,16 @@
             "cow_rpk",
             "smg_mp40e",
             "sixteen",
+            "taphip_sixteen",
             "sig",
+            "tapmk4_sig",
             "waltherppk",
             "gfs_40mmcannon",
             "40mmcannon",
             "gfs_30mmairgun",
             "gfs_usrocketpod",
             "ar_hk416",
+            "ez8coldwar_ar_hk416",
             "ar_auga3sf",
             "ar_ak-47",
             "ar_g3",
@@ -349,7 +352,8 @@
             "tapmk5_sig",
             "monolithclassic_sig",
             "stalmine_sig",
-            "falloutpack_sig"
+            "falloutpack_sig",
+            "tapmk5_waltherppk"
         ]
     },
 
@@ -475,11 +479,10 @@
             "ReloadTime": 80
         },
         "items": [
-            "manlincherm95",
-            "nagant91",
-            "tapaow4_manlincherm95",
             "toysmg",
-            "toysniper"
+            "toysniper",
+            "redemption_5in38mk30gun",
+            "redemption_ng5in38mk30gun"
         ]
     },
 
@@ -490,7 +493,8 @@
         "items": [
             "hg_c96",
             "hg_webleymk6",
-            "lsw"
+            "lsw",
+            "tapmk5_lsw"
         ]
     },
 
@@ -635,7 +639,8 @@
         },
         "items": [
             "5in38mk30gun",
-            "redemption_5in38mk30gun"
+            "redemption_5in38mk30gun",
+            "redemption_ng5in38mk30gun"
         ]
     },
 
@@ -762,7 +767,6 @@
         },
         "items": [
             "bergmannmg15",
-            "lewisgunm1914",
             "ags",
             "75mmtsar"
         ]
@@ -1089,7 +1093,8 @@
             "Dispersion": 0.33
         },
         "items": [
-            "30calg"
+            "30calg",
+            "77mm"
         ]
     },
 
@@ -1118,7 +1123,6 @@
             "Dispersion": 0.2
         },
         "items": [
-            "mordernguns_type89",
             "type89"
         ]
     },
@@ -1364,7 +1368,8 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 825,
             "RoundsPerMin": 800,
-            "Dispersion": 0.15
+            "Dispersion": 0.15,
+            "ReloadTime": 160
         },
         "items": [
             "besamg",
@@ -1608,7 +1613,9 @@
         "items": [
             "8in55mk16gun",
             "redemption_8in55mk16gun",
-            "8inmk16"
+            "8inmk16",
+            "8in55mk16placeholder",
+            "8inmk16advanced"
         ]
     },
 
@@ -1624,7 +1631,10 @@
             "mg3",
             "50calaagun",
             "taplan2018_mg3",
-            "tappu42_mg3"
+            "tappu42_mg3",
+            "m1919",
+            "mg34tank",
+            "ayanamigun"
         ]
     },
 
@@ -1642,7 +1652,6 @@
             "gfs_mg3",
             "lmg_mg3",
             "gfs_avenger",
-            "pg_7.7mm_browning",
             "twelvemm",
             "monolith_twelvemm"
         ]
@@ -1878,6 +1887,21 @@
         },
         "items": [
             "psssmg"
+        ]
+    },
+
+    "10-Second Loading Cycle (Generic)": {
+        "properties": {
+            "ReloadTime": 200
+        },
+        "items": [
+            "hydrapod",
+            "gsh30single",
+            "torpedotubemodern",
+            "ez8coldwar_hydrapod",
+            "torpedotube4",
+            "torpedotubeevil",
+            "chinarocket"
         ]
     },
 
@@ -2130,7 +2154,37 @@
             "Dispersion": 0.12
         },
         "items": [
-            "127mmtypectwingun"
+            "127mmtypectwingun",
+            "tapmk5_127mmtypectwingun"
+        ]
+    },
+
+    "12.7mm Afanasev A-12.7": {
+        "properties": {
+            "IssueDate": "1953",
+            "Recoil": 0.22,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.018,
+            "RandomRecoilYawRange": 0.022,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 818,
+            "RoundsPerMin": 950,
+            "Dispersion": 0.3,
+            "ReloadTime": 200
+        },
+        "items": [
+            "cw_afanaseva"
         ]
     },
 
@@ -2216,7 +2270,8 @@
             "ReloadTime": 160
         },
         "items": [
-            "50calg"
+            "50calg",
+            "canadian_127mm"
         ]
     },
 
@@ -2366,6 +2421,35 @@
         "items": [
             "13.5inchgunmkvi",
             "343mmbrit"
+        ]
+    },
+
+    "14-inch/45 Mark 3 Naval Gun": {
+        "properties": {
+            "IssueDate": "1914",
+            "RetirementDate": "~1935",
+            "Recoil": 1,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.08,
+            "RandomRecoilYawRange": 0.1,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 792,
+            "RoundsPerMin": 1.75,
+            "Dispersion": 0.06
+        },
+        "items": [
+            "14in45mk3gun"
         ]
     },
 
@@ -2623,8 +2707,10 @@
         },
         "items": [
             "bofors152mmgun",
+            "tapmk5_bofors152mmgun",
             "bofors152mmsinglegun",
-            "redemption_bofors152mmgun"
+            "redemption_bofors152mmgun",
+            "redemption_ng152mmboforsgun"
         ]
     },
 
@@ -2875,6 +2961,35 @@
             "20.3cmskc34gun",
             "redemption_20.3cmskc34gun",
             "ships_mg_20cmgun_1a"
+        ]
+    },
+
+    "20mm AN/M2 Aircraft Cannon": {
+        "properties": {
+            "IssueDate": "~1942",
+            "Recoil": 0.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.032,
+            "RandomRecoilYawRange": 0.04,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 869,
+            "RoundsPerMin": 650,
+            "Dispersion": 0.25,
+            "ReloadTime": 200
+        },
+        "items": [
+            "cw_anm3"
         ]
     },
 
@@ -3611,6 +3726,7 @@
         },
         "items": [
             "twentythreemm",
+            "tf51russia_twentythreemm",
             "gfs_23mmairgun"
         ]
     },
@@ -4075,7 +4191,8 @@
         },
         "items": [
             "adengun",
-            "aden"
+            "aden",
+            "taphip_aden"
         ]
     },
 
@@ -4401,7 +4518,8 @@
             "ReloadTime": 200
         },
         "items": [
-            "30mmaagun"
+            "30mmaagun",
+            "tapmk2_30mmaagun"
         ]
     },
 
@@ -4800,7 +4918,8 @@
             "Dispersion": 0.3
         },
         "items": [
-            "30mmtype5"
+            "30mmtype5",
+            "type5"
         ]
     },
 
@@ -4889,7 +5008,8 @@
             "Damage": 1
         },
         "items": [
-            "gau36"
+            "gau36",
+            "taphip_gau36"
         ]
     },
 
@@ -5146,7 +5266,8 @@
             "ReloadTime": 200
         },
         "items": [
-            "37mm"
+            "37mm",
+            "tapmk5_37mm"
         ]
     },
 
@@ -5440,6 +5561,35 @@
         ]
     },
 
+    "57mm Bofors Mark 1 Naval Gun": {
+        "properties": {
+            "IssueDate": "1966",
+            "Recoil": 0.7,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.056,
+            "RandomRecoilYawRange": 0.07,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 1025,
+            "RoundsPerMin": 200,
+            "Dispersion": 0.15,
+            "ReloadTime": 320
+        },
+        "items": [
+            "cw_57mmcannon"
+        ]
+    },
+
     "57mm Bofors Mark 110 Naval Gun": {
         "properties": {
             "IssueDate": "2008-08",
@@ -5465,7 +5615,8 @@
         },
         "items": [
             "bofors57mmgun",
-            "redemption_bofors57mmgun"
+            "redemption_bofors57mmgun",
+            "redemption_bofors57mmgun_mk110"
         ]
     },
 
@@ -5772,35 +5923,6 @@
         ]
     },
 
-    "75mm Type 5 Tank Gun": {
-        "properties": {
-            "IssueDate": "~1945",
-            "RetirementDate": "1945",
-            "Recoil": 0.7,
-            "RecoilYaw": 0,
-            "RandomRecoilRange": 0.056,
-            "RandomRecoilYawRange": 0.07,
-            "CounterRecoilForce": 0.8,
-            "CounterRecoilForceSneaking": 0.7,
-            "CounterRecoilForceProne": 0.49,
-            "CounterRecoilForceSprinting": 0.9,
-            "DecreaseRecoil": 0,
-            "DecreaseRecoilYaw": 0,
-            "RecoilSneakingMultiplier": 0.75,
-            "RecoilSneakingMultiplierYaw": 0.65,
-            "RecoilWalkingMultiplier": 1.15,
-            "RecoilWalkingMultiplierYaw": 1.1,
-            "RecoilSprintingMultiplier": 1.35,
-            "RecoilSprintingMultiplierYaw": 1.2,
-            "MuzzleVelocity": 850,
-            "RoundsPerMin": 10,
-            "Dispersion": 0.1
-        },
-        "items": [
-            "type5"
-        ]
-    },
-
     "75mm/50 Modele 1924 Naval Gun": {
         "properties": {
             "IssueDate": "1925",
@@ -5867,7 +5989,8 @@
             "Dispersion": 0.2
         },
         "items": [
-            "34k"
+            "34k",
+            "ng76mm34k"
         ]
     },
 
@@ -6325,7 +6448,8 @@
         },
         "items": [
             "12cmcringe",
-            "12cmshitty"
+            "12cmshitty",
+            "fleet_12cmshitty"
         ]
     },
 
@@ -6350,7 +6474,8 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 808,
             "RoundsPerMin": 10,
-            "Dispersion": 0.1
+            "Dispersion": 0.1,
+            "ReloadTime": 120
         },
         "items": [
             "4.7indual"
@@ -6385,6 +6510,7 @@
         },
         "items": [
             "12cmgun",
+            "taphip_12cmgun",
             "monolith_12cmgun"
         ]
     },
@@ -6539,11 +6665,13 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 870,
             "RoundsPerMin": 8,
-            "Dispersion": 0.1
+            "Dispersion": 0.1,
+            "ReloadTime": 150
         },
         "items": [
             "13cm",
-            "fleet_13cm"
+            "fleet_13cm",
+            "ng13cm"
         ]
     },
 
@@ -6745,7 +6873,8 @@
             "Dispersion": 0.09
         },
         "items": [
-            "152french1930"
+            "152french1930",
+            "ng152mmfrenchy"
         ]
     },
 
@@ -6831,7 +6960,8 @@
             "Dispersion": 0.09
         },
         "items": [
-            "b38"
+            "b38",
+            "ng152mmb38"
         ]
     },
 
@@ -7085,7 +7215,8 @@
             "Dispersion": 0.07
         },
         "items": [
-            "280l50ww1"
+            "280l50ww1",
+            "ng280mml50ww1"
         ]
     },
 
@@ -7449,7 +7580,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "380french1935"
+            "380french1935",
+            "ng380french1935"
         ]
     },
 
@@ -7569,7 +7701,8 @@
         "items": [
             "16in50mk7",
             "16in50mk7gun",
-            "16in50mk7gfcs"
+            "16in50mk7gfcs",
+            "16in50mk7placeholder"
         ]
     },
 
@@ -7598,7 +7731,8 @@
             "Dispersion": 0.06
         },
         "items": [
-            "410l45"
+            "410l45",
+            "ng410mm"
         ]
     },
 
@@ -7660,18 +7794,6 @@
         },
         "items": [
             "torpedotubemodernrussia"
-        ]
-    },
-
-    "600-Second Loading Cycle (Generic)": {
-        "properties": {
-            "ReloadTime": 12000
-        },
-        "items": [
-            "hydrapod",
-            "gsh30single",
-            "torpedotubemodern",
-            "ez8coldwar_hydrapod"
         ]
     },
 
@@ -7974,6 +8096,7 @@
             "awp",
             "csgo_awp",
             "sr_awp",
+            "ez8coldwar_sr_awp",
             "worldwar3_awp"
         ]
     },
@@ -8066,6 +8189,7 @@
         },
         "items": [
             "acr",
+            "taphip_acr",
             "cowwestacr",
             "acrrem",
             "legacyacr48",
@@ -8221,7 +8345,9 @@
         "items": [
             "bombseatru",
             "bombseatus",
-            "taphoiheroshooter_bombseatru"
+            "taphoiheroshooter_bombseatru",
+            "manualbomb",
+            "tf51russia_manualbomb"
         ]
     },
 
@@ -8361,6 +8487,7 @@
         },
         "items": [
             "ak47",
+            "taphip_ak47",
             "kalashkinov",
             "ar_ak-47",
             "legacyak47_164",
@@ -8835,7 +8962,6 @@
 
     "AKS-74U CowPack Ammunition Configuration": {
         "properties": {
-            "IssueDate": "1979",
             "AmmoMass": [
                 "5.56mm_ammo 3.43"
             ],
@@ -9040,7 +9166,37 @@
             "NumBullets": 1
         },
         "items": [
-            "animalclaw"
+            "animalclaw",
+            "bugclaw"
+        ]
+    },
+
+    "Animal Jaw Virtual Strike (Generic)": {
+        "properties": {
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "RoundsPerMin": 26.6667,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 2,
+            "NumBullets": 1
+        },
+        "items": [
+            "bugjaw"
         ]
     },
 
@@ -9222,8 +9378,7 @@
         },
         "items": [
             "geaw_ija_rifle_arisaka_type97",
-            "sr_arisakatype97sniper",
-            "mosinsniper"
+            "sr_arisakatype97sniper"
         ]
     },
 
@@ -9653,6 +9808,7 @@
         },
         "items": [
             "flamethrower",
+            "tapmk5_flamethrower",
             "flamethrowerww2",
             "monolith_flamethrower",
             "mospack_flamethrower",
@@ -9798,7 +9954,8 @@
             "MuzzleVelocity": 900
         },
         "items": [
-            "bananaar"
+            "bananaar",
+            "taphip_bananaar"
         ]
     },
 
@@ -9827,7 +9984,8 @@
             "MuzzleVelocity": 850
         },
         "items": [
-            "bbr"
+            "bbr",
+            "taphip_bbr"
         ]
     },
 
@@ -9856,7 +10014,8 @@
             "MuzzleVelocity": 370
         },
         "items": [
-            "bp"
+            "bp",
+            "taphip_bp"
         ]
     },
 
@@ -9885,7 +10044,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "bananarocketlauncher"
+            "bananarocketlauncher",
+            "taphip_bananarocketlauncher"
         ]
     },
 
@@ -9914,7 +10074,8 @@
             "MuzzleVelocity": 400
         },
         "items": [
-            "bsmg"
+            "bsmg",
+            "taphip_bsmg"
         ]
     },
 
@@ -9943,7 +10104,8 @@
             "MuzzleVelocity": 920
         },
         "items": [
-            "bsr"
+            "bsr",
+            "taphip_bsr"
         ]
     },
 
@@ -10103,7 +10265,8 @@
             "MeleeSpeed": 1.2
         },
         "items": [
-            "baseballbat"
+            "baseballbat",
+            "tapmk5_baseballbat"
         ]
     },
 
@@ -10205,6 +10368,7 @@
             "legacym1014_164",
             "lw_gun_m1014",
             "m1014",
+            "taphip_m1014",
             "minez_m1014",
             "mpack.m1014",
             "mpp.m1014",
@@ -10794,7 +10958,9 @@
         "items": [
             "44_binoculars",
             "mwbinoculars",
+            "tapmk5_mwbinoculars",
             "ww2binoculars",
+            "tapmk5_ww2binoculars",
             "binoculars",
             "binoculars10x",
             "wolffbinoculars",
@@ -10962,7 +11128,8 @@
             "boforsair",
             "gfs_40mmcannon",
             "40mmcannon",
-            "40mmaa"
+            "40mmaa",
+            "airbofors"
         ]
     },
 
@@ -11187,7 +11354,8 @@
             "brenmk1",
             "legacybren147",
             "redemption_bren",
-            "psbren"
+            "psbren",
+            "taplan2018_bren"
         ]
     },
 
@@ -11352,6 +11520,7 @@
             "kvsurvivalz_l9a1",
             "l9a1",
             "l9a1mdwp",
+            "taplan2018_l9a1mdwp",
             "tapmk5_l9a1"
         ]
     },
@@ -11634,7 +11803,8 @@
             "MuzzleVelocity": 840
         },
         "items": [
-            "carbondp28"
+            "carbondp28",
+            "tapmk5_carbondp28"
         ]
     },
 
@@ -11664,7 +11834,8 @@
             "MuzzleVelocity": 760
         },
         "items": [
-            "mg42carbon"
+            "mg42carbon",
+            "tapmk5_mg42carbon"
         ]
     },
 
@@ -11807,6 +11978,7 @@
             "paramerion",
             "shamshir",
             "cavalrysword",
+            "tapmk5_cavalrysword",
             "tapaow4_cavalrysword",
             "infantrysword"
         ]
@@ -11921,6 +12093,35 @@
         ]
     },
 
+    "Chemical Artillery Projector (Fictional)": {
+        "properties": {
+            "Recoil": 3.5,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.35,
+            "RandomRecoilYawRange": 0.49,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 100,
+            "RoundsPerMin": 7.5,
+            "ReloadTime": 160,
+            "Dispersion": 0.3,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "chemartillery"
+        ]
+    },
+
     "Chemical Gas Projector (Fictional)": {
         "properties": {
             "IssueDate": "1916",
@@ -11949,7 +12150,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "bio-gasgun"
+            "bio-gasgun",
+            "taphip_bio-gasgun"
         ]
     },
 
@@ -11979,6 +12181,7 @@
         },
         "items": [
             "injector",
+            "taphip_injector",
             "injektionrifle"
         ]
     },
@@ -11992,6 +12195,7 @@
         },
         "items": [
             "m200",
+            "tapmk5_m200",
             "m200idayz",
             "m200imdwp",
             "mpack.m200",
@@ -12437,6 +12641,7 @@
             "ar15sopmod",
             "lw_gun_m4a1",
             "m4a1cg",
+            "taphip_m4a1cg",
             "m4a1dayz",
             "m4a1mdwp",
             "m4a1s",
@@ -12548,6 +12753,7 @@
         "items": [
             "lw_gun_m16a3",
             "m16a3",
+            "taphip_m16a3",
             "m16a3mdwp",
             "mpack.m16a3",
             "mpp.stanag30.m16a3",
@@ -12689,6 +12895,7 @@
         },
         "items": [
             "coltpython",
+            "tapmk5_coltpython",
             "cpython",
             "minez_python",
             "mpack.python",
@@ -12754,12 +12961,16 @@
             "44_americankabarknife",
             "44_german1915trenchknife",
             "mwknife",
+            "tapmk5_mwknife",
             "ww2knife",
+            "tapmk5_ww2knife",
             "combatknife",
+            "tapmk5_combatknife",
             "arkansasdagger",
             "m1891knife",
             "m1895knife",
             "m9bayonet",
+            "ez8coldwar_m9bayonet",
             "worldwar3_knife",
             "mpack.kabar",
             "dwcarbonknife",
@@ -12927,7 +13138,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "crv7"
+            "crv7",
+            "taphip_crv7"
         ]
     },
 
@@ -12971,7 +13183,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "freeze"
+            "freeze",
+            "taphip_freeze"
         ]
     },
 
@@ -13041,7 +13254,8 @@
         },
         "items": [
             "megabuster",
-            "bustershot"
+            "bustershot",
+            "tapmk5_bustershot"
         ]
     },
 
@@ -13711,11 +13925,13 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 40,
             "RoundsPerMin": 2,
-            "Dispersion": 0.5
+            "Dispersion": 0.5,
+            "ReloadTime": 600
         },
         "items": [
             "depthdumper",
-            "depthdumperprojector"
+            "depthdumperprojector",
+            "depthdumper_2"
         ]
     },
 
@@ -13744,6 +13960,8 @@
         },
         "items": [
             "deserteagle",
+            "golddeserteagle",
+            "taphip_deserteagle",
             "deagle",
             "legacydeserteagle164",
             "mpp.deagle",
@@ -13866,7 +14084,8 @@
             "Dispersion": 0.05
         },
         "items": [
-            "c7a1"
+            "c7a1",
+            "c7"
         ]
     },
 
@@ -13922,6 +14141,7 @@
             "barrelledshotgun_legend",
             "barrelledshotgun_up",
             "doublebarrelledshotgun",
+            "tapmk5_doublebarrelledshotgun",
             "doublebarrelledshotgun_legend",
             "doublebarrelledshotgun_up",
             "doublebarrelshotgun",
@@ -13973,11 +14193,14 @@
         },
         "items": [
             "dp28",
+            "tapaow3_dp28",
+            "taplan2018_dp28",
             "44_dp28",
             "ww2_mg_dp28_1a",
             "redemption_dp28",
             "worldwar3_dp28",
-            "dp"
+            "dp",
+            "taphoiheroshooter_dp28"
         ]
     },
 
@@ -14019,7 +14242,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "dragon"
+            "dragon",
+            "tapmk5_dragon"
         ]
     },
 
@@ -14178,6 +14402,7 @@
         },
         "items": [
             "dshk",
+            "redemption_dshk",
             "dshkgun",
             "dshkt_",
             "minez_dshk"
@@ -14477,7 +14702,8 @@
         "items": [
             "monolithclassic2_type382",
             "monolithclassic_type382",
-            "type382"
+            "type382",
+            "taphip_type382"
         ]
     },
 
@@ -14537,7 +14763,8 @@
             "MuzzleVelocity": 400
         },
         "items": [
-            "type1002"
+            "type1002",
+            "taphip_type1002"
         ]
     },
 
@@ -14551,6 +14778,7 @@
             "etoolww1",
             "germanshovel",
             "screwdriver",
+            "tapmk5_screwdriver",
             "militaryshovel",
             "mospack_militaryshovel",
             "trenchspade",
@@ -14583,6 +14811,7 @@
             "EjectCasings": "false"
         },
         "items": [
+            "canadian_eryx",
             "eryx"
         ]
     },
@@ -14608,6 +14837,35 @@
         },
         "items": [
             "pollaxe"
+        ]
+    },
+
+    "Excavator Fist Virtual Strike (Fictional)": {
+        "properties": {
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "RoundsPerMin": 40,
+            "ReloadTime": 1,
+            "Dispersion": 2.1,
+            "Damage": 1,
+            "NumBullets": 1
+        },
+        "items": [
+            "mechfist"
         ]
     },
 
@@ -15543,7 +15801,12 @@
             "federov",
             "greatwar_fedorov",
             "fedavtomat"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "federov"
+            ]
+        }
     },
 
     "Fedorov Avtomat (M1913 self-loader / M1916 avtomat family)": {
@@ -15568,7 +15831,12 @@
         },
         "items": [
             "federov"
-        ]
+        ],
+        "exceptions": {
+            "RetirementDate": [
+                "federov"
+            ]
+        }
     },
 
     "Fedorov self-loading rifle of 1913 (pack name 'Kbsp wz. 1913' is not a real designation)": {
@@ -15678,6 +15946,8 @@
         },
         "items": [
             "fg42",
+            "tapmk5_fg42",
+            "tapmk4_fg42",
             "44_fg42",
             "legacyfg42_44",
             "redemption_fg42",
@@ -15711,6 +15981,8 @@
         "items": [
             "m148javelin",
             "m148javelindep",
+            "tf51original_m148javelindep",
+            "fcpacklegacy_m148javelindep",
             "fgm148javelin",
             "gfs_javelin",
             "redemption_javelin"
@@ -15865,7 +16137,8 @@
             "Dispersion": 1.5
         },
         "items": [
-            "flammenwerfer35"
+            "flammenwerfer35",
+            "tapmk5_flammenwerfer35"
         ]
     },
 
@@ -15895,6 +16168,7 @@
             "falloutpack_flaregun",
             "flare",
             "flaregun",
+            "tapmk5_flaregun",
             "minez_flaregun",
             "worldwar3_flaregun"
         ]
@@ -16110,6 +16384,7 @@
         },
         "items": [
             "f2000",
+            "tapmk5_f2000",
             "fn2000",
             "mpack.f2000",
             "mpp.f2000"
@@ -16220,6 +16495,7 @@
         },
         "items": [
             "funco",
+            "tapmk5_funco",
             "ar_fnc",
             "mpack.fnc",
             "mpp.fnc",
@@ -16529,6 +16805,7 @@
             "mpack.p90",
             "mpp.p90",
             "p90",
+            "taphip_p90",
             "p90pap",
             "stalmine_p90",
             "taplan2018_p90",
@@ -16562,6 +16839,7 @@
         },
         "items": [
             "fnscar",
+            "taphip_fnscar",
             "fnherstalscarl",
             "legacyfnscar48",
             "tappu42_scar"
@@ -17378,6 +17656,7 @@
         },
         "items": [
             "gau8",
+            "tf51original_gau8",
             "avenger",
             "gfs_avenger",
             "redemption_gau8",
@@ -17509,6 +17788,7 @@
         },
         "items": [
             "g43",
+            "taplan2018_g43",
             "44_g43",
             "redemption_g43",
             "tappu42_g43",
@@ -17602,6 +17882,7 @@
         },
         "items": [
             "gl1",
+            "tapmk4_gl1",
             "gl1pap",
             "legacygl1_48"
         ]
@@ -17688,6 +17969,7 @@
             "worldwar3_glock17",
             "enkct.glock17",
             "g17mdwp",
+            "taplan2018_g17mdwp",
             "ransya_g17",
             "efch_g17",
             "efchlegacy_g17",
@@ -17758,7 +18040,8 @@
             "MuzzleVelocity": 370
         },
         "items": [
-            "goldengun"
+            "goldengun",
+            "tapmk5_goldengun"
         ]
     },
 
@@ -18532,9 +18815,12 @@
             "handaxe",
             "iranaxe",
             "surgicalaxe",
+            "tapmk5_surgicalaxe",
             "rena",
+            "tapmk5_rena",
             "omelet_handaxe",
             "mpack.fireaxe",
+            "tapmk5_mpack.fireaxe",
             "wookieaxe"
         ]
     },
@@ -19263,6 +19549,7 @@
         "items": [
             "hk416",
             "ar_hk416",
+            "ez8coldwar_ar_hk416",
             "legacyhk416_51",
             "redemption_hk416",
             "lw_gun_hk416",
@@ -19500,6 +19787,7 @@
         },
         "items": [
             "g36a2",
+            "taplan2018_g36a2",
             "mgc.g36e",
             "mpack.g36",
             "mpp.g36",
@@ -19736,6 +20024,7 @@
             "m5k",
             "mgc.mp5k",
             "mp5k",
+            "tapmk5_mp5k",
             "mp5ka4",
             "mp5ka4c",
             "mp5kdayz",
@@ -20195,7 +20484,8 @@
         },
         "items": [
             "ar_type64",
-            "type64"
+            "type64",
+            "tapmk5_type64"
         ]
     },
 
@@ -20229,7 +20519,8 @@
             "tappu42_howa89",
             "tapmk5_howa89",
             "mpack.type89",
-            "mpp.stanag.type89"
+            "mpp.stanag.type89",
+            "mordernguns_type89"
         ]
     },
 
@@ -20341,6 +20632,7 @@
             "Dispersion": 0.3
         },
         "items": [
+            "canadian_huot",
             "huot"
         ]
     },
@@ -20418,7 +20710,8 @@
         },
         "items": [
             "bulldozer",
-            "flame"
+            "flame",
+            "taphip_flame"
         ]
     },
 
@@ -20857,6 +21150,7 @@
         },
         "items": [
             "crappyrifle",
+            "tapmk5_crappyrifle",
             "crappyrifle_legend",
             "crappyrifle_up",
             "falloutpack_crappyrifle",
@@ -20895,7 +21189,9 @@
             "mac10",
             "minez_mac10",
             "mpack.mac10",
+            "taplan2018_mpack.mac10",
             "mpp.mac10",
+            "tapmk5_mpp.mac10",
             "ransya_m10",
             "smg_mac10"
         ]
@@ -21428,7 +21724,8 @@
             "Dispersion": 3.0
         },
         "items": [
-            "javelin"
+            "javelin",
+            "verutum"
         ]
     },
 
@@ -21452,6 +21749,7 @@
         "items": [
             "coinminervirustrojan",
             "dummygun",
+            "ez8coldwar_dummygun",
             "debugreppumaru",
             "tapaow3_coinminervirustrojan",
             "tapmk5_dummygun",
@@ -21468,7 +21766,8 @@
             "MeleeRange": 4.0
         },
         "items": [
-            "lance"
+            "lance",
+            "tapmk5_lance"
         ]
     },
 
@@ -21622,6 +21921,7 @@
         "items": [
             "kar98k",
             "kar98ksniper",
+            "taplan2018_kar98ksniper",
             "44_kar98k",
             "karabiner98kurz",
             "legacykar98k44",
@@ -21786,12 +22086,14 @@
         "items": [
             "geaw_ija_katana",
             "samuraisword",
+            "taplan2018_samuraisword",
             "reppumaru",
             "katana",
             "redemption_samuraisword",
             "worldwar3_katana",
             "geaw_geaw_ija_katana",
-            "pskatana"
+            "pskatana",
+            "cvtspack_katana"
         ]
     },
 
@@ -22198,7 +22500,6 @@
             "m110mdwp",
             "minez_m110",
             "minez_sr25",
-            "mk11mdwp",
             "mpack.sr25",
             "mpp.sr25",
             "sr-25",
@@ -22527,8 +22828,10 @@
         },
         "items": [
             "l",
+            "taphip_l",
             "ar_l85a1",
-            "lw_gun_l85a1"
+            "lw_gun_l85a1",
+            "tapaow3_l85"
         ]
     },
 
@@ -22559,6 +22862,7 @@
         "items": [
             "l85",
             "l2",
+            "taphip_l2",
             "mpack.l85",
             "mpp.stanag30.l85",
             "britishmilitary_l85",
@@ -22595,8 +22899,10 @@
         },
         "items": [
             "l86",
+            "tapunified_l86",
             "legacyl86_48",
             "lsw",
+            "tapmk5_lsw",
             "mpack.l86lsw"
         ]
     },
@@ -22639,6 +22945,7 @@
         },
         "items": [
             "l96",
+            "tappu42_l96",
             "legacyl96_48",
             "mpack.l96",
             "mpp.l96"
@@ -22959,11 +23266,12 @@
         },
         "items": [
             "leeenfield",
+            "taphip_leeenfield",
             "leeenfieldsniper",
+            "taplan2018_leeenfieldsniper",
             "44_leeenfield4",
             "redemption_leeenfieldsniper",
             "tapunified_leeenfield",
-            "tapmk5_leeenfield",
             "falloutpack_leeenfield",
             "falloutpack_leeenfieldsniper",
             "geaw_leeenfield",
@@ -23003,7 +23311,8 @@
             "MuzzleVelocity": 800
         },
         "items": [
-            "leetwo"
+            "leetwo",
+            "taphip_leetwo"
         ]
     },
 
@@ -23057,7 +23366,8 @@
         },
         "items": [
             "44_leeenfield3",
-            "leeenfield3"
+            "leeenfield3",
+            "tapmk5_leeenfield"
         ]
     },
 
@@ -23149,6 +23459,7 @@
         },
         "items": [
             "lewisgunm191x",
+            "tapmk5_lewisgunm191x",
             "lewisair",
             "lewisgunm1914",
             "lewis"
@@ -23372,6 +23683,7 @@
         "items": [
             "legacyluger44",
             "luger",
+            "taphoiheroshooter_luger",
             "44_luger",
             "p8",
             "redemption_luger",
@@ -23509,10 +23821,12 @@
         },
         "items": [
             "bazooka",
+            "tapmk2_bazooka",
             "44_bazooka",
             "legacybazooka44",
             "redemption_bazooka",
-            "tapmk5_bazooka"
+            "tapmk5_bazooka",
+            "bazookatf2"
         ]
     },
 
@@ -23645,7 +23959,8 @@
             "tapmk5_thompson",
             "worldwar3_thompson",
             "ransya_m1a1",
-            "psthompson"
+            "psthompson",
+            "chicagotypewriter"
         ]
     },
 
@@ -23679,7 +23994,10 @@
             "browningm2",
             "browningm2hbhipfired",
             "browningm2hb",
+            "cloneguy_browningm2hb",
             "ww2_mg_browningm2_1a",
+            "ez8ww2legacy_ww2_mg_browningm2_1a",
+            "cloneguy_ww2_mg_browningm2_1a",
             "twelvemm",
             "gfs_m2hb",
             "vg_12.7mm_browningm2",
@@ -23688,6 +24006,7 @@
             "worldwar3_m2",
             "bm2",
             "m2hb",
+            "redemption_m2hb",
             "m2remote"
         ]
     },
@@ -23809,7 +24128,8 @@
             "RoundsPerMin": 800,
             "Dispersion": 0.09
         },
-        "items": ["m4carbine", "m4a1", "redemption_m4carbine", "tapaow3_m4a1", "taphoiheroshooter_m4carbine", "tappu42_m4a1", "tapmk5_m4a1", "efch_m4a1", "falloutpack_m4a1", "kvsurvivalz_m4a1", "minez_m4a1", "m4", "efchlegacy_m4", "minez_m4", "m4noveske"]
+        "items": ["m4carbine", "m4a1", "redemption_m4carbine", "tapaow3_m4a1", "taphoiheroshooter_m4carbine", "tappu42_m4a1", "tapmk5_m4a1", "efch_m4a1", "falloutpack_m4a1", "kvsurvivalz_m4a1", "minez_m4a1", "m4", "efchlegacy_m4", "minez_m4", "m4noveske",
+            "taphip_m4carbine"]
     },
 
     "M6 Survival Rifle (.410 Bore)": {
@@ -24063,6 +24383,7 @@
             "mpp.stanag30.m16a4",
             "redemption_m16a4",
             "sixteen",
+            "taphip_sixteen",
             "tapjihadescalation_m16a4",
             "tapmk5_m16a4",
             "tappu42_m16a4"
@@ -24127,6 +24448,7 @@
         "items": [
             "legacym21_164",
             "m21",
+            "taphip_m21_b",
             "mgc.m21",
             "ransya_m21",
             "redemption_m21",
@@ -24192,7 +24514,8 @@
         },
         "items": [
             "legacym40a3_164",
-            "m40a3"
+            "m40a3",
+            "tappu42_m40a3"
         ]
     },
 
@@ -24339,6 +24662,35 @@
         ]
     },
 
+    "M60C": {
+        "properties": {
+            "IssueDate": "~1963",
+            "Recoil": 0.12,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.01,
+            "RandomRecoilYawRange": 0.012,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 853.0,
+            "RoundsPerMin": 550.0,
+            "ReloadTime": 160,
+            "Dispersion": 0.33
+        },
+        "items": [
+            "cw_m60c"
+        ]
+    },
+
     "M60E4": {
         "properties": {
             "IssueDate": "1995",
@@ -24399,6 +24751,7 @@
         },
         "items": [
             "gau4",
+            "tf51original_gau4",
             "m61vulcan",
             "twentymmciws"
         ]
@@ -24431,6 +24784,7 @@
         "items": [
             "legacym72law48",
             "m72law",
+            "taphip_m72law",
             "m72lawbot",
             "redemption_m72law",
             "tapmk5_m72law"
@@ -24499,8 +24853,9 @@
         "items": [
             "legacyminigun44",
             "minigun",
-            "chicagotypewriter",
+            "taphip_minigun",
             "m134",
+            "taphip_m134",
             "pg_7.62mm_m134minigun",
             "gfs_m134",
             "worldwar3_minigun",
@@ -24637,6 +24992,7 @@
             "legacyspringfield44",
             "springfield",
             "springfieldsniper",
+            "redemption_springfieldsniper",
             "44_m1903springfield",
             "springfielda3",
             "toysniper",
@@ -24722,6 +25078,7 @@
             "m1911dayz",
             "m1911mdwp",
             "m1911tacdayz",
+            "tapmk5_m1911tacdayz",
             "m1911tacmdwp",
             "m1911oldg",
             "m1911tac",
@@ -24756,7 +25113,8 @@
             "Dispersion": 0.7
         },
         "items": [
-            "hg_sf1911"
+            "hg_sf1911",
+            "ez8coldwar_hg_sf1911"
         ]
     },
 
@@ -25038,7 +25396,8 @@
         "items": [
             "mpack.machete",
             "r_machete",
-            "zombiemachete"
+            "zombiemachete",
+            "tapmk5_zombiemachete"
         ]
     },
 
@@ -25146,6 +25505,7 @@
             "kvsurvivalz_makarov",
             "legacymakarov48",
             "makarov",
+            "tapunified_makarov",
             "makarovdayz",
             "makarovmdwp",
             "makarovpap",
@@ -25323,6 +25683,7 @@
         },
         "items": [
             "railgun",
+            "tapmk5_railgun",
             "worldwar3_railgun"
         ]
     },
@@ -25915,7 +26276,8 @@
             "Damage": 1
         },
         "items": [
-            "maic"
+            "maic",
+            "tapmk5_maic"
         ]
     },
 
@@ -25946,6 +26308,7 @@
         "items": [
             "cagecannon",
             "mcannon",
+            "tapmk5_mcannon",
             "mechtankgun"
         ]
     },
@@ -26020,7 +26383,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "mpac1"
+            "mpac1",
+            "tapmk5_mpac1"
         ]
     },
 
@@ -26460,12 +26824,15 @@
             "44_mg42",
             "ww2_mg_mg42lafette_1a",
             "ww2_mg_mg42zb_1a",
+            "taphip_ww2_mg_mg42zb_1a",
+            "ez8ww2legacy_ww2_mg_mg42zb_1a",
             "redemption_mg42",
             "nationalist",
             "worldwar3_mg42",
             "mg42oldg",
             "falloutpack_mg42",
-            "psmg42"
+            "psmg42",
+            "taplan2018_mg42"
         ]
     },
 
@@ -26553,8 +26920,7 @@
             "Dispersion": 0.30
         },
         "items": [
-            "mg151",
-            "redemption_mg151"
+            "mg151"
         ]
     },
 
@@ -26583,6 +26949,7 @@
             "Dispersion": 0.25
         },
         "items": [
+            "redemption_mg151",
             "ww2_mg_mg151_1a"
         ]
     },
@@ -26872,6 +27239,7 @@
         },
         "items": [
             "mk11",
+            "mk11mdwp",
             "specopsmk11"
         ]
     },
@@ -27104,6 +27472,7 @@
         },
         "items": [
             "jng90",
+            "tapmk5_jng90",
             "mpack.jng90",
             "mpp.jng90"
         ]
@@ -27546,7 +27915,8 @@
         },
         "items": [
             "mosinn",
-            "mosinnagantsn"
+            "mosinnagantsn",
+            "mosinsniper"
         ]
     },
 
@@ -27751,7 +28121,10 @@
             "worldwar3_mp40",
             "falloutpack_mp40",
             "mp40_up",
-            "mp40_legend"
+            "mp40_legend",
+            "falloutpack_mp40_822",
+            "falloutpack_mp40_legend",
+            "falloutpack_mp40_up"
         ]
     },
 
@@ -28178,7 +28551,8 @@
         },
         "items": [
             "geaw_ija_pistol_type94",
-            "type_94_nambu"
+            "type_94_nambu",
+            "type94nambu"
         ]
     },
 
@@ -28982,6 +29356,7 @@
             "dixie",
             "flag",
             "rangefinder",
+            "tapmk5_rangefinder",
             "telescope",
             "shiphorn",
             "tapmk5_dixie",
@@ -28996,7 +29371,9 @@
             "tutorial",
             "briefcasectm",
             "coco.camera",
-            "coco.perche"
+            "coco.perche",
+            "samuraichant",
+            "cvtspack_flag"
         ]
     },
 
@@ -29130,7 +29507,8 @@
             "Damage": 1
         },
         "items": [
-            "nuclear_mega_reiser"
+            "nuclear_mega_reiser",
+            "nuclearmegareiser"
         ]
     },
 
@@ -29512,6 +29890,7 @@
         },
         "items": [
             "panzerfaust",
+            "taphip_panzerfaust",
             "44_panzerfaust",
             "redemption_panzerfaust",
             "worldwar3_panzerfaust"
@@ -29843,6 +30222,7 @@
         },
         "items": [
             "piat",
+            "taphip_piat",
             "44_piat",
             "redemption_piat",
             "taphoiheroshooter_piat"
@@ -30013,8 +30393,7 @@
             "stalmine_pkm",
             "taplan2018_pkm",
             "tapunified_pkm",
-            "testermultis_pkm",
-            "worldwar3_pkm"
+            "testermultis_pkm"
         ]
     },
 
@@ -30047,7 +30426,8 @@
             "mgc.pkp",
             "minez_pkp",
             "mpack.pkp",
-            "pkp"
+            "pkp",
+            "worldwar3_pkm"
         ]
     },
 
@@ -30211,12 +30591,15 @@
         "items": [
             "spear",
             "kontos",
+            "tapaow4_kontos",
             "sarissa",
+            "tapmk5_sarissa",
             "romanspear",
             "taphip_spear",
             "ironspear",
             "steelspear",
-            "elephantspear"
+            "elephantspear",
+            "dory"
         ]
     },
 
@@ -30264,7 +30647,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "popestaff"
+            "popestaff",
+            "tapmk5_popestaff"
         ]
     },
 
@@ -30389,6 +30773,7 @@
         },
         "items": [
             "bizon",
+            "taphip_bizon",
             "bizonnew",
             "bizonpap",
             "divisioncraft_bizon",
@@ -30834,6 +31219,7 @@
         },
         "items": [
             "qbu",
+            "tapaow3_qbuammo",
             "qbu88",
             "tapmk5_qbu88"
         ]
@@ -31299,6 +31685,7 @@
         "items": [
             "gauss",
             "prf_reirgun",
+            "prfreirgun",
             "rsniper"
         ]
     },
@@ -31473,7 +31860,8 @@
             "Dispersion": 0.42
         },
         "items": [
-            "reiser_gun"
+            "reiser_gun",
+            "reisergun"
         ]
     },
 
@@ -31517,6 +31905,7 @@
             "legacyr700_164",
             "minez_r700",
             "r700",
+            "tapmk5_r700",
             "r700pap",
             "remington700",
             "remington700_legend",
@@ -31596,6 +31985,7 @@
             "mpp.r870mcs",
             "mpp.remington870",
             "r870",
+            "taphip_r870",
             "r870pap",
             "redemption_r870",
             "rem870",
@@ -31880,7 +32270,12 @@
         "items": [
             "csgo_bayonet",
             "ermeysgarand"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "ermeysgarand"
+            ]
+        }
     },
 
     "RIM-116 RAM Launcher": {
@@ -32345,6 +32740,7 @@
         "items": [
             "legacyrpk48",
             "rpk",
+            "taphip_rpk",
             "cow_rpk",
             "redemption_rpk",
             "tapmk4_rpk",
@@ -32355,7 +32751,6 @@
             "divisioncraft_rpk",
             "metro_rpk",
             "ransya_rpk",
-            "stalmine_rpk",
             "testermultis_rpk",
             "minez_rpk",
             "rpkpap"
@@ -32426,6 +32821,7 @@
             "rpk74m",
             "rpk74mmdwp",
             "rpk74t_",
+            "stalmine_rpk",
             "taphip_rpk74m",
             "tapmk4_rpk74",
             "tapmk5_rpk74m",
@@ -32469,7 +32865,8 @@
             "redemption_panzerschreck",
             "tapunified_panzerschreck",
             "worldwar3_panzerschreck",
-            "falloutpack_panzerschreck"
+            "falloutpack_panzerschreck",
+            "tapmk2_panzerschreck"
         ]
     },
 
@@ -32949,7 +33346,8 @@
         "items": [
             "bow",
             "longbow",
-            "shitbow"
+            "shitbow",
+            "tapmk5_shitbow"
         ]
     },
 
@@ -33148,18 +33546,24 @@
         },
         "items": [
             "parma",
+            "tapmk5_parma",
             "scutum",
+            "tapmk5_scutum",
             "aspis",
+            "tapmk5_aspis",
             "aspiscarthago",
             "boetianshield",
             "roundshieldslav",
             "sparabara",
+            "tapmk5_sparabara",
             "romanlegionaryshield",
             "romanhastatishield",
             "romanauxiliashield",
             "policeshield",
             "mwriotshield",
+            "taphip_mwriotshield",
             "zomriotshield",
+            "tapmk5_zomriotshield",
             "romanscutumrepublican",
             "romanscutumimperial",
             "romanscutumoval",
@@ -33178,10 +33582,13 @@
         },
         "items": [
             "scutum",
+            "tapmk5_scutum",
             "aspis",
+            "tapmk5_aspis",
             "aspiscarthago",
             "boetianshield",
             "sparabara",
+            "tapmk5_sparabara",
             "romanlegionaryshield",
             "romanhastatishield",
             "romanscutumrepublican",
@@ -33201,6 +33608,7 @@
             "skirmishshield",
             "romanparma",
             "medievalshield",
+            "taphip_medievalshield",
             "chinashield",
             "egyptshield",
             "heatershield",
@@ -33216,7 +33624,9 @@
         },
         "items": [
             "mwriotshield",
+            "taphip_mwriotshield",
             "zomriotshield",
+            "tapmk5_zomriotshield",
             "policeshield",
             "cloneriotshield",
             "falloutpack_zomriotshield",
@@ -33229,7 +33639,12 @@
             "shielctm",
             "shielrhctm",
             "jackalshield"
-        ]
+        ],
+        "exceptions": {
+            "IssueDate": [
+                "cloneriotshield"
+            ]
+        }
     },
 
     "Shield Block Small (Generic)": {
@@ -33239,6 +33654,7 @@
         },
         "items": [
             "parma",
+            "tapmk5_parma",
             "romanparmula"
         ]
     },
@@ -33341,7 +33757,8 @@
             "Dispersion": 1.6
         },
         "items": [
-            "shot_exp"
+            "shot_exp",
+            "shotexp"
         ]
     },
 
@@ -33498,6 +33915,7 @@
             "p226",
             "rainfire_sigp226",
             "sigp226",
+            "tapunified_sigp226",
             "sigp226pap"
         ]
     },
@@ -33661,6 +34079,7 @@
             "sg550",
             "sg550pap",
             "sig",
+            "tapmk4_sig",
             "stalmine_sig",
             "taphip_sg550",
             "tapmk5_sig"
@@ -33918,6 +34337,7 @@
             "dwstrikebattleham",
             "lastwinter_sledgehammer",
             "sledgehammer",
+            "taplan2018_sledgehammer",
             "tapmk5_sledgehammer"
         ]
     },
@@ -33946,7 +34366,8 @@
             "Dispersion": 2
         },
         "items": [
-            "sling"
+            "sling",
+            "tapmk5_sling"
         ]
     },
 
@@ -34453,13 +34874,16 @@
             "flagestonia",
             "flagfinland",
             "flagfrance",
+            "tapmk5_flagfrance",
             "flagfrancekingdom",
             "flaggermanddr",
             "flaggermandrittesreich",
             "flaggermanempire",
+            "tapmk5_flaggermanempire",
             "flaggermanempiremarine",
             "flaggermanempirewar",
             "flaggermany",
+            "tapmk5_flaggermany",
             "flaggermanybundesdienst",
             "flaggermanycoatofarms",
             "flaggermanyww2",
@@ -34473,9 +34897,11 @@
             "flagireland",
             "flagisrael",
             "flagitaly",
+            "tapmk5_flagitaly",
             "flagitalykingdom",
             "flagitalysocialrepublic",
             "flagjapan",
+            "tapmk5_flagjapan",
             "flagjapanempirewar",
             "flaglatvia",
             "flagliechtenstein",
@@ -34489,6 +34915,7 @@
             "flagoldenburg",
             "flagpoland",
             "flagprussia",
+            "tapmk5_flagprussia",
             "flagprussiawar",
             "flagromania",
             "flagrussia",
@@ -34503,11 +34930,15 @@
             "flagsyria",
             "flagturkey",
             "flaguk",
+            "tapmk5_flaguk",
             "flagukraine",
             "flagusa",
+            "tapmk5_flagusa",
             "flagussr",
+            "tapmk5_flagussr",
             "flagwestphaliakingdom",
             "flagwhite",
+            "tapmk5_flagwhite",
             "flagwuerttembergkingdom",
             "flagyougoslavia",
             "historybook",
@@ -34563,6 +34994,18 @@
         },
         "items": [
             "morita"
+        ]
+    },
+
+    "Starship Troopers - Morita Mk I Sniper Rifle (Fictional)": {
+        "properties": {
+            "MuzzleVelocity": 790,
+            "RoundsPerMin": 60,
+            "ReloadTime": 60,
+            "Dispersion": 0.03
+        },
+        "items": [
+            "moritasnipar"
         ]
     },
 
@@ -34942,6 +35385,7 @@
             "legacymp44_410",
             "legacymp44_44",
             "mp44",
+            "taplan2018_mp44",
             "44_stg44",
             "stg44",
             "mp44nerfed",
@@ -35256,8 +35700,10 @@
         },
         "items": [
             "spatha",
+            "tapmk5_spatha",
             "hunnicsword",
-            "persiansword"
+            "persiansword",
+            "sassanidsword"
         ]
     },
 
@@ -35311,7 +35757,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "tls"
+            "tls",
+            "tapmk5_tls"
         ]
     },
 
@@ -35341,7 +35788,8 @@
             "EjectCasings": "false"
         },
         "items": [
-            "mmd"
+            "mmd",
+            "taphip_mmd"
         ]
     },
 
@@ -35919,6 +36367,7 @@
         },
         "items": [
             "tt33",
+            "taphip_tt33",
             "44_tt33",
             "zastavam57",
             "redemption_tt33",
@@ -36052,6 +36501,7 @@
         },
         "items": [
             "type14",
+            "tapmk5_type14",
             "44_type14nambu",
             "nambu",
             "plumeww1_type14"
@@ -36084,7 +36534,9 @@
         },
         "items": [
             "type38",
+            "tapunified_type38",
             "type38sniper",
+            "redemption_type38sniper",
             "44_type38",
             "arisaka38",
             "r_arisakatype38",
@@ -36466,7 +36918,8 @@
         },
         "items": [
             "s5pod",
-            "gfs_s5pod"
+            "gfs_s5pod",
+            "cw_s5pod"
         ]
     },
 
@@ -36840,7 +37293,8 @@
             "MuzzleVelocity": 825
         },
         "items": [
-            "vista"
+            "vista",
+            "tapmk5_vista"
         ]
     },
 
@@ -37021,6 +37475,7 @@
         },
         "items": [
             "waltherp38",
+            "tapmk5_waltherp38",
             "waltersabuelo",
             "p1pistol",
             "tapjihadescalation_waltersabuelo"
@@ -37084,7 +37539,8 @@
         "items": [
             "44_ppk",
             "pkk",
-            "waltherppk"
+            "waltherppk",
+            "tapmk5_waltherppk"
         ]
     },
 
@@ -37199,6 +37655,7 @@
         },
         "items": [
             "webley",
+            "taphip_webley",
             "44_webley",
             "hg_webleymk6",
             "redemption_webley",
@@ -37316,6 +37773,7 @@
         },
         "items": [
             "winchestermodel70",
+            "tapmk5_winchestermodel70",
             "44_winchestermodel70"
         ]
     },
@@ -37348,6 +37806,7 @@
             "lw_gun_w1200",
             "shotgun",
             "w1200",
+            "tapunified_w1200",
             "w1200pap"
         ]
     },
@@ -37401,7 +37860,8 @@
             "Dispersion": 2.00
         },
         "items": [
-            "m1887"
+            "m1887",
+            "tapmk5_m1887"
         ]
     },
 

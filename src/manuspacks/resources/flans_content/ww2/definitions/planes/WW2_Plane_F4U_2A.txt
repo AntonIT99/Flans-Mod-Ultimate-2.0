@@ -12,8 +12,11 @@ Texture Skin_WW2_Plane_F4U_2A
 // Recipe and Inventory
 AllowAllAmmo False
 AddAmmo largeBomb
+AddAmmo WW2_Bomb_USA500lbs
 AddAmmo smallBomb
+AddAmmo WW2_Bomb_USA100lbs
 AddAmmo napalm
+AddAmmo ww2_napalm
 CargoSlots 0
 BombSlots 1
 MissileSlots 0

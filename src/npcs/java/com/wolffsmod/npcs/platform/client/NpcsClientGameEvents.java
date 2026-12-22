@@ -66,6 +66,7 @@ public final class NpcsClientGameEvents
         {
             float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
             BotWaypoints.render(event.getPoseStack(), event.getCamera());
+            AttackWarningRenderer.render(event.getPoseStack(), event.getCamera(), partialTick);
             NpcMuzzleFlashRenderer.render(event.getPoseStack(), event.getCamera(), partialTick);
             NpcDebugLabels.render(event.getPoseStack(), event.getCamera(), partialTick);
         }
@@ -75,6 +76,7 @@ public final class NpcsClientGameEvents
     public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event)
     {
         BotWaypoints.clear();
+        AttackWarningRenderer.clear();
         GunnerSeatInput.clear();
         NpcMuzzleFlashRenderer.clear();
         NpcDebugLabels.clear();

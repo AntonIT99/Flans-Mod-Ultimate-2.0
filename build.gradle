@@ -427,16 +427,23 @@ tasks.matching { it.name == 'runMuzzleExport' }.configureEach {
 // launch replays them. Run it after changing the measuring code, pack definitions or pack models.
 tasks.register('exportMuzzleMeasurements') {
     group = 'flans tooling'
-    description = 'Measures every bundled model in a dedicated server run and stores the result in the modules.'
+    description = 'Measures every bundled model in a dedicated server run and stores changed results in the modules.'
     dependsOn 'runMuzzleExport'
     // Captured at configuration time; the action keeps no reference to the project.
     File sourceRoot = file('src')
     Map<String, File> moduleDirectories = fmuModuleDirectories
     String storedName = 'muzzle-measurements.json'
+    // What the mod knows about unchanged modules, whose own files stay as they were released.
+    String confirmationsName = 'muzzle-confirmations.json'
+    File modAssets = file('src/main/resources/assets/flansmodultimate')
     doLast {
-        File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') } as java.io.FileFilter)
-        if (!exported)
-            throw new GradleException("The run measured nothing: no file in ${muzzleExportDirectory}")
+        File confirmations = new File(muzzleExportDirectory, confirmationsName)
+        if (!confirmations.isFile())
+            throw new GradleException("The run exported nothing: no ${confirmationsName} in ${muzzleExportDirectory}")
+        Files.copy(confirmations.toPath(), new File(modAssets, confirmationsName).toPath(), StandardCopyOption.REPLACE_EXISTING)
+        File[] exported = muzzleExportDirectory.listFiles({ File candidate -> candidate.name.endsWith('.json') && candidate.name != confirmationsName } as java.io.FileFilter)
+        if (exported.length == 0)
+            logger.lifecycle('No module measures differently from what it ships.')
         exported.sort { it.name }.each { File measurements ->
             String module = measurements.name - '.json'
             File target = new File(moduleDirectories[module] ?: new File(sourceRoot, module), 'resources/assets/flansmod')

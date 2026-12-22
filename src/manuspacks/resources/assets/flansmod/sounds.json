@@ -642,5 +642,107 @@
     "sounds": [
       "flansmod:willystart"
     ]
+  },
+  "75mmshoot": {
+    "category": "player",
+    "sounds": [
+      "flansmod:75mmshoot"
+    ]
+  },
+  "jetengine2": {
+    "category": "player",
+    "sounds": [
+      "flansmod:jetengine2"
+    ]
+  },
+  "mg34reload": {
+    "category": "player",
+    "sounds": [
+      "flansmod:mg34reload"
+    ]
+  },
+  "mg34shoot": {
+    "category": "player",
+    "sounds": [
+      "flansmod:mg34shoot"
+    ]
+  },
+  "tankback2": {
+    "category": "player",
+    "sounds": [
+      "flansmod:tankback2"
+    ]
+  },
+  "tankplace": {
+    "category": "player",
+    "sounds": [
+      "flansmod:tankplace"
+    ]
+  },
+  "tankrun2": {
+    "category": "player",
+    "sounds": [
+      "flansmod:tankrun2"
+    ]
+  },
+  "jetidle": {
+    "category": "player",
+    "sounds": [
+      "flansmod:jetidle"
+    ]
+  },
+  "minigunshoot": {
+    "category": "player",
+    "sounds": [
+      "flansmod:minigunshoot"
+    ]
+  },
+  "flamethrowercooldown": {
+    "category": "player",
+    "sounds": [
+      "flansmod:flamethrowercooldown"
+    ]
+  },
+  "flamethrowerloop": {
+    "category": "player",
+    "sounds": [
+      "flansmod:flamethrowerloop"
+    ]
+  },
+  "flamethrowerwarmup": {
+    "category": "player",
+    "sounds": [
+      "flansmod:flamethrowerwarmup"
+    ]
+  },
+  "m60shoot": {
+    "category": "player",
+    "sounds": [
+      "flansmod:m60shoot"
+    ]
+  },
+  "largeimpact": {
+    "category": "player",
+    "sounds": [
+      "flansmod:largeimpact"
+    ]
+  },
+  "mediumimpact": {
+    "category": "player",
+    "sounds": [
+      "flansmod:mediumimpact"
+    ]
+  },
+  "tankback3": {
+    "category": "player",
+    "sounds": [
+      "flansmod:tankback3"
+    ]
+  },
+  "tankrun3": {
+    "category": "player",
+    "sounds": [
+      "flansmod:tankrun3"
+    ]
   }
 }

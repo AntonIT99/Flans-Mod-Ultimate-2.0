@@ -329,7 +329,7 @@ public final class NpcDriverGuns
             return false;
         // Bombs leave the bay itself; their curved terrain trace replaces the gun's direct sight and through-cover origin.
         if (shot.dropped())
-            return dropBomb(context, origin, shot, NpcBlastSafety.reach(ammo));
+            return dropBomb(context, origin, shot, ammo);
         if (NpcSkill.holdsFire(npc, target))
             return false;
         Vec3 aimPoint = NpcVehicleState.aimPoint(target);
@@ -347,8 +347,10 @@ public final class NpcDriverGuns
         if (fixed && !state.isHullAligned())
             return false;
         Vec3 direction = error.apply(state.barrelDirection(npc, fixed));
-        if (shot.launch(origin, direction, false).isEmpty())
+        var launched = shot.launch(origin, direction, false);
+        if (launched.isEmpty())
             return false;
+        AttackWarnings.launched(npc, ammo, shot, launched);
         NpcMuzzleFlashes.fired(npc, muzzle, direction, state.getHullYaw(), secondary);
         if (options.enabled(Feature.SHOOT_PARTICLES))
             NpcMuzzleFlashes.shootParticles(npc, muzzle, origin, state.getHullYaw() + state.turretAim().yaw(), NpcModels.scale(npc), secondary);
@@ -359,16 +361,19 @@ public final class NpcDriverGuns
      * A bomb falls away from the bay without a flash, only on a target worth it, and only once it would come down within
      * reach of it.
      *
-     * @param reach
-     *            blocks round where it goes off within which the bomb harms, which is how far off the target it may come down
+     * @param ammo
+     *            the bomb, whose blast is how far off the target it may come down
      */
-    private static boolean dropBomb(Context context, Vec3 origin, ProjectileShot shot, double reach)
+    private static boolean dropBomb(Context context, Vec3 origin, ProjectileShot shot, ItemStack ammo)
     {
+        double reach = NpcBlastSafety.reach(ammo);
         EntityNPCInterface npc = context.npc();
         LivingEntity target = context.target();
         NpcVehicleState state = context.state();
         if (!NpcBombTargets.worthBombing(npc, target) || !state.bombDrop(npc, origin, shot.gravity(), shot.drag(), reach, target, context.options()).hits())
             return false;
-        return !shot.launch(origin, state.barrelDirection(npc, false), false).isEmpty();
+        var launched = shot.launch(origin, state.barrelDirection(npc, false), false);
+        AttackWarnings.launched(npc, ammo, shot, launched);
+        return !launched.isEmpty();
     }
 }

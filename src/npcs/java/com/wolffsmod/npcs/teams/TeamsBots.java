@@ -215,8 +215,8 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
     {
         if (!(observer.level() instanceof ServerLevel level))
             return current;
-        if (current != null && current.isAlive() && observer.distanceToSqr(current) <= range * range && reportedAirThreat(observer, current)
-            && observer.getSensing().hasLineOfSight(current) && usable.test(current))
+        if (current != null && current.isAlive() && observer.distanceToSqr(current) <= range * range && reportedAirThreat(observer, current) && observer.getSensing().hasLineOfSight(current)
+            && usable.test(current))
             return current;
         return BotBattles.of(observer).map(battle ->
         {
@@ -226,8 +226,8 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
                 if (!contact.intercept() || !contact.airborne())
                     continue;
                 Entity entity = level.getEntity(contact.enemy());
-                if (entity instanceof LivingEntity enemy && enemy.isAlive() && observer.distanceToSqr(enemy) <= range * range && battle.getGround().areEnemies(observer, enemy) && NpcTargetRules.mayTarget(observer, enemy)
-                    && observer.getSensing().hasLineOfSight(enemy) && usable.test(enemy))
+                if (entity instanceof LivingEntity enemy && enemy.isAlive() && observer.distanceToSqr(enemy) <= range * range && battle.getGround().areEnemies(observer, enemy)
+                    && NpcTargetRules.mayTarget(observer, enemy) && observer.getSensing().hasLineOfSight(enemy) && usable.test(enemy))
                     return enemy;
             }
             return current;
@@ -701,8 +701,7 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
 
     private static Optional<Vec3> position(ServerLevel level, BotBattle current, BotSlot slot, SpawnPoint point, float yaw)
     {
-        if (point.spawner() != null && !(point.spawner().npcSpawnAll() && current.getSpawnerWaves().contains(point.spawner().id(), slot.getId()))
-            && !FlansTeams.isVehicleSpawnerReady(point.spawner()))
+        if (point.spawner() != null && !(point.spawner().npcSpawnAll() && current.getSpawnerWaves().contains(point.spawner().id(), slot.getId())) && !FlansTeams.isVehicleSpawnerReady(point.spawner()))
             return Optional.empty();
         if (point.spawner() != null && !point.spawner().npcSpawnAll() && BotSpawnPlacement.stagingOccupied(level, point.spawner().id(), point.origin()))
             return Optional.empty();

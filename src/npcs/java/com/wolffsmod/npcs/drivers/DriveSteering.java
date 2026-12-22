@@ -191,7 +191,9 @@ final class DriveSteering
      */
     static Set<DriveControl> halt(Set<DriveControl> controls, double speed)
     {
-        Set<DriveControl> held = EnumSet.copyOf(controls);
+        // Not EnumSet.copyOf, which refuses an empty set that is no EnumSet: a driveable holding its place holds no control.
+        Set<DriveControl> held = EnumSet.noneOf(DriveControl.class);
+        held.addAll(controls);
         held.remove(DriveControl.FORWARD);
         held.remove(DriveControl.BACKWARD);
         held.addAll(brake(speed));

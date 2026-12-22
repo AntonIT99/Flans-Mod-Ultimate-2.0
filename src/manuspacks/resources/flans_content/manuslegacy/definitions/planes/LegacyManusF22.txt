@@ -12,14 +12,14 @@ AddDye 8 silver
 AddDye 8 gray
 
 // Recipe
-AddRecipeParts core 1 advancedMetalCockpit
-AddRecipeParts coreWheel 1 wheel 1 minigun
-AddRecipeParts nose 1 metalNose
-AddRecipeParts rightWing 1 metalWingSmall
-AddRecipeParts leftWing 1 metalWingSmall
-AddRecipeParts tail 1 metalTail
-AddRecipeParts rightWingWheel 1 wheel
-AddRecipeParts leftWingWheel 1 wheel
+AddRecipeParts core 1 SMP_Part_Cockpit_Jet
+AddRecipeParts coreWheel 1 SMP_Part_Wheel_Plane 1 M134
+AddRecipeParts nose 1 SMP_Part_Nose_Plane
+AddRecipeParts rightWing 1 SMP_Part_Wing_Jet
+AddRecipeParts leftWing 1 SMP_Part_Wing_Jet
+AddRecipeParts tail 1 SMP_Part_Tail_Jet
+AddRecipeParts rightWingWheel 1 SMP_Part_Wheel_Plane
+AddRecipeParts leftWingWheel 1 SMP_Part_Wheel_Plane
 
 // Inventory
 CargoSlots 0
@@ -27,6 +27,7 @@ BombSlots 0
 MissileSlots 4
 AllowAllAmmo False
 AddAmmo mk4Rocket
+AddAmmo manuslegacy_mk4rocket
 FuelTankSize 6000
 
 // Real-world physics
@@ -62,7 +63,7 @@ AlternatePrimary False
 AlternateSecondary False
 ModePrimary FullAuto
 ModeSecondary FullAuto
-ShootPointPrimary 27.19 17.73 14.18 core minigun
+ShootPointPrimary 27.19 17.73 14.18 core M134
 ShootPointSecondary -35.46 9.456 -34.28 leftWing
 ShootPointSecondary -35.46 9.456 34.28 rightWing
 ReadWeaponsFromGunTypes true

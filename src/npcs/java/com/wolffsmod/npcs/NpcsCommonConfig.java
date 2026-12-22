@@ -55,16 +55,20 @@ public final class NpcsCommonConfig
             "Overrides the SearchBudget and PathBudget settings while it is not 0.").defineInRange("budgetTargetMillisPerTick", 0D, 0D, 50D);
         builder.pop();
         builder.push("Spawners");
-        SPAWNER_RANGE = builder.comment("Blocks along each axis a creature made by a Custom NPCs spawner job may move from the spawner before the spawner removes it.",
-            "These are the defaults; a spawner's job page can set its own ranges. Custom NPCs' own range is 60. The spawner's Despawn on target lost setting still applies.").defineInRange("spawnerRange", 60, 16, 1024);
+        SPAWNER_RANGE = builder
+            .comment("Blocks along each axis a creature made by a Custom NPCs spawner job may move from the spawner before the spawner removes it.",
+                "These are the defaults; a spawner's job page can set its own ranges. Custom NPCs' own range is 60. The spawner's Despawn on target lost setting still applies.")
+            .defineInRange("spawnerRange", 60, 16, 1024);
         SPAWNER_VEHICLE_RANGE = builder.comment("The same range for a spawned vehicle NPC, or a creature riding a Flan's driveable, which manoeuvres round its target.")
             .defineInRange("spawnerVehicleRange", 128, 16, 1024);
         SPAWNER_AIRCRAFT_RANGE = builder.comment("The same range for a spawned NPC flying as an aircraft, or a creature aboard a Flan's aircraft, which flies on past its target and turns wide.")
             .defineInRange("spawnerAircraftRange", 256, 16, 1024);
         builder.pop();
         builder.push("Interaction");
-        TALK_WHILE_ARMED = builder.comment("Whether right-clicking an NPC with a gun in hand talks to it, although aiming is a right-click too.",
-            "While this is off, sneak to talk to an NPC without putting the gun away. Vehicle NPCs can be boarded either way.", "Every player's own setting; a server's does not matter.").define("talkWhileArmed", false);
+        TALK_WHILE_ARMED = builder
+            .comment("Whether right-clicking an NPC with a gun in hand talks to it, although aiming is a right-click too.",
+                "While this is off, sneak to talk to an NPC without putting the gun away. Vehicle NPCs can be boarded either way.", "Every player's own setting; a server's does not matter.")
+            .define("talkWhileArmed", false);
         builder.pop();
         builder.push("Editing Aids");
         SHOW_NPC_ROUTES = builder.comment("Whether the moving paths of nearby NPCs are drawn while you hold the NPC wand, cloner, scripter or pather.",

@@ -521,4 +521,32 @@ public class Raytracer
         ClipContext ctx = new ClipContext(eyePos, targetPos, ClipContext.Block.OUTLINE, fluidMode, entity);
         return entity.level().clip(ctx);
     }
+
+    /** @return the first block, entity or driveable hull between two points that is no part of the viewer's driveable, or null without one */
+    @Nullable
+    public static Vec3 getDriverSightPoint(Driveable own, Vec3 eye, Vec3 end)
+    {
+        Level level = own.level();
+        BlockHitResult block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, own));
+        boolean blocked = block.getType() != HitResult.Type.MISS;
+        Vec3 nearest = blocked ? block.getLocation() : end;
+        boolean found = blocked;
+        AABB segment = new AABB(eye, nearest);
+        List<Entity> candidates = new ArrayList<>(ModUtils.queryEntities(level, own, segment.inflate(1D), entity -> !(entity instanceof Driveable) && entity.isPickable()));
+        candidates.addAll(ModUtils.queryEntities(level, own, segment.inflate(DriveableType.getMaxBulletDetectionRadius()), Driveable.class, null));
+        for (Entity entity : candidates)
+        {
+            if (own.isPartOfThis(entity) || !ModUtils.canEntityBeHitByBullets(entity))
+                continue;
+            Vec3 motion = nearest.subtract(eye);
+            Vec3 hit = entity instanceof Driveable driveable ? driveable.attackFromBullet(eye, motion).stream().findFirst().map(h -> eye.add(motion.scale(h.getIntersectTime()))).orElse(null)
+                : entity.getBoundingBox().clip(eye, nearest).orElse(null);
+            if (hit != null)
+            {
+                nearest = hit;
+                found = true;
+            }
+        }
+        return found ? nearest : null;
+    }
 }

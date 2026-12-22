@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
@@ -56,6 +57,34 @@ public class NukeDropEntity extends FlanEntity
     public int getExplodedTicks()
     {
         return entityData.get(DATA_EXPLODED_TICKS);
+    }
+
+    /** Radius in blocks of the blast sphere, zero until the bomb lands. */
+    public float getBlastRadius(float partialTick)
+    {
+        return blastRadius(getExplodedTicks(), partialTick);
+    }
+
+    /** How opaque the blast is, fading out over its configured visual lifetime. */
+    public float getBlastAlpha(float partialTick)
+    {
+        return blastAlpha(getExplodedTicks(), partialTick, ModApocalypseConfig.apocalypseNukeVisualTicks());
+    }
+
+    static float blastRadius(int explodedTicks, float partialTick)
+    {
+        if (explodedTicks <= 0)
+            return 0F;
+        float growth = 1F - 1F / ((explodedTicks + partialTick) / 5F + 1F);
+        return growth * growth * 100F;
+    }
+
+    static float blastAlpha(int explodedTicks, float partialTick, int lifetime)
+    {
+        if (explodedTicks <= 0)
+            return 0F;
+        float progress = Mth.clamp((explodedTicks + partialTick) / lifetime, 0F, 1F);
+        return (1F - progress * progress) * 0.5F;
     }
 
     @Override

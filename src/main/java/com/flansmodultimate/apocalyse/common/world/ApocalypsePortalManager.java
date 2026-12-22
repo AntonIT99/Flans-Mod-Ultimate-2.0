@@ -24,6 +24,11 @@ public final class ApocalypsePortalManager
 {
     private static final int PORTAL_SIZE = 4;
     private static final int PORTAL_HEIGHT_CLEARANCE = 3;
+    private static final int SEARCH_ATTEMPTS = 300;
+    /** Unloaded chunks one search may load or generate, which happens on the server thread. */
+    private static final int SEARCH_CHUNK_LOADS = 16;
+    /** Ticks before a portal takes the same player again. They arrive on the far teleporter, so this is their time to step off it. */
+    private static final int PORTAL_COOLDOWN = 200;
 
     private ApocalypsePortalManager()
     {}
@@ -91,12 +96,13 @@ public final class ApocalypsePortalManager
             return;
         }
 
-        Optional<BlockPos> targetCorner = teleporter.getTargetTeleporter().filter(pos -> targetLevel.isLoaded(pos) && isPortalFrame(targetLevel, pos))
+        Optional<BlockPos> targetCorner = teleporter.getTargetTeleporter().filter(pos -> isPortalFrame(targetLevel, pos))
             .or(() -> findOrCreatePortal(targetLevel, searchCenter, teleporter.getLowerLeftCorner()));
 
         if (targetCorner.isEmpty())
         {
             player.displayClientMessage(Component.translatable("message.flansmodultimate.apocalypse_portal_failed"), true);
+            player.setPortalCooldown(PORTAL_COOLDOWN);
             return;
         }
 
@@ -106,18 +112,33 @@ public final class ApocalypsePortalManager
         double y = corner.getY() + 1.0D;
         double z = corner.getZ() + 2.0D;
         player.teleportTo(targetLevel, x, y, z, Collections.emptySet(), player.getYRot(), player.getXRot());
-        player.setPortalCooldown();
+        player.setPortalCooldown(PORTAL_COOLDOWN);
     }
 
     public static Optional<BlockPos> findOrCreatePortal(ServerLevel level, BlockPos searchCenter, @Nullable BlockPos reciprocalTarget)
     {
-        int radius = ModApocalypseConfig.apocalypseReturnRadius();
-        for (int attempt = 0; attempt < 300; attempt++)
+        return findOrCreatePortal(level, searchCenter, reciprocalTarget, ModApocalypseConfig.apocalypseReturnRadius());
+    }
+
+    static Optional<BlockPos> findOrCreatePortal(ServerLevel level, BlockPos searchCenter, @Nullable BlockPos reciprocalTarget, int radius)
+    {
+        int chunkLoads = 0;
+        for (int attempt = 0; attempt < SEARCH_ATTEMPTS; attempt++)
         {
-            double angle = level.random.nextDouble() * Math.PI * 2.0D;
-            double distance = Math.max(8.0D, radius * (0.5D + level.random.nextDouble() * 0.75D));
+            double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
+            double distance = Math.max(8.0D, radius * (0.5D + level.getRandom().nextDouble() * 0.75D));
             int x = searchCenter.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = searchCenter.getZ() + (int) Math.round(Math.sin(angle) * distance);
+            BlockPos column = new BlockPos(x, searchCenter.getY(), z);
+            boolean loaded = level.hasChunkAt(column);
+            if (!level.getWorldBorder().isWithinBounds(column) || (!loaded && chunkLoads >= SEARCH_CHUNK_LOADS))
+                continue;
+            // The far side usually has nobody in it, and an unloaded chunk reports no surface at all.
+            if (!loaded)
+            {
+                chunkLoads++;
+                level.getChunkAt(column);
+            }
             Optional<BlockPos> surface = findSurfacePortalCorner(level, x, z);
             if (surface.isPresent() && createPortal(level, surface.get(), reciprocalTarget))
                 return surface;

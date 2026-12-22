@@ -319,9 +319,9 @@ public final class NpcDuties
     /** Any finite-ammunition soldier may deliver ammunition it has no weapon for, regardless of its class role. */
     private static void shareAmmunition(EntityNPCInterface donor, Fighter self, List<Fighter> fighters, long now)
     {
-        fighters.stream().filter(other -> other.entity() != donor && other.side() == self.side() && !other.vehicle() && !SUPPLIED.containsKey(other.entity().getUUID()))
-            .map(Fighter::entity).filter(ally -> ally.isAlive() && !ally.isSpectator() && ally.distanceTo(donor) <= SUPPORT_RANGE && donor.hasLineOfSight(ally))
-            .filter(ally -> !NpcAmmoSharing.spare(donor, ally).isEmpty()).min(Comparator.comparingDouble(donor::distanceToSqr)).ifPresent(ally ->
+        fighters.stream().filter(other -> other.entity() != donor && other.side() == self.side() && !other.vehicle() && !SUPPLIED.containsKey(other.entity().getUUID())).map(Fighter::entity)
+            .filter(ally -> ally.isAlive() && !ally.isSpectator() && ally.distanceTo(donor) <= SUPPORT_RANGE && donor.hasLineOfSight(ally)).filter(ally -> !NpcAmmoSharing.spare(donor, ally).isEmpty())
+            .min(Comparator.comparingDouble(donor::distanceToSqr)).ifPresent(ally ->
             {
                 if (ally.distanceTo(donor) > SUPPLY_REACH)
                     DESTINATIONS.put(donor.getUUID(), ally.position());
@@ -489,8 +489,8 @@ public final class NpcDuties
         if (target != null && armoured.test(target))
             return;
         fighters.stream().filter(other -> other.side() != self.side() && armoured.test(other.entity())).filter(other -> other.entity().distanceTo(soldier) <= ARMOUR_RANGE)
-            .filter(other -> NpcTargetRules.mayTarget(soldier, other.entity())).filter(other -> soldier.hasLineOfSight(other.entity())).min(Comparator.comparingDouble(other -> other.entity().distanceToSqr(soldier)))
-            .ifPresent(other -> soldier.setTarget(other.entity()));
+            .filter(other -> NpcTargetRules.mayTarget(soldier, other.entity())).filter(other -> soldier.hasLineOfSight(other.entity()))
+            .min(Comparator.comparingDouble(other -> other.entity().distanceToSqr(soldier))).ifPresent(other -> soldier.setTarget(other.entity()));
     }
 
     /**

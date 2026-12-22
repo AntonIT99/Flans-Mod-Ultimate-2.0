@@ -225,18 +225,25 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
         BlockState state = level.getBlockState(hitPos);
         FluidState fluid = level.getFluidState(hitPos);
         boolean water = fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER);
-        boolean sponge = state.is(Blocks.SPONGE) || state.is(Blocks.WET_SPONGE);
 
         if (water && configType.isPlaceableOnWater())
         {
             Vec3 location = hit.getLocation();
             return new Placement(location.x, hitPos.getY() + 1D + configType.getFloatOffset(), location.z);
         }
-        if (sponge && configType.isPlaceableOnSponge())
+        if (isSpecialPlacementBlock(configType, state))
             return new Placement(hitPos.getX() + 0.5D, hitPos.getY() + 1D, hitPos.getZ() + 0.5D);
         if (!configType.isPlaceableOnLand() || !state.isFaceSturdy(level, hitPos, Direction.UP))
             return null;
         return new Placement(hitPos.getX() + 0.5D, hitPos.getY() + 1D, hitPos.getZ() + 0.5D);
+    }
+
+    /** Whether the type names this block as one it can stand on, even when it cannot be placed on land. */
+    static boolean isSpecialPlacementBlock(DriveableType type, BlockState state)
+    {
+        if (type.isPlaceableOnSponge() && (state.is(Blocks.SPONGE) || state.is(Blocks.WET_SPONGE)))
+            return true;
+        return type.isPlaceableOnPumpkin() && (state.is(Blocks.PUMPKIN) || state.is(Blocks.CARVED_PUMPKIN) || state.is(Blocks.JACK_O_LANTERN));
     }
 
     private record Placement(double x, double y, double z)

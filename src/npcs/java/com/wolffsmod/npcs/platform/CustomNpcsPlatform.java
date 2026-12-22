@@ -76,6 +76,12 @@ public final class CustomNpcsPlatform
         CustomNpcs.FreezeNPCs = frozen;
     }
 
+    /** @return whether an addon listens to NPCs touching other entities on Custom NPCs' event bus; server thread */
+    public static boolean listensToCollisions(EntityNPCInterface npc)
+    {
+        return EventListeners.any(WrapperNpcAPI.EVENT_BUS, new NpcEvent.CollideEvent(npc.wrappedNPC, npc));
+    }
+
     /**
      * @return Custom NPCs' default aggressive faction, which attacks players and other factions: the faction with its id, else
      *         one with its name; empty when the world has neither. Server thread.
@@ -87,11 +93,5 @@ public final class CustomNpcsPlatform
             return Optional.empty();
         Faction faction = factions.getFaction(AGGRESSIVE_FACTION_ID);
         return Optional.ofNullable(faction == null ? factions.getFactionFromName(AGGRESSIVE_FACTION_NAME) : faction);
-    }
-
-    /** @return whether an addon listens to NPCs touching other entities on Custom NPCs' event bus; server thread */
-    public static boolean listensToCollisions(EntityNPCInterface npc)
-    {
-        return EventListeners.any(WrapperNpcAPI.EVENT_BUS, new NpcEvent.CollideEvent(npc.wrappedNPC, npc));
     }
 }

@@ -141,6 +141,8 @@ public final class NpcWeaponOptions
         MAN_EMPLACEMENTS(true),
         /** Allied players may deploy from a vehicle spawner into this NPC's seat in a real Flan driveable. */
         PLAYER_SEAT_DEPLOYMENT(true),
+        /** At the wheel or a gun seat of a real Flan driveable, the NPC fires its weapons without using their loaded ammunition up. */
+        SPARE_VEHICLE_AMMO(false),
         /** Occasionally crouches or crawls when holding a firing position or approaching nearby cover. */
         TACTICAL_POSTURES(true),
         /** A halted tracked ground vehicle turns its angled front armour toward the nearest dangerous enemy vehicle. */

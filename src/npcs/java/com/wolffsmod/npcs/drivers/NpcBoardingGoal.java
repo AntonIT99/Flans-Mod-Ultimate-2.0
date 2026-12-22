@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.drivers;
 
 import com.flansmodultimate.api.driveables.ISeat;
+import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
@@ -94,10 +95,10 @@ public final class NpcBoardingGoal extends Goal
             walk();
     }
 
-    /** Heads for the driveable; one there is no path to is given up straight away. */
+    /** Heads for the driveable; one there is no path to is given up straight away, but not one whose path is still being searched for. */
     private void walk()
     {
-        if (seat != null && !NpcDrivers.withinReach(npc, seat) && !npc.getNavigation().moveTo(seat, 1D))
+        if (seat != null && !NpcDrivers.withinReach(npc, seat) && !NpcPathWorkers.ordered(npc.getNavigation(), () -> npc.getNavigation().moveTo(seat, 1D)))
             ticks = REACH_TICKS;
     }
 

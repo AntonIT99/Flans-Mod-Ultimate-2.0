@@ -7,5 +7,5 @@ AddItem r700+flanMWSilencer+flanMW8xScope
 AddItem makarov+flanMWSilencer
 AddItem mwKnife
 AddItem claymore 2
-AddItem r700Ammo 4
+AddItem sniperAmmo 20
 AddItem makarovAmmo 2

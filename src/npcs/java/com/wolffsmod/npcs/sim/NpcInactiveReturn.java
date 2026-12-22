@@ -49,7 +49,8 @@ public final class NpcInactiveReturn
 
     private static boolean shouldReturn(ServerLevel level, EntityNPCInterface npc)
     {
-        if (npc.isRemoved() || !NpcEquipment.enabled(npc, Feature.RETURN_WHEN_INACTIVE) || NpcFreeze.frozen(npc) || !npc.ais.shouldReturnHome() || npc.hasOwner() || npc.isPassenger() || npc.isKilled() || npc.isInteracting())
+        if (npc.isRemoved() || !NpcEquipment.enabled(npc, Feature.RETURN_WHEN_INACTIVE) || NpcFreeze.frozen(npc) || !npc.ais.shouldReturnHome() || npc.hasOwner() || npc.isPassenger() || npc.isKilled()
+            || npc.isInteracting())
             return false;
         if (level.isPositionEntityTicking(npc.blockPosition()) && !NpcDormancy.dormant(npc))
             return false;

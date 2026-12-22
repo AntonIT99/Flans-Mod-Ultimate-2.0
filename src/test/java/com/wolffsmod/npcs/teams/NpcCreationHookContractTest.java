@@ -50,8 +50,8 @@ class NpcCreationHookContractTest
     @Test
     void spawnerJobChecksTheRangeOfWhatItSpawnedExactlyOnce() throws IOException
     {
-        assertEquals(1, calls("noppes/npcs/roles/JobSpawner", Set.of("shouldDelete"), "(Lnet/minecraft/world/entity/LivingEntity;)Z", "noppes/npcs/entity/EntityNPCInterface",
-            Set.of("isInRange"), "(Lnet/minecraft/world/entity/Entity;D)Z"));
+        assertEquals(1, calls("noppes/npcs/roles/JobSpawner", Set.of("shouldDelete"), "(Lnet/minecraft/world/entity/LivingEntity;)Z", "noppes/npcs/entity/EntityNPCInterface", Set.of("isInRange"),
+            "(Lnet/minecraft/world/entity/Entity;D)Z"));
     }
 
     @Test

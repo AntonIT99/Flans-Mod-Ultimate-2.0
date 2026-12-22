@@ -31,6 +31,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 /**
  * Every navigator an NPC may use: Custom NPCs' own on the ground, vanilla's in the air and in water.
@@ -46,7 +47,8 @@ import java.util.Set;
  * search of a navigator runs at a time, superseded requests are cancelled, and overload defers new work. A worker
  * failure keeps its synchronous fallback, under the path budget. A move order that got no path while its search ran
  * follows the path once it is found, even if nothing asks for it again; another path set meanwhile supersedes it.</li>
- * <li>Followers distinguish a deferred path search from a failed move, and take up the path while their owner moves.</li>
+ * <li>Followers distinguish a deferred path search from a failed move, and take up the path while their owner moves. Goals
+ * that give a destination up without a path, as boarding a driveable or manning a gun does, ask the same of their order.</li>
  * <li>Aircraft: a plane, and a helicopter that sees its goal, take a straight path to it instead of searching, which is
  * not a search either; see {@link NpcFlightPaths}.</li>
  * <li>Efficient path searches in the air: as on the ground, a search reaches only as far as its goal plus the detour
@@ -220,6 +222,13 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
             wolffsmodnpcsFollowResult = FollowPath.PENDING;
         }
         return FollowPath.PENDING;
+    }
+
+    @Override
+    public boolean wolffsmodnpcsOrder(BooleanSupplier order)
+    {
+        wolffsmodnpcsSearchDeferred = false;
+        return order.getAsBoolean() || wolffsmodnpcsSearchDeferred;
     }
 
     @Shadow

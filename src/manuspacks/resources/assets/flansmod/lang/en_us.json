@@ -567,5 +567,8 @@
   "item.flansmod.legacymanustiefighter": "TIE-Fighter (Legacy 1.4.7)",
   "item.flansmod.legacymanustieinter": "TIE-Interceptor (Legacy 1.4.7)",
   "item.flansmod.legacymanusa10": "A-10 Thunderbolt (Legacy 1.4.7)",
-  "item.flansmod.legacymanusf22": "F-22 Raptor (Legacy 1.4.7)"
+  "item.flansmod.legacymanusf22": "F-22 Raptor (Legacy 1.4.7)",
+  "item.flansmod.manuslegacy_mk4rocket": "Mk. 4 Rocket",
+  "item.flansmod.ww2_napalm": "Napalm",
+  "item.flansmod.ww2_shell": "AP Tank Shell"
 }
