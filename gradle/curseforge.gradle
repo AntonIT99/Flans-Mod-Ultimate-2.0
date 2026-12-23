@@ -139,7 +139,11 @@ abstract class CurseForgeRelease extends DefaultTask {
     }
 }
 
-def setting = { String name, String fallback -> providers.gradleProperty(name).orElse(fallback) }
+def setting = { String name, String fallback ->
+    // Gradle's provider does not see the version folders' gradle.properties, so ask the project first.
+    String configured = project.findProperty(name)?.toString()
+    configured == null ? providers.gradleProperty(name).orElse(fallback) : providers.provider { configured }
+}
 def booleanSetting = { String name ->
     setting(name, 'false').map { value ->
         if (!(value in ['true', 'false']))
@@ -196,7 +200,7 @@ releases.each { Map<String, Object> release ->
     TaskProvider<Jar> jarTask = tasks.named(jarName, Jar.class)
     def configureRelease = { CurseForgeRelease task ->
         task.group = 'publishing'
-        task.minecraftVersion.set(providers.gradleProperty('minecraft_version'))
+        task.minecraftVersion.set(minecraft_version.toString())
         task.modLoader.set(loader)
         task.projectId.set(moduleSetting.call(release, 'projectId', '').map { String value -> value.trim() })
         task.projectUrl.set(projectUrlSetting)
@@ -209,7 +213,7 @@ releases.each { Map<String, Object> release ->
         task.contentPack.set(name != 'Mod')
         // Jar files use modid-mcversion-version; CurseForge keeps the readable title.
         task.displayName.set(provider { jarTask.get().ext.has('curseforgeDisplayName') ? (String) jarTask.get().ext.curseforgeDisplayName : jarTask.get().archiveFileName.get().replaceFirst(/\.jar$/, '') })
-        task.changelogFile.set(layout.projectDirectory.file(moduleSetting.call(release, 'changelog', commonChangelog.get())))
+        task.changelogFile.set(rootProject.layout.projectDirectory.file(moduleSetting.call(release, 'changelog', commonChangelog.get())))
         task.apiBaseUrl.set('https://minecraft.curseforge.com')
         task.requiredDependencies.set(moduleSetting.call(release, 'requiredDependencies', '').map { String value ->
             value.split(',').collect { String dependency -> dependency.trim() }.findAll { String dependency -> !dependency.isEmpty() }

@@ -1,0 +1,110 @@
+import org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection
+
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev'
+    id 'name.remal.sonarlint'
+}
+
+neoForge {
+    version = neo_version
+
+    parchment {
+        mappingsVersion = parchment_mappings_version
+        minecraftVersion = parchment_minecraft_version
+    }
+
+    runs.configureEach {
+        systemProperty 'forge.logging.markers', 'REGISTRIES'
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://maven.ryanhcode.dev/releases'
+        content { includeGroup 'dev.ryanhcode.sable-companion' }
+    }
+}
+
+configurations {
+    // Mods for development runs that must not become published dependencies.
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+ext {
+    modMetadataFile = 'META-INF/neoforge.mods.toml'
+    loaderProperties = [
+            neo_version      : neo_version,
+            neo_version_range: neo_version_range,
+    ]
+    gameTestNamespaceProperty = 'neoforge.enabledGameTestNamespaces'
+    // Worlds do not carry over between Minecraft versions, so this version keeps its own run folder.
+    runRoot = file('run')
+    curseforgeModLoader = 'NeoForge'
+    modrinthModLoader = 'neoforge'
+    // Custom NPCs: optional at runtime for the main mod, a compile dependency of modules built on it.
+    customNpcsDependency = files(rootProject.file("libs/CustomNPCs-Unofficial-NeoForge-${version_custom_npcs}.jar")) as DefaultConfigurableFileCollection
+}
+
+// NeoForge 1.21.1 runs Mojang names in production, so jars ship as compiled.
+ext.configureModuleJar = { String jarTaskName, SourceSet source ->
+    // An archive pack ships tens of thousands of files, past the 65535 entries a plain zip can hold. On 1.20.1
+    // the compiled legacy model classes leave the jar before this task and are written back after reobfuscation,
+    // which keeps the count down; this version has no such step and packs everything here in one pass.
+    tasks.named(jarTaskName, Jar) { zip64 = true }
+}
+ext.configureApiJar = { TaskProvider<Jar> apiJar -> }
+
+// Sable exists for this version only.
+sourceSets {
+    sablecompat {}
+}
+
+apply from: rootProject.file('gradle/version-module.gradle')
+
+configureModSourceSet(sourceSets.sablecompat, mod_id)
+
+dependencies {
+    // JEI discovers the client plugin only when installed; the API never ships in our jar.
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:$version_jei"
+    // Keep the dev runtime compatible with the JEI hooks in the pinned Custom NPCs mod.
+    if (project.hasProperty('withJei'))
+        runtimeOnly "mezz.jei:jei-1.21.1-neoforge:$version_jei"
+
+    // Modrinth file ID selects the NeoForge build of Sable 2.0.6 for Minecraft 1.21.1.
+    def sableDependency = 'maven.modrinth:sable:fg9dTRz9'
+    sablecompatCompileOnly sableDependency
+    // The mixin target check reads Sable's bytecode even when the dev run omits the mod.
+    testRuntimeOnly sableDependency
+    def sableCompanion = 'dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0'
+    sablecompatCompileOnly sableCompanion
+    testImplementation sableCompanion
+    testImplementation sourceSets.sablecompat.output
+    // The Sable GameTests compile against Sable and pass without acting when the run omits it.
+    npcGameTestCompileOnly sableDependency
+    npcGameTestCompileOnly sableCompanion
+    if (project.hasProperty('withSable'))
+        localRuntime sableDependency
+
+    // Optional mods loaded only in development runs.
+    localRuntime customNpcsDependency
+    // NPC unit tests use Custom NPCs data classes; ModDevGradle's localRuntime does not reach the test runtime.
+    testRuntimeOnly customNpcsDependency
+    if (project.hasProperty('withDistantHorizons'))
+        localRuntime "maven.modrinth:distanthorizons:$version_distant_horizons"
+}
+
+tasks.named('processResources', ProcessResources) {
+    from file('src/main/templates')
+}
+
+tasks.named('jar', Jar) {
+    from(sourceSets.sablecompat.output)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(['-Xlint:deprecation', '-Xlint:unchecked'])
+}

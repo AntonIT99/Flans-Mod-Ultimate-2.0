@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "superbwarfare:tom_6", "required": false },
+    { "id": "superbwarfare:ah_6", "required": false },
+    { "id": "superbwarfare:mi_28", "required": false },
+    { "id": "superbwarfare:kv_16", "required": false },
+    { "id": "superbwarfare:ju_87", "required": false },
+    { "id": "superbwarfare:a_10a", "required": false },
+    { "id": "superbwarfare:j_16", "required": false },
+    { "id": "superbwarfare:ac_130h", "required": false },
+    { "id": "superbwarfare:kirov", "required": false },
+    { "id": "superbwarfare:drone", "required": false }
+  ]
+}

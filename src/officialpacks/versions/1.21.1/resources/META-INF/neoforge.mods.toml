@@ -1,0 +1,32 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="CC BY-NC-SA 3.0"
+
+[[mods]]
+modId="flansmodultimate_officialpacks"
+version="${module_version}"
+displayName="Flan's Mod Ultimate 2: Classic Packs"
+logoFile="classicpacks.png"
+authors="Wolff"
+description=''''''
+
+[[dependencies.flansmodultimate_officialpacks]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.flansmodultimate_officialpacks]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.flansmodultimate_officialpacks]]
+modId="flansmodultimate"
+type="required"
+versionRange="*"
+ordering="BEFORE"
+side="BOTH"

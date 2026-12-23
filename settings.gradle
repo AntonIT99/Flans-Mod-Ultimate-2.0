@@ -10,11 +10,22 @@ pluginManagement {
         }
     }
     plugins {
+        // One artifact carries both ModDevGradle plugins, so they share a version by construction.
+        id 'net.neoforged.moddev' version version_moddev
+        id 'net.neoforged.moddev.legacyforge' version version_moddev
         id 'name.remal.sonarlint' version version_sonarlint
         id 'com.diffplug.spotless' version version_spotless
     }
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.7.0'
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+// Jar manifests carry this name, so it must not depend on the checkout folder.
+rootProject.name = 'Flans-Mod-Ultimate-2.0'
+
+// src/ is deliberately not a project: each version compiles it together with its own folder.
+include 'forge-1.20.1', 'neoforge-1.21.1'
+project(':forge-1.20.1').projectDir = file('versions/1.20.1')
+project(':neoforge-1.21.1').projectDir = file('versions/1.21.1')

@@ -1,5 +1,6 @@
 package com.flansmodultimate.tooling.assets;
 
+import com.flansmodultimate.SourceTree;
 import com.flansmodultimate.util.PixelSignature;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -122,7 +123,7 @@ public final class BundledAssets
     public static BundledAssets scan(Path repository) throws IOException
     {
         BundledAssets assets = new BundledAssets();
-        assets.discover(repository.resolve("src"));
+        assets.discover(repository);
         Map<Item, List<Map.Entry<Tree, Path>>> files = new TreeMap<>();
         for (Tree tree : assets.trees)
             assets.read(tree, files);
@@ -210,17 +211,22 @@ public final class BundledAssets
         return modules;
     }
 
-    private void discover(Path src) throws IOException
+    private void discover(Path repository) throws IOException
     {
-        for (Path set : moduleDirectories(src))
+        for (Path set : moduleDirectories(repository.resolve("src")))
         {
             String module = set.getFileName().toString();
             Path resources = set.resolve("resources");
             if (EXCLUDED_SOURCE_SETS.contains(module) || !Files.isDirectory(resources))
                 continue;
-            modIds.put(module, readModId(set, module));
+            Path versionFolder = SourceTree.versionFolder(repository, set);
+            Path descriptor = set.resolve("fmu-module.gradle");
+            modIds.put(module, readModId(Files.isRegularFile(descriptor) ? descriptor : versionFolder.resolve("fmu-module.gradle"), module));
             if (Files.isDirectory(resources.resolve(ASSETS)))
                 addTree(new Tree(module, null, resources.resolve(ASSETS)));
+            Path versionAssets = versionFolder.resolve("resources").resolve(ASSETS);
+            if (Files.isDirectory(versionAssets))
+                addTree(new Tree(module, null, versionAssets));
             Path content = resources.resolve(CONTENT);
             if (Files.isDirectory(content))
                 discoverPacks(module, content);
@@ -248,11 +254,10 @@ public final class BundledAssets
         treeFiles.put(tree, new TreeSet<>());
     }
 
-    private static String readModId(Path set, String module) throws IOException
+    private static String readModId(Path descriptor, String module) throws IOException
     {
         if (MAIN.equals(module))
             return MAIN_MOD_ID;
-        Path descriptor = set.resolve("fmu-module.gradle");
         if (!Files.isRegularFile(descriptor))
             return module;
         Matcher matcher = MOD_ID.matcher(Files.readString(descriptor));

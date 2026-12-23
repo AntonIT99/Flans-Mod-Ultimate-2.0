@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class MovingStructureHooksTest
 {
-    private static final List<Path> SHARED_ROOTS = List.of(Path.of("src/main/java"), Path.of("src/npcs/java"));
+    private static final List<Path> SHARED_ROOTS = Stream.of("src/main/java", "src/npcs/java").flatMap(root -> SourceTree.roots(root).stream()).toList();
     private static final Pattern INSTALLATION = Pattern
         .compile("\\b(?:VehicleDeckContact|Raytracer|ExplosionCrater|MovingBlockImpulse|EmplacementFrame\\s*\\.\\s*Lookup)\\s*(?:\\.|::)\\s*set[A-Z]\\w*");
 

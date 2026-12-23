@@ -15,12 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Keeps Forge and NeoForge references in the platform seams. Main-mod and NPC sources may name {@code net.minecraftforge} or
  * {@code net.neoforged} only under {@code platform/} or {@code mixin/}, in the config spec types Java cannot alias, or in the
- * files listed below. The list is shared by every branch and may only shrink: move new loader code behind a platform class
+ * files listed below. The list is shared by every version and may only shrink: move new loader code behind a platform class
  * instead of adding an entry, and remove an entry once its file no longer needs the loader.
  */
 class LoaderBoundaryTest
 {
-    private static final List<Path> ROOTS = List.of(Path.of("src/main/java"), Path.of("src/npcs/java"));
+    private static final List<Path> ROOTS = Stream.of("src/main/java", "src/npcs/java").flatMap(root -> SourceTree.roots(root).stream()).toList();
     private static final Pattern LOADER_REFERENCE = Pattern.compile("\\bnet\\.(minecraftforge|neoforged)\\.[\\w.]*");
     // ForgeConfigSpec and NeoForge's ModConfigSpec share one builder API; Java has no type alias to hide the package.
     private static final Pattern CONFIG_SPEC = Pattern.compile("net\\.minecraftforge\\.common\\.ForgeConfigSpec\\b[\\w.]*|net\\.neoforged\\.neoforge\\.common\\.ModConfigSpec\\b[\\w.]*");
@@ -59,8 +59,8 @@ class LoaderBoundaryTest
         entry("src/npcs/java/com/wolffsmod/npcs/diag/BenchmarkReport.java", "mod list"),
         entry("src/npcs/java/com/wolffsmod/npcs/model/FlanModelEntities.java", "registry lookups"));
 
-    /** Allowed files that reference a loader on only one branch, so their entry is not stale on the other. */
-    private static final Set<String> SINGLE_BRANCH = Set.of("src/main/java/com/flansmodultimate/common/EnchantmentModule.java");
+    /** Allowed files that reference a loader in only one version, so their entry is not stale in the other. */
+    private static final Set<String> SINGLE_VERSION = Set.of("src/main/java/com/flansmodultimate/common/EnchantmentModule.java");
 
     @Test
     void loaderReferencesStayInPlatformSeams() throws IOException
@@ -68,7 +68,7 @@ class LoaderBoundaryTest
         List<String> violations = new ArrayList<>();
         for (Map.Entry<Path, Set<String>> file : loaderReferences().entrySet())
         {
-            String path = file.getKey().toString().replace('\\', '/');
+            String path = SourceTree.logicalPath(file.getKey());
             if (!ALLOWED.containsKey(path))
                 violations.add(path + " -> " + file.getValue());
         }
@@ -80,11 +80,11 @@ class LoaderBoundaryTest
     {
         Set<String> referencing = new HashSet<>();
         for (Path file : loaderReferences().keySet())
-            referencing.add(file.toString().replace('\\', '/'));
+            referencing.add(SourceTree.logicalPath(file));
         List<String> stale = new ArrayList<>();
         for (String path : ALLOWED.keySet())
         {
-            if (!Files.isRegularFile(Path.of(path)) || !referencing.contains(path) && !SINGLE_BRANCH.contains(path))
+            if (!referencing.contains(path) && !SINGLE_VERSION.contains(path))
                 stale.add(path);
         }
         assertTrue(stale.isEmpty(), "Remove allowlist entries that no longer reference a loader:\n" + String.join("\n", stale));

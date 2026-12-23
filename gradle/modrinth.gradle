@@ -154,7 +154,11 @@ abstract class ModrinthRelease extends DefaultTask {
     }
 }
 
-def setting = { String name, String fallback -> providers.gradleProperty(name).orElse(fallback) }
+def setting = { String name, String fallback ->
+    // Gradle's provider does not see the version folders' gradle.properties, so ask the project first.
+    String configured = project.findProperty(name)?.toString()
+    configured == null ? providers.gradleProperty(name).orElse(fallback) : providers.provider { configured }
+}
 def booleanSetting = { String name ->
     setting(name, 'false').map { value ->
         if (!(value in ['true', 'false']))
@@ -209,7 +213,7 @@ releases.each { Map<String, Object> release ->
     TaskProvider<Jar> jarTask = tasks.named(jarName, Jar.class)
     def configureRelease = { ModrinthRelease task ->
         task.group = 'publishing'
-        task.minecraftVersion.set(providers.gradleProperty('minecraft_version'))
+        task.minecraftVersion.set(minecraft_version.toString())
         task.modLoader.set(loader)
         task.projectId.set(moduleSetting.call(release, 'projectId', '').map { String value -> value.trim() })
         task.projectUrl.set(projectUrlSetting)
@@ -224,7 +228,7 @@ releases.each { Map<String, Object> release ->
         task.displayName.set(provider { jarTask.get().ext.has('modrinthDisplayName') ? (String) jarTask.get().ext.modrinthDisplayName : jarTask.get().archiveFileName.get().replaceFirst(/\.jar$/, '') })
         // One project holds every Minecraft version, so version numbers carry theirs, as the manual uploads did.
         task.versionNumber.set(provider { "${minecraft}-${jarTask.get().archiveVersion.get()}".toString() })
-        task.changelogFile.set(layout.projectDirectory.file(moduleSetting.call(release, 'changelog', commonChangelog.get())))
+        task.changelogFile.set(rootProject.layout.projectDirectory.file(moduleSetting.call(release, 'changelog', commonChangelog.get())))
         task.apiBaseUrl.set('https://api.modrinth.com')
         task.gameVersions.set(moduleSetting.call(release, 'gameVersions', minecraft).map { String value ->
             value.split(',').collect { String version -> version.trim() }.findAll { String version -> !version.isEmpty() }

@@ -1,0 +1,121 @@
+import org.codehaus.groovy.runtime.GStringImpl
+
+import java.nio.file.FileSystems
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'name.remal.sonarlint'
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    parchment {
+        mappingsVersion = parchment_mappings_version
+        minecraftVersion = parchment_minecraft_version
+    }
+
+    runs.configureEach {
+        systemProperty 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+        systemProperty 'terminal.jline', 'true'
+        systemProperty 'mixin.debug.verbose', 'true'
+        systemProperty 'mixin.debug.export', 'true'
+    }
+}
+
+repositories {
+    flatDir { dir rootProject.file('libs') }
+}
+
+ext {
+    modMetadataFile = 'META-INF/mods.toml'
+    loaderProperties = [
+            forge_version      : forge_version,
+            forge_version_range: forge_version_range,
+    ]
+    gameTestNamespaceProperty = 'forge.enabledGameTestNamespaces'
+    // The Packs Manager jar bundles the packs of this run folder, so it stays where it always was.
+    runRoot = rootProject.file('run')
+    curseforgeModLoader = 'Forge'
+    modrinthModLoader = 'forge'
+    // Custom NPCs: optional at runtime for the main mod, a compile dependency of modules built on it.
+    customNpcsDependency = "libs:CustomNPCs:$version_custom_npcs" as GStringImpl
+}
+
+// Pack classes may call Minecraft code directly, so ship every module in SRG names like the mod jar.
+ext.configureModuleJar = { String jarTaskName, SourceSet source ->
+    // ModDevGradle publishes reobfuscated jars as variants of the source set's outgoing configurations,
+    // which only the main source set has; modules are never published, so skipped empty ones suffice.
+    [source.runtimeElementsConfigurationName, source.apiElementsConfigurationName].each { String elements ->
+        def configuration = configurations.maybeCreate(elements)
+        configuration.canBeConsumed = true
+        configuration.canBeResolved = false
+        components.java.addVariantsFromConfiguration(configuration) { skip() }
+    }
+    // Compiled legacy model classes of content packs are transformed when loaded, never remapped: the remapper
+    // would rewrite them and rejects the identical copies separate logical packs may ship, so they join the jar after it.
+    List<String> legacyModelClasses = ['flans_content/**/*.class', 'flans_models/**/*.class']
+    tasks.named(jarTaskName, Jar) { exclude legacyModelClasses }
+    def reobfTask = obfuscation.reobfuscate(tasks.named(jarTaskName, Jar), source)
+    tasks.named(jarTaskName) { finalizedBy reobfTask }
+    reobfTask.configure { task ->
+        def modelClasses = fileTree(source.output.resourcesDir) { include legacyModelClasses }
+        def archive = task.archiveFile
+        task.inputs.files(modelClasses).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('legacyModelClasses')
+        task.doLast {
+            FileSystems.newFileSystem(archive.get().asFile.toPath()).withCloseable { zip ->
+                modelClasses.visit { FileVisitDetails details ->
+                    if (!details.directory) {
+                        java.nio.file.Path target = zip.getPath(details.relativePath.pathString)
+                        Files.createDirectories(target.parent)
+                        Files.copy(details.file.toPath(), target, StandardCopyOption.REPLACE_EXISTING)
+                    }
+                }
+            }
+        }
+    }
+}
+ext.configureApiJar = { TaskProvider<Jar> apiJar ->
+    obfuscation.reobfuscate(apiJar, sourceSets.main)
+    apiJar.configure { finalizedBy 'reobfApiJar' }
+}
+
+apply from: rootProject.file('gradle/version-module.gradle')
+
+dependencies {
+    // Forge 1.20.1 launches with log4j 2.19, but its POM only prefers that version, so ModDevGradle would
+    // otherwise resolve terminalconsoleappender's 2.8.1, which lacks the appender builder API ModLogFile uses.
+    constraints {
+        implementation('org.apache.logging.log4j:log4j-core:2.19.0')
+        implementation('org.apache.logging.log4j:log4j-api:2.19.0')
+    }
+
+    annotationProcessor "org.spongepowered:mixin:$version_mixin:processor"
+
+    // JEI discovers the client plugin only when installed; the API never ships in our jar.
+    modCompileOnly("mezz.jei:jei-1.20.1-common-api:$version_jei")
+    modCompileOnly("mezz.jei:jei-1.20.1-forge-api:$version_jei")
+    // Keep the dev runtime compatible with the JEI hooks in the pinned Custom NPCs mod.
+    if (project.hasProperty('withJei'))
+        modRuntimeOnly("mezz.jei:jei-1.20.1-forge:$version_jei")
+
+    // Optional mods loaded only in development runs.
+    modRuntimeOnly(customNpcsDependency)
+    if (project.hasProperty('withDistantHorizons'))
+        modRuntimeOnly("maven.modrinth:distanthorizons:$version_distant_horizons")
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+    finalizedBy 'reobfJar'
+}

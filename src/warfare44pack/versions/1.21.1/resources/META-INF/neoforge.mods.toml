@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="CC BY-NC-SA 3.0"
+
+[[mods]]
+modId="flansmodultimate_warfare44"
+version="${module_version}"
+displayName="Flan's Mod Ultimate 2: Warfare 39/44 Packs"
+logoFile="warfare44.png"
+credits="War_Monger/ww2destroyer (Warfare 44), Sturmgeschutz (Warfare 39)"
+authors="Wolff"
+description=''''''
+
+[[dependencies.flansmodultimate_warfare44]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.flansmodultimate_warfare44]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.21.2)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.flansmodultimate_warfare44]]
+    modId="flansmodultimate"
+    type="required"
+    versionRange="*"
+    ordering="BEFORE"
+    side="BOTH"

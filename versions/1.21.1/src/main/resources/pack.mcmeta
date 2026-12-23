@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": {
+      "text": "Flan's Mod Ultimate resources"
+    },
+    "pack_format": 48,
+    "supported_formats": [34, 48]
+  }
+}

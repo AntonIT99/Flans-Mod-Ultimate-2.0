@@ -64,7 +64,7 @@ FileCollection testBridgeModule = configurations.detachedConfiguration(
         dependencies.create("$testBridgeCoordinate@jar"),
         dependencies.create("$testBridgeCoordinate@pom"))
 
-File bridgeRunDirectory = file('run/bridge')
+File bridgeRunDirectory = new File(runRoot, 'bridge')
 // FML loads a mod named with --fml.mods out of a Maven-layout directory given with
 // --fml.mavenRoots. Laying the module out under build/ keeps the driven run working on a machine
 // that has never installed the bridge, and keeps the developer's ~/.m2 out of the run arguments.

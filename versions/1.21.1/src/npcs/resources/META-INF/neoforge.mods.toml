@@ -1,0 +1,41 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="CC BY-NC-SA 3.0"
+
+[[mixins]]
+config="wolffsmodnpcs.mixins.json"
+
+[[mods]]
+modId="wolffsmodnpcs"
+version="${module_version}"
+displayName="Flan's Mod Ultimate 2: Wolff's NPC Vehicles & Soldiers"
+logoFile="wolffsmodnpcs.png"
+# Written by the release workflow from the release tags; the loader's update check reads it once per launch.
+updateJSONURL="https://raw.githubusercontent.com/AntonIT99/Flans-Mod-Ultimate-2.0/update-json/wolffsmodnpcs.json"
+authors="Wolff"
+description='''Companion mod for Flan's Mod Ultimate 2 with extended CustomNPCs integration for Flan's Ultimate 2, including vehicles, soldiers, weapons, armor, and more.'''
+
+[[dependencies.wolffsmodnpcs]]
+    modId="neoforge"
+    type="required"
+    versionRange="[21.1,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.wolffsmodnpcs]]
+    modId="minecraft"
+    type="required"
+    versionRange="[1.21.1,1.21.2)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.wolffsmodnpcs]]
+    modId="flansmodultimate"
+    type="required"
+    versionRange="[2.5,2.6)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.wolffsmodnpcs]]
+    modId="customnpcs"
+    type="required"
+    versionRange="[1.21.1.20251230,)"
+    ordering="AFTER"
+    side="BOTH"

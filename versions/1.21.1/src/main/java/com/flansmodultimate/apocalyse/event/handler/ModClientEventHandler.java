@@ -1,0 +1,64 @@
+package com.flansmodultimate.apocalyse.event.handler;
+
+import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.apocalyse.ApocalypseContent;
+import com.flansmodultimate.apocalyse.client.ApocalypseHudOverlays;
+import com.flansmodultimate.apocalyse.client.SulphuricAcidFluidExtensions;
+import com.flansmodultimate.apocalyse.client.render.*;
+import com.flansmodultimate.client.render.entity.DriveableRenderer;
+import com.flansmodultimate.platform.client.HudOverlayPlatform;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+
+@EventBusSubscriber(modid = FlansMod.MOD_ID, value = Dist.CLIENT)
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ModClientEventHandler
+{
+    @SubscribeEvent
+    public static void registerClientExtensions(RegisterClientExtensionsEvent event)
+    {
+        event.registerFluidType(new SulphuricAcidFluidExtensions(), ApocalypseContent.sulphuricAcidFluidType.get());
+    }
+
+    @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event)
+    {
+        event.enqueueWork(() ->
+        {
+            ItemBlockRenderTypes.setRenderLayer(ApocalypseContent.sulphuricAcid.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(ApocalypseContent.flowingSulphuricAcid.get(), RenderType.translucent());
+        });
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
+    {
+        event.registerEntityRenderer(ApocalypseContent.survivor.get(), SurvivorRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.worldgenSpawnMarker.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.teleporter.get(), TeleporterRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.nukeDrop.get(), NukeDropRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.skullDrone.get(), SkullDroneRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.skullBoss.get(), SkullBossRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.inventoryHolder.get(), InventoryHolderRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.flyByPlane.get(), DriveableRenderer::new);
+        event.registerEntityRenderer(ApocalypseContent.aiMecha.get(), DriveableRenderer::new);
+        event.registerBlockEntityRenderer(ApocalypseContent.powerCubeBlockEntity.get(), PowerCubeRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerOverlays(RegisterGuiLayersEvent event)
+    {
+        ApocalypseHudOverlays.register(HudOverlayPlatform.registrar(event));
+    }
+}
