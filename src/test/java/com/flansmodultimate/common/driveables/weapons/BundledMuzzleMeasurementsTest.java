@@ -3,6 +3,9 @@ package com.flansmodultimate.common.driveables.weapons;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.util.ModelClassResolver;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -114,6 +117,26 @@ class BundledMuzzleMeasurementsTest
         assertEquals(1, BundledMuzzleMeasurements.staleReasons(file, code, new MuzzleMeasurementConfirmations()).size());
         assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, code, exportedConfirmations()));
         assertEquals(1, BundledMuzzleMeasurements.staleReasons(file, Map.of(CODE, "yet another"), exportedConfirmations()).size());
+    }
+
+    @Test
+    void buildCheckIgnoresUnconfirmedEntriesWithoutResults() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        export(pack, changedInputs(pack), results(2.5F));
+        Path file = pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.FILE_NAME);
+        Map<String, String> code = Map.of(CODE, "changed code");
+        JsonObject shipped = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        JsonObject renamed = shipped.getAsJsonObject("packs").getAsJsonObject(PACK).deepCopy();
+        shipped.getAsJsonObject("packs").add("Renamed Pack", renamed);
+        Files.writeString(file, shipped.toString());
+        assertEquals(1, BundledMuzzleMeasurements.staleReasons(file, code, exportedConfirmations()).size());
+
+        renamed.add("results", new Gson().toJsonTree(new MuzzleMeasurementCache.Results()));
+        Files.writeString(file, shipped.toString());
+        assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, code, exportedConfirmations()));
     }
 
     private MuzzleMeasurementConfirmations exportedConfirmations() throws Exception

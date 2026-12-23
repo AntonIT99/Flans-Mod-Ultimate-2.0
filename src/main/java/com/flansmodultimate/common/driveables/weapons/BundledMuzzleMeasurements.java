@@ -431,10 +431,13 @@ final class BundledMuzzleMeasurements
         return reasons;
     }
 
-    /** Whether the mod confirms every pack of a file for the current measuring code. */
+    /**
+     * Whether the mod confirms every pack of a file for the current measuring code. An entry without results saves no
+     * measuring; it may even be left over from a pack that was renamed since, which no export confirms any more.
+     */
     private static boolean confirmedFor(Map<String, String> code, Map<String, Bundle> packs, MuzzleMeasurementConfirmations confirmations)
     {
-        return packs.entrySet().stream().allMatch(pack ->
+        return packs.entrySet().stream().filter(pack -> !isEmpty(pack.getValue().results())).allMatch(pack ->
         {
             Bundle confirmed = confirmations.confirmed(pack.getKey(), pack.getValue());
             if (confirmed == null)
