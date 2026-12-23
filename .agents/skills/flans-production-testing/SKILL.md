@@ -32,19 +32,24 @@ Run the scripts from the repository root; each explains its arguments with `--he
 2. **Look into the JARs**: `scripts/check_jars.py` checks descriptors, class versions, mixin configs, JSON, duplicate and
    stray files, and lists what differs between the versions. No pack content may differ. Classes naming the other
    loader are normal in archive packs, whose old models are adapted on load, but need a look in the main mod.
+   `scripts/check_skins.py <version>` lists skins and icons that definitions name but the JAR lacks; compare with the
+   original pack to tell a lost file from one that never existed.
 3. **Dedicated servers**: `scripts/make_server.py` builds one per version offline from an installed launcher and the Gradle
    cache; `scripts/run_server.py` starts it, runs `list` and `reload`, and stops it. Bind it to `127.0.0.1` on its own port. Copy the
    mods in; with hard links, replacing a JAR in the instance also changes the server's.
 4. **Client in the modpack**: `scripts/prepare_instance.py` copies the instance without the old Flan's JARs and adds the new ones.
    Start it with a world, so that joining is tested too:
-   `prismlauncher.exe --launch "<copy>" --world "<world>" --offline <name>`. With the launcher already open, the call
-   hands the request over and returns at once. Watch `logs/latest.log` for `joined the game` or a crash report.
+   `prismlauncher.exe --launch "<copy>" --world "<world>" --offline <name>`. `<name>` must be the account's own player name
+   (see Known traps). With the launcher already open, the call hands the request over and returns at once; right after a
+   game was ended by force it can be ignored, so check that the process exists. Watch `logs/latest.log` for
+   `joined the game` or a crash report.
    Reaching the title screen is not enough: several crashes only came when the world loaded or just after joining.
 5. **Read the logs**: `scripts/audit_log.py` groups warnings and errors, ours first. Also read
-   `logs/flansmodultimate.log`, and count repeats: thousands of equal lines mean lost time as well as noise.
+   `logs/flansmodultimate.log`, look for `Failed to load texture`, and count repeats: thousands of equal lines mean lost time as well as noise.
    Compare with a log of the last release to tell new problems from old ones.
-6. **Look at the game** when rendering changed or a fast path became active for the first time: a held gun, a vehicle,
-   third person. A clean log does not prove that models look right.
+6. **Look at the game** when rendering changed or a fast path became active for the first time. `scripts/make_tour.py`
+   writes a datapack into the copied world that shows guns, vehicles, planes and mechas of every pack in turn, so
+   screenshots of the window are enough. Write it before the world opens. A clean log does not prove that models look right.
 7. **Fix, then repeat** the failed start with the rebuilt JAR on every version the change touches.
 8. **Report** per version what passed, failed and was not tested, and which problems belong to other mods. Offer to delete
    the copies and servers; they contain copies of the user's worlds.
@@ -57,6 +62,7 @@ Run the scripts from the repository root; each explains its arguments with `--he
 - **Mixin conflicts**: search the modpack's JARs for mixins on the same target class. To see the result, set
   `-Dmixin.debug.export=true -Dmixin.debug.export.filter=<target class>` in the copy's Java arguments and read `.mixin.out`.
 - **Compare real bytecode**: `javap -c -p` on the launcher's `client-<version>-srg.jar` shows every call site a hook matches.
+- **Is it ours at all?** Move our JARs out of the copy's `mods` folder and repeat the same steps.
 - **Slow loading**: gaps between timestamps on the render thread show it without a profiler.
 
 ## Known traps
@@ -64,10 +70,14 @@ Run the scripts from the repository root; each explains its arguments with `--he
 - 1.20.1's Mixin rejects a `static` handler on a non-static target method; 1.21.1's accepts it. With `method = "*"`,
   every matching call site must fit, so prefer a named method. Compiling does not notice, and
   only 1.21.1 has a test for mixin targets (`MixinTargetsTest`), so start 1.20.1 after every mixin change.
+- With an `--offline` name other than the account's own, 1.21.1 hangs when the window is closed inside a world: the server
+  does not recognise the leaving player as its owner and never stops. It is not a mod conflict.
 - Radium and similar mods move vanilla code into their own methods, so a required hook inside it fails. Hook their method
   too, with `require = 0`.
 - Newer versions of an optional mod rename methods found by reflection (Sodium added a `sodium$` prefix). Such code falls back with only
   a warning, so look for that warning.
+- A gun in scattered pieces with the right colours has the wrong model: a pack without its own copy of a class such as
+  `mw.ModelM14` gets the redesigned one of the Official Packs. Ship the original class in that pack.
 - Custom NPCs looks up every pack's files by name, which repeats a vanilla message per file and pack.
 - JEI resolves all recipes on joining. Work that is cheap once becomes minutes with every content pack installed.
 - Expected noise: `401` and profile key errors from `--offline`, unread reference maps, Veil's missing uniforms for
