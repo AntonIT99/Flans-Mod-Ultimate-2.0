@@ -1,8 +1,10 @@
+import groovy.json.JsonOutput
 import org.codehaus.groovy.runtime.GStringImpl
 
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.util.zip.ZipFile
 
 plugins {
     id 'java-library'
@@ -66,8 +68,21 @@ ext.configureModuleJar = { String jarTaskName, SourceSet source ->
     reobfTask.configure { task ->
         def modelClasses = fileTree(source.output.resourcesDir) { include legacyModelClasses }
         def archive = task.archiveFile
+        def compiledArchive = tasks.named(jarTaskName, Jar).flatMap { it.archiveFile }
         task.inputs.files(modelClasses).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName('legacyModelClasses')
         task.doLast {
+            // The remapper rewrites the model classes of the source set, also where it renames nothing. The jar lists the
+            // size and checksum each of them was compiled with, which its bundled muzzle measurements were taken from.
+            Map<String, String> compiledModels = new TreeMap<>()
+            new ZipFile(compiledArchive.get().asFile).withCloseable { compiled ->
+                new ZipFile(archive.get().asFile).withCloseable { remapped ->
+                    compiled.entries().findAll { it.name.startsWith('com/flansmod/client/model/') && it.name.endsWith('.class') }.each { original ->
+                        def shipped = remapped.getEntry(original.name)
+                        if (shipped != null && (shipped.size != original.size || shipped.crc != original.crc))
+                            compiledModels.put("${shipped.size} ${shipped.crc}".toString(), "${original.size} ${original.crc}".toString())
+                    }
+                }
+            }
             FileSystems.newFileSystem(archive.get().asFile.toPath()).withCloseable { zip ->
                 modelClasses.visit { FileVisitDetails details ->
                     if (!details.directory) {
@@ -75,6 +90,11 @@ ext.configureModuleJar = { String jarTaskName, SourceSet source ->
                         Files.createDirectories(target.parent)
                         Files.copy(details.file.toPath(), target, StandardCopyOption.REPLACE_EXISTING)
                     }
+                }
+                if (compiledModels) {
+                    java.nio.file.Path list = zip.getPath('assets/flansmod/remapped-models.json')
+                    Files.createDirectories(list.parent)
+                    Files.writeString(list, JsonOutput.prettyPrint(JsonOutput.toJson(compiledModels)))
                 }
             }
         }

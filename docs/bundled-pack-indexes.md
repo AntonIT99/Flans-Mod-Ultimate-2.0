@@ -55,6 +55,11 @@ confirmation names one exact shipped entry by digest, so it also covers jars tha
 are already published. The export rewrites this file; never edit it by hand. Its
 digests belong to one Minecraft version, so always export both.
 
+Digests always describe the compiled classes, not the ones in a finished jar, which may be remapped. The mod jar
+therefore carries the digests of its measuring code (`generateMuzzleMeasuringCode` writes them at build time), and a
+pack jar whose model classes were remapped lists the sizes and checksums they were compiled with
+(`assets/flansmod/remapped-models.json`).
+
 `checkMuzzleMeasurements`, which every content-pack jar depends on, fails
 the build when a stored file was measured by other code and is not confirmed for
 the current one, and names the classes that moved on; a module that ships no measurements yet passes.

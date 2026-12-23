@@ -47,6 +47,8 @@ Run the scripts from the repository root; each explains its arguments with `--he
 5. **Read the logs**: `scripts/audit_log.py` groups warnings and errors, ours first. Also read
    `logs/flansmodultimate.log`, look for `Failed to load texture`, and count repeats: thousands of equal lines mean lost time as well as noise.
    Compare with a log of the last release to tell new problems from old ones.
+   On a first start without `.flansmod-cache`, `Reused cached measurements` must report `measured 0 model(s)`; otherwise
+   the shipped muzzle measurements do not fit the finished JARs, which development runs cannot show.
 6. **Look at the game** when rendering changed or a fast path became active for the first time. `scripts/make_tour.py`
    writes a datapack into the copied world that shows guns, vehicles, planes and mechas of every pack in turn, so
    screenshots of the window are enough. Write it before the world opens. A clean log does not prove that models look right.

@@ -111,7 +111,7 @@ Known entries to start with:
 | `client/sound/SoundHelper.java` | Done on 2026-12-23: uses `PlatformSounds` on both. |
 | `client/gui/centre/SettingsPresetsScreen.java` | Done on 2026-12-23: uses `ClientPlatform.renderBackground` on both. |
 | `client/gui/centre/RulesPage.java` | Done on 2026-12-23: field order. |
-| `common/types/PlaneType.java` | One comment. Muzzle measurements depend on the exact class files, line numbers included, so even a comment here makes every bundled measurement out of date. Align it together with the next measurement export. |
+| `common/types/PlaneType.java` | Done on 2026-12-23: one comment; shared since the measurement export of that day. |
 | `client/EntityCullingCompat.java` | Formatting, and a comment on a call that each loader makes at a different time. |
 
 `docs/minecraft-version-code-differences.md` on 1.21.1 already explains most API entries.

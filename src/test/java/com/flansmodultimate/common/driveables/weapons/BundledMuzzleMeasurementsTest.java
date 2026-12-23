@@ -21,6 +21,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.zip.CRC32;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -193,6 +194,33 @@ class BundledMuzzleMeasurementsTest
             BundledMuzzleMeasurements.forget();
             assertEquals(edited, BundledMuzzleMeasurements.treeDigest(pack));
         }
+    }
+
+    @Test
+    void aRemappedModelCountsAsTheOneItWasCompiledFrom() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "compiled");
+        Map<String, String> inputs = inputs(pack);
+        bundle(pack, inputs, results(2.5F));
+
+        model(pack, "remapped class");
+        Path list = pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.REMAPPED_FILE_NAME);
+        Files.writeString(list, "{\"" + sizeAndChecksum("remapped class") + "\": \"" + sizeAndChecksum("compiled") + "\"}");
+        BundledMuzzleMeasurements.load(List.of(pack));
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs));
+
+        model(pack, "a class edited afterwards");
+        BundledMuzzleMeasurements.load(List.of(pack));
+        assertNull(BundledMuzzleMeasurements.matching(pack, inputs));
+    }
+
+    private static String sizeAndChecksum(String content)
+    {
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        CRC32 checksum = new CRC32();
+        checksum.update(bytes);
+        return bytes.length + " " + checksum.getValue();
     }
 
     @Test

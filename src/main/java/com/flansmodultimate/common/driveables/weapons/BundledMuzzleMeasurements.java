@@ -6,6 +6,7 @@ import com.flansmodultimate.util.FileUtils;
 import com.flansmodultimate.util.FlansLog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -59,6 +60,11 @@ final class BundledMuzzleMeasurements
 {
     /** Name of the file, in the shared assets of the module whose packs it measures. */
     static final String FILE_NAME = "muzzle-measurements.json";
+    /**
+     * Beside {@link #FILE_NAME} in a finished jar whose model classes were remapped: the size and checksum each of them
+     * was compiled with, by the ones it ships with.
+     */
+    static final String REMAPPED_FILE_NAME = "remapped-models.json";
     /** Raised whenever what is recorded, or how it is validated, changes. */
     static final int FORMAT_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().create();
@@ -511,6 +517,8 @@ final class BundledMuzzleMeasurements
         roots.add(pack.getArchiveLocalAssetsRoot() == null ? null : pack.getArchiveLocalAssetsRoot() + "/models");
         try (ZipFile archive = new ZipFile(pack.getPath().toFile()))
         {
+            ZipEntry remapped = archive.getEntry(trimLeadingSlash(pack.getArchiveAssetsRoot()) + "/" + REMAPPED_FILE_NAME);
+            Map<String, String> compiled = remapped == null ? Map.of() : readRemapped(new String(archive.getInputStream(remapped).readAllBytes(), StandardCharsets.UTF_8));
             for (int root = 0; root < roots.size(); root++)
             {
                 String prefix = roots.get(root) == null ? null : trimLeadingSlash(roots.get(root)) + "/";
@@ -520,7 +528,7 @@ final class BundledMuzzleMeasurements
                 List<? extends ZipEntry> entries = archive.stream().filter(entry -> !entry.isDirectory() && entry.getName().startsWith(prefix) && relevant(entry.getName()))
                     .sorted(java.util.Comparator.comparing(ZipEntry::getName)).toList();
                 for (ZipEntry entry : entries)
-                    MuzzleMeasurementCache.update(digest, label + "|" + entry.getName().substring(prefix.length()) + " " + entry.getSize() + " " + entry.getCrc());
+                    updateTreeDigest(digest, label, entry.getName().substring(prefix.length()), entry.getSize(), entry.getCrc(), compiled);
             }
         }
     }
@@ -532,6 +540,8 @@ final class BundledMuzzleMeasurements
         List<Path> assets = pack.getAssetsPaths(null);
         roots.add(assets.get(0).resolve("models"));
         roots.add(assets.size() > 1 ? assets.get(1).resolve("models") : null);
+        Path remapped = assets.get(0).resolve(REMAPPED_FILE_NAME);
+        Map<String, String> compiled = pack.isPreprocessed() && Files.isRegularFile(remapped) ? readRemapped(Files.readString(remapped, StandardCharsets.UTF_8)) : Map.of();
         for (int root = 0; root < roots.size(); root++)
         {
             Path directory = roots.get(root);
@@ -542,19 +552,33 @@ final class BundledMuzzleMeasurements
             if (snapshot != null)
             {
                 for (ModelFile file : snapshot)
-                    updateTreeDigest(digest, label, directory, file.path(), file.size(), file.crc() == null ? checksum(file.path()) : file.crc());
+                    updateTreeDigest(digest, label, relativeName(directory, file.path()), file.size(), file.crc() == null ? checksum(file.path()) : file.crc(), compiled);
             }
             else if (Files.isDirectory(directory))
             {
                 for (Path file : files(directory))
-                    updateTreeDigest(digest, label, directory, file, Files.size(file), checksum(file));
+                    updateTreeDigest(digest, label, relativeName(directory, file), Files.size(file), checksum(file), compiled);
             }
         }
     }
 
-    private static void updateTreeDigest(MessageDigest digest, String label, Path directory, Path file, long size, long crc)
+    /** A remapped class counts with the size and checksum it was compiled with, as it did when it was measured. */
+    private static void updateTreeDigest(MessageDigest digest, String label, String name, long size, long crc, Map<String, String> compiled)
     {
-        MuzzleMeasurementCache.update(digest, label + "|" + directory.relativize(file).toString().replace('\\', '/') + " " + size + " " + crc);
+        String content = size + " " + crc;
+        MuzzleMeasurementCache.update(digest, label + "|" + name + " " + compiled.getOrDefault(content, content));
+    }
+
+    private static String relativeName(Path directory, Path file)
+    {
+        return directory.relativize(file).toString().replace('\\', '/');
+    }
+
+    private static Map<String, String> readRemapped(String json)
+    {
+        Map<String, String> compiled = GSON.fromJson(json, new TypeToken<Map<String, String>>()
+        {}.getType());
+        return compiled == null ? Map.of() : compiled;
     }
 
     private static List<Path> files(Path directory) throws IOException

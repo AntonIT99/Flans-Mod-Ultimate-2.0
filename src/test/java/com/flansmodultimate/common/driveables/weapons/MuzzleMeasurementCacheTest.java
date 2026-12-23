@@ -7,6 +7,7 @@ import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.PlatformPaths;
+import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
@@ -14,6 +15,7 @@ import org.mockito.MockedStatic;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -382,6 +384,18 @@ class MuzzleMeasurementCacheTest
             assertNull(MuzzleMeasurementCache.matching(entry, moved.like(entry, vehicles)));
             }
         }
+    }
+
+    @Test
+    void digestsShippedByTheBuildReplaceTheClassFilesOnlyWhenTheyNameAllOfThem() throws IOException
+    {
+        Map<String, String> shipped = new TreeMap<>(MuzzleMeasurementCache.compiledCodeInputs());
+        shipped.replaceAll((code, digest) -> "compiled " + digest);
+        assertEquals(shipped, MuzzleMeasurementCache.readCodeInputs(new StringReader(new Gson().toJson(shipped))));
+
+        shipped.remove(shipped.keySet().iterator().next());
+        assertNull(MuzzleMeasurementCache.readCodeInputs(new StringReader(new Gson().toJson(shipped))));
+        assertNull(MuzzleMeasurementCache.readCodeInputs(new StringReader("[]")));
     }
 
     @Test

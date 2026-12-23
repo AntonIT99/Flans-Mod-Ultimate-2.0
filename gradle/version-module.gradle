@@ -485,7 +485,21 @@ tasks.named('processResources', ProcessResources) {
     filesMatching([modsTomlPath, 'pack.mcmeta']) { expand replaceProperties }
 }
 
+// The finished jar may hold remapped classes, so it carries the digests of the compiled ones. Bundled muzzle
+// measurements are recorded with those and would otherwise be measured again on every first launch.
+def muzzleMeasuringCode = tasks.register('generateMuzzleMeasuringCode', JavaExec) {
+    group = 'flans mod ultimate'
+    description = 'Records the digests of the code that measures muzzles for the mod jar.'
+    dependsOn sourceSets.test.classesTaskName
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.flansmodultimate.common.driveables.weapons.MuzzleMeasuringCodeDigests'
+    File digests = layout.buildDirectory.dir('generated/muzzleMeasuringCode').get().asFile
+    outputs.dir(digests).withPropertyName('digests')
+    args new File(digests, 'assets/flansmodultimate/muzzle-measuring-code.json').absolutePath
+}
+
 tasks.named('jar', Jar) {
+    from(muzzleMeasuringCode)
     // The API package is MIT licensed and ships inside this jar, so its notice must too.
     from(rootProject.file('LICENSE-API')) { CopySpec spec -> spec.into('META-INF') }
     from(sourceSets.tapcompat.output)

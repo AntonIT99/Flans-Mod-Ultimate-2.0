@@ -16,6 +16,7 @@ import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.util.*;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -24,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -32,6 +35,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
@@ -55,6 +59,8 @@ final class MuzzleMeasurementCache
     /** Raised whenever what is recorded, or how it is replayed, changes. */
     static final int FORMAT_VERSION = 8;
     private static final String FILE_NAME = "muzzle-measurements.json";
+    /** Written into the finished jar by the build, see {@link #codeInputs()}. */
+    private static final String CODE_RESOURCE = "/assets/flansmodultimate/muzzle-measuring-code.json";
     /** Prefix of the inputs naming a model class a pack measures but does not ship: one per class name. */
     static final String MODEL_CLASS = "model class ";
     static final String SEAT_GUN_INPUTS = "seat gun inputs";
@@ -509,17 +515,58 @@ final class MuzzleMeasurementCache
         }
     }
 
-    /** The digest of every class whose changes change what a measurement returns, by input name. */
+    /**
+     * The digest of every class whose changes change what a measurement returns, by input name.
+     *
+     * <p>
+     * A finished jar may hold these classes with other bytes than the ones that were compiled, because Minecraft names
+     * are remapped for some versions. The build therefore ships the digests of the compiled classes, which are the ones
+     * the bundled measurements were recorded with. A development run has no such file and reads its class files.
+     * </p>
+     */
     static Map<String, String> codeInputs() throws IOException
+    {
+        try (InputStream shipped = MuzzleMeasurementCache.class.getResourceAsStream(CODE_RESOURCE))
+        {
+            Map<String, String> inputs = shipped == null ? null : readCodeInputs(new InputStreamReader(shipped, StandardCharsets.UTF_8));
+            return inputs == null ? compiledCodeInputs() : inputs;
+        }
+    }
+
+    /** The digests a build recorded, or null where they do not name exactly the classes this code measures with. */
+    @Nullable
+    static Map<String, String> readCodeInputs(Reader json)
+    {
+        try
+        {
+            Map<String, String> inputs = GSON.fromJson(json, new TypeToken<TreeMap<String, String>>()
+            {}.getType());
+            Set<String> expected = MEASURING_CODE.stream().map(MuzzleMeasurementCache::codeInput).collect(Collectors.toSet());
+            return inputs != null && inputs.keySet().equals(expected) ? inputs : null;
+        }
+        catch (RuntimeException e)
+        {
+            FlansLog.log.warn("Could not read the digests of the measuring code: {}", e.toString());
+            return null;
+        }
+    }
+
+    /** {@link #codeInputs()} from the class files on the classpath. */
+    static Map<String, String> compiledCodeInputs() throws IOException
     {
         Map<String, String> inputs = new TreeMap<>();
         for (Class<?> code : MEASURING_CODE)
         {
             MessageDigest digest = newDigest();
             update(digest, code.getName(), classBytes(code));
-            inputs.put("code " + code.getName(), hex(digest));
+            inputs.put(codeInput(code), hex(digest));
         }
         return inputs;
+    }
+
+    private static String codeInput(Class<?> code)
+    {
+        return "code " + code.getName();
     }
 
     /** The class file and mesh trees of every pack, each named by the pack location that owns it. */
