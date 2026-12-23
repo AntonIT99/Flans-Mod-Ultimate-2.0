@@ -31,7 +31,7 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
 
     /** Static models with no animation */
     protected ModelRendererTurbo[] gunModel = new ModelRendererTurbo[0];
-    protected ModelRendererTurbo[] backpackModel = new ModelRendererTurbo[0]; // For flamethrowers and such like. Rendered on the player's back
+    protected ModelRendererTurbo[] backpackModel = new ModelRendererTurbo[0]; // Meant for flamethrower tanks, but never drawn, as in 1.7.10; some guns keep a muzzle flash in it
     /** Static parts only rendered while the weapon is switched on, such as a lightsaber blade or an integrated laser */
     protected ModelRendererTurbo[] toggleModel = new ModelRendererTurbo[0];
 
@@ -452,6 +452,61 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
 
     protected float reloadRotate;
 
+    /*
+     * Fields and methods of other Flan's Mod forks, whose gun models use them in their constructors. A model that finds
+     * one of them missing does not load at all, so they exist under their original names, but nothing reads them: the hand
+     * and aiming positions, sprites and flash parts belong to the renderers of those forks. Their gun size is the product of
+     * {@code modelScale} here and in the definition; bundled definitions already carry the product.
+     */
+    protected ModelRendererTurbo[][] flashModel = new ModelRendererTurbo[0][0];
+    protected ModelRendererTurbo[] shootSprite = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] shootSprite2 = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] lHandModel = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] rHandModel = new ModelRendererTurbo[0];
+    protected Vector3f firstPersonOffsetShoot = new Vector3f();
+    protected Vector3f colAttachPoint = new Vector3f();
+    protected float modelScale = 1F;
+    protected float modelScaleFirst = 1F;
+    protected float entityScale = 1F;
+    protected float scaleShoot = 1F;
+    protected float rotateAim;
+    protected float aimPosX;
+    protected float aimPosY;
+    protected float aimPosZ;
+    protected float scopeAimPos;
+    protected float colAimPos;
+    protected float shootPosInAim;
+    protected float handHandleDistance;
+    protected float scopeHandleDistance;
+    protected float downReload;
+    protected float recoilDistance;
+    protected double muzzleDistance;
+    protected float tiltHands;
+    protected float rotateHandRVertical;
+    protected float lHandPosOnReloadX;
+    protected float lHandPosOnReloadZ;
+    protected float rightHandX;
+    protected float rightHandY;
+    protected float rightHandZ;
+    protected float leftHandX;
+    protected float leftHandY;
+    protected float leftHandZ;
+    protected double scaleHands = 1D;
+    protected float pistolHandX;
+    protected float pistolHandY;
+    protected float pistolHandZ;
+    protected double scaleHandPistol = 1D;
+    @SuppressWarnings("java:S116") // Pack models are compiled against this exact name
+    protected boolean LeftReload;
+    @SuppressWarnings("java:S116") // Pack models are compiled against this exact name
+    protected SprintTypes SprintType = SprintTypes.RIFLE;
+
+    /** Way of holding a gun while sprinting in one of those forks */
+    public enum SprintTypes
+    {
+        RIFLE, PISTOL
+    }
+
     @Override
     public void setType(GunType type)
     {
@@ -623,6 +678,24 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         vector.x -= x / 16F;
         vector.y -= y / 16F;
         vector.z -= z / 16F;
+    }
+
+    /** Called by the gun models of another fork to move the gun itself, without its muzzle sprites and hands. */
+    protected void translateWeapon(float x, float y, float z)
+    {
+        translateAll(x, y, z);
+    }
+
+    /** Called by the gun models of another fork to place its muzzle sprites, which are not drawn here. */
+    protected void translateShoot(float x, float y, float z)
+    {
+        // Nothing to move
+    }
+
+    /** Called by the gun models of another fork to place its hands, which are not drawn here. */
+    protected void translateHands(float x, float y, float z)
+    {
+        // Nothing to move
     }
 
     public void render(ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,

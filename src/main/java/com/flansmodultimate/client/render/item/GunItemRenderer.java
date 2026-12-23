@@ -270,7 +270,7 @@ public final class GunItemRenderer
 
     private static boolean shouldRenderAmmo(GunAnimations animations, EnumAnimationType anim, int numRounds)
     {
-        return numRounds != 0 || animations.isReloading() || (anim != EnumAnimationType.END_LOADED && anim != EnumAnimationType.BACK_LOADED);
+        return numRounds != 0 || animations.isReloading() || (anim != EnumAnimationType.END_LOADED && anim != EnumAnimationType.CROSSBOW && anim != EnumAnimationType.BACK_LOADED);
     }
 
     private static void applyFixedEntityAdjustments(ModelGun model, PoseStack poseStack)
@@ -598,6 +598,10 @@ public final class GunItemRenderer
                 poseStack.mulPose(Axis.XP.rotationDegrees(30F * reloadRotate));
                 poseStack.translate(0.25F * reloadRotate, 0F, 0F);
             }
+            case CROSSBOW -> {
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-60F * reloadRotate));
+                poseStack.translate(0.25F * reloadRotate, 0F, 0F);
+            }
             case CUSTOMBOTTOM_CLIP, CUSTOMPISTOL_CLIP, CUSTOMSHOTGUN, CUSTOMEND_LOADED, CUSTOMBACK_LOADED, CUSTOMBULLPUP, CUSTOMRIFLE, CUSTOMRIFLE_TOP, CUSTOMREVOLVER, CUSTOMREVOLVER2,
                 CUSTOMALT_PISTOL_CLIP, CUSTOMSTRIKER, CUSTOMGENERIC, CUSTOM -> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(model.getRotateGunVertical() * reloadRotate));
@@ -750,7 +754,6 @@ public final class GunItemRenderer
         AttachmentType pumpAttachment = model.getType().getPump(stack);
 
         model.render(model.getGunModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        model.render(model.getBackpackModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         if (model.getType().isToggledOn(stack))
             model.render(model.getToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         model.renderCustom(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, animations, renderPass);
@@ -1269,6 +1272,14 @@ public final class GunItemRenderer
                     float dYaw = (loadOnlyClipPosition > 0.5F ? loadOnlyClipPosition * 2F - 1F : 0F);
                     poseStack.mulPose(Axis.ZP.rotationDegrees(-45F * dYaw));
                     poseStack.translate(-getEndLoadedDistance(model, gripAttachment, stack) * dYaw, -0.5F * dYaw, 0F);
+
+                    float xDisplacement = (loadOnlyClipPosition < 0.5F ? loadOnlyClipPosition * 2F : 1F);
+                    poseStack.translate(getEndLoadedDistance(model, gripAttachment, stack) * xDisplacement, 0F, 0F);
+                }
+                case CROSSBOW -> {
+                    float dYaw = (loadOnlyClipPosition > 0.5F ? loadOnlyClipPosition * 2F - 1F : 0F);
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(45F * dYaw));
+                    poseStack.translate(-getEndLoadedDistance(model, gripAttachment, stack) * dYaw, 0.5F * dYaw, 0F);
 
                     float xDisplacement = (loadOnlyClipPosition < 0.5F ? loadOnlyClipPosition * 2F : 1F);
                     poseStack.translate(getEndLoadedDistance(model, gripAttachment, stack) * xDisplacement, 0F, 0F);
@@ -1868,6 +1879,14 @@ public final class GunItemRenderer
                     float dYaw = (loadOnlyClipPosition > 0.5F ? loadOnlyClipPosition * 2F - 1F : 0F);
                     poseStack.mulPose(Axis.ZP.rotationDegrees(-45F * dYaw));
                     poseStack.translate(-getEndLoadedDistance(model, gripAttachment, stack) * dYaw, -0.5F * dYaw, 0F);
+
+                    float xDisplacement = (loadOnlyClipPosition < 0.5F ? loadOnlyClipPosition * 2F : 1F);
+                    poseStack.translate(getEndLoadedDistance(model, gripAttachment, stack) * xDisplacement, 0F, 0F);
+                }
+                case CROSSBOW -> {
+                    float dYaw = (loadOnlyClipPosition > 0.5F ? loadOnlyClipPosition * 2F - 1F : 0F);
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(45F * dYaw));
+                    poseStack.translate(-getEndLoadedDistance(model, gripAttachment, stack) * dYaw, 0.5F * dYaw, 0F);
 
                     float xDisplacement = (loadOnlyClipPosition < 0.5F ? loadOnlyClipPosition * 2F : 1F);
                     poseStack.translate(getEndLoadedDistance(model, gripAttachment, stack) * xDisplacement, 0F, 0F);
