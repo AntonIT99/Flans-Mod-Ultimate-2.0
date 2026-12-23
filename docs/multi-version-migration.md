@@ -1,8 +1,9 @@
 # Moving 1.20.1 and 1.21.1 onto one branch
 
-Status on 2026-12-23: phases 2 to 5 are done, and `multi-version` is merged into `master` in the main repository and all
-seven pack repositories (steps 1 and 2 of phase 6). The release dry run on GitHub is still open; it can run from `master`.
-A few small rows of phase 1 are open. 2.5 is finished but not released: it will be the first release from the new layout.
+Status on 2026-12-23: phases 2 to 5 are done, and `multi-version` is merged into `master` in the main repository and
+all seven pack repositories (steps 1 and 2 of phase 6). The `multi-version` branches and their worktree are removed.
+The release dry run on GitHub is still open; it can run from `master`. A few small rows of phase 1 are open. 2.5 is
+finished but not released: it will be the first release from the new layout.
 
 ## Goal
 
@@ -281,8 +282,7 @@ Everything above is in place and tested on this computer; nothing has run on Git
 - The NPC module's description is split: ID and version are shared, the loader part is in
   `versions/<version>/src/npcs/fmu-module.gradle`.
 
-**The dry run needs all eight branches pushed.** It checks out `multi-version` in all seven pack repositories and stops
-when one is missing.
+**The dry run runs from `master`.** It checks out `master` in all seven pack repositories and stops when one is missing.
 
 ## Phase 5: Content pack repositories
 
