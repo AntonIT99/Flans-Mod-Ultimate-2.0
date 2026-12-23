@@ -69,17 +69,14 @@ outlives the implementation behind it.
 
 ## Releasing the API
 
-The API is published to a static Maven repository, the `AntonIT99/flansmodultimate-maven`
-GitHub repository served by GitHub Pages at `https://antonit99.github.io/flansmodultimate-maven`.
+The API is published to a static Maven repository, the `api-maven` branch of this repository, which
+GitHub Pages serves at `https://antonit99.github.io/Flans-Mod-Ultimate-2.0`. The branch holds only the
+published files; never merge it. The former `AntonIT99/flansmodultimate-maven` repository gets no new
+versions, but it must stay online because existing builds use its address.
 The `Publish API` workflow (`.github/workflows/publish-api.yml`) runs only when started by hand.
-Never start it, push to the Maven repository or tag a release without the user asking.
+Never start it, push to the `api-maven` branch or tag a release without the user asking.
 
-One-time setup, done by the user:
-
-1. Create the public repository `AntonIT99/flansmodultimate-maven` with a `main` branch holding a
-   `README.md` and an empty `.nojekyll`, and enable GitHub Pages for `main`, root folder.
-2. Create a fine-grained personal access token with read and write access to the contents of that
-   repository only, and store it as the `API_MAVEN_TOKEN` Actions secret of this repository.
+It needs no secrets: the workflow pushes with its own token and then requests the GitHub Pages build.
 
 Each release:
 

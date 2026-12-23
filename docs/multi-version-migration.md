@@ -240,6 +240,8 @@ runs on it, as the Test Bridge does.
 - Use the same `minecraft` input, from `master` only. The published API versions already contain the
   Minecraft version.
 - The commit message step reads a single version. Adjust it for two.
+- Publish to the `api-maven` branch of this repository instead of `flansmodultimate-maven` (done, but only
+  effective after phase 6: until then `master` still publishes to the old repository).
 
 **Scripts and upload tasks behind them**
 

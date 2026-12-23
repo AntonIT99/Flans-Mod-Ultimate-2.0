@@ -1,8 +1,8 @@
 name: Publish API
 
 # Publishes the public API (com.flansmodultimate.api) of the selected Minecraft versions to the Maven
-# repository served by GitHub Pages. Manual only: run it from the Actions tab on master. See "Releasing the API" in
-# src/main/java/com/flansmodultimate/api/AGENTS.md for the one-time setup and the release steps.
+# repository on the api-maven branch, which GitHub Pages serves. Manual only: run it from the Actions tab on master.
+# See "Releasing the API" in src/main/java/com/flansmodultimate/api/AGENTS.md for the release steps.
 
 on:
   workflow_dispatch:
@@ -17,12 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  # One publish at a time, since every run pushes to the same Maven repository.
+  # One publish at a time, since every run pushes to the same branch.
   group: publish-api
   cancel-in-progress: false
 
 env:
-  MAVEN_REPOSITORY: AntonIT99/flansmodultimate-maven
+  MAVEN_BRANCH: api-maven
 
 jobs:
   # Which versions this run covers, as the matrix of the next job.
@@ -55,9 +55,12 @@ jobs:
     needs: versions
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
     strategy:
       fail-fast: false
-      # Both versions push to one branch of the Maven repository, so the second starts from the first one's push.
+      # Both versions push to one branch, so the second starts from the first one's push.
       max-parallel: 1
       matrix:
         include: ${{ fromJSON(needs.versions.outputs.minecraft) }}
@@ -67,12 +70,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
-      - name: Checkout Maven repository
+      - name: Checkout Maven branch
         uses: actions/checkout@v5
         with:
-          repository: ${{ env.MAVEN_REPOSITORY }}
-          token: ${{ secrets.API_MAVEN_TOKEN }}
+          ref: ${{ env.MAVEN_BRANCH }}
           path: maven-repo
 
       # The last JDK becomes JAVA_HOME and runs Gradle; the toolchain of each project finds its own.
@@ -97,8 +101,10 @@ jobs:
         # Fails when this API version is already published: bump api_version first.
         run: ./gradlew "$PROJECT:publishApiPublicationToApiPagesRepository" -PapiMavenRepoDir="$GITHUB_WORKSPACE/maven-repo" --stacktrace --console=plain
 
-      - name: Push to the Maven repository
+      - name: Push to the Maven branch
         working-directory: maven-repo
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version="$MINECRAFT-$(sed -n 's/^api_version=//p' ../gradle.properties | tr -d '\r ')"
           git config user.name "github-actions[bot]"
@@ -106,6 +112,10 @@ jobs:
           git add -A
           git commit -m "Publish flansmodultimate-api $version from ${{ github.repository }}@${{ github.sha }}"
           git push
+          # GitHub does not rebuild the site for a push made with the token of a workflow. The version is
+          # published by now, so a failed request must not fail the run: it could not be repeated.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" \
+            || echo "::warning::Request the GitHub Pages build of $MAVEN_BRANCH by hand."
 
       - name: Keep the API jars
         uses: actions/upload-artifact@v4

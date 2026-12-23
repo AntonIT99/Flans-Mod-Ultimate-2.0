@@ -618,7 +618,7 @@ publishing {
         maven {
             url = uri("${rootDir}/repo")
         }
-        // Checkout of the Maven repository served by GitHub Pages, only when given with
+        // Checkout of the api-maven branch served by GitHub Pages, only when given with
         // -PapiMavenRepoDir=<dir> or API_MAVEN_REPO_DIR. Only the API is published there.
         String apiMavenRepoDir = findProperty('apiMavenRepoDir')?.toString() ?: System.getenv('API_MAVEN_REPO_DIR')
         if (apiMavenRepoDir) {
