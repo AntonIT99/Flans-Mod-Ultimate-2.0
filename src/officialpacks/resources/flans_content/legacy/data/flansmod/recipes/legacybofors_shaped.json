@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  A",
+    "LB ",
+    "W W"
+  ],
+  "key": {
+    "A": {
+      "item": "flansmod:aabarrel"
+    },
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "W": {
+      "item": "flansmod:wheel"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "item": "flansmod:legacybofors"
+  }
+}

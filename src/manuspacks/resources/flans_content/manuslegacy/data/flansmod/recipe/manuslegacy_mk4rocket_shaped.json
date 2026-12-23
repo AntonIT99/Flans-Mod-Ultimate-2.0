@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BF ",
+    "FIF",
+    " FI"
+  ],
+  "key": {
+    "B": {
+      "item": "flansmod:ww2_bomb_usa100lbs"
+    },
+    "F": {
+      "item": "flansmod:smp_part_mat_plate_plastic"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "flansmod:manuslegacy_mk4rocket"
+  }
+}

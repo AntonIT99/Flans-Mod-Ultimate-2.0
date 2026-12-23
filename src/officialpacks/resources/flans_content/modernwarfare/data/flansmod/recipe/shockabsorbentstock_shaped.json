@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MPF",
+    "MPF",
+    "  F"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "F": {
+      "item": "flansmod:fiberglass"
+    },
+    "M": {
+      "item": "minecraft:magma_cream"
+    }
+  },
+  "result": {
+    "id": "flansmod:shockabsorbentstock"
+  }
+}

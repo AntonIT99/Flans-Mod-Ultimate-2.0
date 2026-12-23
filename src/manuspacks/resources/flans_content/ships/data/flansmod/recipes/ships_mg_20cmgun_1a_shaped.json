@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "MPM",
+    "MLM"
+  ],
+  "key": {
+    "P": {
+      "item": "flansmod:smp_part_misc_part_mechanical"
+    },
+    "B": {
+      "item": "flansmod:smp_part_misc_barrel_aagun"
+    },
+    "L": {
+      "item": "flansmod:smp_part_misc_seat_car"
+    },
+    "M": {
+      "item": "flansmod:smp_part_mat_block_steel"
+    }
+  },
+  "result": {
+    "item": "flansmod:ships_mg_20cmgun_1a"
+  }
+}
