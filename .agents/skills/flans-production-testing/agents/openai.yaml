@@ -1,0 +1,6 @@
+interface:
+  display_name: "Flans Production Testing"
+  short_description: "Test the finished JARs like a player would run them"
+  default_prompt: "Use $flans-production-testing to check the finished JARs of both Minecraft versions in dedicated servers and copied modpack instances, and report what the logs and the game show."
+policy:
+  allow_implicit_invocation: false

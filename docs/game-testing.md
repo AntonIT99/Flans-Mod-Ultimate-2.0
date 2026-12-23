@@ -20,6 +20,7 @@ test-infrastructure readiness from the feature assertion.
 | GUI, rendering, animation, audio, riding and prediction | [Real Minecraft client](minecraft-mcp.md) | Server authority or a second client's observations |
 | Scripted client scene, structured state or a screenshot | [Test Bridge](test-bridge.md) | Widget-level interaction, or anything needing real input |
 | Dedicated-server multiplayer and packet outcomes | [Mineflayer](mineflayer.md), with real clients for Java client features | Modded-client rendering or custom physics from bot prediction |
+| Finished JARs on an installed loader and in a modpack | [Production testing skill](../.agents/skills/flans-production-testing/SKILL.md) | Individual features beyond starting, joining and what is looked at |
 | Performance under a repeatable workload | [spark](spark.md) | GPU time from Java stacks, or causal improvement from percentages alone |
 
 Use the smallest combination covering the requested behavior. Successful UI

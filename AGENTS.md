@@ -29,6 +29,9 @@ GameTests or profiler captures for ordinary implementation work. This does not
 change required formatting, compilation or unit checks. Creating or maintaining
 testing documentation does not itself authorize a live run.
 
+When the user requests a check of the finished JARs, such as before a release or in
+their modpack, read `.agents/skills/flans-production-testing/SKILL.md` instead.
+
 After requested testing or testing-tool repairs, reconcile confirmed reusable
 lessons into the skill and owning testing guides using the maintenance protocol
 in `docs/game-testing.md`. Correct stale advice and consolidate workarounds;
