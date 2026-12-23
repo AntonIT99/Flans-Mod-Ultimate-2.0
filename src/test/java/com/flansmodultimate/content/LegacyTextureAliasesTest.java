@@ -121,6 +121,20 @@ class LegacyTextureAliasesTest
         assertEquals("uniform", remaining.getArmorTextureReferences().get(b).get("uniform").get());
     }
 
+    @Test
+    void renamesATextureInASubfolderThatAnotherPackAlreadyHas() throws Exception
+    {
+        ContentPack a = pack("a"), b = pack("b");
+        png(a, "armyuniform_1", 0xffff0000);
+        png(b, "army/uniform_1", 0xff0000ff);
+        LegacyTextureAliases aliases = new LegacyTextureAliases();
+        aliases.prepare(List.of(a, b));
+        aliases.initialize(a); aliases.initialize(b);
+        aliases.findDuplicates(a); aliases.findDuplicates(b);
+        assertEquals("armyuniform", aliases.getArmorTextureReferences().get(a).get("armyuniform").get());
+        assertEquals("armyuniform_2", aliases.getArmorTextureReferences().get(b).get("armyuniform").get());
+    }
+
     private ContentPack pack(String name) { return new ContentPack(name, root.resolve(name)); }
     private static void png(ContentPack pack, String name, int color) throws Exception
     {

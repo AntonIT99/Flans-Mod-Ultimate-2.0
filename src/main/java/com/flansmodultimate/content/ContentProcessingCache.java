@@ -11,7 +11,9 @@ final class ContentProcessingCache
 {
     // 3: generated recipes also need hidden recipe-book unlock advancements.
     // 4: definitions digest keeps only category values that generators read.
-    private static final int VERSION = 4;
+    // 5: textures in subfolders are generated too.
+    private static final int VERSION = 5;
+    private static final int VERSION_WITHOUT_SUBFOLDERS = 4;
     private record Entry(String source, int version, String files, String definitions, boolean assets, boolean data)
     {}
     private final IContentProvider provider;
@@ -24,7 +26,17 @@ final class ContentProcessingCache
         this.provider = provider;
         this.definitions = definitions;
         current = fingerprint(false);
-        previous = ContentFileCache.read(ContentFileCache.Kind.GENERATION, key(), Entry.class);
+        previous = upgraded(ContentFileCache.read(ContentFileCache.Kind.GENERATION, key(), Entry.class));
+    }
+
+    /** What was generated before subfolders counted is still complete for a pack without textures in one. */
+    private Entry upgraded(Entry stored)
+    {
+        if (stored == null || stored.version() != VERSION_WITHOUT_SUBFOLDERS || GeneratedTextureFiles.hasNestedSources(provider))
+            return stored;
+        Entry upgraded = new Entry(stored.source(), VERSION, stored.files(), stored.definitions(), stored.assets(), stored.data());
+        ContentFileCache.write(ContentFileCache.Kind.GENERATION, key(), upgraded);
+        return upgraded;
     }
 
     boolean assetsCurrent()

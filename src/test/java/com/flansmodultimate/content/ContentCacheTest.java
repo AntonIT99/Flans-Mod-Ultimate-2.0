@@ -49,6 +49,25 @@ class ContentCacheTest
     }
 
     @Test
+    void onlyPacksWithTexturesInSubfoldersAreProcessedAgainAfterTheUpdate() throws Exception
+    {
+        for (boolean subfolder : new boolean[] {false, true})
+        {
+            ContentPack pack = new ContentPack("pack" + subfolder, root.resolve("pack" + subfolder));
+            Path skin = pack.getAssetsPath().resolve(subfolder ? "skins/tanks/tiger.png" : "skins/tiger.png");
+            Files.createDirectories(skin.getParent());
+            Files.writeString(skin, "skin");
+            new ContentProcessingCache(pack, "definitions").remember(true, true, true, true);
+            try (var files = Files.walk(root.resolve("cache")))
+            {
+                for (Path file : files.filter(Files::isRegularFile).toList())
+                    Files.writeString(file, Files.readString(file).replaceFirst("\"version\":\\s*5", "\"version\":4"));
+            }
+            assertEquals(!subfolder, new ContentProcessingCache(pack, "definitions").assetsCurrent());
+        }
+    }
+
+    @Test
     void changesToDefinitionsCategoriesOrIndividualOutputsInvalidateProcessing() throws Exception
     {
         ContentPack pack = new ContentPack("pack", root.resolve("pack"));

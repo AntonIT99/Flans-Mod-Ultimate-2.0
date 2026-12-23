@@ -13,7 +13,6 @@ import java.nio.file.*;
 import java.nio.file.FileSystem;
 import java.util.*;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 
 import static com.flansmodultimate.content.ContentPackPaths.*;
 
@@ -23,7 +22,9 @@ final class PackAssetIndex
     // 2: name-only entries; older loaders must not compare their empty signatures.
     // 3: a fingerprint of the file stamps and the source path instead of every stamp.
     // 4: pixel signatures read from the raster, so a PNG's encoding no longer changes them.
-    private static final int VERSION = 4;
+    // 5: the legacy names include textures in subfolders.
+    private static final int VERSION = 5;
+    private static final int VERSION_WITHOUT_SUBFOLDERS = 4;
     private static final List<String> LEGACY_FOLDERS = List.of(FOLDER_TEXTURES_ARMOR, FOLDER_TEXTURES_GUI, FOLDER_TEXTURES_SKINS);
     private record Data(String source, int version, String files, Map<String, Map<String, Map<String, String>>> legacy, ModernAssetAliases.Assets modern, Map<String, String> pixels)
     {}
@@ -77,6 +78,9 @@ final class PackAssetIndex
     private static Data readData(String key)
     {
         Data data = ContentFileCache.read(ContentFileCache.Kind.ASSET_INDEX, key, Data.class);
+        // Everything but the names is still right, and decoding the textures again would be slow.
+        if (data != null && data.version() == VERSION_WITHOUT_SUBFOLDERS)
+            data = new Data(data.source(), VERSION, data.files(), null, data.modern(), data.pixels());
         if (data == null || data.version() != VERSION || data.files() == null)
             return null;
         if (data.legacy() != null && !validLegacy(data.legacy()))
@@ -165,7 +169,7 @@ final class PackAssetIndex
         Map<String, Map<String, Map<String, String>>> bundled = bundled(provider.getAssetsPath(fs), provider.isPreprocessed(), signatureNames);
         if (bundled != null)
             return bundled;
-        return legacy(new PackAssetIndex(provider, fs), provider.getTextureSourcePath(fs), provider.getName(), signatureNames);
+        return legacy(new PackAssetIndex(provider, fs), provider.getTextureSourcePath(fs), provider.getName(), !provider.isPreprocessed(), signatureNames);
     }
 
     /**
@@ -185,7 +189,7 @@ final class PackAssetIndex
     static String bundle(Path assets) throws IOException
     {
         PackAssetIndex index = new PackAssetIndex(assets, null, assets);
-        return BundledTextureIndex.toJson(legacy(index, assets.resolve(FOLDER_TEXTURES), assets.toString(), null));
+        return BundledTextureIndex.toJson(legacy(index, assets.resolve(FOLDER_TEXTURES), assets.toString(), false, null));
     }
 
     /**
@@ -208,7 +212,7 @@ final class PackAssetIndex
                     trees.add(bundled);
                 else
                     trees.add(legacy(new PackAssetIndex(assets, provider.isArchive() ? provider.getPath() : null, provider.getPath()), assets.resolve(FOLDER_TEXTURES), provider.getName(),
-                        signatureNames));
+                        false, signatureNames));
             }
         });
         Map<String, Map<String, Map<String, String>>> merged = new LinkedHashMap<>();
@@ -276,7 +280,12 @@ final class PackAssetIndex
         }
     }
 
-    private static Map<String, Map<String, Map<String, String>>> legacy(PackAssetIndex index, Path root, String name, Map<String, Set<String>> signatureNames) throws IOException
+    /**
+     * @param subfolders
+     *            whether textures in subfolders count; a pack processed at build time has none, its textures are where the game looks for them
+     */
+    private static Map<String, Map<String, Map<String, String>>> legacy(PackAssetIndex index, Path root, String name, boolean subfolders, Map<String, Set<String>> signatureNames)
+        throws IOException
     {
         if (needsSignatures(index.legacy, signatureNames))
         {
@@ -285,7 +294,7 @@ final class PackAssetIndex
             Map<String, String> signed = new TreeMap<>();
             for (String folder : LEGACY_FOLDERS)
                 index.legacy.put(folder,
-                    index.readLegacy(root.resolve(folder), folder.equals(FOLDER_TEXTURES_ARMOR), signatureNames == null ? null : signatureNames.getOrDefault(folder, Set.of()), signed));
+                    index.readLegacy(root.resolve(folder), folder.equals(FOLDER_TEXTURES_ARMOR), subfolders, signatureNames == null ? null : signatureNames.getOrDefault(folder, Set.of()), signed));
             // A name-only scan signs nothing and keeps the signatures for the next collision.
             if (!signed.isEmpty())
                 index.pixels = signed;
@@ -333,21 +342,21 @@ final class PackAssetIndex
         ContentFileCache.write(ContentFileCache.Kind.ASSET_INDEX, key, new Data(source, VERSION, files, legacy, modern, pixels));
     }
 
-    private Map<String, Map<String, String>> readLegacy(Path directory, boolean armor, Set<String> signatureNames, Map<String, String> signed) throws IOException
+    private Map<String, Map<String, String>> readLegacy(Path directory, boolean armor, boolean subfolders, Set<String> signatureNames, Map<String, String> signed) throws IOException
     {
         Map<String, Map<String, String>> groups = new TreeMap<>();
-        if (!Files.isDirectory(directory))
-            return groups;
-        try (Stream<Path> paths = Files.list(directory))
+        for (Path file : GeneratedTextureFiles.sources(directory))
         {
-            for (Path file : paths.filter(Files::isRegularFile).filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png"))
-                .filter(path -> !FileUtils.isMacOsMetadataPath(path.getFileName().toString())).sorted().toList())
-            {
-                String base = FilenameUtils.getBaseName(file.getFileName().toString());
-                String name = ResourceUtils.sanitize(armor ? LegacyTextureAliases.getArmorTextureBaseName(base) : base);
-                String layer = armor ? base.substring(LegacyTextureAliases.getArmorTextureBaseName(base).length()) : "";
-                groups.computeIfAbsent(name, ignored -> new TreeMap<>()).put(layer, signatureNames == null || signatureNames.contains(name) ? pixelSignature(file, signed) : "");
-            }
+            boolean nested = GeneratedTextureFiles.isNested(directory, file);
+            if (nested && !subfolders)
+                break;
+            String base = FilenameUtils.removeExtension(GeneratedTextureFiles.sourceName(directory, file));
+            String name = ResourceUtils.sanitize(armor ? LegacyTextureAliases.getArmorTextureBaseName(base) : base);
+            String layer = armor ? base.substring(LegacyTextureAliases.getArmorTextureBaseName(base).length()) : "";
+            Map<String, String> layers = groups.computeIfAbsent(name, ignored -> new TreeMap<>());
+            // A file of the folder itself keeps its name before one from a subfolder.
+            if (!nested || !layers.containsKey(layer))
+                layers.put(layer, signatureNames == null || signatureNames.contains(name) ? pixelSignature(file, signed) : "");
         }
         return groups;
     }

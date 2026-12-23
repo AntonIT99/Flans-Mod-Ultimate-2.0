@@ -3,6 +3,7 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.common.types.BlockType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.util.DynamicReference;
+import com.flansmodultimate.util.ResourceUtils;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -164,6 +165,60 @@ class ContentPackGeneratorsTest
         assertTrue(Files.isRegularFile(destination.resolve("uniform_2_2.png")));
         assertTrue(Files.isRegularFile(source.resolve("uniform_1.png")));
         assertTrue(Files.isRegularFile(source.resolve("uniform_2.png")));
+    }
+
+    @Test
+    void texturesInSubfoldersGetTheNameDefinitionsAskFor() throws Exception
+    {
+        Path source = root.resolve("skins");
+        Path destination = root.resolve("modern");
+        png(source.resolve("Tanks/Tiger I.png"), 0xffff0000);
+        png(source.resolve("Tanks/Winter/Tiger I.png"), 0xff00ff00);
+        png(source.resolve("Tiger I.png"), 0xff0000ff);
+
+        GeneratedTextureFiles.copy(source, destination);
+
+        assertEquals(0xff0000ff, color(destination, ResourceUtils.sanitize("Tiger I")));
+        assertEquals(0xffff0000, color(destination, ResourceUtils.sanitize("Tanks/Tiger I")));
+        assertEquals(0xff00ff00, color(destination, ResourceUtils.sanitize("Tanks/Winter/Tiger I")));
+        assertFalse(GeneratedTextureFiles.needsUpdate(source, destination, Map.of(), false));
+        Files.delete(source.resolve("Tanks/Tiger I.png"));
+        assertTrue(GeneratedTextureFiles.needsUpdate(source, destination, Map.of(), false));
+        GeneratedTextureFiles.copy(source, destination);
+        assertFalse(Files.exists(destination.resolve("tankstiger_i.png")));
+    }
+
+    @Test
+    void aTextureOfTheFolderItselfKeepsItsNameBeforeOneFromASubfolder() throws Exception
+    {
+        ContentPack provider = new ContentPack("test", root.resolve("pack"));
+        Path source = provider.getAssetsPath().resolve("skins");
+        Path destination = root.resolve("modern");
+        png(source.resolve("tank/s.png"), 0xffff0000);
+        png(source.resolve("tanks.png"), 0xff0000ff);
+
+        GeneratedTextureFiles.copy(source, destination);
+
+        assertEquals(0xff0000ff, color(destination, "tanks"));
+        assertEquals(0xffff0000, color(destination, "tanks-1"));
+        assertFalse(GeneratedTextureFiles.needsUpdate(source, destination, Map.of(), false));
+        Map<String, String> both = PackAssetIndex.legacy(provider).get("skins").get("tanks");
+        Files.delete(source.resolve("tank/s.png"));
+        assertEquals(PackAssetIndex.legacy(provider).get("skins").get("tanks"), both);
+    }
+
+    @Test
+    void armorTexturesInSubfoldersKeepTheirAliasAndLayers() throws Exception
+    {
+        Path source = root.resolve("armor");
+        Path destination = root.resolve("modern");
+        png(source.resolve("army/uniform_1.png"), 0xffff0000);
+        png(source.resolve("army/uniform_2.png"), 0xff0000ff);
+        Map<String, DynamicReference> aliases = Map.of("armyuniform", new DynamicReference("armyuniform_2"));
+        GeneratedTextureFiles.copy(source, destination, aliases, true);
+        assertEquals(0xffff0000, color(destination, "armyuniform_2_1"));
+        assertEquals(0xff0000ff, color(destination, "armyuniform_2_2"));
+        assertFalse(GeneratedTextureFiles.needsUpdate(source, destination, aliases, true));
     }
 
     @Test
@@ -398,6 +453,11 @@ class ContentPackGeneratorsTest
     private static JsonObject json(Path file) throws Exception
     {
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+    }
+
+    private static int color(Path folder, String name) throws Exception
+    {
+        return ImageIO.read(folder.resolve(name + ".png").toFile()).getRGB(0, 0);
     }
 
     private static void png(Path file, int color) throws Exception

@@ -11,12 +11,15 @@ import org.apache.commons.io.FilenameUtils;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -33,7 +36,7 @@ final class GeneratedTextureFiles
     {}
     private record Manifest(int version, Map<String, Copy> files)
     {}
-    private record PlannedCopy(Path input, String target, Path output, boolean owned)
+    private record PlannedCopy(Path input, String source, String target, Path output, boolean owned)
     {}
 
     private GeneratedTextureFiles()
@@ -85,7 +88,7 @@ final class GeneratedTextureFiles
         Set<String> planned = new HashSet<>();
         for (Path input : sources(source))
         {
-            String desired = targetName(input, aliases, armor);
+            String desired = targetName(sourceName(source, input), aliases, armor);
             String target = desired;
             for (int suffix = 1;; suffix++)
             {
@@ -93,7 +96,7 @@ final class GeneratedTextureFiles
                 boolean owned = ownedTargets.contains(target);
                 if (!planned.contains(target) && (owned || !Files.exists(output) || !FileUtils.isDifferentFileContent(input, output, true)))
                 {
-                    plans.add(new PlannedCopy(input, target, output, owned));
+                    plans.add(new PlannedCopy(input, sourceName(source, input), target, output, owned));
                     planned.add(target);
                     break;
                 }
@@ -117,7 +120,7 @@ final class GeneratedTextureFiles
                 return true;
             for (Path input : inputs)
             {
-                Copy copy = bySource.get(input.getFileName().toString());
+                Copy copy = bySource.get(sourceName(source, input));
                 if (copy == null || !ContentFileCache.stamp(input).equals(copy.input()))
                     return true;
             }
@@ -126,7 +129,7 @@ final class GeneratedTextureFiles
                 Path output = destination.resolve(entry.getKey());
                 if (!Files.isRegularFile(output) || !ContentFileCache.stamp(output).equals(entry.getValue().output()))
                     return true;
-                String desired = targetName(source.resolve(entry.getValue().source()), aliases, armor);
+                String desired = targetName(entry.getValue().source(), aliases, armor);
                 String actual = entry.getKey();
                 if (!actual.equals(desired) && !actual.startsWith(FilenameUtils.getBaseName(desired) + "-"))
                     return true;
@@ -149,7 +152,7 @@ final class GeneratedTextureFiles
             if (created || (plan.owned() && FileUtils.isDifferentFileContent(input, output, true)))
                 FileUtils.copyAsPng(input, output);
             boolean generated = created || plan.owned();
-            return new Copy(input.getFileName().toString(), ContentFileCache.stamp(input), ContentFileCache.stamp(output), generated, generated ? ContentFileCache.digest(output) : null);
+            return new Copy(plan.source(), ContentFileCache.stamp(input), ContentFileCache.stamp(output), generated, generated ? ContentFileCache.digest(output) : null);
         }
         catch (IOException e)
         {
@@ -180,20 +183,66 @@ final class GeneratedTextureFiles
         }
     }
 
-    private static List<Path> sources(Path directory) throws IOException
+    /**
+     * The textures of a legacy folder. Definitions may name one in a subfolder ({@code Texture tanks/tiger}); those come
+     * after the folder's own files, which therefore keep their name if both end up with the same one.
+     */
+    static List<Path> sources(Path directory) throws IOException
     {
         if (!Files.isDirectory(directory))
             return List.of();
-        try (Stream<Path> files = Files.list(directory))
+        try (Stream<Path> files = Files.walk(directory))
         {
-            return files.filter(Files::isRegularFile).filter(file -> file.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".png"))
-                .filter(file -> !FileUtils.isMacOsMetadataPath(file.getFileName().toString())).sorted().toList();
+            return files.filter(file -> file.toString().toLowerCase(Locale.ROOT).endsWith(FileUtils.PNG_EXTENSION)).filter(Files::isRegularFile)
+                .filter(file -> !FileUtils.isMacOsMetadataPath(sourceName(directory, file))).sorted(Comparator.comparing((Path file) -> isNested(directory, file)).thenComparing(Comparator.naturalOrder()))
+                .toList();
         }
     }
 
-    private static String targetName(Path file, Map<String, DynamicReference> aliases, boolean armor)
+    /** Whether a pack keeps textures in subfolders of its legacy folders; also true if that cannot be read. */
+    static boolean hasNestedSources(IContentProvider provider)
     {
-        String base = FilenameUtils.getBaseName(file.getFileName().toString());
+        FileSystem fs = FileUtils.createFileSystem(provider);
+        try
+        {
+            Path assets = provider.getAssetsPath(fs);
+            Path textures = assets.resolve(ContentPackPaths.FOLDER_TEXTURES);
+            for (Path directory : List.of(assets.resolve(ContentPackPaths.FOLDER_TEXTURES_SKINS), assets.resolve(ContentPackPaths.FOLDER_TEXTURES_ARMOR),
+                assets.resolve(ContentPackPaths.FOLDER_TEXTURES_GUI), textures.resolve(ContentPackPaths.FOLDER_TEXTURES_ITEMS), textures.resolve(ContentPackPaths.FOLDER_TEXTURES_BLOCKS)))
+            {
+                List<Path> sources = sources(directory);
+                // Files in subfolders come last.
+                if (!sources.isEmpty() && isNested(directory, sources.get(sources.size() - 1)))
+                    return true;
+            }
+            return false;
+        }
+        catch (IOException | RuntimeException e)
+        {
+            FlansLog.log.warn("Could not look for textures in subfolders of '{}': {}", provider.getName(), e.toString());
+            return true;
+        }
+        finally
+        {
+            FileUtils.closeFileSystem(fs, provider);
+        }
+    }
+
+    static boolean isNested(Path directory, Path file)
+    {
+        return !directory.equals(file.getParent());
+    }
+
+    /** The path below the legacy folder, as a definition writes it. */
+    static String sourceName(Path directory, Path file)
+    {
+        return directory.relativize(file).toString().replace('\\', '/');
+    }
+
+    private static String targetName(String source, Map<String, DynamicReference> aliases, boolean armor)
+    {
+        // Sanitizing drops the folder separators here as it does in the name a definition gives.
+        String base = FilenameUtils.removeExtension(source);
         String name = armor ? LegacyTextureAliases.getArmorTextureBaseName(base) : base;
         String layer = armor ? base.substring(name.length()) : "";
         String sanitized = ResourceUtils.sanitize(name);
