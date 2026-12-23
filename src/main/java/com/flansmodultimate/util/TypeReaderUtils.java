@@ -19,6 +19,8 @@ public class TypeReaderUtils
     private static final String A_BOOLEAN = "a boolean";
     private static final String FLOAT_VALUES_USAGE = "<float values>";
     private static final String KEY_SHORT_NAME = "ShortName";
+    private static final String INVALID_PATH_PREFIX = "Invalid path in pack: ";
+    private static final String INVALID_PATH_SUFFIX = ", ignoring";
     private static final Pattern LEADING_INTEGER = Pattern.compile("^[+-]?\\d+");
     private static final Pattern LEADING_DECIMAL = Pattern.compile("^[+-]?(\\d+(\\.\\d*)?|\\.\\d+)");
     private static final Pattern NUMBER_THEN_NAME = Pattern.compile("([+-]?\\d+(?:\\.\\d*)?)([A-Za-z]\\S*)");
@@ -499,7 +501,10 @@ public class TypeReaderUtils
         return tokenize(raw, () -> logRecoverable("value '" + raw + "': repaired mistyped vector brackets"));
     }
 
-    /** @param onBracketRepair notified for each mistyped vector bracket the tokenizer repairs */
+    /**
+     * @param onBracketRepair
+     *            notified for each mistyped vector bracket the tokenizer repairs
+     */
     static String[] tokenize(@Nullable String raw, Runnable onBracketRepair)
     {
         if (StringUtils.isBlank(raw))
@@ -674,7 +679,14 @@ public class TypeReaderUtils
     /** Whether a vanilla invalid path message concerns a content pack file the mod reads directly rather than as a resource. */
     public static boolean isDirectlyReadPackFileMessage(String message)
     {
-        return message.startsWith("Invalid path in pack: flansmod:animations/") || (message.startsWith("Invalid path in pack: flansmod:models/") && message.endsWith(".obj, ignoring"));
+        return message.startsWith(INVALID_PATH_PREFIX) && message.endsWith(INVALID_PATH_SUFFIX)
+            && isDirectlyReadPackFile(message.substring(INVALID_PATH_PREFIX.length(), message.length() - INVALID_PATH_SUFFIX.length()));
+    }
+
+    /** Whether a resource location, such as "flansmod:animations/AUGReload.json", names a content pack file the mod reads directly rather than as a resource. */
+    public static boolean isDirectlyReadPackFile(String location)
+    {
+        return location.startsWith("flansmod:animations/") || (location.startsWith("flansmod:models/") && location.endsWith(".obj"));
     }
 
     /** Separates a number and a name missing the space between them, such as "-0leftWing", or returns null for anything else. */

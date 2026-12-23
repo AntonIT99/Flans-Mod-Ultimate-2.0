@@ -13,7 +13,7 @@ import java.lang.reflect.Modifier;
 
 /**
  * Version boundary for the bulk vertex writer of Sodium-based renderers. NeoForge 1.21.1 runs either Sodium, whose
- * {@code VertexBufferWriter} takes a vanilla {@code VertexFormat}, or Embeddium, which moved its writer to its own
+ * {@code VertexBufferWriter} takes a vanilla {@code VertexFormat} and whose newer versions prefix its method names, or Embeddium, which moved its writer to its own
  * {@code org.embeddedt.embeddium.api} package and describes formats with its own {@code VertexFormatDescription}.
  * The API is resolved reflectively, so neither renderer is a compile nor a runtime dependency. Client-only.
  *
@@ -29,6 +29,8 @@ public final class VertexWriterPlatform
     private static final String[][] WRITERS = {
         {"net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter", "net.caffeinemc.mods.sodium.api.vertex.format.common.EntityVertex", "FORMAT", "Sodium"},
         {"org.embeddedt.embeddium.api.vertex.buffer.VertexBufferWriter", "org.embeddedt.embeddium.api.vertex.format.common.ModelVertex", "FORMAT", "Embeddium"}};
+    /** Put before the writer's method names by newer Sodium versions. */
+    private static final String SODIUM_PREFIX = "sodium$";
     private static final MethodType CAN_USE_TYPE = MethodType.methodType(boolean.class, Object.class);
     private static final MethodType PUSH_TYPE = MethodType.methodType(void.class, Object.class, MemoryStack.class, long.class, int.class);
 
@@ -92,11 +94,12 @@ public final class VertexWriterPlatform
         for (Method method : writer.getMethods())
         {
             Class<?>[] parameters = method.getParameterTypes();
-            if (!method.getName().equals("push") || Modifier.isStatic(method.getModifiers()) || parameters.length != 4 || parameters[0] != MemoryStack.class || parameters[1] != long.class
+            String prefix = method.getName().startsWith(SODIUM_PREFIX) ? SODIUM_PREFIX : "";
+            if (!method.getName().equals(prefix + "push") || Modifier.isStatic(method.getModifiers()) || parameters.length != 4 || parameters[0] != MemoryStack.class || parameters[1] != long.class
                 || parameters[2] != int.class || !parameters[3].isInstance(format))
                 continue;
             MethodHandle push = MethodHandles.insertArguments(lookup.unreflect(method), 4, format).asType(PUSH_TYPE);
-            MethodHandle canUse = lookup.findVirtual(writer, "canUseIntrinsics", MethodType.methodType(boolean.class)).asType(CAN_USE_TYPE);
+            MethodHandle canUse = lookup.findVirtual(writer, prefix + "canUseIntrinsics", MethodType.methodType(boolean.class)).asType(CAN_USE_TYPE);
             return new Binding(writer, canUse, push, name);
         }
         throw new NoSuchMethodException(writerName + ".push for " + format.getClass().getName());

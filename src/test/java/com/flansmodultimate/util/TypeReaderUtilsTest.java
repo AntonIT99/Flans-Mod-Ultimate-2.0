@@ -54,6 +54,9 @@ class TypeReaderUtilsTest
         assertTrue(TypeReaderUtils.isDirectlyReadPackFileMessage("Invalid path in pack: flansmod:models/GustavBodyFix.obj, ignoring"));
         assertFalse(TypeReaderUtils.isDirectlyReadPackFileMessage("Invalid path in pack: flansmod:models/item/Broken.json, ignoring"));
         assertFalse(TypeReaderUtils.isDirectlyReadPackFileMessage("Invalid path in pack: othermod:animations/Broken.json, ignoring"));
+        assertFalse(TypeReaderUtils.isDirectlyReadPackFileMessage("Invalid path in pack: "));
+        assertTrue(TypeReaderUtils.isDirectlyReadPackFile("flansmod:animations/AUGReload.json"));
+        assertFalse(TypeReaderUtils.isDirectlyReadPackFile("othermod:animations/AUGReload.json"));
     }
 
     @Test

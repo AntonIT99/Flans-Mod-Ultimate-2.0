@@ -15,7 +15,11 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public final class RecipeResolver
@@ -25,6 +29,8 @@ public final class RecipeResolver
     private static final String MATERIAL_STONE = "stone";
     private static final String MATERIAL_STEEL = "steel";
     private static final String MATERIAL_DIAMOND = "diamond";
+    /** Missing items already logged: hundreds of definitions can name the same one, and recipe displays resolve them all again. */
+    private static final Set<String> REPORTED_MISSING = ConcurrentHashMap.newKeySet();
 
     /**
      * Resolves a legacy recipe token to an item stack with a default count of one.
@@ -74,7 +80,8 @@ public final class RecipeResolver
         if (stack.isPresent())
             return stack.get();
 
-        FlansLog.log.warn("Could not find {} in recipe", rawId);
+        if (REPORTED_MISSING.add(rawId))
+            FlansLog.log.warn("Could not find {} in recipe", rawId);
         return ItemStack.EMPTY;
     }
 
@@ -486,19 +493,30 @@ public final class RecipeResolver
 
     private static Optional<ItemLike> getVanillaRegistryPathRecipeItem(String id)
     {
-        String lookupPath = getLookupPath(id);
-        for (Item item : BuiltInRegistries.ITEM)
-        {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
-            if (itemId.getNamespace().equals(NAMESPACE_MINECRAFT) && registryPathMatches(itemId.getPath(), lookupPath))
-                return Optional.of(item);
-        }
-        return Optional.empty();
+        return Optional.ofNullable(VanillaItems.BY_PATH.get(withoutUnderscores(getLookupPath(id))));
     }
 
-    private static boolean registryPathMatches(String registryPath, String lookupPath)
+    private static String withoutUnderscores(String path)
     {
-        return registryPath.equals(lookupPath) || registryPath.replace("_", StringUtils.EMPTY).equals(lookupPath.replace("_", StringUtils.EMPTY));
+        return path.replace("_", StringUtils.EMPTY);
+    }
+
+    /** Vanilla items by registry path without underscores. Searching the registry instead takes milliseconds per missing item once many packs are installed. */
+    private static final class VanillaItems
+    {
+        private static final Map<String, Item> BY_PATH = index();
+
+        private static Map<String, Item> index()
+        {
+            Map<String, Item> items = new HashMap<>();
+            for (Item item : BuiltInRegistries.ITEM)
+            {
+                ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(item);
+                if (itemId.getNamespace().equals(NAMESPACE_MINECRAFT))
+                    items.putIfAbsent(withoutUnderscores(itemId.getPath()), item);
+            }
+            return items;
+        }
     }
 
     private static String getLookupPath(String id)

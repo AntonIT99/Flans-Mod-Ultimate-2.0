@@ -31,9 +31,14 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
  * <li>Sends a remote drone pilot the chunks around the drone they fly, centring their chunk cache and tickets on it
  * (see {@link RemoteDroneViews}).</li>
  * </ul>
+ *
+ * <p>
+ * The raised priority lets the hooks reach {@code move} after Radium or Canary has overwritten it. At the default
+ * priority their overwrite makes the class fail to load, and with it every world.
+ * </p>
  */
 @SuppressWarnings("AddedMixinMembersNamePattern")
-@Mixin(ChunkMap.class)
+@Mixin(value = ChunkMap.class, priority = 1100)
 public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
 {
     @Shadow @Final @SuppressWarnings("MismatchedCollectionQueryUpdate") // Shadowed target map, populated by the target.
@@ -56,8 +61,8 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
 
     // Remote drone views
 
-    @Redirect(method = {"move", "updatePlayerPos", "updatePlayerStatus"},
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/core/SectionPos;of(Lnet/minecraft/world/level/entity/EntityAccess;)Lnet/minecraft/core/SectionPos;"))
+    @Redirect(method = {"move", "updatePlayerPos",
+        "updatePlayerStatus"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/core/SectionPos;of(Lnet/minecraft/world/level/entity/EntityAccess;)Lnet/minecraft/core/SectionPos;"))
     private SectionPos flansmodultimateRemoteViewSection(EntityAccess entity)
     {
         return SectionPos.of(entity instanceof ServerPlayer player ? RemoteDroneViews.viewAnchor(player) : entity);
@@ -73,6 +78,22 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
     private int flansmodultimateRemoteViewBlockZ(ServerPlayer player)
     {
         return RemoteDroneViews.viewAnchor(player).getBlockZ();
+    }
+
+    // Radium and Canary send the chunks from a method of their own, which is absent without them.
+
+    @SuppressWarnings({"MixinAnnotationTarget", "UnresolvedMixinReference"}) // Added to the target by another mod.
+    @Redirect(method = "sendChunks", remap = false, require = 0, expect = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getX()D", remap = true))
+    private double flansmodultimateRemoteViewX(ServerPlayer player)
+    {
+        return RemoteDroneViews.viewAnchor(player).getX();
+    }
+
+    @SuppressWarnings({"MixinAnnotationTarget", "UnresolvedMixinReference"}) // Added to the target by another mod.
+    @Redirect(method = "sendChunks", remap = false, require = 0, expect = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getZ()D", remap = true))
+    private double flansmodultimateRemoteViewZ(ServerPlayer player)
+    {
+        return RemoteDroneViews.viewAnchor(player).getZ();
     }
 
     @Override
