@@ -3,9 +3,8 @@
 The Test Bridge is a client-side development mod that answers HTTP on loopback, so a
 script or an agent can run commands, load a world, read game state and take
 screenshots without touching the keyboard. It lives in its own repository,
-`Minecraft-Test-Bridge`, with a module per Minecraft version; this checkout uses
-`forge-1.20.1`, published as
-`dev.testbridge:testbridge-1.20.1`.
+`Minecraft-Test-Bridge`, with a module per Minecraft version: `forge-1.20.1`, published as
+`dev.testbridge:testbridge-1.20.1`, and `neoforge-1.21.1`, published as `dev.testbridge:testbridge`.
 
 The two versions are the same tool: the same endpoints, the same JSON shapes, the same
 item ids in a command. A script written against one drives the other unchanged, which is
@@ -27,7 +26,7 @@ and it wins over the published one, because the local Maven repository is consul
 
 ```powershell
 cd ../Minecraft-Test-Bridge
-./gradlew :forge-1.20.1:install
+./gradlew :forge-1.20.1:install :neoforge-1.21.1:install
 ```
 
 `test_bridge_version` in `gradle.properties` pins the version this project compiles
@@ -39,10 +38,12 @@ run of this project can load it, and the mod opens no socket unless that run set
 ## Running
 
 ```powershell
-./gradlew runClientBridge
+./gradlew :forge-1.20.1:runClientBridge
+./gradlew :neoforge-1.21.1:runClientBridge
 ```
 
-The run uses its own game directory, `run/bridge`, and listens on 127.0.0.1:9876.
+The run uses its own game directory and listens on 127.0.0.1: `run/bridge` and port 9876 for 1.20.1,
+`versions/1.21.1/run/bridge` and port 9877 for 1.21.1.
 `-PbridgePort=` changes the port, `-PbridgeToken=` requires a shared secret.
 
 Poll `GET /health` until `clientReady` is true. It turns true once the game loop has

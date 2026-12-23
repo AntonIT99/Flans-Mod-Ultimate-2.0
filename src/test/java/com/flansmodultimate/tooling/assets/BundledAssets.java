@@ -187,7 +187,7 @@ public final class BundledAssets
     }
 
     /**
-     * Every src/<dir> with resources is a module; a src/<dir> without resources but with an fmu-module.gradle
+     * Every folder below src/ with resources is a module; one without resources but with an fmu-module.gradle
      * holds several modules, one per subdirectory with resources, that share one repository.
      */
     private static List<Path> moduleDirectories(Path src) throws IOException

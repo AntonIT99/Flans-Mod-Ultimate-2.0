@@ -42,7 +42,7 @@ Keep game mutations server-authoritative. Do not repurpose a user's save or
 weaken normal gameplay/network validation to make a test pass. Check nested pack
 repositories when identifying the source of a scene's items or models.
 
-For follower tests on Forge 1.20.1, summon a Custom NPC with its default data.
+For follower tests, summon a Custom NPC with its default data.
 Set `StartPosNew` to the test location, disable `ReturnToStart`, and teleport
 the NPC there before assigning its role. Check its position and ground contact
 before measuring movement. A role assigned to an NPC that returned to its spawn
@@ -62,9 +62,9 @@ For scenes with Custom NPCs built by commands or a datapack:
 
 To test another value of an addon's `serverconfig` option, leave the world, edit the
 file in the save and reopen the world. An edit made while the world was running
-did not take effect for CNPCPlus-Fix on Forge 1.20.1, although the file showed it.
+did not take effect for CNPCPlus-Fix, although the file showed it.
 
-For Forge 1.20.1 GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-forge-1201).
+For GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-mapped-companion).
 The reusable NPC editor fixture is one example, not a required scene for unrelated
 features. The profile respects saved GUI scale; choose a representative window
 size and report actual dimensions. Its fixed world preserves edits between runs,
@@ -80,14 +80,15 @@ restarts while a previous process holds its file.
 ## Headless server scenarios
 
 Inspect this checkout's `gameTestServer` run and source-set wiring before use.
-On the current Forge 1.20.1 checkout, the NPC test module is loaded only by:
+For both Minecraft versions, the NPC test module is loaded only by:
 
 ```powershell
 ./gradlew.bat runGameTestServer --console=plain
 ```
 
 NPC tests live in `src/npcGameTest/java`; their templates live in
-`src/npcGameTest/resources/data/flansmodultimate/structures`. See the
+`data/flansmodultimate/structures` (1.20.1) or `structure` (1.21.1) under that version's
+`src/npcGameTest/resources`. See the
 [version differences](minecraft-version-code-differences.md#custom-npcs-headless-gametests)
 for the CustomNPCs save-directory seam and the singular `structure` directory
 on 1.21.1. Do not assume another module already has this test wiring.
@@ -102,6 +103,21 @@ its item's `spawnDriveable` on blocks the test sets, as `ShipFlotationGameTests`
 not a source set loads when its archive is copied into the run's `run/gametest/flan`; a test that needs
 one fails with a message naming it. Reach protected physics stages through reflection only while
 diagnosing, and assert the settled outcome in the kept test.
+
+`SableDeckGameTests` covers explosions, vehicle weight and tie-downs on Sable structures. They act only when the
+run loads Sable (`runGameTestServer -PwithSable`) and pass without doing anything otherwise, so check the
+`[SableDeck]` log lines to confirm they ran. Three constraints shape any further Sable test:
+
+- The test server places tests at random, millions of blocks from the origin, where Sable's single-precision
+  physics moves in steps of a quarter block or more. Build the scene in force-loaded chunks at the world origin
+  instead of at the test's position, and clear structures, vehicles and blocks on every path.
+- Judge a push against a control structure dropped in the same tick rather than against an expected number.
+- `makeMockServerPlayerInLevel` fails with Sable loaded, because Sable sends the joining mock a payload it cannot
+  take. Use `makeMockPlayer` for interactions.
+
+For a moving-hull strike, place only the outer wing collision point in the path of a solid block. Compare requested and actual travel and the health of every part. In the tied-down control, verify the aircraft follows its anchor through the bank as well as retaining its health.
+
+For Aeronautics assembly tests, place equipment on distinct off-center support blocks. Rotate the deck a quarter turn and disassemble at a different dock. Compare entity UUIDs, support positions, facing and consumables after several ticks.
 
 A driveable spawned from a bare item stack has an empty tank, and NPCs leave one without fuel alone:
 fill the stack through `DriveableData` first, as `NpcDriverGameTests` does. Its seats join the world

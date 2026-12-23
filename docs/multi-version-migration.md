@@ -1,7 +1,8 @@
 # Moving 1.20.1 and 1.21.1 onto one branch
 
-Status: decided on 2026-12-22, phase 1 in progress. 2.5 is finished on both branches but not released: it will
-be the first release from the new layout.
+Status on 2026-12-23: phases 2 and 3 are done on the local branch `multi-version`, except for the IntelliJ import,
+which needs a person. A few small rows of phase 1 are open. 2.5 is finished on both branches but not released: it
+will be the first release from the new layout.
 
 ## Goal
 
@@ -16,6 +17,9 @@ A difference between the versions is allowed for three reasons only:
    code makes up for it so that both end up the same.
 
 Everything else is drift and gets removed.
+
+**Pack content never differs.** Definitions, models, textures and sounds are shared by both versions. Only a pack's
+start class, mod description, resource format number and generated measurements may have a copy per version.
 
 Minecraft 26.x is not part of this plan.
 
@@ -138,6 +142,26 @@ Manager jar also reads. 1.21.1 uses `versions/1.21.1/run/`.
 **Go or no-go:** continue only if both versions compile, test and start from this branch and IntelliJ
 is usable. If not, stop here. Phases 0 and 1 are still worth having.
 
+### Results
+
+Checked on 2026-12-23 with the main mod, the NPC module, Packs Manager, the three bundled packs, `wolffromepack` and
+`wolffgermanypack`:
+
+| Check | 1.20.1 | 1.21.1 |
+| --- | --- | --- |
+| Unit tests | 4,575, none failed, 13 skipped | 4,592, none failed, 13 skipped |
+| GameTests | all 21 required passed | all 28 required passed; the optional pilot test failed |
+| Client | reaches the title screen with all modules, closes cleanly | same |
+| SonarLint, configuration cache | run | run |
+
+- The pilot test is optional because it is unreliable. It also failed in the old 1.20.1 checkout.
+- The two tank GameTests need `wolffgermanypack` as a source module.
+- Tests that read sources look in the version folders too, through `SourceTree`.
+- Spotless works, but reports about 150 moved files until the move is on `origin/master`, because it compares
+  with that branch. Their formatting did not change, so do not reformat them.
+- **Open:** import the worktree into IntelliJ and edit a file of each version. Dedicated servers were only started
+  as GameTest servers.
+
 ## Phase 3: Split the files
 
 This is a scripted move with no edits.
@@ -153,6 +177,20 @@ This is a scripted move with no edits.
 
 **Done when** both comparisons are clean and the full test suite passes for both versions.
 
+### Results
+
+- `scripts/split-versions.py` moved the files: 15,560 are shared, 416 exist only for 1.20.1 and 462 only for 1.21.1.
+- Rebuilt from the new layout, each old branch matches byte for byte, apart from the test and build files edited in
+  phase 2 and `src/npcs/AGENTS.md`, which was merged by hand.
+- The split commit has both old branches as parents, so `git blame` still finds the 1.21.1 history.
+- The content of 18 jars matches the old ones. Some text files differ in line endings, because the old checkouts hold
+  files with CRLF. One old jar also contained a class whose source had long been deleted.
+- `reobfJar` on 1.20.1 names `ModelMuzzleFlash.renderToBuffer` differently from run to run, in the old layout too. The
+  only caller always gets the same name, so nothing breaks.
+
+**Outside `src/`.** Recording 1.21.1 as merged keeps `master`'s copy of every other file, and Git will not offer the
+1.21.1 text again. The documents and changelogs were therefore merged by hand. The tool settings are left to phase 4.
+
 ## Phase 4: Tooling and GitHub Actions
 
 ### Local tooling
@@ -165,6 +203,10 @@ This is a scripted move with no edits.
 | `tools/*/target.json`, `.mcp.json` | One target file per version and both sets of servers registered. The Minecraft and Mineflayer ports already differ. |
 | Changelogs | One file per release. Name a version only for lasting differences such as Sable. |
 | `AGENTS.md`, skills, guides | Describe the new layout. Retire `flans-master-merge-port` and rewrite `flans-version-porting`. |
+
+Take the 1.21.1 side of these from the old branch, because the merge kept `master`'s: `.mcp.json`,
+`tools/*/target.json`, the three extra tools in `tools/minecraft-mcp/bridge.mjs`, and `scripts/minecraft-mcp.gradle`,
+`scripts/mineflayer.gradle` and `scripts/spark.gradle`. The last three are not wired into the new build yet.
 
 Both versions then share one validation queue. Today two agents can validate the two worktrees at the
 same time; afterwards that needs a second worktree of `master`.
@@ -262,8 +304,13 @@ Start with `wolffromepack`, already used in phase 2, then the other Wolff packs,
 and `archivepacks` last because of its size. The packs bundled in the main repository
 (`manuspacks`, `officialpacks`, `warfare44pack`) use the same layout and move with phase 3.
 
+**State on 2026-12-23.** All ten pack folders were compared, about 124,000 files. Only the four allowed kinds of file
+differ, and `ModelLaser.java`, whose code is the same. `wolffromepack` and `wolffgermanypack` are split and proven on
+local `multi-version` branches in the clones of the `multi-version` worktree. Nothing is pushed.
+
 **Things to watch:**
 
+- **Archive packs' descriptor** uses `file("src/archivepacks/...")`, which must become `rootProject.file(...)`.
 - **Switch together.** The new pack layout does not build with the old main build, or the other way
   round. Keep all packs on `multi-version` until phase 6 and make CI check out that branch until then.
 - **Fail when a pack is missing.** Today a pack without a branch for a version silently drops out of that

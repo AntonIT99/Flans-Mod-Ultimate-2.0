@@ -35,7 +35,8 @@ String testBridgeArtifact = testBridgeLegacyLoader ? 'testbridge-1.20.1' : 'test
 
 String testBridgeVersion = test_bridge_version
 String testBridgeCoordinate = "dev.testbridge:${testBridgeArtifact}:${testBridgeVersion}"
-String bridgePort = providers.gradleProperty('bridgePort').getOrElse('9876')
+// Each version has its own default port, so that both clients can run at the same time.
+String bridgePort = providers.gradleProperty('bridgePort').getOrElse(testBridgeLegacyLoader ? '9876' : '9877')
 // An optional shared secret. Worth setting on a machine other people can reach.
 String bridgeToken = providers.gradleProperty('bridgeToken').getOrElse('')
 

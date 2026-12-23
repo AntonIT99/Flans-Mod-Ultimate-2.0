@@ -60,7 +60,7 @@ Run the development client or server (`runClientDebug` logs at DEBUG, the others
 ```
 
 For multiplayer testing, run `runClient` (`Player1`) and `runClient2` (`Player2`)
-in separate terminals. For IntelliJ, run `genIntellijRuns` and use the two client
+in separate terminals, or refresh the Gradle project in IntelliJ and use the two client
 run configurations. The second client stores its settings, saves, and content in
 `run/second-client`; put matching external packs in `run/second-client/flan` as
 well as `run/flan`. Bundled packs load in both clients. These offline development
@@ -90,7 +90,7 @@ with a dependency range of `[2.2,2.3)`. Compatible main-mod fixes advance its pa
 version without requiring an NPC release. API changes advance the main
 mod's minor version (for example, `2.2` to `2.3`), and the NPC module moves with it,
 starting at `2.3.0`. Update `archiveVersion` in `src/npcs/fmu-module.gradle`, the main-mod
-range in `src/npcs/resources/META-INF/mods.toml`, and add `changelogs/wolffsmodnpcs/<version>.md` together.
+range in both `versions/*/src/npcs/resources/META-INF/*mods.toml` files, and add `changelogs/wolffsmodnpcs/<version>.md` together.
 Content packs keep their existing independent versions; they do not use this API
 compatibility scheme. The published API artifact's `api_version` equals the main mod's `2.X` line.
 

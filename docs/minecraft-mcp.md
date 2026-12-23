@@ -57,7 +57,7 @@ jar directly to the development classpath causes SRG-method startup errors.
 The remapped jar goes on those runs' game classpath, where Forge discovers mods;
 on the legacy classpath it loads as a plain library and the log reports
 `mcpmod` as missing while only the companion answers.
-NeoForge uses the downloaded jar through `localRuntime`.
+NeoForge supplies the verified JAR to FML's mod discovery for MCP client runs. A JAR present only on the additional runtime classpath can be treated as a library: the mapped adapter starts, but the upstream control port stays closed.
 
 Both versions may run simultaneously. The adapter verifies the expected Minecraft
 MCP mod version, loader and port before every game action and never falls back to another
@@ -66,12 +66,14 @@ resolve the conflict and restart the client rather than letting an agent guess.
 For a second client, launch `runClient2 -PwithMinecraftMcp` and run a separate
 bridge process with `FMU_MCP_PORT` set to that version's second-client port.
 
-## Repeatable UI preflight (Forge 1.20.1)
+## Repeatable UI preflight (mapped companion)
 
-Use the mapped development companion for this checkout's UI tests. It loads only
-with `-PwithMinecraftMcp`; its source set, metadata and resources never enter
-published jars. The companion binds loopback port 9976 (9974 for `runClient2`),
-and the bridge verifies its protocol, Minecraft version, loader and PID against
+Use the mapped development companion for this checkout's UI tests. It runs only
+in MCP client runs (`runClientMcp`, or every client with `-PwithMinecraftMcp`); its
+source set, metadata and resources never enter published jars. The companion binds
+loopback port MCP port + 100: 9976 (9974 for `runClient2`) on 1.20.1 and 9975 (9973)
+on 1.21.1. The NeoForge 1.21.1 companion is a port of the Forge one; only its `ui_state`
+and `ui_capture` have been exercised in a live client, so treat a first full run as the preflight. The bridge verifies its protocol, Minecraft version, loader and PID against
 the upstream mod before each request. An older running client must be restarted.
 Restart the agent's MCP connection to discover newly added tools; the smoke script
 starts a fresh bridge and works without restarting the agent session.
@@ -129,6 +131,16 @@ Use these tools for subsequent tests:
   leaves its screens by grabbing the mouse, which fails while the game window is in
   the background; `ui_close` completes that step.
 
+The next three exist only on NeoForge 1.21.1 so far:
+
+- `run_command`: sends a slash command as the fixture player. Its feedback arrives in chat, so read
+  it from the profile's `logs/latest.log` (`[CHAT]` lines). Use it instead of upstream
+  `execute_command` on NeoForge 1.21.1.
+- `flan_explode`: detonates a shootable type's explosion at a world point on the server, with no
+  thrower or fuse. Type ids are the lowercase short name (`44_satchelcharge`).
+- `interact_entity`: has the fixture player interact, on the server, with the nearest entity of a
+  registry id within 16 blocks, optionally sneaking. Assert the outcome from entity data.
+
 Prefer structured state polling for progress; take screenshots at visual
 checkpoints or on failure. After one failed capture and one recovery attempt,
 diagnose the client log, window state and adapter identity before retrying.
@@ -137,8 +149,10 @@ preflight to investigate, rather than a control to dismiss automatically.
 
 If newly registered tools are unavailable in the current agent session, use
 the smoke script or POST `{"cmd":"ui_state"}` to
-`http://127.0.0.1:9976/api/cmd`. Verify both `/api/status` responses and matching
-PIDs first. `FMU_MCP_UI_PORT` overrides the companion port for bridge mock tests;
+`http://127.0.0.1:<MCP port + 100>/api/cmd` (9976 on 1.20.1, 9975 on 1.21.1). Verify both `/api/status` responses and matching
+PIDs first. Companion input such as `run_command` needs control mode, which the upstream port
+enters: POST `{"cmd":"enter_control_mode"}` (and `exit_control_mode` afterwards) to
+`http://127.0.0.1:<MCP port>/api/cmd`. `FMU_MCP_UI_PORT` overrides the companion port for bridge mock tests;
 normal second-client use derives it from `FMU_MCP_PORT + 100`.
 
 ## Agent workflow
@@ -149,7 +163,7 @@ normal second-client use derives it from `FMU_MCP_PORT + 100`.
    launcher tools, which would start a separate game environment.
 2. Call `get_minecraft_status` on the matching server. Check MCP mod version, loader, port
    and PID before proceeding. An offline error is expected until the game starts.
-3. On Forge 1.20.1 prefer `ui_state`, `ui_click` and `ui_capture` above. Otherwise,
+3. With the mapped companion, prefer `ui_state`, `ui_click` and `ui_capture` above. Otherwise,
    inspect with `get_screen_buttons`, `enumerate_widgets`, `get_player_info` and
    `get_world_info`. Use `screenshot_to_file` with an absolute path under this
    checkout's `build` directory and open the returned image with your image tool.
@@ -168,7 +182,7 @@ normal second-client use derives it from `FMU_MCP_PORT + 100`.
    Inspection is available without taking control. `mcp.background_input=true`
    keeps injected input inside Minecraft rather than moving or confining the
    Windows desktop cursor.
-5. Test in a disposable development world. Use `execute_command` to arrange items,
+5. Test in a disposable development world. Use `run_command` (`execute_command` on Forge 1.20.1) to arrange items,
    entities and game mode when useful, then exercise the actual input flow with
    `press_key`, `click`, `use_item`, and the configured mod key bindings. Capture
    the relevant before/after state and check the active profile's `logs/latest.log`
@@ -193,8 +207,7 @@ and other-version limitations still require their own checks.
 | --- | --- |
 | Setup piped through `tail` or another filter never returns | The Gradle daemon that `prepareMinecraftMcp` starts inherits the pipe and keeps it open. Run setup unpiped, then check that `build/minecraft-mcp` holds the verified jar instead of waiting for the shell. |
 | Offline status while Gradle is still starting Minecraft | Poll the pinned status endpoint and active log with a deadline. Run live preflight after the title screen is ready; investigate startup errors instead of treating them as gameplay failures. |
-| Forge warns that `mcpDev` has no valid resource pack info | Keep `src/mcpDev/resources/pack.mcmeta` with the branch's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
-| `execute_command` fails with "no command method found" | The remapped upstream mod cannot find its command method on Forge 1.20.1. Use `open_chat`, then `type_text` with `press_enter`, and confirm the `[CHAT]` reply in the active log. |
+| The loader warns that `mcpDev` has no valid resource pack info | Keep `src/mcpDev/resources/pack.mcmeta` with the branch's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
 | `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
 | A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Behaviour while sneaking needs a person at the keyboard; report it as untested. |
 | Reopening the fixture world stops at a black or empty screen | The game asks for confirmation the second time: `ConfirmScreen` with **Proceed** on 1.20.1, `BackupConfirmScreen` on 1.21.1. Accept it for the fixture world before sending chat commands, which replace the screen. |
@@ -203,15 +216,28 @@ and other-version limitations still require their own checks.
 | NPC editor opens with every control disabled | The fixture needs the server's editing NPC and the CustomNPCs wand in hand. `fixture_editor` supplies both; wait for enabled hub controls before testing. |
 | A repeated run times out waiting for Movement to become enabled | The editor remembers its selected hub; the selected tab is disabled by design. Accept an already selected hub and assert its page controls instead of clicking it again. |
 | Upstream `close_screen` reports success while the editor stays open | Use mapped `ui_close`; its `onClose` path runs close/save hooks. Assert the resulting screen before continuing cleanup. |
+| The CNPCPlus-Fix cloner shows entries but synthetic pointer input leaves Copy disabled | Exit MCP control mode and use native input in the test window. Verify that the row is highlighted and Copy is enabled. Re-enter MCP control mode before resuming bridge input. |
 | A reopened flat fixture prompts for the Apocalypse dimension | `fixture_world` records “without Apocalypse” for its fixed disposable world before loading it. Do not apply this fixture policy to a user's world. |
 | The background test pauses immediately after joining | The isolated fixture disables `pauseOnLostFocus`. Verify the world advances without repeatedly dismissing Pause. Keep the window restored for capture. |
 | Controls look unlike the player's setup | Respect saved GUI scale and report actual window/framebuffer sizes. This session used scale 4 at 3440×1351; that is evidence for that layout, not a universal default. |
+| Checking boarding and departure with two clients | Set both test players to survival before boarding. Have them join while the vehicle is already secured, then release it with both aboard. Compare vehicle position and seat occupants on the driver client, passenger client and server after driving away. Server movement alone can hide a driver prediction failure. |
+| `execute_command` fails with "no command method found" on Forge 1.20.1 | The remapped upstream mod cannot find its command method. Use `open_chat`, then `type_text` with `press_enter`, and confirm the `[CHAT]` reply in the active log. |
+| Upstream `execute_command` answers "no command method found", and Enter injected into the chat screen sends nothing (NeoForge 1.21.1) | Use mapped `run_command`. Confirm the command's own feedback line in the log rather than the tool's acknowledgement. |
+| Upstream `get_player_info` returns invalid JSON on a system locale with decimal commas | Read player state with `/data get entity @s ...` through `run_command`. |
+| A summoned Flan entity vanishes, or a helper reports an unknown type | Content ids are lowercase: `/summon flansmodultimate:vehicle x y z {driveable_type:"44_m4sherman"}`, `{type:"skyshield"}` for `aa_gun`, and items as `flansmod:<lowercase short name>`. |
+| An injected right-click neither mounts nor secures a large driveable | Use `interact_entity`, then read the entity's data (`deck_tie_down` for a secured driveable). |
+| Arranging and measuring a Sable structure without Aeronautics | `/sable assemble area <from> <to>` turns placed blocks into a structure, `/sable info @e` prints position, orientation, mass and velocities, `/sable teleport @e <x y z> <yaw> <pitch>` moves and turns it, and `/sable remove @e` clears the scene. An unsupported structure falls; a beam balanced on a single world block shows loads as tilt. |
+| Separating a push from a centre-of-mass shift after a blast | The reported position is the centre of mass, which moves when blocks are lost. Read velocity instead, on a structure in free fall so ground friction cannot hide it, and compare with an undisturbed drop. Obsidian isolates the push from block loss. |
+| Placing an entity in a structure's own grid | Sable moves ordinary entities, and emplacements assembled along with their blocks, out to world coordinates. To put one in the grid, secure a driveable on the deck, read `support` from its `deck_tie_down` data for a grid address, and summon at an offset from it. |
+| Measuring a throw from a Sable deck | Confirm that Sable tracks the thrower on the intended structure at release. Compare launch velocity against the same throw from stationary ground, then repeat away from the rotation center. A player standing on terrain underneath a deck can appear grounded in both cases. |
+| Checking a passenger exit on a moving Sable deck | Grounded state alone can also mean the terrain below the deck. Compare feet height with the transformed deck surface at dismount and one server tick later. Compare client and server positions again once the deck settles. |
+| Large opaque polygons obscure a vehicle | Hold the camera and vehicle fixed and capture cache on/off/on. In the Sable + Veil fixture, the active rigid shader read `PartPalette` at binding 0 while the renderer supplied binding 7. Restoring the shader binding recovered the image with caching enabled. Check the active program after initial shader upload and again after F3+T with caching enabled. |
 | A screenshot saves but is cropped, black or stale | Prefer mapped `ui_capture`, check dimensions and image diagnostics, then open the image. After one failed capture and one recovery, diagnose before retrying; use the native fallback below only when needed. |
 | The Forge 1.20.1 test client crashes in `glfw.dll` while switching between live Minecraft windows | Finish and close the other disposable client. Relaunch the Forge fixture, release MCP control in the world, and complete native input with only the Forge fixture open. |
 | A Git Bash helper passes `/time set noon` to the game as `C:/Program Files/Git/time set noon` | MSYS rewrites arguments that start with a slash. Export `MSYS_NO_PATHCONV=1` and `MSYS2_ARG_CONV_EXCL="*"` before a script that takes chat commands as arguments, and confirm the `[CHAT]` reply. |
 | `/give` reports an unknown item for a content-pack item | Pack items register under `flansmod:<short name in lower case>`, not `flansmodultimate:`; entity types such as `flansmodultimate:plane` keep the mod's own namespace. |
 | `use_item` with a driveable item places nothing, or seats the player instead | Placement needs free ground under the crosshair: look down about 50 degrees, wait a second or two after the teleport, and check with `/execute if entity @e[type=flansmodultimate:plane]`. `/tp` moves a driveable without its `driveable_seat` and `driveable_wheel` entities, and a click near such orphans enters one: kill them before placing again. |
-| A config value edited in `run/mcp-test/config` has no effect on the running client | Forge only notices a file rewritten in place; `sed -i` and editors that replace the file are missed. Open it `r+b`, write and truncate, then confirm "changed, sending notifies" for that file in `logs/debug.log`. |
+| A config value edited in `run/mcp-test/config` has no effect on the running client | The config watcher only notices a file rewritten in place; `sed -i` and editors that replace the file are missed. Open it `r+b`, write and truncate, then confirm "changed, sending notifies" for that file in `logs/debug.log`. |
 | A scene needs an aircraft held in flight beyond the loaded chunks | `/forceload` the target chunks, tag the plane, and teleport it there every tick from a repeating command block (`/setblock ... minecraft:repeating_command_block{auto:1b,Command:"tp @e[tag=...] x y z"}`), with `/gamerule commandBlockOutput false` to keep chat out of captures. Check that the entity still exists beside every capture, and remove the block and the forced chunks afterwards. |
 | The launch fails with "has mods that were not found" for a pack source set, or a running client dies with `NoClassDefFoundError` for a mod class | Another session built in the same checkout and replaced the class and resource outputs. Launch through the coordinator so builds queue: `scripts/run-validation.ps1 -Task '<name>' -WaitSeconds 2400 -TimeoutSeconds 2400 Gradle runClient -PwithMinecraftMcp -PmcpTestProfile` in the background, without `--console=plain`; stop it when done, since it holds the queue. `JAVA_TOOL_OPTIONS` set for that command reaches the game's JVM. |
 | A plane teleported to a far position is gone, or a command block set earlier is missing after a restart | An entity moved into a chunk that is not loaded yet stops ticking and no selector finds it: `/forceload` first and check `/forceload query x z`. A client stopped through its task does not save the fixture world, so place command blocks and forced chunks again in every run. |
@@ -228,7 +254,7 @@ The lessons above belong here rather than being copied into each testing skill.
 
 ## Screenshot limitations and native fallback
 
-Use mapped capture on Forge 1.20.1 first. For upstream/other-version capture,
+Use mapped capture first. For upstream capture,
 keep the game window restored, even when it is behind other apps. In testing,
 a minimized 1.21.1 window produced a black MCP screenshot. Restoring it enabled
 capture, but the upstream image could still be cropped to stale/default dimensions.
@@ -237,6 +263,8 @@ captured the complete scene. For reliable visual verification on this Windows
 machine, use the available Computer Use skill/plugin to select the Minecraft
 window and capture its state. Select the exact version's window, restore it if
 minimized, and refresh before input. This native capture was verified on 1.21.1.
+
+When testing with two graphical clients, disable pause on lost focus in the isolated shooter profile. Check the active screen and verify a shot or ammo delta after sending fire input.
 Agents without that capability should report the visual limitation rather than
 claiming that a black/cropped screenshot validates rendering.
 
