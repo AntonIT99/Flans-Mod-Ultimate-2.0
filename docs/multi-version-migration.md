@@ -1,9 +1,8 @@
 # Moving 1.20.1 and 1.21.1 onto one branch
 
-Status on 2026-12-23: phases 2 to 5 are done on local `multi-version` branches in the main repository and all seven pack
-repositories, except for the rehearsal on GitHub, which needs those branches pushed. The IntelliJ import works. A few
-small rows of phase 1 are open. 2.5 is finished on both branches but not released: it will be the first release from the
-new layout.
+Status on 2026-12-23: phases 2 to 5 are done, and `multi-version` is merged into `master` in the main repository and all
+seven pack repositories (steps 1 and 2 of phase 6). The release dry run on GitHub is still open; it can run from `master`.
+A few small rows of phase 1 are open. 2.5 is finished but not released: it will be the first release from the new layout.
 
 ## Goal
 
@@ -240,8 +239,7 @@ runs on it, as the Test Bridge does.
 - Use the same `minecraft` input, from `master` only. The published API versions already contain the
   Minecraft version.
 - The commit message step reads a single version. Adjust it for two.
-- Publish to the `api-maven` branch of this repository instead of `flansmodultimate-maven` (done, but only
-  effective after phase 6: until then `master` still publishes to the old repository).
+- Publish to the `api-maven` branch of this repository instead of `flansmodultimate-maven` (done).
 
 **Scripts and upload tasks behind them**
 
@@ -362,7 +360,8 @@ caused by the move. Not covered: firing guns, driving, and real players on a ser
 
 ## Phase 6: Switch over
 
-1. Tag the last commit of both old branches, in the main repository and in every pack repository.
+1. Tag the last commit of both old branches, in the main repository and in every pack repository: `before-merge/1.20.1`
+   and `before-merge/1.21.1`.
 2. Merge `multi-version` into `master`, in the main repository and all seven pack repositories, and point
    the workflows at the packs' `master`.
 3. Run the client and server checks for both versions, on request, using the game testing skill.

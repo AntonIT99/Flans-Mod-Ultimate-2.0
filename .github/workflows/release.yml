@@ -37,9 +37,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # The packs keep both versions on one branch as well. Becomes master together with the main repository,
-  # see docs/multi-version-migration.md.
-  PACK_BRANCH: multi-version
+  # The packs keep both versions on one branch as well.
+  PACK_BRANCH: master
 
 jobs:
   # Which versions this run covers, as the matrix of the next job.

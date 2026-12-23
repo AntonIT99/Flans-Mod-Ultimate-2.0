@@ -4,10 +4,9 @@ name: Build
 
 on:
   push:
-    # multi-version: until it becomes master, see docs/multi-version-migration.md.
-    branches: ["master", "multi-version"]
+    branches: ["master"]
   pull_request:
-    branches: ["master", "multi-version"]
+    branches: ["master"]
   workflow_dispatch:
 
 permissions:
