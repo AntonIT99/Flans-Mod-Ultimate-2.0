@@ -6,7 +6,7 @@ and do not conceal existing broken references.
 
 ## 1. Establish scope and inventory
 
-- Identify the source-set module, pack root, Minecraft branch, module metadata, and
+- Identify the source-set module, pack root, Minecraft versions, module metadata, and
   applicable packaging task. Keep the main mod, bundled packs, and official packs as
   separate artifacts.
 - Inventory ground vehicles, mounted guns and AA guns, bullet/shell definitions,

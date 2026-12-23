@@ -1,8 +1,9 @@
 # Moving 1.20.1 and 1.21.1 onto one branch
 
-Status on 2026-12-23: phases 2, 3 and 4 are done on the local branch `multi-version`, except for the IntelliJ import,
-which needs a person, and the rehearsal on GitHub, which needs the branch pushed. A few small rows of phase 1 are open. 2.5 is finished on both branches but not released: it
-will be the first release from the new layout.
+Status on 2026-12-23: phases 2 to 5 are done on local `multi-version` branches in the main repository and all seven pack
+repositories, except for the rehearsal on GitHub, which needs those branches pushed. The IntelliJ import works. A few
+small rows of phase 1 are open. 2.5 is finished on both branches but not released: it will be the first release from the
+new layout.
 
 ## Goal
 
@@ -159,8 +160,8 @@ Checked on 2026-12-23 with the main mod, the NPC module, Packs Manager, the thre
 - Tests that read sources look in the version folders too, through `SourceTree`.
 - Spotless works, but reports about 150 moved files until the move is on `origin/master`, because it compares
   with that branch. Their formatting did not change, so do not reformat them.
-- **Open:** import the worktree into IntelliJ and edit a file of each version. Dedicated servers were only started
-  as GameTest servers.
+- The import into IntelliJ works, and it creates the run configurations of both versions. Dedicated servers were only
+  started as GameTest servers.
 
 ## Phase 3: Split the files
 
@@ -269,8 +270,8 @@ Players and existing downloads notice nothing.
 Everything above is in place and tested on this computer; nothing has run on GitHub yet.
 
 - A full build of both versions passes, with 4,575 tests on 1.20.1 and 4,592 on 1.21.1, 13 skipped on each.
-- `detect-release.sh` names the same tags, titles, versions and jars for 2.5 as the scripts of the old branches. Packs
-  that have not moved yet are missing from its list.
+- `detect-release.sh` names the same tags, titles, versions and jars for 2.5 as the scripts of the old branches. The
+  packs were added in phase 5.
 - The upload scripts pass their tests for both versions against a local server. The workflow files parse and their version
   selection was tried with every input, but `resume_release` and publishing cannot be tried without GitHub.
 - `tools/targets.json` replaces the target file of each tool. The self-tests of the Minecraft MCP, Mineflayer and spark
@@ -279,8 +280,8 @@ Everything above is in place and tested on this computer; nothing has run on Git
 - The NPC module's description is split: ID and version are shared, the loader part is in
   `versions/<version>/src/npcs/fmu-module.gradle`.
 
-**The dry run needs phase 5 first.** It checks out `multi-version` in all seven pack repositories and stops when one is
-missing. Only the Rome and Germany packs have that branch so far.
+**The dry run needs all eight branches pushed.** It checks out `multi-version` in all seven pack repositories and stops
+when one is missing.
 
 ## Phase 5: Content pack repositories
 
@@ -322,13 +323,24 @@ Start with `wolffromepack`, already used in phase 2, then the other Wolff packs,
 and `archivepacks` last because of its size. The packs bundled in the main repository
 (`manuspacks`, `officialpacks`, `warfare44pack`) use the same layout and move with phase 3.
 
-**State on 2026-12-23.** All ten pack folders were compared, about 124,000 files. Only the four allowed kinds of file
-differ, and `ModelLaser.java`, whose code is the same. `wolffromepack` and `wolffgermanypack` are split and proven on
-local `multi-version` branches in the clones of the `multi-version` worktree. Nothing is pushed.
+**Result (2026-12-23).** All seven repositories have a local `multi-version` branch in the clones of the
+`multi-version` worktree, with both old branches as parents. Nothing is pushed.
+
+- Rebuilt from the new layout, all files of both old branches are identical, about 111,000 per version, except for two:
+  the archive packs' `fmu-module.gradle`, which now uses `rootProject.file`, and `ModelLaser.java`, which takes the
+  formatting of `master`.
+- A full build with all packs passes for both versions, and so do all unit tests and the check of the shipped measurements.
+- The nine pack jars for 1.21.1 have the same content as those built from the old branch. The old jars also held five
+  `texture-index.json` files of packs that no longer exist, left over in the old build folder.
+- The 1.20.1 and 1.21.1 jars of a pack hold the same files. Only the mod description, `pack.mcmeta`, the measurements and
+  compiled classes differ. No current 1.20.1 jar of the old branch existed for most packs, so there the comparison of the
+  sources counts.
+- `detect-release.sh` lists the same 12 jars for both versions for 2.5. The Rome and Modern Technology packs are not among
+  them, because their versions are already released.
+- A build of everything needs about 16 GB of free disk space.
 
 **Things to watch:**
 
-- **Archive packs' descriptor** uses `file("src/archivepacks/...")`, which must become `rootProject.file(...)`.
 - **Switch together.** The new pack layout does not build with the old main build, or the other way
   round. Keep all packs on `multi-version` until phase 6 and make CI check out that branch until then.
 - **Fail when a pack is missing.** Today a pack without a branch for a version silently drops out of that
