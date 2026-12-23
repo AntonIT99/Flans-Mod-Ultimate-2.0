@@ -221,20 +221,28 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          for tag in $TAGS; do
-            git tag -a "$tag" -m "$tag"
-          done
-          # shellcheck disable=SC2086 # the tag and jar lists are deliberately split
-          git push --atomic origin $TAGS
-          # shellcheck disable=SC2086
-          gh release create "$TITLE" $JARS --verify-tag --title "$TITLE" --notes-file "$RELEASE_NOTES_FILE" --latest="$LATEST"
+          bash scripts/create-release.sh "$TITLE" "$LATEST" "$TAGS" "$JARS"
+
+      - name: Upload to CurseForge and Modrinth
+        id: upload
+        if: inputs.resume_release != '' || steps.create.outcome == 'success'
+        env:
+          NEW_RELEASE: ${{ steps.create.outcome == 'success' && steps.detect.outputs.title || '' }}
+          UPLOAD_OVERRIDES: ${{ inputs.upload_overrides }}
+          SKIP_LARGE_CURSEFORGE_UPLOADS: ${{ inputs.skip_large_curseforge_uploads }}
+          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
+          MODRINTH_API_TOKEN: ${{ secrets.MODRINTH_API_TOKEN }}
+        run: |
+          chmod +x gradlew
+          python3 scripts/publish-release.py
 
       # The mod loaders' update check reads these files through raw.githubusercontent.com, which has no API rate limit.
+      # Last and also after a failed upload, so neither holds up the other; a resumed run writes them again.
       # They follow from the tags alone, so a push that lost a race to the other version's release just writes them again.
       - name: Publish update JSON
-        if: steps.detect.outputs.release == 'true'
+        if: ${{ !cancelled() && (steps.upload.outcome != 'skipped' || (inputs.dry_run && steps.detect.outputs.release == 'true')) }}
         env:
-          TITLE: ${{ steps.detect.outputs.title }}
+          TITLE: ${{ steps.detect.outputs.title || inputs.resume_release }}
         run: |
           dir="$RUNNER_TEMP/update-json"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -266,15 +274,3 @@ jobs:
           done
           echo "::error::Could not publish the update JSON."
           exit 1
-
-      - name: Upload to CurseForge and Modrinth
-        if: inputs.resume_release != '' || steps.create.outcome == 'success'
-        env:
-          NEW_RELEASE: ${{ steps.create.outcome == 'success' && steps.detect.outputs.title || '' }}
-          UPLOAD_OVERRIDES: ${{ inputs.upload_overrides }}
-          SKIP_LARGE_CURSEFORGE_UPLOADS: ${{ inputs.skip_large_curseforge_uploads }}
-          CURSEFORGE_API_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
-          MODRINTH_API_TOKEN: ${{ secrets.MODRINTH_API_TOKEN }}
-        run: |
-          chmod +x gradlew
-          python3 scripts/publish-release.py

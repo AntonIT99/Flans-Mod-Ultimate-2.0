@@ -78,6 +78,19 @@ def upload_context(task, project, asset):
     return f"release-upload/{task}/{project}/{asset['id']}"
 
 
+def initialize_uploads(state, tag, plan, new_release, dry_run):
+    """Whether a target without a record is known not to have been uploaded."""
+    started = f"release-upload/started/{tag}"
+    # Set by create-release.sh, for a release whose run ended before the first upload.
+    untouched = state.latest.get(started) == "pending"
+    if (new_release or untouched) and not dry_run:
+        if plan not in state.latest:
+            state.save(plan, "success", "Upload targets initialized before submission")
+        if untouched:
+            state.save(started, "success", "Platform uploads started")
+    return untouched or state.latest.get(plan) == "success"
+
+
 def previous_upload(legacy, task, project, asset):
     if not legacy or asset["created_at"] > legacy[0]:
         return None, None
@@ -194,9 +207,7 @@ def main():
     contexts = sorted(upload_context(task, project, assets[name]) for task, _, project, name in targets)
     plan_hash = hashlib.sha256("\n".join(contexts).encode()).hexdigest()
     plan = f"release-upload/plan/{plan_hash}"
-    if new_release and not dry_run and plan not in state.latest:
-        state.save(plan, "success", "Upload targets initialized before submission")
-    initialized = state.latest.get(plan) == "success"
+    initialized = initialize_uploads(state, tag, plan, new_release, dry_run)
     legacy = LEGACY_RELEASES.get((tag, commit))
     summary = [f"### Platform uploads for `{tag}`", "",
                "| Task | File | Result |", "| --- | --- | --- |"]

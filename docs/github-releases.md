@@ -54,6 +54,15 @@ The workflow needs these repository secrets:
   The archive repository holds three modules; each is released once its
   `fmu-module.gradle` names a destination.
 
+The jars go into a draft release first. The tags are pushed once the draft is complete, and
+then the draft is published. When a run fails:
+
+- **before the tags exist**, run the workflow again; it replaces the unfinished draft.
+- **after the tags, with the release still a draft**, publish the draft on the releases page,
+  then resume its uploads as described below. A normal run stops and names that draft.
+- **during the platform uploads**, resume them as described below.
+- **only at the update JSON**, the uploads are unaffected. A resumed run writes the files again.
+
 ### Resume platform uploads
 
 Start a new **Release** run on `master` and enter the existing GitHub tag in
@@ -91,7 +100,7 @@ whose result the title-screen notice shows. The files live on the `update-json`
 branch and are served through `raw.githubusercontent.com`, which, unlike the
 GitHub API, has no per-address rate limit.
 
-After creating the tags, the release workflow runs `scripts/write_update_json.py`,
+After the platform uploads, the release workflow runs `scripts/write_update_json.py`,
 which derives `<modid>.json` for both mods from all release tags, and pushes the
 result to `update-json`; a dry run prints the files instead. Each Minecraft
 version lists its versions with the release page that ships them, and its newest

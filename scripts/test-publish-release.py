@@ -35,6 +35,18 @@ class ReleaseUploads(unittest.TestCase):
         self.download = Mock()
         self.gradle = Mock()
 
+    def test_a_release_without_started_uploads_can_be_resumed(self):
+        initialize = workflow["initialize_uploads"]
+        started = "release-upload/started/mod-1.20.1-2.4"
+        self.assertFalse(initialize(self.state, "mod-1.20.1-2.4", "plan", "", False))
+        self.state.latest[started] = "pending"
+        self.assertTrue(initialize(self.state, "mod-1.20.1-2.4", "plan", "", True))
+        self.state.save.assert_not_called()
+        self.assertTrue(initialize(self.state, "mod-1.20.1-2.4", "plan", "", False))
+        self.assertEqual(self.state.latest, {started: "success", "plan": "success"})
+        # A changed set of targets is held for review once uploads have started.
+        self.assertFalse(initialize(self.state, "mod-1.20.1-2.4", "other plan", "", False))
+
     def test_existing_receipts_are_never_uploaded_again(self):
         legacy = next(iter(workflow["LEGACY_RELEASES"].values()))
         self.assertTrue(self.publish(legacy=legacy, initialized=False)[0])

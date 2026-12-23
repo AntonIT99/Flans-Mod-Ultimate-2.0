@@ -22,7 +22,15 @@ project="$(sed -n "s|^project('\(:[^']*\)')\.projectDir = file('versions/$minecr
 property() { sed -n "s/^$1=//p" gradle.properties | tr -d '\r ' | head -n 1; }
 field() { sed -n "s/.*$2: *'\([^']*\)'.*/\1/p" "$1" | tr -d '\r' | head -n 1; }
 
-assets="$(gh api --paginate "repos/$repository/releases" --jq '.[].assets[].name')"
+# A draft is a release that did not finish, so its jars do not count.
+assets="$(gh api --paginate "repos/$repository/releases" --jq '.[] | select(.draft | not) | .assets[].name')"
+drafts="$(gh api --paginate "repos/$repository/releases" --jq '.[] | select(.draft) | .tag_name')"
+while read -r draft; do
+    if [[ "$draft" == *"-$minecraft-"* ]] && git rev-parse -q --verify "refs/tags/$draft" > /dev/null; then
+        echo "::error::The release $draft is tagged but still a draft. Publish it on the releases page, then resume with resume_release=$draft."
+        exit 1
+    fi
+done <<< "$drafts"
 
 is_released() {
     git rev-parse -q --verify "refs/tags/$1-$minecraft-$2" > /dev/null || grep -Fxq "$1-$minecraft-$2.jar" <<< "$assets"
