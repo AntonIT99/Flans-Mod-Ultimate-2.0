@@ -1,21 +1,52 @@
 {
   "mcpServers": {
-    "mineflayer_1_20_1": {
-      "args": ["tools/mineflayer/bridge.mjs"],
+    "minecraft_1_20_1": {
       "type": "stdio",
-      "command": "node"
+      "command": "node",
+      "args": [
+        "tools/minecraft-mcp/bridge.mjs",
+        "1.20.1"
+      ]
+    },
+    "mineflayer_1_20_1": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tools/mineflayer/bridge.mjs",
+        "1.20.1"
+      ]
     },
     "spark_1_20_1": {
-      "args": ["tools/spark/bridge.mjs"],
       "type": "stdio",
-      "command": "node"
-    },
-    "minecraft_1_20_1": {
+      "command": "node",
       "args": [
-        "tools/minecraft-mcp/bridge.mjs"
-      ],
+        "tools/spark/bridge.mjs",
+        "1.20.1"
+      ]
+    },
+    "minecraft_1_21_1": {
       "type": "stdio",
-      "command": "node"
+      "command": "node",
+      "args": [
+        "tools/minecraft-mcp/bridge.mjs",
+        "1.21.1"
+      ]
+    },
+    "mineflayer_1_21_1": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tools/mineflayer/bridge.mjs",
+        "1.21.1"
+      ]
+    },
+    "spark_1_21_1": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tools/spark/bridge.mjs",
+        "1.21.1"
+      ]
     }
   }
 }

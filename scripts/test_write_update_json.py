@@ -27,6 +27,15 @@ class UpdateJsonTest(unittest.TestCase):
         self.assertEqual(RELEASES + "wolffsmodnpcs-1.20.1-2.3.2", npcs["2.3.2"])
         self.assertNotIn("1.21.1", files["wolffsmodnpcs"])
 
+    def test_keeps_versions_apart_that_were_released_from_one_commit(self):
+        files = update.build([("flansmodultimate-1.20.1-2.5", "same"), ("wolffsmodnpcs-1.20.1-2.5.0", "same"),
+                              ("flansmodultimate-1.21.1-2.5", "same"), ("wolffsmodnpcs-1.21.1-2.5.0", "same")])
+
+        for minecraft in ("1.20.1", "1.21.1"):
+            page = RELEASES + f"flansmodultimate-{minecraft}-2.5"
+            self.assertEqual({"2.5": page}, files["flansmodultimate"][minecraft])
+            self.assertEqual({"2.5.0": page}, files["wolffsmodnpcs"][minecraft])
+
     def test_ignores_tags_of_other_modules_and_shapes(self):
         files = update.build([("wolffgermanypack-1.20.1-3.4", "a"), ("nightly", "b"), ("flansmodultimate-1.20.1-beta", "c")])
 

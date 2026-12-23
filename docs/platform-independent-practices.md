@@ -1,7 +1,9 @@
 # Platform-independent development practices
 
-Keep gameplay rules and their tests shared between maintained branches. Express
+Keep gameplay rules and their tests in the shared sources (`src/`). Express
 Minecraft and loader API differences through the existing `platform/` helpers.
+A helper whose implementation differs has a copy per version below
+`versions/<version>/src/` with the same signatures, so its callers stay shared.
 Search for a helper by the operation you need before calling a version-specific
 API or adding another wrapper. The [version differences reference](minecraft-version-code-differences.md)
 records the concrete adaptations; this guide explains how to use those boundaries.
@@ -24,7 +26,7 @@ from mutable stack NBT to data components.
 | Save or restore a whole stack | `save` / `parse`, with the real registry provider when available |
 | Compare stack data without count | `isSameItemSameData(first, second)` |
 
-For example, the same code can set and check a custom field on either branch:
+For example, the same code can set and check a custom field on either version:
 
 ```java
 ItemStackData.update(ammo, tag -> tag.putInt("remaining", 7));
@@ -68,12 +70,11 @@ inventory mutation, ammunition consumption and gameplay decisions on the server.
 
 Use `EntityTestBootstrap.initialize()` for tests that need Minecraft registries,
 and `TestPacketBuffers.buffer()` / `wrap(...)` for packet tests. These test helpers
-own loader bootstrap and buffer differences. Do not duplicate their branch-specific
+own loader bootstrap and buffer differences. Do not duplicate their version-specific
 setup in a new test.
 
-When a port requires a helper call, check whether the source branch already
-supports that call. Prefer the same caller on both branches, leaving the differing
-implementation in `platform/`. Check the full call chain: a successful compile
+When one version needs a different call, add or extend a helper so that the caller
+stays shared, leaving the differing implementation in `platform/`. Check the full call chain: a successful compile
 does not verify string-based mixin targets, registration, server safety or packaged
 resources. Use the relevant contract tests and the repository's validation profile;
 live Minecraft checks remain on demand.

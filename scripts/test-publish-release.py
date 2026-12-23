@@ -23,7 +23,7 @@ class ReleaseUploads(unittest.TestCase):
             self.gradle.return_value = (1, lines)
             return publish_target(
                 self.target, self.asset, self.state, legacy, overrides or {},
-                initialized, dry_run, "owner/repository", skip_large_curseforge=skip_large_curseforge,
+                initialized, dry_run, "owner/repository", gradle_project=":forge-1.20.1", skip_large_curseforge=skip_large_curseforge,
             )
 
     def setUp(self):
@@ -54,6 +54,18 @@ class ReleaseUploads(unittest.TestCase):
         self.assertTrue(self.publish(lines=[f"CurseForge accepted {self.asset['name']}: file ID 9."])[0])
         self.assertTrue(self.publish()[0])
         self.assertEqual(self.gradle.call_count, 2)
+        self.assertEqual(self.gradle.call_args.args[0], ":forge-1.20.1:publishCurseForgeMod")
+        # Records name the task without its project, as the releases before the single branch did.
+        self.assertEqual(list(self.state.latest), ["release-upload/publishCurseForgeMod/1641166/8"])
+
+    def test_the_tag_selects_the_version_project(self):
+        project = workflow["version_project"]
+        settings = Path(__file__).resolve().parents[1] / "settings.gradle"
+        self.assertEqual(project("flansmodultimate-1.20.1-2.4", settings), ":forge-1.20.1")
+        self.assertEqual(project("wolffsmodnpcs-1.21.1-2.5.0", settings), ":neoforge-1.21.1")
+        for tag in ("flansmodultimate-1.7.10-2.4", "nightly"):
+            with self.assertRaises(ValueError):
+                project(tag, settings)
 
     def test_dry_run_does_not_download_or_register_state(self):
         self.assertTrue(self.publish(dry_run=True)[0])
@@ -91,20 +103,23 @@ class ReleaseUploads(unittest.TestCase):
             f"FMU_RELEASE_TARGET publishCurseForgeMod 1641166 {self.asset['name']}",
             f"FMU_RELEASE_TARGET publishModrinthMod lUaUdY0j {self.asset['name']}",
         ]
+        gradle = Mock(return_value=(0, plan))
         publish = Mock(side_effect=[(False, "Rejected (HTTP 413)"), (True, "Accepted")])
         with tempfile.TemporaryDirectory() as directory:
             summary = Path(directory, "summary")
             with patch.dict(os.environ, {
-                "GITHUB_REPOSITORY": "owner/repository", "RESUME_RELEASE": "mod-1.20.1-2.4",
+                "GITHUB_REPOSITORY": "owner/repository", "RESUME_RELEASE": "mod-1.21.1-2.4",
                 "NEW_RELEASE": "", "UPLOAD_OVERRIDES": "", "DRY_RUN": "false", "GITHUB_STEP_SUMMARY": str(summary),
             }), patch.dict(workflow, {
                 "command": Mock(side_effect=[json.dumps(release), "commit"]),
-                "gradle": Mock(return_value=(0, plan)), "UploadState": Mock(return_value=self.state),
+                "gradle": gradle, "version_project": Mock(return_value=":neoforge-1.21.1"), "UploadState": Mock(return_value=self.state),
                 "publish_target": publish, "subprocess": Mock(),
             }):
                 self.assertEqual(workflow["main"](), 1)
             self.assertIn("publishModrinthMod", summary.read_text(encoding="utf-8"))
             self.assertEqual(publish.call_count, 2)
+            self.assertEqual(gradle.call_args.args[:2], (":neoforge-1.21.1:publishCurseForge", ":neoforge-1.21.1:publishModrinth"))
+            self.assertEqual(publish.call_args.kwargs["gradle_project"], ":neoforge-1.21.1")
 
 
 if __name__ == "__main__":

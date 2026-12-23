@@ -38,7 +38,7 @@ abstract class CurseForgeRelease extends DefaultTask {
         }
         Map<String, String> supportedLoaders = ['1.20.1': 'Forge', '1.21.1': 'NeoForge']
         if (supportedLoaders.get(minecraftVersion.get()) != modLoader.get())
-            throw new GradleException('CurseForge publishing supports only 1.20.1/Forge and 1.21.1/NeoForge. Use the matching branch; do not override minecraft_version.')
+            throw new GradleException('CurseForge publishing supports only 1.20.1/Forge and 1.21.1/NeoForge. Use the task of the matching version project; do not override minecraft_version.')
         if (!(projectId.get() ==~ /[1-9][0-9]*/))
             throw new GradleException('Set a positive numeric curseforge<Artifact>ProjectId (shown on the CurseForge project page). A URL enables publishing; the upload API also requires the numeric ID.')
         if (!(projectUrl.get() ==~ /https:\/\/(?:www\.)?curseforge\.com\/minecraft\/mc-mods\/[a-z0-9]+(?:-[a-z0-9]+)*\/?/))
@@ -232,7 +232,7 @@ releases.each { Map<String, Object> release ->
     }
     tasks.register("publishCurseForge${name}", CurseForgeRelease) { task ->
         configureRelease(task)
-        task.description = "Builds and uploads ${name} for this branch's Minecraft version (or previews with -PcurseforgeDryRun=true)."
+        task.description = "Builds and uploads ${name} for this project's Minecraft version (or previews with -PcurseforgeDryRun=true)."
         task.upload.set(true)
         boolean planning = providers.gradleProperty('fmuReleasePlan').isPresent()
         def releaseAssets = providers.gradleProperty('fmuReleaseAssets')
@@ -266,6 +266,6 @@ tasks.register('validateCurseForge') {
 }
 tasks.register('publishCurseForge') {
     group = 'publishing'
-    description = 'Publishes the main mod and modules with configured CurseForge URLs for this branch only.'
+    description = 'Publishes the main mod and modules with configured CurseForge URLs for the Minecraft version of this project only.'
     dependsOn(enabledReleases.collect { Map<String, Object> release -> 'publishCurseForge' + release.get('name').toString() })
 }

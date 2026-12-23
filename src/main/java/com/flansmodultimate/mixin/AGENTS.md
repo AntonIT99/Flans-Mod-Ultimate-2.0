@@ -1,8 +1,9 @@
 # Mixins
 
-Mixins live in `src/main/java/com/flansmodultimate/mixin` (config
-`src/main/resources/flansmodultimate.mixins.json`) and `src/npcs/java/com/wolffsmod/npcs/mixin`
-(config `src/npcs/resources/wolffsmodnpcs.mixins.json`).
+Mixins live in `src/main/java/com/flansmodultimate/mixin` (config `flansmodultimate.mixins.json`) and
+`src/npcs/java/com/wolffsmod/npcs/mixin` (config `wolffsmodnpcs.mixins.json`). A mixin that differs between Minecraft
+versions is in the same package below `versions/<version>/src`, and so are both configs: register a shared mixin in
+the config of every version.
 
 - At most one mixin class per target class, across every source set and mixin config. Add new
   injections, shadows, and accessors to the existing class for that target instead of creating

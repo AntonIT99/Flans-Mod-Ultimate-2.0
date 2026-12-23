@@ -1,13 +1,13 @@
 // Reuse upstream tool schemas and HTTP client, with explicit environment selection.
 // The upstream launcher/discovery selects the first client it finds; development
 // runs must instead stay attached to this checkout's version, loader and port.
-import { readFileSync } from "node:fs";
 import { ModClient, TOOLS } from "minecraft-mod-mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { selectTarget } from "../target.mjs";
 
-const target = JSON.parse(readFileSync(new URL("target.json", import.meta.url), "utf8"));
+const target = selectTarget("minecraftMcp");
 const port = Number(process.env.FMU_MCP_PORT || target.port);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid FMU_MCP_PORT");
 const baseUrl = `http://127.0.0.1:${port}`;
@@ -43,7 +43,7 @@ server.registerTool("get_minecraft_status", {
   try {
     return { content: [{ type: "text", text: JSON.stringify(await status(), null, 2) }] };
   } catch (error) {
-    return { isError: true, content: [{ type: "text", text: `${error.message}. Start gradlew runClient -PwithMinecraftMcp in the ${target.version} checkout.` }] };
+    return { isError: true, content: [{ type: "text", text: `${error.message}. Start gradlew :${target.project}:runClientMcp.` }] };
   }
 });
 
@@ -73,8 +73,15 @@ async function mapped(command, params = {}) {
 const mappedTools = [
   ["fixture_world", "Create or reopen the fixed disposable flat creative world. Requires control mode and -PmcpTestProfile, from title. Poll ui_state until in_world.", {}],
   ["fixture_editor", "Prepare a reusable NPC and open its real equipment/tactics editor in the isolated fixture world. Requires control mode and -PmcpTestProfile.", {}],
+  ["run_command", "Send a slash command as the fixture player. Requires -PmcpTestProfile and an open world. Feedback arrives in chat; read it from the profile's logs/latest.log.", { command: z.string() }],
+  ["flan_explode", "Detonate a shootable type's explosion at a point of the fixture world on the server, without a thrower or fuse. Requires -PmcpTestProfile and an open world.", {
+    type: z.string(), x: z.number(), y: z.number(), z: z.number(),
+  }],
+  ["interact_entity", "Have the fixture player interact, on the server, with the nearest entity of a registry id within 16 blocks. Requires -PmcpTestProfile and an open world; assert the outcome from entity data.", {
+    entity: z.string(), sneak: z.boolean().optional(),
+  }],
   ["ui_state", "Read mapped screen, readable widget labels, snapshot IDs and framebuffer/GUI dimensions.", {}],
-  ["ui_capture", "Capture the complete framebuffer. PNG path must be directly inside build/minecraft-mcp/captures. Returns dimensions and image diagnostics.", { path: z.string().optional() }],
+  ["ui_capture", "Capture the complete framebuffer. PNG path must be directly inside versions/<version>/build/minecraft-mcp/captures. Returns dimensions and image diagnostics.", { path: z.string().optional() }],
   ["ui_close", "Close the observed screen using its mapped onClose handler (including save hooks), and verify the resulting screen. Requires control mode and a current snapshot.", {
     snapshot: z.number().int(), expected_screen: z.string(), result_screen: z.string(),
     timeout_ms: z.number().int().min(100).max(10000).default(5000),

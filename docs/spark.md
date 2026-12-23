@@ -5,17 +5,17 @@ is requested. Retain verified capture/analysis lessons here using that guide's
 maintenance protocol. Loading spark in a dev run does not authorize a capture.
 
 [spark](https://spark.lucko.me/) is enabled in the default development runs. It is not
-embedded in published mod jars or content packs. Each checkout pins its matching
-mod and download hash in `tools/spark/target.json`; the analysis MCP dependency
+embedded in published mod jars or content packs. `tools/targets.json` pins the mod and
+download hash of each Minecraft version; the analysis MCP dependency
 and its transitive dependencies are locked by `tools/spark/package-lock.json`.
 
 ## Setup
 
-From each checkout, using its normal Java/Gradle environment and Node.js 20+:
+From the repository root, with the normal Java/Gradle environment and Node.js 20+:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-spark.ps1 -RegisterCodex
-./gradlew.bat runClient -PwithMinecraftMcp
+./gradlew.bat :forge-1.20.1:runClient -PwithMinecraftMcp
 ```
 
 Prepare Minecraft MCP separately as described in [minecraft-mcp.md](minecraft-mcp.md).
@@ -24,7 +24,7 @@ and verifies the mod, tests the analysis bridge, and optionally registers it in
 Codex. Restart the agent session to discover newly registered tools. The checked-in
 `.mcp.json` also registers the bridge for project-aware MCP clients.
 
-| Checkout | spark mod | Analysis MCP server |
+| Version | spark mod | Analysis MCP server |
 | --- | --- | --- |
 | Forge 1.20.1 | `1.10.53-forge` | `spark_1_20_1` |
 | NeoForge 1.21.1 | `1.10.124-neoforge-1.21.1` | `spark_1_21_1` |
@@ -37,6 +37,8 @@ loads the verified preparation output through `localRuntime`. Gradle resolves an
 verifies the mod automatically after `clean`, so plain launches need no separate
 setup. The setup script is needed for the Node analysis tools and registration.
 Reload the Gradle project in IntelliJ to refresh existing IDE run classpaths.
+
+Setup covers both versions; `-Versions 1.21.1` limits it to one.
 
 The analysis bridge uses an absolute installation path internally and needs no
 particular working directory. It can inspect saved profiles with Minecraft
@@ -77,10 +79,11 @@ offline. It does not start the game or take control of it.
    Always stop a recording you started, including when a test fails. Use
    `profiler cancel` to discard it. Avoid automatic `--timeout` captures in this
    local workflow: their completion can upload a report instead of saving it.
-7. Call `spark_files` on this checkout's analysis server, then `load_profile`
+7. Call `spark_files` on the version's analysis server, then `load_profile`
    with the resulting absolute path. Captures normally live under
-   `run/config/spark`; the second client uses `run/second-client/config/spark`.
-   The file locator also checks `run/spark` and `build/spark`. A dedicated
+   `config/spark` below the version's game directory (`run` for 1.20.1, `versions/1.21.1/run` for 1.21.1); the
+   second client uses `second-client/config/spark` there. The file locator also checks `spark` in both, and the
+   version's `build/spark`. A dedicated
    server console can run the same `/spark` commands without Minecraft MCP.
    For an isolated MCP profile, check its own `config/spark` or `spark` directory,
    such as `run/mcp-test/config/spark`. The current locator does not scan these
@@ -90,7 +93,7 @@ offline. It does not start the game or take control of it.
 
 ## Analyze and compare
 
-Call `spark_environment` for this checkout's configuration and capabilities.
+Call `spark_environment` for the version's configuration and capabilities.
 The bridge reuses the pinned third-party
 [spark-profiler-mcp](https://github.com/Imanity-Software/spark-profiler-mcp)
 analysis tools:
@@ -127,7 +130,7 @@ spark starts too late to see mod construction, so startup is measured with the `
 debug timings in `run/logs` plus a Flight Recorder file, `run/startup.jfr`, of the first 180 seconds.
 
 ```powershell
-powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -TimeoutSeconds 420 Gradle runClientProfile
+powershell -NoProfile -File scripts/run-validation.ps1 -Task 'Startup profile' -TimeoutSeconds 420 Gradle :forge-1.20.1:runClientProfile
 ```
 
 - The client stays open at the title screen. Wait for the `Realms` line in `run/logs/latest.log`, then end the

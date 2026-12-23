@@ -9,6 +9,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Task,
     [Parameter(Mandatory = $true)][string[]]$Files,
     [string[]]$SourceSets,
+    [string[]]$Versions,
     [string[]]$Tests,
     [string]$NoTestsReason,
     [string[]]$Artifacts,
@@ -23,18 +24,77 @@ $selected = @(Resolve-ValidationFiles $root $Files)
 $Tests = @($Tests | ForEach-Object { $_ -split '[;,]' } | Where-Object { $_ })
 $Artifacts = @($Artifacts | ForEach-Object { $_ -split '[;,]' } | Where-Object { $_ })
 $SourceSets = @($SourceSets | ForEach-Object { $_ -split '[;,]' } | Where-Object { $_ })
-if (-not $SourceSets.Count)
+$Versions = @($Versions | ForEach-Object { $_ -split '[;,]' } | Where-Object { $_ })
+$projects = @(Get-ValidationProjects $root)
+if (-not $projects.Count) { throw 'settings.gradle declares no version projects.' }
+foreach ($version in $Versions) { if ($projects.Version -notcontains $version) { throw "Unknown Minecraft version: $version. Known: $($projects.Version -join ', ')" } }
+
+# The source set of a file, or nothing for a file outside the java folders.
+function Get-SourceSet([string]$File)
 {
-    $SourceSets = @($selected | ForEach-Object {
-        # A module is any src/<dir> or src/<dir>/<module> with its own java folder.
-        if ($_ -match '^src/((?:[^/]+/)*?[^/]+)/java/')
+    # A module is any src/<dir> or src/<dir>/<module> with its own java folder, shared or in a version folder.
+    if ($File -notmatch '^(?:versions/[^/]+/)?src/((?:[^/]+/)*?[^/]+)/(?:versions/[^/]+/)?java/') { return }
+    $directory = $Matches[1]
+    foreach ($candidate in @("src/$directory") + @($projects | ForEach-Object { "$($_.Directory)/src/$directory" }))
+    {
+        $module = Join-Path $root "$candidate/fmu-module.gradle"
+        if ((Test-Path -LiteralPath $module) -and (Get-Content -LiteralPath $module -Raw) -match "sourceSet:\s*'([^']+)'") { return $Matches[1] }
+    }
+    return $directory
+}
+
+# A shared file concerns every version, a file of a version folder only that one. Documents and tools concern none,
+# so they add no version unless nothing else is selected.
+$versionsGiven = $Versions.Count -gt 0
+if (-not $versionsGiven)
+{
+    $built = @($selected | Where-Object { $_ -notmatch '\.md$' -and $_ -match '^(?:src|versions|gradle|libs)/|^[^/]+\.(?:gradle|properties)$' })
+    $fileVersions = @($built | ForEach-Object { $own = Get-ValidationFileVersion $_; if ($own) { $own } else { '*' } } | Sort-Object -Unique)
+    $Versions = @($projects.Version | Where-Object { -not $built.Count -or $fileVersions -contains '*' -or $fileVersions -contains $_ })
+}
+$projects = @($projects | Where-Object { $Versions -contains $_.Version })
+$sharedProject = $projects[0]
+$setsGiven = $SourceSets.Count -gt 0
+$compiledSets = @{}
+$analysedSets = @{}
+foreach ($project in $projects)
+{
+    $compiled = @()
+    $analysed = @()
+    foreach ($file in $selected)
+    {
+        $source = Get-SourceSet $file
+        if (-not $source) { continue }
+        $own = Get-ValidationFileVersion $file
+        if ($own -and $own -ne $project.Version) { continue }
+        $compiled += $source
+        if ($own -or $project -eq $sharedProject) { $analysed += $source }
+    }
+    if ($setsGiven)
+    {
+        $analysed = @(if ($project -eq $sharedProject) { $SourceSets } else { $analysed | Where-Object { $SourceSets -contains $_ } })
+        $compiled = $SourceSets
+    }
+    $compiledSets[$project.Path] = @($compiled | Sort-Object -Unique)
+    $analysedSets[$project.Path] = @($analysed | Sort-Object -Unique)
+}
+if (-not $setsGiven) { $SourceSets = @($compiledSets.Values | ForEach-Object { $_ } | Sort-Object -Unique) }
+
+# A test class in a version folder exists in that version only, and Gradle fails on a filter that matches nothing.
+function Get-ProjectTests($Project)
+{
+    foreach ($testFilter in $Tests)
+    {
+        $class = @($testFilter -split '\.' | ForEach-Object { $_.TrimStart('*') } | Where-Object { $_ -cmatch '^[A-Z][A-Za-z0-9_]*$' })
+        $owners = @()
+        if ($class.Count -and -not (Get-ChildItem -Path (Join-Path $root 'src/test/java') -Filter "$($class[0]).java" -Recurse -ErrorAction SilentlyContinue))
         {
-            $directory = $Matches[1]
-            $module = Join-Path $root "src/$directory/fmu-module.gradle"
-            $definition = if (Test-Path -LiteralPath $module) { Get-Content -LiteralPath $module -Raw } else { '' }
-            if ($definition -match "sourceSet:\s*'([^']+)'") { $Matches[1] } else { $directory }
+            $owners = @(Get-ValidationProjects $root | Where-Object {
+                Get-ChildItem -Path (Join-Path $root "$($_.Directory)/src/test/java") -Filter "$($class[0]).java" -Recurse -ErrorAction SilentlyContinue
+            } | ForEach-Object { $_.Version })
         }
-    } | Sort-Object -Unique)
+        if (-not $owners.Count -or $owners -contains $Project.Version) { $testFilter }
+    }
 }
 foreach ($source in $SourceSets) { if ($source -notmatch '^[A-Za-z][A-Za-z0-9]*$') { throw "Invalid source set: $source" } }
 foreach ($artifact in $Artifacts) { if ($artifact -notmatch '^[A-Za-z][A-Za-z0-9]*Jar$' -and $artifact -ne 'jar') { throw "Select explicit jar tasks, not arbitrary commands: $artifact" } }
@@ -45,30 +105,41 @@ if ($Profile -in @('Focused', 'Analysis', 'Deep') -and -not $Tests.Count -and -n
 $tasks = @()
 if ($Profile -ne 'Data')
 {
-    if ($Apply) { $tasks += 'spotlessApply' }
-    $tasks += 'spotlessCheck'
-    foreach ($source in $SourceSets)
+    if ($Apply) { $tasks += ':spotlessApply' }
+    $tasks += ':spotlessCheck'
+    $testsSelected = $false
+    foreach ($project in $projects)
     {
-        $tasks += $(if ($source -eq 'main') { 'compileJava' } else { 'compile' + $source.Substring(0, 1).ToUpperInvariant() + $source.Substring(1) + 'Java' })
+        foreach ($source in $compiledSets[$project.Path])
+        {
+            $tasks += "$($project.Path):" + $(if ($source -eq 'main') { 'compileJava' } else { 'compile' + $source.Substring(0, 1).ToUpperInvariant() + $source.Substring(1) + 'Java' })
+        }
+        if ($Profile -eq 'Release') { $tasks += "$($project.Path):build" }
+        else
+        {
+            $projectTests = @(Get-ProjectTests $project)
+            if ($projectTests.Count)
+            {
+                $testsSelected = $true
+                $tasks += "$($project.Path):test"
+                foreach ($testFilter in $projectTests) { $tasks += @('--tests', $testFilter) }
+            }
+        }
+        if ($Profile -in @('Analysis', 'Deep'))
+        {
+            foreach ($source in $analysedSets[$project.Path]) { $tasks += "$($project.Path):sonarlint" + $source.Substring(0, 1).ToUpperInvariant() + $source.Substring(1) }
+        }
+        foreach ($artifact in $Artifacts) { $tasks += "$($project.Path):$artifact" }
     }
-    if ($Profile -eq 'Release') { $tasks += 'build' }
-    elseif ($Tests.Count)
-    {
-        $tasks += 'test'
-        foreach ($testFilter in $Tests) { $tasks += @('--tests', $testFilter) }
-    }
-    if ($Profile -in @('Analysis', 'Deep'))
-    {
-        foreach ($source in $SourceSets) { $tasks += 'sonarlint' + $source.Substring(0, 1).ToUpperInvariant() + $source.Substring(1) }
-    }
-    $tasks += $Artifacts
+    if ($Tests.Count -and -not $testsSelected) { throw "No selected version ($($projects.Version -join ', ')) has the tests: $($Tests -join ', ')" }
+    if ($Profile -in @('Analysis', 'Deep')) { $tasks += "-PsonarlintSharedProject=$($sharedProject.Path.TrimStart(':'))" }
 }
 $javaFiles = @($selected | Where-Object { $_ -match '\.(java|kt)$' -and (Test-Path -LiteralPath (Join-Path $root $_)) })
 if ($Profile -eq 'Deep' -and -not $javaFiles.Count) { throw 'Deep requires existing Java/Kotlin files for inspections.' }
-$planResult = @{ profile = $Profile; task = $Task; files = $selected; sourceSets = $SourceSets; gradle = $tasks; inspections = ($Profile -eq 'Deep'); inspectionBackend = $(if ($Profile -eq 'Deep') { 'Qodana' } else { $null }); testsOmittedReason = $NoTestsReason; apply = [bool]$Apply }
+$planResult = @{ profile = $Profile; task = $Task; files = $selected; versions = @($projects.Version); sourceSets = $SourceSets; gradle = $tasks; inspections = ($Profile -eq 'Deep'); inspectionBackend = $(if ($Profile -eq 'Deep') { 'Qodana' } else { $null }); testsOmittedReason = $NoTestsReason; apply = [bool]$Apply }
 if ($Plan) { $planResult | ConvertTo-Json -Depth 5; exit 0 }
 $checks = if ($Profile -eq 'Data') { 'format/syntax/diff' } else { $tasks -join ' ' }
-[Console]::Error.WriteLine("$Task | $Profile | $($selected.Count) paths | $checks$(if ($NoTestsReason) { " | tests omitted: $NoTestsReason" })")
+[Console]::Error.WriteLine("$Task | $Profile | $($selected.Count) paths | $($projects.Version -join ' + ') | $checks$(if ($NoTestsReason) { " | tests omitted: $NoTestsReason" })")
 $coordinator = Join-Path $PSScriptRoot 'run-validation.ps1'
 if ($Profile -ne 'Data')
 {
@@ -85,8 +156,10 @@ gradle.projectsEvaluated {
         format('misc') { target(owned.findAll { it.endsWith('.md') || it.endsWith('.gradle') || it.endsWith('.properties') || it.endsWith('/.gitignore') }) }
     }
     def canonical = owned.collect { new File(it).canonicalPath } as Set
-    rootProject.tasks.matching { it.name.startsWith('sonarlint') }.configureEach {
-        exclude { !it.directory && !canonical.contains(it.file.canonicalPath) }
+    rootProject.subprojects {
+        tasks.matching { it.name.startsWith('sonarlint') }.configureEach {
+            exclude { !it.directory && !canonical.contains(it.file.canonicalPath) }
+        }
     }
 }
 '@

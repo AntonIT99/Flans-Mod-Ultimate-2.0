@@ -17,19 +17,19 @@ check on the downloaded mod.
 
 ## Setup and launch
 
-Requirements: Node.js 20+, the checkout's normal Java/Gradle environment, and a
-desktop capable of running Minecraft. Run from the checkout root on Windows:
+Requirements: Node.js 20+, the normal Java/Gradle environment, and a
+desktop capable of running Minecraft. Run from the repository root on Windows:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-minecraft-mcp.ps1 -RegisterCodex
-./gradlew.bat runClientMcp
+./gradlew.bat :forge-1.20.1:runClientMcp
 ```
 
-The setup installs the bridge with `npm ci`, downloads the mod to the ignored
-`build/minecraft-mcp` directory, and registers this version's server in the user's
-Codex configuration. Run setup in each checkout. Once the verified jar is prepared,
+The setup installs the bridge with `npm ci`, downloads the mod of each version to the ignored
+`versions/<version>/build/minecraft-mcp` directory, and registers one server per version in the user's
+Codex configuration. `-Versions 1.21.1` limits it to one version. Once the verified jar is prepared,
 `runClientMcp` launches the client with MCP and its mapped companion; `runClient`
-launches without them. Both use the normal `run` directory and the same worlds.
+launches without them. Both use the version's normal game directory (`run`, or `versions/1.21.1/run`) and the same worlds.
 Refresh the Gradle project to update IntelliJ launches. `-PwithMinecraftMcp` remains supported for enabling MCP on the other
 client variants, including `runClient2`; `-PwithoutMinecraftMcp` suppresses MCP
 entirely. An explicit request fails if setup is missing. Servers do not inherit
@@ -40,12 +40,12 @@ inject it into an already running JVM.
 
 Claude Code and other agents supporting project `.mcp.json` can use the checked-in
 configuration after setup. For another MCP client, use `node` as the command and
-the absolute path to `tools/minecraft-mcp/bridge.mjs` as its single argument.
+the absolute path to `tools/minecraft-mcp/bridge.mjs` and the Minecraft version as its arguments.
 No working-directory assumption is required by the bridge. On other operating
 systems, use `npm ci --prefix tools/minecraft-mcp` and the Gradle wrapper, then
 register that command in your agent's MCP settings.
 
-| Checkout | Loader | MCP server | Primary port | `runClient2` port |
+| Version | Loader | MCP server | Primary port | `runClient2` port |
 | --- | --- | --- | --- | --- |
 | 1.20.1 | Forge | `minecraft_1_20_1` | 9876 | 9874 |
 | 1.21.1 | NeoForge | `minecraft_1_21_1` | 9875 | 9873 |
@@ -68,23 +68,22 @@ bridge process with `FMU_MCP_PORT` set to that version's second-client port.
 
 ## Repeatable UI preflight (mapped companion)
 
-Use the mapped development companion for this checkout's UI tests. It runs only
+Use the mapped development companion for UI tests. It runs only
 in MCP client runs (`runClientMcp`, or every client with `-PwithMinecraftMcp`); its
 source set, metadata and resources never enter published jars. The companion binds
 loopback port MCP port + 100: 9976 (9974 for `runClient2`) on 1.20.1 and 9975 (9973)
-on 1.21.1. The NeoForge 1.21.1 companion is a port of the Forge one; only its `ui_state`
-and `ui_capture` have been exercised in a live client, so treat a first full run as the preflight. The bridge verifies its protocol, Minecraft version, loader and PID against
+on 1.21.1. Both versions share its code. Treat the first full run after changing it as the preflight. The bridge verifies its protocol, Minecraft version, loader and PID against
 the upstream mod before each request. An older running client must be restarted.
 Restart the agent's MCP connection to discover newly added tools; the smoke script
 starts a fresh bridge and works without restarting the agent session.
 
 ```powershell
-./gradlew.bat runClient -PwithMinecraftMcp -PmcpTestProfile
+./gradlew.bat :forge-1.20.1:runClient -PwithMinecraftMcp -PmcpTestProfile
 # Once startup reaches the title screen, in another terminal:
-node tools/minecraft-mcp/smoke.mjs --live --fixture
+node tools/minecraft-mcp/smoke.mjs 1.20.1 --live --fixture
 ```
 
-The optional profile uses `run/mcp-test` (`run/mcp-test-2` for the second client),
+The optional profile uses `mcp-test` in the version's game directory (`mcp-test-2` for the second client),
 a 1280×800 initial window and respects the player's saved GUI scale. Override
 the initial size with `-PmcpWidth=1920 -PmcpHeight=1080` when testing larger layouts.
 `fixture_world` disables pause-on-focus-loss in this isolated profile and creates or reopens the fixed
@@ -122,7 +121,8 @@ Use these tools for subsequent tests:
   list: rows of Custom NPCs' lists (the first lies below the search box), its text
   fields and the tabs above its editor. Then type with the upstream `type_text`.
 - `ui_capture`: captures the complete framebuffer with dimensions and sampled
-  color count. Files must be PNGs directly inside `build/minecraft-mcp/captures`.
+  color count. Files must be PNGs directly inside
+  `versions/<version>/build/minecraft-mcp/captures`.
   Open the returned image for actual visual verification; these diagnostics alone
   do not prove correct layout or rendering.
 - `ui_close`: calls the observed screen's mapped close/save handler and verifies
@@ -131,11 +131,9 @@ Use these tools for subsequent tests:
   leaves its screens by grabbing the mouse, which fails while the game window is in
   the background; `ui_close` completes that step.
 
-The next three exist only on NeoForge 1.21.1 so far:
-
 - `run_command`: sends a slash command as the fixture player. Its feedback arrives in chat, so read
   it from the profile's `logs/latest.log` (`[CHAT]` lines). Use it instead of upstream
-  `execute_command` on NeoForge 1.21.1.
+  `execute_command`.
 - `flan_explode`: detonates a shootable type's explosion at a world point on the server, with no
   thrower or fuse. Type ids are the lowercase short name (`44_satchelcharge`).
 - `interact_entity`: has the fixture player interact, on the server, with the nearest entity of a
@@ -205,9 +203,9 @@ and other-version limitations still require their own checks.
 
 | Failure or misleading observation | Recovery and verification |
 | --- | --- |
-| Setup piped through `tail` or another filter never returns | The Gradle daemon that `prepareMinecraftMcp` starts inherits the pipe and keeps it open. Run setup unpiped, then check that `build/minecraft-mcp` holds the verified jar instead of waiting for the shell. |
+| Setup piped through `tail` or another filter never returns | The Gradle daemon that `prepareMinecraftMcp` starts inherits the pipe and keeps it open. Run setup unpiped, then check that the version's `build/minecraft-mcp` holds the verified jar instead of waiting for the shell. |
 | Offline status while Gradle is still starting Minecraft | Poll the pinned status endpoint and active log with a deadline. Run live preflight after the title screen is ready; investigate startup errors instead of treating them as gameplay failures. |
-| The loader warns that `mcpDev` has no valid resource pack info | Keep `src/mcpDev/resources/pack.mcmeta` with the branch's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
+| The loader warns that `mcpDev` has no valid resource pack info | Keep `versions/<version>/src/mcpDev/resources/pack.mcmeta` with that version's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
 | `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
 | A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Behaviour while sneaking needs a person at the keyboard; report it as untested. |
 | Reopening the fixture world stops at a black or empty screen | The game asks for confirmation the second time: `ConfirmScreen` with **Proceed** on 1.20.1, `BackupConfirmScreen` on 1.21.1. Accept it for the fixture world before sending chat commands, which replace the screen. |
@@ -221,8 +219,7 @@ and other-version limitations still require their own checks.
 | The background test pauses immediately after joining | The isolated fixture disables `pauseOnLostFocus`. Verify the world advances without repeatedly dismissing Pause. Keep the window restored for capture. |
 | Controls look unlike the player's setup | Respect saved GUI scale and report actual window/framebuffer sizes. This session used scale 4 at 3440×1351; that is evidence for that layout, not a universal default. |
 | Checking boarding and departure with two clients | Set both test players to survival before boarding. Have them join while the vehicle is already secured, then release it with both aboard. Compare vehicle position and seat occupants on the driver client, passenger client and server after driving away. Server movement alone can hide a driver prediction failure. |
-| `execute_command` fails with "no command method found" on Forge 1.20.1 | The remapped upstream mod cannot find its command method. Use `open_chat`, then `type_text` with `press_enter`, and confirm the `[CHAT]` reply in the active log. |
-| Upstream `execute_command` answers "no command method found", and Enter injected into the chat screen sends nothing (NeoForge 1.21.1) | Use mapped `run_command`. Confirm the command's own feedback line in the log rather than the tool's acknowledgement. |
+| Upstream `execute_command` answers "no command method found"; on 1.21.1 Enter injected into the chat screen also sends nothing | Use mapped `run_command`. Confirm the command's own feedback line in the log rather than the tool's acknowledgement. |
 | Upstream `get_player_info` returns invalid JSON on a system locale with decimal commas | Read player state with `/data get entity @s ...` through `run_command`. |
 | A summoned Flan entity vanishes, or a helper reports an unknown type | Content ids are lowercase: `/summon flansmodultimate:vehicle x y z {driveable_type:"44_m4sherman"}`, `{type:"skyshield"}` for `aa_gun`, and items as `flansmod:<lowercase short name>`. |
 | An injected right-click neither mounts nor secures a large driveable | Use `interact_entity`, then read the entity's data (`deck_tie_down` for a secured driveable). |
@@ -239,7 +236,7 @@ and other-version limitations still require their own checks.
 | `use_item` with a driveable item places nothing, or seats the player instead | Placement needs free ground under the crosshair: look down about 50 degrees, wait a second or two after the teleport, and check with `/execute if entity @e[type=flansmodultimate:plane]`. `/tp` moves a driveable without its `driveable_seat` and `driveable_wheel` entities, and a click near such orphans enters one: kill them before placing again. |
 | A config value edited in `run/mcp-test/config` has no effect on the running client | The config watcher only notices a file rewritten in place; `sed -i` and editors that replace the file are missed. Open it `r+b`, write and truncate, then confirm "changed, sending notifies" for that file in `logs/debug.log`. |
 | A scene needs an aircraft held in flight beyond the loaded chunks | `/forceload` the target chunks, tag the plane, and teleport it there every tick from a repeating command block (`/setblock ... minecraft:repeating_command_block{auto:1b,Command:"tp @e[tag=...] x y z"}`), with `/gamerule commandBlockOutput false` to keep chat out of captures. Check that the entity still exists beside every capture, and remove the block and the forced chunks afterwards. |
-| The launch fails with "has mods that were not found" for a pack source set, or a running client dies with `NoClassDefFoundError` for a mod class | Another session built in the same checkout and replaced the class and resource outputs. Launch through the coordinator so builds queue: `scripts/run-validation.ps1 -Task '<name>' -WaitSeconds 2400 -TimeoutSeconds 2400 Gradle runClient -PwithMinecraftMcp -PmcpTestProfile` in the background, without `--console=plain`; stop it when done, since it holds the queue. `JAVA_TOOL_OPTIONS` set for that command reaches the game's JVM. |
+| The launch fails with "has mods that were not found" for a pack source set, or a running client dies with `NoClassDefFoundError` for a mod class | Another session built in the same checkout and replaced the class and resource outputs. Launch through the coordinator so builds queue: `scripts/run-validation.ps1 -Task '<name>' -WaitSeconds 2400 -TimeoutSeconds 2400 Gradle :forge-1.20.1:runClient -PwithMinecraftMcp -PmcpTestProfile` in the background, without `--console=plain`; stop it when done, since it holds the queue. `JAVA_TOOL_OPTIONS` set for that command reaches the game's JVM. |
 | A plane teleported to a far position is gone, or a command block set earlier is missing after a restart | An entity moved into a chunk that is not loaded yet stops ticking and no selector finds it: `/forceload` first and check `/forceload query x z`. A client stopped through its task does not save the fixture world, so place command blocks and forced chunks again in every run. |
 | Something drawn through the vanilla pipeline beyond the loaded chunks is missing with Distant Horizons (`-PwithDistantHorizons`) | Distant Horizons 3.3 replaces every vanilla pixel beyond its fade distance with what it drew there itself, a hill or one of its clouds, in a pass at `AFTER_LEVEL`; drawing later in the level does not survive it. Its clouds, about 192 blocks up, also hide what lies behind them. Only what goes into its own pass or its box renderer is shown out there. No shader mod is in the dev runs, so shader-pack behaviour cannot be checked without adding one. |
 | A shape on the far terrain is only a few pixels wide in a capture | Stop the client, set `renderDistance:2` in `run/mcp-test/options.txt` and start it again: the far terrain then begins 32 blocks out, and a tank 80 blocks away is some 60 pixels wide. Keep at least 70 blocks, as the mod draws shapes within 64 itself. Put the value back afterwards. To compare pictures with shapes in one run, rewrite `distantHorizonsImpostors` in place; `false` sends every far driveable down the box path a shader pack gets. |
@@ -272,8 +269,8 @@ claiming that a black/cropped screenshot validates rendering.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:9876/api/status # 9875 for 1.21.1
-node tools/minecraft-mcp/smoke.mjs
-node tools/minecraft-mcp/smoke.mjs --live
+node tools/minecraft-mcp/smoke.mjs 1.20.1
+node tools/minecraft-mcp/smoke.mjs 1.20.1 --live
 ```
 
 The first smoke check validates MCP initialization, tool schemas, offline errors,
@@ -293,6 +290,6 @@ stdio bridge. Do not expose the HTTP port to the network.
 
 An occupied port, missing Node dependencies, an old game JVM, or the wrong Java
 installation are the first things to check after a connection/startup failure.
-Re-run setup after `gradlew clean`; downloads are cached only under `build`.
-When updating the upstream version, update both target files, their release
+Re-run setup after `gradlew clean`; downloads are cached only under `versions/<version>/build`.
+When updating the upstream version, update both versions in `tools/targets.json` with their release
 SHA-256 hashes, `package.json`/lockfiles, and repeat mock and live smoke checks.

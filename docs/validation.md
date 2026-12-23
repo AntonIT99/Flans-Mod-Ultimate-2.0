@@ -9,7 +9,7 @@ when scope is uncertain.
 powershell -NoProfile -File scripts/validate.ps1 -Profile Data -Task 'Update translations' -Files 'src/main/resources/assets/flansmod/lang/en_us.json' -Apply
 
 # Small Java change: affected compilation and explicitly selected tests.
-powershell -NoProfile -File scripts/validate.ps1 -Profile Focused -Task 'Banner editing' -Files 'src/main/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntity.java;src/test/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntityTest.java' -Tests '*TeamBannerBlockEntityTest' -Apply -Plan
+powershell -NoProfile -File scripts/validate.ps1 -Profile Focused -Task 'Banner editing' -Files 'src/main/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntity.java;versions/1.20.1/src/test/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntityTest.java;versions/1.21.1/src/test/java/com/flansmodultimate/common/block/entity/TeamBannerBlockEntityTest.java' -Tests '*TeamBannerBlockEntityTest' -Apply -Plan
 ```
 
 Remove `-Plan` to execute. The five profiles are Data, Focused, Analysis (adds scoped SonarLint), Deep
@@ -17,7 +17,11 @@ Remove `-Plan` to execute. The five profiles are Data, Focused, Analysis (adds s
 large Java refactors or requested inspections. Small shared-contract changes can still need affected
 consumer artifacts: add `-Artifacts 'jar;npcsJar'`. Release builds all modules and runs the full test suite.
 
-`-Files`, `-Tests`, `-SourceSets` and `-Artifacts` accept semicolon/comma separated values. Quote paths
+Shared files are checked for every Minecraft version, files below `versions/<version>/` only for their own version, and
+SonarLint analyses shared code once. `-Versions 1.21.1` narrows or widens the choice; checking a shared change for one version
+only leaves a gap to report. Tests that exist in one version run only there.
+
+`-Files`, `-Tests`, `-SourceSets`, `-Versions` and `-Artifacts` accept semicolon/comma separated values. Quote paths
 and patterns. Source sets are inferred from Java paths and module descriptors; use `-SourceSets` for
 resource-only changes that need compilation/artifact checks. Focused, Analysis and Deep require test
 filters or a specific `-NoTestsReason`. A reason records a validation gap; it does not replace useful tests.
@@ -70,7 +74,8 @@ a reusable supervised daemon needs a separate measured design.
 
 Choose validation from the changed behaviour and its consumers rather than running `build` at the end
 of every task. `build` assembles and reobfuscates every module, including content packs. Use the Gradle
-wrapper; common tasks are `test`, `build`, `runData`, `packsManagerJar` and `officialPacksJar`. Use
+wrapper; common tasks are `test`, `build`, `runData`, `packsManagerJar` and `officialPacksJar`. Prefix them
+with the version's project, as in `:forge-1.20.1:test`; without a prefix they run for both versions. Use
 `--stacktrace` only to diagnose a failed build. Keep `gradlew` executable.
 
 - Ordinary Java logic, AI or UI changes: compile the affected source sets and run focused tests. For
@@ -79,7 +84,7 @@ wrapper; common tasks are `test`, `build`, `runData`, `packsManagerJar` and `off
 - Registration, networking, resource loading or packaging changes: include the relevant artifact tasks
   (`jar`, `npcsJar`, `packsManagerJar` or the affected pack's jar task). Build packs when their inputs,
   packaging or a shared API they consume change; an unchanged pack is not rebuilt because another module changed.
-- Full `build`: branch-wide ports, loader setup, shared build/source-set changes, release verification,
+- Full `build`: loader setup, shared build/source-set changes, release verification,
   or cross-module effects that scoped checks cannot cover. Include affected pack consumers when shared
   signatures, model classes or content contracts change.
 - Keep Gradle's required task dependencies. Test filters do not prune compilation dependencies, and some
@@ -91,7 +96,7 @@ wrapper; common tasks are `test`, `build`, `runData`, `packsManagerJar` and `off
 
 ## Parallel tasks and shared build outputs
 
-- Prefer a separate Git worktree per concurrent implementation task. Each task owns its source edits,
+- Both Minecraft versions share one checkout and therefore one queue. Prefer a separate Git worktree per concurrent implementation task. Each task owns its source edits,
   `.gradle`, `build`, generated resources, inspection results and temporary logs. Do not redirect
   different worktrees to the same build or project-cache directory. The shared Gradle user home and
   dependency cache stay shared; do not create separate dependency caches by default.

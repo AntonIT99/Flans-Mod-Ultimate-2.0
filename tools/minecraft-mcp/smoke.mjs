@@ -4,8 +4,9 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { selectTarget } from "../target.mjs";
 
-const target = JSON.parse(readFileSync(new URL("target.json", import.meta.url), "utf8"));
+const target = selectTarget("minecraftMcp");
 const live = process.argv.includes("--live");
 const startedAt = Date.now();
 let mode = "wrong";
@@ -49,7 +50,7 @@ if (!live) {
 }
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [fileURLToPath(new URL("bridge.mjs", import.meta.url))],
+  args: [fileURLToPath(new URL("bridge.mjs", import.meta.url)), target.version],
   env: { ...process.env, ...(!live ? { FMU_MCP_PORT: String(mock.address().port), FMU_MCP_UI_PORT: String(uiMock.address().port) } : {}) },
   stderr: "inherit",
 });

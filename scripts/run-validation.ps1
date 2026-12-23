@@ -147,14 +147,24 @@ try
             elseif ($_.Exception -is [TimeoutException]) { $terminationState = 'timed-out'; $toolExitCode = 124 }
         }
         $findings = $null
-        $analysisTasks = @($ToolArguments | Where-Object { $_ -match '^sonarlint[A-Z][A-Za-z0-9]*$' } | Sort-Object -Unique)
+        $analysisTasks = @($ToolArguments | Where-Object { $_ -match '^(:[^:]+:)?sonarlint[A-Z][A-Za-z0-9]*$' } | Sort-Object -Unique)
         if ($Tool -eq 'Gradle' -and $toolExitCode -eq 0 -and $analysisTasks.Count)
         {
             try
             {
                 . (Join-Path $PSScriptRoot 'validation-reports.ps1')
+                # A task without a project runs in every version that has it, so each of them owes a report.
+                $projects = @(Get-ValidationProjects $checkoutRoot)
+                $analysisTasks = @($analysisTasks | ForEach-Object {
+                    $analysisTask = $_
+                    if ($analysisTask.StartsWith(':')) { return $analysisTask }
+                    if (-not $projects.Count) { return ":$analysisTask" }
+                    $ran = @($projects | Where-Object { Select-String -LiteralPath $stdout -Pattern ('^> Task ' + [regex]::Escape("$($_.Path):$analysisTask") + '( |$)') -Quiet })
+                    if (-not $ran.Count) { $ran = $projects }
+                    $ran | ForEach-Object { "$($_.Path):$analysisTask" }
+                })
                 $completedTasks = @($analysisTasks | Where-Object {
-                    -not (Select-String -LiteralPath $stdout -Pattern ('^> Task :' + [regex]::Escape($_) + ' (NO-SOURCE|SKIPPED)$') -Quiet)
+                    -not (Select-String -LiteralPath $stdout -Pattern ('^> Task ' + [regex]::Escape($_) + ' (NO-SOURCE|SKIPPED)$') -Quiet)
                 })
                 if ($completedTasks.Count) { $findings = Get-ValidationFindings -Root $checkoutRoot -Tasks $completedTasks }
             }

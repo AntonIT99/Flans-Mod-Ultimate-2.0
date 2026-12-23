@@ -1,16 +1,13 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import protocol from "minecraft-protocol";
 import minecraftData from "minecraft-data";
+import { root, selectTarget } from "../target.mjs";
 
-export const root = fileURLToPath(new URL("../../", import.meta.url));
-export const target = JSON.parse(readFileSync(new URL("target.json", import.meta.url), "utf8"));
+export const target = selectTarget("mineflayer");
 export const port = Number(process.env.FMU_MINEFLAYER_PORT || target.port);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error("Invalid FMU_MINEFLAYER_PORT");
-const properties = readFileSync(resolve(root, "gradle.properties"), "utf8");
-if (!properties.includes(`minecraft_version=${target.version}`)) throw new Error("Mineflayer target does not match this checkout");
-const platform = readFileSync(resolve(root, "src/main/java/com/flansmodultimate/platform/network/NetworkPlatform.java"), "utf8");
+const platform = readFileSync(resolve(target.sourceDirectory, "main/java/com/flansmodultimate/platform/network/NetworkPlatform.java"), "utf8");
 export const modProtocol = platform.match(/String PROTOCOL = "([^"]+)"/)[1];
 export const identity = `FMU Mineflayer ${target.version} ${target.loader}`;
 
@@ -29,7 +26,9 @@ export async function serverStatus() {
 // Resolve packet identities from this checkout instead of maintaining a stale ID table.
 // Forge orders the combined directions by fully qualified name; NeoForge orders each separately.
 export function packetTypes() {
+  // The shared packets and those of this version's own folder.
   const directory = resolve(root, "src/main/java/com/flansmodultimate/network");
+  const versionDirectory = resolve(target.sourceDirectory, "main/java/com/flansmodultimate/network");
   const qualified = new Map();
   function visit(path) {
     for (const entry of readdirSync(path, { withFileTypes: true })) {
@@ -43,6 +42,7 @@ export function packetTypes() {
     }
   }
   visit(directory);
+  if (existsSync(versionDirectory)) visit(versionDirectory);
   const source = readFileSync(resolve(directory, "PacketHandler.java"), "utf8");
   const names = (direction) => {
     const call = source.match(new RegExp(`add${direction}Packets\\(([^;]+)\\);`))?.[1];

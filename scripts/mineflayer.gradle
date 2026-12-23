@@ -4,13 +4,26 @@ def prepareMineflayer = tasks.register('prepareMineflayerServer', Exec) {
     group = 'development'
     description = 'Prepare an isolated, loopback-only Mineflayer test server using existing EULA acceptance.'
     workingDir rootDir
-    commandLine 'node', file('tools/mineflayer/prepare.mjs').absolutePath
+    commandLine 'node', rootProject.file('tools/mineflayer/prepare.mjs').absolutePath, minecraft_version
+}
+
+// NeoForge's payload negotiation needs an export of the running server; Forge's does not.
+boolean exportsRuntime = file('src/mineflayerdev').isDirectory()
+if (exportsRuntime)
+{
+    // Keep the source set available to IDE imports even when the test server is disabled.
+    def development = sourceSets.create('mineflayerdev')
+    loader.addModdingDependenciesTo(development)
+    if (project.hasProperty('withMineflayer'))
+        loader.mods.maybeCreate('flansmineflayerdev').sourceSet(development)
 }
 
 if (project.hasProperty('withMineflayer'))
 {
-    legacyForge.runs.named('server') {
+    loader.runs.named('server') {
         gameDirectory = mineflayerDirectory
+        if (exportsRuntime)
+            systemProperty 'fmu.mineflayer.runtime', new File(mineflayerDirectory, 'runtime.json').absolutePath
         systemProperty 'terminal.jline', 'false'
         systemProperty 'terminal.ansi', 'false'
     }

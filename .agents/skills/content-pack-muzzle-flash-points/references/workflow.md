@@ -28,7 +28,7 @@ For every distinct actual model package, run a report into ignored scratch space
 Quote every Gradle property in PowerShell so dots are not parsed as task syntax:
 
 ```powershell
-.\gradlew.bat muzzleReport "-PmodelSourceSet=<set>" "-PmodelPackage=<exact.package>" "-PreportFile=build/tmp/muzzle-flash-points/<pack>-<package>.tsv"
+.\gradlew.bat :forge-1.20.1:muzzleReport "-PmodelSourceSet=<set>" "-PmodelPackage=<exact.package>" "-PreportFile=build/tmp/muzzle-flash-points/<pack>-<package>.tsv"
 ```
 
 Package casing must match the source declaration. Record classes that fail to

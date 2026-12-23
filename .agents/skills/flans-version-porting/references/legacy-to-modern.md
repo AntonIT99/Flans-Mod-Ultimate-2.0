@@ -12,7 +12,7 @@ Use evidence in this order unless the user specifies otherwise:
    content-pack syntax, timing, and compatibility semantics.
 2. `../FlansMod` (1.12.2) is secondary. It is especially useful for changes in
    Forge lifecycle, registries, capabilities, and intermediate rendering APIs.
-3. The current destination branch establishes its architecture and invariants.
+3. The current shared sources establish the architecture and invariants.
 4. `../Mr-Monorisu-Brazila-master` is the newest source repository of the Labjac
    Flan's Mod fork. It is optional inspiration, never authority unless explicitly
    requested.
@@ -28,7 +28,7 @@ Useful starting points:
 
 | Concern | 1.7.10 source | Modern destination |
 | --- | --- | --- |
-| Bootstrap/content loading | `common/FlansMod.java`, `common/CommonProxy.java` | `FlansMod.java`, `content/ContentManager.java` on master (root `ContentManager.java` on branches before the package refactor) |
+| Bootstrap/content loading | `common/FlansMod.java`, `common/CommonProxy.java` | `FlansMod.java`, `content/ContentManager.java` |
 | Text definitions | `common/types/InfoType.java`, subtype `read` methods | `common/types/InfoType.java`, subtype parsers, `TypeFile` |
 | Guns | `common/guns/GunType.java`, `ItemGun.java` | `common/types/GunType.java`, gun items/handlers |
 | Driveables | `common/driveables/DriveableType.java`, `EntityDriveable.java` | `common/types/DriveableType.java`, driveable entities/handlers |
@@ -89,7 +89,7 @@ For large features, keep a small contract table while investigating:
 | Language `.lang`, old sound JSON/assets | Current localization and resource-pack layout while retaining user-visible keys where compatible |
 
 This table selects the subsystem to inspect; it is not a one-to-one replacement
-catalog. Confirm the exact API in the destination branch before coding.
+catalog. Confirm the exact API in the current sources of both versions before coding.
 
 ## Flan-specific compatibility traps
 
@@ -154,7 +154,7 @@ catalog. Confirm the exact API in the destination branch before coding.
 - Compare 1.7.10 -> 1.12.2 -> destination for the same vertical slice. The middle
   version can reveal intent, but should not become an obligatory extra port.
 - Search the destination for the subsystem's current pattern before consulting
-  generic loader documentation. Existing branch code captures local conventions
+  generic loader documentation. Existing code captures local conventions
   and packaging constraints.
 - Avoid broad import-fixing passes. Implement one compilable slice, compile, and
   let errors expose the next API boundary.

@@ -2,14 +2,14 @@
 
 Flan's Mod Ultimate 2 is an unofficial continuation of Flan's Mod. It loads and modernizes legacy Flan's Mod content packs, including weapons, ammo, armor, gun boxes, armor boxes, workbenches, paintjobs, sounds, particles, and related gameplay systems.
 
-The repository maintains two Minecraft targets. Choose the branch that matches the version and mod loader you want to develop for or run.
+The repository builds the mod for two Minecraft versions from one branch. Each version is a Gradle project of its own; most sources are shared.
 
 ## Supported Versions
 
-| Branch | Minecraft | Loader | Java | Build plugin |
-| --- | --- | --- | --- | --- |
-| `master` | 1.20.1 | Forge 47.4.x | 17 | ForgeGradle |
-| `1.21.1` | 1.21.1 | NeoForge 21.1.x | 21 | ModDevGradle |
+| Minecraft | Loader | Gradle project | Java |
+| --- | --- | --- | --- |
+| 1.20.1 | Forge 47.4.x | `:forge-1.20.1` | 17 |
+| 1.21.1 | NeoForge 21.1.x | `:neoforge-1.21.1` | 21 |
 
 The main mod ID is `flansmodultimate`. The project is in beta: some legacy systems are complete, while others remain in progress.
 
@@ -24,8 +24,7 @@ The main mod ID is `flansmodultimate`. The project is in beta: some legacy syste
 
 ## Requirements
 
-- Check out the branch for the Minecraft version you need.
-- Use the JDK listed for that branch in the table above.
+- Run Gradle with JDK 21 and have JDK 17 installed as well; Gradle picks the one each version needs.
 - Install the matching Forge or NeoForge runtime for gameplay; development builds use the included Gradle wrapper.
 
 ## Getting Started
@@ -36,52 +35,51 @@ Clone or open the repository and let Gradle import the project. If the IDE is mi
 .\gradlew.bat --refresh-dependencies
 ```
 
-The 1.20.1 `master` branch also supports generating IDE run configurations:
-
-```powershell
-.\gradlew.bat genIntellijRuns
-.\gradlew.bat genEclipseRuns
-```
+In IntelliJ, open the repository root, set the Gradle JVM to 21 and leave building and running to Gradle.
+The import creates run configurations for both versions.
 
 ## Common Commands
 
-Build the main mod:
+Name the project of the version you want, as in `:forge-1.20.1:build`. A task without a project runs for both.
+
+Build one version, or both:
 
 ```powershell
-.\gradlew.bat build --stacktrace
+.\gradlew.bat :forge-1.20.1:build
+.\gradlew.bat build
 ```
 
 Run the development client or server (`runClientDebug` logs at DEBUG, the others at INFO):
 
 ```powershell
-.\gradlew.bat runClient
-.\gradlew.bat runClientDebug
-.\gradlew.bat runServer
+.\gradlew.bat :forge-1.20.1:runClient
+.\gradlew.bat :forge-1.20.1:runClientDebug
+.\gradlew.bat :neoforge-1.21.1:runServer
 ```
 
 For multiplayer testing, run `runClient` (`Player1`) and `runClient2` (`Player2`)
 in separate terminals, or refresh the Gradle project in IntelliJ and use the two client
 run configurations. The second client stores its settings, saves, and content in
 `run/second-client`; put matching external packs in `run/second-client/flan` as
-well as `run/flan`. Bundled packs load in both clients. These offline development
+well as `run/flan`. For 1.21.1 these folders are below `versions/1.21.1/run`. Bundled packs load in both clients. These offline development
 identities need a local test server with `online-mode=false`; an authenticated
 LAN host rejects them as invalid sessions.
 
 Generate data:
 
 ```powershell
-.\gradlew.bat runData
+.\gradlew.bat :forge-1.20.1:runData
 ```
 
 Build the separate Packs Manager, content-pack, and NPC Vehicles & Soldiers artifacts:
 
 ```powershell
-.\gradlew.bat packsManagerJar
-.\gradlew.bat officialPacksJar
-.\gradlew.bat npcsJar
+.\gradlew.bat :forge-1.20.1:packsManagerJar
+.\gradlew.bat :forge-1.20.1:officialPacksJar
+.\gradlew.bat :forge-1.20.1:npcsJar
 ```
 
-Build artifacts are written under `build/libs/`.
+Build artifacts are written under `versions/<Minecraft version>/build/libs/`.
 
 NPC Vehicles & Soldiers uses `2.X.Y`: `2.X` identifies the main mod's API
 compatibility line, and `Y` is the NPC module's independent revision, starting at
@@ -95,8 +93,8 @@ Content packs keep their existing independent versions; they do not use this API
 compatibility scheme. The published API artifact's `api_version` equals the main mod's `2.X` line.
 
 Each module also has separate, opt-in CurseForge and Modrinth upload tasks. Configure its
-project URL and ID in its `fmu-module.gradle`, then run a task such as `publishCurseForgeOfficialPacks` from
-the checkout for the Minecraft version you want to release. See
+project URL and ID in its `fmu-module.gradle`, then run a task such as `:forge-1.20.1:publishCurseForgeOfficialPacks` for
+the Minecraft version you want to release. See
 [CurseForge releases](docs/curseforge-releases.md) and
 [Modrinth releases](docs/modrinth-releases.md) for all tasks, token setup,
 per-module settings, and upload previews.
@@ -105,14 +103,16 @@ per-module settings, and upload previews.
 
 | Path | Purpose |
 | --- | --- |
-| `src/main/java` | Main mod Java sources |
-| `src/main/resources` | Main mod resources, assets, data, Mixin configuration, and loader metadata |
+| `src/main/java` | Main mod Java sources shared by both Minecraft versions |
+| `src/main/resources` | Shared main mod resources, assets and data |
+| `versions/<Minecraft version>` | Build script and settings of one version, and below its `src` the sources, Mixin configuration and loader metadata only that version uses, in the same module folders as `src` |
+| `gradle/version-module.gradle` | Build logic both versions share |
 | `src/packsmanager/java` | Packs Manager companion-mod sources and extraction logic |
-| `src/packsmanager/resources` | Packs Manager metadata and bundled-pack version marker |
+| `src/packsmanager/resources` | Bundled-pack version marker |
 | `src/officialpacks` | Optional official content packs and their entrypoint |
 | `src/npcs` | Flan's Ultimate 2: Wolff's NPC Vehicles & Soldiers, a separate mod requiring Flan's Mod Ultimate and Custom NPCs |
 | `libs` | Local mod jars used as development dependencies |
-| `run` | Development runtime directory |
+| `run`, `versions/1.21.1/run` | Development runtime directories of 1.20.1 and 1.21.1 |
 | `run-data` | Data-generation runtime directory |
 | `docs` | Project documentation |
 | `TODO` | Current work items and feature notes |
@@ -123,7 +123,7 @@ The mod registers client and common loader configuration files at runtime. Commo
 
 Legacy packs are loaded through the mod's content-loading system. The optional **Flan's Mod Ultimate Packs Manager** companion mod allows mod authors and pack distributors to ship one or more legacy content packs inside a normal mod jar. At startup, it extracts the bundled `flan` directory into the content-pack directory configured by the main mod, while versioned extraction state prevents unnecessary repeat extraction.
 
-For local development, `packsManagerJar` bundles the contents of `run/flan` into the jar's `flan/` directory and writes `[<Minecraft version>] Flan's Mod Ultimate Packs Manager-<version>.jar` to `build/libs/`.
+For local development, `packsManagerJar` bundles the contents of the version's `run/flan` into the jar's `flan/` directory and writes `[<Minecraft version>] Flan's Mod Ultimate Packs Manager-<version>.jar` to that version's `build/libs/`.
 
 Crafting-table and furnace recipes appear in Minecraft's recipe book after you collect a relevant ingredient. Legacy pack recipes receive these unlocks automatically when their recipe data is generated. Recipes supplied separately by a data pack keep that pack's own unlock rules.
 
@@ -136,7 +136,7 @@ At the Paintjob Table or Gun Modification Table, left-click a paintjob to pay it
 - See [Platform-independent development practices](docs/platform-independent-practices.md) for shared helpers, item data ownership and cross-version tests.
 - Java sources are compiled with UTF-8 encoding.
 - The project uses Sponge Mixin and generates a refmap for `flansmodultimate`.
-- Keep loader-specific APIs, metadata, event registration, networking, and Java toolchain appropriate to the checked-out branch.
+- Keep loader-specific APIs, metadata, event registration, networking, and Java toolchain in the version's own folder; shared sources use Java 17 language features only.
 
 ## Documentation
 

@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 
+RELEASE_TAG = re.compile(r"[a-z0-9_]+-(\d+(?:\.\d+)+)-\d+(?:\.\d+)*")
 TARGET = re.compile(r"(publish(CurseForge|Modrinth)\w+) (\S+) ([\w.+-]+\.jar)")
 CURSEFORGE_DASHBOARD_THRESHOLD = 500_000_000
 
@@ -32,6 +33,16 @@ LEGACY_MISSING = {
 
 def command(*args):
     return subprocess.check_output(args, text=True, encoding="utf-8").strip()
+
+
+def version_project(tag, settings=Path("settings.gradle")):
+    """The Gradle project of the Minecraft version a release tag names."""
+    version = RELEASE_TAG.fullmatch(tag)
+    declared = version and re.search(
+        rf"^project\('(:[^']+)'\)\.projectDir = file\('versions/{re.escape(version[1])}'\)", settings.read_text(encoding="utf-8"), re.M)
+    if not declared:
+        raise ValueError(f"The tag {tag} names no Minecraft version of this checkout.")
+    return declared[1]
 
 
 def gradle(*args):
@@ -94,7 +105,7 @@ def download(repository, asset, directory):
 
 
 def publish_target(target, asset, state, legacy, overrides, initialized, dry_run, repository,
-                   *, skip_large_curseforge=False):
+                   *, gradle_project, skip_large_curseforge=False):
     task, platform, project, _ = target
     valid_id = r"[1-9][0-9]*" if platform == "CurseForge" else r"[A-Za-z0-9]{8}"
     if not re.fullmatch(valid_id, project):
@@ -125,7 +136,7 @@ def publish_target(target, asset, state, legacy, overrides, initialized, dry_run
         download(repository, asset, directory)
         # A canceled runner or a lost response may have reached the platform.
         state.save(context, "pending", "Upload started. Verify the destination if interrupted.")
-        _, lines = gradle(task, f"-PfmuReleaseAssets={directory}")
+        _, lines = gradle(f"{gradle_project}:{task}", f"-PfmuReleaseAssets={directory}")
     accepted = f"{platform} accepted {asset['name']}: "
     if any(line.startswith(accepted) for line in lines):
         state.save(context, "success", "Destination confirmed acceptance")
@@ -147,6 +158,9 @@ def main():
     if not re.fullmatch(r"[\w.+-]+", tag):
         raise ValueError("Enter the existing GitHub release tag.")
 
+    # Upload records and overrides use the plain task names, so they stay valid whatever the project is called.
+    gradle_project = version_project(tag)
+
     release = json.loads(command("gh", "api", f"repos/{repository}/releases/tags/{tag}"))
     if release["draft"]:
         raise ValueError("Publish the GitHub release before resuming platform uploads.")
@@ -157,7 +171,7 @@ def main():
     if not assets:
         raise ValueError("The GitHub release has no uploaded JARs.")
 
-    code, lines = gradle("publishCurseForge", "publishModrinth", "-PfmuReleasePlan=true")
+    code, lines = gradle(f"{gradle_project}:publishCurseForge", f"{gradle_project}:publishModrinth", "-PfmuReleasePlan=true")
     if code:
         raise ValueError("Gradle could not list the configured upload targets.")
     targets = []
@@ -195,7 +209,7 @@ def main():
         try:
             success, result = publish_target(
                 target, assets[name], state, legacy, overrides, initialized, dry_run, repository,
-                skip_large_curseforge=skip_large_curseforge,
+                gradle_project=gradle_project, skip_large_curseforge=skip_large_curseforge,
             )
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"{task}: {error}", flush=True)

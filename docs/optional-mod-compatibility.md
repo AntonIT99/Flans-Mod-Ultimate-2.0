@@ -2,7 +2,7 @@
 
 Flan's Mod Ultimate includes the following integrations on **Forge 1.20.1** and
 **NeoForge 1.21.1**. Install external mods separately, using files for your Minecraft
-version and loader. The table describes explicit compatibility code in these branches;
+version and loader. The table describes explicit compatibility code in these versions;
 it does not certify every external mod release, shader pack or combination of mods.
 
 | External mod | Forge 1.20.1 | NeoForge 1.21.1 | Compatibility feature | Project links |
@@ -21,7 +21,7 @@ it does not certify every external mod release, shader pack or combination of mo
 ## Assessed as compatible without integration
 
 These mods have no dedicated integration code in Flan's Mod Ultimate, but the
-project has assessed them as safe to run together on the listed branches.
+project has assessed them as safe to run together on the listed versions.
 
 | External mod | Forge 1.20.1 | NeoForge 1.21.1 | Notes | Project links |
 | --- | --- | --- | --- | --- |
@@ -97,7 +97,7 @@ The server file `flansmodultimate-sable-server.toml` tunes the forces:
 ## Rendering and installation
 
 Embeddium and Sodium are alternative renderers. The entries above indicate which
-APIs Flan's Mod can use on each branch; follow the renderer and shader mod's own
+APIs Flan's Mod can use on each version; follow the renderer and shader mod's own
 dependency requirements when choosing a combination. Rendering integrations and
 Entity Culling run on the client. Distant Horizons is also optional on the client;
 servers do not need DH installed for Flan's integration.

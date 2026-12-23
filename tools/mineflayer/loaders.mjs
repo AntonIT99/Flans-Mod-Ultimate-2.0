@@ -1,6 +1,6 @@
 import { Reader, varint, utf, array, wrapForge } from "./wire.mjs";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 // Wire formats checked against the pinned loader sources in Gradle's cache.
 // This negotiates a headless observer; it does not execute Java client handlers.
@@ -94,7 +94,7 @@ export function attachLoader(bot, target, modProtocol, event) {
       if (channel === "neoforge:register") {
         // NeoForge's query is empty; use the actual running server's development
         // export. This also covers mandatory channels from optional dev mods.
-        const runtime = JSON.parse(readFileSync(fileURLToPath(new URL("../../build/mineflayer/server/runtime.json", import.meta.url)), "utf8"));
+        const runtime = JSON.parse(readFileSync(resolve(target.buildDirectory, "mineflayer/server/runtime.json"), "utf8"));
         if (runtime.minecraftVersion !== target.version || runtime.loader !== target.loader || runtime.port !== target.port) throw new Error("Wrong Mineflayer runtime export; restart this checkout's test server");
         process.kill(runtime.pid, 0); // Reject an export left by an exited server.
         const query = Buffer.from(runtime.payloadQuery, "base64");

@@ -1,12 +1,17 @@
 name: Publish API
 
-# Publishes the public API (com.flansmodultimate.api) of the selected branch to the Maven
-# repository served by GitHub Pages. Manual only: run it from the Actions tab on the branch whose
-# Minecraft version should be published. See "Releasing the API" in
+# Publishes the public API (com.flansmodultimate.api) of the selected Minecraft versions to the Maven
+# repository served by GitHub Pages. Manual only: run it from the Actions tab on master. See "Releasing the API" in
 # src/main/java/com/flansmodultimate/api/AGENTS.md for the one-time setup and the release steps.
 
 on:
   workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft version whose API is published
+        type: choice
+        options: ["both", "1.20.1", "1.21.1"]
+        default: both
 
 permissions:
   contents: read
@@ -20,21 +25,46 @@ env:
   MAVEN_REPOSITORY: AntonIT99/flansmodultimate-maven
 
 jobs:
+  # Which versions this run covers, as the matrix of the next job.
+  versions:
+    name: Select versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      minecraft: ${{ steps.select.outputs.minecraft }}
+    steps:
+      - name: Check the branch and select the versions
+        id: select
+        env:
+          BRANCH: ${{ github.ref }}
+          MINECRAFT: ${{ inputs.minecraft }}
+        run: |
+          if [ "$BRANCH" != "refs/heads/master" ]; then
+            echo "::error::The API is published from master only."; exit 1
+          fi
+          case "$MINECRAFT" in
+            both) versions='[{"minecraft": "1.20.1", "project": ":forge-1.20.1"}, {"minecraft": "1.21.1", "project": ":neoforge-1.21.1"}]' ;;
+            1.20.1) versions='[{"minecraft": "1.20.1", "project": ":forge-1.20.1"}]' ;;
+            1.21.1) versions='[{"minecraft": "1.21.1", "project": ":neoforge-1.21.1"}]' ;;
+            *) echo "::error::No API publishing is set up for Minecraft $MINECRAFT."; exit 1 ;;
+          esac
+          echo "minecraft=$versions" >> "$GITHUB_OUTPUT"
+
   publish:
-    name: Publish API from ${{ github.ref_name }}
+    name: Publish API ${{ matrix.minecraft }}
+    needs: versions
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      # Both versions push to one branch of the Maven repository, so the second starts from the first one's push.
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.versions.outputs.minecraft) }}
+    env:
+      MINECRAFT: ${{ matrix.minecraft }}
+      PROJECT: ${{ matrix.project }}
     steps:
-      - name: Select JDK for the branch
-        id: jdk
-        run: |
-          case "${{ github.ref_name }}" in
-            master) echo "version=17" >> "$GITHUB_OUTPUT" ;;
-            1.21.1) echo "version=21" >> "$GITHUB_OUTPUT" ;;
-            26.*) echo "version=25" >> "$GITHUB_OUTPUT" ;;
-            *) echo "::error::No API publishing is set up for branch ${{ github.ref_name }}"; exit 1 ;;
-          esac
-
       - name: Checkout repository
         uses: actions/checkout@v5
 
@@ -45,10 +75,13 @@ jobs:
           token: ${{ secrets.API_MAVEN_TOKEN }}
           path: maven-repo
 
-      - name: Setup JDK ${{ steps.jdk.outputs.version }}
+      # The last JDK becomes JAVA_HOME and runs Gradle; the toolchain of each project finds its own.
+      - name: Setup JDK 17 and 21
         uses: actions/setup-java@v5
         with:
-          java-version: ${{ steps.jdk.outputs.version }}
+          java-version: |
+            17
+            21
           distribution: temurin
 
       - name: Setup Gradle
@@ -58,16 +91,16 @@ jobs:
         run: chmod +x gradlew
 
       - name: Check the API
-        run: ./gradlew test --tests "com.flansmodultimate.ApiBoundaryTest" apiJavadoc --stacktrace --console=plain
+        run: ./gradlew "$PROJECT:test" --tests "com.flansmodultimate.ApiBoundaryTest" "$PROJECT:apiJavadoc" --stacktrace --console=plain
 
       - name: Publish the API
         # Fails when this API version is already published: bump api_version first.
-        run: ./gradlew publishApiPublicationToApiPagesRepository -PapiMavenRepoDir="$GITHUB_WORKSPACE/maven-repo" --stacktrace --console=plain
+        run: ./gradlew "$PROJECT:publishApiPublicationToApiPagesRepository" -PapiMavenRepoDir="$GITHUB_WORKSPACE/maven-repo" --stacktrace --console=plain
 
       - name: Push to the Maven repository
         working-directory: maven-repo
         run: |
-          version="$(grep -oP '(?<=<version>)[^<]+' "$(ls -t com/flansmodultimate/flansmodultimate-api/*/*.pom | head -1)")"
+          version="$MINECRAFT-$(sed -n 's/^api_version=//p' ../gradle.properties | tr -d '\r ')"
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git add -A
@@ -77,5 +110,5 @@ jobs:
       - name: Keep the API jars
         uses: actions/upload-artifact@v4
         with:
-          name: flansmodultimate-api
-          path: build/libs/flansmodultimate-api-*.jar
+          name: flansmodultimate-api-${{ matrix.minecraft }}
+          path: versions/${{ matrix.minecraft }}/build/libs/flansmodultimate-api-*.jar

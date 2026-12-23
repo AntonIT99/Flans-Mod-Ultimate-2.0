@@ -1,0 +1,32 @@
+// What only one version needs, such as the Custom NPCs dependency, is in versions/<version>/src/npcs/fmu-module.gradle.
+def npcsSourceSet = registerFmuModule(
+    sourceSet: 'npcs',
+    modId: 'wolffsmodnpcs',
+    jarTask: 'npcsJar',
+    displayName: "Flan's Mod Ultimate Wolff's NPC Vehicles & Soldiers",
+    // Match the main mod's major.minor compatibility line; the patch is this module's own revision.
+    archiveVersion: '2.5.0',
+    // A blank projectUrl disables this module's CurseForge upload.
+    curseforge: [projectUrl: 'https://www.curseforge.com/minecraft/mc-mods/flans-ultimate-2-wolffs-npc-vehicles-and-soldiers', projectId: '1771194', requiredDependencies: ['customnpcs-unofficial']],
+    implementationTitle: 'npcs'
+)
+
+// Geometry-framing tests use the module's client helper without loading Custom NPCs.
+dependencies.add('testImplementation', npcsSourceSet.output)
+
+// Real-server regression tests are a separate development mod and never enter npcsJar.
+def npcGameTestSourceSet = sourceSets.create('npcGameTest') {
+    compileClasspath += npcsSourceSet.compileClasspath + npcsSourceSet.output
+    runtimeClasspath += npcsSourceSet.runtimeClasspath
+}
+addSharedSources(npcGameTestSourceSet)
+def npcGameTestMod = loader.mods.create('wolffsmodnpcstests') {
+    sourceSet npcGameTestSourceSet
+}
+loader.runs.configureEach {
+    if (name != 'gameTestServer')
+        loadedMods = provider { loader.mods.findAll { it != npcGameTestMod } }
+}
+loader.runs.named('gameTestServer') {
+    gameDirectory = new File(runRoot, 'gametest')
+}

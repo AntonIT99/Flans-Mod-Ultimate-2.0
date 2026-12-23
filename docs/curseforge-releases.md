@@ -8,16 +8,15 @@ Every artifact has an independent upload task. A task is enabled only when its
 configured project URL is nonblank. All destinations start blank;
 regular `build`, `assemble`, and Maven publishing never upload to CurseForge.
 
-Run the task from the checkout for the Minecraft version you are releasing:
+Run the task in the project of the Minecraft version you are releasing:
 
-| Branch | Minecraft tag | Loader tag | JDK |
-| --- | --- | --- | --- |
-| `master` | 1.20.1 | Forge | 17 |
-| `1.21.1` | 1.21.1 | NeoForge | 21 |
+| Project | Minecraft tag | Loader tag |
+| --- | --- | --- |
+| `:forge-1.20.1` | 1.20.1 | Forge |
+| `:neoforge-1.21.1` | 1.21.1 | NeoForge |
 
-Each invocation builds and publishes only that checkout's version. Run the same
-task separately in the other checkout to release its version. Do not override
-`minecraft_version` to build another version. Publishing is limited to these two
+Each project builds and publishes only its own version, so name the project: the same task without one runs
+for both. Do not override `minecraft_version` to build another version. Publishing is limited to these two
 versions for now. Files are tagged for both Client and Server.
 
 ## Separate tasks
@@ -40,7 +39,7 @@ applies the descriptor of each module in `src/<repository>/<module>`, which regi
 `directory: '<repository>/<module>'`. List the tasks, including local/private modules, with:
 
 ```powershell
-.\gradlew.bat tasks --group publishing
+.\gradlew.bat :forge-1.20.1:tasks --group publishing
 ```
 
 ## Configure a destination
@@ -72,7 +71,7 @@ curseforge: [
 ```
 
 The main mod and Packs Manager keep their destination properties in
-`gradle.properties` because they have no `fmu-module.gradle` descriptor.
+the root `gradle.properties` because they have no `fmu-module.gradle` descriptor.
 Per-artifact Gradle properties, including `-P` options, override module settings.
 An explicitly blank URL property disables a module even when its descriptor
 contains a URL. URLs enable publishing; the author upload API
@@ -97,7 +96,7 @@ Prepare a Markdown changelog at `changelogs/<mod id>/<version>.md`, which is
 uploaded whole. The main mod uses the file matching `mod_version`. A module with
 its own `changelogs/<mod id>/` folder uses the file matching its `archiveVersion`,
 and validation fails if that file is missing; other modules upload the main mod's.
-See "Changelogs" in `AGENTS.md` for how they are kept. These settings
+See [changelogs](changelogs.md) for how they are kept. These settings
 apply to all tasks unless overridden:
 
 ```properties
@@ -125,8 +124,8 @@ Configure additional dependencies for modules such as NPC Vehicles & Soldiers
 
 Artifact filenames, display names, and versions come from their existing JAR
 tasks. Module versions remain independent of `mod_version`. Forge uploads use the
-output of their `reobf` tasks in `build/libs` (the unmapped development JARs land in
-`build/devlibs`); NeoForge uploads use the compiled JAR directly. The Packs
+output of their `reobf` tasks in `versions/1.20.1/build/libs` (the unmapped development JARs land in
+`build/devlibs` next to it); NeoForge uploads use the compiled JAR directly. The Packs
 Manager retains its existing packaging and does not require reobfuscation.
 
 ## Preview and upload one module
@@ -135,24 +134,24 @@ Validate settings without building or making network requests (no token needed
 when previewing):
 
 ```powershell
-.\gradlew.bat validateCurseForgeOfficialPacks -PcurseforgeDryRun=true
+.\gradlew.bat :forge-1.20.1:validateCurseForgeOfficialPacks -PcurseforgeDryRun=true
 ```
 
 Build the artifact and print its destination and metadata without uploading:
 
 ```powershell
-.\gradlew.bat publishCurseForgeOfficialPacks -PcurseforgeDryRun=true
+.\gradlew.bat :forge-1.20.1:publishCurseForgeOfficialPacks -PcurseforgeDryRun=true
 ```
 
 After setting the token in the environment, publish just that artifact:
 
 ```powershell
-.\gradlew.bat publishCurseForgeOfficialPacks
+.\gradlew.bat :forge-1.20.1:publishCurseForgeOfficialPacks
 ```
 
 Use another module's upload task to publish it separately. With no URL configured,
 the task reports `SKIPPED`. The optional `validateCurseForge` and
-`publishCurseForge` tasks operate on all URL-enabled destinations in that checkout.
+`publishCurseForge` tasks operate on all URL-enabled destinations of their project.
 When several uploads are requested together, all selected settings and artifacts
 are checked/built before the first upload, and uploads run in a deterministic
 order. One artifact's task does not upload any other artifact.
@@ -171,7 +170,7 @@ reobfuscation, configuration-cache reuse, and upload failures against a localhos
 server with synthetic JARs. They never send requests to CurseForge:
 
 ```powershell
-python scripts/testCurseForgePublishing.py --java-home "C:/path/to/matching-jdk"
+python scripts/testCurseForgePublishing.py --minecraft 1.20.1 --java-home "C:/path/to/matching-jdk"
 ```
 
 The task implementation follows the [CurseForge author Upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api).

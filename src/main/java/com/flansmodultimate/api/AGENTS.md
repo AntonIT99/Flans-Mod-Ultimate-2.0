@@ -30,8 +30,8 @@ outlives the implementation behind it.
   original Flan's Mod or other projects, so that the package can carry its own licence. The
   legacy `com.flansmod.api` interfaces were replaced for that reason: `IContentType` and
   `IBullet` are the new designs, and `IControllable` became internal.
-- Keep loader types out of signatures where a Minecraft or API type can do, so the API ports
-  cleanly between the Forge and NeoForge branches. Loader-specific registration stays in the
+- Keep loader types out of signatures where a Minecraft or API type can do, so the API
+  stays identical on Forge and NeoForge. Loader-specific registration stays in the
   implementation.
 - Keep client-only API in a `client` subpackage, so common code can use the rest safely on a
   dedicated server.
@@ -63,10 +63,9 @@ outlives the implementation behind it.
   references and malformed HTML.
 - Keep `api_version` in `gradle.properties` equal to the `2.X` line of `mod_version`, for example
   `2.2` for main mod `2.2.2`. Any change to the API contract or classes moves both to the next `2.X`
-  line, following "Changelogs" in the root `AGENTS.md`.
-
+  line, following `docs/changelogs.md`.
 - When adding to the API, update the wiki too (an API page, created if missing).
-- Port API changes to the maintained version branches with the rest of the feature.
+- The API stays in the shared sources, so every Minecraft version offers the same types.
 
 ## Releasing the API
 
@@ -82,13 +81,12 @@ One-time setup, done by the user:
 2. Create a fine-grained personal access token with read and write access to the contents of that
    repository only, and store it as the `API_MAVEN_TOKEN` Actions secret of this repository.
 
-Each release, per Minecraft branch:
+Each release:
 
 1. Check that `api_version` matches the `2.X` line of `mod_version`. Published versions are
    immutable; publishing an existing one fails.
-2. Make sure `gradlew test apiJavadoc` passes.
-3. Run `Publish API` on the branch, from the Actions tab.
+2. Make sure `test` and `apiJavadoc` pass in both projects.
+3. Run `Publish API` on `master`, from the Actions tab. `minecraft` selects both versions or one of them.
 4. Update the version in the wiki's API page examples.
 
-Branches publish independently: a branch can only be published once it has the API tasks and this
-workflow, ported from master.
+The published version contains the Minecraft version, so each can be published on its own.

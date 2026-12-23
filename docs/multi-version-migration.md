@@ -1,7 +1,7 @@
 # Moving 1.20.1 and 1.21.1 onto one branch
 
-Status on 2026-12-23: phases 2 and 3 are done on the local branch `multi-version`, except for the IntelliJ import,
-which needs a person. A few small rows of phase 1 are open. 2.5 is finished on both branches but not released: it
+Status on 2026-12-23: phases 2, 3 and 4 are done on the local branch `multi-version`, except for the IntelliJ import,
+which needs a person, and the rehearsal on GitHub, which needs the branch pushed. A few small rows of phase 1 are open. 2.5 is finished on both branches but not released: it
 will be the first release from the new layout.
 
 ## Goal
@@ -263,6 +263,24 @@ Players and existing downloads notice nothing.
    run of the old workflow lists for 2.5.
 
 **Done when** both build jobs are green and the dry run lists the expected jars, tags and targets.
+
+### Result (2026-12-23)
+
+Everything above is in place and tested on this computer; nothing has run on GitHub yet.
+
+- A full build of both versions passes, with 4,575 tests on 1.20.1 and 4,592 on 1.21.1, 13 skipped on each.
+- `detect-release.sh` names the same tags, titles, versions and jars for 2.5 as the scripts of the old branches. Packs
+  that have not moved yet are missing from its list.
+- The upload scripts pass their tests for both versions against a local server. The workflow files parse and their version
+  selection was tried with every input, but `resume_release` and publishing cannot be tried without GitHub.
+- `tools/targets.json` replaces the target file of each tool. The self-tests of the Minecraft MCP, Mineflayer and spark
+  tools pass for both versions; none was used on a running game since the change.
+- `run_command`, `flan_explode` and `interact_entity` now exist for both versions and share one implementation.
+- The NPC module's description is split: ID and version are shared, the loader part is in
+  `versions/<version>/src/npcs/fmu-module.gradle`.
+
+**The dry run needs phase 5 first.** It checks out `multi-version` in all seven pack repositories and stops when one is
+missing. Only the Rome and Germany packs have that branch so far.
 
 ## Phase 5: Content pack repositories
 

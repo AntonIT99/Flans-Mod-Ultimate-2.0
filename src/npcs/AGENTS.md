@@ -28,12 +28,12 @@ this module works without it, and the module works with it installed.
 ## Older Custom NPCs build on 1.21.1
 
 The NeoForge 1.21.1 Custom NPCs build is older than the Forge 1.20.1 one and lacks some of its
-features, methods and overloads; master code is written against the newer build.
+features, methods and overloads.
 
-- When merging master into 1.21.1, check every Custom NPCs class, member, overload, GUI widget and
-  behaviour a change relies on against that branch's Custom NPCs jar in `libs/` (`javap` or the
-  bytecode tests), not only against compile errors: mixin targets are strings, so a missing one fails
-  only in game. There, `NpcMixinTargetsTest` checks every mixin's targets, injection points and
+- Check every Custom NPCs class, member, overload, GUI widget and behaviour a change relies on against
+  the Custom NPCs jars of both versions in `libs/` (`javap` or the bytecode tests), not only against
+  compile errors: mixin targets are strings, so a missing one fails
+  only in game. On 1.21.1, `NpcMixinTargetsTest` checks every mixin's targets, injection points and
   handler signatures.
 - An API difference with an equivalent in the installed build goes through `CustomNpcsPlatform`
   (or `client.NpcClientPlatform` for client-only calls), so the shared callers stay identical.
@@ -59,6 +59,6 @@ to grow that API into something other mods can rely on. Follow the API rules in
 - Loader and Minecraft version differences go through the module's own `platform` package
   (`NpcPlatform`, `CustomNpcsPlatform`, `client.NpcClientPlatform`, `network.NpcNetworkPlatform`,
   `network.NpcPacketIO`, `world.NpcSavedData`), never the main mod's `com.flansmodultimate.platform`
-  classes. Each maintained branch keeps its own versions of these files.
+  classes. Each Minecraft version keeps its own copy of these files below `versions/<version>/src/npcs`.
 - Report the assessment in the change summary: what was added to the API, and what the module
   implements itself and why.

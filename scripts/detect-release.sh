@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# Finds the modules of this checkout whose current version has not been released yet.
+# Finds the modules of this checkout whose current version has not been released yet for one Minecraft version.
+# Usage: detect-release.sh <Minecraft version>
 # A version counts as released when its tag exists or a GitHub release already holds its jar.
 # Requires GITHUB_OUTPUT, RELEASE_NOTES_FILE and GITHUB_REPOSITORY, an authenticated gh, and fetched tags.
 # See docs/github-releases.md.
 set -euo pipefail
 
+minecraft="${1:?Name the Minecraft version, for example 1.20.1}"
 output="${GITHUB_OUTPUT:?}"
 notes="${RELEASE_NOTES_FILE:?}"
 repository="${GITHUB_REPOSITORY:?}"
 
+if [[ "$(sed -n 's/^minecraft_version=//p' "versions/$minecraft/gradle.properties" 2> /dev/null | tr -d '\r ')" != "$minecraft" ]]; then
+    echo "::error::This checkout has no version folder for Minecraft $minecraft."
+    exit 1
+fi
+# The Gradle project of this version, as settings.gradle names it.
+project="$(sed -n "s|^project('\(:[^']*\)')\.projectDir = file('versions/$minecraft').*|\1|p" settings.gradle)"
+: "${project:?settings.gradle declares no project for versions/$minecraft}"
+
 property() { sed -n "s/^$1=//p" gradle.properties | tr -d '\r ' | head -n 1; }
 field() { sed -n "s/.*$2: *'\([^']*\)'.*/\1/p" "$1" | tr -d '\r' | head -n 1; }
 
-minecraft="$(property minecraft_version)"
 assets="$(gh api --paginate "repos/$repository/releases" --jq '.[].assets[].name')"
 
 is_released() {
@@ -36,7 +45,7 @@ require_changelog() {
 # A destination without a configured project URL skips its own task.
 upload_tasks() {
     local name="${1%Jar}"
-    echo "publishCurseForge${name^} publishModrinth${name^}"
+    echo "$project:publishCurseForge${name^} $project:publishModrinth${name^}"
 }
 
 tags=()
@@ -46,7 +55,7 @@ pack_jars=()
 
 select_module() { # id, version, upload tasks
     tasks+=("$3")
-    jars+=("build/libs/$1-$minecraft-$2.jar")
+    jars+=("versions/$minecraft/build/libs/$1-$minecraft-$2.jar")
 }
 
 : > "$notes"
@@ -57,7 +66,7 @@ if ! is_released "$main_id" "$main_version"; then
     main_changelog="changelogs/$main_id/$main_version.md"
     require_changelog "$main_changelog" "$main_version"
     tags+=("$main_id-$minecraft-$main_version")
-    select_module "$main_id" "$main_version" "publishCurseForgeMod publishModrinthMod"
+    select_module "$main_id" "$main_version" "$project:publishCurseForgeMod $project:publishModrinthMod"
     cat "$main_changelog" >> "$notes"
     echo >> "$notes"
     echo "Main mod: $main_version"
@@ -109,6 +118,7 @@ fi
     echo "title=${tags[0]}"
     echo "latest=$([[ "$has_main" -gt 0 ]] && echo true || echo false)"
     echo "tags=${tags[*]}"
+    echo "project=$project"
     echo "tasks=${tasks[*]}"
     echo "jars=${jars[*]}"
 } >> "$output"

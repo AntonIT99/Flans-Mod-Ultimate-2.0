@@ -2,7 +2,8 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $fixture = Join-Path $root ('.gradle/validation-profiles-' + [Guid]::NewGuid().ToString('N'))
-$null = New-Item -ItemType Directory -Force "$fixture/scripts", "$fixture/src/main/java", "$fixture/src/test/java", "$fixture/src/custom/java"
+$null = New-Item -ItemType Directory -Force "$fixture/scripts", "$fixture/src/main/java", "$fixture/src/test/java", "$fixture/src/custom/java",
+    "$fixture/versions/1.20.1/src/main/java", "$fixture/versions/1.21.1/src/main/java", "$fixture/versions/1.21.1/src/test/java", "$fixture/versions/1.21.1/src/moved", "$fixture/src/moved/java", "$fixture/src/custom/versions/1.21.1/java"
 foreach ($name in @('validate.ps1', 'run-validation.ps1', 'validation-process.ps1', 'validation-scope.ps1', 'validation-data.ps1', 'validation-reports.ps1'))
 {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination "$fixture/scripts/$name"
@@ -12,8 +13,15 @@ foreach ($name in @('validate.ps1', 'run-validation.ps1', 'validation-process.ps
 [IO.File]::WriteAllText("$fixture/src/test/java/ExampleTest.java", 'class ExampleTest {}')
 [IO.File]::WriteAllText("$fixture/src/custom/java/Custom.java", 'class Custom {}')
 [IO.File]::WriteAllText("$fixture/src/custom/fmu-module.gradle", "sourceSet: 'named'")
+[IO.File]::WriteAllText("$fixture/settings.gradle", "project(':forge-1.20.1').projectDir = file('versions/1.20.1')`nproject(':neoforge-1.21.1').projectDir = file('versions/1.21.1')`n")
+[IO.File]::WriteAllText("$fixture/versions/1.20.1/src/main/java/Forge.java", 'class Forge {}')
+[IO.File]::WriteAllText("$fixture/versions/1.21.1/src/main/java/Neo.java", 'class Neo {}')
+[IO.File]::WriteAllText("$fixture/versions/1.21.1/src/test/java/NeoTest.java", 'class NeoTest {}')
+[IO.File]::WriteAllText("$fixture/versions/1.21.1/src/moved/fmu-module.gradle", "sourceSet: 'relocated'")
+[IO.File]::WriteAllText("$fixture/src/moved/java/Moved.java", 'class Moved {}')
+[IO.File]::WriteAllText("$fixture/src/custom/versions/1.21.1/java/NeoCustom.java", 'class NeoCustom {}')
 git -C $fixture init -q
-git -C $fixture add README.md src
+git -C $fixture add README.md src settings.gradle versions
 git -C $fixture -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgSign=false -c core.hooksPath=.git/hooks commit -q -m fixture
 [IO.File]::WriteAllText("$fixture/unowned.json", '{invalid')
 [IO.File]::WriteAllText("$fixture/README.md", "# Fixture  `r`n")
@@ -23,52 +31,82 @@ $root = $PSScriptRoot
 $Inputs | ConvertTo-Json | Set-Content "$root/fake-arguments.json"
 $index = [Array]::IndexOf($Inputs, '--init-script')
 if ($index -ge 0) { Copy-Item -LiteralPath $Inputs[$index + 1] -Destination "$root/observed-scope.gradle" }
-foreach ($task in @($Inputs | Where-Object { $_ -match '^sonarlint[A-Z]' }))
+foreach ($path in @($Inputs | Where-Object { $_ -match ':sonarlint[A-Z]' }))
 {
     if (Test-Path "$root/omit-report") { continue }
-    $null = New-Item -ItemType Directory -Force "$root/build/reports/sonarLint/$task"
-    [IO.File]::WriteAllText("$root/build/reports/sonarLint/$task/$task.xml", '<checkstyle><file name="Example.java"><error line="1" source="fixture:rule" message="Fixture finding"/></file></checkstyle>')
+    $task = $path.Split(':')[-1]
+    $reports = "$root/versions/$($path.Split(':')[1].Split('-')[1])/build/reports/sonarLint/$task"
+    $null = New-Item -ItemType Directory -Force $reports
+    [IO.File]::WriteAllText("$reports/$task.xml", '<checkstyle><file name="Example.java"><error line="1" source="fixture:rule" message="Fixture finding"/></file></checkstyle>')
 }
-'> Task :compileJava'
+'> Task :forge-1.20.1:compileJava'
 exit 0
 '@
 [IO.File]::WriteAllText("$fixture/fake-gradle.ps1", $fake)
 [IO.File]::WriteAllText("$fixture/gradlew.bat", "@echo off`r`npowershell -NoProfile -File `"%~dp0fake-gradle.ps1`" %*`r`nexit /b %errorlevel%`r`n")
 $runner = "$fixture/scripts/validate.ps1"
-function Read-Plan([string]$Profile, [string]$Files, [string]$Tests = '*ExampleTest', [string]$Reason = '')
+# Plans and rejections run in this process: starting PowerShell for each of them takes most of the test's time.
+function Invoke-Runner([string[]]$Arguments)
+{
+    $options = @{}
+    for ($i = 0; $i -lt $Arguments.Count; $i++)
+    {
+        $name = $Arguments[$i].TrimStart('-')
+        if ($i + 1 -lt $Arguments.Count -and $Arguments[$i + 1] -notmatch '^-[A-Z]') { $options[$name] = $Arguments[++$i] }
+        else { $options[$name] = $true }
+    }
+    & $runner @options
+}
+function Read-Plan([string]$Profile, [string]$Files, [string]$Tests = '*ExampleTest', [string]$Reason = '', [string]$Versions = '')
 {
     $options = @('-Profile', $Profile, '-Task', 'Fixture', '-Files', $Files, '-Plan')
     if ($Tests) { $options += @('-Tests', $Tests) }
     if ($Reason) { $options += @('-NoTestsReason', $Reason) }
-    $result = & powershell -NoProfile -File $runner @options
+    if ($Versions) { $options += @('-Versions', $Versions) }
+    $global:LASTEXITCODE = 0
+    $result = Invoke-Runner $options
     if ($LASTEXITCODE -ne 0) { throw "Plan failed: $Profile" }
     return $result | ConvertFrom-Json
 }
 function Assert-Rejected([string[]]$Arguments)
 {
-    $ErrorActionPreference = 'Continue'
-    & powershell -NoProfile -File $runner @Arguments 2>&1 | Out-Null
-    $code = $LASTEXITCODE
-    $ErrorActionPreference = 'Stop'
-    if ($code -eq 0) { throw "Invalid profile selection accepted: $Arguments" }
+    $global:LASTEXITCODE = 0
+    try { Invoke-Runner $Arguments | Out-Null } catch { return }
+    if ($LASTEXITCODE -eq 0) { throw "Invalid profile selection accepted: $Arguments" }
 }
 $data = Read-Plan Data README.md
 if ($data.gradle.Count -or $data.inspections) { throw 'Data scheduled heavyweight tools' }
 $focused = Read-Plan Focused 'src/main/java/Example.java;src/test/java/ExampleTest.java'
-if ($focused.gradle -notcontains 'compileJava' -or $focused.gradle -notcontains 'test' -or ($focused.gradle -match 'sonarlint|build') -or $focused.inspections) { throw 'Focused validation escalated or omitted required tasks' }
+if (@(Compare-Object $focused.gradle @(':spotlessCheck', ':forge-1.20.1:compileJava', ':forge-1.20.1:compileTestJava', ':forge-1.20.1:test', '--tests', '*ExampleTest',
+    ':neoforge-1.21.1:compileJava', ':neoforge-1.21.1:compileTestJava', ':neoforge-1.21.1:test', '--tests', '*ExampleTest')).Count -or $focused.inspections) { throw 'Focused validation escalated or omitted required tasks' }
 $analysis = Read-Plan Analysis src/main/java/Example.java
-if ($analysis.gradle -notcontains 'sonarlintMain' -or $analysis.inspections) { throw 'Analysis selected incorrect tools' }
+if ($analysis.gradle -notcontains ':forge-1.20.1:sonarlintMain' -or $analysis.gradle -contains ':neoforge-1.21.1:sonarlintMain' -or $analysis.gradle -notcontains '-PsonarlintSharedProject=forge-1.20.1' -or $analysis.inspections) { throw 'Analysis selected incorrect tools' }
 $deep = Read-Plan Deep src/main/java/Example.java
 if (-not $deep.inspections -or $deep.inspectionBackend -ne 'Qodana') { throw 'Deep omitted Gradle-managed Qodana inspections' }
 $release = Read-Plan Release README.md ''
-if ($release.gradle -notcontains 'build') { throw 'Release omitted build' }
+if ($release.gradle -notcontains ':forge-1.20.1:build' -or $release.gradle -notcontains ':neoforge-1.21.1:build') { throw 'Release omitted the build of a version' }
 $custom = Read-Plan Focused src/custom/java/Custom.java
-if ($custom.gradle -notcontains 'compileNamedJava') { throw 'Module descriptor source-set mapping was lost' }
+if ($custom.gradle -notcontains ':neoforge-1.21.1:compileNamedJava') { throw 'Module descriptor source-set mapping was lost' }
+$moved = Read-Plan Focused src/moved/java/Moved.java
+if ($moved.gradle -notcontains ':forge-1.20.1:compileRelocatedJava') { throw 'A module descriptor in a version folder was not found' }
+$neo = Read-Plan Analysis 'versions/1.21.1/src/main/java/Neo.java;README.md'
+if (($neo.gradle -match 'forge-1\.20\.1') -or $neo.gradle -notcontains ':neoforge-1.21.1:sonarlintMain' -or $neo.versions.Count -ne 1) { throw 'A file of one version was checked for another' }
+$packFolder = Read-Plan Focused src/custom/versions/1.21.1/java/NeoCustom.java
+if (($packFolder.gradle -match 'forge-1\.20\.1') -or $packFolder.gradle -notcontains ':neoforge-1.21.1:compileNamedJava') { throw 'The version folder of a pack was not recognized' }
+$mixed = Read-Plan Analysis 'src/custom/java/Custom.java;versions/1.21.1/src/main/java/Neo.java'
+if ($mixed.gradle -contains ':forge-1.20.1:compileJava' -or $mixed.gradle -notcontains ':forge-1.20.1:sonarlintNamed' -or
+    $mixed.gradle -contains ':neoforge-1.21.1:sonarlintNamed' -or $mixed.gradle -notcontains ':neoforge-1.21.1:sonarlintMain') { throw 'Mixed files lost their versions, or shared code was analysed twice' }
+$one = Read-Plan Analysis src/main/java/Example.java '*ExampleTest' '' 1.21.1
+if (($one.gradle -match ':forge-1\.20\.1') -or $one.gradle -notcontains ':neoforge-1.21.1:sonarlintMain' -or $one.gradle -notcontains '-PsonarlintSharedProject=neoforge-1.21.1') { throw '-Versions did not select one version' }
+$versionTest = Read-Plan Focused src/main/java/Example.java '*NeoTest'
+if ($versionTest.gradle -contains ':forge-1.20.1:test' -or $versionTest.gradle -notcontains ':neoforge-1.21.1:test') { throw 'A test of one version was requested from the other' }
 foreach ($arguments in @(
     @('-Profile', 'Data', '-Task', 'Fixture', '-Files', '../outside.md', '-Plan'),
     @('-Profile', 'Data', '-Task', 'Fixture', '-Files', 'missing.md', '-Plan'),
     @('-Profile', 'Data', '-Task', 'Fixture', '-Files', 'src/main/java/Example.java', '-Plan'),
-    @('-Profile', 'Focused', '-Task', 'Fixture', '-Files', 'src/main/java/Example.java', '-Plan')
+    @('-Profile', 'Focused', '-Task', 'Fixture', '-Files', 'src/main/java/Example.java', '-Plan'),
+    @('-Profile', 'Focused', '-Task', 'Fixture', '-Files', 'src/main/java/Example.java', '-Tests', '*ExampleTest', '-Versions', '1.12.2', '-Plan'),
+    @('-Profile', 'Focused', '-Task', 'Fixture', '-Files', 'versions/1.20.1/src/main/java/Forge.java', '-Tests', '*NeoTest', '-Plan')
 )) { Assert-Rejected $arguments }
 & powershell -NoProfile -File $runner -Profile Data -Task 'Fixture data' -Files README.md -Apply
 if ($LASTEXITCODE -ne 0 -or (Test-Path "$fixture/fake-arguments.json")) { throw 'Data started Gradle or failed' }
@@ -94,7 +132,7 @@ Assert-Rejected @('-Profile', 'Data', '-Task', 'Fixture', '-Files', 'src/nested/
 if ($LASTEXITCODE -ne 0) { throw 'Focused fake validation failed' }
 $arguments = Get-Content -Raw "$fixture/fake-arguments.json" | ConvertFrom-Json
 $scope = Get-Content -Raw "$fixture/observed-scope.gradle"
-if ($arguments -notcontains '--tests' -or $arguments -notcontains '*ExampleTest' -or $arguments -contains 'build' -or $scope -match 'unowned.json' -or $scope -notmatch 'Example.java') { throw 'Focused execution lost scope or test filters' }
+if ($arguments -notcontains '--tests' -or $arguments -notcontains '*ExampleTest' -or $arguments -match ':build$' -or $scope -match 'unowned.json' -or $scope -notmatch 'Example.java') { throw 'Focused execution lost scope or test filters' }
 $envelopes = @(& powershell -NoProfile -File $runner -Profile Analysis -Task 'Fixture analysis' -Files src/main/java/Example.java -Tests '*ExampleTest' -OutputMode Json |
     ForEach-Object { $_ | ConvertFrom-Json })
 if ($LASTEXITCODE -ne 0 -or $envelopes.Count -ne 2 -or $envelopes[0].analysis.Count -ne 1 -or $envelopes[0].analysis.Classification -ne 'unclassified') { throw 'Analysis lost findings in compact/JSON reporting' }
@@ -109,7 +147,7 @@ $deepEnvelopes = @(& powershell -NoProfile -File $runner -Profile Deep -Task 'Fi
     ForEach-Object { $_ | ConvertFrom-Json })
 if ($LASTEXITCODE -ne 0 -or $deepEnvelopes.Count -ne 3 -or $deepEnvelopes[2].tool -ne 'Qodana' -or
     (Get-Content -Raw "$fixture/qodana.called") -ne 'src/main/java/Example.java') { throw 'Deep did not route its exact scope to supervised Qodana' }
-Remove-Item -LiteralPath "$fixture/build/reports/sonarLint/sonarlintMain/sonarlintMain.xml"
+Remove-Item -LiteralPath "$fixture/versions/1.20.1/build/reports/sonarLint/sonarlintMain/sonarlintMain.xml"
 [IO.File]::WriteAllText("$fixture/omit-report", 'true')
 $coordinator = "$fixture/scripts/run-validation.ps1"
 $missingReport = & powershell -NoProfile -File $coordinator -OutputMode Json Gradle sonarlintMain | ConvertFrom-Json
@@ -117,4 +155,4 @@ if ($LASTEXITCODE -eq 0 -or $missingReport.state -ne 'failed' -or $missingReport
 Remove-Item -LiteralPath "$fixture/src/main/java/Example.java"
 $deletion = Read-Plan Focused src/main/java/Example.java
 if ($deletion.files -notcontains 'src/main/java/Example.java') { throw 'Tracked deletions lost validation coverage' }
-"PASS: profile gating, plans, explicit tests, module mapping, path boundaries/deletions, Data without Gradle, and scoped fake execution. Evidence: $fixture"
+"PASS: profile gating, version selection, plans, explicit tests, module mapping, path boundaries/deletions, Data without Gradle, and scoped fake execution. Evidence: $fixture"

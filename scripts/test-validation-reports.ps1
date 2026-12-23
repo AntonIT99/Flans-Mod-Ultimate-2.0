@@ -46,6 +46,15 @@ try
     Assert-Throws { Get-ValidationFindings -Root $testRoot -Tasks @('sonarlintBroken') } 'Malformed XML was accepted.'
     Assert-Throws { Get-ValidationFindings -Root $testRoot -Tasks @('build') } 'A non-SonarLint task name was accepted.'
 
+    # A task of a version project keeps its report in that version's build folder.
+    Set-Content -Encoding UTF8 (Join-Path $testRoot 'settings.gradle') "project(':neoforge-1.21.1').projectDir = file('versions/1.21.1')"
+    $versionReports = Join-Path $testRoot 'versions\1.21.1\build\reports\sonarLint\sonarlintMain'
+    $null = New-Item -ItemType Directory -Path $versionReports -Force
+    Set-Content -Encoding UTF8 (Join-Path $versionReports 'sonarlintMain.xml') "<checkstyle>$otherFinding</checkstyle>"
+    $version = Get-ValidationFindings -Root $testRoot -Tasks @(':neoforge-1.21.1:sonarlintMain')
+    Assert ($version.Count -eq 1 -and $version.Reports[0] -match '1\.21\.1') 'The report of a version project was not found.'
+    Assert-Throws { Get-ValidationFindings -Root $testRoot -Tasks @(':forge-1.7.10:sonarlintMain') } 'An undeclared project was accepted.'
+
     "Passed $passed validation report parser checks."
 }
 finally

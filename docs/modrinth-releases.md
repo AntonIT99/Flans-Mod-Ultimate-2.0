@@ -6,14 +6,14 @@ URL is nonblank, and regular `build`, `assemble`, and Maven publishing never
 upload. Destinations are configured separately, so an artifact can go to one
 platform, both, or neither.
 
-Run the task from the checkout for the Minecraft version you are releasing:
+Run the task in the project of the Minecraft version you are releasing:
 
-| Branch | Minecraft version | Loader tag | JDK |
-| --- | --- | --- | --- |
-| `master` | 1.20.1 | forge | 17 |
-| `1.21.1` | 1.21.1 | neoforge | 21 |
+| Project | Minecraft version | Loader tag |
+| --- | --- | --- |
+| `:forge-1.20.1` | 1.20.1 | forge |
+| `:neoforge-1.21.1` | 1.21.1 | neoforge |
 
-Each invocation publishes only that checkout's version to the same Modrinth
+Each project publishes only its own version to the same Modrinth
 project; the version number carries the Minecraft version, as the manual uploads
 did: `1.20.1-2.4`, `1.21.1-2.4`. Publishing is limited to these two versions for now.
 
@@ -30,7 +30,7 @@ from its JAR task exactly as on CurseForge: `myPackJar` gets
 `publishModrinthMyPack` and the prefix `modrinthMyPack`. List them with:
 
 ```powershell
-.\gradlew.bat tasks --group publishing
+.\gradlew.bat :forge-1.20.1:tasks --group publishing
 ```
 
 Only the main mod has a Modrinth project today
@@ -39,7 +39,7 @@ Only the main mod has a Modrinth project today
 
 ## Configure a destination
 
-The main mod and Packs Manager keep their settings in `gradle.properties`:
+The main mod and Packs Manager keep their settings in the root `gradle.properties`:
 
 ```properties
 modrinthModProjectUrl=https://modrinth.com/mod/flans-mod-ultimate-2
@@ -96,10 +96,10 @@ modrinthOfficialPacksRequiredDependencies=AbCdEfGh
 modrinthOfficialPacksOptionalDependencies=u6dRKJwZ,uCdwusMi
 ```
 
-`GameVersions` defaults to this checkout's `minecraft_version` and must include
+`GameVersions` defaults to the project's `minecraft_version` and must include
 it; widen it only for a jar that genuinely runs on the extra versions.
 Dependencies are comma-separated Modrinth project IDs, never slugs, and are
-listed on every uploaded version, so the list is part of each branch's settings:
+listed on every uploaded version, so the list is part of each version's settings:
 
 | Mod | Project ID | 1.20.1 | 1.21.1 |
 | --- | --- | --- | --- |
@@ -113,14 +113,12 @@ listed on every uploaded version, so the list is part of each branch's settings:
 | Iris Shaders | `YL57xq9U` | no | yes |
 | Sable | `T9PomCSv` | no | yes |
 
-The main mod's `modrinthModOptionalDependencies` in `gradle.properties` holds the
-branch's list, matching the versions published by hand before. On `1.21.1` it is
-`u6dRKJwZ,uCdwusMi,NNAgCjsB,z3Aj5eOl,AANobbMI,YL57xq9U,T9PomCSv`, next to
-`ext.modrinthModLoader = 'neoforge'` in `build.gradle`. Sable, Sodium and Iris
+The main mod's `modrinthModOptionalDependencies` in `versions/<version>/gradle.properties` holds that
+version's list, matching the versions published by hand before. Sable, Sodium and Iris
 exist only for 1.21.1; Oculus and Embeddium only for 1.20.1.
 
 Artifact filenames, display names, and versions come from their existing JAR
-tasks, so Forge uploads use the output of their `reobf` tasks in `build/libs` and
+tasks, so Forge uploads use the output of their `reobf` tasks in `versions/1.20.1/build/libs` and
 NeoForge uploads the compiled JAR. The version title is the artifact's name and
 version, such as `Flan's Mod Ultimate 2.4`.
 
@@ -130,23 +128,23 @@ Validate settings without building or making network requests (no token needed
 when previewing):
 
 ```powershell
-.\gradlew.bat validateModrinthMod -PmodrinthDryRun=true
+.\gradlew.bat :forge-1.20.1:validateModrinthMod -PmodrinthDryRun=true
 ```
 
 Build the artifact and print its destination and metadata without uploading:
 
 ```powershell
-.\gradlew.bat publishModrinthMod -PmodrinthDryRun=true
+.\gradlew.bat :forge-1.20.1:publishModrinthMod -PmodrinthDryRun=true
 ```
 
 After setting the token in the environment, publish just that artifact:
 
 ```powershell
-.\gradlew.bat publishModrinthMod
+.\gradlew.bat :forge-1.20.1:publishModrinthMod
 ```
 
 The optional `validateModrinth` and `publishModrinth` tasks operate on all
-URL-enabled destinations in that checkout. All selected settings and artifacts are
+URL-enabled destinations of their project. All selected settings and artifacts are
 checked and built before the first upload, and uploads run in a deterministic
 order. When both platforms are requested for one artifact, CurseForge goes first,
 so a failed CurseForge upload stops the run before Modrinth: retry with the

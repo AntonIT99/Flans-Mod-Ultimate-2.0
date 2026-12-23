@@ -124,7 +124,7 @@ same `GunScreenShake.addShot` a real shot calls, with `intensity`, `cameraRecoil
 
 That answers `fovOffset -1.1428572` and `pitchOffset -0.84` on 1.20.1 and on 1.21.1
 alike, to the float, and both settle back to zero within ten ticks. The identity is the
-point of keeping the two branches in step: one script asserts one set of numbers on
+point of keeping the two versions in step: one script asserts one set of numbers on
 either version.
 
 When adding another source or action, keep every mention of `dev.testbridge` inside that

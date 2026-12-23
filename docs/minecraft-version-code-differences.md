@@ -4,7 +4,7 @@ This is the cumulative record of code and resource differences required by
 Minecraft, Forge, and NeoForge API changes. Entries are grouped by source and
 target version, then by class or resource location. Update an existing entry
 when its adaptation changes; do not add a section for each merge run. Commit
-history and validation belong in the merge commit and task result.
+history and validation belong in the commit and task result.
 
 For shared helper usage and data ownership, see
 [Platform-independent development practices](platform-independent-practices.md).
@@ -23,33 +23,32 @@ configuration payload negotiation on 1.21.1. Forge snapshots expose registry IDs
 during login. NeoForge additionally needs the optional `mineflayerdev` source set
 to export the running server's payload registrations, including CustomNPCs.
 This development module is never packaged into released artifacts. Both bridges
-derive Flan packet IDs from their checkout's registration order; Forge uses a
+derive Flan packet IDs from the version's registration order; Forge uses a
 combined byte discriminator and NeoForge separate VarInt envelopes by direction.
 
 ### Optional Minecraft MCP mapped companion
 
 `scripts/minecraft-mcp.gradle` registers the development-only `mcpDev` source set
-(`flansmcpdev`) on both branches and adds the `clientMcp` run while the pinned MCP jar
+(`flansmcpdev`) for both versions and adds the `clientMcp` run while the pinned MCP jar
 is prepared. Neither ModDevGradle flavour has a per-run mod list here without
 replacing the NPC module's `loadedMods` filter, so both register the companion
 globally, `McpDevMod` stays idle unless its run sets `fmu.mcp.port`, and only MCP
 client runs receive the MCP jar through their additional runtime classpath; with
 `-PwithMinecraftMcp` that applies to every client run, never to servers. Forge 1.20.1
 remaps the SRG-named MCP jar through `obfuscation.createRemappingConfiguration` (an
-`mcpRuntime` configuration that those runs extend) and verifies it at configuration;
+`mcpRuntime` configuration that those runs extend) and verifies it before each of them;
 NeoForge 1.21.1 adds the task-backed prepared jar unchanged. The companion
-reports its checkout's Minecraft version and loader to the bridge, uses NeoForge
-metadata, and opens the fixture world with 1.21's `WorldOpenFlows.openWorld` and
+server and its commands are shared, while `McpDevMod` and `McpFixtures` exist per version. The
+1.21.1 companion uses NeoForge metadata, and opens the fixture world with 1.21's `WorldOpenFlows.openWorld` and
 `createFreshLevel(..., lastScreen)`. Neither the source set nor the jar is packaged.
 
 ### Optional spark development profiler
 
-Both versions use `scripts/spark.gradle` and `tools/spark/target.json` to pin and
+Both versions use `scripts/spark.gradle` and `tools/targets.json` to pin and
 verify spark in default development runs (`-PwithoutSpark` opts out). Forge 1.20.1
 remaps the pinned Modrinth Maven artifact through `modRuntimeOnly` and verifies the raw
 artifact before each run; NeoForge 1.21.1 uses a task-backed verified `localRuntime`
-file. Preserve that distinction
-when porting the script. The Node analysis bridge and profiling workflow are shared;
+file. Preserve that distinction. The Node analysis bridge and profiling workflow are shared;
 neither the profiler nor its analysis dependencies ship in mod or content-pack jars.
 
 ### Content-loading package and resource repository APIs
@@ -220,10 +219,9 @@ Forge's external-saving and world-specific-save rules remain upstream behavior.
 
 A holder's `@GameTestHolder` and `@PrefixGameTestTemplate` annotations come from
 `net.minecraftforge.gametest` on 1.20.1 and `net.neoforged.neoforge.gametest` on
-1.21.1; the annotation names and arguments are identical, so a test class ported
-between branches needs only its two imports changed.
+1.21.1; the annotation names and arguments are identical.
 
-Run `gradlew runGameTestServer` in either worktree. The development-only
+Run `runGameTestServer` in either version's project. The development-only
 `npcGameTest` source set supplies save-directory, attack-selector and NPC tick/NBT
 smoke tests, loaded as `wolffsmodnpcstests` only for this run and excluded from
 released jars. Its isolated game directory is `run/gametest`; no client world or
@@ -231,8 +229,7 @@ installed standalone packs are needed. Add tests under `src/npcGameTest/java` an
 templates under its resources: `data/flansmodultimate/structures` on 1.20.1,
 `data/flansmodultimate/structure` on 1.21.1. The NeoForge build has no external
 saving, so the target's save-directory test omits master's `EnableExternalSaving`
-checks. Its metadata is `neoforge.mods.toml` with pack format 48; a merge brings
-back master's `mods.toml` and `structures/` template, which the target removes.
+checks. Its metadata is `neoforge.mods.toml` with pack format 48.
 This exercises real server lifecycle and entity hooks; client editor behavior still
 requires a client run.
 

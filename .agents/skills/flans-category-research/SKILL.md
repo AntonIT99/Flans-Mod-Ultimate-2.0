@@ -6,7 +6,7 @@ description: Research and maintain built-in category JSON and shortname coverage
 # Flans Category Research
 
 Maintain auditable shipped defaults in `src/main/resources/config/`. Read its
-`AGENTS.md` first. Check the current branch and `gradle.properties`; never edit
+`AGENTS.md` first. The categories are shared by every Minecraft version; never edit
 runtime copies. This skill owns category policy; domain references own values.
 
 ## Read only what the task needs

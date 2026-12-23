@@ -1,0 +1,42 @@
+{
+  "1.20.1": {
+    "loader": "forge",
+    "project": "forge-1.20.1",
+    "run": "run",
+    "minecraftMcp": {
+      "port": 9876,
+      "secondPort": 9874,
+      "modVersion": "0.4.21",
+      "sha256": "e560c7697df95aad308b089ece1cfb4538c978bdb21cf8e0e44f45eda79b4412"
+    },
+    "mineflayer": {
+      "port": 25571
+    },
+    "spark": {
+      "modVersion": "1.10.53-forge",
+      "modrinthVersion": "4FXHDE9F",
+      "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/4FXHDE9F/spark-1.10.53-forge.jar",
+      "sha512": "15c6a3753dcba380624643a1e19c856240e8f6bed280f908e1be12c6154a86284ac86405c806273842975e0b7270af93ea9b1db5cf575a3853e54e1088cf7343"
+    }
+  },
+  "1.21.1": {
+    "loader": "neoforge",
+    "project": "neoforge-1.21.1",
+    "run": "versions/1.21.1/run",
+    "minecraftMcp": {
+      "port": 9875,
+      "secondPort": 9873,
+      "modVersion": "0.4.21",
+      "sha256": "9baaa2fadd1924fef2878093143479ff1d87adfd6198784b089dd6a8b0bba081"
+    },
+    "mineflayer": {
+      "port": 25572
+    },
+    "spark": {
+      "modVersion": "1.10.124-neoforge-1.21.1",
+      "modrinthVersion": "v5qtqRQi",
+      "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/v5qtqRQi/spark-1.10.124-neoforge.jar",
+      "sha512": "f86ce34f2759c69df82578c397ff55b666c84626229a98f598458b960c21b38c95d6bfef4772af7f963c4f4868e5e2d9aef6b99c1d51bab55bf45e0e6e6b5ed4"
+    }
+  }
+}

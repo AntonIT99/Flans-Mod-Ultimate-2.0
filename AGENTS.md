@@ -2,6 +2,23 @@
 
 Nested `AGENTS.md` files add rules for their directories.
 
+## Minecraft versions
+
+`master` builds every maintained version. Shared files are in `src/`; `versions/<version>/` holds a version's build
+script and, below its `src/`, the files only that version uses, in the same module folders. A content pack keeps its own
+`versions/<version>/` folder inside `src/<pack>/`.
+
+| Minecraft | Gradle project | Java | Game directory |
+| --- | --- | --- | --- |
+| 1.20.1 (Forge) | `:forge-1.20.1` | 17 | `run/` |
+| 1.21.1 (NeoForge) | `:neoforge-1.21.1` | 21 | `versions/1.21.1/run/` |
+
+- Both versions behave the same; support for the Sable mod is the only intended difference. A feature or fix is
+  finished when it works on both.
+- Write new code in `src/`. Give a class a copy per version only where the Minecraft or loader APIs force it, keep that
+  part small, and never keep the same file in `src/` and a version folder. Shared code uses Java 17 features only.
+- Prefix Gradle tasks with the project. Output is in `versions/<version>/build`.
+
 ## On-demand game testing
 
 When the user requests game testing, reproduction in Minecraft, multiplayer
@@ -21,8 +38,8 @@ future testing or expand the user's requested scope.
 ## In-game testing with Minecraft MCP
 
 For client UI, rendering or gameplay verification, read `docs/minecraft-mcp.md`.
-Use the optional `-PwithMinecraftMcp` Gradle flag and the MCP server matching
-this checkout's Minecraft version. Check `get_minecraft_status` before acting;
+Use the optional `-PwithMinecraftMcp` Gradle flag and the MCP server of
+the Minecraft version under test. Check `get_minecraft_status` before acting;
 the bridge pins the loader and port and checks the MCP mod version.
 Setup and agent registration are
 available through `scripts/setup-minecraft-mcp.ps1 -RegisterCodex`. Use the
@@ -57,10 +74,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
 
 ## Task-specific workflows
 
-- For version-dependent changes or work ported between maintained branches, read
+- For version-dependent changes, or behaviour taken from a legacy source, read
   `.agents/skills/flans-version-porting/SKILL.md` before editing.
-- For merging `master` into a target version branch, also read
-  `.agents/skills/flans-master-merge-port/SKILL.md` before starting the merge.
 - For finding or porting Labjac fork features that the Tyrants and Plebeians packs use
   or that the fork hard-codes, read `.agents/skills/labjac-feature-port/SKILL.md` first.
 - For built-in `*_categories.json` research or maintenance, read
@@ -121,8 +136,7 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   keep them current (`docs/changelogs.md`).
 - Document features as platform independent. Do not qualify wiki or feature docs with a
   loader or Minecraft version ("Forge 1.20.1", "NeoForge 1.21.1", "(Forge 1.20.1 only)") just
-  because a feature has not been ported to every maintained branch yet; branches are merged
-  later. Mention a platform only for genuine, lasting differences (loader APIs, mod
+  because of where it was developed or tested. Mention a platform only for genuine, lasting differences (loader APIs, mod
   compatibility, build or artifact setup).
 - In a mixed worktree, preserve unrelated changes and stage explicit paths only.
 - Some source sets under `src/` (for example `src/wolff*pack/`) are independent, published git
@@ -218,8 +232,10 @@ Pass only task-owned files, including deletions; never select the whole dirty wo
 | Focused | Small Java feature or fix | Scoped Spotless, affected compilation, explicitly selected tests; no SonarLint or Qodana |
 | Analysis | Substantial logic changes or refactoring | Focused checks plus SonarLint for selected files/source sets |
 | Deep | Large Java refactor, or requested inspections | Analysis plus one Gradle-managed Qodana scan for selected Java/Kotlin files |
-| Release | Branch ports, build setup, shared contracts with broad effects, release verification | Full build and explicitly selected additional artifact tasks |
+| Release | Build setup, shared contracts with broad effects, release verification | Full build and explicitly selected additional artifact tasks |
 
+- Shared files are checked for both Minecraft versions, files below `versions/<version>/` for their own;
+  `-Versions` overrides this.
 - `-Tests` selects tests; Focused, Analysis and Deep require tests or an explicit `-NoTestsReason`, which
   is not permission to omit useful tests. `-SourceSets` overrides inference; `-Artifacts` adds jar tasks.
 - Do not run a full build or static analysis merely because Java changed. Task selection per change type

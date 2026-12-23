@@ -23,13 +23,15 @@ example, `flansmodultimate-1.20.1-2.2` may include
 
 If only the NPC submod changes after a combined release, create an NPC tag;
 do not move or reuse the published main-mod tag. Create separate tags and
-releases for each Minecraft version, using its matching branch and commit.
+releases for each Minecraft version; both may name the same commit.
 
 ## Release from GitHub Actions
 
-Run the **Release** workflow from the Actions tab on `master` or `1.21.1`, after
-the version and changelog are final. It releases each module whose current
-version has no tag and no matching jar on an earlier GitHub release:
+Run the **Release** workflow from the Actions tab on `master`, after the version
+and changelog are final. `minecraft` selects `both` versions or one of them; each runs
+as its own job, so one can fail without stopping the other. For its Minecraft version a
+job releases each module whose current version has no tag and no matching jar on an
+earlier GitHub release:
 
 - the main mod, the NPC mod, or both, each getting its tag;
 - every content pack with a changed version, attached to the same release, with
@@ -38,24 +40,26 @@ version has no tag and no matching jar on an earlier GitHub release:
   module goes to the destinations it has configured; the others report `SKIPPED`.
 
 `dry_run` is ticked by default: it builds and previews without publishing, and
-keeps the jars as a workflow artifact. Untick it to publish.
+keeps the jars as one workflow artifact per version. Untick it to publish, which
+works on `master` only; a dry run works on any branch.
 
-The workflow needs these repository secrets, and must exist on the branch being run:
+The workflow needs these repository secrets:
 
 - `CURSEFORGE_API_TOKEN`: see [CurseForge releases](curseforge-releases.md).
 - `MODRINTH_API_TOKEN`: see [Modrinth releases](modrinth-releases.md).
 - `PACK_REPOS_TOKEN`: a fine-grained token with read-only Contents access to the
   five `Wolff-*` pack repositories, `Flans-Mod-Ultimate-2-Archive-Packs` and
-  `Flans-Mod-Ultimate-2-TaP-Archive-Packs`, each of which needs the same branch name.
+  `Flans-Mod-Ultimate-2-TaP-Archive-Packs`. Each needs the branch named by `PACK_BRANCH` in
+  `release.yml`; the run fails when one is missing.
   The archive repository holds three modules; each is released once its
   `fmu-module.gradle` names a destination.
 
 ### Resume platform uploads
 
-Start a new **Release** run on the matching branch and enter the existing
-GitHub tag in `resume_release`. Keep `dry_run` checked to preview the
+Start a new **Release** run on `master` and enter the existing GitHub tag in
+`resume_release`. The tag also decides the Minecraft version. Keep `dry_run` checked to preview the
 decisions, then uncheck it to upload. The workflow downloads the JARs from
-that GitHub release. The checkout must still configure the matching module
+that GitHub release. `master` must still configure the matching module
 versions and destinations. It skips confirmed uploads and continues through
 the other targets when an upload fails. The run summary reports every target.
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { target } from "./environment.mjs";
 
 const client = new Client({ name: "mineflayer-smoke", version: "1.0.0" });
-const transport = new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("bridge.mjs", import.meta.url))], stderr: "inherit", env: { ...process.env } });
+const transport = new StdioClientTransport({ command: process.execPath, args: [fileURLToPath(new URL("bridge.mjs", import.meta.url)), target.version], stderr: "inherit", env: { ...process.env } });
 async function call(name, args = {}) {
   const result = await client.callTool({ name, arguments: args });
   assert(!result.isError, `${name}: ${JSON.stringify(result)}`);

@@ -23,7 +23,8 @@ repositories {
 }
 
 // SonarLint analyses only files changed against origin/master (committed or not, including nested pack repositories)
-// unless -PsonarlintAll is given.
+// unless -PsonarlintAll is given. Shared files compile for every version but are analysed once, by the project
+// -PsonarlintSharedProject names; the others only analyse their own version folders.
 def sonarlintChangedFiles = null
 // Captured during configuration: the configuration cache rejects script references at execution time.
 def sonarlintRootDir = rootDir
@@ -47,12 +48,16 @@ def sonarlintIsChanged = { File candidate ->
     }
     return sonarlintChangedFiles.contains(candidate.canonicalFile)
 }
+def sonarlintSharedProject = findProperty('sonarlintSharedProject') ?: 'forge-1.20.1'
 subprojects {
+    boolean analysesSharedCode = name == sonarlintSharedProject
+    String versionFolder = "/versions/${projectDir.name}/"
     tasks.withType(SonarLint).configureEach {
         // Keep analysis reports available without failing the build on findings.
         ignoreFailures = true
         if (!rootProject.hasProperty('sonarlintAll'))
             include { it.directory || sonarlintIsChanged(it.file) }
+        exclude { !it.directory && !analysesSharedCode && !it.file.path.replace('\\', '/').contains(versionFolder) }
     }
 }
 

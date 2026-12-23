@@ -19,6 +19,23 @@ function Resolve-ValidationFiles([string]$Root, [string[]]$Files)
     return $resolved
 }
 
+# One Gradle project per Minecraft version, as settings.gradle declares them; the first one analyses the shared code.
+function Get-ValidationProjects([string]$Root)
+{
+    $settings = Join-Path $Root 'settings.gradle'
+    if (-not (Test-Path -LiteralPath $settings -PathType Leaf)) { return }
+    foreach ($match in [regex]::Matches([IO.File]::ReadAllText($settings), "(?m)^project\('(:[^']+)'\)\.projectDir = file\('(versions/([^']+))'\)"))
+    {
+        [pscustomobject]@{ Version = $match.Groups[3].Value; Path = $match.Groups[1].Value; Directory = $match.Groups[2].Value }
+    }
+}
+
+# The Minecraft version a file belongs to: its folder below versions/, or below the versions/ folder of its pack.
+function Get-ValidationFileVersion([string]$File)
+{
+    if ($File -match '^(?:src/(?:[^/]+/)+?)?versions/([^/]+)/') { $Matches[1] }
+}
+
 function Get-ValidationRepository([string]$File)
 {
     $directory = Split-Path $File -Parent

@@ -44,7 +44,7 @@ abstract class ModrinthRelease extends DefaultTask {
         }
         Map<String, String> supportedLoaders = ['1.20.1': 'forge', '1.21.1': 'neoforge']
         if (supportedLoaders.get(minecraftVersion.get()) != modLoader.get())
-            throw new GradleException('Modrinth publishing supports only 1.20.1/forge and 1.21.1/neoforge. Use the matching branch; do not override minecraft_version.')
+            throw new GradleException('Modrinth publishing supports only 1.20.1/forge and 1.21.1/neoforge. Use the task of the matching version project; do not override minecraft_version.')
         if (!(projectId.get() ==~ ID_PATTERN))
             throw new GradleException('Set modrinth<Artifact>ProjectId to the eight-character project ID shown under the project\'s Technical information. A URL enables publishing; the API requires the ID, never the slug.')
         if (!(projectUrl.get() ==~ /https:\/\/(?:www\.)?modrinth\.com\/(?:mod|project)\/[a-zA-Z0-9_.\-]+\/?/))
@@ -59,7 +59,7 @@ abstract class ModrinthRelease extends DefaultTask {
                 throw new GradleException("Modrinth game versions must be comma-separated Minecraft versions: '${version}'.")
         }
         if (!versions.contains(minecraftVersion.get()))
-            throw new GradleException("Modrinth game versions must include this checkout's Minecraft version ${minecraftVersion.get()}.")
+            throw new GradleException("Modrinth game versions must include this project's Minecraft version ${minecraftVersion.get()}.")
         String changelog = changelogFile.get().asFile.getText('UTF-8')
         if (changelog.isBlank())
             throw new GradleException('The Modrinth changelog must not be empty.')
@@ -251,7 +251,7 @@ releases.each { Map<String, Object> release ->
     }
     tasks.register("publishModrinth${name}", ModrinthRelease) { task ->
         configureRelease(task)
-        task.description = "Builds and uploads ${name} for this branch's Minecraft version (or previews with -PmodrinthDryRun=true)."
+        task.description = "Builds and uploads ${name} for this project's Minecraft version (or previews with -PmodrinthDryRun=true)."
         task.upload.set(true)
         boolean planning = providers.gradleProperty('fmuReleasePlan').isPresent()
         def releaseAssets = providers.gradleProperty('fmuReleaseAssets')
@@ -288,6 +288,6 @@ tasks.register('validateModrinth') {
 }
 tasks.register('publishModrinth') {
     group = 'publishing'
-    description = 'Publishes the main mod and modules with configured Modrinth URLs for this branch only.'
+    description = 'Publishes the main mod and modules with configured Modrinth URLs for the Minecraft version of this project only.'
     dependsOn(enabledReleases.collect { Map<String, Object> release -> 'publishModrinth' + release.get('name').toString() })
 }

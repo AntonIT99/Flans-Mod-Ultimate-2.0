@@ -1,7 +1,7 @@
 """Exercise the Gradle Modrinth release tasks against a local HTTP server, never Modrinth.
 
-Run with the JDK appropriate to the checkout, e.g.:
-python scripts/testModrinthPublishing.py --java-home /path/to/jdk
+The fixture mirrors the repository: a root project with the shared settings and one version project. Example:
+python scripts/testModrinthPublishing.py --java-home /path/to/jdk-21 --minecraft 1.20.1
 """
 
 import argparse
@@ -19,11 +19,10 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--java-home", required=True)
+    parser.add_argument("--minecraft", required=True, choices=("1.20.1", "1.21.1"))
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    properties = dict(line.split("=", 1) for line in (root / "gradle.properties").read_text().splitlines()
-                      if "=" in line and not line.startswith("#"))
-    minecraft = properties["minecraft_version"]
+    minecraft = args.minecraft
     loader = {"1.20.1": "forge", "1.21.1": "neoforge"}[minecraft]
     requests = []
     reply = {"status": 200, "body": {"id": "AbCdEfGh"}}
@@ -56,7 +55,10 @@ def main():
     try:
         with tempfile.TemporaryDirectory(prefix="fmu-modrinth-test-") as directory:
             fixture = Path(directory)
-            (fixture / "settings.gradle").write_text("rootProject.name = 'release-fixture'\n")
+            (fixture / "settings.gradle").write_text(
+                f"rootProject.name = 'release-fixture'\ninclude 'version'\nproject(':version').projectDir = file('versions/{minecraft}')\n")
+            version = fixture / "versions" / minecraft
+            version.mkdir(parents=True)
             (fixture / "changelogs/fixturemod").mkdir(parents=True)
             (fixture / "changelogs/fixturemod/2.0.md").write_text("Release notes: Grüße 🚀\n", encoding="utf-8", newline="\n")
             (fixture / "pack-notes.md").write_text("Pack-specific release notes\n", encoding="utf-8", newline="\n")
@@ -106,9 +108,10 @@ tasks.matching { it.name.startsWith('publishModrinth') && it.name != 'publishMod
             for key, value in {"LOADER": loader, "MC": minecraft, "REOBF": reobf,
                                "SCRIPT": script, "PORT": str(server.server_port)}.items():
                 build = build.replace(key, value)
-            (fixture / "build.gradle").write_text(build, encoding="utf-8")
+            (version / "build.gradle").write_text(build, encoding="utf-8")
             (fixture / "gradle.properties").write_text(
-                f"minecraft_version={minecraft}\nmod_id=fixturemod\nmod_version=2.0\norg.gradle.configuration-cache=true\n", encoding="utf-8")
+                "mod_id=fixturemod\nmod_version=2.0\norg.gradle.configuration-cache=true\norg.gradle.daemon.idletimeout=60000\n", encoding="utf-8")
+            (version / "gradle.properties").write_text(f"minecraft_version={minecraft}\n", encoding="utf-8")
             mod = ["-PmodrinthModProjectUrl=https://modrinth.com/mod/test-main", "-PmodrinthModProjectId=mainAAA1"]
             pack = ["-PmodrinthOfficialPacksProjectUrl=https://modrinth.com/mod/test-pack",
                     "-PmodrinthOfficialPacksProjectId=packBBB2"]
@@ -130,10 +133,10 @@ tasks.matching { it.name.startsWith('publishModrinth') && it.name != 'publishMod
 
             output = run("publishModrinth", "publishModrinthPrivatePack")
             assert "publishModrinthPrivatePack SKIPPED" in output and not requests, output
-            assert not (fixture / "build/libs").exists(), "Disabled release built artifacts"
+            assert not (version / "build/libs").exists(), "Disabled release built artifacts"
             output = run("publishModrinthMod", *mod, succeeds=False)
             assert "MODRINTH_API_TOKEN" in output and not requests, output
-            assert not (fixture / "build/libs").exists(), "Missing credentials built a jar before validation"
+            assert not (version / "build/libs").exists(), "Missing credentials built a jar before validation"
             output = run("publishModrinthMod", *mod, "-PmodrinthDryRun=true", "-Pminecraft_version=26.2", succeeds=False)
             assert "supports only" in output and not requests, output
             output = run("validateModrinthMod", mod[0], "-PmodrinthDryRun=true", succeeds=False)
@@ -143,7 +146,7 @@ tasks.matching { it.name.startsWith('publishModrinth') && it.name != 'publishMod
             output = run("publishModrinth", *mod, *pack, "-PmodrinthDryRun=true", "-PmodrinthOfficialPacksReleaseType=invalid", succeeds=False)
             assert "release, beta, or alpha" in output and not requests, output
             output = run("validateModrinthMod", *mod, "-PmodrinthDryRun=true", "-PmodrinthModGameVersions=1.19.2", succeeds=False)
-            assert "must include this checkout's Minecraft version" in output and not requests, output
+            assert "must include this project's Minecraft version" in output and not requests, output
             output = run("validateModrinthMod", *mod, "-PmodrinthDryRun=true", f"-PmodrinthModGameVersions={minecraft},release", succeeds=False)
             assert "comma-separated Minecraft versions" in output and not requests, output
             output = run("validateModrinthMod", *mod, "-PmodrinthDryRun=true", "-PmodrinthModOptionalDependencies=jei", succeeds=False)
@@ -152,7 +155,7 @@ tasks.matching { it.name.startsWith('publishModrinth') && it.name != 'publishMod
             assert "cannot depend on its own project" in output and not requests, output
             output = run("publishModrinthOfficialPacks", *mod, *pack, "-PmodrinthDryRun=true")
             assert f'"{loader}"' in output, output
-            assert not requests and not (fixture / "build/libs/Private Pack-2.0.jar").exists()
+            assert not requests and not (version / "build/libs/Private Pack-2.0.jar").exists()
             output = run("publishModrinthOfficialPacks", *mod, *pack, "-PmodrinthDryRun=true")
             assert "Reusing configuration cache" in output and not requests, output
             run("publishModrinthOfficialPacks", *mod, *pack, "-PmodrinthOfficialPacksChangelog=pack-notes.md",

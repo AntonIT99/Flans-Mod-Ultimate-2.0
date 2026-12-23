@@ -15,7 +15,7 @@ Paths are relative to the repository root. `<pack>` is the resolved folder
    each package, writing to the scratchpad:
 
    ```bash
-   ./gradlew muzzleReport -PmodelSourceSet=<set> -PmodelPackage=com.flansmod.client.model.<Package> -PreportFile=<scratchpad>/<pack>-<Package>.tsv
+   ./gradlew :forge-1.20.1:muzzleReport -PmodelSourceSet=<set> -PmodelPackage=com.flansmod.client.model.<Package> -PreportFile=<scratchpad>/<pack>-<Package>.tsv
    ```
 
    Pass the package exactly as declared, since casing matters. Use its gun table
@@ -29,7 +29,7 @@ Paths are relative to the repository root. `<pack>` is the resolved folder
 3. Driveables and AA guns: run the shoot-point sync for the pack, report only:
 
    ```bash
-   ./gradlew shootPointSync "-Pfilter=<set>: <pack>/" -PreportFile=<scratchpad>/<pack>-shootpoints.md
+   ./gradlew :forge-1.20.1:shootPointSync "-Pfilter=<set>: <pack>/" -PreportFile=<scratchpad>/<pack>-shootpoints.md
    ```
 
    The filter is a case-insensitive substring of `<set>: <pack>/definitions/<folder>/<file>`.

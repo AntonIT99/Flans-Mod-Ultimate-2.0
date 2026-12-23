@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { sparkRoot } from "spark-profiler-mcp/dist/parser/decode.js";
+import { selectTarget } from "../target.mjs";
 
-const directory = new URL("../../build/spark/smoke/", import.meta.url);
+const target = selectTarget("spark");
+const directory = join(target.buildDirectory, "spark/smoke");
 await mkdir(directory, { recursive: true });
-const fixture = new URL("fixture.sparkprofile", directory);
+const fixture = join(directory, "fixture.sparkprofile");
 const type = sparkRoot().lookupType("spark.SamplerData");
 const bytes = type.encode(type.fromObject({
   metadata: { startTime: 1000, endTime: 2000, interval: 4, platformMetadata: { name: "smoke-fixture", minecraftVersion: "fixture" } },
@@ -24,9 +27,9 @@ await writeFile(fixture, gzipSync(bytes));
 const client = new Client({ name: "flans-spark-smoke", version: "1.0.0" });
 const transport = new StdioClientTransport({
   command: process.execPath,
-  args: [fileURLToPath(new URL("bridge.mjs", import.meta.url))],
+  args: [fileURLToPath(new URL("bridge.mjs", import.meta.url)), target.version],
   // Resolve everything relative to the bridge, never the invoking shell.
-  cwd: fileURLToPath(directory),
+  cwd: directory,
   stderr: "inherit",
 });
 async function call(name, args = {}) {
@@ -41,8 +44,8 @@ try {
     assert(tools.some((tool) => tool.name === name), `Missing tool: ${name}`);
   const environment = await call("spark_environment");
   const files = await call("spark_files");
-  assert(files.files.some((file) => file.path === fileURLToPath(fixture)));
-  const profile = await call("load_profile", { source: fileURLToPath(fixture) });
+  assert(files.files.some((file) => file.path === fixture));
+  const profile = await call("load_profile", { source: fixture });
   const threads = await call("list_threads", { profileId: profile.id });
   assert.equal(threads.length, 2);
   for (const thread of ["Server thread", "Render thread"]) {
@@ -50,7 +53,7 @@ try {
     assert.equal(hot.methods[0].method, "com.flansmodultimate.SmokeFixture.work");
     assert.equal(hot.methods[0].selfMs, 750);
   }
-  for (const source of process.argv.slice(2)) {
+  for (const source of process.argv.slice(2).filter((argument) => argument !== target.version)) {
     const actual = await call("load_profile", { source });
     const sampled = await call("list_threads", { profileId: actual.id });
     assert(sampled.length > 0, "Real capture must contain sampled threads");

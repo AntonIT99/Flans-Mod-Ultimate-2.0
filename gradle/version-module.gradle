@@ -355,8 +355,9 @@ tasks.register('exportMuzzleMeasurements') {
     }
 }
 
-// Any src/<dir> with an fmu-module.gradle becomes a module, so private packs need no entry here. A module whose build
-// differs between the versions keeps that file in the version folders instead.
+// Any src/<dir> with an fmu-module.gradle becomes a module, so private packs need no entry here. What only one version
+// needs follows in an fmu-module.gradle of that version's folder; ID, version and jar task stay in the shared file,
+// which scripts/detect-release.sh reads.
 [rootProject.file('src'), file('src')].collectMany { File root -> root.listFiles()?.toList() ?: [] }
         .findAll { it.isDirectory() && !(it.name in ['main', 'packsmanager', 'test']) && new File(it, 'fmu-module.gradle').isFile() }
         .sort { it.name }
@@ -746,3 +747,6 @@ abstract class EncryptOptionalContent extends DefaultTask {
 
 // Optional agent-driven Minecraft client testing.
 apply from: rootProject.file('scripts/test-bridge.gradle')
+apply from: rootProject.file('scripts/minecraft-mcp.gradle')
+apply from: rootProject.file('scripts/spark.gradle')
+apply from: rootProject.file('scripts/mineflayer.gradle')

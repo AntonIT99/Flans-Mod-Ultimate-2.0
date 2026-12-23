@@ -3,11 +3,17 @@ import groovy.json.JsonSlurper
 import java.security.MessageDigest
 
 // Developer client tool: neither the downloaded jar nor Node dependencies ship.
-def mcpTarget = new JsonSlurper().parse(file('tools/minecraft-mcp/target.json'))
-String mcpName = "minecraft-mcp-${mcpTarget.version}-${mcpTarget.loader}-v${mcpTarget.modVersion}.jar"
+def mcpVersionTarget = new JsonSlurper().parse(rootProject.file('tools/targets.json'))[minecraft_version]
+def mcpTarget = mcpVersionTarget.minecraftMcp
+boolean mcpLegacyForge = project.extensions.findByName('legacyForge') != null
+String mcpVersion = mcpTarget.modVersion
+String mcpName = "minecraft-mcp-${minecraft_version}-${mcpVersionTarget.loader}-v${mcpTarget.modVersion}.jar"
 String mcpUrl = "https://github.com/langyo/minecraft-mod-mcp/releases/download/v${mcpTarget.modVersion}/${mcpName}"
 String mcpHash = mcpTarget.sha256
-def mcpJar = layout.buildDirectory.file("minecraft-mcp/${mcpName}")
+// NeoForge finds the mod in a local Maven repository, Forge on the class path.
+def mcpRepository = layout.buildDirectory.dir('minecraft-mcp/repository')
+def mcpJar = mcpLegacyForge ? layout.buildDirectory.file("minecraft-mcp/${mcpName}") :
+        mcpRepository.map { it.file("dev/fmu/mcpmod/${mcpVersion}/mcpmod-${mcpVersion}.jar") }
 def downloadMcp = tasks.register('prepareMinecraftMcp') {
     group = 'development'
     description = 'Download the pinned Minecraft MCP development mod and verify its SHA-256.'
@@ -37,71 +43,97 @@ def downloadMcp = tasks.register('prepareMinecraftMcp') {
 }
 
 // Register the companion for ordinary Gradle/IDE imports; only MCP client variants load it.
-repositories.flatDir {
-    dirs mcpJar.get().asFile.parentFile
-    content { includeGroup 'local.minecraft-mcp' }
-}
-repositories.ivy {
-    url = 'https://github.com/langyo/minecraft-mod-mcp/releases/download'
-    patternLayout { artifact 'v[revision]/[artifact].[ext]' }
-    metadataSources { artifact() }
-    content { includeGroup 'local.minecraft-mcp' }
-}
 String mcpDependency = "local.minecraft-mcp:${mcpName.substring(0, mcpName.length() - 4)}:${mcpTarget.modVersion}"
 def mcpDev = sourceSets.create('mcpDev') {
     compileClasspath += sourceSets.npcs.compileClasspath + sourceSets.npcs.output
     runtimeClasspath += sourceSets.npcs.runtimeClasspath
 }
-dependencies.add(obfuscation.createRemappingConfiguration(configurations.named(mcpDev.compileOnlyConfigurationName).get()).name, mcpDependency)
+addSharedSources(mcpDev)
+if (mcpLegacyForge)
+{
+    repositories.flatDir {
+        dirs mcpJar.get().asFile.parentFile
+        content { includeGroup 'local.minecraft-mcp' }
+    }
+    repositories.ivy {
+        url = 'https://github.com/langyo/minecraft-mod-mcp/releases/download'
+        patternLayout { artifact 'v[revision]/[artifact].[ext]' }
+        metadataSources { artifact() }
+        content { includeGroup 'local.minecraft-mcp' }
+    }
+    dependencies.add(obfuscation.createRemappingConfiguration(configurations.named(mcpDev.compileOnlyConfigurationName).get()).name, mcpDependency)
+}
+else
+    dependencies.add(mcpDev.compileOnlyConfigurationName, files(mcpJar).builtBy(downloadMcp))
 dependencies.add(mcpDev.annotationProcessorConfigurationName, "org.projectlombok:lombok:$version_lombok")
-legacyForge.addModdingDependenciesTo(mcpDev)
+loader.addModdingDependenciesTo(mcpDev)
 
 boolean mcpOnEveryClient = project.hasProperty('withMinecraftMcp')
 if (!project.hasProperty('withoutMinecraftMcp') && (mcpJar.get().asFile.isFile() || mcpOnEveryClient))
 {
-    File preparedJar = mcpJar.get().asFile
-    if (!preparedJar.isFile())
-        throw new GradleException('Run gradlew prepareMinecraftMcp -PwithoutMinecraftMcp before launching.')
-    if (MessageDigest.getInstance('SHA-256').digest(preparedJar.bytes).encodeHex().toString() != mcpHash)
-        throw new GradleException('Minecraft MCP jar failed SHA-256 verification; rerun prepareMinecraftMcp -PwithoutMinecraftMcp --rerun-tasks.')
     // ModDevGradle loads every registered mod in every run; the companion stays idle unless a run sets fmu.mcp.port.
-    legacyForge.mods.maybeCreate('flansmcpdev').sourceSet(mcpDev)
-    // Forge production jars use SRG names; the MCP mod is remapped to named for the MCP runs only.
-    def mcpRuntime = configurations.create('mcpRuntime') {
-        canBeConsumed = false
-        canBeResolved = false
+    loader.mods.maybeCreate('flansmcpdev').sourceSet(mcpDev)
+    def mcpRuntimeClasspath = null
+    if (mcpLegacyForge)
+    {
+        // Forge production jars use SRG names; the MCP mod is remapped to named for the MCP runs only.
+        def mcpRuntime = configurations.create('mcpRuntime') {
+            canBeConsumed = false
+            canBeResolved = false
+        }
+        dependencies.add(obfuscation.createRemappingConfiguration(mcpRuntime).name, mcpDependency)
+        mcpRuntimeClasspath = configurations.create('mcpRuntimeClasspath') {
+            canBeConsumed = false
+            canBeResolved = true
+            extendsFrom mcpRuntime
+        }
     }
-    dependencies.add(obfuscation.createRemappingConfiguration(mcpRuntime).name, mcpDependency)
-    def mcpRuntimeClasspath = configurations.create('mcpRuntimeClasspath') {
-        canBeConsumed = false
-        canBeResolved = true
-        extendsFrom mcpRuntime
+    // Checked when a client starts: both versions configure on every call, and only one of them may be prepared.
+    File preparedJar = mcpJar.get().asFile
+    String prepareTask = "${path}:prepareMinecraftMcp"
+    def verifyMcp = tasks.register('verifyMinecraftMcp') {
+        doLast {
+            if (!preparedJar.isFile())
+                throw new GradleException("Run gradlew ${prepareTask} -PwithoutMinecraftMcp before launching.")
+            if (MessageDigest.getInstance('SHA-256').digest(preparedJar.bytes).encodeHex().toString() != mcpHash)
+                throw new GradleException("Minecraft MCP jar failed SHA-256 verification; rerun ${prepareTask} -PwithoutMinecraftMcp --rerun-tasks.")
+        }
     }
     // Keep the normal client plain; this sibling uses the same account, packs and world directory with MCP.
     String mcpGameTestNamespace = mod_id
-    legacyForge.runs.create('clientMcp') {
+    String mcpGameTestProperty = gameTestNamespaceProperty
+    loader.runs.create('clientMcp') {
         client()
         programArguments.addAll('--username', 'Player1')
-        systemProperty 'forge.enabledGameTestNamespaces', mcpGameTestNamespace
+        systemProperty mcpGameTestProperty, mcpGameTestNamespace
     }
     String captureDir = layout.buildDirectory.dir('minecraft-mcp/captures').get().asFile.absolutePath
-    File testProfile = file('run/mcp-test')
-    File secondTestProfile = file('run/mcp-test-2')
+    File testProfile = new File(runRoot, 'mcp-test')
+    File secondTestProfile = new File(runRoot, 'mcp-test-2')
     String width = providers.gradleProperty('mcpWidth').getOrElse('1280')
     String height = providers.gradleProperty('mcpHeight').getOrElse('800')
     boolean useTestProfile = project.hasProperty('mcpTestProfile')
-    legacyForge.runs.configureEach { run ->
+    loader.runs.configureEach { run ->
         if (run.name == 'clientMcp' || mcpOnEveryClient && run.name.startsWith('client'))
         {
-            // Only these runs put the MCP mod on their classpath; servers and the plain client never see it.
-            // Forge discovers mods on the game classpath only; the legacy classpath carries plain libraries.
+            // Only these runs load the MCP mod; servers and the plain client never see it.
             String runTask = 'run' + run.name.capitalize()
-            tasks.matching { it.name == runTask }.configureEach { it.classpathProvider.from(mcpRuntimeClasspath) }
+            tasks.matching { it.name == runTask }.configureEach { dependsOn verifyMcp }
+            if (mcpLegacyForge)
+            {
+                // Forge discovers mods on the game classpath only; the legacy classpath carries plain libraries.
+                tasks.matching { it.name == runTask }.configureEach { it.classpathProvider.from(mcpRuntimeClasspath) }
+            }
+            else
+            {
+                // FML must discover this as a mod. The additional runtime classpath can load it as a plain module.
+                run.programArguments.addAll('--fml.mavenRoots', mcpRepository.get().asFile.absolutePath, '--fml.mods', "dev.fmu:mcpmod:${mcpVersion}".toString())
+            }
             boolean second = run.name == 'client2'
             systemProperty 'mcp.port', (second ? mcpTarget.secondPort : mcpTarget.port).toString()
             systemProperty 'mcp.background_input', 'true'
-            systemProperty 'mcp.mod.version', mcpTarget.modVersion.toString()
-            systemProperty 'mcp.mod.loader', mcpTarget.loader.toString()
+            systemProperty 'mcp.mod.version', mcpVersion
+            systemProperty 'mcp.mod.loader', mcpVersionTarget.loader.toString()
             systemProperty 'fmu.mcp.port', (second ? mcpTarget.secondPort + 100 : mcpTarget.port + 100).toString()
             systemProperty 'fmu.mcp.captureDir', captureDir
             if (useTestProfile)

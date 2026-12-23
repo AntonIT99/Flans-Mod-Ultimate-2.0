@@ -4,6 +4,7 @@ import com.google.gson.*;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
@@ -50,8 +51,8 @@ final class McpDevServer
         result.addProperty("ok", true);
         result.addProperty("type", "flans-mcp-dev");
         result.addProperty("protocol", 1);
-        result.addProperty("minecraft", "1.21.1");
-        result.addProperty("loader", "neoforge");
+        result.addProperty("minecraft", SharedConstants.getCurrentVersion().getName());
+        result.addProperty("loader", System.getProperty("mcp.mod.loader"));
         result.addProperty("pid", ProcessHandle.current().pid());
         result.addProperty("port", port);
         return result;
@@ -81,9 +82,9 @@ final class McpDevServer
                 case "ui_close" -> ui.close(request);
                 case "ui_capture" -> ui.capture(request);
                 case "fixture_world" -> McpFixtures.world();
-                case "run_command" -> McpFixtures.command(request);
-                case "flan_explode" -> McpFixtures.explode(request);
-                case "interact_entity" -> McpFixtures.interact(request);
+                case "run_command" -> McpCommands.command(request);
+                case "flan_explode" -> McpCommands.explode(request);
+                case "interact_entity" -> McpCommands.interact(request);
                 default -> throw new IllegalArgumentException("Unknown mapped UI command");
             });
             Minecraft.getInstance().execute(action);

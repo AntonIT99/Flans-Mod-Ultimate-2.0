@@ -73,17 +73,19 @@ so reused state is intentional, not a clean reset.
 Poll readiness rather than sending clicks during startup or sleeping for an
 assumed duration. Preserve logs with the active run directory: the isolated
 client uses `run/mcp-test`, the bridged client uses `run/bridge`, GameTests use
-`run/gametest`, and Mineflayer uses `build/mineflayer/server`. A different
+`run/gametest`, and Mineflayer uses `build/mineflayer/server`. For 1.21.1 `run` means
+`versions/1.21.1/run`, and `build` is always `versions/<version>/build`. A different
 profile's `run/logs/latest.log` can be stale. Use distinct log filenames for
 restarts while a previous process holds its file.
 
 ## Headless server scenarios
 
-Inspect this checkout's `gameTestServer` run and source-set wiring before use.
-For both Minecraft versions, the NPC test module is loaded only by:
+Inspect the `gameTestServer` run and source-set wiring in `gradle/version-module.gradle` before use.
+The NPC test module is loaded only by this run of either version:
 
 ```powershell
-./gradlew.bat runGameTestServer --console=plain
+./gradlew.bat :forge-1.20.1:runGameTestServer --console=plain
+./gradlew.bat :neoforge-1.21.1:runGameTestServer --console=plain
 ```
 
 NPC tests live in `src/npcGameTest/java`; their templates live in
@@ -93,7 +95,7 @@ NPC tests live in `src/npcGameTest/java`; their templates live in
 for the CustomNPCs save-directory seam and the singular `structure` directory
 on 1.21.1. Do not assume another module already has this test wiring.
 
-Through `scripts/run-validation.ps1 Gradle runGameTestServer`, leave out `--console=plain`: the
+Through `scripts/run-validation.ps1 Gradle :forge-1.20.1:runGameTestServer`, leave out `--console=plain`: the
 coordinator passes it on in a form Gradle rejects. Content-pack source sets load as mods in this
 server, so a test can put an NPC in a real pack model with `modelData.setEntity` and the id of the
 matching `FlanModelEntities` type.
@@ -158,7 +160,7 @@ on every path, failures included, and check that file when results change betwee
 
 To check a mixin against another mod's injection into the same call, reproduce that injection in a
 temporary mixin of the `npcGameTest` source set, register its config with `mixin.config` before the
-module's in `src/npcs/fmu-module.gradle`, and let the handler log once. Both hooks must apply and the
+module's in `versions/<version>/src/npcs/fmu-module.gradle`, and let the handler log once. Both hooks must apply and the
 suite must pass; remove the mixin, its config and the registration afterwards.
 
 ## Evidence and recovery

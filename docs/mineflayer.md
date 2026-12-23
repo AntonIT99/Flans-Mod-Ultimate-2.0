@@ -7,41 +7,40 @@ that guide's maintenance protocol. Ordinary code changes do not start bots.
 Mineflayer is an optional Node.js test client for the dedicated development
 server. It complements the graphical clients controlled through
 [Minecraft MCP](minecraft-mcp.md). Bots can move, observe health and inventory,
-act as multiplayer targets, and send this checkout's Flan packets. They do not
+act as multiplayer targets, and send the version's Flan packets. They do not
 execute Java client code or validate rendering, audio, animation, GUI behavior,
 vehicle prediction, or client-side configuration application.
 
 ## Setup and launch
 
-Use Node.js 22+ and this checkout's normal Java installation (17 for Forge
-1.20.1, 21 for NeoForge 1.21.1). From each checkout:
+Use Node.js 22+ and the normal Java installation. From the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-mineflayer.ps1 -RegisterCodex
-./gradlew.bat runServer -PwithMineflayer --console=plain
+./gradlew.bat :forge-1.20.1:runServer -PwithMineflayer --console=plain
 ```
 
 Setup installs exact locked dependencies with `npm ci --ignore-scripts`,
-prepares the isolated server, and optionally registers the version's stdio MCP
-bridge. Restart the agent session after registration. Other MCP clients can run
-`node` with the absolute path to `tools/mineflayer/bridge.mjs`; no working
-directory assumption is required. The checked-in `.mcp.json` also includes it.
+prepares the isolated servers, and optionally registers one stdio MCP bridge per
+version. `-Versions 1.21.1` limits it to one. Restart the agent session after registration. Other MCP clients can run
+`node` with the absolute path to `tools/mineflayer/bridge.mjs` and the Minecraft version
+as its arguments; no working directory assumption is required. The checked-in `.mcp.json` also includes it.
 
-| Checkout | Loader | MCP server | Game port |
+| Version | Loader | MCP server | Game port |
 | --- | --- | --- | --- |
 | 1.20.1 | Forge | `mineflayer_1_20_1` | 25571 |
 | 1.21.1 | NeoForge | `mineflayer_1_21_1` | 25572 |
 
 The profile in `tools/mineflayer/server.properties` generates a flat survival
-world under `build/mineflayer/server`. It binds to `127.0.0.1` and uses offline
+world under `versions/<version>/build/mineflayer/server`. It binds to `127.0.0.1` and uses offline
 identities, so no Microsoft login or additional account is needed. Both
-versions can run simultaneously. The existing `run` world and running clients
-are independent. The source sets normally loaded by the checkout remain loaded.
-On first preparation, `run/flan` is copied into the isolated server if present;
+versions can run simultaneously. The existing `run` worlds and running clients
+are independent. The source sets normally loaded by the version remain loaded.
+On first preparation, the `flan` folder of the version's game directory (`run` or `versions/1.21.1/run`) is copied into the isolated server if present;
 later changes to those runtime packs require deliberately refreshing that copy.
 Changes to packaged source packs follow the ordinary Gradle run. When joining with a real client, its isolated profile also needs the same external archives in its `flan` directory. A bot can finish negotiation even when a Java client would reject missing pack registry entries.
 
-Preparation copies an already accepted `run/eula.txt`. If none exists, accept
+Preparation copies an already accepted `eula.txt` from the version's game directory. If none exists, accept
 the Minecraft EULA in the isolated server's `eula.txt`, or set
 `FMU_MINEFLAYER_EULA` to an already accepted file before setup or launch.
 Preparation does not accept the EULA for you. `gradlew clean` removes this
@@ -57,7 +56,7 @@ never included in release jars. Ordinary runs do not load it.
 ## Agent workflow
 
 1. Read this guide before using the bots. Start the isolated server with the
-   checkout's Gradle wrapper and wait for `Done`. Use an interactive terminal
+   Gradle wrapper and wait for `Done`. Use an interactive terminal
    when console commands will be needed. Never repurpose a user's world.
 2. Call `get_server_status` on the matching Mineflayer MCP server. The bridge
    checks the exact Minecraft protocol and the profile's identifying MOTD at
@@ -83,7 +82,7 @@ never included in release jars. Ordinary runs do not load it.
    send actual `PacketGunInput` and `PacketGunReload` requests, with a release
    after firing. Check server state and outcomes; sending a packet alone is
    not proof that its action succeeded.
-6. For other Flan actions, `list_mod_packets` exposes the checkout's registered
+6. For other Flan actions, `list_mod_packets` exposes the version's registered
    packets. Read that packet's Java `encodeInto` method, then use
    `send_mod_packet` with its name and only its body as hexadecimal. The bridge
    derives the correct Forge byte discriminator or NeoForge VarInt envelope.
@@ -131,8 +130,8 @@ to let bots in.
 
 ```powershell
 npm test --prefix tools/mineflayer
-node tools/mineflayer/smoke.mjs
-node tools/mineflayer/smoke.mjs --live
+node tools/mineflayer/smoke.mjs 1.20.1
+node tools/mineflayer/smoke.mjs 1.20.1 --live
 ```
 
 The offline checks cover target rejection, malformed loader payloads, Forge

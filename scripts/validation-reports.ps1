@@ -1,3 +1,5 @@
+. (Join-Path $PSScriptRoot 'validation-scope.ps1')
+
 function Get-ValidationFindings
 {
     [CmdletBinding()]
@@ -21,11 +23,20 @@ function Get-ValidationFindings
 
     foreach ($task in $selectedTasks)
     {
-        if ($task -notmatch '^sonarlint[A-Z][A-Za-z0-9]*$')
+        if ($task -notmatch '^(:[^:]+)?:?(sonarlint[A-Z][A-Za-z0-9]*)$')
         {
             throw "Not a supported SonarLint task name: $task"
         }
-        $report = Join-Path $rootPath "build\reports\sonarLint\$task\$task.xml"
+        $projectPath = $Matches[1]
+        $taskName = $Matches[2]
+        $directory = $rootPath
+        if ($projectPath)
+        {
+            $project = @(Get-ValidationProjects $rootPath | Where-Object { $_.Path -eq $projectPath })
+            if (-not $project.Count) { throw "SonarLint task '$task' names a project settings.gradle does not declare." }
+            $directory = Join-Path $rootPath $project[0].Directory.Replace('/', '\')
+        }
+        $report = Join-Path $directory "build\reports\sonarLint\$taskName\$taskName.xml"
         if (-not (Test-Path -LiteralPath $report -PathType Leaf))
         {
             throw "Completed SonarLint task '$task' has no report: $report"

@@ -71,7 +71,7 @@ engine limitation.
   flash on an integrally suppressed weapon: report it, and repair it only when the
   user confirms. And driveable position lines (`ShootPointPrimary`,
   `BarrelPosition`, `GunOrigin`, AA gun `Barrel`): these change only through
-  `gradlew shootPointSync -Pwrite` filtered to the pack, in apply mode, and never
+  `gradlew :forge-1.20.1:shootPointSync -Pwrite` filtered to the pack, in apply mode, and never
   by hand (workflow §5.1 and §5.2).
 - No muzzle effect without a known position; never guess a muzzle.
   - A hand-held gun flash requires a declared `muzzleFlashPoint`, a `muzzleReport`

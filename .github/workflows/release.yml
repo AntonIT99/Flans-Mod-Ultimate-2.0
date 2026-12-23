@@ -1,13 +1,19 @@
 name: Release
 
-# Releases every module of the selected branch whose current version is unreleased: the main mod,
-# the NPC mod and the content packs. Manual only, and a dry run unless unticked.
+# Releases every module whose current version is unreleased: the main mod, the NPC mod and the content
+# packs, for each selected Minecraft version. Manual only, and a dry run unless unticked. Dry runs work
+# from any branch; publishing works from master only.
 # Each module goes to every destination it has configured: CurseForge, Modrinth, or both.
 # See docs/github-releases.md for the setup, the detection rules and failure recovery.
 
 on:
   workflow_dispatch:
     inputs:
+      minecraft:
+        description: Minecraft version to release; ignored when resuming, where the tag names it
+        type: choice
+        options: ["both", "1.20.1", "1.21.1"]
+        default: both
       dry_run:
         description: Build and preview only; create no tag, release or published file
         type: boolean
@@ -30,31 +36,69 @@ concurrency:
   group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
+env:
+  # The packs keep both versions on one branch as well. Becomes master together with the main repository,
+  # see docs/multi-version-migration.md.
+  PACK_BRANCH: multi-version
+
 jobs:
+  # Which versions this run covers, as the matrix of the next job.
+  versions:
+    name: Select versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      minecraft: ${{ steps.select.outputs.minecraft }}
+    steps:
+      - name: Check the branch and select the versions
+        id: select
+        env:
+          BRANCH: ${{ github.ref }}
+          MINECRAFT: ${{ inputs.minecraft }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          RESUME_RELEASE: ${{ inputs.resume_release }}
+        run: |
+          if [ "$DRY_RUN" != "true" ] && [ "$BRANCH" != "refs/heads/master" ]; then
+            echo "::error::Releases are published from master only; tick dry_run on other branches."; exit 1
+          fi
+          tag="$(tr -d '[:space:]' <<< "$RESUME_RELEASE")"
+          if [ -n "$tag" ]; then
+            if [[ ! "$tag" =~ ^[a-z0-9_]+-([0-9]+(\.[0-9]+)+)-[0-9]+(\.[0-9]+)*$ ]]; then
+              echo "::error::Enter a release tag such as flansmodultimate-1.20.1-2.5."; exit 1
+            fi
+            MINECRAFT="${BASH_REMATCH[1]}"
+          fi
+          case "$MINECRAFT" in
+            both) versions='["1.20.1", "1.21.1"]' ;;
+            1.20.1|1.21.1) versions="[\"$MINECRAFT\"]" ;;
+            *) echo "::error::Minecraft $MINECRAFT is not built from this branch."; exit 1 ;;
+          esac
+          echo "minecraft=$versions" >> "$GITHUB_OUTPUT"
+
   release:
-    name: Release from ${{ github.ref_name }}
+    name: Release ${{ matrix.minecraft }}
+    needs: versions
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      # Each version has its own runner, because the archive packs fill its disk, and its own release.
+      fail-fast: false
+      matrix:
+        minecraft: ${{ fromJSON(needs.versions.outputs.minecraft) }}
     permissions:
       contents: write
       statuses: write
     env:
       GH_TOKEN: ${{ github.token }}
+      MINECRAFT: ${{ matrix.minecraft }}
       DRY_RUN: ${{ inputs.dry_run }}
       RESUME_RELEASE: ${{ inputs.resume_release }}
       RELEASE_NOTES_FILE: ${{ github.workspace }}/.release-notes.md
     steps:
-      - name: Check branch and secrets
-        id: setup
+      - name: Check secrets
         env:
-          BRANCH: ${{ github.ref_name }}
           PACK_REPOS_TOKEN: ${{ secrets.PACK_REPOS_TOKEN }}
         run: |
-          case "$BRANCH" in
-            master) echo "jdk=17" >> "$GITHUB_OUTPUT" ;;
-            1.21.1) echo "jdk=21" >> "$GITHUB_OUTPUT" ;;
-            *) echo "::error::Releases are only set up for master and 1.21.1."; exit 1 ;;
-          esac
           if [ -z "$PACK_REPOS_TOKEN" ]; then
             echo "::error::Add the PACK_REPOS_TOKEN repository secret."; exit 1
           fi
@@ -72,12 +116,13 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      # A pack without the branch fails its checkout, so it can never go missing from a release unnoticed.
       # One repository holds the three archive modules (historical, modern, survival) below src/archivepacks.
       - name: Checkout Archive Packs
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Flans-Mod-Ultimate-2-Archive-Packs
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/archivepacks
 
@@ -85,7 +130,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Flans-Mod-Ultimate-2-TaP-Archive-Packs
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/taparchivepacks
 
@@ -93,7 +138,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Wolff-Flag-Pack
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/wolffflagpack
 
@@ -101,7 +146,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Wolff-Germany-WW2-Pack
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/wolffgermanypack
 
@@ -109,7 +154,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Wolff-Modern-Technology-Pack
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/wolffmoderntechpack
 
@@ -117,7 +162,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Wolff-Rome-Pack
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/wolffromepack
 
@@ -125,20 +170,23 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: AntonIT99/Wolff-Star-Wars-Pack
-          ref: ${{ github.ref_name }}
+          ref: ${{ env.PACK_BRANCH }}
           token: ${{ secrets.PACK_REPOS_TOKEN }}
           path: src/wolffstarwarspack
 
       - name: Detect unreleased versions
         id: detect
         if: inputs.resume_release == ''
-        run: bash scripts/detect-release.sh
+        run: bash scripts/detect-release.sh "$MINECRAFT"
 
-      - name: Setup JDK ${{ steps.setup.outputs.jdk }}
+      # The last JDK becomes JAVA_HOME and runs Gradle; the toolchain of each project finds its own.
+      - name: Setup JDK 17 and 21
         if: steps.detect.outputs.release == 'true' || inputs.resume_release != ''
         uses: actions/setup-java@v5
         with:
-          java-version: ${{ steps.setup.outputs.jdk }}
+          java-version: |
+            17
+            21
           distribution: temurin
 
       - name: Setup Gradle
@@ -148,18 +196,19 @@ jobs:
       - name: Test, build and preview
         if: steps.detect.outputs.release == 'true'
         env:
+          PROJECT: ${{ steps.detect.outputs.project }}
           TASKS: ${{ steps.detect.outputs.tasks }}
         run: |
           chmod +x gradlew
           # shellcheck disable=SC2086 # the task list is deliberately split
-          ./gradlew test $TASKS -PcurseforgeDryRun=true -PmodrinthDryRun=true --stacktrace --console=plain
+          ./gradlew "$PROJECT:test" $TASKS -PcurseforgeDryRun=true -PmodrinthDryRun=true --stacktrace --console=plain
 
       - name: Keep the jars
         if: steps.detect.outputs.release == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: release-jars
-          path: build/libs/*.jar
+          name: release-jars-${{ matrix.minecraft }}
+          path: versions/${{ matrix.minecraft }}/build/libs/*.jar
           if-no-files-found: error
 
       - name: Create tags and GitHub release
@@ -182,7 +231,7 @@ jobs:
           gh release create "$TITLE" $JARS --verify-tag --title "$TITLE" --notes-file "$RELEASE_NOTES_FILE" --latest="$LATEST"
 
       # The mod loaders' update check reads these files through raw.githubusercontent.com, which has no API rate limit.
-      # They follow from the tags alone, so a push that lost a race to the other branch's release just writes them again.
+      # They follow from the tags alone, so a push that lost a race to the other version's release just writes them again.
       - name: Publish update JSON
         if: steps.detect.outputs.release == 'true'
         env:

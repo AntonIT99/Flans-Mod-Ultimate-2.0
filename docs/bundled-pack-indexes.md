@@ -36,13 +36,13 @@ Measuring needs the loaded content, so unlike the texture index this file is
 produced by a run and committed:
 
 ```
-gradlew exportMuzzleMeasurements
+gradlew :forge-1.20.1:exportMuzzleMeasurements :neoforge-1.21.1:exportMuzzleMeasurements
 ```
 
-It starts a dedicated server in `run/muzzle-export`, measures everything once and
+Each starts a dedicated server in `muzzle-export` below the version's game directory, measures everything once and
 compares the results with the files the modules ship. A module that measures
-differently gets a new file in `resources/assets/flansmod` of the module's folder (`src/<module>`, or
-`src/<repository>/<module>` for modules that share one repository). Run it
+differently gets a new file for that version, in `versions/<version>/resources/assets/flansmod`
+of the module's folder (`src/<module>`, or `src/<repository>/<module>` for modules that share one repository). Run it
 after changing the measuring code, the built-in categories, the definitions or
 the models of a bundled pack, and before a main mod release that contains such a
 change. A module without models ships no file.
@@ -50,11 +50,10 @@ change. A module without models ships no file.
 A module whose results are the same keeps its file untouched, so a change of the
 main mod alone never changes, or releases, a content pack. The main mod confirms
 the old file for the new inputs instead, in
-`src/main/resources/assets/flansmodultimate/muzzle-confirmations.json`. Each
+`versions/<version>/src/main/resources/assets/flansmodultimate/muzzle-confirmations.json`. Each
 confirmation names one exact shipped entry by digest, so it also covers jars that
 are already published. The export rewrites this file; never edit it by hand. Its
-digests belong to one Minecraft version, so run the export again after merging
-into another version branch.
+digests belong to one Minecraft version, so always export both.
 
 `checkMuzzleMeasurements`, which every content-pack jar depends on, fails
 the build when a stored file was measured by other code and is not confirmed for
