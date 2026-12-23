@@ -1,5 +1,7 @@
 package com.flansmodultimate.util;
 
+import com.flansmod.client.model.ModelGun;
+import com.flansmod.client.model.test.ModelCompiledParent;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
 import com.wolffsmod.api.client.model.IModelBase;
@@ -101,6 +103,38 @@ class ClassLoaderUtilsTest
     }
 
     @Test
+    void modelsExtendTheirOwnPacksVersionOfAParentTheModProvidesToo() throws Exception
+    {
+        String parentClass = ModelCompiledParent.class.getName();
+        IContentProvider pack = createContentPack("ParentPack", parentClass);
+        writeClassFile(pack.getPath(), PACK_CLASS, createClassData(PACK_CLASS, parentClass, 1F));
+
+        Class<?> child = ClassLoaderUtils.loadModelClass(pack, PACK_CLASS, true);
+
+        assertNotSame(ModelCompiledParent.class, child.getSuperclass());
+        assertSame(ClassLoaderUtils.loadModelClass(pack, parentClass, true), child.getSuperclass());
+    }
+
+    @Test
+    void modelsExtendTheModsParentWhenTheirPackShipsNone() throws Exception
+    {
+        String parentClass = ModelCompiledParent.class.getName();
+        Path packRoot = Files.createDirectories(tempDir.resolve("ChildPack"));
+        IContentProvider pack = new ContentPack("ChildPack", writeClassFile(packRoot, PACK_CLASS, createClassData(PACK_CLASS, parentClass, 1F)));
+
+        assertSame(ModelCompiledParent.class, ClassLoaderUtils.loadModelClass(pack, PACK_CLASS, true).getSuperclass());
+    }
+
+    @Test
+    void modelsKeepTheSharedFrameworkClassesTheirPackShipsCopiesOf() throws Exception
+    {
+        String frameworkClass = ModelGun.class.getName();
+        IContentProvider pack = createContentPack("FrameworkPack", frameworkClass);
+
+        assertSame(ModelGun.class, ClassLoaderUtils.getClassLoader(pack).loadClass(frameworkClass));
+    }
+
+    @Test
     void legacyTransformsAreStoredPerLoadedClass() throws Exception
     {
         IContentProvider firstPack = createContentPack("FirstTransformPack", PACK_CLASS, 1F);
@@ -191,9 +225,14 @@ class ClassLoaderUtilsTest
 
     private static Path writeClassFile(Path classRoot, String className, float translationX) throws IOException
     {
+        return writeClassFile(classRoot, className, createClassData(className, translationX));
+    }
+
+    private static Path writeClassFile(Path classRoot, String className, byte[] classData) throws IOException
+    {
         Path classFile = classRoot.resolve(className.replace('.', '/') + FileUtils.CLASS_EXTENSION);
         Files.createDirectories(classFile.getParent());
-        Files.write(classFile, createClassData(className, translationX));
+        Files.write(classFile, classData);
         return classRoot;
     }
 
@@ -267,12 +306,18 @@ class ClassLoaderUtilsTest
 
     private static byte[] createClassData(String className, float translationX)
     {
+        return createClassData(className, "java.lang.Object", translationX);
+    }
+
+    private static byte[] createClassData(String className, String superClassName, float translationX)
+    {
+        String superName = superClassName.replace('.', '/');
         ClassWriter writer = new ClassWriter(0);
-        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, className.replace('.', '/'), null, "java/lang/Object", null);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, className.replace('.', '/'), null, superName, null);
         MethodVisitor constructor = writer.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
         constructor.visitCode();
         constructor.visitVarInsn(Opcodes.ALOAD, 0);
-        constructor.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        constructor.visitMethodInsn(Opcodes.INVOKESPECIAL, superName, "<init>", "()V", false);
         // A constructor-time OpenGL transform, the way legacy Techne models position their model
         constructor.visitLdcInsn(translationX);
         constructor.visitLdcInsn(2F);

@@ -16,10 +16,13 @@ import java.nio.file.*;
  * Classes a content pack does not ship are delegated to the mod's own class loader, which keeps the
  * model framework classes shared between all content packs: a content pack cannot replace
  * {@code ModelGun} or {@code ModelDriveable} for its models, because the renderers identify models
- * by those types.
+ * by those types. A model below a pack's own package, such as {@code mw.ModelM9}, comes from the
+ * content pack also when another of its models extends it.
  */
 public final class ContentPackClassLoader extends ClassLoader
 {
+    private static final String MODEL_PACKAGE = "com.flansmod.client.model.";
+
     private final IContentProvider contentProvider;
 
     ContentPackClassLoader(IContentProvider contentProvider)
@@ -42,6 +45,28 @@ public final class ContentPackClassLoader extends ClassLoader
             Class<?> loadedClass = findLoadedClass(className);
             return loadedClass != null ? loadedClass : defineContentPackClass(className);
         }
+    }
+
+    /** Called for the classes a loaded model depends on, such as the model it extends. */
+    @Override
+    protected Class<?> loadClass(String className, boolean resolve) throws ClassNotFoundException
+    {
+        if (!isOwnModel(className))
+            return super.loadClass(className, resolve);
+        try
+        {
+            return loadContentPackClass(className);
+        }
+        catch (IOException e)
+        {
+            throw new ClassNotFoundException(className, e);
+        }
+    }
+
+    /** The shared framework classes lie directly in the model package, the models of a pack in packages below it. */
+    private boolean isOwnModel(String className)
+    {
+        return className.startsWith(MODEL_PACKAGE) && className.indexOf('.', MODEL_PACKAGE.length()) >= 0 && ClassLoaderUtils.hasClassFile(contentProvider, className);
     }
 
     /** Called for the classes a loaded model depends on which the mod itself does not provide. */
