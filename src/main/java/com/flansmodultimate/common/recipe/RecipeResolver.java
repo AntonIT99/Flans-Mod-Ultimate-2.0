@@ -578,6 +578,11 @@ public final class RecipeResolver
             case "leggingsdiamond" -> Items.DIAMOND_LEGGINGS;
             case "bootsdiamond" -> Items.DIAMOND_BOOTS;
             case "beefraw" -> Items.BEEF;
+            case "beefcooked" -> Items.COOKED_BEEF;
+            case "porkchopraw" -> Items.PORKCHOP;
+            case "porkchopcooked" -> Items.COOKED_PORKCHOP;
+            case "chickenraw" -> Items.CHICKEN;
+            case "chickencooked" -> Items.COOKED_CHICKEN;
             case "stonebrick" -> Items.STONE_BRICKS;
             case "flintandsteel" -> Items.FLINT_AND_STEEL;
             case "fenceiron" -> Items.IRON_BARS;
