@@ -3,8 +3,8 @@
   "promos": {
     "1.20.1-latest": "2.5.0",
     "1.20.1-recommended": "2.5.0",
-    "1.21.1-latest": "2.4.0",
-    "1.21.1-recommended": "2.4.0"
+    "1.21.1-latest": "2.5.0",
+    "1.21.1-recommended": "2.5.0"
   },
   "1.20.1": {
     "2.5.0": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.5",
@@ -15,6 +15,7 @@
     "2.2.0": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.20.1-2.2"
   },
   "1.21.1": {
+    "2.5.0": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.5",
     "2.4.0": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.4",
     "2.3.1": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.3.1",
     "2.3.0": "https://github.com/AntonIT99/Flans-Mod-Ultimate-2.0/releases/tag/flansmodultimate-1.21.1-2.3",
