@@ -142,11 +142,11 @@ try {
         await call("fixture_editor");
         const editor = await untilState((state) => state.screen === "GuiWolffsMod" &&
           state.widgets.some((widget) => widget.translation_key.startsWith("wolffsmodnpcs.hub.") && widget.active));
-        const movementHub = editor.widgets.find((widget) => widget.translation_key === "wolffsmodnpcs.hub.movement");
-        assert(movementHub, "Movement hub is missing");
-        if (movementHub.active) await click(editor, movementHub, "GuiWolffsMod");
-        const movement = await untilState((state) => state.widgets.some((widget) => widget.translation_key === "wolffsmodnpcs.category.tactics" && widget.active));
-        await click(movement, movement.widgets.find((widget) => widget.translation_key === "wolffsmodnpcs.category.tactics"), "GuiWolffsMod");
+        const behaviourHub = editor.widgets.find((widget) => widget.translation_key === "wolffsmodnpcs.hub.behaviour");
+        assert(behaviourHub, "Behaviour hub is missing");
+        if (behaviourHub.active) await click(editor, behaviourHub, "GuiWolffsMod");
+        const behaviour = await untilState((state) => state.widgets.some((widget) => widget.translation_key === "wolffsmodnpcs.category.tactics" && widget.active));
+        await click(behaviour, behaviour.widgets.find((widget) => widget.translation_key === "wolffsmodnpcs.category.tactics"), "GuiWolffsMod");
         const tactics = await untilState((state) => state.widgets.some((widget) => widget.translation_key === "wolffsmodnpcs.tab.survival" && widget.active));
         await click(tactics, tactics.widgets.find((widget) => widget.translation_key === "wolffsmodnpcs.tab.survival"), "GuiWolffsMod");
         const survival = await untilState((state) => state.widgets.some((widget) => widget.translation_key === "wolffsmodnpcs.tab.survival" && !widget.active));

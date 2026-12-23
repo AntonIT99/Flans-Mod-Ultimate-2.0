@@ -275,7 +275,8 @@ Everything above is in place and tested on this computer; nothing has run on Git
 - The upload scripts pass their tests for both versions against a local server. The workflow files parse and their version
   selection was tried with every input, but `resume_release` and publishing cannot be tried without GitHub.
 - `tools/targets.json` replaces the target file of each tool. The self-tests of the Minecraft MCP, Mineflayer and spark
-  tools pass for both versions; none was used on a running game since the change.
+  tools pass for both versions; the client and
+  test-player tools were used on running games of both versions afterwards (see phase 5).
 - `run_command`, `flan_explode` and `interact_entity` now exist for both versions and share one implementation.
 - The NPC module's description is split: ID and version are shared, the loader part is in
   `versions/<version>/src/npcs/fmu-module.gradle`.
@@ -351,6 +352,11 @@ and `archivepacks` last because of its size. The packs bundled in the main repos
   change for only one of them still gets one new version, and is released for both.
 
 **Done when** every module builds for both versions from one branch, and its jars match the old ones.
+
+Live check on 2026-12-23 with all twelve pack modules, on both versions: the client starts, passes the
+UI preflight, shows the same vehicles, planes and guns, and a player can board and leave a tank; the
+dedicated server starts and two test players join, move and see each other. No crash, and no log error
+caused by the move. Not covered: firing guns, driving, and real players on a server.
 
 ## Phase 6: Switch over
 

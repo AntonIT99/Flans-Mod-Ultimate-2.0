@@ -93,11 +93,15 @@ editing NPC and opens the real Wolff's Mod editor. Fixture operations require
 control mode and the isolated profile. They preserve fixture edits between runs;
 they do not reset NPC settings or delete saves.
 
+A new profile first shows Minecraft's accessibility welcome screen: enter control mode and click
+Continue once. After a scene of your own in the fixture world, move the player back near the tagged
+fixture NPC and remove your entities, or `fixture_editor` reports that the NPC did not reach the client.
+
 The live preflight requires the title screen. It checks readable widgets, enters
 control mode, opens Options and returns using observed widgets, rejects an old
 snapshot, validates PNG dimensions against the framebuffer and checks for a
 uniform image. With `--fixture`, it also opens the world and editor, waits for
-enabled controls, checks Movement → Tactics → Survival and Movement limits,
+enabled controls, checks Behaviour → Tactics → Survival and Movement limits,
 then saves and quits to title so the test can run again. It accepts the remembered
 hub selection on repeat runs. Control mode is released in `finally`, including
 after a failed check. Without `--fixture`, no world is opened.

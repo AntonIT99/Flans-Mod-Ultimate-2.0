@@ -51,8 +51,8 @@ a passing check on one Minecraft version is not evidence for the other.
    Wait for startup readiness with a bounded status/log check before running the
    preflight. A startup warning, wrong identity or unsupported packet is a setup
    failure to diagnose, not a gameplay result.
-2. For UI testing, use the mapped preflight and isolated profile in the MCP guide;
-   only the Forge 1.20.1 companion has been verified live so far. Prefer direct fixtures over world-selection menus. The NPC
+2. For UI testing, use the mapped preflight and isolated profile in the MCP guide.
+   Prefer direct fixtures over world-selection menus. The NPC
    fixture is appropriate for NPC editor tests; arrange other features in a
    disposable scene suited to their actual requirements.
 3. Enter control mode and verify it for client input. Observe structured state,
