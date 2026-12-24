@@ -11,18 +11,8 @@
     "code com.flansmodultimate.client.model.ModelBase": "cd11cf591090bf8cfc64b8784c3aa9e7adcbcb9b3e9605a30ad2f9dc25061e9c",
     "code com.flansmodultimate.client.model.MuzzleMeasurements": "9885db239a4070a706a23f5d27216bbd8715ae58d90cf51669ebd96b76e0d015",
     "code com.flansmodultimate.common.driveables.LegacyDriveableCoordinates": "54b753475ee6a647b8515143a9dbdc0eb8568f463db7c4d4db36bba7988f4c29",
-    "code com.flansmodultimate.common.driveables.SeatInfo": "8099a760c4ea44f170f4790ebf2407f33c0c7bac172eb079eb1c839bec25633c",
     "code com.flansmodultimate.common.driveables.weapons.ModelMuzzleMeasurement": "f7d8775d5d1ccd9720df82cea9f9a5d2d9f05a2d1b64c1a8631ef5695e9870bd",
-    "code com.flansmodultimate.common.driveables.weapons.ShootPoint": "28c3cba7ea46b322c7d19daa7712cc3261ede9a03bbfea526c5591d8f7a3b309",
     "code com.flansmodultimate.common.entity.geometry.AAGunBarrelGeometry": "37b81d74654e9ec063a1cd25387485322061620cee6ddea71996314857b8ad7b",
-    "code com.flansmodultimate.common.types.AAGunType": "6eb180be29ad34863d8b6cc5fb8ad1a138318139f76c51206dd1573f00c2d30a",
-    "code com.flansmodultimate.common.types.DriveableType": "922a3cf9b4049ba6c882b3c65c258f2210167f1a3cdc83c237f4d1f73ddf89b6",
-    "code com.flansmodultimate.common.types.GunType": "550c6c078d2142216b18b5844aaae58e2df45cf798e93bc468e2802a4a1d7435",
-    "code com.flansmodultimate.common.types.InfoType": "98a005d4dd47df845c44e168a2c67b4a7f6c1ee50dbe448c6fb49ca13815ce24",
-    "code com.flansmodultimate.common.types.MechaType": "ca3bec724e53b2d875e1b2f5336685a7d0d160224bcb0b7daa11b05fe40795ea",
-    "code com.flansmodultimate.common.types.PlaneType": "c20b0fdb2cbb2114a5d341bdcb708b4ed1497e115acb112ff3ce23a47109bd4a",
-    "code com.flansmodultimate.common.types.TypeFile": "57079bc4444e8fd43503f377fcbe56c41cca1ab45ca4d22440ab3f7ba9b1a04e",
-    "code com.flansmodultimate.common.types.VehicleType": "6bfe20316935dab98ab163016e927f5249a78423add0e1d9323f10c28084a1c1",
     "code com.flansmodultimate.util.ClassLoaderUtils": "68438f2ae11c57b04a96b27cfc203f828628fa1c0b406a2c41fa3f9d3eb03848",
     "code com.flansmodultimate.util.ModelClassResolver": "2662ae33b1e93051a38ffcf4ebd56133a9ef00615d7574744a9d7bc64b3f3250",
     "code com.flansmodultimate.util.ModelResourceResolver": "878f3cfe3b7c27ab8491e243537097a9c0c0589724b7939f8b870531dff9489d",
@@ -32,152 +22,545 @@
     "AdiSuperCars": {
       "entry": "845b2b4b36c116bad31b205ccda46afcd57cd6b7cab983fe0e04794e476a01b2",
       "inputs": {
-        "definitions AdiSuperCars": "15674d6040be338e4fd75690f028c8f1fc383d7758dee9396539c7f6fc7bfb8a",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "39d66bdf7decd024cf3333c763a47a64d888c37398c71ca724bfc70d42cb57fa"
       },
       "trees": "72d97961f00b5ee07c3bfc18a37adfb9e62bcd90fb079caf7856bc7abcefeda3"
+    },
+    "Akaku Vehicle Package": {
+      "entry": "c65eb21eacf7941d3408a51eb671cec3e46fa8dea85408545444078e1e14b452",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "bf8531851f1e1b4853181cbf8f2f7b42eaeeb5f19516c23d3978f739dc1e6a00"
+      },
+      "trees": "464eff3e686ef2cfba0ec0bfb7dfc462242ce001960471b2243c268166f7a69e"
+    },
+    "Alcara Vehicle Pack": {
+      "entry": "37dea186d21fde9deca41d5b05f58d1f0887adf2a158870e5f44249ae3505c74",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "de245d963fd1bf158b63bfe5cae662cf208be9c0659950b6cd847591488aa27e"
+      },
+      "trees": "c7d74cd1c88dc771a0bb3dfbb4ff26d6bf033ab015c5a3f684e1cf58f564f84a"
     },
     "Alcara Vehicle Pack (Legacy)": {
       "entry": "5d8fed833d5a0fa31d594e727ec1e819024ab764a95b72a07d3478a111fd1616",
       "inputs": {
-        "definitions Alcara Vehicle Pack (Legacy)": "3cd592aa1c5cf0e8523ee26c4066c43eb3be9befc02cfdd5b852f51577b8ce11",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c38dc48b467f9ef26421d30886dfdd692bbd1d4a2c4a026a199cab8676a38fae"
       },
       "trees": "2e71b9de9b02520e26ecfc3708e190cd99c8a1b0e0bd7d0506008ef0ad91e5bf"
     },
     "Apocalypse Content Pack": {
       "entry": "449840e8f2b19d16aeea785fabee1fa3ff1e01c03da38ea09dffb42676934929",
       "inputs": {
-        "definitions Apocalypse Content Pack": "53f62b68c63671c935b434ebb925622e9b770deab7fcafd4456ea72436c8e999",
         "model class com.flansmod.client.model.apocalypse.ModelBuggy": "Apocalypse Content Pack!com.flansmod.client.model.apocalypse.ModelBuggy!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "00b3b519d71e49f40cd1c3448e7ac14ede90c8d81239f84f28097940f8053eb1"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Barone's Civilian Pack": {
+      "entry": "4a8b2003e322839baa463d4971ee25ccc1536fe33de7fdf75f41bd025741e21c",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "d2a5c58b5fc84258eda21a08a63e5db8788d60eb855d021ac9a3b9c8daccabfc"
+    },
+    "Barone's WW2 Pack": {
+      "entry": "c4dce3213a3642f139360dce9b3d025ddf8623cf581d0a4e33b3f6c35fa198f4",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "eaed4cec609b77c8ccc632d149c96f412ba03566f2a3c9e6062092da0b7e055c"
+    },
+    "Berggeit's Pack": {
+      "entry": "e5f6cfbc504f7633532cc21d3f8c59812ccb89f0cb0a3023d85cc98944eb47f6",
+      "inputs": {
+        "seat gun inputs": "b462d388ef8f184013c20e7d6a580ed2f75b99b60e0712991c3732f05e4f177f",
+        "type values": "31d695422a110fdf32ab75a3cc8557514ac0f790058ea6d19a9d0384c2128e1e"
+      },
+      "trees": "448a73f74f5292084f77109ca69ccf58f3325ce4902407124804e1344d33ad75"
+    },
+    "CSGO Pack": {
+      "entry": "9f6c3e02f474df9c4f6371edb7cb333df75ae30882a42304e891b59c685cc453",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "49b7b4266aaac11a42f1a189e48c886cdd6fdfec183a1cd064729a5fa3d8a799"
+    },
+    "CVT's Pack": {
+      "entry": "4875c7837b8178fefdbc72803b77d818aa587ef4b196e839947c409547cf17ac",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "cd980a6759bff874482476a0fee184d644d60129fed306a2fbe6ae046a72f054"
+      },
+      "trees": "fe7870b9a6f0ce1985346035871dbfc8c4281be771b66c8515cb077b838fa38f"
+    },
+    "Call of Duty 2 Bolt Actions": {
+      "entry": "a1024e201f0e1c4e158fdeecfaae02ed403f4c62dfe9e98f59904ec632420ec1",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "b8203653d8e15ba4a5fde3d12d2667858add134c60124c71a24c9a2cdacdb5bb"
+    },
+    "Canadian Content Pack": {
+      "entry": "12a048e186ccd06972cbaabb94a45926ec34334ecbb210450bdc96165e323ed7",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "bd88372182850ade71a51a48331a77aa9cf417656b9cef6a80a02f31c773f48b"
+      },
+      "trees": "0f724162aa128cb972a13df1fcc3de4f2c2fc1c763f83f64ee0dea5b780a469b"
+    },
+    "Cloneguy's Cold War Pack": {
+      "entry": "5adc6e51a3813074a7c10a4cf346a1df664e7dd6521862b91cf7a5d5b3bf4259",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "5866d746c464a547eca0e65057a72ba70d19d47b4a4ea14d847fbe475c857b34"
+    },
+    "Cloneguy's Custom Armor": {
+      "entry": "573eb6226a4c690c3ee74fe37fecb839656e715af0f1cfb15807e42af40d604a",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "4e64e155491e8c75b35ecb75358b4ed448f4fdc0774c2317c4834981aa9c3b40"
+    },
+    "Cloneguy's Pack": {
+      "entry": "063c5aa2f6e30ac23495ad442be5c771eeeee592b46d4519df7fec2761c3dd3b",
+      "inputs": {
+        "seat gun inputs": "dd2e129b69927c8b432002bc847831de0cd1f4bbad17897b97b05214377b9f93",
+        "type values": "66e3f505baf49e66407c298c1115c5b8c2ea86361bfc362c7624a69c074dcd3c"
+      },
+      "trees": "0acef8a68d7a46ecef69698df50e7ce303ef4fbe771ff47277592b5eb594a90e"
+    },
+    "Coco's Civil Pack": {
+      "entry": "af751f285fa6184ba09db30c987b3d9bd8503fd5eacc0bde42c9a9a6282b35bc",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "53e897986776efffa3f4f332bf96ed5149d3653080324961c40e9df573e535ef"
+    },
+    "Coco's Manifestation Pack": {
+      "entry": "9091911b949ad46aba39046f5cd922576ac02e17336271c13969e5c02ad4eb22",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "3686c271d97367291eafb848cf289db7eeb05306f4ddab2f534eb35a6743a59c"
+    },
+    "Coco's Musket Pack": {
+      "entry": "6830b700615e538f712967500e2cff102d1d80fe97c3f93e7fb960a25cf30cd1",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "79379fa9dad4af2186866f4499cb57ce5022e74daef07c9fba2b56af97e1d9d8"
+    },
+    "Coco's Pompier Pack": {
+      "entry": "736a8ed138d414afd30ca531e8a5676378804027288fced9af3accdc7de937d3",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "565a796a964a03a85aeb391b3734b9be227eb6ae4e787daf285e1fb113860442"
+    },
+    "Combat Tools Pack": {
+      "entry": "5fcf5ae088c21418e0eeaf69ccdba78c7314e5167cf9b28864b865c8f3a41f41",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "4a69445bb398274d206d06a49898cb96e5376954d6afe8cc3893c562ff2a5eed"
+    },
+    "Cow's Military Pack": {
+      "entry": "3e865a6ce7f1b8bf33e46116992e96433b2ec3defc9647430db6e72f2576bb2f",
+      "inputs": {
+        "seat gun inputs": "556a48eaed5c8cb8cd95c47d3c4e6372177f8fbc99f43b101d5f7502a9535de1",
+        "type values": "a55fdb7b9901abd94750c098c8b64855b994f72eeaa73522d1f200cd78236e39"
+      },
+      "trees": "8e0ac90d5e1b8d5d2f28e6424699371749daa6522ea360918cbbcac90acb95a7"
+    },
+    "Custom Rifle Pack": {
+      "entry": "6c8e354add8ca402431c403ea6626b6353f3a7d7818355ccb0c4ef2803066345",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "2f8638c26bc83d21cb31ccba0b95bd74263006251f3cf03065a25f504845af0a"
+    },
+    "D33 Ford Pack": {
+      "entry": "044757aa83d167ab64b7934785c60bb70503caa6c935c094a9a88911e1ee1cae",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "2646aa4279f3aa2307606da0f7a21f4368ad4b8010802673d13e287ebf26f681"
+      },
+      "trees": "ea808be92754ed64765a44ac1ce503970c55c308ce717233480db8fe41733cb7"
+    },
+    "D33 Lamborghini Pack": {
+      "entry": "4796f7ed537f5fc93c2a12cc17d23cf765f120ddc3d2c77a1e0ef62c76362125",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "60846d064a38951bc22e73d112944aead4a629d66244a73b65bfa3ba34e8d3b9"
+      },
+      "trees": "9271130216ff3c9c441c2f6e52e2b793bc3046a8d1d41b4ccf90e3ba8e3124df"
+    },
+    "D33 VAZ Pack": {
+      "entry": "d39e87625221dda59fb248037ae209ed346e80a69fe70fa60870e739f2650a41",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "f09db273f387eb238b1e5bac4c63f1d7119cc5d7475f025a8ff2c0dcdc6db8fc"
+      },
+      "trees": "04dba7b33bac055a2b703f5da80cb6ff1a3380a55d3e002293ded6d8822a9545"
+    },
+    "DivisionCraft": {
+      "entry": "8ed2f8a3f1c0981cb8d5ff393fe0b87c54f921df084fad455233af7a8cdfcbff",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81"
+    },
+    "DocteurTrist's WW1 German & French Pack": {
+      "entry": "cf89defd50b54104a9ba71e488c82726401eba4a7fc5b44872b31b5697fca45c",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "83d456d4e0e711530b813d6db7e64fda1a1e7f9b0a6eb8627b84120619cf5ff9"
+    },
+    "Dr prof Luigi's BlackThorne Civilian Vehicles": {
+      "entry": "c2e206f96aeaf156f11106a0b8257c122798504ea37377ba95dc1505739ad829",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "4c351ac572f89f8abba04a025d0aafa9e7cc32396e68192e0ac7e6f1b50c7f2f"
+      },
+      "trees": "d671fc819afcbecc1d5734e98eaf8bf279825f130afb784a80875b38ff472963"
+    },
+    "Dr prof Luigi's BlackThorne Empire Vehicles": {
+      "entry": "8e3b4b8aed8f3bc0e2a5841cd6946a7708f6159f1a81662951287c3c440a83ff",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "150061e14b34f37ff66bacc5a3c538d752c5d9045d07c7c9c03748cb4bc81304"
+      },
+      "trees": "683e37e7219d4eaf342e4319c7f224480cc6368753eae5cf93e03240233dd656"
+    },
+    "Dr prof Luigi's BlackThorne Military Pack": {
+      "entry": "6402e8419cd9c6edaf8a3414c3a6baab2c63f4ffed1bafd96695b62c3fc1b27d",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "97d167126c99c3f6d9c5191fa85fc72cb21139add7dd0681da0ff8ffd2b15501"
+      },
+      "trees": "c33c37d99f8a2f4a8c9ae7ac436eb9a812ba06c5cab7601e9c1afdf3adbaf619"
     },
     "Dr prof Luigi's Iconic Film Vehicles Pack": {
       "entry": "cea796c0f072894d9341ce6985d12cad5bf09d4dbab9d4a53340c7584d8b8faa",
       "inputs": {
-        "definitions Dr prof Luigi's Iconic Film Vehicles Pack": "61d097ec4dfb039a8b8dce7c852cb40ac54e0d1544b483b35d81712f07535aa3",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "3b77d1c1c187b390386f7c082e763d8761612c6d5b486d8f7ff196b755d2d225"
       },
       "trees": "60373f607fe37e7ae8fcf3e60e38c09b52c932b19848db5aae544cd2069e65e9"
     },
     "Dr prof Luigi's Pack": {
       "entry": "3e1eefe69484ffb5b9188dc2ed6e5ba7e35438e508c6b50e1596b54cb8f19010",
       "inputs": {
-        "definitions Dr prof Luigi's Pack": "f04bcafff4526f751fdd364b6175d777a5b9e800c130fdba2e21d918254767a0",
-        "seat gun inputs": "2c1e8c96ee43463db5560ba67bd67e99c4169d403082cd521d2598fe7d603b54"
+        "seat gun inputs": "2c1e8c96ee43463db5560ba67bd67e99c4169d403082cd521d2598fe7d603b54",
+        "type values": "bbce9281df4e6aa1b7a3379784887ad5924e8f3d58b18f77c509f379723cb515"
       },
       "trees": "8ad0cd0ebe33d8e352f447613b45848f15547819b0672d982978660056a9d153"
+    },
+    "Dutch KCT Pack": {
+      "entry": "0236feb507ad90a8747626510316ce1b9cf239d7f1928285c2045632cee45d6f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "3fdb9bdb6a370e7b4915f17d1937ee2c829cd0dc29158faad64b5b9ee53c9b4c"
+    },
+    "Escape From Chernakov Pack": {
+      "entry": "8c562d5b2b340e4f3cfe44e617940ceab0f37078894516766b0d2d1176c3fa82",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "383487e0f67bdb10c691c3ef3d8322ab786ad202d29d232629433cec682afe54"
+    },
+    "Escape From Chernakov Pack (Legacy)": {
+      "entry": "1e4e6456a625b87e1ca965bcc8ae05fd7cf815347177de633bfeae52bc49dd7f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "7034194f996435d8ddb9f1f333e0ca1159e9452ccb19297ed9e47ac9954ccd45"
     },
     "Ez8's Cold War 2 Pack": {
       "entry": "0c03a1fa70241d7dad88fb134636ee23f08d195ace875bf389ae4d0d2fc809a1",
       "inputs": {
-        "definitions Ez8's Cold War 2 Pack": "42e1bac8f293cd725b25d7c2831f1d60ade7d368c1e15ff206b15afa78bdd837",
-        "seat gun inputs": "e4940b0eded65c17243c95701f51bb0ca789d4e41ceb817721cf39752cb20134"
+        "seat gun inputs": "e4940b0eded65c17243c95701f51bb0ca789d4e41ceb817721cf39752cb20134",
+        "type values": "4349e95dfbaaeb628ecb16035f204ac9a9ff10cbc9e99dd68a9fb93a1bda857f"
       },
       "trees": "d14296cadbbd93f70b9aebf89a7de19ec8f5ed4910ced5bbada5375312bee54b"
+    },
+    "Ez8's Fun Thingy Pack": {
+      "entry": "88e32acc056b87b2458f99b30de68e1e92e86313497f2a48becfe5a063ae4c9b",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "61d47e0018b8fa8499e857b6d177f6f9c6e8714920bd25772fc44981e8c9b739"
+    },
+    "Ez8's WW2 Pack": {
+      "entry": "393200e0dd069a59bfaabb8fe80c785eb77a4921c2fbca0c446144b22942fa1b",
+      "inputs": {
+        "model class com.flansmod.client.model.Manus_WW2.MG.ModelWW2_MG_BrowningM1919_1": "CVT's Pack!com.flansmod.client.model.Manus_WW2.MG.ModelWW2_MG_BrowningM1919_1!false!fe7870b9a6f0ce1985346035871dbfc8c4281be771b66c8515cb077b838fa38f",
+        "seat gun inputs": "4a823e24f941a196df3e9e33b7de32e9cebc1ac56c04f02924981af99e40c191",
+        "type values": "c022b705bef14f0ea66c56bc69e11a6898c8b4ef26f977635b5dbc7e37e166da"
+      },
+      "trees": "637e9cc471d0f969508dc6a2e802d3b5f1485d4cf92ac66ace2ead667e4e18e3"
     },
     "Ez8's WW2 Pack (Legacy)": {
       "entry": "a3f658d6521ef3902c1104e23a57f4f4b115106536dcc11be4ff03ed9085b8c6",
       "inputs": {
-        "definitions Ez8's WW2 Pack (Legacy)": "14e3e77921a7a08533bf06a9f1c30a5ac2da38c0d8ca7fbcc207078dbbc79829",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c2f32860ecfd41592645d99c286b4826545a8ca2d00e3cba819c8722e018fa64"
       },
       "trees": "008e24545a60a97ae19514d70dfa1fb58e6d82d2868003a29350659a5e28b0ae"
     },
     "Fallout Pack": {
       "entry": "cc59173cb75d1e070cd3bdd59436520357e12a193a8f7e343b8545f73f94fd0a",
       "inputs": {
-        "definitions Fallout Pack": "91192fda0551a18af89a29d929eac002b8cffef59227b9736c07d9b9dec749bd",
-        "seat gun inputs": "12c1a9a06f444947cfd7829ec356b4003a33654aa0d21c50a46d8f8b4cfbbae1"
+        "seat gun inputs": "12c1a9a06f444947cfd7829ec356b4003a33654aa0d21c50a46d8f8b4cfbbae1",
+        "type values": "cbdb71fcb80a04bf5692e3ae78ae7065b1bfb2145f083f68b806d1ac876682cf"
       },
       "trees": "c6db7f2abacd1d3b22591a99ea71759f27779693f822e1312e2a7d071ab6637f"
+    },
+    "Fischtoaster's Police Pack": {
+      "entry": "a580f21b62edb49ea22acbb08f69519db73ab0a00e255a87459314decf70a412",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "bb9b57d19de54e01f2caf9c21a8f4b00ece9c5c20c5cef050ffabe02e68b7c04"
+      },
+      "trees": "4618b50b84e9c17a557446ad8b8db9ecdf18f40920aac17caa10c4a6bcb27e30"
+    },
+    "GGC's S.T.A.L.M.I.N.E. Shadow of Chernobyl": {
+      "entry": "29cb4e86c1f10a5c618840f224f6de697fc1ab1f6e4036f2f4be04ea4a552b7d",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "44b0d962028d6642ea4f63f17f3b3ade53ae97e0e0c96ea80f1551d364704bc0"
     },
     "Gerry503's Modern PaP Pack": {
       "entry": "5ff919a926bc1948f29cd99f567e66b25c07aa2adf3024f5924d307b6009605b",
       "inputs": {
-        "definitions Gerry503's Modern PaP Pack": "70dd2375338015082898ba571116e9ccf5f8610e8d627aa261f38cd6759efa11",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "ae3bc1720c0d49f02aab1643288bfe1c36617cb435a1d0346bd9a813576cab03"
+    },
+    "Great War Project": {
+      "entry": "ee3b9b3388e930e47d8b5389fd367a5fcb66646312d4c510c66e4abe9331c384",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "9dc5dfc582ad705b6f30ade3acd8dfe85868b5536f41d94876bff90b5c39bd68"
     },
     "Greylight Pack": {
       "entry": "4196dc781a38ab2aba5b465f9b53f0aeacdb0dc23ce5ccd2b0542f4cddf53cec",
       "inputs": {
-        "definitions Greylight Pack": "c7894b43715f9fdd4eab341ceaf2839acb2f67d28f123669837849f8ac87447e",
-        "seat gun inputs": "1763f84a1f6a5229c0c49b9c3c78acc7825f8e6ad2826ab9e38e51f9e17f7459"
+        "seat gun inputs": "1763f84a1f6a5229c0c49b9c3c78acc7825f8e6ad2826ab9e38e51f9e17f7459",
+        "type values": "ca21b6b7ddc6c094f9f805a13512cf7f6ba54972c79f8c1b31e4a3d04d43a1f1"
       },
       "trees": "85e0df0dbe3138b228ec68df670c55f26b2a86e9e2779bca7dc34dd890f64c5b"
+    },
+    "Greylight Pack (Legacy)": {
+      "entry": "39d099cee2621d361ec3712dafc1c5f4eb0a63557f6b630d57e91e294ba8632f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "6a0e9e14362c193042eae1360f2e52660826b563a44261c69c2cc509a9dd1c4c"
     },
     "Halo Content Pack": {
       "entry": "4d9d058a9010389143b45dac6f085e47ed7e187ec007ae43bd59c4fad409557c",
       "inputs": {
-        "definitions Halo Content Pack": "55febbdbcfadedbe75d3cbbcb049c82e1051e2c734e7cfb4c057bd177d014512",
-        "seat gun inputs": "2d62753a3a3f4f5a61a5c6bdbcf17701d3297204411585e4dededc4fbe4e9aeb"
+        "seat gun inputs": "2d62753a3a3f4f5a61a5c6bdbcf17701d3297204411585e4dededc4fbe4e9aeb",
+        "type values": "f6f5d7df8722a67b0a6265e677841ecc8888f67b8737d1227e7ddca7500d6d8c"
       },
       "trees": "3fa7559143aa0b7cc70972e7cf48bec16d198efe0c1541e7400af1e29bd4a9ac"
+    },
+    "Helmut Frundsberg's GEAW Pack": {
+      "entry": "f319108989fd65aaedabdca54e0fff246fc7ca2ada098ecbb35a526e23bdebe5",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "2475470c98b62853764607b52cb810b3e508e8912623e49a786069d3593ed736"
+      },
+      "trees": "7479e92f25a87559c1d8b68d1656075e35464fbac0eec64aeb5fd07657c403c7"
+    },
+    "Helmut Frundsberg's Meiji Pack": {
+      "entry": "182bb6e9d80166b3e0dd2f480ee5bf312fdac4cd91c6f4b0494ae7cdfcd93e0e",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "247cfa7e978449a58a6168f5e88e37d139ca93ae226579b79aced4c1a6a931ba"
+    },
+    "Helmut Frundsberg's WH Pack": {
+      "entry": "5e8e48b3779d95a4445bfeb9b61fbf411553657ebf0e844a63b7f8e546ede260",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "715bf5dffb94467f3d9edca515ae7c6daeeea8f3a6cf0705fea1076fceec098b"
+    },
+    "Helomyname's Mafia Package": {
+      "entry": "f5283013628693a3d59a1494f8731d6837efebd48f298b1c86b971c8428e2718",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "efdb9f247db205d66588cf8e33573b05183e869890b4ced6a3c4b61ea3e3f8db"
+      },
+      "trees": "e27240d80d190589d524639aa078169df074cb755ec0230c880f1bfbb6f0e8ce"
     },
     "Helomyname's Vehicles": {
       "entry": "897dcc69a5004651743de762124af8b563efb3a6f6ff926852eac1eaca6d1c94",
       "inputs": {
-        "definitions Helomyname's Vehicles": "b050813029a43924093ce2c87d763661109bba366da1f8747ee17fd7b0f6d489",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "5af6c99b1c9fdd425abd9d19aed61b05772e10b77db379b833873600017d54de"
       },
       "trees": "393026b35205460fa4cd99b2a639cbfe39748f2afb4d84ec34a10e106414f6ad"
+    },
+    "Jamal's Car Pack": {
+      "entry": "e20763fff8392c97cf91a844f47df475793c0e23f796bcc595888008476de31c",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "4d6474c3df95e3ab2c4b786923a9e9c45cee2d36d64bd4fd980dabe0bcbdbaf6"
+      },
+      "trees": "1d62b271e6cb590bbf1172d1f49357a6546fb4f8526d2cc90e21ebc61fc739fe"
     },
     "Jamal's Car Pack (Legacy)": {
       "entry": "eb4b6213de084d3368e41276873d43448274c8ae35ac8d77eaebf3318dddb600",
       "inputs": {
-        "definitions Jamal's Car Pack (Legacy)": "900a01e24c24231cee4c52560cad74d4f706e199bb1546ede12cc0d36a18b3ed",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "01c7b2fc7694f0a6ae79f3090c18727c80fd68f55cb260c009b358751af1c68d"
       },
       "trees": "0f2b3df05f5497c8a98c8eba81a8a8395b5b96f970c13bfd1b34b5c881b00387"
+    },
+    "Japanese Cars Pack": {
+      "entry": "5f9231af48e6f2fb128c9fa568e79298181535723572c8d12932dd415b7b5aad",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "9a5872a328c34703a5c77854c7838d5ad587f7e7f94371cd5c250b5930b073ad"
+      },
+      "trees": "ac5fcb2c4edd242b80a241b23a1de6ae1596c7d71f70e87882af4291b575e7d4"
+    },
+    "Jed&Vini's DayZ Pack": {
+      "entry": "eeb393476c173a4de0444412846aa08542b5fa1e9b429e4b4f7c3a25520ecabb",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "d74bde52dcbee6302558fdec5309da225c4575c04b53b0901f4555dafe71dcd0"
     },
     "Jed&Vini's Modern Weapons Pack": {
       "entry": "849147a00698edbfae5c8b2010ff462b1a11753e5f84770b103794f609870a21",
       "inputs": {
-        "definitions Jed&Vini's Modern Weapons Pack": "d756e6af024d30ae4c3db70964aa4ede401040df160eba03d7906347c6406e42",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "219feddb4a721a127f98dcdb88e5f5593921d77b5e41160608af2ebb4a42f424"
+    },
+    "Jed&Vini's Old Guard Pack": {
+      "entry": "98f577b8a1f38a0c9ea22c4df0f0061dbd026e0d1cb285877cc231e1eb08163b",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "823a4dd30beec5b926a0e9065b754e138ad8935dee8a37c3961776e709b14971"
+    },
+    "Kevin&Vini's Survival-Z Pack": {
+      "entry": "cae2cace232e7ba68d24e4a9701e3f9acc6b634490a4fd9abb643726bc9c3c1b",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "d725eeabadada0f08351f8585f6d199dd4097cc0351d65c1dcea22321aeb3b25"
+    },
+    "Kevin&Vini's Survival-Z Required Pack": {
+      "entry": "d508a65fa92259c3d51ab51c6309f43676a17ed7cf7b0d8ed43c0f9a9acb952f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "7b14383e6771fcc5f91018b628c91f603c8c9f10891ae812bcec88085ae1c346"
+    },
+    "Kikkoceccato's Stuff": {
+      "entry": "b311510b48e815c08fcf63f020abb5af2efb9055023da4cf22e58e3c7a916acc",
+      "inputs": {
+        "model class com.flansmod.client.model.ww2.ModelMG42": "DivisionCraft!com.flansmod.client.model.ww2.ModelMG42!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "6527235f7e1b6e2268ff55e1a00162d6d4bf141868a4a0eff562b9864703a301"
+      },
+      "trees": "90b8111b21fbc3fc5c23e00b5d7c79129c198fc54b555cd57e98c61c3237b480"
+    },
+    "Kirby859's Armor Pack": {
+      "entry": "e20dda8099af43490fb530024b77d66a0fa482e7256fbc09c15f9ab23f1f33d7",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "LabJac's Fleet Pack": {
       "entry": "027b80da43d1d9c94881abe3505a1fbcf49cd391ed28dcfd8592f420f26310aa",
       "inputs": {
-        "definitions LabJac's Fleet Pack": "4ed5aebd58921eaf19f07a25d33e89dc2d8211b8614434405ca59ff6d3867cc6",
-        "seat gun inputs": "120bbbdf873fc6906d0ba3ae3a3ce94ae7eb955b61ee7437a36a6201cb8dae48"
+        "seat gun inputs": "120bbbdf873fc6906d0ba3ae3a3ce94ae7eb955b61ee7437a36a6201cb8dae48",
+        "type values": "3e617735782fd8cceb1a99043acfdca26e3b1614ae07b430f2c766c054843624"
       },
       "trees": "5f524cc90f20570953951a91f2e9d2cb36a268f1a4b6eda815eb678a94c0df66"
+    },
+    "LabJac's Fleet Pack (Legacy)": {
+      "entry": "29396184b80027949410b2f1398fef23a9840e782d20e0b9c7172ad352eccbb8",
+      "inputs": {
+        "seat gun inputs": "e42c0dde45e770c790125ea62196223a1922f03651bb14bca5b98a8d0077c672",
+        "type values": "07227e1487b033a9f42b32577eb1452183e5493428bd9fa023289c39f26408f5"
+      },
+      "trees": "027fe77335551a282afe4f6e65fc1015cd37601dd4223f18a41e82a6a54602fc"
     },
     "LabJac's Monolith Pack": {
       "entry": "1cf4f6cef8a972457b5ccdb2eb3c83a22450f663552d7850d947442846514f6d",
       "inputs": {
-        "definitions LabJac's Monolith Pack": "8bf68823616c57b62a410d8ed6c5c8e4d8e491f6af789103f7068f46b38668d8",
-        "seat gun inputs": "a25aa2e10cd2ee15321ae861100be978c16e8225845dec9fd177b009a573beb9"
+        "seat gun inputs": "a25aa2e10cd2ee15321ae861100be978c16e8225845dec9fd177b009a573beb9",
+        "type values": "4b32477af239ed2f8a39cfc78e76d39d09c287564f6e88ebb73b75a1d8dd2b36"
       },
       "trees": "7ef174a724f01cb440e92f1c1e843b4da10c920116e16263a1530227ff84cc90"
     },
     "LabJac's Monolith Pack (Legacy)": {
       "entry": "ae859d280b28cd9827d45242e05a76e12687fda0b468fd0b0f5308f3ce945dc0",
       "inputs": {
-        "definitions LabJac's Monolith Pack (Legacy)": "fcfa4b1edb8cdc8dd5dcf27207d1bc0eb2ab0370982fc6f0605942bdd2e45571",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "6d7e90bb90897fc2e3406efcb35052c684666bfa3572eed5b475ffb41018b10a"
       },
       "trees": "0285c03fdf9bd933e503fc30f1a756a92ddf2006a71ede58973ec5c558673417"
     },
     "Last Winter Modern Warfare Pack": {
       "entry": "97bfccf5ba8e7ac1f3e959f94c5152d7b5a94519329225ee6515248aa1fb3b62",
       "inputs": {
-        "definitions Last Winter Modern Warfare Pack": "e93042c7f3ffed15662aa9deb15f83eeaec45cdbfead3521ca2f305ef248659c",
-        "seat gun inputs": "e0e585fa42f4cccea06825924b3f6a28431b4a84221c19446406ad04254ed8bb"
+        "seat gun inputs": "e0e585fa42f4cccea06825924b3f6a28431b4a84221c19446406ad04254ed8bb",
+        "type values": "13ba596f619efd837824e2a949f459fadf3088e37ab862518f73068e318e5d8e"
       },
       "trees": "bb528824af3ebc801620637ed65d2bc5d98307d0658f2b8a7e126d4ec58cb223"
     },
     "Legacy Content Pack": {
       "entry": "47bd1e05c30699eb795cd475ac6778957c162b74f5e988622cccc9e6e20c535f",
       "inputs": {
-        "definitions Legacy Content Pack": "aa0be1acd1f19f294bbf339e824102e8979b54ef90735403598d6ed56f71d35e",
         "model class com.flansmod.client.model.legacy.ModelAbrams": "Legacy Content Pack!com.flansmod.client.model.legacy.ModelAbrams!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.legacy.ModelBF109": "Legacy Content Pack!com.flansmod.client.model.legacy.ModelBF109!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.legacy.ModelBofors": "Legacy Content Pack!com.flansmod.client.model.legacy.ModelBofors!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -202,30 +585,46 @@
         "model class com.flansmod.client.model.legacy.ModelT90": "Legacy Content Pack!com.flansmod.client.model.legacy.ModelT90!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.ww2.ModelPanzerIILuchs": "DivisionCraft!com.flansmod.client.model.ww2.ModelPanzerIILuchs!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.ww2.ModelT34": "DivisionCraft!com.flansmod.client.model.ww2.ModelT34!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
-        "seat gun inputs": "3cefb2c09a39b36ef393f47d73c56cc0b0506d8ee01888e4e319b0e4c31afdd8"
+        "seat gun inputs": "3cefb2c09a39b36ef393f47d73c56cc0b0506d8ee01888e4e319b0e4c31afdd8",
+        "type values": "b62ce736f3c0f02b8afaabe0c70b3c2d5f59cfc0e0f8ff2ac0d89f3e5885aaa9"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "MK Content Pack": {
       "entry": "802a908c6dd68cfc4b4b9c42aea41e3ef2cd478387441d00c88cb5f0269cf506",
       "inputs": {
-        "definitions MK Content Pack": "2a9f07a94c0aa66e6116c381727a1dafbcf137a14e8b233564d34555f7cb7c2c",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "543cafb02eebc828e5db358486b6c2d9060492b670145da205f044bcf015eab5"
     },
     "MMPlus Pack": {
       "entry": "789f1935a66f09cb2018bea4bdd42074e8619bdf328380c4ab57e39d91b35f3d",
       "inputs": {
-        "definitions MMPlus Pack": "f55dc075876534a957f2d5d5b67a17971f90b7f40bd4fda1e6d2edfed456251b",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "443fc03e32af970569f99d846a523bc263cc79f012a959cbb832f6cd37b2c7aa"
+    },
+    "Machetemen Arms Pack": {
+      "entry": "c5305f86ef2d1a00bd15abea4d609cad4e323557bc9a2b70ee5ba8457d5e80b1",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "abf09aecab93f69a64b35c24be3dc3b77ac6857e4c3b27b77628f8f1f5d04d99"
+    },
+    "Malughi Conflict Pack": {
+      "entry": "35da1c0daed7499eefb4fe9f80a72dfc728e2ae28c8ef7b25cc84307993539cb",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "a8dc46eca2e703caeba9f698c8c36a6a2106427d5efba39780b2f47663354dc0"
     },
     "Manus Civil Content Pack": {
       "entry": "00d0f8dc8e571e2db0e916d0868353db0777de3918a51398f181486bdc258af5",
       "inputs": {
-        "definitions Manus Civil Content Pack": "af3d1716aebd246d4f716f9d64b5af5df1e408f9b3c2f2c6a341bed45559bf4e",
         "model class com.flansmod.client.model.Manus_Civil.Plane.ModelCivil_Plane_Boeing707_1": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_Civil.Plane.ModelCivil_Plane_Boeing707_1!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.Manus_Civil.Plane.ModelCivil_Plane_Learjet28_1": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_Civil.Plane.ModelCivil_Plane_Learjet28_1!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_ATeam_1": "Fischtoaster's Police Pack!com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_ATeam_1!false!4618b50b84e9c17a557446ad8b8db9ecdf18f40920aac17caa10c4a6bcb27e30",
@@ -248,14 +647,14 @@
         "model class com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_PoliceTruck_2": "Fischtoaster's Police Pack!com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_PoliceTruck_2!false!4618b50b84e9c17a557446ad8b8db9ecdf18f40920aac17caa10c4a6bcb27e30",
         "model class com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_Ram_1": "Fischtoaster's Police Pack!com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_Ram_1!false!4618b50b84e9c17a557446ad8b8db9ecdf18f40920aac17caa10c4a6bcb27e30",
         "model class com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_Taxi_1": "Fischtoaster's Police Pack!com.flansmod.client.model.Manus_Civil.Vehicle.ModelCivil_Vehicle_Taxi_1!false!4618b50b84e9c17a557446ad8b8db9ecdf18f40920aac17caa10c4a6bcb27e30",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c552d8be2caff4bfafbf5e0494b18185fce7637aa42472ab5f8a2e0c0d6a3791"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus DayZ Content Pack": {
       "entry": "ee00a71f7f7c0f359138bbb3478ee3ac7bef2b1e0d5709f0d14cf0493f45875d",
       "inputs": {
-        "definitions Manus DayZ Content Pack": "004b957063c606aa4c25e662e3bb963a8f6d47be23208edfe79f7b2f1c4c60f5",
         "model class com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_ChevroletSuburban2010_1": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_ChevroletSuburban2010_1!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_ChevroletSuburban2010_2": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_ChevroletSuburban2010_2!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_ChevroletSuburban2010_3": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_ChevroletSuburban2010_3!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
@@ -272,14 +671,14 @@
         "model class com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_UAZ469_3": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_UAZ469_3!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_VWPassatB2_1": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_VWPassatB2_1!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_VWPassatB2_2": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.Manus_DayZ.Vehicle.ModelDayZ_Vehicle_VWPassatB2_2!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "03b2379f4551bdfef49a948b994ee576a0536759deb43873d662fba29b8b8163"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus Legacy Content Pack": {
       "entry": "ad0a8049d09f26d478ca9c922f804822b86c789644b59c401dcf1e3897346a1c",
       "inputs": {
-        "definitions Manus Legacy Content Pack": "65c92af54d5f53b522a010b9b7acc49fa1ad3ed6ed831fb4ba52ab909f1e560f",
         "model class com.flansmod.client.model.manus_legacy.ModelA10": "Manus Legacy Content Pack!com.flansmod.client.model.manus_legacy.ModelA10!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_legacy.ModelAH1": "Manus Legacy Content Pack!com.flansmod.client.model.manus_legacy.ModelAH1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_legacy.ModelBank2": "Manus Legacy Content Pack!com.flansmod.client.model.manus_legacy.ModelBank2!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -298,14 +697,14 @@
         "model class com.flansmod.client.model.manus_legacy.ModelT34": "Manus Legacy Content Pack!com.flansmod.client.model.manus_legacy.ModelT34!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_legacy.ModelTIE": "Manus Legacy Content Pack!com.flansmod.client.model.manus_legacy.ModelTIE!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_legacy.ModelTIEInter": "Manus Legacy Content Pack!com.flansmod.client.model.manus_legacy.ModelTIEInter!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "88a6aba2f36cdd63d575898a3cb5a8892348230980664b3b896daba0ce1438c9"
+        "seat gun inputs": "88a6aba2f36cdd63d575898a3cb5a8892348230980664b3b896daba0ce1438c9",
+        "type values": "28be7252843da33e0187fdc923d386b51694caa80388c76d5db94190b802a0b8"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus Modern Warfare Content Pack": {
       "entry": "9b11a91f050c2b8bbf69670d32aade54597145efd6dea2ab8ee38c599b69a499",
       "inputs": {
-        "definitions Manus Modern Warfare Content Pack": "2567ed88e69562f0ae7de09aa80fb040e316d88d1d4a41f9389d6759f5e8b823",
         "model class com.flansmod.client.model.manus_modern_warfare.ModelA10": "Tyrants and Plebeians Human Instrumentality Project (2015)!com.flansmod.client.model.manus_modern_warfare.ModelA10!false!d10362a31fd4d07fe70b01a0e58c099d2198de3b5e9a6c1b9b48cf1424dd4673",
         "model class com.flansmod.client.model.manus_modern_warfare.ModelAC130A": "Tyrants and Plebeians Mk4 (2018)!com.flansmod.client.model.manus_modern_warfare.ModelAC130A!false!0a10d4a4e0740cd2d16c270866a2cf9887052beab89a7b41172fd69f48b0d348",
         "model class com.flansmod.client.model.manus_modern_warfare.ModelAH1Z": "Manus Modern Warfare Content Pack!com.flansmod.client.model.manus_modern_warfare.ModelAH1Z!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -332,26 +731,26 @@
         "model class com.flansmod.client.model.manus_modern_warfare.ModelMIG15": "Tyrants and Plebeians Human Instrumentality Project (2015)!com.flansmod.client.model.manus_modern_warfare.ModelMIG15!false!d10362a31fd4d07fe70b01a0e58c099d2198de3b5e9a6c1b9b48cf1424dd4673",
         "model class com.flansmod.client.model.manus_modern_warfare.ModelSkyshield": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.manus_modern_warfare.ModelSkyshield!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
         "model class com.flansmod.client.model.manus_modern_warfare.ModelTU22M": "Tyrants and Plebeians Mk5 (2020)!com.flansmod.client.model.manus_modern_warfare.ModelTU22M!false!504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0",
-        "seat gun inputs": "81aa23fb93b598969c0f0d0b7b76b1fba1fcca9efaef39f559828fbef89927e1"
+        "seat gun inputs": "81aa23fb93b598969c0f0d0b7b76b1fba1fcca9efaef39f559828fbef89927e1",
+        "type values": "3c41ed89a1006f5d358097ca51526eec6156bf20d10703ca796a215debe0eef4"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus Ships Content Pack": {
       "entry": "97a47feeffc3c18b4e4dfe1b5548a1e55d525d1e79b9eafde8e42e31b72fedd7",
       "inputs": {
-        "definitions Manus Ships Content Pack": "530634f63ab5f5996b2892ed0092ded7fa4d852226dea33056d344afe8013f66",
         "model class com.flansmod.client.model.Manus_Ships.MG.ModelShips_MG_10cmGun_1": "Manus Ships Content Pack!com.flansmod.client.model.Manus_Ships.MG.ModelShips_MG_10cmGun_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.Manus_Ships.MG.ModelShips_MG_20cmGun_1": "Manus Ships Content Pack!com.flansmod.client.model.Manus_Ships.MG.ModelShips_MG_20cmGun_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.Manus_Ships.MG.ModelShips_MG_2cmGun_1": "Manus Ships Content Pack!com.flansmod.client.model.Manus_Ships.MG.ModelShips_MG_2cmGun_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.Manus_Ships.Plane.ModelShips_Plane_PrinzEugen_1": "Manus Ships Content Pack!com.flansmod.client.model.Manus_Ships.Plane.ModelShips_Plane_PrinzEugen_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "430f6f465f773ebee1bfe0065aba3d8b655fef40fb5d93f4d1cd2ff0da473d64"
+        "seat gun inputs": "430f6f465f773ebee1bfe0065aba3d8b655fef40fb5d93f4d1cd2ff0da473d64",
+        "type values": "08c49302687527997658a436a131ac21d5e18c48c4afccc4d2780fbd3c7aed4f"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus SiFi Content Pack": {
       "entry": "cace0468ffac5973a3e2eaecdefeafaecaba88fac136b170db004157d052914e",
       "inputs": {
-        "definitions Manus SiFi Content Pack": "870bb467b40ce76f72637486d1e1b9f352a820d48667f370f74c04599fde6600",
         "model class com.flansmod.client.model.manus_sifi.ModelDropshipMk3_A": "Manus SiFi Content Pack!com.flansmod.client.model.manus_sifi.ModelDropshipMk3_A!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_sifi.ModelDropshipMk3_B": "Manus SiFi Content Pack!com.flansmod.client.model.manus_sifi.ModelDropshipMk3_B!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_sifi.ModelDropshipMk3_C": "Manus SiFi Content Pack!com.flansmod.client.model.manus_sifi.ModelDropshipMk3_C!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -363,14 +762,14 @@
         "model class com.flansmod.client.model.manus_sifi.ModelTIEInterceptor": "Manus SiFi Content Pack!com.flansmod.client.model.manus_sifi.ModelTIEInterceptor!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_sifi.ModelViperMk2": "Manus SiFi Content Pack!com.flansmod.client.model.manus_sifi.ModelViperMk2!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.manus_sifi.ModelXX9": "Manus SiFi Content Pack!com.flansmod.client.model.manus_sifi.ModelXX9!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "6248b2d53fb9ca63d0a0d71dbc8f508114ad13249a35d50613d42b173edb7ec6"
+        "seat gun inputs": "6248b2d53fb9ca63d0a0d71dbc8f508114ad13249a35d50613d42b173edb7ec6",
+        "type values": "e8bcc17ae4e306d111309ed972581de2ec57a85601cc5377758ddf92ecec04f1"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus WW2 Content Pack": {
       "entry": "ee479e2b0352d0d1b137b39b98a317812dfdff2725800f93f60a6f871a595231",
       "inputs": {
-        "definitions Manus WW2 Content Pack": "3673e973603c670d500d60a1d6c52b5dc44da63937f266740c91e19865c1f701",
         "model class com.flansmod.client.model.Manus_WW2.AAGun.ModelWW2_AAGun_Flak20mmVierling_1": "MosPack!com.flansmod.client.model.Manus_WW2.AAGun.ModelWW2_AAGun_Flak20mmVierling_1!false!035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b",
         "model class com.flansmod.client.model.Manus_WW2.AAGun.ModelWW2_AAGun_Flak20mmVierling_2": "MosPack!com.flansmod.client.model.Manus_WW2.AAGun.ModelWW2_AAGun_Flak20mmVierling_2!false!035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b",
         "model class com.flansmod.client.model.Manus_WW2.AAGun.ModelWW2_AAGun_Flak20mmVierling_3": "MosPack!com.flansmod.client.model.Manus_WW2.AAGun.ModelWW2_AAGun_Flak20mmVierling_3!false!035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b",
@@ -437,14 +836,14 @@
         "model class com.flansmod.client.model.Manus_WW2.Vehicle.ModelWW2_Vehicle_TigerI_1": "MosPack!com.flansmod.client.model.Manus_WW2.Vehicle.ModelWW2_Vehicle_TigerI_1!false!035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b",
         "model class com.flansmod.client.model.Manus_WW2.Vehicle.ModelWW2_Vehicle_VWType82_1": "MosPack!com.flansmod.client.model.Manus_WW2.Vehicle.ModelWW2_Vehicle_VWType82_1!false!035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b",
         "model class com.flansmod.client.model.Manus_WW2.Vehicle.ModelWW2_Vehicle_WillyJeep_1": "MosPack!com.flansmod.client.model.Manus_WW2.Vehicle.ModelWW2_Vehicle_WillyJeep_1!false!035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b",
-        "seat gun inputs": "d953e301b6fc2e8da74a98722d279e1e779d17b9ddcf28ee05a5d87de711062e"
+        "seat gun inputs": "d953e301b6fc2e8da74a98722d279e1e779d17b9ddcf28ee05a5d87de711062e",
+        "type values": "a74c223ac35c5097e805c80a248895d34032df961883f3518e195d33e69d4edf"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Manus Warhammer 40k Content Pack": {
       "entry": "3eeda3f6479fc709795ac40061b75e40f30acfdcabc1892659451811bcbeb94a",
       "inputs": {
-        "definitions Manus Warhammer 40k Content Pack": "804657f34695b4bcd6c9ec79f509ace6ea5cce7f14a5e5f86cb00e6b25ce3e83",
         "model class com.flansmod.client.model.Manus_WH40K.MG.ModelWH40K_MG_BanebladeDemolisherCannon_1": "Manus Warhammer 40k Content Pack!com.flansmod.client.model.Manus_WH40K.MG.ModelWH40K_MG_BanebladeDemolisherCannon_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.Manus_WH40K.MG.ModelWH40K_MG_HeavyBolter_1": "Manus Warhammer 40k Content Pack!com.flansmod.client.model.Manus_WH40K.MG.ModelWH40K_MG_HeavyBolter_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.Manus_WH40K.MG.ModelWH40K_MG_LasCannon_1": "Manus Warhammer 40k Content Pack!com.flansmod.client.model.Manus_WH40K.MG.ModelWH40K_MG_LasCannon_1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -457,38 +856,78 @@
         "model class com.flansmod.client.model.Manus_WH40K.Plane.ModelWH40K_Plane_Vulture_2": "Manus Warhammer 40k Content Pack!com.flansmod.client.model.Manus_WH40K.Plane.ModelWH40K_Plane_Vulture_2!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.Manus_WH40K.Vehicle.ModelWH40K_Vehicle_Baneblade_1": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.Manus_WH40K.Vehicle.ModelWH40K_Vehicle_Baneblade_1!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
         "model class com.flansmod.client.model.Manus_WH40K.Vehicle.ModelWH40K_Vehicle_LemanRuss_1": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.Manus_WH40K.Vehicle.ModelWH40K_Vehicle_LemanRuss_1!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
-        "seat gun inputs": "39f7ccfb69ad85f7bdec2d3b18839f447cde1e384c865dfc1ae436894afc9c00"
+        "seat gun inputs": "39f7ccfb69ad85f7bdec2d3b18839f447cde1e384c865dfc1ae436894afc9c00",
+        "type values": "aaefa5126f1503716850510a103927cc098bdbd33e1321b7aef81b101d1d673a"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Mario Kart 7 Pack": {
       "entry": "18c71848b73e1867836fc80d93f0cce730f52a057bf39cf5b14ec9795aa8d9f1",
       "inputs": {
-        "definitions Mario Kart 7 Pack": "afae10179f5480d10e6f1f74b7d104ba35285f26ca918a5f233d8c2b319d58bd",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "516e6eb367bd39a6ef8a1f303cf9afb2a2b5ad5c28fddfc291c7ac273549adf8"
       },
       "trees": "09872c8bcad2c4989f963549acbb4650985278209cea08c7c8e83d60c49a575e"
+    },
+    "Metro Pack": {
+      "entry": "da21073b575c7d4b5fcc62e7d91af340fee28d71a6a8460ec2d9d9a67602555e",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "748de4a8fcd4a0e4729e00ae425152f2cefde705e695b3a672e5fd4b5246db88"
+    },
+    "Milox117's Car Package (Remaster)": {
+      "entry": "b63059d9433d90e01583f04dbbcc19d2765f105310234c2bac2356ea9e2b3c72",
+      "inputs": {
+        "seat gun inputs": "e3b7155c0323e10c292886753d7861b00cc158c3432a2f49e8748446f118fc26",
+        "type values": "0af5f0b8d3fa8ad12fa0e42190110896ab0c1e8da037879d74a539decaba8feb"
+      },
+      "trees": "a303acd93db05ae957db6b5bfd3794f054b95f43870ae6e2e2b0e9174399c61f"
+    },
+    "Milox117's Cars": {
+      "entry": "b4f9da349159139eef5d1709f217cfe76d49bb3574b61483762b3699895e4453",
+      "inputs": {
+        "seat gun inputs": "73a530bd54038faca209ad407ac14a79aca5fcbf79ec55e915c66cd7b034954c",
+        "type values": "72d63d547159f821296848e9ef73c11dd92922e3f7c96aa89ba4a22758a63894"
+      },
+      "trees": "49d5fc29714cf84b382e2ac18eef4bc68d609a51b442a5889285230f64958686"
     },
     "MineZ Pack": {
       "entry": "d2086da00410cbdf3525f5fa272636659f03b4e3bd864563c7b52306de0eca16",
       "inputs": {
-        "definitions MineZ Pack": "daa756dee031bd9b855f648a250eedc05a0dd7e901f02917ed7993be7270a5f6",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "8a218f67b43b612a3279b9b62315851e18c3d6f4ca87ccad7697320e294febed"
       },
       "trees": "7d6eba8551f258d6b59b33188643d3cd9d0abbc189af6ae04b4014a8eaaf7561"
+    },
+    "Minecake Medkit Pack": {
+      "entry": "ee9cb44783661b841be971d7d939d977b9eaa4c957e7aed386ebcc414c77e4d0",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Minecraft SMP Parts Content Pack": {
       "entry": "caa49a081ca05ebab46a4d573f139658b312111af55b152b3702cefdcaf0040b",
       "inputs": {
-        "definitions Minecraft SMP Parts Content Pack": "d714a3284273cea6b97d64428ed2dc0ad9993a2e94a155d5037970831e702858",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Modern Vehicles Pack": {
+      "entry": "efb2f6656c9716fc3fe75b5a630a945c07c0af67e24ade1a12ffec2a9b1e5600",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "6292724cc2f7b224b5a310a2913e8c1b6db4e5926d45a622d9c01bc72fc4ac40"
+      },
+      "trees": "78696eaa5e5d6d3c6a7ee9d1b0c54fc03b093b0966f034cca19bd96af85f6bda"
     },
     "Modern Warfare Content Pack": {
       "entry": "ef1cb2bd7b55082b94f38b527c9e152efa2b0802216142942701c06f5ebd4a2b",
       "inputs": {
-        "definitions Modern Warfare Content Pack": "c0694e4150c59429cf182d87f548cd760b0fff1eb7dabe5df25e41729ed239ea",
         "model class com.flansmod.client.model.mw.ModelA10": "Modern Warfare Content Pack!com.flansmod.client.model.mw.ModelA10!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.mw.ModelAbrams": "DivisionCraft!com.flansmod.client.model.mw.ModelAbrams!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.mw.ModelApacheAH64": "DivisionCraft!com.flansmod.client.model.mw.ModelApacheAH64!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
@@ -508,266 +947,1027 @@
         "model class com.flansmod.client.model.mw.ModelSentryGun": "DivisionCraft!com.flansmod.client.model.mw.ModelSentryGun!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.mw.ModelT90": "DivisionCraft!com.flansmod.client.model.mw.ModelT90!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.mw.ModelTornado": "DivisionCraft!com.flansmod.client.model.mw.ModelTornado!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
-        "seat gun inputs": "55d22c3e91615cc30d2607f70bf0381b17e7d0309cef91931dd66f5f2b37687d"
+        "seat gun inputs": "55d22c3e91615cc30d2607f70bf0381b17e7d0309cef91931dd66f5f2b37687d",
+        "type values": "ffa8986f8f386ce760c97ae4753be6946dc1acfc925c382b1b43de1f54f5127a"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Moneybuster's Italian WW2 Pack": {
       "entry": "e1a688ab03b564944af2c1280e5a0be69847b06cfceb5c2fae0a63ec0c482e5b",
       "inputs": {
-        "definitions Moneybuster's Italian WW2 Pack": "e7a9d8d242dee0e0a325af99f7fda6c817f4a5aa7fd45ad7e7f7828b4b4c3952",
-        "seat gun inputs": "5ed17c6290b09e5a3afac13df0c89c4723971d184d40de54a977898cb3e51e33"
+        "seat gun inputs": "5ed17c6290b09e5a3afac13df0c89c4723971d184d40de54a977898cb3e51e33",
+        "type values": "84b132d1f4e1547a71d0308c8290b426b5578a11423a798b397cf9518b837b6e"
       },
       "trees": "f7b69d50b5fcba2ba674dcd918c1a5eb6a71806ed24c73117c4583f73faecee9"
+    },
+    "Moneybuster's Modern Armour Pack": {
+      "entry": "9a791dfe36d98fb826eeab7269636d5f7cbcfab7b8dc94f5861402357a306758",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "1177035b6128fada20e4150e9575bfb2dfaf7a109312d6175bed795d88aa0dc8"
+    },
+    "MordernGuns Pack": {
+      "entry": "83114928c46bb52f614ebe92b0ad0f9beefcd7e303de80dc492532999cdb40d8",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "ab6cf7698ac8df568fb9804626866cf8ef61018fc33aa5a944e342b7318cf544"
     },
     "MosPack": {
       "entry": "f7a7af07328e81d17a2d64f00ba77bdac862f00f62c024d253823c8e4fbcd4a0",
       "inputs": {
-        "definitions MosPack": "9071be95b3cd420f799044db4cd856a402267edbf4aa62f3d0b4a17ee5c4eba2",
-        "seat gun inputs": "93fae292447f34132b8f0c7adc30257c014067d3a2385143dae51a6d16ed84a5"
+        "seat gun inputs": "93fae292447f34132b8f0c7adc30257c014067d3a2385143dae51a6d16ed84a5",
+        "type values": "8da5e96e0fc5b06b02374595928d7a8fa058beb3976c0ce110c7027b3f246b1f"
       },
       "trees": "035938ebb4e30652ffcba59497e643feee82f73941abae26bd6c06de0259361b"
+    },
+    "MosquitoFRA's WW1 Armor Pack": {
+      "entry": "9a5eb31e23a2682ca661f8370bcb7438fa5e46a911656e0c57774f8e73e741d5",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "33dee917fa4edf8f9fcbcd7b432c6cce250d0d6b4926955ef26866f8e959a86d"
+    },
+    "MosquitoFRA's WW2 Armor Pack": {
+      "entry": "741856b9a0edbaef0711dd4a30884a80f81974d8917b5ace76ff49608b71dae9",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "33dee917fa4edf8f9fcbcd7b432c6cce250d0d6b4926955ef26866f8e959a86d"
+    },
+    "NCMC Pack": {
+      "entry": "34c59b371c48e583bf8917704c057bbb4c75d50db824eec5d31ee1705213b53b",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "a75ecaf4576abfe9c4bcce5a0cff849265310aa56b1fea5870152f3fdc2d1f51"
     },
     "Nerf Content Pack": {
       "entry": "3395c02fddcfbf6e75ab330844c81250d7a2b60a8626e4ab9f89b2ed2aea1b49",
       "inputs": {
-        "definitions Nerf Content Pack": "cb8135d156b5110bbe38ff8ce463f3c7fd80aeede0d9c1cf0c5a21d5ebaf477e",
         "model class com.flansmod.client.model.nerf.ModelVulcan": "DivisionCraft!com.flansmod.client.model.nerf.ModelVulcan!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "734fd62710a73ce11078f13a5c6f95ce2f000593426e9f17a559df41e413859f"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Nerf Elite Pack": {
+      "entry": "4cd7acd0fd5b2145de3c455b7bc2784e9561dc13b0435417ff0358f685c4916d",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Next-Gen Parts Pack": {
       "entry": "74b8106b337b5ba47bcb239467243da1acbb073bcf11e72486a6a5a22cc93e52",
       "inputs": {
-        "definitions Next-Gen Parts Pack": "41db7ad3351e0a3757517ecee7479de1fdb7ba25564da4f0f725c996387a01e1",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "36bfb49c0c42440eefe7dab64bf7af602b61c228247d6f549f7969595446f572"
+    },
+    "Night Guard Pack": {
+      "entry": "7af979cf7319c74795032690e42f93e268fb67bfe52af4de580eba3aeb73305b",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "04aa19f9361e8dce6e4f0e8357c5397f7ef27cab9451f9498eef9512e508233b"
+    },
+    "Nuclear Weapons Pack": {
+      "entry": "0d5bfb88fb2758afc9e36cc62f80179e70c1f507a5cea7bf388182641ebd0863",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "905b5f0e5ac2c802edacc78c0d18ff928e2c23aa6e02820f147dd722f1fc938c"
+    },
+    "Omelet's Zombie Survival Pack": {
+      "entry": "54a5294cf0e979e0ae40775fa4ac5fae21c7e6cc3ad4e0a557c8898369e1cdb2",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "9ecf70436caa05667fba89a7337e05ee13323b884b8dd15c658b95f54272186d"
+    },
+    "Original Gun Pack": {
+      "entry": "8bdaeb2995fa382acaaca9296b64f63a705dd8e4743ed0faf28d8cdd330f63fa",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "6d305773998f80461621dd973f842236ca5538e8fe083f68d0095c2c2fa3fdb1"
     },
     "Oskar's Pack": {
       "entry": "d82815a4e552722c41b7180f03d08027e09b80b547868c31648d257f5206b68d",
       "inputs": {
-        "definitions Oskar's Pack": "65d7e54f3d13c50e44dc59ee9f72dc9e599cb74e03f08cbad6b9f30cd58a0f36",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e07f7d77daa5e11833f515a1771b839bba846774e219b1a995e04544f660f27a"
       },
       "trees": "4c7846fd5c638beedd737075b062bed9f4a07aeb095156021587cb3bb355dfaa"
+    },
+    "Oskiinus's Car Pack": {
+      "entry": "ffefbec1c2728e1e0e3b7b7118711aa67262b6c8b64e21546d6198b2a0b989fb",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e29e18c9226452ceef4c29675aa71db6a518b3c618470a7dc44dbbc895a3341e"
+      },
+      "trees": "39d1ba3758666cce1cab585b04c09da446a192a179142755c309f86ba65813f2"
     },
     "Parts Content Pack": {
       "entry": "8a373c9fe890c2cb04dfb2a19c3393650a17185af8181f22caa7813a5840fe9f",
       "inputs": {
-        "definitions Parts Content Pack": "15f7eb27aa9399bdcde2ab1b57089a5c468e1c2d70c2040ec9815080e55f123e",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Plume DAK Pack": {
+      "entry": "1f4133f5afce46237033a15b6d75ca38278e954e00b012972f88a98812fd6262",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "b4003d7c443c456cce2388b653bfd1cf30312b33aa82bd811f3560e6f995fb8c"
+    },
+    "Plume Forces Nationales Pack": {
+      "entry": "fc52760d77cdef0a2b4d957011ad7587799166a499595824e9840d4c85b012c0",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "bd57cd3821dc9545f5ff1a4d6c4d06b905d8a4a739eb6c9f88b0f82c55d07a6b"
+    },
+    "Plume Vietnam Pack": {
+      "entry": "d87fd4589a767ac71f0cff56b6461f862c52cc1943e0b216b7bee7939adbd876",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "afb7ef44def3d72d91d97180dda5980dfd8c3fdc21a4e89da3a04b2b27f6a645"
+    },
+    "Plume WW1 Pack": {
+      "entry": "317df1f8c4135b5798cce52c24b55f0e468a0f1e02cd061960a2cad5dd321ddf",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "9ed21a5c7d5531bdb0d9ccba3165baf0b8f7753a79a796c45f68adeecb569dd1"
     },
     "Poker's Garage (Legacy)": {
       "entry": "4f1c1d5dcc62d86de943bf02f322c31e0750052fc89da8dfe1f5e36cdaaf3f62",
       "inputs": {
-        "definitions Poker's Garage (Legacy)": "b3c8cd5ed3ec428aa463a58592bfa5dc001009bf243c39159aaa48a4728c861c",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c83db926ba4bd8437bd8dc2cad33d8cdb7033d7f9699086e632b41f937d9e514"
       },
       "trees": "604993f01d14b76983169456910547273e37ff4d3e1a09fc6310e36ded250553"
+    },
+    "Poker's Garage Parts Pack": {
+      "entry": "23da62bda6656edcc1f96f0ad86adf7a23c91510241b74ca36d487777e5917f1",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Poker's Garage Retro": {
+      "entry": "81ab1dfeb3cde925632a90fef3106c193c3993d0b1541cd8e53ee208d7722045",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "5da7510c01fe79f3da1911528d7e228c55a8185b843c56b9fd3e78e90b73e191"
+      },
+      "trees": "6fc57d9a195125c2e95218088fe6d1a96bdb4448b108a6b7a0e949bb7f17b4e5"
     },
     "Poker's Garage V": {
       "entry": "8a6d860d6ed17c05d106fb229cb1aadd684ef5a25d2ad888e9ecd36b284d353e",
       "inputs": {
-        "definitions Poker's Garage V": "5be344c62bbf0cc5379947abe36ad689cc9eeb044b5a6141e80fe23a046e3a60",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "d05cdb3374af3d4b94d86b130a61f1123913a74391766077b7bf324012b4bb41"
       },
       "trees": "938c6f512ed21e413e2842a2155971f7b6794f0b026201537bf1ebc7731badcb"
+    },
+    "Poker's Wardrobe": {
+      "entry": "9b907002d48f695fb394264939579c3ce33187b6650ee33809b53ff6d7537628",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "62f0d9174fc8b570b5f7b2356ce815fbf68ac5f9d672b25707ee1069bdd41c4f"
+    },
+    "Powers's Content Pack": {
+      "entry": "6357b3c1025c6008a333facd869b6d5eff38c4c9c5dadc148f23fe13e1a517c0",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "c7c4eadd4fcb7b3f9ee7089126bef4f9431d9513cdd9646818757f17d7350fc7"
+    },
+    "Project Mustang": {
+      "entry": "6c1b473c4912bbdf39f9d0b3cf50f4ec8a33374f0581d9f886b6e7856dfc4c3e",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "ef8979a9e6e36e28f5654cb3b48c4441d5b2b852dff694dbd3776e7202e2e6a4"
+      },
+      "trees": "c0f0ba1881401d5d8c719e7f86769613f894a9adb65642f1396a3ab9c1643b6f"
+    },
+    "Prototype Sci Fi Pack": {
+      "entry": "9e5c85cab9b39cd3314898b109b80e04a45734eb9f7646bdaf5630f3453fed76",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "ac53166427e609d065b71b7b678f3c6924580481ab56f7f6594752f77fce4021"
+      },
+      "trees": "dfbb925920d955f4ab86ba254232255bae71d0f347d1c7cd38bc85bb6a4fadbf"
+    },
+    "Prototype Sci Fi Pack (Legacy)": {
+      "entry": "3abe7a274128694fcae3a057e3c37948053cef75b6fd4b1c68dd687399341437",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "7b2f9e274c3fc7cba09665c59e93f1e5c351140de5192a0ab6be5e54b29a9df5"
+      },
+      "trees": "301e3e37266b87359513fa786af2ccd8e88fc1d691c7e322967a0bae799cbec9"
+    },
+    "PrototypeTheta's British Military Pack": {
+      "entry": "0d5dc3a77e861ebfcd438888b4a78761262a5dbd578e0313d2eab6247c5ce2d8",
+      "inputs": {
+        "seat gun inputs": "69d66038b021931ceb43888363e670ce06a6f97f048528c9324abddcc480b05d",
+        "type values": "f5da5f49e1e95ce3c186c68f38b6b4fe2485846fff76a06aedbb0951a5c14120"
+      },
+      "trees": "f254ca9afd177d721175e67d10ba51119d7d56cd3f907f1e50f6d8d3d1b2bef7"
+    },
+    "PrototypeTheta's FC Pack": {
+      "entry": "db95e7613696a8c6755aa39e2a19dc122bdc9e1eba757e564d0e398cf262f21c",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e77b23e6b844af48ac48498b732ceef6cd8b82ae1c6d38afe3d409644df61712"
+      },
+      "trees": "984ec0bbff787f84856a51377c335470d7729edf67721203fd0c5581ed78a61d"
+    },
+    "PrototypeTheta's FC Pack (Legacy)": {
+      "entry": "720dec0a5408ec83d946932fe2144629582319ef14c9e59071792e8b7347e7c5",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "38964004c564d69b4d22778abd6923e10ef0b75d08f558c905fd9d0eb5b4fded"
+      },
+      "trees": "980248221212f7849dc3b1b2cd9fe54e79b38a90984e24d74f21265f51336a64"
     },
     "PrototypeTheta's Landkreuzer P.1000 Ratte": {
       "entry": "6e22e90fae6376ecb2b2993d96fc0ac09849a28cb358c34dcc7ba7db45e344d6",
       "inputs": {
-        "definitions PrototypeTheta's Landkreuzer P.1000 Ratte": "5559ce125aa8e7e563475c19e517cb0efd4da9de8fda954ffb64e8b023f7679a",
-        "seat gun inputs": "b364b3727c2ab6c8673167a3087d162008bf75b16b56e7cbee7eb89221830487"
+        "seat gun inputs": "b364b3727c2ab6c8673167a3087d162008bf75b16b56e7cbee7eb89221830487",
+        "type values": "09ee9de1a4270ee091b5accf5053e7ecfd56de53bf8e9aa839c2550b1ddc025d"
       },
       "trees": "fd391bdf2de754dccb3ac352573a1694dac93c1567d6cf96217df6d5f958f43b"
     },
     "Rainfire5's Arsenal - Battle Squadrons": {
       "entry": "c73796178448d321677305fbd4713c718f7143dc1e071116aea7f108a3456ced",
       "inputs": {
-        "definitions Rainfire5's Arsenal - Battle Squadrons": "cdedfe98a3a33d7253d3b9ea27bb4f4438d50029945ab761554ab8ddf39369d7",
-        "seat gun inputs": "ee710066e6611cd5c8dc00aa7523b508c58350217edf9bd125e7bb1d87ffae84"
+        "seat gun inputs": "ee710066e6611cd5c8dc00aa7523b508c58350217edf9bd125e7bb1d87ffae84",
+        "type values": "7197e9f2215eea4d138bd64f824f397ce9bd117d67b8bce710b783a6ce438fb0"
       },
       "trees": "0c4cf015c54e7473656e3b2e4e1325323281311eda10f1135c2886cfe2c9b46f"
     },
     "Ransya's Pack": {
       "entry": "7ec62614ba468d06d7aa9de43a700075aaec7e86a9da583954320907f26b4a24",
       "inputs": {
-        "definitions Ransya's Pack": "71ba25a7a725a56f53f906cd81872d78bbf59ada8670594af776623401e41a24",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "ad6ae5f5429c3f6d438267b2890c50a24497a4574e4d3f3d2b9393e52599bfad"
       },
       "trees": "3f2707bb8c57977e39099533e1e6f7700b2bc61ec80a2d85f55a47767c6d927b"
+    },
+    "Renegade-X Addon for Modern Warfare": {
+      "entry": "80606b2bdd6efbb2592bb09127cf2796ef5249dcdffebdfb1121a160942afb01",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "b3b94f6c9eddd8364de7afda5ecc3246a101c40122bb53e10d37f098b531b6ed"
+    },
+    "RoboWorks SMZ S3A/S3D Pack": {
+      "entry": "06e94f5c4962488db823acacfe625b0414afbc4f6ef66581f6e3e71fe0ac5746",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "4804646bacf896393882ff977c0a0de08e582353b90e424a99b24e12fbc04b1f"
+      },
+      "trees": "bf50ce2c8f7f0b3760b05d6ffef54cf8b0608536bf94e804ca5539ed19314c29"
+    },
+    "Robocop Pack": {
+      "entry": "5efbed178becf2855f7412adfeca6557e98d55c9f3b383d41d7314ed1853e305",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "0deccd6f4f3b98ed8e6ceae4640aba42a16b212eb4d81cf90805df5602a93638"
+    },
+    "Roboworks SMZ-S1L Classic Pack": {
+      "entry": "2c393c1739ceea24835045e9e98ee95ed01339041963424bdd50a56a508b3281",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "5c831012d20ba484e4dd8203b122d365242c2319af0317998f0f9ef343a0eca6"
+      },
+      "trees": "262449eb92ed670355af59ca52d940efa166962130ef5adf555aade6b051b1d2"
+    },
+    "Roboworks VAZ Package": {
+      "entry": "b1b35a395f839d129276912b0c7aa881d58d0c162202062b1428f58c16ac1368",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "6e18ec86fe1622526f57249c7d3dd069d16f7aba87ec5166d8d05d37d453480d"
+      },
+      "trees": "4c22a2a67d2131618e4b7f58653970a61c7ca9c795af48fd73858816c5086a1f"
+    },
+    "Roman Pack": {
+      "entry": "b77de29c7d85cdd0650b31d4c0e678ae9eff2e9d0a8bfd5ef6cd704f69a216fc",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c109f017094df4e43f68a49d9dd61e6721015522154b898c57753c169d9291e1"
+      },
+      "trees": "bceae61cc5494ceeef23993589c77858d86528d931dc206d4a88f13d0492d0ff"
     },
     "Santioni Pack": {
       "entry": "dc754908389d12f5c92a1be7eeaf855659056a9dda0f61b1177988930c78a619",
       "inputs": {
-        "definitions Santioni Pack": "7e578d53357b97c808dfb20e763b9dfc9dc4dcbd50143cfc6c3ba982a11f2a44",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "45c05f3e6b5e91fa69a72767f4fe3da1ed64aa7a8e6be60774b151102dd06b27"
       },
       "trees": "3133de9ed705f71009b48c1b9c7770609dfc25822cb05c147eff340e3af57775"
     },
     "Simple Weapons Pack": {
       "entry": "1a9ce37593b16d797e96d1f71d7f9cc6b6f98ec37aa0101ca62babb2887a7e32",
       "inputs": {
-        "definitions Simple Weapons Pack": "60f280552bb1e90e65de0de4000fcf18d9f956f8be6e2a78fca8167cf58cb108",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "654296f451ec00ec24f6225e55e3b86a44430adade4f35aa7ccffaf586023b44"
     },
     "Spino's Vehicles": {
       "entry": "1a6948bebab543026c1717983ecdf4c7ec884691d041290c159a840af07ab687",
       "inputs": {
-        "definitions Spino's Vehicles": "3ea997de5b520ad1171c33c9aef460b22a2d9d862dd16c5c307de1cb4fcf9b08",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "d15d847764bd05a3a90ccacbb9d832a1df7c9d5455f67f5f0b81098bffdf8f52"
       },
       "trees": "530c0f4f903ca5f993def3e85c0c24f20e6331caa2a719e042e31efa7cbf0bf8"
+    },
+    "Stan's Vehicle Pack": {
+      "entry": "fe08748bcf4e40ffc7d99f6da4607563b50ffffe28053e3992585e8380dba178",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "ae9a81d9a62b800e59ea69c5feed70e304abb026a9f11f111fbb6de64e2a9b92"
+      },
+      "trees": "60bfb7b25ef9eb3d8454d05dd3dbd0d5b5d05cbe0585c1eecb8090ad3118021f"
+    },
+    "Star Wars Battle Pack": {
+      "entry": "b2b528f6d3a9284ddf816219c715c10689699ba186e16890ee298853c81d5d29",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "538d50dae56caa1d33c7ecc64fab30a33302d1df01f8766439cb662769632413"
+      },
+      "trees": "d05b6bf78c4e49e2c1ab478e1ea29353575c26b367698d2bb2cc6d71d4eb2eb1"
+    },
+    "TankHunterCobra's Eastern Escalation": {
+      "entry": "d5eaa4c009fda21d08f2b0c0836ff1ad860de79c8c0fef076b910377e388a9fe",
+      "inputs": {
+        "seat gun inputs": "f4e50eae7aa3251477a6dbd10fc05c2fc2fbb21147b8d2b4c6c6653b2283808d",
+        "type values": "998592e141009994892a5bf081f347ac0ef0ebe544da453b2ac43c4eb58948dd"
+      },
+      "trees": "69eb6dc17419fd41720c621a2f1e338c4de0b6e10c9e1d7286a7895c7a7c30a1"
+    },
+    "TankHunterCobra's Global Firestorm": {
+      "entry": "084410ced1ae5dab660ef0448dfdb34e44ea19a0c4814b66ee607a2c0c63d4e5",
+      "inputs": {
+        "seat gun inputs": "96d58216b6bbad4e2ba2aa272b294a0d73bcbf63c8b8abbc380f050d79236826",
+        "type values": "8393af063177aa9c9c7cc235e1fbc9a6cee2559ef10f0dd21c8f095ba26b9790"
+      },
+      "trees": "f7ee30b6b13dac8048f5ea905aa4457c0a6477f4292e88c7da9b447569ccfe9b"
+    },
+    "TankHunterCobra's Global Firestorm (Legacy)": {
+      "entry": "93dd0e7fd5a093ef94f0a974fc3b2ba9611a0b7afa1e14f23f69bc4b4f3aae81",
+      "inputs": {
+        "seat gun inputs": "96a9d183440deede325a6b613c5d5dcba96c2027808b46bceeaf9f33df64c7ec",
+        "type values": "b09a9e619be793b6d93f525a53d8f0fc581a7438fa312d1204c472421cc812a5"
+      },
+      "trees": "82f651dc7c16ce35ed6d746dbd3780a0954dc613c0b5f5ce9d3b1fb5431cb4b1"
+    },
+    "TaskForce51 Argentina Pack": {
+      "entry": "204d4d419d9918011056b8068806282bc8d5f036fd4d8541efb4b981e3ca0363",
+      "inputs": {
+        "seat gun inputs": "bafcdded4ebbc799ed6fd9443af353aeee8f2b56e4acc8840a50c3d9bdc22bfb",
+        "type values": "b8ff92099564312fc6b4e5935c0c7b65a09b425fa52c1445c6888568feae7c92"
+      },
+      "trees": "7798ad282d27d9b5dcd263e1921b9ce1364f7493b25375be75a7715ef8d2bf29"
     },
     "TaskForce51 Armed Forces of Ukraine Pack": {
       "entry": "5266943c0e6dcdb2d4e0e825fcb1a8fae38947c70f980e9176fbde473c2f467b",
       "inputs": {
-        "definitions TaskForce51 Armed Forces of Ukraine Pack": "3739b929ffefcc892bc3aae064c2fa8e53b57ded1b62699720dfd535c9427c40",
-        "seat gun inputs": "6bc3487420ec5ebb869e84bab28c2ba3ffceb6a9854f4894ef9fa80eae003f67"
+        "seat gun inputs": "6bc3487420ec5ebb869e84bab28c2ba3ffceb6a9854f4894ef9fa80eae003f67",
+        "type values": "fe7ebeacc3f10659e51195c2fc8fea2bdad759fa7f61ad9a3796786a9c1e6331"
       },
       "trees": "d2cbb857f2f6fec9cb422a08da0c2ddd412da50280e8d32c2cbaba9063a39212"
+    },
+    "TaskForce51 Basic Pack": {
+      "entry": "e36101f1f85dda329984654ba1b4930b96d3a2036a68192cd14a18e05404f092",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "2c52efa5734a5010a628e3b987a3288a917c0d74fbe04c423b7b969cbe9d1c44"
+    },
+    "TaskForce51 Car Pack": {
+      "entry": "7c6d1f253e01554055c388a19cfd5e5a17ff0fa6a41bb29a385f166dcfc0ad46",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "f10e5043ab5a913f54e5bc94615cf0987db88993099b8dc5239da60422c49a7b"
+      },
+      "trees": "fec4173d47e66606f817afd3db8a9f15364e53bb3ad57ef6b31e9605be7a509b"
+    },
+    "TaskForce51 French Armed Forces Pack": {
+      "entry": "d15560db25c0d8894353b3340532f1ef302bf42c186346ebc37a59785f52ca06",
+      "inputs": {
+        "seat gun inputs": "8ead9b568fc627d6e030e165165a626a0a327b1c5821e306706c51731eab983c",
+        "type values": "53f98b14bac749ff0a5a479ac7938d8fa4349930b21b33b928d1a0eaf662ea75"
+      },
+      "trees": "8ad96d15848c4e698e49d427b0e52cfdada74e27ef38769626242c0f28b9901f"
+    },
+    "TaskForce51 Germany Pack": {
+      "entry": "bc3a95395cfed309201fa2d0ed6ec30cbeb655bd58ebc9bb39ee0526eb4b88d6",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "1323e430f4b2a10f0b838972d8b5630010b620743f9305f81c38c931665bd733"
+      },
+      "trees": "58011518d3b8107abdee389d9a546d2b28049233180af99a6699ff8243abcc01"
+    },
+    "TaskForce51 Great Britain Armed Forces Pack": {
+      "entry": "79b8abea9cf817b78159cc31ef78e72a66fdb218a52bfc7742262ecadeb9267c",
+      "inputs": {
+        "model class com.flansmod.client.model.usmcmw.Modelf35b": "TaskForce51 USMC Modern War Pack!com.flansmod.client.model.usmcmw.Modelf35b!false!25ae72e99bcde7ff6b936dc67bad52a0b8d7de7b1df2fa86151939ac9be693eb",
+        "seat gun inputs": "3c8006cc80b6e21a42a10d3870c6da459a1dd82adeecd6c35a739ed48695bf61",
+        "type values": "da293507f19f765a4c5a7cf2506638525578adfe24eeb99a08ed0f07269b36b4"
+      },
+      "trees": "3347106dea2b6c51af95d5bd518b6842a762fd3a9af161c56f94f81f595842d2"
+    },
+    "TaskForce51 Israel Defense Forces Pack": {
+      "entry": "99166c28cc404ed1110ad85e001e625ac4e063c68fd287fe3913134cc493602c",
+      "inputs": {
+        "seat gun inputs": "698924c8a4e4e553ffda895b5d09d7696031d11836468351b273b31fc836bf02",
+        "type values": "1632caa1f35a433a63cb094233ef17637843bceda2b632ab882b22d70c260c12"
+      },
+      "trees": "9b57ee0383b6dc33350fdaae197224c6c8017b8a13a6ca1d4c8a7537c283126d"
+    },
+    "TaskForce51 Land of the Rising Sun Pack": {
+      "entry": "160b7aca91cd1e111c5f539d32a52d893941c49a8ae3cc9dbe3b356d9fe1d288",
+      "inputs": {
+        "seat gun inputs": "f227a63c5c175238a7267cf05346274e12232cf14752341090c1982db7962497",
+        "type values": "b423e33a7fc9262a4f58d1da8a74a7715478cdbd61ebd33936a87906961eb73b"
+      },
+      "trees": "0f12012e052da5c011c67bf18ee68ce8b4d6ff5a809f768408bbf62f926c699e"
+    },
+    "TaskForce51 Land of the Rising Sun Pack (Legacy)": {
+      "entry": "72ab94d8906a355677c5d1fa7c6e4e8804cf892a669fbceb5acb4e8b0d1b6256",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "740c085d73bc3d69b8d16e98ebbe5f8f552e01275abc373c27c34624f338dba0"
+      },
+      "trees": "600b1cb2e524cdc961d3c377f49ab5258f9f3ecbd1c2dbcec2c171e5323ac392"
+    },
+    "TaskForce51 Original Pack": {
+      "entry": "9c4c73056252676443b9e814de76c337aad461a7b889500253dbf5e7474bc718",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "9fa27252875ad9809938e98dfa95f7642021dd9aacd060d7187b24721648a572"
+      },
+      "trees": "3b4972451276dbc742ee31d6008f1fa92c261bffc149805d1255028ded3a7238"
+    },
+    "TaskForce51 Rising Dragon Pack": {
+      "entry": "6335725073d01286c9619a68ba1355bd9e0d1d21ba654ddeb2a0a07794c8962b",
+      "inputs": {
+        "seat gun inputs": "290b28724c9832265daa336c5bc26a0401a6bb089a4f67d1c9797523a55678dd",
+        "type values": "c147940d044f58e6225a6ddec70eb26467d5fc83e85ce8840b26f2d1645b7bcc"
+      },
+      "trees": "9fcb1ade1844f3b4ddf740494c27944e0e1ce0f2ed3fa45953f41b83dc5cdf47"
+    },
+    "TaskForce51 Russia Pack": {
+      "entry": "3f1dc090f5ad3897a7801036c300aacc2a126592dc25d443477bf014a2e76eb1",
+      "inputs": {
+        "seat gun inputs": "8e9cf3c4a28862b0ed82695f3b52835a40bb5068830ed889b05c6dbdd39a8492",
+        "type values": "129ad5792c5fd61afacd969d20803ae66558c0932e817d0d12f491f04e0613c1"
+      },
+      "trees": "d93d49be3324a5f31269341f79f32b6240a85863e50d2038f2974cd902930a15"
+    },
+    "TaskForce51 Russia Pack (Legacy)": {
+      "entry": "b8e0747194a86c01abaa9f51072dc94d67c4f80c4c32b3e7b2149d55e6432bc1",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "da71244f648641a5ff66adf8fb62c3589a87fc93103d89b3a261209eec47a44d"
+      },
+      "trees": "5b241c3ee31c1077d012bb401a658eff48c3d32fa20da0d88fb2d68bf1204415"
+    },
+    "TaskForce51 Sweden Pack": {
+      "entry": "0ba513a89cbacdd9b9369c2c7c2c59b1259430d24e070da813c67a38d9378153",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c6a1245ea65f415025e2cbc95fb98ee7f89efa228c15a8b0c0964b811d9c3128"
+      },
+      "trees": "cb68fe7ba735e1d8983c27ba32187fe51302ddc5b43517175257692631b4da66"
+    },
+    "TaskForce51 TF51 Pack": {
+      "entry": "c4f0e1ef7dd7d633737781c3415bedf4fbbbf449c709a04c1f96e0d6f688179a",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "9e565e3f25de14387662d3fa8c5230c8addcf373299a107eaf50a3fa9a120779"
+      },
+      "trees": "7a205628ec4f1673c07ec439e24e67a531936c150de596a588ed5c4bf961791a"
+    },
+    "TaskForce51 TF52 Pack": {
+      "entry": "1e651253cbd6fc09279235afb79f328c07bdfae85b6f9df70bf8abcfb5167676",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "5be49d23c59806ed1292abf5c4db59a41cded9b962327706175f233f3f33ef92"
+      },
+      "trees": "d87f6ac94625c830ee1cf0f7378afdfc11c1eec438ae2107d221942c4de729f6"
+    },
+    "TaskForce51 US Coast Guard Pack": {
+      "entry": "36e6a92e817b97abbfda7c5b7227537f7b91d4697beaf1b492bcea394907a8db",
+      "inputs": {
+        "seat gun inputs": "d5c8a7370792a2fbdaefe36622b18842298cccdeb344da9a67b5ebd74819e979",
+        "type values": "f14c58f035d19439b9610aa1eb2217c6d664ce160a4dc3803d425f071772e45a"
+      },
+      "trees": "7f4bab9e12b84ded1fd3e782e74d4162443b720b2e3509c844f2271f061efd01"
+    },
+    "TaskForce51 US Vietnam War Pack": {
+      "entry": "c9d95bc0886bddfc637ea93e0403b934f63a63147fd316a68c0e87628b08323a",
+      "inputs": {
+        "seat gun inputs": "78f0b31c79deb21a210a20cdc4d35df1f089e978fdcb78fdf9c873d8721b8b5a",
+        "type values": "bdd9d935c79708c98ef9dafe7f11d3abf3303b919cdaa3dd7794a0187c987332"
+      },
+      "trees": "5e8824cc405d4337a7248d27f063de26d09f31901ad60cb59c5497525f2f5b51"
+    },
+    "TaskForce51 US Vietnam War Pack (Legacy)": {
+      "entry": "cbaa60f5c3465d349b5f38e263ae3480d18227a3c6c31a77609e5c70c20b322a",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "f6b00849b4aa5366906b0265900a0493e9b3a964bb23d90d6fbd54ae924de587"
+      },
+      "trees": "9e30ec6e930c4972a494e6769d807afd57a11b55536ca5da016033d802e5c844"
+    },
+    "TaskForce51 USA Cold War Pack": {
+      "entry": "fbcfb93cb0f4c761329dd4f6e07fe559ddb241d8b129c8de0eb6ae2839c1caa7",
+      "inputs": {
+        "seat gun inputs": "7dee93c39f54b7c4164b576b5b338bb43d47916f8f700250795e45b8bf283e4f",
+        "type values": "2194788bfdfc5b8f6d34003677c336c0865218cd338e1f3d83f2712d3f5d3c26"
+      },
+      "trees": "3c3a2f79ef88d42cee353164547a65b31d5676dd1b403f71f564fe4e93b95153"
+    },
+    "TaskForce51 USA Modern War Pack": {
+      "entry": "3aedca8d0c34675eb62cd82fa7d677d454651fc27f823dbabfeda6e701062627",
+      "inputs": {
+        "seat gun inputs": "9961e90ee4c1c41f33f5ac265af03613c5c764aea61db568cd8c30a76a9d6f98",
+        "type values": "87f46c6a0fc8c3d793e18349b9fa3680157cff37544e46b45ffe3f7433e451b3"
+      },
+      "trees": "e5159378731b0d9164e646fa2f7994c4d618f885607ac4d7c7892af8ee7b2d53"
+    },
+    "TaskForce51 USA Modern War Pack (Legacy)": {
+      "entry": "9f606ab32154c295d86fb3f518cc9a7948bb87d7ef56b8a564342a9d1e58f72e",
+      "inputs": {
+        "seat gun inputs": "3be82d97cbb82e4ec8e5e2507d006b16280eed7e620375eea7cf96767941e4ac",
+        "type values": "be45f70999ecef46ccaf0b02397af80804abc0782bf05ce8fffb0c46b0283c63"
+      },
+      "trees": "28557590333100881b46c56f6351bf848ee80a6c976d413659b8218ebb0d79fe"
+    },
+    "TaskForce51 USA Vietnam War Pack": {
+      "entry": "72223bd26269538c15cdc788169796f59cfca227f41a1dc1b1a4f79416aa0165",
+      "inputs": {
+        "seat gun inputs": "8e84bc9f4c2ddc1e7fb303dcc2797e1595afa0eda7cfd2a793ba57b80f3a3fad",
+        "type values": "fd25c1f909b1c5702ed985d1b0a4c7339533b00cac3c49099aa796a5ec62dd5b"
+      },
+      "trees": "ff915e0a6ad931798b492d2f9d66637f4ff31b464080a17c3d6757db059ef27c"
+    },
+    "TaskForce51 USAF Cold War Pack": {
+      "entry": "cabbf3a1956d8b40f3c14017e7d80fe17b0c221b5f31e8450c420175cd760ce4",
+      "inputs": {
+        "seat gun inputs": "3408667c73216ec8e4e5a63e9afca1bb463756ba7b8b7694396eb4053e4dcdb1",
+        "type values": "d3551ede463ad9e45aa3d47fef4b8e044eb8734b8cee77ee5ab0a4c9c386f678"
+      },
+      "trees": "08da1a7fdc225d04cd6897a3dbf0847f2075406e416e2b7925aa956404b346f4"
+    },
+    "TaskForce51 USAF Cold War Pack (Legacy)": {
+      "entry": "74a544deacdfc5fc8e5920125ef3d1635f07ef865f1e59bbf0b14b7dbd0ac417",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "86597e32097dd3725679fa953c59675fb0a02406ae07ef983e65d99e2e2364cb"
+      },
+      "trees": "74be9ffe3d6591763d17d9f68a3444fab1f3da7c27f8bca1717825966d292966"
+    },
+    "TaskForce51 USAF Modern War Pack": {
+      "entry": "904ff081c7b0e4a0b9feb6671d347879a676cc1cb23b3527ff0ced4ac10a30a9",
+      "inputs": {
+        "seat gun inputs": "e00a5c02969b2edb1d650585feae664b4894c18646a4bd41dd4b939d87fac8e2",
+        "type values": "9f9139cdeb164c65f1de8c8ebcf436995048352f7c625def2b8036915cbbe008"
+      },
+      "trees": "9064c12ab487dee16fd3b6159d8980861c34d7eac1835b84229e50c2616b865b"
+    },
+    "TaskForce51 USAF Modern War Pack (Legacy)": {
+      "entry": "c8f4df528a740bc0a282dd59edf3b237b834c339dbae9ace75f25927c1109184",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "562b08005320c3dfa6f791612dc70a30ee465b4882a8508bb69c0534cc570a1e"
+      },
+      "trees": "6bd394f4459f21178c51f6678f2f6a1c44416d080d9bef5e963e483b626a8e64"
+    },
+    "TaskForce51 USAF Vietnam War Pack": {
+      "entry": "3377a24080d322cebf68b050fc2b55bd84e32fff3bddc717a05651ac3c87e39e",
+      "inputs": {
+        "seat gun inputs": "89a23f392c83ab9ace52408c1f09dfa30ef5858bebc26abba066b2663efc2be1",
+        "type values": "a8b75338953518680b194048fc41a277951817c3c2e52b20395edc2f5d0dac82"
+      },
+      "trees": "83832c5320c650ee50fc1ac7fe88e67c073c4927da4ad4f9b7875803297f978d"
+    },
+    "TaskForce51 USMC Modern War Pack": {
+      "entry": "74b35f77de2ed24bbd5eafa705a222a95015f14959146d29c580762a5da50e8a",
+      "inputs": {
+        "seat gun inputs": "14dd1c520c5a48475b10f442de5dee1512d14f218c51d2acfadf4b8c7c325dec",
+        "type values": "2737ccf19a154a24728bff532d373e52213fa17a321f9e7faf9c6934058c94e6"
+      },
+      "trees": "25ae72e99bcde7ff6b936dc67bad52a0b8d7de7b1df2fa86151939ac9be693eb"
+    },
+    "TaskForce51 USMC Modern War Pack (Legacy)": {
+      "entry": "b6c76effeae3753139bf86473599df73009d2ae72d2853d70d259e3a8859ead8",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "0d2dd301da0074f8ee6859b79dea00c38ab8f2ab9d978bdc16e9b2325c676160"
+      },
+      "trees": "d6f09703e97b16e1ee02ee6ff3e702d6837106b1e930e096d5405909674db283"
+    },
+    "TaskForce51 USN Cold War Pack": {
+      "entry": "470dac5029d5b451d43e9291e25f38b1da146d59023d5ff2e3c82cc28d0dc0b5",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "d1fb80a018e4880e8add1cc83079a0507390a68f99b7eb4b57b7fed93822d952"
+      },
+      "trees": "824dfa91707603fef93af4248d9e979e76b08c2823ef0139762431ad07926bde"
+    },
+    "TaskForce51 USN Modern War Pack": {
+      "entry": "9b248e495f884b3dfabd16f8dd12fe738da51c2ccc4ca70c4418179f90fec37c",
+      "inputs": {
+        "seat gun inputs": "c4665ea4cc4d2b9f3faf05bd8972316fc1c420658c255994903eea918f301928",
+        "type values": "b6b3c84b539fec40f1e285e249ef4c08356631ca878ab8c6e8e8e435fb8cab56"
+      },
+      "trees": "5192350a3d1b3520055a608305b81af9bdd3a5a4827d3a541a289311feb1ea03"
+    },
+    "TaskForce51 USN Modern War Pack (Legacy)": {
+      "entry": "70aba8f550321a38249bcd79840dd2294e521c5c4dffeba6651e3871802441b6",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "47359732eec869bb41d60463684cf0a39c11a42b53dd738833ab6bc647975ee5"
+      },
+      "trees": "0bb68f586ca937a6131b5592173f30055757bc7f718248f54a9237167079cea2"
+    },
+    "TaskForce51 USN Vietnam War Pack": {
+      "entry": "e2b0f93304b08206827cde21ddbc1c41aa32d8f27e91257a4b67a8938d1fce68",
+      "inputs": {
+        "seat gun inputs": "bf74cd0318c0288f0d0530e0fd8d22d843771e0a451e788b5d871f822491b1cf",
+        "type values": "7b7df69e72252db5b41758762a330f7dbeab1aba5bac2d54e4fc096740884ddc"
+      },
+      "trees": "4f2925ac9352836dd0d58c46e6fb51a528c197048d03cd53a228b27f86306ca9"
+    },
+    "Tester & Multis Pack": {
+      "entry": "81bc53d1b336aeef08717c939517693cdbbd196746e1c3e5d7c46ad6a9c5bc4f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "0a6c89156ca3fcf1054469d4640f99db41b94c6141c8552cbabe8276c03fcebb"
+      },
+      "trees": "e1b27e0a001ed124ea08bdfa3137da3a923eab26de63065cfbfe41c7d16f1ac9"
+    },
+    "Tester's Cold War Pack": {
+      "entry": "f4ad8ffb93217aa0774ca5c8a0620d14ac1f67fb43b84ffb9f6734e2afcb2d70",
+      "inputs": {
+        "seat gun inputs": "c7d0e55736864d26836bf4aaee607031df37f91e8a5b282c404f2df65b45f492",
+        "type values": "f6140e25738021ec3d8ca7a4a44a8748eff6afc98968a37a25b6f12300c4dd77"
+      },
+      "trees": "5f3595810fb56dc13d3a12bf8042863dbd1f29b6fc4a95e380b05d2b63db742a"
+    },
+    "Tester's Soviet Pack": {
+      "entry": "2816dd926c45e0f44c35102e473c20f55a2dcebb4208ebca918cad992df0d5a4",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "2f6aba2af8eef05a8be5d88ec3b7caab8a5ee4c9ccd397a6c93d43ac8a40fb91"
+      },
+      "trees": "4aec0c9fdfcf6a6f0b9328a8f7c979626962da466e07356e65469cd56c27b328"
+    },
+    "TheDarkCider's DCV Final Pack": {
+      "entry": "b31c88bd68c21cecf7794cc4bc38ed83e0ae903d987d56bb42564322d881c2cc",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "6e6f9d254255261d231fe53ac9faf7337b7b8a2f4fdf35d6b06530bfb2ebcab6"
+      },
+      "trees": "5ea00c341123c0e30dab34ea596a474411a05bca42dc2dc29bd4e411c0089298"
+    },
+    "TheDarkCider's DCV Pack": {
+      "entry": "469c0847ff9eb1b7d1c2b4073e02021b853ce1b1430897ae3e6ae07ffd155d8e",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "53ea49a6482d9173b6db6e00d531bf4542227f286e4b71e66a9303b8f45e3226"
+      },
+      "trees": "f55ee0d219c9ae7538258e7cd3c4cb5a1ddd48a29174e11e9867c1b0f42f1b0b"
+    },
+    "TheWarners F-15 Pack": {
+      "entry": "6a41355fbb7de3d24333a874d640215dd8b46aa9aab707c4853ea24844fd5511",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "a6c5217fcf143f22518b9e8f175ec20ad80c4543002300e0e836a1e93e5d0c93"
+      },
+      "trees": "5ad7eda4b7eba594acabc043a98e3af9200b79ad39bd4dd8dac8112abfb44022"
+    },
+    "TheWarners Gadgetron Pack": {
+      "entry": "aba6e0e193865bef175f8a835b60a7dea1768f2ffa6f566189e96004d55c9d02",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "799aef808ec11996a09d8528a6a9ab2641a53c2f4b7bcb3dcec687e134c54152"
+      },
+      "trees": "f48feb17aa24322a8e4eeb99700b7c14619750ad3684ef6b1d2b6fc55e1d59f9"
+    },
+    "TheWarners Nordic Pack": {
+      "entry": "4a99e67f43cbcff049e2f4890b45bcd09fdfd60d02b3b0bb92731c58ad714ab0",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "69b53d19949a3323d204a0b2b25c93a4abd3abf05fa8b60a67892775619631df"
+      },
+      "trees": "c0b98d65bf097da77738fbc91b99934520beed27a689b46fa5e7ffe0145ea167"
     },
     "TheWarners Space Race Pack": {
       "entry": "c2198b6db0d88a0d5e1349c278d58485192dba937c60de8bfd01c04dfa9ae587",
       "inputs": {
-        "definitions TheWarners Space Race Pack": "84837937ec5b1d29b33ff4a1450cac0552e005fba2d08283396a9fcdbaa4f5a4",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "367b2b9378c08cf29c60727c197eb6b2c93ed3698f8f19d0ad59118146e899b2"
       },
       "trees": "58453aea1dc0a6a7471eeb20fe4bdd3a087ffb801b942cb47614d73ab6cfe76a"
     },
     "Titan Content Pack": {
       "entry": "8c040ce1474aa2b916212ee56123c822f6a70918c002d8ea81cc70583d317303",
       "inputs": {
-        "definitions Titan Content Pack": "c8e6376ae6e665362f974f14c25efc1f8655a65534e55bb69f6b67252d4c0fc9",
         "model class com.flansmod.client.model.titan.ModelProtoTitan": "DivisionCraft!com.flansmod.client.model.titan.ModelProtoTitan!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.titan.ModelZeroTitan": "DivisionCraft!com.flansmod.client.model.titan.ModelZeroTitan!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "15da5e81569f4c88a4ba591820de33ae487a9bdddaaa72dc6d33de890782b709"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "Tron Bikes Pack": {
+      "entry": "19c0c103cc03d19cd055159806d2b26bbe7010a3f772db703f7f0fdf49830e57",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "56fdd8ccf84a9df6e6b2c141c820240169f6c6c54a3716ace6256b0aa85a5cc5"
+      },
+      "trees": "cdaaa86a7c4abebf40fa867928b1aba23467c25d51e58be3d8405be0e480d637"
     },
     "Tron Pack": {
       "entry": "f17bcd5b04c1d54e5816960a2324baf0e15604542148bfef1d0abd705ac8a098",
       "inputs": {
-        "definitions Tron Pack": "45d809490dacab4a83c22ab6245829c465ede183b3296b73a0efb20bc375a415",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "a448229aabc707f58d72d8f2b7e76962f59632ad8596abc01ae603fb7d37401d"
+    },
+    "Tyrants and Plebeians Art of War I (2020)": {
+      "entry": "17b895672c7c07481241ef631f10e52b811649efce7464477e84845db19a2f9f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "3ea9f68f80bebd1dbde01f47cd5b77649bc928f1564e1b78ebb70c070fdc0d14"
+    },
+    "Tyrants and Plebeians Art of War II (2020)": {
+      "entry": "8c702ee63a00cff2afe339a154123c253d48ed2902f2e0553bfecb2d6ceb8ce3",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "5a10e896d2e9317dba404ce8fc5e353d5c23943d60de84c86fe22dde64d4e7d5"
+      },
+      "trees": "1f00360a5e470ce72fce76640668480a4d4a7d99e95a830e04c169f2a5b0890c"
     },
     "Tyrants and Plebeians Art of War III (2020)": {
       "entry": "a04bad225898e6f464803a5018c5b2cb6126350efab919d04eacdecea8d2aea4",
       "inputs": {
-        "definitions Tyrants and Plebeians Art of War III (2020)": "677c1afb9d9399e839e4fccd6fe4f0e6d146285318f6271cee3480ec0db2a845",
-        "seat gun inputs": "941ea2ad37f26ce8df7171a53a39e96edaeb8a8f0cc99612859a98cf39a38472"
+        "seat gun inputs": "941ea2ad37f26ce8df7171a53a39e96edaeb8a8f0cc99612859a98cf39a38472",
+        "type values": "786062b70d03c3a8190d38c4108d53a91bc0057b688b27c7edab05a14bd0e726"
       },
       "trees": "cacb25e632de62c4a6e191549f836058893fc04a08caf9e040bc3e8973994373"
+    },
+    "Tyrants and Plebeians Art of War IV (2020)": {
+      "entry": "e876590c0162cac09524ad03a90f2c32eed4f6effbb8440103932445b87d9cae",
+      "inputs": {
+        "seat gun inputs": "4a7ef6b8a2bed123fc8cbf2d6c346a402e92e98cde6184c26f723b8413270286",
+        "type values": "26d76aa6dfb27129e7f6f293ee9de3c4fe2982e27b0b9c0090967c47519489b9"
+      },
+      "trees": "170ddc7f8c94b741baf5a4817f376693b831258717234c3fe7274b494dbb75e2"
+    },
+    "Tyrants and Plebeians Hearts of Iron Ore and Hero Shooter (2023-2026)": {
+      "entry": "5abcac8e028cb557c49f6cb65013dad8673600da789b892478f4ccd7b9f32223",
+      "inputs": {
+        "seat gun inputs": "e31419172c626969df6f2a0601e0b90dd4cc0571ae89b9465c91c5fae089b28b",
+        "type values": "c7dcc006abc163ab9b99c2c45c8026cfe15d8f870bdc039c1ca240ea08e0a237"
+      },
+      "trees": "3c818c3435499f988ff4ec1e6f470d9c48971d8cd3d3e92e625000425d9e6ed8"
     },
     "Tyrants and Plebeians Human Instrumentality Project (2015)": {
       "entry": "955977eb68300716285d783d4d7c49fb60ba1860f0b36c609f6ded42e05b86e0",
       "inputs": {
-        "definitions Tyrants and Plebeians Human Instrumentality Project (2015)": "f213ae310f81efe4925c7a38356c127a1cfba24a8d1b4770e4f3a2212b79afcd",
-        "seat gun inputs": "eb26379654544a2eb6f9a296669164c0a39a70b04c5a5642979790dff01e6a38"
+        "seat gun inputs": "eb26379654544a2eb6f9a296669164c0a39a70b04c5a5642979790dff01e6a38",
+        "type values": "9e1de57cf25bbc4911c6ffdec7740cd238f38d3a960505817ee2a5579a755d42"
       },
       "trees": "d10362a31fd4d07fe70b01a0e58c099d2198de3b5e9a6c1b9b48cf1424dd4673"
+    },
+    "Tyrants and Plebeians Jihad and Escalation (2021-2022)": {
+      "entry": "e0f33b14ad9e0d94b825a2af2779f0ee3d9f8595d27126c598acc9d569b8a97a",
+      "inputs": {
+        "seat gun inputs": "2d6ccc3fc74aec57e1201da22c22afd74d54cc760288d71f62dfaa3f571f71c3",
+        "type values": "f9c298c991c75441c5289d022c41334ab1bab791ef5451e30ec25283349d963a"
+      },
+      "trees": "d49254c4fcf39ba0c0af9f2ecddf3e62b0fe587cc379d880184f2d7f4dfcd4c7"
+    },
+    "Tyrants and Plebeians LAN Party Pack (August 2018)": {
+      "entry": "fb114d8603bd27cd4f929765a03c436e829db706a435c9f2399327594f213b47",
+      "inputs": {
+        "seat gun inputs": "d56ee17b607248f3039435484821f22f96b9f666a23e98786ef273b613d87a1b",
+        "type values": "1e38aa8e5d011149262b5529cdb04812220a095ddd8a940814635423c25f1325"
+      },
+      "trees": "7e60f2c6edc6a960e201f8e4e62031bde347fd66a187f25e6a1dd76e23dc5430"
     },
     "Tyrants and Plebeians Mk1 PU (2019)": {
       "entry": "912bda73e0301530cda86149120b91e2110d362e59b64e8f3281c806fc170e3f",
       "inputs": {
-        "definitions Tyrants and Plebeians Mk1 PU (2019)": "205ffdccdf2761f40c58697670f9c468854cca2926cbc89be244aca2378bd0f7",
-        "seat gun inputs": "61145e663773619416a8557a63f021b687a3a4bc40fa8a3acd82c27934a07e33"
+        "seat gun inputs": "61145e663773619416a8557a63f021b687a3a4bc40fa8a3acd82c27934a07e33",
+        "type values": "5235dac2cf9256d41946a6fd58a61feb88cad2047fbe804fdf2ee7123c0a8934"
       },
       "trees": "ab7ee2eef63f1f84b7c0ebf3cf8665623471c73bfb3a4d5a2bd56cac9be1cb0e"
+    },
+    "Tyrants and Plebeians Mk2 (2017)": {
+      "entry": "960915a3fb7f4c36826705bfebed519dd12aa5f35d79b51cd0778f43c638b9f3",
+      "inputs": {
+        "seat gun inputs": "cefd8650851b80d1d65c66dc2c9bf7959304fa511a595ef53771b079fe76ab0d",
+        "type values": "fdc12f62bae196ed79bcb92b0d6fcfcd51d938cf3e880fb0cdb6b8cac8a5371f"
+      },
+      "trees": "6db26ce215b82c6b2a149d63eadcd12187e6f70962330c1842778810a948ad51"
     },
     "Tyrants and Plebeians Mk4 (2018)": {
       "entry": "9d15df99b93d1b6490a4a5673ceab969dc98883c2bfb4a92d5eb9947adf8319b",
       "inputs": {
-        "definitions Tyrants and Plebeians Mk4 (2018)": "1fe5b2ef3825d6ad4cb5be44e632219752bf53a7f33a1e2d6a3481b234bdfb17",
-        "seat gun inputs": "ed7aa7616182522dc5da8b79c10f205e14e8ff1d5f2312b298584cf61e6213db"
+        "seat gun inputs": "ed7aa7616182522dc5da8b79c10f205e14e8ff1d5f2312b298584cf61e6213db",
+        "type values": "00396e607726059e88c2c80d7aeba297f330f1100320d0cdc07b29b4da2c88f1"
       },
       "trees": "0a10d4a4e0740cd2d16c270866a2cf9887052beab89a7b41172fd69f48b0d348"
     },
     "Tyrants and Plebeians Mk5 (2020)": {
       "entry": "2c2f50eaf32b5ca9a5710d1572b0cbbc80af4ac8c3b3f2b5eb3f600f32a6baf0",
       "inputs": {
-        "definitions Tyrants and Plebeians Mk5 (2020)": "c958e7725f2cbe079ccdfbcc4031f2c1bf6b8da96a3fbc40b4fe22d5430fe0e2",
-        "seat gun inputs": "4a7edb78181576443fc04d965ce6eec0c5abf61f46c9a8cc6c8d7d02b1dc07af"
+        "seat gun inputs": "4a7edb78181576443fc04d965ce6eec0c5abf61f46c9a8cc6c8d7d02b1dc07af",
+        "type values": "54d92c06614f8a0cd72afed8b5b2c49526ff8afe268410637184d03c1822dbeb"
       },
       "trees": "504870b7105c75022b5f415b4298cc81a9ad436c0983a0ba2f7dcf6b2d3f1bd0"
     },
     "Tyrants and Plebeians Redemption - Assault (2026)": {
       "entry": "bfb27c63e47d25b08a3cba8cee3435e0582ddad62b3ad33ed9a083111bc9cd56",
       "inputs": {
-        "definitions Tyrants and Plebeians Redemption - Assault (2026)": "61e57862364e08d320da52aba3902efeccda1868a40e0f5e0e3aeb8d16fe0f67",
-        "seat gun inputs": "f079bdcee36135c4b64eb26ddbb437ae4d1f62fc16c1edbee25846ecd24a4ade"
+        "seat gun inputs": "f079bdcee36135c4b64eb26ddbb437ae4d1f62fc16c1edbee25846ecd24a4ade",
+        "type values": "c10536d63ee0decc0b9f06e1fce5a5493d6e00f57b512375e26506e75efd31b4"
       },
       "trees": "9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426"
+    },
+    "Tyrants and Plebeians Unified (2016-2017)": {
+      "entry": "da7fbbf13138a065013cf3286f17a7bec980ca6e775f8ca42c767b6324592d48",
+      "inputs": {
+        "seat gun inputs": "9004f24821759408ea80bbbaa7a23f55d03a0f987c11c3593ca29149da69c2b8",
+        "type values": "d6efdbcd07995b3a24e388f12728869120b4a926f37f71b18b79be379c6a1e77"
+      },
+      "trees": "b9c51bb52f557ac5bc976db1f1d3166c227e4f287ac217f83f2770d6ef043864"
+    },
+    "UMG's Escape From Tarkov Medicines Pack": {
+      "entry": "ea493b61593c956b42c94adcc01c35a1bf440f55c2e3267169298f992d0dbf90",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "UMG's PUBG Medicines Pack": {
+      "entry": "733bf2dc2788be697a8b4fc08f1c03269e9182206ef02f111e8768f5989f0b93",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "UMG's Quest Items Pack": {
+      "entry": "125e97d01fe0eb11be836a7a0151e2606f0683bf71cf0526fd80a5ff3d9c80f6",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "UMG's S.T.A.L.K.E.R. Artefacts Pack": {
+      "entry": "d73fde6f20e7096668e5e5907d752b61567e1a80eca9d0a027b03d636b61f1f9",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "UMG's S.T.A.L.K.E.R. Medicines Pack": {
+      "entry": "f51e8a0f808002dd9ccf9f4eccdfa08f13cb26fd1d8856073e76860dfe9de6ca",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "UMG's S.T.A.L.K.E.R. Medkits Pack": {
+      "entry": "deb2e5fa08ebe6cb80aa6f9bad0df562932378ccb63e7c17073c1b65035863eb",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "UMG's S.T.A.L.K.E.R. Quest Items Pack": {
+      "entry": "f3ca5af74c9b242a325c18f6e8afdcd71eaa977968cc14014ed2a4b10f273fa6",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Utility Content Pack": {
       "entry": "96bfb7610217a654540f3a7b9dd6c485f0c9dce7be763033baaa188605820b4c",
       "inputs": {
-        "definitions Utility Content Pack": "c260262e11259d82a6f63959786c1a4c13391f6cfadfe269fe51f370e599f8fe",
         "model class com.flansmod.client.model.utility.ModelTunnelBore": "Utility Content Pack!com.flansmod.client.model.utility.ModelTunnelBore!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e8984d6ddfeba3f5799aa60d65db1c2d4e0d0621d7783bb523fb4f4477ac4350"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ValikVIP's Bus PAZ Pack": {
+      "entry": "8c2766d00522f1fdc66132afdbb07abf6228ce381fa5a23bff871c4b31bf3b01",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "b279b12e6e104f1ddd0b3be6de1108b8b2c8e580448d5a3ca86a8722ae1103c8"
+      },
+      "trees": "f54861e0a55733c2449d39825074d5683fd5e243654b17edd962a6c862ff0e05"
     },
     "VellEagle Japan Sports Cars Pack": {
       "entry": "63e4fb6ea0b67ec1d7236028216ad8f96d785cb9921973c0cebdc4459d31f61e",
       "inputs": {
-        "definitions VellEagle Japan Sports Cars Pack": "03678c9e56769d7f056a9f4de5f26aa1ffc87dda0ba2bf2c02de5f49bcb2fa32",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "f2263bfc7ba9bc9db08c5e32abdaa494b0285fe70a7f2048a3ff647d9e9f3cb0"
       },
       "trees": "0d961df15a8145c0fa2fd1d67f8b66c2cd572d3e043dfaa9059d5b471685ba9a"
     },
     "VellEagle Old Ferrari Pack": {
       "entry": "5bdae2dfbad25b4714ae44817118cf5db00f82d67a0beb51a59830f13c664a25",
       "inputs": {
-        "definitions VellEagle Old Ferrari Pack": "7cfcc9b8ebac6a8fe11458cca94eaba4a4460f4a75679b7b8bb2bb932b70d35a",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "cfd66ea98786f450f78158a09d20a716c7919d87070c17bba904e845e11d55da"
       },
       "trees": "8ddfd35c049fca1b9c0cbc387673011fe4288f1ca3bb3edf32fc0aa24c0c1ed9"
     },
     "VellEagle Old Ferrari Pack II": {
       "entry": "4b0ac9eef7c69352c1d1aba67cf6a0d4d549194fefcad104c812b157f34c7283",
       "inputs": {
-        "definitions VellEagle Old Ferrari Pack II": "83f4eed1fd976d3397f94c9ad0162957a864daba7bff103693d8e7eb04ff197e",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "a30fc0f67c9c751093223141ba1ae2caf8a9e70a625a085beac1b719a3b8e6f9"
       },
       "trees": "26251fa9a93bba97af34b6bcd7d84ebd7395e6c0abb126fdc511389792826175"
     },
     "VellEagle Old Origin Pack": {
       "entry": "6e219ea474b4d9515f1b40121a6e35d6d26d18820b624c48a0497713a5b3cd6c",
       "inputs": {
-        "definitions VellEagle Old Origin Pack": "71c35152cffa12af54f18d3493a5d70d36538a4c6b7aa05ae195dbff68b50633",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "d30cbf328c3b0524c9823d51a92af54ba4e228b94ad9b28cc60fbccf3650869a"
       },
       "trees": "20762588a3d23d3be6c51a172e2ce887ec27477b8a04525acee63d808fd4af2c"
     },
     "VellEagle Porsche 997 Pack": {
       "entry": "e7dbeb495663b89543f4f0e9007491bc107e95be7b50db1d3aaa7c3cdc20fe56",
       "inputs": {
-        "definitions VellEagle Porsche 997 Pack": "3e3531d48240a2884a88284ae84334281ac46c8a1737eb9edaa054521d67bff2",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "be936dc8fcc0270e5ff53d9cb6e18a9d824b260f2926989f0556859e1c31abba"
       },
       "trees": "6d3e27fea844408c08fc882deea18c132d7c2fec73f49632a5345679c0264f95"
     },
     "VellEagle Super Cars Pack": {
       "entry": "ecfe2c26697697998bf22dc9f0090b6c0f0ca02ff63bc885660581980cd7ad92",
       "inputs": {
-        "definitions VellEagle Super Cars Pack": "f5a53a9aa4b4e0363754a7c8540e5a6d9663e3f90867d340ace9c8ae2b84e810",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "0163e2f1b2a1c9e4ac3e84be8301df271a5c336d47c78352264e1440509cbf23"
       },
       "trees": "a91cc377a4cf95c5049171c9dc9d76fa6caa866507f93dd8d6b3dea58387cd42"
     },
     "WW2 Content Pack": {
       "entry": "5a8c06ea30003feccb3db7f679f315cb482bec077496fae3d6e54b908b518add",
       "inputs": {
-        "definitions WW2 Content Pack": "ce26a34d28e5b73727960ace2b5352907eb7506c3e17aeeed9bda0ec43a6945b",
         "model class com.flansmod.client.model.ww2.Model50Cal": "WW2 Content Pack!com.flansmod.client.model.ww2.Model50Cal!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.ww2.ModelB1": "WW2 Content Pack!com.flansmod.client.model.ww2.ModelB1!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.ww2.ModelBF109": "DivisionCraft!com.flansmod.client.model.ww2.ModelBF109!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
@@ -823,14 +2023,14 @@
         "model class com.flansmod.client.model.ww2.ModelZero": "DivisionCraft!com.flansmod.client.model.ww2.ModelZero!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.ww2.Modelvickersk": "WW2 Content Pack!com.flansmod.client.model.ww2.Modelvickersk!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.ww2.ModelvickerskGO": "WW2 Content Pack!com.flansmod.client.model.ww2.ModelvickerskGO!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "876171727d121c66af14676dc072bf3e37a5d5921b7539772168d1eaceb99317"
+        "seat gun inputs": "876171727d121c66af14676dc072bf3e37a5d5921b7539772168d1eaceb99317",
+        "type values": "3f84354628fbbbfd5cdbdf389a9ffe77abe6d56f95bd74593a3e09a6ce1d884e"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Warfare 39 Content Pack": {
       "entry": "a92bf0ffd72c6742a88683a96dda308a8bd9bc8c536826c7865cb175c30a417c",
       "inputs": {
-        "definitions Warfare 39 Content Pack": "2228ac7ca642113de660dfa0e726099920a8bfaf0fbc7cf604975358a9b9507f",
         "model class com.flansmod.client.model.NFS.ModelAMC35": "Warfare 39 Content Pack!com.flansmod.client.model.NFS.ModelAMC35!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.NFS.ModelChar2C": "Warfare 39 Content Pack!com.flansmod.client.model.NFS.ModelChar2C!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.NFS.ModelCharB1bis": "Warfare 39 Content Pack!com.flansmod.client.model.NFS.ModelCharB1bis!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -850,14 +2050,14 @@
         "model class com.flansmod.client.model.NFS.Modelltvz38": "Warfare 39 Content Pack!com.flansmod.client.model.NFS.Modelltvz38!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.NFS.Modelpz35t": "Warfare 39 Content Pack!com.flansmod.client.model.NFS.Modelpz35t!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.NFS.Modelvz33": "Warfare 39 Content Pack!com.flansmod.client.model.NFS.Modelvz33!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "c4cc75f4c7eb62e5a25d35d90afa651eb167810b6c9f1f1a74c61b8236dc8e03"
+        "seat gun inputs": "c4cc75f4c7eb62e5a25d35d90afa651eb167810b6c9f1f1a74c61b8236dc8e03",
+        "type values": "6df9a62db84cc317b1a045d0bf256060371af81cd1d8ea3442a4f53a5efcb9c3"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Warfare 44 Content Pack": {
       "entry": "6cb85d1c77a0e6c1c4bb2e63050b8762d5c9aa26047ad9384d1d305ff2b6ad70",
       "inputs": {
-        "definitions Warfare 44 Content Pack": "33f87fea785de58bfc985659ac5b64f1c99b17784d4bb414c4bbb1b8de2b4b27",
         "model class com.flansmod.client.model.W44.Model50CalTripod": "MineZ Pack!com.flansmod.client.model.W44.Model50CalTripod!false!7d6eba8551f258d6b59b33188643d3cd9d0abbc189af6ae04b4014a8eaaf7561",
         "model class com.flansmod.client.model.W44.ModelA6M5Zero": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.W44.ModelA6M5Zero!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
         "model class com.flansmod.client.model.W44.ModelAchilles": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.W44.ModelAchilles!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
@@ -968,62 +2168,79 @@
         "model class com.flansmod.client.model.W44.ModelZiS2": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.W44.ModelZiS2!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
         "model class com.flansmod.client.model.W44.ModelZiS3": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.W44.ModelZiS3!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
         "model class com.flansmod.client.model.W44.ModelZiS30": "Tyrants and Plebeians Redemption - Assault (2026)!com.flansmod.client.model.W44.ModelZiS30!false!9fb5dfb6fa5a4378178bd43c01bdcc08c6ba15cd29023e9151a190ea61fe0426",
-        "seat gun inputs": "2975cd2d75031c6524585f07f0c2021658bdbf3a18c1f0f43e0e68e0435b50d7"
+        "seat gun inputs": "2975cd2d75031c6524585f07f0c2021658bdbf3a18c1f0f43e0e68e0435b50d7",
+        "type values": "559f6ae75e18051dc92eb60c9f236cacac41008d82f03ba64c329492ad26be17"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Wolff's Germany WW2 Pack": {
       "entry": "0db5d1ad2dac07cb1efb7048924a27b9a19fc31c098bbb22bfff738c062db031",
       "inputs": {
-        "definitions Wolff's Germany WW2 Pack": "d53ceba9aab29086a6c4282cbf37944e573fb294fe11ae8862fc7c5890887687",
         "model class com.flansmod.client.model.wolffgermany.ModelPanzer4J": "Wolff's Germany WW2 Pack!com.flansmod.client.model.wolffgermany.ModelPanzer4J!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.wolffgermany.ModelSdKfz251D": "Wolff's Germany WW2 Pack!com.flansmod.client.model.wolffgermany.ModelSdKfz251D!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "model class com.flansmod.client.model.wolffgermany.ModelTiger": "Wolff's Germany WW2 Pack!com.flansmod.client.model.wolffgermany.ModelTiger!false!e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "seat gun inputs": "87fd2391e053b6f6ddf2c4bf399feb824b636682972b88e5010c03e98d9ea3a4"
+        "seat gun inputs": "87fd2391e053b6f6ddf2c4bf399feb824b636682972b88e5010c03e98d9ea3a4",
+        "type values": "e5f7e687513a520a9df5a97152a08f44b062f2c520f570ede64bef2a1283422b"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Wolff's Rome Pack": {
       "entry": "ba5e1c793db86236649a74084a024b516ea267b8bde10cac5421d2c08f9d2364",
       "inputs": {
-        "definitions Wolff's Rome Pack": "58843a8172a73bb3fda66f79cb65f1a6bf11b4d14ade5bfcc37bf8f0b32a458c",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "World War 3 Pack": {
       "entry": "a7cfc9370566904e816f518bca0cf9e43581491ab0b1a577faff45bfc5e4d806",
       "inputs": {
-        "definitions World War 3 Pack": "d3f246b633f13d2b04fe2563fdeec210ebbcedba779f798b399564233496fbb3",
-        "seat gun inputs": "5c2ee8579939a9ec1a8727cd2bcc0ffed441dfd1278a03f0a217e0e5d6338d23"
+        "seat gun inputs": "5c2ee8579939a9ec1a8727cd2bcc0ffed441dfd1278a03f0a217e0e5d6338d23",
+        "type values": "582dbd75dd34da3ad8f96075bf383449d857a63e063c95ba22823556cb188943"
       },
       "trees": "86486372718d32037414c9b44a1dc6bc0c99b77f852b5cf3b019016c08800c8e"
+    },
+    "World of Tanks Pack": {
+      "entry": "8d67e7e7bab7ebc4398cdef034cf75818e0a94c3fc2400245b6ffa725a4e0b2f",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "24b563fd006f34d05be90be56bb9d05a873affccaf3ead11207b37e3e3a26a2d"
+      },
+      "trees": "3f70220b41f20f06761292059b90aa571801a6801bac7875cb36c929605d5e97"
     },
     "Ye Olde Content Pack": {
       "entry": "28afcc5da215a5ea46b8bbed00c2dfa939fa44cd5a02aa5291fdeefe231009eb",
       "inputs": {
-        "definitions Ye Olde Content Pack": "42d5fc7ab1a06004c27ff6b378bc387a1bdf3b37d8d86a9b0fe16b0f5ec28f8c",
         "model class com.flansmod.client.model.yeolde.ModelBiplane": "DivisionCraft!com.flansmod.client.model.yeolde.ModelBiplane!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
         "model class com.flansmod.client.model.yeolde.ModelTwoSeatBiplane": "DivisionCraft!com.flansmod.client.model.yeolde.ModelTwoSeatBiplane!false!a399999a3cffb615ca7207cbb8740517b9ffa00b83286827f674a2b153d1ce81",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "f292c5c8dcdfaecffcc5fee75921d06c950cf458803cb6d86f1d04884fc824c0"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "Zombie Content Pack": {
       "entry": "94922c023e5c600d10d03360981fc29ce062d31e0beaa822395aa38011774767",
       "inputs": {
-        "definitions Zombie Content Pack": "37399284ba21e99221c7d5221433da5f04a6a55ea470ac38ea0f2b23461c99ae",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "ctm Pack": {
       "entry": "d7f10ce464a791c6baf4df6cf8d75d3e9a8035f68d26e321eaba7f4d181113a9",
       "inputs": {
-        "definitions ctm Pack": "c43b48fd2b0355a059b85cfa4f01304757968346d375074d93f91b08c603ff57",
-        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "c4776242a22bee86107dcb7ac1b5f38bfcda31df8c64453108ba31572d1093d9"
       },
       "trees": "a4861ee0425550165ff44c80890ee5f3b2fefa7f4447379bff86b884832ad93d"
+    },
+    "xmen's Fallout 4 Medicines Pack": {
+      "entry": "1ca9bfda6ca0c0d17451e64c277e6b79d377717c687ab1f8cbaa4b2cfe0766af",
+      "inputs": {
+        "seat gun inputs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "type values": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "trees": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   }
 }
