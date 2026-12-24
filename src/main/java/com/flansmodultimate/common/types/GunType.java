@@ -38,6 +38,8 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     private static final String KEY_MELEE_DAMAGE = "MeleeDamage";
     /** The fastest a minigun spins; content packs have never been able to set it. */
     private static final float MINIGUN_MAX_SPEED = 30F;
+    /** Packs wrote Knockback while it did nothing, some of them up to 100 million, so a shot never pushes harder than this. */
+    public static final float MAX_SHOOTER_KNOCKBACK = 0.5F;
     protected static final Random rand = new Random();
     protected static final int DEFAULT_SHOOT_DELAY = 2;
     /** The vanilla trident's charge time */
@@ -292,7 +294,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
      */
     protected boolean canShootUnderwater = true;
     /**
-     * The amount of knockback to impact upon the player per shot (1 is one block). Negated by sneaking
+     * The amount of knockback to impact upon the player per shot (0.5, the most that counts, is about a tenth of a block). Negated by sneaking
      */
     @Getter
     protected float knockback;
@@ -2152,10 +2154,13 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         return stackRecoilYaw * ModCommonConfig.get().gunRecoilModifier();
     }
 
-    /** Push-back firing gives the shooter: the Knockback value scaled by the common config's gunShooterKnockbackModifier. */
+    /**
+     * Push-back one shot gives the player who fires it: the Knockback value, at most {@link #MAX_SHOOTER_KNOCKBACK}, scaled by the common config's
+     * gunShooterKnockbackModifier. Mobs and NPCs ignore it.
+     */
     public float getShooterKnockback()
     {
-        return knockback * ModCommonConfig.gunShooterKnockbackModifier();
+        return Math.min(knockback, MAX_SHOOTER_KNOCKBACK) * ModCommonConfig.gunShooterKnockbackModifier();
     }
 
     /**

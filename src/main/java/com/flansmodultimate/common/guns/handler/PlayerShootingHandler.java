@@ -1,7 +1,6 @@
 package com.flansmodultimate.common.guns.handler;
 
 import com.flansmodultimate.common.PlayerData;
-import com.flansmodultimate.common.entity.ProneSupport;
 import com.flansmodultimate.common.guns.EnumFireMode;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
@@ -13,7 +12,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public final class PlayerShootingHandler implements ShootingHandler
 {
@@ -61,10 +59,6 @@ public final class PlayerShootingHandler implements ShootingHandler
 
         ModUtils.dropItem(level, player, gunType.getDropItemOnShoot(), gunType.getContentPack());
 
-        float knockback = gunType.getShooterKnockback();
-        if (knockback > 0F && !ProneSupport.isBraced(player))
-            knockbackOppositeLook(player, knockback);
-
         ShootableItem.consumeRound(bulletStack);
 
         gunItem.setBulletItemStack(gunStack, bulletStack, ammoIndex, level.registryAccess());
@@ -87,11 +81,5 @@ public final class PlayerShootingHandler implements ShootingHandler
                 data.setBurstRoundsRemaining(hand, gunType.getNumBurstRounds() - 1);
             }
         }
-    }
-
-    private void knockbackOppositeLook(Player player, float knockback)
-    {
-        Vec3 look = player.getLookAngle();
-        player.setDeltaMovement(player.getDeltaMovement().add(-look.x * knockback * 0.1, -look.y * knockback * 0.1, -look.z * knockback * 0.1));
     }
 }

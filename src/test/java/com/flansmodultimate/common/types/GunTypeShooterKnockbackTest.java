@@ -22,13 +22,16 @@ class GunTypeShooterKnockbackTest
     void globalModifierScalesShooterKnockback(float modifier)
     {
         GunType type = new GunType();
-        type.knockback = 2F;
+        type.knockback = 0.25F;
 
         try (var config = mockStatic(ModCommonConfig.class))
         {
             config.when(ModCommonConfig::gunShooterKnockbackModifier).thenReturn(modifier);
-            assertEquals(2F * modifier, type.getShooterKnockback(), 1E-6F);
-            assertEquals(2F, type.getKnockback(), 1E-6F);
+            assertEquals(0.25F * modifier, type.getShooterKnockback(), 1E-6F);
+            assertEquals(0.25F, type.getKnockback(), 1E-6F);
+
+            type.knockback = 1000F;
+            assertEquals(GunType.MAX_SHOOTER_KNOCKBACK * modifier, type.getShooterKnockback(), 1E-6F);
         }
     }
 }

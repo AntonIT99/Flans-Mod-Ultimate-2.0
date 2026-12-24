@@ -54,6 +54,9 @@ class PacketGunShotPoseTest
         when(player.getItemInHand(hand)).thenReturn(stack);
         when(gun.getConfigType()).thenReturn(type);
         when(type.isUseFancyRecoil()).thenReturn(fancy);
+        when(type.getShooterKnockback()).thenReturn(0.5F);
+        when(player.getLookAngle()).thenReturn(new Vec3(1D, 0D, 0D));
+        when(player.getDeltaMovement()).thenReturn(Vec3.ZERO);
         when(type.getRecoilPitch(stack, null)).thenReturn(4F);
         when(type.getRecoilYaw(stack, null)).thenReturn(2F);
         GunRecoil shotRecoil = new GunRecoil(4F, 0F, 1F, 1F, 1F, 0F, 1F, 0F);
@@ -100,6 +103,7 @@ class PacketGunShotPoseTest
             // Pose-only updates are not additional shots.
             new PacketGunShotPose(42, hand, false).handleShot(player, level, hooks);
             verifyNoMoreInteractions(recoil);
+            verify(player, times(3)).setDeltaMovement(new Vec3(-0.05D, 0D, 0D));
         }
     }
 }

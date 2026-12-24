@@ -2,7 +2,6 @@ package com.flansmodultimate.common.guns;
 
 import com.flansmodultimate.api.equipment.*;
 import com.flansmodultimate.api.projectiles.ProjectileShot;
-import com.flansmodultimate.common.entity.ProneSupport;
 import com.flansmodultimate.common.entity.ThrownGun;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.physics.ModPhysics;
@@ -335,9 +334,7 @@ public final class EquipmentSupport
         ShootableType ammunition = ((ShootableItem) loaded.stack().getItem()).getConfigType();
         ModUtils.dropItem(holder.level(), holder, ammunition.getDropItemOnShoot(), ammunition.getContentPack());
         ModUtils.dropItem(holder.level(), holder, type.getDropItemOnShoot(), type.getContentPack());
-        float knockback = type.getShooterKnockback();
-        if (knockback > 0F && !ProneSupport.isBraced(holder))
-            holder.setDeltaMovement(holder.getDeltaMovement().subtract(holder.getLookAngle().scale(knockback * 0.1D)));
+        // The gun's Knockback is left out: a mob moves on the server and would really slide back, which many packs' values never accounted for.
         ShootableItem.consumeRound(loaded.stack());
         item.setBulletItemStack(stack, loaded.stack(), loaded.slot(), holder.level().registryAccess());
         if (type.isConsumeGunUponUse() && !(holder instanceof Player player && player.getAbilities().instabuild))

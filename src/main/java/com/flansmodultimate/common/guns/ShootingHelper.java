@@ -438,6 +438,17 @@ public final class ShootingHelper
     }
 
     /**
+     * Pushes a player who fired a shot back by the gun's Knockback, unless they crouch or lie prone. Runs on the shooter's own client, which decides
+     * how a player moves: a velocity set on the server never reaches it.
+     */
+    public static void pushShooter(Player shooter, GunType gunType)
+    {
+        float knockback = gunType.getShooterKnockback();
+        if (knockback > 0F && !ProneSupport.isBraced(shooter))
+            shooter.setDeltaMovement(shooter.getDeltaMovement().subtract(shooter.getLookAngle().scale(knockback * 0.1D)));
+    }
+
+    /**
      * Keeps only the round's {@code KnockbackModifier} share of the push the hit just gave the target: 0 cancels it, 1 keeps vanilla knockback,
      * more strengthens it. The common config's gunHitKnockbackModifier scales every round on top. Above 2 the vertical part is softened to its square root
      * so strong rounds shove rather than launch.

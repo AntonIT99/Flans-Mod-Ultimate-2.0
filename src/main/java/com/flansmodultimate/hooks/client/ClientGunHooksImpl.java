@@ -17,6 +17,7 @@ import com.flansmodultimate.common.guns.EnumFunction;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.MeleeSwing;
+import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.GunItemHandler;
 import com.flansmodultimate.common.types.*;
@@ -84,6 +85,7 @@ public class ClientGunHooksImpl implements IClientGunHooks
 
         doShoot(gunItem.getConfigType(), ModClient.getGunAnimations(player, hand));
         addScreenShake(gunItem.getConfigType());
+        ShootingHelper.pushShooter(player, gunItem.getConfigType());
 
         if (gunItem.getConfigType().isUseFancyRecoil())
             ModClient.getPlayerRecoil().addRecoil(gunItem.getConfigType().getRecoil(gunStack));

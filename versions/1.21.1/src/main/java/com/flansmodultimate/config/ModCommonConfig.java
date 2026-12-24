@@ -549,7 +549,8 @@ public final class ModCommonConfig
             .comment("Multiplies the knockback that bullet hits give their targets, on top of each round's KnockbackModifier.", "0 disables bullet hit knockback, 1 is the default.")
             .defineInRange("gunHitKnockbackModifier", 1.0, 0.0, 100.0);
         GUN_SHOOTER_KNOCKBACK_MODIFIER = builder
-            .comment("Multiplies the push-back a gun's Knockback gives its shooter when firing. This is not recoil.", "0 disables the push-back, 1 is the default.")
+            .comment("Multiplies the push-back a gun's Knockback gives its shooter when firing. This is not recoil.", "0 disables the push-back, 1 is the default.",
+                "Mobs and NPCs are never pushed by their own guns.")
             .defineInRange("gunShooterKnockbackModifier", 1.0, 0.0, 100.0);
         GUN_DISPERSION_MODIFIER = builder.comment("All gun dispersion will be modified by this amount (only applies to 'Dispersion')").defineInRange("gunDispersionModifier", 1.0, 0.0, 100.0);
         GUN_ACCURACY_SPREAD_MODIFIER = builder.comment("All gun accuracy / spread will be modified by this amount (applies to 'Accuracy' and 'Spread')").defineInRange("gunAccuracySpreadModifier", 1.0,
