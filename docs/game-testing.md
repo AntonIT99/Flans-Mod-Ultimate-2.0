@@ -60,6 +60,10 @@ For scenes with Custom NPCs built by commands or a datapack:
 - `/noppes` is refused inside functions; send it as the player. `/noppes clone add` also
   saves the NPC's scoreboard tags, so select the source by position.
 - Fighters must belong to hostile factions, and the player must stay within about 25 blocks.
+  Without a player, as on a dedicated server, force-load the chunks and merge
+  `WolffsModWeapons:{STAY_ACTIVE:1b}` and `AttackOtherFactions:1b` instead.
+- A vehicle NPC is `NpcModelData:{EntityName:"wolffsmodnpcs:model/<short name>"}` in lower case;
+  Flan items use the `flansmod:` namespace, for example in `Weapons`.
 
 To test another value of an addon's `serverconfig` option, leave the world, edit the
 file in the save and reopen the world. An edit made while the world was running
