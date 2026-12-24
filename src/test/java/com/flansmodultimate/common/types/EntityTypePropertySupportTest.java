@@ -1,11 +1,16 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.entity.EntityTypeProperties.Sound;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.damage.VehicleSquashDamage;
+import com.flansmodultimate.common.driveables.weapons.PilotGun;
+import com.flansmodultimate.common.driveables.weapons.ShootPoint;
+import com.flansmodultimate.config.CommonConfigSnapshot;
+import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.content.ContentPack;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +18,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class EntityTypePropertySupportTest
 {
@@ -166,6 +172,26 @@ class EntityTypePropertySupportTest
         assertTrue(primary.walkingSpeed().isEmpty());
         assertTrue(EntityTypePropertySupport.read(new PlaneType(), false).isPresent());
         assertTrue(EntityTypePropertySupport.read(new GunType(), false).isEmpty());
+    }
+
+    @Test
+    void aMountedGunThatDeclaresNoShootSoundReportsAnEmptyOne()
+    {
+        GunType gun = new GunType();
+        gun.originalShortName = "silent_test_gun";
+        // Resolving a gun by its name needs the loader, so the mount hands it over directly.
+        PilotGun mount = mock(PilotGun.class);
+        when(mount.getType()).thenReturn(gun);
+        TestMecha mecha = new TestMecha();
+        mecha.shootPointsPrimary.add(new ShootPoint(mount, new Vector3f()));
+        CommonConfigSnapshot settings = mock(CommonConfigSnapshot.class);
+        try (var config = mockStatic(ModCommonConfig.class))
+        {
+            config.when(ModCommonConfig::get).thenReturn(settings);
+            var weapon = EntityTypePropertySupport.read(mecha, false).orElseThrow().weapons().get(0);
+            assertEquals("silent_test_gun", weapon.name());
+            assertEquals("", weapon.firingSound());
+        }
     }
 
     @Test

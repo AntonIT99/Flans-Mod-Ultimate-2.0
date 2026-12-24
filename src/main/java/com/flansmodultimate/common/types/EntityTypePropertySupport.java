@@ -280,7 +280,7 @@ public final class EntityTypePropertySupport
 
     private static Weapon weapon(String name, FireableGun fireable, int pellets, String sound)
     {
-        return new Weapon(name, fireable.getDamage(), fireable.getSpread(), positive(fireable.getBulletSpeed()), Math.max(1, pellets), sound);
+        return new Weapon(name, fireable.getDamage(), fireable.getSpread(), positive(fireable.getBulletSpeed()), Math.max(1, pellets), StringUtils.defaultString(sound));
     }
 
     private static void putSound(Map<Sound, String> sounds, Sound role, String sound)
