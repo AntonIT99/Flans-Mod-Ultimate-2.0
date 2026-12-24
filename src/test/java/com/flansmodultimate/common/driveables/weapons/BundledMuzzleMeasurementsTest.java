@@ -38,7 +38,7 @@ class BundledMuzzleMeasurementsTest
 {
     private static final String EXPORT_PROPERTY = "flansmod.muzzleExportDirectory";
     private static final String PACK = "Bundled Pack";
-    private static final String CODE = "code com.flansmodultimate.common.types.DriveableType";
+    private static final String CODE = "code com.flansmod.client.model.ModelDriveable";
     private static final String TYPE_KEY = PACK + "/tank";
 
     @TempDir Path root;
@@ -137,6 +137,40 @@ class BundledMuzzleMeasurementsTest
         renamed.add("results", new Gson().toJsonTree(new MuzzleMeasurementCache.Results()));
         Files.writeString(file, shipped.toString());
         assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, code, exportedConfirmations()));
+    }
+
+    @Test
+    void changesOfTheClassesReadingDefinitionsLeaveAReleasedPackValid() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        // A released pack still names the digests of these classes.
+        Path file = pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.FILE_NAME);
+        JsonObject released = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        released.getAsJsonObject("inputs").addProperty("code com.flansmodultimate.common.types.GunType", "released gun type");
+        Files.writeString(file, released.toString());
+        BundledMuzzleMeasurements.load(List.of(pack));
+
+        assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, Map.of(CODE, "a code digest"), new MuzzleMeasurementConfirmations()));
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+    }
+
+    @Test
+    void confirmedTypeValuesReplaceTheDefinitionsOfAReleasedPack() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        Map<String, String> current = inputs(pack);
+        current.put(MuzzleMeasurementCache.TYPE_VALUES, "values");
+        assertFalse(Files.exists(export(pack, current, results(2.5F))));
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
+
+        current.put("definitions " + PACK, "definitions with another damage value");
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, current));
+        current.put(MuzzleMeasurementCache.TYPE_VALUES, "another model scale");
+        assertNull(BundledMuzzleMeasurements.matching(pack, current));
     }
 
     private MuzzleMeasurementConfirmations exportedConfirmations() throws Exception
@@ -269,7 +303,7 @@ class BundledMuzzleMeasurementsTest
         model(pack, "one");
         bundle(pack, inputs(pack), results(2.5F));
         Map<String, String> changed = inputs(pack);
-        changed.put("code com.flansmodultimate.common.types.DriveableType", "other");
+        changed.put("code com.flansmod.client.model.ModelDriveable", "other");
         assertNull(BundledMuzzleMeasurements.matching(pack, changed));
     }
 
@@ -372,7 +406,7 @@ class BundledMuzzleMeasurementsTest
     {
         Map<String, String> inputs = new TreeMap<>();
         inputs.put("options", "correct true defaultCategories true");
-        inputs.put("code com.flansmodultimate.common.types.DriveableType", "a code digest");
+        inputs.put("code com.flansmod.client.model.ModelDriveable", "a code digest");
         inputs.put("definitions " + PACK, "a definition digest");
         inputs.put("loose model resources Flan", emptyDigest());
         // Location-bound inputs a bundled entry cannot promise and does not need: the trees digest covers them.

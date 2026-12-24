@@ -90,6 +90,7 @@ public abstract class InfoType implements IContentType
     /** Labjac Edition technology tier shown in the tooltip, or NaN when the pack gives none. */
     @Getter
     protected float tier = Float.NaN;
+    @Getter
     protected String modelName;
     @Getter
     protected String modelClassName;

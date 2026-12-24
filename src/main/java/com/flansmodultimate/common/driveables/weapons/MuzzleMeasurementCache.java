@@ -67,11 +67,22 @@ final class MuzzleMeasurementCache
     static final String LEGACY_SEAT_GUN_DEFINITIONS = "seat gun definitions ";
     private static final Gson GSON = new GsonBuilder().create();
 
-    /** The code whose changes change what a measurement returns. */
+    /**
+     * What measuring reads from the types of a pack, see {@link #typeValues}. An entry that records it depends on neither
+     * the definitions nor the classes that read them, only on the values they came to.
+     */
+    static final String TYPE_VALUES = "type values";
+    private static final String DEFINITIONS = "definitions ";
+
+    /** The code whose changes change what a measurement returns. What it reads from a type counts by value, see {@link #TYPE_VALUES}. */
     private static final List<Class<?>> MEASURING_CODE = List.of(ModelMuzzleMeasurement.class, MuzzleMeasurements.class, ModelRendererTurbo.class, ModelBase.class, ModelDriveable.class,
         ModelVehicle.class, ModelPlane.class, ModelMecha.class, ModelAAGun.class, ModelMG.class, LegacyDriveableCoordinates.class, AAGunBarrelGeometry.class, ClassLoaderUtils.class,
-        ModelClassResolver.class, ModelResourceResolver.class, InfoType.class, DriveableType.class, PlaneType.class, VehicleType.class, MechaType.class, AAGunType.class, GunType.class, TypeFile.class,
-        ShootPoint.class, SeatInfo.class);
+        ModelClassResolver.class, ModelResourceResolver.class);
+
+    /** Classes that only hold or read definition values. Released packs still name their digests, which no longer count. */
+    private static final Set<String> IGNORED_CODE = Stream
+        .of(InfoType.class, DriveableType.class, PlaneType.class, VehicleType.class, MechaType.class, AAGunType.class, GunType.class, TypeFile.class, ShootPoint.class, SeatInfo.class)
+        .map(MuzzleMeasurementCache::codeInput).collect(Collectors.toUnmodifiableSet());
 
     private static final ModelMuzzleMeasurement.ParallelMap SEQUENTIAL = new ModelMuzzleMeasurement.ParallelMap()
     {
@@ -331,7 +342,18 @@ final class MuzzleMeasurementCache
             inputs.keySet().removeIf(key -> key.startsWith(LEGACY_SEAT_GUN_DEFINITIONS));
         else
             inputs.remove(SEAT_GUN_INPUTS);
+        if (recorded.containsKey(TYPE_VALUES))
+            inputs.keySet().removeIf(key -> key.startsWith(DEFINITIONS));
+        else
+            inputs.remove(TYPE_VALUES);
+        inputs.keySet().removeAll(IGNORED_CODE);
         return inputs;
+    }
+
+    /** Whether an input is the digest of a class whose changes do not invalidate a measurement. */
+    static boolean isIgnoredCode(String input)
+    {
+        return IGNORED_CODE.contains(input);
     }
 
     static long elapsedMillis(long start)
@@ -478,11 +500,13 @@ final class MuzzleMeasurementCache
             for (IContentProvider pack : packs)
                 definitions.put(pack, definitionInput(pack, definitionDigests, state));
             Map<IContentProvider, Map<String, String>> seatInputs = seatGunInputs(types, definitions);
+            Map<IContentProvider, String> values = typeValues(types);
             for (IContentProvider pack : packs)
             {
                 Map<String, String> inputs = new TreeMap<>();
                 inputs.put("provider", providerInput(pack));
-                inputs.put("definitions " + pack.getName(), definitions.get(pack));
+                inputs.put(DEFINITIONS + pack.getName(), definitions.get(pack));
+                inputs.put(TYPE_VALUES, values.getOrDefault(pack, hex(newDigest())));
                 inputs.putAll(seatInputs.getOrDefault(pack, Map.of()));
                 inputs.putIfAbsent(SEAT_GUN_INPUTS, hex(newDigest()));
                 result.packInputs.put(pack, inputs);
@@ -662,6 +686,60 @@ final class MuzzleMeasurementCache
             inputs.get(pack).put(SEAT_GUN_INPUTS, hex(digest));
         });
         return inputs;
+    }
+
+    /**
+     * The digest of every value a measurement reads from the types of each pack, before anything is moved onto a model.
+     * A model counts by the name its definition gives it, because the model trees cover where that leads.
+     * Whatever {@link ModelMuzzleMeasurement} newly reads from a type has to be added here.
+     */
+    private static Map<IContentProvider, String> typeValues(List<InfoType> types)
+    {
+        Map<IContentProvider, Map<String, String>> values = new HashMap<>();
+        for (InfoType type : types)
+        {
+            String value = null;
+            if (type instanceof DriveableType driveable)
+                value = driveableValues(driveable);
+            else if (type instanceof AAGunType aaGun)
+                value = "aa gun " + aaGun.getModelName() + " " + aaGun.getNumBarrels();
+            else if (type instanceof GunType gun && gun.isDeployable())
+                value = "deployable gun " + gun.getDeployableModelName();
+            if (value != null)
+                values.computeIfAbsent(type.getContentPack(), ignored -> new TreeMap<>()).merge(typeKey(type), value, (first, second) -> first + "\n" + second);
+        }
+        Map<IContentProvider, String> digests = new HashMap<>();
+        values.forEach((pack, byType) ->
+        {
+            MessageDigest digest = newDigest();
+            byType.forEach((key, value) -> update(digest, key, (value + "\n").getBytes(StandardCharsets.UTF_8)));
+            digests.put(pack, hex(digest));
+        });
+        return digests;
+    }
+
+    private static String driveableValues(DriveableType type)
+    {
+        StringBuilder values = new StringBuilder(type instanceof PlaneType ? "plane " : "driveable ");
+        values.append(type.getModelName()).append(' ').append(type.getModelScale()).append(' ').append(type.getVehicleGunModelScale());
+        for (boolean secondary : new boolean[]{false, true})
+        {
+            for (ShootPoint point : type.shootPoints(secondary))
+                values.append(secondary ? "\nsecondary " : "\nprimary ").append(point.getRootPos() instanceof PilotGun).append(coordinates(point.getRootPos().getPosition()))
+                    .append(coordinates(point.getOffPos()));
+        }
+        for (int seat = 1; seat <= type.getNumPassengers(); seat++)
+        {
+            SeatInfo info = type.getSeat(seat);
+            if (info != null && info.getGunType() != null)
+                values.append("\nseat ").append(seat).append(' ').append(info.getGunName()).append(' ').append(info.getAuthoredBarrels()).append(coordinates(info.getGunOrigin()));
+        }
+        return values.toString();
+    }
+
+    private static String coordinates(@Nullable Vector3f vector)
+    {
+        return vector == null ? " none" : " " + vector.x + " " + vector.y + " " + vector.z;
     }
 
     private static List<IContentProvider> sortedPacks(List<IContentProvider> packs)

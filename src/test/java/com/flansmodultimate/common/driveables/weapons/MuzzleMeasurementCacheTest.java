@@ -277,7 +277,7 @@ class MuzzleMeasurementCacheTest
             when(seat.getGunType()).thenReturn(null);
             MuzzleMeasurementCache.Fingerprints missingGun = fingerprints(packs, Map.of(vehicles, "v1", guns, "g1", unrelated, "u1"), vehicle);
             assertNull(MuzzleMeasurementCache.matching(recorded, missingGun.own(vehicles)));
-            assertEquals(List.of(MuzzleMeasurementCache.SEAT_GUN_INPUTS), MuzzleMeasurementCache.changedInputs(recorded, missingGun.own(vehicles)));
+            assertEquals(List.of(MuzzleMeasurementCache.SEAT_GUN_INPUTS, MuzzleMeasurementCache.TYPE_VALUES), MuzzleMeasurementCache.changedInputs(recorded, missingGun.own(vehicles)));
         }
     }
 
@@ -384,6 +384,37 @@ class MuzzleMeasurementCacheTest
             assertNull(MuzzleMeasurementCache.matching(entry, moved.like(entry, vehicles)));
             }
         }
+    }
+
+    @Test
+    void onlyDefinitionValuesThatMeasuringReadsCount(@TempDir Path folder)
+    {
+        List<String> base = List.of("ShortName cacheVehicle", "Model Tank", "Driver 0 0 0", "BarrelPosition 10 20 0");
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(folder);
+            paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
+            MuzzleMeasurementCache.Entry recorded = new MuzzleMeasurementCache.Entry(vehicleInputs("before", base), new MuzzleMeasurementCache.Results());
+
+            assertNotNull(MuzzleMeasurementCache.matching(recorded, vehicleInputs("after", with(base, "MaxThrottle 3"))));
+            for (List<String> changed : List.of(with(base, "ModelScale 2"), with(base, "VehicleGunModelScale 2"), with(base, "ShootPointSecondary 1 2 3 core"),
+                List.of("ShortName cacheVehicle", "Model Other", "Driver 0 0 0", "BarrelPosition 10 20 0"), List.of("ShortName cacheVehicle", "Model Tank", "Driver 0 0 0", "BarrelPosition 10 20 4")))
+                assertNull(MuzzleMeasurementCache.matching(recorded, vehicleInputs("after", changed)), changed.toString());
+        }
+    }
+
+    private static List<String> with(List<String> lines, String line)
+    {
+        List<String> result = new ArrayList<>(lines);
+        result.add(line);
+        return result;
+    }
+
+    private static Map<String, String> vehicleInputs(String definitions, List<String> lines)
+    {
+        VehicleType vehicle = new VehicleType();
+        vehicle.load(new TypeFile("cacheVehicle", EnumType.VEHICLE, PACK, lines));
+        return fingerprints(List.of(PACK), Map.of(PACK, definitions), vehicle).own(PACK);
     }
 
     @Test

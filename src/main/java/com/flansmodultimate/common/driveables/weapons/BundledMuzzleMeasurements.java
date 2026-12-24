@@ -256,8 +256,8 @@ final class BundledMuzzleMeasurements
         if (!withoutLooseModels(inputs))
             return null;
 
-        Map<String, String> expected = new TreeMap<>(bundle.inputs());
-        Map<String, String> candidate = MuzzleMeasurementCache.comparableInputs(expected, guarded(inputs));
+        Map<String, String> expected = MuzzleMeasurementCache.comparableInputs(bundle.inputs(), bundle.inputs());
+        Map<String, String> candidate = MuzzleMeasurementCache.comparableInputs(bundle.inputs(), guarded(inputs));
         List<String> borrowed = expected.keySet().stream().filter(input -> input.startsWith(MuzzleMeasurementCache.MODEL_CLASS)).toList();
         borrowed.forEach(expected::remove);
         // The inputs are shaped like the local entry that missed, whose borrowed classes may no longer be borrowed.
@@ -342,14 +342,21 @@ final class BundledMuzzleMeasurements
     /** Confirms a shipped entry for the inputs of this run, unless it already holds for them by itself. */
     private static void confirm(MuzzleMeasurementConfirmations confirmed, IContentProvider pack, MuzzleMeasurementCache.Entry entry, Bundle shipped)
     {
-        if (verify(pack, entry.inputs(), shipped) != null)
+        boolean shippedHolds = verify(pack, entry.inputs(), shipped) != null;
+        String typeValues = entry.inputs().get(MuzzleMeasurementCache.TYPE_VALUES);
+        if (shippedHolds && (typeValues == null || shipped.inputs().containsKey(MuzzleMeasurementCache.TYPE_VALUES)))
             return;
-        // An entry replayed from a confirmation may not name its borrowed models; the confirmation does.
-        Bundle earlier = confirmations().confirmed(pack.getName(), shipped);
-        Bundle current = earlier != null && verify(pack, entry.inputs(), earlier) != null
-            ? earlier
-            : new Bundle(guarded(MuzzleMeasurementCache.comparableInputs(entry.inputs(), entry.inputs())), treeDigest(pack), shipped.results());
-        confirmed.add(pack.getName(), shipped, current.inputs(), current.trees());
+        // An entry replayed from the pack or a confirmation may not name its borrowed models; what it was replayed from does.
+        Bundle earlier = shippedHolds ? shipped : confirmations().confirmed(pack.getName(), shipped);
+        Map<String, String> current = new TreeMap<>(guarded(entry.inputs()));
+        if (earlier != null && (shippedHolds || verify(pack, entry.inputs(), earlier) != null))
+        {
+            current = new TreeMap<>(earlier.inputs());
+            // Older entries depend on whole definitions until the values read from them are recorded.
+            if (typeValues != null)
+                current.put(MuzzleMeasurementCache.TYPE_VALUES, typeValues);
+        }
+        confirmed.add(pack.getName(), shipped, MuzzleMeasurementCache.comparableInputs(current, current), treeDigest(pack));
     }
 
     private static boolean sameResults(@Nullable Bundle shipped, MuzzleMeasurementCache.Results measured)
@@ -420,7 +427,7 @@ final class BundledMuzzleMeasurements
         Map<String, String> measuredBy = new TreeMap<>();
         stored.inputs().forEach((key, value) ->
         {
-            if (key.startsWith(PREFIX_CODE))
+            if (key.startsWith(PREFIX_CODE) && !MuzzleMeasurementCache.isIgnoredCode(key))
                 measuredBy.put(key, value);
         });
         Map<String, String> current = new TreeMap<>(codeInputs);
@@ -443,7 +450,7 @@ final class BundledMuzzleMeasurements
             if (confirmed == null)
                 return false;
             Map<String, String> confirmedCode = new TreeMap<>(confirmed.inputs());
-            confirmedCode.keySet().removeIf(input -> !input.startsWith(PREFIX_CODE));
+            confirmedCode.keySet().removeIf(input -> !input.startsWith(PREFIX_CODE) || MuzzleMeasurementCache.isIgnoredCode(input));
             return confirmedCode.equals(code);
         });
     }
@@ -470,7 +477,8 @@ final class BundledMuzzleMeasurements
         Map<String, String> guarded = new TreeMap<>();
         inputs.forEach((key, value) ->
         {
-            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.equals(MuzzleMeasurementCache.SEAT_GUN_INPUTS)
+            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.equals(MuzzleMeasurementCache.TYPE_VALUES)
+                || key.equals(MuzzleMeasurementCache.SEAT_GUN_INPUTS)
                 || key.startsWith(MuzzleMeasurementCache.LEGACY_SEAT_GUN_DEFINITIONS)
                 || key.startsWith(MuzzleMeasurementCache.MODEL_CLASS))
                 guarded.put(key, value);

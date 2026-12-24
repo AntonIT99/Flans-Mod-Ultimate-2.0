@@ -32,6 +32,14 @@ entries use the definitions of the packs that supply those guns. Startup checks
 the local cache first and reads a module's shipped index only on a local miss.
 In development, verification reuses the model inventory and checksums from the
 local cache scan. Startup logs time shipped index reads and verification separately.
+
+Classes that only read or hold definitions (`GunType`, `DriveableType` and the like) do not count as measuring code:
+released files still name their digests, which are ignored. What measuring reads from a type counts by value instead
+(`type values`: model name, scales, barrel count, shoot points and seat guns), so a change of anything else in a
+definition, a category or those classes invalidates nothing. Files and confirmations from before that input still
+depend on whole definitions until the next export confirms them. When measuring starts to read another value of a
+type, add it to `MuzzleMeasurementCache.typeValues`.
+
 Measuring needs the loaded content, so unlike the texture index this file is
 produced by a run and committed:
 
@@ -43,9 +51,8 @@ Each starts a dedicated server in `muzzle-export` below the version's game direc
 compares the results with the files the modules ship. A module that measures
 differently gets a new file for that version, in `versions/<version>/resources/assets/flansmod`
 of the module's folder (`src/<module>`, or `src/<repository>/<module>` for modules that share one repository). Run it
-after changing the measuring code, the built-in categories, the definitions or
-the models of a bundled pack, and before a main mod release that contains such a
-change. A module without models ships no file.
+after changing the measuring code, the models of a bundled pack or a value that measuring reads from its types,
+and before a main mod release that contains such a change. A module without models ships no file.
 
 A module whose results are the same keeps its file untouched, so a change of the
 main mod alone never changes, or releases, a content pack. The main mod confirms
