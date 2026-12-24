@@ -15,13 +15,16 @@ import static org.mockito.Mockito.*;
 
 class DriveablePlacementBlockTest
 {
-    private static final List<Block> PUMPKINS = List.of(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN, Blocks.JACK_O_LANTERN);
-    private static final List<Block> SPONGES = List.of(Blocks.SPONGE, Blocks.WET_SPONGE);
+    // Filled after the bootstrap: Blocks cannot be loaded before it.
+    private static List<Block> pumpkins;
+    private static List<Block> sponges;
 
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+        pumpkins = List.of(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN, Blocks.JACK_O_LANTERN);
+        sponges = List.of(Blocks.SPONGE, Blocks.WET_SPONGE);
     }
 
     @Test
@@ -29,8 +32,8 @@ class DriveablePlacementBlockTest
     {
         VehicleType type = mock(VehicleType.class);
         when(type.isPlaceableOnPumpkin()).thenReturn(true);
-        PUMPKINS.forEach(block -> assertTrue(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
-        SPONGES.forEach(block -> assertFalse(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
+        pumpkins.forEach(block -> assertTrue(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
+        sponges.forEach(block -> assertFalse(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
         assertFalse(DriveableItem.isSpecialPlacementBlock(type, Blocks.STONE.defaultBlockState()));
     }
 
@@ -39,7 +42,7 @@ class DriveablePlacementBlockTest
     {
         VehicleType type = mock(VehicleType.class);
         when(type.isPlaceableOnSponge()).thenReturn(true);
-        SPONGES.forEach(block -> assertTrue(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
-        PUMPKINS.forEach(block -> assertFalse(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
+        sponges.forEach(block -> assertTrue(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
+        pumpkins.forEach(block -> assertFalse(DriveableItem.isSpecialPlacementBlock(type, block.defaultBlockState())));
     }
 }
