@@ -17,6 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -55,6 +56,7 @@ class PacketGunShotPoseTest
         when(gun.getConfigType()).thenReturn(type);
         when(type.isUseFancyRecoil()).thenReturn(fancy);
         when(type.getShooterKnockback()).thenReturn(0.5F);
+        when(player.getAbilities()).thenReturn(new Abilities());
         when(player.getLookAngle()).thenReturn(new Vec3(1D, 0D, 0D));
         when(player.getDeltaMovement()).thenReturn(Vec3.ZERO);
         when(type.getRecoilPitch(stack, null)).thenReturn(4F);

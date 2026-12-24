@@ -438,13 +438,14 @@ public final class ShootingHelper
     }
 
     /**
-     * Pushes a player who fired a shot back by the gun's Knockback, unless they crouch or lie prone. Runs on the shooter's own client, which decides
-     * how a player moves: a velocity set on the server never reaches it.
+     * Pushes a player who fired a shot back by the gun's Knockback, unless they crouch, lie prone, fly or glide: in flight so little drag slows them
+     * that the slight push would add up. Runs on the shooter's own client, which decides how a player moves: a velocity set on the server never
+     * reaches it.
      */
     public static void pushShooter(Player shooter, GunType gunType)
     {
         float knockback = gunType.getShooterKnockback();
-        if (knockback > 0F && !ProneSupport.isBraced(shooter))
+        if (knockback > 0F && !ProneSupport.isBraced(shooter) && !shooter.getAbilities().flying && !shooter.isFallFlying())
             shooter.setDeltaMovement(shooter.getDeltaMovement().subtract(shooter.getLookAngle().scale(knockback * 0.1D)));
     }
 
