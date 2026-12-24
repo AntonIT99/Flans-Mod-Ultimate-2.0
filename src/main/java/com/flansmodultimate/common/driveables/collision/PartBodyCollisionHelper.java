@@ -4,6 +4,7 @@ import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -29,6 +30,8 @@ public final class PartBodyCollisionHelper
     private static final double MAX_QUERY_RADIUS = 96D;
     private static final double CONTACT_SKIN = 1.0E-4D;
     private static final double MAX_CARRY = 3D;
+    /** Farthest the wearer moves per tick and axis, so that an extreme push cannot make it search the world for obstacles. */
+    private static final double MAX_MOVEMENT = 64D;
     private static final double MAX_SEPARATION_PER_TICK = 0.75D;
 
     private final Entity owner;
@@ -70,16 +73,17 @@ public final class PartBodyCollisionHelper
             return null;
         if (!current.queryBounds(bounds))
             return movement;
+        movement = new Vec3(Mth.clamp(movement.x, -MAX_MOVEMENT, MAX_MOVEMENT), Mth.clamp(movement.y, -MAX_MOVEMENT, MAX_MOVEMENT), Mth.clamp(movement.z, -MAX_MOVEMENT, MAX_MOVEMENT));
         Vec3 offset = owner.position().subtract(lastOwnerPosition);
         double step = Math.max(0D, EntityPlatform.stepHeight(owner));
         AABB query = new AABB(bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]).move(offset).expandTowards(movement).expandTowards(0D, step, 0D).inflate(CONTACT_SKIN);
         List<AABB> obstacles = new ArrayList<>();
-        owner.level().getBlockCollisions(owner, query).forEach(shape -> obstacles.addAll(shape.toAabbs()));
+        // Blocks are looked up where the hull moves instead: a ship encloses hundreds of thousands of them.
         owner.level().getEntityCollisions(owner, query).forEach(shape -> obstacles.addAll(shape.toAabbs()));
         var border = owner.level().getWorldBorder();
         if (border.isInsideCloseToBorder(owner, query))
             obstacles.addAll(border.getCollisionShape().toAabbs());
-        return PartBodyMovement.collide(current, obstacles, offset, movement, step, owner.onGround());
+        return PartBodyMovement.collide(current, obstacles, BlockShapes.around(owner), offset, movement, step, owner.onGround());
     }
 
     Entity owner()

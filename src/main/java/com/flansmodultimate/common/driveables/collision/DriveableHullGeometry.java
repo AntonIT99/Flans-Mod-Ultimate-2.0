@@ -6,7 +6,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -250,6 +253,23 @@ public final class DriveableHullGeometry
                 return 0D;
         }
         return desired;
+    }
+
+    /**
+     * Limits movement of the hulls along one world axis, so they stop flush with the first block in their path. Gives
+     * what {@link #clip} gives for every block around the hulls, but only looks at the blocks a surface facing the
+     * movement can reach: the work grows with that surface, not with the volume of the hull.
+     *
+     * @param offset
+     *            how far the hulls have moved from their current pose
+     */
+    // The negated comparison also rejects NaN.
+    @SuppressWarnings("java:S1940")
+    double clipBlocks(int axis, Vec3 offset, double desired, BlockShapes blocks)
+    {
+        if (!hasActiveShapes() || !(Math.abs(desired) >= MOVEMENT_EPSILON))
+            return desired;
+        return new BlockSweep(current, axis, offset, desired, blocks).run();
     }
 
     /**
@@ -835,6 +855,163 @@ public final class DriveableHullGeometry
                     totalBounds[axis] = Math.min(totalBounds[axis], bounds[shape][axis]);
                     totalBounds[axis + 3] = Math.max(totalBounds[axis + 3], bounds[shape][axis + 3]);
                 }
+            }
+        }
+    }
+
+    /** One movement of the hulls along a world axis through blocks. Depths grow in the direction of the movement. */
+    private static final class BlockSweep
+    {
+        private final Slot slot;
+        private final BlockShapes blocks;
+        private final int axis;
+        private final int axisU;
+        private final int axisV;
+        private final double[] shift;
+        private final boolean positive;
+        private final int[] cell = new int[3];
+        /** Where the column looked at last enters and leaves the shape, relative to its pose. */
+        private final double[] extent = new double[2];
+        private int minV;
+        /** Depth of the hull's front at the block corners on both sides of the row being searched. */
+        private double[] edge;
+        private double[] nextEdge;
+        private double desired;
+
+        private BlockSweep(Slot slot, int axis, Vec3 offset, double desired, BlockShapes blocks)
+        {
+            this.slot = slot;
+            this.blocks = blocks;
+            this.axis = axis;
+            this.desired = desired;
+            axisU = (axis + 1) % 3;
+            axisV = (axis + 2) % 3;
+            shift = new double[]{offset.x, offset.y, offset.z};
+            positive = desired > 0D;
+        }
+
+        private double run()
+        {
+            for (int shape = 0; shape < slot.active.length && desired != 0D; shape++)
+            {
+                if (slot.active[shape])
+                    sweepShape(shape);
+            }
+            return desired;
+        }
+
+        private void sweepShape(int shape)
+        {
+            double[] bounds = slot.bounds[shape];
+            int minU = Mth.floor(bounds[axisU] + shift[axisU]);
+            int maxU = Mth.floor(bounds[axisU + 3] + shift[axisU]);
+            minV = Mth.floor(bounds[axisV] + shift[axisV]);
+            edge = new double[Mth.floor(bounds[axisV + 3] + shift[axisV]) - minV + 2];
+            nextEdge = new double[edge.length];
+            frontDepths(shape, minU, edge);
+            for (int cellU = minU; cellU <= maxU && desired != 0D; cellU++)
+            {
+                frontDepths(shape, cellU + 1, nextEdge);
+                cell[axisU] = cellU;
+                sweepRow(shape);
+                double[] swap = edge;
+                edge = nextEdge;
+                nextEdge = swap;
+            }
+        }
+
+        private void sweepRow(int shape)
+        {
+            for (int index = 0; index < edge.length - 1 && desired != 0D; index++)
+            {
+                cell[axisV] = minV + index;
+                if (columnExtent(shape, cell[axisU] + 0.5D, cell[axisV] + 0.5D, 0.5D))
+                    sweepColumn(shape, Math.min(Math.min(edge[index], edge[index + 1]), Math.min(nextEdge[index], nextEdge[index + 1])));
+            }
+        }
+
+        /**
+         * @param filled
+         *            depth up to which the hull fills the whole column: being convex, at least up to the shallowest of its
+         *            corners. Blocks sunk in deeper than the resting penetration do not hinder movement.
+         */
+        private void sweepColumn(int shape, double filled)
+        {
+            double front = frontDepth();
+            double back = positive ? extent[0] + shift[axis] : -extent[1] - shift[axis];
+            int depth = Mth.floor(Math.max(back, filled) - MAX_RESTING_PENETRATION - CONTACT_EPSILON);
+            while (desired != 0D && depth <= front + Math.abs(desired))
+            {
+                cell[axis] = positive ? depth : -depth - 1;
+                clipBlock(shape, 0);
+                // The block below may be taller than its own position.
+                clipBlock(shape, 1);
+                if (Math.abs(desired) < MOVEMENT_EPSILON)
+                    desired = 0D;
+                depth++;
+            }
+        }
+
+        private void frontDepths(int shape, int cornerU, double[] out)
+        {
+            for (int index = 0; index < out.length; index++)
+                out[index] = columnExtent(shape, cornerU, (double) minV + index, 0D) ? frontDepth() : Double.NEGATIVE_INFINITY;
+        }
+
+        private double frontDepth()
+        {
+            return positive ? extent[1] + shift[axis] : -extent[0] - shift[axis];
+        }
+
+        /** Finds where a square column along the axis enters and leaves a shape; false when it misses it. */
+        private boolean columnExtent(int shape, double worldU, double worldV, double half)
+        {
+            double centreU = worldU - shift[axisU];
+            double centreV = worldV - shift[axisV];
+            double[] axes = slot.axes[shape];
+            double[] extents = slot.extents[shape];
+            double lower = Double.NEGATIVE_INFINITY;
+            double upper = Double.POSITIVE_INFINITY;
+            for (int index = 0; index < slot.axisCount[shape] && lower < upper; index++)
+            {
+                double speed = axes[index * 3 + axis];
+                double normalU = axes[index * 3 + axisU];
+                double normalV = axes[index * 3 + axisV];
+                double centre = normalU * centreU + normalV * centreV;
+                double radius = (Math.abs(normalU) + Math.abs(normalV)) * half;
+                double min = extents[index * 2] - centre - radius;
+                double max = extents[index * 2 + 1] - centre + radius;
+                if (Math.abs(speed) >= AXIS_EPSILON)
+                {
+                    lower = Math.max(lower, speed > 0D ? min / speed : max / speed);
+                    upper = Math.min(upper, speed > 0D ? max / speed : min / speed);
+                }
+                else if (min >= 0D || max <= 0D)
+                    return false;
+            }
+            extent[0] = lower;
+            extent[1] = upper;
+            return lower < upper;
+        }
+
+        private void clipBlock(int shape, int below)
+        {
+            VoxelShape block = blocks.at(cell[0], cell[1] - below, cell[2], below > 0);
+            if (block.isEmpty())
+                return;
+            double originX = cell[0] - shift[0];
+            double originY = cell[1] - below - shift[1];
+            double originZ = cell[2] - shift[2];
+            // Relative motion: moving a hull past a block is the block moving the opposite way past the hull.
+            if (block == Shapes.block())
+            {
+                desired = -clipShape(slot, shape, axis, originX + 0.5D, originY + 0.5D, originZ + 0.5D, 0.5D, 0.5D, 0.5D, -desired);
+                return;
+            }
+            for (AABB box : block.toAabbs())
+            {
+                desired = -clipShape(slot, shape, axis, originX + (box.minX + box.maxX) * 0.5D, originY + (box.minY + box.maxY) * 0.5D, originZ + (box.minZ + box.maxZ) * 0.5D,
+                    (box.maxX - box.minX) * 0.5D, (box.maxY - box.minY) * 0.5D, (box.maxZ - box.minZ) * 0.5D, -desired);
             }
         }
     }
