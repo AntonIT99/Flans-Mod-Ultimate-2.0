@@ -17104,6 +17104,19 @@
         ]
     },
 
+    "B2-HA Homing Rocket (Fictional)": {
+        "properties": {
+            "Mass": 4000,
+            "MuzzleVelocity": 80,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 200,
+            "ExplosiveMassTNTg": 600
+        },
+        "items": [
+            "b2harocket"
+        ]
+    },
+
     "B61 Nuclear Bomb (340 kt Setting)": {
         "properties": {
             "ExplosiveMassTNTKg": 340000000,

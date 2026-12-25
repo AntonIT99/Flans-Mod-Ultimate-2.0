@@ -9723,6 +9723,37 @@
         ]
     },
 
+    "B2-HA Wrist Rocket Launcher (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.3,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.03,
+            "RandomRecoilYawRange": 0.042,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 80,
+            "RoundsPerMin": 10,
+            "ReloadTime": 120,
+            "Dispersion": 2,
+            "Damage": 1,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "b2harocketlauncher"
+        ]
+    },
+
     "B4 Compound Crossbow (Fictional)": {
         "properties": {
             "IssueDate": "1975",
