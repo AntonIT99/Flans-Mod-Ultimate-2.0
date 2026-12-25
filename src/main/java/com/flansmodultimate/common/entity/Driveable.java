@@ -95,7 +95,7 @@ import java.util.stream.IntStream;
  * </p>
  */
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-public abstract class Driveable extends FlanEntity implements SpawnDataEntity, IFlanEntity<DriveableType>, IControllable, IMassiveEntity, DriveableVisual
+public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEntity, IFlanEntity<DriveableType>, IControllable, IMassiveEntity, DriveableVisual
 {
     public static final String NBT_TYPE = "driveable_type";
     public static final String NBT_YAW = "driveable_yaw";

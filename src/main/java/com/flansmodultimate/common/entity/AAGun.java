@@ -58,7 +58,7 @@ import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-public class AAGun extends FlanEntity implements SpawnDataEntity, IFlanEntity<AAGunType>, IMassiveEntity, AAGunVisual, IEmplacement
+public class AAGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEntity<AAGunType>, IMassiveEntity, AAGunVisual, IEmplacement
 {
     private final EmplacementControl automation = new EmplacementControl();
     private boolean suppressRemovalDrops;

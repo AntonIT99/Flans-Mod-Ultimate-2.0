@@ -55,7 +55,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
-public class DeployedGun extends FlanEntity implements SpawnDataEntity, IFlanEntity<GunType>, IEmplacement
+public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFlanEntity<GunType>, IEmplacement
 {
     private final EmplacementControl automation = new EmplacementControl();
     private boolean suppressRemovalDrops;
