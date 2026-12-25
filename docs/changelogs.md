@@ -58,5 +58,7 @@ such a change ships with the next real update.
   Avoid repeating highlights in topic sections or appending unrelated details to an ever-growing
   bullet. Review the surrounding entries for overlap before adding one; prioritize a short, readable
   overview of the release over a complete record of the work.
+- Put content-pack changes, such as new armor, vehicles, weapons or player classes of a pack, under
+  `## Content Packs`, not under `## Gameplay`.
 - Keep each heading's version equal to `mod_version` (main mod) or the module's `archiveVersion`.
 - Never edit the notes of a released version except to fix an error in them.
