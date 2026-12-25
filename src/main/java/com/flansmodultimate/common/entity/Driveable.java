@@ -4635,7 +4635,7 @@ public abstract class Driveable extends FlanEntity implements SpawnDataEntity, I
         return this instanceof Plane ? LegacyDriveableCoordinates.applyPlaneModelFacing(local) : mirrorAroundLocalZAxis(local);
     }
 
-    private Vec3 attachmentModelLocal(@NotNull com.flansmod.common.vector.Vector3f legacy)
+    protected Vec3 attachmentModelLocal(@NotNull com.flansmod.common.vector.Vector3f legacy)
     {
         return attachmentModelLocal(new Vec3(legacy.x, legacy.y, legacy.z));
     }

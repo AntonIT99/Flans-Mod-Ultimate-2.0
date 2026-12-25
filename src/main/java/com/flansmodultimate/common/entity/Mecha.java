@@ -805,7 +805,8 @@ public class Mecha extends Driveable implements MechaVisual
     protected Vec3 handGunOrigin(MechaType type, boolean left)
     {
         com.flansmod.common.vector.Vector3f arm = left ? type.getLeftArmOrigin() : type.getRightArmOrigin();
-        Vec3 localArm = LegacyDriveableCoordinates.toLocal(arm);
+        // Attachment points take the lateral mirror here, which puts the muzzle in front of the arm the model draws.
+        Vec3 localArm = attachmentModelLocal(arm);
         Vec3 legacyExtension = MechaHandAim.muzzleExtension(type.getArmLength(), type.getHeldItemScale(), type.getModelScale());
         float armPitch = MechaHandAim.armPitch(getTurretPitch(), type.getUpperArmLimit(), type.getLowerArmLimit());
         Vec3 extension = rotateTurretLocalDirection(LegacyDriveableCoordinates.toLocal(legacyExtension), getTurretYaw(), armPitch);

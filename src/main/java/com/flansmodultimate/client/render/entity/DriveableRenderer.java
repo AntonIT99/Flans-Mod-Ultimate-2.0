@@ -529,7 +529,7 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         // The arm has already been rotated around Z, so model-space X/Y map to pose-space Y/X here.
         double translatedX = handModifier.y;
         double translatedY = -mechaType.getArmLength() - handModifier.x;
-        poseStack.translate(translatedX, translatedY, -handModifier.z);
+        poseStack.translate(translatedX, translatedY, handModifier.z);
         poseStack.scale(mechaType.getModelScale() * mechaType.getHeldItemScale(), mechaType.getModelScale() * mechaType.getHeldItemScale(), mechaType.getModelScale() * mechaType.getHeldItemScale());
         poseStack.mulPose(Axis.ZP.rotationDegrees(-90F));
         if (stack.getItem() instanceof GunItem gunItem && ModelCache.getOrLoadTypeModel(gunItem.getConfigType()) instanceof ModelGun gunModel)
@@ -565,9 +565,10 @@ public class DriveableRenderer<T extends Driveable> extends FlanEntityRenderer<T
         poseStack.popPose();
     }
 
+    /** Mecha arm origins and hip attachment points are authored in the frame of the flipped meshes, so they take no lateral mirror. */
     private static void translateModelVector(PoseStack poseStack, com.flansmod.common.vector.Vector3f vector)
     {
         if (vector != null)
-            poseStack.translate(vector.x, vector.y, -vector.z);
+            poseStack.translate(vector.x, vector.y, vector.z);
     }
 }

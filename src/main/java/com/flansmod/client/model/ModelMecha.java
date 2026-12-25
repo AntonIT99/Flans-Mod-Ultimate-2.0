@@ -201,8 +201,10 @@ public class ModelMecha extends ModelDriveable
         PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, float scale, EnumRenderPass renderPass)
     {
         poseStack.pushPose();
+        // Unlike the attachment points of a vehicle, arm coordinates are authored in the frame flipAll() leaves the meshes in,
+        // where the left arm is at negative Z, so they take no lateral mirror.
         if (origin != null)
-            poseStack.translate(origin.x * configScale, origin.y * configScale, -origin.z * configScale);
+            poseStack.translate(origin.x * configScale, origin.y * configScale, origin.z * configScale);
         // Legacy mecha arm models point down their local Y axis and are rotated forward from here.
         poseStack.mulPose(Axis.ZP.rotationDegrees(90F + aimPitch));
         renderPart(arm, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
@@ -211,7 +213,7 @@ public class ModelMecha extends ModelDriveable
             float modifierX = (handModifier == null ? 0F : handModifier.x) * configScale;
             float modifierY = (handModifier == null ? 0F : handModifier.y) * configScale;
             float modifierZ = (handModifier == null ? 0F : handModifier.z) * configScale;
-            poseStack.translate(modifierY, -armLength * configScale - modifierX, -modifierZ);
+            poseStack.translate(modifierY, -armLength * configScale - modifierX, modifierZ);
             renderPart(hand, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         }
         poseStack.popPose();

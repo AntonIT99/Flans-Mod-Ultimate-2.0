@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.entity;
 
+import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.api.driveables.WeaponTriggerState.Mode;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.guns.EnumFireMode;
@@ -9,6 +10,7 @@ import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.common.types.MechaItemType;
 import com.flansmodultimate.common.types.MechaType;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.mojang.math.Axis;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -53,6 +55,30 @@ class MechaDriverToolsTest
             doReturn(false).when(mecha).isPartIntact(EnumDriveablePart.RIGHT_ARM);
             assertNull(mecha.getDriverWeaponOrigin(true));
             assertTrue(mecha.getDriverMiningReach(true).isEmpty());
+        }
+    }
+
+    @Test
+    void handGunsFireFromTheArmTheModelDraws()
+    {
+        try (EntityTestWorld world = new EntityTestWorld())
+        {
+            float yaw = 30F;
+            Mecha mecha = spy(new Mecha(EntityType.ARMOR_STAND, world.level));
+            doReturn(yaw).when(mecha).getYaw();
+            doReturn(0F).when(mecha).getPitch();
+            doReturn(0F).when(mecha).getRoll();
+            // Without a length the muzzle is the arm origin itself.
+            MechaType type = mock(MechaType.class);
+            when(type.getLeftArmOrigin()).thenReturn(new Vector3f(1F, 10F, -7F));
+            when(type.getRightArmOrigin()).thenReturn(new Vector3f(1F, 10F, 7F));
+            for (boolean left : new boolean[] {true, false})
+            {
+                // The yaw DriveableRenderer turns the model by, applied to the arm origin as ModelMecha places it.
+                org.joml.Vector3f drawn = Axis.YP.rotationDegrees(180F - yaw).transform(new org.joml.Vector3f(1F, 10F, left ? -7F : 7F));
+                Vec3 muzzle = mecha.handGunOrigin(type, left).subtract(mecha.position());
+                assertEquals(0D, muzzle.distanceTo(new Vec3(drawn)), 1.0E-4D, left ? "left" : "right");
+            }
         }
     }
 
