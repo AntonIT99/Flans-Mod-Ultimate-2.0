@@ -54,6 +54,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     protected ModelRendererTurbo[] rightShinModel = new ModelRendererTurbo[0];
     protected ModelRendererTurbo[] leftFootModel = new ModelRendererTurbo[0]; // Hangs on the shin
     protected ModelRendererTurbo[] rightFootModel = new ModelRendererTurbo[0]; // Hangs on the shin
+    protected ModelRendererTurbo[] hipModel = new ModelRendererTurbo[0]; // Hangs on the body, for a torso that turns at the waist
 
     protected final ModelPart leftForearm = emptyPart();
     protected final ModelPart rightForearm = emptyPart();
@@ -61,6 +62,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     protected final ModelPart rightShin = emptyPart();
     protected final ModelPart leftFoot = emptyPart();
     protected final ModelPart rightFoot = emptyPart();
+    protected final ModelPart hips = emptyPart();
 
     private final List<ModelRenderer> boxList = new ArrayList<>();
     private final Map<String, TextureOffset> modelTextureMap = new HashMap<>();
@@ -132,7 +134,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     {
         if (!hasOwnPose())
             return;
-        for (ModelPart part : new ModelPart[]{leftForearm, rightForearm, leftShin, rightShin, leftFoot, rightFoot})
+        for (ModelPart part : new ModelPart[]{leftForearm, rightForearm, leftShin, rightShin, leftFoot, rightFoot, hips})
             part.loadPose(PartPose.ZERO);
         if (canUseOwnPose())
             poseUpperBody(wearer);
@@ -321,6 +323,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         renderJoint(rightShinModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, rightLeg, rightShin);
         renderJoint(leftFootModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, leftLeg, leftShin, leftFoot);
         renderJoint(rightFootModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, rightLeg, rightShin, rightFoot);
+        renderJoint(hipModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, body, hips);
         for (ModelRendererTurbo mod : skirtFrontModel)
         {
             mod.rotationPointX = (leftLeg.x + rightLeg.x) / 2F / modelScale;
