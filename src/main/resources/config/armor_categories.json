@@ -7690,7 +7690,13 @@
             "MoveSpeedModifier": "0.95"
         },
         "items": [
-            "superbattledroid"
+            "superbattledroid",
+            "superbattledroidcamo",
+            "superbattledroidgreen",
+            "superbattledroidweathered",
+            "superbattledroidgrapple",
+            "superbattledroidrocket",
+            "superbattledroidha"
         ]
     },
 
