@@ -4,6 +4,7 @@ import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmodultimate.client.model.IFlanTypeModel;
 import com.flansmodultimate.client.model.ModelRenderer;
 import com.flansmodultimate.client.render.EnumRenderPass;
+import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.types.ArmorType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,10 +13,16 @@ import com.wolffsmod.api.client.model.TextureOffset;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
@@ -38,6 +45,22 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     protected ModelRendererTurbo[] rightLegModel = new ModelRendererTurbo[0];
     protected ModelRendererTurbo[] skirtFrontModel = new ModelRendererTurbo[0]; // Acts like a leg piece, but its pitch is set to the maximum of the two legs
     protected ModelRendererTurbo[] skirtRearModel = new ModelRendererTurbo[0]; // Acts like a leg piece, but its pitch is set to the minimum of the two legs
+
+    // Lower limbs that hang on the arm or leg above them. Their boxes use the same coordinates as that limb's own boxes, so splitting a limb
+    // only means moving boxes to another array. They follow the limb rigidly until the model bends them in its own pose.
+    protected ModelRendererTurbo[] leftForearmModel = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] rightForearmModel = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] leftShinModel = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] rightShinModel = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] leftFootModel = new ModelRendererTurbo[0]; // Hangs on the shin
+    protected ModelRendererTurbo[] rightFootModel = new ModelRendererTurbo[0]; // Hangs on the shin
+
+    protected final ModelPart leftForearm = emptyPart();
+    protected final ModelPart rightForearm = emptyPart();
+    protected final ModelPart leftShin = emptyPart();
+    protected final ModelPart rightShin = emptyPart();
+    protected final ModelPart leftFoot = emptyPart();
+    protected final ModelPart rightFoot = emptyPart();
 
     private final List<ModelRenderer> boxList = new ArrayList<>();
     private final Map<String, TextureOffset> modelTextureMap = new HashMap<>();
@@ -65,14 +88,148 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     private static ModelPart initRoot()
     {
         Map<String, ModelPart> children = new HashMap<>();
-        children.put("head", new ModelPart(new ArrayList<>(), new HashMap<>()));
-        children.put("hat", new ModelPart(new ArrayList<>(), new HashMap<>()));
-        children.put("body", new ModelPart(new ArrayList<>(), new HashMap<>()));
-        children.put("right_arm", new ModelPart(new ArrayList<>(), new HashMap<>()));
-        children.put("left_arm", new ModelPart(new ArrayList<>(), new HashMap<>()));
-        children.put("right_leg", new ModelPart(new ArrayList<>(), new HashMap<>()));
-        children.put("left_leg", new ModelPart(new ArrayList<>(), new HashMap<>()));
+        children.put("head", emptyPart());
+        children.put("hat", emptyPart());
+        children.put("body", emptyPart());
+        children.put("right_arm", emptyPart());
+        children.put("left_arm", emptyPart());
+        children.put("right_leg", emptyPart());
+        children.put("left_leg", emptyPart());
         return new ModelPart(new ArrayList<>(), children);
+    }
+
+    private static ModelPart emptyPart()
+    {
+        return new ModelPart(new ArrayList<>(), new HashMap<>());
+    }
+
+    /**
+     * Whether this model moves by joints and a stance of its own instead of the player model's. Then {@link #poseUpperBody} and
+     * {@link #poseLegs} run after the wearer's pose has been copied, and what the wearer holds follows the arms of this model.
+     */
+    public boolean hasOwnPose()
+    {
+        return false;
+    }
+
+    /**
+     * Turns the copied pose of the wearer's head, body and arms into this model's own. It also runs on its own to find the hands before the
+     * armour is drawn, so it may read the copied leg rotations but must not depend on {@link #poseLegs}.
+     */
+    protected void poseUpperBody(LivingEntity wearer)
+    {
+        // The player model's pose is kept by default.
+    }
+
+    /** Turns the copied pose of the wearer's legs into this model's own; runs after {@link #poseUpperBody}. */
+    protected void poseLegs(LivingEntity wearer, float limbSwing, float limbSwingAmount)
+    {
+        // The player model's pose is kept by default.
+    }
+
+    /** Applies this model's own pose of the parts that carry the hands. The wearer's pose must have just been copied. */
+    public final void applyUpperBodyPose(LivingEntity wearer)
+    {
+        if (!hasOwnPose())
+            return;
+        for (ModelPart part : new ModelPart[]{leftForearm, rightForearm, leftShin, rightShin, leftFoot, rightFoot})
+            part.loadPose(PartPose.ZERO);
+        if (canUseOwnPose())
+            poseUpperBody(wearer);
+    }
+
+    /** Applies this model's own pose of the legs, after {@link #applyUpperBodyPose}. */
+    public final void applyLegPose(LivingEntity wearer, float limbSwing, float limbSwingAmount)
+    {
+        if (canUseOwnPose())
+            poseLegs(wearer, limbSwing, limbSwingAmount);
+    }
+
+    /** Babies and wearers whose body parts are resized individually keep the player model's joints, which their armour is scaled around. */
+    private boolean canUseOwnPose()
+    {
+        if (!hasOwnPose() || young)
+            return false;
+        for (ModelPart part : new ModelPart[]{head, body, rightArm, leftArm, rightLeg, leftLeg})
+            if (part.xScale != 1F || part.yScale != 1F || part.zScale != 1F)
+                return false;
+        return true;
+    }
+
+    /** Moves the pose stack to the hand of this model's posed arm, as {@link HumanoidModel#translateToHand} does for a straight arm. */
+    public void translateToModelHand(PoseStack poseStack, HumanoidArm side)
+    {
+        boolean left = side == HumanoidArm.LEFT;
+        (left ? leftArm : rightArm).translateAndRotate(poseStack);
+        (left ? leftForearm : rightForearm).translateAndRotate(poseStack);
+    }
+
+    /** Whether the arms of this model are its own, so that a held item has to follow them. */
+    public boolean hasOwnArms()
+    {
+        return hasOwnPose() && (rightArmModel.length > 0 || leftArmModel.length > 0);
+    }
+
+    /** Whether the wearer holds this arm up with a gun, a shield or an item in use, as opposed to letting it hang or swing. */
+    protected static boolean isArmRaised(LivingEntity wearer, HumanoidArm side)
+    {
+        InteractionHand hand = side == wearer.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        GunArmPoses.Arm pose = GunArmPoses.resolve(wearer).get(hand);
+        return pose != GunArmPoses.Arm.NONE && pose != GunArmPoses.Arm.RELAXED || wearer.isUsingItem() && wearer.getUsedItemHand() == hand;
+    }
+
+    /** Whether this arm is free and reaches across to support the gun raised in the other hand. */
+    protected static boolean isArmSupporting(LivingEntity wearer, HumanoidArm side)
+    {
+        InteractionHand hand = side == wearer.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        GunArmPoses.Result poses = GunArmPoses.resolve(wearer);
+        return poses.get(hand) == GunArmPoses.Arm.SUPPORT || poses.get(other) == GunArmPoses.Arm.BOW;
+    }
+
+    /**
+     * Hangs the head, an arm or a leg on a joint of the body and lets it turn around that joint, keeping its rotation.
+     *
+     * @param joint
+     *            the joint in the coordinates the whole model is drawn in, standing upright with the feet at 24
+     */
+    protected void attachToBody(ModelPart part, Vector3f joint)
+    {
+        Vector3f position = rotation(body).transform(scaled(joint, null)).add(body.x, body.y, body.z);
+        Vector3f arm = rotation(part).transform(scaled(joint, part));
+        part.setPos(position.x - arm.x, position.y - arm.y, position.z - arm.z);
+    }
+
+    /**
+     * Bends a forearm, shin or foot around its joint, relative to the part it hangs on.
+     *
+     * @param limb
+     *            the arm or leg the part belongs to
+     * @param joint
+     *            the joint in the same coordinates as for {@link #attachToBody}
+     */
+    protected void bend(ModelPart part, ModelPart limb, Vector3f joint, float angle)
+    {
+        Vector3f local = scaled(joint, limb);
+        part.setRotation(angle, 0F, 0F);
+        Vector3f turned = rotation(part).transform(new Vector3f(local));
+        part.setPos(local.x - turned.x, local.y - turned.y, local.z - turned.z);
+    }
+
+    /** A joint relative to the point the player model turns the given part around, which its boxes are drawn from. */
+    private Vector3f scaled(Vector3f joint, @Nullable ModelPart part)
+    {
+        Vector3f local = new Vector3f(joint);
+        if (part == rightArm || part == leftArm)
+            local.sub(part == leftArm ? 5F : -5F, 2F, 0F);
+        else if (part == rightLeg || part == leftLeg)
+            local.sub(part == leftLeg ? 1.9F : -1.9F, 12F, 0F);
+        return local.mul(type != null ? type.getModelScale() : 1F);
+    }
+
+    private static Quaternionf rotation(ModelPart part)
+    {
+        return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
     }
 
     @Override
@@ -158,6 +315,12 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         render(rightArmModel, rightArm, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
         render(leftLegModel, leftLeg, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
         render(rightLegModel, rightLeg, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
+        renderJoint(leftForearmModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, leftArm, leftForearm);
+        renderJoint(rightForearmModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, rightArm, rightForearm);
+        renderJoint(leftShinModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, leftLeg, leftShin);
+        renderJoint(rightShinModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, rightLeg, rightShin);
+        renderJoint(leftFootModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, leftLeg, leftShin, leftFoot);
+        renderJoint(rightFootModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, rightLeg, rightShin, rightFoot);
         for (ModelRendererTurbo mod : skirtFrontModel)
         {
             mod.rotationPointX = (leftLeg.x + rightLeg.x) / 2F / modelScale;
@@ -174,6 +337,21 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         }
         ModelRendererTurbo.renderRotated(skirtRearModel, Math.max(leftLeg.xRot, rightLeg.xRot), leftLeg.yRot, leftLeg.zRot, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue,
             pAlpha, modelScale, renderPass, false);
+    }
+
+    /** Draws the pieces of a lower limb under the chain of parts it hangs on. */
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    private static void renderJoint(ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
+        float scale, EnumRenderPass renderPass, ModelPart... chain)
+    {
+        if (models.length == 0)
+            return;
+
+        poseStack.pushPose();
+        for (ModelPart part : chain)
+            part.translateAndRotate(poseStack);
+        ModelRendererTurbo.renderArray(models, poseStack, consumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, false);
+        poseStack.popPose();
     }
 
     /**

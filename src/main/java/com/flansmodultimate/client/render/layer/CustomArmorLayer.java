@@ -133,10 +133,10 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         {
             try
             {
-                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.HEAD, packedLight, overlay);
-                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.LEGS, packedLight, overlay);
-                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.FEET, packedLight, overlay);
-                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.CHEST, packedLight, overlay);
+                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.HEAD, packedLight, overlay, limbSwing, limbSwingAmount);
+                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.LEGS, packedLight, overlay, limbSwing, limbSwingAmount);
+                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.FEET, packedLight, overlay, limbSwing, limbSwingAmount);
+                renderArmorPiece(poseStack, scope, entity, EquipmentSlot.CHEST, packedLight, overlay, limbSwing, limbSwingAmount);
             }
             finally
             {
@@ -201,8 +201,8 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         return minimumPartPixels;
     }
 
-    @SuppressWarnings("unchecked")
-    private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay)
+    @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
+    private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         ItemStack itemStack = entity.getItemBySlot(slot);
         Item item = itemStack.getItem();
@@ -220,6 +220,8 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             if (entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
                 EquipmentAnimationSupport.restArmor(model);
             EquipmentAnimationSupport.armorPoseSteps(model, entity);
+            model.applyUpperBodyPose(entity);
+            model.applyLegPose(entity, limbSwing, limbSwingAmount);
 
             setModelPartVisibility(model, slot, entity);
 

@@ -1,0 +1,113 @@
+package com.flansmod.client.model;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.Test;
+
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+class ModelCustomArmourPoseTest
+{
+    private static final float EPSILON = 1.0E-4F;
+    private static final Vector3f SHOULDER = new Vector3f(-4.75F, 1F, 0.5F);
+    private static final Vector3f ELBOW = new Vector3f(-5F, 6F, 0.5F);
+
+    private static class JointedArmour extends ModelCustomArmour
+    {
+        private float elbowAngle;
+
+        @Override
+        public boolean hasOwnPose()
+        {
+            return true;
+        }
+
+        @Override
+        protected void poseUpperBody(LivingEntity wearer)
+        {
+            attachToBody(rightArm, SHOULDER);
+            bend(rightForearm, rightArm, ELBOW, elbowAngle);
+        }
+    }
+
+    /** Where a point of the right arm, given in whole-model coordinates at rest, ends up. */
+    private static Vector3f place(Vector3f point, ModelPart... chain)
+    {
+        PoseStack pose = new PoseStack();
+        for (ModelPart part : chain)
+            part.translateAndRotate(pose);
+        return pose.last().pose().transformPosition(new Vector3f(point).sub(-5F, 2F, 0F).div(16F)).mul(16F);
+    }
+
+    private static void assertPoint(Vector3f expected, Vector3f actual)
+    {
+        assertEquals(0F, expected.distance(actual), EPSILON, () -> expected + " but was " + actual);
+    }
+
+    private static JointedArmour armour()
+    {
+        JointedArmour model = new JointedArmour();
+        model.young = false;
+        model.rightArm.setPos(-5F, 2F, 0F);
+        return model;
+    }
+
+    @Test
+    void armsTurnAroundTheirOwnShoulderAndElbow()
+    {
+        JointedArmour model = armour();
+        model.rightArm.setRotation(-1.2F, 0.3F, 0.1F);
+        model.elbowAngle = -0.8F;
+        model.applyUpperBodyPose(null);
+
+        assertPoint(SHOULDER, place(SHOULDER, model.rightArm));
+        assertPoint(place(ELBOW, model.rightArm), place(ELBOW, model.rightArm, model.rightForearm));
+    }
+
+    @Test
+    void shouldersFollowALeaningBody()
+    {
+        JointedArmour model = armour();
+        model.body.setPos(0F, 3.2F, 0F);
+        model.body.xRot = 0.5F;
+        model.applyUpperBodyPose(null);
+
+        Vector3f expected = new Vector3f(SHOULDER).rotateX(0.5F).add(0F, 3.2F, 0F);
+        assertPoint(expected, place(SHOULDER, model.rightArm));
+    }
+
+    @Test
+    void theHandFollowsTheBentForearm()
+    {
+        JointedArmour model = armour();
+        model.elbowAngle = -(float) Math.PI / 2F;
+        model.applyUpperBodyPose(null);
+        PoseStack hand = new PoseStack();
+        model.translateToModelHand(hand, HumanoidArm.RIGHT);
+
+        // Ten pixels down the straight arm is six below the elbow, which now points forward.
+        Vector3f grip = hand.last().pose().transformPosition(new Vector3f(0F, 10F, 0.5F).div(16F)).mul(16F);
+        assertPoint(new Vector3f(-5F, 6F, -5.5F), grip);
+    }
+
+    @Test
+    void babiesAndModelsWithoutAPoseKeepTheCopiedOne()
+    {
+        JointedArmour model = armour();
+        model.elbowAngle = -0.8F;
+        model.applyUpperBodyPose(null);
+        model.young = true;
+        model.rightArm.setPos(-5F, 2F, 0F);
+        model.applyUpperBodyPose(null);
+
+        assertPoint(new Vector3f(-5F, 2F, 0F), new Vector3f(model.rightArm.x, model.rightArm.y, model.rightArm.z));
+        assertPoint(ELBOW, place(ELBOW, model.rightArm, model.rightForearm));
+        assertEquals(0F, model.rightForearm.xRot, EPSILON);
+        assertFalse(new ModelCustomArmour().hasOwnArms());
+    }
+}
