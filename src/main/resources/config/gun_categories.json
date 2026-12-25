@@ -7486,7 +7486,7 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 1000,
-            "RoundsPerMin": 4,
+            "RoundsPerMin": 6,
             "Dispersion": 0.06,
             "EjectCasings": "false"
         },
@@ -9257,7 +9257,7 @@
     "ARC-920 Railgun (Fictional)": {
         "properties": {
             "Damage": 1,
-            "RoundsPerMin": 40,
+            "RoundsPerMin": 60,
             "ReloadTime": 50,
             "Dispersion": 0.05
         },
@@ -11284,7 +11284,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 60,
+            "RoundsPerMin": 120,
             "ReloadTime": 80,
             "Dispersion": 2.1,
             "Damage": 1,
@@ -11802,7 +11802,7 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 400,
-            "RoundsPerMin": 6,
+            "RoundsPerMin": 12,
             "Dispersion": 0.3
         },
         "items": [
@@ -13277,7 +13277,7 @@
     "CTM OMG Salvo Launcher (Fictional)": {
         "properties": {
             "MuzzleVelocity": 114,
-            "RoundsPerMin": 6,
+            "RoundsPerMin": 120,
             "ReloadTime": 100,
             "Dispersion": 2.2,
             "UseAmmoGroup": "CTM OMG Guided Ordnance"
@@ -13890,12 +13890,8 @@
             "Dispersion": 0.5
         },
         "items": [
-            "adminrifle",
-            "ar15",
-            "ar556",
             "bullettestgun",
-            "healthshooter",
-            "test2"
+            "healthshooter"
         ]
     },
 
@@ -17171,6 +17167,19 @@
     },
 
 
+    "Full-Auto Debug Weapon (Fictional)": {
+        "properties": {
+            "RoundsPerMin": 700,
+            "Dispersion": 0.5
+        },
+        "items": [
+            "adminrifle",
+            "ar15",
+            "ar556",
+            "test2"
+        ]
+    },
+
     "Fusil Automatique Modele 1917 (RSC Mle 1917)": {
         "properties": {
             "MuzzleVelocity": 701,
@@ -19469,6 +19478,37 @@
         ]
     },
 
+    "Hero Shooter RPG-7 (Fictional)": {
+        "properties": {
+            "IssueDate": "1961",
+            "Recoil": 0.3,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.03,
+            "RandomRecoilYawRange": 0.042,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "RoundsPerMin": 240,
+            "ReloadTime": 25,
+            "Dispersion": 2.0,
+            "Damage": 1,
+            "NumBullets": 1,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "rpg7hero"
+        ]
+    },
+
     "Hispano Mk II": {
         "properties": {
             "IssueDate": "1941",
@@ -20918,7 +20958,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 40,
+            "RoundsPerMin": 80,
             "ReloadTime": 80,
             "Dispersion": 0.1,
             "Damage": 1,
@@ -25524,7 +25564,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 15,
+            "RoundsPerMin": 30,
             "ReloadTime": 80,
             "Dispersion": 2.1,
             "Damage": 1,
@@ -25768,7 +25808,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 12,
+            "RoundsPerMin": 20,
             "ReloadTime": 100,
             "Dispersion": 2,
             "EjectCasings": "false"
@@ -26437,7 +26477,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 120,
+            "RoundsPerMin": 400,
             "ReloadTime": 200,
             "Dispersion": 0.3,
             "Damage": 1,
@@ -30700,7 +30740,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 120,
+            "RoundsPerMin": 240,
             "ReloadTime": 100,
             "Dispersion": 2,
             "Damage": 1,
@@ -31091,7 +31131,7 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 1200,
-            "RoundsPerMin": 12,
+            "RoundsPerMin": 55,
             "Dispersion": 0.02,
             "EjectCasings": "false"
         },
@@ -31790,7 +31830,6 @@
             "EjectCasings": "false"
         },
         "items": [
-            "rpg7hero",
             "rpgctm"
         ]
     },
@@ -31838,7 +31877,7 @@
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 900,
-            "RoundsPerMin": 2,
+            "RoundsPerMin": 4,
             "Dispersion": 0.07
         },
         "items": [
@@ -32383,7 +32422,7 @@
     "RivetRail Gun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 75,
-            "RoundsPerMin": 20,
+            "RoundsPerMin": 200,
             "ReloadTime": 60,
             "Dispersion": 0.4
         },
@@ -33330,7 +33369,7 @@
     "SC7-STND 12.7mm Carbine (Fictional)": {
         "properties": {
             "MuzzleVelocity": 567,
-            "RoundsPerMin": 50,
+            "RoundsPerMin": 240,
             "ReloadTime": 60,
             "Dispersion": 0.024
         },
@@ -37538,7 +37577,7 @@
             "RecoilWalkingMultiplierYaw": 1.1,
             "RecoilSprintingMultiplier": 1.35,
             "RecoilSprintingMultiplierYaw": 1.2,
-            "RoundsPerMin": 10,
+            "RoundsPerMin": 40,
             "ReloadTime": 120,
             "Dispersion": 0.1,
             "MuzzleVelocity": 825

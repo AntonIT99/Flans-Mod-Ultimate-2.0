@@ -23673,6 +23673,7 @@
             "DamageVsPlanes": 100,
             "MuzzleVelocity": 160,
             "FallSpeed": 0,
+            "Fuse": 3,
             "PenetrationAt100m": 25
         },
         "items": [
