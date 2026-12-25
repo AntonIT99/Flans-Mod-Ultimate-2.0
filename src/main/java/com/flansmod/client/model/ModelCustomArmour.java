@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +65,9 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     protected final ModelPart leftFoot = emptyPart();
     protected final ModelPart rightFoot = emptyPart();
     protected final ModelPart hips = emptyPart();
+
+    /** Limbs the player model has no counterpart for, in the order they were added. */
+    private final List<Joint> joints = new ArrayList<>();
 
     private final List<ModelRenderer> boxList = new ArrayList<>();
     private final Map<String, TextureOffset> modelTextureMap = new HashMap<>();
@@ -105,6 +110,28 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         return new ModelPart(new ArrayList<>(), new HashMap<>());
     }
 
+    /** Boxes that hang on the last part of a chain, which starts at the wearer's body part. */
+    private record Joint(ModelRendererTurbo[] models, ModelPart[] chain)
+    {}
+
+    /**
+     * Adds a limb the player model has no counterpart for, such as a third leg. Its boxes use the coordinates of the part at the start of the
+     * chain, and it follows that part rigidly until the model turns it in its own pose.
+     *
+     * @param models
+     *            the boxes of the limb
+     * @param parents
+     *            the parts it hangs on, from the wearer's body part outwards
+     * @return the new part, to be turned around its joint with {@link #turn}
+     */
+    protected ModelPart addJoint(ModelRendererTurbo[] models, ModelPart... parents)
+    {
+        ModelPart[] chain = Arrays.copyOf(parents, parents.length + 1);
+        chain[parents.length] = emptyPart();
+        joints.add(new Joint(models, chain));
+        return chain[parents.length];
+    }
+
     /**
      * Whether this model moves by joints and a stance of its own instead of the player model's. Then {@link #poseUpperBody} and
      * {@link #poseLegs} run after the wearer's pose has been copied, and what the wearer holds follows the arms of this model.
@@ -136,6 +163,8 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
             return;
         for (ModelPart part : new ModelPart[]{leftForearm, rightForearm, leftShin, rightShin, leftFoot, rightFoot, hips})
             part.loadPose(PartPose.ZERO);
+        for (Joint joint : joints)
+            joint.chain()[joint.chain().length - 1].loadPose(PartPose.ZERO);
         if (canUseOwnPose())
             poseUpperBody(wearer);
     }
@@ -212,8 +241,21 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
      */
     protected void bend(ModelPart part, ModelPart limb, Vector3f joint, float angle)
     {
-        Vector3f local = scaled(joint, limb);
-        part.setRotation(angle, 0F, 0F);
+        turn(part, limb, joint, new Quaternionf().rotationX(angle));
+    }
+
+    /**
+     * Turns a part around its joint in any direction, relative to the part it hangs on.
+     *
+     * @param base
+     *            the wearer's body part whose coordinates the boxes of the part use
+     * @param joint
+     *            the joint in the same coordinates as for {@link #attachToBody}
+     */
+    protected void turn(ModelPart part, ModelPart base, Vector3f joint, Quaternionf rotation)
+    {
+        Vector3f local = scaled(joint, base);
+        setRotation(part, rotation);
         Vector3f turned = rotation(part).transform(new Vector3f(local));
         part.setPos(local.x - turned.x, local.y - turned.y, local.z - turned.z);
     }
@@ -229,9 +271,16 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         return local.mul(type != null ? type.getModelScale() : 1F);
     }
 
-    private static Quaternionf rotation(ModelPart part)
+    protected static Quaternionf rotation(ModelPart part)
     {
         return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
+    }
+
+    protected static void setRotation(ModelPart part, Quaternionf rotation)
+    {
+        // Not Quaternionf's own conversion, which is wrong in the JOML version Minecraft ships with.
+        Vector3f angles = rotation.get(new Matrix3f()).getEulerAnglesZYX(new Vector3f());
+        part.setRotation(angles.x, angles.y, angles.z);
     }
 
     @Override
@@ -324,6 +373,8 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         renderJoint(leftFootModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, leftLeg, leftShin, leftFoot);
         renderJoint(rightFootModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, rightLeg, rightShin, rightFoot);
         renderJoint(hipModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, body, hips);
+        for (Joint joint : joints)
+            renderJoint(joint.models(), poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, joint.chain());
         for (ModelRendererTurbo mod : skirtFrontModel)
         {
             mod.rotationPointX = (leftLeg.x + rightLeg.x) / 2F / modelScale;

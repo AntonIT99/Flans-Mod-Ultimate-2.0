@@ -1,6 +1,8 @@
 package com.flansmod.client.model;
 
+import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -109,5 +111,35 @@ class ModelCustomArmourPoseTest
         assertPoint(ELBOW, place(ELBOW, model.rightArm, model.rightForearm));
         assertEquals(0F, model.rightForearm.xRot, EPSILON);
         assertFalse(new ModelCustomArmour().hasOwnArms());
+    }
+
+    @Test
+    void addedLimbsTurnAroundTheirJointAndFollowTheirParents()
+    {
+        Vector3f hip = new Vector3f(0F, 13F, 3F);
+        Vector3f knee = new Vector3f(0F, 15F, 10F);
+        JointedArmour model = armour();
+        ModelPart thigh = model.addJoint(new ModelRendererTurbo[0], model.body);
+        ModelPart calf = model.addJoint(new ModelRendererTurbo[0], model.body, thigh);
+        model.body.setPos(0F, 3F, 0F);
+        model.body.yRot = 0.4F;
+        Quaternionf rotation = new Quaternionf().rotationXYZ(0.7F, -0.4F, 0.3F);
+        model.turn(thigh, model.body, hip, rotation);
+        model.turn(calf, thigh, knee, new Quaternionf().rotationX(-0.9F));
+
+        assertPoint(placeOnBody(hip, model.body), placeOnBody(hip, model.body, thigh));
+        assertPoint(placeOnBody(knee, model.body, thigh), placeOnBody(knee, model.body, thigh, calf));
+        assertPoint(new Vector3f(knee).sub(hip).rotate(rotation).add(hip), placeOnBody(knee, thigh));
+
+        model.applyUpperBodyPose(null);
+        assertPoint(knee, placeOnBody(knee, thigh, calf));
+    }
+
+    private static Vector3f placeOnBody(Vector3f point, ModelPart... chain)
+    {
+        PoseStack pose = new PoseStack();
+        for (ModelPart part : chain)
+            part.translateAndRotate(pose);
+        return pose.last().pose().transformPosition(new Vector3f(point).div(16F)).mul(16F);
     }
 }
