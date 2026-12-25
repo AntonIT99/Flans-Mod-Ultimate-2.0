@@ -11,6 +11,7 @@ For each identifiable gun, research and normally define:
 | --- | --- | --- |
 | `MuzzleVelocity` | metres per second | Required only when the gun is velocity-authoritative: normal service load from the represented barrel. A cartridge velocity from another barrel length is not equivalent. |
 | `RoundsPerMin` | rounds per minute | Mandatory for a gun that fires ammunition; omit on a melee-only gun. Cyclic rate for automatic weapons; credible practical/mechanical rate for manual or semiautomatic weapons. Never use magazine capacity. |
+| `Mode` | fire mode list | Author it whenever a definition the category covers contradicts the real weapon, first of all when a pack marks a semiautomatic or manually operated gun `FullAuto`: at a semiautomatic `RoundsPerMin` that reads as a broken automatic. See [Fire modes](#fire-modes). |
 | `ReloadTime` | ticks | Mandatory for a gun that fires ammunition; omit on a melee-only gun. The documented time to change a magazine, clip, belt box or single round, at 20 ticks per second. It is what actually sets the rate of fire of anything that reloads often — a bolt-action rifle or a single-shot launcher spends most of its time here, not in `RoundsPerMin`. |
 | `Dispersion` | degrees | Mandatory for a gun that fires ammunition; omit on a melee-only gun. Actual angular accuracy/spread for the configuration. Convert MOA with `degrees = MOA / 60`; do not infer it from effective range. |
 
@@ -181,6 +182,23 @@ and are researched together. The wait after the round that empties the gun is
 cycle faster than it really does. How often that wait arrives is set by the
 ammunition's `RoundsPerItem`: a weapon whose round is a single item reloads after
 every shot, which is how launchers and break-action weapons should behave.
+
+### Fire modes
+
+`Mode` and `RoundsPerMin` must describe the same weapon. All modes share the one cadence.
+
+- Write one string, default mode first: `"Mode": "FullAuto SemiAuto"`. A JSON array writes
+  repeated lines, of which only the last counts, so it cannot express a list.
+- Semiautomatic-only, bolt-action, lever-action, revolver, break-action and single-shot
+  guns are `"SemiAuto"` and keep their practical rate.
+- A real select-fire weapon lists its real modes and takes its cyclic rate. Before
+  treating a gun as semiautomatic-only, check whether its maker offers a select-fire
+  version of that configuration, as DS Arms does for the SA58 OSW.
+- Leave `Mode` out where holding the trigger is right although the rate is low: naval and
+  tank guns, autocannon, launchers, torpedo tubes, slam-firing shotguns and melee weapons.
+- A pack that restricts an automatic weapon to `SemiAuto` or `Burst` may do so on purpose
+  (an M16A2, a marksman variant). Do not override it without a reason. A bolt-action
+  definition in an automatic weapon's category is a wrong assignment: move the item.
 
 ### Arcade rifle cadence floor
 

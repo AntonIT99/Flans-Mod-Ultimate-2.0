@@ -3,6 +3,7 @@ package com.flansmodultimate.config;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.util.TypeReaderUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -11,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -49,6 +51,29 @@ class CategoryManagerTest
         TypeFile bullet = file(EnumType.BULLET);
         CategoryManager.applyCategoriesToFile(bullet);
         assertNull(bullet.getConfigLines("Mass"));
+    }
+
+    @Test
+    void builtInFireModesReplaceThoseOfThePack() throws IOException
+    {
+        Path defaults = Files.createDirectory(config.resolve("default"));
+        CategoryManager.loadCategories(config, defaults, true);
+        for (String shortName : List.of("ar57", "mpp.m1927", "mgc.k98"))
+        {
+            TypeFile gun = gun(shortName, "Mode FullAuto SemiAuto");
+            assertArrayEquals(new String[]{"SemiAuto"}, TypeReaderUtils.readValues("Mode", gun), shortName);
+        }
+        TypeFile selectFire = gun("sa58osw", "Mode SemiAuto");
+        assertArrayEquals(new String[]{"FullAuto", "SemiAuto"}, TypeReaderUtils.readValues("Mode", selectFire));
+        assertEquals(List.of("700"), selectFire.getConfigLines("RoundsPerMin"));
+        assertEquals(List.of("45.0"), gun("type99rifle", "Mode SemiAuto").getConfigLines("RoundsPerMin"));
+    }
+
+    private TypeFile gun(String shortName, String mode)
+    {
+        TypeFile gun = new TypeFile(shortName, EnumType.GUN, new ContentPack("test", config), List.of("ShortName " + shortName, mode));
+        CategoryManager.applyCategoriesToFile(gun);
+        return gun;
     }
 
     @Test

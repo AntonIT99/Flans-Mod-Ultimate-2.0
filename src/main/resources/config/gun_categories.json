@@ -7846,6 +7846,7 @@
         "properties": {
             "MuzzleVelocity": 728,
             "RoundsPerMin": 45,
+            "Mode": "SemiAuto",
             "ReloadTime": 100,
             "Dispersion": 0.05,
             "IssueDate": "1894"
@@ -7876,6 +7877,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 610,
             "RoundsPerMin": 30,
+            "Mode": "SemiAuto",
             "Dispersion": 0.1
         },
         "items": [
@@ -9245,6 +9247,7 @@
         "properties": {
             "MuzzleVelocity": 715,
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.11
         },
@@ -10231,6 +10234,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 853.0,
             "RoundsPerMin": 50.0,
+            "Mode": "SemiAuto",
             "Dispersion": 0.13
         },
         "items": [
@@ -10555,6 +10559,7 @@
         "properties": {
             "MuzzleVelocity": 376,
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.05,
             "IssueDate": "~2010"
@@ -10844,6 +10849,7 @@
     "Beretta Rx4 Storm (5.56x45mm semiautomatic)": {
         "properties": {
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 40,
             "Dispersion": 0.095
         },
@@ -12062,6 +12068,7 @@
         "properties": {
             "MuzzleVelocity": 660,
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.05,
             "IssueDate": "~2000"
@@ -12285,6 +12292,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 400,
             "RoundsPerMin": 60,
+            "Mode": "SemiAuto",
             "Dispersion": 1.8
         },
         "items": [
@@ -12419,6 +12427,7 @@
         "properties": {
             "MuzzleVelocity": 744,
             "RoundsPerMin": 55,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.03
         },
@@ -12528,6 +12537,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 230,
             "RoundsPerMin": 30,
+            "Mode": "SemiAuto",
             "Dispersion": 0.5,
             "EjectCasings": "false"
         },
@@ -14409,7 +14419,8 @@
     "DS Arms SA58 OSW (7.62x51mm, 12-inch barrel)": {
         "properties": {
             "MuzzleVelocity": 785,
-            "RoundsPerMin": 55,
+            "RoundsPerMin": 700,
+            "Mode": "FullAuto SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.062,
             "IssueDate": "2006"
@@ -15760,6 +15771,7 @@
         "properties": {
             "MuzzleVelocity": 885,
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.16
         },
@@ -16305,6 +16317,7 @@
         "properties": {
             "MuzzleVelocity": 370,
             "RoundsPerMin": 3,
+            "Mode": "SemiAuto",
             "ReloadTime": 400,
             "Dispersion": 0.38
         },
@@ -16514,6 +16527,7 @@
         "properties": {
             "MuzzleVelocity": 650,
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.2
         },
@@ -22016,6 +22030,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 760.0,
             "RoundsPerMin": 38,
+            "Mode": "SemiAuto",
             "Dispersion": 0.068,
             "ReloadTime": 80
         },
@@ -22591,6 +22606,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 783,
             "RoundsPerMin": 60,
+            "Mode": "SemiAuto",
             "Dispersion": 0.017
         },
         "items": [
@@ -22878,6 +22894,7 @@
         "properties": {
             "MuzzleVelocity": 823,
             "RoundsPerMin": 45,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.05,
             "IssueDate": "1957"
@@ -23494,6 +23511,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 210,
             "RoundsPerMin": 30,
+            "Mode": "SemiAuto",
             "Dispersion": 0.6,
             "EjectCasings": "false"
         },
@@ -23849,6 +23867,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 380,
             "RoundsPerMin": 90,
+            "Mode": "SemiAuto",
             "Dispersion": 3
         },
         "items": [
@@ -27539,6 +27558,7 @@
         "properties": {
             "MuzzleVelocity": 860,
             "RoundsPerMin": 35,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.0083
         },
@@ -29756,6 +29776,7 @@
         "properties": {
             "MuzzleVelocity": 785,
             "RoundsPerMin": 31.58,
+            "Mode": "SemiAuto",
             "ReloadTime": 90,
             "Dispersion": 0.0083
         },
@@ -29768,6 +29789,7 @@
         "properties": {
             "MuzzleVelocity": 925,
             "RoundsPerMin": 45,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.017,
             "IssueDate": "~2010"
@@ -30114,6 +30136,7 @@
         "properties": {
             "MuzzleVelocity": 396,
             "RoundsPerMin": 100,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.1
         },
@@ -33027,6 +33050,7 @@
     "Ruger Mini-14 (Muzzelite MZ14 bullpup stock)": {
         "properties": {
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 50,
             "Dispersion": 0.1
         },
@@ -33277,6 +33301,7 @@
     "Saiga-9 (9x19mm, 345 mm barrel)": {
         "properties": {
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.092
         },
@@ -34380,6 +34405,7 @@
         "properties": {
             "MuzzleVelocity": 940,
             "RoundsPerMin": 45,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.017
         },
@@ -36258,6 +36284,7 @@
         "properties": {
             "MuzzleVelocity": 285,
             "RoundsPerMin": 65,
+            "Mode": "SemiAuto",
             "ReloadTime": 60,
             "Dispersion": 0.1
         },
@@ -37030,12 +37057,8 @@
             "type99",
             "44_type99",
             "type99mg",
-            "redemption_type99",
             "tappu42_type99mg",
-            "tappu42_type99rifle",
-            "tapmk5_type99mg",
-            "type99rifle",
-            "type99sniper"
+            "tapmk5_type99mg"
         ]
     },
 
@@ -37065,7 +37088,11 @@
         },
         "items": [
             "44_type99rifle",
-            "geaw_ija_rifle_arisaka_type99"
+            "geaw_ija_rifle_arisaka_type99",
+            "redemption_type99",
+            "tappu42_type99rifle",
+            "type99rifle",
+            "type99sniper"
         ]
     },
 
@@ -37838,6 +37865,7 @@
         "properties": {
             "MuzzleVelocity": 404,
             "RoundsPerMin": 60,
+            "Mode": "SemiAuto",
             "ReloadTime": 100,
             "Dispersion": 0.95
         },
@@ -38523,6 +38551,7 @@
             "RecoilSprintingMultiplierYaw": 1.2,
             "MuzzleVelocity": 720,
             "RoundsPerMin": 30,
+            "Mode": "SemiAuto",
             "Dispersion": 0.05
         },
         "items": [
