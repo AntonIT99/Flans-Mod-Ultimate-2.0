@@ -9693,6 +9693,36 @@
         ]
     },
 
+    "B2 Twin Wrist Blaster (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.6,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.06,
+            "RandomRecoilYawRange": 0.084,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 280.0,
+            "RoundsPerMin": 300.0,
+            "Dispersion": 0.32,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "b2wristblaster"
+        ]
+    },
+
     "B4 Compound Crossbow (Fictional)": {
         "properties": {
             "IssueDate": "1975",
