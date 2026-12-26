@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.sim;
 
+import com.wolffsmod.npcs.combat.AttackWarnings;
 import com.wolffsmod.npcs.diag.NpcServerSettings;
 import com.wolffsmod.npcs.diag.NpcServerSettings.AmmoPolicy;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,12 @@ class NpcServerRulesTest
     {
         assertEquals(0, NpcServerSettings.Setting.ARMOR_DURABILITY.getFallback());
         assertEquals(0, NpcServerSettings.Setting.MELEE_DURABILITY.getFallback());
+    }
+
+    @Test
+    void onlyThrownGrenadesAreAnnouncedUnlessAnOperatorChangesIt()
+    {
+        assertEquals(AttackWarnings.Mode.GRENADES.ordinal(), NpcServerSettings.Setting.ATTACK_WARNINGS.getFallback());
     }
 
     @Test

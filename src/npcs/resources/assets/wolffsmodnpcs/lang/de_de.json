@@ -2239,7 +2239,7 @@
   "wolffsmodnpcs.tuning.server_attack_warnings.all.help": "Granaten, Granatgeschosse, Raketen und Bomben, die NPCs abfeuern, werden alle markiert, ob Soldaten, Fahrzeuge, Besatzungen oder Flugzeuge sie abfeuern.",
   "wolffsmodnpcs.tuning.server_attack_warnings.grenades": "Nur Granaten",
   "wolffsmodnpcs.tuning.server_attack_warnings.grenades.help": "Nur Granaten, die NPCs werfen, werden markiert.",
-  "wolffsmodnpcs.tuning.server_attack_warnings.help": "Welche Sprenggeschosse, die NPCs abfeuern, dort am Boden markiert werden, wo sie einschlagen, so breit wie ihre Explosion, für Spieler im Umkreis von 96 Blöcken um diese Stelle. Eine Markierung wird kräftiger, je näher das Geschoss kommt, blinkt kurz vor dem Einschlag, folgt einer Granate, die liegen bleibt, und verschwindet mit der Explosion. Geschosse, die binnen einer halben Sekunde einschlagen, bekommen keine. Standardmäßig alle. Nur für Operatoren.",
+  "wolffsmodnpcs.tuning.server_attack_warnings.help": "Welche Sprenggeschosse, die NPCs abfeuern, dort am Boden markiert werden, wo sie einschlagen, so breit wie ihre Explosion, für Spieler im Umkreis von 96 Blöcken um diese Stelle. Eine Markierung wird kräftiger, je näher das Geschoss kommt, blinkt kurz vor dem Einschlag, folgt einer Granate, die liegen bleibt, und verschwindet mit der Explosion. Geschosse, die binnen einer halben Sekunde einschlagen, bekommen keine. Standardmäßig nur Granaten. Nur für Operatoren.",
   "wolffsmodnpcs.tuning.server_attack_warnings.off": "Aus",
   "wolffsmodnpcs.tuning.server_attack_warnings.off.help": "Kein Geschoss wird markiert.",
   "wolffsmodnpcs.tuning.server_benchmark": "Server-Benchmark starten (30 s)",

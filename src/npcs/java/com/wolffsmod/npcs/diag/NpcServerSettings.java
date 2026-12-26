@@ -90,8 +90,8 @@ public final class NpcServerSettings extends NpcSavedData
         ARMOR_DURABILITY(0, 0, 1, "ArmorDurability"),
         /** Whether melee weapons held by NPCs lose durability and break, as a player's do. Off unless an operator turns it on. */
         MELEE_DURABILITY(0, 0, 1, "MeleeDurability"),
-        /** Index into {@link AttackWarnings.Mode}: which explosive rounds NPCs launch are marked where they land. All unless an operator narrows it. */
-        ATTACK_WARNINGS(AttackWarnings.Mode.ALL.ordinal(), 0, AttackWarnings.Mode.values().length - 1, "AttackWarnings");
+        /** Index into {@link AttackWarnings.Mode}: which explosive rounds NPCs launch are marked where they land. Thrown grenades only unless an operator changes it. */
+        ATTACK_WARNINGS(AttackWarnings.Mode.GRENADES.ordinal(), 0, AttackWarnings.Mode.values().length - 1, "AttackWarnings");
 
         @Getter
         private final int fallback;
