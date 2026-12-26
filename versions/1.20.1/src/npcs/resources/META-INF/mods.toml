@@ -27,7 +27,7 @@ description='''Companion mod for Flan's Mod Ultimate 2 with extended CustomNPCs 
 [[dependencies.wolffsmodnpcs]]
     modId="flansmodultimate"
     mandatory=true
-    versionRange="[2.5,2.6)"
+    versionRange="[2.6,2.7)"
     ordering="AFTER"
     side="BOTH"
 [[dependencies.wolffsmodnpcs]]

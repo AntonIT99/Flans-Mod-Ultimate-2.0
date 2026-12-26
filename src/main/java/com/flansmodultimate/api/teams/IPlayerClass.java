@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.OptionalInt;
 
 /**
  * A class of a {@link ITeam}: the loadout a player spawns with in the Teams game modes, and
@@ -56,6 +57,20 @@ public interface IPlayerClass extends IContentType
      * @return new stacks the caller owns
      */
     List<ItemStack> createStartingItems();
+
+    /**
+     * How many members of a team may use the class at once, by the limits its definition sets: a fixed number, a share of
+     * the team rounded up, or the smaller of both. Readable on either side. This is the definition alone; for the round
+     * being played, use {@link FlansTeams#getFreeClassSlots(ITeam, IPlayerClass, int)}.
+     *
+     * @param teamSize
+     *            members of the team, which a share is measured against
+     * @return the slots, or empty for a class without a limit
+     */
+    default OptionalInt getClassSlots(int teamSize)
+    {
+        return OptionalInt.empty();
+    }
 
     /**
      * Pack texture locations are resolved while client assets are read; editor-created classes

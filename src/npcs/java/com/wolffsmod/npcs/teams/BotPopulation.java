@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 /**
@@ -36,14 +37,16 @@ final class BotPopulation
         for (ITeam team : battle.getGround().teams())
             counts.put(team.getShortName(), settings.team(team.getShortName()).getCount());
         Map<String, Integer> targets = rubberBand(battle, ForcePlanner.infantryTargets(settings.getMode(), settings.getTotal(), counts, playersPerTeam(server)));
+        // The commander and squads name their classes, so they take the slots of limited ones before loose infantry does.
+        CommanderBots.keep(battle);
         for (ITeam team : battle.getGround().teams())
         {
             BotSettings.TeamForce force = settings.team(team.getShortName());
-            keepInfantry(battle, team, force, targets.getOrDefault(team.getShortName(), 0), random);
-            keepSquads(battle, team, force, random);
+            int target = targets.getOrDefault(team.getShortName(), 0);
+            keepSquads(battle, team, force, target, random);
+            keepInfantry(battle, team, force, target, random);
             keepVehicles(battle, team, force);
         }
-        CommanderBots.keep(battle);
         battle.setOpening(false);
         for (BotSlot slot : battle.getSlots().values())
         {
@@ -79,14 +82,26 @@ final class BotPopulation
             else
                 fielded.merge(slot.getRole(), 1, Integer::sum);
         }
-        List<String> classes = team.getClasses().stream().map(IPlayerClass::getShortName).toList();
+        BotClassLimits own = BotClassLimits.ofInfantry(battle, team, target);
+        for (BotSlot slot : retained)
+        {
+            if (!mustChangeClass(slot, own))
+                continue;
+            fielded.merge(slot.getRole(), -1, Integer::sum);
+            String playerClass = pickInfantryClass(battle, team, force, own, fielded, target, random);
+            if (playerClass.isEmpty())
+                slot.setRetired(true);
+            else
+            {
+                changeClass(slot, playerClass);
+                fielded.merge(playerClass, 1, Integer::sum);
+            }
+        }
         int kept = fielded.values().stream().mapToInt(Integer::intValue).sum();
         splitLooseSquads(battle, team.getShortName());
         for (int i = kept; i < target; i++)
         {
-            String playerClass = force.getClassLimits().isEmpty()
-                ? pickClass(battle, team, force, random)
-                : pickClass(classes, force.getClassWeights(), fielded, force.getClassLimits(), target, random);
+            String playerClass = pickInfantryClass(battle, team, force, own, fielded, target, random);
             if (playerClass.isEmpty())
                 break;
             BotSlot slot = battle.newSlot(team.getShortName(), BotSlot.Source.INFANTRY, -1);
@@ -97,6 +112,37 @@ final class BotPopulation
             slot.setSquad(squad.getId());
         }
         mergeLooseSquads(battle, team.getShortName());
+    }
+
+    /**
+     * A class for loose infantry within the operator's caps and the classes' own limits.
+     *
+     * @param fielded
+     *            the loose infantry already fielded, by class
+     */
+    private static String pickInfantryClass(BotBattle battle, ITeam team, BotSettings.TeamForce force, BotClassLimits own, Map<String, Integer> fielded, int target, RandomGenerator random)
+    {
+        if (force.getClassLimits().isEmpty())
+            return pickClass(battle, team, force, own::hasSlot, random);
+        return pickClass(classes(team), force.getClassWeights(), fielded,
+            playerClass -> fielded.getOrDefault(playerClass, 0) < force.classCapacity(playerClass, target) && own.hasSlot(playerClass), random);
+    }
+
+    /**
+     * Whether a soldier off the field must come in as another class: a fallen one whose class has fewer slots now, or one that
+     * found every class full. A living one keeps its class.
+     */
+    private static boolean mustChangeClass(BotSlot slot, BotClassLimits own)
+    {
+        return !slot.isRetired() && slot.getEntity() == null && !slot.isQueued() && (slot.getRole().isEmpty() || own.isExceeded(slot.getRole()));
+    }
+
+    /** Gives a soldier off the field another class, and another name, since names may belong to a class. */
+    private static void changeClass(BotSlot slot, String playerClass)
+    {
+        slot.setRole(playerClass);
+        slot.setName("");
+        slot.setNameBinding(null);
     }
 
     /** Reassigns excess members when a team's configured size is reduced. */
@@ -175,7 +221,7 @@ final class BotPopulation
      * one of an entry with a budget fights until it is wiped out, and the next squad takes its place while the budget
      * lasts.
      */
-    private static void keepSquads(BotBattle battle, ITeam team, BotSettings.TeamForce force, RandomGenerator random)
+    private static void keepSquads(BotBattle battle, ITeam team, BotSettings.TeamForce force, int infantry, RandomGenerator random)
     {
         String name = team.getShortName();
         for (BotSquad squad : battle.getSquads().values())
@@ -188,11 +234,20 @@ final class BotPopulation
         for (int entry = 0; entry < force.getSquads().size(); entry++)
         {
             int index = entry;
-            SquadTemplates.get().find(force.getSquads().get(entry).template()).ifPresent(template -> keepSquadEntry(battle, team, force, index, template, random));
+            SquadTemplates.get().find(force.getSquads().get(entry).template()).ifPresent(template -> keepSquadEntry(battle, team, force, index, template, infantry, random));
+        }
+        BotClassLimits own = BotClassLimits.ofInfantry(battle, team, infantry);
+        for (BotSlot slot : battle.getSlots().values())
+        {
+            if (slot.getSource() != BotSlot.Source.SQUAD || !slot.getTeam().equals(name) || !mustChangeClass(slot, own))
+                continue;
+            String playerClass = pickClass(battle, team, force, own::hasSlot, random);
+            if (!playerClass.isEmpty())
+                changeClass(slot, playerClass);
         }
     }
 
-    private static void keepSquadEntry(BotBattle battle, ITeam team, BotSettings.TeamForce force, int entry, SquadTemplate template, RandomGenerator random)
+    private static void keepSquadEntry(BotBattle battle, ITeam team, BotSettings.TeamForce force, int entry, SquadTemplate template, int infantry, RandomGenerator random)
     {
         String name = team.getShortName();
         BotSettings.SquadEntry setting = force.getSquads().get(entry);
@@ -202,22 +257,23 @@ final class BotPopulation
         int raised = squads.size();
         while (raised < setting.count() && (setting.budget() == 0 || battle.count(battle.getSquadDeployments(), name, entry) < setting.budget()))
         {
-            raise(battle, team, force, entry, template, random);
+            raise(battle, team, force, entry, template, infantry, random);
             raised++;
         }
         for (int i = setting.count(); i < squads.size(); i++)
             disband(battle, squads.get(i));
     }
 
-    private static void raise(BotBattle battle, ITeam team, BotSettings.TeamForce force, int entry, SquadTemplate template, RandomGenerator random)
+    private static void raise(BotBattle battle, ITeam team, BotSettings.TeamForce force, int entry, SquadTemplate template, int infantry, RandomGenerator random)
     {
         BotSquad squad = battle.newSquad(team.getShortName(), BotRole.INFANTRY, BotSlot.Source.SQUAD, entry, template.id());
         Set<String> offered = new HashSet<>();
         team.getClasses().forEach(playerClass -> offered.add(playerClass.getShortName()));
+        BotClassLimits own = BotClassLimits.ofInfantry(battle, team, infantry + template.roster().size());
         for (String playerClass : template.roster())
         {
             BotSlot slot = battle.newSlot(team.getShortName(), BotSlot.Source.SQUAD, entry);
-            slot.setRole(offered.contains(playerClass) ? playerClass : pickClass(battle, team, force, random));
+            slot.setRole(offered.contains(playerClass) && own.hasSlot(playerClass) ? playerClass : pickClass(battle, team, force, own::hasSlot, random));
             slot.setSquad(squad.getId());
             squad.getSlots().add(slot.getId());
         }
@@ -292,16 +348,33 @@ final class BotPopulation
     /**
      * A class of the team for a new soldier, spread over the classes by the settings' weights: every class weighs the same
      * while none is listed. The soldiers the team already fields are counted, so even a small force has every class it can
-     * fit instead of whatever a draw happened to give it.
+     * fit instead of whatever a draw happened to give it. A class whose own limit is reached is left out.
      */
     static String pickClass(BotBattle battle, ITeam team, BotSettings.TeamForce force, RandomGenerator random)
     {
-        List<String> classes = team.getClasses().stream().map(IPlayerClass::getShortName).toList();
+        return pickClass(battle, team, force, BotClassLimits.joining(battle, team, 1)::hasSlot, random);
+    }
+
+    /** A class for a crew member. Crews are not counted, so a class with a limit of its own is only picked when there is no other. */
+    static String pickCrewClass(BotBattle battle, ITeam team, BotSettings.TeamForce force, RandomGenerator random)
+    {
+        BotClassLimits own = BotClassLimits.joining(battle, team, 1);
+        String playerClass = pickClass(battle, team, force, candidate -> !own.isLimited(candidate), random);
+        return playerClass.isEmpty() ? pickClass(battle, team, force, candidate -> true, random) : playerClass;
+    }
+
+    private static String pickClass(BotBattle battle, ITeam team, BotSettings.TeamForce force, Predicate<String> open, RandomGenerator random)
+    {
         Map<String, Integer> fielded = new HashMap<>();
         for (BotSlot slot : battle.getSlots().values())
             if (!slot.isRetired() && slot.getTeam().equals(team.getShortName()) && slot.getSource() != BotSlot.Source.VEHICLE)
                 fielded.merge(slot.getRole(), 1, Integer::sum);
-        return pickClass(classes, force.getClassWeights(), fielded, random);
+        return pickClass(classes(team), force.getClassWeights(), fielded, open, random);
+    }
+
+    private static List<String> classes(ITeam team)
+    {
+        return team.getClasses().stream().map(IPlayerClass::getShortName).toList();
     }
 
     /**
@@ -314,11 +387,11 @@ final class BotPopulation
      */
     static String pickClass(List<String> classes, Map<String, Integer> weights, Map<String, Integer> fielded, RandomGenerator random)
     {
-        return pickClass(classes, weights, fielded, Map.of(), 0, random);
+        return pickClass(classes, weights, fielded, playerClass -> true, random);
     }
 
-    /** Picks within bot-only caps without enabling zero-weight classes when every weighted class is full. */
-    static String pickClass(List<String> classes, Map<String, Integer> weights, Map<String, Integer> fielded, Map<String, BotSettings.ClassLimit> limits, int target, RandomGenerator random)
+    /** Picks among the classes still open without enabling zero-weight classes when every weighted class is full. */
+    private static String pickClass(List<String> classes, Map<String, Integer> weights, Map<String, Integer> fielded, Predicate<String> open, RandomGenerator random)
     {
         boolean weighted = classes.stream().anyMatch(playerClass -> weights.getOrDefault(playerClass, 0) > 0);
         List<String> best = new ArrayList<>();
@@ -326,7 +399,7 @@ final class BotPopulation
         for (String playerClass : classes)
         {
             int weight = weighted ? weights.getOrDefault(playerClass, 0) : 1;
-            if (weight <= 0 || fielded.getOrDefault(playerClass, 0) >= limits.getOrDefault(playerClass, BotSettings.ClassLimit.UNLIMITED).capacity(target))
+            if (weight <= 0 || !open.test(playerClass))
                 continue;
             double share = (fielded.getOrDefault(playerClass, 0) + 1D) / weight;
             if (share < lowest)
@@ -366,6 +439,9 @@ final class BotPopulation
                 return false;
             }
             case SQUAD -> {
+                // Every class was full when the member was raised; it waits for a slot.
+                if (slot.getRole().isEmpty())
+                    return false;
                 // A squad with a budget is lost as a whole: its members do not come back one by one.
                 boolean budgeted = slot.getEntry() < force.getSquads().size() && force.getSquads().get(slot.getEntry()).budget() > 0;
                 if (budgeted && slot.getSpawns() > 0)

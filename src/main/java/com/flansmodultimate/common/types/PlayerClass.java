@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.guns.EnumAttachmentType;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
+import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.item.ItemStackData;
@@ -112,6 +113,13 @@ public class PlayerClass extends InfoType implements IPlayerClass
             value = readValue(name, value, file);
         if (StringUtils.isNotBlank(value) && !"none".equalsIgnoreCase(value))
             armour.put(slot, value);
+    }
+
+    @Override
+    public OptionalInt getClassSlots(int teamSize)
+    {
+        int capacity = ClassLimits.capacity(getClassLimit(), getClassLimitPercent(), teamSize);
+        return capacity == ClassLimits.UNLIMITED ? OptionalInt.empty() : OptionalInt.of(capacity);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.teams;
 
 import com.flansmodultimate.api.teams.FlansTeams;
+import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
 import com.flansmodultimate.api.teams.ITeamsLiveRound;
 import com.flansmodultimate.api.teams.TeamsCapturePoint;
@@ -29,6 +30,12 @@ record RoundBattleground(ITeamsLiveRound live) implements Battleground
     public List<ITeam> teams()
     {
         return live.getRound().getTeams();
+    }
+
+    @Override
+    public OptionalInt classSlots(ITeam team, IPlayerClass playerClass, int soldiers)
+    {
+        return FlansTeams.getFreeClassSlots(team, playerClass, soldiers);
     }
 
     @Override

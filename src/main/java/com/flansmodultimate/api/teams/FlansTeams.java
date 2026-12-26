@@ -11,6 +11,7 @@ import com.flansmodultimate.common.teams.TeamsDeathDrops;
 import com.flansmodultimate.common.teams.TeamsListeners;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.teams.TeamsShipSpawns;
+import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -183,6 +184,27 @@ public final class FlansTeams
     public static Optional<ITeam> getTeam(Entity entity)
     {
         return manager().map(manager -> TeamsCombatants.getPlayingTeam(manager, entity));
+    }
+
+    /**
+     * How many combatants of an addon may use a class of a team at once, so that they and the team's players keep to the
+     * class's limits together. Players come first: those using the class, or about to respawn with it, take its slots. A
+     * player is never refused a class because of combatants.
+     *
+     * @param team
+     *            a team players may join
+     * @param playerClass
+     *            a class of the team
+     * @param combatants
+     *            the addon's combatants on the team, which count towards its size where a class is limited to a share of it
+     * @return the slots left for combatants, those already using the class included; empty when the class has no limit, when
+     *         the round being played turns class limits off, and off the server thread
+     */
+    public static OptionalInt getFreeClassSlots(ITeam team, IPlayerClass playerClass, int combatants)
+    {
+        if (!(team instanceof Team internalTeam) || !(playerClass instanceof PlayerClass internalClass))
+            return OptionalInt.empty();
+        return manager().map(manager -> manager.getFreeClassSlots(internalTeam, internalClass, combatants)).orElse(OptionalInt.empty());
     }
 
     /**

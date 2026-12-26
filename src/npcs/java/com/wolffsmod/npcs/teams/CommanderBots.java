@@ -73,6 +73,8 @@ final class CommanderBots
             String playerClass = battle.getSettings().team(team.getShortName()).getCommanderClass();
             if (kept.contains(side) || team.getClasses().stream().noneMatch(candidate -> candidate.getShortName().equals(playerClass)))
                 continue;
+            if (!BotClassLimits.joining(battle, team, 1).hasSlot(playerClass))
+                continue;
             BotSlot slot = battle.newSlot(team.getShortName(), BotSlot.Source.COMMANDER, -1);
             slot.setRole(playerClass);
             kept.add(side);

@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.teams;
 
+import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
 import com.flansmodultimate.api.teams.ITeamsLiveRound;
 import com.flansmodultimate.api.teams.TeamsCapturePoint;
@@ -30,6 +31,15 @@ interface Battleground
     default Optional<ITeam> team(String shortName)
     {
         return teams().stream().filter(team -> team.getShortName().equals(shortName)).findFirst();
+    }
+
+    /**
+     * @return the slots a class's own limit leaves the bots of a team that fields so many soldiers, or empty for a class
+     *         without a limit
+     */
+    default OptionalInt classSlots(ITeam team, IPlayerClass playerClass, int soldiers)
+    {
+        return playerClass.getClassSlots(soldiers);
     }
 
     int sideCount();

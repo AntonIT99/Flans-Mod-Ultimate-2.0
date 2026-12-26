@@ -62,7 +62,7 @@ public final class BattleEras implements IEraScope
 
     /**
      * The class a bot plays: the one asked for when allowed, otherwise another allowed class of the team, preferring one
-     * whose name shares the asked class's role.
+     * without a limit of its own.
      */
     @Nullable
     static IPlayerClass allowedClass(IEraContext context, ITeam team, @Nullable IPlayerClass asked)
@@ -70,7 +70,8 @@ public final class BattleEras implements IEraScope
         if (asked == null || context.allowsClass(asked))
             return asked;
         List<? extends IPlayerClass> allowed = team.getClasses().stream().filter(context::allowsClass).toList();
-        return allowed.isEmpty() ? null : allowed.get(0);
+        // Any number of bots may be swapped, so a class that limits itself only stands in when there is no other.
+        return allowed.stream().filter(candidate -> candidate.getClassSlots(1).isEmpty()).findFirst().map(IPlayerClass.class::cast).orElse(allowed.isEmpty() ? null : allowed.get(0));
     }
 
     static boolean allows(IEraContext context, @Nullable IContentType type)

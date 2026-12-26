@@ -127,11 +127,11 @@ final class BotTransports
         {
             BotSlot slot = battle.newSlot(transport.getTeam(), BotSlot.Source.CARGO, transport.getEntry());
             // A troop hold's soldiers are of its bot type, which no team offers.
-            boolean keep = carried.get().troops() || offered.contains(roster.get(i));
+            boolean keep = carried.get().troops() || offered.contains(roster.get(i)) && BotClassLimits.joining(battle, team.get(), 0).hasSlot(roster.get(i));
             slot.setRole(keep ? roster.get(i) : BotPopulation.pickClass(battle, team.get(), battle.getSettings().team(transport.getTeam()), random));
             slot.setSquad(cargo.getId());
             cargo.getSlots().add(slot.getId());
-            if (!BotPopulation.canAfford(battle, slot))
+            if (slot.getRole().isEmpty() || !BotPopulation.canAfford(battle, slot))
             {
                 slot.setRetired(true);
                 continue;

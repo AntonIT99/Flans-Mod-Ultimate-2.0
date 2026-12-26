@@ -50,7 +50,7 @@ final class BotCrews
     private static String playerClass(BotBattle battle, BotFactory.Order order, String wanted, RandomGenerator random)
     {
         return selectedClass(order.team().getClasses().stream().map(IContentType::getShortName).toList(), wanted, random)
-            .orElseGet(() -> BotPopulation.pickClass(battle, order.team(), order.force(), random));
+            .orElseGet(() -> BotPopulation.pickCrewClass(battle, order.team(), order.force(), random));
     }
 
     /** Empty optional requests the usual weighted fallback; an empty class leaves the seat uncrewed. */

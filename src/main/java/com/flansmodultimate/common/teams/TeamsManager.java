@@ -1897,6 +1897,15 @@ public final class TeamsManager
         return ClassLimits.capacity(playerClass.getClassLimit(), playerClass.getClassLimitPercent(), getPlayersChoosing(team).size());
     }
 
+    /** Slots a limited class leaves an addon's combatants on a team they strengthen, once its players have taken theirs; empty without a limit. */
+    public OptionalInt getFreeClassSlots(Team team, PlayerClass playerClass, int combatants)
+    {
+        if (roundRuleRuntime.rules().enabled(RoundRule.DISABLE_CLASS_LIMITS))
+            return OptionalInt.empty();
+        OptionalInt slots = playerClass.getClassSlots(getPlayersChoosing(team).size() + Math.max(0, combatants));
+        return slots.isEmpty() ? slots : OptionalInt.of(Math.max(0, slots.getAsInt() - countPlayersUsingClass(team, playerClass, null)));
+    }
+
     /**
      * Players of a team using a class, or waiting to respawn with it. Counting the pending choice
      * keeps repeated selections from getting past a limit; {@code except} is left out so that a
