@@ -6,7 +6,9 @@ import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import io.netty.buffer.Unpooled;
+import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
+import noppes.npcs.entity.data.DataAdvanced;
 import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -122,6 +124,43 @@ class NpcAdvancedTargetSearchTest
         {
             assertSame(expected.get(expected.size() - 1), fixture.search.find(fixture.npc, conditions, 32D));
             assertEquals(expected, tested);
+        }
+        finally
+        {
+            NpcTargetSearch.setPriority((npc, entity) -> 0);
+        }
+    }
+
+    @Test
+    void alliesAreDroppedBeforeTheirHealthRankOrSelectorIsLookedAt() throws ReflectiveOperationException
+    {
+        Fixture fixture = fixture(1);
+        var advanced = EntityNPCInterface.class.getField("advanced");
+        advanced.setAccessible(true);
+        advanced.set(fixture.npc, mock(DataAdvanced.class));
+        fixture.npc.advanced.attackOtherFactions = true;
+        fixture.npc.faction = mock(Faction.class);
+        EntityNPCInterface ally = mock(EntityNPCInterface.class);
+        EntityNPCInterface enemy = mock(EntityNPCInterface.class);
+        when(enemy.isAlive()).thenReturn(true);
+        when(fixture.npc.faction.isAggressiveToNpc(enemy)).thenReturn(true);
+        when(fixture.npc.distanceToSqr(ally)).thenReturn(4D);
+        when(fixture.npc.distanceToSqr(enemy)).thenReturn(400D);
+        when(fixture.level.getEntitiesOfClass(eq(LivingEntity.class), any(AABB.class), any())).thenReturn(List.of(ally, enemy));
+        TargetingConditions conditions = mock(TargetingConditions.class);
+        when(conditions.test(eq(fixture.npc), any())).thenReturn(true);
+        List<LivingEntity> ranked = new ArrayList<>();
+        NpcTargetSearch.setPriority((npc, entity) ->
+        {
+            ranked.add(entity);
+            return 0;
+        });
+        try
+        {
+            assertSame(enemy, fixture.search.find(fixture.npc, conditions, 32D));
+            assertEquals(List.of(enemy), ranked);
+            verify(ally, never()).isAlive();
+            verify(conditions, never()).test(fixture.npc, ally);
         }
         finally
         {

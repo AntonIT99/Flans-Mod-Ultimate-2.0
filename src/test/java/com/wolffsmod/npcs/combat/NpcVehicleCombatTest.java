@@ -1,7 +1,9 @@
 package com.wolffsmod.npcs.combat;
 
+import com.flansmodultimate.api.driveables.IDriveableType;
 import com.flansmodultimate.api.driveables.ISeat;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
+import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
 import com.flansmodultimate.api.parts.IPartBody;
 import com.flansmodultimate.api.parts.PartArmor;
@@ -23,11 +25,13 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -192,5 +196,70 @@ class NpcVehicleCombatTest
             assertTrue(NpcVehicleCombat.mayFire(npc, tank, Vec3.ZERO, seat.getGunArmor(), false));
             assertEquals(1, enemies.constructed().size());
         }
+    }
+
+    @Test
+    void groundVehiclesTakeOnWhatCanHarmThemAndWhatTheyCanHurtFirst()
+    {
+        EntityNPCInterface npc = mock(EntityNPCInterface.class, withSettings().extraInterfaces(NpcTacticState.Holder.class));
+        NpcTacticState state = mock(NpcTacticState.class);
+        when(((NpcTacticState.Holder) npc).wolffsmodnpcsTacticState()).thenReturn(state);
+        ServerLevel level = mock(ServerLevel.class);
+        when(npc.level()).thenReturn(level);
+        when(npc.position()).thenReturn(Vec3.ZERO);
+        IDriveableType gunTank = mock(IDriveableType.class);
+        IDriveableType machineGunCar = mock(IDriveableType.class);
+        LivingEntity tank = enemy();
+        LivingEntity heavyTank = enemy();
+        LivingEntity car = enemy();
+        LivingEntity rifleman = enemy();
+        LivingEntity archer = enemy();
+        LivingEntity rocketeer = enemy();
+        ItemStack rifle = mock(ItemStack.class);
+        ItemStack launcher = mock(ItemStack.class);
+        when(rifleman.getMainHandItem()).thenReturn(rifle);
+        when(rocketeer.getMainHandItem()).thenReturn(launcher);
+        try (var threats = mockStatic(NpcVehicleThreats.class);
+            var armaments = mockStatic(NpcVehicleArmament.class);
+            var equipment = mockStatic(FlansEquipment.class);
+            var air = mockStatic(NpcAirCombat.class))
+        {
+            armaments.when(() -> NpcVehicleArmament.of(gunTank, 0L)).thenReturn(new NpcVehicleArmament(true, false, 90D, 0D));
+            armaments.when(() -> NpcVehicleArmament.of(machineGunCar, 0L)).thenReturn(new NpcVehicleArmament(true, false, 12D, 0D));
+            threats.when(() -> NpcVehicleThreats.platform(any())).thenAnswer(call -> call.getArgument(0));
+            threats.when(() -> NpcVehicleThreats.weaponPlatform(any())).thenReturn(Optional.empty());
+            threats.when(() -> NpcVehicleThreats.protection(any(), any(Vec3.class))).thenReturn(Optional.of(new PartArmor(60F, 60F)));
+            threats.when(() -> NpcVehicleThreats.protection(heavyTank, Vec3.ZERO)).thenReturn(Optional.of(new PartArmor(150F, 150F)));
+            for (LivingEntity vehicle : List.of(npc, tank, heavyTank, car))
+            {
+                threats.when(() -> NpcVehicleThreats.groundVehicle(vehicle)).thenReturn(true);
+                threats.when(() -> NpcVehicleThreats.weaponPlatform(vehicle)).thenReturn(Optional.of(vehicle == car ? machineGunCar : gunTank));
+            }
+            equipment.when(() -> FlansEquipment.getArmorPenetration(rifle, ItemStack.EMPTY)).thenReturn(OptionalDouble.of(10D));
+            equipment.when(() -> FlansEquipment.getArmorPenetration(launcher, ItemStack.EMPTY)).thenReturn(OptionalDouble.of(200D));
+
+            assertEquals(NpcVehicleCombat.DANGEROUS, NpcVehicleCombat.targetRank(npc, tank));
+            assertEquals(NpcVehicleCombat.DANGEROUS, NpcVehicleCombat.targetRank(npc, rocketeer));
+            assertEquals(NpcVehicleCombat.DANGEROUS_ARMORED, NpcVehicleCombat.targetRank(npc, heavyTank), "its armour stops our shells");
+            assertEquals(NpcVehicleCombat.OTHER, NpcVehicleCombat.targetRank(npc, car));
+            assertEquals(NpcVehicleCombat.OTHER, NpcVehicleCombat.targetRank(npc, rifleman));
+
+            when(state.threatenedBy(any(), anyLong())).thenReturn(true);
+            assertEquals(NpcVehicleCombat.DANGEROUS_ATTACKER, NpcVehicleCombat.targetRank(npc, heavyTank));
+            assertEquals(NpcVehicleCombat.HARMLESS_ATTACKER, NpcVehicleCombat.targetRank(npc, rifleman), "rifle fire does not turn the gun away from a tank");
+            assertEquals(NpcVehicleCombat.HARMLESS_ATTACKER, NpcVehicleCombat.targetRank(npc, car));
+            assertEquals(NpcVehicleCombat.DANGEROUS_ATTACKER, NpcVehicleCombat.targetRank(npc, archer), "an unknown weapon is not taken for harmless");
+
+            threats.when(() -> NpcVehicleThreats.protection(npc, Vec3.ZERO)).thenReturn(Optional.empty());
+            assertEquals(NpcVehicleCombat.DANGEROUS_ATTACKER, NpcVehicleCombat.targetRank(npc, rifleman), "our own armour is unknown");
+        }
+    }
+
+    private static LivingEntity enemy()
+    {
+        LivingEntity enemy = mock(LivingEntity.class);
+        when(enemy.getMainHandItem()).thenReturn(ItemStack.EMPTY);
+        when(enemy.position()).thenReturn(Vec3.ZERO);
+        return enemy;
     }
 }

@@ -285,6 +285,17 @@ public final class NpcTacticState
         return List.copyOf(threats);
     }
 
+    /** @return whether the entity is one of the recent {@link #threats(long)}, looked up without copying them */
+    public boolean threatenedBy(LivingEntity entity, long now)
+    {
+        for (Threat known : threats)
+        {
+            if (known.entity() == entity && now < known.until() && entity.isAlive())
+                return true;
+        }
+        return false;
+    }
+
     /** @return whether the entity is the threat the NPC still remembers */
     public boolean remembers(@Nullable Entity entity, long now)
     {

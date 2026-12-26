@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.tactics;
 
+import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.*;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
@@ -36,6 +37,15 @@ public final class NpcVehicleThreats
         Entity vehicle = platform(entity);
         FlanModelEntity model = NpcModels.flan(vehicle);
         return model != null && model.getInfoType() instanceof IDriveableType type ? Optional.of(type) : FlansEntityTypes.getDriveableType(vehicle);
+    }
+
+    /** @return the definition whose weapons the entity fights with: its vehicle's, or that of the AA gun an NPC is drawn as */
+    public static Optional<IContentType> weaponPlatform(Entity entity)
+    {
+        FlanModelEntity model = NpcModels.flan(platform(entity));
+        if (model != null && model.getInfoType() instanceof IAAGunType gun)
+            return Optional.of(gun);
+        return type(entity).map(IContentType.class::cast);
     }
 
     public static boolean groundVehicle(Entity entity)

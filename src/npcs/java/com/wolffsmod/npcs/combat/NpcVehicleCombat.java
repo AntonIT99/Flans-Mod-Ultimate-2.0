@@ -39,11 +39,27 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 /** Chooses the useful model bank before its ballistics, turret aim and firing position are calculated. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcVehicleCombat
 {
+    /** How soon a ground vehicle turns its main weapon on an enemy, ahead of distance: lower first. */
+    static final int DANGEROUS_ATTACKER = 0;
+    static final int DANGEROUS = 1;
+    /** Dangerous, but the vehicle's own weapons do not go through the armour it shows. */
+    static final int DANGEROUS_ARMORED = 2;
+    /** Recently attacked the vehicle with nothing that harms it. */
+    static final int HARMLESS_ATTACKER = 3;
+    static final int OTHER = 4;
+
+    /** What an enemy could do to a vehicle. Without the data to tell, it is never taken for harmless. */
+    enum Danger
+    {
+        HARMLESS, UNKNOWN, DANGEROUS
+    }
+
     /** Only confirmed heavy-round impacts on the current target can start an armour flank. */
     public static void impact(LivingEntity attacker, Entity target, String part, Vec3 normal, AmmunitionArmor round, boolean blocked)
     {
@@ -264,17 +280,73 @@ public final class NpcVehicleCombat
         return Math.min(Math.max(1D, firingRange) * 0.8D, Math.max(12D, blastDistance + 3D));
     }
 
-    /** Recent attackers first, then visibly carried anti-armour weapons; never examines an enemy's hidden inventory. */
+    /**
+     * How soon a seat gun takes an enemy on: recent attackers first, then visibly carried anti-armour weapons. Enemy vehicles
+     * are left to the gun's own reckoning of what it can hurt. Never examines an enemy's hidden inventory.
+     */
     public static int threatRank(EntityNPCInterface npc, LivingEntity candidate)
     {
-        if (!(npc instanceof NpcTacticState.Holder holder))
+        if (!(npc instanceof NpcTacticState.Holder))
             return 2;
-        if (holder.wolffsmodnpcsTacticState().threats(npc.level().getGameTime()).stream().anyMatch(threat -> threat.entity() == candidate))
+        if (attacked(npc, candidate))
             return 0;
+        return heldPenetration(candidate).orElse(0D) >= NpcVehicleArmament.ANTI_ARMOR_MM ? 1 : 2;
+    }
+
+    /**
+     * How soon a ground vehicle takes an enemy on with its main weapon: those that can harm it before those that cannot, and
+     * of the dangerous ones those that attacked it lately, then those its own weapons get through to. Vehicles and AA guns are
+     * judged by what their kind is armed with and foot soldiers by the weapon in their hands, never by a hidden inventory.
+     *
+     * @return the rank, lower first; only ranks of the same vehicle compare
+     */
+    public static int targetRank(EntityNPCInterface npc, LivingEntity candidate)
+    {
+        Danger danger = danger(npc, candidate);
+        if (attacked(npc, candidate))
+            return danger == Danger.HARMLESS ? HARMLESS_ATTACKER : DANGEROUS_ATTACKER;
+        if (danger != Danger.DANGEROUS)
+            return OTHER;
+        return hurts(npc, candidate) ? DANGEROUS : DANGEROUS_ARMORED;
+    }
+
+    private static boolean attacked(EntityNPCInterface npc, LivingEntity candidate)
+    {
+        return npc instanceof NpcTacticState.Holder holder && holder.wolffsmodnpcsTacticState().threatenedBy(candidate, npc.level().getGameTime());
+    }
+
+    private static Danger danger(EntityNPCInterface npc, LivingEntity candidate)
+    {
+        OptionalDouble held = heldPenetration(candidate);
+        if (held.orElse(0D) >= NpcVehicleArmament.ANTI_ARMOR_MM)
+            return Danger.DANGEROUS;
+        if (NpcAirCombat.airborne(candidate))
+            return Danger.UNKNOWN;
+        Optional<PartArmor> plate = NpcVehicleThreats.protection(NpcVehicleThreats.platform(npc), candidate.position());
+        IContentType platform = NpcVehicleThreats.weaponPlatform(candidate).orElse(null);
+        NpcVehicleArmament armament = platform == null ? null : NpcVehicleArmament.of(platform, npc.level().getGameTime());
+        if (armament != null && armament.armed())
+            return armament.antiArmor() || armament.pierces(plate) ? Danger.DANGEROUS : Danger.HARMLESS;
+        // A gun that states no penetration, or anything but a gun, leaves open what else its holder can do.
+        double penetration = held.orElse(0D);
+        boolean stopped = penetration > 0D && plate.isPresent() && penetration < Math.min(plate.get().thicknessMm(), plate.get().heatThicknessMm());
+        return stopped ? Danger.HARMLESS : Danger.UNKNOWN;
+    }
+
+    /** @return whether the vehicle's own weapons may go through the armour the enemy shows it */
+    private static boolean hurts(EntityNPCInterface npc, LivingEntity candidate)
+    {
+        if (!NpcVehicleThreats.groundVehicle(candidate))
+            return true;
+        IContentType own = NpcVehicleThreats.weaponPlatform(npc).orElse(null);
+        return own == null || NpcVehicleArmament.of(own, npc.level().getGameTime()).pierces(NpcVehicleThreats.protection(NpcVehicleThreats.platform(candidate), npc.position()));
+    }
+
+    /** @return the penetration of the round loaded in the held gun, or empty when no Flan gun is held */
+    private static OptionalDouble heldPenetration(LivingEntity candidate)
+    {
         ItemStack held = candidate.getMainHandItem();
-        if (!held.isEmpty() && FlansEquipment.getArmorPenetration(held, FlansEquipment.getLoadedAmmunition(held).orElse(ItemStack.EMPTY)).orElse(0D) >= 40D)
-            return 1;
-        return 2;
+        return held.isEmpty() ? OptionalDouble.empty() : FlansEquipment.getArmorPenetration(held, ItemStack.EMPTY);
     }
 
     /** A nearby sideways firing position usable by NPC hulls and real vehicle controllers. Searches at most once a second. */

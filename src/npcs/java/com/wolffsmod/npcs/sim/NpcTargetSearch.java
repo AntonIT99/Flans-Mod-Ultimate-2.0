@@ -347,10 +347,11 @@ public final class NpcTargetSearch
      */
     private static int offer(EntityNPCInterface npc, LivingEntity entity, double innerSquared, double outerSquared, Priority priority, int found)
     {
-        if (entity == npc || !entity.isAlive())
+        if (entity == npc)
             return found;
         double distance = npc.distanceToSqr(entity);
-        if (distance <= innerSquared || distance > outerSquared)
+        // Cheapest tests first: in a battle most of those near are of the NPC's own side, and neither their health nor their rank matters.
+        if (distance <= innerSquared || distance > outerSquared || !NpcTargetRules.mayPick(npc, entity) || !entity.isAlive())
             return found;
         if (found == scratchEntities.length)
             growScratch();

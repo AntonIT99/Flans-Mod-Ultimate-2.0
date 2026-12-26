@@ -41,7 +41,7 @@ final class BotTargeting
         if (NpcInfantryAirDefense.holdsPosition(npc, candidate) && NpcEquipment.enabled(npc, Feature.SUITED_TARGETS))
             return NpcInfantryAirDefense.canEngage(npc, candidate) ? LATER : 3;
         if (NpcEquipment.enabled(npc, Feature.ADAPTIVE_VEHICLE_COMBAT) && NpcVehicleThreats.groundVehicle(npc))
-            return NpcVehicleCombat.threatRank(npc, candidate);
+            return NpcVehicleCombat.targetRank(npc, candidate);
         if (NpcEquipment.enabled(npc, Feature.SUITED_TARGETS) && NpcVehicleThreats.groundVehicle(candidate)
             && NpcWeaponChoice.effectiveness(npc, candidate) == NpcWeaponChoice.Effectiveness.INEFFECTIVE)
             return 2;
