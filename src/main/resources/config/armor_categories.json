@@ -7883,21 +7883,6 @@
         ]
     },
 
-    "Star Wars Jet Trooper Armour": {
-        "properties": {
-            "IssueDate": "Future",
-            "Defence": "0.06",
-            "BulletDefence": "0.07",
-            "PenetrationResistance": "0.67",
-            "ArmorPoints": 2,
-            "Toughness": 1,
-            "MoveSpeedModifier": "0.98"
-        },
-        "items": [
-            "jettrooperarmor"
-        ]
-    },
-
     "Star Wars Super Battle Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
@@ -8058,6 +8043,7 @@
             "clonetrooperarmor",
             "codyclonearmor",
             "codycloneiiarmor",
+            "jettrooperarmor",
             "codycoat",
             "droidcoat",
             "galaticcoat",

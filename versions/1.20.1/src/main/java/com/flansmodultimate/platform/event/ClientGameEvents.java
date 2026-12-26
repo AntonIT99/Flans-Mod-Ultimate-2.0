@@ -2,6 +2,7 @@ package com.flansmodultimate.platform.event;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.client.ProneClient;
+import com.flansmodultimate.client.jetpack.JetpackClient;
 import com.flansmodultimate.client.debug.*;
 import com.flansmodultimate.client.sound.SoundSpatialization;
 import com.flansmodultimate.common.driveables.collision.HullCarry;
@@ -64,6 +65,7 @@ public final class ClientGameEvents
     public static void onMovementInputUpdate(MovementInputUpdateEvent event)
     {
         ProneClient.filterMovementInput(event.getEntity(), event.getInput());
+        JetpackClient.tickMovement(event.getEntity(), event.getInput());
     }
 
     @SubscribeEvent

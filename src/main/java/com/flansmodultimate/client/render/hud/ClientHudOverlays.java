@@ -9,6 +9,7 @@ import com.flansmodultimate.client.digitalammo.LocalBulletManager;
 import com.flansmodultimate.client.gui.TeamsRankUpPopup;
 import com.flansmodultimate.client.input.GrenadeThrowInput;
 import com.flansmodultimate.client.input.KeyInputHandler;
+import com.flansmodultimate.client.jetpack.JetpackHud;
 import com.flansmodultimate.client.render.effects.SuppressionOverlay;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.driveables.*;
@@ -140,6 +141,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("submarine", SUBMARINE);
         registrar.aboveHotbar("radar", RADAR);
         registrar.aboveHotbar("hover_hold", HOVER_HOLD);
+        registrar.aboveHotbar("jetpack", JetpackHud.LAYER);
         registrar.aboveHotbar("mecha_morale", MECHA_MORALE);
         registrar.aboveHotbar("troops", TROOPS);
         registrar.aboveHotbar("artillery_calculator", ARTILLERY_CALCULATOR);

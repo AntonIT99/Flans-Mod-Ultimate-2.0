@@ -1371,6 +1371,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s s Air Supply",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+Fire Resistance",
   "tooltip.flansmodultimate.bonus.invisibility": "+Invisibility",
+  "tooltip.flansmodultimate.bonus.jetpack": "+Jetpack: hold %2$s in the air (%1$s s of fuel)",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+Negates Fall Damage",
   "tooltip.flansmodultimate.bonus.night_vision": "+Night Vision",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+Smoke Protection",

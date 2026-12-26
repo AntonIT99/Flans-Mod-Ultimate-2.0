@@ -1050,6 +1050,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s秒空气供应",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+防火",
   "tooltip.flansmodultimate.bonus.invisibility": "+隐身",
+  "tooltip.flansmodultimate.bonus.jetpack": "+喷气背包：在空中按住 %2$s（燃料可用 %1$s 秒）",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+免疫摔落伤害",
   "tooltip.flansmodultimate.bonus.night_vision": "+夜视",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+烟雾防护",

@@ -2833,6 +2833,12 @@ public final class TeamsManager
         return liveBases.values().stream().map(ITeamBase::getFlag).filter(java.util.Objects::nonNull).filter(flag -> flag.isCarriedBy(carrier)).findFirst().orElse(null);
     }
 
+    /** Whether the player carries a flag in a round whose carriers may not fly or glide. */
+    public boolean isFlagFlightRestricted(Entity carrier)
+    {
+        return isRoundRunning() && getRoundRuleRuntime().rules().enabled(RoundRule.FLAG_NO_FLIGHT) && getFlagCarriedBy(carrier) != null;
+    }
+
     /** The flags of the bases of the map being played. */
     public List<Flag> getFlags()
     {

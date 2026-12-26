@@ -1050,6 +1050,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s초 공기 공급",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+화염 저항",
   "tooltip.flansmodultimate.bonus.invisibility": "+투명화",
+  "tooltip.flansmodultimate.bonus.jetpack": "+제트팩: 공중에서 %2$s 길게 누르기 (연료 %1$s초)",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+낙하 피해 무효",
   "tooltip.flansmodultimate.bonus.night_vision": "+야간 투시",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+연막 보호",

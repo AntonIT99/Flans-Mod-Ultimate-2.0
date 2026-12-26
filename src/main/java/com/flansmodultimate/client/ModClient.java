@@ -6,6 +6,7 @@ import com.flansmodultimate.client.debug.DebugColor;
 import com.flansmodultimate.client.debug.DebugHelper;
 import com.flansmodultimate.client.input.KeyInputHandler;
 import com.flansmodultimate.client.input.MouseInputHandler;
+import com.flansmodultimate.client.jetpack.JetpackClient;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
 import com.flansmodultimate.client.render.effects.InstantBulletRenderer;
@@ -477,6 +478,7 @@ public class ModClient
         updateSprintTransition(player, InteractionHand.OFF_HAND);
         playGunItemSounds(player, InteractionHand.MAIN_HAND);
         playGunItemSounds(player, InteractionHand.OFF_HAND);
+        JetpackClient.tickEffects(level);
         SoundHelper.tickClient();
 
         // A TV-guided round's view ends with the round, or once its operator leaves the seat they fired from.

@@ -383,10 +383,10 @@ public final class NpcDrivers
         driver.setBoardAfter(now + BOARD_COOLDOWN);
     }
 
-    /** Opens a parachute over an NPC that got out high above the ground, its own first; without a parachute tool, it floats down. */
+    /** Opens a parachute over an NPC that got out high above the ground, its own first; without a parachute tool, it floats down. A jetpack does without. */
     private static void descend(EntityNPCInterface npc)
     {
-        if (height(npc) > JUMP_HEIGHT && !NpcParachutes.open(npc) && !FlansEquipment.deployParachute(npc))
+        if (height(npc) > JUMP_HEIGHT && !NpcJetpacks.landsSafely(npc) && !NpcParachutes.open(npc) && !FlansEquipment.deployParachute(npc))
             npc.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FALL_TICKS));
     }
 

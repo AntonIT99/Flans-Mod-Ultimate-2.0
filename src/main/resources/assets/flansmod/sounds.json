@@ -67,6 +67,10 @@
       "flansmod:bulletair7"
     ]
   },
+  "jetpack": {
+    "category": "player",
+    "sounds": ["flansmod:jetpack"]
+  },
   "skullboss_laugh": {
     "category": "player",
     "sounds": [

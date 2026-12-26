@@ -19,6 +19,7 @@ public final class FlansModSounds
     public static final String SOUND_BULLET = "bullet";
     public static final String SOUND_BULLETFLYBY = "bulletflyby";
     public static final String SOUND_UNLOCKNOTCH = "unlocknotch";
+    public static final String SOUND_JETPACK = "jetpack";
     public static final String SOUND_SKULLBOSSLAUGH = "skullboss_laugh";
     public static final String SOUND_SKULLBOSSSPAWN = "skullboss_spawn";
 
@@ -37,6 +38,7 @@ public final class FlansModSounds
         FlansMod.registerSound(SOUND_BULLET, null);
         FlansMod.registerSound(SOUND_BULLETFLYBY, null);
         FlansMod.registerSound(SOUND_UNLOCKNOTCH, null);
+        FlansMod.registerSound(SOUND_JETPACK, null);
         FlansMod.registerSound(SOUND_SKULLBOSSLAUGH, null);
         FlansMod.registerSound(SOUND_SKULLBOSSSPAWN, null);
     }

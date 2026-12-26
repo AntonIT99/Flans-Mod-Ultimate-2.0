@@ -8,6 +8,7 @@ import com.flansmodultimate.api.teams.ITeam;
 import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.crew.CrewHold;
 import com.wolffsmod.npcs.model.FlanModelEntity;
+import com.wolffsmod.npcs.sim.NpcJetpacks;
 import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.sim.NpcParachutes;
 import lombok.AccessLevel;
@@ -216,10 +217,10 @@ final class BotTransports
         }
     }
 
-    /** Opens a parachute over a soldier jumping from an aircraft, the one its class carries first; without one in the content packs, it floats down. */
+    /** Opens a parachute over a soldier jumping from an aircraft, the one its class carries first; without one in the content packs, it floats down. A jetpack does without. */
     private static void parachute(EntityNPCInterface npc)
     {
-        if (!NpcParachutes.open(npc) && !FlansEquipment.deployParachute(npc))
+        if (!NpcJetpacks.landsSafely(npc) && !NpcParachutes.open(npc) && !FlansEquipment.deployParachute(npc))
             npc.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FALL_TICKS));
     }
 

@@ -274,6 +274,7 @@ public final class CommonEventHandler
     {
         PlayerData.getInstance(player).tick(player);
         ProneSupport.tick(player);
+        JetpackSupport.tick(player);
 
         if (!player.level().isClientSide)
         {
@@ -304,6 +305,7 @@ public final class CommonEventHandler
             PlayerData.getInstance(sp).setScoped(false);
             // The client remembers players across connections; a player always arrives standing.
             ProneSupport.sendState(sp, sp);
+            JetpackSupport.sendState(sp, sp);
             GunArmPoses.syncPlayer(sp);
             HeldItemPresentation.sendTo(sp, sp);
             PacketHandler.sendTo(new PacketContentFingerprint(ContentFingerprint.get()), sp);
@@ -338,6 +340,7 @@ public final class CommonEventHandler
         if (event.getEntity() instanceof ServerPlayer player)
         {
             ProneSupport.reset(player);
+            JetpackSupport.reset(player, false);
             // A dimension can carry its own era restriction.
             EraRestrictions.sync(player);
         }
@@ -350,11 +353,15 @@ public final class CommonEventHandler
         if (!(event.getEntity() instanceof ServerPlayer tracker))
             return;
         if (event.getTarget() instanceof LivingEntity holder)
+        {
             HeldItemPresentation.sendTo(holder, tracker);
+            MobJetpacks.sendTo(holder, tracker);
+        }
         if (event.getTarget() instanceof ServerPlayer target)
         {
             GunArmPoses.sendPlayerState(target, tracker);
             ProneSupport.sendState(target, tracker);
+            JetpackSupport.sendState(target, tracker);
         }
         else if (event.getTarget() instanceof Driveable driveable)
             driveable.sendPartStateTo(tracker);
@@ -373,6 +380,7 @@ public final class CommonEventHandler
         EntityTrackingPins.unpin(event.getEntity().getUUID());
         regenTimers.remove(event.getEntity().getUUID());
         ProneSupport.forget(event.getEntity());
+        JetpackSupport.forget(event.getEntity());
         EraRestrictions.loggedOut(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player)
             FlansMod.teamsManager.playerLoggedOut(player);
@@ -403,6 +411,7 @@ public final class CommonEventHandler
         if (event.getEntity() instanceof ServerPlayer player)
         {
             ProneSupport.reset(player);
+            JetpackSupport.reset(player, !event.isEndConquered());
             applyMaxHealth(player);
             // A player respawning after death starts at full health, including any health the setting added
             if (!event.isEndConquered())
@@ -469,6 +478,7 @@ public final class CommonEventHandler
             CustomArmorItem.removeEraBlockedArmor(living);
             EraEntities.dismountBlocked(living);
             CustomArmorItem.handleSpecialEffects(living);
+            MobJetpacks.tick(living);
             CustomArmorItem.handleMobEffects(living);
         }
     }

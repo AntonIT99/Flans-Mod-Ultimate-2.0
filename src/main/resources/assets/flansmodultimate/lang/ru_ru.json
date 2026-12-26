@@ -1050,6 +1050,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s с запаса воздуха",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+Огнестойкость",
   "tooltip.flansmodultimate.bonus.invisibility": "+Невидимость",
+  "tooltip.flansmodultimate.bonus.jetpack": "+Реактивный ранец: удерживайте %2$s в воздухе (топлива на %1$s с)",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+Отмена урона от падения",
   "tooltip.flansmodultimate.bonus.night_vision": "+Ночное зрение",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+Защита от дыма",

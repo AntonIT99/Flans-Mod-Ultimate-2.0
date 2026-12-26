@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * NPCs open the parachutes they carry as players do: a falling NPC with a Flan parachute tool in a hand, its projectile slot
  * or its inventory opens it once it has fallen far enough to get hurt and has the height left for it to help, and spends one
  * of the tool's uses. Under the parachute, an NPC with a target steers toward it. NPCs drawn as Flan models and flying NPCs
- * never open one. Server thread.
+ * never open one, and an NPC with a jetpack that stops its fall keeps its parachute. Server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcParachutes
@@ -41,7 +41,7 @@ public final class NpcParachutes
             return;
         }
         if (npc.onGround() || npc.isInWater() || npc.isNoGravity() || npc.fallDistance < OPEN_FALL || npc.getDeltaMovement().y >= 0D || npc.ais.movementType == FLYING || NpcModels.flan(npc) != null
-            || height(npc) <= MIN_HEIGHT)
+            || height(npc) <= MIN_HEIGHT || NpcJetpacks.landsSafely(npc))
             return;
         open(npc);
     }

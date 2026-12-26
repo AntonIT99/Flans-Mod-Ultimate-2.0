@@ -218,6 +218,8 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_INVISIBILITY).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isNegateFallDamage())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_NEGATES_FALL_DAMAGE).withStyle(ChatFormatting.DARK_GREEN));
+        if (configType.getJetpack() != null)
+            tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_JETPACK, IFlanItem.formatDouble(configType.getJetpack().getFuelSeconds()), Component.keybind("key.jump")).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isFireResistance())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_FIRE_RESISTANCE).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isWaterBreathing())

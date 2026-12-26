@@ -1,5 +1,7 @@
 package com.flansmodultimate.network;
 
+import com.flansmodultimate.network.client.PacketJetpackState;
+import com.flansmodultimate.network.client.PacketMobJetpack;
 import com.flansmodultimate.network.client.PacketProneState;
 import com.flansmodultimate.network.client.config.*;
 import com.flansmodultimate.network.client.debug.*;
@@ -8,6 +10,7 @@ import com.flansmodultimate.network.client.effects.*;
 import com.flansmodultimate.network.client.eras.PacketEraState;
 import com.flansmodultimate.network.client.gun.*;
 import com.flansmodultimate.network.client.teams.*;
+import com.flansmodultimate.network.server.PacketJetpackRequest;
 import com.flansmodultimate.network.server.PacketProneRequest;
 import com.flansmodultimate.network.server.PacketSelectPaintjob;
 import com.flansmodultimate.network.server.config.PacketRequestCommonConfig;
@@ -72,12 +75,12 @@ public final class PacketHandler
             PacketEngineLoopSound.class, PacketEraState.class, PacketExplodeParticles.class, PacketFlak.class, PacketFlanExplosionBlockParticles.class, PacketFlanExplosionParticles.class, PacketFlashBang.class, PacketGunFireModeClient.class,
             PacketGunHolderAnimation.class, PacketGunLoopSound.class, PacketGunMeleeClient.class, PacketGunMuzzleFlash.class, PacketGunPreferredAmmoClient.class, PacketGunReloadClient.class, PacketGunSecondaryModeClient.class,
             PacketGunShootClient.class, PacketGunShotPose.class, PacketGunToggleClient.class, PacketGunVariableZoomClient.class, PacketHeldItemPresentation.class, PacketHitMarker.class, PacketImpactSparks.class,
-            PacketKillMessage.class, PacketLoadoutState.class, PacketParticle.class, PacketParticles.class, PacketPassiveAps.class, PacketPlayerClassSkins.class, PacketProneState.class, PacketPlaySound.class,
-            PacketLockMarker.class, PacketMeleeBlock.class, PacketBulletDeflect.class, PacketWeaponShotEffects.class, PacketSmokeShell.class, PacketSyncCommonConfig.class, PacketSyncDigitalAmmo.class, PacketRankUp.class, PacketTeamsObjectives.class,
+            PacketJetpackState.class, PacketKillMessage.class, PacketLoadoutState.class, PacketParticle.class, PacketParticles.class, PacketPassiveAps.class, PacketPlayerClassSkins.class, PacketProneState.class, PacketPlaySound.class,
+            PacketLockMarker.class, PacketMeleeBlock.class, PacketMobJetpack.class, PacketBulletDeflect.class, PacketWeaponShotEffects.class, PacketSmokeShell.class, PacketSyncCommonConfig.class, PacketSyncDigitalAmmo.class, PacketRankUp.class, PacketTeamsObjectives.class,
             PacketTeamsState.class, PacketEditorState.class, PacketCommandCentreState.class, PacketSpawnerEditState.class, PacketBannerEditState.class, PacketPresetResult.class, PacketRemoteDroneFeedLost.class);
         addServerPackets(PacketAimPosePreference.class, PacketBaseEditAction.class, ArmorBoxBuyPacket.class, PacketDeployedGunInput.class, PacketDistantSubscription.class, PacketDriveableInput.class, PacketFireControlRange.class,
             PacketBuyWeapon.class, PacketGrenadeThrow.class, PacketGunFireMode.class, PacketGunInput.class, PacketGunPreferredAmmo.class, PacketGunReload.class, PacketGunScopedState.class,
-            PacketGunSecondaryMode.class, PacketGunToggle.class, PacketGunVariableZoom.class, PacketRequestPlaySound.class, PacketProneRequest.class, PacketReloadPreferences.class,
+            PacketGunSecondaryMode.class, PacketGunToggle.class, PacketGunVariableZoom.class, PacketRequestPlaySound.class, PacketJetpackRequest.class, PacketProneRequest.class, PacketReloadPreferences.class,
             PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketTroopOrder.class, PacketSelectPaintjob.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
             PacketLoadoutAction.class, PacketCapturePointEditAction.class, PacketDeployLayoutSave.class, PacketDeploySpawnSelect.class, PacketEditorAction.class, PacketCommandCentreAction.class,
             PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class, PacketDroneMunitionInput.class);

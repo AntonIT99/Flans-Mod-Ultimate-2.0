@@ -14,6 +14,7 @@ import com.wolffsmod.npcs.model.NpcSkins;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.properties.NpcPresentation;
+import com.wolffsmod.npcs.sim.NpcJetpacks;
 import com.wolffsmod.npcs.sim.NpcParachutes;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.soldier.FlanSoldierLoadout;
@@ -694,7 +695,7 @@ public final class NpcCrew
     }
 
     /**
-     * Drops the crew who carry a parachute out of an aircraft too badly damaged to be brought home, while it still flies:
+     * Drops the crew who carry a parachute or wear a jetpack out of an aircraft too badly damaged to be brought home, while it still flies:
      * they jump at once rather than riding a lost aircraft down. Those without a parachute stay aboard, as they have nothing
      * to jump with; they leave with everyone else once it is actually going down.
      */
@@ -702,7 +703,7 @@ public final class NpcCrew
     {
         if (vehicle.level().isClientSide || NpcCrewSettings.of(vehicle).getDestroyed() != NpcCrewSettings.Destroyed.BAIL_OUT)
             return;
-        crew(vehicle).stream().filter(member -> member.isAlive() && !member.isKilled() && NpcParachutes.carries(member)).forEach(member -> bailOut(vehicle, member, false));
+        crew(vehicle).stream().filter(member -> member.isAlive() && !member.isKilled() && (NpcParachutes.carries(member) || NpcJetpacks.landsSafely(member))).forEach(member -> bailOut(vehicle, member, false));
     }
 
     /** Deals with the crew of a vehicle that has just been destroyed, as its settings say. Runs as it dies. */
@@ -822,7 +823,7 @@ public final class NpcCrew
         boolean jump = vehicle.getY() - ground > JUMP_HEIGHT;
         double jumpHeight = ramp == null ? vehicle.getY() + seat.y : ramp.y;
         crew.teleportTo(spot.x, jump ? jumpHeight : Math.max(ground, vehicle.getY()), spot.z);
-        if (jump && !NpcParachutes.open(crew) && fallback && !FlansEquipment.deployParachute(crew))
+        if (jump && !NpcJetpacks.landsSafely(crew) && !NpcParachutes.open(crew) && fallback && !FlansEquipment.deployParachute(crew))
             crew.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, FALL_TICKS));
         crew.ais.setStartPos(BlockPos.containing(spot.x, ground, spot.z));
     }

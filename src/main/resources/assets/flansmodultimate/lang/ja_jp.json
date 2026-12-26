@@ -1050,6 +1050,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s秒の空気供給",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+火炎耐性",
   "tooltip.flansmodultimate.bonus.invisibility": "+透明化",
+  "tooltip.flansmodultimate.bonus.jetpack": "+ジェットパック：空中で%2$sを長押し（燃料%1$s秒分）",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+落下ダメージ無効",
   "tooltip.flansmodultimate.bonus.night_vision": "+暗視",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+煙幕防護",

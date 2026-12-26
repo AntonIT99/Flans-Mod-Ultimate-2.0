@@ -127,6 +127,10 @@ public class ArmorType extends InfoType
     /** Map of effects and effect Amplifiers */
     @Getter
     protected List<MobEffectInstance> effects = new ArrayList<>();
+    /** The jetpack this piece carries, or null */
+    @Getter
+    @Nullable
+    protected JetpackType jetpack;
     @Getter
     protected String equipSound = StringUtils.EMPTY;
     /** Name of a textures/skins texture drawn as a cape on the wearer, replacing any cape of their own */
@@ -189,6 +193,7 @@ public class ArmorType extends InfoType
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);
+        jetpack = readValue("Jetpack", false, file) ? JetpackType.read(file) : null;
         equipSound = readSound("EquipSound", equipSound, file);
         capeTextureName = readResource("CapeTexture", capeTextureName, file);
 

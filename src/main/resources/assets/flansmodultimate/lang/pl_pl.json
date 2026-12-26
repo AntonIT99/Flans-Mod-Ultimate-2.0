@@ -1371,6 +1371,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s s zapasu powietrza",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+Odporność na ogień",
   "tooltip.flansmodultimate.bonus.invisibility": "+Niewidzialność",
+  "tooltip.flansmodultimate.bonus.jetpack": "+Plecak odrzutowy: przytrzymaj %2$s w powietrzu (paliwo na %1$s s)",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+Brak obrażeń od upadku",
   "tooltip.flansmodultimate.bonus.night_vision": "+Noktowizja",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+Ochrona przed dymem",

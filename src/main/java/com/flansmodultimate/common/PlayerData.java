@@ -1,6 +1,7 @@
 package com.flansmodultimate.common;
 
 import com.flansmodultimate.common.entity.Grenade;
+import com.flansmodultimate.common.entity.JetpackState;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
 import com.flansmodultimate.common.guns.GunSoundPermissions;
 import com.flansmodultimate.common.guns.MeleeBlocking;
@@ -95,6 +96,9 @@ public class PlayerData
     /** Server side: the game time when the player last lay down or stood up. */
     @Getter @Setter
     private long proneChangeTime = Long.MIN_VALUE / 2;
+    /** The jetpack of the player's armour: decided by the server, and on clients as the server last said. */
+    @Getter
+    private final JetpackState jetpack = new JetpackState();
     /** The speed of the minigun the player is using */
     @Getter @Setter
     private float minigunSpeed;

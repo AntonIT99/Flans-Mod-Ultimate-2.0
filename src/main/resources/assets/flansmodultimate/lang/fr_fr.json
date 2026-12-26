@@ -1050,6 +1050,7 @@
   "tooltip.flansmodultimate.bonus.air_supply": "+%s s de réserve d’air",
   "tooltip.flansmodultimate.bonus.fire_resistance": "+Résistance au feu",
   "tooltip.flansmodultimate.bonus.invisibility": "+Invisibilité",
+  "tooltip.flansmodultimate.bonus.jetpack": "+Jetpack : maintenir %2$s en l’air (%1$s s de carburant)",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+Annule les dégâts de chute",
   "tooltip.flansmodultimate.bonus.night_vision": "+Vision nocturne",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+Protection contre la fumée",

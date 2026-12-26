@@ -3,9 +3,11 @@ package com.wolffsmod.npcs.teams;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.api.driveables.ISeat;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.tactics.NpcCover;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -34,6 +36,8 @@ public final class BotObjectiveGoal extends Goal
     private static final double MOVED = 0.75D;
     /** Path searches in a row without getting anywhere after which the bot tries another way. */
     private static final int STALLED_SEARCHES = 3;
+    /** Blocks the surface has to be above an objective to count as a roof over it. */
+    private static final double ROOF = 2D;
 
     private final EntityNPCInterface npc;
     @Nullable
@@ -113,7 +117,12 @@ public final class BotObjectiveGoal extends Goal
         double y = step.y;
         boolean flying = npc.getVehicle() instanceof ISeat seat && seat.getDriveableType().map(type -> type.getDriveableKind() == DriveableKind.PLANE && !type.isShip()).orElse(false);
         if (!flying && !order.role().flies() && order.role() != BotRole.NAVAL)
+        {
             y = npc.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(step.x), (int) Math.floor(step.z));
+            // An objective under a roof is reached below it, not on top.
+            if (y > step.y + ROOF && step.distanceTo(order.spot()) < 1D && NpcCover.standable(npc.level(), BlockPos.containing(step)))
+                y = step.y;
+        }
         npc.getNavigation().moveTo(step.x, y, step.z, 1D);
     }
 

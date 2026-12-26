@@ -1,7 +1,7 @@
 package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionWorld;
-import com.flansmodultimate.common.teams.RoundRule;
+import com.flansmodultimate.common.entity.JetpackSupport;
 import com.flansmodultimate.common.teams.TeamsManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -21,7 +21,8 @@ import net.minecraft.world.entity.Entity;
 /**
  * Counts a driveable deck as something to stand on for the server's floating
  * check, which otherwise disconnects a player for flying after four seconds on
- * any deck more than half a block above terrain.
+ * any deck more than half a block above terrain, and lets a thrusting jetpack
+ * hold its wearer up for as long as it has fuel.
  * Also rejects spectator movement, spectator teleports and flag-carrier flight disallowed by a Teams round.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
@@ -31,9 +32,9 @@ public abstract class ServerGamePacketListenerDriveableMixin
     public ServerPlayer player;
 
     @Inject(method = "noBlocksAround", at = @At("HEAD"), cancellable = true)
-    private void flansmodultimateStandingOnDriveableHull(Entity entity, CallbackInfoReturnable<Boolean> callback)
+    private void flansmodultimateHeldUpByHullOrJetpack(Entity entity, CallbackInfoReturnable<Boolean> callback)
     {
-        if (DriveableCollisionWorld.isStandingOnHull(entity))
+        if (DriveableCollisionWorld.isStandingOnHull(entity) || entity == player && JetpackSupport.isThrusting(player))
             callback.setReturnValue(false);
     }
 
@@ -73,7 +74,6 @@ public abstract class ServerGamePacketListenerDriveableMixin
     @org.spongepowered.asm.mixin.Unique
     private boolean flansmodultimateFlagFlightRestricted()
     {
-        TeamsManager manager = TeamsManager.getInstance();
-        return manager.isRoundRunning() && manager.getRoundRuleRuntime().rules().enabled(RoundRule.FLAG_NO_FLIGHT) && manager.getFlagCarriedBy(player) != null;
+        return TeamsManager.getInstance().isFlagFlightRestricted(player);
     }
 }
