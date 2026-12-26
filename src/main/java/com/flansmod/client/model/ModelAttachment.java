@@ -5,6 +5,7 @@ import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.client.model.IFlanTypeModel;
 import com.flansmodultimate.client.model.ModelBase;
 import com.flansmodultimate.client.render.EnumRenderPass;
+import com.flansmodultimate.client.render.thermal.ThermalVision;
 import com.flansmodultimate.common.types.AttachmentType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -70,7 +71,7 @@ public class ModelAttachment extends ModelBase implements IFlanTypeModel<Attachm
             if (model != null)
                 model.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
 
-        if (!toggledOn)
+        if (!toggledOn || type != null && type.isInfraredBeam() && !ThermalVision.seesInfraredBeams())
             return;
 
         for (ModelRendererTurbo model : toggleModel)

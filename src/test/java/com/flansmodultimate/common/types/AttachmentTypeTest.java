@@ -13,7 +13,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 
 class AttachmentTypeTest
@@ -50,6 +52,13 @@ class AttachmentTypeTest
     void directiveWithoutAValueLeavesTheGunModeUnchanged()
     {
         assertNull(read("ModeOverride").modeOverride);
+    }
+
+    @Test
+    void beamsAreVisibleToEveryoneUnlessTheyAreInfrared()
+    {
+        assertFalse(read("Toggleable True").isInfraredBeam());
+        assertTrue(read("Toggleable True", "InfraredBeam True").isInfraredBeam());
     }
 
     @Test

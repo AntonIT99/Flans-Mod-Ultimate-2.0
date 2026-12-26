@@ -45,6 +45,9 @@ public class AttachmentType extends PaintableType implements IScope
     protected String toggleOnSound;
     @Getter
     protected String toggleOffSound;
+    /** If true, the model parts shown while this attachment is switched on, such as a laser beam, are only visible through night vision */
+    @Getter
+    protected boolean infraredBeam;
     /** If true, disable the muzzle flash model */
     @Getter
     protected boolean disableMuzzleFlash;
@@ -162,6 +165,7 @@ public class AttachmentType extends PaintableType implements IScope
         toggleable = readValue("Toggleable", flashlight, file);
         toggleOnSound = readSound("ToggleOnSound", toggleOnSound, file);
         toggleOffSound = readSound("ToggleOffSound", toggleOffSound, file);
+        infraredBeam = readValue("InfraredBeam", infraredBeam, file);
 
         // Mode override
         String configuredModeOverride = readValue("ModeOverride", null, file);

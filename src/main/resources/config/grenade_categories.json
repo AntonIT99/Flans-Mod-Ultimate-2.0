@@ -858,6 +858,24 @@
         ]
     },
 
+    "M83 TA Smoke Grenade": {
+        "properties": {
+            "IssueDate": "~1994",
+            "ThrowSpeedMs": 24,
+            "HoldToThrow": "true",
+            "OverhandThrowSpeedMultiplier": 1.0,
+            "UnderhandThrowSpeedMultiplier": 0.4,
+            "Mass": 454,
+            "FragType": "DEFAULT",
+            "SmokeTime": 900,
+            "SmokeRadius": 5,
+            "Fuse": 32
+        },
+        "items": [
+            "wolffm83smoke"
+        ]
+    },
+
     "M18A1 Claymore Mine": {
         "properties": {
             "IssueDate": "~1960",
@@ -927,7 +945,8 @@
             "csgo_flashbang",
             "flashbang",
             "m84",
-            "m84flash"
+            "m84flash",
+            "wolffm84"
         ]
     },
 

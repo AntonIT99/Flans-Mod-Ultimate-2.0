@@ -1347,6 +1347,7 @@
             "respirator",
             "russiangasmask",
             "worldwar3_gasmask",
+            "wolffgasmask",
             "ksgehelmet",
             "ksukhelmet"
         ]
@@ -6189,6 +6190,7 @@
             "6b13flora",
             "6b13vsr",
             "6b232",
+            "usarmybodyarmor",
             "6b43",
             "6b43a",
             "6b43f",
@@ -6339,7 +6341,35 @@
         },
         "items": [
             "airtank",
-            "doubleairtank"
+            "doubleairtank",
+            "wolffcombatdiversuit"
+        ]
+    },
+
+    "Modern Diving Wetsuit (Legs)": {
+        "properties": {
+            "Defence": "0.02",
+            "BulletDefence": "0.00",
+            "PenetrationResistance": "0.65",
+            "ArmorPoints": 0,
+            "Toughness": 0
+        },
+        "items": [
+            "wolffcombatdivertrousers"
+        ]
+    },
+
+    "Modern Diving Fins (Boots Slot)": {
+        "properties": {
+            "Defence": "0.01",
+            "BulletDefence": "0.00",
+            "PenetrationResistance": "0.35",
+            "ArmorPoints": 0,
+            "Toughness": 0,
+            "MoveSpeedModifier": "0.85"
+        },
+        "items": [
+            "wolffcombatdiverfins"
         ]
     },
 

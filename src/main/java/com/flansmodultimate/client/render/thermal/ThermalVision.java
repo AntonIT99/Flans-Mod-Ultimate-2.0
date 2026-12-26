@@ -9,6 +9,10 @@ import com.flansmodultimate.common.entity.Seat;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffects;
+
 /**
  * Which thermal image the local player sees, if any: a thermal vehicle sight with its driveable's palette and
  * generation, or a thermal gun or attachment scope or a remote drone's thermal channel, which the Labjac Edition
@@ -33,6 +37,16 @@ public final class ThermalVision
     public static boolean opticalNightVision()
     {
         return VehicleOpticsClient.nightVision() || ModClient.isThermalScoped() || RemoteDroneClient.isThermal();
+    }
+
+    /**
+     * Whether the local player sees the beam of an infrared laser: with night vision, or through a vehicle's night sight.
+     * A thermal image shows heat and not light, so the beam stays hidden in it.
+     */
+    public static boolean seesInfraredBeams()
+    {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return !active() && (VehicleOpticsClient.nightVision() || player != null && player.hasEffect(MobEffects.NIGHT_VISION));
     }
 
     public static ThermalPalette palette()
