@@ -704,6 +704,14 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     @Getter
     protected float meleeArmorPenetration = -1F;
 
+    // Placeable Settings
+    /** If true, using the item on a block stands it there, or mounts it on a wall, for decoration. Meant for flags. */
+    @Getter
+    protected boolean placeable;
+    /** How far the foot of the pole lies below the origin of the gun model, in model units. */
+    @Getter
+    protected float placeableFootDepth = 20F;
+
     // Deployable Settings
     /**
      * If true, then the bullet does not shoot when right-clicked, but must instead be placed on the ground
@@ -1168,6 +1176,8 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
             secondaryFunction = EnumFunction.ZOOM;
 
         // Models & Textures
+        placeable = readValue("Placeable", placeable, file);
+        placeableFootDepth = readValue("PlaceableFootDepth", placeableFootDepth, file);
         deployable = readValue("Deployable", deployable, file);
         deployableModelName = readValue("DeployedModel", deployableModelName, file);
         deployableTextureName = readResource("DeployedTexture", deployableTextureName, file);

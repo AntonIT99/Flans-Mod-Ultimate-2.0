@@ -1495,6 +1495,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Flügelfläche",
   "tooltip.flansmodultimate.physics.wingLoading": "Flächenbelastung (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Spannweite",
+  "tooltip.flansmodultimate.placeable": "[Platzierbar]",
   "tooltip.flansmodultimate.prone": "liegend",
   "tooltip.flansmodultimate.recoil": "Rückstoß",
   "tooltip.flansmodultimate.recoil_control": "Rückstoßkontrolle",

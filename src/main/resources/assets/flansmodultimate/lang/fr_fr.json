@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Surface alaire",
   "tooltip.flansmodultimate.physics.wingLoading": "Charge alaire (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Envergure",
+  "tooltip.flansmodultimate.placeable": "[Plaçable]",
   "tooltip.flansmodultimate.recoil": "Recul",
   "tooltip.flansmodultimate.recoil_control": "Contrôle du recul",
   "tooltip.flansmodultimate.reload_time": "Temps de rechargement",

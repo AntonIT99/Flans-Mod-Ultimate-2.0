@@ -2,6 +2,7 @@ package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.common.EnchantmentModule;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.entity.PlacedFlag;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.guns.*;
@@ -29,11 +30,13 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -168,6 +171,8 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
 
         if (configType.isDeployable())
             tooltipComponents.add(Component.translatable(TooltipKeys.DEPLOYABLE).withStyle(ChatFormatting.YELLOW));
+        if (configType.isPlaceable())
+            tooltipComponents.add(Component.translatable(TooltipKeys.PLACEABLE).withStyle(ChatFormatting.YELLOW));
 
         if (configType.canToggle(stack))
         {
@@ -535,6 +540,13 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
         }
 
         return InteractionResultHolder.pass(stack);
+    }
+
+    @NotNull
+    @Override
+    public InteractionResult useOn(@NotNull UseOnContext context)
+    {
+        return configType.isPlaceable() ? PlacedFlag.place(context, configType) : super.useOn(context);
     }
 
     @Override

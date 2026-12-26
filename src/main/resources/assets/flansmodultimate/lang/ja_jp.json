@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "翼面積",
   "tooltip.flansmodultimate.physics.wingLoading": "翼面荷重（kg/m²）",
   "tooltip.flansmodultimate.physics.wingSpan": "翼幅",
+  "tooltip.flansmodultimate.placeable": "[設置可能]",
   "tooltip.flansmodultimate.recoil": "反動",
   "tooltip.flansmodultimate.recoil_control": "反動制御",
   "tooltip.flansmodultimate.reload_time": "リロード時間",

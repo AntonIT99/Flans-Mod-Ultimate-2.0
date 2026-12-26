@@ -1494,6 +1494,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Powierzchnia skrzydeł",
   "tooltip.flansmodultimate.physics.wingLoading": "Obciążenie skrzydeł (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Rozpiętość skrzydeł",
+  "tooltip.flansmodultimate.placeable": "[Możliwe do postawienia]",
   "tooltip.flansmodultimate.prone": "leżenie",
   "tooltip.flansmodultimate.recoil": "Odrzut",
   "tooltip.flansmodultimate.recoil_control": "Kontrola odrzutu",

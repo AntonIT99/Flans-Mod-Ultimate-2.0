@@ -52,7 +52,7 @@ class EntityLifecycleTest
     private enum Kind
     {
         BULLET(Bullet::new), GRENADE(Grenade::new), SEAT(Seat::new), WHEEL(Wheel::new), VEHICLE(Vehicle::new), PLANE(Plane::new), MECHA(Mecha::new), AA_GUN(AAGun::new), DEPLOYED_GUN(
-            DeployedGun::new), PARACHUTE(Parachute::new), FLAG(Flag::new), FLAGPOLE(Flagpole::new);
+            DeployedGun::new), PARACHUTE(Parachute::new), FLAG(Flag::new), FLAGPOLE(Flagpole::new), PLACED_FLAG(PlacedFlag::new);
 
         private final BiFunction<EntityType<?>, Level, Entity> factory;
 
@@ -253,7 +253,7 @@ class EntityLifecycleTest
     }
 
     @ParameterizedTest
-    @EnumSource(value = Kind.class, names = {"VEHICLE", "PLANE", "MECHA", "AA_GUN", "DEPLOYED_GUN", "PARACHUTE"})
+    @EnumSource(value = Kind.class, names = {"VEHICLE", "PLANE", "MECHA", "AA_GUN", "DEPLOYED_GUN", "PARACHUTE", "PLACED_FLAG"})
     void entitiesWithMissingDefinitionsAreRemovedWithoutThrowing(Kind kind)
     {
         try (EntityTestWorld world = new EntityTestWorld())

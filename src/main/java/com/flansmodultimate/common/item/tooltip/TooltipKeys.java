@@ -33,6 +33,7 @@ public final class TooltipKeys
     public static final String DAMAGE_ABSORPTION = "tooltip.flansmodultimate.damage_absorption";
     public static final String DAMAGED_PARTS = "tooltip.flansmodultimate.damaged_parts";
     public static final String DEPLOYABLE = "tooltip.flansmodultimate.deployable";
+    public static final String PLACEABLE = "tooltip.flansmodultimate.placeable";
     public static final String DISPERSION = "tooltip.flansmodultimate.dispersion";
     public static final String DEPLETED = "tooltip.flansmodultimate.depleted";
     public static final String DURABILITY = "tooltip.flansmodultimate.durability";

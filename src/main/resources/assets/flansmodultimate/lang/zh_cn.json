@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "机翼面积",
   "tooltip.flansmodultimate.physics.wingLoading": "翼载 (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "翼展",
+  "tooltip.flansmodultimate.placeable": "[可放置]",
   "tooltip.flansmodultimate.recoil": "后坐力",
   "tooltip.flansmodultimate.recoil_control": "后坐力控制",
   "tooltip.flansmodultimate.reload_time": "装填时间",

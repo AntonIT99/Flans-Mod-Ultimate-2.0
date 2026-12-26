@@ -524,6 +524,10 @@ public final class ClientEventHandler
 
         if (player.getItemInHand(hand).getItem() instanceof GunItem gunItem && !gunItem.getConfigType().isDeployable())
         {
+            // A flag is placed through the vanilla use action, like a block
+            if (event.isUseItem() && gunItem.getConfigType().isPlaceable())
+                return;
+
             // Aiming is a right-click, so a player lining up a shot at a chest opens it instead.
             // This suppresses the block, not the aim, which is read from the key itself.
             if (event.isUseItem() && isBlockUseSuppressed(player, mc.hitResult))

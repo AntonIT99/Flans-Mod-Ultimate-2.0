@@ -1494,6 +1494,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Wing Area",
   "tooltip.flansmodultimate.physics.wingLoading": "Wing Loading (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Wing Span",
+  "tooltip.flansmodultimate.placeable": "[Placeable]",
   "tooltip.flansmodultimate.prone": "prone",
   "tooltip.flansmodultimate.recoil": "Recoil",
   "tooltip.flansmodultimate.recoil_control": "Recoil Control",

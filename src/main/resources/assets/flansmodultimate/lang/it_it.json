@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Superficie alare",
   "tooltip.flansmodultimate.physics.wingLoading": "Carico alare (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Apertura alare",
+  "tooltip.flansmodultimate.placeable": "[Posizionabile]",
   "tooltip.flansmodultimate.recoil": "Rinculo",
   "tooltip.flansmodultimate.recoil_control": "Controllo rinculo",
   "tooltip.flansmodultimate.reload_time": "Tempo di ricarica",

@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Área da asa",
   "tooltip.flansmodultimate.physics.wingLoading": "Carga alar (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Envergadura",
+  "tooltip.flansmodultimate.placeable": "[Posicionável]",
   "tooltip.flansmodultimate.recoil": "Recuo",
   "tooltip.flansmodultimate.recoil_control": "Controle de recuo",
   "tooltip.flansmodultimate.reload_time": "Tempo de recarga",

@@ -82,7 +82,7 @@ public final class ModUtils
     public static boolean canEntityBeHitByBullets(Entity entity)
     {
         return (!(entity instanceof Parachute) || ModCommonConfig.parachutesCanBeHit()) && !(entity instanceof Bullet) && !(entity instanceof Seat) && !(entity instanceof Wheel)
-            && !(entity instanceof ItemEntity) && !(entity instanceof Projectile)
+            && !(entity instanceof ItemEntity) && !(entity instanceof PlacedFlag) && !(entity instanceof Projectile)
             && !(entity instanceof ExperienceOrb) && !(entity instanceof Display) && !(entity instanceof Interaction);
     }
 

@@ -10,6 +10,7 @@ import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.entity.GunItemEntity;
 import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.entity.Parachute;
+import com.flansmodultimate.common.entity.PlacedFlag;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.Shootable;
@@ -85,6 +86,9 @@ public final class FlansModEntities
     public static final Supplier<? extends EntityType<Flag>> flagEntity = FlansModRegistries.entityRegistry.register("flag",
         () -> EntityType.Builder.<Flag>of(Flag::new, MobCategory.MISC).sized(0.75F, 0.75F).clientTrackingRange(64).updateInterval(2)
             .build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "flag").toString()));
+    public static final Supplier<? extends EntityType<PlacedFlag>> placedFlagEntity = FlansModRegistries.entityRegistry.register("placed_flag",
+        () -> EntityType.Builder.<PlacedFlag>of(PlacedFlag::new, MobCategory.MISC).sized(PlacedFlag.POLE_WIDTH, PlacedFlag.POLE_HEIGHT).fireImmune().clientTrackingRange(10).updateInterval(20)
+            .build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "placed_flag").toString()));
 
     /** Content-pack soldiers, tracked as far as the Labjac Edition did: 160 blocks. */
     public static final Supplier<? extends EntityType<FlanBot>> botEntity = FlansModRegistries.entityRegistry.register("bot",

@@ -3,6 +3,7 @@ package com.flansmodultimate.compat.sable;
 import com.flansmodultimate.common.entity.DeployedGun;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Grenade;
+import com.flansmodultimate.common.entity.PlacedFlag;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper.AssemblyTransform;
 
@@ -47,13 +48,16 @@ public final class SableEquipmentTransfer
         AABB source = AABB.of(bounds).inflate(2D);
         Set<DeployedGun> guns = new HashSet<>(level.getEntitiesOfClass(DeployedGun.class, source));
         var deck = Sable.HELPER.getContaining(level, moved.iterator().next());
+        Set<PlacedFlag> flags = new HashSet<>(level.getEntitiesOfClass(PlacedFlag.class, source));
         AABB bags = source;
         if (deck != null)
         {
             // Simulated may already have repositioned retained entities before moving the blocks.
             BlockPos min = transform.apply(new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ()));
             BlockPos max = transform.apply(new BlockPos(bounds.maxX(), bounds.maxY(), bounds.maxZ()));
-            guns.addAll(level.getEntitiesOfClass(DeployedGun.class, AABB.encapsulatingFullBlocks(min, max).inflate(2D)));
+            AABB target = AABB.encapsulatingFullBlocks(min, max).inflate(2D);
+            guns.addAll(level.getEntitiesOfClass(DeployedGun.class, target));
+            flags.addAll(level.getEntitiesOfClass(PlacedFlag.class, target));
             var box = deck.boundingBox();
             bags = new AABB(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()).inflate(2D);
             // Secured vehicles stand in the world on the deck; only their tie-down is kept in its grid.
@@ -62,10 +66,10 @@ public final class SableEquipmentTransfer
                 BlockPos support = vehicle.tieDownSupport();
                 if (support == null || !moved.contains(support))
                     continue;
-                BlockPos target = transform.apply(support);
-                var destination = Sable.HELPER.getContaining(level, target);
+                BlockPos tiePoint = transform.apply(support);
+                var destination = Sable.HELPER.getContaining(level, tiePoint);
                 Rotation rotation = transform.getRotation();
-                vehicle.moveTieDown(destination == null ? null : destination.getUniqueId(), target, transform.apply(vehicle.tieDownPosition()), direction -> turn(rotation, direction));
+                vehicle.moveTieDown(destination == null ? null : destination.getUniqueId(), tiePoint, transform.apply(vehicle.tieDownPosition()), direction -> turn(rotation, direction));
             }
         }
         for (DeployedGun gun : guns)
@@ -73,6 +77,11 @@ public final class SableEquipmentTransfer
             BlockPos support = gun.assemblySupport();
             if (moved.contains(support))
                 gun.moveMount(transform.apply(support), transform.getRotation());
+        }
+        for (PlacedFlag flag : flags)
+        {
+            if (moved.contains(flag.support()))
+                flag.moveMount(transform.apply(flag.mountPosition()), transform.getRotation());
         }
         for (Grenade grenade : level.getEntitiesOfClass(Grenade.class, bags))
         {

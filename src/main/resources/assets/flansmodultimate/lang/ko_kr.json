@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "날개 면적",
   "tooltip.flansmodultimate.physics.wingLoading": "익면 하중 (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "날개폭",
+  "tooltip.flansmodultimate.placeable": "[설치 가능]",
   "tooltip.flansmodultimate.recoil": "반동",
   "tooltip.flansmodultimate.recoil_control": "반동 제어",
   "tooltip.flansmodultimate.reload_time": "재장전 시간",

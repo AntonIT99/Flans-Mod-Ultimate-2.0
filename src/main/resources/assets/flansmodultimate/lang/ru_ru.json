@@ -1171,6 +1171,7 @@
   "tooltip.flansmodultimate.physics.wingArea": "Площадь крыла",
   "tooltip.flansmodultimate.physics.wingLoading": "Нагрузка на крыло (кг/м²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Размах крыла",
+  "tooltip.flansmodultimate.placeable": "[Можно установить]",
   "tooltip.flansmodultimate.recoil": "Отдача",
   "tooltip.flansmodultimate.recoil_control": "Контроль отдачи",
   "tooltip.flansmodultimate.reload_time": "Время перезарядки",

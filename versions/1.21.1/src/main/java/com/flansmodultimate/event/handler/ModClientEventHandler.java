@@ -186,6 +186,7 @@ public final class ModClientEventHandler
         event.registerEntityRenderer(FlansModEntities.wheelEntity.get(), InvisibleEntityRenderer::new);
         event.registerEntityRenderer(FlansModEntities.flagpoleEntity.get(), TeamObjectRenderer::new);
         event.registerEntityRenderer(FlansModEntities.flagEntity.get(), TeamObjectRenderer::new);
+        event.registerEntityRenderer(FlansModEntities.placedFlagEntity.get(), PlacedFlagRenderer::new);
         event.registerEntityRenderer(FlansModEntities.gunItemEntity.get(), net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
         event.registerEntityRenderer(FlansModEntities.teamItemEntity.get(), net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
         event.registerEntityRenderer(FlansModEntities.botEntity.get(), BotRenderer::new);
