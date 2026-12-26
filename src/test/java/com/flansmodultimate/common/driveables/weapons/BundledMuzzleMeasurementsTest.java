@@ -39,6 +39,7 @@ class BundledMuzzleMeasurementsTest
     private static final String EXPORT_PROPERTY = "flansmod.muzzleExportDirectory";
     private static final String PACK = "Bundled Pack";
     private static final String CODE = "code com.flansmod.client.model.ModelDriveable";
+    private static final String MEASURING_CODE = "measuring code com.flansmod.client.model.ModelDriveable";
     private static final String TYPE_KEY = PACK + "/tank";
 
     @TempDir Path root;
@@ -171,6 +172,48 @@ class BundledMuzzleMeasurementsTest
         assertNotNull(BundledMuzzleMeasurements.matching(pack, current));
         current.put(MuzzleMeasurementCache.TYPE_VALUES, "another model scale");
         assertNull(BundledMuzzleMeasurements.matching(pack, current));
+    }
+
+    @Test
+    void confirmedMeasuringCodeReplacesTheClassFilesOfAReleasedPack() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        Path file = pack.getAssetsPath(null).resolve(BundledMuzzleMeasurements.FILE_NAME);
+        Map<String, String> current = inputs(pack);
+        current.put(MEASURING_CODE, "what it does");
+        // The released file holds without a confirmation, and only for the class files it names.
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, current));
+        assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, code(current), new MuzzleMeasurementConfirmations()));
+        assertFalse(Files.exists(export(pack, current, results(2.5F))));
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
+
+        current.put(CODE, "the same code with other line numbers");
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, current));
+        assertEquals(List.of(), BundledMuzzleMeasurements.staleReasons(file, code(current), exportedConfirmations()));
+        current.put(MEASURING_CODE, "something else");
+        assertNull(BundledMuzzleMeasurements.matching(pack, current));
+        assertEquals(1, BundledMuzzleMeasurements.staleReasons(file, code(current), exportedConfirmations()).size());
+    }
+
+    @Test
+    void roundingAndCountsKeepTheShippedFile() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        MuzzleMeasurementCache.Results rounded = results(2.50001F);
+        rounded.models = 2;
+        assertFalse(Files.exists(export(pack, changedInputs(pack), rounded)));
+        assertTrue(Files.exists(export(pack, changedInputs(pack), results(2.51F))));
+    }
+
+    private static Map<String, String> code(Map<String, String> inputs)
+    {
+        Map<String, String> code = new TreeMap<>(inputs);
+        code.keySet().removeIf(input -> !MuzzleMeasurementCache.isCode(input));
+        return code;
     }
 
     private MuzzleMeasurementConfirmations exportedConfirmations() throws Exception

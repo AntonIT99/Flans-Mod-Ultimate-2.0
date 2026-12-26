@@ -40,6 +40,11 @@ definition, a category or those classes invalidates nothing. Files and confirmat
 depend on whole definitions until the next export confirms them. When measuring starts to read another value of a
 type, add it to `MuzzleMeasurementCache.typeValues`.
 
+The measuring code counts by what it does (`measuring code`, one input per class), not by its class files. Formatting,
+line numbers, annotations, the order of members and methods that draw (the ones taking a pose stack or vertex
+consumer, unless a method that counts calls them) invalidate nothing. Files and confirmations from before that input
+still depend on whole class files until the next export confirms them.
+
 Measuring needs the loaded content, so unlike the texture index this file is
 produced by a run and committed:
 
@@ -54,7 +59,8 @@ of the module's folder (`src/<module>`, or `src/<repository>/<module>` for modul
 after changing the measuring code, the models of a bundled pack or a value that measuring reads from its types,
 and before a main mod release that contains such a change. A module without models ships no file.
 
-A module whose results are the same keeps its file untouched, so a change of the
+Results are the same when every value is within a thousandth of a model pixel of the shipped one, so rounding does not
+count. A module whose results are the same keeps its file untouched, so a change of the
 main mod alone never changes, or releases, a content pack. The main mod confirms
 the old file for the new inputs instead, in
 `versions/<version>/src/main/resources/assets/flansmodultimate/muzzle-confirmations.json`. Each

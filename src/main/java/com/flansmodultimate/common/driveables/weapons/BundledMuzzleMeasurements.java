@@ -6,6 +6,10 @@ import com.flansmodultimate.util.FileUtils;
 import com.flansmodultimate.util.FlansLog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.reflect.TypeToken;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -28,6 +32,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -67,9 +72,10 @@ final class BundledMuzzleMeasurements
     static final String REMAPPED_FILE_NAME = "remapped-models.json";
     /** Raised whenever what is recorded, or how it is validated, changes. */
     static final int FORMAT_VERSION = 2;
+    /** How far a value may be from the shipped one, in model pixels, and still be the same measurement: rounding, never a visible move. */
+    private static final double SAME_VALUE = 1.0E-3;
     private static final Gson GSON = new GsonBuilder().create();
     private static final String KEY_OPTIONS = "options";
-    private static final String PREFIX_CODE = "code ";
     private static final String PREFIX_DEFINITIONS = "definitions ";
     private static final String PREFIX_LOOSE_MODELS = "loose model resources ";
     /** Set on a development run that writes what it measured for the modules to ship. */
@@ -344,7 +350,9 @@ final class BundledMuzzleMeasurements
     {
         boolean shippedHolds = verify(pack, entry.inputs(), shipped) != null;
         String typeValues = entry.inputs().get(MuzzleMeasurementCache.TYPE_VALUES);
-        if (shippedHolds && (typeValues == null || shipped.inputs().containsKey(MuzzleMeasurementCache.TYPE_VALUES)))
+        boolean namesTypeValues = typeValues == null || shipped.inputs().containsKey(MuzzleMeasurementCache.TYPE_VALUES);
+        boolean namesMeasuringCode = !MuzzleMeasurementCache.recordsMeasuringCode(entry.inputs()) || MuzzleMeasurementCache.recordsMeasuringCode(shipped.inputs());
+        if (shippedHolds && namesTypeValues && namesMeasuringCode)
             return;
         // An entry replayed from the pack or a confirmation may not name its borrowed models; what it was replayed from does.
         Bundle earlier = shippedHolds ? shipped : confirmations().confirmed(pack.getName(), shipped);
@@ -355,13 +363,38 @@ final class BundledMuzzleMeasurements
             // Older entries depend on whole definitions until the values read from them are recorded.
             if (typeValues != null)
                 current.put(MuzzleMeasurementCache.TYPE_VALUES, typeValues);
+            // They also depend on whole class files, which are the ones of this run, until what those do is recorded.
+            for (Map.Entry<String, String> input : entry.inputs().entrySet())
+            {
+                if (MuzzleMeasurementCache.isCode(input.getKey()))
+                    current.put(input.getKey(), input.getValue());
+            }
         }
         confirmed.add(pack.getName(), shipped, MuzzleMeasurementCache.comparableInputs(current, current), treeDigest(pack));
     }
 
     private static boolean sameResults(@Nullable Bundle shipped, MuzzleMeasurementCache.Results measured)
     {
-        return shipped != null && GSON.toJsonTree(shipped.results()).equals(GSON.toJsonTree(measured));
+        return shipped != null && sameValues(measurements(shipped.results()), measurements(measured));
+    }
+
+    /** What is replayed, without the counts of measured and failed models that only the log names. */
+    private static JsonElement measurements(MuzzleMeasurementCache.Results results)
+    {
+        MuzzleMeasurementCache.Results replayed = new MuzzleMeasurementCache.Results();
+        replayed.addAll(results);
+        return GSON.toJsonTree(replayed);
+    }
+
+    private static boolean sameValues(JsonElement first, JsonElement second)
+    {
+        if (first instanceof JsonObject firstObject && second instanceof JsonObject secondObject)
+            return firstObject.keySet().equals(secondObject.keySet()) && firstObject.keySet().stream().allMatch(key -> sameValues(firstObject.get(key), secondObject.get(key)));
+        if (first instanceof JsonArray firstArray && second instanceof JsonArray secondArray)
+            return firstArray.size() == secondArray.size() && IntStream.range(0, firstArray.size()).allMatch(index -> sameValues(firstArray.get(index), secondArray.get(index)));
+        if (first instanceof JsonPrimitive firstValue && second instanceof JsonPrimitive secondValue && firstValue.isNumber() && secondValue.isNumber())
+            return firstValue.equals(secondValue) || Math.abs(firstValue.getAsDouble() - secondValue.getAsDouble()) <= SAME_VALUE;
+        return first.equals(second);
     }
 
     private static boolean isEmpty(MuzzleMeasurementCache.Results results)
@@ -386,7 +419,7 @@ final class BundledMuzzleMeasurements
     /** Whether an input is the same for every pack of a run, so a file names it once. */
     static boolean isShared(String input)
     {
-        return KEY_OPTIONS.equals(input) || input.startsWith(PREFIX_CODE);
+        return KEY_OPTIONS.equals(input) || MuzzleMeasurementCache.isCode(input);
     }
 
     private static void writeFile(Path file, String json)
@@ -424,14 +457,9 @@ final class BundledMuzzleMeasurements
         List<String> reasons = new ArrayList<>();
         if (stored.version() != FORMAT_VERSION)
             reasons.add("was written in format " + stored.version() + ", and this build reads " + FORMAT_VERSION);
-        Map<String, String> measuredBy = new TreeMap<>();
-        stored.inputs().forEach((key, value) ->
-        {
-            if (key.startsWith(PREFIX_CODE) && !MuzzleMeasurementCache.isIgnoredCode(key))
-                measuredBy.put(key, value);
-        });
-        Map<String, String> current = new TreeMap<>(codeInputs);
-        if (!measuredBy.equals(current) && !confirmedFor(current, bundles(stored), confirmations))
+        Map<String, String> measuredBy = codeOf(stored.inputs(), stored.inputs());
+        Map<String, String> current = codeOf(stored.inputs(), codeInputs);
+        if (!measuredBy.equals(current) && !confirmedFor(codeInputs, bundles(stored), confirmations))
             reasons.add("was measured by other code: " + changedCode(measuredBy, current));
         if (stored.packs().isEmpty())
             reasons.add("names no pack");
@@ -447,12 +475,16 @@ final class BundledMuzzleMeasurements
         return packs.entrySet().stream().filter(pack -> !isEmpty(pack.getValue().results())).allMatch(pack ->
         {
             Bundle confirmed = confirmations.confirmed(pack.getKey(), pack.getValue());
-            if (confirmed == null)
-                return false;
-            Map<String, String> confirmedCode = new TreeMap<>(confirmed.inputs());
-            confirmedCode.keySet().removeIf(input -> !input.startsWith(PREFIX_CODE) || MuzzleMeasurementCache.isIgnoredCode(input));
-            return confirmedCode.equals(code);
+            return confirmed != null && codeOf(confirmed.inputs(), confirmed.inputs()).equals(codeOf(confirmed.inputs(), code));
         });
+    }
+
+    /** The measuring code among {@code inputs}, in the form {@code recorded} depends on. */
+    private static Map<String, String> codeOf(Map<String, String> recorded, Map<String, String> inputs)
+    {
+        Map<String, String> code = MuzzleMeasurementCache.comparableInputs(recorded, inputs);
+        code.keySet().removeIf(input -> !MuzzleMeasurementCache.isCode(input));
+        return code;
     }
 
     /** The classes whose measurements would come out differently now, shortest names first. */
@@ -460,7 +492,7 @@ final class BundledMuzzleMeasurements
     {
         Set<String> keys = new java.util.TreeSet<>(stored.keySet());
         keys.addAll(current.keySet());
-        List<String> changed = keys.stream().filter(key -> !Objects.equals(stored.get(key), current.get(key))).map(key -> key.substring(PREFIX_CODE.length())).toList();
+        List<String> changed = keys.stream().filter(key -> !Objects.equals(stored.get(key), current.get(key))).map(MuzzleMeasurementCache::codeClass).toList();
         return String.join(", ", changed);
     }
 
@@ -477,7 +509,7 @@ final class BundledMuzzleMeasurements
         Map<String, String> guarded = new TreeMap<>();
         inputs.forEach((key, value) ->
         {
-            if (KEY_OPTIONS.equals(key) || key.startsWith(PREFIX_CODE) || key.startsWith(PREFIX_DEFINITIONS) || key.equals(MuzzleMeasurementCache.TYPE_VALUES)
+            if (KEY_OPTIONS.equals(key) || MuzzleMeasurementCache.isCode(key) || key.startsWith(PREFIX_DEFINITIONS) || key.equals(MuzzleMeasurementCache.TYPE_VALUES)
                 || key.equals(MuzzleMeasurementCache.SEAT_GUN_INPUTS)
                 || key.startsWith(MuzzleMeasurementCache.LEGACY_SEAT_GUN_DEFINITIONS)
                 || key.startsWith(MuzzleMeasurementCache.MODEL_CLASS))

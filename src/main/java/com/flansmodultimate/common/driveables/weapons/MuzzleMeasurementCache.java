@@ -73,6 +73,10 @@ final class MuzzleMeasurementCache
      */
     static final String TYPE_VALUES = "type values";
     private static final String DEFINITIONS = "definitions ";
+    /** Prefix of the class file digests, which only entries without {@link #MEASURING_CODE_INPUT} still depend on. */
+    private static final String CLASS_FILE_INPUT = "code ";
+    /** Prefix of what each measuring class does, see {@link MeasuringCodeDigests}. */
+    private static final String MEASURING_CODE_INPUT = "measuring code ";
 
     /** The code whose changes change what a measurement returns. What it reads from a type counts by value, see {@link #TYPE_VALUES}. */
     private static final List<Class<?>> MEASURING_CODE = List.of(ModelMuzzleMeasurement.class, MuzzleMeasurements.class, ModelRendererTurbo.class, ModelBase.class, ModelDriveable.class,
@@ -346,14 +350,28 @@ final class MuzzleMeasurementCache
             inputs.keySet().removeIf(key -> key.startsWith(DEFINITIONS));
         else
             inputs.remove(TYPE_VALUES);
+        String otherCode = recordsMeasuringCode(recorded) ? CLASS_FILE_INPUT : MEASURING_CODE_INPUT;
+        inputs.keySet().removeIf(key -> key.startsWith(otherCode));
         inputs.keySet().removeAll(IGNORED_CODE);
         return inputs;
     }
 
-    /** Whether an input is the digest of a class whose changes do not invalidate a measurement. */
-    static boolean isIgnoredCode(String input)
+    /** Whether an input describes a measuring class, in either form. */
+    static boolean isCode(String input)
     {
-        return IGNORED_CODE.contains(input);
+        return input.startsWith(CLASS_FILE_INPUT) || input.startsWith(MEASURING_CODE_INPUT);
+    }
+
+    /** Whether an entry depends on what the measuring classes do rather than on their class files. */
+    static boolean recordsMeasuringCode(Map<String, String> inputs)
+    {
+        return inputs.keySet().stream().anyMatch(input -> input.startsWith(MEASURING_CODE_INPUT));
+    }
+
+    /** The class an input for which {@link #isCode} holds describes. */
+    static String codeClass(String input)
+    {
+        return input.substring((input.startsWith(CLASS_FILE_INPUT) ? CLASS_FILE_INPUT : MEASURING_CODE_INPUT).length());
     }
 
     static long elapsedMillis(long start)
@@ -565,7 +583,7 @@ final class MuzzleMeasurementCache
         {
             Map<String, String> inputs = GSON.fromJson(json, new TypeToken<TreeMap<String, String>>()
             {}.getType());
-            Set<String> expected = MEASURING_CODE.stream().map(MuzzleMeasurementCache::codeInput).collect(Collectors.toSet());
+            Set<String> expected = MEASURING_CODE.stream().flatMap(code -> Stream.of(codeInput(code), MEASURING_CODE_INPUT + code.getName())).collect(Collectors.toSet());
             return inputs != null && inputs.keySet().equals(expected) ? inputs : null;
         }
         catch (RuntimeException e)
@@ -579,18 +597,22 @@ final class MuzzleMeasurementCache
     static Map<String, String> compiledCodeInputs() throws IOException
     {
         Map<String, String> inputs = new TreeMap<>();
+        List<byte[]> classFiles = new ArrayList<>();
         for (Class<?> code : MEASURING_CODE)
         {
+            byte[] classFile = classBytes(code);
+            classFiles.add(classFile);
             MessageDigest digest = newDigest();
-            update(digest, code.getName(), classBytes(code));
+            update(digest, code.getName(), classFile);
             inputs.put(codeInput(code), hex(digest));
         }
+        MeasuringCodeDigests.digest(classFiles).forEach((name, digest) -> inputs.put(MEASURING_CODE_INPUT + name, digest));
         return inputs;
     }
 
     private static String codeInput(Class<?> code)
     {
-        return "code " + code.getName();
+        return CLASS_FILE_INPUT + code.getName();
     }
 
     /** The class file and mesh trees of every pack, each named by the pack location that owns it. */
