@@ -4,6 +4,7 @@ import com.flansmodultimate.client.render.hud.KillMessageData;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.weapons.DerivedMuzzle;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.guns.ImpactSparks;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
 import com.flansmodultimate.common.types.AAGunType;
 import com.flansmodultimate.common.types.DriveableType;
@@ -62,6 +63,9 @@ public interface IClientRenderHooks
      * {@code TracerBeam}. Colours and alpha are fractions from 0 to 1; the width is the core half-width in blocks.
      */
     void spawnTracerBeam(Vec3 start, Vec3 end, float red, float green, float blue, float alpha, float width);
+
+    /** Lets one glowing spark of a round's impact fly from the given point. */
+    void spawnImpactSpark(Vec3 position, Vec3 velocity, ImpactSparks sparks);
 
     /** Shows the local player the flight of a TV-guided round they fired from a driveable seat, from the round itself, until it is gone. */
     void followGuidedProjectile(Entity projectile, @Nullable Entity owner);

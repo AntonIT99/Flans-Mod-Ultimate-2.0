@@ -259,6 +259,10 @@ public final class ShootingHelper
             spawnHitDebugDot(level, hit, 0F, 1F, 0F);
         }
 
+        // Only a block hit knows the face it struck; sparks fly back towards the shooter from anything else
+        Vec3 struckNormal = bulletHit instanceof BlockHit blockHit ? blockHit.getWorldNormal() : shootingMotion.scale(-1D);
+        bulletType.getImpactSparks().send(level, hit, shootingMotion, struckNormal);
+
         if (penetratingPower <= 0F || (bulletType.isExplodeOnImpact()))
             penetratingPower = -1F;
 

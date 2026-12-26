@@ -20,6 +20,7 @@ import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.weapons.DerivedMuzzle;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.guns.ImpactSparks;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
@@ -104,6 +105,12 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
     public void spawnTracerBeam(Vec3 start, Vec3 end, float red, float green, float blue, float alpha, float width)
     {
         TracerBeamParticle.spawn(start, end, red, green, blue, alpha, width);
+    }
+
+    @Override
+    public void spawnImpactSpark(Vec3 position, Vec3 velocity, ImpactSparks sparks)
+    {
+        ImpactSparkParticle.spawn(position, velocity, sparks);
     }
 
     @Override

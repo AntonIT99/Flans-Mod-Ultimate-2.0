@@ -4,6 +4,7 @@ import com.flansmodultimate.client.render.hud.KillMessageData;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.weapons.DerivedMuzzle;
 import com.flansmodultimate.common.entity.Driveable;
+import com.flansmodultimate.common.guns.ImpactSparks;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
 import com.flansmodultimate.common.types.AAGunType;
 import com.flansmodultimate.common.types.DriveableType;
@@ -55,6 +56,12 @@ public final class ClientRenderHooksNoop implements IClientRenderHooks
     public void remoteDroneFeedLost(String staticSound)
     {
         // No camera feed on a server.
+    }
+
+    @Override
+    public void spawnImpactSpark(Vec3 position, Vec3 velocity, ImpactSparks sparks)
+    {
+        /* no-op */
     }
 
     @Override

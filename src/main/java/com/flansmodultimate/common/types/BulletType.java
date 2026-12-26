@@ -361,6 +361,10 @@ public class BulletType extends ShootableType
     protected float blockHitFXScale;
     protected boolean readBlockHitFXScale;
 
+    /** Coloured sparks that spray from whatever a round of this ammunition strikes */
+    @Getter
+    protected ImpactSparks impactSparks = ImpactSparks.DEFAULT;
+
     // Labjac Edition tracer beams and mixed ammunition belts
     /** 3D tracer beam drawn behind every round of this ammunition */
     @Getter
@@ -674,6 +678,7 @@ public class BulletType extends ShootableType
         if (!readBlockHitFXScale)
             blockHitFXScale = (float) ((Math.log(explosionRadius + 2) / Math.log(2.15)) + 0.05);
 
+        impactSparks = ImpactSparks.read(file);
         readTracerBeamsAndAlternateRounds(file);
 
         if (textureName.isBlank())
