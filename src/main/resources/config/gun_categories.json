@@ -18222,6 +18222,62 @@
         ]
     },
 
+    "Greek Dory": {
+        "properties": {
+            "IssueDate": "8CBC",
+            "RetirementDate": "4CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 9,
+            "MeleeSpeed": 1.0,
+            "MeleeRange": 4.0,
+            "MuzzleVelocity": 20.0,
+            "RoundsPerMin": 15.0,
+            "Dispersion": 3.0
+        },
+        "items": [
+            "greekdory"
+        ]
+    },
+
+    "Greek Kopis": {
+        "properties": {
+            "IssueDate": "6CBC",
+            "RetirementDate": "1CBC",
+            "MeleeDamage": 5,
+            "MeleeSpeed": 1.6
+        },
+        "items": [
+            "greekkopis"
+        ]
+    },
+
+    "Greek Xiphos": {
+        "properties": {
+            "IssueDate": "7CBC",
+            "RetirementDate": "1CBC",
+            "MeleeDamage": 4,
+            "MeleeSpeed": 1.7
+        },
+        "items": [
+            "greekxiphos"
+        ]
+    },
+
     "Griffonian Sweeper Single-Shot Shotgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 404,
@@ -34117,6 +34173,7 @@
         "items": [
             "gladius",
             "redemption_gladius",
+            "greekencheiridion",
             "romangladius",
             "wakazashi"
         ]

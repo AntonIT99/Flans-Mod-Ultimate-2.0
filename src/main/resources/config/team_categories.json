@@ -440,6 +440,16 @@
             "hellasww2"
         ]
     },
+    "Greek City-States service period": {
+        "properties": {
+            "IssueDate": "7CBC",
+            "RetirementDate": "338BC"
+        },
+        "items": [
+            "wolffrome_greekcitystates"
+        ]
+    },
+
 
     "Halo - Covenant": {
         "properties": {
@@ -923,6 +933,16 @@
         },
         "items": [
             "illuminati"
+        ]
+    },
+
+    "Sparta service period": {
+        "properties": {
+            "IssueDate": "7CBC",
+            "RetirementDate": "227BC"
+        },
+        "items": [
+            "wolffrome_sparta"
         ]
     },
 

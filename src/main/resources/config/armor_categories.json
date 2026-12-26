@@ -329,7 +329,14 @@
             "footcombathelm",
             "frankishspangenhelm",
             "gallichelm",
+            "greekchalcidianhelmet",
+            "greekcorinthianhelmet",
+            "greekcorinthianhelmetarchaic",
+            "greekcorinthianhelmetblack",
+            "greekcorinthianhelmetred",
+            "greekcorinthianhelmettransverse",
             "greekkettle",
+            "greekpiloshelmet",
             "lamellenhelm",
             "lobsterpot",
             "montefortino",
@@ -526,6 +533,8 @@
             "aurelianscale",
             "byrnie",
             "gaulmail",
+            "greeklinothorax",
+            "greeklinothoraxscale",
             "hamata",
             "tapmk5_hamata",
             "hamatabyzantine",
@@ -619,6 +628,8 @@
             "avararmor",
             "byzanavararmor",
             "byzantinelightarmor",
+            "greekbellcuirass",
+            "greekmusclecuirass",
             "loricasegmentatapraetorian",
             "musclecuirassarchaic",
             "musclecuirasselite",
@@ -987,7 +998,12 @@
         "items": [
             "corinthian",
             "tapmk5_corinthian",
-            "ancientcorinthian"
+            "ancientcorinthian",
+            "greekcorinthianhelmet",
+            "greekcorinthianhelmetarchaic",
+            "greekcorinthianhelmetblack",
+            "greekcorinthianhelmetred",
+            "greekcorinthianhelmettransverse"
         ]
     },
 
@@ -3591,6 +3607,9 @@
             "pp_britishofficerpants",
             "pp_britishuniformpants",
             "ppgendarmeriepantalon",
+            "greekchiton",
+            "greekchitoncrimson",
+            "greekexomis",
             "romangeneralpants",
             "romanlegionarypants",
             "romanlightpants",
@@ -4311,6 +4330,8 @@
             "pp_afrikakorpsboots",
             "pp_britishofficerboots",
             "pp_britishuniformboots",
+            "greekgreaves",
+            "greeksandals",
             "romanboots",
             "romangreaves",
             "russianboots",
@@ -5214,6 +5235,26 @@
         ]
     },
 
+    "Greek Bell Cuirass Service Period": {
+        "properties": {
+            "IssueDate": "8CBC",
+            "RetirementDate": "5CBC"
+        },
+        "items": [
+            "greekbellcuirass"
+        ]
+    },
+
+    "Greek Chalcidian Helmet Service Period": {
+        "properties": {
+            "IssueDate": "6CBC",
+            "RetirementDate": "4CBC"
+        },
+        "items": [
+            "greekchalcidianhelmet"
+        ]
+    },
+
     "Greek Linothorax Service Period": {
         "properties": {
             "IssueDate": "6CBC",
@@ -5221,7 +5262,9 @@
         },
         "items": [
             "linothorax",
-            "tapmk5_linothorax"
+            "tapmk5_linothorax",
+            "greeklinothorax",
+            "greeklinothoraxscale"
         ]
     },
 
@@ -5236,6 +5279,16 @@
             "1916greeksoldierwebbing"
         ]
     },
+    "Greek Pilos Helmet Service Period": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "4CBC"
+        },
+        "items": [
+            "greekpiloshelmet"
+        ]
+    },
+
 
     "Heavy Assault Armour (Boots)": {
         "properties": {
@@ -5329,7 +5382,8 @@
             "RetirementDate": "3C"
         },
         "items": [
-            "musclecuirasselite"
+            "musclecuirasselite",
+            "greekmusclecuirass"
         ]
     },
 
