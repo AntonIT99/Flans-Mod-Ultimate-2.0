@@ -36,7 +36,7 @@ import java.util.function.Consumer;
 
 public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IFlanTypeModel<ArmorType>
 {
-    @Getter @Setter
+    @Getter
     protected ArmorType type;
 
     protected ModelRendererTurbo[] headModel = new ModelRendererTurbo[0];
@@ -90,6 +90,52 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     public ModelCustomArmour()
     {
         super(initRoot());
+    }
+
+    @Override
+    public void setType(ArmorType type)
+    {
+        this.type = type;
+        discardOwnBoxTransforms();
+    }
+
+    /**
+     * Clears the rotation points and angles the boxes of the wearer's body parts were built with. Legacy Flan's Mod replaced them with those of
+     * the body part before every draw, so content packs carry leftovers that never had an effect. Here the body part's transform is applied
+     * around the boxes instead, and a leftover would move them a second time. Limbs with joints of their own are not legacy and keep theirs, and
+     * so does a part that would collapse into a heap without its rotation points.
+     */
+    private void discardOwnBoxTransforms()
+    {
+        for (ModelRendererTurbo[] boxes : new ModelRendererTurbo[][]{headModel, bodyModel, leftArmModel, rightArmModel, leftLegModel, rightLegModel})
+        {
+            if (isLaidOutByRotationPoints(boxes))
+                continue;
+            for (ModelRendererTurbo box : boxes)
+            {
+                if (box == null)
+                    continue;
+                box.setPosition(0F, 0F, 0F);
+                box.rotateAngleX = 0F;
+                box.rotateAngleY = 0F;
+                box.rotateAngleZ = 0F;
+            }
+        }
+    }
+
+    /** Whether all boxes of a part were built at the origin, so that only their rotation points tell them apart. */
+    private static boolean isLaidOutByRotationPoints(ModelRendererTurbo[] boxes)
+    {
+        int count = 0;
+        for (ModelRendererTurbo box : boxes)
+        {
+            if (box == null)
+                continue;
+            if (!box.isBuiltAtOrigin())
+                return false;
+            count++;
+        }
+        return count > 1;
     }
 
     private static ModelPart initRoot()
@@ -386,7 +432,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         for (ModelRendererTurbo mod : skirtRearModel)
         {
             mod.rotationPointX = (leftLeg.x + rightLeg.x) / 2F / modelScale;
-            mod.rotationPointY = (leftLeg.y + rightLeg.x) / 2F / modelScale;
+            mod.rotationPointY = (leftLeg.y + rightLeg.y) / 2F / modelScale;
             mod.rotationPointZ = (leftLeg.z + rightLeg.z) / 2F / modelScale;
         }
         ModelRendererTurbo.renderRotated(skirtRearModel, Math.max(leftLeg.xRot, rightLeg.xRot), leftLeg.yRot, leftLeg.zRot, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue,

@@ -10,8 +10,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class ModelCustomArmourPoseTest
 {
@@ -133,6 +135,42 @@ class ModelCustomArmourPoseTest
 
         model.applyUpperBodyPose(null);
         assertPoint(knee, placeOnBody(knee, thigh, calf));
+    }
+
+    @Test
+    void leftoverBoxTransformsOfLegacyPacksDoNotMoveTheBoxes()
+    {
+        ModelCustomArmour model = new ModelCustomArmour();
+        ModelRendererTurbo sleeve = new ModelRendererTurbo(model, 0, 0);
+        sleeve.addBox(-6.5F, -4.2F, -4.5F, 9, 15, 9);
+        double[] expected = sleeve.restBounds();
+        sleeve.setRotationPoint(-16.5F, 0.2F, -4.5F);
+        sleeve.rotateAngleZ = 0.5F;
+        model.rightArmModel = new ModelRendererTurbo[]{sleeve, null};
+
+        model.setType(null);
+
+        assertNotNull(expected);
+        assertArrayEquals(expected, sleeve.restBounds(), EPSILON);
+    }
+
+    @Test
+    void partsLaidOutByRotationPointsAloneKeepThem()
+    {
+        ModelCustomArmour model = new ModelCustomArmour();
+        ModelRendererTurbo earpiece = new ModelRendererTurbo(model, 0, 0);
+        earpiece.addBox(0F, 0F, 0F, 1, 2, 4);
+        earpiece.setRotationPoint(4F, -6F, -2F);
+        ModelRendererTurbo band = new ModelRendererTurbo(model, 0, 0);
+        // A shaped box may be cut back from the corner it was built at
+        band.addShapeBox(0F, 0F, 0F, 8, 2, 1, 0F, 0F, -1F, 0F, 0F, -1F, 0F, 0F, -1F, 0F, 0F, -1F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F);
+        band.setRotationPoint(-4F, -5.5F, 4F);
+        model.headModel = new ModelRendererTurbo[]{earpiece, band};
+
+        model.setType(null);
+
+        assertArrayEquals(new double[]{4, -6, -2, 5, -4, 2}, earpiece.restBounds(), EPSILON);
+        assertArrayEquals(new double[]{-4, -4.5, 4, 4, -3.5, 5}, band.restBounds(), EPSILON);
     }
 
     private static Vector3f placeOnBody(Vector3f point, ModelPart... chain)
