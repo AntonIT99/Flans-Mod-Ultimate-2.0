@@ -17511,6 +17511,18 @@
         ]
     },
 
+    "Blaster Bolt, Umbaran (Fictional)": {
+        "properties": {
+            "Damage": 16,
+            "MuzzleVelocity": 290,
+            "FallSpeed": 0.0,
+            "RoundsPerItem": 60
+        },
+        "items": [
+            "umbaranblasterammo"
+        ]
+    },
+
     "BLU-82 Daisy Cutter": {
         "properties": {
             "Mass": 6803885,
