@@ -33696,6 +33696,7 @@
             "romanparmula",
             "falloutpack_zomriotshield",
             "aspissparta",
+            "greekaspis",
             "kiteshield"
         ]
     },
@@ -33718,7 +33719,8 @@
             "romanhastatishield",
             "romanscutumrepublican",
             "romanscutumimperial",
-            "romanscutumoval"
+            "romanscutumoval",
+            "greekaspis"
         ]
     },
 
