@@ -7569,6 +7569,64 @@
         ]
     },
 
+    "Star Wars Darth Vader Armour (Boots)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.10",
+            "BulletDefence": "0.10",
+            "PenetrationResistance": "0.84",
+            "ArmorPoints": 3,
+            "Toughness": 3
+        },
+        "items": [
+            "darthvaderboots"
+        ]
+    },
+
+    "Star Wars Darth Vader Armour (Chest)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.26",
+            "BulletDefence": "0.26",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 9,
+            "Toughness": 3,
+            "MoveSpeedModifier": "0.95"
+        },
+        "items": [
+            "darthvaderarmor"
+        ]
+    },
+
+    "Star Wars Darth Vader Armour (Helmet)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.10",
+            "BulletDefence": "0.10",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 3,
+            "Toughness": 3
+        },
+        "items": [
+            "darthvaderhelmet"
+        ]
+    },
+
+    "Star Wars Darth Vader Armour (Legs)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.20",
+            "BulletDefence": "0.19",
+            "PenetrationResistance": "1.56",
+            "ArmorPoints": 7,
+            "Toughness": 3,
+            "MoveSpeedModifier": "0.95"
+        },
+        "items": [
+            "darthvaderpants"
+        ]
+    },
+
     "Star Wars Droideka Chassis": {
         "properties": {
             "IssueDate": "Future",
@@ -7754,7 +7812,6 @@
             "clonetrooperboots",
             "codyboots",
             "codycloneboots",
-            "darthvaderboots",
             "droidboots",
             "galaticboots",
             "greeboots",
@@ -7828,7 +7885,6 @@
             "codyclonearmor",
             "codycloneiiarmor",
             "codycoat",
-            "darthvaderarmor",
             "droidcoat",
             "galaticcoat",
             "greecoat",
@@ -7908,7 +7964,6 @@
             "codyclonehelmet",
             "codycloneiihelmet",
             "codyhelmet",
-            "darthvaderhelmet",
             "droidhelmet",
             "galatichelmet",
             "greehelmet",
@@ -7984,7 +8039,6 @@
             "codyclonepants",
             "codycloneiipants",
             "codypants",
-            "darthvaderpants",
             "droidpants",
             "galaticpants",
             "greepants",
