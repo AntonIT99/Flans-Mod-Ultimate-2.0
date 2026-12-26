@@ -26,29 +26,32 @@ class GripHeldFramesTest
 
     /** The turns are those of the flat handheld item models: 25 degrees at rest and 70 while a throw is charged. */
     @ParameterizedTest
-    @CsvSource({"false, 25", "true, 70"})
-    void firstPersonFollowsTheFlatItem(boolean chargingThrow, float flatTurn)
+    @CsvSource({"13, false, 25", "13, true, 70", "18, true, 70"})
+    void firstPersonFollowsTheFlatItem(float tipHeight, boolean chargingThrow, float flatTurn)
     {
-        PoseStack model = new PoseStack();
-        GripHeldFrames.firstPerson(model);
-        GripHeldFrames.lean(model, true, chargingThrow);
-        Vector3f direction = position(model, 1F).sub(position(model, 0F)).normalize();
-
         PoseStack flat = new PoseStack();
         flat.mulPose(Axis.YP.rotationDegrees(-90F));
         flat.mulPose(Axis.ZP.rotationDegrees(flatTurn));
         Vector3f expected = flat.last().pose().transformDirection(new Vector3f(1F, 1F, 0F)).normalize();
 
-        assertPosition(expected.x, expected.y, expected.z, direction);
+        assertPosition(expected.x, expected.y, expected.z, firstPersonDirection(tipHeight, chargingThrow));
+    }
+
+    /** From the holder's eyes, negative Z is ahead. */
+    @Test
+    void firstPersonLongWeaponLeansAhead()
+    {
+        assertTrue(firstPersonDirection(13F, false).z > 0F);
+        assertTrue(firstPersonDirection(22F, false).z < 0F);
     }
 
     @Test
     void chargedThrowTurnsTheWeaponOverInTheFist()
     {
         PoseStack held = new PoseStack();
-        GripHeldFrames.lean(held, false, false);
+        GripHeldFrames.leanThirdPerson(held, false);
         PoseStack raised = new PoseStack();
-        GripHeldFrames.lean(raised, false, true);
+        GripHeldFrames.leanThirdPerson(raised, true);
 
         Vector3f heldTip = position(held, 1F);
         assertTrue(heldTip.y > 0.9F);
@@ -62,6 +65,14 @@ class GripHeldFramesTest
         PoseStack pose = new PoseStack();
         GripHeldFrames.ground(pose);
         assertEquals(0F, position(pose, 1F).y, EPSILON);
+    }
+
+    private static Vector3f firstPersonDirection(float tipHeight, boolean chargingThrow)
+    {
+        PoseStack pose = new PoseStack();
+        GripHeldFrames.firstPerson(pose);
+        GripHeldFrames.leanFirstPerson(pose, tipHeight, chargingThrow);
+        return position(pose, 1F).sub(position(pose, 0F)).normalize();
     }
 
     private static Vector3f position(PoseStack pose, float height)

@@ -325,7 +325,7 @@ public final class GunItemRenderer
             renderReloadMovement(model, animations, stack, poseStack);
         }
         if (isGripHeld(model))
-            GripHeldFrames.lean(poseStack, false, isChargingThrow(stack, false));
+            GripHeldFrames.leanThirdPerson(poseStack, isChargingThrow(stack, false));
         LegacyHeldItemFrames.endHand(poseStack, leftHand);
     }
 
@@ -432,7 +432,7 @@ public final class GunItemRenderer
             renderReloadMovement(model, animations, stack, poseStack);
         }
         if (gripHeld)
-            GripHeldFrames.lean(poseStack, true, isChargingThrow(stack, true));
+            GripHeldFrames.leanFirstPerson(poseStack, model.getTipHeight(), isChargingThrow(stack, true));
         LegacyHeldItemFrames.endHand(poseStack, leftHand);
     }
 

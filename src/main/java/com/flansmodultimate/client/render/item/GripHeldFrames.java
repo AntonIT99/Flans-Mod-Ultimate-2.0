@@ -21,6 +21,11 @@ public final class GripHeldFrames
     private static final float FIRST_PERSON_SCALE = 0.6F;
     /** Lean of the held weapon about its side axis, in degrees; positive leans the tip back towards the holder */
     private static final float FIRST_PERSON_LEAN = 20F;
+    /** Long weapons lean away from the holder, as their heads would otherwise leave the screen */
+    private static final float FIRST_PERSON_LONG_LEAN = -20F;
+    /** Height of the tip above the grip, in model units, from which a weapon counts as long */
+    private static final float LONG_TIP_HEIGHT = 16F;
+    /** On top of vanilla's movement of the arm, which already raises it for the throw */
     private static final float FIRST_PERSON_THROW_LEAN = -25F;
     private static final float THIRD_PERSON_LEAN = -10F;
     /** The arm is drawn back over the shoulder, so the weapon turns over to keep its tip forward */
@@ -35,15 +40,22 @@ public final class GripHeldFrames
         poseStack.scale(FIRST_PERSON_SCALE, FIRST_PERSON_SCALE, FIRST_PERSON_SCALE);
     }
 
-    /** Leans the weapon about its grip, last of all movements. */
-    public static void lean(PoseStack poseStack, boolean firstPerson, boolean chargingThrow)
+    /**
+     * Leans the weapon about its grip in first person, last of all movements.
+     *
+     * @param tipHeight
+     *            height of the tip above the grip, in model units
+     */
+    public static void leanFirstPerson(PoseStack poseStack, float tipHeight, boolean chargingThrow)
     {
-        float angle;
-        if (firstPerson)
-            angle = chargingThrow ? FIRST_PERSON_THROW_LEAN : FIRST_PERSON_LEAN;
-        else
-            angle = chargingThrow ? THIRD_PERSON_THROW_LEAN : THIRD_PERSON_LEAN;
-        poseStack.mulPose(Axis.ZP.rotationDegrees(angle));
+        float rest = tipHeight >= LONG_TIP_HEIGHT ? FIRST_PERSON_LONG_LEAN : FIRST_PERSON_LEAN;
+        poseStack.mulPose(Axis.ZP.rotationDegrees(chargingThrow ? FIRST_PERSON_THROW_LEAN : rest));
+    }
+
+    /** Leans the weapon about its grip in third person, last of all movements. */
+    public static void leanThirdPerson(PoseStack poseStack, boolean chargingThrow)
+    {
+        poseStack.mulPose(Axis.ZP.rotationDegrees(chargingThrow ? THIRD_PERSON_THROW_LEAN : THIRD_PERSON_LEAN));
     }
 
     /** Lays a dropped weapon level, as an upright spear would stand halfway in the ground. */

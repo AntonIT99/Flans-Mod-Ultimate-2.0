@@ -73,6 +73,14 @@ was sent, not that it did anything - assert the effect with `/state`.
 `Unknown item`. The namespace is `FlansMod.FLANSMOD_ID`, which every content-pack
 registry in `FlansModRegistries` uses. This holds on both versions.
 
+**Give a weapon 50 ticks before a first-person screenshot.** Its draw animation starts below the
+screen, so an earlier picture shows an empty hand and looks like a missing model. F1 hides the hand
+along with the HUD.
+
+**Make sure the client on the port is yours.** Several sessions may run clients at once: compare
+`client.gameDirectory` from `/state` with your own game directory before sending commands or `/quit`, and
+start a further client on its own `-PbridgePort=`.
+
 **Do not start a second Gradle build in this project while a client is running.** The
 client reads this mod's classes from `build/classes/java/main` for its whole session, so
 a build that recompiles meanwhile deletes and rewrites files the running JVM has not
