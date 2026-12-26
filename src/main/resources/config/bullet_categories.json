@@ -17437,8 +17437,21 @@
             "FallSpeed": 0.0
         },
         "items": [
+            "a280ammo",
             "dc15afullammo",
+            "t-21ammo",
             "tamerammo"
+        ]
+    },
+
+    "Blaster Bolt, Heavy (Fictional)": {
+        "properties": {
+            "Damage": 20,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0.0
+        },
+        "items": [
+            "dlt-19ammo"
         ]
     },
 
@@ -17461,7 +17474,8 @@
             "FallSpeed": 0.0
         },
         "items": [
-            "dc17ammo"
+            "dc17ammo",
+            "dh-17ammo"
         ]
     },
 

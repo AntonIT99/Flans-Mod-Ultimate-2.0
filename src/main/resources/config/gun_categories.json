@@ -7887,13 +7887,33 @@
 
     "A280 Blaster Rifle (Fictional)": {
         "properties": {
-            "RoundsPerMin": 300,
+            "IssueDate": "Future",
+            "Recoil": 0.75,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.075,
+            "RandomRecoilYawRange": 0.105,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 300.0,
             "ReloadTime": 60,
             "Dispersion": 0.11,
-            "Damage": 1
+            "EjectCasings": "false"
         },
         "items": [
-            "a280"
+            "a280",
+            "blastera280"
         ]
     },
 
@@ -14143,6 +14163,36 @@
         ]
     },
 
+    "DH-17 Blaster Pistol (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.7,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.07,
+            "RandomRecoilYawRange": 0.098,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 250.0,
+            "RoundsPerMin": 400.0,
+            "Dispersion": 0.4,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blasterdh-17"
+        ]
+    },
+
     "Diemaco C7A1 (5.56x45mm, 20-inch barrel)": {
         "properties": {
             "MuzzleVelocity": 940,
@@ -14166,6 +14216,36 @@
         },
         "items": [
             "dl-44"
+        ]
+    },
+
+    "DLT-19 Heavy Blaster Rifle (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.9,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.09,
+            "RandomRecoilYawRange": 0.126,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 600.0,
+            "Dispersion": 0.2,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blasterdlt-19"
         ]
     },
 
@@ -36061,6 +36141,36 @@
         },
         "items": [
             "m65"
+        ]
+    },
+
+    "T-21 Light Repeating Blaster (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 1.1,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.11,
+            "RandomRecoilYawRange": 0.154,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 450.0,
+            "Dispersion": 0.17,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blastert-21"
         ]
     },
 
