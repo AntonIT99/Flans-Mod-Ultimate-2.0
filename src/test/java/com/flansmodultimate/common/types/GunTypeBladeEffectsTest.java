@@ -1,0 +1,55 @@
+package com.flansmodultimate.common.types;
+
+import com.flansmodultimate.common.guns.ImpactSparks;
+import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.content.IContentProvider;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class GunTypeBladeEffectsTest
+{
+    private static final IContentProvider PACK = new ContentPack("test", Path.of("build", "test-packs", "blade-effects"));
+
+    @Test
+    void weaponsHaveNoBladeEffectsUnlessAsked()
+    {
+        assertEquals(BladeEffects.NONE, effects());
+        assertFalse(BladeEffects.NONE.glow().visible());
+        assertFalse(BladeEffects.NONE.trail().visible());
+        assertFalse(BladeEffects.NONE.sparks().visible());
+        assertFalse(effects("BladeGlowColor 0 0 1").glow().visible());
+    }
+
+    @Test
+    void everyEffectIsReadFromTheDefinition()
+    {
+        BladeEffects effects = effects("ToggleOnTime 5", "ToggleOffTime 7", "BladeGlowColor 0.1 0.3 1", "BladeGlowSize 3", "BladeFlicker 0.2", "BladeTrailColor 0.5 0.6 0.7", "BladeTrailTime 4",
+            "MeleeSparks 8", "MeleeSparkColor 1 0.9 0.5", "MeleeSparkSize 1.2", "HeldLight 11");
+        assertEquals(new BladeEffects(5, 7, new BladeEffects.Glow(0.1F, 0.3F, 1F, 3F, 0.2F), new BladeEffects.Trail(0.5F, 0.6F, 0.7F, 4F), new ImpactSparks(8, 1F, 0.9F, 0.5F, 1.2F), 11), effects);
+    }
+
+    @Test
+    void theTrailTakesTheColourOfTheGlow()
+    {
+        assertEquals(new BladeEffects.Trail(0F, 1F, 0F, 3F), effects("BladeGlowColor 0 1 0", "BladeTrailTime 3").trail());
+        assertEquals(new BladeEffects.Trail(0F, 1F, 0F, 3F), effects("BladeGlowColor 0 1 0", "BladeTrailColor green", "BladeTrailTime 3").trail());
+    }
+
+    @Test
+    void valuesOutOfRangeAreLimited()
+    {
+        BladeEffects effects = effects("ToggleOnTime -5", "ToggleOffTime 9999", "BladeGlowColor 2 -1 0.5", "BladeGlowSize NaN", "BladeFlicker 3", "BladeTrailTime -1", "HeldLight 99");
+        assertEquals(new BladeEffects(0, 200, new BladeEffects.Glow(1F, 0F, 0.5F, 0F, 1F), new BladeEffects.Trail(1F, 0F, 0.5F, 0F), ImpactSparks.DEFAULT, 15), effects);
+    }
+
+    private static BladeEffects effects(String... lines)
+    {
+        GunType type = new GunType();
+        type.read(new TypeFile("testBlade", EnumType.GUN, PACK, List.of(lines)));
+        return type.getBladeEffects();
+    }
+}

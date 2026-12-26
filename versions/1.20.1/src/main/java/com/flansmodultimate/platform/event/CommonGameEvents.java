@@ -78,7 +78,7 @@ public final class CommonGameEvents
     public static void onShieldBlock(ShieldBlockEvent event)
     {
         if (!event.getEntity().level().isClientSide)
-            CommonEventHandler.playMeleeImpactSound(event.getDamageSource(), true);
+            CommonEventHandler.onMeleeImpact(event.getEntity(), event.getDamageSource(), true);
     }
 
     /** Only final, uncancelled damage can produce wound puffs and heavy-hit blood bursts. */

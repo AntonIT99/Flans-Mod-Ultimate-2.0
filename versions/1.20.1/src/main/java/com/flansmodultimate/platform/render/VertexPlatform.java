@@ -2,6 +2,7 @@ package com.flansmodultimate.platform.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.model.geom.ModelPart;
@@ -80,6 +81,12 @@ public final class VertexPlatform
     {
         if (shader.INVERSE_VIEW_ROTATION_MATRIX != null)
             shader.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
+    }
+
+    /** Turns directions of a pose stack in the world passes to world axes: 1.20.1 keeps the camera rotation in the pose stack. */
+    public static Matrix3f poseToWorld()
+    {
+        return new Matrix3f(RenderSystem.getInverseViewRotationMatrix());
     }
 
     /** Multiplies the pose stack by the matrix. */

@@ -109,6 +109,14 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     protected Vector3f defaultBarrelFlashPoint = null;
     @Getter @Setter
     protected Vector3f muzzleFlashPoint = null;
+    /**
+     * Where the blade leaves the hilt and where it ends, in model blocks as rendered, like {@link #muzzleFlashPoint}. The toggle
+     * parts extend from the base, and the blade's glow and swing trail run between the two.
+     */
+    @Getter @Setter
+    protected Vector3f bladeBase = null;
+    @Getter @Setter
+    protected Vector3f bladeTip = null;
     @Getter @Setter
     protected boolean hasFlash;
 
@@ -735,6 +743,8 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
 
         setDefaultBarrelFlashPoint(Optional.ofNullable(config.getDefaultBarrelFlashPoint()).orElse(getDefaultBarrelFlashPoint()));
         setMuzzleFlashPoint(Optional.ofNullable(config.getMuzzleFlashPoint()).orElse(getMuzzleFlashPoint()));
+        setBladeBase(Optional.ofNullable(config.getBladeBase()).orElse(getBladeBase()));
+        setBladeTip(Optional.ofNullable(config.getBladeTip()).orElse(getBladeTip()));
 
         setHasFlash(Optional.ofNullable(config.getHasFlash()).orElse(isHasFlash()));
         setHasArms(Optional.ofNullable(config.getHasArms()).orElse(isHasArms()));

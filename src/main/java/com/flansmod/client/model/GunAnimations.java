@@ -2,12 +2,14 @@ package com.flansmod.client.model;
 
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.render.effects.BladeTrail;
 import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
 import com.flansmodultimate.client.render.effects.GunSmokePuff;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
 import com.flansmodultimate.common.types.GunType;
 import lombok.*;
 
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 import java.util.Random;
@@ -106,6 +108,13 @@ public class GunAnimations
     protected float meleeBlockProgress;
     protected float lastMeleeBlockProgress;
 
+    /** How far a toggleable weapon's toggle parts are extended, 0 to 1, for the weapon type drawn last */
+    protected GunType toggleType;
+    protected boolean toggleTarget;
+    protected float toggleProgress;
+    protected float lastToggleProgress;
+    protected final BladeTrail bladeTrail = new BladeTrail();
+
     /** Switch animations */
     @Setter
     protected float switchAnimationProgress;
@@ -137,6 +146,39 @@ public class GunAnimations
         {
             this.time = time;
         }
+    }
+
+    /**
+     * Called whenever the weapon is drawn, so the toggle parts follow its state. They extend and retract over the type's
+     * {@code ToggleOnTime} and {@code ToggleOffTime}; without a time, and for a weapon not seen before, they jump there.
+     */
+    public void followToggle(GunType type, boolean on)
+    {
+        if (toggleType != type)
+            bladeTrail.clear();
+        if (toggleType != type || toggleTicks(type, on) <= 0)
+            toggleProgress = lastToggleProgress = on ? 1F : 0F;
+        toggleType = type;
+        toggleTarget = on;
+    }
+
+    public float getToggleExtension(float partialTick)
+    {
+        return Mth.lerp(partialTick, lastToggleProgress, toggleProgress);
+    }
+
+    private void updateToggle()
+    {
+        lastToggleProgress = toggleProgress;
+        if (toggleType == null || toggleProgress == (toggleTarget ? 1F : 0F))
+            return;
+        float step = 1F / Math.max(1, toggleTicks(toggleType, toggleTarget));
+        toggleProgress = Mth.clamp(toggleProgress + (toggleTarget ? step : -step), 0F, 1F);
+    }
+
+    private static int toggleTicks(GunType type, boolean on)
+    {
+        return on ? type.getBladeEffects().toggleOnTicks() : type.getBladeEffects().toggleOffTicks();
     }
 
     /** Client-tick pose state for an authored RunPosTime; rendering only interpolates it. */
@@ -310,6 +352,7 @@ public class GunAnimations
         minigunBarrelRotationSpeed *= 0.9F;
 
         updateMeleeBlock();
+        updateToggle();
 
         if (meleeAnimationLength > 0)
         {

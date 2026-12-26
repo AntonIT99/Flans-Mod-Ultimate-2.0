@@ -18,6 +18,7 @@ import com.flansmodultimate.common.explosions.ExplosionKillAudit;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.MeleeBlocking;
+import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.sync.ContentFingerprint;
 import com.flansmodultimate.common.teams.TeamsCombatants;
@@ -554,18 +555,20 @@ public final class CommonEventHandler
             return false;
 
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1F, 0.8F + player.getRandom().nextFloat() * 0.4F);
-        playMeleeImpactSound(source, true);
+        onMeleeImpact(player, source, true);
         return true;
     }
 
     /**
      * Plays the attacking weapon's {@code MeleeHitSound} when its melee swing lands, or its {@code ShieldHitSound}
-     * when a shield stops it. Covers vanilla swings and custom melee paths alike.
+     * when a shield stops it, and throws off its {@code MeleeSparks}. Covers vanilla swings and custom melee paths alike.
      */
-    public static void playMeleeImpactSound(DamageSource source, boolean blocked)
+    public static void onMeleeImpact(LivingEntity target, DamageSource source, boolean blocked)
     {
         if (!isMeleeDamage(source) || !(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker)
             return;
+
+        MeleeSparks.onHit(attacker, target, blocked);
 
         ItemStack stack = attacker.getMainHandItem();
         if (!(stack.getItem() instanceof GunItem gunItem) || gunItem.getConfigType().isPoweredOff(stack))
@@ -618,7 +621,7 @@ public final class CommonEventHandler
         if (entity.level().isClientSide)
             return;
 
-        playMeleeImpactSound(source, false);
+        onMeleeImpact(entity, source, false);
         EnchantmentModule.applyOffHandWeaponDamage(damage);
         EnchantmentModule.applyJuggernaut(damage);
 

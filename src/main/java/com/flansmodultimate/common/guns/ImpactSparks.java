@@ -35,11 +35,17 @@ public record ImpactSparks(int count, float red, float green, float blue, float 
 
     public static ImpactSparks read(TypeFile file)
     {
-        int count = readValue("ImpactSparks", DEFAULT.count, file);
-        float[] colour = readFloatValues("ImpactSparkColor", file, 3).orElse(null);
+        return read(file, "ImpactSpark");
+    }
+
+    /** Reads the keys {@code <key>s}, {@code <key>Color} and {@code <key>Size}. */
+    public static ImpactSparks read(TypeFile file, String key)
+    {
+        int count = readValue(key + "s", DEFAULT.count, file);
+        float[] colour = readFloatValues(key + "Color", file, 3).orElse(null);
         if (colour == null || colour.length < 3)
             colour = new float[]{DEFAULT.red, DEFAULT.green, DEFAULT.blue};
-        return new ImpactSparks(count, colour[0], colour[1], colour[2], readValue("ImpactSparkSize", DEFAULT.size, file));
+        return new ImpactSparks(count, colour[0], colour[1], colour[2], readValue(key + "Size", DEFAULT.size, file));
     }
 
     public boolean visible()

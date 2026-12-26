@@ -238,6 +238,8 @@ public class ModClient
 
     /** Lighting */
     private static final DynamicLightUpdates dynamicLights = new DynamicLightUpdates();
+    /** Whether a weapon with {@code HeldLight} was near at the last light refresh */
+    private static boolean heldLights;
     private static ClientLevel lightingLevel;
     /** Immutable-after-publication lookup read by the render/light threads. */
     private static final AtomicReference<Long2ByteMap> forceDarkSkyLight = new AtomicReference<>(Long2ByteMaps.EMPTY_MAP);
@@ -546,7 +548,8 @@ public class ModClient
             clearTransientLighting();
             lightingLevel = level;
         }
-        if (!dynamicLights.tick(hasFancyGraphics() ? 10 : 20))
+        // A light in a hand moves with every step, so it is refreshed more often
+        if (!dynamicLights.tick((hasFancyGraphics() ? 10 : 20) / (heldLights ? 3 : 1)))
             return;
 
         Long2ByteOpenHashMap requested = new Long2ByteOpenHashMap();
@@ -593,18 +596,22 @@ public class ModClient
         }
     }
 
-    /** Handle lights from bullets and mechas. */
+    /** Handle lights from bullets, mechas and glowing weapons in the hands of players and mobs. */
     private static void handleDynamicEntityLights(ClientLevel level, Long2ByteMap requested, Long2ByteOpenHashMap darkSkyLight)
     {
         LocalPlayer localPlayer = Minecraft.getInstance().player;
         if (localPlayer == null)
             return;
 
+        heldLights = false;
         double maxDistanceSq = 64D * 64D;
         for (Entity entity : level.entitiesForRendering())
         {
             if (entity.distanceToSqr(localPlayer) > maxDistanceSq)
                 continue;
+
+            if (entity instanceof LivingEntity living)
+                handleHeldLight(living, requested);
 
             if (entity instanceof Shootable shootable)
                 handleShootableLight(shootable, requested);
@@ -657,6 +664,22 @@ public class ModClient
 
         BlockPos pos = shootable.blockPosition();
         DynamicLightUpdates.request(requested, pos.asLong(), 15);
+    }
+
+    /** Light of weapons with {@code HeldLight}, at the height of the holder's hands. */
+    private static void handleHeldLight(LivingEntity living, Long2ByteMap requested)
+    {
+        int light = 0;
+        for (InteractionHand hand : InteractionHand.values())
+        {
+            ItemStack stack = living.getItemInHand(hand);
+            if (stack.getItem() instanceof GunItem gunItem && !gunItem.getConfigType().isPoweredOff(stack))
+                light = Math.max(light, gunItem.getConfigType().getBladeEffects().heldLight());
+        }
+        if (light == 0 || living.isSpectator())
+            return;
+        heldLights = true;
+        DynamicLightUpdates.request(requested, BlockPos.containing(living.getX(), living.getY() + living.getBbHeight() * 0.6D, living.getZ()).asLong(), light);
     }
 
     private static void handleMechaLight(Mecha mecha, Long2ByteMap requested, Long2ByteOpenHashMap darkSkyLight)

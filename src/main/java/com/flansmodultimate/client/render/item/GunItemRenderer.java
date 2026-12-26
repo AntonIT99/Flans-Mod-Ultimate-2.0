@@ -11,6 +11,7 @@ import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.particle.WeaponShotEffects;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.PoseScaling;
+import com.flansmodultimate.client.render.effects.BladeEffectRenderer;
 import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
 import com.flansmodultimate.client.render.effects.MuzzleFlashRenderer;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -132,6 +133,7 @@ public final class GunItemRenderer
         float modelScale = model.getType().getModelScale();
         ResourceLocation gunTexture = model.getType().getPaintjob(stack).getTexture();
 
+        animations.followToggle(model.getType(), model.getType().isToggledOn(stack));
         final int numRounds = countRoundsInGun(stack);
         if (model.isSlideLockOnEmpty())
         {
@@ -179,7 +181,7 @@ public final class GunItemRenderer
                 GpuModelCache.end(consumer);
             }
         }
-        renderScaledEffects(model, stack, animations, keyframes, numRounds, firstPerson, firstPersonRight, poseStack, buffer, packedLight, packedOverlay);
+        renderScaledEffects(model, stack, animations, keyframes, numRounds, ctx, poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
 
         // Attachments apply the gun's model scale themselves, but must still follow the recoil and sight offset
@@ -190,14 +192,16 @@ public final class GunItemRenderer
         renderFlash(model, stack, animations, ctx, poseStack, buffer, packedOverlay);
     }
 
-    /** Arm, attachment ammo, muzzle smoke and casing ejection, drawn in the gun's scaled space. */
+    /** Arm, attachment ammo, blade effects, muzzle smoke and casing ejection, drawn in the gun's scaled space. */
     @SuppressWarnings("java:S107") // Matches the other render helpers, which pass the render state explicitly
-    private static void renderScaledEffects(ModelGun model, ItemStack stack, GunAnimations animations, @Nullable GunKeyframeAnimator.Frame keyframes, int numRounds, boolean firstPerson,
-        boolean firstPersonRight, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay)
+    private static void renderScaledEffects(ModelGun model, ItemStack stack, GunAnimations animations, @Nullable GunKeyframeAnimator.Frame keyframes, int numRounds,
+        @Nullable ItemDisplayContext ctx, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay)
     {
-        if (firstPersonRight)
+        boolean firstPerson = ctx != null && ctx.firstPerson();
+        if (ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
             renderAnimArm(model, animations, keyframes, poseStack, buffer, packedLight);
         renderAttachmentAmmo(model, stack, animations, numRounds, poseStack, buffer, packedLight, packedOverlay);
+        BladeEffectRenderer.render(model, animations, ctx, poseStack, buffer);
         renderMuzzleSmoke(model, stack, animations, firstPerson, poseStack, buffer, packedLight);
         if (!firstPerson || !model.isFancyCasings())
             renderCasingEjection(model, animations, poseStack, buffer, packedLight, packedOverlay);
@@ -785,8 +789,7 @@ public final class GunItemRenderer
         AttachmentType pumpAttachment = model.getType().getPump(stack);
 
         model.render(model.getGunModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        if (model.getType().isToggledOn(stack))
-            model.render(model.getToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        renderToggleModel(model, animations, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         model.renderCustom(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, animations, renderPass);
 
         // Render the guns default parts if no attachment is installed
@@ -820,6 +823,20 @@ public final class GunItemRenderer
         if (animations.isReloading())
             renderReloadOnlyAmmo(model, keyframes, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
 
+        poseStack.popPose();
+    }
+
+    /** Parts of a weapon that is switched on, such as an energy blade, which may still be extending or retracting. */
+    @SuppressWarnings("java:S107") // Matches the other render helpers, which pass the render state explicitly
+    private static void renderToggleModel(ModelGun model, GunAnimations animations, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green,
+        float blue, float alpha, float scale, EnumRenderPass renderPass)
+    {
+        float extension = animations.getToggleExtension(ClientPlatform.partialTick());
+        if (extension <= 0F || model.getToggleModel().length == 0)
+            return;
+        poseStack.pushPose();
+        BladeEffectRenderer.applyExtension(model, extension, poseStack);
+        model.render(model.getToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         poseStack.popPose();
     }
 

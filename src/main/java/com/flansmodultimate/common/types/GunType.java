@@ -902,6 +902,9 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
 
     @Getter
     protected final GunAnimationConfig animationConfig = new GunAnimationConfig();
+    /** Extending, glow, swing trail, melee sparks and light of a blade */
+    @Getter
+    protected BladeEffects bladeEffects = BladeEffects.NONE;
     @Getter
     protected final GunKeyframeConfig keyframes = new GunKeyframeConfig();
 
@@ -1049,6 +1052,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         meleeArmorPenetration = readValue("SwordArmorPen", meleeArmorPenetration, file);
         meleeArmorPenetration = readValue("MeleeArmorPenetration", meleeArmorPenetration, file);
         readShootMelee(file);
+        bladeEffects = BladeEffects.read(file);
 
         // Player modifiers
         moveSpeedModifier = readValue("MoveSpeedModifier", moveSpeedModifier, file);

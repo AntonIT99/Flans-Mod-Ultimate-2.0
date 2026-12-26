@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import net.minecraft.client.model.geom.ModelPart;
@@ -83,6 +84,12 @@ public final class VertexPlatform
     public static void setInverseViewRotation(ShaderInstance shader)
     {
         // Minecraft 1.21 shaders have no inverse view-rotation uniform.
+    }
+
+    /** Turns directions of a pose stack in the world passes to world axes: since 1.20.5 the camera rotation is in the model-view matrix instead. */
+    public static Matrix3f poseToWorld()
+    {
+        return new Matrix3f();
     }
 
     /** Multiplies the pose stack by the matrix. */

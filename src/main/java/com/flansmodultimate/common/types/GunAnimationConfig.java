@@ -26,6 +26,8 @@ public class GunAnimationConfig
 
     private Vector3f defaultBarrelFlashPoint = null;
     private Vector3f muzzleFlashPoint = null;
+    private Vector3f bladeBase = null;
+    private Vector3f bladeTip = null;
 
     private Boolean hasFlash = null;
     private Boolean hasArms = null;
@@ -171,6 +173,8 @@ public class GunAnimationConfig
 
         defaultBarrelFlashPoint = readVector("animDefaultBarrelFlashPoint", file);
         muzzleFlashPoint = readVector("animMuzzleFlashPoint", file);
+        bladeBase = readVector("animBladeBase", file);
+        bladeTip = readVector("animBladeTip", file);
 
         hasFlash = readBoolean("animHasFlash", file);
         hasArms = readBoolean("animHasArms", file);

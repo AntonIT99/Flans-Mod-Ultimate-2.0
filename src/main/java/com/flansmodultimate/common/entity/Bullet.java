@@ -1030,6 +1030,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
      */
     protected void deflect(LivingEntity defender, Vec3 hitPos, Vec3 direction)
     {
+        MeleeSparks.onDeflect(defender, hitPos, velocity);
         applyDeflection(hitPos, direction.normalize().scale(velocity.length()));
         firedShot.setAttacker(defender);
         firedShot.setShooter(defender);
