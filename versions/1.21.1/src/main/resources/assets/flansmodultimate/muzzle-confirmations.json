@@ -7,7 +7,7 @@
     "code com.flansmod.client.model.ModelMecha": "e37e86fed664b675b3ab8831613c2bf973dad0471c2539255557a24f6b9945c9",
     "code com.flansmod.client.model.ModelPlane": "ba72584a599d41174b037805036158a99e8fd2a59f14e0d92ca491473b39f0d8",
     "code com.flansmod.client.model.ModelVehicle": "0f9dc98e911a0f4a3470f906168239af72f14aa7db85118fc8d89b9db1ef2be7",
-    "code com.flansmod.client.tmt.ModelRendererTurbo": "508f07f6c7eeada96c6a934bd6c423e542a8671a4e55594d7192598f7a2e5b60",
+    "code com.flansmod.client.tmt.ModelRendererTurbo": "93bdb627a42d57c590cc593ca754e9c699a363cd790f06edae6dbd799d81205c",
     "code com.flansmodultimate.client.model.ModelBase": "af53c6daab10d2dedd96db89f93031f14f3046f04d6bbbc66f99f1478c6ca542",
     "code com.flansmodultimate.client.model.MuzzleMeasurements": "1493014e2e0280f55558c2278e8930916c28f8b2367788824fabd334b6cab732",
     "code com.flansmodultimate.common.driveables.LegacyDriveableCoordinates": "328e2a7b8a5f3a49e5fa5d9c740fea832cd87c7f13731927fa60c10076f1eda3",
