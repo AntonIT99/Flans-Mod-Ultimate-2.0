@@ -1,7 +1,9 @@
 package com.wolffsmod.npcs.diag;
 
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.commands.CommandSourceStack;
@@ -14,6 +16,12 @@ import static org.mockito.Mockito.*;
 
 class BenchmarkControlsTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void optionsBoundDurationWarmupAndUntrustedLabels()
     {
