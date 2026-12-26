@@ -13,6 +13,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Block;
@@ -107,6 +108,22 @@ public final class NpcSight
         return !Boolean.TRUE.equals(blocked);
     }
 
+    /** @return whether every chunk between the two points is loaded, so that a trace between them loads none and waits for none */
+    public static boolean loaded(Level level, Vec3 from, Vec3 to)
+    {
+        int lastX = SectionPos.blockToSectionCoord(Mth.floor(Math.max(from.x, to.x)));
+        int lastZ = SectionPos.blockToSectionCoord(Mth.floor(Math.max(from.z, to.z)));
+        for (int x = SectionPos.blockToSectionCoord(Mth.floor(Math.min(from.x, to.x))); x <= lastX; x++)
+        {
+            for (int z = SectionPos.blockToSectionCoord(Mth.floor(Math.min(from.z, to.z))); z <= lastZ; z++)
+            {
+                if (level.getChunkSource().getChunkNow(x, z) == null)
+                    return false;
+            }
+        }
+        return true;
+    }
+
     private static boolean blocks(Chunks chunks, ClipContext context, BlockPos position, int transparent, Set<BlockPos> crossed)
     {
         Level level = chunks.level;
@@ -158,7 +175,8 @@ public final class NpcSight
                 entered = true;
                 chunkX = x;
                 chunkZ = z;
-                chunk = level.getChunkSource().hasChunk(x, z) ? level.getChunk(x, z) : null;
+                // A chunk still being loaded or generated is not waited for either.
+                chunk = level.getChunkSource().getChunkNow(x, z);
             }
             return chunk == null ? null : chunk.getBlockState(position);
         }

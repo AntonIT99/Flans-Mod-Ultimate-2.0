@@ -324,7 +324,8 @@ public final class NpcFiringPosition
         {
             Vec3 point = npc.position().add(away.yRot((float) Math.toRadians(angle)).scale(distance));
             boolean permitted = !NpcEquipment.enabled(npc, Feature.ADAPTIVE_VEHICLE_COMBAT) || NpcCombatMovement.permits(npc, point);
-            if (permitted && navigation.moveTo(point.x, point.y, point.z, 1D))
+            // A search still running on a worker counts as a way: asking for the next angle would cancel it.
+            if (permitted && NpcPathWorkers.ordered(navigation, () -> navigation.moveTo(point.x, point.y, point.z, 1D)))
                 break;
         }
         order(npc, wanted);

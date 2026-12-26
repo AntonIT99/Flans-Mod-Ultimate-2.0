@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -127,4 +129,17 @@ class WeaponAimTest
         assertEquals(new Vec3(60D, 0D, 90D), WeaponAim.releasePoint(origin, impact, new Vec3(100D, 0D, 100D)));
     }
 
+    @Test
+    void aRoundIsNotFollowedBeyondTheKnownWorld()
+    {
+        // A tank shell fired level at 40 blocks a tick would cross thousands of blocks before the prediction limit.
+        List<Vec3> traced = new ArrayList<>();
+        WeaponAim.Fall fall = WeaponAim.fall(new Vec3(0D, 100D, 0D), new Vec3(40D, 0D, 0D), 0.001D, 1D, 0D, (from, to) -> to.x <= 200D, (from, to) -> {
+            traced.add(to);
+            return Optional.empty();
+        });
+        assertFalse(fall.landed());
+        assertEquals(5, traced.size());
+        assertTrue(traced.stream().allMatch(to -> to.x <= 200D));
+    }
 }

@@ -11,11 +11,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkSource;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 class NpcBombingTest
@@ -33,6 +36,10 @@ class NpcBombingTest
     {
         Entity carrier = mock(Entity.class);
         Level level = mock(Level.class);
+        ChunkSource chunks = mock(ChunkSource.class);
+        LevelChunk chunk = mock(LevelChunk.class);
+        when(level.getChunkSource()).thenReturn(chunks);
+        when(chunks.getChunkNow(anyInt(), anyInt())).thenReturn(chunk);
         when(carrier.level()).thenReturn(level);
         when(carrier.position()).thenReturn(ORIGIN);
         when(carrier.getDeltaMovement()).thenReturn(velocity);
@@ -112,6 +119,17 @@ class NpcBombingTest
         Level level = carrier.level();
         doReturn(new BlockHitResult(obstacle, Direction.WEST, BlockPos.containing(obstacle), false)).when(level).clip(any());
         assertFalse(NpcBombing.solve(carrier, ORIGIN, GRAVITY, 1D, 5D, target(impact(velocity)), Vec3.ZERO).drop());
+    }
+
+    @Test
+    void aBombIsNotFollowedIntoChunksThatAreNotLoaded()
+    {
+        Vec3 velocity = new Vec3(3D, 0D, 0D);
+        Entity carrier = carrier(velocity);
+        Level level = carrier.level();
+        when(level.getChunkSource().getChunkNow(anyInt(), anyInt())).thenReturn(null);
+        assertFalse(NpcBombing.solve(carrier, ORIGIN, GRAVITY, 1D, 5D, target(impact(velocity)), Vec3.ZERO).drop());
+        verify(level, never()).clip(any());
     }
 
     @Test

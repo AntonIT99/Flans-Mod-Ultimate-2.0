@@ -6,6 +6,7 @@ import com.wolffsmod.npcs.diag.NpcServerSettings;
 import com.wolffsmod.npcs.drivers.WeaponAim;
 import com.wolffsmod.npcs.network.AttackWarningPacket;
 import com.wolffsmod.npcs.network.NpcNetwork;
+import com.wolffsmod.npcs.sim.NpcSight;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.minecraft.server.level.ServerLevel;
@@ -89,12 +90,13 @@ public final class AttackWarnings
     private static void announce(ServerLevel level, Entity projectile, float reach, ProjectileShot shot)
     {
         Vec3 origin = projectile.position();
-        // A round flies at most a few hundred blocks; no one near enough to see where, no trace.
+        // No one near enough to see where it lands, no trace. A flat shot or one that misses can still leave the loaded
+        // world, where the trace ends: looking on would load, or even generate, every chunk under its path.
         double heard = RANGE + 512D;
         if (level.players().stream().noneMatch(player -> player.distanceToSqr(origin) < heard * heard))
             return;
         WeaponAim.Fall fall = WeaponAim.fall(origin, projectile.getDeltaMovement(), shot.gravity(), shot.drag(), level.getMinBuildHeight(),
-            (from, to) -> collision(level, projectile, from, to));
+            (from, to) -> NpcSight.loaded(level, from, to), (from, to) -> collision(level, projectile, from, to));
         if (!worthWarning(reach, fall))
             return;
         AttackWarningPacket packet = new AttackWarningPacket(projectile.getId(), fall.impact(), reach, (int) Math.ceil(fall.ticks()));

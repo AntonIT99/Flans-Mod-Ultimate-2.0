@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.combat;
 
 import com.wolffsmod.npcs.drivers.WeaponAim;
+import com.wolffsmod.npcs.sim.NpcSight;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -12,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 
 /** Bomb release tactics shared by model aircraft and pilots of real driveables. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -36,17 +38,18 @@ public final class NpcBombing
         // Most of the approach needs only the cheap flat-ground solution. Trace terrain only inside a viable drop window.
         if (!flat.landed() || origin.y < target.getY() + MIN_HEIGHT || flat.impact().distanceToSqr(meeting) > radius * radius)
             return new Solution(release, meeting, false);
+        BiPredicate<Vec3, Vec3> known = (from, to) -> NpcSight.loaded(carrier.level(), from, to);
         BiFunction<Vec3, Vec3, Optional<Vec3>> trace = (from, to) -> {
             HitResult hit = carrier.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, carrier));
             return hit.getType() == HitResult.Type.MISS ? Optional.empty() : Optional.of(hit.getLocation());
         };
-        WeaponAim.Fall current = WeaponAim.fall(origin, velocity, gravity, drag, target.getY(), trace);
+        WeaponAim.Fall current = WeaponAim.fall(origin, velocity, gravity, drag, target.getY(), known, trace);
         meeting = meeting(target.position(), lead, current.ticks());
         double error = current.impact().distanceToSqr(meeting);
         if (!current.landed() || error > radius * radius)
             return new Solution(release, meeting, false);
         Vec3 nextOrigin = origin.add(velocity);
-        WeaponAim.Fall next = WeaponAim.fall(nextOrigin, velocity, gravity, drag, target.getY(), trace);
+        WeaponAim.Fall next = WeaponAim.fall(nextOrigin, velocity, gravity, drag, target.getY(), known, trace);
         Vec3 nextMeeting = meeting(target.position(), lead, 1D + next.ticks());
         double nextError = next.landed() && nextOrigin.y >= target.getY() + MIN_HEIGHT ? next.impact().distanceToSqr(nextMeeting) : Double.POSITIVE_INFINITY;
         return new Solution(release, meeting, releaseNow(error, nextError, radius));

@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 
 /**
  * Aims a driveable's weapons: the direction to launch a round along to meet a target, and where a dropped bomb comes
@@ -56,7 +57,7 @@ public final class WeaponAim
      * @param ticks
      *            ticks it falls for, including the fraction of the final collision trace
      * @param landed
-     *            whether it reaches the target height before the prediction limit
+     *            whether it reaches the target height before the prediction limit and inside the known world
      */
     public record Fall(Vec3 impact, double ticks, boolean landed)
     {}
@@ -76,12 +77,27 @@ public final class WeaponAim
     /** Follows the same incoming collision traces as the projectile, stopping at terrain before the target's height. */
     public static Fall fall(Vec3 origin, Vec3 velocity, double gravity, double drag, double floor, BiFunction<Vec3, Vec3, Optional<Vec3>> trace)
     {
+        return fall(origin, velocity, gravity, drag, floor, (from, to) -> true, trace);
+    }
+
+    /**
+     * Follows the same traces only as far as the world is known, so that a prediction never loads the chunks a round
+     * might fly into.
+     *
+     * @param known
+     *            whether the world between two points can be looked at; the fall ends without landing where it cannot
+     */
+    public static Fall fall(Vec3 origin, Vec3 velocity, double gravity, double drag, double floor, BiPredicate<Vec3, Vec3> known, BiFunction<Vec3, Vec3, Optional<Vec3>> trace)
+    {
         Vec3 position = origin;
         Vec3 motion = velocity;
         int tick = 0;
         while (tick < MAX_FALL_TICKS)
         {
-            Optional<Vec3> collision = trace.apply(position, position.add(motion));
+            Vec3 next = position.add(motion);
+            if (!known.test(position, next))
+                return new Fall(position, tick, false);
+            Optional<Vec3> collision = trace.apply(position, next);
             if (collision.isPresent())
             {
                 double fraction = motion.lengthSqr() > 1.0E-12D ? position.distanceTo(collision.get()) / motion.length() : 0D;

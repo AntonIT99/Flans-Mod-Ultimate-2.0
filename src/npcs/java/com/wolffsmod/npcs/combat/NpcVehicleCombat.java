@@ -12,6 +12,7 @@ import com.flansmodultimate.api.projectiles.AmmunitionArmor;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
+import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.sim.NpcSight;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -170,8 +172,12 @@ public final class NpcVehicleCombat
     {
         if (point == null)
             return false;
-        var path = npc.getNavigation().createPath(BlockPos.containing(point), 0);
-        return path != null && path.canReach();
+        PathNavigation navigation = npc.getNavigation();
+        // A search still running on a worker counts as a way: asking for the other side would cancel it, every time.
+        return NpcPathWorkers.ordered(navigation, () -> {
+            var path = navigation.createPath(BlockPos.containing(point), 0);
+            return path != null && path.canReach();
+        });
     }
 
     static Vec3 flankStep(Vec3 position, Vec3 target, double radians)
