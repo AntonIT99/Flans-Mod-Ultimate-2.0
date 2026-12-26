@@ -9,12 +9,14 @@ import com.flansmodultimate.api.parts.PartState;
 import com.flansmodultimate.api.projectiles.AmmunitionArmor;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.wolffsmod.npcs.crew.NpcCrew;
+import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcSight;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.tactics.NpcTacticState;
 import com.wolffsmod.npcs.tactics.NpcVehicleThreats;
 import noppes.npcs.ai.selector.NPCAttackSelector;
 import noppes.npcs.entity.EntityNPCInterface;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +38,12 @@ class NpcVehicleCombatTest
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+    }
+
+    @AfterEach
+    void forgetLevels()
+    {
+        NpcCombatants.clear();
     }
 
     @Test
@@ -140,6 +148,7 @@ class NpcVehicleCombatTest
         ServerLevel level = mock(ServerLevel.class);
         LivingEntity tank = mock(LivingEntity.class);
         LivingEntity infantry = mock(LivingEntity.class);
+        LivingEntity farther = mock(LivingEntity.class);
         ISeat seat = mock(ISeat.class);
         when(npc.level()).thenReturn(level);
         when(npc.getTarget()).thenReturn(tank);
@@ -148,13 +157,18 @@ class NpcVehicleCombatTest
         when(level.getGameTime()).thenReturn(100L);
         when(tank.isAlive()).thenReturn(true);
         when(infantry.isAlive()).thenReturn(true);
+        when(infantry.getRootVehicle()).thenReturn(infantry);
+        when(farther.isAlive()).thenReturn(true);
+        when(farther.getRootVehicle()).thenReturn(farther);
+        when(npc.distanceToSqr(infantry)).thenReturn(100D);
+        when(npc.distanceToSqr(farther)).thenReturn(400D);
         when(seat.getGunArmor()).thenReturn(Optional.of(new AmmunitionArmor(20D, false, 12D)));
-        when(level.getEntitiesOfClass(eq(LivingEntity.class), any(AABB.class), any())).thenReturn(List.of(infantry));
+        when(level.getAllEntities()).thenReturn(List.of(farther, infantry));
         try (var equipment = mockStatic(NpcEquipment.class);
             var threats = mockStatic(NpcVehicleThreats.class);
             var sight = mockStatic(NpcSight.class);
             var vehicles = mockStatic(NpcVehicleState.class);
-            var enemies = mockConstruction(NPCAttackSelector.class, (selector, context) -> when(selector.isEntityApplicable(infantry)).thenReturn(true)))
+            var enemies = mockConstruction(NPCAttackSelector.class, (selector, context) -> when(selector.isEntityApplicable(any())).thenReturn(true)))
         {
             equipment.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.ADAPTIVE_VEHICLE_COMBAT)).thenReturn(true);
             threats.when(() -> NpcVehicleThreats.groundVehicle(tank)).thenReturn(true);
@@ -168,7 +182,8 @@ class NpcVehicleCombatTest
             // The independent target is reused between searches, and never replaces the cannon's target.
             assertSame(infantry, NpcVehicleCombat.gunnerTarget(npc, seat, Vec3.ZERO, tank, 64D));
             verify(npc, never()).setTarget(any());
-            verify(level, times(1)).getEntitiesOfClass(eq(LivingEntity.class), any(AABB.class), any());
+            // The nearest enemy that passes ends the search, before anything is traced to those behind it.
+            verify(enemies.constructed().get(0), never()).isEntityApplicable(farther);
             // Unknown ammunition and armour, cannon shells and explosives retain their normal firing path.
             assertTrue(NpcVehicleCombat.mayFire(npc, tank, Vec3.ZERO, Optional.empty(), false));
             assertTrue(NpcVehicleCombat.mayFire(npc, tank, Vec3.ZERO, Optional.of(new AmmunitionArmor(20D, false, 2000D)), false));

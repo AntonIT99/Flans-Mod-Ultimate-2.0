@@ -15,8 +15,6 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
@@ -129,12 +127,12 @@ final class DriveableCrew
         if (driverless > DRIVERLESS_TICKS)
             return false;
         if (seat.getGunType().isPresent())
-            man(npc, seat, target);
+            man(npc, seat, target, driver);
         return true;
     }
 
     /** Aims the seat's gun at the target and fires it once it points there, within firing range and with nothing solid in the way. */
-    private static void man(EntityNPCInterface npc, ISeat seat, @Nullable LivingEntity target)
+    private static void man(EntityNPCInterface npc, ISeat seat, @Nullable LivingEntity target, NpcDriver driver)
     {
         Optional<Vec3> origin = seat.getGunOrigin();
         if (origin.isPresent())
@@ -150,8 +148,7 @@ final class DriveableCrew
         double range = Math.max(MIN_FIRE_RANGE, npc.stats.ranged.getRange());
         boolean aligned = seat.getGunDirection().map(direction -> direction.dot(line.normalize()) >= FIRE_CONE).orElse(false);
         boolean release = npc.level().getGameTime() % TRIGGER_RELEASE == 0;
-        boolean fire = !release && aligned && line.lengthSqr() <= range * range
-            && npc.level().clip(new ClipContext(origin.get(), aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, npc)).getType() == HitResult.Type.MISS;
+        boolean fire = !release && aligned && line.lengthSqr() <= range * range && driver.lineOfFire(false).clear(npc, origin.get(), target);
         seat.setAutomatedTriggers(fire, false);
     }
 

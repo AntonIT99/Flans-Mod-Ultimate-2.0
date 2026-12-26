@@ -10,6 +10,7 @@ import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.model.FlanModelEntity;
+import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcParts;
@@ -19,6 +20,7 @@ import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataRanged;
 import noppes.npcs.entity.data.DataStats;
 import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +44,12 @@ class CrewGunnersTest
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+    }
+
+    @AfterEach
+    void forgetLevels()
+    {
+        NpcCombatants.clear();
     }
 
     @Test
@@ -89,7 +97,7 @@ class CrewGunnersTest
         // The line-of-sight query returns the vanilla miss result.
         when(level.clip(any())).thenReturn(net.minecraft.world.phys.BlockHitResult.miss(new Vec3(0D, 0D, -10D), net.minecraft.core.Direction.NORTH, net.minecraft.core.BlockPos.ZERO));
         when(vehicle.getBoundingBox()).thenReturn(new AABB(-1D, 0D, -1D, 1D, 2D, 1D));
-        when(level.getEntitiesOfClass(eq(LivingEntity.class), any(AABB.class), any())).thenAnswer(invocation -> new ArrayList<>());
+        when(level.getAllEntities()).thenReturn(List.of());
         try (var models = mockStatic(NpcModels.class);
             var states = mockStatic(NpcVehicleState.class);
             var crew = mockStatic(NpcCrew.class);
@@ -157,7 +165,7 @@ class CrewGunnersTest
         when(shot.speed()).thenReturn(Float.NaN);
         when(shot.launch(Vec3.ZERO, direction, false)).thenReturn(List.of(mock(Entity.class)));
         when(level.clip(any())).thenReturn(net.minecraft.world.phys.BlockHitResult.miss(new Vec3(0D, 0D, -10D), net.minecraft.core.Direction.NORTH, net.minecraft.core.BlockPos.ZERO));
-        when(level.getEntitiesOfClass(eq(LivingEntity.class), any(AABB.class), any())).thenAnswer(invocation -> new ArrayList<>());
+        when(level.getAllEntities()).thenReturn(List.of());
         try (var models = mockStatic(NpcModels.class);
             var states = mockStatic(NpcVehicleState.class);
             var crew = mockStatic(NpcCrew.class);
@@ -393,7 +401,7 @@ class CrewGunnersTest
         when(state.crewSeats(vehicle)).thenReturn(List.of(mount));
         ItemStack ammo = new ItemStack(Items.IRON_NUGGET);
         when(level.clip(any())).thenReturn(net.minecraft.world.phys.BlockHitResult.miss(Vec3.ZERO, net.minecraft.core.Direction.NORTH, net.minecraft.core.BlockPos.ZERO));
-        when(level.getEntitiesOfClass(eq(LivingEntity.class), any(AABB.class), any())).thenAnswer(invocation -> new ArrayList<>(List.of(ahead)));
+        when(level.getAllEntities()).thenReturn(List.of(ahead));
         List<Vec3> leads = new ArrayList<>();
         doAnswer(invocation -> leads.add(invocation.getArgument(1))).when(state).leadSeat(eq(1), any());
         try (var models = mockStatic(NpcModels.class);

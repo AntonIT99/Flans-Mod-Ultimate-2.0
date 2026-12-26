@@ -37,6 +37,18 @@ public final class NpcTargetRules
         return !(attacker instanceof EntityNPCInterface npc) || withinChase(npc, target);
     }
 
+    /**
+     * A cheap test ahead of {@link noppes.npcs.ai.selector.NPCAttackSelector}, which may trace a line of sight to an ally
+     * before it asks for its faction. It accepts another NPC only when the factions make it an enemy, whatever the NPC's job
+     * or role; everyone else is left to the selector.
+     *
+     * @return whether the selector could accept the entity at all
+     */
+    public static boolean mayPick(EntityNPCInterface npc, LivingEntity candidate)
+    {
+        return !(candidate instanceof EntityNPCInterface other) || npc.advanced.attackOtherFactions && npc.faction.isAggressiveToNpc(other);
+    }
+
     /** Lets a target go that the NPC may no longer have, and ends its fight so that it returns home. Called every tick. */
     public static void release(EntityNPCInterface npc)
     {

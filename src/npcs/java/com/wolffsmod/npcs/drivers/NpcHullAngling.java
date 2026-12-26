@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.drivers;
 
 import com.flansmodultimate.api.driveables.ISeat;
 import com.wolffsmod.npcs.sim.MountMotion;
+import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.tactics.NpcVehicleThreats;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
@@ -86,26 +87,28 @@ public final class NpcHullAngling
             if (platform != driveable)
                 return platform;
         }
-        long now = npc.level().getGameTime();
+        if (!(npc.level() instanceof ServerLevel level))
+            return null;
+        long now = level.getGameTime();
         double range = Math.max(MIN_RANGE, npc.stats.ranged.getRange());
         if (now - scannedAt >= SCAN_INTERVAL)
         {
             scannedAt = now;
             threat = null;
-            double best = Double.MAX_VALUE;
-            for (Entity other : npc.level().getEntities(driveable, driveable.getBoundingBox().inflate(range), other -> other.isAlive() && other != npc))
+            double best = range * range;
+            NpcCombatants combatants = NpcCombatants.of(level);
+            for (int index = 0; index < combatants.vehicleSize(); index++)
             {
-                if (NpcVehicleThreats.platform(other) != other || !NpcVehicleThreats.groundVehicle(other) || !hostile(npc, other))
-                    continue;
+                Entity other = combatants.vehicle(index);
                 double distance = other.distanceToSqr(driveable);
-                if (distance < best)
+                if (distance <= best && other != driveable && other != npc && other.isAlive() && hostile(npc, other))
                 {
                     best = distance;
                     threat = other.getUUID();
                 }
             }
         }
-        if (threat == null || !(npc.level() instanceof ServerLevel level))
+        if (threat == null)
             return null;
         Entity found = level.getEntity(threat);
         if (found == null || !found.isAlive() || found.distanceToSqr(driveable) > range * range)

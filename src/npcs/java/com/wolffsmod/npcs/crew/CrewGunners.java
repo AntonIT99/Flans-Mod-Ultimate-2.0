@@ -14,12 +14,11 @@ import noppes.npcs.ai.selector.NPCAttackSelector;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
@@ -56,6 +55,9 @@ public final class CrewGunners
     /** Ticks between looks at how a gun's round flies, and at what it fires and how it reloads. */
     private static final int BALLISTICS_INTERVAL = 20;
     private static final int SUPPLY_INTERVAL = 20;
+    /** Aircraft first for a fighter's guns, then by threat, by what the ammunition is made for, and by distance. */
+    private static final Comparator<Candidate> TARGET_ORDER = Comparator.comparingInt(Candidate::air).thenComparingInt(Candidate::threat).thenComparingInt(Candidate::armour)
+        .thenComparingDouble(Candidate::distance);
 
     private final Map<Integer, Gun> guns = new HashMap<>();
     /** The players who hold the trigger of the gun they man. */
@@ -68,6 +70,10 @@ public final class CrewGunners
      *            the vehicle's own target, if it has one
      */
     private record Context(EntityNPCInterface vehicle, IContentType definition, FlanModelEntity model, @Nullable LivingEntity target, NpcVehicleState state, NpcWeaponOptions options)
+    {}
+
+    /** Someone a gun may fire at, with its ranks, lower first. */
+    private record Candidate(LivingEntity entity, int air, int threat, int armour, double distance)
     {}
 
     /** What one seat gun is doing. */
@@ -288,7 +294,8 @@ public final class CrewGunners
         int interval = current == null ? SIGHT_INTERVAL : TARGET_INTERVAL;
         if (lost || gun.chosenAt == Integer.MIN_VALUE || vehicle.tickCount - gun.chosenAt >= interval || vehicle.tickCount < gun.chosenAt)
         {
-            gun.chosenAt = vehicle.tickCount;
+            // The second look comes early by a share of its own, so that the guns of a vehicle, or of a column, do not all look at once.
+            gun.chosenAt = gun.chosenAt == Integer.MIN_VALUE ? vehicle.tickCount - Math.floorMod(vehicle.getId() + mount.seat(), SIGHT_INTERVAL) : vehicle.tickCount;
             gun.reachCheckedAt = vehicle.tickCount;
             LivingEntity kept = lost ? null : current;
             gun.target = origin == null ? null : choose(context, mount, origin, kept, gun.ammo, gun.fired);
@@ -328,12 +335,13 @@ public final class CrewGunners
         if (last != null && bears(context, mount, origin, last) && useful(context, mount, origin, last, ammo, round) && (!adaptive || NpcVehicleCombat.threatRank(vehicle, last) == 0)
             && (!NpcAirCombat.active(vehicle) || NpcAirCombat.airborne(last)))
             return last;
-        List<LivingEntity> candidates = candidates(context, mount, origin, last);
-        candidates.sort(targetOrder(vehicle, ammo, last, adaptive));
+        List<Candidate> candidates = candidates(context, mount, origin, ammo, last, adaptive);
+        candidates.sort(TARGET_ORDER);
         NPCAttackSelector enemies = new NPCAttackSelector(vehicle);
         int checked = 0;
-        for (LivingEntity candidate : candidates)
+        for (Candidate ranked : candidates)
         {
+            LivingEntity candidate = ranked.entity();
             if (!useful(context, mount, origin, candidate, ammo, round))
                 continue;
             // The vehicle's own rules of whom it attacks, which may look for a line of sight from it; its target it attacks already.
@@ -352,26 +360,38 @@ public final class CrewGunners
         return NpcVehicleCombat.mayFire(context.vehicle(), target, origin, FlansProjectiles.getArmorPerformance(ammo, round, mount.gun().orElse(null), null), NpcBlastSafety.reach(ammo) > 0D);
     }
 
-    private static List<LivingEntity> candidates(Context context, WeaponMount mount, Vec3 origin, @Nullable LivingEntity last)
+    /** Whom the gun bears on by its arc and range, ranked for {@link #TARGET_ORDER}. */
+    private static List<Candidate> candidates(Context context, WeaponMount mount, Vec3 origin, ItemStack ammo, @Nullable LivingEntity last, boolean adaptive)
     {
         EntityNPCInterface vehicle = context.vehicle();
-        double range = vehicle.stats.ranged.getRange();
-        List<LivingEntity> candidates = new ArrayList<>(vehicle.level().getEntitiesOfClass(LivingEntity.class, vehicle.getBoundingBox().inflate(range), candidate -> candidate != context.target()
-            && candidate != last && candidate.getRootVehicle() != vehicle.getRootVehicle() && fightable(vehicle, candidate) && inArc(context, mount, origin, candidate)));
+        boolean antiArmour = adaptive && FlansProjectiles.getArmorPerformance(ammo, 0).map(AmmunitionArmor::penetrationMm).orElse(0D) >= 40D;
+        List<Candidate> candidates = new ArrayList<>();
+        if (vehicle.level() instanceof ServerLevel level)
+        {
+            NpcCombatants combatants = NpcCombatants.of(level);
+            for (int index = 0; index < combatants.size(); index++)
+            {
+                LivingEntity entity = combatants.get(index).entity();
+                if (entity != context.target() && entity != last && fightable(vehicle, entity) && inArc(context, mount, origin, entity) && entity.getRootVehicle() != vehicle.getRootVehicle()
+                    && NpcTargetRules.mayPick(vehicle, entity))
+                    candidates.add(candidate(vehicle, entity, antiArmour, false, adaptive));
+            }
+        }
         if (context.target() != null && context.target() != last && inArc(context, mount, origin, context.target()))
-            candidates.add(context.target());
+            candidates.add(candidate(vehicle, context.target(), antiArmour, false, adaptive));
         if (last != null && inArc(context, mount, origin, last))
-            candidates.add(last);
+            candidates.add(candidate(vehicle, last, antiArmour, true, adaptive));
         return candidates;
     }
 
-    private static Comparator<LivingEntity> targetOrder(EntityNPCInterface vehicle, ItemStack ammo, @Nullable LivingEntity last, boolean adaptive)
+    /** Ranks one candidate, once: its threat and armour are too costly to look up on every comparison. */
+    private static Candidate candidate(EntityNPCInterface vehicle, LivingEntity entity, boolean antiArmour, boolean last, boolean adaptive)
     {
-        double penetration = FlansProjectiles.getArmorPerformance(ammo, 0).map(AmmunitionArmor::penetrationMm).orElse(0D);
-        return Comparator.<LivingEntity>comparingInt(candidate -> adaptive && NpcAirCombat.active(vehicle) && !NpcAirCombat.airborne(candidate) ? 1 : 0)
-            .thenComparingInt(candidate -> adaptive ? NpcVehicleCombat.threatRank(vehicle, candidate) : 0)
-            .thenComparingInt(candidate -> adaptive && NpcVehicleThreats.groundVehicle(candidate) != (penetration >= 40D) ? 1 : 0)
-            .thenComparingDouble(candidate -> vehicle.distanceToSqr(candidate) * (candidate == last ? 0.8D : 1D));
+        double distance = vehicle.distanceToSqr(entity) * (last ? 0.8D : 1D);
+        if (!adaptive)
+            return new Candidate(entity, 0, 0, 0, distance);
+        int air = NpcAirCombat.active(vehicle) && !NpcAirCombat.airborne(entity) ? 1 : 0;
+        return new Candidate(entity, air, NpcVehicleCombat.threatRank(vehicle, entity), NpcVehicleThreats.groundVehicle(entity) == antiArmour ? 0 : 1, distance);
     }
 
     /** Whether the gun bears on an entity: within the vehicle's firing range, within its arc and with nothing solid in the way. */
@@ -400,7 +420,7 @@ public final class CrewGunners
 
     private static boolean lineClear(EntityNPCInterface vehicle, Vec3 origin, Vec3 aimPoint)
     {
-        return vehicle.level().clip(new ClipContext(origin, aimPoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, vehicle)).getType() == HitResult.Type.MISS;
+        return NpcSight.unobstructed(vehicle.level(), origin, aimPoint, vehicle);
     }
 
     /**
@@ -461,7 +481,7 @@ public final class CrewGunners
         if (gun.sightCheckedAt == Integer.MIN_VALUE || vehicle.tickCount - gun.sightCheckedAt >= SIGHT_INTERVAL || vehicle.tickCount < gun.sightCheckedAt)
         {
             gun.sightCheckedAt = vehicle.tickCount;
-            gun.clear = vehicle.level().clip(new ClipContext(origin, aimPoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, vehicle)).getType() == HitResult.Type.MISS;
+            gun.clear = lineClear(vehicle, origin, aimPoint);
         }
         return gun.clear;
     }

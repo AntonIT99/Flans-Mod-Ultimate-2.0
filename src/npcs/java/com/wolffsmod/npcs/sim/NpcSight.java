@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -37,6 +38,8 @@ public final class NpcSight
     private static final double VANILLA_RANGE = 128D;
     /** Blocks beyond the far face of the last block a shot starts at, so it does not start inside the face. */
     private static final double EXIT_MARGIN = 0.1D;
+    /** Blocks along the side of a chunk. */
+    private static final double CHUNK = 16D;
 
     /** @return how far, in blocks, the NPC can see at all */
     public static double range()
@@ -108,20 +111,26 @@ public final class NpcSight
         return !Boolean.TRUE.equals(blocked);
     }
 
-    /** @return whether every chunk between the two points is loaded, so that a trace between them loads none and waits for none */
+    /**
+     * Unlike {@link #clear(Level, Vec3, Vec3, int, Entity)}, this looks along the line as the level itself does, so that the
+     * space above and below the world is open.
+     *
+     * @return whether nothing solid stands between the two points; what is not loaded counts as solid and is not waited for
+     */
+    public static boolean unobstructed(Level level, Vec3 from, Vec3 to, Entity viewer)
+    {
+        return loaded(level, from, to) && level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer)).getType() == HitResult.Type.MISS;
+    }
+
+    /** @return whether every chunk the line between the two points crosses is loaded, so that a trace along it loads none and waits for none */
     public static boolean loaded(Level level, Vec3 from, Vec3 to)
     {
-        int lastX = SectionPos.blockToSectionCoord(Mth.floor(Math.max(from.x, to.x)));
-        int lastZ = SectionPos.blockToSectionCoord(Mth.floor(Math.max(from.z, to.z)));
-        for (int x = SectionPos.blockToSectionCoord(Mth.floor(Math.min(from.x, to.x))); x <= lastX; x++)
-        {
-            for (int z = SectionPos.blockToSectionCoord(Mth.floor(Math.min(from.z, to.z))); z <= lastZ; z++)
-            {
-                if (level.getChunkSource().getChunkNow(x, z) == null)
-                    return false;
-            }
-        }
-        return true;
+        if (level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(Mth.floor(from.x)), SectionPos.blockToSectionCoord(Mth.floor(from.z))) == null)
+            return false;
+        // The walk a trace takes from block to block, taken from chunk to chunk instead.
+        Boolean missing = BlockGetter.traverseBlocks(new Vec3(from.x / CHUNK, 0D, from.z / CHUNK), new Vec3(to.x / CHUNK, 0D, to.z / CHUNK), level.getChunkSource(),
+            (chunks, chunk) -> chunks.getChunkNow(chunk.getX(), chunk.getZ()) == null ? Boolean.TRUE : null, chunks -> Boolean.FALSE);
+        return !Boolean.TRUE.equals(missing);
     }
 
     private static boolean blocks(Chunks chunks, ClipContext context, BlockPos position, int transparent, Set<BlockPos> crossed)

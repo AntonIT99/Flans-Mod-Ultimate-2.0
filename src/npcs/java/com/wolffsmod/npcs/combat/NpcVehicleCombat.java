@@ -12,8 +12,10 @@ import com.flansmodultimate.api.projectiles.AmmunitionArmor;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
+import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
 import com.wolffsmod.npcs.sim.NpcSight;
+import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
 import com.wolffsmod.npcs.tactics.NpcCover;
@@ -26,12 +28,14 @@ import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -112,14 +116,28 @@ public final class NpcVehicleCombat
                 && NpcSight.clear(npc.level(), origin, NpcVehicleState.aimPoint(kept), 0, npc) ? kept : null;
         state.setGunnerCheckedAt(now);
         NPCAttackSelector enemies = new NPCAttackSelector(npc);
-        LivingEntity found = npc.level()
-            .getEntitiesOfClass(LivingEntity.class, npc.getBoundingBox().inflate(range),
-                candidate -> candidate != npc && candidate.getRootVehicle() != npc.getRootVehicle() && candidate.isAlive() && candidate.distanceTo(npc) <= range
-                    && mayFire(npc, candidate, origin, armor, false))
-            .stream().filter(enemies::isEntityApplicable).sorted(Comparator.comparingDouble(npc::distanceToSqr))
-            .filter(candidate -> NpcSight.clear(npc.level(), origin, NpcVehicleState.aimPoint(candidate), 0, npc)).findFirst().orElse(null);
+        // Nearest first, so that the costly checks stop at the first enemy that passes them all.
+        LivingEntity found = gunnerCandidates(npc, range).stream().filter(candidate -> mayFire(npc, candidate, origin, armor, false) && enemies.isEntityApplicable(candidate)
+            && NpcSight.clear(npc.level(), origin, NpcVehicleState.aimPoint(candidate), 0, npc)).findFirst().orElse(null);
         state.setGunnerTarget(found);
         return found;
+    }
+
+    /** @return everyone alive within range who may be an enemy and does not ride along with the NPC, nearest first */
+    private static List<LivingEntity> gunnerCandidates(EntityNPCInterface npc, double range)
+    {
+        List<LivingEntity> candidates = new ArrayList<>();
+        if (!(npc.level() instanceof ServerLevel level))
+            return candidates;
+        NpcCombatants combatants = NpcCombatants.of(level);
+        for (int index = 0; index < combatants.size(); index++)
+        {
+            LivingEntity candidate = combatants.get(index).entity();
+            if (candidate != npc && candidate.isAlive() && candidate.distanceTo(npc) <= range && candidate.getRootVehicle() != npc.getRootVehicle() && NpcTargetRules.mayPick(npc, candidate))
+                candidates.add(candidate);
+        }
+        candidates.sort(Comparator.comparingDouble(npc::distanceToSqr));
+        return candidates;
     }
 
     /** A reachable arc waypoint toward a side or rear after three frontal shell failures. Searches at most once a second. */

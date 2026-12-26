@@ -153,6 +153,8 @@ public final class NpcDriver
     private int waited;
     private long passUntil;
     private final boolean[] triggers = new boolean[2];
+    private final NpcLineOfFire primaryLine = new NpcLineOfFire();
+    private final NpcLineOfFire secondaryLine = new NpcLineOfFire();
     @Nullable
     private BlockHitResult mining;
     @Nullable
@@ -571,13 +573,13 @@ public final class NpcDriver
     }
 
     @Nullable
-    private static Route lateralCourse(EntityNPCInterface npc, ISeat seat, LivingEntity target, Vec3 position)
+    private Route lateralCourse(EntityNPCInterface npc, ISeat seat, LivingEntity target, Vec3 position)
     {
         if (ship(seat) || npc.distanceTo(target) > npc.stats.ranged.getRange())
             return null;
-        Optional<Vec3> muzzle = seat.getDriverWeaponOrigin(turretBank(seat));
-        if (muzzle.isEmpty()
-            || npc.level().clip(new ClipContext(muzzle.get(), target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, npc)).getType() == HitResult.Type.MISS)
+        boolean secondary = turretBank(seat);
+        Optional<Vec3> muzzle = seat.getDriverWeaponOrigin(secondary);
+        if (muzzle.isEmpty() || lineOfFire(secondary).clear(npc, muzzle.get(), target))
             return null;
         Vec3 point = NpcVehicleCombat.lateralPosition(npc, muzzle.get(), target);
         return point == null ? null : new Route(point, horizontal(position, point));
@@ -1126,8 +1128,13 @@ public final class NpcDriver
             return NpcBombing.solve(driveable, origin.get(), ballistics.get().gravity(), ballistics.get().drag(), Math.max(BOMB_RADIUS, NpcBombTargets.releaseRadius(blastReach(secondary))), target, bombLead(npc, target)).drop();
         if (direction.get().dot(launch(npc, seat, secondary, line)) < FIRE_CONE)
             return false;
-        ClipContext sight = new ClipContext(origin.get(), aimPoint, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, npc);
-        return npc.level().clip(sight).getType() == HitResult.Type.MISS;
+        return lineOfFire(secondary).clear(npc, origin.get(), target);
+    }
+
+    /** @return the line of fire of the driver's main or other bank, or of the seat gun a crew member mans, which is its main weapon */
+    NpcLineOfFire lineOfFire(boolean secondary)
+    {
+        return secondary ? secondaryLine : primaryLine;
     }
 
     /** @return the NPC's own weapon switches */

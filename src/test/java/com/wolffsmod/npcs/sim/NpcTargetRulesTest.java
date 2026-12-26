@@ -6,8 +6,10 @@ import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import com.wolffsmod.npcs.teams.TeamsBots;
+import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataAI;
+import noppes.npcs.entity.data.DataAdvanced;
 import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,26 @@ class NpcTargetRulesTest
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+    }
+
+    @Test
+    void onlyNpcsOfAFactionTheNpcAttacksAreWorthAskingTheSelectorAbout() throws ReflectiveOperationException
+    {
+        EntityNPCInterface npc = mock(EntityNPCInterface.class);
+        EntityNPCInterface enemy = mock(EntityNPCInterface.class);
+        EntityNPCInterface ally = mock(EntityNPCInterface.class);
+        var advanced = EntityNPCInterface.class.getField("advanced");
+        advanced.setAccessible(true);
+        advanced.set(npc, mock(DataAdvanced.class));
+        npc.advanced.attackOtherFactions = true;
+        npc.faction = mock(Faction.class);
+        when(npc.faction.isAggressiveToNpc(enemy)).thenReturn(true);
+        assertTrue(NpcTargetRules.mayPick(npc, enemy));
+        assertFalse(NpcTargetRules.mayPick(npc, ally));
+        // Players, mobs and whatever a guard is told to attack are the selector's to judge.
+        assertTrue(NpcTargetRules.mayPick(npc, mock(LivingEntity.class)));
+        npc.advanced.attackOtherFactions = false;
+        assertFalse(NpcTargetRules.mayPick(npc, enemy));
     }
 
     @Test
