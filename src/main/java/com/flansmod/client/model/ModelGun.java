@@ -383,6 +383,13 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     /** This offsets the render position for item frames */
     @Getter @Setter
     protected Vector3f itemFrameOffset = new Vector3f();
+    /**
+     * For blades, spears and other weapons held by a grip: how far the tip lies above the origin, in model units before ModelScale.
+     * Such a model stands upright with the grip at the origin. It is then held like a flat handheld item, turns over while a throw
+     * is charged and flies tip first. Zero for guns, which also makes a thrown weapon fly as its flat icon.
+     */
+    @Getter @Setter
+    protected float tipHeight;
     /** Allows you to move the rotation helper to determine the required offsets for moving parts */
     protected Vector3f rotationToolOffset = new Vector3f(0F, 0F, 0F);
 

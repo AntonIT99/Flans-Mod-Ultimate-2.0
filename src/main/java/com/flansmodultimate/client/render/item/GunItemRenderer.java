@@ -45,6 +45,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -92,7 +93,7 @@ public final class GunItemRenderer
                 case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> applyFirstPersonAdjustments(model, animations, stack, poseStack, ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
                 case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> applyThirdPersonAdjustments(model, animations, stack, poseStack, ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
                 case FIXED -> applyFixedEntityAdjustments(model, poseStack);
-                case GROUND -> poseStack.translate(model.getItemFrameOffset().x, model.getItemFrameOffset().y, model.getItemFrameOffset().z);
+                case GROUND -> applyGroundAdjustments(model, poseStack);
                 default -> {
                     // no-op
                 }
@@ -279,6 +280,26 @@ public final class GunItemRenderer
         poseStack.mulPose(Axis.YP.rotationDegrees(180F));
     }
 
+    private static void applyGroundAdjustments(ModelGun model, PoseStack poseStack)
+    {
+        if (isGripHeld(model))
+            GripHeldFrames.ground(poseStack);
+        else
+            poseStack.translate(model.getItemFrameOffset().x, model.getItemFrameOffset().y, model.getItemFrameOffset().z);
+    }
+
+    /** Whether this is a blade or spear modelled about its grip, rather than a gun. */
+    private static boolean isGripHeld(ModelGun model)
+    {
+        return model.getTipHeight() > 0F;
+    }
+
+    private static boolean isChargingThrow(ItemStack stack, boolean firstPerson)
+    {
+        LivingEntity holder = firstPerson ? Minecraft.getInstance().player : ModClient.entityRenderContext.get();
+        return holder != null && stack.getItem() instanceof GunItem gunItem && gunItem.isChargingThrow(holder, stack);
+    }
+
     private static void applyThirdPersonAdjustments(ModelGun model, GunAnimations animations, ItemStack stack, PoseStack poseStack, boolean leftHand)
     {
         LegacyHeldItemFrames.beginHand(poseStack, leftHand);
@@ -299,12 +320,16 @@ public final class GunItemRenderer
             renderSpinningCocking(model, animations, poseStack);
             renderReloadMovement(model, animations, stack, poseStack);
         }
+        if (isGripHeld(model))
+            GripHeldFrames.lean(poseStack, false, isChargingThrow(stack, false));
         LegacyHeldItemFrames.endHand(poseStack, leftHand);
     }
 
     private static void applyFirstPersonAdjustments(ModelGun model, GunAnimations animations, ItemStack stack, PoseStack poseStack, boolean leftHand)
     {
-        boolean scopeGun = isScopeGun(leftHand);
+        boolean gripHeld = isGripHeld(model);
+        // A blade or spear has no sights to look down
+        boolean scopeGun = !gripHeld && isScopeGun(leftHand);
         float zoomProgress = scopeGun ? ModClient.getZoomProgress() : 0F;
         float aimProgress = scopeGun ? ModClient.getLastZoomProgress() + (ModClient.getZoomProgress() - ModClient.getLastZoomProgress()) * ClientPlatform.partialTick() : 0F;
         // Like 1.7.10, the multiplier scales only the aiming movement, so a value below one stops short of the sights
@@ -315,7 +340,11 @@ public final class GunItemRenderer
         // The left gun mirrors the right one, which also brings its sights to the center while aiming
         LegacyHeldItemFrames.beginHand(poseStack, leftHand);
         EnumGunFirstPersonFrame frame = AimOffsetDebugCommand.resolveFrame();
-        if (frame == EnumGunFirstPersonFrame.FLANS_TAP)
+        if (gripHeld)
+        {
+            GripHeldFrames.firstPerson(poseStack);
+        }
+        else if (frame == EnumGunFirstPersonFrame.FLANS_TAP)
         {
             // Tyrants and Plebeians (Labjac fork) RenderGun frame (1.7.10 base, retuned)
             LegacyHeldItemFrames.firstPerson(poseStack);
@@ -398,6 +427,8 @@ public final class GunItemRenderer
         {
             renderReloadMovement(model, animations, stack, poseStack);
         }
+        if (gripHeld)
+            GripHeldFrames.lean(poseStack, true, isChargingThrow(stack, true));
         LegacyHeldItemFrames.endHand(poseStack, leftHand);
     }
 
