@@ -121,6 +121,10 @@ class ArmourVariantsTest
         assertEquals("some_other", Team.canonicalId("Some_Other"));
         assertTrue(Team.references().toList().containsAll(List.of("uniformarmy", "uniformarmy#feldgrau", "uniformarmy#camouflage")));
         assertFalse(Team.values().contains(camouflaged));
+
+        Team summerOnly = team("uniformSummerArmy", "AddClass uniformSummer", "AddClass uniformAlways", "Replaces uniformSummerArmyFeldgrau Feldgrau");
+        assertEquals(List.of(), summerOnly.getUniforms(), "a single set leaves nothing to choose");
+        assertEquals("Feldgrau", Team.getTeam("uniformSummerArmyFeldgrau").getUniform());
     }
 
     @Test

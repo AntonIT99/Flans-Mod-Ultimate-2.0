@@ -6,6 +6,10 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
@@ -32,6 +36,20 @@ public final class ContentNames
     public static String playerClass(String name)
     {
         return name.isEmpty() ? name : FlansModApi.getPlayerClass(name).map(IContentType::getShortName).orElse(name);
+    }
+
+    /**
+     * Finds an entry by its name, or by the name of a definition merged into the one asked for since the entry was written.
+     *
+     * @param entries
+     *            the entries by their names in lower case
+     * @param currentName
+     *            gives the current name for the name of an entry
+     */
+    public static Optional<String> find(Map<String, String> entries, String id, UnaryOperator<String> currentName)
+    {
+        String name = id.toLowerCase(Locale.ROOT);
+        return Optional.ofNullable(entries.get(name)).or(() -> entries.keySet().stream().sorted().filter(old -> currentName.apply(old).equalsIgnoreCase(name)).findFirst().map(entries::get));
     }
 
     /** @return a pipe-separated list of classes under their current names, each named once */

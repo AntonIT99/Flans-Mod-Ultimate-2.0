@@ -28,11 +28,15 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
+import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CategoryManager
@@ -48,12 +52,17 @@ public final class CategoryManager
     public static void applyCategoriesToFile(TypeFile file)
     {
         String shortname = ResourceUtils.sanitize(readValue("ShortName", null, file));
-        if (StringUtils.isBlank(shortname) || !itemCategories.containsKey(shortname))
+        if (StringUtils.isBlank(shortname))
             return;
 
-        for (Category category : itemCategories.get(shortname))
-            if (category.getType() == file.getType())
-                file.addCategoryConfigMap(category, shortname);
+        // A category of the user's own may still list a definition that has been merged into this one.
+        Set<String> names = new LinkedHashSet<>(List.of(shortname));
+        readValuesInLines("Replaces", file, 1).orElse(List.of()).forEach(values -> names.add(ResourceUtils.sanitize(values[0])));
+        Set<Category> applied = new HashSet<>();
+        for (String name : names)
+            for (Category category : itemCategories.getOrDefault(name, List.of()))
+                if (category.getType() == file.getType() && applied.add(category))
+                    file.addCategoryConfigMap(category, name);
     }
 
     /** @return the resolved properties of the named category of a type, or null when there is none */

@@ -99,6 +99,7 @@ class FlanSoldierSkinsTest
     {
         IPlayerClass playerClass = mock(IPlayerClass.class);
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         IContentPack pack = mock(IContentPack.class);
         when(pack.getName()).thenReturn("Test pack");
         when(pack.getPath()).thenReturn(Path.of("test-pack"));
@@ -139,6 +140,7 @@ class FlanSoldierSkinsTest
     {
         IPlayerClass playerClass = mock(IPlayerClass.class);
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         when(team.getShortName()).thenReturn("team");
         when(playerClass.getShortName()).thenReturn("class");
         doReturn(List.of(playerClass)).when(team).getClasses();

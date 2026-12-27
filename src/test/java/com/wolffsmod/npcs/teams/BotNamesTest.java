@@ -137,6 +137,7 @@ class BotNamesTest
     private static BotFactory.Order order(String role, String nameList)
     {
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         when(team.getShortName()).thenReturn("team");
         BotSlot slot = new BotSlot(1, "team", BotSlot.Source.INFANTRY, -1, true);
         slot.setRole(role);

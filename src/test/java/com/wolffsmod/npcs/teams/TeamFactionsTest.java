@@ -32,6 +32,7 @@ class TeamFactionsTest
         try
         {
             ITeam team = mock(ITeam.class);
+            when(team.getBase()).thenReturn(team);
             when(team.getShortName()).thenReturn("testTeam");
             when(team.getName()).thenReturn("Test Team");
             when(team.getTeamColour()).thenReturn(0x123456);
@@ -82,6 +83,7 @@ class TeamFactionsTest
         try
         {
             ITeam team = mock(ITeam.class);
+            when(team.getBase()).thenReturn(team);
             when(team.getShortName()).thenReturn("existing");
             when(team.getName()).thenReturn("Existing Team");
             Faction faction = mock(Faction.class, withSettings().extraInterfaces(FactionDisplayName.class));

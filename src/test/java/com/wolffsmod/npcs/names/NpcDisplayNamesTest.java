@@ -85,6 +85,7 @@ class NpcDisplayNamesTest
     void teamAndClassReferencesUseIdsAndPreserveComponentsForTheViewingClient()
     {
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         when(team.getShortName()).thenReturn("army_2");
         when(team.getName()).thenReturn("Army");
         when(team.getNameComponent()).thenReturn(Component.translatableWithFallback("team.pack.army", "Army"));

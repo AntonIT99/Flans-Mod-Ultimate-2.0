@@ -20,6 +20,7 @@ class SoldierNamePacketTest
     {
         IPlayerClass playerClass = mock(IPlayerClass.class);
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         when(team.getShortName()).thenReturn("team");
         when(playerClass.getShortName()).thenReturn("class");
         SoldierNamePacket request = SoldierNamePacket.request(42, new FlanSoldierSelection(team, playerClass));

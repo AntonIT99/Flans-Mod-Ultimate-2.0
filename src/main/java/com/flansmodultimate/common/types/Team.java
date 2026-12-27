@@ -187,6 +187,12 @@ public class Team extends InfoType implements ITeam
     @Override
     public List<String> getUniforms()
     {
+        List<String> sets = uniformSets();
+        return sets.size() > 1 ? sets : List.of();
+    }
+
+    private List<String> uniformSets()
+    {
         Map<String, String> sets = new LinkedHashMap<>();
         getOwnVariants().forEach(variant -> sets.putIfAbsent(variant.set().toLowerCase(Locale.ROOT), variant.set()));
         getClasses().forEach(playerClass -> playerClass.getArmourVariants().forEach(variant -> sets.putIfAbsent(variant.set().toLowerCase(Locale.ROOT), variant.set())));
@@ -218,7 +224,7 @@ public class Team extends InfoType implements ITeam
         if (set.isBlank())
             return this;
         return dressed.computeIfAbsent(set.toLowerCase(Locale.ROOT),
-            ignored -> getUniforms().stream().filter(set::equalsIgnoreCase).findFirst().map(known -> new UniformTeam(this, known)).orElse(null));
+            ignored -> uniformSets().stream().filter(set::equalsIgnoreCase).findFirst().map(known -> new UniformTeam(this, known)).orElse(null));
     }
 
     /** Rebuilt after all packs load, independently of server editor overrides. */

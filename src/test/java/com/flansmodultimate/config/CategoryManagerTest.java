@@ -54,6 +54,19 @@ class CategoryManagerTest
     }
 
     @Test
+    void aMergedDefinitionKeepsTheCategoriesOfItsOldNames() throws IOException
+    {
+        Path defaults = Files.createDirectory(config.resolve("default"));
+        Files.writeString(config.resolve("team_categories.json"), """
+            {"Army":{"items":["oldGrey","oldWinter"],"properties":{"AddClass":"militia"}}}
+            """);
+        CategoryManager.loadCategories(config, defaults, false);
+        TypeFile team = new TypeFile("army", EnumType.TEAM, new ContentPack("test", config), List.of("ShortName army", "Replaces oldGrey Grey", "Replaces oldWinter Winter"));
+        CategoryManager.applyCategoriesToFile(team);
+        assertEquals(List.of("militia"), team.getConfigLines("AddClass"), "once, although two of its old names are listed");
+    }
+
+    @Test
     void builtInFireModesReplaceThoseOfThePack() throws IOException
     {
         Path defaults = Files.createDirectory(config.resolve("default"));

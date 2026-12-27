@@ -62,6 +62,7 @@ class FlanSoldierNamesTest
         npc.display = mock(DataDisplay.class, withSettings().extraInterfaces(NpcDisplayNames.Holder.class));
         when(((NpcDisplayNames.Holder) npc.display).wolffsmodnpcsDisplayNames()).thenReturn(new NpcDisplayNames());
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         IPlayerClass playerClass = mock(IPlayerClass.class);
         when(team.getShortName()).thenReturn(com.flansmodultimate.util.ResourceUtils.sanitize("WolffRome_Empire"));
         when(playerClass.getShortName()).thenReturn(com.flansmodultimate.util.ResourceUtils.sanitize("WolffRome_LegionaryHamata"));
@@ -113,6 +114,7 @@ class FlanSoldierNamesTest
         when(npc.getId()).thenReturn(42);
         when(npc.display.getMarkovGender()).thenReturn(2);
         ITeam team = mock(ITeam.class);
+        when(team.getBase()).thenReturn(team);
         IPlayerClass playerClass = mock(IPlayerClass.class);
         when(team.getShortName()).thenReturn("team");
         when(playerClass.getShortName()).thenReturn("class");
@@ -150,6 +152,7 @@ class FlanSoldierNamesTest
             config.when(SoldierNameAssociations::current).thenReturn(empty);
             assertTrue(FlanSoldierNames.apply(npc, new FlanSoldierSelection(null, playerClass)).isEmpty());
             ITeam team = mock(ITeam.class);
+            when(team.getBase()).thenReturn(team);
             when(team.getShortName()).thenReturn("team");
             config.when(SoldierNameAssociations::current).thenReturn(disabled);
             assertTrue(FlanSoldierNames.apply(npc, new FlanSoldierSelection(team, playerClass)).isEmpty());
