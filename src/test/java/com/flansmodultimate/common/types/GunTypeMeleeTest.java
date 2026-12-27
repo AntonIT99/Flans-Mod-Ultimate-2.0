@@ -105,6 +105,28 @@ class GunTypeMeleeTest
     }
 
     @Test
+    void aBlockStopsEverythingUnlessTheDefinitionWeakensIt()
+    {
+        GunType full = gun("ShortName fullBlock", "CanBlock true");
+        assertFalse(full.isPartialBlock());
+        assertTrue(full.isStoppedByBlock(true));
+        assertTrue(full.isStoppedByBlock(false));
+        assertEquals(0, full.getParryTime());
+
+        GunType sword = gun("ShortName guardSword", "CanBlock true", "BlockDamageReduction 0.5", "BlockProjectiles false", "ParryTime 6", "ParryStaggerTime 30");
+        assertTrue(sword.isPartialBlock());
+        assertFalse(sword.isStoppedByBlock(true));
+        assertFalse(sword.isStoppedByBlock(false));
+        assertEquals(0.5F, sword.getBlockDamageReduction(), 1E-6F);
+        assertEquals(6, sword.getParryTime());
+        assertEquals(30, sword.getParryStaggerTime());
+
+        assertFalse(gun("ShortName noGuard", "BlockDamageReduction 0.5").isPartialBlock());
+        assertEquals(1F, gun("ShortName wildGuard", "BlockDamageReduction 2").getBlockDamageReduction(), 1E-6F);
+        assertEquals(0, gun("ShortName slowGuard", "ParryTime -3").getParryTime());
+    }
+
+    @Test
     void meleeArmorPenetrationIsDisabledUnlessDeclared()
     {
         assertTrue(gun("ShortName dullBlade").getMeleeArmorPenetration() < 0F);

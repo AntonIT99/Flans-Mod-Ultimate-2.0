@@ -224,7 +224,8 @@ public class GunItemHandler
     /**
      * Follows the block key of a {@code CanBlock} weapon. A timed block lasts {@code BlockTime} ticks and a held key renews it once
      * fewer than {@link MeleeBlocking#RENEW_TICKS} remain, as in the Labjac Edition. With {@code HoldToBlock} the block lasts until the
-     * key is released, at most {@code BlockTime} ticks, after which the key must be released before blocking again.
+     * key is released, at most {@code BlockTime} ticks, after which the key must be released before blocking again. A partial block
+     * leaves the key to an off-hand item that needs it.
      */
     public void updateMeleeBlock(ServerPlayer player, PlayerData data, ItemStack stack, InteractionHand hand, boolean pressed)
     {
@@ -233,6 +234,12 @@ public class GunItemHandler
         {
             MeleeBlocking.release(player);
             if (type.isHoldToBlock() && MeleeBlocking.isBlocking(player, hand))
+                MeleeBlocking.lower(player);
+            return;
+        }
+        if (MeleeGuard.yieldsToOffHand(player, type, hand))
+        {
+            if (MeleeBlocking.isBlocking(player, hand))
                 MeleeBlocking.lower(player);
             return;
         }

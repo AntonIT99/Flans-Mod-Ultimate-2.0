@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Compare shipped melee defaults against the actual vanilla item attributes, including the base 1 damage. */
@@ -162,6 +163,26 @@ class GunCategoryMeleeBalanceTest
         assertTrue(javelin.speed() < gladius.speed());
         assertProfile(pilum, category("Pilum (Generic)"));
         assertProfile(javelin, category("Javelin (Generic)"));
+    }
+
+    @Test
+    void swordAndPolearmGuardsStayWeakerThanShieldsAndLightsabers()
+    {
+        for (String guard : new String[] {"Sword Guard (Generic)", "Polearm Guard (Generic)"})
+        {
+            JsonObject properties = categories.getAsJsonObject(guard).getAsJsonObject("properties");
+            assertTrue(properties.get("CanBlock").getAsBoolean(), guard);
+            assertTrue(properties.get("BlockDamageReduction").getAsDouble() <= 0.5D, guard);
+            assertFalse(properties.get("BlockProjectiles").getAsBoolean(), guard);
+            assertFalse(properties.has("BlockDeflectChance"), guard);
+            assertTrue(properties.get("ParryTime").getAsInt() > 0, guard);
+        }
+        assertFalse(categories.getAsJsonObject("Lightsaber (Fictional)").getAsJsonObject("properties").has("BlockDamageReduction"));
+        assertMember("Sword Guard (Generic)", "romangladius");
+        assertMember("Polearm Guard (Generic)", "greekdory");
+        // The key that raises a guard throws these
+        for (String thrown : new String[] {"romanpilum", "romanjavelin", "germanicframea", "germanicfrancisca"})
+            assertFalse(categories.getAsJsonObject("Polearm Guard (Generic)").getAsJsonArray("items").contains(new JsonPrimitive(thrown)), thrown);
     }
 
     private static Profile vanilla(Item item)

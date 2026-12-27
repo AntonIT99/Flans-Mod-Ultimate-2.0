@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.combat;
 
+import com.flansmodultimate.api.equipment.EquippedBlockProperties;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.wolffsmod.npcs.mounts.NpcMountedGoal;
 import com.wolffsmod.npcs.mounts.NpcMounts;
@@ -30,6 +31,8 @@ public final class NpcMeleeRoleGoal extends Goal
     private final EntityNPCInterface npc;
     private long attackAt;
     private long repathAt;
+    /** Whether the NPC covers itself with a partial guard, such as a sword's, until its next strike */
+    private boolean guarding;
 
     public NpcMeleeRoleGoal(EntityNPCInterface npc)
     {
@@ -71,7 +74,10 @@ public final class NpcMeleeRoleGoal extends Goal
         boolean strike = inReach && now >= attackAt && npc.getSensing().hasLineOfSight(target);
         updateBlock(target, inReach, strike);
         if (strike)
+        {
             attackAt = now + strike(npc, target);
+            guarding = npc.getRandom().nextBoolean();
+        }
     }
 
     /** @return blocks within which the NPC strikes with its melee weapon */
@@ -99,17 +105,25 @@ public final class NpcMeleeRoleGoal extends Goal
     /**
      * A soldier whose melee weapon can block, such as a lightsaber, keeps its guard up while a ranged enemy it can see is in front of
      * it, or while a melee enemy in reach waits out its own attack delay, and lowers it to strike. A block that runs out is raised
-     * again on the next tick that calls for it.
+     * again on the next tick that calls for it. A partial guard, such as a sword's, is no use against shots, and only covers every
+     * other of its strikes on average, so that duels do not drag on.
      */
     private void updateBlock(LivingEntity target, boolean inReach, boolean strike)
     {
         InteractionHand hand = NpcEquipment.meleeHand(npc);
-        boolean canBlock = FlansEquipment.getBlockProperties(npc.getItemInHand(hand)).isPresent();
-        boolean threatened = canBlock && npc.getSensing().hasLineOfSight(target) && (ranged(target) || inReach);
-        if (threatened && !strike)
+        EquippedBlockProperties block = FlansEquipment.getBlockProperties(npc.getItemInHand(hand)).orElse(null);
+        if (block != null && !strike && npc.getSensing().hasLineOfSight(target) && threatens(target, inReach, block))
             FlansEquipment.raiseMeleeBlock(npc, hand);
         else if (FlansEquipment.isMeleeBlocking(npc))
             FlansEquipment.lowerMeleeBlock(npc);
+    }
+
+    /** @return whether the target can hurt the NPC in a way its block helps against */
+    private boolean threatens(LivingEntity target, boolean inReach, EquippedBlockProperties block)
+    {
+        if (ranged(target))
+            return block.stopsProjectiles() || block.deflectChance() > 0D;
+        return inReach && (block.damageReduction() >= 1D || guarding);
     }
 
     /** @return whether the target holds a weapon that strikes from afar, Flan's or vanilla */

@@ -52,6 +52,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     /** Slowness IV, as in the Labjac Edition */
     protected static final float DEFAULT_BLOCK_MOVE_SPEED = 0.4F;
     private static final String HIP_FIRE_WHILE_SPRINTING_KEY = "HipFireWhileSprinting";
+    protected static final int DEFAULT_PARRY_STAGGER_TIME = 20;
     /** Spread and bullet speed multipliers applied to a {@code ShootMelee} gun-sword's projectile */
     protected static final float SHOOT_MELEE_SPREAD_MULTIPLIER = 10F;
     protected static final float SHOOT_MELEE_SPEED_MULTIPLIER = 0.8F;
@@ -688,6 +689,27 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
      */
     @Getter
     protected float blockDeflectChance;
+    /**
+     * Share between 0.00-1.00 of a frontal melee hit's damage a raised block takes away. At 1 the hit is stopped outright, below it
+     * the holder still takes the rest.
+     */
+    @Getter
+    protected float blockDamageReduction = 1F;
+    /**
+     * Whether a raised block stops arrows and thrown weapons
+     */
+    @Getter
+    protected boolean blockProjectiles = true;
+    /**
+     * Ticks after raising a block in which it parries: a melee hit it can hold is stopped outright and staggers the attacker
+     */
+    @Getter
+    protected int parryTime;
+    /**
+     * Ticks a parried attacker is slowed and cannot strike
+     */
+    @Getter
+    protected int parryStaggerTime = DEFAULT_PARRY_STAGGER_TIME;
     /**
      * The sound to play when a raised block deflects a projectile
      */
@@ -1906,6 +1928,10 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         blockMoveSpeed = Mth.clamp(readValue("BlockMoveSpeed", blockMoveSpeed, file), 0F, 1F);
         blockDeflectChance = Mth.clamp(readValue("BlockDeflectChance", blockDeflectChance, file), 0F, 1F);
         deflectSound = readSound("DeflectSound", deflectSound, file);
+        blockDamageReduction = Mth.clamp(readValue("BlockDamageReduction", blockDamageReduction, file), 0F, 1F);
+        blockProjectiles = readValue("BlockProjectiles", blockProjectiles, file);
+        parryTime = Math.max(0, readValue("ParryTime", parryTime, file));
+        parryStaggerTime = Math.max(0, readValue("ParryStaggerTime", parryStaggerTime, file));
         readFloatValues("BlockStanceTranslate", file, 3).ifPresent(values -> blockStanceTranslate = new Vector3f(values[0], values[1], values[2]));
         readFloatValues("BlockStanceRotate", file, 3).ifPresent(values -> blockStanceRotate = new Vector3f(values[0], values[1], values[2]));
     }
@@ -1927,6 +1953,18 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         }
 
         return stackDamage * ModCommonConfig.get().gunDamageModifier();
+    }
+
+    /** @return whether a raised block only softens melee hits, as a sword's does, instead of stopping them */
+    public boolean isPartialBlock()
+    {
+        return canBlock && blockDamageReduction < 1F;
+    }
+
+    /** @return whether a raised block stops a hit it can hold outright: a melee hit, or else an arrow or a thrown weapon */
+    public boolean isStoppedByBlock(boolean melee)
+    {
+        return melee ? blockDamageReduction >= 1F : blockProjectiles;
     }
 
     public boolean isThrowable()

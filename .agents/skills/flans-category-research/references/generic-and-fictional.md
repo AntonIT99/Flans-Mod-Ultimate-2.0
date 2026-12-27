@@ -563,6 +563,9 @@ rather than researched. The ladder is anchored on vanilla Minecraft swords — w
 | Sledgehammer | 9 | 40 |
 | Energy blade | 20 | 80 |
 
+List every sword or polearm in `Sword Guard (Generic)` or `Polearm Guard (Generic)` as well, which let it block and
+parry. Leave out weapons with `SecondaryFunction Throw`, since the same key throws them.
+
 Group by what the weapon physically is, not by the pack it came from: a gladius, a
 spatha and a shamshir are one short-sword category. A firearm that merely has a
 bayonet or butt-stroke is **not** a melee weapon — categorizing it as one would

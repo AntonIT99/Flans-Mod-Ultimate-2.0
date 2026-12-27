@@ -106,12 +106,13 @@ public final class FlansEquipment
         if (!(weapon.getItem() instanceof GunItem gunItem) || !gunItem.getConfigType().isCanBlock())
             return Optional.empty();
         GunType type = gunItem.getConfigType();
-        return Optional.of(new EquippedBlockProperties(type.getBlockTime(), type.isHoldToBlock(), type.getBlockMoveSpeed(), type.getBlockDeflectChance(), type.getShieldMaxBlockableMeleeDamage()));
+        return Optional.of(new EquippedBlockProperties(type.getBlockTime(), type.isHoldToBlock(), type.getBlockMoveSpeed(), type.getBlockDeflectChance(), type.getShieldMaxBlockableMeleeDamage(),
+            type.getBlockDamageReduction(), type.isBlockProjectiles(), type.getParryTime()));
     }
 
     /**
      * Raises a melee block with the blocking weapon in the given hand for its {@link EquippedBlockProperties#blockTime}, unless one
-     * is already raised with that hand. The holder is slowed, cannot strike and blocks or deflects frontal hits until the block
+     * is already raised with that hand. The holder is slowed, cannot strike and blocks, softens or deflects frontal hits until the block
      * runs out or {@link #lowerMeleeBlock} is called. Nearby clients see the guard. Server level thread only.
      *
      * @return whether a block is raised with that hand afterwards; false for a weapon that cannot block or is switched off

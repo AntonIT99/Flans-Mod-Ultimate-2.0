@@ -19,6 +19,7 @@ import com.flansmodultimate.common.explosions.ExplosionKillAudit;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.MeleeBlocking;
+import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.sync.ContentFingerprint;
@@ -524,8 +525,7 @@ public final class CommonEventHandler
             return true;
         if (!entity.level().isClientSide && ridesInvincibleSeat(entity) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             return true;
-        // A raised melee block keeps its holder from striking at all, vanilla swings included
-        if (!entity.level().isClientSide && isMeleeDamage(source) && source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker && MeleeBlocking.isBlocking(attacker))
+        if (!entity.level().isClientSide && isAttackerUnableToStrike(source))
             return true;
         if (!entity.level().isClientSide)
         {
@@ -537,7 +537,8 @@ public final class CommonEventHandler
 
         boolean cancel = FlansMelee.protectRider(entity, source, amount);
 
-        if (!cancel && !entity.level().isClientSide && (!(entity instanceof IEquipmentPolicy policy) || policy.flansWeaponEffects()) && tryShieldBlock(entity, source, amount))
+        if (!cancel && !entity.level().isClientSide && takesFlansWeaponEffects(entity)
+            && (tryParry(entity, source, amount) || tryShieldBlock(entity, source, amount)))
             cancel = true;
         return cancel;
     }
@@ -559,6 +560,46 @@ public final class CommonEventHandler
         }).orElse(false);
     }
 
+    private static boolean takesFlansWeaponEffects(LivingEntity entity)
+    {
+        return !(entity instanceof IEquipmentPolicy policy) || policy.flansWeaponEffects();
+    }
+
+    /** A raised melee block keeps its holder from striking at all, vanilla swings included, and so does having been parried. */
+    private static boolean isAttackerUnableToStrike(DamageSource source)
+    {
+        if (!(source.getEntity() instanceof LivingEntity attacker))
+            return false;
+        if (isMeleeDamage(source) && source.getDirectEntity() == attacker)
+            return MeleeBlocking.isBlocking(attacker) || MeleeGuard.isStaggered(attacker);
+        return MeleeGuard.isGunSwordStrike(source) && MeleeGuard.isStaggered(attacker);
+    }
+
+    /** Whether the entity's raised melee block can hold this strike from the front. */
+    private static boolean meetsGuard(LivingEntity entity, DamageSource source, float amount)
+    {
+        return takesFlansWeaponEffects(entity) && MeleeGuard.holds(entity, source, isMeleeDamage(source), getShieldBlockHitStrength(source, amount))
+            && isAttackFromFront(entity, source);
+    }
+
+    /** Stops a strike that meets a melee block raised just before it, and staggers the attacker. */
+    private static boolean tryParry(LivingEntity entity, DamageSource source, float amount)
+    {
+        if (!MeleeGuard.isParrying(entity) || !meetsGuard(entity, source, amount))
+            return false;
+
+        playShieldBlockSound(entity, 1.2F);
+        onMeleeImpact(entity, source, true);
+        if (source.getEntity() instanceof LivingEntity attacker)
+            MeleeGuard.stagger(entity, attacker);
+        return true;
+    }
+
+    private static void playShieldBlockSound(LivingEntity entity, float pitch)
+    {
+        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1F, pitch + entity.getRandom().nextFloat() * 0.4F);
+    }
+
     /**
      * Rolls the {@code ShieldBlockChance} of the best shield held against a hit from the front: a melee hit,
      * vanilla or custom melee alike, or a blockable projectile such as an arrow or a thrown gun. A blocked hit
@@ -577,8 +618,8 @@ public final class CommonEventHandler
         {
             if (!(player.getItemInHand(hand).getItem() instanceof GunItem gunItem) || hitStrength > gunItem.getConfigType().getShieldMaxBlockableMeleeDamage())
                 continue;
-            // A raised CanBlock melee block always stops what it can hold, as in the Labjac Edition
-            if (MeleeBlocking.isBlocking(player, hand))
+            // A raised full CanBlock melee block always stops what it can hold, as in the Labjac Edition
+            if (MeleeBlocking.isBlocking(player, hand) && gunItem.getConfigType().isStoppedByBlock(isMeleeDamage(source)))
                 blockChance = 1F;
             else if (MeleeBlocking.isShieldUp(player, hand))
                 blockChance = Math.max(blockChance, gunItem.getConfigType().getShieldBlockChance());
@@ -587,7 +628,7 @@ public final class CommonEventHandler
         if (blockChance <= 0F || player.getRandom().nextFloat() >= blockChance)
             return false;
 
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1F, 0.8F + player.getRandom().nextFloat() * 0.4F);
+        playShieldBlockSound(player, 0.8F);
         onMeleeImpact(player, source, true);
         return true;
     }
@@ -654,11 +695,18 @@ public final class CommonEventHandler
         if (entity.level().isClientSide)
             return;
 
-        onMeleeImpact(entity, source, false);
+        boolean guarded = meetsGuard(entity, source, damage.amount());
+        onMeleeImpact(entity, source, guarded);
         EnchantmentModule.applyOffHandWeaponDamage(damage);
         EnchantmentModule.applyJuggernaut(damage);
 
-        if (!(entity instanceof IEquipmentPolicy policy) || policy.flansWeaponEffects())
+        if (guarded)
+        {
+            damage.setAmount(damage.amount() * MeleeGuard.damageFactor(entity));
+            playShieldBlockSound(entity, 0.6F);
+        }
+
+        if (takesFlansWeaponEffects(entity))
         {
             float absorption = getShieldAbsorption(entity);
             // Melee and thrown projectiles are instead blocked outright, or not at all, by ShieldBlockChance

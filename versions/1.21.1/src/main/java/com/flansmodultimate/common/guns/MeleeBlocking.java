@@ -28,6 +28,7 @@ import java.util.*;
  * Melee blocking with a {@code CanBlock} weapon, for players and other living entities alike. A raised block lasts
  * {@code BlockTime} ticks, or with {@code HoldToBlock} until the key is released, at most that long. While it is up the
  * holder moves at {@code BlockMoveSpeed}, cannot attack with the weapon, blocks frontal hits and may deflect projectiles.
+ * {@link MeleeGuard} decides what the block does to a strike.
  *
  * <p>
  * The server decides; each side keeps its own state, the client's from {@link PacketMeleeBlock}, so that arm poses and the
@@ -137,6 +138,8 @@ public final class MeleeBlocking
         serverBlocks.put(holder, new Block(hand, holder.level().getGameTime() + type.getBlockTime()));
         applyMoveSpeed(holder, type.getBlockMoveSpeed());
         PacketHandler.sendToTracking(new PacketMeleeBlock(holder.getId(), hand, type.getBlockTime()), holder);
+        if (!renewing)
+            MeleeGuard.onRaised(holder, type);
         if (!renewing && StringUtils.isNotBlank(type.getBlockSound()))
             PacketPlaySound.sendSoundPacket(holder, type.getMeleeSoundRange(), type.getBlockSound(), type.isDistortSound());
         return true;
