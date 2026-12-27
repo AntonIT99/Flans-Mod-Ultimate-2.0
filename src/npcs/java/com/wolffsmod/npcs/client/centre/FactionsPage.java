@@ -197,7 +197,7 @@ final class FactionsPage extends BattlePage
         {
             newBranch = keep(free, newBranch, "");
             choice(view, tr("faction.branch_team"), free, newBranch, this::teamName, x, y, width - 64, chosen -> newBranch = chosen);
-            button(view, tr("faction.add_branch"), x + width - 60, y, 60, () -> run(view, BRANCH_COMMAND, name, "add", newBranch));
+            button(view, tr("faction.add_branch"), x + width - 60, y, 60, () -> run(view, BRANCH_COMMAND, name, "add", quote(newBranch)));
         }
         y += ROW;
         List<String> served = faction.branches().stream().map(BattlesData.Branch::team).toList();
@@ -225,19 +225,19 @@ final class FactionsPage extends BattlePage
         String key = faction.id() + "/" + entry.team();
         view.addField("weight@" + key, x, y, fieldWidth, Integer.toString(entry.weight()), tr("faction.weight")).setTooltip(Tooltip.create(tr("faction.weight.tip")));
         button(view, tr("set"), x + fieldWidth + GAP, y, 40,
-            () -> number(view, "weight@" + key, 1, Integer.MAX_VALUE, tr("faction.weight")).ifPresent(weight -> run(view, BRANCH_COMMAND, name, entry.team(), "weight", weight)));
+            () -> number(view, "weight@" + key, 1, Integer.MAX_VALUE, tr("faction.weight")).ifPresent(weight -> run(view, BRANCH_COMMAND, name, quote(entry.team()), "weight", weight)));
         view.addField("count@" + key, x + half + GAP, y, fieldWidth, Integer.toString(entry.count()), tr("faction.count")).setTooltip(Tooltip.create(tr("faction.count.tip")));
         button(view, tr("set"), x + half + GAP + fieldWidth + GAP, y, 40,
-            () -> number(view, "count@" + key, 0, Integer.MAX_VALUE, tr("faction.count")).ifPresent(count -> run(view, BRANCH_COMMAND, name, entry.team(), "count", count)));
+            () -> number(view, "count@" + key, 0, Integer.MAX_VALUE, tr("faction.count")).ifPresent(count -> run(view, BRANCH_COMMAND, name, quote(entry.team()), "count", count)));
         y += ROW;
         int rolesWidth = width - 44 - 64;
         view.addField("roles@" + key, x, y, rolesWidth, entry.roles(), tr("faction.roles_hint")).setTooltip(Tooltip.create(tr("faction.roles.tip", String.join(" ", data.choices().roles()))));
         button(view, tr("set"), x + rolesWidth + GAP, y, 40, () ->
         {
             String roles = view.getField("roles@" + key).strip();
-            run(view, BRANCH_COMMAND, name, entry.team(), "roles", roles.isEmpty() ? "auto" : roles);
+            run(view, BRANCH_COMMAND, name, quote(entry.team()), "roles", roles.isEmpty() ? "auto" : roles);
         });
-        button(view, tr("faction.remove_branch"), x + width - 60, y, 60, () -> run(view, BRANCH_COMMAND, name, "remove", entry.team()));
+        button(view, tr("faction.remove_branch"), x + width - 60, y, 60, () -> run(view, BRANCH_COMMAND, name, "remove", quote(entry.team())));
     }
 
     private Component teamName(String team)

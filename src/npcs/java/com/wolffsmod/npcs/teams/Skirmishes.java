@@ -71,7 +71,7 @@ final class Skirmishes
             return clash.get();
         ServerLevel level = Objects.requireNonNull(server.getLevel(skirmish.getDimension()));
         List<String> serving = skirmish.getSides().stream().flatMap(side -> side.teams().stream()).toList();
-        Optional<String> classless = BattleEras.teamWithoutClass(level, skirmish, FlansModApi.getTeams().stream().filter(team -> serving.contains(team.getShortName())).toList());
+        Optional<String> classless = BattleEras.teamWithoutClass(level, skirmish, serving.stream().map(FlansModApi::getTeam).flatMap(Optional::stream).toList());
         if (classless.isPresent())
             return refused("era_no_class", classless.get());
         skirmish.setState(Skirmish.State.RUNNING);

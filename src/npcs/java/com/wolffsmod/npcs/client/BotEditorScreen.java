@@ -1,7 +1,9 @@
 package com.wolffsmod.npcs.client;
 
 import com.flansmodultimate.api.FlansModApi;
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.IPlayerClass;
+import com.flansmodultimate.api.teams.ITeam;
 import com.wolffsmod.npcs.names.SoldierNames;
 import com.wolffsmod.npcs.network.*;
 import com.wolffsmod.npcs.platform.client.NpcClientPlatform;
@@ -293,6 +295,7 @@ public final class BotEditorScreen extends Screen
                 addPickerButton(left, 2, "clone", cloneSummary(force), () -> new BotClonePicker(this, name, force));
                 addPickerButton(left, 3, "classes", weightsSummary(force), () -> new BotClassWeightsPicker(this, name, force));
                 addPickerButton(left, 4, "class_limits", Component.translatable(PREFIX + "class_limits.summary", force.getClassLimits().size()), () -> new BotClassLimitsPicker(this, name, force));
+                addUniformButton(left, name, force);
             }
             case ORGANIZATION -> {
                 addPickerButton(left, 2, "squads", squadsSummary(force), () -> new BotSquadsPicker(this, name, force));
@@ -558,6 +561,28 @@ public final class BotEditorScreen extends Screen
         lists.addAll(SoldierNames.ids());
         return CycleButton.<String>builder(list -> Component.literal(list.isEmpty() ? NONE : list)).withValues(lists).withInitialValue(lists.contains(value) ? value : "")
             .withTooltip(list -> tip("names")).create(x, y, width, 20, Component.translatable("wolffsmodnpcs.editor.names"), (button, chosen) -> setter.accept(chosen));
+    }
+
+    /** Steps through one uniform set for the whole team, a set for each squad and a uniform for each soldier. */
+    private void addUniformButton(int left, String name, BotSettings.TeamForce force)
+    {
+        Optional<ITeam> edited = FlansModApi.getTeam(name).filter(found -> found.getUniform().isEmpty());
+        List<String> sets = edited.map(ITeam::getUniforms).orElse(List.of());
+        // A team issued a set wears that one, and a team without sets has nothing to choose.
+        if (sets.isEmpty())
+            return;
+        List<String> choices = new ArrayList<>(List.of(BotUniforms.PER_SQUAD, BotUniforms.PER_SOLDIER));
+        choices.addAll(sets);
+        String chosen = choices.contains(force.getUniform()) ? force.getUniform() : BotUniforms.PER_SQUAD;
+        addRenderableWidget(CycleButton.<String>builder(BotEditorScreen::uniformName).withValues(choices).withInitialValue(chosen).withTooltip(value -> tip("uniform"))
+            .create(left, y(5), LABEL_WIDTH + FIELD_WIDTH, 20, Component.translatable(PREFIX + "uniform"), (button, value) -> force.setUniform(value)));
+    }
+
+    private static Component uniformName(String value)
+    {
+        if (value.equals(BotUniforms.PER_SQUAD))
+            return Component.translatable(PREFIX + "uniform.squad");
+        return value.equals(BotUniforms.PER_SOLDIER) ? Component.translatable(PREFIX + "uniform.soldier") : ArmourVariant.displayName(value);
     }
 
     /** Chooses the team the team pages edit; the round has one at least. */

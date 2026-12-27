@@ -4,6 +4,7 @@ import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.names.SoldierNames;
 import com.wolffsmod.npcs.network.*;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -42,8 +43,8 @@ public final class NpcClientPackets
         if (!packet.state() || level == null || !(level.getEntity(packet.entityId()) instanceof EntityCustomNpc npc))
             return;
         int generator = SoldierNames.generatorId(packet.nameList());
-        if (!SoldierNames.acceptsAssociation(packet.nameList()) || !npc.modelData.extra.getString(FlanSoldierSelection.TEAM_KEY).equals(packet.team())
-            || !npc.modelData.extra.getString(FlanSoldierSelection.CLASS_KEY).equals(packet.playerClass()))
+        if (!SoldierNames.acceptsAssociation(packet.nameList()) || !ContentNames.baseTeam(npc.modelData.extra.getString(FlanSoldierSelection.TEAM_KEY)).equals(packet.team())
+            || !ContentNames.playerClass(npc.modelData.extra.getString(FlanSoldierSelection.CLASS_KEY)).equals(packet.playerClass()))
             return;
         npc.display.setMarkovGeneratorId(generator);
         npc.display.setMarkovGender(packet.gender());

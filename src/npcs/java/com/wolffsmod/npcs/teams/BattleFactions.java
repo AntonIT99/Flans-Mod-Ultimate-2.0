@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.teams;
 
 import com.flansmodultimate.api.teams.FlansTeams;
 import com.wolffsmod.npcs.platform.world.NpcSavedData;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import lombok.Getter;
 import lombok.Setter;
 import noppes.npcs.controllers.FactionController;
@@ -204,7 +205,7 @@ public final class BattleFactions extends NpcSavedData
             for (Tag branchElement : entry.getList(NBT_BRANCHES, Tag.TAG_COMPOUND))
             {
                 CompoundTag branchTag = (CompoundTag) branchElement;
-                Branch branch = new Branch(branchTag.getString(NBT_TEAM), BotSettings.TeamForce.load(branchTag.getCompound(NBT_FORCE)));
+                Branch branch = new Branch(ContentNames.team(branchTag.getString(NBT_TEAM)), BotSettings.TeamForce.load(branchTag.getCompound(NBT_FORCE)));
                 for (Tag role : branchTag.getList(NBT_ROLES, Tag.TAG_STRING))
                     roleNamed(role.getAsString()).ifPresent(branch.getRoles()::add);
                 branch.setWeight(Math.max(1, branchTag.getInt(NBT_WEIGHT)));

@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.teams.editor;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.teams.TeamFlagUrl;
 import com.flansmodultimate.common.types.*;
 import com.google.gson.JsonElement;
@@ -119,7 +120,19 @@ public final class EditedTeam extends Team
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
-        return EditorStacks.armour(patch, slot, () -> original == null ? ItemStack.EMPTY : original.getArmour(slot));
+        return getArmour(slot, "");
+    }
+
+    @Override
+    public ItemStack getArmour(EquipmentSlot slot, String set)
+    {
+        return EditorStacks.armour(patch, slot, set, () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, set));
+    }
+
+    @Override
+    public List<ArmourVariant> getOwnVariants()
+    {
+        return EditorStacks.variants(patch, original == null ? List.of() : original.getOwnVariants());
     }
 
     @Override

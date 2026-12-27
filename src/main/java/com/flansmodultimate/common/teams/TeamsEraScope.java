@@ -56,7 +56,7 @@ public final class TeamsEraScope implements EraScopeProvider
             restrictions.accept(current);
     }
 
-    /** The Flan's types of the class the player may not use; empty when they may take it. */
+    /** The Flan's types of the class the player may not use; empty when they may take it, in at least one of its uniforms. */
     public static List<InfoType> blockedTypes(ServerPlayer player, PlayerClass playerClass)
     {
         return blockedTypes(playerClass, type -> EraRestrictions.isAllowed(player, type));
@@ -64,7 +64,7 @@ public final class TeamsEraScope implements EraScopeProvider
 
     public static List<InfoType> blockedTypes(PlayerClass playerClass, Predicate<InfoType> allowed)
     {
-        return playerClass.getGrantedTypes().stream().filter(allowed.negate()).toList();
+        return playerClass.getBlockedTypes(allowed);
     }
 
     /** The blocked types by name, for a refusal or a tooltip. */
@@ -94,7 +94,7 @@ public final class TeamsEraScope implements EraScopeProvider
             Team team = Team.getTeam(teamId);
             if (team == null)
                 continue;
-            if (!verdicts.check(restrictions, team).allowed())
+            if (!verdicts.check(restrictions, team.getBase()).allowed())
                 return Optional.of("Team " + team.getName() + " is outside the era window");
             List<PlayerClass> classes = team.getClasses();
             if (!classes.isEmpty() && classes.stream().noneMatch(playerClass -> blockedTypes(playerClass, type -> verdicts.check(restrictions, type).allowed()).isEmpty()))

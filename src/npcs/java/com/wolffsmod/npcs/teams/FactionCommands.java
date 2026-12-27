@@ -31,6 +31,7 @@ import net.minecraft.world.level.biome.Biome;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * {@code /teams faction}: sets up the Custom NPCs factions managed for battles outside Teams rounds, the Flan teams that
@@ -78,10 +79,12 @@ public final class FactionCommands
         builder) -> SharedSuggestionProvider.suggest(FactionController.instance.factions.values().stream()
             .filter(faction -> !BotFactions.isRoundFaction(faction.name) && !faction.hideFaction && FactionJoining.of(faction).wolffsmodnpcsJoinRule() != FactionJoining.Rule.INVITE)
             .map(faction -> quoted(faction.name)).toList(), builder);
-    private static final SuggestionProvider<CommandSourceStack> TEAMS = (context, builder) -> SharedSuggestionProvider.suggest(FlansModApi.getTeams().stream().map(ITeam::getShortName).toList(),
+    private static final SuggestionProvider<CommandSourceStack> TEAMS = (context, builder) -> SharedSuggestionProvider.suggest(FlansModApi.getTeams().stream()
+        .flatMap(team -> Stream.concat(Stream.of(team.getShortName()), team.getUniforms().stream().map(team::withUniform).flatMap(Optional::stream).map(ITeam::getShortName)))
+        .map(StringArgumentType::escapeIfRequired).toList(),
         builder);
     private static final SuggestionProvider<CommandSourceStack> BRANCHES = (context, builder) -> SharedSuggestionProvider
-        .suggest(managedOrEmpty(context).map(managed -> managed.getBranches().stream().map(BattleFactions.Branch::getTeam).toList()).orElse(List.of()), builder);
+        .suggest(managedOrEmpty(context).map(managed -> managed.getBranches().stream().map(BattleFactions.Branch::getTeam).map(StringArgumentType::escapeIfRequired).toList()).orElse(List.of()), builder);
     private static final SuggestionProvider<CommandSourceStack> ROLE_NAMES = (context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(BotRole.values()).map(BotCommands::lower).toList(),
         builder);
     private static final SuggestionProvider<CommandSourceStack> BIOMES = (context, builder) ->
@@ -116,7 +119,7 @@ public final class FactionCommands
         root.then(Commands.literal("leave").executes(FactionCommands::leave));
         root.then(Commands.literal("create").requires(source -> source.hasPermission(2))
             .then(Commands.argument(NAME, StringArgumentType.string()).suggests(ANY_FACTION).executes(context -> create(context, null))
-                .then(Commands.literal("from").then(Commands.argument(TEAM, StringArgumentType.word()).suggests(TEAMS).executes(FactionCommands::createFromTeam)))
+                .then(Commands.literal("from").then(Commands.argument(TEAM, StringArgumentType.string()).suggests(TEAMS).executes(FactionCommands::createFromTeam)))
                 .then(Commands.argument(COLOUR, StringArgumentType.word()).executes(context -> create(context, colour(context))))));
         root.then(Commands.literal("remove").requires(source -> source.hasPermission(2)).then(managedArgument().executes(FactionCommands::remove)));
         root.then(Commands.literal("hostile").requires(source -> source.hasPermission(2))
@@ -167,9 +170,9 @@ public final class FactionCommands
     private static RequiredArgumentBuilder<CommandSourceStack, String> branches()
     {
         RequiredArgumentBuilder<CommandSourceStack, String> faction = managedArgument();
-        faction.then(Commands.literal("add").then(Commands.argument(TEAM, StringArgumentType.word()).suggests(TEAMS).executes(FactionCommands::addBranch)));
-        faction.then(Commands.literal("remove").then(Commands.argument(TEAM, StringArgumentType.word()).suggests(BRANCHES).executes(FactionCommands::removeBranch)));
-        RequiredArgumentBuilder<CommandSourceStack, String> team = Commands.argument(TEAM, StringArgumentType.word()).suggests(BRANCHES);
+        faction.then(Commands.literal("add").then(Commands.argument(TEAM, StringArgumentType.string()).suggests(TEAMS).executes(FactionCommands::addBranch)));
+        faction.then(Commands.literal("remove").then(Commands.argument(TEAM, StringArgumentType.string()).suggests(BRANCHES).executes(FactionCommands::removeBranch)));
+        RequiredArgumentBuilder<CommandSourceStack, String> team = Commands.argument(TEAM, StringArgumentType.string()).suggests(BRANCHES);
         team.then(Commands.literal(ROLES).then(Commands.literal(AUTO).executes(context -> editBranch(context, branch -> branch.getRoles().clear(), text("roles_auto", branchTeam(context)))))
             .then(Commands.argument(ROLES, StringArgumentType.greedyString()).suggests(ROLE_NAMES).executes(FactionCommands::roles)));
         team.then(Commands.literal("weight").then(Commands.argument(VALUE, IntegerArgumentType.integer(1)).executes(context -> editBranch(context,

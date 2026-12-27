@@ -6,6 +6,7 @@ import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.equipment.FlansEquipment;
+import com.flansmodultimate.api.eras.IEraContext;
 import com.flansmodultimate.api.teams.*;
 import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.combat.NpcAmmunition;
@@ -140,7 +141,8 @@ public final class BotFactory
         if (asked == null && order.slot().getSource() == BotSlot.Source.CARGO)
             asked = FlansModApi.getBotType(className).orElse(null);
         // An era window swaps a blocked class for one the team may play; with none left, the bot does not come.
-        IPlayerClass playerClass = BattleEras.allowedClass(BattleEras.contextFor(level, order), order.team(), asked);
+        IEraContext context = BattleEras.contextFor(level, order);
+        IPlayerClass playerClass = BattleEras.allowedClass(context, BotUniforms.dressed(order.team(), order.force()), asked);
         if (playerClass == null)
             return Optional.empty();
         EntityNPCInterface npc = fromClone(level, order.force(), position).orElse(null);
@@ -152,7 +154,8 @@ public final class BotFactory
             NpcDisplayNames.literalTitle(plain.display, "");
             npc = plain;
         }
-        FlanSoldierSelection selection = new FlanSoldierSelection(playerClass instanceof IBotType ? null : order.team(), playerClass);
+        FlanSoldierSelection selection = new FlanSoldierSelection(playerClass instanceof IBotType ? null : order.team().getBase(), playerClass)
+            .withUniform(BotUniforms.choose(context, order, playerClass, level.random));
         // A clone may keep the weapons and armour its maker gave it instead of the class's loadout.
         if (!added || !order.force().isKeepCloneEquipment())
             FlanSoldierLoadout.apply(npc, selection);
@@ -421,7 +424,7 @@ public final class BotFactory
     /** Applies the associated generator and gender while preserving an existing slot's identity across respawns. */
     static String chooseName(EntityNPCInterface npc, Order order, String playerClass, String retainedName, RandomGenerator random)
     {
-        String team = order.team().getShortName();
+        String team = order.team().getBase().getShortName();
         SoldierNameAssociations associations = SoldierNameAssociations.current();
         OptionalInt generator = associations.find(team, playerClass);
         if (generator.isPresent())

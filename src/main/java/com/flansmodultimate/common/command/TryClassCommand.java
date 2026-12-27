@@ -88,9 +88,10 @@ public final class TryClassCommand
         // A slot the class leaves undefined keeps what is worn, exactly as a real spawn lets team
         // armour fill the gaps the class does not cover.
         int worn = 0;
+        String uniform = playerClass.chooseUniform(PlayerClass.uniformOf(id), "", type -> true, null);
         for (EquipmentSlot slot : ARMOUR_SLOTS)
         {
-            ItemStack armour = playerClass.getArmour(slot);
+            ItemStack armour = playerClass.getArmour(slot, uniform);
             if (armour.isEmpty())
                 continue;
             player.setItemSlot(slot, armour.copy());
@@ -197,7 +198,7 @@ public final class TryClassCommand
 
     private static CompletableFuture<Suggestions> suggestClasses(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)
     {
-        return SharedSuggestionProvider.suggest(PlayerClass.values().stream().map(PlayerClass::getShortName).map(StringArgumentType::escapeIfRequired), builder);
+        return SharedSuggestionProvider.suggest(PlayerClass.references().map(StringArgumentType::escapeIfRequired), builder);
     }
 
     private static CompletableFuture<Suggestions> suggestFilters(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)

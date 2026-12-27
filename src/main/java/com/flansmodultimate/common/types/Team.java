@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.ITeam;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 import static com.flansmodultimate.util.TypeReaderUtils.*;
 
@@ -59,6 +62,11 @@ public class Team extends InfoType implements ITeam
     @Getter @Nullable
     private ResourceLocation victoryFlagTextureLocation;
     private final Map<EquipmentSlot, String> armour = new LinkedHashMap<>();
+    private ArmourVariants armourVariants = new ArmourVariants();
+    /** Old team names this team stands in for, each with the uniform set that team wore or an empty string. */
+    private Map<String, String> replacedTeams = Map.of();
+    /** The team in each uniform set asked for so far; both sides of a single-player game share it. */
+    private final Map<String, Team> dressed = new ConcurrentHashMap<>();
     private List<String> classIds = List.of();
     private List<PlayerClass> contributedClasses = List.of();
 
@@ -75,6 +83,8 @@ public class Team extends InfoType implements ITeam
     {
         super.load(file);
         uniqueShortName = TEAMS.register(this);
+        if (!uniqueShortName.isEmpty())
+            replacedTeams.forEach((oldName, uniform) -> TEAMS.replace(oldName, this, uniform));
     }
 
     @Override
@@ -93,6 +103,8 @@ public class Team extends InfoType implements ITeam
         readArmour(file, EquipmentSlot.CHEST, "Chest", "Top");
         readArmour(file, EquipmentSlot.LEGS, "Legs", "Bottom");
         readArmour(file, EquipmentSlot.FEET, "Shoes", "Boots");
+        armourVariants = ArmourVariants.read(file);
+        replacedTeams = PlayerClass.readReplacements(file);
 
         classIds = readValuesInLines("AddDefaultClass", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
         List<String> added = readValuesInLines("AddClass", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
@@ -155,7 +167,58 @@ public class Team extends InfoType implements ITeam
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
-        return JetpackAttachment.createLoadoutArmor(armour.get(slot), contentPack);
+        return getArmour(slot, StringUtils.EMPTY);
+    }
+
+    @Override
+    public ItemStack getArmour(EquipmentSlot slot, String set)
+    {
+        List<ArmourVariant> variants = ArmourVariants.matching(getOwnVariants(), set);
+        String variant = variants.isEmpty() ? StringUtils.EMPTY : variants.get(0).name();
+        return JetpackAttachment.createLoadoutArmor(armourVariants.armour(slot, variant, armour.get(slot)), contentPack);
+    }
+
+    /** The variants of the armour the team itself issues, which need not cover every set of its classes. */
+    public List<ArmourVariant> getOwnVariants()
+    {
+        return armourVariants.list();
+    }
+
+    @Override
+    public List<String> getUniforms()
+    {
+        Map<String, String> sets = new LinkedHashMap<>();
+        getOwnVariants().forEach(variant -> sets.putIfAbsent(variant.set().toLowerCase(Locale.ROOT), variant.set()));
+        getClasses().forEach(playerClass -> playerClass.getArmourVariants().forEach(variant -> sets.putIfAbsent(variant.set().toLowerCase(Locale.ROOT), variant.set())));
+        return List.copyOf(sets.values());
+    }
+
+    @Override
+    public String getUniform()
+    {
+        return StringUtils.EMPTY;
+    }
+
+    @Override
+    public Team getBase()
+    {
+        return this;
+    }
+
+    @Override
+    public Optional<ITeam> withUniform(String set)
+    {
+        return Optional.ofNullable(inUniform(set));
+    }
+
+    /** This team issued a uniform set, itself for a blank one, or null for a set none of its classes has. */
+    @Nullable
+    public Team inUniform(String set)
+    {
+        if (set.isBlank())
+            return this;
+        return dressed.computeIfAbsent(set.toLowerCase(Locale.ROOT),
+            ignored -> getUniforms().stream().filter(set::equalsIgnoreCase).findFirst().map(known -> new UniformTeam(this, known)).orElse(null));
     }
 
     /** Rebuilt after all packs load, independently of server editor overrides. */
@@ -170,7 +233,11 @@ public class Team extends InfoType implements ITeam
         Map<Team, Set<PlayerClass>> contributions = new LinkedHashMap<>();
         for (Team team : teams)
         {
-            targets.computeIfAbsent(EditorCatalog.key(team).toLowerCase(Locale.ROOT), ignored -> new ArrayList<>()).add(team);
+            String key = EditorCatalog.key(team).toLowerCase(Locale.ROOT);
+            targets.computeIfAbsent(key, ignored -> new ArrayList<>()).add(team);
+            // A pack written for a team that was since merged into this one still reaches it.
+            String prefix = key.substring(0, key.lastIndexOf('/') + 1);
+            team.replacedTeams.keySet().forEach(oldName -> targets.computeIfAbsent(prefix + oldName.toLowerCase(Locale.ROOT), ignored -> new ArrayList<>()).add(team));
             contributions.put(team, new LinkedHashSet<>());
         }
         for (PlayerClass playerClass : classes)
@@ -201,7 +268,21 @@ public class Team extends InfoType implements ITeam
         return TEAMS.values();
     }
 
-    /** Resolves a team by the unique name {@link #getShortName()} reports. */
+    /**
+     * The reference a round or a saved setting stores for {@code id}: lower case, and with the name of a team that was
+     * merged into another replaced by that team in its uniform.
+     */
+    public static String canonicalId(String id)
+    {
+        String name = id.trim().toLowerCase(Locale.ROOT);
+        var replacement = TEAMS.replacementOf(name);
+        return replacement == null ? name : ArmourVariants.reference(replacement.type().getShortName(), replacement.uniform());
+    }
+
+    /**
+     * Resolves a team by the unique name {@link #getShortName()} reports, by a reference that adds a uniform set to it,
+     * or by the name of a team it replaces.
+     */
     @Nullable
     public static Team getTeam(@Nullable String id)
     {
@@ -209,7 +290,17 @@ public class Team extends InfoType implements ITeam
             return null;
         if (SPECTATORS_ID.equalsIgnoreCase(id.trim()))
             return SPECTATORS;
-        return EditorCatalog.current().team(id, TEAMS.get(id));
+        String reference = canonicalId(id);
+        String base = ArmourVariants.baseOf(reference);
+        Team team = EditorCatalog.current().team(base, TEAMS.get(base));
+        return team == null ? null : team.inUniform(ArmourVariants.uniformOf(reference));
+    }
+
+    /** Every playable team by its short name, each followed by its references in its uniform sets, for command suggestions. */
+    public static Stream<String> references()
+    {
+        return values().stream().filter(team -> team != SPECTATORS)
+            .flatMap(team -> Stream.concat(Stream.of(team.getShortName()), team.getUniforms().stream().map(set -> ArmourVariants.reference(team.getShortName(), set))));
     }
 
     /** Resolves a team named inside {@code provider}, so a pack always sees its own teams first. */

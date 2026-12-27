@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.teams;
 
+import com.wolffsmod.npcs.soldier.ContentNames;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
@@ -265,7 +266,7 @@ final class Skirmish
         for (Tag element : tag.getList(NBT_SIDES, Tag.TAG_COMPOUND))
         {
             CompoundTag entry = (CompoundTag) element;
-            List<String> teams = entry.getList(NBT_TEAMS, Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
+            List<String> teams = entry.getList(NBT_TEAMS, Tag.TAG_STRING).stream().map(Tag::getAsString).map(ContentNames::team).toList();
             Map<BotRole, Integer> roles = new EnumMap<>(BotRole.class);
             CompoundTag roleTag = entry.getCompound(NBT_ROLES);
             for (String role : roleTag.getAllKeys())

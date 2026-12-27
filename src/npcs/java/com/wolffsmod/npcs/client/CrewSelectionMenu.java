@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.client;
 
 import com.flansmodultimate.api.FlansModApi;
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
@@ -8,6 +9,7 @@ import com.wolffsmod.npcs.crew.CrewSource;
 import com.wolffsmod.npcs.network.CrewClonePreviewPacket;
 import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.platform.client.NpcClientPlatform;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.packets.Packets;
@@ -37,6 +39,7 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
     private static final int CANCEL = 1;
     private static final int TAB = 2;
     private static final int SKIN = 3;
+    private static final int UNIFORM = 4;
     private static final int LIST_TOP = 32;
     private static final int LIST_HEIGHT = 136;
     private static final int PREVIEW_LEFT = 280;
@@ -53,6 +56,8 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
     private String chosenClass;
     private final List<String> chosenClasses = new ArrayList<>();
     private int chosenSkin;
+    /** A uniform, a uniform set for several classes, {@link CrewSource#RANDOM_UNIFORM}, or empty for the usual one. */
+    private String chosenUniform;
     private CrewSource selected;
     @Nullable
     private EntityNPCInterface preview;
@@ -63,7 +68,11 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
     {
         this.entityId = entityId;
         original = source;
-        chosenClasses.addAll(source.classes());
+        // Classes merged into another since the source was saved are listed under that one, in the uniform they wore.
+        chosenClasses.addAll(source.classes().stream().map(ContentNames::playerClass).distinct().toList());
+        chosenUniform = source.uniform();
+        if (chosenUniform.isEmpty() && !chosenClasses.equals(source.classes()))
+            chosenUniform = FlanSoldierSelection.resolve(source.team(), source.classes().get(0)).map(FlanSoldierSelection::uniform).orElse("");
         chosenClass = chosenClasses.isEmpty() ? "" : chosenClasses.get(0);
         chosenSkin = source.skin();
         cloneTab = source.cloneTab();
@@ -75,8 +84,9 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
         teams = FlansModApi.getTeams().stream().filter(team -> !team.getClasses().isEmpty())
             .sorted(Comparator.comparing(ITeam::getName, String.CASE_INSENSITIVE_ORDER).thenComparing(ITeam::getShortName)).toList();
         teamIndex = -1;
+        String team = ContentNames.baseTeam(source.team());
         for (int i = 0; i < teams.size(); i++)
-            if (teams.get(i).getShortName().equals(source.team()))
+            if (teams.get(i).getShortName().equals(team))
                 teamIndex = i;
     }
 
@@ -110,9 +120,10 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
             classes.guiLeft = guiLeft + 142;
             classes.guiTop = guiTop + LIST_TOP;
             addScroll(classes);
-            addButton(new GuiButtonNop(this, SKIN, guiLeft + 8, guiTop + 172, 264, 20, ""));
+            addButton(new GuiButtonNop(this, SKIN, guiLeft + 8, guiTop + 172, 130, 20, ""));
+            addButton(new GuiButtonNop(this, UNIFORM, guiLeft + 142, guiTop + 172, 130, 20, ""));
             showClasses();
-            showSkins();
+            showLooks();
         }
         addButton(new GuiButtonNop(this, DONE, guiLeft + 202, guiTop + 196, 92, 20, "gui.done"));
         addButton(new GuiButtonNop(this, CANCEL, guiLeft + 300, guiTop + 196, 92, 20, "gui.cancel"));
@@ -142,6 +153,47 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
                 classes.setSelectedIndex(i);
         classes.setSelectedList(playerClasses.stream().filter(playerClass -> chosenClasses.contains(playerClass.getShortName()))
             .map(CrewSelectionMenu::classLabel).toList());
+    }
+
+    private void showLooks()
+    {
+        showSkins();
+        showUniforms();
+    }
+
+    /** The variants of a single class; for several, the sets any of them has, since each keeps its usual uniform without the set. */
+    private List<String> offeredUniforms()
+    {
+        List<? extends IPlayerClass> chosen = playerClasses.stream().filter(playerClass -> chosenClasses.contains(playerClass.getShortName())).toList();
+        return chosen.stream().flatMap(playerClass -> playerClass.getArmourVariants().stream()).map(chosen.size() == 1 ? ArmourVariant::name : ArmourVariant::set).distinct().toList();
+    }
+
+    private void showUniforms()
+    {
+        List<String> offered = offeredUniforms();
+        if (!chosenUniform.equals(CrewSource.RANDOM_UNIFORM))
+            chosenUniform = offered.stream().filter(chosenUniform::equalsIgnoreCase).findFirst().orElse("");
+        Component shown = Component.translatable(PREFIX + "usual_uniform");
+        if (chosenUniform.equals(CrewSource.RANDOM_UNIFORM))
+            shown = Component.translatable(PREFIX + "random_skin");
+        else if (!chosenUniform.isEmpty())
+            shown = ArmourVariant.displayName(chosenUniform);
+        GuiButtonNop uniform = getButton(UNIFORM);
+        Component name = Component.translatable(PREFIX + "uniform", shown);
+        uniform.setMessage(name);
+        uniform.setTooltip(Tooltip.create(name.copy().append("\n").append(Component.translatable(PREFIX + "uniform.help"))));
+        uniform.setEnabled(offered.size() > 1);
+    }
+
+    /** Steps from the usual uniform through the offered ones to random. */
+    private void cycleUniform()
+    {
+        List<String> steps = new ArrayList<>(List.of(""));
+        steps.addAll(offeredUniforms());
+        steps.add(CrewSource.RANDOM_UNIFORM);
+        chosenUniform = steps.get((steps.indexOf(chosenUniform) + 1) % steps.size());
+        showUniforms();
+        updatePreview();
     }
 
     private void showSkins()
@@ -191,6 +243,7 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
                 }
             }
             case SKIN -> cycleSkin();
+            case UNIFORM -> cycleUniform();
             case DONE -> confirmSelection();
             default -> {
                 // The scrolls have their own listeners.
@@ -221,7 +274,7 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
         {
             if (chosenClasses.isEmpty())
                 return;
-            selected = original.withClass(teamIndex < 0 ? "" : teams.get(teamIndex).getShortName(), String.join("|", chosenClasses)).withSkin(chosenSkin);
+            selected = original.withClass(teamIndex < 0 ? "" : teams.get(teamIndex).getShortName(), String.join("|", chosenClasses)).withSkin(chosenSkin).withUniform(chosenUniform);
         }
         close();
     }
@@ -254,7 +307,7 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
             if (!chosenClasses.contains(chosenClass))
                 chosenClass = chosenClasses.isEmpty() ? "" : chosenClasses.get(0);
             showClasses();
-            showSkins();
+            showLooks();
         }
         else if (original.kind() == CrewSource.Kind.CLASS && scroll == classes)
         {
@@ -282,7 +335,7 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
             }
             if (chosenClasses.size() != 1)
                 chosenSkin = CrewSource.RANDOM_SKIN;
-            showSkins();
+            showLooks();
         }
         updateButtons();
         updatePreview();
@@ -313,8 +366,9 @@ final class CrewSelectionMenu extends GuiBasic implements IGuiData, ICustomScrol
         int index = classes.getSelectedIndex();
         if (index < 0 || index >= playerClasses.size())
             return;
-        // Random previews the first variant, while the setting still randomizes each server-side spawn.
-        preview = NpcPreviews.ofClass(minecraft.level, new FlanSoldierSelection(teamIndex < 0 ? null : teams.get(teamIndex), playerClasses.get(index), chosenSkin));
+        // Random previews the first skin and uniform, while the setting still randomizes each server-side spawn.
+        String uniform = chosenUniform.equals(CrewSource.RANDOM_UNIFORM) ? "" : chosenUniform;
+        preview = NpcPreviews.ofClass(minecraft.level, new FlanSoldierSelection(teamIndex < 0 ? null : teams.get(teamIndex), playerClasses.get(index), chosenSkin, uniform));
     }
 
     void receive(CrewClonePreviewPacket packet)

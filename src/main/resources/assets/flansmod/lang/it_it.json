@@ -92,6 +92,7 @@
   "gui.flansmod.teams.spawner_settings": "Impostazioni generatore",
   "gui.flansmod.teams.team_wins": "%s vince",
   "gui.flansmod.teams.time_left": "Tempo rimasto: %s:%s",
+  "gui.flansmod.teams.uniform": "Uniforme (clic per cambiare)",
   "gui.flansmod.teams.victory": "Vittoria!",
   "gui.flansmod.teams.vote": "Vota",
   "gui.flansmod.teams.vote_title": "Vota per il prossimo round",

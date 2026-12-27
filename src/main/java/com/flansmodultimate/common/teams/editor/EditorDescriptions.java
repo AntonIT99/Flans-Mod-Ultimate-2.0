@@ -15,6 +15,8 @@ public final class EditorDescriptions
 {
     public static final List<EquipmentSlot> ARMOUR = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 
+    private static final String FIELD_ARMOUR = "armour";
+
     private EditorDescriptions()
     {}
 
@@ -34,7 +36,15 @@ public final class EditorDescriptions
         json.add("classes", classes);
         JsonObject armour = new JsonObject();
         ARMOUR.forEach(slot -> armour.add(slot.getName(), piece(team.getArmour(slot), "empty")));
-        json.add("armour", armour);
+        json.add(FIELD_ARMOUR, armour);
+        JsonObject uniforms = new JsonObject();
+        team.getUniforms().forEach(set ->
+        {
+            JsonObject uniform = new JsonObject();
+            ARMOUR.forEach(slot -> uniform.add(slot.getName(), piece(team.getArmour(slot, set), "empty")));
+            uniforms.add(set, uniform);
+        });
+        json.add(EditorStacks.UNIFORMS, uniforms);
         return json;
     }
 
@@ -57,7 +67,16 @@ public final class EditorDescriptions
         json.add("skins", skins);
         JsonObject armour = new JsonObject();
         ARMOUR.forEach(slot -> armour.add(slot.getName(), piece(type.getArmour(slot), type.usesTeamArmour(slot) ? "inherit" : "empty")));
-        json.add("armour", armour);
+        json.add(FIELD_ARMOUR, armour);
+        JsonObject uniforms = new JsonObject();
+        type.getArmourVariants().forEach(variant ->
+        {
+            JsonObject uniform = new JsonObject();
+            uniform.addProperty(EditorStacks.SET, variant.set());
+            ARMOUR.forEach(slot -> uniform.add(slot.getName(), piece(type.getArmour(slot, variant.name()), type.usesTeamArmour(slot, variant.name()) ? "inherit" : "empty")));
+            uniforms.add(variant.name(), uniform);
+        });
+        json.add(EditorStacks.UNIFORMS, uniforms);
         JsonObject items = new JsonObject();
         Map<Integer, ItemStack> layout = type.createStartingInventory();
         if (!layout.isEmpty())
@@ -89,10 +108,19 @@ public final class EditorDescriptions
         {
             if (entry.getValue().equals(before.get(entry.getKey())))
                 return;
-            if ("armour".equals(entry.getKey()))
+            if (FIELD_ARMOUR.equals(entry.getKey()))
             {
-                JsonObject previous = before.has("armour") ? before.getAsJsonObject("armour") : new JsonObject();
-                changes.add("armour", changes(previous, entry.getValue().getAsJsonObject()));
+                JsonObject previous = before.has(FIELD_ARMOUR) ? before.getAsJsonObject(FIELD_ARMOUR) : new JsonObject();
+                changes.add(FIELD_ARMOUR, changes(previous, entry.getValue().getAsJsonObject()));
+            }
+            else if (EditorStacks.UNIFORMS.equals(entry.getKey()))
+            {
+                JsonObject previous = before.has(EditorStacks.UNIFORMS) ? before.getAsJsonObject(EditorStacks.UNIFORMS) : new JsonObject();
+                JsonObject changed = new JsonObject();
+                entry.getValue().getAsJsonObject().entrySet().stream().filter(uniform -> !uniform.getValue().equals(previous.get(uniform.getKey())))
+                    .forEach(uniform -> changed.add(uniform.getKey(),
+                        changes(previous.has(uniform.getKey()) ? previous.getAsJsonObject(uniform.getKey()) : new JsonObject(), uniform.getValue().getAsJsonObject())));
+                changes.add(EditorStacks.UNIFORMS, changed);
             }
             else
                 changes.add(entry.getKey(), entry.getValue().deepCopy());
@@ -104,8 +132,19 @@ public final class EditorDescriptions
     {
         changes.entrySet().forEach(entry ->
         {
-            if ("armour".equals(entry.getKey()) && target.has("armour"))
-                merge(target.getAsJsonObject("armour"), entry.getValue().getAsJsonObject());
+            if (FIELD_ARMOUR.equals(entry.getKey()) && target.has(FIELD_ARMOUR))
+                merge(target.getAsJsonObject(FIELD_ARMOUR), entry.getValue().getAsJsonObject());
+            else if (EditorStacks.UNIFORMS.equals(entry.getKey()) && target.has(EditorStacks.UNIFORMS))
+            {
+                JsonObject uniforms = target.getAsJsonObject(EditorStacks.UNIFORMS);
+                entry.getValue().getAsJsonObject().entrySet().forEach(uniform ->
+                {
+                    if (uniforms.has(uniform.getKey()))
+                        merge(uniforms.getAsJsonObject(uniform.getKey()), uniform.getValue().getAsJsonObject());
+                    else
+                        uniforms.add(uniform.getKey(), uniform.getValue().deepCopy());
+                });
+            }
             else
                 target.add(entry.getKey(), entry.getValue().deepCopy());
         });

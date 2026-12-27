@@ -46,6 +46,12 @@ public final class ItemlessTypeRegistry<T extends InfoType>
     private final Map<String, T> byUniqueName = new LinkedHashMap<>();
     /** Content pack to (shortname as that pack writes it, unique name). */
     private final Map<IContentProvider, Map<String, String>> aliasesByPack = new HashMap<>();
+    /** Names of definitions that were merged into another one, to that definition and the uniform it wears for them. */
+    private final Map<String, Replacement<T>> replacements = new HashMap<>();
+
+    /** The definition that took the place of an older one, and the uniform the older one stood for; blank for none. */
+    record Replacement<T>(T type, String uniform)
+    {}
 
     public ItemlessTypeRegistry(String label)
     {
@@ -85,6 +91,25 @@ public final class ItemlessTypeRegistry<T extends InfoType>
         return unique;
     }
 
+    /**
+     * Lets an older definition's name lead to {@code type}, so that saves and other packs naming it keep working. A
+     * definition that still carries the name takes precedence.
+     */
+    void replace(String oldName, T type, String uniform)
+    {
+        Replacement<T> existing = replacements.putIfAbsent(normalize(oldName), new Replacement<>(type, uniform));
+        if (existing != null)
+            FlansLog.log.warn("{} '{}' is replaced by both {} and {}. Keeping the first", label, oldName, existing.type(), type);
+    }
+
+    /** The definition that replaced {@code id}, or null while a definition of that name is loaded or nothing replaced it. */
+    @Nullable
+    Replacement<T> replacementOf(@Nullable String id)
+    {
+        String name = normalize(id);
+        return byUniqueName.containsKey(name) ? null : replacements.get(name);
+    }
+
     public Collection<T> values()
     {
         return Collections.unmodifiableCollection(byUniqueName.values());
@@ -97,7 +122,13 @@ public final class ItemlessTypeRegistry<T extends InfoType>
     @Nullable
     public T get(@Nullable String id)
     {
-        return StringUtils.isBlank(id) ? null : byUniqueName.get(normalize(id));
+        if (StringUtils.isBlank(id))
+            return null;
+        T type = byUniqueName.get(normalize(id));
+        if (type != null)
+            return type;
+        Replacement<T> replacement = replacements.get(normalize(id));
+        return replacement == null ? null : replacement.type();
     }
 
     /** Resolves a reference written inside {@code provider}, preferring that pack's own definition. */

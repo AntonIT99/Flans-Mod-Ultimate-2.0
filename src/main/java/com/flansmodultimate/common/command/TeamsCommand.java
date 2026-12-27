@@ -55,11 +55,11 @@ public final class TeamsCommand
             .executes(TeamsCommand::help).then(Commands.literal("help").executes(TeamsCommand::help))
             .then(Commands.literal("join")
                 .then(Commands.argument("team", StringArgumentType.string())
-                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(Team.values().stream().map(Team::getShortName).map(StringArgumentType::escapeIfRequired), builder))
+                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(Team.references().map(StringArgumentType::escapeIfRequired), builder))
                     .executes(TeamsCommand::joinTeam)))
             .then(Commands.literal(CLASS)
                 .then(Commands.argument(CLASS, StringArgumentType.string())
-                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(PlayerClass.values().stream().map(PlayerClass::getShortName).map(StringArgumentType::escapeIfRequired), builder))
+                    .suggests((context, builder) -> SharedSuggestionProvider.suggest(PlayerClass.references().map(StringArgumentType::escapeIfRequired), builder))
                     .executes(TeamsCommand::selectClass)))
             .then(Commands.literal(SCORE).executes(TeamsCommand::score))
             .then(Commands.literal("motd").executes(TeamsCommand::showMotd)
@@ -346,7 +346,7 @@ public final class TeamsCommand
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> sideNameArgument(int index)
     {
         return Commands.argument(SIDE + index, StringArgumentType.string()).suggests((context,
-            builder) -> SharedSuggestionProvider.suggest(Team.values().stream().filter(team -> team != Team.SPECTATORS).map(Team::getShortName).map(StringArgumentType::escapeIfRequired), builder));
+            builder) -> SharedSuggestionProvider.suggest(Team.references().map(StringArgumentType::escapeIfRequired), builder));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> roundRemove(String name)
@@ -777,9 +777,10 @@ public final class TeamsCommand
     private static int selectClass(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException
     {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        PlayerClass playerClass = PlayerClass.getPlayerClass(StringArgumentType.getString(context, CLASS));
+        String reference = StringArgumentType.getString(context, CLASS);
+        PlayerClass playerClass = PlayerClass.getPlayerClass(reference);
         Component refusal = manager().describeClassRefusal(player, playerClass);
-        if (playerClass == null || refusal != null || !manager().selectClass(player, playerClass))
+        if (playerClass == null || refusal != null || !manager().selectClass(player, playerClass, PlayerClass.uniformOf(reference)))
         {
             context.getSource().sendFailure(refusal == null ? Component.translatable("message.flansmodultimate.teams.class_unavailable") : refusal);
             return 0;

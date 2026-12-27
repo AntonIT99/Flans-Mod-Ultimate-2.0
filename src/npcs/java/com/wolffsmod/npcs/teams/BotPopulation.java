@@ -124,7 +124,7 @@ final class BotPopulation
     {
         if (force.getClassLimits().isEmpty())
             return pickClass(battle, team, force, own::hasSlot, random);
-        return pickClass(classes(team), force.getClassWeights(), fielded,
+        return pickClass(classes(team, force), force.getClassWeights(), fielded,
             playerClass -> fielded.getOrDefault(playerClass, 0) < force.classCapacity(playerClass, target) && own.hasSlot(playerClass), random);
     }
 
@@ -267,8 +267,7 @@ final class BotPopulation
     private static void raise(BotBattle battle, ITeam team, BotSettings.TeamForce force, int entry, SquadTemplate template, int infantry, RandomGenerator random)
     {
         BotSquad squad = battle.newSquad(team.getShortName(), BotRole.INFANTRY, BotSlot.Source.SQUAD, entry, template.id());
-        Set<String> offered = new HashSet<>();
-        team.getClasses().forEach(playerClass -> offered.add(playerClass.getShortName()));
+        List<String> offered = classes(team, force);
         BotClassLimits own = BotClassLimits.ofInfantry(battle, team, infantry + template.roster().size());
         for (String playerClass : template.roster())
         {
@@ -369,12 +368,13 @@ final class BotPopulation
         for (BotSlot slot : battle.getSlots().values())
             if (!slot.isRetired() && slot.getTeam().equals(team.getShortName()) && slot.getSource() != BotSlot.Source.VEHICLE)
                 fielded.merge(slot.getRole(), 1, Integer::sum);
-        return pickClass(classes(team), force.getClassWeights(), fielded, open, random);
+        return pickClass(classes(team, force), force.getClassWeights(), fielded, open, random);
     }
 
-    private static List<String> classes(ITeam team)
+    /** @return the classes the team may field in the uniform its force is given */
+    static List<String> classes(ITeam team, BotSettings.TeamForce force)
     {
-        return team.getClasses().stream().map(IPlayerClass::getShortName).toList();
+        return BotUniforms.dressed(team, force).getClasses().stream().map(IPlayerClass::getShortName).toList();
     }
 
     /**

@@ -293,11 +293,12 @@ public final class ApocalypseLoot
         Team team = teams.get(random.nextInt(teams.size()));
         List<PlayerClass> classes = team.getClasses();
         PlayerClass playerClass = classes.isEmpty() ? null : classes.get(random.nextInt(classes.size()));
+        String uniform = playerClass == null ? "" : playerClass.chooseUniform("", "", type -> true, random);
         for (EquipmentSlot slot : EquipmentSlot.values())
         {
             if (!EntityPlatform.isHumanoidArmor(slot))
                 continue;
-            ItemStack armor = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot);
+            ItemStack armor = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);
             if (armor.isEmpty())
                 armor = team.getArmour(slot);
             if (!armor.isEmpty())

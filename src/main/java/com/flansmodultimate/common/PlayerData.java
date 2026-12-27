@@ -183,8 +183,14 @@ public class PlayerData
     @Getter
     private int playerClassSkin = -1;
     /** The class the player will switch to upon respawning */
-    @Getter @Setter
+    @Getter
     private PlayerClass newPlayerClass;
+    /** The uniform variant or set the player asked for with {@link #playerClass}; blank for the one their team is issued */
+    @Getter
+    private String uniform = "";
+    /** The uniform variant or set the player will ask for upon respawning */
+    @Getter
+    private String newUniform = "";
     /** Keeps the player out of having to rechose their team each round */
     @Getter @Setter
     private boolean builder;
@@ -539,18 +545,34 @@ public class PlayerData
         team = newTeam = null;
         playerClass = newPlayerClass = null;
         playerClassSkin = -1;
+        uniform = newUniform = "";
     }
 
     public void applyPendingTeamSelection()
     {
         team = newTeam;
         setPlayerClass(newPlayerClass);
+        uniform = newUniform;
+    }
+
+    /** Queues a class in the uniform its wearer's team is issued. */
+    public void setNewPlayerClass(PlayerClass selectedClass)
+    {
+        choosePlayerClass(selectedClass, "");
+    }
+
+    /** Queues a class in a uniform variant or set of the player's choice; a blank one leaves it to the team. */
+    public void choosePlayerClass(PlayerClass selectedClass, String chosenUniform)
+    {
+        newPlayerClass = selectedClass;
+        newUniform = chosenUniform;
     }
 
     /** Applies a class and chooses its skin once, including when respawning as the same class. */
     public void setPlayerClass(PlayerClass selectedClass)
     {
         playerClass = selectedClass;
+        uniform = "";
         int count = selectedClass == null ? 0 : selectedClass.getSkinOverrideVariants().size();
         playerClassSkin = count == 0 ? -1 : ThreadLocalRandom.current().nextInt(count);
     }

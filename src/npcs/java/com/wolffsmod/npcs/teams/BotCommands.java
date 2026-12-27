@@ -70,7 +70,7 @@ public final class BotCommands
         return SharedSuggestionProvider.suggest(scopes, builder);
     };
     private static final SuggestionProvider<CommandSourceStack> TEAMS = (context, builder) -> SharedSuggestionProvider
-        .suggest(roundOrEmpty(context).map(round -> round.getTeams().stream().map(ITeam::getShortName).toList()).orElse(List.of()), builder);
+        .suggest(roundOrEmpty(context).map(round -> round.getTeams().stream().map(ITeam::getShortName).map(StringArgumentType::escapeIfRequired).toList()).orElse(List.of()), builder);
     private static final SuggestionProvider<CommandSourceStack> POINTS = (context, builder) -> SharedSuggestionProvider
         .suggest(FlansTeams.getRunningRound().map(live -> live.getCapturePoints().stream().map(point -> String.valueOf(point.symbol())).toList()).orElse(List.of()), builder);
     private static final SuggestionProvider<CommandSourceStack> PRESETS = (context, builder) -> SharedSuggestionProvider.suggest(BotPresets.get().names(), builder);
@@ -169,7 +169,7 @@ public final class BotCommands
                         text(SET, "capture infantry", FloatArgumentType.getFloat(context, VALUE))))))
             .then(Commands.literal("vehicles").then(Commands.argument(VALUE, FloatArgumentType.floatArg(0F)).executes(context -> edit(context,
                 settings -> settings.setVehicleCaptureWeight(FloatArgumentType.getFloat(context, VALUE)), text(SET, "capture vehicles", FloatArgumentType.getFloat(context, VALUE)))))));
-        round.then(Commands.literal(TEAM).then(TeamForceCommands.build(Commands.argument(TEAM, StringArgumentType.word()).suggests(TEAMS), ROUND_TEAM)));
+        round.then(Commands.literal(TEAM).then(TeamForceCommands.build(Commands.argument(TEAM, StringArgumentType.string()).suggests(TEAMS), ROUND_TEAM)));
         return round;
     }
 
@@ -352,6 +352,8 @@ public final class BotCommands
         Component clone = force.usesClone() ? text(cloneKey, force.getCloneTab(), force.getCloneName()) : Component.empty();
         Component classes = force.getClassWeights().isEmpty() ? text("show.all_classes") : Component.literal(force.getClassWeights().toString());
         lines.add(text("show.team", team.getShortName(), force.getCount(), budget(force.getBudget()), names, clone, classes));
+        if (!force.getUniform().isEmpty())
+            lines.add(text("show.uniform", force.getUniform()));
         if (!force.getClassRoles().isEmpty())
             lines.add(text("show.roles", BotSettingsText.formatRoles(force.getClassRoles())));
         lines.add(text("show.crew", BotSettingsText.formatCrew(force)));

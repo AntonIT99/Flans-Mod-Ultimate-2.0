@@ -143,8 +143,9 @@ public final class TeamEditorService
             return;
         manager.getCurrentRound().ifPresent(round -> round.getTeamIds().forEach(id ->
         {
-            Team base = Team.packValues().stream().filter(team -> team.getShortName().equals(id)).findFirst().orElse(null);
-            if (catalog.team(id, base) == null)
+            String name = ArmourVariants.baseOf(id);
+            Team base = Team.packValues().stream().filter(team -> team.getShortName().equals(name)).findFirst().orElse(null);
+            if (catalog.team(name, base) == null)
                 throw new IllegalArgumentException("Team " + id + " is in the running round. Stop the round before removing it");
         }));
     }
@@ -170,7 +171,7 @@ public final class TeamEditorService
                         data.setNewTeam(Team.SPECTATORS);
                     player.sendSystemMessage(Component.literal("Your class was removed. Your next spawn uses the updated team selection."));
                 }
-                data.setNewPlayerClass(updated);
+                data.choosePlayerClass(updated, data.getNewUniform());
             }
             sync(player, "", "", "");
         }

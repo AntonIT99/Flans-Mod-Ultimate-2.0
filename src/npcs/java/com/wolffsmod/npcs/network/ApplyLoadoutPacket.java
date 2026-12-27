@@ -16,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
  * @param team
  *            short name of the team
  * @param playerClass
- *            short name of the class
+ *            the class and its uniform, as {@link FlanSoldierSelection#classKey()} names them
  */
 public record ApplyLoadoutPacket(int entityId, String team, String playerClass)
 {
@@ -25,7 +25,7 @@ public record ApplyLoadoutPacket(int entityId, String team, String playerClass)
 
     public static ApplyLoadoutPacket of(int entityId, FlanSoldierSelection selection)
     {
-        return new ApplyLoadoutPacket(entityId, selection.teamKey(), selection.playerClass().getShortName());
+        return new ApplyLoadoutPacket(entityId, selection.teamKey(), selection.classKey());
     }
 
     public void write(FriendlyByteBuf buffer)

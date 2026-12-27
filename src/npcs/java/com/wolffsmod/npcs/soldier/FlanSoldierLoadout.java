@@ -4,6 +4,8 @@ import com.flansmodultimate.api.equipment.EquippedWeaponProperties;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.equipment.WeaponKind;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
+import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.api.teams.IPlayerClass;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.presets.CloneEditor;
 import lombok.AccessLevel;
@@ -219,6 +221,20 @@ public final class FlanSoldierLoadout
         npc.updateAI = true;
     }
 
+    private static ItemStack classArmour(FlanSoldierSelection selection, EquipmentSlot slot)
+    {
+        IPlayerClass playerClass = selection.playerClass();
+        String uniform = selection.uniform();
+        ItemStack stack = uniform.isEmpty() ? playerClass.getArmour(slot) : playerClass.getArmour(slot, uniform);
+        if (!stack.isEmpty() || selection.team() == null)
+            return stack;
+        if (uniform.isEmpty())
+            return playerClass.usesTeamArmour(slot) ? selection.team().getArmour(slot) : stack;
+        // The team's pieces come in sets, which the class's variants belong to.
+        String set = playerClass.getArmourVariants().stream().filter(variant -> variant.name().equals(uniform)).map(ArmourVariant::set).findFirst().orElse(uniform);
+        return playerClass.usesTeamArmour(slot, uniform) ? selection.team().getArmour(slot, set) : stack;
+    }
+
     /**
      * Builds the armour, weapons and inventory a class equips an NPC with. Either side: the server applies them, and the model
      * picker dresses its preview in them.
@@ -229,9 +245,7 @@ public final class FlanSoldierLoadout
         // As for a player joining a round: the class armour, and the team's where the class names none.
         for (EquipmentSlot slot : ARMOUR_SLOTS)
         {
-            ItemStack stack = selection.playerClass().getArmour(slot);
-            if (stack.isEmpty() && selection.team() != null && selection.playerClass().usesTeamArmour(slot))
-                stack = selection.team().getArmour(slot);
+            ItemStack stack = classArmour(selection, slot);
             if (!stack.isEmpty())
                 armour.put(HEAD_ARMOUR_INDEX - slot.getIndex(), NpcAPI.Instance().getIItemStack(stack));
         }

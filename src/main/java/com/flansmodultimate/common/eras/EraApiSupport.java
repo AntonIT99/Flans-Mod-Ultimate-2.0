@@ -14,6 +14,7 @@ import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
@@ -42,7 +43,7 @@ public final class EraApiSupport
 
     public static boolean isClassAllowed(Entity subject, IPlayerClass playerClass)
     {
-        return !(playerClass instanceof PlayerClass flansClass) || flansClass.getGrantedTypes().stream().allMatch(type -> EraRestrictions.isAllowed(subject, type));
+        return !(playerClass instanceof PlayerClass flansClass) || flansClass.getBlockedTypes(type -> EraRestrictions.isAllowed(subject, type)).isEmpty();
     }
 
     /** The level's server and dimension restrictions and, for a round combatant, the running round's. */
@@ -121,7 +122,13 @@ public final class EraApiSupport
         @Override
         public boolean allowsClass(IPlayerClass playerClass)
         {
-            return !(playerClass instanceof PlayerClass flansClass) || flansClass.getGrantedTypes().stream().allMatch(this::allows);
+            return !(playerClass instanceof PlayerClass flansClass) || flansClass.getBlockedTypes(this::allows).isEmpty();
+        }
+
+        @Override
+        public String chooseUniform(IPlayerClass playerClass, String wish, String issued, @Nullable RandomSource random)
+        {
+            return playerClass instanceof PlayerClass flansClass ? flansClass.chooseUniform(wish, issued, this::allows, random) : playerClass.chooseUniform(wish, issued, random);
         }
 
         @Override

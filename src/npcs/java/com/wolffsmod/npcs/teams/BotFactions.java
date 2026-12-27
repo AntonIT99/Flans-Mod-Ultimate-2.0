@@ -3,7 +3,9 @@ package com.wolffsmod.npcs.teams;
 import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.teams.FlansTeams;
 import com.flansmodultimate.api.teams.ITeam;
+import com.flansmodultimate.api.teams.ITeamsLiveRound;
 import com.flansmodultimate.api.teams.ITeamsRound;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.controllers.FactionController;
@@ -118,10 +120,11 @@ public final class BotFactions
         Optional<String> ownTeam = TeamFactions.get(server).teamOf(teamFactionId);
         if (ownTeam.isEmpty())
             return false;
-        if (botTeam.equals(ownTeam.get()))
+        if (ContentNames.baseTeam(botTeam).equals(ownTeam.get()))
             return true;
         Optional<ITeam> first = FlansModApi.getTeam(botTeam);
-        Optional<ITeam> second = FlansModApi.getTeam(ownTeam.get());
-        return first.isPresent() && second.isPresent() && FlansTeams.getRunningRound().map(round -> round.getRound().areTeamsAllied(first.get(), second.get())).orElse(false);
+        // An editable faction stands for its team in every uniform the round has it in.
+        return first.isPresent() && FlansTeams.getRunningRound().map(ITeamsLiveRound::getRound)
+            .map(round -> round.getTeams().stream().anyMatch(team -> team.getBase().getShortName().equals(ownTeam.get()) && round.areTeamsAllied(first.get(), team))).orElse(false);
     }
 }

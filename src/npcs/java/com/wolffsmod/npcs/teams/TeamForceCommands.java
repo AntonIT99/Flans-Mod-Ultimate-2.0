@@ -48,8 +48,10 @@ final class TeamForceCommands
     private static final String TICKET_COST = "ticketcost";
     private static final String ROLE = "role";
     private static final String SET = "set";
+    private static final String UNIFORM = "uniform";
     static final SimpleCommandExceptionType NO_TEMPLATE = new SimpleCommandExceptionType(BotCommands.text("no_template"));
     private static final SimpleCommandExceptionType NO_VEHICLE = new SimpleCommandExceptionType(BotCommands.text("no_vehicle"));
+    private static final SimpleCommandExceptionType NO_UNIFORM = new SimpleCommandExceptionType(BotCommands.text("unknown_uniform"));
     private static final SimpleCommandExceptionType NO_ROLE = new SimpleCommandExceptionType(BotCommands.text("unknown_role"));
 
     static final SuggestionProvider<CommandSourceStack> NAME_LISTS = (context, builder) ->
@@ -94,6 +96,12 @@ final class TeamForceCommands
             .then(Commands.literal(INHERIT).executes(context -> target.edit(context, force -> force.setSquadSize(0), text(SET, SQUAD_SIZE, INHERIT)))));
         team.then(Commands.literal(NAMES).then(Commands.argument(NAME, StringArgumentType.word()).suggests(NAME_LISTS)
             .executes(context -> target.edit(context, force -> force.setNameList(BotCommands.word(context, NAME)), text(SET, NAMES, StringArgumentType.getString(context, NAME))))));
+        SuggestionProvider<CommandSourceStack> uniforms = (context, builder) -> SharedSuggestionProvider
+            .suggest(target.team(context).map(ITeam::getUniforms).orElse(List.of()).stream().map(StringArgumentType::escapeIfRequired), builder);
+        team.then(Commands.literal(UNIFORM)
+            .then(Commands.literal("squad").executes(context -> target.edit(context, force -> force.setUniform(BotUniforms.PER_SQUAD), text("uniform_squad"))))
+            .then(Commands.literal("soldier").executes(context -> target.edit(context, force -> force.setUniform(BotUniforms.PER_SOLDIER), text("uniform_soldier"))))
+            .then(Commands.argument(SET, StringArgumentType.string()).suggests(uniforms).executes(context -> uniform(context, target))));
         team.then(Commands.literal("clone").then(Commands.literal(BotCommands.NONE).executes(context -> target.edit(context, force -> force.setCloneTab(0), text("clone_none"))))
             .then(Commands.argument("tab", IntegerArgumentType.integer(1, 15)).then(Commands.argument(NAME, StringArgumentType.greedyString()).executes(context -> target.edit(context, force ->
             {
@@ -157,6 +165,13 @@ final class TeamForceCommands
                     .executes(context -> target.edit(context, force -> force.setCrewClass(post, BotCommands.word(context, CLASS)), text("crew_class", post.id(), BotCommands.word(context, CLASS))))));
         }
         return crew;
+    }
+
+    private static int uniform(CommandContext<CommandSourceStack> context, Target target) throws CommandSyntaxException
+    {
+        String wanted = StringArgumentType.getString(context, SET);
+        String set = target.team(context).map(ITeam::getUniforms).orElse(List.of()).stream().filter(wanted::equalsIgnoreCase).findFirst().orElseThrow(NO_UNIFORM::create);
+        return target.edit(context, force -> force.setUniform(set), text(SET, UNIFORM, set));
     }
 
     private static int role(CommandContext<CommandSourceStack> context, Target target) throws CommandSyntaxException

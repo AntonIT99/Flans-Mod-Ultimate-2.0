@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.guns.EnumAttachmentType;
@@ -18,10 +19,13 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
 import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
@@ -30,6 +34,7 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 @NoArgsConstructor
 public class PlayerClass extends InfoType implements IPlayerClass
 {
+    private static final List<EquipmentSlot> ARMOUR_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     private static final ItemlessTypeRegistry<PlayerClass> CLASSES = new ItemlessTypeRegistry<>("player class");
 
     @Getter
@@ -51,6 +56,9 @@ public class PlayerClass extends InfoType implements IPlayerClass
     @Getter
     private List<SkinOverrideVariant> skinOverrideVariants = List.of();
     private final Map<EquipmentSlot, String> armour = new LinkedHashMap<>();
+    private ArmourVariants armourVariants = new ArmourVariants();
+    /** Old class names this class stands in for, each with the uniform that class wore or an empty string. */
+    private Map<String, String> replacedClasses = Map.of();
     private List<StartingItem> startingItems = List.of();
     @Getter
     private List<String> teamReferences = List.of();
@@ -61,6 +69,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
     {
         super.load(file);
         uniqueShortName = CLASSES.register(this);
+        if (!uniqueShortName.isEmpty())
+            replacedClasses.forEach((oldName, uniform) -> CLASSES.replace(oldName, this, uniform));
     }
 
     @Override
@@ -83,6 +93,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
         readArmour(file, EquipmentSlot.CHEST, "Chest", "Top", "Body");
         readArmour(file, EquipmentSlot.LEGS, "Legs", "Bottom");
         readArmour(file, EquipmentSlot.FEET, "Shoes", "Boots");
+        armourVariants = ArmourVariants.read(file);
+        replacedClasses = readReplacements(file);
 
         List<StartingItem> parsed = new ArrayList<>();
         for (String[] values : readValuesInLines("AddItem", file, 1).orElse(List.of()))
@@ -116,6 +128,15 @@ public class PlayerClass extends InfoType implements IPlayerClass
             armour.put(slot, value);
     }
 
+    /** The {@code Replaces <old name> [<uniform>]} lines of a definition that took the place of others. */
+    static Map<String, String> readReplacements(TypeFile file)
+    {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (String[] values : readValuesInLines("Replaces", file, 1).orElse(List.of()))
+            result.put(values[0], values.length > 1 ? values[1] : StringUtils.EMPTY);
+        return result;
+    }
+
     @Override
     public OptionalInt getClassSlots(int teamSize)
     {
@@ -137,10 +158,17 @@ public class PlayerClass extends InfoType implements IPlayerClass
     }
 
     /**
-     * Every Flan's type the class grants: its starting items, the attachments fitted to them and its armour. Names that
-     * resolve to no content type, such as vanilla items, are left out.
+     * Every Flan's type the class grants: its starting items, the attachments fitted to them and the armour of its first
+     * uniform. Names that resolve to no content type, such as vanilla items, are left out.
      */
     public List<InfoType> getGrantedTypes()
+    {
+        Set<InfoType> types = new LinkedHashSet<>(getItemTypes());
+        types.addAll(getArmourTypes(getDefaultUniform()));
+        return List.copyOf(types);
+    }
+
+    private Set<InfoType> getItemTypes()
     {
         Set<InfoType> types = new LinkedHashSet<>();
         for (StartingItem definition : startingItems)
@@ -150,9 +178,38 @@ public class PlayerClass extends InfoType implements IPlayerClass
                 if (type != null)
                     types.add(type);
             }
-        for (String id : armour.values())
-            types.addAll(JetpackAttachment.getLoadoutTypes(id, contentPack));
-        return List.copyOf(types);
+        return types;
+    }
+
+    private Set<InfoType> getArmourTypes(String variant)
+    {
+        Set<InfoType> types = new LinkedHashSet<>();
+        for (EquipmentSlot slot : ARMOUR_SLOTS)
+        {
+            String id = armourVariants.armour(slot, variant, armour.get(slot));
+            if (id != null)
+                types.addAll(JetpackAttachment.getLoadoutTypes(id, contentPack));
+        }
+        return types;
+    }
+
+    /**
+     * What keeps someone from using the class: the items it grants that are not allowed and, when none of its uniforms
+     * is allowed either, the pieces of the first one that are not.
+     */
+    public List<InfoType> getBlockedTypes(Predicate<InfoType> allowed)
+    {
+        Set<InfoType> blocked = new LinkedHashSet<>(getItemTypes());
+        List<ArmourVariant> variants = getArmourVariants();
+        if (variants.isEmpty() || variants.stream().noneMatch(variant -> isUniformAllowed(variant.name(), allowed)))
+            blocked.addAll(getArmourTypes(getDefaultUniform()));
+        blocked.removeIf(allowed);
+        return List.copyOf(blocked);
+    }
+
+    public boolean isUniformAllowed(String variant, Predicate<InfoType> allowed)
+    {
+        return getArmourTypes(variant).stream().allMatch(allowed);
     }
 
     /** Cached server-side preview used by frequent scoreboard snapshots. */
@@ -229,7 +286,79 @@ public class PlayerClass extends InfoType implements IPlayerClass
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
-        return JetpackAttachment.createLoadoutArmor(armour.get(slot), contentPack);
+        return getArmour(slot, getDefaultUniform());
+    }
+
+    @Override
+    public ItemStack getArmour(EquipmentSlot slot, String variant)
+    {
+        return JetpackAttachment.createLoadoutArmor(armourVariants.armour(slot, variant, armour.get(slot)), contentPack);
+    }
+
+    @Override
+    public boolean usesTeamArmour(EquipmentSlot slot, String variant)
+    {
+        return !armourVariants.leavesEmpty(slot, variant);
+    }
+
+    @Override
+    public List<ArmourVariant> getArmourVariants()
+    {
+        return armourVariants.list();
+    }
+
+    /** The name of the first variant, or an empty string for a class without variants. */
+    public String getDefaultUniform()
+    {
+        List<ArmourVariant> variants = getArmourVariants();
+        return variants.isEmpty() ? StringUtils.EMPTY : variants.get(0).name();
+    }
+
+    /**
+     * The variant someone puts on: the one they wish for, else one of the set their team is issued, else any. Of each,
+     * those that are allowed come first, so an era window can narrow the choice without closing the class.
+     *
+     * @param wish
+     *            a variant or set the wearer chose, or an empty string
+     * @param issued
+     *            the uniform set of the team, or an empty string
+     * @param random
+     *            picks among the variants that are equally right; null for the first one
+     * @return the name of a variant, or an empty string for a class without variants
+     */
+    public String chooseUniform(String wish, String issued, Predicate<InfoType> allowed, @Nullable RandomSource random)
+    {
+        List<ArmourVariant> variants = getArmourVariants();
+        List<List<ArmourVariant>> preferences = new ArrayList<>();
+        for (List<ArmourVariant> candidates : List.of(ArmourVariants.matching(variants, wish), ArmourVariants.matching(variants, issued), variants))
+            if (!candidates.isEmpty())
+                preferences.add(candidates);
+        if (preferences.isEmpty())
+            return StringUtils.EMPTY;
+        for (List<ArmourVariant> candidates : preferences)
+        {
+            List<ArmourVariant> fitting = candidates.stream().filter(variant -> isUniformAllowed(variant.name(), allowed)).toList();
+            if (!fitting.isEmpty())
+                return pick(fitting, random);
+        }
+        return pick(preferences.get(0), random);
+    }
+
+    @Override
+    public String chooseUniform(String wish, String issued, @Nullable RandomSource random)
+    {
+        return chooseUniform(wish, issued, type -> true, random);
+    }
+
+    private static String pick(List<ArmourVariant> variants, @Nullable RandomSource random)
+    {
+        return variants.get(random == null ? 0 : random.nextInt(variants.size())).name();
+    }
+
+    /** The reference that saves this class together with a uniform, see {@link ArmourVariants}. */
+    public String getReference(String uniform)
+    {
+        return ArmourVariants.reference(getShortName(), uniform);
     }
 
     /** Original content names keep translation keys independent of registry collision aliases. */
@@ -255,11 +384,38 @@ public class PlayerClass extends InfoType implements IPlayerClass
         return Map.of();
     }
 
-    /** Resolves a class by the unique name {@link #getShortName()} reports. */
+    /**
+     * Resolves a class by the unique name {@link #getShortName()} reports, by a reference that adds a uniform to it, or
+     * by the name of a class it replaces.
+     */
     @Nullable
     public static PlayerClass getPlayerClass(@Nullable String id)
     {
-        return EditorCatalog.current().playerClass(id, CLASSES.get(id));
+        String base = ArmourVariants.baseOf(id);
+        return EditorCatalog.current().playerClass(base, CLASSES.get(base));
+    }
+
+    /** The pack class that took the place of a class of that name, or null when none did or the class is still loaded. */
+    @Nullable
+    public static PlayerClass getReplacement(String oldName)
+    {
+        var replacement = CLASSES.replacementOf(oldName);
+        return replacement == null ? null : replacement.type();
+    }
+
+    /** The uniform a class reference stands for, whether written behind a {@code #} or meant by an old class name; blank for none. */
+    public static String uniformOf(@Nullable String reference)
+    {
+        String uniform = ArmourVariants.uniformOf(reference);
+        var replacement = uniform.isEmpty() ? CLASSES.replacementOf(reference) : null;
+        return replacement == null ? uniform : replacement.uniform();
+    }
+
+    /** Every class by its short name, each followed by its references in the uniforms it has a choice of, for command suggestions. */
+    public static Stream<String> references()
+    {
+        return values().stream().flatMap(playerClass -> Stream.concat(Stream.of(playerClass.getShortName()),
+            playerClass.getArmourVariants().stream().map(variant -> playerClass.getReference(variant.name()))));
     }
 
     /** Resolves a class named inside {@code provider}, such as the {@code AddClass} line of a team. */

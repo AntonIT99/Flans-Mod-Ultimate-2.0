@@ -4,6 +4,7 @@ import com.google.gson.*;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.platform.NpcPlatform;
+import com.wolffsmod.npcs.soldier.ContentNames;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
@@ -182,7 +183,7 @@ public final class BotPresets
             return Optional.empty();
         List<String> teams = new ArrayList<>();
         if (entry.has(TEAMS_KEY))
-            entry.getAsJsonArray(TEAMS_KEY).forEach(team -> teams.add(team.getAsString()));
+            entry.getAsJsonArray(TEAMS_KEY).forEach(team -> teams.add(ContentNames.team(team.getAsString())));
         try
         {
             CompoundTag settings = entry.has(SETTINGS_KEY) ? TagParser.parseTag(entry.get(SETTINGS_KEY).getAsString()) : new CompoundTag();

@@ -5,6 +5,7 @@ import com.wolffsmod.npcs.combat.NpcSkill;
 import com.wolffsmod.npcs.crew.CrewPost;
 import com.wolffsmod.npcs.model.FlanModelKind;
 import com.wolffsmod.npcs.sim.NpcTuning.AircraftRole;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import com.wolffsmod.npcs.tactics.NpcTacticalProfile;
 import lombok.*;
 import org.jetbrains.annotations.Nullable;
@@ -250,6 +251,7 @@ public final class BotSettings
         private static final String NBT_VEHICLES = "vehicles";
         private static final String NBT_CREW = "crew";
         private static final String NBT_CREW_OVERRIDES = "crew_overrides";
+        private static final String NBT_UNIFORM = "uniform";
         /** The crew class that leaves its seats empty. */
         public static final String NO_CREW = "none";
 
@@ -262,6 +264,8 @@ public final class BotSettings
         private int squadSize;
         /** The soldier name list bots are named from, such as {@code german_20th}; empty keeps the template's names. */
         private String nameList = "";
+        /** The uniform set every bot wears, {@link BotUniforms#PER_SQUAD} or {@link BotUniforms#PER_SOLDIER}. */
+        private String uniform = BotUniforms.PER_SQUAD;
         /** The Custom NPCs clone bots are made from; tab 0 or an empty name makes plain NPCs. */
         private int cloneTab;
         private String cloneName = "";
@@ -294,6 +298,8 @@ public final class BotSettings
             if (squadSize > 0)
                 tag.putInt(NBT_SQUAD_SIZE, squadSize);
             tag.putString(NBT_NAME_LIST, nameList);
+            if (!uniform.isEmpty())
+                tag.putString(NBT_UNIFORM, uniform);
             tag.putInt(NBT_CLONE_TAB, cloneTab);
             tag.putString(NBT_CLONE_NAME, cloneName);
             tag.putBoolean(NBT_KEEP_EQUIPMENT, keepCloneEquipment);
@@ -326,40 +332,42 @@ public final class BotSettings
             return tag;
         }
 
+        /** Reads a saved force. Classes merged into another since it was saved are counted under that one. */
         static TeamForce load(CompoundTag tag)
         {
             TeamForce force = new TeamForce();
             force.count = Math.max(0, tag.getInt(NBT_COUNT));
-            force.commanderClass = tag.getString("commander_class");
+            force.commanderClass = ContentNames.playerClass(tag.getString("commander_class"));
             force.budget = Math.max(0, tag.getInt(NBT_BUDGET));
             force.squadSize = Math.max(0, tag.getInt(NBT_SQUAD_SIZE));
             force.nameList = tag.getString(NBT_NAME_LIST);
+            force.uniform = tag.getString(NBT_UNIFORM);
             force.cloneTab = tag.getInt(NBT_CLONE_TAB);
             force.cloneName = tag.getString(NBT_CLONE_NAME);
             force.keepCloneEquipment = tag.getBoolean(NBT_KEEP_EQUIPMENT);
             CompoundTag classes = tag.getCompound(NBT_CLASSES);
             for (String name : classes.getAllKeys())
-                force.classWeights.put(name, Math.max(0, classes.getInt(name)));
+                force.classWeights.merge(ContentNames.playerClass(name), Math.max(0, classes.getInt(name)), Integer::sum);
             CompoundTag limits = tag.getCompound(NBT_CLASS_LIMITS);
             for (String name : limits.getAllKeys())
-                force.classLimits.put(name, ClassLimit.load(limits.getCompound(name)));
+                force.classLimits.merge(ContentNames.playerClass(name), ClassLimit.load(limits.getCompound(name)), ClassLimit::plus);
             CompoundTag roles = tag.getCompound(NBT_ROLES);
             for (String playerClass : roles.getAllKeys())
-                force.classRoles.put(playerClass, parse(ClassRole.class, roles.getString(playerClass), ClassRole.RIFLEMAN));
+                force.classRoles.putIfAbsent(ContentNames.playerClass(playerClass), parse(ClassRole.class, roles.getString(playerClass), ClassRole.RIFLEMAN));
             for (Tag entry : tag.getList(NBT_SQUADS, Tag.TAG_COMPOUND))
                 force.squads.add(SquadEntry.load((CompoundTag) entry));
             for (Tag entry : tag.getList(NBT_VEHICLES, Tag.TAG_COMPOUND))
                 force.vehicles.add(VehicleEntry.load((CompoundTag) entry));
             CompoundTag crew = tag.getCompound(NBT_CREW);
             for (CrewPost post : CrewPost.ROLES)
-                force.setCrewClass(post, crew.getString(post.id()));
+                force.setCrewClass(post, ContentNames.playerClasses(crew.getString(post.id())));
             CompoundTag overrides = tag.getCompound(NBT_CREW_OVERRIDES);
             for (String scope : overrides.getAllKeys())
             {
                 CompoundTag values = overrides.getCompound(scope);
                 for (CrewPost post : CrewPost.ROLES)
                     if (values.contains(post.id(), Tag.TAG_STRING))
-                        force.setCrewClass(scope, post, values.getString(post.id()));
+                        force.setCrewClass(scope, post, ContentNames.playerClasses(values.getString(post.id())));
             }
             return force;
         }
@@ -486,6 +494,12 @@ public final class BotSettings
         {
             int capacity = count < 0 ? Integer.MAX_VALUE : count;
             return percent < 0F ? capacity : Math.min(capacity, (int) Math.ceil(Math.max(0, infantryTarget) * (double) percent / 100D));
+        }
+
+        /** @return the limit of a class that takes the places of two; one without a limit leaves the sum without it */
+        private ClassLimit plus(ClassLimit other)
+        {
+            return new ClassLimit(count < 0 || other.count < 0 ? -1 : count + other.count, percent < 0F || other.percent < 0F ? -1F : percent + other.percent);
         }
 
         private CompoundTag save()
@@ -724,7 +738,7 @@ public final class BotSettings
         settings.tacticalProfile = parse(NpcTacticalProfile.class, tag.getString("tactical_profile"), NpcTacticalProfile.INHERIT);
         CompoundTag teamTag = tag.getCompound(NBT_TEAMS);
         for (String team : teamTag.getAllKeys())
-            settings.teams.put(team, TeamForce.load(teamTag.getCompound(team)));
+            settings.teams.putIfAbsent(ContentNames.team(team), TeamForce.load(teamTag.getCompound(team)));
         return settings;
     }
 

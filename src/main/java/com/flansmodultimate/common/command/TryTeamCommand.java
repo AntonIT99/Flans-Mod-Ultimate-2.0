@@ -157,7 +157,7 @@ public final class TryTeamCommand
 
     private static CompletableFuture<Suggestions> suggestTeams(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)
     {
-        return SharedSuggestionProvider.suggest(Team.values().stream().map(Team::getShortName).map(StringArgumentType::escapeIfRequired), builder);
+        return SharedSuggestionProvider.suggest(Team.references().map(StringArgumentType::escapeIfRequired), builder);
     }
 
     private static CompletableFuture<Suggestions> suggestFilters(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)

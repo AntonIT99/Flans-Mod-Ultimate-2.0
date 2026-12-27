@@ -1,5 +1,7 @@
 package com.wolffsmod.npcs.crew;
 
+import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 
@@ -17,10 +19,14 @@ import java.util.List;
  *            short name of the team whose class it is, empty for a class looked up on its own
  * @param playerClass
  *            pipe-separated short names of the selected classes
+ * @param uniform
+ *            the uniform or uniform set the crew wears, {@link #RANDOM_UNIFORM}, or empty for the usual one of each class
  */
-public record CrewSource(Kind kind, int cloneTab, String cloneName, String team, String playerClass, int skin)
+public record CrewSource(Kind kind, int cloneTab, String cloneName, String team, String playerClass, int skin, String uniform)
 {
     public static final int RANDOM_SKIN = -1;
+    /** The uniform that has every recruit pick one of its class at random; no uniform's name holds a '#'. */
+    public static final String RANDOM_UNIFORM = "#random";
     public static final int MAX_CLONE_TAB = 15;
     public static final CrewSource NONE = new CrewSource(Kind.NONE, 1, "", "", "");
     private static final String NBT_KIND = "Kind";
@@ -29,6 +35,7 @@ public record CrewSource(Kind kind, int cloneTab, String cloneName, String team,
     private static final String NBT_TEAM = "Team";
     private static final String NBT_CLASS = "Class";
     private static final String NBT_SKIN = "Skin";
+    private static final String NBT_UNIFORM = "Uniform";
 
     /** Where a crew member comes from. */
     public enum Kind
@@ -52,6 +59,11 @@ public record CrewSource(Kind kind, int cloneTab, String cloneName, String team,
         this(kind, cloneTab, cloneName, team, playerClass, 0);
     }
 
+    public CrewSource(Kind kind, int cloneTab, String cloneName, String team, String playerClass, int skin)
+    {
+        this(kind, cloneTab, cloneName, team, playerClass, skin, "");
+    }
+
     public CrewSource
     {
         kind = kind == null ? Kind.NONE : kind;
@@ -60,26 +72,33 @@ public record CrewSource(Kind kind, int cloneTab, String cloneName, String team,
         team = team == null ? "" : team.strip();
         playerClass = playerClass == null ? "" : playerClass.strip();
         skin = Math.max(RANDOM_SKIN, skin);
+        uniform = uniform == null ? "" : uniform.strip();
     }
 
     public CrewSource withKind(Kind changed)
     {
-        return new CrewSource(changed, cloneTab, cloneName, team, playerClass, skin);
+        return new CrewSource(changed, cloneTab, cloneName, team, playerClass, skin, uniform);
     }
 
     public CrewSource withClone(int tab, String name)
     {
-        return new CrewSource(kind, tab, name, team, playerClass, skin);
+        return new CrewSource(kind, tab, name, team, playerClass, skin, uniform);
     }
 
     public CrewSource withClass(String teamName, String className)
     {
-        return new CrewSource(kind, cloneTab, cloneName, teamName, className, team.equals(teamName) && playerClass.equals(className) ? skin : RANDOM_SKIN);
+        boolean same = team.equals(teamName) && playerClass.equals(className);
+        return new CrewSource(kind, cloneTab, cloneName, teamName, className, same ? skin : RANDOM_SKIN, same ? uniform : "");
     }
 
     public CrewSource withSkin(int variant)
     {
-        return new CrewSource(kind, cloneTab, cloneName, team, playerClass, variant);
+        return new CrewSource(kind, cloneTab, cloneName, team, playerClass, variant, uniform);
+    }
+
+    public CrewSource withUniform(String chosen)
+    {
+        return new CrewSource(kind, cloneTab, cloneName, team, playerClass, skin, chosen);
     }
 
     /** The saved class pool; a legacy single class is a pool of one. */
@@ -105,6 +124,19 @@ public record CrewSource(Kind kind, int cloneTab, String cloneName, String team,
         return skin < variants ? skin : 0;
     }
 
+    /**
+     * Dresses one recruit on the server.
+     *
+     * @param selection
+     *            the class chosen for the recruit, in its usual uniform or the one an old name of the class stands for
+     */
+    public FlanSoldierSelection dress(FlanSoldierSelection selection, RandomSource random)
+    {
+        if (uniform.isEmpty())
+            return selection;
+        return selection.withUniform(selection.playerClass().chooseUniform(uniform.equals(RANDOM_UNIFORM) ? "" : uniform, "", random));
+    }
+
     /** Whether the source names someone to crew with; a clone without a name or a class without one names nobody. */
     public boolean names()
     {
@@ -125,6 +157,8 @@ public record CrewSource(Kind kind, int cloneTab, String cloneName, String team,
         tag.putString(NBT_TEAM, team);
         tag.putString(NBT_CLASS, playerClass);
         tag.putInt(NBT_SKIN, skin);
+        if (!uniform.isEmpty())
+            tag.putString(NBT_UNIFORM, uniform);
         return tag;
     }
 
@@ -134,6 +168,7 @@ public record CrewSource(Kind kind, int cloneTab, String cloneName, String team,
         for (Kind candidate : Kind.values())
             if (candidate.name().equals(tag.getString(NBT_KIND)))
                 kind = candidate;
-        return new CrewSource(kind, tag.getInt(NBT_CLONE_TAB), tag.getString(NBT_CLONE_NAME), tag.getString(NBT_TEAM), tag.getString(NBT_CLASS), tag.getInt(NBT_SKIN));
+        return new CrewSource(kind, tag.getInt(NBT_CLONE_TAB), tag.getString(NBT_CLONE_NAME), tag.getString(NBT_TEAM), tag.getString(NBT_CLASS), tag.getInt(NBT_SKIN),
+            tag.getString(NBT_UNIFORM));
     }
 }

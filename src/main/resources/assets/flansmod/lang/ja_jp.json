@@ -92,6 +92,7 @@
   "gui.flansmod.teams.spawner_settings": "スポナー設定",
   "gui.flansmod.teams.team_wins": "%s の勝利",
   "gui.flansmod.teams.time_left": "残り時間: %s:%s",
+  "gui.flansmod.teams.uniform": "制服（クリックで変更）",
   "gui.flansmod.teams.victory": "勝利！",
   "gui.flansmod.teams.vote": "投票",
   "gui.flansmod.teams.vote_title": "次のラウンドに投票",

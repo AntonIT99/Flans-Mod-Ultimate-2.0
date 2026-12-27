@@ -16,9 +16,12 @@ import noppes.npcs.shared.client.gui.components.*;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.util.RandomSource;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,7 +31,8 @@ import java.util.*;
  * The "Flan's Soldier" folder of the Custom NPCs model picker: content packs, their teams, then a team's classes. A pack
  * also lists its classes without a team and its bot types, the soldiers of its {@code bots} folder, each as a class.
  * Choosing a class gives the NPC the human model and, unless the builder turned the class skin off, the class skin, and
- * remembers the choice. A toggle applies the class loadout; the naming controls generate a name on explicit request.
+ * remembers the choice. A toggle applies the class loadout, in the uniform the builder picks from those of the class;
+ * the naming controls generate a name on explicit request.
  */
 @SuppressWarnings("unused") // Reached only from the model picker mixin, which IntelliJ does not follow.
 public final class FlanSoldierBrowser
@@ -38,11 +42,17 @@ public final class FlanSoldierBrowser
     private static final int SKIN_TOGGLE_ID = 9121;
     private static final int NAME_APPLY_ID = 9123;
     private static final int FACTION_APPLY_ID = 9124;
+    private static final int UNIFORM_ID = 9125;
     private static final int SKIN_WIDTH = 64;
     /** Whether choosing a class also gives the NPC its loadout; the builder's choice lasts for the session. */
     private static boolean applyClassLoadout = true;
     /** Whether choosing a class or applying its loadout also gives the NPC the class skin; the builder's choice lasts for the session. */
     private static boolean applyClassSkin = true;
+    /** Whether each class chosen gets a uniform picked at random; the builder's choice lasts for the session. */
+    private static boolean randomUniform;
+    /** The uniform the builder picked last, by name and by set; the next class wears it too if it can. */
+    private static String chosenUniform = "";
+    private static String chosenUniformSet = "";
 
     @Nullable
     private IContentPack pack;
@@ -97,9 +107,9 @@ public final class FlanSoldierBrowser
                 .sorted(Comparator.comparing(ITeam::getName, String.CASE_INSENSITIVE_ORDER).thenComparing(ITeam::getShortName)).toList();
             List<String> labels = new ArrayList<>(teams.stream().map(type -> type.getNameComponent().getString()).toList());
             if (hasUnassigned(pack))
-                labels.add(net.minecraft.network.chat.Component.translatable("wolffsmodnpcs.soldier.unassigned_classes").getString());
+                labels.add(Component.translatable("wolffsmodnpcs.soldier.unassigned_classes").getString());
             if (!botTypes(pack).isEmpty())
-                labels.add(net.minecraft.network.chat.Component.translatable("wolffsmodnpcs.soldier.bot_types").getString());
+                labels.add(Component.translatable("wolffsmodnpcs.soldier.bot_types").getString());
             return List.copyOf(labels);
         }
         packs = java.util.stream.Stream
@@ -237,15 +247,59 @@ public final class FlanSoldierBrowser
      */
     public static void choose(GuiCreationScreenInterface screen, FlanSoldierSelection selection)
     {
-        select(screen, selection);
+        FlanSoldierSelection dressed = dress(selection, FlanSoldierSelection.read(screen.playerdata.extra).orElse(null), screen.npc.getRandom());
+        select(screen, dressed);
         if (applyClassLoadout)
+        {
             screen.save();
-        if (applyClassLoadout)
-            NpcNetwork.sendToServer(ApplyLoadoutPacket.of(screen.npc.getId(), selection));
+            NpcNetwork.sendToServer(ApplyLoadoutPacket.of(screen.npc.getId(), dressed));
+        }
+    }
+
+    /** Another skin of the same class keeps the uniform worn; a new class gets the builder's last one, or any while on random. */
+    private static FlanSoldierSelection dress(FlanSoldierSelection selection, @Nullable FlanSoldierSelection worn, RandomSource random)
+    {
+        if (!randomUniform && worn != null && worn.playerClass() == selection.playerClass())
+            return selection.withUniform(worn.uniform());
+        return selection.withUniform(selection.playerClass().chooseUniform(randomUniform ? "" : chosenUniform, randomUniform ? "" : chosenUniformSet, randomUniform ? random : null));
     }
 
     /**
-     * Adds loadout and skin toggles, plus the NPC naming menu.
+     * The button beside the preview that steps through the uniforms of the chosen class and "random". The NPC changes at
+     * once; random stays on for the classes chosen after it.
+     */
+    private static void addUniformButton(GuiCreationScreenInterface screen, @Nullable FlanSoldierSelection selection)
+    {
+        List<ArmourVariant> variants = selection == null ? List.of() : selection.playerClass().getArmourVariants();
+        Component worn = selection == null || variants.isEmpty() ? Component.translatable("wolffsmodnpcs.soldier.uniform") : ArmourVariant.displayName(selection.uniform());
+        Component label = randomUniform && variants.size() > 1 ? Component.translatable("wolffsmodnpcs.soldier.uniform.random", worn) : worn;
+        GuiButtonNop button = new GuiButtonNop(screen, UNIFORM_ID, screen.guiLeft + 292, screen.guiTop + 115, 96, 20, label.getString(), pressed ->
+        {
+            if (selection != null)
+                nextUniform(screen, selection);
+        });
+        button.setTooltip(Tooltip.create(Component.translatable("wolffsmodnpcs.soldier.uniform.help", label)));
+        button.setEnabled(applyClassLoadout && variants.size() > 1);
+        screen.addButton(button);
+    }
+
+    private static void nextUniform(GuiCreationScreenInterface screen, FlanSoldierSelection selection)
+    {
+        List<ArmourVariant> variants = selection.playerClass().getArmourVariants();
+        int next = randomUniform ? 0 : variants.stream().map(ArmourVariant::name).toList().indexOf(selection.uniform()) + 1;
+        randomUniform = next >= variants.size();
+        if (!randomUniform)
+        {
+            chosenUniform = variants.get(next).name();
+            chosenUniformSet = variants.get(next).set();
+        }
+        String uniform = randomUniform ? selection.playerClass().chooseUniform("", "", screen.npc.getRandom()) : chosenUniform;
+        applyLoadout(screen, selection.withUniform(uniform));
+        screen.init();
+    }
+
+    /**
+     * Adds loadout and skin toggles, the uniform choice and the NPC naming menu.
      *
      * @param browsing
      *            whether the picker is inside the soldier folder
@@ -272,6 +326,7 @@ public final class FlanSoldierBrowser
             }));
         faction.setEnabled(selection.filter(chosen -> chosen.team() != null).isPresent());
         screen.addButton(faction);
+        addUniformButton(screen, selection.orElse(null));
     }
 
     private static void setApplyClassSkin(boolean apply)
@@ -284,10 +339,8 @@ public final class FlanSoldierBrowser
     {
         applyClassLoadout = apply;
         if (apply && selection != null)
-        {
             applyLoadout(screen, selection);
-            screen.init();
-        }
+        screen.init();
     }
 
     /** The class skin is applied again with the loadout, in case the skin was changed since the class was chosen. */

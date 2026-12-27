@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.gui;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.client.teams.EditorClientState;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.common.teams.TeamFlagUrl;
@@ -54,6 +55,8 @@ public final class TeamsEditorScreen extends Screen
     private String message;
     private String selectedClass = "";
     private boolean previewClass;
+    /** The uniform variant or set whose armour the equipment page edits, or an empty string for all of them at once. */
+    private String uniform = "";
     private ItemStack carried = ItemStack.EMPTY;
     private int left;
     private int top;
@@ -226,6 +229,7 @@ public final class TeamsEditorScreen extends Screen
             EditorDescriptions.merge(draft, saved.getAsJsonObject(key));
         draft.addProperty("disabled", saved.has(key) && EditorCatalog.disabled(saved.getAsJsonObject(key)));
         initial = draft.deepCopy();
+        uniform = "";
         editingRevision = EditorClientState.revision();
         creating = false;
         detail = true;
@@ -373,9 +377,51 @@ public final class TeamsEditorScreen extends Screen
     {
         button(tr("inventory"), left + 8, top + 55, 95, () -> picker(true));
         button(tr("catalogue"), left + 108, top + 55, 95, () -> picker(false));
-        button(tr("capture"), left + 208, top + 55, Math.max(88, panelWidth - 216), this::capture);
+        List<String> uniforms = new ArrayList<>(List.of(""));
+        uniforms.addAll(uniforms().keySet());
+        int captureWidth = Math.max(88, panelWidth - 216);
+        if (uniforms.size() > 1)
+        {
+            captureWidth = (captureWidth - 5) / 2;
+            Component label = uniform.isEmpty() ? tr("all_uniforms") : ArmourVariant.displayName(uniform);
+            Button choice = button(label, left + 213 + captureWidth, top + 55, captureWidth, () ->
+            {
+                previewClass = false;
+                uniform = uniforms.get(Math.floorMod(uniforms.indexOf(uniform) + (hasShiftDown() ? -1 : 1), uniforms.size()));
+                rebuild();
+            });
+            choice.setTooltip(Tooltip.create(tr("uniform_hint")));
+        }
+        button(tr("capture"), left + 208, top + 55, captureWidth, this::capture);
         if (minecraft != null && minecraft.level != null && preview == null)
             preview = new PreviewPlayer(minecraft.level);
+    }
+
+    private Map<String, JsonElement> uniforms()
+    {
+        return draft.has("uniforms") ? draft.getAsJsonObject("uniforms").asMap() : Map.of();
+    }
+
+    /** The armour the equipment page shows: of the chosen uniform, or of the first one while it edits all of them. */
+    private JsonObject armour()
+    {
+        JsonElement dressed = uniforms().get(uniform);
+        return dressed == null ? draft.getAsJsonObject("armour") : dressed.getAsJsonObject();
+    }
+
+    private void setArmour(String slot, JsonElement piece)
+    {
+        armour().add(slot, piece);
+        if (uniform.isEmpty())
+            uniforms().values().forEach(dressed -> dressed.getAsJsonObject().add(slot, piece.deepCopy()));
+    }
+
+    private void set(Cell cell, JsonElement content)
+    {
+        if (cell.armour())
+            setArmour(cell.slot(), content);
+        else
+            draft.getAsJsonObject("items").add(cell.slot(), content);
     }
 
     private void picker(boolean inventory)
@@ -388,11 +434,10 @@ public final class TeamsEditorScreen extends Screen
         previewClass = false;
         if (minecraft.player == null)
             return;
-        JsonObject armour = draft.getAsJsonObject("armour");
         EditorDescriptions.ARMOUR.forEach(slot ->
         {
             ItemStack stack = minecraft.player.getItemBySlot(slot);
-            armour.add(slot.getName(), stack.isEmpty() ? new JsonPrimitive("empty") : EditorStacks.save(stack));
+            setArmour(slot.getName(), stack.isEmpty() ? new JsonPrimitive("empty") : EditorStacks.save(stack));
         });
         if (!team)
         {
@@ -749,7 +794,7 @@ public final class TeamsEditorScreen extends Screen
     {
         if (cell.source())
             return minecraft.player == null ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(Integer.parseInt(cell.slot()));
-        JsonObject slots = draft.getAsJsonObject(cell.armour() ? "armour" : "items");
+        JsonObject slots = cell.armour() ? armour() : draft.getAsJsonObject("items");
         JsonElement value = slots.get(cell.slot());
         return value != null && value.isJsonObject() ? EditorStacks.load(value.getAsJsonObject()) : ItemStack.EMPTY;
     }
@@ -765,7 +810,7 @@ public final class TeamsEditorScreen extends Screen
         EquipmentSlot armour = preview == null ? EquipmentSlot.MAINHAND : EntityPlatform.equipmentSlotFor(preview, carried);
         if (EditorDescriptions.ARMOUR.contains(armour))
         {
-            draft.getAsJsonObject("armour").add(armour.getName(), EditorStacks.save(carried));
+            setArmour(armour.getName(), EditorStacks.save(carried));
             carried = ItemStack.EMPTY;
         }
         else if (!team)
@@ -784,7 +829,7 @@ public final class TeamsEditorScreen extends Screen
     private void place(Cell cell)
     {
         previewClass = false;
-        draft.getAsJsonObject(cell.armour() ? "armour" : "items").add(cell.slot(), EditorStacks.save(carried));
+        set(cell, EditorStacks.save(carried));
         carried = ItemStack.EMPTY;
     }
 
@@ -817,13 +862,13 @@ public final class TeamsEditorScreen extends Screen
                 else
                 {
                     previewClass = false;
-                    JsonObject slots = draft.getAsJsonObject(cell.armour() ? "armour" : "items");
+                    JsonObject slots = cell.armour() ? armour() : draft.getAsJsonObject("items");
                     if (button == 1)
                     {
                         if (cell.armour())
                         {
                             JsonElement value = slots.get(cell.slot());
-                            slots.addProperty(cell.slot(), !team && value != null && value.isJsonPrimitive() && "empty".equals(value.getAsString()) ? "inherit" : "empty");
+                            setArmour(cell.slot(), new JsonPrimitive(!team && value != null && value.isJsonPrimitive() && "empty".equals(value.getAsString()) ? "inherit" : "empty"));
                         }
                         else
                             slots.remove(cell.slot());
@@ -836,7 +881,7 @@ public final class TeamsEditorScreen extends Screen
                         if (!carried.isEmpty())
                         {
                             if (cell.armour())
-                                slots.addProperty(cell.slot(), "empty");
+                                setArmour(cell.slot(), new JsonPrimitive("empty"));
                             else
                                 slots.remove(cell.slot());
                         }
@@ -873,7 +918,7 @@ public final class TeamsEditorScreen extends Screen
                     {
                         previewClass = false;
                         stack.setCount(Math.max(1, Math.min(stack.getMaxStackSize(), stack.getCount() + (delta > 0 ? 1 : -1))));
-                        draft.getAsJsonObject(cell.armour() ? "armour" : "items").add(cell.slot(), EditorStacks.save(stack));
+                        set(cell, EditorStacks.save(stack));
                     }
                     return true;
                 }
@@ -986,7 +1031,7 @@ public final class TeamsEditorScreen extends Screen
             }
             else if (cell.armour())
             {
-                JsonElement value = draft.getAsJsonObject("armour").get(cell.slot());
+                JsonElement value = armour().get(cell.slot());
                 boolean inherit = value != null && value.isJsonPrimitive() && "inherit".equals(value.getAsString());
                 graphics.drawString(font, inherit ? "T" : "×", cell.x() + 5, cell.y() + 5, 0xAAAAAA);
                 if (contains(cell, mouseX, mouseY))
@@ -995,22 +1040,24 @@ public final class TeamsEditorScreen extends Screen
         }
         if ((panelWidth >= 470 || panelHeight >= 300) && preview != null)
         {
-            JsonObject outfit = draft.getAsJsonObject("armour");
+            JsonObject outfit = armour();
+            String set = !team && outfit.has("set") ? outfit.get("set").getAsString() : uniform;
             // Team equipment edits preview the uniform itself. Class overrides apply only to an explicit class preview.
             PlayerClass chosen = previewedClass;
-            Team uniform = team ? null : Team.values().stream().filter(owner -> owner.getClasses().stream().anyMatch(type -> EditorCatalog.key(type).equals(key))).findFirst().orElse(null);
+            Team owningTeam = team ? null : Team.values().stream().filter(owner -> owner.getClasses().stream().anyMatch(type -> EditorCatalog.key(type).equals(key))).findFirst().orElse(null);
             for (EquipmentSlot slot : EditorDescriptions.ARMOUR)
             {
                 JsonElement value = outfit.get(slot.getName());
                 ItemStack stack = value != null && value.isJsonObject() ? EditorStacks.load(value.getAsJsonObject()) : ItemStack.EMPTY;
                 if (chosen != null)
                 {
-                    ItemStack piece = chosen.getArmour(slot);
-                    if (!piece.isEmpty() || !chosen.usesTeamArmour(slot))
+                    String worn = chosen.chooseUniform("", set, type -> true, null);
+                    ItemStack piece = chosen.getArmour(slot, worn);
+                    if (!piece.isEmpty() || !chosen.usesTeamArmour(slot, worn))
                         stack = piece;
                 }
-                else if (!team && uniform != null && value != null && value.isJsonPrimitive() && "inherit".equals(value.getAsString()))
-                    stack = uniform.getArmour(slot);
+                else if (!team && owningTeam != null && value != null && value.isJsonPrimitive() && "inherit".equals(value.getAsString()))
+                    stack = owningTeam.getArmour(slot, set);
                 preview.setItemSlot(slot, stack);
             }
             JsonArray skins = draft.getAsJsonArray("skins");

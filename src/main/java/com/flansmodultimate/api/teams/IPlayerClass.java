@@ -10,6 +10,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -47,6 +48,62 @@ public interface IPlayerClass extends IContentType
     default boolean usesTeamArmour(EquipmentSlot slot)
     {
         return true;
+    }
+
+    /**
+     * The uniforms the class can be worn in, its usual one first. {@link #getArmour(EquipmentSlot)} is the usual one.
+     * Readable on either side after content loading.
+     *
+     * @return the variants, unmodifiable; empty for a class with a single uniform
+     */
+    default List<ArmourVariant> getArmourVariants()
+    {
+        return List.of();
+    }
+
+    /**
+     * The armour piece the class names for a slot in one of its uniforms.
+     *
+     * @param slot
+     *            one of the four armour slots
+     * @param variant
+     *            the {@link ArmourVariant#name()} of a variant; any other name gives the pieces common to all of them
+     * @return a new stack, empty when the class names nothing for the slot
+     */
+    default ItemStack getArmour(EquipmentSlot slot, String variant)
+    {
+        return getArmour(slot);
+    }
+
+    /**
+     * Whether an empty slot of one of the class's uniforms inherits the team's piece.
+     *
+     * @param slot
+     *            one of the four armour slots
+     * @param variant
+     *            the {@link ArmourVariant#name()} of a variant
+     * @return false when the uniform leaves the slot empty on purpose
+     */
+    default boolean usesTeamArmour(EquipmentSlot slot, String variant)
+    {
+        return usesTeamArmour(slot);
+    }
+
+    /**
+     * The uniform someone of the class puts on: the one they wish for, else one of the set their team is issued, else
+     * any. For an entity that era restrictions apply to, use {@code IEraContext.chooseUniform} instead.
+     *
+     * @param wish
+     *            the name of a variant or a set, without regard to case, or an empty string
+     * @param issued
+     *            the {@link ITeam#getUniform()} of the team, or an empty string
+     * @param random
+     *            picks among the variants that are equally right; null for the first one
+     * @return the {@link ArmourVariant#name()} of a variant, or an empty string for a class with a single uniform
+     */
+    default String chooseUniform(String wish, String issued, @Nullable RandomSource random)
+    {
+        return "";
     }
 
     /**

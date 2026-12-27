@@ -101,7 +101,7 @@ public final class TeamsRound implements Comparable<TeamsRound>, ITeamsRound
         this.id = id;
         this.mapId = Objects.requireNonNull(mapId).toLowerCase(Locale.ROOT);
         this.gameTypeId = Objects.requireNonNull(gameTypeId).toLowerCase(Locale.ROOT);
-        this.teamIds = teamIds.stream().map(idValue -> idValue.toLowerCase(Locale.ROOT)).toList();
+        this.teamIds = teamIds.stream().map(Team::canonicalId).toList();
         this.sides = normaliseSides(sides, this.teamIds.size());
         this.timeLimitMinutes = Math.max(1, timeLimitMinutes);
         this.scoreLimit = Math.max(1, scoreLimit);
@@ -206,7 +206,7 @@ public final class TeamsRound implements Comparable<TeamsRound>, ITeamsRound
     {
         this.mapId = Objects.requireNonNull(mapId).toLowerCase(Locale.ROOT);
         this.gameTypeId = Objects.requireNonNull(gameTypeId).toLowerCase(Locale.ROOT);
-        this.teamIds = teamIds.stream().map(idValue -> idValue.toLowerCase(Locale.ROOT)).toList();
+        this.teamIds = teamIds.stream().map(Team::canonicalId).toList();
         this.sides = normaliseSides(sides, this.teamIds.size());
         if (attackingSide >= getSideCount() || !canBeAttack())
             attackingSide = -1;

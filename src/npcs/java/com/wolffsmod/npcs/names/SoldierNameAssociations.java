@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.names;
 import com.google.gson.Gson;
 import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.platform.NpcPlatform;
+import com.wolffsmod.npcs.soldier.ContentNames;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,7 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.UnaryOperator;
 
 /** Server-owned shortname associations, read at server startup from config/wolffsmodnpcs/soldier-names.json. */
 public record SoldierNameAssociations(Map<String, String> teams, Map<String, String> classes, Map<String, String> teamGenders, Map<String, String> classGenders)
@@ -60,7 +63,7 @@ public record SoldierNameAssociations(Map<String, String> teams, Map<String, Str
     /** Class gender overrides team gender independently of list inheritance; omitted values default to male. */
     public int gender(String team, String playerClass)
     {
-        return switch (classGenders.getOrDefault(playerClass.toLowerCase(Locale.ROOT), teamGenders.getOrDefault(team.toLowerCase(Locale.ROOT), "male")))
+        return switch (lookup(classGenders, playerClass, ContentNames::playerClass).or(() -> lookup(teamGenders, team, ContentNames::baseTeam)).orElse("male"))
         {
             case "female" -> 2;
             case "mixed" -> 0;
@@ -83,8 +86,15 @@ public record SoldierNameAssociations(Map<String, String> teams, Map<String, Str
     /** A class entry wins even when empty; an empty entry disables inherited naming. IDs match without case sensitivity. */
     public OptionalInt find(String team, String playerClass)
     {
-        String list = classes.getOrDefault(playerClass.toLowerCase(Locale.ROOT), teams.getOrDefault(team.toLowerCase(Locale.ROOT), ""));
+        String list = lookup(classes, playerClass, ContentNames::playerClass).or(() -> lookup(teams, team, ContentNames::baseTeam)).orElse("");
         return list.isEmpty() ? OptionalInt.empty() : OptionalInt.of(SoldierNames.generatorId(list));
+    }
+
+    /** Finds an entry by its ID, or by the ID of a definition that has been merged into the one asked for since the file was written. */
+    private static Optional<String> lookup(Map<String, String> entries, String id, UnaryOperator<String> currentName)
+    {
+        String name = id.toLowerCase(Locale.ROOT);
+        return Optional.ofNullable(entries.get(name)).or(() -> entries.keySet().stream().sorted().filter(old -> currentName.apply(old).equalsIgnoreCase(name)).findFirst().map(entries::get));
     }
 
     public static SoldierNameAssociations current()

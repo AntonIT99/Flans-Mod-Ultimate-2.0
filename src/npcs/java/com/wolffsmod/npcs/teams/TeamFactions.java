@@ -4,6 +4,7 @@ import com.flansmodultimate.api.teams.ITeam;
 import com.wolffsmod.npcs.names.ContentNameBinding;
 import com.wolffsmod.npcs.names.FactionDisplayName;
 import com.wolffsmod.npcs.platform.world.NpcSavedData;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import noppes.npcs.controllers.FactionController;
 import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -31,10 +32,14 @@ public final class TeamFactions extends NpcSavedData
     }
 
     /** Reuses the saved id even after a builder renames or edits the faction. Deleted factions are recreated on request. */
-    public Faction getOrCreate(ITeam team)
+    public Faction getOrCreate(ITeam member)
     {
         FactionController controller = FactionController.instance;
+        // One faction for every uniform of the team, the ones saved while each was a team of its own included.
+        ITeam team = member.getBase();
         Integer id = factions.get(team.getShortName());
+        if (id == null)
+            id = factions.entrySet().stream().filter(entry -> ContentNames.baseTeam(entry.getKey()).equals(team.getShortName())).map(Map.Entry::getValue).min(Integer::compare).orElse(null);
         Faction faction = id == null ? null : controller.getFaction(id);
         if (faction != null)
             return faction;
@@ -55,7 +60,7 @@ public final class TeamFactions extends NpcSavedData
     /** @return the short name of the team whose faction this is, or empty for any other faction */
     public Optional<String> teamOf(int factionId)
     {
-        return factions.entrySet().stream().filter(entry -> entry.getValue() == factionId).map(Map.Entry::getKey).findFirst();
+        return factions.entrySet().stream().filter(entry -> entry.getValue() == factionId).map(Map.Entry::getKey).findFirst().map(ContentNames::baseTeam);
     }
 
     public void apply(EntityNPCInterface npc, ITeam team)

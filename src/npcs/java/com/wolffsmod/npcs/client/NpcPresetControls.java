@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.client;
 import com.wolffsmod.npcs.network.*;
 import com.wolffsmod.npcs.presets.*;
 import com.wolffsmod.npcs.sim.NpcTuning;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
 import noppes.npcs.client.gui.model.GuiCreationScreenInterface;
 import noppes.npcs.entity.EntityCustomNpc;
@@ -44,8 +45,8 @@ public final class NpcPresetControls
         String identity = "";
         if (npc instanceof EntityCustomNpc custom)
         {
-            String playerClass = custom.modelData.extra.getString(FlanSoldierSelection.CLASS_KEY);
-            // Skin variants may use different human model layouts without changing the selected class.
+            String playerClass = ContentNames.playerClass(custom.modelData.extra.getString(FlanSoldierSelection.CLASS_KEY));
+            // Uniforms and skin variants may use different human model layouts without changing the selected class.
             identity = playerClass.isEmpty() ? Objects.toString(custom.modelData.getEntityName(), "") : "class:" + playerClass;
         }
         if (!Objects.equals(identity, state.model))

@@ -121,15 +121,15 @@ final class BotTransports
             return;
         Drop drop = Drop.of(level, vehicle);
         BotSquad cargo = battle.newSquad(transport.getTeam(), BotRole.INFANTRY, BotSlot.Source.CARGO, transport.getEntry(), carried.get().template());
-        Set<String> offered = new HashSet<>();
-        team.get().getClasses().forEach(playerClass -> offered.add(playerClass.getShortName()));
+        BotSettings.TeamForce force = battle.getSettings().team(transport.getTeam());
+        List<String> offered = BotPopulation.classes(team.get(), force);
         List<String> roster = carried.get().roster();
         for (int i = 0; i < roster.size(); i++)
         {
             BotSlot slot = battle.newSlot(transport.getTeam(), BotSlot.Source.CARGO, transport.getEntry());
             // A troop hold's soldiers are of its bot type, which no team offers.
             boolean keep = carried.get().troops() || offered.contains(roster.get(i)) && BotClassLimits.joining(battle, team.get(), 0).hasSlot(roster.get(i));
-            slot.setRole(keep ? roster.get(i) : BotPopulation.pickClass(battle, team.get(), battle.getSettings().team(transport.getTeam()), random));
+            slot.setRole(keep ? roster.get(i) : BotPopulation.pickClass(battle, team.get(), force, random));
             slot.setSquad(cargo.getId());
             cargo.getSlots().add(slot.getId());
             if (slot.getRole().isEmpty() || !BotPopulation.canAfford(battle, slot))

@@ -664,7 +664,7 @@ public final class NpcCrew
             NpcsMod.log.warn("Cannot crew a vehicle with unknown class {} of team {}", source.playerClass(), source.team());
             return null;
         }
-        selection = new FlanSoldierSelection(selection.team(), selection.playerClass(), source.chooseSkin(selection.playerClass().getSkinOverrideVariants().size(), level.random));
+        selection = source.dress(selection.withSkin(source.chooseSkin(selection.playerClass().getSkinOverrideVariants().size(), level.random)), level.random);
         EntityCustomNpc npc = new EntityCustomNpc(CustomEntities.entityCustomNpc, level);
         NpcPresentation.of(npc).setBloodEffects(true);
         npc.moveTo(position.x, position.y, position.z, 0F, 0F);

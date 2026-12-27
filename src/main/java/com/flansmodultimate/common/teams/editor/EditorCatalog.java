@@ -5,6 +5,7 @@ import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.PackagedContentProvider;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import com.google.gson.JsonObject;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URLEncoder;
@@ -137,7 +138,12 @@ public final class EditorCatalog
     public static PlayerClass resolveClass(String reference)
     {
         PlayerClass base = PlayerClass.packValues().stream().filter(type -> key(type).equals(reference)).findFirst().orElse(null);
-        return base == null ? PlayerClass.getPlayerClass(reference) : PlayerClass.getPlayerClass(base.getShortName());
+        if (base != null)
+            return PlayerClass.getPlayerClass(base.getShortName());
+        PlayerClass replacement = reference.startsWith("pack/") ? PlayerClass.getReplacement(reference.substring(reference.lastIndexOf('/') + 1)) : null;
+        // The key of a class that was since merged into another one of its pack still finds that one.
+        boolean samePack = replacement != null && StringUtils.substringBeforeLast(key(replacement), "/").equals(StringUtils.substringBeforeLast(reference, "/"));
+        return PlayerClass.getPlayerClass(samePack ? replacement.getShortName() : reference);
     }
 
     private static String normalize(@Nullable String id)

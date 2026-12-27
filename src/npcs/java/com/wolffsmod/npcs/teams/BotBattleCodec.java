@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.teams;
 
+import com.wolffsmod.npcs.soldier.ContentNames;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -232,12 +233,12 @@ final class BotBattleCodec
 
     private static BotSlot readSlot(CompoundTag tag, long now)
     {
-        BotSlot slot = new BotSlot(tag.getInt(NBT_ID), tag.getString(NBT_TEAM), BotSettings.parse(BotSlot.Source.class, tag.getString(NBT_SOURCE), BotSlot.Source.INFANTRY), tag.getInt(NBT_ENTRY),
+        BotSlot slot = new BotSlot(tag.getInt(NBT_ID), ContentNames.team(tag.getString(NBT_TEAM)), BotSettings.parse(BotSlot.Source.class, tag.getString(NBT_SOURCE), BotSlot.Source.INFANTRY), tag.getInt(NBT_ENTRY),
             tag.getBoolean(NBT_INITIAL));
         slot.setSquad(tag.getInt(NBT_SQUAD));
         slot.setName(tag.getString(NBT_NAME));
         slot.setNameBinding(com.wolffsmod.npcs.names.ContentNameBinding.read(tag.getCompound("nameBinding"), slot.getName()).orElse(null));
-        slot.setRole(tag.getString(NBT_ROLE));
+        slot.setRole(slot.getSource() == BotSlot.Source.VEHICLE ? tag.getString(NBT_ROLE) : ContentNames.playerClass(tag.getString(NBT_ROLE)));
         slot.setEntity(tag.hasUUID(NBT_ENTITY) ? tag.getUUID(NBT_ENTITY) : null);
         slot.setRespawnAt(tag.getLong(NBT_RESPAWN_AT));
         slot.setLastSeen(Math.max(tag.getLong(NBT_LAST_SEEN), now + RESTORE_GRACE));
@@ -253,7 +254,7 @@ final class BotBattleCodec
 
     private static BotSquad readSquad(CompoundTag tag)
     {
-        BotSquad squad = new BotSquad(tag.getInt(NBT_ID), tag.getString(NBT_TEAM), BotSettings.parse(BotRole.class, tag.getString(NBT_ROLE), BotRole.INFANTRY),
+        BotSquad squad = new BotSquad(tag.getInt(NBT_ID), ContentNames.team(tag.getString(NBT_TEAM)), BotSettings.parse(BotRole.class, tag.getString(NBT_ROLE), BotRole.INFANTRY),
             BotSettings.parse(BotSlot.Source.class, tag.getString(NBT_SOURCE), BotSlot.Source.INFANTRY), tag.getInt(NBT_ENTRY), tag.getString(NBT_TEMPLATE));
         Arrays.stream(tag.getIntArray(NBT_MEMBERS)).forEach(squad.getSlots()::add);
         if (tag.contains(NBT_TASK, Tag.TAG_COMPOUND))

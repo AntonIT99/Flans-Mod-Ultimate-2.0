@@ -1,0 +1,129 @@
+package com.flansmodultimate.common.types;
+
+import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.util.FlansLog;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.world.entity.EquipmentSlot;
+
+import java.util.*;
+
+import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
+
+/**
+ * The {@code ArmourVariant} lines of one class or team, and the references that name a uniform.
+ *
+ * <p>
+ * A reference is a short name with an optional uniform behind a {@code #}, such as {@code heer_rifleman#forest} or
+ * {@code heer#camouflage}. Saves, packets and commands store the uniform this way, so whatever holds a class or team
+ * name can hold its uniform too. Short names never contain a {@code #}.
+ * </p>
+ */
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
+public final class ArmourVariants
+{
+    private static final char SEPARATOR = '#';
+    private static final String KEY_SET = "Set";
+    private static final String NONE = "none";
+    private static final Map<String, EquipmentSlot> SLOTS = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+    static
+    {
+        for (String name : List.of("Hat", "Helmet"))
+            SLOTS.put(name, EquipmentSlot.HEAD);
+        for (String name : List.of("Chest", "Top", "Body"))
+            SLOTS.put(name, EquipmentSlot.CHEST);
+        for (String name : List.of("Legs", "Bottom"))
+            SLOTS.put(name, EquipmentSlot.LEGS);
+        for (String name : List.of("Shoes", "Boots"))
+            SLOTS.put(name, EquipmentSlot.FEET);
+    }
+
+    /** The slots a variant names itself; {@code none} as the piece leaves the slot empty. */
+    private final Map<String, Map<EquipmentSlot, String>> pieces = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    private List<ArmourVariant> variants = List.of();
+
+    static ArmourVariants read(TypeFile file)
+    {
+        ArmourVariants result = new ArmourVariants();
+        List<ArmourVariant> variants = new ArrayList<>();
+        for (String[] values : readValuesInLines("ArmourVariant", file, 1).orElse(List.of()))
+        {
+            String name = values[0];
+            if (name.indexOf(SEPARATOR) >= 0 || name.indexOf('=') >= 0 || result.pieces.containsKey(name))
+            {
+                FlansLog.log.warn("Ignoring the ArmourVariant '{}' in {}: its name is missing, invalid or used twice", name, file.getName());
+                continue;
+            }
+            String set = name;
+            Map<EquipmentSlot, String> armour = new EnumMap<>(EquipmentSlot.class);
+            for (int i = 1; i < values.length; i++)
+            {
+                String key = StringUtils.substringBefore(values[i], "=");
+                String value = StringUtils.substringAfter(values[i], "=");
+                EquipmentSlot slot = SLOTS.get(key);
+                if (value.isBlank() || slot == null && !KEY_SET.equalsIgnoreCase(key))
+                    FlansLog.log.warn("Unknown entry '{}' of the ArmourVariant '{}' in {}", values[i], name, file.getName());
+                else if (slot == null)
+                    set = value;
+                else
+                    armour.put(slot, value);
+            }
+            result.pieces.put(name, armour);
+            variants.add(new ArmourVariant(name, set));
+        }
+        result.variants = List.copyOf(variants);
+        return result;
+    }
+
+    List<ArmourVariant> list()
+    {
+        return variants;
+    }
+
+    /** The armour a variant names for a slot, or the definition's common piece when the variant leaves it out. */
+    @Nullable
+    String armour(EquipmentSlot slot, String variant, @Nullable String common)
+    {
+        String own = pieces.getOrDefault(variant, Map.of()).get(slot);
+        if (own == null)
+            return common;
+        return NONE.equalsIgnoreCase(own) ? null : own;
+    }
+
+    /** Whether a variant says with {@code none} that nothing is worn in a slot, not even the team's piece. */
+    boolean leavesEmpty(EquipmentSlot slot, String variant)
+    {
+        return NONE.equalsIgnoreCase(pieces.getOrDefault(variant, Map.of()).get(slot));
+    }
+
+    /** The variant of that name, or else every variant of the set of that name; empty for a blank or unknown name. */
+    public static List<ArmourVariant> matching(List<ArmourVariant> variants, String uniform)
+    {
+        if (uniform.isBlank())
+            return List.of();
+        List<ArmourVariant> named = variants.stream().filter(variant -> variant.name().equalsIgnoreCase(uniform)).toList();
+        return named.isEmpty() ? variants.stream().filter(variant -> variant.set().equalsIgnoreCase(uniform)).toList() : named;
+    }
+
+    /** The class or team a reference names, without its uniform. */
+    public static String baseOf(@Nullable String reference)
+    {
+        return StringUtils.substringBefore(StringUtils.defaultString(reference), SEPARATOR).trim();
+    }
+
+    /** The uniform a reference names, or an empty string. */
+    public static String uniformOf(@Nullable String reference)
+    {
+        return StringUtils.substringAfter(StringUtils.defaultString(reference), SEPARATOR).trim();
+    }
+
+    /** The reference of a class or team in a uniform, lower case as short names are. */
+    public static String reference(String shortName, String uniform)
+    {
+        return uniform.isBlank() ? shortName : shortName + SEPARATOR + uniform.toLowerCase(Locale.ROOT);
+    }
+}

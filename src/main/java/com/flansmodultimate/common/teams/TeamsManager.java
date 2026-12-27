@@ -1807,7 +1807,7 @@ public final class TeamsManager
             data.setNewPlayerClass(null);
             data.setPlayerClass(null);
         }
-        getStats(player).setSelection(team.getShortName(), data.getNewPlayerClass() == null ? "" : data.getNewPlayerClass().getShortName());
+        getStats(player).setSelection(team.getShortName(), data.getNewPlayerClass() == null ? "" : data.getNewPlayerClass().getReference(data.getNewUniform()));
         markDirty();
         // Joining or leaving a team decides whether the round's era window covers the player.
         EraRestrictions.sync(player);
@@ -1840,12 +1840,23 @@ public final class TeamsManager
 
     public boolean selectClass(ServerPlayer player, @Nullable PlayerClass playerClass)
     {
+        return selectClass(player, playerClass, "");
+    }
+
+    /**
+     * Queues a class for the player's next spawn.
+     *
+     * @param uniform
+     *            a variant or set of the class the player wants to wear, or an empty string for the team's
+     */
+    public boolean selectClass(ServerPlayer player, @Nullable PlayerClass playerClass, String uniform)
+    {
         PlayerData data = PlayerData.getInstance(player);
         Team team = data.getNewTeam();
         if (playerClass == null || team == null || describeClassRefusal(player, playerClass) != null)
             return false;
-        data.setNewPlayerClass(playerClass);
-        getStats(player).setSelection(team.getShortName(), playerClass.getShortName());
+        data.choosePlayerClass(playerClass, uniform);
+        getStats(player).setSelection(team.getShortName(), playerClass.getReference(uniform));
         markDirty();
         return true;
     }
@@ -2029,7 +2040,7 @@ public final class TeamsManager
     private void announcePendingKit(ServerPlayer player, PlayerData data)
     {
         PlayerClass playerClass = data.getNewPlayerClass();
-        if (playerClass != null && playerClass != data.getPlayerClass())
+        if (playerClass != null && (playerClass != data.getPlayerClass() || !data.getNewUniform().equals(data.getUniform())))
         {
             getCurrentGameType().ifPresent(type -> type.playerChoseNewClass(this, player, playerClass));
             player.sendSystemMessage(Component.translatable("message.flansmodultimate.teams.class_on_respawn", playerClass.getName()));
@@ -2112,8 +2123,8 @@ public final class TeamsManager
         data.setNewTeam(data.getTeam());
         if (playerClass != null && data.getTeam().getClasses().contains(playerClass))
         {
-            data.setPlayerClass(playerClass);
-            data.setNewPlayerClass(playerClass);
+            data.choosePlayerClass(playerClass, PlayerClass.uniformOf(stats.getSelectedClass()));
+            data.applyPendingTeamSelection();
         }
         roundRuleRuntime.loggedIn(player);
         // The joining client starts with no assignments at all, so resend them in full
@@ -2281,10 +2292,11 @@ public final class TeamsManager
             playerClass = null;
         data.setReloadedAfterRespawn(false);
         player.getInventory().clearContent();
+        String uniform = playerClass == null ? "" : playerClass.chooseUniform(data.getUniform(), team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
         {
-            ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot);
-            if (stack.isEmpty() && (playerClass == null || playerClass.usesTeamArmour(slot)))
+            ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);
+            if (stack.isEmpty() && (playerClass == null || playerClass.usesTeamArmour(slot, uniform)))
                 stack = team.getArmour(slot);
             player.setItemSlot(slot, stack.copy());
         }

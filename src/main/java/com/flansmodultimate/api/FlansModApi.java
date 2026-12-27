@@ -149,12 +149,26 @@ public final class FlansModApi
 
     /**
      * @param shortName
-     *            the effective class ID
+     *            the effective class ID; the name of a class that another one replaced finds its successor, and a uniform
+     *            behind a {@code #}, as in {@code heer_rifleman#forest}, is ignored
      * @return the class, including server-created classes, or empty when unknown or disabled; either side
      */
     public static Optional<IPlayerClass> getPlayerClass(String shortName)
     {
         return Optional.ofNullable(PlayerClass.getPlayerClass(shortName));
+    }
+
+    /**
+     * The uniform a class reference stands for: what is written behind its {@code #}, or what a class wore that another
+     * one has replaced since. Pass it to {@link IPlayerClass#chooseUniform} as the wish. Either side.
+     *
+     * @param reference
+     *            a class name as {@link #getPlayerClass(String)} takes it
+     * @return the name of a variant or a set, or an empty string when the reference names none
+     */
+    public static String getUniform(String reference)
+    {
+        return PlayerClass.uniformOf(reference);
     }
 
     /**
@@ -178,7 +192,8 @@ public final class FlansModApi
 
     /**
      * @param shortName
-     *            the team's short name, as {@link ITeam#getShortName()} reports it
+     *            the team's short name, as {@link ITeam#getShortName()} reports it, also with a uniform set behind a
+     *            {@code #}, as in {@code heer#camouflage}; the name of a team that another one replaced finds its successor
      * @return the effective team with that name, or empty for an unknown or disabled name and for the built-in
      *         spectators. Either side.
      */

@@ -1,5 +1,7 @@
 package com.wolffsmod.npcs.teams;
 
+import com.wolffsmod.npcs.soldier.ContentNames;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -102,7 +104,7 @@ public record SquadTemplate(String id, String name, Posture posture, String name
         {
             CompoundTag member = (CompoundTag) entry;
             if (!member.getString(NBT_CLASS).isBlank())
-                members.add(new Member(member.getString(NBT_CLASS), member.getInt(NBT_COUNT)));
+                members.add(new Member(ContentNames.playerClass(member.getString(NBT_CLASS)), member.getInt(NBT_COUNT)));
         }
         return Optional.of(new SquadTemplate(id, tag.getString(NBT_NAME), BotSettings.parse(Posture.class, tag.getString(NBT_POSTURE), Posture.BALANCED), tag.getString(NBT_NAME_LIST), members));
     }

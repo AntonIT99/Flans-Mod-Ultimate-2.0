@@ -12,7 +12,7 @@ import java.util.Set;
 /** Strict schema validation before disk changes or runtime publication. */
 public final class EditorSchema
 {
-    private static final Set<String> COMMON = Set.of("name", "disabled", "armour");
+    private static final Set<String> COMMON = Set.of("name", "disabled", "armour", EditorStacks.UNIFORMS);
     private static final Set<String> TEAM = Set.of("colour", "textColour", "classes", "roundsGenerator", "victorySoundEnabled", "victorySound", "defeatSound", "victoryFlag");
     private static final Set<String> CLASS = Set.of("items", "skins", "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent");
     private static final Set<String> ARMOUR = Set.of("head", "chest", "legs", "feet");
@@ -84,14 +84,20 @@ public final class EditorSchema
                 }
                 if (json.has("armour"))
                 {
-                    JsonObject armour = json.getAsJsonObject("armour");
-                    armour.entrySet().forEach(piece ->
+                    armour(json.getAsJsonObject("armour"));
+                }
+                if (json.has(EditorStacks.UNIFORMS))
+                {
+                    JsonObject uniforms = json.getAsJsonObject(EditorStacks.UNIFORMS);
+                    require(uniforms.size() <= 64, "At most 64 uniforms");
+                    uniforms.entrySet().forEach(uniform ->
                     {
-                        require(ARMOUR.contains(piece.getKey()), "Unknown armour slot: " + piece.getKey());
-                        if (piece.getValue().isJsonPrimitive())
-                            require(Set.of("empty", "inherit").contains(piece.getValue().getAsString()), "Armour must be an item, empty or inherit");
-                        else
-                            stack(piece.getValue().getAsJsonObject());
+                        uniformName(uniform.getKey());
+                        JsonObject pieces = uniform.getValue().getAsJsonObject().deepCopy();
+                        JsonElement set = pieces.remove(EditorStacks.SET);
+                        if (set != null)
+                            uniformName(string(set, 64));
+                        armour(pieces);
                     });
                 }
                 if (json.has("items"))
@@ -111,6 +117,23 @@ public final class EditorSchema
                 throw new IllegalArgumentException((team ? "teams.json: " : "classes.json: ") + entry.getKey() + ": " + exception.getMessage(), exception);
             }
         });
+    }
+
+    private static void armour(JsonObject armour)
+    {
+        armour.entrySet().forEach(piece ->
+        {
+            require(ARMOUR.contains(piece.getKey()), "Unknown armour slot: " + piece.getKey());
+            if (piece.getValue().isJsonPrimitive())
+                require(Set.of("empty", "inherit").contains(piece.getValue().getAsString()), "Armour must be an item, empty or inherit");
+            else
+                stack(piece.getValue().getAsJsonObject());
+        });
+    }
+
+    private static void uniformName(String name)
+    {
+        require(name.matches("[^\\s#=]{1,64}"), "Invalid uniform name: " + name);
     }
 
     private static void stack(JsonObject stack)

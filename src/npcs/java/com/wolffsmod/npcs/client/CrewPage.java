@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.client;
 import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.wolffsmod.npcs.crew.CrewHold;
 import com.wolffsmod.npcs.crew.CrewPost;
@@ -232,12 +233,14 @@ final class CrewPage implements ICustomScrollListener
                 : Component.translatable(PREFIX + "status.clone_unnamed").withStyle(ChatFormatting.DARK_RED);
             case CLASS -> source.classes().size() > 1
                 ? Component.translatable(PREFIX + "status.classes", ComponentUtils.formatList(source.classes(), name -> FlanSoldierSelection.resolve(source.team(), name)
-                    .map(selection -> selection.playerClass().getNameComponent()).orElse(Component.literal(name))))
+                    .map(selection -> selection.playerClass().getNameComponent()).orElse(Component.literal(name)))).append(source.uniform().isEmpty() ? "" : " · ").append(uniformLabel(source, ""))
                 : FlanSoldierSelection.resolve(source.team(), source.playerClass()).<Component>map(selection ->
             {
                 MutableComponent text = Component.translatable(PREFIX + "status.class", selection.playerClass().getNameComponent());
                 if (selection.team() != null)
                     text.append(Component.translatable(PREFIX + "status.of_team", selection.team().getNameComponent()));
+                if (!selection.uniform().isEmpty())
+                    text.append(" · ").append(uniformLabel(source, selection.uniform()));
                 var skins = selection.playerClass().getSkinOverrideVariants();
                 if (!skins.isEmpty())
                     text.append(" · ").append(skinLabel(source, skins));
@@ -252,6 +255,18 @@ final class CrewPage implements ICustomScrollListener
         button.setEnabled(ready);
         gui.addButton(button);
         return button;
+    }
+
+    /**
+     * @param usual
+     *            the uniform of a source that names none, or empty to say nothing about it
+     */
+    private static Component uniformLabel(CrewSource source, String usual)
+    {
+        if (source.uniform().equals(CrewSource.RANDOM_UNIFORM))
+            return Component.translatable(PREFIX + "status.random_uniform");
+        String uniform = source.uniform().isEmpty() ? usual : source.uniform();
+        return uniform.isEmpty() ? Component.empty() : ArmourVariant.displayName(uniform);
     }
 
     private static Component skinLabel(CrewSource source, List<SkinOverrideVariant> skins)

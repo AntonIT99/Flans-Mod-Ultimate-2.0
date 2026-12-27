@@ -131,7 +131,7 @@ public final class AmbientMobArmor
         List<ItemStack> armorPieces = FlansMod.getItems(EnumType.ARMOR).stream().map(RegistryEntry::get).filter(CustomArmorItem.class::isInstance).map(ItemStack::new).toList();
 
         List<Map<EquipmentSlot, ItemStack>> teamOutfits = new ArrayList<>();
-        for (Team team : Team.values())
+        for (Team team : Team.references().map(Team::getTeam).filter(Objects::nonNull).toList())
         {
             Map<EquipmentSlot, ItemStack> outfit = new EnumMap<>(EquipmentSlot.class);
             for (EquipmentSlot slot : ARMOR_SLOTS)

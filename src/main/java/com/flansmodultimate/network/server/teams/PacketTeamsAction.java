@@ -71,7 +71,7 @@ public final class PacketTeamsAction implements IServerPacket
     public void encodeInto(PacketBuffer data)
     {
         data.writeByte(action.ordinal());
-        data.writeUtf(value, 128);
+        data.writeUtf(value, 256);
     }
 
     @Override
@@ -79,7 +79,7 @@ public final class PacketTeamsAction implements IServerPacket
     {
         int actionId = data.readUnsignedByte();
         action = actionId < Action.values().length ? Action.values()[actionId] : Action.OPEN_SCOREBOARD;
-        value = data.readUtf(128);
+        value = data.readUtf(256);
     }
 
     @Override
@@ -165,7 +165,7 @@ public final class PacketTeamsAction implements IServerPacket
     {
         PlayerClass playerClass = PlayerClass.getPlayerClass(value);
         Component refusal = manager.describeClassRefusal(player, playerClass);
-        if (refusal != null || !manager.selectClass(player, playerClass))
+        if (refusal != null || !manager.selectClass(player, playerClass, PlayerClass.uniformOf(value)))
         {
             player.sendSystemMessage(refusal == null ? Component.translatable("message.flansmodultimate.teams.class_unavailable") : refusal);
             manager.syncPlayer(player, PacketTeamsState.OpenScreen.CLASS_SELECT);

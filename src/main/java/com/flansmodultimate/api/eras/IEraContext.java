@@ -8,6 +8,9 @@ package com.flansmodultimate.api.eras;
 import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.util.RandomSource;
 
 /**
  * A fixed set of era restrictions, for deciding what an entity may be given before it exists, such as the class and
@@ -27,9 +30,29 @@ public interface IEraContext
     /**
      * @param playerClass
      *            a Teams class
-     * @return whether every Flan's type the class grants, its starting items, their attachments and its armour, is allowed
+     * @return whether every Flan's type the class grants, its starting items, their attachments and its armour, is allowed;
+     *         of a class with several uniforms, one that is allowed is enough
      */
     boolean allowsClass(IPlayerClass playerClass);
+
+    /**
+     * As {@link IPlayerClass#chooseUniform(String, String, RandomSource)}, but a uniform the restrictions allow comes
+     * before one they do not.
+     *
+     * @param playerClass
+     *            a Teams class
+     * @param wish
+     *            the name of a variant or a set, without regard to case, or an empty string
+     * @param issued
+     *            the uniform set of the team, or an empty string
+     * @param random
+     *            picks among the variants that are equally right; null for the first one
+     * @return the name of a variant, or an empty string for a class with a single uniform
+     */
+    default String chooseUniform(IPlayerClass playerClass, String wish, String issued, @Nullable RandomSource random)
+    {
+        return playerClass.chooseUniform(wish, issued, random);
+    }
 
     /**
      * A context that also applies one more restriction.

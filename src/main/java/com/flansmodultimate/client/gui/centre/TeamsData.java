@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.gui.centre;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.teams.centre.TeamsSection;
 import org.jetbrains.annotations.Nullable;
 
@@ -142,7 +143,9 @@ public record TeamsData(boolean enabled, int players, int current, int next, int
     {
         String key = tag.getString("nameTranslationKey");
         String name = tag.getString(TeamsSection.NAME);
-        return key.isBlank() ? name : Component.translatableWithFallback(key, name).getString();
+        String uniform = tag.getString(TeamsSection.UNIFORM);
+        String translated = key.isBlank() ? name : Component.translatableWithFallback(key, name).getString();
+        return uniform.isBlank() ? translated : translated + " (" + ArmourVariant.displayName(uniform).getString() + ")";
     }
 
     private static GameTypeInfo gameType(CompoundTag tag)

@@ -1,6 +1,5 @@
 package com.wolffsmod.npcs.teams;
 
-import com.flansmodultimate.api.content.IContentType;
 import com.wolffsmod.npcs.crew.CrewPost;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.model.FlanModelEntityType;
@@ -49,7 +48,7 @@ final class BotCrews
      */
     private static String playerClass(BotBattle battle, BotFactory.Order order, String wanted, RandomGenerator random)
     {
-        return selectedClass(order.team().getClasses().stream().map(IContentType::getShortName).toList(), wanted, random)
+        return selectedClass(BotPopulation.classes(order.team(), order.force()), wanted, random)
             .orElseGet(() -> BotPopulation.pickCrewClass(battle, order.team(), order.force(), random));
     }
 

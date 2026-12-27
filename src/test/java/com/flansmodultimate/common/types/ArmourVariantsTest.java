@@ -1,0 +1,152 @@
+package com.flansmodultimate.common.types;
+
+import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.common.teams.editor.EditedPlayerClass;
+import com.flansmodultimate.common.teams.editor.EditorDescriptions;
+import com.flansmodultimate.content.ContentPack;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlot;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ArmourVariantsTest
+{
+    private static final ContentPack PACK = new ContentPack("Uniform Test", Path.of("build/test-packs/uniform-test"));
+
+    private static PlayerClass playerClass(String name, String... lines)
+    {
+        PlayerClass result = new PlayerClass();
+        result.load(new TypeFile(name, EnumType.PLAYER_CLASS, PACK, lines(name, lines)));
+        return result;
+    }
+
+    private static Team team(String name, String... lines)
+    {
+        Team result = new Team();
+        result.load(new TypeFile(name, EnumType.TEAM, PACK, lines(name, lines)));
+        return result;
+    }
+
+    private static List<String> lines(String name, String... lines)
+    {
+        List<String> all = new ArrayList<>(List.of("ShortName " + name, "Name " + name));
+        all.addAll(List.of(lines));
+        return all;
+    }
+
+    @Test
+    void variantsKeepTheirOrderSetAndCommonPieces()
+    {
+        ArmourVariants variants = ArmourVariants.read(new TypeFile("uniformParsing", EnumType.PLAYER_CLASS, PACK,
+            List.of("ArmourVariant Feldgrau", "ArmourVariant Forest Set=Camouflage Hat=forestHelmet Legs=none", "ArmourVariant forest Hat=other", "ArmourVariant bad#name")));
+        assertEquals(List.of(new ArmourVariant("Feldgrau", "Feldgrau"), new ArmourVariant("Forest", "Camouflage")), variants.list());
+        assertEquals("common", variants.armour(EquipmentSlot.HEAD, "Feldgrau", "common"));
+        assertEquals("forestHelmet", variants.armour(EquipmentSlot.HEAD, "FOREST", "common"));
+        assertEquals("common", variants.armour(EquipmentSlot.CHEST, "Forest", "common"));
+        assertNull(variants.armour(EquipmentSlot.LEGS, "Forest", "common"));
+        assertTrue(variants.leavesEmpty(EquipmentSlot.LEGS, "Forest"));
+        assertFalse(variants.leavesEmpty(EquipmentSlot.CHEST, "Forest"));
+    }
+
+    @Test
+    void theWishComesBeforeTheIssuedSetAndTheIssuedSetBeforeTheFirstVariant()
+    {
+        PlayerClass rifleman = playerClass("uniformChoice", "ArmourVariant Feldgrau", "ArmourVariant Forest Set=Camouflage", "ArmourVariant Splinter Set=Camouflage", "ArmourVariant Winter");
+        assertEquals("Feldgrau", rifleman.chooseUniform("", "", type -> true, null));
+        assertEquals("Forest", rifleman.chooseUniform("", "camouflage", type -> true, null));
+        assertEquals("Winter", rifleman.chooseUniform("winter", "camouflage", type -> true, null));
+        assertEquals("Forest", rifleman.chooseUniform("unknown", "camouflage", type -> true, null));
+        Set<String> drawn = new HashSet<>();
+        RandomSource random = RandomSource.create(3);
+        for (int i = 0; i < 40; i++)
+            drawn.add(rifleman.chooseUniform("camouflage", "", type -> true, random));
+        assertEquals(Set.of("Forest", "Splinter"), drawn);
+        assertEquals("", playerClass("uniformPlain").chooseUniform("winter", "winter", type -> true, null));
+    }
+
+    @Test
+    void referencesAndOldNamesLeadToTheClassAndItsUniform()
+    {
+        PlayerClass rifleman = playerClass("uniformRifleman", "ArmourVariant Feldgrau", "ArmourVariant Forest", "Replaces uniformRiflemanForest Forest", "Replaces uniformRiflemanOld");
+        assertSame(rifleman, PlayerClass.getPlayerClass("uniformrifleman#forest"));
+        assertEquals("forest", PlayerClass.uniformOf("uniformrifleman#forest"));
+        assertEquals("uniformrifleman#forest", rifleman.getReference("Forest"));
+        assertEquals("uniformrifleman", rifleman.getReference(""));
+        assertSame(rifleman, PlayerClass.getPlayerClass("uniformRiflemanForest"));
+        assertEquals("Forest", PlayerClass.uniformOf("uniformRiflemanForest"));
+        assertEquals("winter", PlayerClass.uniformOf("uniformRiflemanForest#winter"));
+        assertSame(rifleman, PlayerClass.getPlayerClass("uniformRiflemanOld"));
+        assertEquals("", PlayerClass.uniformOf("uniformRiflemanOld"));
+        assertEquals("", PlayerClass.uniformOf(null));
+        assertFalse(PlayerClass.values().stream().anyMatch(type -> type.getShortName().equals("uniformriflemanforest")));
+
+        PlayerClass still = playerClass("uniformRiflemanForest");
+        assertSame(still, PlayerClass.getPlayerClass("uniformRiflemanForest"), "a class that is still loaded keeps its name");
+        assertEquals("", PlayerClass.uniformOf("uniformRiflemanForest"));
+    }
+
+    @Test
+    void aTeamInAUniformIsATeamOfItsOwnWithTheClassesOfThatSet()
+    {
+        PlayerClass both = playerClass("uniformBoth", "ArmourVariant Feldgrau", "ArmourVariant Forest Set=Camouflage", "Replaces uniformBothCamo Forest");
+        PlayerClass summer = playerClass("uniformSummer", "ArmourVariant Feldgrau");
+        PlayerClass plain = playerClass("uniformAlways");
+        Team army = team("uniformArmy", "TeamColour 1 2 3", "AddClass uniformBoth", "AddClass uniformSummer", "AddClass uniformAlways", "Replaces uniformArmyCamouflage Camouflage");
+        assertEquals(List.of(both, summer, plain), army.getClasses());
+        assertEquals(List.of("Feldgrau", "Camouflage"), army.getUniforms());
+
+        Team camouflaged = Team.getTeam("uniformArmy#camouflage");
+        assertNotNull(camouflaged);
+        assertNotSame(army, camouflaged);
+        assertSame(camouflaged, Team.getTeam("uniformarmy#CAMOUFLAGE"));
+        assertSame(camouflaged, Team.getTeam("uniformArmyCamouflage"), "the team it replaces");
+        assertSame(army, camouflaged.getBase());
+        assertSame(army, army.getBase());
+        assertEquals("uniformarmy#camouflage", camouflaged.getShortName());
+        assertEquals("Camouflage", camouflaged.getUniform());
+        assertEquals(List.of(both, plain), camouflaged.getClasses());
+        assertEquals(army.getTeamColour(), camouflaged.getTeamColour());
+        assertNull(Team.getTeam("uniformArmy#swimwear"));
+        assertEquals("uniformarmy#camouflage", Team.canonicalId("UniformArmyCamouflage"));
+        assertEquals("some_other", Team.canonicalId("Some_Other"));
+        assertTrue(Team.references().toList().containsAll(List.of("uniformarmy", "uniformarmy#feldgrau", "uniformarmy#camouflage")));
+        assertFalse(Team.values().contains(camouflaged));
+    }
+
+    @Test
+    void theEditorChangesOneUniformOrAllOfThem()
+    {
+        PlayerClass original = playerClass("uniformEdited", "ArmourVariant Feldgrau", "ArmourVariant Forest Set=Camouflage Hat=none");
+        PlayerClass edited = new EditedPlayerClass("uniformedited", original,
+            JsonParser.parseString("{\"armour\":{\"legs\":\"empty\"},\"uniforms\":{\"Forest\":{\"head\":\"inherit\"},\"Night\":{\"set\":\"Dark\",\"chest\":\"empty\"}}}").getAsJsonObject());
+        assertEquals(List.of(new ArmourVariant("Feldgrau", "Feldgrau"), new ArmourVariant("Forest", "Camouflage"), new ArmourVariant("Night", "Dark")), edited.getArmourVariants());
+        assertFalse(original.usesTeamArmour(EquipmentSlot.HEAD, "Forest"));
+        assertTrue(edited.usesTeamArmour(EquipmentSlot.HEAD, "Forest"));
+        assertFalse(edited.usesTeamArmour(EquipmentSlot.LEGS, "Forest"));
+        assertFalse(edited.usesTeamArmour(EquipmentSlot.CHEST, "Night"));
+        assertTrue(edited.usesTeamArmour(EquipmentSlot.CHEST, "Feldgrau"));
+    }
+
+    @Test
+    void theEditorSavesOnlyWhatChangedInAUniform()
+    {
+        JsonObject before = JsonParser.parseString("{\"uniforms\":{\"A\":{\"set\":\"S\",\"head\":\"empty\",\"legs\":\"empty\"},\"B\":{\"head\":\"empty\"}}}").getAsJsonObject();
+        JsonObject after = before.deepCopy();
+        after.getAsJsonObject("uniforms").getAsJsonObject("A").addProperty("head", "inherit");
+        JsonObject changes = EditorDescriptions.changes(before, after);
+        assertEquals(JsonParser.parseString("{\"uniforms\":{\"A\":{\"head\":\"inherit\"}}}"), changes);
+        JsonObject merged = before.deepCopy();
+        EditorDescriptions.merge(merged, changes);
+        assertEquals(after, merged);
+    }
+}

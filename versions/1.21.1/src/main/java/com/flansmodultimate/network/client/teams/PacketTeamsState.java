@@ -46,7 +46,8 @@ public final class PacketTeamsState implements IClientPacket
      */
     /** {@code eraBlocked} names the class's equipment an era window blocks for the viewer, empty when it has none. */
     @SuppressWarnings("java:S107") // One field per column of the class menu, decoded in wire order.
-    public record ClassChoice(String id, String name, int unlockLevel, int requiredPrestige, int used, int capacity, List<ItemStack> loadout, Component displayName, Component eraBlocked)
+    public record ClassChoice(String id, String name, int unlockLevel, int requiredPrestige, int used, int capacity, List<ItemStack> loadout, Component displayName, Component eraBlocked,
+        UniformChoices uniforms)
     {
         public boolean isFull()
         {
@@ -221,7 +222,7 @@ public final class PacketTeamsState implements IClientPacket
         List<InfoType> blocked = TeamsEraScope.blockedTypes(viewer, playerClass);
         return new ClassChoice(playerClass.getShortName(), playerClass.getName(), playerClass.getUnlockLevel(), playerClass.getRequiredPrestigeLevel(),
             manager.countPlayersUsingClass(team, playerClass, viewer), capacity == ClassLimits.UNLIMITED ? UNLIMITED_CLASS : capacity, playerClass.createStartingItemPreviews(),
-            playerClass.getNameComponent(), blocked.isEmpty() ? Component.empty() : TeamsEraScope.names(blocked));
+            playerClass.getNameComponent(), blocked.isEmpty() ? Component.empty() : TeamsEraScope.names(blocked), UniformChoices.of(viewer, team, playerClass));
     }
 
     /** Adds what the objective HUD and the deployment map need to know about a round fought over capture points. */
@@ -352,6 +353,7 @@ public final class PacketTeamsState implements IClientPacket
             PacketIO.writeItems(data, choice.loadout());
             PacketIO.writeComponent(data, choice.displayName());
             PacketIO.writeComponent(data, choice.eraBlocked());
+            choice.uniforms().write(data);
         }
         data.writeVarInt(teamScores.size());
         for (TeamScore team : teamScores)
@@ -456,7 +458,7 @@ public final class PacketTeamsState implements IClientPacket
         classChoices = new ArrayList<>(classCount);
         for (int i = 0; i < classCount; i++)
             classChoices.add(new ClassChoice(data.readUtf(), data.readUtf(), data.readVarInt(), data.readVarInt(), data.readVarInt(), data.readVarInt() - 1, PacketIO.readItems(data),
-                PacketIO.readComponent(data), PacketIO.readComponent(data)));
+                PacketIO.readComponent(data), PacketIO.readComponent(data), UniformChoices.read(data)));
         int scoreCount = data.readVarInt();
         teamScores = new ArrayList<>(scoreCount);
         for (int i = 0; i < scoreCount; i++)

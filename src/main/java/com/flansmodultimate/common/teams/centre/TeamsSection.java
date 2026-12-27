@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The command centre's section for the Teams game modes: the round being played, the rotation, the maps, the rules and
@@ -44,6 +45,7 @@ public final class TeamsSection
     public static final String ID = "id";
     public static final String NAME = "name";
     public static final String COLOUR = "colour";
+    public static final String UNIFORM = "uniform";
     public static final String MAP = "map";
     public static final String GAME_TYPE = "game_type";
     public static final String SIDES = "sides";
@@ -119,7 +121,7 @@ public final class TeamsSection
         GameType.values().forEach(type -> types.add(gameType(type)));
         tag.put(GAME_TYPES, types);
         ListTag teams = new ListTag();
-        Team.values().stream().filter(team -> team != Team.SPECTATORS).forEach(team -> teams.add(team(team)));
+        Team.references().map(Team::getTeam).filter(Objects::nonNull).forEach(team -> teams.add(team(team)));
         tag.put(TEAMS, teams);
         ListTag pools = new ListTag();
         LoadoutPool.values().forEach(pool ->
@@ -240,8 +242,9 @@ public final class TeamsSection
     {
         CompoundTag tag = new CompoundTag();
         tag.putString(ID, team.getShortName());
-        tag.putString(NAME, team.getName());
-        tag.putString("nameTranslationKey", team.getNameTranslationKey());
+        tag.putString(NAME, team.getBase().getName());
+        tag.putString("nameTranslationKey", team.getBase().getNameTranslationKey());
+        tag.putString(UNIFORM, team.getUniform());
         tag.putInt(COLOUR, team.getTeamColour());
         return tag;
     }

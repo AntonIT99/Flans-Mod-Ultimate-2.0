@@ -1,7 +1,10 @@
 package com.flansmodultimate.common.teams.editor;
 
+import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
+import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -12,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /** Detached effective class, leaving the content-pack original intact. */
 public final class EditedPlayerClass extends PlayerClass
@@ -72,17 +76,37 @@ public final class EditedPlayerClass extends PlayerClass
     @Override
     public boolean usesTeamArmour(EquipmentSlot slot)
     {
-        JsonObject armour = patch.getAsJsonObject("armour");
-        if (armour == null || !armour.has(slot.getName()))
-            return true;
-        JsonElement piece = armour.get(slot.getName());
+        return usesTeamArmour(slot, getDefaultUniform());
+    }
+
+    @Override
+    public boolean usesTeamArmour(EquipmentSlot slot, String variant)
+    {
+        JsonElement piece = EditorStacks.piece(patch, slot, variant);
+        if (piece == null)
+            return original == null || original.usesTeamArmour(slot, variant);
         return piece.isJsonPrimitive() && "inherit".equals(piece.getAsString());
     }
 
     @Override
-    public ItemStack getArmour(EquipmentSlot slot)
+    public ItemStack getArmour(EquipmentSlot slot, String variant)
     {
-        return EditorStacks.armour(patch, slot, () -> original == null ? ItemStack.EMPTY : original.getArmour(slot));
+        return EditorStacks.armour(patch, slot, variant, () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, variant));
+    }
+
+    @Override
+    public List<ArmourVariant> getArmourVariants()
+    {
+        return EditorStacks.variants(patch, original == null ? List.of() : original.getArmourVariants());
+    }
+
+    @Override
+    public boolean isUniformAllowed(String variant, Predicate<InfoType> allowed)
+    {
+        for (EquipmentSlot slot : EditorDescriptions.ARMOUR)
+            if (getArmour(slot, variant).getItem() instanceof IFlanItem<?> piece && !allowed.test(piece.getConfigType()))
+                return false;
+        return true;
     }
 
     @Override
