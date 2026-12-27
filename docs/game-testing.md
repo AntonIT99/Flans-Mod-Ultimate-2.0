@@ -94,6 +94,9 @@ client uses `run/mcp-test`, the bridged client uses `run/bridge`, GameTests use
 `versions/1.21.1/run`, and `build` is always `versions/<version>/build`. A different
 profile's `run/logs/latest.log` can be stale. Use distinct log filenames for
 restarts while a previous process holds its file.
+- Measure knockback in a world cleared of slimes: they spawn on flat worlds even with `doMobSpawning false`, block strikes
+  and shove the player. Compare hits on a player with a live mob's blow (about 1 block), not with `/damage`, which pushes
+  about twice as far because it lands before the tick's friction.
 
 ## Headless server scenarios
 
