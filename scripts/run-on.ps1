@@ -37,8 +37,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $hostListFile = Join-Path $env:USERPROFILE '.fmu\hosts.json'
-# A development client with its Gradle process needs about this much.
-$minimumFreeGb = 12
+# Enough to start one more job. A client takes about 6 GB, its Gradle build up to as much again for a while.
+$minimumFreeGb = 8
 # Above this GPU load, with no job of ours running, someone plays or works there.
 $busyGpuPercent = 40
 $sshOptions = @('-o', 'BatchMode=yes', '-o', 'ConnectTimeout=6', '-o', 'ServerAliveInterval=15', '-o', 'LogLevel=ERROR')
