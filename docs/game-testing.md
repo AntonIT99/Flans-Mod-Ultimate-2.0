@@ -63,6 +63,9 @@ For scenes with Custom NPCs built by commands or a datapack:
   `FactionID:2` makes an NPC attack players, outside Peaceful and in survival mode.
   Without a player, as on a dedicated server, force-load the chunks and merge
   `WolffsModWeapons:{STAY_ACTIVE:1b}` and `AttackOtherFactions:1b` instead.
+- For a melee duel, give two NPCs `WolffsModTuning:{DUTY:7}`, `AttackOtherFactions:1b`, `FactionID` 0 and 2 and a weapon in
+  `Weapons` (slot 0 main hand, 2 off hand), then let each damage the other once.
+- Check damage rules on a player and on a mob: players have their own damage code, so a hook can work for one only.
 - Worn armor is `Armor:[{Slot:1b,id:"flansmod:<short name>",...}]`, with slot 0 for the helmet and 3 for the boots.
 - Bots with a team's real loadouts need no map or round: `/teams faction create A from <team>` for two teams,
   `/teams faction hostile A B`, then `/teams skirmish quick A B <soldiers> <distance>`. A distance of 300 keeps them out of
