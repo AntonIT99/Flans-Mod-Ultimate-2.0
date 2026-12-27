@@ -28,6 +28,8 @@ public final class FlansModItems
         () -> new BlockItem(FlansModBlocks.vehicleCraftingTable.get(), new Item.Properties()));
     public static final Supplier<? extends Item> paintjobTableItem = FlansModRegistries.itemRegistry.register("paintjobtable",
         () -> new BlockItem(FlansModBlocks.paintjobTable.get(), new Item.Properties()));
+    public static final Supplier<? extends Item> ammoBenchItem = FlansModRegistries.itemRegistry.register("ammobench",
+        () -> new BlockItem(FlansModBlocks.ammoBench.get(), new Item.Properties()));
     public static final Supplier<? extends Item> playerSpawnerItem = FlansModRegistries.itemRegistry.register("teams_player_spawner",
         () -> new BlockItem(FlansModBlocks.playerSpawner.get(), new Item.Properties()));
     public static final Supplier<? extends Item> itemSpawnerItem = FlansModRegistries.itemRegistry.register("teams_item_spawner",

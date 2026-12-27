@@ -57,6 +57,7 @@ public final class FlansModCreativeTabs
         generalItemList.add(FlansModItems.gunWorkbenchItem);
         generalItemList.add(FlansModItems.vehicleCraftingTableItem);
         generalItemList.add(FlansModItems.paintjobTableItem);
+        generalItemList.add(FlansModItems.ammoBenchItem);
         generalItemList.add(FlansModItems.rainbowPaintcan);
         generalItemList.add(FlansModItems.gunpowderBlockItem);
         generalItemList.add(FlansModItems.flagpoleItem);

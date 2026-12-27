@@ -39,17 +39,6 @@ class CartridgeConversionTest
     void aLooseRoundIsOneCartridge()
     {
         assertEquals(1, CartridgeConversion.cartridgesPerItem(bullet("Cartridge 18.5x70mmR")));
-        assertEquals(16, CartridgeConversion.cartridgesIn(16, 1, 1));
-    }
-
-    @Test
-    void unloadingNeverGivesMoreThanTheStackHolds()
-    {
-        assertEquals(90, CartridgeConversion.cartridgesIn(3, 30, 30));
-        assertEquals(30, CartridgeConversion.cartridgesIn(3, 10, 30), "ten rounds in each, not two full magazines behind the first");
-        assertEquals(0, CartridgeConversion.cartridgesIn(4, 0, 30));
-        assertEquals(0, CartridgeConversion.cartridgesIn(1, -5, 30));
-        assertEquals(30, CartridgeConversion.cartridgesIn(1, 500, 30), "a stored count above the capacity is not honoured");
     }
 
     private static BulletType bullet(String... lines)

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "flansmod:ammobench",
     "flansmodapocalypse:blocklabstone",
     "flansmodapocalypse:blockpowercube"
   ]

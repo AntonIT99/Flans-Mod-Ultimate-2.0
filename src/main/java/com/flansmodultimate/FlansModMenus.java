@@ -1,5 +1,6 @@
 package com.flansmodultimate;
 
+import com.flansmodultimate.common.inventory.AmmoBenchMenu;
 import com.flansmodultimate.common.inventory.ArmorBoxMenu;
 import com.flansmodultimate.common.inventory.DriveableCraftingMenu;
 import com.flansmodultimate.common.inventory.DriveableInventoryMenu;
@@ -28,6 +29,8 @@ public final class FlansModMenus
         () -> MenuPlatform.menuType(MechaInventoryMenu::createFromNetwork));
     public static final Supplier<? extends MenuType<PaintjobTableMenu>> paintjobTableMenu = FlansModRegistries.menuRegistry.register("paintjob_table_menu",
         () -> MenuPlatform.menuType(PaintjobTableMenu::createFromNetwork));
+    public static final Supplier<? extends MenuType<AmmoBenchMenu>> ammoBenchMenu = FlansModRegistries.menuRegistry.register("ammo_bench_menu",
+        () -> MenuPlatform.menuType((windowId, inv, buf) -> new AmmoBenchMenu(windowId, inv, buf.readBlockPos())));
     public static final Supplier<? extends MenuType<ArmorBoxMenu>> armorBoxMenu = FlansModRegistries.menuRegistry.register("armorbox_menu",
         () -> MenuPlatform.menuType(ArmorBoxMenu::createFromNetwork));
     public static final Supplier<? extends MenuType<GunBoxMenu>> gunBoxMenu = FlansModRegistries.menuRegistry.register("gunbox_menu",

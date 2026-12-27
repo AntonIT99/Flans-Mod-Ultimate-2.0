@@ -26,6 +26,8 @@ public final class FlansModBlocks
         BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3F, 6F).sound(SoundType.METAL).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK)));
     public static final Supplier<? extends Block> paintjobTable = FlansModRegistries.blockRegistry.register("paintjobtable",
         () -> new PaintjobTableBlock(BlockBehaviour.Properties.of().strength(2F, 4F).sound(SoundType.STONE)));
+    public static final Supplier<? extends Block> ammoBench = FlansModRegistries.blockRegistry.register("ammobench",
+        () -> new AmmoBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3F, 6F).sound(SoundType.METAL).pushReaction(PushReaction.BLOCK)));
     public static final Supplier<? extends Block> playerSpawner = FlansModRegistries.blockRegistry.register("teams_player_spawner",
         () -> new TeamSpawnerBlock(TeamSpawnerBlockEntity.Mode.PLAYER, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1F, 2F).sound(SoundType.METAL).noOcclusion()));
     public static final Supplier<? extends Block> itemSpawner = FlansModRegistries.blockRegistry.register("teams_item_spawner",
