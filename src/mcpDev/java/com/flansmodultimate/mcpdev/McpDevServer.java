@@ -79,11 +79,14 @@ final class McpDevServer
                 case "ui_state" -> ui.state();
                 case "ui_click" -> ui.click(request);
                 case "ui_press" -> ui.press(request);
+                case "ui_tooltip" -> ui.tooltip(request);
                 case "ui_close" -> ui.close(request);
                 case "ui_capture" -> ui.capture(request);
                 case "fixture_world" -> McpFixtures.world();
                 case "run_command" -> McpCommands.command(request);
                 case "mouse_button" -> McpCommands.mouseButton(request);
+                case "hold_key" -> McpCommands.holdKey(request);
+                case "ui_type" -> McpCommands.typeText(request);
                 case "flan_explode" -> McpCommands.explode(request);
                 case "interact_entity" -> McpCommands.interact(request);
                 default -> throw new IllegalArgumentException("Unknown mapped UI command");

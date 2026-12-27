@@ -4,17 +4,21 @@ import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 import com.sun.jna.platform.win32.User32;
 import com.sun.jna.platform.win32.WinDef;
 import org.lwjgl.glfw.GLFWNativeWin32;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 
+import java.util.Arrays;
 import java.util.Comparator;
 
 /** Commands that act in the opened fixture world. */
@@ -65,6 +69,39 @@ final class McpCommands
         return result;
     }
 
+    /**
+     * Holds or releases a key binding by its name, such as {@code key.sneak}, as long as no screen is open. Holding it
+     * counts as a press too, which is what bindings such as {@code key.attack} act on.
+     */
+    static JsonObject holdKey(JsonObject request)
+    {
+        McpFixtures.requireProfile();
+        String key = request.get("key").getAsString();
+        boolean down = request.get("down").getAsBoolean();
+        KeyMapping binding = Arrays.stream(Minecraft.getInstance().options.keyMappings).filter(mapping -> mapping.getName().equals(key)).findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Not a key binding: " + key));
+        binding.setDown(down);
+        if (down)
+            KeyMapping.click(InputConstants.getKey(binding.saveString()));
+        JsonObject result = new JsonObject();
+        result.addProperty("key", key);
+        result.addProperty("down", down);
+        return result;
+    }
+
+    /** Types text into the focused field of the open screen. */
+    static JsonObject typeText(JsonObject request)
+    {
+        McpFixtures.requireProfile();
+        Screen screen = Minecraft.getInstance().screen;
+        if (screen == null)
+            throw new IllegalStateException("Open a screen before typing");
+        long typed = request.get("text").getAsString().chars().filter(character -> screen.charTyped((char)character, 0)).count();
+        JsonObject result = new JsonObject();
+        result.addProperty("typed", typed);
+        return result;
+    }
+
     /** Detonates a shootable type's explosion at a point of the fixture world, on the server, without a thrower or fuse. */
     static JsonObject explode(JsonObject request)
     {
@@ -86,7 +123,7 @@ final class McpCommands
 
     /**
      * Has the fixture player interact with the nearest entity of a type on the server, with an empty or held main hand
-     * as it is. Injected clicks can miss a large modded hitbox; this reaches the entity's own interaction code.
+     * as it is. A tag picks one of several. Injected clicks can miss a large modded hitbox; this reaches the entity's own interaction code.
      */
     static JsonObject interact(JsonObject request)
     {
@@ -95,11 +132,13 @@ final class McpCommands
         if (server == null || server.getPlayerList().getPlayers().isEmpty())
             throw new IllegalStateException("Open the fixture world before interacting");
         String type = request.get("entity").getAsString();
+        String tag = request.has("tag") ? request.get("tag").getAsString() : null;
         boolean sneak = request.has("sneak") && request.get("sneak").getAsBoolean();
         server.execute(() ->
         {
             ServerPlayer player = server.getPlayerList().getPlayers().get(0);
-            player.level().getEntities(player, player.getBoundingBox().inflate(16D), entity -> EntityType.getKey(entity.getType()).toString().equals(type)).stream()
+            player.level().getEntities(player, player.getBoundingBox().inflate(16D), entity -> EntityType.getKey(entity.getType()).toString().equals(type)
+                    && (tag == null || entity.getTags().contains(tag))).stream()
                 .min(Comparator.comparingDouble(player::distanceToSqr)).ifPresent(target ->
                 {
                     player.setShiftKeyDown(sneak);

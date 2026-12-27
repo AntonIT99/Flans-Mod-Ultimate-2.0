@@ -3,6 +3,7 @@ package com.flansmodultimate.mcpdev;
 import com.google.gson.*;
 import com.mojang.blaze3d.platform.NativeImage;
 
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
@@ -118,6 +119,18 @@ final class McpUi
         result.addProperty("input_consumed", consumed);
         result.addProperty("changed", result.get(SNAPSHOT).getAsLong() != before.get(SNAPSHOT).getAsLong());
         return result;
+    }
+
+    /** Focuses a widget as the Tab key does, which shows its tooltip without a pointer. */
+    JsonObject tooltip(JsonObject request)
+    {
+        validateSnapshot(request);
+        AbstractWidget widget = widgets.get(request.get("widget").getAsString());
+        if (widget == null || !widget.visible)
+            throw new IllegalArgumentException("Widget is absent or hidden");
+        minecraft.setLastInputType(InputType.KEYBOARD_TAB);
+        Objects.requireNonNull(minecraft.screen).setFocused(widget);
+        return state();
     }
 
     /** Presses a position in GUI coordinates, for what is drawn without a widget of its own, such as the rows of Custom NPCs' lists. */

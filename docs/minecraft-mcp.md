@@ -123,7 +123,11 @@ Use these tools for subsequent tests:
   poll `ui_state` for the expected control or value as well.
 - `ui_press`: presses a position in GUI coordinates, for what `ui_state` does not
   list: rows of Custom NPCs' lists (the first lies below the search box), its text
-  fields and the tabs above its editor. Then type with the upstream `type_text`.
+  fields and the tabs above its editor.
+- `ui_tooltip`: focuses a widget as the Tab key does, so that the next `ui_capture` shows its tooltip. No other
+  command shows one: injected clicks do not move the pointer.
+- `ui_type`: types into the field focused with `ui_press` and returns how many characters it took. The upstream
+  `type_text` and `paste_text` do not reach plain text fields; `press_key` with `BACKSPACE` clears them.
 - `ui_capture`: captures the complete framebuffer with dimensions and sampled
   color count. Files must be PNGs directly inside
   `versions/<version>/build/minecraft-mcp/captures`.
@@ -141,10 +145,12 @@ Use these tools for subsequent tests:
 - `mouse_button`: holds (`down` true) or releases the `left` or `right` button in game, for aiming and automatic
   fire. It works without focus and on a client on another PC. Release every held button. Aiming toggles by default,
   so a short press switches it.
+- `hold_key`: holds or releases a key binding by its name in game: `key.sneak` to sneak, `key.forward` to walk,
+  `key.attack` to punch. Opening a screen releases it. Release every held key.
 - `flan_explode`: detonates a shootable type's explosion at a world point on the server, with no
   thrower or fuse. Type ids are the lowercase short name (`44_satchelcharge`).
 - `interact_entity`: has the fixture player interact, on the server, with the nearest entity of a
-  registry id within 16 blocks, optionally sneaking. Assert the outcome from entity data.
+  registry id within 16 blocks, optionally sneaking; `tag` picks one of several by its scoreboard tag. Assert the outcome from entity data.
 
 Prefer structured state polling for progress; take screenshots at visual
 checkpoints or on failure. After one failed capture and one recovery attempt,
@@ -215,7 +221,7 @@ and other-version limitations still require their own checks.
 | A script waits forever for `TitleScreen` | The first start in a game directory, such as a fresh slot on another PC, shows `AccessibilityOnboardingScreen` instead. Accept both; `fixture_world` opens the world from either. |
 | The loader warns that `mcpDev` has no valid resource pack info | Keep `versions/<version>/src/mcpDev/resources/pack.mcmeta` with that version's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
 | `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
-| A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Behaviour while sneaking needs a person at the keyboard; report it as untested. |
+| A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Hold `key.sneak` with `hold_key` instead. |
 | Automatic fire or a melee hold cannot be tested, since `press_key` and `click` only tap | Use `mouse_button`. For a client without the companion, on this PC only, post `WM_LBUTTONDOWN` and later `WM_LBUTTONUP` (`WM_RBUTTONDOWN`/`UP` to aim) with `PostMessage` to the one visible `GLFW` window of the client's own PID from the status endpoint; it needs no focus. For vanilla attacks, hit a pig first as a control: with both versions running in the background, the 1.21.1 client took these messages and the 1.20.1 client ignored them. The server side of a player hit can still be checked there with `/damage <target> 1 minecraft:player_attack by @s`. Read the rounds before and after a timed hold to get the fire rate, and only after the reload has finished. |
 | A sound has to be shown to play, and the log has no line for it | Open F3 and compare the first number of `Sounds:` before and during the shot, or play the sound alone with `/playsound <id> player @s` and capture within about 0.2 s. This shows that the file loads and plays, not how it sounds. |
 | A held gun blocks the view while aiming | Try offsets live with `/flansdebug aimoffset <x> <y> <z>` and `clear`, then write the result to `animAimOffset` in its definition. |

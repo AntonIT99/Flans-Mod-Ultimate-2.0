@@ -77,11 +77,17 @@ const mappedTools = [
   ["mouse_button", "Hold or release a mouse button in game, for aiming and automatic fire. Works on a client on another PC and without focus. Requires -PmcpTestProfile on Windows; release every held button.", {
     button: z.enum(["left", "right"]), down: z.boolean(),
   }],
+  ["hold_key", "Hold or release a key binding by its name (key.sneak, key.forward) in game; key.attack punches. Opening a screen releases it. Requires -PmcpTestProfile; release every held key.", {
+    key: z.string(), down: z.boolean(),
+  }],
+  ["ui_type", "Type text into the focused field of the open screen; focus it with ui_press first. Returns how many characters it took. Requires -PmcpTestProfile.", {
+    text: z.string(),
+  }],
   ["flan_explode", "Detonate a shootable type's explosion at a point of the fixture world on the server, without a thrower or fuse. Requires -PmcpTestProfile and an open world.", {
     type: z.string(), x: z.number(), y: z.number(), z: z.number(),
   }],
   ["interact_entity", "Have the fixture player interact, on the server, with the nearest entity of a registry id within 16 blocks. Requires -PmcpTestProfile and an open world; assert the outcome from entity data.", {
-    entity: z.string(), sneak: z.boolean().optional(),
+    entity: z.string(), sneak: z.boolean().optional(), tag: z.string().optional(),
   }],
   ["ui_state", "Read mapped screen, readable widget labels, snapshot IDs and framebuffer/GUI dimensions.", {}],
   ["ui_capture", "Capture the complete framebuffer. PNG path must be directly inside versions/<version>/build/minecraft-mcp/captures. Returns dimensions and image diagnostics.", { path: z.string().optional() }],
@@ -91,6 +97,9 @@ const mappedTools = [
   }],
   ["ui_press", "Press a position in GUI coordinates, for what is no widget of its own: list rows, text fields and tabs of Custom NPCs' screens. Returns the new state; assert the outcome. Requires control mode and a current snapshot.", {
     snapshot: z.number().int(), expected_screen: z.string(), x: z.number(), y: z.number(),
+  }],
+  ["ui_tooltip", "Focus a widget as the Tab key does, so that ui_capture shows its tooltip. Requires control mode and a current snapshot.", {
+    snapshot: z.number().int(), expected_screen: z.string(), widget: z.string(),
   }],
   ["ui_click", "Click a widget from a current UI snapshot and wait for the required resulting screen. Rejects stale references. Requires control mode.", {
     snapshot: z.number().int(), widget: z.string(), expected_screen: z.string(), result_screen: z.string(),
