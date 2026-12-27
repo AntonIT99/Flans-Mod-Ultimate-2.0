@@ -2,8 +2,10 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: the specification is final and ready for phase 1.** The user approved it on 2026-12-27. Nothing is
-implemented yet.
+**Status: phases 1 to 3 are implemented on both Minecraft versions** (2026-12-27). Phase 4, getting the items in
+survival, is open and needs a design talk with the user first. The wiki pages `Abilities.md`, `ConfigReference.md`
+(`AbilityType`), `Commands.md` and `API.md` describe what exists; where they differ from the starting values below, they
+are right.
 
 All numbers are approved starting values. Adjust them for balance after testing in game, and note the change here. Ask
 the user before changing how something works.
@@ -39,11 +41,22 @@ describes it.
 - The special effects should be as good as possible, so the techniques of other Star Wars mods were studied (see
   [Effects](#effects)).
 
-## Still open, not needed for phase 1
+## Still open
 
-- Where icons and sounds come from. Phase 1 needs at least an icon for the Push item and a Push sound: use simple own
-  ones until this is settled.
 - How players get the items in survival (phase 4).
+
+## Decided while building
+
+- **Push damage only on impact**: a push or pull hurts nobody by itself, only what is thrown against something.
+- **Icons and sounds are our own**, drawn and synthesized by script. Sounds of other mods, the films and Star Wars games
+  were only measured (loudness, frequency range, rhythm), never copied.
+- **Each level sounds different.** Definitions name one sound per level, from a thin crackle at Lightning level 1 to a
+  deep roar at level 5. A new power should do the same.
+- **Round levels** cost 15, 30, 50 and 80 points by default (`RoundUpgradeCosts`). Death clears them and the points.
+- **Classes**: the more powerful the character, the higher the starting levels, never above 3 for normal classes.
+  `JediCoat` and `SithCoat` went from Resistance IV with Regeneration I to Resistance II without regeneration.
+- **NPCs and bots** get their powers from their player class or through `FlansAbilities`. They pay energy and wait for
+  cooldowns like players. With Lightning at level 5 they use the storm against a group, or when they are in trouble.
 
 ## Specification
 
@@ -224,7 +237,8 @@ Colour 120 150 255
 
 ## Implementation notes
 
-Verified in the code on 2026-12-27, at commit `58494dcd2`.
+Written before the work began, at commit `58494dcd2`. They explain why things are built the way they are; the code
+is in `common/abilities`, `client/abilities` and, for NPCs, `npcs/sim/NpcAbilities`.
 
 ### Content type
 
@@ -340,7 +354,7 @@ Technical rules:
 - **Do not copy** code, sounds or textures from these mods. Original Trilogy is marked all rights reserved, and no
   licence was found in the metadata of the three 1.7.10 mods (Advanced Lightsabers, Parzi, Legends). StarWCraft names MIT
   and SWGC names CC0-1.0, but SWGC also ships its own `LICENSE_swgc` that was not reviewed.
-- Icons and sounds must be our own or have a licence that allows them. **Where they come from is still unsolved.**
+- Icons and sounds must be our own or have a licence that allows them. So far all are our own.
 
 ### Reference sources
 
@@ -357,39 +371,11 @@ Best files to read first: `ForceLightningDrawer` (Original Trilogy), `ForceLight
 
 Each phase ends in a working state on both Minecraft versions and gets its own commits.
 
-### Phase 1: abilities and Force Push
+### Phases 1 to 3: done
 
-1. `AbilityType`, `AbilityItem`, the `EnumType` entry, creative tab, parser tests.
-2. Player ability state with saving, unknown-power handling and sync, with tests for saving and loading.
-3. Slot keys, request packet, energy, cooldowns and the lock between powers, checked on the server. The chosen level with
-   the level key and the wheel.
-4. HUD.
-5. Abilities screen with assign, swap and clear.
-6. Operator command for powers, levels and points.
-7. Force Push at all 5 levels with its effects, and its item in the Star Wars pack.
-
-Done when: a player can learn Push from the item, move it between slots, use it at every level set by command, and still
-has it after death and a server restart. Without abilities, the HUD shows nothing.
-
-### Phase 2: points, Lightning and Heal
-
-1. Earning and spending points, with the cap per target, and the upgrade part of the screen. Alignment and unlearning,
-   with tests for the cost formula.
-2. The bolt renderer and Force Lightning levels 1 to 4.
-3. Timed engine disabling for vehicles and aircraft.
-4. The level 5 storm with its server option.
-5. Force Heal.
-
-Done when: all three powers can be raised to level 5 with earned points, and the storm runs smoothly with many targets.
-
-### Phase 3: teams and bots
-
-1. `AddAbility` for player classes, setting aside and restoring the player's own abilities, levelling up within a round
-   and the reset on death.
-2. Powers for the Jedi and Sith classes, and a balance review including `JediCoat`.
-3. Use by bots and NPCs, through a public API like `FlansJetpacks`. An API change needs a version bump, see
-   `docs/changelogs.md`.
-4. More powers: Leap and Pull first.
+1. Abilities, saving, keys, HUD, screen, command and Force Push.
+2. Points, alignment, Force Lightning with the storm, disabled engines and Force Heal.
+3. Class powers and round levels, use by bots and NPCs with a public API, Force Leap and Force Pull.
 
 ### Phase 4: survival
 
@@ -403,13 +389,8 @@ How players find or make the items. Needs its own design talk with the user.
 - A phase is finished when it compiles and passes its unit tests on both versions.
 - Run Gradle only through `scripts/validate.ps1` or `scripts/run-validation.ps1`.
 - Start a game, server or bot only when the user asks for it. The look of the effects can only be judged in game, so
-  ask for a test run at the end of phase 1 and during phase 2.
+  ask for a test run before calling a new effect finished.
 - Other sessions may work in the same checkout. Stage explicit paths and leave foreign changes alone.
 - Commit messages carry no AI attribution of any kind.
-- New options and keys need translations in every locale. Changelogs follow `docs/changelogs.md`. The wiki gets a page
-  for abilities and the new definition keys once phase 1 works.
-
-## First steps for whoever continues
-
-1. Read `AGENTS.md`, then the jetpack classes listed above.
-2. Check that the implementation notes still match the code, then start with phase 1, step 1.
+- New options and keys need translations in every locale. Changelogs follow `docs/changelogs.md`. Keep the wiki
+  pages named at the top up to date.

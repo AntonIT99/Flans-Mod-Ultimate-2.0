@@ -872,6 +872,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
             NpcDuties.tick(npc);
         NpcTacticalPosture.update(npc);
         NpcSprinting.tick(npc, goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.isRunning() && goal.getGoal() == wolffsmodnpcsObjectiveGoal));
+        NpcAbilities.tick(npc);
         NpcJetpacks.tick(npc);
         NpcParachutes.tick(npc);
         NpcMounts.tick(npc);

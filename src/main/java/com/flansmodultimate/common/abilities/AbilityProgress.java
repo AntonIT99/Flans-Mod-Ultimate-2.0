@@ -29,6 +29,7 @@ public final class AbilityProgress
     private static final String NBT_ABILITIES = "abilities";
     private static final String NBT_LEVEL = "level";
     private static final String NBT_CHOSEN = "chosen";
+    private static final String NBT_EARNED = "earned";
     private static final String NBT_SLOTS = "slots";
     private static final String NBT_LIGHT = "light";
     private static final String NBT_DARK = "dark";
@@ -44,13 +45,14 @@ public final class AbilityProgress
     @Getter
     private AbilityEnergy energy = new AbilityEnergy();
 
-    /** The level an ability was raised to and the level it is used at. */
-    private record Learned(int level, int chosen)
+    /** The level an ability was raised to, the level it is used at, and in a round what it earned towards the next one. */
+    private record Learned(int level, int chosen, double earned)
     {
         private Learned
         {
             level = Mth.clamp(level, 1, MAX_LEVEL);
             chosen = Mth.clamp(chosen, 1, level);
+            earned = Double.isFinite(earned) ? Math.max(0D, earned) : 0D;
         }
     }
 
@@ -108,7 +110,7 @@ public final class AbilityProgress
     {
         if (knows(type))
             return slotOf(type);
-        learned.put(type.getShortName(), new Learned(1, 1));
+        learned.put(type.getShortName(), new Learned(1, 1, 0D));
         int slot = freeSlot(slotCount);
         if (slot >= 0)
             slots[slot] = type.getShortName();
@@ -129,14 +131,45 @@ public final class AbilityProgress
         }
         int limited = Math.min(level, type.getMaxLevel());
         Learned old = learned.get(name);
-        learned.put(name, new Learned(limited, old == null || old.chosen >= Math.min(old.level, type.getMaxLevel()) ? limited : old.chosen));
+        learned.put(name, new Learned(limited, old == null || old.chosen >= Math.min(old.level, type.getMaxLevel()) ? limited : old.chosen, 0D));
+    }
+
+    /** @return what the ability earned towards its next level, which counts for one granted for a round */
+    public double getEarned(AbilityType type)
+    {
+        Learned entry = learned.get(type.getShortName());
+        return entry == null ? 0D : entry.earned;
+    }
+
+    /**
+     * Counts what an ability granted for a round did, and raises it by itself for every level that is paid for.
+     *
+     * @return whether it reached a new level
+     */
+    public boolean earnLevels(AbilityType type, double amount)
+    {
+        if (!knows(type) || !Double.isFinite(amount) || amount <= 0D)
+            return false;
+        int before = getLevel(type);
+        int level = before;
+        double earned = getEarned(type) + amount;
+        while (level < type.getMaxLevel() && earned >= type.getRoundUpgradeCost(level))
+        {
+            earned -= type.getRoundUpgradeCost(level);
+            level++;
+        }
+        if (level > before)
+            setLevel(type, level);
+        double left = level < type.getMaxLevel() ? earned : 0D;
+        learned.computeIfPresent(type.getShortName(), (name, entry) -> new Learned(entry.level, entry.chosen, left));
+        return level > before;
     }
 
     public void setChosenLevel(AbilityType type, int level)
     {
         Learned old = learned.get(type.getShortName());
         if (old != null)
-            learned.put(type.getShortName(), new Learned(old.level, Math.min(level, type.getMaxLevel())));
+            learned.put(type.getShortName(), new Learned(old.level, Math.min(level, type.getMaxLevel()), old.earned));
     }
 
     /** @return the ability in the slot, or null for an empty slot, one no loaded pack knows, or a slot beyond the count */
@@ -182,6 +215,20 @@ public final class AbilityProgress
     {
         if (slot >= 0 && slot < MAX_SLOTS)
             slots[slot] = StringUtils.EMPTY;
+    }
+
+    /** Puts the abilities into the slots they sit in there. What sits in none there gets none here, and the rest fills up the free ones. */
+    public void arrangeLike(AbilityProgress other)
+    {
+        for (int i = 0; i < MAX_SLOTS; i++)
+            slots[i] = learned.containsKey(other.slots[i]) ? other.slots[i] : StringUtils.EMPTY;
+        List<String> placed = Arrays.asList(slots);
+        for (String name : learned.keySet())
+        {
+            int free = placed.indexOf(StringUtils.EMPTY);
+            if (free >= 0 && !other.learned.containsKey(name))
+                slots[free] = name;
+        }
     }
 
     private int freeSlot(int slotCount)
@@ -263,7 +310,7 @@ public final class AbilityProgress
     /** What a death costs where it does cost something: all levels above the first and the points not spent yet. */
     public void loseLevels()
     {
-        learned.replaceAll((name, entry) -> new Learned(1, 1));
+        learned.replaceAll((name, entry) -> new Learned(1, 1, 0D));
         lightPoints = 0D;
         darkPoints = 0D;
     }
@@ -287,6 +334,8 @@ public final class AbilityProgress
             CompoundTag ability = new CompoundTag();
             ability.putInt(NBT_LEVEL, entry.level);
             ability.putInt(NBT_CHOSEN, entry.chosen);
+            if (entry.earned > 0D)
+                ability.putDouble(NBT_EARNED, entry.earned);
             abilities.put(name, ability);
             order.add(StringTag.valueOf(name));
         });
@@ -312,7 +361,7 @@ public final class AbilityProgress
             String name = order.getString(i);
             CompoundTag ability = abilities.getCompound(name);
             if (!name.isEmpty() && !ability.isEmpty())
-                result.learned.put(name, new Learned(ability.getInt(NBT_LEVEL), ability.getInt(NBT_CHOSEN)));
+                result.learned.put(name, new Learned(ability.getInt(NBT_LEVEL), ability.getInt(NBT_CHOSEN), ability.getDouble(NBT_EARNED)));
         }
         ListTag slotTag = tag.getList(NBT_SLOTS, Tag.TAG_STRING);
         for (int i = 0; i < Math.min(MAX_SLOTS, slotTag.size()); i++)

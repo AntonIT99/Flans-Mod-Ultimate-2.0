@@ -56,7 +56,7 @@ final class AbilityLightning implements AbilityStream
         List<AbilityLink> found = new ArrayList<>();
         List<LivingEntity> reached = new ArrayList<>();
         Vec3 origin = caster.getEyePosition();
-        Vec3 look = caster.getLookAngle();
+        Vec3 look = AbilityTargets.look(caster);
         float angle = type.getAngle(level);
         float range = type.getRange(level);
         int most = type.getTargets(level);

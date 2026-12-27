@@ -1,0 +1,80 @@
+package com.wolffsmod.npcs.sim;
+
+import com.flansmodultimate.api.equipment.AbilityProperties;
+import com.flansmodultimate.api.equipment.AbilityProperties.Kind;
+import com.flansmodultimate.api.teams.ClassAbility;
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
+import com.wolffsmod.npcs.sim.NpcAbilities.Situation;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** When an NPC uses which ability, and how it keeps those of its class. */
+class NpcAbilitiesTest
+{
+    @Test
+    void nobodyActsWithoutAnEnemyInSight()
+    {
+        Situation alone = new Situation(-1D, false, 0, false, true, 1F, true);
+        Situation hidden = new Situation(12D, false, 0, true, true, 1F, true);
+        for (Kind kind : Kind.values())
+        {
+            assertEquals(0F, urge(kind, alone), kind::name);
+            assertEquals(0F, urge(kind, hidden), kind::name);
+        }
+    }
+
+    @Test
+    void distanceDecidesWhatServes()
+    {
+        Situation close = new Situation(3D, true, 1, false, true, 1F, false);
+        Situation far = new Situation(12D, true, 0, true, true, 1F, false);
+        assertTrue(urge(Kind.PUSH, close) > 0F);
+        assertEquals(0F, urge(Kind.LIGHTNING, close));
+        assertEquals(0F, urge(Kind.LEAP, close));
+        assertEquals(0F, urge(Kind.PUSH, far));
+        assertTrue(urge(Kind.LIGHTNING, far) > 0F);
+        assertTrue(urge(Kind.LEAP, far) > 0F);
+        assertTrue(urge(Kind.PULL, far) > urge(Kind.PULL, new Situation(12D, true, 0, false, true, 1F, false)));
+    }
+
+    @Test
+    void aCrowdIsPushedBackAndAShooterStaysWhereItIs()
+    {
+        assertTrue(urge(Kind.PUSH, new Situation(3D, true, 4, false, true, 1F, false)) > urge(Kind.PUSH, new Situation(3D, true, 1, false, true, 1F, false)));
+        Situation shooter = new Situation(12D, true, 0, true, false, 1F, false);
+        assertEquals(0F, urge(Kind.LEAP, shooter));
+        assertEquals(0F, urge(Kind.PULL, shooter));
+    }
+
+    @Test
+    void theWoundedHealOnlyOutOfDanger()
+    {
+        assertEquals(1F, urge(Kind.HEAL, new Situation(-1D, false, 0, false, true, 0.3F, true)));
+        assertEquals(1F, urge(Kind.HEAL, new Situation(20D, false, 0, false, true, 0.3F, true)));
+        assertEquals(0F, urge(Kind.HEAL, new Situation(-1D, false, 0, false, true, 0.3F, false)));
+        assertEquals(0F, urge(Kind.HEAL, new Situation(6D, true, 0, false, true, 0.3F, true)));
+        assertEquals(0F, urge(Kind.HEAL, new Situation(-1D, false, 0, false, true, 0.9F, true)));
+    }
+
+    @Test
+    void everyBehaviourHasAKindForAddons()
+    {
+        for (AbilityBehaviour behaviour : AbilityBehaviour.values())
+            assertDoesNotThrow(() -> Kind.valueOf(behaviour.name()));
+    }
+
+    @Test
+    void theAbilitiesOfAClassAreKept()
+    {
+        List<ClassAbility> abilities = List.of(new ClassAbility("forcepull", 2), new ClassAbility("forcepush", 4));
+        assertEquals(abilities, NpcAbilitySettings.decode(NpcAbilitySettings.encode(abilities)));
+    }
+
+    private static float urge(Kind kind, Situation situation)
+    {
+        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING, 16D, 40F, 4, 10F, 40), situation);
+    }
+}

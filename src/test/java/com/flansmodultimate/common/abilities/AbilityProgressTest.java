@@ -151,6 +151,44 @@ class AbilityProgressTest
         assertEquals(1.5F, mixed.with(AbilitySide.DARK, 2).costFactor(AbilitySide.LIGHT));
     }
 
+    @Test
+    void anAbilityGrantedForARoundRisesByWhatItEarns()
+    {
+        AbilityType push = type("push", AbilitySide.NEUTRAL);
+        when(push.getRoundUpgradeCost(anyInt())).thenReturn(10);
+        progress.learn(push, SLOTS);
+        assertFalse(progress.earnLevels(push, 6D));
+        assertEquals(6D, progress.getEarned(push));
+        assertTrue(progress.earnLevels(push, 6D));
+        assertEquals(2, progress.getLevel(push));
+        assertEquals(2D, progress.getEarned(push));
+        assertTrue(progress.earnLevels(push, 500D));
+        assertEquals(AbilityProgress.MAX_LEVEL, progress.getLevel(push));
+        assertEquals(0D, progress.getEarned(push));
+        assertFalse(progress.earnLevels(push, 500D));
+    }
+
+    @Test
+    void theSlotsOfTheLastLifeAreKept()
+    {
+        AbilityType push = type("push", AbilitySide.NEUTRAL);
+        AbilityType heal = type("heal", AbilitySide.LIGHT);
+        AbilityType pull = type("pull", AbilitySide.NEUTRAL);
+        progress.learn(push, SLOTS);
+        progress.learn(heal, SLOTS);
+        progress.clearSlot(1);
+        progress.assign(push, 3, SLOTS);
+        AbilityProgress next = new AbilityProgress();
+        next.learn(push, SLOTS);
+        next.learn(heal, SLOTS);
+        next.learn(pull, SLOTS);
+        next.arrangeLike(progress);
+        assertSame(push, next.getSlot(3, SLOTS));
+        // What was taken out of its slot stays out, and what is new takes a free one.
+        assertSame(pull, next.getSlot(0, SLOTS));
+        assertNull(next.getSlot(1, SLOTS));
+    }
+
     private AbilityType type(String name, AbilitySide side)
     {
         AbilityType type = mock(AbilityType.class);

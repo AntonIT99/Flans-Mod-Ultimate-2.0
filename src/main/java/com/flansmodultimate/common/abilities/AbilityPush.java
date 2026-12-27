@@ -38,7 +38,8 @@ import java.util.Set;
 
 /**
  * A shove that runs outwards from the caster: along their line of sight as a cone, or in all directions once the angle reaches
- * 180 degrees. It throws each target when it gets there, and for as long as it lasts turns back what flies at the caster.
+ * 180 degrees. It throws each target when it gets there, and for as long as it lasts turns back what flies at the caster. A pull is
+ * the same wave that throws the other way.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AbilityPush
@@ -54,6 +55,11 @@ public final class AbilityPush
     /** Farthest a projectile is looked for, as fast rounds cross many blocks in a tick. */
     private static final double PROJECTILE_SEARCH = 48D;
     private static final double TURNING_SPREAD = 0.04D;
+
+    /** Blocks around a caster in which a threat is looked for, the ticks it may still take, and how close it would have to come. */
+    private static final double THREAT_SEARCH = 24D;
+    private static final double THREAT_TICKS = 8D;
+    private static final double THREAT_RADIUS = 2.5D;
 
     private static final List<Wave> waves = new ArrayList<>();
 
@@ -127,6 +133,8 @@ public final class AbilityPush
 
         private Vec3 velocity(Entity entity)
         {
+            if (type.getBehaviour() == AbilityBehaviour.PULL)
+                return AbilityPull.velocity(entity.getBoundingBox().getCenter(), origin, type.getStrength(level)).scale(AbilityTargets.give(entity));
             Vec3 away = entity.getBoundingBox().getCenter().subtract(origin);
             double distance = away.length();
             Vec3 outwards = distance < 1.0E-3D ? look : away.scale(1D / distance);
@@ -149,12 +157,12 @@ public final class AbilityPush
         private void turnProjectiles(double front)
         {
             double search = front + PROJECTILE_SEARCH;
-            for (Entity entity : world.getEntities(caster, AABB.ofSize(origin, search * 2D, search * 2D, search * 2D), entity -> !turned.contains(entity) && canTurn(entity)))
+            for (Entity entity : world.getEntities(caster, AABB.ofSize(origin, search * 2D, search * 2D, search * 2D), entity -> !turned.contains(entity) && canTurn(entity, caster, type, level)))
             {
                 Vec3 from = entity.position();
                 Vec3 motion = entity instanceof Bullet bullet ? bullet.getVelocity() : entity.getDeltaMovement();
                 // What flies away or lies still is not coming for the caster; grenades on the ground are thrown all the same.
-                if (motion.dot(origin.subtract(from)) <= 0D && !(entity instanceof Grenade grenade && from.distanceTo(origin) <= front && !isOwn(grenade)))
+                if (motion.dot(origin.subtract(from)) <= 0D && !(entity instanceof Grenade grenade && from.distanceTo(origin) <= front && !isOwn(grenade, caster)))
                     continue;
                 Vec3 meeting = meetingPoint(from, motion, origin, front);
                 if (meeting == null || !AbilityTargets.isInCone(meeting, origin, look, type.getAngle(level) + 10F))
@@ -162,22 +170,6 @@ public final class AbilityPush
                 turned.add(entity);
                 turn(entity, meeting, motion);
             }
-        }
-
-        private boolean canTurn(Entity entity)
-        {
-            if (entity instanceof Grenade grenade)
-                return !isOwn(grenade) && grenade.canBeTurned();
-            if (!type.turnsProjectiles(level))
-                return false;
-            if (entity instanceof Bullet bullet)
-                return bullet.getConfigType().isDeflectable() && bullet.getFiredShot() != null && bullet.getFiredShot().getAttacker().orElse(null) != caster;
-            return entity instanceof Projectile projectile && !(entity instanceof FishingHook) && projectile.getOwner() != caster;
-        }
-
-        private boolean isOwn(Grenade grenade)
-        {
-            return grenade.getOwner().orElse(null) == caster;
         }
 
         private void turn(Entity entity, Vec3 at, Vec3 motion)
@@ -199,11 +191,43 @@ public final class AbilityPush
     /** Server side: starts the wave and shows it to everyone who sees the caster. */
     static void cast(LivingEntity caster, AbilityType type, int level)
     {
-        Vec3 look = caster.getLookAngle();
+        Vec3 look = AbilityTargets.look(caster);
         Vec3 origin = new Vec3(caster.getX(), caster.getY() + caster.getBbHeight() * 0.7D, caster.getZ());
         Wave wave = new Wave(caster, type, level, origin, look, findTargets(caster, type, level, origin, look));
         PacketHandler.sendToTracking(PacketAbilityCast.cast(caster, type, level, origin, look, wave.targets.stream().map(Target::entity).filter(LivingEntity.class::isInstance).toList()), caster);
         waves.add(wave);
+    }
+
+    private static boolean canTurn(Entity entity, LivingEntity caster, AbilityType type, int level)
+    {
+        if (entity instanceof Grenade grenade)
+            return type.turnsGrenades(level) && !isOwn(grenade, caster) && grenade.canBeTurned();
+        if (!type.turnsProjectiles(level))
+            return false;
+        if (entity instanceof Bullet bullet)
+            return bullet.getConfigType().isDeflectable() && bullet.getFiredShot() != null && bullet.getFiredShot().getAttacker().orElse(null) != caster;
+        return entity instanceof Projectile projectile && !(entity instanceof FishingHook) && projectile.getOwner() != caster;
+    }
+
+    private static boolean isOwn(Grenade grenade, LivingEntity caster)
+    {
+        return grenade.getOwner().orElse(null) == caster;
+    }
+
+    /** @return a thing in the air that is about to hit the caster and that this push would turn back, or null */
+    @Nullable
+    static Entity findThreat(LivingEntity caster, AbilityType type, int level)
+    {
+        if (type.getBehaviour() != AbilityBehaviour.PUSH || !type.turnsGrenades(level))
+            return null;
+        Vec3 centre = caster.getBoundingBox().getCenter();
+        for (Entity entity : caster.level().getEntities(caster, caster.getBoundingBox().inflate(THREAT_SEARCH), entity -> canTurn(entity, caster, type, level)))
+        {
+            Vec3 motion = entity instanceof Bullet bullet ? bullet.getVelocity() : entity.getDeltaMovement();
+            if (meetingPoint(entity.position(), motion.scale(THREAT_TICKS), centre, THREAT_RADIUS) != null)
+                return entity;
+        }
+        return null;
     }
 
     private static List<Target> findTargets(LivingEntity caster, AbilityType type, int level, Vec3 origin, Vec3 look)

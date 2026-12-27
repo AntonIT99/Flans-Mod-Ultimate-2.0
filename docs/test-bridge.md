@@ -80,7 +80,9 @@ along with the HUD.
 
 **Make sure the client on the port is yours.** Several sessions may run clients at once: compare
 `client.gameDirectory` from `/state` with your own game directory before sending commands or `/quit`, and
-start a further client on its own `-PbridgePort=`.
+start a further client on its own `-PbridgePort=`. A client whose port is taken still runs, without a bridge, and
+whatever answers on that port is somebody else's game: your own `run/bridge/logs/latest.log` must say
+`listening on http://127.0.0.1:<port>`.
 
 **Do not start a second Gradle build in this project while a client is running.** The
 client reads this mod's classes from `build/classes/java/main` for its whole session, so
@@ -172,6 +174,14 @@ For blades and other melee weapons, `flansmodultimate.toggle` switches the held 
 `flansmodultimate.camera` sets `view` to 0 first person, 1 back or 2 front. `heldGun.animation.toggleExtension`
 runs from 0 to 1 while a blade extends. Give sparks two ticks before the screenshot, and hit an iron golem with
 `NoAI`: a pig dies on the first hit.
+
+For abilities, `flansmodultimate.ability` uses the ability in `slot` (from 0) like its key, `level` chooses the level first
+and `pressed=false` lets go of a held one. `flansmodultimate.abilities_screen` opens the screen, or closes it with
+`open=false`, and `flansmodultimate.press_button` presses the button of the open screen whose caption contains `text`.
+Teleport old mobs away before you kill them, or their death smoke is in the picture.
+
+**A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.
+`/teams ai round current team` takes the team name in lower case.
 
 When adding another source or action, keep every mention of `dev.testbridge` inside that
 one class, entered behind `ModList.get().isLoaded("testbridge")`, so a run without the

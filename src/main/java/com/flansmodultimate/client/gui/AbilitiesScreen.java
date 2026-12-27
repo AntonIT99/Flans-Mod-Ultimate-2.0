@@ -4,6 +4,7 @@ import com.flansmodultimate.client.abilities.AbilityClient;
 import com.flansmodultimate.client.gui.centre.CentreStyle;
 import com.flansmodultimate.client.input.AbilityKeys;
 import com.flansmodultimate.common.abilities.AbilityAlignment;
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityHolds;
 import com.flansmodultimate.common.abilities.AbilityProgress;
 import com.flansmodultimate.common.abilities.AbilityRules;
@@ -360,7 +361,10 @@ public final class AbilitiesScreen extends Screen
         // The numbers are those of the level under the mouse, else of the one in use.
         int shown = hovered > 0 ? hovered : chosen;
         int y = levelsTop() + LEVEL_SIZE + 5;
-        for (Component line : statistics(type, shown, progress.getAlignment()))
+        List<Component> lines = statistics(type, shown, progress.getAlignment());
+        if (AbilityClient.isRound() && progress.getLevel(type) < type.getMaxLevel())
+            lines.add(text("round_points", Mth.floor(progress.getEarned(type)), type.getRoundUpgradeCost(progress.getLevel(type))));
+        for (Component line : lines)
         {
             CentreStyle.drawText(graphics, font, line, x + 6, y, detailWidth() - 12, CentreStyle.DIM);
             y += LINE;
@@ -375,6 +379,13 @@ public final class AbilitiesScreen extends Screen
         int shown = storm ? level : type.getStreamLevel(level);
         List<Component> lines = new ArrayList<>();
         lines.add(text(held ? "cost_held" : "cost", number(AbilityRules.cost(type, shown, alignment)), seconds(AbilityRules.cooldownTicks(type.getCooldownTicks(shown)))));
+        if (type.getBehaviour() == AbilityBehaviour.LEAP)
+        {
+            lines.add(text("leap", Math.round(type.getLeapReach(shown))));
+            if (type.hasLanding(shown))
+                lines.add(text("landing", number(type.getDamage(shown)), number(type.getRange(shown))));
+            return lines;
+        }
         if (type.getHeal(shown) > 0F)
         {
             lines.add(text("heal", number(type.getHeal(shown))));

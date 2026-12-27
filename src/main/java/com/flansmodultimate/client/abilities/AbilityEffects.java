@@ -55,25 +55,96 @@ public final class AbilityEffects
     }
 
     /** An ability that acts at once went off. The caster is null when this client does not see them. */
-    @SuppressWarnings("java:S1172") // The targets are for abilities that reach out to them
     public static void cast(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
     {
         ClientLevel current = Minecraft.getInstance().level;
         if (current == null)
             return;
+        LivingEntity living = caster instanceof LivingEntity entity ? entity : null;
+        switch (type.getBehaviour())
+        {
+            case LEAP -> leap(current, living, type, level, seed, origin);
+            case PULL -> pull(current, living, type, level, seed, origin, direction, targets);
+            default -> push(current, living, type, level, seed, origin, direction);
+        }
+    }
+
+    private static double feet(@Nullable LivingEntity caster, Vec3 origin)
+    {
+        return caster == null ? origin.y - 1.2D : caster.getY();
+    }
+
+    private static Vec3 hand(@Nullable LivingEntity caster, Vec3 origin, Vec3 direction, int level)
+    {
+        return caster == null ? origin.add(direction.scale(0.7D)) : AbilityPoses.hand(caster, direction, level >= 2);
+    }
+
+    private static void punch(@Nullable LivingEntity caster, float strength)
+    {
+        if (caster != null && caster == Minecraft.getInstance().player && !isReduced())
+            GunScreenShake.addPunch(strength);
+    }
+
+    private static void push(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction)
+    {
         boolean allAround = type.getAngle(level) >= ALL_AROUND;
-        if (caster instanceof LivingEntity living)
-            AbilityPoses.start(living, allAround ? AbilityPoses.Gesture.BURST : gesture(level));
+        if (caster != null)
+            AbilityPoses.start(caster, allAround ? AbilityPoses.Gesture.BURST : gesture(level));
         if (allAround)
         {
-            add(current, new PushBurstEffect(current, seed, type, level, origin, caster == null ? origin.y - 1.2D : caster.getY(), power()));
+            add(current, new PushBurstEffect(current, seed, type, level, origin, feet(caster, origin), power()));
             shake(origin, type.getRange(level), 1.6F);
             return;
         }
-        Vec3 hand = caster instanceof LivingEntity living ? AbilityPoses.hand(living, direction, level >= 2) : origin.add(direction.scale(0.7D));
-        add(current, new PushConeEffect(current, seed, type, level, origin, direction, hand, power()));
-        if (caster == Minecraft.getInstance().player && !isReduced())
-            GunScreenShake.addPunch(8F + 6F * level);
+        add(current, new PushConeEffect(current, seed, type, level, origin, direction, hand(caster, origin, direction, level), power()));
+        punch(caster, 8F + 6F * level);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void pull(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        boolean allAround = type.getAngle(level) >= ALL_AROUND;
+        if (caster != null)
+            AbilityPoses.start(caster, allAround ? AbilityPoses.Gesture.VORTEX : AbilityPoses.Gesture.PULL);
+        if (allAround)
+            add(current, new VortexEffect(current, seed, type, level, origin, feet(caster, origin), power()));
+        else
+            add(current, new PullEffect(current, seed, type, level, hand(caster, origin, direction, level), direction, targets, power()));
+        punch(caster, 6F + 4F * level);
+    }
+
+    private static void leap(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 from)
+    {
+        if (caster == null)
+            return;
+        endLeap(caster);
+        AbilityPoses.hold(caster, AbilityPoses.Gesture.LEAP);
+        add(current, new LeapEffect(current, seed, type, level, caster, from, power()));
+        punch(caster, 6F + 3F * level);
+    }
+
+    private static void endLeap(LivingEntity caster)
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof LeapEffect leap && leap.isBy(caster))
+                leap.land();
+    }
+
+    /** A leap ended in a blow that runs over the ground from the place. */
+    public static void landed(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        LivingEntity living = caster instanceof LivingEntity entity ? entity : null;
+        if (living != null)
+        {
+            endLeap(living);
+            AbilityPoses.start(living, AbilityPoses.Gesture.BURST);
+        }
+        add(current, new PushBurstEffect(current, seed, type, level, origin, feet(living, origin), power()));
+        shake(origin, type.getRange(level) * 1.5F, 1.4F);
     }
 
     private static AbilityPoses.Gesture gesture(int level)

@@ -76,7 +76,7 @@ final class LightningEffect extends HeldEffect
     private void feel()
     {
         Vec3 eyes = caster.getEyePosition();
-        Vec3 look = caster.getLookAngle();
+        Vec3 look = caster.getViewVector(1F);
         Vec3 right = look.cross(new Vec3(0D, 1D, 0D));
         right = right.lengthSqr() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : right.normalize();
         Vec3 up = right.cross(look);
@@ -250,7 +250,7 @@ final class LightningEffect extends HeldEffect
         if (!isRunning())
             return List.of();
         List<Glow> glows = new ArrayList<>();
-        glows.add(new Glow(caster.getEyePosition().add(caster.getLookAngle()), charging ? 15 : 9 + level));
+        glows.add(new Glow(caster.getEyePosition().add(caster.getViewVector(1F)), charging ? 15 : 9 + level));
         for (AbilityLink link : links)
         {
             Entity target = world.getEntity(link.to());

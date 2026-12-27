@@ -50,6 +50,7 @@ public final class AbilityHolds
         /** Those of the caster if it is a player, at the start */
         @Nullable
         private final AbilityProgress progress;
+        private final AbilityEnergy energy;
         private List<AbilityLink> shownLinks = List.of();
         private int age;
 
@@ -70,6 +71,7 @@ public final class AbilityHolds
                 default -> new AbilityLightning(caster, type, streamLevel);
             };
             progress = caster instanceof ServerPlayer player ? AbilitySupport.getProgress(player) : null;
+            energy = progress == null ? MobAbilities.getEnergy(caster) : progress.getEnergy();
         }
 
         /** @return whether it has ended */
@@ -112,26 +114,25 @@ public final class AbilityHolds
         /** Takes a tick's worth of energy. @return whether there is any left */
         private boolean pay()
         {
-            if (progress == null || !(caster instanceof ServerPlayer player))
-                return true;
-            AbilityEnergy energy = progress.getEnergy();
             energy.lock();
-            if (AbilitySupport.hasEndlessEnergy(player))
+            if (caster instanceof ServerPlayer player && AbilitySupport.hasEndlessEnergy(player))
                 return true;
-            energy.spend(AbilityRules.cost(type, charging ? level : streamLevel, progress.getAlignment()) / TICKS_PER_SECOND);
-            if (age % RESEND_TICKS == 0)
+            energy.spend(AbilityRules.cost(type, charging ? level : streamLevel, getAlignment()) / TICKS_PER_SECOND);
+            if (age % RESEND_TICKS == 0 && caster instanceof ServerPlayer player)
                 AbilitySupport.sendEnergy(player);
             return !energy.isExhausted();
         }
 
+        private AbilityAlignment getAlignment()
+        {
+            return progress == null ? AbilityAlignment.NONE : progress.getAlignment();
+        }
+
         private void breakLoose()
         {
-            if (progress != null)
-            {
-                if (caster instanceof ServerPlayer player && !AbilitySupport.hasEndlessEnergy(player))
-                    progress.getEnergy().spend(AbilityRules.stormCost(type, progress.getAlignment()));
-                progress.getEnergy().startCooldown(type.getStormCooldownKey(), AbilityRules.cooldownTicks(type.getStormCooldownTicks()));
-            }
+            if (!(caster instanceof ServerPlayer player && AbilitySupport.hasEndlessEnergy(player)))
+                energy.spend(AbilityRules.stormCost(type, getAlignment()));
+            energy.startCooldown(type.getStormCooldownKey(), AbilityRules.cooldownTicks(type.getStormCooldownTicks()));
             end(false);
             AbilityStorm.cast(caster, type, level);
         }
@@ -148,9 +149,9 @@ public final class AbilityHolds
             String endSound = type.getEndSound(streamLevel);
             if (sound && StringUtils.isNotBlank(endSound))
                 PacketPlaySound.sendSoundPacket(caster, type.getSoundRange(), endSound, false);
-            if (progress == null || !(caster instanceof ServerPlayer player))
+            energy.startCooldown(type.getShortName(), AbilityRules.cooldownTicks(type.getCooldownTicks(level)));
+            if (!(caster instanceof ServerPlayer player))
                 return;
-            progress.getEnergy().startCooldown(type.getShortName(), AbilityRules.cooldownTicks(type.getCooldownTicks(level)));
             AbilitySavedData.get(player.server).setDirty();
             AbilitySupport.sendEnergy(player);
         }

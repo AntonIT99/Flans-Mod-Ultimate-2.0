@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.api.teams.ClassAbility;
 import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
@@ -67,6 +68,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
     /** The horse the class rides, or null for a class on foot. */
     @Nullable
     private HorseDefinition horse;
+    /** What {@code AddAbility} lines grant, by the names they use */
+    private List<ClassAbility> grantedAbilities = List.of();
 
     @Override
     public void load(TypeFile file)
@@ -113,6 +116,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         startingItems = List.copyOf(parsed);
         previewItems = null;
         horse = HorseDefinition.read(file, originalShortName);
+        grantedAbilities = readValuesInLines("AddAbility", file, 1).orElse(List.of()).stream().map(values -> new ClassAbility(values[0], Math.max(1, parsePositive(values, 1, 1)))).toList();
     }
 
     @Override
@@ -153,6 +157,20 @@ public class PlayerClass extends InfoType implements IPlayerClass
     public Optional<ClassHorse> getHorse()
     {
         return Optional.ofNullable(horse).map(definition -> definition.resolve(originalShortName));
+    }
+
+    @Override
+    public List<ClassAbility> getAbilities()
+    {
+        List<ClassAbility> result = new ArrayList<>(grantedAbilities.size());
+        for (ClassAbility granted : grantedAbilities)
+        {
+            if (InfoType.getInfoType(granted.ability(), contentPack) instanceof AbilityType type)
+                result.add(new ClassAbility(type.getShortName(), Math.min(granted.level(), type.getMaxLevel())));
+            else
+                FlansLog.log.warn("Unknown ability '{}' in player class {}", granted.ability(), originalShortName);
+        }
+        return List.copyOf(result);
     }
 
     @Override

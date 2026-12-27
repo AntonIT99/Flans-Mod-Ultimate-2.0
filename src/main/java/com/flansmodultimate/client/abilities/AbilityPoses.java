@@ -35,6 +35,9 @@ public final class AbilityPoses
     private static final float LOWER_TICKS = 6F;
     /** Ticks the arms stay up while a storm rages. */
     private static final float SKY_TICKS = 34F;
+    /** Ticks in which the hands that pull are drawn back, and those in which the arms close around a vortex */
+    private static final float DRAW_TICKS = 8F;
+    private static final float VORTEX_TICKS = 20F;
 
     /** How the arms move. */
     public enum Gesture
@@ -48,7 +51,13 @@ public final class AbilityPoses
         /** The free hand is held up in front of the chest, open. */
         HEAL,
         /** Both arms are raised to the sky. */
-        SKY
+        SKY,
+        /** The hands reach out and are drawn back to the chest. */
+        PULL,
+        /** Both arms are flung out to the sides and close in front of the chest. */
+        VORTEX,
+        /** Both arms are swept back while the body flies. */
+        LEAP
     }
 
     private static final class Cast
@@ -76,13 +85,32 @@ public final class AbilityPoses
             float lowered = Mth.clamp((time - lowerFrom) / LOWER_TICKS, 0F, 1F);
             return raised * (1F - lowered * lowered * (3F - 2F * lowered));
         }
+
+        /** How far the arms that pull are drawn in, from 0 to 1. */
+        private float drawn(float partialTick)
+        {
+            float whole = gesture == Gesture.VORTEX ? VORTEX_TICKS : DRAW_TICKS;
+            float share = Mth.clamp((age + partialTick - RAISE_TICKS) / (whole - RAISE_TICKS), 0F, 1F);
+            return share * share;
+        }
     }
 
     private static final Map<Integer, Cast> casts = new HashMap<>();
 
     public static void start(LivingEntity caster, Gesture gesture)
     {
-        casts.put(caster.getId(), new Cast(gesture, RAISE_TICKS + (gesture == Gesture.SKY ? SKY_TICKS : HOLD_TICKS)));
+        casts.put(caster.getId(), new Cast(gesture, RAISE_TICKS + holdTicks(gesture)));
+    }
+
+    private static float holdTicks(Gesture gesture)
+    {
+        return switch (gesture)
+        {
+            case SKY -> SKY_TICKS;
+            case PULL -> DRAW_TICKS;
+            case VORTEX -> VORTEX_TICKS;
+            default -> HOLD_TICKS;
+        };
     }
 
     /** Keeps the arms up until they are released. */
@@ -96,6 +124,14 @@ public final class AbilityPoses
         Cast cast = casts.get(caster.getId());
         if (cast != null && Float.isInfinite(cast.lowerFrom))
             cast.lowerFrom = Math.max(RAISE_TICKS, cast.age);
+    }
+
+    /** The arms come back once a leap is over, unless something else moves them by then. */
+    static void land(LivingEntity caster)
+    {
+        Cast cast = casts.get(caster.getId());
+        if (cast != null && cast.gesture == Gesture.LEAP)
+            release(caster);
     }
 
     static void tick()
@@ -115,12 +151,12 @@ public final class AbilityPoses
     /** Whether the arm takes part: a hand that holds something only does when no other is free. */
     private static boolean usesArm(LivingEntity caster, Gesture gesture, HumanoidArm arm)
     {
-        if (gesture == Gesture.BURST || gesture == Gesture.SKY)
+        if (gesture == Gesture.BURST || gesture == Gesture.SKY || gesture == Gesture.VORTEX || gesture == Gesture.LEAP)
             return true;
         boolean mainFree = caster.getMainHandItem().isEmpty();
         boolean offFree = caster.getOffhandItem().isEmpty();
         boolean isMain = arm == caster.getMainArm();
-        if (gesture == Gesture.BOTH_HANDS && mainFree && offFree)
+        if ((gesture == Gesture.BOTH_HANDS || gesture == Gesture.PULL) && mainFree && offFree)
             return true;
         // The off hand, unless only the main hand is free.
         return isMain == (mainFree && !offFree);
@@ -171,41 +207,36 @@ public final class AbilityPoses
         // In first person the model only lends its arms to what is drawn in front of the eyes.
         if (cast == null || isOwnView(entity))
             return;
-        float weight = cast.weight(ClientPlatform.partialTick());
         for (HumanoidArm arm : HumanoidArm.values())
             if (usesArm(entity, cast.gesture, arm))
-                pose(model, arm, cast.gesture, weight);
+                pose(model, arm, cast, ClientPlatform.partialTick());
     }
 
-    private static void pose(HumanoidModel<?> model, HumanoidArm arm, Gesture gesture, float weight)
+    private static void pose(HumanoidModel<?> model, HumanoidArm arm, Cast cast, float partialTick)
     {
+        float weight = cast.weight(partialTick);
+        float drawn = cast.drawn(partialTick);
         boolean right = arm == HumanoidArm.RIGHT;
         float side = right ? 1F : -1F;
         ModelPart part = right ? model.rightArm : model.leftArm;
-        if (gesture == Gesture.BURST)
+        switch (cast.gesture)
         {
-            part.xRot = Mth.lerp(weight, part.xRot, -0.35F);
-            part.yRot = Mth.lerp(weight, part.yRot, 0F);
-            part.zRot = Mth.lerp(weight, part.zRot, side * 1.45F);
-            return;
+            case BURST -> turn(part, weight, -0.35F, 0F, side * 1.45F);
+            case SKY -> turn(part, weight, -2.75F, 0F, side * 0.45F);
+            case HEAL -> turn(part, weight, -1.15F, side * -0.35F, 0F);
+            case LEAP -> turn(part, weight, 0.95F, 0F, side * 0.3F);
+            case VORTEX -> turn(part, weight, Mth.lerp(drawn, -0.35F, -1.2F), side * -0.55F * drawn, side * 1.45F * (1F - drawn));
+            // Drawn back, the hands end up beside the chest.
+            case PULL -> turn(part, weight, Mth.lerp(drawn, model.head.xRot - Mth.HALF_PI, -0.55F), Mth.lerp(drawn, model.head.yRot - side * 0.08F, side * -0.45F), 0F);
+            default -> turn(part, weight, model.head.xRot - Mth.HALF_PI, model.head.yRot - side * 0.08F, 0F);
         }
-        if (gesture == Gesture.SKY)
-        {
-            part.xRot = Mth.lerp(weight, part.xRot, -2.75F);
-            part.yRot = Mth.lerp(weight, part.yRot, 0F);
-            part.zRot = Mth.lerp(weight, part.zRot, side * 0.45F);
-            return;
-        }
-        if (gesture == Gesture.HEAL)
-        {
-            part.xRot = Mth.lerp(weight, part.xRot, -1.15F);
-            part.yRot = Mth.lerp(weight, part.yRot, side * -0.35F);
-            part.zRot = Mth.lerp(weight, part.zRot, 0F);
-            return;
-        }
-        part.xRot = Mth.lerp(weight, part.xRot, model.head.xRot - Mth.HALF_PI);
-        part.yRot = Mth.lerp(weight, part.yRot, model.head.yRot - side * 0.08F);
-        part.zRot = Mth.lerp(weight, part.zRot, 0F);
+    }
+
+    private static void turn(ModelPart part, float weight, float xRot, float yRot, float zRot)
+    {
+        part.xRot = Mth.lerp(weight, part.xRot, xRot);
+        part.yRot = Mth.lerp(weight, part.yRot, yRot);
+        part.zRot = Mth.lerp(weight, part.zRot, zRot);
     }
 
     /**
@@ -217,16 +248,15 @@ public final class AbilityPoses
     {
         LocalPlayer player = Minecraft.getInstance().player;
         Cast cast = player == null ? null : casts.get(player.getId());
-        if (cast == null || player.isInvisible() || player.isScoping())
+        if (cast == null || cast.gesture == Gesture.LEAP || player.isInvisible() || player.isScoping())
             return false;
         PlayerRenderer renderer = renderer(player);
         // Drawn along with the main hand, which is there whatever the other one holds.
         if (renderer == null || hand != InteractionHand.MAIN_HAND)
             return false;
-        float weight = cast.weight(partialTick);
         for (HumanoidArm arm : HumanoidArm.values())
             if (usesArm(player, cast.gesture, arm))
-                renderArm(player, renderer, poseStack, buffers, light, arm, cast.gesture, weight);
+                renderArm(player, renderer, poseStack, buffers, light, arm, cast, partialTick);
         return usesArm(player, cast.gesture, player.getMainArm()) && player.getMainHandItem().isEmpty();
     }
 
@@ -239,16 +269,19 @@ public final class AbilityPoses
 
     /** The empty hand as the game holds it, raised from below and pushed towards the middle of the view. */
     @SuppressWarnings("java:S107") // One argument per part of the render state
-    private static void renderArm(LocalPlayer player, PlayerRenderer renderer, PoseStack poseStack, MultiBufferSource buffers, int light, HumanoidArm arm, Gesture gesture, float weight)
+    private static void renderArm(LocalPlayer player, PlayerRenderer renderer, PoseStack poseStack, MultiBufferSource buffers, int light, HumanoidArm arm, Cast cast, float partialTick)
     {
+        Gesture gesture = cast.gesture;
+        float weight = cast.weight(partialTick);
+        float drawn = gesture == Gesture.PULL || gesture == Gesture.VORTEX ? cast.drawn(partialTick) : 0F;
         float side = arm == HumanoidArm.RIGHT ? 1F : -1F;
-        float inwards = gesture == Gesture.BURST ? 0.12F : -0.18F;
+        float inwards = gesture == Gesture.BURST || gesture == Gesture.VORTEX ? Mth.lerp(drawn, 0.12F, -0.26F) : -0.18F;
         float lift = gesture == Gesture.SKY ? 0.3F : 0.06F;
         poseStack.pushPose();
-        poseStack.translate(side * (0.64F + inwards * weight), -0.6F - 0.6F * (1F - weight) + lift * weight, -0.72F - 0.28F * weight);
+        poseStack.translate(side * (0.64F + inwards * weight), -0.6F - 0.6F * (1F - weight) + lift * weight, -0.72F - (0.28F - 0.4F * drawn) * weight);
         poseStack.mulPose(Axis.YP.rotationDegrees(side * 45F));
-        if (gesture == Gesture.BURST)
-            poseStack.mulPose(Axis.ZP.rotationDegrees(side * -18F * weight));
+        if (gesture == Gesture.BURST || gesture == Gesture.VORTEX)
+            poseStack.mulPose(Axis.ZP.rotationDegrees(side * -18F * weight * (1F - drawn)));
         poseStack.translate(side * -1F, 3.6F, 3.5F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * 120F));
         poseStack.mulPose(Axis.XP.rotationDegrees(200F));

@@ -3,6 +3,7 @@ package com.flansmodultimate.common.teams;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.teams.*;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.abilities.AbilityRounds;
 import com.flansmodultimate.common.block.entity.TeamSpawnerBlockEntity;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
@@ -2302,6 +2303,7 @@ public final class TeamsManager
         // A class chosen before an era window began gives no equipment the window blocks: the player respawns without it.
         if (playerClass != null && describeEraRefusal(player, playerClass))
             playerClass = null;
+        AbilityRounds.grant(player, playerClass);
         data.setReloadedAfterRespawn(false);
         player.getInventory().clearContent();
         String uniform = playerClass == null ? "" : playerClass.chooseUniform(data.getUniform(), team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);

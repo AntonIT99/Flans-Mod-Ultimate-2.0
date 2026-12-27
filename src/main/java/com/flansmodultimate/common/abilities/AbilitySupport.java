@@ -105,6 +105,12 @@ public final class AbilitySupport
         return caster.isAlive() && !caster.isSpectator() && !caster.isSleeping() && !(caster.getVehicle() instanceof Seat);
     }
 
+    /** Whether the entity stands so that this ability can begin: a leap needs something to push off from. Either side. */
+    public static boolean canStart(LivingEntity caster, AbilityType type)
+    {
+        return type.getBehaviour() != AbilityBehaviour.LEAP || AbilityLeap.hasFooting(caster);
+    }
+
     /** Whether uses cost the player no energy. Either side. */
     public static boolean hasEndlessEnergy(Player player)
     {
@@ -121,7 +127,7 @@ public final class AbilitySupport
         }
         AbilityProgress progress = getProgress(player);
         AbilityType type = progress.getSlot(slot, AbilityRules.slotCount());
-        if (type == null || !mayUse(player, type))
+        if (type == null || !mayUse(player, type) || !canStart(player, type))
             return;
 
         AbilityEnergy energy = progress.getEnergy();
@@ -152,7 +158,7 @@ public final class AbilitySupport
 
     static boolean mayUse(ServerPlayer player, AbilityType type)
     {
-        return canUse(player) && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
+        return canUse(player) && !(type.getBehaviour() == AbilityBehaviour.LEAP && FlansMod.teamsManager.isFlagFlightRestricted(player)) && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
     }
 
     /** Server side: makes the entity use an ability that acts at once, whatever it costs. */
@@ -165,7 +171,8 @@ public final class AbilitySupport
             PacketPlaySound.sendSoundPacket(caster, type.getSoundRange(), sound, false);
         switch (type.getBehaviour())
         {
-            case PUSH -> AbilityPush.cast(caster, type, level);
+            case PUSH, PULL -> AbilityPush.cast(caster, type, level);
+            case LEAP -> AbilityLeap.cast(caster, type, level);
             // Held abilities have a start and an end instead of one moment.
             case LIGHTNING, HEAL -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }
@@ -208,6 +215,7 @@ public final class AbilitySupport
     {
         if (!(player instanceof ServerPlayer serverPlayer))
             return;
+        AbilityRounds.tick(serverPlayer);
         AbilityProgress progress = getProgress(serverPlayer);
         if (!progress.isEmpty() && progress.getEnergy().tick(AbilityRules.refillScale()) && !isInRound(serverPlayer))
             AbilitySavedData.get(serverPlayer.server).setDirty();
@@ -224,6 +232,7 @@ public final class AbilitySupport
         AbilityHolds.tick();
         AbilityStorm.tick();
         AbilityPush.tick();
+        AbilityLeap.tick();
         AbilityImpacts.tick();
     }
 
@@ -251,6 +260,8 @@ public final class AbilitySupport
         AbilityStorm.clear();
         AbilityPoints.clear();
         AbilityPush.clear();
+        AbilityLeap.clear();
         AbilityImpacts.clear();
+        MobAbilities.clear();
     }
 }

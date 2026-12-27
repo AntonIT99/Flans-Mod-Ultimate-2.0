@@ -67,6 +67,19 @@ class AbilityTypeTest
     }
 
     @Test
+    void onlyALeapStrikesWhereItLands()
+    {
+        AbilityType leap = ability("Behaviour Leap", "LandingFromLevel 4", "RoundUpgradeCosts 5 9", "Strength 1 2");
+        assertFalse(leap.hasLanding(3));
+        assertTrue(leap.hasLanding(4));
+        assertTrue(leap.getLeapReach(2) > leap.getLeapReach(1));
+        assertEquals(5, leap.getRoundUpgradeCost(1));
+        assertEquals(9, leap.getRoundUpgradeCost(4));
+        assertFalse(ability("Behaviour Leap").hasLanding(5));
+        assertFalse(ability("Behaviour Push", "LandingFromLevel 1").hasLanding(5));
+    }
+
+    @Test
     void anAbilityThatEndsInAStormRunsLikeTheLevelBeforeUntilThen()
     {
         AbilityType type = ability("Behaviour Lightning", "EnergyPerSecond 6 8 11 15 16", "Damage 3 4 5 6 10", "StormFromLevel 5", "StormEnergy 20", "StormCooldown 60", "DisableTime 5", "Colour 1 2 3");

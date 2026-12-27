@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.abilities.AbilityBehaviour;
+import com.flansmodultimate.common.abilities.AbilityLeap;
 import com.flansmodultimate.common.abilities.AbilityProgress;
 import com.flansmodultimate.common.abilities.AbilitySide;
 import lombok.Getter;
@@ -77,8 +78,13 @@ public class AbilityType extends InfoType
     /** Level from which every projectile is turned back, 0 for never */
     @Getter
     protected int turnsProjectilesFromLevel;
+    /** Level from which a leap ends in a blow all around, 0 for never */
+    @Getter
+    protected int landingFromLevel;
     /** Points for level 2, 3 and so on */
     protected float[] upgradeCosts = {50F, 150F, 400F, 1000F};
+    /** Points after which an ability granted for a round reaches level 2, 3 and so on by itself */
+    protected float[] roundUpgradeCosts = {15F, 30F, 50F, 80F};
     protected List<String> useSounds = new ArrayList<>();
     protected List<String> endSounds = new ArrayList<>();
     protected List<String> loopSounds = new ArrayList<>();
@@ -122,6 +128,8 @@ public class AbilityType extends InfoType
         glowColour = readIntValues("GlowColour", file, 3).map(c -> (c[0] & 0xFF) << 16 | (c[1] & 0xFF) << 8 | c[2] & 0xFF).orElse(colour);
         turnsGrenadesFromLevel = Math.max(0, readValue("TurnsGrenadesFromLevel", turnsGrenadesFromLevel, file));
         turnsProjectilesFromLevel = Math.max(0, readValue("TurnsProjectilesFromLevel", turnsProjectilesFromLevel, file));
+        landingFromLevel = Math.max(0, readValue("LandingFromLevel", landingFromLevel, file));
+        roundUpgradeCosts = readLevels("RoundUpgradeCosts", roundUpgradeCosts, 1F, 1_000_000F, file);
         upgradeCosts = readLevels("UpgradeCosts", upgradeCosts, 0F, 1_000_000F, file);
         useSounds = readSounds("UseSound", file);
         endSounds = readSounds("EndSound", file);
@@ -198,6 +206,12 @@ public class AbilityType extends InfoType
         return atLevel(strength, level);
     }
 
+    /** @return blocks a leap of this level carries over level ground */
+    public double getLeapReach(int level)
+    {
+        return AbilityLeap.reach(getStrength(level));
+    }
+
     public float getDamage(int level)
     {
         return atLevel(damage, level);
@@ -255,6 +269,18 @@ public class AbilityType extends InfoType
     public int getUpgradeCost(int level)
     {
         return Math.round(atLevel(upgradeCosts, level));
+    }
+
+    /** @return the points an ability granted for a round needs to get from this level to the next one */
+    public int getRoundUpgradeCost(int level)
+    {
+        return Math.round(atLevel(roundUpgradeCosts, level));
+    }
+
+    /** Whether a leap at this level throws back those around the place it ends at. */
+    public boolean hasLanding(int level)
+    {
+        return behaviour == AbilityBehaviour.LEAP && landingFromLevel > 0 && level >= landingFromLevel;
     }
 
     public boolean turnsGrenades(int level)

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -27,6 +28,8 @@ final class AbilityPoints
     static final float THROW_POINTS = 3F;
     /** Ticks for which whoever attacked the player counts as hostile. */
     private static final int HOSTILE_TICKS = 200;
+    /** Blocks around the caster within which an enemy makes it a fight. */
+    private static final double FIGHT_RANGE = 24D;
 
     private static final Map<UUID, Ledger> ledgers = new HashMap<>();
 
@@ -63,8 +66,22 @@ final class AbilityPoints
         double points = taken * AbilityRules.pointsScale();
         if (points <= 0D)
             return;
-        progress.addPoints(side(type, target, player), points);
-        PlayerData.getInstance(player).getAbilities().setPointsChanged(true);
+        AbilityState state = PlayerData.getInstance(player).getAbilities();
+        state.setPointsChanged(true);
+        if (progress != state.getRound())
+            progress.addPoints(side(type, target, player), points);
+        else if (progress.earnLevels(type, points))
+            AbilityRounds.reachedLevel(player, progress, type);
+    }
+
+    /** Gives the caster points for an ability that touches nobody, for the enemy closest by it was used against, if there is one. */
+    static void earnInFight(LivingEntity caster, AbilityType type)
+    {
+        if (!(caster instanceof ServerPlayer player))
+            return;
+        boolean inRound = PlayerData.getInstance(player).getAbilities().getRound() != null;
+        caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(FIGHT_RANGE), target -> AbilityTargets.canHarm(target, caster) && (inRound || isHostile(target, player)))
+            .stream().min(Comparator.comparingDouble(caster::distanceToSqr)).ifPresent(target -> earn(caster, target, type, THROW_POINTS));
     }
 
     /** Neutral abilities serve the light side against enemies and the dark side against the peaceful. */

@@ -26,6 +26,7 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AbilityHud
 {
+    private static final int EARNED_WIDTH = 18;
     private static final int SLOT_SIZE = 20;
     private static final int SLOT_SPACING = 22;
     private static final int BAR_LEFT = 3;
@@ -113,6 +114,16 @@ public final class AbilityHud
         if (AbilityClient.isChoosingLevel())
             g.drawString(font, Component.translatable("hud.flansmodultimate.ability.cost", Mth.ceil(AbilityClient.cost(type, chosen))), TEXT_LEFT + 24, y + 11, COST_COLOUR);
         g.drawString(font, chosen + "/" + progress.getLevel(type), TEXT_LEFT, y + 11, LEVEL_COLOUR);
+        if (AbilityClient.isRound() && progress.getLevel(type) < type.getMaxLevel())
+            renderEarned(g, progress, type, y + SLOT_SIZE);
+    }
+
+    /** In a round, how much of the next level the ability has earned. */
+    private static void renderEarned(GuiGraphics g, AbilityProgress progress, AbilityType type, int y)
+    {
+        double share = progress.getEarned(type) / Math.max(1, type.getRoundUpgradeCost(progress.getLevel(type)));
+        g.fill(TEXT_LEFT, y, TEXT_LEFT + EARNED_WIDTH, y + 1, BACKGROUND);
+        g.fill(TEXT_LEFT, y, TEXT_LEFT + Mth.clamp((int) (EARNED_WIDTH * share), 0, EARNED_WIDTH), y + 1, 0xFF000000 | type.getColour());
     }
 
     /** A line below the icon grows until the next storm is ready, and then the frame glows. */

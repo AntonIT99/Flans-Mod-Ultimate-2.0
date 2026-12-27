@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.teams.editor;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.api.teams.ClassAbility;
 import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.IFlanItem;
@@ -82,6 +83,12 @@ public final class EditedPlayerClass extends PlayerClass
             patch.has(HorseFields.MARKINGS) ? HorseDefinition.markings(patch.get(HorseFields.MARKINGS).getAsString()) : base.markings(),
             patch.has(HorseFields.ARMOUR) ? HorseDefinition.armour(patch.get(HorseFields.ARMOUR).getAsString(), uniqueShortName) : base.armour().copy(),
             number(HorseFields.HEALTH, base.health()).doubleValue(), number(HorseFields.SPEED, base.speed()).doubleValue(), number(HorseFields.JUMP, base.jumpHeight()).doubleValue()));
+    }
+
+    @Override
+    public List<ClassAbility> getAbilities()
+    {
+        return original == null ? List.of() : original.getAbilities();
     }
 
     private Number number(String field, Number fallback)

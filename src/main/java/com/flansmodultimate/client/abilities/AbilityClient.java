@@ -128,7 +128,7 @@ public final class AbilityClient
         if (pressed)
         {
             lastTouched = type.getShortName();
-            if (lacksEnergy(type) || progress().getEnergy().cooldown(type.getShortName()) > 0 || !AbilitySupport.canUse(player))
+            if (lacksEnergy(type) || progress().getEnergy().cooldown(type.getShortName()) > 0 || !AbilitySupport.canUse(player) || !AbilitySupport.canStart(player, type))
                 refused[slot] = REFUSED_TICKS;
         }
         PacketHandler.sendToServer(new PacketAbilityUse(slot, pressed));

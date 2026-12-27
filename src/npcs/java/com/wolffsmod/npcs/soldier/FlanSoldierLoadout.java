@@ -9,6 +9,7 @@ import com.flansmodultimate.api.teams.IPlayerClass;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.presets.CloneEditor;
+import com.wolffsmod.npcs.sim.NpcAbilitySettings;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.*;
@@ -207,7 +208,7 @@ public final class FlanSoldierLoadout
     }
 
     /**
-     * Replaces the NPC's armour, weapons and inventory with the class loadout and asks for its statistics to follow them. Its
+     * Replaces the NPC's armour, weapons, inventory and abilities with the class loadout and asks for its statistics to follow them. Its
      * tactic stays as it is: Custom NPCs' own unless the builder chose another.
      */
     public static void apply(EntityNPCInterface npc, FlanSoldierSelection selection)
@@ -220,6 +221,7 @@ public final class FlanSoldierLoadout
         npc.inventory.drops.clear();
         npc.inventory.dropchance.clear();
         npc.inventory.drops.putAll(equipment.inventory());
+        NpcAbilitySettings.write(npc, selection.playerClass().getAbilities());
         // The NPC's next tick imports them, where the new equipment is in place and inherited values are lifted first.
         NpcCombatSettings combat = ((NpcWeaponSettings) npc.stats).wolffsmodnpcsCombat();
         for (EquipmentProperty property : EquipmentProperty.values())

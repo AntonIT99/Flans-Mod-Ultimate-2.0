@@ -10,6 +10,10 @@ public enum AbilityBehaviour
 {
     /** Shoves what stands in front of the caster, and at the highest level everything around. */
     PUSH(false),
+    /** Draws what stands in front of the caster to them, and at the highest level everything around. */
+    PULL(false),
+    /** Takes the caster far and high along their line of sight, and at high levels throws back whoever stands where they land. */
+    LEAP(false),
     /** Lightning from the hands at whoever stands in front, and a storm at the highest levels. */
     LIGHTNING(true),
     /** Gives back health to the caster and later to allies too. */

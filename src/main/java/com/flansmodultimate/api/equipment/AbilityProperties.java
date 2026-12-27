@@ -1,0 +1,47 @@
+/*
+ * Copyright (c) 2026 Wolff (AntonIT99)
+ * SPDX-License-Identifier: MIT
+ * See LICENSE-API at the root of the Flan's Mod Ultimate repository.
+ */
+package com.flansmodultimate.api.equipment;
+
+import org.jetbrains.annotations.ApiStatus;
+
+/**
+ * What an ability does at one of its levels.
+ *
+ * @param kind
+ *            what it does
+ * @param level
+ *            the level these numbers are those of
+ * @param held
+ *            whether it runs for as long as it is held, instead of acting once
+ * @param range
+ *            blocks it reaches; for a leap, how far it carries over level ground
+ * @param angle
+ *            degrees to either side of the line of sight it reaches, 180 for all around
+ * @param targets
+ *            how many it acts on at once
+ * @param energy
+ *            energy it costs, per second for one that is held; a user has 100 at most
+ * @param cooldownTicks
+ *            ticks before it can be used again
+ */
+@ApiStatus.Experimental
+public record AbilityProperties(Kind kind, int level, boolean held, double range, float angle, int targets, float energy, int cooldownTicks)
+{
+    /** What an ability does. More can be added. */
+    public enum Kind
+    {
+        /** Throws others away */
+        PUSH,
+        /** Drags others close */
+        PULL,
+        /** Takes the user far along their line of sight */
+        LEAP,
+        /** Lightning from the hands, at high levels a storm */
+        LIGHTNING,
+        /** Gives back health */
+        HEAL
+    }
+}

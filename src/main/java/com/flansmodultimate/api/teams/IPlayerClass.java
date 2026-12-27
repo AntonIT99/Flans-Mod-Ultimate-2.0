@@ -142,6 +142,17 @@ public interface IPlayerClass extends IContentType
     }
 
     /**
+     * The abilities the class grants, in the order of the slots they go into. In a round players of the class have these in
+     * place of their own. Readable on either side after content loading.
+     *
+     * @return the abilities with the level each starts at, unmodifiable; empty for a class without any
+     */
+    default List<ClassAbility> getAbilities()
+    {
+        return List.of();
+    }
+
+    /**
      * Pack texture locations are resolved while client assets are read; editor-created classes
      * can also expose their explicit texture location on a dedicated server. The texture is not checked: it may be missing, and it may use either
      * the square player skin layout or the old 2:1 one.

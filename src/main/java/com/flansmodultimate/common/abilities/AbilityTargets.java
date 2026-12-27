@@ -73,6 +73,12 @@ public final class AbilityTargets
         return Mth.clamp(1D - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0D, 1D);
     }
 
+    /** Where the caster looks. A mob turns its head to what it looks at, and its body only follows. */
+    static Vec3 look(LivingEntity caster)
+    {
+        return caster instanceof Player ? caster.getLookAngle() : caster.getViewVector(1F);
+    }
+
     static boolean isInSight(LivingEntity caster, Vec3 origin, Entity entity)
     {
         AABB box = entity.getBoundingBox();
