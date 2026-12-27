@@ -15,6 +15,8 @@ public final class NpcMountState
     private long dueAt = Long.MIN_VALUE;
     /** Game time until which the NPC stays on foot, where its horse could not go on. */
     private long afootUntil = Long.MIN_VALUE;
+    /** Share of a gallop the horse goes at in a fight. */
+    private double pace = 1D;
     /** Where the horse was when its progress was last looked at. */
     @Nullable
     private Vec3 lastPosition;

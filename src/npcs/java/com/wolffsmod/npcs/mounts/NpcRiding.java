@@ -59,16 +59,19 @@ final class NpcRiding
                 face(horse, target);
         }
         else
-            pace(npc, horse, navigation, target != null);
+            pace(npc, horse, navigation, target != null, state.getPace());
         return stalled(horse, navigation, state);
     }
 
-    private static void pace(EntityNPCInterface npc, AbstractHorse horse, PathNavigation navigation, boolean fighting)
+    private static void pace(EntityNPCInterface npc, AbstractHorse horse, PathNavigation navigation, boolean fighting, double pace)
     {
         BlockPos goal = navigation.getTargetPos();
         boolean far = goal != null && goal.distToCenterSqr(horse.position()) > HURRY_DISTANCE * HURRY_DISTANCE;
-        if (fighting || far)
-            navigation.setSpeedModifier(gallop(horse.getAttributeValue(Attributes.MOVEMENT_SPEED)) * (fighting || TeamsBots.underOrders(npc) ? 1D : TROT));
+        double gallop = gallop(horse.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        if (fighting)
+            navigation.setSpeedModifier(gallop * pace);
+        else if (far)
+            navigation.setSpeedModifier(TeamsBots.underOrders(npc) ? gallop : gallop * TROT);
     }
 
     /** @return the speed modifier at which a horse led by a mob runs as fast as under a player */

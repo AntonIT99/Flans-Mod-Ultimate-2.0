@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.tactics;
 
 import com.wolffsmod.npcs.combat.NpcEquipmentRangedGoal;
+import com.wolffsmod.npcs.mounts.NpcMountedGoal;
 import com.wolffsmod.npcs.sim.NpcTuning.Tactic;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -46,7 +47,7 @@ public final class NpcTacticGoal extends Goal
             LivingEntity target = npc.getTarget();
             return npc.isAlive() && !npc.isKilled() && target != null && target.isAlive() && target.level() == npc.level();
         }
-        if (!NpcEquipmentRangedGoal.engages(npc))
+        if (!NpcEquipmentRangedGoal.engages(npc) || NpcMountedGoal.leads(npc))
             return false;
         tactic = chosen;
         return NpcTactics.followsPath(tactic);

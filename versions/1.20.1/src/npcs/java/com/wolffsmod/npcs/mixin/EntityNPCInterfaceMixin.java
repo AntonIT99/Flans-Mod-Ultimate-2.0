@@ -19,6 +19,7 @@ import com.wolffsmod.npcs.diag.NpcProfiler;
 import com.wolffsmod.npcs.diag.NpcWatch;
 import com.wolffsmod.npcs.drivers.*;
 import com.wolffsmod.npcs.model.*;
+import com.wolffsmod.npcs.mounts.NpcMountedGoal;
 import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.platform.NpcPlatform;
@@ -228,6 +229,8 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     private NpcEquipmentRangedGoal wolffsmodnpcsItemGoal;
     @Unique
     private NpcMeleeRoleGoal wolffsmodnpcsMeleeRoleGoal;
+    @Unique
+    private NpcMountedGoal wolffsmodnpcsMountedGoal;
     @Unique
     private final NpcExternalImpulses wolffsmodnpcsExternalImpulses = new NpcExternalImpulses();
     @Unique
@@ -722,6 +725,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         own.add(wolffsmodnpcsSafetyGoal);
         own.add(wolffsmodnpcsItemGoal);
         own.add(wolffsmodnpcsMeleeRoleGoal);
+        own.add(wolffsmodnpcsMountedGoal);
         own.add(wolffsmodnpcsThrowGoal);
         own.add(wolffsmodnpcsTacticGoal);
         own.add(wolffsmodnpcsAssaultGoal);
@@ -750,6 +754,11 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         else
             wolffsmodnpcsMeleeRoleGoal = new NpcMeleeRoleGoal(npc);
         goalSelector.addGoal(1, wolffsmodnpcsMeleeRoleGoal);
+        if (wolffsmodnpcsMountedGoal != null)
+            goalSelector.removeGoal(wolffsmodnpcsMountedGoal);
+        else
+            wolffsmodnpcsMountedGoal = new NpcMountedGoal(npc);
+        goalSelector.addGoal(1, wolffsmodnpcsMountedGoal);
     }
 
     // Teams owns passive healing during a round; explicit healing and vehicle repairs remain independent.

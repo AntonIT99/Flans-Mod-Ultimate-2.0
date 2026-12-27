@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.combat;
 
 import com.flansmodultimate.api.equipment.FlansEquipment;
+import com.wolffsmod.npcs.mounts.NpcMountedGoal;
 import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.sim.NpcTuning;
@@ -40,7 +41,7 @@ public final class NpcMeleeRoleGoal extends Goal
     public boolean canUse()
     {
         LivingEntity target = npc.getTarget();
-        return automatic(npc) && target != null && target.isAlive() && target.level() == npc.level() && hasMelee(npc);
+        return automatic(npc) && target != null && target.isAlive() && target.level() == npc.level() && hasMelee(npc) && !NpcMountedGoal.leads(npc);
     }
 
     @Override
@@ -59,8 +60,7 @@ public final class NpcMeleeRoleGoal extends Goal
         if (committed(npc, target) || !NpcEquipment.meleeWeapon(NpcEquipment.meleeWeapon(npc)))
             selectMelee(npc);
         npc.getLookControl().setLookAt(target, 30F, 30F);
-        double reach = NpcEquipment.itemMelee(npc, EquipmentProperty.MELEE_REACH) ? NpcEquipmentStats.meleeReach(NpcEquipment.meleeWeapon(npc)) : npc.stats.melee.getRange();
-        boolean inReach = npc.isInRange(target, Math.max(0D, reach));
+        boolean inReach = npc.isInRange(target, reach(npc));
         if (inReach || NpcSuppression.isPinned(npc) || !permits(target))
             npc.getNavigation().stop();
         else if (now >= repathAt && npc.getSensing().hasLineOfSight(target))
@@ -71,12 +71,22 @@ public final class NpcMeleeRoleGoal extends Goal
         boolean strike = inReach && now >= attackAt && npc.getSensing().hasLineOfSight(target);
         updateBlock(target, inReach, strike);
         if (strike)
-        {
-            int delay = NpcEquipment.itemMelee(npc, EquipmentProperty.MELEE_DELAY) ? NpcEquipment.meleeDelay(NpcEquipment.meleeWeapon(npc)) : npc.stats.melee.getDelay();
-            attackAt = now + Math.max(1, delay);
-            npc.swing(NpcEquipment.meleeHand(npc));
-            npc.doHurtTarget(target);
-        }
+            attackAt = now + strike(npc, target);
+    }
+
+    /** @return blocks within which the NPC strikes with its melee weapon */
+    public static double reach(EntityNPCInterface npc)
+    {
+        return Math.max(0D, NpcEquipment.itemMelee(npc, EquipmentProperty.MELEE_REACH) ? NpcEquipmentStats.meleeReach(NpcEquipment.meleeWeapon(npc)) : npc.stats.melee.getRange());
+    }
+
+    /** @return ticks until the NPC may strike again */
+    public static int strike(EntityNPCInterface npc, LivingEntity target)
+    {
+        int delay = NpcEquipment.itemMelee(npc, EquipmentProperty.MELEE_DELAY) ? NpcEquipment.meleeDelay(NpcEquipment.meleeWeapon(npc)) : npc.stats.melee.getDelay();
+        npc.swing(NpcEquipment.meleeHand(npc));
+        npc.doHurtTarget(target);
+        return Math.max(1, delay);
     }
 
     @Override
@@ -127,12 +137,14 @@ public final class NpcMeleeRoleGoal extends Goal
         return NpcCombatMovement.permits(npc, target.position()) && (assigned == null || assigned.permits(npc.position(), target.position()));
     }
 
-    private static boolean hasMelee(EntityNPCInterface npc)
+    /** @return whether the NPC holds or carries a melee weapon */
+    public static boolean hasMelee(EntityNPCInterface npc)
     {
         return NpcEquipment.meleeWeapon(NpcEquipment.meleeWeapon(npc)) || NpcAmmunition.inventory(npc).stream().anyMatch(NpcEquipment::meleeWeapon);
     }
 
-    private static void selectMelee(EntityNPCInterface npc)
+    /** Takes the best melee weapon the NPC carries in hand. */
+    public static void selectMelee(EntityNPCInterface npc)
     {
         var items = NpcAmmunition.inventory(npc);
         double current = meleeScore(npc.getMainHandItem());
