@@ -19,6 +19,10 @@ import org.jetbrains.annotations.Nullable;
 
 public class BulletRenderer extends FlanEntityRenderer<Bullet>
 {
+    /** A projectile spawns at the shooter's eye. Until it is this far away, the camera would see the inside of its model. */
+    private static final double MIN_CAMERA_DISTANCE = 1.5;
+    private static final int FRESH_TICKS = 2;
+
     public BulletRenderer(EntityRendererProvider.Context ctx)
     {
         super(ctx);
@@ -34,6 +38,9 @@ public class BulletRenderer extends FlanEntityRenderer<Bullet>
     @Override
     public void render(@NotNull Bullet bullet, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight)
     {
+        if (isLeavingCamera(bullet, partialTicks))
+            return;
+
         poseStack.pushPose();
 
         float yaw = Mth.lerp(partialTicks, bullet.yRotO, bullet.getYRot());
@@ -48,6 +55,12 @@ public class BulletRenderer extends FlanEntityRenderer<Bullet>
         super.render(bullet, entityYaw, partialTicks, poseStack, buffer, bullet.getConfigType().isHasLight() ? LightTexture.FULL_BRIGHT : packedLight);
 
         poseStack.popPose();
+    }
+
+    private boolean isLeavingCamera(Bullet bullet, float partialTicks)
+    {
+        return bullet.tickCount < FRESH_TICKS
+            && bullet.getPosition(partialTicks).distanceToSqr(entityRenderDispatcher.camera.getPosition()) < MIN_CAMERA_DISTANCE * MIN_CAMERA_DISTANCE;
     }
 
     /** Alternate rounds of a mixed belt use the ammunition's {@code AlternateModel} when it names one. */
