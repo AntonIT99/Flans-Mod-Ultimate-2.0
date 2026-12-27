@@ -20,7 +20,9 @@
     "ServerPlayerMixin",
     "SubLevelAssemblyHelperMixin",
     "SyncRegistriesMixin",
-    "TaczEntityUtilMixin"
+    "TaczEntityUtilMixin",
+    "TracksRivetsBlastMixin",
+    "TracksRivetsShellEntityMixin"
   ],
   "client": [
     "BufferSourceAccessor",

@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -434,6 +435,18 @@ public class FlanExplosion extends Explosion
         hurtCarriedEntities();
     }
 
+    /** Damages the driveables in reach and nothing else, for a blast whose other effects someone else takes care of. */
+    protected void hurtDriveables()
+    {
+        Set<Driveable> handledDriveables = new HashSet<>();
+        for (Entity e : ModUtils.queryEntities(level, null, getHurtEntitiesAabb(), e -> driveableOf(e) != null))
+        {
+            Driveable driveable = driveableOf(e);
+            if (driveable != null && handledDriveables.add(driveable) && driveable.getConfigType() != null)
+                applyVehicleDamage(new DriveableBody(driveable, driveable.getConfigType()));
+        }
+    }
+
     /** Emplacements and other entities kept in a moving structure's grid, which a query around the blast in the world does not reach. */
     private void hurtCarriedEntities()
     {
@@ -750,7 +763,9 @@ public class FlanExplosion extends Explosion
         if (damage < 0.1F)
             return;
 
-        DamageSource src = FlanDamageSources.createDamageSource(level, explosive, causingEntity, FlanDamageSources.EXPLOSION);
+        // A tank works out where the blast struck it from the source's position, which a hitscan warhead has none of.
+        DamageSource src = TankHits.isTank(e) ? FlanDamageSources.explosionAt(level, center, explosive, causingEntity)
+            : FlanDamageSources.createDamageSource(level, explosive, causingEntity, FlanDamageSources.EXPLOSION);
         boolean hurt = e.hurt(src, damage);
         if (hurt && causingEntity instanceof ServerPlayer sp)
             PacketHandler.sendTo(new PacketHitMarker(false, 1.0F, true), sp);

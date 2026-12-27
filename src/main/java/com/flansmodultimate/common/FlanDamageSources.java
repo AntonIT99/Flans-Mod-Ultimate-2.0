@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -95,6 +96,21 @@ public final class FlanDamageSources
     public static DamageSource createDamageSource(Level level, @Nullable Entity attacker, ResourceKey<DamageType> damageType)
     {
         return createDamageSource(level, attacker, attacker, damageType);
+    }
+
+    /** An explosion that reports the point it went off at, for targets that work out which side it struck. */
+    public static DamageSource explosionAt(Level level, Vec3 center, @Nullable Entity explosive, @Nullable Entity causingEntity)
+    {
+        // Damage a player deals in person counts as a blow with the held tool, so the shooter is only named as the cause.
+        DamageSource source = createDamageSource(level, explosive == causingEntity ? null : explosive, causingEntity, EXPLOSION);
+        return new DamageSource(source.typeHolder(), source.getDirectEntity(), source.getEntity())
+        {
+            @Override
+            public Vec3 getSourcePosition()
+            {
+                return center;
+            }
+        };
     }
 
     /** Retains ordinary player, mob and unmanned-impact damage rules while naming the vehicle that struck. */

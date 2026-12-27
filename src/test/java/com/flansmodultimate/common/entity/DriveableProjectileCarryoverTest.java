@@ -7,11 +7,14 @@ import com.flansmodultimate.common.driveables.armor.*;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.guns.ArmourImpactEffects;
 import com.flansmodultimate.common.guns.FiredShot;
+import com.flansmodultimate.common.guns.ImpactSparks;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.common.types.DamageStats;
 import com.flansmodultimate.common.types.DriveableType;
+import com.flansmodultimate.config.CommonConfigSnapshot;
+import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
@@ -339,6 +343,26 @@ class DriveableProjectileCarryoverTest
         }
     }
 
+    @Test
+    void anotherModsRoundHasToDefeatThePlateItWasTracedOnto()
+    {
+        try (Fixture fixture = new Fixture())
+        {
+            CommonConfigSnapshot config = ModCommonConfig.get();
+            when(config.foreignWeaponsMeetVehicleArmor()).thenReturn(true);
+            when(config.foreignWeaponVehicleDamageMultiplier()).thenReturn(1D);
+            DamageSource source = mock(DamageSource.class);
+            when(source.getMsgId()).thenReturn("shell");
+            DriveableHit hit = fixture.trace(2D).get(0);
+            assertFalse(fixture.vehicle.hurtByForeignRound(hit, source, new ForeignMappings.WeaponProfile(6800F, 800F, 60F, 0F, false), 20F));
+            assertEquals(30F, fixture.front.getHealth());
+            assertTrue(fixture.vehicle.hurtByForeignRound(hit, source, new ForeignMappings.WeaponProfile(6800F, 800F, 100F, 0F, false), 20F));
+            assertTrue(fixture.front.getHealth() < 30F);
+            fixture.impactEffects.verify(() -> ArmourImpactEffects.send(any(), any(), any(), any(), anyFloat(), any(), eq(true)));
+            fixture.impactEffects.verify(() -> ArmourImpactEffects.send(any(), any(), any(), any(), anyFloat(), any(), eq(false)));
+        }
+    }
+
     private static final class Fixture implements AutoCloseable
     {
         private final EntityTestWorld world = new EntityTestWorld();
@@ -366,6 +390,7 @@ class DriveableProjectileCarryoverTest
             doNothing().when(vehicle).onPartDestroyed(any());
             damage.setDamageVsVehicles(100F);
             when(bullet.getDamage()).thenReturn(damage);
+            when(bullet.getImpactSparks()).thenReturn(ImpactSparks.DEFAULT);
             when(shot.getBulletType()).thenReturn(bullet);
             when(shot.getPenetrationAt100m()).thenReturn(100F);
             // No drag at these ranges: the round keeps its rating and its muzzle velocity.

@@ -5472,10 +5472,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             boolean blocked = impact.blocked();
             ArmourImpactSounds.send(level(), hit.getHitPosition(), bulletType, impact.damage().penetration());
             ArmorImpactHandler.dispatch(shot, Driveable.this, hit.getPart().getShortName(), hit.getFacing().outwardNormal(), blocked);
-            Vec3 normal = modelLocalDirectionToWorld(
-                DriveableProjectileCollision.partDirectionToHullLocal(partFrameToModelLocal(armorHit.virtualNormal()), hit.getPart(), getTurretYaw(), getTurretPitch()));
-            Vec3 motion = modelLocalDirectionToWorld(
-                DriveableProjectileCollision.partDirectionToHullLocal(partFrameToModelLocal(hit.getLocalProjectileDirection()), hit.getPart(), getTurretYaw(), getTurretPitch()));
+            Vec3 normal = partDirectionToWorld(armorHit.virtualNormal(), hit.getPart());
+            Vec3 motion = partDirectionToWorld(hit.getLocalProjectileDirection(), hit.getPart());
             ArmourImpactEffects.send(level(), hit.getHitPosition(), motion, normal, shot == null ? bulletType.getMass(0) : shot.getProjectileMass(), armorHit, blocked);
             return damagePartAndHandleImpact(hit, impact, damage, detonation);
         }
@@ -5528,6 +5526,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                     occupant.hurt(source, spall);
             }
         }
+    }
+
+    /** Turns a direction in the frame of a part's box, as hits report it, into the world. */
+    private Vec3 partDirectionToWorld(Vec3 direction, EnumDriveablePart part)
+    {
+        return modelLocalDirectionToWorld(DriveableProjectileCollision.partDirectionToHullLocal(partFrameToModelLocal(direction), part, getTurretYaw(), getTurretPitch()));
     }
 
     /** Charge of a HEAT round in kg TNT, recovered from its legacy explosion when it declares no explosive mass. */
@@ -5665,12 +5669,36 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (!ForeignWeapons.isRanged(source))
             return tryPickupOnAttack(source) || damagePart(proxyPart, amount, source);
-        Entity shooter = source.getEntity();
-        if (shooter != null && (isAboard(shooter) || isRiderHiddenByDriveable(shooter)) || shooter instanceof LivingEntity living && ShootingHelper.carriesFriend(seats, living))
+        if (sparesForeignShooter(source.getEntity()))
             return false;
         if (level().isClientSide || destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
             return damagePart(proxyPart, amount, source);
         return foreignShot(proxyPart, source, amount);
+    }
+
+    /**
+     * Another mod's round that was traced onto this driveable and arrives with known ballistics.
+     *
+     * @param amount damage it deals where driveables do not take kinetic damage from mass and speed
+     * @return whether it did damage
+     */
+    public boolean hurtByForeignRound(@NotNull DriveableHit hit, @NotNull DamageSource source, @NotNull ForeignMappings.WeaponProfile round, float amount)
+    {
+        if (level().isClientSide || isInvulnerableTo(source) || sparesForeignShooter(source.getEntity()))
+            return false;
+        if (destroyed || configType == null || driveableData == null || !ModCommonConfig.foreignWeaponsMeetVehicleArmor())
+            return damagePart(destroyed ? EnumDriveablePart.CORE : hit.getPart(), amount, source);
+        ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(hit.getPart(), hit.getFacing(), hit.getLocalProjectileDirection(), ModCommonConfig.maxArmorImpactAngleDeg(), round.heat(),
+            this::isDefinedAndDestroyed);
+        ArmourImpactEffects.send(level(), hit.getHitPosition(), partDirectionToWorld(hit.getLocalProjectileDirection(), hit.getPart()), partDirectionToWorld(armor.virtualNormal(), hit.getPart()),
+            round.massGrams(), armor, round.penetrationMm() < armor.effectiveArmorMm());
+        return applyForeignShot(hit.getPart(), armor, round, false, source, amount);
+    }
+
+    /** Whether another mod's shot does nothing because of who fired it: someone aboard, out of sight in a seat or on the crew's side. */
+    private boolean sparesForeignShooter(@Nullable Entity shooter)
+    {
+        return shooter != null && (isAboard(shooter) || isRiderHiddenByDriveable(shooter)) || shooter instanceof LivingEntity living && ShootingHelper.carriesFriend(seats, living);
     }
 
     /** Whether the entity rides this driveable, in one of its seats or directly. */
@@ -5713,7 +5741,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return false;
         ResolvedArmorHit armor = configType.getResolvedArmor().resolveHit(part, facing, localDirection, ModCommonConfig.maxArmorImpactAngleDeg(), weapon != null && weapon.heat(),
             this::isDefinedAndDestroyed);
-        float damage = ForeignWeapons.damageOnPart(weapon, amount, armor, shot.armourPiercing(), configType.getResolvedHealth().enabled());
+        return applyForeignShot(part, armor, weapon, shot.armourPiercing(), source, amount);
+    }
+
+    private boolean applyForeignShot(EnumDriveablePart part, ResolvedArmorHit armor, @Nullable ForeignMappings.WeaponProfile weapon, boolean armourPiercing, DamageSource source, float amount)
+    {
+        float damage = ForeignWeapons.damageOnPart(weapon, amount, armor, armourPiercing, configType.getResolvedHealth().enabled());
         if (damage <= 0F)
         {
             lastAtkEntity = source.getEntity();

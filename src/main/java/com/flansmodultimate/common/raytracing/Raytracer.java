@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.*;
+import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.util.ModUtils;
@@ -89,19 +90,22 @@ public class Raytracer
         AABB search = segment.inflate(margin);
         List<Entity> candidates = new ArrayList<>(ModUtils.queryEntities(level, bullet, search, entity -> !(entity instanceof Driveable)));
         candidates.addAll(ModUtils.queryEntities(level, bullet, segment.inflate(DriveableType.getMaxBulletDetectionRadius()), Driveable.class, null));
+        candidates.addAll(TankHits.tanksBeyond(level, bullet, segment, search));
 
         checkPartBodyHits(level, entitiesToIgnore, origin, motion, owner, hits);
 
         for (Entity entity : candidates)
         {
             if (!entity.isAlive() || (entity instanceof LivingEntity living && living.isDeadOrDying()) || entitiesToIgnore.contains(entity) || !ModUtils.canEntityBeHitByBullets(entity)
-                || PartBodies.of(entity) != null)
+                || PartBodies.of(entity) != null || TankHits.isCovered(entity))
                 continue;
 
             if (entity instanceof Driveable driveable)
                 checkDriveableHit(driveable, origin, motion, owner, hits);
             else if (entity instanceof Player player)
                 checkPlayerHit(player, origin, motion, gameTime, rewindTicks, bulletHitBoxSize, hits);
+            else if (TankHits.isTank(entity))
+                checkTankHit(entity, origin, motion, owner, hits);
             else
                 checkEntityHit(entity, origin, motion, gameTime, rewindTicks, bulletHitBoxSize, hits);
         }
@@ -131,6 +135,13 @@ public class Raytracer
             // Raytrace the bullet
             hits.addAll(driveable.attackFromBullet(origin, motion));
         }
+    }
+
+    /** A tank of Tracks & Rivets is met at its plates and tracks. Its own crew fires out of it. */
+    private static void checkTankHit(Entity tank, Vec3 origin, Vec3 motion, @Nullable LivingEntity owner, List<BulletHit> hits)
+    {
+        if (owner == null || owner.getVehicle() != tank)
+            TankHits.trace(tank, origin, origin.add(motion)).ifPresent(share -> hits.add(new EntityHit(tank, (float) share, origin.add(motion.scale(share)))));
     }
 
     /** Entities hit by the part are found by their part boxes, wherever their own box is. */

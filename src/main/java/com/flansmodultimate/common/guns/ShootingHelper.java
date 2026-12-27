@@ -21,6 +21,7 @@ import com.flansmodultimate.common.raytracing.LagCompensation;
 import com.flansmodultimate.common.raytracing.MovingBlockImpulse;
 import com.flansmodultimate.common.raytracing.Raytracer;
 import com.flansmodultimate.common.raytracing.hits.*;
+import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.content.IContentProvider;
@@ -238,6 +239,18 @@ public final class ShootingHelper
             lastHitPenAmount = entityHitData.lastHitPenAmount();
 
             spawnHitDebugDot(level, hit, 1F, 0.5F, 0F);
+            showHitMarker = true;
+        }
+        else if (bulletHit instanceof EntityHit tankHit && TankHits.isTank(tankHit.getEntity()))
+        {
+            TankHits.Outcome outcome = TankHits.strike(level, shot, tankHit.getEntity(), hit, shootingMotion);
+            if (!outcome.struck())
+                return hitData;
+            penetratingPower *= outcome.powerKept();
+            lastHitPenAmount = outcome.pierced() ? 1F : 0F;
+            lastHitHeadshot = false;
+
+            spawnHitDebugDot(level, hit, 0F, 0F, 1F);
             showHitMarker = true;
         }
         else if (bulletHit instanceof EntityHit entityHit && entityHit.getEntity() != null)

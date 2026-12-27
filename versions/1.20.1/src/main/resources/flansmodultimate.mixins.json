@@ -20,7 +20,9 @@
       "ProjectileUtilAAGunHullMixin",
       "ServerGamePacketListenerDriveableMixin",
       "ServerPlayerMixin",
-      "TaczEntityUtilMixin"
+      "TaczEntityUtilMixin",
+      "TracksRivetsBlastMixin",
+      "TracksRivetsShellEntityMixin"
   ],
   "client": [
       "BufferSourceAccessor",

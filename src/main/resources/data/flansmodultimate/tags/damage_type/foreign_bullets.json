@@ -11,6 +11,8 @@
     { "id": "superbwarfare:gunfire_headshot_absolute", "required": false },
     { "id": "superbwarfare:projectile_hit", "required": false },
     { "id": "superbwarfare:projectile_hit_headshot", "required": false },
-    { "id": "superbwarfare:grapeshot_hit", "required": false }
+    { "id": "superbwarfare:grapeshot_hit", "required": false },
+    { "id": "tracksrivets:bullet", "required": false },
+    { "id": "tracksrivets:shell", "required": false }
   ]
 }
