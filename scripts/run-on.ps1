@@ -208,7 +208,8 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
             }
             [pscustomobject]@{ Path = $path; Commit = "$commit"; Bundle = $bundle }
         }
-        $mcpProject = if ($Arguments -match ':runClientMcp$|^-PwithMinecraftMcp$') { ($Arguments -match '^:[^:]+:')[0].Split(':')[1] }
+        # A string, as Windows PowerShell writes an empty result as {}, which counts as set.
+        [string]$mcpProject = if ($Arguments -match ':runClientMcp$|^-PwithMinecraftMcp$') { ($Arguments -match '^:[^:]+:')[0].Split(':')[1] }
         $job = [pscustomobject]@{ Id = $id; From = $env:COMPUTERNAME; Checkout = $Entry.Checkout; Slots = $Entry.Slots; JavaHome = $Entry.JavaHome; Ref = $ref; Repositories = @($repositories)
             Arguments = @($Arguments); Ports = $forward; McpProject = $mcpProject; TimeoutSeconds = $TimeoutSeconds }
         [IO.File]::WriteAllText((Join-Path $local 'job.json'), ($job | ConvertTo-Json -Depth 4))
