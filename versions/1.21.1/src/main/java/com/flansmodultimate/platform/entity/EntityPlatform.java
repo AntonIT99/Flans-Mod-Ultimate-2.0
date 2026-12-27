@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Explosion;
@@ -102,6 +102,20 @@ public final class EntityPlatform
     {
         // Minecraft 1.21 replaced the rider's own riding offset with its attachment point on the vehicle.
         return passenger.getVehicleAttachmentPoint(vehicle).reverse();
+    }
+
+    /** Whether the stack is armor made for horses. */
+    public static boolean isHorseArmor(ItemStack stack)
+    {
+        return stack.getItem() instanceof AnimalArmorItem armor && armor.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN;
+    }
+
+    /** Saddles the horse and puts the armor on it, if it is horse armor. */
+    public static void equipHorse(Horse horse, ItemStack armor)
+    {
+        horse.equipSaddle(new ItemStack(Items.SADDLE), null);
+        if (isHorseArmor(armor))
+            horse.setBodyArmorItem(armor);
     }
 
     /** Ticks a crossbow takes to charge for the entity. */

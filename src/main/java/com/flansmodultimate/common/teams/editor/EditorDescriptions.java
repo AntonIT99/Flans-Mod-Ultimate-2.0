@@ -1,8 +1,10 @@
 package com.flansmodultimate.common.teams.editor;
 
+import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.common.types.*;
 import com.google.gson.*;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,6 +58,14 @@ public final class EditorDescriptions
         json.addProperty("requiredPrestigeLevel", type.getRequiredPrestigeLevel());
         json.addProperty("classLimit", type.getClassLimit());
         json.addProperty("classLimitPercent", type.getClassLimitPercent());
+        json.addProperty(HorseFields.HORSE, type.getHorse().isPresent());
+        ClassHorse horse = type.getHorse().orElse(HorseDefinition.DEFAULT);
+        json.addProperty(HorseFields.COLOUR, HorseDefinition.name(horse.colour()));
+        json.addProperty(HorseFields.MARKINGS, HorseDefinition.name(horse.markings()));
+        json.addProperty(HorseFields.ARMOUR, horse.armour().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(horse.armour().getItem()).toString());
+        json.addProperty(HorseFields.HEALTH, horse.health());
+        json.addProperty(HorseFields.SPEED, horse.speed());
+        json.addProperty(HorseFields.JUMP, horse.jumpHeight());
         JsonArray skins = new JsonArray();
         type.getSkinOverrideVariants().forEach(skin ->
         {

@@ -19,7 +19,8 @@ class EditorSchemaTest
         assertDoesNotThrow(() -> EditorSchema.validate(document("""
             {"custom:rifleman":{"name":"Rifleman","armour":{"head":"empty","chest":"inherit"},
             "items":{"40":{"item":"minecraft:shield","count":1,"nbt":"{Damage:12}"}},
-            "skins":["flansmod:textures/skins/soldier.png"],"classLimit":-1,"classLimitPercent":30.5}}
+            "skins":["flansmod:textures/skins/soldier.png"],"classLimit":-1,"classLimitPercent":30.5,
+            "horse":true,"horseColour":"dark_brown","horseMarkings":"random","horseArmour":"","horseHealth":24,"horseSpeed":10.5,"horseJump":2}}
             """)));
     }
 
@@ -27,6 +28,7 @@ class EditorSchemaTest
     void rejectsTyposInvalidSlotsCountsAndNonFiniteLimits()
     {
         for (String patch : new String[]{"{\"nmae\":\"x\"}", "{\"items\":{\"36\":{\"item\":\"minecraft:stone\"}}}", "{\"items\":{\"0\":{\"item\":\"minecraft:stone\",\"count\":1000}}}",
+            "{\"horse\":\"yes\"}", "{\"horseColour\":\"purple\"}", "{\"horseMarkings\":\"stripes\"}", "{\"horseArmour\":\"Bad Item\"}", "{\"horseHealth\":0}", "{\"horseSpeed\":41}", "{\"horseJump\":-1}",
             "{\"classLimitPercent\":101}", "{\"classLimit\":0.5}", "{\"skins\":[\"Bad Texture\"]}", "{\"disabled\":\"false\"}"})
         {
             TeamEditorStore.Document invalid = document("{\"custom:rifleman\":" + patch + "}");

@@ -8,7 +8,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.HorseArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 import net.minecraft.world.level.Explosion;
@@ -18,6 +20,9 @@ import net.minecraft.world.phys.Vec3;
 /** Version boundary for small entity API calls whose names or signatures changed. */
 public final class EntityPlatform
 {
+    /** Command slot number of the armor in a horse's inventory. */
+    private static final int HORSE_ARMOR_SLOT = 401;
+
     private EntityPlatform()
     {}
 
@@ -100,6 +105,20 @@ public final class EntityPlatform
     public static Vec3 riderOffset(Entity passenger, Entity vehicle)
     {
         return new Vec3(0D, passenger.getMyRidingOffset(), 0D);
+    }
+
+    /** Whether the stack is armor made for horses. */
+    public static boolean isHorseArmor(ItemStack stack)
+    {
+        return stack.getItem() instanceof HorseArmorItem;
+    }
+
+    /** Saddles the horse and puts the armor on it, if it is horse armor. */
+    public static void equipHorse(Horse horse, ItemStack armor)
+    {
+        horse.equipSaddle(null);
+        if (isHorseArmor(armor))
+            horse.getSlot(HORSE_ARMOR_SLOT).set(armor);
     }
 
     /** Ticks a crossbow takes to charge for the entity. */

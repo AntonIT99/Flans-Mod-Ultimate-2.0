@@ -90,6 +90,7 @@ public final class RoundRuleRuntime
             state.setStaging(false);
             stagingPositions.clear();
             manager.broadcast(Component.translatable("message.flansmodultimate.teams.round_live"));
+            players.forEach(manager::mountClassHorse);
             return false;
         }
         String message = !enough ? "message.flansmodultimate.teams.waiting_players" : !ready ? "message.flansmodultimate.teams.waiting_ready" : "message.flansmodultimate.teams.warmup";

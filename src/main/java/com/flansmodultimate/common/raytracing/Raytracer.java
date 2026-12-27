@@ -100,6 +100,10 @@ public class Raytracer
                 || PartBodies.of(entity) != null || TankHits.isCovered(entity))
                 continue;
 
+            // Shots fired over the head of the shooter's own horse do not strike it.
+            if (owner != null && entity instanceof LivingEntity && owner.getVehicle() == entity)
+                continue;
+
             if (entity instanceof Driveable driveable)
                 checkDriveableHit(driveable, origin, motion, owner, hits);
             else if (entity instanceof Player player)

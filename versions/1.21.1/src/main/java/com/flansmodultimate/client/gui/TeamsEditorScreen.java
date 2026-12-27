@@ -23,9 +23,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.horse.Markings;
+import net.minecraft.world.entity.animal.horse.Variant;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
@@ -38,6 +41,8 @@ public final class TeamsEditorScreen extends Screen
     {}
 
     private static final String VICTORY_FLAG = "victoryFlag";
+    /** Only classes have this tab. */
+    private static final int HORSE_TAB = 4;
     private static final int FLAG_PREVIEW_WIDTH = 72;
     private static final int FLAG_PREVIEW_HEIGHT = 48;
 
@@ -242,8 +247,8 @@ public final class TeamsEditorScreen extends Screen
 
     private void details()
     {
-        int tabWidth = Math.max(65, (panelWidth - 16) / 4);
-        String[] tabs = {"basics", "equipment", team ? "classes" : "skins", "advanced"};
+        String[] tabs = team ? new String[]{"basics", "equipment", "classes", "advanced"} : new String[]{"basics", "equipment", "skins", "advanced", HorseFields.HORSE};
+        int tabWidth = Math.max(60, (panelWidth - 16) / tabs.length);
         for (int i = 0; i < tabs.length; i++)
         {
             int target = i;
@@ -267,6 +272,8 @@ public final class TeamsEditorScreen extends Screen
             else
                 skins();
         }
+        else if (tab == HORSE_TAB)
+            horse();
         else
             advanced();
         int y = top + panelHeight - 29;
@@ -371,6 +378,44 @@ public final class TeamsEditorScreen extends Screen
             field("classLimit", 2, true);
             field("classLimitPercent", 3, true);
         }
+    }
+
+    private void horse()
+    {
+        boolean mounted = draft.get(HorseFields.HORSE).getAsBoolean();
+        int width = (panelWidth - 20) / 2;
+        button(tr(mounted ? "horse_mounted" : "horse_on_foot"), left + 8, top + 55, width, () ->
+        {
+            draft.addProperty(HorseFields.HORSE, !mounted);
+            rebuild();
+        });
+        if (!mounted)
+            return;
+        ItemStack armour = HorseDefinition.armour(draft.get(HorseFields.ARMOUR).getAsString(), key);
+        button(tr(HorseFields.ARMOUR, armour.isEmpty() ? "-" : armour.getHoverName()), left + 12 + width, top + 55, width, () ->
+        {
+            List<String> choices = new ArrayList<>(List.of(""));
+            BuiltInRegistries.ITEM.entrySet().stream().filter(entry -> EntityPlatform.isHorseArmor(new ItemStack(entry.getValue()))).map(entry -> entry.getKey().location().toString()).forEach(choices::add);
+            cycle(HorseFields.ARMOUR, choices);
+        });
+        button(tr(HorseFields.COLOUR, draft.get(HorseFields.COLOUR).getAsString()), left + 8, top + 80, width, () -> cycle(HorseFields.COLOUR, names(Variant.values())));
+        button(tr(HorseFields.MARKINGS, draft.get(HorseFields.MARKINGS).getAsString()), left + 12 + width, top + 80, width, () -> cycle(HorseFields.MARKINGS, names(Markings.values())));
+        field(HorseFields.HEALTH, 2, true);
+        field(HorseFields.SPEED, 3, true);
+        field(HorseFields.JUMP, 4, true);
+    }
+
+    private static List<String> names(Enum<?>[] values)
+    {
+        List<String> names = new ArrayList<>(List.of(HorseDefinition.RANDOM));
+        Arrays.stream(values).map(HorseDefinition::name).forEach(names::add);
+        return names;
+    }
+
+    private void cycle(String field, List<String> choices)
+    {
+        draft.addProperty(field, choices.get((choices.indexOf(draft.get(field).getAsString()) + 1) % choices.size()));
+        rebuild();
     }
 
     private void equipment()
@@ -934,7 +979,7 @@ public final class TeamsEditorScreen extends Screen
         super.render(graphics, mouseX, mouseY, partialTick);
         if (!detail)
             renderList(graphics, mouseX, mouseY);
-        else if (tab == 0 || tab == 3)
+        else if (tab == 0 || tab == 3 || tab == HORSE_TAB)
             renderFields(graphics);
         else if (tab == 1)
             renderEquipment(graphics, mouseX, mouseY);
@@ -977,12 +1022,18 @@ public final class TeamsEditorScreen extends Screen
     private void renderFields(GuiGraphics graphics)
     {
         String[] labels;
-        if (tab == 0)
+        int firstRow = 0;
+        if (tab == HORSE_TAB)
+        {
+            labels = draft.get(HorseFields.HORSE).getAsBoolean() ? new String[]{HorseFields.HEALTH, HorseFields.SPEED, HorseFields.JUMP} : new String[0];
+            firstRow = 2;
+        }
+        else if (tab == 0)
             labels = team ? new String[]{"name", "colour"} : new String[]{"name"};
         else
             labels = team ? new String[]{"victorySound", "defeatSound", VICTORY_FLAG} : new String[]{"unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent"};
         for (int i = 0; i < labels.length; i++)
-            graphics.drawString(font, tr(labels[i]), left + 8, top + 66 + i * 25, 0xCCDDEE);
+            graphics.drawString(font, tr(labels[i]), left + 8, top + 66 + (firstRow + i) * 25, 0xCCDDEE);
         if (tab == 0 && team && draft.get("colour").getAsString().matches("#[0-9a-fA-F]{6}"))
         {
             int colour = Integer.parseInt(draft.get("colour").getAsString().substring(1), 16);

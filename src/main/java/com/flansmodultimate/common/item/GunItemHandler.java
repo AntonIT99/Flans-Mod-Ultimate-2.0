@@ -690,6 +690,9 @@ public class GunItemHandler
         AABB broadPhase = segment.asAabb().inflate(1.0);
         for (Entity candidate : ModUtils.queryEntities(level, attacker, broadPhase))
         {
+            // A rider's swing passes over the horse underneath.
+            if (candidate instanceof LivingEntity && attacker.getVehicle() == candidate)
+                continue;
             collectHitsForEntity(attacker, attackerData, segment, pointIdx, candidate, hits, dPos);
         }
 

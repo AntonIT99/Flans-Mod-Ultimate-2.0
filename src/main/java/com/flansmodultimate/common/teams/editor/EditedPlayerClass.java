@@ -1,9 +1,11 @@
 package com.flansmodultimate.common.teams.editor;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.HorseDefinition;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.google.gson.JsonElement;
@@ -66,6 +68,20 @@ public final class EditedPlayerClass extends PlayerClass
     public float getClassLimitPercent()
     {
         return number("classLimitPercent", original == null ? -1F : original.getClassLimitPercent()).floatValue();
+    }
+
+    @Override
+    public Optional<ClassHorse> getHorse()
+    {
+        ClassHorse base = original == null ? null : original.getHorse().orElse(null);
+        if (!(patch.has(HorseFields.HORSE) ? patch.get(HorseFields.HORSE).getAsBoolean() : base != null))
+            return Optional.empty();
+        if (base == null)
+            base = HorseDefinition.DEFAULT;
+        return Optional.of(new ClassHorse(patch.has(HorseFields.COLOUR) ? HorseDefinition.colour(patch.get(HorseFields.COLOUR).getAsString()) : base.colour(),
+            patch.has(HorseFields.MARKINGS) ? HorseDefinition.markings(patch.get(HorseFields.MARKINGS).getAsString()) : base.markings(),
+            patch.has(HorseFields.ARMOUR) ? HorseDefinition.armour(patch.get(HorseFields.ARMOUR).getAsString(), uniqueShortName) : base.armour().copy(),
+            number(HorseFields.HEALTH, base.health()).doubleValue(), number(HorseFields.SPEED, base.speed()).doubleValue(), number(HorseFields.JUMP, base.jumpHeight()).doubleValue()));
     }
 
     private Number number(String field, Number fallback)

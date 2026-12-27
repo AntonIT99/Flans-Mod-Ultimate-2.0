@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.guns.EnumAttachmentType;
@@ -63,6 +64,9 @@ public class PlayerClass extends InfoType implements IPlayerClass
     @Getter
     private List<String> teamReferences = List.of();
     private List<ItemStack> previewItems;
+    /** The horse the class rides, or null for a class on foot. */
+    @Nullable
+    private HorseDefinition horse;
 
     @Override
     public void load(TypeFile file)
@@ -108,6 +112,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         }
         startingItems = List.copyOf(parsed);
         previewItems = null;
+        horse = HorseDefinition.read(file, originalShortName);
     }
 
     @Override
@@ -142,6 +147,12 @@ public class PlayerClass extends InfoType implements IPlayerClass
     {
         int capacity = ClassLimits.capacity(getClassLimit(), getClassLimitPercent(), teamSize);
         return capacity == ClassLimits.UNLIMITED ? OptionalInt.empty() : OptionalInt.of(capacity);
+    }
+
+    @Override
+    public Optional<ClassHorse> getHorse()
+    {
+        return Optional.ofNullable(horse).map(definition -> definition.resolve(originalShortName));
     }
 
     @Override

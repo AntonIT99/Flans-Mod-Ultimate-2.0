@@ -21,6 +21,7 @@ import com.flansmodultimate.common.guns.MeleeBlocking;
 import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.sync.ContentFingerprint;
+import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsDeathDrops;
 import com.flansmodultimate.common.teams.TeamsManager;
@@ -45,6 +46,7 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.LevelEvent;
@@ -432,6 +434,12 @@ public final class CommonEventHandler
         return manager.getCurrentGameType().map(type -> type.canPlayerPickup(manager, player, item.getItem())).orElse(true);
     }
 
+    @SubscribeEvent
+    public static void onContainerOpened(PlayerContainerEvent.Open event)
+    {
+        ClassHorses.lockEquipment(event.getEntity(), event.getContainer());
+    }
+
     /** Items whose type declares {@code CanDrop False} cannot be tossed out of the inventory. */
     @SubscribeEvent
     public static void onItemToss(ItemTossEvent event)
@@ -444,6 +452,11 @@ public final class CommonEventHandler
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event)
     {
+        if (ClassHorses.isClassHorse(event.getEntity()))
+        {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getEntity() instanceof Mob mob)
             AmbientMobArmor.dropArmor(mob, event.getDrops());
         if (event.getEntity() instanceof Player)
@@ -466,6 +479,7 @@ public final class CommonEventHandler
 
         HeldItemPresentation.tick(living);
         TeamsRegeneration.tick(living);
+        ClassHorses.tick(living);
 
         if (living instanceof Player || living instanceof Mob)
         {
@@ -491,11 +505,12 @@ public final class CommonEventHandler
      * Whether incoming damage is cancelled before any processing: another mod's gun fired from a seat that hides
      * its occupant does no harm, entities riding Flan vehicles are immune,
      * the Teams game type or an addon's friendly fire rule may reject the attack, Teams spawn protection may spare a player
-     * who just took the field, and a shield may block a melee hit or a thrown projectile.
+     * who just took the field, all three judging the horse of a player class by its rider, and a shield may block a melee hit or a thrown projectile.
      */
     public static boolean shouldCancelIncomingDamage(LivingEntity entity, DamageSource source, float amount)
     {
-        if (!entity.level().isClientSide && (isRejectedByTeams(entity, source) || FriendlyFireRules.sparesDamage(entity, source)))
+        LivingEntity judged = ClassHorses.judged(entity);
+        if (!entity.level().isClientSide && (isRejectedByTeams(judged, source) || FriendlyFireRules.sparesDamage(judged, source)))
             return true;
         if (!entity.level().isClientSide && ForeignWeapons.isFiredFromHiddenSeat(source))
             return true;
@@ -507,8 +522,8 @@ public final class CommonEventHandler
         if (!entity.level().isClientSide)
         {
             // Hitting an enemy ends the attacker's own spawn protection, whether or not the victim is protected.
-            TeamsSpawnProtection.attacked(entity, source);
-            if (TeamsSpawnProtection.spares(entity, source))
+            TeamsSpawnProtection.attacked(judged, source);
+            if (TeamsSpawnProtection.spares(judged, source))
                 return true;
         }
 

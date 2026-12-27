@@ -33,7 +33,7 @@ public final class RoundRulesEventHandler
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void attacked(LivingAttackEvent event)
     {
-        if (!event.getEntity().level().isClientSide && runtime().spares(event.getEntity(), event.getSource()))
+        if (!event.getEntity().level().isClientSide && runtime().spares(ClassHorses.judged(event.getEntity()), event.getSource()))
             event.setCanceled(true);
     }
 

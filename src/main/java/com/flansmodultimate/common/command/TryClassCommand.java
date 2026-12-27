@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.command;
 
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
@@ -35,7 +36,8 @@ import static com.flansmodultimate.common.command.TryCommandSupport.*;
  * <p>
  * It does what the respawn loadout does for a spawning player, minus the parts only a round
  * can supply: the carried items are emptied, the class armour is worn, the starting items are
- * handed over and the class is recorded on the player so its SkinOverride is broadcast. No team
+ * handed over, the class is recorded on the player so its SkinOverride is broadcast, and a mounted
+ * class gets its horse. No team
  * is joined, so ranked loadout pools are deliberately left out of it.
  * </p>
  *
@@ -115,6 +117,9 @@ public final class TryClassCommand
         player.containerMenu.broadcastChanges();
 
         applyClass(player, playerClass);
+        ClassHorses.remove(player);
+        if (!player.isPassenger())
+            playerClass.getHorse().ifPresent(horse -> ClassHorses.give(player, horse));
 
         int items = given;
         int pieces = worn;
@@ -130,6 +135,7 @@ public final class TryClassCommand
         ServerPlayer player = context.getSource().getPlayerOrException();
         clearCarriedItems(player);
         applyClass(player, null);
+        ClassHorses.remove(player);
         send(context, ChatFormatting.GREEN, "Class cleared and carried items emptied; your armour was left on. Use /tryteam clear to take it off");
         return 1;
     }

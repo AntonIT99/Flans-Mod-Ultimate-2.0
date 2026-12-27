@@ -24,6 +24,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import net.minecraft.resources.ResourceLocation;
@@ -130,6 +131,9 @@ public class PlayerData
     /** Ticks until the gun in the first hotbar slot is reloaded automatically after a Teams respawn; 0 when none is pending. */
     @Setter
     private int respawnReloadTicks;
+    /** The horse the player's class put them on, null for none. See {@code ClassHorses}. */
+    @Getter @Setter @Nullable
+    private UUID classHorse;
     /** Ticks a Teams respawn leaves the player unharmed for; 0 when unprotected. See {@code TeamsSpawnProtection}. */
     @Getter @Setter
     private int spawnProtectionTicks;

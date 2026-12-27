@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -127,6 +128,17 @@ public interface IPlayerClass extends IContentType
     default OptionalInt getClassSlots(int teamSize)
     {
         return OptionalInt.empty();
+    }
+
+    /**
+     * The horse a mounted class rides. Players of the class take the field on it once a round is live. Readable on either
+     * side after content loading; items are resolved on each call, so call it after registration.
+     *
+     * @return the horse, or empty for a class on foot
+     */
+    default Optional<ClassHorse> getHorse()
+    {
+        return Optional.empty();
     }
 
     /**

@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.teams.editor;
 
 import com.flansmodultimate.common.teams.TeamFlagUrl;
+import com.flansmodultimate.common.types.HorseDefinition;
 import com.google.gson.*;
 
 import net.minecraft.ChatFormatting;
@@ -14,7 +15,8 @@ public final class EditorSchema
 {
     private static final Set<String> COMMON = Set.of("name", "disabled", "armour", EditorStacks.UNIFORMS);
     private static final Set<String> TEAM = Set.of("colour", "textColour", "classes", "roundsGenerator", "victorySoundEnabled", "victorySound", "defeatSound", "victoryFlag");
-    private static final Set<String> CLASS = Set.of("items", "skins", "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent");
+    private static final Set<String> CLASS = Set.of("items", "skins", "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent", HorseFields.HORSE, HorseFields.COLOUR, HorseFields.MARKINGS, HorseFields.ARMOUR,
+        HorseFields.HEALTH, HorseFields.SPEED, HorseFields.JUMP);
     private static final Set<String> ARMOUR = Set.of("head", "chest", "legs", "feet");
 
     private EditorSchema()
@@ -39,7 +41,7 @@ public final class EditorSchema
                     require(COMMON.contains(field) || (team ? TEAM : CLASS).contains(field), "Unknown field: " + field);
                 if (json.has("name"))
                     require(!string(json.get("name"), 128).isBlank(), "Name cannot be blank");
-                for (String field : new String[]{"disabled", "roundsGenerator", "victorySoundEnabled"})
+                for (String field : new String[]{"disabled", "roundsGenerator", "victorySoundEnabled", HorseFields.HORSE})
                     if (json.has(field))
                         require(json.get(field).isJsonPrimitive() && json.getAsJsonPrimitive(field).isBoolean(), field + " must be true or false");
                 if (json.has("colour"))
@@ -82,6 +84,7 @@ public final class EditorSchema
                     require(Double.isFinite(value) && value >= minimum && value <= maximum, field + " is out of range");
                     require("classLimitPercent".equals(field) || value == Math.rint(value), field + " must be a whole number");
                 }
+                horse(json);
                 if (json.has("armour"))
                 {
                     armour(json.getAsJsonObject("armour"));
@@ -117,6 +120,30 @@ public final class EditorSchema
                 throw new IllegalArgumentException((team ? "teams.json: " : "classes.json: ") + entry.getKey() + ": " + exception.getMessage(), exception);
             }
         });
+    }
+
+    private static void horse(JsonObject json)
+    {
+        if (json.has(HorseFields.COLOUR))
+            require(HorseDefinition.isColour(string(json.get(HorseFields.COLOUR), 32)), "Unknown horse colour");
+        if (json.has(HorseFields.MARKINGS))
+            require(HorseDefinition.isMarkings(string(json.get(HorseFields.MARKINGS), 32)), "Unknown horse markings");
+        if (json.has(HorseFields.ARMOUR))
+        {
+            String armour = string(json.get(HorseFields.ARMOUR), 256);
+            require(armour.isEmpty() || ResourceLocation.tryParse(armour) != null, "Invalid horse armour item");
+        }
+        range(json, HorseFields.HEALTH, HorseDefinition.MIN_HEALTH, HorseDefinition.MAX_HEALTH);
+        range(json, HorseFields.SPEED, HorseDefinition.MIN_SPEED, HorseDefinition.MAX_SPEED);
+        range(json, HorseFields.JUMP, 0D, HorseDefinition.MAX_JUMP);
+    }
+
+    private static void range(JsonObject json, String field, double minimum, double maximum)
+    {
+        if (!json.has(field))
+            return;
+        double value = json.get(field).getAsDouble();
+        require(value >= minimum && value <= maximum, field + " must be between " + minimum + " and " + maximum);
     }
 
     private static void armour(JsonObject armour)

@@ -1362,7 +1362,7 @@ public final class TeamsManager
      */
     private static boolean isPassingThrough(Entity entity)
     {
-        return entity instanceof ITeamObject || entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof Projectile || entity instanceof FallingBlockEntity
+        return ClassHorses.isClassHorse(entity) || entity instanceof ITeamObject || entity instanceof ItemEntity || entity instanceof ExperienceOrb || entity instanceof Projectile || entity instanceof FallingBlockEntity
             || entity instanceof PrimedTnt || entity instanceof Parachute;
     }
 
@@ -2185,6 +2185,7 @@ public final class TeamsManager
             player.sendSystemMessage(Component.translatable("message.flansmodultimate.teams.respawn_denied"));
             return;
         }
+        ClassHorses.remove(player);
         if (forceAdventureMode)
             player.setGameMode(data.getTeam() == Team.SPECTATORS ? GameType.SPECTATOR : GameType.ADVENTURE);
         else if (player.gameMode.getGameModeForPlayer() == GameType.SPECTATOR && data.getTeam() != Team.SPECTATORS)
@@ -2205,6 +2206,17 @@ public final class TeamsManager
             player.setHealth(player.getMaxHealth());
         getCurrentGameType().ifPresent(type -> type.playerRespawned(this, player));
         roundRuleRuntime.spawned(player);
+        mountClassHorse(player);
+    }
+
+    /** Gives a player in the field the horse of their class. During the warm-up nobody rides; the round going live makes up for it. */
+    void mountClassHorse(ServerPlayer player)
+    {
+        PlayerClass playerClass = PlayerData.getInstance(player).getPlayerClass();
+        if (playerClass == null || roundRuleRuntime.isStaging() || !player.isAlive() || player.isSpectator() || player.isPassenger() || TeamsCombatants.getPlayingTeam(this, player) == null
+            || !TeamsEraScope.blockedTypes(player, playerClass).isEmpty())
+            return;
+        playerClass.getHorse().ifPresent(horse -> ClassHorses.give(player, horse));
     }
 
     private void teleportToRoundSpawn(ServerPlayer player, Team team, @Nullable ITeamsRespawnRule.Reason reason)

@@ -69,7 +69,8 @@ public final class TeamsEditorCommand
                 .suggests((context,
                     builder) -> SharedSuggestionProvider.suggest(team
                         ? List.of("name", "colour", "textColour", "classes", "roundsGenerator", "victorySoundEnabled", "victorySound", "defeatSound", "victoryFlag")
-                        : List.of("name", "skins", "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent", "items"), builder))
+                        : List.of("name", "skins", "unlockLevel", "requiredPrestigeLevel", "classLimit", "classLimitPercent", HorseFields.HORSE, HorseFields.COLOUR, HorseFields.MARKINGS, HorseFields.ARMOUR, HorseFields.HEALTH,
+                            HorseFields.SPEED, HorseFields.JUMP, "items"), builder))
                 .then(Commands.argument(VALUE, StringArgumentType.greedyString()).executes(context -> run(context, () ->
                 {
                     JsonObject patch = new JsonObject();
