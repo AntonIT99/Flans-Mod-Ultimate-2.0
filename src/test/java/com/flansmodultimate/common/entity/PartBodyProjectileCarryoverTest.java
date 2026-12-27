@@ -7,6 +7,7 @@ import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.guns.ArmourImpactEffects;
 import com.flansmodultimate.common.guns.FiredShot;
+import com.flansmodultimate.common.guns.ImpactSparks;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.PartBodyHit;
 import com.flansmodultimate.common.types.BulletType;
@@ -177,6 +178,7 @@ class PartBodyProjectileCarryoverTest
             });
             damage.setDamageVsVehicles(100F);
             when(bullet.getDamage()).thenReturn(damage);
+            when(bullet.getImpactSparks()).thenReturn(ImpactSparks.DEFAULT);
             when(shot.getBulletType()).thenReturn(bullet);
             when(shot.getPenetrationAt100m()).thenReturn(100F);
             // No drag at these ranges: the round keeps its rating and its muzzle velocity.
