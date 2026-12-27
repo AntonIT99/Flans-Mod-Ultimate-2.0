@@ -26,7 +26,12 @@ describes it.
   gives better stats and more spectacular effects.
 - The highest level of Force Lightning should be comparable to Palpatine's in Episode 9: a storm that rises into the
   sky and strikes a whole fleet.
-- There are 4 slots by default, and the number is configurable.
+- There are 8 slots by default, and the number is configurable. The normal HUD does not show empty slots.
+- Points are **spent** on chosen powers. Levels of a side do not rise together.
+- **Alignment changes the cost** of powers. It is calculated from the powers a player has, not from past actions. All
+  levels stay open to everyone.
+- Players can voluntarily unlearn power levels to change their alignment, so a side is a commitment. Grey Jedi are
+  possible but harder to play, because keeping the balance is difficult.
 - In team rounds, powers start at levels fixed by the class. Players can still level up during the round for as long as
   they survive, as a reward for surviving. Dying in the round resets the levels.
 - Dying outside a team round keeps the levels. A config option, off by default, resets them there too.
@@ -36,20 +41,8 @@ describes it.
 
 ## Open decisions
 
-**1. How levels are gained.** Spend points on chosen powers, or let all powers of a side level up together from a total?
-Recommendation: spend points. The user asked for an explanation of the two before choosing.
-
-**2. How light and dark limit each other.** The user wants a restriction that keeps Jedi and Sith different, without
-making grey Jedi impossible, and wants to review options. Options:
-
-- **A. Alignment limits the top levels** (recommended). An alignment value from -100 (dark) to +100 (light) moves with the
-  light and dark powers a player uses. Levels 1 to 3 are open to everyone. Level 4 of a side needs 40 points of alignment
-  to that side, level 5 needs 75. Grey Jedi can use both sides up to level 3, but never the strongest form. Neutral
-  powers are not limited. A player who changes sides keeps the bought levels, but they work only up to the allowed level.
-- **B. Alignment changes the energy cost.** All levels are open to everyone, but powers of the opposite side cost up to
-  twice the energy.
-- **C. Choice of a path.** The player picks Jedi, Sith or Grey, which sets the allowed powers and levels. Changing it
-  costs something.
+1. Costs and cooldowns, see [Energy and cooldown](#energy-and-cooldown). The user asked for a proposal.
+2. Whether unlearning gives points back. Recommendation: no, so that changing sides has a price.
 
 The user was also shown, without objecting so far: a separate Abilities screen opened from the inventory, using up the
 item, and one shared energy bar. Treat these as proposed, not decided.
@@ -65,15 +58,18 @@ item, and one shared energy bar. Treat these as proposed, not decided.
 - Emptying a slot does not unlearn the power, and its level stays.
 - Learned powers, slots, levels and points are saved with the world and survive death. With the config option for losing
   levels on death, levels go back to 1 and unspent points are lost, but powers stay learned.
-- The number of slots is a server setting, 4 by default and at most 8. Lowering it only hides the extra slots.
+- The number of slots is a server setting, 8 by default, which is also the maximum. Lowering it only hides the extra
+  slots.
 - If a pack is removed, keep the saved data of its unknown powers and hide them, so that adding the pack back restores
   them.
 
 ### Keys
 
-- One key binding per slot, by default V, H, J and Y. The main mod uses these four only while driving, and vanilla does
-  not use them by default. Powers do not work while driving, so the driving keys keep their meaning.
-- Key bindings are registered when the game starts, so register all 8 and leave the last 4 unbound.
+- One key binding per slot. Slots 1 to 4 use V, H, J and Y by default. The main mod uses these four only while driving,
+  and vanilla does not use them by default. Powers do not work while driving, so the driving keys keep their meaning.
+- Slots 5 to 8 have no default key, because too few free keys are left. A filled slot without a key says so in the
+  Abilities screen and the HUD.
+- Key bindings are registered when the game starts, so always register all 8.
 - **Tap** powers act once. **Hold** powers run while the key is held and energy lasts.
 
 ### Abilities screen
@@ -81,6 +77,8 @@ item, and one shared energy bar. Treat these as proposed, not decided.
 - A small button in the survival inventory (E) opens it. An unbound key binding can open it too.
 - It lists the learned powers with icon, side, level, description and upgrade cost, shows the slots to assign, swap
   and clear, and shows the light and dark points.
+- It shows the alignment as a bar between dark and light, and the real energy cost of each power. Before an upgrade or
+  unlearning it shows how the costs of the other powers will change.
 - Do not add real slots to the inventory: that risks clashes with other mods and needs changes to the vanilla menu.
 
 ### HUD
@@ -92,8 +90,47 @@ item, and one shared energy bar. Treat these as proposed, not decided.
 
 ### Energy and cooldown
 
-- One energy pool for all powers, 100 points, refilling over about 20 seconds after a short pause.
-- Each power also has a short cooldown, so that tap powers cannot be spammed.
+Three limits work together: energy limits how much a player can do in total, cooldowns limit repeating one power, and a
+short lock stops firing all 8 slots at once.
+
+- One energy pool of 100 for all powers. Everyone has the same pool. It does not grow with levels.
+- It refills by 5 per second, starting 2 seconds after the last use. From empty to full takes 22 seconds.
+- After any power, no other can start for 0.5 seconds.
+- A hold power stops when the energy runs out. No hold power can start again below 20 energy.
+- A higher level makes a power stronger, not more expensive, so an upgrade is never a disadvantage.
+- Leaving and joining again does not refill energy or clear cooldowns. Respawning gives full energy.
+- Creative mode costs no energy.
+- Server options scale energy cost, refill speed and cooldowns.
+
+| Power | Base energy | Cooldown | In practice, at base cost |
+| --- | --- | --- | --- |
+| Push | 20 per use | 2 s | 5 in a row, then the energy is empty |
+| Lightning | 15 per second | 1 s after release | A stream of about 6.5 s from full energy |
+| Lightning storm (level 5) | 45 while charging for 3 s, then 20 | 60 s | About one per fight |
+| Heal | 20 per second | 5 s, taking damage interrupts it | 5 s from full energy |
+
+While the storm is on cooldown, or when the energy at the start is too low for charge and release together, holding the
+key gives the level 4 stream. The HUD marks when the storm is ready.
+
+### Alignment
+
+- Alignment compares the light and dark levels of **all learned** powers, not only those in slots. Otherwise a player
+  could avoid it by emptying a slot. Neutral powers do not count.
+- Every light or dark power costs `base cost x (1 + share of the opposite side)`. The share is the levels of the other
+  side divided by the light and dark levels together. Neutral powers always have their base cost.
+
+| Player | Light / dark levels | Light powers cost | Dark powers cost |
+| --- | --- | --- | --- |
+| Pure Sith | 0 / 10 | none learned | x1.0 |
+| Sith who learned a little healing | 2 / 8 | x1.8 | x1.2 |
+| Grey Jedi | 5 / 5 | x1.5 | x1.5 |
+| Jedi who tries lightning | 9 / 1 | x1.1 | x1.9 |
+
+- A Lightning storm has a base cost of 65. It costs a balanced grey Jedi 97.5, nearly the whole pool, and is out of
+  reach for a player whose levels are more than about 54 % light. This follows from the formula and needs no extra rule.
+- **Unlearning** lowers a power by one level at a time in the Abilities screen, after a confirmation. The points are not
+  returned. Unlearning level 1 forgets the power, and learning it again needs a new item.
+- In team rounds the same formula applies to the powers the class granted.
 
 ### Levels and points
 
@@ -119,10 +156,11 @@ item, and one shared energy bar. Treat these as proposed, not decided.
 
 The level 5 storm:
 
-- Below 3 seconds of holding it behaves like level 4. After that, a column of lightning rises from the caster's hands,
-  spreads in the sky and strikes many targets.
+- Below 3 seconds of holding it behaves like level 4, and those 3 seconds are the charge. After that, a column of
+  lightning rises from the caster's hands, spreads in the sky and strikes many targets.
 - It also disables vehicles and aircraft for a few seconds.
-- It uses all energy and breaks no blocks. A server option turns it off.
+- It has a high cost and a long cooldown, see [Energy and cooldown](#energy-and-cooldown).
+- It breaks no blocks. A server option turns it off.
 
 **Force Heal** (light) is the first light power. Its hold effect heals the caster, and higher levels also heal allies
 nearby. Later candidates: Leap, Pull, Choke, Shield, Speed.
@@ -156,8 +194,10 @@ MaxLevel 5
 Range 8 12 14 16 48
 Damage 3 4 5 6 10
 Targets 1 1 3 5 24
-EnergyPerSecond 15 18 20 22 0
+EnergyPerSecond 15
 Cooldown 1
+StormEnergy 20
+StormCooldown 60
 Colour 120 150 255
 ```
 
@@ -299,7 +339,7 @@ Each phase ends in a working state on both Minecraft versions and gets its own c
 
 1. `AbilityType`, `AbilityItem`, the `EnumType` entry, creative tab, parser tests.
 2. Player ability state with saving, unknown-power handling and sync, with tests for saving and loading.
-3. Slot keys, request packet, energy and cooldown, checked on the server.
+3. Slot keys, request packet, energy, cooldowns and the lock between powers, checked on the server.
 4. HUD.
 5. Abilities screen with assign, swap and clear.
 6. Operator command for powers, levels and points.
@@ -310,7 +350,8 @@ has it after death and a server restart. Without abilities, the HUD shows nothin
 
 ### Phase 2: points, Lightning and Heal
 
-1. Earning and spending points, with the cap per target, and the upgrade part of the screen.
+1. Earning and spending points, with the cap per target, and the upgrade part of the screen. Alignment and unlearning,
+   with tests for the cost formula.
 2. The bolt renderer and Force Lightning levels 1 to 4.
 3. Timed engine disabling for vehicles and aircraft.
 4. The level 5 storm with its server option.
