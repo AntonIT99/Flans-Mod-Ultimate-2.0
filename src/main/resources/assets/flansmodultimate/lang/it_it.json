@@ -530,6 +530,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Mantenimento hovering disattivato",
   "message.flansmodultimate.driveable.hover_hold.on": "Mantenimento hovering attivato",
   "message.flansmodultimate.driveable.landing_flaps.down": "Flap di atterraggio estesi",
+  "message.flansmodultimate.driveable.landing_flaps.none": "Questo aereo non ha flap di atterraggio",
   "message.flansmodultimate.driveable.landing_flaps.up": "Flap di atterraggio retratti",
   "message.flansmodultimate.driveable.lashing.released": "Veicolo liberato dal ponte",
   "message.flansmodultimate.driveable.lashing.secured": "Veicolo rizzato al ponte",

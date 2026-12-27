@@ -530,6 +530,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Maintien stationnaire désactivé",
   "message.flansmodultimate.driveable.hover_hold.on": "Maintien stationnaire activé",
   "message.flansmodultimate.driveable.landing_flaps.down": "Volets d'atterrissage sortis",
+  "message.flansmodultimate.driveable.landing_flaps.none": "Cet avion n'a pas de volets d'atterrissage",
   "message.flansmodultimate.driveable.landing_flaps.up": "Volets d'atterrissage rentrés",
   "message.flansmodultimate.driveable.lashing.released": "Véhicule détaché du pont",
   "message.flansmodultimate.driveable.lashing.secured": "Véhicule arrimé au pont",

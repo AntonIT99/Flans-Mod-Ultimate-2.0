@@ -530,6 +530,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Mantenimiento de altura desactivado",
   "message.flansmodultimate.driveable.hover_hold.on": "Mantenimiento de altura activado",
   "message.flansmodultimate.driveable.landing_flaps.down": "Flaps de aterrizaje desplegados",
+  "message.flansmodultimate.driveable.landing_flaps.none": "Este avión no tiene flaps de aterrizaje",
   "message.flansmodultimate.driveable.landing_flaps.up": "Flaps de aterrizaje replegados",
   "message.flansmodultimate.driveable.lashing.released": "Vehículo liberado de la cubierta",
   "message.flansmodultimate.driveable.lashing.secured": "Vehículo trincado a la cubierta",

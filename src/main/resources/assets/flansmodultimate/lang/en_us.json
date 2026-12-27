@@ -845,6 +845,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Hover hold released",
   "message.flansmodultimate.driveable.hover_hold.on": "Hover hold engaged",
   "message.flansmodultimate.driveable.landing_flaps.down": "Landing flaps deployed",
+  "message.flansmodultimate.driveable.landing_flaps.none": "This aircraft has no landing flaps",
   "message.flansmodultimate.driveable.landing_flaps.up": "Landing flaps retracted",
   "message.flansmodultimate.driveable.lashing.released": "Vehicle released from deck",
   "message.flansmodultimate.driveable.lashing.secured": "Vehicle lashed to deck",

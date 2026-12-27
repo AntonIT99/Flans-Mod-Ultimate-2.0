@@ -1094,6 +1094,11 @@ public class Plane extends Driveable implements PlaneVisual
             setLandingFlapsDeployed(!isLandingFlapsDeployed());
             player.displayClientMessage(Component.translatable(isLandingFlapsDeployed() ? "message.flansmodultimate.driveable.landing_flaps.down" : "message.flansmodultimate.driveable.landing_flaps.up"), true);
         }
+        else if (type.getMode() == EnumPlaneMode.PLANE && !type.isHasWing() && !type.isValkyrie())
+        {
+            // The key does nothing else on such a plane, so say why instead of staying silent.
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.driveable.landing_flaps.none"), true);
+        }
         if (type.getMode() == EnumPlaneMode.VTOL)
         {
             setDriveableMode(Math.floorMod(getDriveableMode() + 1, 2));

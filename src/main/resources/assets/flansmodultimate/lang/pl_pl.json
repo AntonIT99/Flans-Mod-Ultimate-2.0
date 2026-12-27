@@ -845,6 +845,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Utrzymanie zawisu wyłączone",
   "message.flansmodultimate.driveable.hover_hold.on": "Utrzymanie zawisu włączone",
   "message.flansmodultimate.driveable.landing_flaps.down": "Klapy do lądowania wysunięte",
+  "message.flansmodultimate.driveable.landing_flaps.none": "Ten samolot nie ma klap do lądowania",
   "message.flansmodultimate.driveable.landing_flaps.up": "Klapy do lądowania schowane",
   "message.flansmodultimate.driveable.lashing.released": "Pojazd zwolniony z pokładu",
   "message.flansmodultimate.driveable.lashing.secured": "Pojazd zamocowany do pokładu",

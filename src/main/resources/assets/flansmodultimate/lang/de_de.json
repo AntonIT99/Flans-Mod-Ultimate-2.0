@@ -845,6 +845,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Schwebehalt gelöst",
   "message.flansmodultimate.driveable.hover_hold.on": "Schwebehalt aktiviert",
   "message.flansmodultimate.driveable.landing_flaps.down": "Landeklappen ausgefahren",
+  "message.flansmodultimate.driveable.landing_flaps.none": "Dieses Flugzeug hat keine Landeklappen",
   "message.flansmodultimate.driveable.landing_flaps.up": "Landeklappen eingefahren",
   "message.flansmodultimate.driveable.lashing.released": "Fahrzeug vom Deck gelöst",
   "message.flansmodultimate.driveable.lashing.secured": "Fahrzeug an Deck verzurrt",

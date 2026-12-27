@@ -530,6 +530,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "悬停保持已关闭",
   "message.flansmodultimate.driveable.hover_hold.on": "悬停保持已开启",
   "message.flansmodultimate.driveable.landing_flaps.down": "襟翼已放下",
+  "message.flansmodultimate.driveable.landing_flaps.none": "该飞机没有襟翼",
   "message.flansmodultimate.driveable.landing_flaps.up": "襟翼已收起",
   "message.flansmodultimate.driveable.lashing.released": "载具已从甲板解除固定",
   "message.flansmodultimate.driveable.lashing.secured": "载具已固定在甲板上",

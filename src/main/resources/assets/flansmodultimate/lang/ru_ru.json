@@ -530,6 +530,7 @@
   "message.flansmodultimate.driveable.hover_hold.off": "Удержание висения выключено",
   "message.flansmodultimate.driveable.hover_hold.on": "Удержание висения включено",
   "message.flansmodultimate.driveable.landing_flaps.down": "Посадочные закрылки выпущены",
+  "message.flansmodultimate.driveable.landing_flaps.none": "У этого самолёта нет посадочных закрылков",
   "message.flansmodultimate.driveable.landing_flaps.up": "Посадочные закрылки убраны",
   "message.flansmodultimate.driveable.lashing.released": "Техника откреплена от палубы",
   "message.flansmodultimate.driveable.lashing.secured": "Техника закреплена на палубе",
