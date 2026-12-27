@@ -898,13 +898,17 @@ public final class ClientHudOverlays
             GunItem gunItem = (GunItem) stack.getItem();
             GunType gunType = gunItem.getConfigType();
 
-            EnumFireMode currentMode = gunType.getFireMode(stack);
-            String modeText = currentMode.getDisplayName();
-            int modeX = (hand == InteractionHand.MAIN_HAND) ? sw / 2 + 96 : sw / 2 - 132 - font.width(modeText);
-            int modeY = sh - 31;
-            int modeColor = gunType.canSwitchFireMode(stack) ? 0xAAAAFF : 0x888888;
-            g.drawString(font, modeText, modeX + 1, modeY + 1, 0x000000, false);
-            g.drawString(font, modeText, modeX, modeY, modeColor, false);
+            // A bow shoots when it is let go, so it has no fire mode to show
+            if (!gunType.isDrawn())
+            {
+                EnumFireMode currentMode = gunType.getFireMode(stack);
+                String modeText = currentMode.getDisplayName();
+                int modeX = (hand == InteractionHand.MAIN_HAND) ? sw / 2 + 96 : sw / 2 - 132 - font.width(modeText);
+                int modeY = sh - 31;
+                int modeColor = gunType.canSwitchFireMode(stack) ? 0xAAAAFF : 0x888888;
+                g.drawString(font, modeText, modeX + 1, modeY + 1, 0x000000, false);
+                g.drawString(font, modeText, modeX, modeY, modeColor, false);
+            }
 
             int xAccum = 0;
 

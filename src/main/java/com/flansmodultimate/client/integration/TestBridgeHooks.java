@@ -200,7 +200,10 @@ public final class TestBridgeHooks
             gun.putString("fireMode", gunType.getFireMode(stack));
             // The label the HUD draws, so a screenshot and this response can be checked against
             // each other without translating between them by hand.
-            gun.put("fireModeLabel", gunType.getFireMode(stack).getDisplayName());
+            if (gunType.isDrawn())
+                gun.putNull("fireModeLabel");
+            else
+                gun.put("fireModeLabel", gunType.getFireMode(stack).getDisplayName());
             gun.put("canSwitchFireMode", gunType.canSwitchFireMode(stack));
             gun.object("animation", animation ->
             {

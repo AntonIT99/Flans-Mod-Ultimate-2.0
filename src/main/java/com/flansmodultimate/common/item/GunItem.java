@@ -417,7 +417,7 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
             if (configType.isShowShootDelay())
                 tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.FIRE_RATE), IFlanItem.formatFloat(1200F / configType.getShootDelay(stack)) + " rpm"));
 
-            if (configType.isShowMode())
+            if (configType.isShowMode() && !configType.isDrawn())
                 tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.MODE),
                     Component.translatable("tooltip.flansmodultimate.fire_mode." + configType.getFireMode(stack).name().toLowerCase(Locale.ROOT))));
 

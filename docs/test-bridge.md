@@ -154,9 +154,9 @@ mod that mentions `dev.testbridge`.
 
 `heldGun` is null with no gun in the main hand. `fireModeLabel` is the string the HUD
 draws, so a screenshot and a response can be checked against each other without
-translating between them by hand. The `animation` block is the first-person renderer's
-own working state, which is what is being drawn rather than what the gun's definition
-says should be drawn.
+translating between them by hand; it is null for bows, which show none. The `animation`
+block is the first-person renderer's own working state, which is what is being drawn
+rather than what the gun's definition says should be drawn.
 
 `appliedRecoil` is the pair worth asserting on, because nothing outside the renderer can
 work it out: it is what the camera was given. The bridge injects no mouse input, by

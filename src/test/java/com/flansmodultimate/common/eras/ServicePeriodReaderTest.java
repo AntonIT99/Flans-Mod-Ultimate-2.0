@@ -5,11 +5,22 @@ import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.config.Category;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -97,6 +108,36 @@ class ServicePeriodReaderTest
         TypeFile undated = file("ShortName m4a1");
         undated.addCategoryConfigMap(category("1942-02", Map.of(ServicePeriodReader.ISSUE_DATE, "ifAbsent")), "m4a1");
         assertEquals("1942-02", String.valueOf(read(undated).period()));
+    }
+
+    /** A category date that cannot be read leaves its items undated for the era rules. */
+    @ParameterizedTest
+    @EnumSource(EnumType.class)
+    void builtInCategoriesHaveReadableDates(EnumType type) throws IOException
+    {
+        JsonObject categories = builtInCategories(type);
+        List<String> problems = new ArrayList<>();
+        for (Map.Entry<String, JsonElement> entry : categories.entrySet())
+        {
+            JsonObject properties = entry.getValue().getAsJsonObject().getAsJsonObject("properties");
+            if (properties == null)
+                continue;
+            List<String> lines = Stream.of(ServicePeriodReader.ISSUE_DATE, ServicePeriodReader.RETIREMENT_DATE)
+                .filter(properties::has).map(key -> key + " " + properties.get(key).getAsString()).toList();
+            for (String warning : read(file(lines.toArray(String[]::new))).warnings())
+                problems.add(entry.getKey() + ": " + warning);
+        }
+        assertEquals(List.of(), problems);
+    }
+
+    private static JsonObject builtInCategories(EnumType type) throws IOException
+    {
+        try (InputStream stream = ServicePeriodReaderTest.class.getResourceAsStream("/config/" + type.getIdentifier() + "_categories.json"))
+        {
+            if (stream == null)
+                return new JsonObject();
+            return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+        }
     }
 
     private static Category category(String issueDate, Map<String, String> modes)

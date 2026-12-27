@@ -13181,7 +13181,7 @@
 
     "Composite Recurve Bow (Roman Era)": {
         "properties": {
-            "IssueDate": "~2CBC",
+            "IssueDate": "2CBC",
             "Recoil": 0,
             "RecoilYaw": 0,
             "RandomRecoilRange": 0.0,
@@ -15032,7 +15032,7 @@
 
     "Early Roman Light Lance": {
         "properties": {
-            "IssueDate": "~4CBC",
+            "IssueDate": "4CBC",
             "RetirementDate": "3CBC",
             "MeleeDamage": 6,
             "MeleeSpeed": 1.1,
@@ -39611,7 +39611,7 @@
 
     "Yew Bow (Iron Age)": {
         "properties": {
-            "IssueDate": "~2CBC",
+            "IssueDate": "2CBC",
             "Recoil": 0,
             "RecoilYaw": 0,
             "RandomRecoilRange": 0.0,

@@ -107,7 +107,7 @@ Every type accepts `IssueDate` and optional `RetirementDate`
 real-world category where service dates are researchable.
 
 - Syntax (`ServiceDate.parse`): `1944-06`, `1944`, `~1944` (approximate),
-  `480BC`, `20C`/`5CBC` (century), an era id (`WW2`, `ColdWar`, `Interwar`, ...
+  `480BC`, `20C`/`5CBC` (century, never with `~`), an era id (`WW2`, `ColdWar`, `Interwar`, ...
   from `EraCatalog`) or `Future`. There is no year 0; use `1BC`.
 - Prefer the most precise defensible form: month of first operational issue or
   adoption, not design, prototype or first order. Use `~year` when sources

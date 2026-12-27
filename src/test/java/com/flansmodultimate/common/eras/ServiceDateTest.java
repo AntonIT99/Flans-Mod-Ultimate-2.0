@@ -92,7 +92,7 @@ class ServiceDateTest
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "  ", "1944-13", "1944-0", "0", "-480", "~1944-06", "0C", "1944.5", "12abc!"})
+    @ValueSource(strings = {"", "  ", "1944-13", "1944-0", "0", "-480", "~1944-06", "~2CBC", "0C", "1944.5", "12abc!"})
     void rejectsMalformedDates(String text)
     {
         assertThrows(IllegalArgumentException.class, () -> ServiceDate.parse(text));
