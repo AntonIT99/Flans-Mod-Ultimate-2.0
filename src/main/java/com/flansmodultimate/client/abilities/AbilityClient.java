@@ -6,6 +6,8 @@ import com.flansmodultimate.common.abilities.AbilityProgress;
 import com.flansmodultimate.common.abilities.AbilityRules;
 import com.flansmodultimate.common.abilities.AbilityState;
 import com.flansmodultimate.common.abilities.AbilitySupport;
+import com.flansmodultimate.common.abilities.AbilityVictims;
+import com.flansmodultimate.common.abilities.StoppedProjectiles;
 import com.flansmodultimate.common.types.AbilityType;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.abilities.PacketAbilityEdit;
@@ -76,6 +78,8 @@ public final class AbilityClient
             return;
         for (int i = 0; i < refused.length; i++)
             refused[i] = Math.max(0, refused[i] - 1);
+        AbilityVictims.tick(true);
+        StoppedProjectiles.tick(true);
         AbilityState state = state();
         if (state == null)
             return;
@@ -128,7 +132,7 @@ public final class AbilityClient
         if (pressed)
         {
             lastTouched = type.getShortName();
-            if (lacksEnergy(type) || progress().getEnergy().cooldown(type.getShortName()) > 0 || !AbilitySupport.canUse(player) || !AbilitySupport.canStart(player, type))
+            if (lacksEnergy(type) || AbilityRules.waitTicks(progress().getEnergy(), type) > 0 || !AbilitySupport.canUse(player) || !AbilitySupport.canStart(player, type))
                 refused[slot] = REFUSED_TICKS;
         }
         PacketHandler.sendToServer(new PacketAbilityUse(slot, pressed));

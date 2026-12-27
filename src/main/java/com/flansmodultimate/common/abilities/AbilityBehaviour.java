@@ -17,7 +17,19 @@ public enum AbilityBehaviour
     /** Lightning from the hands at whoever stands in front, and a storm at the highest levels. */
     LIGHTNING(true),
     /** Gives back health to the caster and later to allies too. */
-    HEAL(true);
+    HEAL(true),
+    /** Lifts whoever stands in front by the throat, and at high levels hurls them away in the end. */
+    CHOKE(true),
+    /** Breaks off abilities of the other side and weakens those who use them. */
+    LIGHT(false),
+    /** A shell that stops shots and blasts for as long as it lasts, at high levels all around. */
+    BARRIER(true),
+    /** Slows whoever it is cast on, from a level on stops them altogether, and at high levels everything around, shots included. */
+    STASIS(false),
+    /** Throws the switched-on blade in the main hand, which comes back by itself, at high levels after circling the caster. */
+    SABER_THROW(false),
+    /** Draws the life out of others and gives the caster a share of it, at high levels all around. */
+    DRAIN(true);
 
     /** Whether the ability runs for as long as its key is held, instead of acting once per press. */
     private final boolean held;

@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 
 import net.minecraft.util.Mth;
 
+import java.util.Locale;
+
 /** What abilities cost and how fast they come back, worked out the same way by the server and in what the client shows. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AbilityRules
@@ -43,6 +45,18 @@ public final class AbilityRules
     public static boolean hasStorms()
     {
         return ModCommonConfig.abilities().storms();
+    }
+
+    /** The name under which the abilities of a side are closed to somebody for a while, beside the cooldowns of each. */
+    public static String sideKey(AbilitySide side)
+    {
+        return "side:" + side.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** @return the ticks until the ability can be used again, whether it cools down or its side is closed */
+    public static int waitTicks(AbilityEnergy energy, AbilityType type)
+    {
+        return Math.max(energy.cooldown(type.getShortName()), energy.cooldown(sideKey(type.getSide())));
     }
 
     public static double pointsScale()

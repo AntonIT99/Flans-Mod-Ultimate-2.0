@@ -58,9 +58,21 @@ abstract class HeldEffect extends AbilityEffect
 
     final void stop()
     {
-        if (stoppedAt < 0)
-            stoppedAt = age;
+        if (stoppedAt >= 0)
+            return;
+        stoppedAt = age;
+        stopped();
     }
+
+    @Override
+    final void dropped()
+    {
+        stop();
+    }
+
+    /** Once, when it stops running, by the word of the server or without it. */
+    void stopped()
+    {}
 
     final boolean isRunning()
     {

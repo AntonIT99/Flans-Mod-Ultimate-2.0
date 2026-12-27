@@ -5,6 +5,7 @@ import com.flansmodultimate.api.equipment.FlansMelee;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.api.teams.ITeamsRespawnRule;
 import com.flansmodultimate.client.render.hud.KillMessageData;
+import com.flansmodultimate.common.abilities.AbilityBarrier;
 import com.flansmodultimate.common.abilities.AbilitySupport;
 import com.flansmodultimate.common.*;
 import com.flansmodultimate.common.command.*;
@@ -539,6 +540,9 @@ public final class CommonEventHandler
             if (TeamsSpawnProtection.spares(judged, source))
                 return true;
         }
+
+        if (!entity.level().isClientSide && AbilityBarrier.stopsBlast(entity, source, amount))
+            return true;
 
         boolean cancel = FlansMelee.protectRider(entity, source, amount);
 

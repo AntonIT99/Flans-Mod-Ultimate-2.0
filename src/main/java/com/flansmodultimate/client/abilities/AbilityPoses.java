@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.abilities;
 
+import com.flansmodultimate.common.abilities.AbilitySaberThrow;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -35,9 +36,12 @@ public final class AbilityPoses
     private static final float LOWER_TICKS = 6F;
     /** Ticks the arms stay up while a storm rages. */
     private static final float SKY_TICKS = 34F;
+    private static final float RAISED_TICKS = 14F;
     /** Ticks in which the hands that pull are drawn back, and those in which the arms close around a vortex */
     private static final float DRAW_TICKS = 8F;
     private static final float VORTEX_TICKS = 20F;
+    /** Ticks in which the arm that throws comes forward */
+    private static final float SWING_TICKS = 4F;
 
     /** How the arms move. */
     public enum Gesture
@@ -57,7 +61,19 @@ public final class AbilityPoses
         /** Both arms are flung out to the sides and close in front of the chest. */
         VORTEX,
         /** Both arms are swept back while the body flies. */
-        LEAP
+        LEAP,
+        /** The free hand is raised in front, its fingers around something that is not there. */
+        CHOKE,
+        /** Somebody's hands clutch at their own throat while their legs kick. */
+        CHOKED,
+        /** Both hands are held up in front, palms outwards. */
+        SHIELD,
+        /** One arm is raised to the sky. */
+        RAISED,
+        /** The hand that held a blade is flung forward and stays out to catch it. */
+        THROW,
+        /** Both arms are held low and open, palms up. */
+        DRAW_IN
     }
 
     private static final class Cast
@@ -86,6 +102,13 @@ public final class AbilityPoses
             return raised * (1F - lowered * lowered * (3F - 2F * lowered));
         }
 
+        /** How far the arm that throws has come forward, from 0 to 1. */
+        private float swung(float partialTick)
+        {
+            float share = Mth.clamp((age + partialTick) / SWING_TICKS, 0F, 1F);
+            return share * share;
+        }
+
         /** How far the arms that pull are drawn in, from 0 to 1. */
         private float drawn(float partialTick)
         {
@@ -107,6 +130,7 @@ public final class AbilityPoses
         return switch (gesture)
         {
             case SKY -> SKY_TICKS;
+            case RAISED -> RAISED_TICKS;
             case PULL -> DRAW_TICKS;
             case VORTEX -> VORTEX_TICKS;
             default -> HOLD_TICKS;
@@ -151,12 +175,14 @@ public final class AbilityPoses
     /** Whether the arm takes part: a hand that holds something only does when no other is free. */
     private static boolean usesArm(LivingEntity caster, Gesture gesture, HumanoidArm arm)
     {
-        if (gesture == Gesture.BURST || gesture == Gesture.SKY || gesture == Gesture.VORTEX || gesture == Gesture.LEAP)
+        if (gesture == Gesture.BURST || gesture == Gesture.SKY || gesture == Gesture.VORTEX || gesture == Gesture.LEAP || gesture == Gesture.CHOKED || gesture == Gesture.DRAW_IN)
             return true;
+        if (gesture == Gesture.THROW)
+            return arm == caster.getMainArm();
         boolean mainFree = caster.getMainHandItem().isEmpty();
         boolean offFree = caster.getOffhandItem().isEmpty();
         boolean isMain = arm == caster.getMainArm();
-        if ((gesture == Gesture.BOTH_HANDS || gesture == Gesture.PULL) && mainFree && offFree)
+        if ((gesture == Gesture.BOTH_HANDS || gesture == Gesture.PULL || gesture == Gesture.SHIELD) && mainFree && offFree)
             return true;
         // The off hand, unless only the main hand is free.
         return isMain == (mainFree && !offFree);
@@ -210,6 +236,19 @@ public final class AbilityPoses
         for (HumanoidArm arm : HumanoidArm.values())
             if (usesArm(entity, cast.gesture, arm))
                 pose(model, arm, cast, ClientPlatform.partialTick());
+        if (cast.gesture == Gesture.CHOKED)
+            kick(model, cast, ClientPlatform.partialTick());
+    }
+
+    /** Legs that find no ground, the head thrown back. */
+    private static void kick(HumanoidModel<?> model, Cast cast, float partialTick)
+    {
+        float weight = cast.weight(partialTick);
+        float time = cast.age + partialTick;
+        turn(model.rightLeg, weight, 0.15F + 0.45F * Mth.sin(time * 0.55F), 0F, 0.06F);
+        turn(model.leftLeg, weight, 0.1F + 0.45F * Mth.sin(time * 0.47F + 2.4F), 0F, -0.06F);
+        turn(model.head, weight, -0.45F + 0.08F * Mth.sin(time * 0.8F), model.head.yRot, 0.1F * Mth.sin(time * 0.37F));
+        model.hat.copyFrom(model.head);
     }
 
     private static void pose(HumanoidModel<?> model, HumanoidArm arm, Cast cast, float partialTick)
@@ -225,6 +264,13 @@ public final class AbilityPoses
             case SKY -> turn(part, weight, -2.75F, 0F, side * 0.45F);
             case HEAL -> turn(part, weight, -1.15F, side * -0.35F, 0F);
             case LEAP -> turn(part, weight, 0.95F, 0F, side * 0.3F);
+            case CHOKE -> turn(part, weight, model.head.xRot - 1.75F, model.head.yRot - side * 0.15F, 0F);
+            case CHOKED -> turn(part, weight, -2.25F + 0.06F * Mth.sin(cast.age + partialTick), side * -0.75F, 0F);
+            case SHIELD -> turn(part, weight, model.head.xRot * 0.5F - 1.75F, model.head.yRot + side * 0.12F, side * 0.12F);
+            case RAISED -> turn(part, weight, -2.9F, 0F, side * 0.15F);
+            // From over the shoulder to the front
+            case THROW -> turn(part, weight, model.head.xRot - Mth.lerp(cast.swung(partialTick), 3F, Mth.HALF_PI), model.head.yRot - side * 0.05F, 0F);
+            case DRAW_IN -> turn(part, weight, -0.6F + 0.05F * Mth.sin((cast.age + partialTick) * 0.3F), side * 0.35F, side * 0.75F);
             case VORTEX -> turn(part, weight, Mth.lerp(drawn, -0.35F, -1.2F), side * -0.55F * drawn, side * 1.45F * (1F - drawn));
             // Drawn back, the hands end up beside the chest.
             case PULL -> turn(part, weight, Mth.lerp(drawn, model.head.xRot - Mth.HALF_PI, -0.55F), Mth.lerp(drawn, model.head.yRot - side * 0.08F, side * -0.45F), 0F);
@@ -242,22 +288,25 @@ public final class AbilityPoses
     /**
      * Draws the player's own casting arms in first person.
      *
-     * @return whether this stands in for the empty hand the game would draw
+     * @return whether this stands in for the hand the game would draw
      */
     public static boolean renderFirstPerson(PoseStack poseStack, MultiBufferSource buffers, int light, float partialTick, InteractionHand hand)
     {
         LocalPlayer player = Minecraft.getInstance().player;
         Cast cast = player == null ? null : casts.get(player.getId());
-        if (cast == null || cast.gesture == Gesture.LEAP || player.isInvisible() || player.isScoping())
-            return false;
+        // The blade is in the air, so the hand is empty whatever else it does.
+        boolean away = player != null && hand == InteractionHand.MAIN_HAND && AbilitySaberThrow.isAway(player);
+        if (cast == null || cast.gesture == Gesture.LEAP || cast.gesture == Gesture.CHOKED || player.isInvisible() || player.isScoping()
+            || cast.gesture == Gesture.THROW && !away)
+            return away;
         PlayerRenderer renderer = renderer(player);
         // Drawn along with the main hand, which is there whatever the other one holds.
         if (renderer == null || hand != InteractionHand.MAIN_HAND)
-            return false;
+            return away;
         for (HumanoidArm arm : HumanoidArm.values())
             if (usesArm(player, cast.gesture, arm))
                 renderArm(player, renderer, poseStack, buffers, light, arm, cast, partialTick);
-        return usesArm(player, cast.gesture, player.getMainArm()) && player.getMainHandItem().isEmpty();
+        return away || usesArm(player, cast.gesture, player.getMainArm()) && player.getMainHandItem().isEmpty();
     }
 
     @Nullable
@@ -275,8 +324,13 @@ public final class AbilityPoses
         float weight = cast.weight(partialTick);
         float drawn = gesture == Gesture.PULL || gesture == Gesture.VORTEX ? cast.drawn(partialTick) : 0F;
         float side = arm == HumanoidArm.RIGHT ? 1F : -1F;
-        float inwards = gesture == Gesture.BURST || gesture == Gesture.VORTEX ? Mth.lerp(drawn, 0.12F, -0.26F) : -0.18F;
-        float lift = gesture == Gesture.SKY ? 0.3F : 0.06F;
+        float inwards = gesture == Gesture.BURST || gesture == Gesture.VORTEX || gesture == Gesture.DRAW_IN ? Mth.lerp(drawn, 0.12F, -0.26F) : -0.18F;
+        float lift = switch (gesture)
+        {
+            case SKY, RAISED -> 0.3F;
+            case CHOKE, SHIELD -> 0.14F;
+            default -> 0.06F;
+        };
         poseStack.pushPose();
         poseStack.translate(side * (0.64F + inwards * weight), -0.6F - 0.6F * (1F - weight) + lift * weight, -0.72F - (0.28F - 0.4F * drawn) * weight);
         poseStack.mulPose(Axis.YP.rotationDegrees(side * 45F));

@@ -6,6 +6,7 @@
 package com.flansmodultimate.api.equipment;
 
 import com.flansmodultimate.common.abilities.AbilityHolds;
+import com.flansmodultimate.common.abilities.AbilityLight;
 import com.flansmodultimate.common.abilities.MobAbilities;
 import com.flansmodultimate.common.types.AbilityType;
 import org.jetbrains.annotations.ApiStatus;
@@ -66,6 +67,15 @@ public final class FlansAbilities
     public static Optional<Entity> findThreat(LivingEntity user, String ability, int level)
     {
         return AbilityType.find(ability).map(type -> MobAbilities.findThreat(user, type, level(type, level)));
+    }
+
+    /**
+     * @return whether an ability that acts against the other side would do anything to the entity: it belongs to the undead, or it
+     *         used abilities of that side before. Server thread.
+     */
+    public static boolean isFeared(LivingEntity target, String ability)
+    {
+        return AbilityType.find(ability).filter(type -> AbilityLight.isFeared(target, type)).isPresent();
     }
 
     /**

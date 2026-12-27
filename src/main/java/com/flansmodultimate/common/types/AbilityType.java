@@ -62,6 +62,25 @@ public class AbilityType extends InfoType
     protected float[] heal = {0F};
     /** Blocks around the caster in which allies are healed too, 0 for the caster alone */
     protected float[] allyRange = {0F};
+    /** Seconds the ability can be held for at most, 0 for as long as the energy lasts */
+    protected float[] holdTime = {0F};
+    /** Seconds something it does to others lasts */
+    protected float[] duration = {0F};
+    /** Blocks a choked target is lifted */
+    protected float[] liftHeight = {1F};
+    /** Blocks from the caster to the shell of a barrier; {@code Range} is how far it bursts */
+    protected float[] radius = {3F};
+    /** Hits a barrier takes, where a rifle round counts as one */
+    protected float[] hits = {4F};
+    /** Energy taken from somebody who only knows abilities of the other side */
+    protected float[] energyLoss = {0F};
+    /** Share of the health taken from others that the caster gets, where 1 is all of it */
+    protected float[] lifeShare = {0.5F};
+    /** Level from which a stasis stops its targets rather than slowing them, 0 for never */
+    protected int freezeFromLevel;
+    /** Level from which a choke and a stasis hurl their targets away in the end, and a barrier bursts, 0 for never */
+    @Getter
+    protected int throwFromLevel;
     /** Level from which holding the ability ends in a storm, 0 for never */
     @Getter
     protected int stormFromLevel;
@@ -92,7 +111,12 @@ public class AbilityType extends InfoType
     protected String stormChargeSound;
     @Getter @Nullable
     protected String stormSound;
+    /** Bolts of a storm that strike, hits a barrier takes, and those of a thrown blade */
     protected List<String> strikeSounds = new ArrayList<>();
+    /** A choke that hurls its targets away, a barrier that bursts, and the end of a stasis */
+    protected List<String> throwSounds = new ArrayList<>();
+    /** A barrier that breaks */
+    protected List<String> breakSounds = new ArrayList<>();
     /** Colour of the glow around what shines in {@code Colour} */
     @Getter
     protected int glowColour;
@@ -121,6 +145,15 @@ public class AbilityType extends InfoType
         jumpRange = readLevels("JumpRange", jumpRange, 0F, RANGE_LIMIT, file);
         heal = readLevels("Heal", heal, 0F, AMOUNT_LIMIT, file);
         allyRange = readLevels("AllyRange", allyRange, 0F, RANGE_LIMIT, file);
+        holdTime = readLevels("HoldTime", holdTime, 0F, TIME_LIMIT, file);
+        duration = readLevels("Duration", duration, 0F, TIME_LIMIT, file);
+        liftHeight = readLevels("LiftHeight", liftHeight, 0F, 16F, file);
+        radius = readLevels("Radius", radius, 1F, 32F, file);
+        hits = readLevels("Hits", hits, 1F, AMOUNT_LIMIT, file);
+        energyLoss = readLevels("EnergyLoss", energyLoss, 0F, AMOUNT_LIMIT, file);
+        lifeShare = readLevels("LifeShare", lifeShare, 0F, 10F, file);
+        freezeFromLevel = Math.max(0, readValue("FreezeFromLevel", freezeFromLevel, file));
+        throwFromLevel = Math.max(0, readValue("ThrowFromLevel", throwFromLevel, file));
         stormFromLevel = Math.max(0, readValue("StormFromLevel", stormFromLevel, file));
         stormEnergy = Mth.clamp(readValue("StormEnergy", stormEnergy, file), 0F, AMOUNT_LIMIT);
         stormCooldown = Mth.clamp(readValue("StormCooldown", stormCooldown, file), 0F, TIME_LIMIT);
@@ -137,6 +170,8 @@ public class AbilityType extends InfoType
         stormChargeSound = soundAtLevel(readSounds("StormChargeSound", file), 1);
         stormSound = soundAtLevel(readSounds("StormSound", file), 1);
         strikeSounds = readSounds("StrikeSound", file);
+        throwSounds = readSounds("ThrowSound", file);
+        breakSounds = readSounds("BreakSound", file);
         soundRange = Mth.clamp(readValue("SoundRange", soundRange, file), 1F, 1024F);
     }
 
@@ -238,6 +273,56 @@ public class AbilityType extends InfoType
         return atLevel(allyRange, level);
     }
 
+    /** @return the ticks the ability can be held for at most, 0 for as long as the energy lasts */
+    public int getHoldTicks(int level)
+    {
+        return Math.round(atLevel(holdTime, level) * TICKS_PER_SECOND);
+    }
+
+    public int getDurationTicks(int level)
+    {
+        return Math.round(atLevel(duration, level) * TICKS_PER_SECOND);
+    }
+
+    public float getLiftHeight(int level)
+    {
+        return atLevel(liftHeight, level);
+    }
+
+    public float getRadius(int level)
+    {
+        return atLevel(radius, level);
+    }
+
+    /** Hits a barrier takes before it breaks. */
+    public float getHits(int level)
+    {
+        return atLevel(hits, level);
+    }
+
+    public float getEnergyLoss(int level)
+    {
+        return atLevel(energyLoss, level);
+    }
+
+    /** The share of the health taken from others that the caster gets. */
+    public float getLifeShare(int level)
+    {
+        return atLevel(lifeShare, level);
+    }
+
+    /** Whether a stasis at this level stops its targets altogether. */
+    public boolean freezes(int level)
+    {
+        return freezeFromLevel > 0 && level >= freezeFromLevel;
+    }
+
+    /** Whether the end of the ability throws others: those it choked or stopped, or whoever stands around the barrier. */
+    public boolean throwsAtEnd(int level)
+    {
+        return throwFromLevel > 0 && level >= throwFromLevel;
+    }
+
     public boolean hasStorm(int level)
     {
         return stormFromLevel > 0 && level >= stormFromLevel;
@@ -300,21 +385,35 @@ public class AbilityType extends InfoType
         return soundAtLevel(useSounds, level);
     }
 
-    /** @return the sound when a held ability ends, null or empty for none */
+    /** @return the sound when a held ability ends or a thrown blade is caught, null or empty for none */
     @Nullable
     public String getEndSound(int level)
     {
         return soundAtLevel(endSounds, level);
     }
 
-    /** @return the sound that repeats while the ability is held, null or empty for none */
+    /** @return the sound that repeats while the ability is held or the blade flies, null or empty for none */
     @Nullable
     public String getLoopSound(int level)
     {
         return soundAtLevel(loopSounds, level);
     }
 
-    /** @return one of the sounds of a bolt of the storm, null or empty for none */
+    /** @return the sound when a choke hurls its targets away, a barrier bursts or a stasis ends, null or empty for none */
+    @Nullable
+    public String getThrowSound(int level)
+    {
+        return soundAtLevel(throwSounds, level);
+    }
+
+    /** @return the sound of a barrier that breaks, null or empty for none */
+    @Nullable
+    public String getBreakSound(int level)
+    {
+        return soundAtLevel(breakSounds, level);
+    }
+
+    /** @return one of the sounds of a bolt of the storm, a hit on a barrier or one of a thrown blade, null or empty for none */
     @Nullable
     public String getStrikeSound(int choice)
     {

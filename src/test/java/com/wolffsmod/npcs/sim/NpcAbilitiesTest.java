@@ -60,6 +60,34 @@ class NpcAbilitiesTest
     }
 
     @Test
+    void aBarrierIsForFireAndTheLightForThoseWhoFearIt()
+    {
+        Situation underFire = new Situation(15D, true, 0, true, true, 0.5F, false);
+        assertTrue(urge(Kind.BARRIER, underFire) > urge(Kind.BARRIER, new Situation(15D, true, 0, true, true, 1F, true)));
+        assertEquals(0F, urge(Kind.BARRIER, new Situation(15D, true, 0, false, true, 0.5F, false)));
+        assertEquals(0F, urge(Kind.LIGHT, underFire));
+        assertTrue(urge(Kind.LIGHT, new Situation(15D, true, 0, true, true, 1F, false, true)) > 0F);
+        assertTrue(urge(Kind.CHOKE, underFire) > 0F);
+        assertEquals(0F, urge(Kind.CHOKE, new Situation(3D, true, 6, false, true, 1F, false)));
+    }
+
+    @Test
+    void aBladeIsThrownAtWhoIsOutOfItsReach()
+    {
+        assertTrue(urge(Kind.SABER_THROW, new Situation(9D, true, 0, true, true, 1F, false)) > 0F);
+        assertEquals(0F, urge(Kind.SABER_THROW, new Situation(2D, true, 1, false, true, 1F, false)));
+        assertEquals(0F, urge(Kind.SABER_THROW, new Situation(30D, true, 0, true, true, 1F, false)));
+    }
+
+    @Test
+    void stasisIsForGroupsAndDrainForTheWounded()
+    {
+        assertTrue(urge(Kind.STASIS, new Situation(4D, true, 3, false, true, 1F, false)) > urge(Kind.STASIS, new Situation(4D, true, 1, false, true, 1F, false)));
+        assertTrue(urge(Kind.DRAIN, new Situation(6D, true, 1, false, true, 0.4F, false)) > urge(Kind.DRAIN, new Situation(6D, true, 1, false, true, 1F, false)));
+        assertEquals(0F, urge(Kind.DRAIN, new Situation(6D, false, 0, false, true, 0.4F, false)));
+    }
+
+    @Test
     void everyBehaviourHasAKindForAddons()
     {
         for (AbilityBehaviour behaviour : AbilityBehaviour.values())
@@ -75,6 +103,6 @@ class NpcAbilitiesTest
 
     private static float urge(Kind kind, Situation situation)
     {
-        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING, 16D, 40F, 4, 10F, 40), situation);
+        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING || kind == Kind.CHOKE || kind == Kind.BARRIER, 16D, 40F, 4, 10F, 40), situation);
     }
 }

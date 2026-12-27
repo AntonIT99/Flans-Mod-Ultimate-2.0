@@ -56,6 +56,38 @@ class AbilityTypeTest
     }
 
     @Test
+    void chokeLightAndBarrierHaveTheirOwnNumbers()
+    {
+        AbilityType type = ability("Behaviour Barrier", "EnergyPerSecond 6 9", "Radius 2 5", "Hits 4 36", "ThrowFromLevel 2", "HoldTime 3 5", "Duration 4", "LiftHeight 1.5", "EnergyLoss 30");
+        assertTrue(type.getBehaviour().isHeld());
+        assertEquals(9F, type.getEnergy(2));
+        assertEquals(5F, type.getRadius(2));
+        assertEquals(36F, type.getHits(3));
+        assertFalse(type.throwsAtEnd(1));
+        assertTrue(type.throwsAtEnd(2));
+        assertEquals(60, type.getHoldTicks(1));
+        assertEquals(80, type.getDurationTicks(5));
+        assertEquals(1.5F, type.getLiftHeight(1));
+        assertEquals(30F, type.getEnergyLoss(1));
+        assertFalse(ability().throwsAtEnd(5));
+        assertEquals(0, ability().getHoldTicks(1));
+    }
+
+    @Test
+    void stasisAndDrainHaveTheirOwnNumbers()
+    {
+        AbilityType stasis = ability("Behaviour Stasis", "Energy 20", "Duration 3 4", "FreezeFromLevel 2");
+        assertFalse(stasis.getBehaviour().isHeld());
+        assertFalse(stasis.freezes(1));
+        assertTrue(stasis.freezes(2));
+        assertFalse(ability().freezes(5));
+        AbilityType drain = ability("Behaviour Drain", "EnergyPerSecond 8", "LifeShare 0.4 0.6");
+        assertTrue(drain.getBehaviour().isHeld());
+        assertEquals(0.6F, drain.getLifeShare(5));
+        assertFalse(ability("Behaviour Saber_Throw").getBehaviour().isHeld());
+    }
+
+    @Test
     void turningProjectilesIncludesGrenades()
     {
         AbilityType type = ability("TurnsGrenadesFromLevel 3", "TurnsProjectilesFromLevel 4");

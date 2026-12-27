@@ -2,6 +2,7 @@ package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.teams.TeamsSpawnProtection;
@@ -136,6 +137,8 @@ public class GrenadeItem extends ShootableItem implements ICustomRendereredItem<
 
     private static boolean roundAllowsThrow(Level level, Player player, ItemStack stack)
     {
+        if (AbilityVictims.isHeld(player))
+            return false;
         if (level.isClientSide)
             return true;
         var rules = FlansMod.teamsManager.getRoundRuleRuntime();

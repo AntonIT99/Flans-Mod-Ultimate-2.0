@@ -27,8 +27,9 @@ import java.util.WeakHashMap;
 
 /**
  * NPCs use the abilities of their class on the same energy as players: they push back what crowds them and what is thrown at them,
- * strike from afar with lightning, leap at an enemy or pull it close when they fight hand to hand, and heal once they are out of
- * danger. Server thread.
+ * strike from afar with lightning or lift an enemy by the throat, leap at an enemy or pull it close when they fight hand to hand,
+ * raise a barrier under fire, turn the light on whoever fears it, stop those who crowd or shoot at them, throw their blade at who is out
+ * of its reach, drain others above all when wounded, and heal once they are out of danger. Server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcAbilities
@@ -39,10 +40,14 @@ public final class NpcAbilities
     /** Ticks an NPC leaves between two abilities, at least and at random on top. */
     private static final int PAUSE = 30;
     private static final int PAUSE_SPREAD = 50;
-    /** Ticks an NPC holds lightning for, at least and at random on top, and the ones beyond the charge of a storm. */
+    /** Ticks an NPC holds lightning for and drains others, at least and at random on top, and the ones beyond the charge of a storm. */
     private static final int STREAM = 30;
     private static final int STREAM_SPREAD = 40;
     private static final int STORM_MARGIN = 10;
+    /** Ticks an NPC chokes somebody and stands behind a barrier, at least and at random on top */
+    private static final int CHOKE = 50;
+    private static final int BARRIER = 60;
+    private static final int BARRIER_SPREAD = 60;
     /** Ticks without a wound after which an NPC takes the time to heal. */
     private static final int CALM = 60;
 
@@ -56,6 +61,10 @@ public final class NpcAbilities
     static final double SAFE = 10D;
     /** Share of its health below which an NPC heals. */
     static final float WOUNDED = 0.6F;
+    /** Share of its health below which an NPC under fire hides behind a barrier rather than now and then. */
+    static final float THREATENED = 0.75F;
+    /** Angle of an ability that reaches all around, in degrees. */
+    private static final double ALL_AROUND = 180D;
     /** How far beyond a leap its goal may lie, as a share of it. */
     private static final double LEAP_SHORTFALL = 1.15D;
 
@@ -85,9 +94,16 @@ public final class NpcAbilities
      *            whether the NPC itself fights hand to hand
      * @param calm
      *            whether nobody hurt it lately
+     * @param dark
+     *            whether the light would do anything to the target
      */
-    record Situation(double distance, boolean seen, int crowd, boolean shooter, boolean melee, float health, boolean calm)
+    record Situation(double distance, boolean seen, int crowd, boolean shooter, boolean melee, float health, boolean calm, boolean dark)
     {
+        Situation(double distance, boolean seen, int crowd, boolean shooter, boolean melee, float health, boolean calm)
+        {
+            this(distance, seen, crowd, shooter, melee, health, calm, false);
+        }
+
         boolean engaged()
         {
             return distance >= 0D && seen;
@@ -150,9 +166,10 @@ public final class NpcAbilities
         // Whoever may not shoot at an enemy yet, having only just seen it, does nothing else to it either.
         if (target != null && NpcSkill.holdsFire(npc, target))
             return;
-        Situation situation = situation(npc, target);
+        List<Option> options = options(npc);
+        Situation situation = situation(npc, target, options);
         RandomSource random = npc.getRandom();
-        List<Option> wanted = options(npc).stream().filter(option -> urge(option.properties, situation) > random.nextFloat())
+        List<Option> wanted = options.stream().filter(option -> urge(option.properties, situation) > random.nextFloat())
             .sorted(Comparator.comparingInt((Option option) -> option.properties.kind().ordinal()).reversed()).toList();
         for (Option option : wanted)
         {
@@ -172,12 +189,13 @@ public final class NpcAbilities
         return kind == Kind.LEAP ? target.position() : target.getBoundingBox().getCenter();
     }
 
-    private static Situation situation(EntityNPCInterface npc, @Nullable LivingEntity target)
+    private static Situation situation(EntityNPCInterface npc, @Nullable LivingEntity target, List<Option> options)
     {
+        boolean dark = target != null && options.stream().anyMatch(option -> option.properties.kind() == Kind.LIGHT && FlansAbilities.isFeared(target, option.ability.ability()));
         int crowd = npc.level().getEntitiesOfClass(LivingEntity.class, npc.getBoundingBox().inflate(CLOSE), other -> other == target || isEnemy(npc, other)).size();
         boolean calm = npc.hurtTime <= 0 && (npc.getLastHurtByMob() == null || npc.tickCount - npc.getLastHurtByMobTimestamp() > CALM);
         return new Situation(target == null ? -1D : npc.distanceTo(target), target != null && npc.getSensing().hasLineOfSight(target), crowd, target != null && shoots(target),
-            !NpcEquipment.fightsAtRange(npc), npc.getHealth() / npc.getMaxHealth(), calm);
+            !NpcEquipment.fightsAtRange(npc), npc.getHealth() / npc.getMaxHealth(), calm, dark);
     }
 
     private static boolean isEnemy(EntityNPCInterface npc, LivingEntity other)
@@ -203,30 +221,85 @@ public final class NpcAbilities
         double distance = situation.distance;
         return switch (ability.kind())
         {
-            case PUSH ->
-            {
-                if (situation.crowd > 1)
-                    yield 0.8F;
-                // One enemy alone is worth it now and then, more so for an NPC that would rather keep it away.
-                if (!situation.engaged() || distance > Math.min(CLOSE, ability.range()))
-                    yield 0F;
-                yield situation.melee ? 0.12F : 0.5F;
-            }
-            case PULL ->
-            {
-                if (!situation.engaged() || !situation.melee || distance < PULL_FROM || distance > ability.range())
-                    yield 0F;
-                yield situation.shooter ? 0.5F : 0.15F;
-            }
+            case PUSH -> pushUrge(ability, situation);
+            case PULL -> pullUrge(ability, situation);
             case LEAP -> situation.engaged() && situation.melee && distance >= LEAP_FROM && distance <= ability.range() * LEAP_SHORTFALL ? 0.4F : 0F;
             case LIGHTNING -> situation.engaged() && distance <= ability.range() && (distance >= LIGHTNING_FROM || situation.crowd > 2) ? 0.5F : 0F;
-            case HEAL -> situation.health < WOUNDED && situation.calm && (distance < 0D || !situation.seen && distance >= SAFE) ? 1F : 0F;
+            case CHOKE -> situation.engaged() && distance <= ability.range() && situation.crowd <= ability.targets() ? 0.35F : 0F;
+            case LIGHT -> situation.engaged() && situation.dark && distance <= ability.range() ? 0.5F : 0F;
+            case BARRIER -> barrierUrge(situation);
+            case STASIS -> stasisUrge(ability, situation);
+            case SABER_THROW -> saberThrowUrge(ability, situation);
+            case DRAIN -> drainUrge(ability, situation);
+            case HEAL -> healUrge(situation);
         };
+    }
+
+    private static float pushUrge(AbilityProperties ability, Situation situation)
+    {
+        if (situation.crowd > 1)
+            return 0.8F;
+        // One enemy alone is worth it now and then, more so for an NPC that would rather keep it away.
+        if (!situation.engaged() || situation.distance > Math.min(CLOSE, ability.range()))
+            return 0F;
+        return situation.melee ? 0.12F : 0.5F;
+    }
+
+    private static float pullUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || !situation.melee || situation.distance < PULL_FROM || situation.distance > ability.range())
+            return 0F;
+        return situation.shooter ? 0.5F : 0.15F;
+    }
+
+    private static float barrierUrge(Situation situation)
+    {
+        if (!situation.engaged() || !situation.shooter || situation.distance < CLOSE)
+            return 0F;
+        return situation.health < THREATENED && !situation.calm ? 0.5F : 0.08F;
+    }
+
+    private static float stasisUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range())
+            return 0F;
+        if (situation.crowd > 1)
+            return 0.6F;
+        return situation.shooter || situation.health < THREATENED ? 0.3F : 0.1F;
+    }
+
+    private static float saberThrowUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range())
+            return 0F;
+        // At close quarters the blade is better kept in the hand, unless it is to circle among many.
+        if (ability.angle() >= ALL_AROUND)
+            return situation.crowd > 1 ? 0.6F : 0.15F;
+        return situation.distance >= LIGHTNING_FROM ? 0.4F : 0F;
+    }
+
+    private static float drainUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range())
+            return 0F;
+        return situation.health < THREATENED ? 0.6F : 0.2F;
+    }
+
+    private static float healUrge(Situation situation)
+    {
+        return situation.health < WOUNDED && situation.calm && (situation.distance < 0D || !situation.seen && situation.distance >= SAFE) ? 1F : 0F;
     }
 
     private static int ticks(EntityNPCInterface npc, Option option, Situation situation)
     {
-        if (option.properties.kind() != Kind.LIGHTNING)
+        Kind kind = option.properties.kind();
+        if (kind == Kind.CHOKE)
+            return CHOKE + npc.getRandom().nextInt(STREAM_SPREAD);
+        if (kind == Kind.BARRIER)
+            return BARRIER + npc.getRandom().nextInt(BARRIER_SPREAD);
+        if (kind == Kind.DRAIN)
+            return STREAM + npc.getRandom().nextInt(STREAM_SPREAD);
+        if (kind != Kind.LIGHTNING)
             return 0;
         // A storm is for a group, or for an enemy that has the NPC in trouble.
         if ((situation.crowd > 1 || situation.health < WOUNDED) && FlansAbilities.isStormReady(npc, option.ability.ability(), option.ability.level()))
@@ -241,7 +314,7 @@ public final class NpcAbilities
         if (option.properties.held())
         {
             state.held = option.properties.kind();
-            state.storm = ticks > FlansAbilities.getStormTicks();
+            state.storm = option.properties.kind() == Kind.LIGHTNING && ticks > FlansAbilities.getStormTicks();
         }
         else
             rest(npc, state);
@@ -253,7 +326,7 @@ public final class NpcAbilities
     {
         LivingEntity target = npc.getTarget();
         boolean seen = target != null && target.isAlive() && npc.getSensing().hasLineOfSight(target);
-        if (seen && state.held == Kind.LIGHTNING)
+        if (seen && state.held != Kind.HEAL)
             npc.getLookControl().setLookAt(target, 40F, 60F);
         boolean done = state.held == Kind.HEAL ? npc.getHealth() >= npc.getMaxHealth() || seen && npc.distanceTo(target) < CLOSE : !state.storm && !seen;
         if (done || !FlansAbilities.isHolding(npc))

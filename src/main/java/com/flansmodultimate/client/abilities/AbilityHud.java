@@ -142,7 +142,7 @@ public final class AbilityHud
     /** The cooldown sinks from the top of the icon; what the energy does not suffice for is tinted red. */
     private static void renderShade(GuiGraphics g, Font font, AbilityEnergy energy, AbilityType type, int level, int y)
     {
-        int cooldown = energy.cooldown(type.getShortName());
+        int cooldown = AbilityRules.waitTicks(energy, type);
         if (cooldown > 0)
         {
             int whole = Math.max(cooldown, AbilityRules.cooldownTicks(type.getCooldownTicks(level)));

@@ -16,4 +16,8 @@ interface AbilityStream
     {
         return false;
     }
+
+    /** Once, after the caster let it go or something ended it. */
+    default void end()
+    {}
 }

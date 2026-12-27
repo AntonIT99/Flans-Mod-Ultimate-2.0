@@ -3,8 +3,13 @@ package com.flansmodultimate.client.abilities;
 import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GunScreenShake;
 import com.flansmodultimate.client.render.effects.VehicleScreenShake;
+import com.flansmodultimate.client.sound.SoundHelper;
 import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityLink;
+import com.flansmodultimate.common.abilities.AbilitySaberThrow;
+import com.flansmodultimate.common.abilities.AbilityVictims;
+import com.flansmodultimate.common.abilities.BarrierShells;
+import com.flansmodultimate.common.abilities.StoppedProjectiles;
 import com.flansmodultimate.common.types.AbilityType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.client.abilities.PacketAbilityHold;
@@ -27,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.BiConsumer;
 
 /** Everything abilities show in the world at the moment. Render thread. */
@@ -39,6 +45,8 @@ public final class AbilityEffects
     private static final float REDUCED = 0.4F;
     private static final float ALL_AROUND = 180F;
     private static final double SHAKE_REACH = 2.5D;
+    /** Ticks a projectile stays longer than its stasis, in case word of its end is late */
+    private static final int SPARE_TICKS = 10;
 
     private static final List<AbilityEffect> effects = new ArrayList<>();
     @Nullable
@@ -65,6 +73,9 @@ public final class AbilityEffects
         {
             case LEAP -> leap(current, living, type, level, seed, origin);
             case PULL -> pull(current, living, type, level, seed, origin, direction, targets);
+            case LIGHT -> light(current, living, type, level, seed, origin, direction, targets);
+            case STASIS -> stasis(current, living, type, level, seed, origin, direction, targets);
+            case SABER_THROW -> throwBlade(current, living, type, level, seed, origin, targets);
             default -> push(current, living, type, level, seed, origin, direction);
         }
     }
@@ -112,6 +123,81 @@ public final class AbilityEffects
         else
             add(current, new PullEffect(current, seed, type, level, hand(caster, origin, direction, level), direction, targets, power()));
         punch(caster, 6F + 4F * level);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void light(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, level >= LightEffect.PILLAR_FROM ? AbilityPoses.Gesture.SKY : AbilityPoses.Gesture.RAISED);
+        add(current, new LightEffect(current, seed, type, level, origin, direction, feet(caster, origin), targets, caster, power()));
+        if (level >= LightEffect.PILLAR_FROM)
+            shake(origin, type.getRange(level) * 0.6F, 0.5F * (level - 2));
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void stasis(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        boolean allAround = type.getAngle(level) >= ALL_AROUND;
+        if (caster != null)
+            AbilityPoses.start(caster, allAround ? AbilityPoses.Gesture.SHIELD : gesture(level));
+        add(current, new StasisEffect(current, seed, type, level, origin, direction, hand(caster, origin, direction, level), feet(caster, origin), targets, caster, power()));
+        if (allAround)
+            shake(origin, type.getRange(level), 0.5F);
+        punch(caster, 4F + 3F * level);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void throwBlade(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, int[] targets)
+    {
+        if (targets.length == 0)
+            return;
+        if (caster != null)
+            AbilityPoses.hold(caster, AbilityPoses.Gesture.THROW);
+        add(current, new SaberEffect(current, seed, type, level, origin, targets[0], caster, power()));
+        punch(caster, 7F + 2F * level);
+    }
+
+    /** Time goes on where the caster had stopped it. */
+    public static void released(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        LivingEntity living = caster instanceof LivingEntity entity ? entity : null;
+        for (AbilityEffect effect : effects)
+            if (effect instanceof StasisEffect stasis && stasis.isFrom(living, type))
+                stasis.release();
+        if (!type.throwsAtEnd(level))
+            return;
+        if (living != null)
+            AbilityPoses.start(living, AbilityPoses.Gesture.BURST);
+        add(current, new PushBurstEffect(current, seed, type, level, origin, feet(living, origin), power()));
+        shake(origin, type.getRange(level), 1.3F);
+    }
+
+    /** A projectile stops in its flight. */
+    public static void stopped(@Nullable Entity projectile, AbilityType type, int level, int seed, Vec3 at, Vec3 velocity)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null || projectile == null)
+            return;
+        StoppedProjectiles.stop(projectile, at, type.getDurationTicks(level) + SPARE_TICKS);
+        if (effects.size() < MAX_EFFECTS / 2)
+            add(current, new StoppedEffect(current, seed, type, projectile, at, velocity, power()));
+    }
+
+    /** A stopped projectile flies on. */
+    public static void freed(@Nullable Entity projectile, AbilityType type, int level, int seed, Vec3 at, Vec3 velocity)
+    {
+        if (projectile != null)
+            StoppedProjectiles.release(projectile);
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current != null)
+            add(current, new SparkEffect(current, seed, type.getColour(), at, velocity, 0.35F + 0.05F * level, power()));
     }
 
     private static void leap(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 from)
@@ -180,10 +266,23 @@ public final class AbilityEffects
         }
         if (held == null)
         {
-            boolean heals = type.getBehaviour() == AbilityBehaviour.HEAL;
-            held = heals ? new HealEffect(caster, current, seed, type, level, power()) : new LightningEffect(caster, current, seed, type, level, power());
+            held = switch (type.getBehaviour())
+            {
+                case HEAL -> new HealEffect(caster, current, seed, type, level, power());
+                case CHOKE -> new ChokeEffect(caster, current, seed, type, level, power());
+                case BARRIER -> new BarrierEffect(caster, current, seed, type, level, power());
+                case DRAIN -> new DrainEffect(caster, current, seed, type, level, power());
+                default -> new LightningEffect(caster, current, seed, type, level, power());
+            };
             add(current, held);
-            AbilityPoses.hold(caster, heals ? AbilityPoses.Gesture.HEAL : gesture(level));
+            AbilityPoses.hold(caster, switch (type.getBehaviour())
+            {
+                case HEAL -> AbilityPoses.Gesture.HEAL;
+                case CHOKE -> AbilityPoses.Gesture.CHOKE;
+                case BARRIER -> AbilityPoses.Gesture.SHIELD;
+                case DRAIN -> type.getAngle(level) >= ALL_AROUND ? AbilityPoses.Gesture.DRAW_IN : gesture(level);
+                default -> gesture(level);
+            });
         }
         held.renew(links, stage == PacketAbilityHold.Stage.CHARGING);
     }
@@ -212,12 +311,14 @@ public final class AbilityEffects
         shake(origin, type.getRange(level) * 0.5F, 2F);
     }
 
-    /** A projectile was turned back at the place and now flies in the direction. */
-    public static void turned(AbilityType type, int level, int seed, Vec3 at, Vec3 direction)
+    /** A projectile was turned back at the place and now flies in the direction, or a thrown blade met something there. */
+    public static void turned(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 at, Vec3 direction)
     {
         ClientLevel current = Minecraft.getInstance().level;
+        boolean blade = type.getBehaviour() == AbilityBehaviour.SABER_THROW && caster instanceof LivingEntity;
+        int colour = blade ? SaberEffect.colourOf(((LivingEntity) caster).getMainHandItem(), type) : type.getColour();
         if (current != null)
-            add(current, new SparkEffect(current, seed, type.getColour(), at, direction, 0.45F + 0.08F * level, power()));
+            add(current, new SparkEffect(current, seed, colour, at, direction, 0.45F + 0.08F * level, power()));
     }
 
     /** What an ability threw hit a wall at the velocity. */
@@ -227,10 +328,34 @@ public final class AbilityEffects
         if (current == null)
             return;
         float speed = (float) velocity.length();
-        Vec3 wall = velocity.lengthSqr() < 1.0E-6D ? at : at.add(velocity.normalize().scale(target == null ? 0.4D : target.getBbWidth() * 0.6D));
+        double depth = target == null ? 0.4D : target.getBbWidth() * 0.6D;
+        Vec3 wall = velocity.lengthSqr() < 1.0E-6D ? at : at.add(velocity.normalize().scale(depth));
         add(current, new SparkEffect(current, seed, type.getColour(), wall, velocity.reverse(), Mth.clamp(speed, 0.6F, 1.8F), power()));
         for (int i = 0; i < 3; i++)
             AbilityGround.stir(current, at, velocity.scale(-0.15D), 5, true);
+    }
+
+    /** The caster's barrier took a hit at the place and has this share of its strength left. */
+    public static void absorbed(@Nullable Entity caster, AbilityType type, int seed, Vec3 at, float left)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        if (caster != null && heldBy(caster) instanceof BarrierEffect barrier)
+            barrier.hit(at, left);
+        SoundHelper.playSound(type.getStrikeSound(seed), at, type.getSoundRange(), true, false, false, UUID.randomUUID(), null);
+        add(current, new SparkEffect(current, seed, type.getColour(), at, caster == null ? Vec3.ZERO : at.subtract(BarrierShells.centreOf(caster)), 0.4F, power()));
+    }
+
+    /** A barrier around the place had taken all it could. */
+    public static void shattered(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 centre, Vec3 look)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        add(current, new ShatterEffect(current, seed, type, level, centre, look, power()));
+        if (caster == Minecraft.getInstance().player)
+            shake(centre, type.getRadius(level), 0.7F);
     }
 
     /** Shakes the view of a player near a burst, less the farther away they are. */
@@ -250,11 +375,11 @@ public final class AbilityEffects
     {
         if (world != current)
         {
-            effects.clear();
+            clear();
             world = current;
         }
         if (effects.size() >= MAX_EFFECTS)
-            effects.remove(0);
+            effects.remove(0).dropped();
         effects.add(effect);
     }
 
@@ -308,9 +433,18 @@ public final class AbilityEffects
         }
     }
 
-    public static void reset()
+    private static void clear()
     {
         effects.clear();
+        BarrierShells.clearClient();
+        AbilityVictims.clear(true);
+        StoppedProjectiles.clear(true);
+        AbilitySaberThrow.clear(true);
+    }
+
+    public static void reset()
+    {
+        clear();
         AbilityPoses.reset();
         world = Minecraft.getInstance().level;
     }

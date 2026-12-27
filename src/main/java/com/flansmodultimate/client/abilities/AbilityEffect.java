@@ -43,6 +43,10 @@ abstract class AbilityEffect
     void tick()
     {}
 
+    /** It makes room for others before its time. */
+    void dropped()
+    {}
+
     Glow glow()
     {
         return new Glow(centre(), 0);

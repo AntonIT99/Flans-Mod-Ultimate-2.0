@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionWorld;
 import com.flansmodultimate.common.entity.JetpackSupport;
 import com.flansmodultimate.common.teams.TeamsManager;
@@ -22,7 +23,7 @@ import net.minecraft.world.entity.Entity;
  * Counts a driveable deck as something to stand on for the server's floating
  * check, which otherwise disconnects a player for flying after four seconds on
  * any deck more than half a block above terrain, and lets a thrusting jetpack
- * hold its wearer up for as long as it has fuel.
+ * hold its wearer up for as long as it has fuel. Whoever an ability lifts is not flying either.
  * Also rejects spectator movement, spectator teleports and flag-carrier flight disallowed by a Teams round.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
@@ -34,7 +35,7 @@ public abstract class ServerGamePacketListenerDriveableMixin
     @Inject(method = "noBlocksAround", at = @At("HEAD"), cancellable = true)
     private void flansmodultimateHeldUpByHullOrJetpack(Entity entity, CallbackInfoReturnable<Boolean> callback)
     {
-        if (DriveableCollisionWorld.isStandingOnHull(entity) || entity == player && JetpackSupport.isThrusting(player))
+        if (DriveableCollisionWorld.isStandingOnHull(entity) || entity == player && (JetpackSupport.isThrusting(player) || AbilityVictims.isHeld(player)))
             callback.setReturnValue(false);
     }
 

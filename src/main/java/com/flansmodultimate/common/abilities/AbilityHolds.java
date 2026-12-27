@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * The abilities that work for as long as their key is held: when they go on, what they cost, and the charge that ends in a storm.
@@ -68,6 +69,9 @@ public final class AbilityHolds
             stream = switch (type.getBehaviour())
             {
                 case HEAL -> new AbilityHeal(caster, type, streamLevel);
+                case CHOKE -> new AbilityChoke(caster, type, streamLevel);
+                case BARRIER -> new AbilityBarrier(caster, type, streamLevel);
+                case DRAIN -> new AbilityDrain(caster, type, streamLevel);
                 default -> new AbilityLightning(caster, type, streamLevel);
             };
             progress = caster instanceof ServerPlayer player ? AbilitySupport.getProgress(player) : null;
@@ -101,7 +105,10 @@ public final class AbilityHolds
 
         private boolean mayGoOn()
         {
-            if (caster.isRemoved() || caster.level() != world || limit > 0 && age > limit || !AbilitySupport.canUse(caster))
+            if (caster.isRemoved() || caster.level() != world || limit > 0 && age > limit || !AbilitySupport.canUse(caster) || AbilityVictims.isHeld(caster))
+                return false;
+            int longest = type.getHoldTicks(streamLevel);
+            if (longest > 0 && age > longest)
                 return false;
             if (!(caster instanceof ServerPlayer player))
                 return true;
@@ -146,6 +153,7 @@ public final class AbilityHolds
         private void end(boolean sound)
         {
             show(PacketAbilityHold.Stage.STOPPED);
+            stream.end();
             String endSound = type.getEndSound(streamLevel);
             if (sound && StringUtils.isNotBlank(endSound))
                 PacketPlaySound.sendSoundPacket(caster, type.getSoundRange(), endSound, false);
@@ -179,25 +187,28 @@ public final class AbilityHolds
     /** The key of a slot was let go. */
     static void release(LivingEntity caster, int slot)
     {
-        holds.removeIf(hold ->
-        {
-            if (hold.caster != caster || hold.slot != slot)
-                return false;
-            hold.end(true);
-            return true;
-        });
+        stop(caster, hold -> hold.slot == slot);
     }
 
     /** Ends whatever the caster holds. */
     public static void stop(LivingEntity caster)
     {
-        holds.removeIf(hold ->
-        {
-            if (hold.caster != caster)
-                return false;
-            hold.end(true);
-            return true;
-        });
+        stop(caster, hold -> true);
+    }
+
+    /** Ends what the caster holds if it is an ability of the side. @return whether it was */
+    static boolean stop(LivingEntity caster, AbilitySide side)
+    {
+        return stop(caster, hold -> hold.type.getSide() == side);
+    }
+
+    private static boolean stop(LivingEntity caster, Predicate<Hold> which)
+    {
+        // The end of one can act on others, so the list is left alone meanwhile.
+        List<Hold> ended = holds.stream().filter(hold -> hold.caster == caster && which.test(hold)).toList();
+        holds.removeAll(ended);
+        ended.forEach(hold -> hold.end(true));
+        return !ended.isEmpty();
     }
 
     public static boolean isHolding(LivingEntity caster)

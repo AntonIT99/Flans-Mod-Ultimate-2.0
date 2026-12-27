@@ -14,6 +14,7 @@ import com.flansmodultimate.network.client.effects.PacketPlaySound;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -105,10 +106,19 @@ public final class AbilitySupport
         return caster.isAlive() && !caster.isSpectator() && !caster.isSleeping() && !(caster.getVehicle() instanceof Seat);
     }
 
-    /** Whether the entity stands so that this ability can begin: a leap needs something to push off from. Either side. */
+    /** Whether the entity stands so that this ability can begin: a leap needs something to push off from, a throw a
+     * switched-on blade, and nobody does much while held in place. Either side. */
     public static boolean canStart(LivingEntity caster, AbilityType type)
     {
-        return type.getBehaviour() != AbilityBehaviour.LEAP || AbilityLeap.hasFooting(caster);
+        // Whoever is held in place can still call on the light, which may free them.
+        if (AbilityVictims.isHeld(caster) && type.getBehaviour() != AbilityBehaviour.LIGHT)
+            return false;
+        return switch (type.getBehaviour())
+        {
+            case LEAP -> AbilityLeap.hasFooting(caster);
+            case SABER_THROW -> AbilitySaberThrow.hasBlade(caster) && !AbilitySaberThrow.isAway(caster);
+            default -> true;
+        };
     }
 
     /** Whether uses cost the player no energy. Either side. */
@@ -135,7 +145,7 @@ public final class AbilitySupport
         boolean held = type.getBehaviour().isHeld();
         float cost = hasEndlessEnergy(player) ? 0F : AbilityRules.cost(type, level, progress.getAlignment());
         boolean lacking = held ? cost > 0F && energy.isExhausted() : energy.getEnergy() < cost;
-        if (energy.getLock() > 0 || energy.cooldown(type.getShortName()) > 0 || lacking)
+        if (energy.getLock() > 0 || AbilityRules.waitTicks(energy, type) > 0 || lacking)
         {
             // The client counted differently, or it would not have asked.
             sendEnergy(player);
@@ -173,8 +183,11 @@ public final class AbilitySupport
         {
             case PUSH, PULL -> AbilityPush.cast(caster, type, level);
             case LEAP -> AbilityLeap.cast(caster, type, level);
+            case LIGHT -> AbilityLight.cast(caster, type, level);
+            case STASIS -> AbilityStasis.cast(caster, type, level);
+            case SABER_THROW -> AbilitySaberThrow.cast(caster, type, level);
             // Held abilities have a start and an end instead of one moment.
-            case LIGHTNING, HEAL -> throw new IllegalArgumentException(type.getShortName() + " is held");
+            case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }
     }
 
@@ -230,6 +243,10 @@ public final class AbilitySupport
     public static void tickServer()
     {
         AbilityHolds.tick();
+        AbilityStasis.tick();
+        AbilityVictims.tick(false);
+        StoppedProjectiles.tick(false);
+        AbilitySaberThrow.tick();
         AbilityStorm.tick();
         AbilityPush.tick();
         AbilityLeap.tick();
@@ -257,11 +274,23 @@ public final class AbilitySupport
     public static void clear()
     {
         AbilityHolds.clear();
+        AbilityVictims.clear(false);
+        BarrierShells.clear();
+        AbilityStasis.clear();
+        StoppedProjectiles.clear(false);
+        AbilitySaberThrow.clear(false);
         AbilityStorm.clear();
         AbilityPoints.clear();
         AbilityPush.clear();
         AbilityLeap.clear();
         AbilityImpacts.clear();
         MobAbilities.clear();
+    }
+
+    /** Plays a sound of an ability to everyone around, if the ability has it. */
+    static void play(LivingEntity caster, AbilityType type, @Nullable String sound)
+    {
+        if (StringUtils.isNotBlank(sound))
+            PacketPlaySound.sendSoundPacket(caster, type.getSoundRange(), sound, false);
     }
 }

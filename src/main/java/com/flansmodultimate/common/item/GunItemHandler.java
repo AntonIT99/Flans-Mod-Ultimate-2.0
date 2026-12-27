@@ -1,5 +1,7 @@
 package com.flansmodultimate.common.item;
 
+import com.flansmodultimate.common.abilities.AbilitySaberThrow;
+import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.equipment.FlansMelee;
 import com.flansmodultimate.common.*;
@@ -78,7 +80,7 @@ public class GunItemHandler
      */
     public boolean gunCanBeHandled(LivingEntity entity)
     {
-        if (!EraEnforcement.permits(entity, item.configType))
+        if (!EraEnforcement.permits(entity, item.configType) || AbilityVictims.isHeld(entity) || entity.getMainHandItem().getItem() == item && AbilitySaberThrow.isAway(entity))
             return false;
         // We can always use a 1H gun
         if (item.configType.isOneHanded())

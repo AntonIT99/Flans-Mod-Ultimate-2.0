@@ -5,6 +5,8 @@ import com.flansmodultimate.FlansModSounds;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.ForeignTargets;
+import com.flansmodultimate.common.abilities.AbilityBarrier;
+import com.flansmodultimate.common.abilities.BarrierShells;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -1022,6 +1024,9 @@ public final class ShootingHelper
     private static void createShot(Level level, FiredShot shot, Vec3 shootingOrigin, Vec3 shootingDirection)
     {
         Vec3 shootingVector = calculateShootingMotionVector(level.random, shootingDirection, shot.getSpread(), 500F, shot.getSpreadPattern());
+        BarrierShells.Meeting barrier = BarrierShells.meet(level, shootingOrigin, shootingVector);
+        if (barrier != null)
+            shootingVector = barrier.at().subtract(shootingOrigin);
 
         HitData hitData = new HitData(getInitialPenetratingPower(shot), 0F, false);
         List<BulletHit> hits = Raytracer.raytraceShot(level, null, shot.getAttacker().orElse(null), shot.getOwnerEntities(), shootingOrigin, shootingVector, LagCompensation.rewindTicks(shot),
@@ -1055,6 +1060,13 @@ public final class ShootingHelper
                 feedbackEnd = hitPos;
                 break;
             }
+        }
+
+        if (finalhit == null && barrier != null)
+        {
+            finalhit = barrier.at();
+            barrier.shell().take(finalhit, AbilityBarrier.weigh(shot), shot.getAttacker().orElse(null));
+            onDetonate(level, shot, finalhit);
         }
 
         NearMissHandler.dispatch(level, shot, shootingOrigin, feedbackEnd, directHits, null);

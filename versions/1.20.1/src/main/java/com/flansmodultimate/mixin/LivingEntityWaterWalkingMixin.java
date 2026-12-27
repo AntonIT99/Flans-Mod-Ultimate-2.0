@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FluidState;
@@ -9,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Armour hooks on {@link LivingEntity}.
+ * Hooks on {@link LivingEntity}.
  *
  * <ul>
  * <li>Water walking: lets {@code OnWaterWalking} armor stand on still water. Vanilla asks
@@ -18,6 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * player's client-side movement needs no sync.</li>
  * <li>Underwater air: {@code AirSupply} and {@code SnorkelDepth} armor slow or replace the air
  * loss of {@code decreaseAirSupply}; the server's air value is synced to the client as usual.</li>
+ * <li>Held in place: whoever an ability holds counts as immobile, so that neither the AI of a mob nor the input
+ * of a player moves them. The local player's own client asks too.</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)
@@ -30,6 +33,15 @@ public abstract class LivingEntityWaterWalkingMixin
     private void flansmodultimateWalkOnWater(FluidState fluid, CallbackInfoReturnable<Boolean> callback)
     {
         if (CustomArmorItem.canWalkOnFluid((LivingEntity) (Object) this, fluid))
+            callback.setReturnValue(true);
+    }
+
+    // Held in place by an ability
+
+    @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
+    private void flansmodultimateHeldInPlace(CallbackInfoReturnable<Boolean> callback)
+    {
+        if (AbilityVictims.isHeld((LivingEntity) (Object) this))
             callback.setReturnValue(true);
     }
 

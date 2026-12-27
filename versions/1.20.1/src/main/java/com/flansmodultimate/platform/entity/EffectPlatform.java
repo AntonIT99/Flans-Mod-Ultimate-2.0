@@ -5,9 +5,12 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+
+import java.util.List;
 
 /** Version boundary for looking up mob effects by their legacy numeric potion IDs and applying the effects definitions list. */
 public final class EffectPlatform
@@ -36,6 +39,16 @@ public final class EffectPlatform
             return true;
         }
         return target.addEffect(new MobEffectInstance(effect), owner != null ? owner : direct);
+    }
+
+    /** Takes every harmful effect from the entity. @return whether it had any */
+    public static boolean removeHarmful(LivingEntity target)
+    {
+        boolean removed = false;
+        for (MobEffectInstance effect : List.copyOf(target.getActiveEffects()))
+            if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL)
+                removed |= target.removeEffect(effect.getEffect());
+        return removed;
     }
 
     /** An effect instance for the legacy 1-based potion ID, or null if no effect has that ID. */

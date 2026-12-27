@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.event.handler.CommonEventHandler;
 import com.flansmodultimate.platform.neoforge.NeoForgeDamageContext;
@@ -30,6 +31,8 @@ import java.util.Stack;
  * loss of {@code decreaseAirSupply}; the server's air value is synced to the client as usual.
  * NeoForge's {@code baseTick} derives the {@code LivingBreatheEvent} consume amount from
  * {@code decreaseAirSupply} every tick, so a snorkel's refill becomes a negative consumption.</li>
+ * <li>Held in place: whoever an ability holds counts as immobile, so that neither the AI of a mob nor the input
+ * of a player moves them. The local player's own client asks too.</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)
@@ -55,6 +58,15 @@ public abstract class LivingEntityWaterWalkingMixin
     private void flansmodultimateWalkOnWater(FluidState fluid, CallbackInfoReturnable<Boolean> callback)
     {
         if (CustomArmorItem.canWalkOnFluid((LivingEntity) (Object) this, fluid))
+            callback.setReturnValue(true);
+    }
+
+    // Held in place by an ability
+
+    @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
+    private void flansmodultimateHeldInPlace(CallbackInfoReturnable<Boolean> callback)
+    {
+        if (AbilityVictims.isHeld((LivingEntity) (Object) this))
             callback.setReturnValue(true);
     }
 

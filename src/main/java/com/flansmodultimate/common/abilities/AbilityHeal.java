@@ -18,38 +18,33 @@ final class AbilityHeal implements AbilityStream
     private final LivingEntity caster;
     private final AbilityType type;
     private final int level;
+    private final AbilityFocus focus;
     private List<AbilityLink> links = List.of();
-    private float lastHealth;
-    private boolean interrupted;
 
     AbilityHeal(LivingEntity caster, AbilityType type, int level)
     {
         this.caster = caster;
         this.type = type;
         this.level = level;
-        lastHealth = AbilityDamage.health(caster);
+        focus = new AbilityFocus(caster);
     }
 
     @Override
     public void tick(int age)
     {
-        // Extra health that runs out by itself is no wound.
-        if (caster.hurtTime > 0 && AbilityDamage.health(caster) < lastHealth - 0.01F)
-        {
-            interrupted = true;
+        if (focus.isLost())
             return;
-        }
         if ((age - 1) % HEAL_TICKS == 0)
             aim();
         if (age % HEAL_TICKS == 0)
             heal();
-        lastHealth = AbilityDamage.health(caster);
+        focus.adjust();
     }
 
     @Override
     public boolean isInterrupted()
     {
-        return interrupted;
+        return focus.isBroken();
     }
 
     @Override

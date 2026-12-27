@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -36,6 +37,8 @@ public final class MobAbilities
     private static final class Reserve
     {
         private final AbilityEnergy energy = new AbilityEnergy();
+        /** The abilities it can use, with their levels */
+        private final Map<AbilityType, Integer> known = new HashMap<>();
         private int tick;
 
         private Reserve(int tick)
@@ -74,6 +77,23 @@ public final class MobAbilities
         return RESERVES.computeIfAbsent(mob, entity -> new Reserve(entity.tickCount)).at(mob.tickCount);
     }
 
+    /** @return whether the mob ever had a use for an ability */
+    static boolean isUser(LivingEntity mob)
+    {
+        return RESERVES.containsKey(mob);
+    }
+
+    /** @return the sides of the abilities the mob has been seen to have */
+    static AbilityAlignment getAlignment(LivingEntity mob)
+    {
+        AbilityAlignment alignment = AbilityAlignment.NONE;
+        Reserve reserve = RESERVES.get(mob);
+        if (reserve != null)
+            for (Map.Entry<AbilityType, Integer> ability : reserve.known.entrySet())
+                alignment = alignment.with(ability.getKey().getSide(), ability.getValue());
+        return alignment;
+    }
+
     /** @return whether the mob could begin to use the ability now */
     public static boolean isReady(LivingEntity mob, AbilityType type, int level)
     {
@@ -83,8 +103,9 @@ public final class MobAbilities
         if (teams.isPacifism() || type.getBehaviour() == AbilityBehaviour.LEAP && teams.isFlagFlightRestricted(mob) || EraEnforcement.refuses(mob, type))
             return false;
         AbilityEnergy energy = getEnergy(mob);
+        RESERVES.get(mob).known.put(type, level);
         boolean lacking = type.getBehaviour().isHeld() ? energy.isExhausted() : energy.getEnergy() < AbilityRules.cost(type, level, AbilityAlignment.NONE);
-        return !lacking && energy.getLock() <= 0 && energy.cooldown(type.getShortName()) <= 0;
+        return !lacking && energy.getLock() <= 0 && AbilityRules.waitTicks(energy, type) <= 0;
     }
 
     /** @return whether a stream of the mob would end in a storm, if it went on for long enough */

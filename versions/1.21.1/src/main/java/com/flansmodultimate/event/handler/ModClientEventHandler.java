@@ -176,6 +176,7 @@ public final class ModClientEventHandler
         event.registerEntityRenderer(FlansModEntities.bulletEntity.get(), BulletRenderer::new);
         event.registerEntityRenderer(FlansModEntities.grenadeEntity.get(), GrenadeRenderer::new);
         event.registerEntityRenderer(FlansModEntities.thrownGunEntity.get(), ThrownGunRenderer::new);
+        event.registerEntityRenderer(FlansModEntities.thrownSaberEntity.get(), ThrownSaberRenderer::new);
         event.registerEntityRenderer(FlansModEntities.deployedGunEntity.get(), DeployableGunRenderer::new);
         event.registerEntityRenderer(FlansModEntities.aaGunEntity.get(), AAGunRenderer::new);
         event.registerEntityRenderer(FlansModEntities.parachuteEntity.get(), ParachuteRenderer::new);

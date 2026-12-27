@@ -375,32 +375,98 @@ public final class AbilitiesScreen extends Screen
     /** What an ability does at a level and what it costs somebody with this alignment. */
     static List<Component> statistics(AbilityType type, int level, AbilityAlignment alignment)
     {
-        boolean held = type.getBehaviour().isHeld();
         boolean storm = type.hasStorm(level) && AbilityRules.hasStorms();
         int shown = storm ? level : type.getStreamLevel(level);
         List<Component> lines = new ArrayList<>();
-        lines.add(text(held ? "cost_held" : "cost", number(AbilityRules.cost(type, shown, alignment)), seconds(AbilityRules.cooldownTicks(type.getCooldownTicks(shown)))));
+        lines.add(text(type.getBehaviour().isHeld() ? "cost_held" : "cost", number(AbilityRules.cost(type, shown, alignment)), seconds(AbilityRules.cooldownTicks(type.getCooldownTicks(shown)))));
         if (type.getBehaviour() == AbilityBehaviour.LEAP)
-        {
-            lines.add(text("leap", Math.round(type.getLeapReach(shown))));
-            if (type.hasLanding(shown))
-                lines.add(text("landing", number(type.getDamage(shown)), number(type.getRange(shown))));
-            return lines;
-        }
-        if (type.getHeal(shown) > 0F)
-        {
-            lines.add(text("heal", number(type.getHeal(shown))));
-            boolean allies = type.getAllyRange(shown) > 0F && type.getTargets(shown) > 1;
-            lines.add(allies ? text("allies", type.getTargets(shown) - 1, number(type.getAllyRange(shown))) : text("self"));
-            return lines;
-        }
+            addLeap(lines, type, shown);
+        else if (type.getBehaviour() == AbilityBehaviour.BARRIER)
+            addBarrier(lines, type, shown);
+        else if (type.getHeal(shown) > 0F)
+            addHeal(lines, type, shown);
+        else
+            addAttack(lines, type, shown, storm, alignment);
+        return lines;
+    }
+
+    private static void addAttack(List<Component> lines, AbilityType type, int shown, boolean storm, AbilityAlignment alignment)
+    {
         if (storm)
             lines.add(text("storm", seconds(AbilityHolds.CHARGE_TICKS), number(AbilityRules.stormCost(type, alignment)), seconds(AbilityRules.cooldownTicks(type.getStormCooldownTicks()))));
         if (type.getDamage(shown) > 0F)
-            lines.add(text(held && !storm ? "damage_held" : "damage", number(type.getDamage(shown))));
-        lines.add(storm || type.getAngle(shown) >= ALL_AROUND ? text("range_around", number(type.getRange(shown))) : text("range", number(type.getRange(shown))));
+            lines.add(text(type.getBehaviour().isHeld() && !storm ? "damage_held" : "damage", number(type.getDamage(shown))));
+        lines.add(text(storm || type.getAngle(shown) >= ALL_AROUND ? "range_around" : "range", number(type.getRange(shown))));
+        if (type.getBehaviour() == AbilityBehaviour.SABER_THROW)
+            addSaberThrow(lines, type, shown);
+        else
+            addOnTargets(lines, type, shown);
+    }
+
+    private static void addLeap(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("leap", Math.round(type.getLeapReach(shown))));
+        if (type.hasLanding(shown))
+            lines.add(text("landing", number(type.getDamage(shown)), number(type.getRange(shown))));
+    }
+
+    private static void addBarrier(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("hits", number(type.getHits(shown))));
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? "shell_around" : "shell", number(type.getRadius(shown))));
+        if (type.throwsAtEnd(shown))
+            lines.add(text("burst", number(type.getRange(shown))));
+    }
+
+    private static void addHeal(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("heal", number(type.getHeal(shown))));
+        boolean allies = type.getAllyRange(shown) > 0F && type.getTargets(shown) > 1;
+        lines.add(allies ? text("allies", type.getTargets(shown) - 1, number(type.getAllyRange(shown))) : text("self"));
+    }
+
+    private static void addSaberThrow(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(type.getAngle(shown) >= ALL_AROUND ? text("circle", seconds(type.getDurationTicks(shown))) : text("targets", type.getTargets(shown)));
+        lines.add(text("needs_blade"));
+    }
+
+    /** The lines of an ability that acts on targets. */
+    private static void addOnTargets(List<Component> lines, AbilityType type, int shown)
+    {
         lines.add(text("targets", type.getTargets(shown)));
-        return lines;
+        if (type.getBehaviour() == AbilityBehaviour.STASIS)
+            addStasis(lines, type, shown);
+        if (type.getBehaviour() == AbilityBehaviour.DRAIN)
+            addDrain(lines, type, shown);
+        if (type.getBehaviour() == AbilityBehaviour.LIGHT)
+            addLight(lines, type, shown);
+        if (type.getHoldTicks(shown) > 0)
+            lines.add(text("hold_time", seconds(type.getHoldTicks(shown))));
+        if (type.getBehaviour() == AbilityBehaviour.CHOKE && type.throwsAtEnd(shown))
+            lines.add(text("hurl"));
+    }
+
+    private static void addStasis(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text(type.freezes(shown) ? "freeze" : "slow", seconds(type.getDurationTicks(shown))));
+        if (type.turnsProjectiles(shown))
+            lines.add(text("freeze_shots"));
+        if (type.throwsAtEnd(shown))
+            lines.add(text("hurl_away"));
+    }
+
+    private static void addDrain(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("drain", Math.round(type.getLifeShare(shown) * 100F)));
+        if (type.getEnergyLoss(shown) > 0F)
+            lines.add(text("drain_energy", number(type.getEnergyLoss(shown))));
+    }
+
+    private static void addLight(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("seal", seconds(type.getDurationTicks(shown)), number(type.getEnergyLoss(shown))));
+        lines.add(type.getAllyRange(shown) > 0F ? text("cleanse_allies", number(type.getAllyRange(shown))) : text("cleanse"));
     }
 
     private static String seconds(int ticks)

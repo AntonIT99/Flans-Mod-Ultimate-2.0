@@ -1,0 +1,169 @@
+package com.flansmodultimate.common.abilities;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * Whom an ability holds in place, on the ground or in the air. They can look around and nothing else. Each side keeps its own: the
+ * server for everybody, and a client for its own player, who is moved by nobody else.
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AbilityVictims
+{
+    /** Ticks after which whoever was let go can be held again. */
+    static final int REST_TICKS = 100;
+    /** Ticks a hold lasts without being renewed. */
+    private static final int LEASE_TICKS = 2;
+    /** Ticks it takes to lift somebody. */
+    private static final float LIFT_TICKS = 14F;
+    private static final double PULL = 0.4D;
+    private static final double MAX_SPEED = 0.6D;
+    /** Blocks a player may be away from where they are held before the server moves them itself. */
+    private static final double TOLERANCE = 2D;
+
+    private static final Map<LivingEntity, Grip> SERVER = new HashMap<>();
+    private static final Map<LivingEntity, Grip> CLIENT = new HashMap<>();
+    /** The game time from which those who were held can be held again. */
+    private static final Map<LivingEntity, Long> RESTED = new WeakHashMap<>();
+
+    private static final class Grip
+    {
+        private final Level world;
+        private final Vec3 start;
+        private final double lift;
+        private int lease;
+        private int age;
+
+        private Grip(LivingEntity victim, double lift)
+        {
+            world = victim.level();
+            start = victim.position();
+            this.lift = lift;
+        }
+
+        private Vec3 place()
+        {
+            return start.add(0D, lift * ease(age / LIFT_TICKS), 0D);
+        }
+    }
+
+    /** Rises quickly and comes to rest softly, from 0 to 1. */
+    static double ease(double time)
+    {
+        double left = 1D - Mth.clamp(time, 0D, 1D);
+        return 1D - left * left * left;
+    }
+
+    /** Whether an ability holds the entity right now. Either side. */
+    public static boolean isHeld(LivingEntity entity)
+    {
+        return grips(entity.level()).containsKey(entity);
+    }
+
+    private static Map<LivingEntity, Grip> grips(Level level)
+    {
+        return level.isClientSide ? CLIENT : SERVER;
+    }
+
+    /** Whether the entity can be held at all, or again already. Server side. */
+    static boolean canHold(LivingEntity entity)
+    {
+        return !(entity instanceof WitherBoss) && !(entity instanceof EnderDragon) && RESTED.getOrDefault(entity, Long.MIN_VALUE) <= entity.level().getGameTime();
+    }
+
+    /** Holds the entity for the next moment, raised by this many blocks. Has to be called again every tick. Either side. */
+    public static void hold(LivingEntity entity, double lift)
+    {
+        Map<LivingEntity, Grip> grips = grips(entity.level());
+        Grip grip = grips.get(entity);
+        if (grip == null)
+        {
+            grip = new Grip(entity, lift);
+            grips.put(entity, grip);
+            if (!entity.level().isClientSide)
+                seize(entity);
+        }
+        grip.lease = LEASE_TICKS;
+    }
+
+    private static void seize(LivingEntity entity)
+    {
+        entity.stopRiding();
+        entity.stopUsingItem();
+        AbilityHolds.stop(entity);
+        if (entity instanceof Mob mob)
+            mob.getNavigation().stop();
+    }
+
+    /** Lets the entity go at once. Either side. */
+    public static void release(LivingEntity entity)
+    {
+        if (grips(entity.level()).remove(entity) != null)
+            rest(entity);
+    }
+
+    private static void rest(LivingEntity entity)
+    {
+        if (!entity.level().isClientSide)
+            RESTED.put(entity, entity.level().getGameTime() + REST_TICKS);
+    }
+
+    /** Once per tick on each side. */
+    public static void tick(boolean client)
+    {
+        for (Iterator<Map.Entry<LivingEntity, Grip>> all = (client ? CLIENT : SERVER).entrySet().iterator(); all.hasNext();)
+        {
+            Map.Entry<LivingEntity, Grip> entry = all.next();
+            LivingEntity entity = entry.getKey();
+            Grip grip = entry.getValue();
+            if (--grip.lease < 0 || !entity.isAlive() || entity.isRemoved() || entity.level() != grip.world)
+            {
+                all.remove();
+                rest(entity);
+                continue;
+            }
+            grip.age++;
+            move(entity, grip);
+        }
+    }
+
+    private static void move(LivingEntity entity, Grip grip)
+    {
+        entity.resetFallDistance();
+        Vec3 way = grip.place().subtract(entity.position());
+        Vec3 velocity = way.scale(PULL);
+        if (velocity.length() > MAX_SPEED)
+            velocity = velocity.normalize().scale(MAX_SPEED);
+        if (entity instanceof ServerPlayer)
+        {
+            // Their own client holds them, which looks smoother; this is for one that does not.
+            if (way.length() <= TOLERANCE)
+                return;
+            entity.hurtMarked = true;
+        }
+        entity.setDeltaMovement(velocity);
+        entity.hasImpulse = true;
+    }
+
+    /** Forgets everybody on one side. */
+    public static void clear(boolean client)
+    {
+        (client ? CLIENT : SERVER).clear();
+        if (!client)
+            RESTED.clear();
+    }
+}

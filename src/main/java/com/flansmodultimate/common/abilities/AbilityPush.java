@@ -198,7 +198,7 @@ public final class AbilityPush
         waves.add(wave);
     }
 
-    private static boolean canTurn(Entity entity, LivingEntity caster, AbilityType type, int level)
+    static boolean canTurn(Entity entity, LivingEntity caster, AbilityType type, int level)
     {
         if (entity instanceof Grenade grenade)
             return type.turnsGrenades(level) && !isOwn(grenade, caster) && grenade.canBeTurned();
@@ -246,9 +246,9 @@ public final class AbilityPush
                 continue;
             Vec3 nearest = AbilityTargets.nearestPoint(entity.getBoundingBox(), origin);
             double distance = nearest.distanceTo(origin);
-            if (distance > range || !AbilityTargets.reaches(entity, origin, look, angle) || isSpared(found, caster) || isSpared(entity, caster) || !AbilityTargets.isInSight(caster, origin, entity))
-                continue;
-            (entity instanceof LivingEntity ? living : loose).add(new Target(entity, distance));
+            if (distance <= range && AbilityTargets.reaches(entity, origin, look, angle) && !isSpared(found, caster) && !isSpared(entity, caster) && AbilityTargets.isInSight(caster, origin, entity)
+                && !(found instanceof LivingEntity guarded && BarrierShells.isShielded(guarded, origin)))
+                (entity instanceof LivingEntity ? living : loose).add(new Target(entity, distance));
         }
         // Whoever stands closest to the line of sight goes first, then whoever is closest.
         living.sort(Comparator.comparingDouble(target -> target.distance + (angle >= 180F ? 0D : AbilityTargets.offLine(target.entity, origin, look))));

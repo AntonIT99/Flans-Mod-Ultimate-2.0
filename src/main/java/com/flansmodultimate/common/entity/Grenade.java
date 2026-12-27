@@ -5,6 +5,7 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.abilities.StoppedProjectiles;
 import com.flansmodultimate.common.entity.geometry.DeckAttachment;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.guns.ShootingHelper;
@@ -442,6 +443,11 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     public void tick()
     {
         super.tick();
+        if (StoppedProjectiles.isStopped(this))
+        {
+            setOldPosAndRot();
+            return;
+        }
         Level level = level();
         try
         {

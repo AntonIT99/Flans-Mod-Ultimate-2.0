@@ -3,6 +3,7 @@ package com.flansmodultimate.mixin;
 import com.flansmodultimate.api.client.equipment.FlansEquipmentRender;
 import com.flansmodultimate.api.driveables.IEmplacement;
 import com.flansmodultimate.client.model.ArmorHands;
+import com.flansmodultimate.common.abilities.AbilitySaberThrow;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -25,7 +26,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Applies per-hand local placement to held 3D Flan items, including Custom NPCs' standard held-item layer, moves held items into the hands of
- * worn armour that has arms and joints of its own, and hides the hand items of non-player operators manning a deployed or AA gun.
+ * worn armour that has arms and joints of its own, and hides the hand items of non-player operators manning a deployed or AA gun as well as
+ * a blade that was thrown.
  */
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin
@@ -42,7 +44,8 @@ public abstract class ItemInHandLayerMixin
         CallbackInfo callback)
     {
         // NPCs manning an emplacement fire the mounted weapon, so their own items would float through it.
-        if (!(holder instanceof Player) && holder.getVehicle() instanceof IEmplacement)
+        // A thrown blade is in the air and no longer in the hand.
+        if (!(holder instanceof Player) && holder.getVehicle() instanceof IEmplacement || arm == holder.getMainArm() && AbilitySaberThrow.isAway(holder))
             callback.cancel();
         flansmodultimateModelPose = new Matrix4f(pose.last().pose());
         flansmodultimateModelNormal = new Matrix3f(pose.last().normal());

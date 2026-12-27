@@ -3,6 +3,7 @@ package com.flansmodultimate.common.explosions;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.parts.IFlanPartTarget;
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.abilities.AbilityBarrier;
 import com.flansmodultimate.common.distant.DistantSync;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.armor.*;
@@ -760,7 +761,7 @@ public class FlanExplosion extends Explosion
 
     protected void applyDamage(Entity e, float damage)
     {
-        if (damage < 0.1F)
+        if (damage < 0.1F || e instanceof LivingEntity guarded && AbilityBarrier.stopsBlast(guarded, center, damage, causingEntity))
             return;
 
         // A tank works out where the blast struck it from the source's position, which a hitscan warhead has none of.
@@ -781,7 +782,7 @@ public class FlanExplosion extends Explosion
 
     protected void applyKnockback(Entity e, double seen, double falloff)
     {
-        if (seen < 0.001 || falloff < 0.001)
+        if (seen < 0.001 || falloff < 0.001 || e instanceof LivingEntity guarded && AbilityBarrier.isGuarded(guarded, center))
             return;
 
         // normalized direction (for knockback)

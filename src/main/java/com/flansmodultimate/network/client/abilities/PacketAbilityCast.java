@@ -33,7 +33,17 @@ public class PacketAbilityCast implements IClientPacket
         /** Somebody learned the ability. */
         LEARNED,
         /** A storm breaks loose: the direction points up to where it spreads, and the targets are struck in their order. */
-        STORM
+        STORM,
+        /** A barrier took a hit at the place; the length of the direction is the share it has left. */
+        ABSORBED,
+        /** A barrier around the place broke. */
+        SHATTERED,
+        /** A stasis cast from the place is over. */
+        RELEASED,
+        /** A projectile stops at the place in its flight, which has the velocity of the direction. */
+        STOPPED,
+        /** A stopped projectile flies on from the place with the velocity of the direction. */
+        FREED
     }
 
     private static final int MAX_TARGETS = 256;
@@ -91,6 +101,31 @@ public class PacketAbilityCast implements IClientPacket
         return new PacketAbilityCast(Phase.STORM, caster, type, level, caster.position(), new Vec3(0D, height, 0D), targets);
     }
 
+    public static PacketAbilityCast absorbed(LivingEntity caster, AbilityType type, int level, Vec3 at, float shareLeft)
+    {
+        return new PacketAbilityCast(Phase.ABSORBED, caster, type, level, at, new Vec3(0D, shareLeft, 0D), List.of());
+    }
+
+    public static PacketAbilityCast shattered(LivingEntity caster, AbilityType type, int level, Vec3 centre)
+    {
+        return new PacketAbilityCast(Phase.SHATTERED, caster, type, level, centre, caster.getViewVector(1F), List.of());
+    }
+
+    public static PacketAbilityCast released(LivingEntity caster, AbilityType type, int level, Vec3 origin)
+    {
+        return new PacketAbilityCast(Phase.RELEASED, caster, type, level, origin, Vec3.ZERO, List.of());
+    }
+
+    public static PacketAbilityCast stopped(Entity projectile, AbilityType type, int level, Vec3 at, Vec3 velocity)
+    {
+        return new PacketAbilityCast(Phase.STOPPED, projectile, type, level, at, velocity, List.of());
+    }
+
+    public static PacketAbilityCast freed(Entity projectile, AbilityType type, int level, Vec3 at, Vec3 velocity)
+    {
+        return new PacketAbilityCast(Phase.FREED, projectile, type, level, at, velocity, List.of());
+    }
+
     @Override
     public void encodeInto(PacketBuffer data)
     {
@@ -138,10 +173,15 @@ public class PacketAbilityCast implements IClientPacket
         switch (phase)
         {
             case CAST -> AbilityEffects.cast(level.getEntity(entityId), type, this.level, seed, origin, direction, targets);
-            case TURNED -> AbilityEffects.turned(type, this.level, seed, origin, direction);
+            case TURNED -> AbilityEffects.turned(level.getEntity(entityId), type, this.level, seed, origin, direction);
             case LANDED -> AbilityEffects.landed(level.getEntity(entityId), type, this.level, seed, origin);
             case LEARNED -> AbilityEffects.learned(level.getEntity(entityId), type, seed);
             case STORM -> AbilityEffects.storm(level.getEntity(entityId), type, this.level, seed, origin, direction.y, targets);
+            case ABSORBED -> AbilityEffects.absorbed(level.getEntity(entityId), type, seed, origin, (float) direction.y);
+            case SHATTERED -> AbilityEffects.shattered(level.getEntity(entityId), type, this.level, seed, origin, direction);
+            case RELEASED -> AbilityEffects.released(level.getEntity(entityId), type, this.level, seed, origin);
+            case STOPPED -> AbilityEffects.stopped(level.getEntity(entityId), type, this.level, seed, origin, direction);
+            case FREED -> AbilityEffects.freed(level.getEntity(entityId), type, this.level, seed, origin, direction);
             case IMPACT -> AbilityEffects.impact(level.getEntity(entityId), type, seed, origin, direction);
         }
     }

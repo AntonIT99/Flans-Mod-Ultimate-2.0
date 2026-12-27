@@ -17,7 +17,7 @@ import org.jetbrains.annotations.ApiStatus;
  * @param held
  *            whether it runs for as long as it is held, instead of acting once
  * @param range
- *            blocks it reaches; for a leap, how far it carries over level ground
+ *            blocks it reaches; for a leap, how far it carries over level ground, and for a barrier how far it bursts
  * @param angle
  *            degrees to either side of the line of sight it reaches, 180 for all around
  * @param targets
@@ -42,6 +42,18 @@ public record AbilityProperties(Kind kind, int level, boolean held, double range
         /** Lightning from the hands, at high levels a storm */
         LIGHTNING,
         /** Gives back health */
-        HEAL
+        HEAL,
+        /** Lifts others by the throat, at high levels to hurl them away */
+        CHOKE,
+        /** Breaks off abilities of the other side and weakens those who use them */
+        LIGHT,
+        /** Stops shots and blasts, at high levels all around */
+        BARRIER,
+        /** Slows others or stops them for a while, at high levels all around */
+        STASIS,
+        /** Throws the switched-on blade in the main hand, which comes back by itself */
+        SABER_THROW,
+        /** Takes health from others and gives the user a share of it */
+        DRAIN
     }
 }

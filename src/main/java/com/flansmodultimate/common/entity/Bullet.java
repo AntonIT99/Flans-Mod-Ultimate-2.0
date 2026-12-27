@@ -5,6 +5,9 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.projectiles.BallisticDrag;
 import com.flansmodultimate.api.projectiles.IBullet;
+import com.flansmodultimate.common.abilities.AbilityBarrier;
+import com.flansmodultimate.common.abilities.BarrierShells;
+import com.flansmodultimate.common.abilities.StoppedProjectiles;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -647,6 +650,11 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     public void tick()
     {
         super.tick();
+        if (StoppedProjectiles.isStopped(this))
+        {
+            setOldPosAndRot();
+            return;
+        }
         Level level = level();
         try
         {
@@ -937,8 +945,10 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     protected void performRaytraceAndApplyHits(Level level)
     {
         Vec3 origin = position();
-        Vec3 traceMotion = velocity;
-        List<BulletHit> hits = Raytracer.raytraceShot(level, this, firedShot.getAttacker().orElse(null), ticksInAir < 20 || deflectedAtTick >= 0 ? firedShot.getOwnerEntities() : Collections.emptyList(), origin, velocity,
+        // A barrier ends the way of the round there, as long as nothing stops it before.
+        BarrierShells.Meeting barrier = BarrierShells.meet(level, origin, velocity);
+        Vec3 traceMotion = barrier == null ? velocity : barrier.at().subtract(origin);
+        List<BulletHit> hits = Raytracer.raytraceShot(level, this, firedShot.getAttacker().orElse(null), ticksInAir < 20 || deflectedAtTick >= 0 ? firedShot.getOwnerEntities() : Collections.emptyList(), origin, traceMotion,
             rewindTicks, 0F, getHitboxSize(), configType);
 
         float feedbackProgress = 1F;
@@ -955,7 +965,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             if (isHitIgnored(level, bulletHit))
                 continue;
 
-            Vec3 hitPos = origin.add(velocity.scale(bulletHit.getIntersectTime()));
+            Vec3 hitPos = origin.add((barrier == null ? velocity : traceMotion).scale(bulletHit.getIntersectTime()));
             if (tryDeflect(bulletHit, hitPos, deflectionRolled))
                 break;
             // A block contact may bounce the round and change velocity. Feedback only covers the incoming traced segment.
@@ -977,6 +987,13 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
                 setDead(level);
                 break;
             }
+        }
+        // Not one that was turned aside or bounced off something on the way there
+        if (barrier != null && !isRemoved() && !isSmoking() && deflectedAtTick != tickCount && position().equals(origin) && velocity.cross(traceMotion).lengthSqr() < 1.0E-6D)
+        {
+            setPos(barrier.at());
+            barrier.shell().take(barrier.at(), AbilityBarrier.weigh(firedShot), firedShot.getAttacker().orElse(null));
+            setDead(level);
         }
         nearMissRecipients = NearMissHandler.dispatch(level, firedShot, origin, origin.add(traceMotion.scale(feedbackProgress)), directHitPlayers, nearMissRecipients);
     }

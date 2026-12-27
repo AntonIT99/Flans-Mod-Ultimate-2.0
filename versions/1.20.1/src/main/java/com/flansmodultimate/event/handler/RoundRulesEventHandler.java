@@ -1,6 +1,8 @@
 package com.flansmodultimate.event.handler;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.abilities.AbilitySaberThrow;
+import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Grenade;
@@ -20,7 +22,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Forge boundaries for the server-owned opt-in Teams rules. */
+/** Forge boundaries for the server-owned opt-in Teams rules, and for whoever an ability holds in place. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Mod.EventBusSubscriber(modid = FlansMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class RoundRulesEventHandler
@@ -42,7 +44,7 @@ public final class RoundRulesEventHandler
     {
         Entity shooter = event.getShooter();
         if (!shooter.level().isClientSide && (runtime().blocksCombat(shooter)
-            || shooter instanceof LivingEntity living && (runtime().blocksItemUse(living, living.getMainHandItem()) || runtime().blocksItemUse(living, living.getOffhandItem()))))
+            || shooter instanceof LivingEntity living && (AbilityVictims.isHeld(living) || runtime().blocksItemUse(living, living.getMainHandItem()) || runtime().blocksItemUse(living, living.getOffhandItem()))))
             event.setCanceled(true);
     }
 
@@ -99,14 +101,14 @@ public final class RoundRulesEventHandler
     @SubscribeEvent
     public static void used(LivingEntityUseItemEvent.Start event)
     {
-        if (!event.getEntity().level().isClientSide && runtime().blocksItemUse(event.getEntity(), event.getItem()))
+        if (!event.getEntity().level().isClientSide && (AbilityVictims.isHeld(event.getEntity()) || runtime().blocksItemUse(event.getEntity(), event.getItem())))
             event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void attackedWithItem(AttackEntityEvent event)
     {
-        if (!event.getEntity().level().isClientSide && (runtime().blocksCombat(event.getEntity()) || runtime().blocksItemUse(event.getEntity(), event.getEntity().getMainHandItem())))
+        if (!event.getEntity().level().isClientSide && (AbilityVictims.isHeld(event.getEntity()) || AbilitySaberThrow.isAway(event.getEntity()) || runtime().blocksCombat(event.getEntity()) || runtime().blocksItemUse(event.getEntity(), event.getEntity().getMainHandItem())))
             event.setCanceled(true);
     }
 
@@ -130,7 +132,7 @@ public final class RoundRulesEventHandler
 
     private static void rejectInteraction(PlayerInteractEvent event)
     {
-        if (!event.getLevel().isClientSide && runtime().blocksItemUse(event.getEntity(), event.getItemStack()))
+        if (!event.getLevel().isClientSide && (AbilityVictims.isHeld(event.getEntity()) || runtime().blocksItemUse(event.getEntity(), event.getItemStack())))
         {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
