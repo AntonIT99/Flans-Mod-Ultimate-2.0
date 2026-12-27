@@ -3,7 +3,7 @@
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
 **Status: nothing is implemented.** The specification is still under review. The user asked to review it before
-any implementation starts, and has not yet answered all [open decisions](#open-decisions). Get those answers first.
+any implementation starts. Only the points under [open decisions](#open-decisions) are left to confirm.
 
 How to read the statements below:
 
@@ -31,7 +31,10 @@ describes it.
 - **Alignment changes the cost** of powers. It is calculated from the powers a player has, not from past actions. All
   levels stay open to everyone.
 - Players can voluntarily unlearn power levels to change their alignment, so a side is a commitment. Grey Jedi are
-  possible but harder to play, because keeping the balance is difficult.
+  possible but harder to play, because keeping the balance is difficult. Unlearning gives no points back.
+- Energy, cooldowns and the lock between powers work as described in [Energy and cooldown](#energy-and-cooldown).
+- Players can choose the level at which a power is used, up to the level they have, to save energy with a weaker version.
+  A key binding changes that level quickly.
 - In team rounds, powers start at levels fixed by the class. Players can still level up during the round for as long as
   they survive, as a reward for surviving. Dying in the round resets the levels.
 - Dying outside a team round keeps the levels. A config option, off by default, resets them there too.
@@ -41,8 +44,10 @@ describes it.
 
 ## Open decisions
 
-1. Costs and cooldowns, see [Energy and cooldown](#energy-and-cooldown). The user asked for a proposal.
-2. Whether unlearning gives points back. Recommendation: no, so that changing sides has a price.
+1. The lower costs of the lower levels. The user agreed to the costs when all levels cost the same. Choosing a level only
+   makes sense if lower levels are cheaper, so the agreed values now apply to the highest levels.
+2. How the level is changed: hold Left Alt and press the slot's key, or scroll, see
+   [Choosing the level](#choosing-the-level).
 
 The user was also shown, without objecting so far: a separate Abilities screen opened from the inventory, using up the
 item, and one shared energy bar. Treat these as proposed, not decided.
@@ -70,6 +75,8 @@ item, and one shared energy bar. Treat these as proposed, not decided.
 - Slots 5 to 8 have no default key, because too few free keys are left. A filled slot without a key says so in the
   Abilities screen and the HUD.
 - Key bindings are registered when the game starts, so always register all 8.
+- Left Alt is the default key for changing the level of a power, see [Choosing the level](#choosing-the-level). Vanilla
+  does not use it, and the main mod uses it only for the afterburner of planes.
 - **Tap** powers act once. **Hold** powers run while the key is held and energy lasts.
 
 ### Abilities screen
@@ -84,7 +91,8 @@ item, and one shared energy bar. Treat these as proposed, not decided.
 ### HUD
 
 - Nothing is drawn until a slot is filled. Then only the filled slots are shown, each with icon, key, level and
-  cooldown, plus one shared energy bar.
+  cooldown, plus one shared energy bar. The level is shown as chosen and highest level, for example 3/5.
+- While the level key is held, the HUD also shows the energy cost of each power at its chosen level.
 - Place it at the left edge. The jetpack bar already sits below the crosshair. Check it against the existing HUD
   elements and follow the HUD options of the mod.
 
@@ -96,21 +104,39 @@ short lock stops firing all 8 slots at once.
 - One energy pool of 100 for all powers. Everyone has the same pool. It does not grow with levels.
 - It refills by 5 per second, starting 2 seconds after the last use. From empty to full takes 22 seconds.
 - After any power, no other can start for 0.5 seconds.
-- A hold power stops when the energy runs out. No hold power can start again below 20 energy.
-- A higher level makes a power stronger, not more expensive, so an upgrade is never a disadvantage.
+- A hold power stops when the energy runs out. After that, no hold power can start until there are 20 energy again.
+- Higher levels cost more. An upgrade is still never a disadvantage, because the lower levels stay available. Lower levels
+  do more damage per energy to a single target, higher levels bring range, more targets and more damage at once.
 - Leaving and joining again does not refill energy or clear cooldowns. Respawning gives full energy.
 - Creative mode costs no energy.
 - Server options scale energy cost, refill speed and cooldowns.
 
-| Power | Base energy | Cooldown | In practice, at base cost |
-| --- | --- | --- | --- |
-| Push | 20 per use | 2 s | 5 in a row, then the energy is empty |
-| Lightning | 15 per second | 1 s after release | A stream of about 6.5 s from full energy |
-| Lightning storm (level 5) | 45 while charging for 3 s, then 20 | 60 s | About one per fight |
-| Heal | 20 per second | 5 s, taking damage interrupts it | 5 s from full energy |
+| Power | Level 1 | 2 | 3 | 4 | 5 | Cooldown |
+| --- | --- | --- | --- | --- | --- | --- |
+| Push, per use | 8 | 11 | 14 | 17 | 20 | 2 s |
+| Lightning, per second | 6 | 8 | 11 | 15 | storm | 1 s after release |
+| Lightning storm | | | | | 45 while charging for 3 s, then 20 | 60 s |
+| Heal, per second | 8 | 11 | 14 | 17 | 20 | 5 s, taking damage interrupts it |
+
+From full energy, Lightning lasts about 16 seconds at level 1 and 6.5 seconds at level 4. Push works 12 times in a row at
+level 1 and 5 times at level 5.
 
 While the storm is on cooldown, or when the energy at the start is too low for charge and release together, holding the
 key gives the level 4 stream. The HUD marks when the storm is ready.
+
+### Choosing the level
+
+- Every learned power has a chosen level between 1 and its own level. It sets strength, effects and cost.
+- Hold the level key (Left Alt) and press the key of a slot: that power goes down one level, and from 1 back to its
+  highest. The slot's power is not used while the level key is held.
+- Hold the level key and scroll: the level of the last used or changed power goes up or down. The hotbar does not move
+  meanwhile.
+- The Abilities screen can set the level too.
+- The chosen level is saved. If a power was at its highest level, it follows an upgrade. Unlearning lowers it if needed.
+- A change while a hold power is running takes effect at its next use.
+- With Lightning set to level 4, holding the key never triggers the storm.
+- Alignment uses the learned levels, not the chosen ones. Otherwise a player could avoid it by choosing low levels.
+- The client asks for the change, and the server limits it to the learned level.
 
 ### Alignment
 
@@ -194,7 +220,7 @@ MaxLevel 5
 Range 8 12 14 16 48
 Damage 3 4 5 6 10
 Targets 1 1 3 5 24
-EnergyPerSecond 15
+EnergyPerSecond 6 8 11 15 15
 Cooldown 1
 StormEnergy 20
 StormCooldown 60
@@ -242,6 +268,9 @@ They already solve key input, server state, sync, HUD and use by NPCs:
 
 - `client/input/KeyInputHandler.java` holds the key bindings. Lines 111 to 139 have the driving uses of V, H, J and Y.
   Add translation keys for the new bindings in every locale.
+- Slot keys must still react while Left Alt is held. Bindings with the in-game context do; the comment in
+  `EnumKeyConflictContext.conflictsWith` explains the trap with other contexts. Scrolling needs the loader's mouse wheel
+  event in each version, cancelled while the level key is held.
 - `onScreenInit` in each version's `ClientEventHandler` already adds buttons to vanilla screens. Add the Abilities
   button for the inventory screen there.
 
@@ -339,7 +368,8 @@ Each phase ends in a working state on both Minecraft versions and gets its own c
 
 1. `AbilityType`, `AbilityItem`, the `EnumType` entry, creative tab, parser tests.
 2. Player ability state with saving, unknown-power handling and sync, with tests for saving and loading.
-3. Slot keys, request packet, energy, cooldowns and the lock between powers, checked on the server.
+3. Slot keys, request packet, energy, cooldowns and the lock between powers, checked on the server. The chosen level with
+   the level key and the wheel.
 4. HUD.
 5. Abilities screen with assign, swap and clear.
 6. Operator command for powers, levels and points.
