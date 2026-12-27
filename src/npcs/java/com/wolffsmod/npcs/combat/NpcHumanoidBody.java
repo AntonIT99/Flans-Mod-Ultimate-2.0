@@ -50,11 +50,11 @@ public final class NpcHumanoidBody
             part(leftLeg, -legX(leftLeg), legsY, legZ(leftLeg))));
     }
 
-    /** Animations that leave the body where the player model has it; a seated NPC is drawn seated whatever it plays. */
+    /** Animations that leave the body where the player model has it; a seated NPC is drawn seated whatever it plays, but one at a gun on the ground lies. */
     private static boolean playerPose(EntityNPCInterface npc)
     {
         if (npc.isPassenger())
-            return true;
+            return !NpcPosture.isProne(npc);
         return switch (npc.currentAnimation)
         {
             case AnimationType.NONE, AnimationType.CROUCH, AnimationType.AIM, AnimationType.WALK, AnimationType.IDLE -> true;

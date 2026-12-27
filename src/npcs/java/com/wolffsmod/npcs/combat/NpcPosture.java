@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.combat;
 
+import com.flansmodultimate.api.driveables.IEmplacement;
 import com.flansmodultimate.api.entity.FlansPostures;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -21,9 +22,15 @@ public final class NpcPosture
         FlansPostures.addProneRule(NpcPosture::isProne);
     }
 
-    /** @return whether the NPC crawls on its own feet; a crew member keeps the animation but is drawn seated */
+    /** @return whether the NPC lies at a deployed gun that stands on the ground beside it */
+    public static boolean liesAtGun(EntityNPCInterface npc)
+    {
+        return npc.getVehicle() instanceof IEmplacement emplacement && emplacement.isEmplacementOperatorProne(npc);
+    }
+
+    /** @return whether the NPC lies on the ground, by itself or at a gun; a crew member keeps the animation but is drawn seated */
     static boolean isProne(LivingEntity entity)
     {
-        return entity instanceof EntityNPCInterface npc && npc.currentAnimation == AnimationType.CRAWL && !npc.isPassenger();
+        return entity instanceof EntityNPCInterface npc && npc.currentAnimation == AnimationType.CRAWL && (!npc.isPassenger() || liesAtGun(npc));
     }
 }

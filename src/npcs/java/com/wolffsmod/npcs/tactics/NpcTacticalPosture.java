@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.tactics;
 
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcEquipmentRangedGoal;
+import com.wolffsmod.npcs.combat.NpcPosture;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.sim.TacticKind;
 import com.wolffsmod.npcs.teams.NpcSuppression;
@@ -24,10 +25,14 @@ public final class NpcTacticalPosture
     @Nullable
     private Vec3 anchor;
     private int previousAnimation;
+    /** Lying at a deployed gun on the ground, for as long as the NPC mans it. */
+    private boolean atGun;
 
     public void tick(EntityNPCInterface npc)
     {
         long now = npc.level().getGameTime();
+        if (manGun(npc, now))
+            return;
         if (!eligible(npc) || animation != 0 && (now >= until || !safe(npc, animation)))
         {
             clear(npc, now);
@@ -56,6 +61,32 @@ public final class NpcTacticalPosture
         npc.setCurrentAnimation(animation);
         npc.refreshDimensions();
         npc.setSprinting(false);
+    }
+
+    /** @return whether the NPC lies at a gun, which leaves no room for another posture */
+    private boolean manGun(EntityNPCInterface npc, long now)
+    {
+        boolean lying = npc.isAlive() && !npc.isKilled() && NpcPosture.liesAtGun(npc);
+        if (lying && !atGun)
+        {
+            clear(npc, now);
+            atGun = true;
+            if (npc.currentAnimation == 0 || npc.currentAnimation == AnimationType.AIM)
+            {
+                npc.setCurrentAnimation(AnimationType.CRAWL);
+                npc.refreshDimensions();
+            }
+        }
+        else if (!lying && atGun)
+        {
+            atGun = false;
+            if (npc.currentAnimation == AnimationType.CRAWL)
+            {
+                npc.setCurrentAnimation(npc.ais.animationType);
+                npc.refreshDimensions();
+            }
+        }
+        return lying;
     }
 
     private boolean eligible(EntityNPCInterface npc)
@@ -129,7 +160,8 @@ public final class NpcTacticalPosture
     /** Keep ordinary idle/aim updates from undoing an active posture; explicit animations still take precedence. */
     public int animation(int requested)
     {
-        return animation != 0 && (requested == 0 || requested == AnimationType.AIM) ? animation : requested;
+        int posture = atGun ? AnimationType.CRAWL : animation;
+        return posture != 0 && (requested == 0 || requested == AnimationType.AIM) ? posture : requested;
     }
 
     public static void update(EntityNPCInterface npc)

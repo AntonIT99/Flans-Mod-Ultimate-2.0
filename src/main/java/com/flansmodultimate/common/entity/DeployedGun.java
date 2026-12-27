@@ -28,6 +28,7 @@ import com.flansmodultimate.common.eras.EraEntities;
 import lombok.*;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,7 +47,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Collections;
@@ -62,6 +62,14 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     private float combatHealth = 20F;
     public static final int RENDER_DISTANCE = 64;
     public static final float DEFAULT_HITBOX_SIZE = 1F;
+
+    /** A surface this far above or below the gun's foot still counts as level with it. */
+    private static final double STEP_HEIGHT = 0.5D;
+    private static final double SURFACE_TOLERANCE = 1.0E-4D;
+    /** Width and height of a lying operator. */
+    private static final double PRONE_SIZE = 0.6D;
+    /** How much further back than a standing operator a lying one is placed, best first. */
+    private static final double[] PRONE_SETBACKS = {0.6D, 0.3D, 0D};
 
     public static final String NBT_TYPE_NAME = "type";
     public static final String NBT_AMMO = "ammo";
@@ -90,6 +98,8 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     protected BlockPos blockPos;
     /** Local yaw used for the operator's position around the fixed emplacement. */
     protected float riderYawOffset;
+    private boolean operatorProne;
+    private double operatorSetback;
     @Getter
     protected ItemStack ammo = ItemStack.EMPTY;
     protected int reloadTimer;
@@ -102,19 +112,22 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     protected boolean prevShootKeyPressed;
     private boolean pendingShootPress;
 
+    private record OperatorStance(Vec3 position, boolean prone, double setback) {}
+
     public DeployedGun(EntityType<?> entityType, Level level)
     {
         super(entityType, level);
     }
 
-    public DeployedGun(Level level, BlockPos pos, Direction direction, GunType gunType)
+    /** @param base the centre of the gun's foot, on the surface of its supporting block */
+    public DeployedGun(Level level, Vec3 base, Direction direction, GunType gunType)
     {
         super(FlansModEntities.deployedGunEntity.get(), level);
         setShortName(gunType.getShortName());
-        blockPos = pos;
         setGunDirection(direction.get2DDataValue());
         configType = gunType;
-        setPos(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
+        setPos(base);
+        blockPos = mountCell();
         resetToPlacementFacing();
         setXRot(-60F);
     }
@@ -179,10 +192,18 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
 
     public void moveMount(BlockPos support, net.minecraft.world.level.block.Rotation rotation)
     {
+        // The blocks move after the gun, so the surface it stands on is still read at the old place.
+        double surface = DeployedGunPlacement.surfaceHeight(level(), assemblySupport());
         blockPos = support.above();
-        setPos(Vec3.atBottomCenterOf(blockPos));
+        setPos(Vec3.atBottomCenterOf(support).add(0D, surface > 0D ? surface : 1D, 0D));
         setGunDirection(rotation.rotate(Direction.from2DDataValue(getGunDirection())).get2DDataValue());
         resetToPlacementFacing();
+    }
+
+    /** The cell above the block whose surface carries the gun, even where that surface is lower than the block's full height. */
+    private BlockPos mountCell()
+    {
+        return BlockPos.containing(getX(), getY() - SURFACE_TOLERANCE, getZ()).above();
     }
 
     private void setGunDirection(int d)
@@ -493,9 +514,10 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
             return InteractionResult.CONSUME;
 
         float baseYaw = Direction.from2DDataValue(getGunDirection()).toYRot();
-        Vec3 behind = getRiderPosition(player, baseYaw);
-        if (behind == null)
+        OperatorStance stance = findStance(player, baseYaw);
+        if (stance == null)
             return InteractionResult.CONSUME;
+        Vec3 behind = stance.position();
 
         // A player operating the gun from its front must move clear of the
         // tripod before mounting, rather than being pulled through it later.
@@ -566,14 +588,16 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
             p.setYRot(gunYaw);
 
         float riderYaw = baseYaw + riderYawOffset;
-        Vec3 standing = getRiderPosition(passenger, riderYaw);
-        if (standing == null)
+        OperatorStance stance = findStance(passenger, riderYaw);
+        if (stance == null)
         {
             if (!level().isClientSide)
                 p.stopRiding();
             return;
         }
-        move.accept(passenger, standing.x, standing.y, standing.z);
+        applyStance(p, stance);
+        Vec3 position = stance.position();
+        move.accept(passenger, position.x, position.y, position.z);
         p.yBodyRot += Mth.wrapDegrees(riderYaw - p.yBodyRot);
 
         // Prevent sliding / falling weirdness while mounted
@@ -581,7 +605,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         passenger.fallDistance = 0.0F;
     }
 
-    /** Stop only the operator at the first yaw where their standing box hits an obstruction. */
+    /** Stop only the operator at the first yaw where their body hits an obstruction. */
     private float limitRiderYaw(Entity passenger, float baseYaw, float currentYaw, float requestedYaw)
     {
         float delta = requestedYaw - currentYaw;
@@ -590,13 +614,13 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         for (int step = 1; step <= steps; step++)
         {
             float candidate = currentYaw + delta * step / steps;
-            if (getRiderPosition(passenger, baseYaw + candidate) == null)
+            if (findStance(passenger, baseYaw + candidate) == null)
             {
                 float blockedYaw = candidate;
                 for (int refine = 0; refine < 6; refine++)
                 {
                     float middle = (safeYaw + blockedYaw) * 0.5F;
-                    if (getRiderPosition(passenger, baseYaw + middle) == null)
+                    if (findStance(passenger, baseYaw + middle) == null)
                         blockedYaw = middle;
                     else
                         safeYaw = middle;
@@ -608,48 +632,116 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         return requestedYaw;
     }
 
-    /** Position behind the gun if it has ground and room for the player. */
-    private Vec3 getRiderPosition(Entity passenger, float yaw)
+    /**
+     * Where the operator stands or lies behind the gun, or null without ground or room. A gun more than half a block above
+     * the ground behind it is manned standing; one level with it, such as a gun on open ground, is manned lying down.
+     */
+    @Nullable
+    private OperatorStance findStance(Entity passenger, float yaw)
     {
-        double yawRad = yaw * Mth.DEG_TO_RAD;
         double distance = configType.getStandBackDist();
-        double x = getX() + distance * Math.sin(yawRad);
-        double z = getZ() - distance * Math.cos(yawRad);
-        double y = getStandingY(passenger, x, z);
-        if (!Double.isFinite(y))
+        Vec3 standing = groundBehind(passenger.getBbWidth(), yaw, distance);
+        if (standing == null)
             return null;
-        AABB targetBox = passenger.getBoundingBox().move(x - passenger.getX(), y - passenger.getY(), z - passenger.getZ());
-        return level().noCollision(passenger, targetBox) ? new Vec3(x, y, z) : null;
+        if (!isLevelWithGun(standing.y))
+        {
+            AABB box = passenger instanceof Player player ? player.getDimensions(Pose.STANDING).makeBoundingBox(standing)
+                : passenger.getBoundingBox().move(standing.x - passenger.getX(), standing.y - passenger.getY(), standing.z - passenger.getZ());
+            return level().noCollision(passenger, box) ? new OperatorStance(standing, false, 0D) : null;
+        }
+        // A lying body reaches forward from its position, so it lies further back, less so where the ground ends or a wall stands.
+        Vec3 forward = Vec3.directionFromRotation(0F, yaw);
+        for (double setback : PRONE_SETBACKS)
+        {
+            Vec3 lying = groundBehind(PRONE_SIZE, yaw, distance + setback);
+            if (lying == null || !isLevelWithGun(lying.y))
+                continue;
+            AABB box = new AABB(lying.x - PRONE_SIZE / 2D, lying.y, lying.z - PRONE_SIZE / 2D, lying.x + PRONE_SIZE / 2D, lying.y + PRONE_SIZE, lying.z + PRONE_SIZE / 2D);
+            if (level().noCollision(passenger, box) && level().noCollision(passenger, box.move(forward.scale(setback))))
+                return new OperatorStance(lying, true, setback);
+        }
+        return null;
     }
 
-    /** Surface under the operator, or NaN if no support is within one block below the gun. */
-    private double getStandingY(Entity passenger, double x, double z)
+    private boolean isLevelWithGun(double surface)
     {
-        int gunY = blockPos.getY();
-        double halfWidth = passenger.getBbWidth() * 0.5D;
-        double surface = Double.NEGATIVE_INFINITY;
-        for (int dy = -1; dy >= -2; dy--)
+        return surface > getY() - STEP_HEIGHT;
+    }
+
+    /** The ground this far behind the gun, or null if there is none within reach. */
+    @Nullable
+    private Vec3 groundBehind(double width, float yaw, double distance)
+    {
+        double yawRad = yaw * Mth.DEG_TO_RAD;
+        double x = getX() + distance * Math.sin(yawRad);
+        double z = getZ() - distance * Math.cos(yawRad);
+        double y = getStandingY(width, x, z);
+        return Double.isFinite(y) ? new Vec3(x, y, z) : null;
+    }
+
+    /**
+     * Surface under the operator, or NaN if no support is within one block below the gun. Where the ground is level with the
+     * gun, a surface up to half a block higher counts too.
+     */
+    private double getStandingY(double width, double x, double z)
+    {
+        double gunY = getY();
+        double halfWidth = width * 0.5D;
+        double low = Double.NEGATIVE_INFINITY;
+        double high = Double.NEGATIVE_INFINITY;
+        for (int blockY = Mth.floor(gunY + STEP_HEIGHT); blockY >= Mth.floor(gunY) - 2; blockY--)
         {
             for (int blockX = Mth.floor(x - halfWidth); blockX <= Mth.floor(x + halfWidth); blockX++)
             {
                 for (int blockZ = Mth.floor(z - halfWidth); blockZ <= Mth.floor(z + halfWidth); blockZ++)
                 {
-                    BlockPos support = new BlockPos(blockX, gunY + dy, blockZ);
-                    VoxelShape shape = level().getBlockState(support).getCollisionShape(level(), support, CollisionContext.of(passenger));
+                    BlockPos support = new BlockPos(blockX, blockY, blockZ);
+                    VoxelShape shape = level().getBlockState(support).getCollisionShape(level(), support);
                     double localX = x - blockX;
                     double localZ = z - blockZ;
                     for (AABB box : shape.toAabbs())
                     {
                         if (box.maxX <= localX - halfWidth || box.minX >= localX + halfWidth || box.maxZ <= localZ - halfWidth || box.minZ >= localZ + halfWidth)
                             continue;
-                        double top = support.getY() + box.maxY;
-                        if (top >= gunY - 1D && top <= gunY)
-                            surface = Math.max(surface, top);
+                        double top = blockY + box.maxY;
+                        if (top >= gunY - 1D - SURFACE_TOLERANCE && top <= gunY + SURFACE_TOLERANCE)
+                            low = Math.max(low, top);
+                        else if (top > gunY && top <= gunY + STEP_HEIGHT + SURFACE_TOLERANCE)
+                            high = Math.max(high, top);
                     }
                 }
             }
         }
-        return surface > Double.NEGATIVE_INFINITY ? surface : Double.NaN;
+        if (Double.isFinite(high) && (!Double.isFinite(low) || isLevelWithGun(low)))
+            return high;
+        return Double.isFinite(low) ? low : Double.NaN;
+    }
+
+    /** Lays the operator down or lets them stand up. Both sides place the operator, so both work out the same posture. */
+    private void applyStance(LivingEntity operator, OperatorStance stance)
+    {
+        operatorProne = stance.prone();
+        operatorSetback = stance.setback();
+        if (operator instanceof Player player && operatorProne != (player.getForcedPose() == Pose.SWIMMING))
+            ProneSupport.apply(player, operatorProne);
+    }
+
+    @Override
+    public boolean isEmplacementOperatorProne(LivingEntity operator)
+    {
+        return operatorProne && getFirstPassenger() == operator;
+    }
+
+    /** How far the operator's view moves forward from their position: a lying player's head is well ahead of it. */
+    public Vec3 getOperatorViewShift(LivingEntity operator, float partialTick)
+    {
+        return operatorProne ? Vec3.directionFromRotation(0F, Mth.rotLerp(partialTick, operator.yBodyRotO, operator.yBodyRot)).scale(operatorSetback) : Vec3.ZERO;
+    }
+
+    /** First-person eye height above the gun's foot that sees past the gun. */
+    public double getOperatorViewHeight(Vec3 muzzle, float modelScale)
+    {
+        return operatorProne ? DeployedGunMuzzleGeometry.proneCameraHeight(muzzle, modelScale) : DeployedGunMuzzleGeometry.recommendedCameraHeight(muzzle, modelScale);
     }
 
     @Override
@@ -668,6 +760,10 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     {
         super.removePassenger(passenger);
         automation.clearAim();
+        if (operatorProne && passenger instanceof Player player)
+            ProneSupport.apply(player, false);
+        operatorProne = false;
+        operatorSetback = 0D;
 
         resetToPlacementFacing();
 
@@ -695,7 +791,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
             Vec3 local = mountFrame().localPosition(passenger.position());
             double x = local.x;
             double z = local.z;
-            double standingY = getStandingY(passenger, x, z);
+            double standingY = getStandingY(passenger.getBbWidth(), x, z);
             if (Double.isFinite(standingY))
             {
                 Vec3 preferred = new Vec3(x, standingY, z);
@@ -728,7 +824,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         Entity gunner = getFirstPassenger();
 
         // Sable assembly can move a retained entity and its support into a new block grid.
-        blockPos = blockPosition();
+        blockPos = mountCell();
 
         if (gunner == null || !gunner.isAlive())
         {
@@ -915,6 +1011,15 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     }
 
     @Override
+    public Vec3 getEmplacementOriginToward(Vec3 point)
+    {
+        EmplacementFrame frame = mountFrame();
+        Vec3 pivot = position().add(0D, configType.getPivotHeight(), 0D);
+        Vec3 direction = frame.localDirection(point.subtract(frame.worldPosition(pivot)));
+        return frame.worldPosition(localMuzzle(ModUtils.getYawFromDirection(direction), ModUtils.getPitchFromDirection(direction)));
+    }
+
+    @Override
     public Vec3 getEmplacementDirection()
     {
         return getShootingDirection();
@@ -923,7 +1028,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     @Override
     public Optional<Vec3> getEmplacementOperatorPosition(LivingEntity operator)
     {
-        return configType == null || blockPos == null ? Optional.empty() : Optional.ofNullable(getRiderPosition(operator, Direction.from2DDataValue(getGunDirection()).toYRot())).map(mountFrame()::worldPosition);
+        return configType == null || blockPos == null ? Optional.empty() : Optional.ofNullable(findStance(operator, Direction.from2DDataValue(getGunDirection()).toYRot())).map(OperatorStance::position).map(mountFrame()::worldPosition);
     }
 
     @Override
@@ -931,7 +1036,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
     {
         if (getConfigType() == null)
             return false;
-        Vec3 direction = mountFrame().localDirection(point.subtract(getShootingOrigin()));
+        Vec3 direction = mountFrame().localDirection(point.subtract(getEmplacementOriginToward(point)));
         float yaw = ModUtils.getYawFromDirection(direction);
         float pitch = ModUtils.getPitchFromDirection(direction);
         float base = Direction.from2DDataValue(getGunDirection()).toYRot();
@@ -1039,19 +1144,19 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
 
     public Vec3 getShootingOrigin()
     {
-        return mountFrame().worldPosition(localMuzzle());
+        return mountFrame().worldPosition(localMuzzle(getShootingYaw(), getShootingPitch()));
     }
 
-    private Vec3 localMuzzle()
+    private Vec3 localMuzzle(float yaw, float pitch)
     {
         if (configType.hasMeasuredDeployableMuzzle())
         {
             Vec3 pivot = configType.getMeasuredDeployableMuzzlePivot();
             Vec3 muzzle = configType.getMeasuredDeployableMuzzle();
             if (pivot != null && muzzle != null)
-                return position().add(DeployedGunMuzzleGeometry.modelMuzzleOffset(pivot, muzzle, configType.getModelScale(), getShootingYaw(), getShootingPitch()));
+                return position().add(DeployedGunMuzzleGeometry.modelMuzzleOffset(pivot, muzzle, configType.getModelScale(), yaw, pitch));
         }
-        return new Vec3(blockPos.getX() + 0.5, blockPos.getY() + configType.getPivotHeight(), blockPos.getZ() + 0.5);
+        return position().add(0D, configType.getPivotHeight(), 0D);
     }
 
     public Vec3 getShootingDirection()

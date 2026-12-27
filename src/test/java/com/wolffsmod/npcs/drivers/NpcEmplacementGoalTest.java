@@ -60,6 +60,7 @@ class NpcEmplacementGoalTest
         when(emplacement.getEmplacementType()).thenReturn(Optional.of(definition));
         when(emplacement.hasEmplacementAmmunition()).thenReturn(true);
         when(emplacement.getEmplacementOrigin()).thenReturn(Vec3.ZERO);
+        when(emplacement.getEmplacementOriginToward(any())).thenReturn(Vec3.ZERO);
         when(emplacement.getEmplacementDirection()).thenReturn(new Vec3(0D, 0D, 1D));
         when(emplacement.canEmplacementAimAt(any())).thenReturn(true);
         LivingEntity target = mock(LivingEntity.class);

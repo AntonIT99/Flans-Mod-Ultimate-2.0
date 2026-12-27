@@ -48,8 +48,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
@@ -906,55 +904,25 @@ public class GunItemHandler
 
         if (hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP)
         {
-            BlockPos pos = hit.getBlockPos();
-
-            // if the hit block is snow layer, treat as the block below
-            BlockState stateAtHit = level.getBlockState(pos);
-            if (stateAtHit.is(Blocks.SNOW) || stateAtHit.getBlock() instanceof SnowLayerBlock)
-            {
-                pos = pos.below();
-            }
-
-            EmplacementFrame frame = EmplacementFrame.at(level, pos);
+            BlockPos support = hit.getBlockPos();
+            EmplacementFrame frame = EmplacementFrame.at(level, support);
             Direction direction = frame == EmplacementFrame.TERRAIN ? player.getDirection() : Direction.fromYRot(ModUtils.getYawFromDirection(frame.localDirection(lookDir)));
 
-            // placement positions:
-            BlockPos base = pos;
-            BlockPos mgPos = pos.above();
-            BlockPos forwardAbove = mgPos.relative(direction);
-
-            if (!level.isClientSide && isSolidTop(level, base) && isReplaceableOrAir(level, mgPos) && isReplaceableOrAir(level, forwardAbove) && (frame != EmplacementFrame.TERRAIN || isReplaceableOrAir(level, base.relative(direction))))
+            Optional<DeployedGunPlacement> placement = level.isClientSide ? Optional.empty() : DeployedGunPlacement.find(level, support, direction);
+            if (placement.isPresent())
             {
-                // check if an MG already exists at that block position
-                boolean exists = !level.getEntitiesOfClass(DeployedGun.class, new AABB(mgPos)).isEmpty();
+                DeployedGun mg = placement.get().createGun(level, item.configType);
+                EraEntities.tagIfBypassing(mg, player);
+                if (!level.addFreshEntity(mg))
+                    return false;
 
-                if (!exists)
-                {
-                    DeployedGun mg = new DeployedGun(level, mgPos, direction, item.configType);
-                    EraEntities.tagIfBypassing(mg, player);
-                    if (!level.addFreshEntity(mg))
-                        return false;
+                if (!player.getAbilities().instabuild)
+                    stack.shrink(1);
 
-                    if (!player.getAbilities().instabuild)
-                        stack.shrink(1);
-
-                    return true;
-                }
+                return true;
             }
         }
 
         return false;
-    }
-
-    private static boolean isReplaceableOrAir(Level level, BlockPos pos)
-    {
-        BlockState st = level.getBlockState(pos);
-        return st.isAir() || st.is(Blocks.SNOW) || st.canBeReplaced();
-    }
-
-    private static boolean isSolidTop(Level level, BlockPos pos)
-    {
-        BlockState st = level.getBlockState(pos);
-        return st.isSolidRender(level, pos) && st.canOcclude();
     }
 }

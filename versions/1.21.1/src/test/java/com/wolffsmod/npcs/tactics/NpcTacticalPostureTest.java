@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.tactics;
 
+import com.flansmodultimate.api.driveables.IEmplacement;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcEquipmentRangedGoal;
@@ -17,6 +18,7 @@ import org.mockito.MockedStatic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
@@ -51,6 +53,29 @@ class NpcTacticalPostureTest
             scene.posture.tick(scene.npc);
             assertEquals(0, scene.npc.currentAnimation);
             verify(scene.npc, times(2)).setCurrentAnimation(anyInt());
+        }
+    }
+
+    @Test
+    void aGunnerLiesAtAGunOnTheGroundWhileManningIt() throws ReflectiveOperationException
+    {
+        try (Scene scene = new Scene())
+        {
+            Entity gun = mock(Entity.class, withSettings().extraInterfaces(IEmplacement.class));
+            when(scene.npc.isPassenger()).thenReturn(true);
+            when(scene.npc.getVehicle()).thenReturn(gun);
+            scene.posture.tick(scene.npc);
+            assertEquals(0, scene.npc.currentAnimation, "a raised gun is manned standing");
+            when(((IEmplacement) gun).isEmplacementOperatorProne(scene.npc)).thenReturn(true);
+            scene.posture.tick(scene.npc);
+            assertEquals(AnimationType.CRAWL, scene.npc.currentAnimation);
+            scene.now = 1000L;
+            scene.posture.tick(scene.npc);
+            assertEquals(AnimationType.CRAWL, scene.posture.animation(AnimationType.AIM));
+            when(scene.npc.getVehicle()).thenReturn(null);
+            scene.posture.tick(scene.npc);
+            assertEquals(0, scene.npc.currentAnimation);
+            assertEquals(AnimationType.AIM, scene.posture.animation(AnimationType.AIM));
         }
     }
 

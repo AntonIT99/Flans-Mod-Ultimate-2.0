@@ -14,6 +14,10 @@ public final class DeployedGunMuzzleGeometry
     private static final double CAMERA_CLEARANCE_PIXELS = 8D;
     private static final double MIN_CAMERA_HEIGHT = 1D;
     private static final double MAX_CAMERA_HEIGHT = 1.75D;
+    private static final double PRONE_CAMERA_CLEARANCE_PIXELS = 5D;
+    private static final double MIN_PRONE_CAMERA_HEIGHT = 0.4D;
+    /** Below one block, where a lying operator may have a ceiling. */
+    private static final double MAX_PRONE_CAMERA_HEIGHT = 0.9D;
 
     /** Model muzzle offset from the entity origin after pitch, yaw and ModelScale. */
     public static Vec3 modelMuzzleOffset(Vec3 pivot, Vec3 muzzle, float modelScale, float yawDeg, float pitchDeg)
@@ -40,6 +44,13 @@ public final class DeployedGunMuzzleGeometry
     {
         double height = (muzzle.y + CAMERA_CLEARANCE_PIXELS) * validScale(modelScale) / MODEL_PIXELS_PER_BLOCK;
         return Mth.clamp(height, MIN_CAMERA_HEIGHT, MAX_CAMERA_HEIGHT);
+    }
+
+    /** The eye height of an operator lying behind the gun, close above the barrel. */
+    public static double proneCameraHeight(Vec3 muzzle, float modelScale)
+    {
+        double height = (muzzle.y + PRONE_CAMERA_CLEARANCE_PIXELS) * validScale(modelScale) / MODEL_PIXELS_PER_BLOCK;
+        return Mth.clamp(height, MIN_PRONE_CAMERA_HEIGHT, MAX_PRONE_CAMERA_HEIGHT);
     }
 
     private static double validScale(float modelScale)

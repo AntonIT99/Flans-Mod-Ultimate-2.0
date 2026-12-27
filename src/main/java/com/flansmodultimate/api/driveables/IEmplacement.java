@@ -29,11 +29,26 @@ public interface IEmplacement
     /** @return the muzzle position in world blocks */
     Vec3 getEmplacementOrigin();
 
+    /**
+     * @return the muzzle position in world blocks once the weapon is aimed at a world position. An unmanned gun rests with a
+     *         raised barrel, so judge a line of fire from here before manning it
+     */
+    default Vec3 getEmplacementOriginToward(Vec3 point)
+    {
+        return getEmplacementOrigin();
+    }
+
     /** @return the unit firing direction in world coordinates */
     Vec3 getEmplacementDirection();
 
     /** @return a supported operator position in world blocks, or empty if the mount cannot be manned */
     Optional<Vec3> getEmplacementOperatorPosition(LivingEntity operator);
+
+    /** @return whether the entity mans this weapon lying down, as at a deployed gun on level ground; either side */
+    default boolean isEmplacementOperatorProne(LivingEntity operator)
+    {
+        return false;
+    }
 
     /** @return whether a world position lies within the weapon's mechanical firing arc */
     boolean canEmplacementAimAt(Vec3 point);

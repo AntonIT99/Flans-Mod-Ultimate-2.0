@@ -25,4 +25,12 @@ class DeployedGunMuzzleGeometryTest
         assertEquals(1.25D, DeployedGunMuzzleGeometry.recommendedCameraHeight(new Vec3(0D, 12D, 0D), 1F));
         assertEquals(1.75D, DeployedGunMuzzleGeometry.recommendedCameraHeight(new Vec3(0D, 40D, 0D), 1F));
     }
+
+    @Test
+    void aLyingOperatorLooksCloselyOverTheBarrel()
+    {
+        assertEquals(0.6875D, DeployedGunMuzzleGeometry.proneCameraHeight(new Vec3(0D, 6D, 0D), 1F));
+        assertEquals(0.4D, DeployedGunMuzzleGeometry.proneCameraHeight(new Vec3(0D, -0.5D, 0D), 1F));
+        assertEquals(0.9D, DeployedGunMuzzleGeometry.proneCameraHeight(new Vec3(0D, 24D, 0D), 1F));
+    }
 }

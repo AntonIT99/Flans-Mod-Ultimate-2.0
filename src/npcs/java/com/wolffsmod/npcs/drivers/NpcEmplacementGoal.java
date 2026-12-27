@@ -78,11 +78,16 @@ public final class NpcEmplacementGoal extends Goal
             .getEntities(npc, npc.getBoundingBox().inflate(SEARCH_RANGE),
                 candidate -> candidate instanceof IEmplacement emplacement && candidate.isAlive() && !candidate.isVehicle() && !refused.containsKey(candidate.getUUID())
                     && !NpcDriver.of(npc).refuses(candidate.getUUID(), now) && usable(emplacement, target))
-            .stream().filter(candidate -> ((IEmplacement) candidate).getEmplacementOperatorPosition(npc).filter(point -> NpcCombatMovement.permits(npc, point)).isPresent())
+            .stream().filter(candidate -> permitted((IEmplacement) candidate))
             .min(Comparator.comparingDouble(npc::distanceToSqr)).orElse(null);
         if (mount == null)
             mount = deploy(target).orElse(null);
         return mount != null;
+    }
+
+    private boolean permitted(IEmplacement emplacement)
+    {
+        return emplacement.getEmplacementOperatorPosition(npc).filter(point -> NpcCombatMovement.permits(npc, point)).isPresent();
     }
 
     private boolean usable(IEmplacement emplacement, LivingEntity target)
@@ -94,11 +99,13 @@ public final class NpcEmplacementGoal extends Goal
     private boolean engageable(IEmplacement emplacement, LivingEntity target)
     {
         Vec3 point = target.getBoundingBox().getCenter();
-        Vec3 origin = emplacement.getEmplacementOrigin();
+        // An unmanned gun rests with its barrel raised, which would see over cover that blocks the aimed gun.
+        Vec3 origin = emplacement.getEmplacementOriginToward(point);
         return target.isAlive() && origin.distanceToSqr(point) <= FIRE_RANGE * FIRE_RANGE && origin.distanceToSqr(point) >= 16D && emplacement.canEmplacementAimAt(point)
             && npc.level().clip(new ClipContext(origin, point, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, npc)).getType() == HitResult.Type.MISS;
     }
 
+    /** Sets the carried gun up only where it can fight the target, since it is spent once placed. */
     private Optional<Entity> deploy(LivingEntity target)
     {
         double distanceSquared = npc.distanceToSqr(target);
@@ -115,7 +122,7 @@ public final class NpcEmplacementGoal extends Goal
             for (int dy = 0; dy >= -1; dy--)
             {
                 BlockPos support = npc.blockPosition().relative(facing, distance).offset(0, dy, 0);
-                Optional<IEmplacement> placed = FlansEmplacements.deploy(npc, weapon, support, facing);
+                Optional<IEmplacement> placed = FlansEmplacements.deploy(npc, weapon, support, facing, gun -> usable(gun, target) && permitted(gun));
                 if (placed.isPresent())
                 {
                     NpcAmmunition.clearUsedUp(npc, weapon);

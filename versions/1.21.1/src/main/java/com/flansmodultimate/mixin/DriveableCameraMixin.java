@@ -7,7 +7,6 @@ import com.flansmodultimate.common.driveables.LegacyDriveableCoordinates;
 import com.flansmodultimate.common.entity.DeployedGun;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
-import com.flansmodultimate.common.entity.geometry.DeployedGunMuzzleGeometry;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.types.GunType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -87,14 +86,12 @@ public abstract class DriveableCameraMixin
                 float bottom = Math.max(type.getTopViewLimit(), type.getBottomViewLimit());
                 float pitch = Mth.clamp(Mth.lerp(partialTick, player.xRotO, player.getXRot()), top, bottom);
                 Vec3 muzzle = type.getMeasuredDeployableMuzzle();
-                if (muzzle != null)
-                {
-                    double cameraY = gun.getY() + DeployedGunMuzzleGeometry.recommendedCameraHeight(muzzle, type.getModelScale());
-                    setPosition(new Vec3(position.x, cameraY, position.z));
-                }
+                Vec3 shift = gun.getOperatorViewShift(player, partialTick);
+                double cameraY = muzzle == null ? position.y : gun.getY() + gun.getOperatorViewHeight(muzzle, type.getModelScale());
+                setPosition(new Vec3(position.x + shift.x, cameraY, position.z + shift.z));
                 // PivotHeight is only the legacy projectile fallback. Model
                 // geometry controls the view height when available; otherwise
-                // vanilla's interpolated standing eye position remains intact.
+                // vanilla's interpolated eye height remains intact.
                 setRotation(yaw, pitch, 0F);
             }
             return;
