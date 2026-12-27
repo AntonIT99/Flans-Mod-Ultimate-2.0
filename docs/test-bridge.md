@@ -109,6 +109,16 @@ piece without either.
 
 **Skip test classes that do not compile.** The client run also compiles the unit tests, so another session's
 unfinished test stops it. Add `-x :forge-1.20.1:compileTestJava` or `-x :neoforge-1.21.1:compileTestJava`.
+Only do so where the tests were compiled before: in a fresh worktree the packs' `generate...TextureIndexes`
+tasks then fail with `ClassNotFoundException: com.flansmodultimate.content.TextureIndexGenerator`.
+
+**Add another mod to a run through Gradle, not the mods folder.** Work in a throwaway worktree and never
+commit the line. On 1.21.1 add `localRuntime files('<jar>')` to the version's `dependencies` block. On 1.20.1 the
+JAR must be remapped, and `modRuntimeOnly` takes no plain file: copy it to the worktree's `libs/` as
+`<name>-<version>.jar` and add `modRuntimeOnly("local:<name>:<version>")`.
+
+**Set `gamerule doImmediateRespawn true` before a scene that can kill the player.** On the death screen the
+bridge still answers, but shots and entities stand still, so later results mean nothing.
 
 ## Reporting this mod's own state
 
