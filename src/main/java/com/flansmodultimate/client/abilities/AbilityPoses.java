@@ -23,9 +23,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** The arms of whoever uses an ability: on their model for others, and in front of the player's own eyes. Render thread. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,6 +44,10 @@ public final class AbilityPoses
     private static final float VORTEX_TICKS = 20F;
     /** Ticks in which the arm that throws comes forward */
     private static final float SWING_TICKS = 4F;
+    private static final float SCREAM_TICKS = 16F;
+    private static final float MEDITATE_TICKS = 34F;
+    /** Ticks in which the hand that waves passes by */
+    private static final float WAVE_TICKS = 13F;
 
     /** How the arms move. */
     public enum Gesture
@@ -73,7 +79,15 @@ public final class AbilityPoses
         /** The hand that held a blade is flung forward and stays out to catch it. */
         THROW,
         /** Both arms are held low and open, palms up. */
-        DRAW_IN
+        DRAW_IN,
+        /** Both arms are pressed down towards the ground, which makes them tremble. */
+        PRESS,
+        /** Both arms are pulled back with clenched fists while the head is thrust forward. */
+        SCREAM,
+        /** The hands are held together in front of the chest, the head bowed. */
+        MEDITATE,
+        /** The free hand passes slowly in front of the body from one side to the other. */
+        WAVE
     }
 
     private static final class Cast
@@ -109,6 +123,13 @@ public final class AbilityPoses
             return share * share;
         }
 
+        /** How far the hand that waves has passed by, from 0 to 1. */
+        private float waved(float partialTick)
+        {
+            float share = Mth.clamp((age + partialTick) / (WAVE_TICKS + RAISE_TICKS), 0F, 1F);
+            return share * share * (3F - 2F * share);
+        }
+
         /** How far the arms that pull are drawn in, from 0 to 1. */
         private float drawn(float partialTick)
         {
@@ -118,6 +139,8 @@ public final class AbilityPoses
         }
     }
 
+    /** The gestures both arms make, whatever the hands hold. */
+    private static final Set<Gesture> WITH_BOTH = EnumSet.of(Gesture.BURST, Gesture.SKY, Gesture.VORTEX, Gesture.LEAP, Gesture.CHOKED, Gesture.DRAW_IN, Gesture.PRESS, Gesture.SCREAM, Gesture.MEDITATE);
     private static final Map<Integer, Cast> casts = new HashMap<>();
 
     public static void start(LivingEntity caster, Gesture gesture)
@@ -133,6 +156,9 @@ public final class AbilityPoses
             case RAISED -> RAISED_TICKS;
             case PULL -> DRAW_TICKS;
             case VORTEX -> VORTEX_TICKS;
+            case SCREAM -> SCREAM_TICKS;
+            case MEDITATE -> MEDITATE_TICKS;
+            case WAVE -> WAVE_TICKS;
             default -> HOLD_TICKS;
         };
     }
@@ -175,7 +201,7 @@ public final class AbilityPoses
     /** Whether the arm takes part: a hand that holds something only does when no other is free. */
     private static boolean usesArm(LivingEntity caster, Gesture gesture, HumanoidArm arm)
     {
-        if (gesture == Gesture.BURST || gesture == Gesture.SKY || gesture == Gesture.VORTEX || gesture == Gesture.LEAP || gesture == Gesture.CHOKED || gesture == Gesture.DRAW_IN)
+        if (WITH_BOTH.contains(gesture))
             return true;
         if (gesture == Gesture.THROW)
             return arm == caster.getMainArm();
@@ -218,6 +244,17 @@ public final class AbilityPoses
         return hands;
     }
 
+    /** Where the hands of somebody are who presses them down at their sides. */
+    static List<Vec3> lowHands(LivingEntity caster, float partialTick)
+    {
+        float turned = Mth.lerp(partialTick, caster.yBodyRotO, caster.yBodyRot) * Mth.DEG_TO_RAD;
+        Vec3 ahead = new Vec3(-Mth.sin(turned), 0D, Mth.cos(turned));
+        Vec3 right = new Vec3(-ahead.z, 0D, ahead.x);
+        double scale = caster.getBbHeight() / 1.8D;
+        Vec3 middle = caster.getPosition(partialTick).add(0D, 0.95D * scale, 0D).add(ahead.scale(0.5D * scale));
+        return List.of(middle.add(right.scale(0.52D * scale)), middle.subtract(right.scale(0.52D * scale)));
+    }
+
     static boolean isOwnView(Entity entity)
     {
         Minecraft mc = Minecraft.getInstance();
@@ -238,6 +275,13 @@ public final class AbilityPoses
                 pose(model, arm, cast, ClientPlatform.partialTick());
         if (cast.gesture == Gesture.CHOKED)
             kick(model, cast, ClientPlatform.partialTick());
+        if (cast.gesture == Gesture.SCREAM || cast.gesture == Gesture.MEDITATE)
+        {
+            float weight = cast.weight(ClientPlatform.partialTick());
+            float bent = cast.gesture == Gesture.MEDITATE ? 0.45F : -0.35F + 0.05F * Mth.sin((cast.age + ClientPlatform.partialTick()) * 2.7F);
+            turn(model.head, weight, bent, model.head.yRot, 0F);
+            model.hat.copyFrom(model.head);
+        }
     }
 
     /** Legs that find no ground, the head thrown back. */
@@ -271,6 +315,10 @@ public final class AbilityPoses
             // From over the shoulder to the front
             case THROW -> turn(part, weight, model.head.xRot - Mth.lerp(cast.swung(partialTick), 3F, Mth.HALF_PI), model.head.yRot - side * 0.05F, 0F);
             case DRAW_IN -> turn(part, weight, -0.6F + 0.05F * Mth.sin((cast.age + partialTick) * 0.3F), side * 0.35F, side * 0.75F);
+            case PRESS -> turn(part, weight, -0.75F + 0.05F * Mth.sin((cast.age + partialTick) * 2.1F + side), side * -0.1F, side * 0.35F + 0.03F * Mth.sin((cast.age + partialTick) * 1.7F));
+            case SCREAM -> turn(part, weight, 0.55F + 0.04F * Mth.sin((cast.age + partialTick) * 2.9F + side), 0F, side * 0.75F);
+            case MEDITATE -> turn(part, weight, -0.95F + 0.02F * Mth.sin((cast.age + partialTick) * 0.15F), side * -0.62F, 0F);
+            case WAVE -> turn(part, weight, model.head.xRot - 1.4F, model.head.yRot + side * Mth.lerp(cast.waved(partialTick), -0.75F, 0.55F), 0F);
             case VORTEX -> turn(part, weight, Mth.lerp(drawn, -0.35F, -1.2F), side * -0.55F * drawn, side * 1.45F * (1F - drawn));
             // Drawn back, the hands end up beside the chest.
             case PULL -> turn(part, weight, Mth.lerp(drawn, model.head.xRot - Mth.HALF_PI, -0.55F), Mth.lerp(drawn, model.head.yRot - side * 0.08F, side * -0.45F), 0F);
@@ -296,7 +344,7 @@ public final class AbilityPoses
         Cast cast = player == null ? null : casts.get(player.getId());
         // The blade is in the air, so the hand is empty whatever else it does.
         boolean away = player != null && hand == InteractionHand.MAIN_HAND && AbilitySaberThrow.isAway(player);
-        if (cast == null || cast.gesture == Gesture.LEAP || cast.gesture == Gesture.CHOKED || player.isInvisible() || player.isScoping()
+        if (cast == null || cast.gesture == Gesture.LEAP || cast.gesture == Gesture.CHOKED || cast.gesture == Gesture.SCREAM || player.isInvisible() || player.isScoping()
             || cast.gesture == Gesture.THROW && !away)
             return away;
         PlayerRenderer renderer = renderer(player);
@@ -328,9 +376,12 @@ public final class AbilityPoses
         float lift = switch (gesture)
         {
             case SKY, RAISED -> 0.3F;
-            case CHOKE, SHIELD -> 0.14F;
+            case CHOKE, SHIELD, WAVE -> 0.14F;
+            case PRESS -> -0.05F;
             default -> 0.06F;
         };
+        if (gesture == Gesture.WAVE)
+            inwards = Mth.lerp(cast.waved(partialTick), -0.62F, 0.08F);
         poseStack.pushPose();
         poseStack.translate(side * (0.64F + inwards * weight), -0.6F - 0.6F * (1F - weight) + lift * weight, -0.72F - (0.28F - 0.4F * drawn) * weight);
         poseStack.mulPose(Axis.YP.rotationDegrees(side * 45F));

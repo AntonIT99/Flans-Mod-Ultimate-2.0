@@ -82,7 +82,7 @@ public final class AbilityVictims
     /** Whether the entity can be held at all, or again already. Server side. */
     static boolean canHold(LivingEntity entity)
     {
-        return !(entity instanceof WitherBoss) && !(entity instanceof EnderDragon) && RESTED.getOrDefault(entity, Long.MIN_VALUE) <= entity.level().getGameTime();
+        return !(entity instanceof WitherBoss) && !(entity instanceof EnderDragon) && !AbilityBoosts.isUnstoppable(entity) && RESTED.getOrDefault(entity, Long.MIN_VALUE) <= entity.level().getGameTime();
     }
 
     /** Holds the entity for the next moment, raised by this many blocks. Has to be called again every tick. Either side. */

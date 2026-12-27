@@ -29,7 +29,9 @@ import java.util.WeakHashMap;
  * NPCs use the abilities of their class on the same energy as players: they push back what crowds them and what is thrown at them,
  * strike from afar with lightning or lift an enemy by the throat, leap at an enemy or pull it close when they fight hand to hand,
  * raise a barrier under fire, turn the light on whoever fears it, stop those who crowd or shoot at them, throw their blade at who is out
- * of its reach, drain others above all when wounded, and heal once they are out of danger. Server thread.
+ * of its reach, drain others above all when wounded, and heal once they are out of danger. They shake the ground and scream among many
+ * enemies, run faster to get at an enemy or away from one, strengthen themselves and their allies in a fight, and trick the minds of
+ * those who outnumber them. Server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcAbilities
@@ -40,7 +42,7 @@ public final class NpcAbilities
     /** Ticks an NPC leaves between two abilities, at least and at random on top. */
     private static final int PAUSE = 30;
     private static final int PAUSE_SPREAD = 50;
-    /** Ticks an NPC holds lightning for and drains others, at least and at random on top, and the ones beyond the charge of a storm. */
+    /** Ticks an NPC holds lightning for, drains others and shakes the ground, at least and at random on top, and the ones beyond the charge of a storm. */
     private static final int STREAM = 30;
     private static final int STREAM_SPREAD = 40;
     private static final int STORM_MARGIN = 10;
@@ -65,6 +67,8 @@ public final class NpcAbilities
     static final float THREATENED = 0.75F;
     /** Angle of an ability that reaches all around, in degrees. */
     private static final double ALL_AROUND = 180D;
+    /** Share of the range of a quake its target must be within, as the first shocks do not run as far. */
+    private static final double QUAKE_SHARE = 0.7D;
     /** How far beyond a leap its goal may lie, as a share of it. */
     private static final double LEAP_SHORTFALL = 1.15D;
 
@@ -184,7 +188,7 @@ public final class NpcAbilities
     @Nullable
     private static Vec3 aim(Kind kind, @Nullable LivingEntity target)
     {
-        if (kind == Kind.HEAL || target == null)
+        if (kind == Kind.HEAL || kind == Kind.SPEED || kind == Kind.RAGE || kind == Kind.MEDITATION || target == null)
             return null;
         return kind == Kind.LEAP ? target.position() : target.getBoundingBox().getCenter();
     }
@@ -223,14 +227,20 @@ public final class NpcAbilities
         {
             case PUSH -> pushUrge(ability, situation);
             case PULL -> pullUrge(ability, situation);
-            case LEAP -> situation.engaged() && situation.melee && distance >= LEAP_FROM && distance <= ability.range() * LEAP_SHORTFALL ? 0.4F : 0F;
-            case LIGHTNING -> situation.engaged() && distance <= ability.range() && (distance >= LIGHTNING_FROM || situation.crowd > 2) ? 0.5F : 0F;
+            case LEAP -> leapUrge(ability, situation);
+            case LIGHTNING -> lightningUrge(ability, situation);
             case CHOKE -> situation.engaged() && distance <= ability.range() && situation.crowd <= ability.targets() ? 0.35F : 0F;
             case LIGHT -> situation.engaged() && situation.dark && distance <= ability.range() ? 0.5F : 0F;
             case BARRIER -> barrierUrge(situation);
             case STASIS -> stasisUrge(ability, situation);
             case SABER_THROW -> saberThrowUrge(ability, situation);
             case DRAIN -> drainUrge(ability, situation);
+            case QUAKE -> quakeUrge(ability, situation);
+            case SCREAM -> screamUrge(ability, situation);
+            case SPEED -> speedUrge(situation);
+            case RAGE -> rageUrge(situation);
+            case MEDITATION -> situation.engaged() ? 0.25F : 0F;
+            case MIND_TRICK -> mindTrickUrge(ability, situation);
             case HEAL -> healUrge(situation);
         };
     }
@@ -250,6 +260,34 @@ public final class NpcAbilities
         if (!situation.engaged() || !situation.melee || situation.distance < PULL_FROM || situation.distance > ability.range())
             return 0F;
         return situation.shooter ? 0.5F : 0.15F;
+    }
+
+    private static float leapUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || !situation.melee || situation.distance < LEAP_FROM || situation.distance > ability.range() * LEAP_SHORTFALL)
+            return 0F;
+        return 0.4F;
+    }
+
+    private static float lightningUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range())
+            return 0F;
+        return situation.distance >= LIGHTNING_FROM || situation.crowd > 2 ? 0.5F : 0F;
+    }
+
+    private static float quakeUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range() * QUAKE_SHARE)
+            return 0F;
+        return situation.crowd > 1 ? 0.6F : 0.12F;
+    }
+
+    private static float mindTrickUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range())
+            return 0F;
+        return situation.crowd > 1 || situation.health < THREATENED ? 0.3F : 0.08F;
     }
 
     private static float barrierUrge(Situation situation)
@@ -285,6 +323,31 @@ public final class NpcAbilities
         return situation.health < THREATENED ? 0.6F : 0.2F;
     }
 
+    private static float screamUrge(AbilityProperties ability, Situation situation)
+    {
+        if (!situation.engaged() || situation.distance > ability.range())
+            return 0F;
+        return situation.crowd > 1 ? 0.6F : 0.2F;
+    }
+
+    /** To get at an enemy with a blade, or away from one with a gun. */
+    private static float speedUrge(Situation situation)
+    {
+        if (!situation.engaged())
+            return 0F;
+        if (situation.melee)
+            return situation.distance >= PULL_FROM ? 0.35F : 0F;
+        return situation.distance < CLOSE ? 0.3F : 0F;
+    }
+
+    /** Close to the enemy, as it leaves the NPC weak, and rather when it is in trouble. */
+    private static float rageUrge(Situation situation)
+    {
+        if (!situation.engaged() || situation.melee && situation.distance > LEAP_FROM)
+            return 0F;
+        return situation.crowd > 1 || situation.health < THREATENED ? 0.4F : 0.1F;
+    }
+
     private static float healUrge(Situation situation)
     {
         return situation.health < WOUNDED && situation.calm && (situation.distance < 0D || !situation.seen && situation.distance >= SAFE) ? 1F : 0F;
@@ -297,7 +360,7 @@ public final class NpcAbilities
             return CHOKE + npc.getRandom().nextInt(STREAM_SPREAD);
         if (kind == Kind.BARRIER)
             return BARRIER + npc.getRandom().nextInt(BARRIER_SPREAD);
-        if (kind == Kind.DRAIN)
+        if (kind == Kind.DRAIN || kind == Kind.QUAKE)
             return STREAM + npc.getRandom().nextInt(STREAM_SPREAD);
         if (kind != Kind.LIGHTNING)
             return 0;

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.BiConsumer;
+import java.util.function.ObjIntConsumer;
 
 /** Everything abilities show in the world at the moment. Render thread. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -76,6 +76,9 @@ public final class AbilityEffects
             case LIGHT -> light(current, living, type, level, seed, origin, direction, targets);
             case STASIS -> stasis(current, living, type, level, seed, origin, direction, targets);
             case SABER_THROW -> throwBlade(current, living, type, level, seed, origin, targets);
+            case SCREAM -> scream(current, living, type, level, seed, origin, direction, targets);
+            case SPEED, RAGE, MEDITATION -> strengthen(current, living, type, level, seed, targets);
+            case MIND_TRICK -> trick(current, living, type, level, seed, origin, direction, targets);
             default -> push(current, living, type, level, seed, origin, direction);
         }
     }
@@ -161,7 +164,63 @@ public final class AbilityEffects
         punch(caster, 7F + 2F * level);
     }
 
-    /** Time goes on where the caster had stopped it. */
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void scream(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, AbilityPoses.Gesture.SCREAM);
+        add(current, new ScreamEffect(current, seed, type, level, origin, direction, feet(caster, origin), targets, caster, power()));
+        if (type.getAngle(level) >= ALL_AROUND)
+            shake(origin, type.getRange(level), 1.5F);
+        else
+            punch(caster, 9F + 5F * level);
+    }
+
+    /** An ability that acts on the caster for a while, and perhaps on others along with them. */
+    private static void strengthen(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, int[] targets)
+    {
+        if (caster == null)
+            return;
+        endStrength(caster, type);
+        switch (type.getBehaviour())
+        {
+            case SPEED ->
+            {
+                AbilityPoses.start(caster, AbilityPoses.Gesture.LEAP);
+                add(current, new SpeedEffect(current, seed, type, level, caster, power()));
+            }
+            case RAGE ->
+            {
+                AbilityPoses.start(caster, AbilityPoses.Gesture.SCREAM);
+                add(current, new RageEffect(current, seed, type, level, caster, power()));
+                shake(caster.position(), 2F + level, 0.2F * level);
+            }
+            default ->
+            {
+                AbilityPoses.start(caster, AbilityPoses.Gesture.MEDITATE);
+                add(current, new MeditationEffect(current, seed, type, level, caster, targets, power()));
+            }
+        }
+    }
+
+    private static void endStrength(@Nullable Entity caster, AbilityType type)
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof SelfEffect own && own.isOf(caster, type))
+                own.end();
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void trick(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, AbilityPoses.Gesture.WAVE);
+        add(current, new MindTrickEffect(current, seed, type, level, origin, direction, hand(caster, origin, direction, 1), feet(caster, origin), targets, power()));
+    }
+
+    /** Time goes on where the caster had stopped it, or what strengthened them is over. */
     public static void released(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin)
     {
         ClientLevel current = Minecraft.getInstance().level;
@@ -171,6 +230,7 @@ public final class AbilityEffects
         for (AbilityEffect effect : effects)
             if (effect instanceof StasisEffect stasis && stasis.isFrom(living, type))
                 stasis.release();
+        endStrength(caster, type);
         if (!type.throwsAtEnd(level))
             return;
         if (living != null)
@@ -190,10 +250,16 @@ public final class AbilityEffects
             add(current, new StoppedEffect(current, seed, type, projectile, at, velocity, power()));
     }
 
-    /** A stopped projectile flies on. */
+    /** A stopped projectile flies on, or the mind of a mob is its own again. */
     public static void freed(@Nullable Entity projectile, AbilityType type, int level, int seed, Vec3 at, Vec3 velocity)
     {
-        if (projectile != null)
+        if (projectile != null && type.getBehaviour() == AbilityBehaviour.MIND_TRICK)
+        {
+            for (AbilityEffect effect : effects)
+                if (effect instanceof MindTrickEffect trick)
+                    trick.wake(projectile);
+        }
+        else if (projectile != null)
             StoppedProjectiles.release(projectile);
         ClientLevel current = Minecraft.getInstance().level;
         if (current != null)
@@ -272,6 +338,7 @@ public final class AbilityEffects
                 case CHOKE -> new ChokeEffect(caster, current, seed, type, level, power());
                 case BARRIER -> new BarrierEffect(caster, current, seed, type, level, power());
                 case DRAIN -> new DrainEffect(caster, current, seed, type, level, power());
+                case QUAKE -> new QuakeEffect(caster, current, seed, type, level, power());
                 default -> new LightningEffect(caster, current, seed, type, level, power());
             };
             add(current, held);
@@ -280,6 +347,7 @@ public final class AbilityEffects
                 case HEAL -> AbilityPoses.Gesture.HEAL;
                 case CHOKE -> AbilityPoses.Gesture.CHOKE;
                 case BARRIER -> AbilityPoses.Gesture.SHIELD;
+                case QUAKE -> AbilityPoses.Gesture.PRESS;
                 case DRAIN -> type.getAngle(level) >= ALL_AROUND ? AbilityPoses.Gesture.DRAW_IN : gesture(level);
                 default -> gesture(level);
             });
@@ -371,6 +439,17 @@ public final class AbilityEffects
         GunScreenShake.addPunch(45F * near);
     }
 
+    /** A tremor that goes on, much weaker than the shake of a burst. */
+    static void tremble(Vec3 at, float range, float strength)
+    {
+        Entity viewer = Minecraft.getInstance().getCameraEntity();
+        if (viewer == null || isReduced())
+            return;
+        float near = (float) (1D - viewer.position().distanceTo(at) / (range * SHAKE_REACH));
+        if (near > 0F)
+            VehicleScreenShake.add(strength * near * 6F, 0.5F, Util.getMillis());
+    }
+
     static void add(ClientLevel current, AbilityEffect effect)
     {
         if (world != current)
@@ -406,6 +485,15 @@ public final class AbilityEffects
     {
         if (effects.isEmpty() || ShaderPlatform.isRenderingShadowPass())
             return;
+        boolean solid = false;
+        for (AbilityEffect effect : effects)
+            if (effect.hasSolids() && effect.centre().distanceTo(camera.getPosition()) < MAX_DISTANCE)
+            {
+                effect.renderSolids(poseStack, buffers, camera, effect.age + partialTick);
+                solid = true;
+            }
+        if (solid)
+            buffers.endBatch();
         GlowCanvas canvas = new GlowCanvas(poseStack, buffers, camera);
         for (AbilityEffect effect : effects)
         {
@@ -423,7 +511,7 @@ public final class AbilityEffects
     }
 
     /** Hands over the place and brightness of each light the effects cast. */
-    public static void lights(BiConsumer<BlockPos, Integer> consumer)
+    public static void lights(ObjIntConsumer<BlockPos> consumer)
     {
         for (AbilityEffect effect : effects)
         {

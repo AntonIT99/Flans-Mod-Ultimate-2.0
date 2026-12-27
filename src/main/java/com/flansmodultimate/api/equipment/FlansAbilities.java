@@ -7,6 +7,7 @@ package com.flansmodultimate.api.equipment;
 
 import com.flansmodultimate.common.abilities.AbilityHolds;
 import com.flansmodultimate.common.abilities.AbilityLight;
+import com.flansmodultimate.common.abilities.AbilityMindTrick;
 import com.flansmodultimate.common.abilities.MobAbilities;
 import com.flansmodultimate.common.types.AbilityType;
 import org.jetbrains.annotations.ApiStatus;
@@ -76,6 +77,12 @@ public final class FlansAbilities
     public static boolean isFeared(LivingEntity target, String ability)
     {
         return AbilityType.find(ability).filter(type -> AbilityLight.isFeared(target, type)).isPresent();
+    }
+
+    /** @return whether an ability made the entity forget that the target is its enemy, for a while. Server thread. */
+    public static boolean forgets(LivingEntity entity, LivingEntity target)
+    {
+        return AbilityMindTrick.forgets(entity, target);
     }
 
     /**

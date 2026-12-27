@@ -65,11 +65,13 @@ public final class AbilityTargets
         return victim.getLastHurtByMob() == attacker && victim.tickCount - victim.getLastHurtByMobTimestamp() < GRUDGE_TICKS;
     }
 
-    /** How much of a push the entity takes, by its resistance to knockback. */
+    /** How much of a push the entity takes, by its resistance to knockback; nothing moves somebody in a rage. */
     static double give(Entity entity)
     {
         if (!(entity instanceof LivingEntity living) || living.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null)
             return 1D;
+        if (AbilityBoosts.isUnstoppable(living))
+            return 0D;
         return Mth.clamp(1D - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0D, 1D);
     }
 

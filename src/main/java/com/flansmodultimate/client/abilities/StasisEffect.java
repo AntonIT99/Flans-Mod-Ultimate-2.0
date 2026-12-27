@@ -1,7 +1,6 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.client.render.effects.GlowCanvas;
-import com.flansmodultimate.client.render.effects.GlowCanvas.Corner;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Light;
 import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.types.AbilityType;
@@ -192,7 +191,8 @@ final class StasisEffect extends AbilityEffect
         Vec3 foot = victim.getPosition(partial);
         if (AbilityPoses.isOwnView(victim))
         {
-            veil(canvas, victim, partial, time, strength * caught);
+            // It barely moves.
+            Shapes.veil(canvas, victim, partial, slowed(time) * 0.03F, colour.times(strength * caught * 0.5F));
             return;
         }
         float inner = slowed(time - arrival);
@@ -237,28 +237,6 @@ final class StasisEffect extends AbilityEffect
     private static Vec3 on(Vec3 first, Vec3 second, double angle)
     {
         return first.scale(Math.cos(angle)).add(second.scale(Math.sin(angle)));
-    }
-
-    /** The own view of somebody who is stopped: light that gathers at its edge and barely moves. */
-    private void veil(GlowCanvas canvas, LivingEntity victim, float partial, float time, float strength)
-    {
-        Vec3 view = victim.getViewVector(partial);
-        Vec3 right = view.cross(new Vec3(0D, 1D, 0D));
-        right = right.lengthSqr() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : right.normalize();
-        Vec3 up = right.cross(view);
-        Vec3 middle = victim.getEyePosition(partial).add(view);
-        Light clear = colour.times(0F);
-        Light edge = colour.times(strength * 0.5F);
-        for (int i = 0; i < RING_POINTS; i++)
-        {
-            Vec3 from = on(right.scale(1.4D), up, (double) i / RING_POINTS * Mth.TWO_PI);
-            Vec3 to = on(right.scale(1.4D), up, (double) (i + 1) / RING_POINTS * Mth.TWO_PI);
-            float u = (float) i / RING_POINTS * 4F;
-            float next = u + 4F / RING_POINTS;
-            float v = slowed(time) * 0.03F;
-            canvas.wisps(new Corner(middle.add(from.scale(0.95D)), u, v, clear), new Corner(middle.add(to.scale(0.95D)), next, v, clear), new Corner(middle.add(to.scale(2.1D)), next, v + 1F, edge),
-                new Corner(middle.add(from.scale(2.1D)), u, v + 1F, edge));
-        }
     }
 
     /** The place where time stands still. */

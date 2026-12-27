@@ -5,6 +5,7 @@ import com.flansmodultimate.api.equipment.FlansMelee;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.api.teams.ITeamsRespawnRule;
 import com.flansmodultimate.client.render.hud.KillMessageData;
+import com.flansmodultimate.common.abilities.AbilityBoosts;
 import com.flansmodultimate.common.abilities.AbilityBarrier;
 import com.flansmodultimate.common.abilities.AbilitySupport;
 import com.flansmodultimate.common.*;
@@ -524,24 +525,7 @@ public final class CommonEventHandler
      */
     public static boolean shouldCancelIncomingDamage(LivingEntity entity, DamageSource source, float amount)
     {
-        LivingEntity judged = ClassHorses.judged(entity);
-        if (!entity.level().isClientSide && (isRejectedByTeams(judged, source) || FriendlyFireRules.sparesDamage(judged, source)))
-            return true;
-        if (!entity.level().isClientSide && ForeignWeapons.isFiredFromHiddenSeat(source))
-            return true;
-        if (!entity.level().isClientSide && ridesInvincibleSeat(entity) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
-            return true;
-        if (!entity.level().isClientSide && isAttackerUnableToStrike(source))
-            return true;
-        if (!entity.level().isClientSide)
-        {
-            // Hitting an enemy ends the attacker's own spawn protection, whether or not the victim is protected.
-            TeamsSpawnProtection.attacked(judged, source);
-            if (TeamsSpawnProtection.spares(judged, source))
-                return true;
-        }
-
-        if (!entity.level().isClientSide && AbilityBarrier.stopsBlast(entity, source, amount))
+        if (!entity.level().isClientSide && isDamageRefused(entity, source, amount))
             return true;
 
         boolean cancel = FlansMelee.protectRider(entity, source, amount);
@@ -550,6 +534,26 @@ public final class CommonEventHandler
             && (tryParry(entity, source, amount) || tryShieldBlock(entity, source, amount)))
             cancel = true;
         return cancel;
+    }
+
+    /** The reasons to cancel damage that only the server can tell. */
+    private static boolean isDamageRefused(LivingEntity entity, DamageSource source, float amount)
+    {
+        LivingEntity judged = ClassHorses.judged(entity);
+        if (isRejectedByTeams(judged, source) || FriendlyFireRules.sparesDamage(judged, source))
+            return true;
+        if (ForeignWeapons.isFiredFromHiddenSeat(source))
+            return true;
+        if (ridesInvincibleSeat(entity) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            return true;
+        if (isAttackerUnableToStrike(source))
+            return true;
+        // Hitting an enemy ends the attacker's own spawn protection, whether or not the victim is protected.
+        TeamsSpawnProtection.attacked(judged, source);
+        if (TeamsSpawnProtection.spares(judged, source))
+            return true;
+
+        return AbilityBarrier.stopsBlast(entity, source, amount);
     }
 
     /** Whether the entity sits in a seat its driveable's definition makes invincible, such as a carrier's crew stations. */
@@ -714,6 +718,7 @@ public final class CommonEventHandler
         boolean guarded = meetsGuard(entity, source, damage.amount());
         float guardShare = MeleeGuard.takeStrike(entity, guarded);
         onMeleeImpact(entity, source, guarded);
+        damage.setAmount(AbilityBoosts.scale(entity, source, damage.amount()));
         EnchantmentModule.applyOffHandWeaponDamage(damage);
         EnchantmentModule.applyJuggernaut(damage);
 

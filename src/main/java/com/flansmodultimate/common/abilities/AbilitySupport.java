@@ -106,7 +106,7 @@ public final class AbilitySupport
         return caster.isAlive() && !caster.isSpectator() && !caster.isSleeping() && !(caster.getVehicle() instanceof Seat);
     }
 
-    /** Whether the entity stands so that this ability can begin: a leap needs something to push off from, a throw a
+    /** Whether the entity stands so that this ability can begin: a leap and a quake need ground below, a throw a
      * switched-on blade, and nobody does much while held in place. Either side. */
     public static boolean canStart(LivingEntity caster, AbilityType type)
     {
@@ -115,7 +115,7 @@ public final class AbilitySupport
             return false;
         return switch (type.getBehaviour())
         {
-            case LEAP -> AbilityLeap.hasFooting(caster);
+            case LEAP, QUAKE -> AbilityLeap.hasFooting(caster);
             case SABER_THROW -> AbilitySaberThrow.hasBlade(caster) && !AbilitySaberThrow.isAway(caster);
             default -> true;
         };
@@ -186,8 +186,12 @@ public final class AbilitySupport
             case LIGHT -> AbilityLight.cast(caster, type, level);
             case STASIS -> AbilityStasis.cast(caster, type, level);
             case SABER_THROW -> AbilitySaberThrow.cast(caster, type, level);
+            case SCREAM -> AbilityScream.cast(caster, type, level);
+            case SPEED, RAGE -> AbilitySelf.cast(caster, type, level);
+            case MEDITATION -> AbilitySelf.meditate(caster, type, level);
+            case MIND_TRICK -> AbilityMindTrick.cast(caster, type, level);
             // Held abilities have a start and an end instead of one moment.
-            case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN -> throw new IllegalArgumentException(type.getShortName() + " is held");
+            case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN, QUAKE -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }
     }
 
@@ -251,6 +255,9 @@ public final class AbilitySupport
         AbilityPush.tick();
         AbilityLeap.tick();
         AbilityImpacts.tick();
+        AbilityScream.tick();
+        AbilityBoosts.tick();
+        AbilityMindTrick.tick();
     }
 
     /** Server side: a player died. Outside a round that costs levels where the server says so. */
@@ -284,6 +291,9 @@ public final class AbilitySupport
         AbilityPush.clear();
         AbilityLeap.clear();
         AbilityImpacts.clear();
+        AbilityScream.clear();
+        AbilityBoosts.clear();
+        AbilityMindTrick.clear();
         MobAbilities.clear();
     }
 

@@ -46,6 +46,7 @@ public final class AbilitiesScreen extends Screen
     private static final int GAP = 6;
     private static final int LINE = 11;
     private static final float ALL_AROUND = 180F;
+    private static final String TARGETS_KEY = "targets";
 
     @Nullable
     private final Screen parent;
@@ -349,14 +350,7 @@ public final class AbilitiesScreen extends Screen
         int hovered = levelAt(mouseX, mouseY);
         int known = progress.getLevel(type);
         int chosen = progress.getChosenLevel(type);
-        for (int level = 1; level <= type.getMaxLevel(); level++)
-        {
-            int button = levelLeft(level);
-            int fill = level == hovered && level <= known ? CentreStyle.ROW_HOVER : CentreStyle.ROW;
-            graphics.fill(button, levelsTop(), button + LEVEL_SIZE, levelsTop() + LEVEL_SIZE, level == chosen ? CentreStyle.ROW_SELECTED : fill);
-            graphics.renderOutline(button, levelsTop(), LEVEL_SIZE, LEVEL_SIZE, level == chosen ? CentreStyle.ACCENT : CentreStyle.PANEL_BORDER);
-            graphics.drawCenteredString(font, Integer.toString(level), button + LEVEL_SIZE / 2, levelsTop() + 4, level <= known ? CentreStyle.TEXT : CentreStyle.MUTED);
-        }
+        renderLevels(graphics, type, known, chosen, hovered);
 
         // The numbers are those of the level under the mouse, else of the one in use.
         int shown = hovered > 0 ? hovered : chosen;
@@ -369,7 +363,23 @@ public final class AbilitiesScreen extends Screen
             CentreStyle.drawText(graphics, font, line, x + 6, y, detailWidth() - 12, CentreStyle.DIM);
             y += LINE;
         }
-        renderWrapped(graphics, Component.literal(type.getDescription().replace('_', ' ')), x + 6, y + 3, detailWidth() - 12, bodyTop() + bodyHeight() - 24, CentreStyle.MUTED);
+        Component description = Component.literal(type.getDescription().replace('_', ' '));
+        int bottom = bodyTop() + bodyHeight() - 24;
+        boolean complete = renderWrapped(graphics, description, x + 6, y + 3, detailWidth() - 12, bottom, CentreStyle.MUTED);
+        if (!complete && mouseX >= x && mouseX < x + detailWidth() && mouseY >= y && mouseY < bottom)
+            setTooltipForNextRenderPass(font.split(description, 220));
+    }
+
+    private void renderLevels(GuiGraphics graphics, AbilityType type, int known, int chosen, int hovered)
+    {
+        for (int level = 1; level <= type.getMaxLevel(); level++)
+        {
+            int button = levelLeft(level);
+            int fill = level == hovered && level <= known ? CentreStyle.ROW_HOVER : CentreStyle.ROW;
+            graphics.fill(button, levelsTop(), button + LEVEL_SIZE, levelsTop() + LEVEL_SIZE, level == chosen ? CentreStyle.ROW_SELECTED : fill);
+            graphics.renderOutline(button, levelsTop(), LEVEL_SIZE, LEVEL_SIZE, level == chosen ? CentreStyle.ACCENT : CentreStyle.PANEL_BORDER);
+            graphics.drawCenteredString(font, Integer.toString(level), button + LEVEL_SIZE / 2, levelsTop() + 4, level <= known ? CentreStyle.TEXT : CentreStyle.MUTED);
+        }
     }
 
     /** What an ability does at a level and what it costs somebody with this alignment. */
@@ -379,14 +389,20 @@ public final class AbilitiesScreen extends Screen
         int shown = storm ? level : type.getStreamLevel(level);
         List<Component> lines = new ArrayList<>();
         lines.add(text(type.getBehaviour().isHeld() ? "cost_held" : "cost", number(AbilityRules.cost(type, shown, alignment)), seconds(AbilityRules.cooldownTicks(type.getCooldownTicks(shown)))));
-        if (type.getBehaviour() == AbilityBehaviour.LEAP)
-            addLeap(lines, type, shown);
-        else if (type.getBehaviour() == AbilityBehaviour.BARRIER)
-            addBarrier(lines, type, shown);
-        else if (type.getHeal(shown) > 0F)
-            addHeal(lines, type, shown);
-        else
-            addAttack(lines, type, shown, storm, alignment);
+        switch (type.getBehaviour())
+        {
+            case LEAP -> addLeap(lines, type, shown);
+            case BARRIER -> addBarrier(lines, type, shown);
+            case SPEED, RAGE, MEDITATION -> addStrength(lines, type, shown);
+            case MIND_TRICK -> addMindTrick(lines, type, shown);
+            default ->
+            {
+                if (type.getHeal(shown) > 0F)
+                    addHeal(lines, type, shown);
+                else
+                    addAttack(lines, type, shown, storm, alignment);
+            }
+        }
         return lines;
     }
 
@@ -418,6 +434,39 @@ public final class AbilitiesScreen extends Screen
             lines.add(text("burst", number(type.getRange(shown))));
     }
 
+    private static void addStrength(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("hold_time", seconds(type.getDurationTicks(shown))));
+        if (type.getSpeedBonus(shown) > 0F)
+            lines.add(text("faster", percent(type.getSpeedBonus(shown))));
+        if (type.getDamageBonus(shown) > 0F)
+            lines.add(text("stronger", percent(type.getDamageBonus(shown))));
+        if (type.getResistance(shown) > 0F)
+            lines.add(text("tougher", percent(type.getResistance(shown))));
+        if (type.getBehaviour() == AbilityBehaviour.MEDITATION)
+        {
+            boolean allies = type.getAllyRange(shown) > 0F && type.getTargets(shown) > 1;
+            lines.add(allies ? text("allies", type.getTargets(shown) - 1, number(type.getAllyRange(shown))) : text("self"));
+            if (type.weakens(shown))
+                lines.add(text("weakens", number(type.getRange(shown)), percent(type.getWeakness(shown))));
+            return;
+        }
+        if (type.isUnstoppable(shown))
+            lines.add(text("unstoppable"));
+        if (type.getWeakTicks(shown) > 0)
+            lines.add(text("weak_after", seconds(type.getWeakTicks(shown)), percent(type.getWeakness(shown))));
+    }
+
+    private static void addMindTrick(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? "range_around" : "range", number(type.getRange(shown))));
+        lines.add(text(TARGETS_KEY, type.getTargets(shown)));
+        lines.add(text("forget", seconds(type.getDurationTicks(shown))));
+        if (type.turnsMinds(shown))
+            lines.add(text("turn_minds"));
+        lines.add(text("blur"));
+    }
+
     private static void addHeal(List<Component> lines, AbilityType type, int shown)
     {
         lines.add(text("heal", number(type.getHeal(shown))));
@@ -427,20 +476,24 @@ public final class AbilitiesScreen extends Screen
 
     private static void addSaberThrow(List<Component> lines, AbilityType type, int shown)
     {
-        lines.add(type.getAngle(shown) >= ALL_AROUND ? text("circle", seconds(type.getDurationTicks(shown))) : text("targets", type.getTargets(shown)));
+        lines.add(type.getAngle(shown) >= ALL_AROUND ? text("circle", seconds(type.getDurationTicks(shown))) : text(TARGETS_KEY, type.getTargets(shown)));
         lines.add(text("needs_blade"));
     }
 
     /** The lines of an ability that acts on targets. */
     private static void addOnTargets(List<Component> lines, AbilityType type, int shown)
     {
-        lines.add(text("targets", type.getTargets(shown)));
+        lines.add(text(TARGETS_KEY, type.getTargets(shown)));
         if (type.getBehaviour() == AbilityBehaviour.STASIS)
             addStasis(lines, type, shown);
         if (type.getBehaviour() == AbilityBehaviour.DRAIN)
             addDrain(lines, type, shown);
         if (type.getBehaviour() == AbilityBehaviour.LIGHT)
             addLight(lines, type, shown);
+        if (type.getBehaviour() == AbilityBehaviour.SCREAM)
+            addScream(lines, type, shown);
+        if (type.getBehaviour() == AbilityBehaviour.QUAKE)
+            lines.add(text(type.throwsAtEnd(shown) ? "throw_up" : "trip"));
         if (type.getHoldTicks(shown) > 0)
             lines.add(text("hold_time", seconds(type.getHoldTicks(shown))));
         if (type.getBehaviour() == AbilityBehaviour.CHOKE && type.throwsAtEnd(shown))
@@ -456,6 +509,16 @@ public final class AbilitiesScreen extends Screen
             lines.add(text("hurl_away"));
     }
 
+    private static void addScream(List<Component> lines, AbilityType type, int shown)
+    {
+        if (type.getDurationTicks(shown) > 0)
+            lines.add(text("daze", seconds(type.getDurationTicks(shown))));
+        if (type.breaksHeld(shown))
+            lines.add(text("break_held"));
+        if (type.breaksHeld(shown) && type.getEnergyLoss(shown) > 0F)
+            lines.add(text("take_energy", number(type.getEnergyLoss(shown))));
+    }
+
     private static void addDrain(List<Component> lines, AbilityType type, int shown)
     {
         lines.add(text("drain", Math.round(type.getLifeShare(shown) * 100F)));
@@ -469,6 +532,11 @@ public final class AbilitiesScreen extends Screen
         lines.add(type.getAllyRange(shown) > 0F ? text("cleanse_allies", number(type.getAllyRange(shown))) : text("cleanse"));
     }
 
+    private static int percent(float share)
+    {
+        return Math.round(share * 100F);
+    }
+
     private static String seconds(int ticks)
     {
         return number(ticks / 20F);
@@ -479,16 +547,16 @@ public final class AbilitiesScreen extends Screen
         return Math.abs(value - Math.round(value)) < 0.05F ? Integer.toString(Math.round(value)) : String.format(Locale.ROOT, "%.1f", value);
     }
 
-    private void renderWrapped(GuiGraphics graphics, Component text, int x, int y, int textWidth, int bottom, int colour)
+    /** @return whether all of the text had room; if not, it ends in dots */
+    private boolean renderWrapped(GuiGraphics graphics, Component text, int x, int y, int textWidth, int bottom, int colour)
     {
-        int line = y;
-        for (FormattedCharSequence part : font.split(text, textWidth))
-        {
-            if (line + font.lineHeight > bottom)
-                return;
-            graphics.drawString(font, part, x, line, colour, false);
-            line += font.lineHeight + 1;
-        }
+        List<FormattedCharSequence> parts = font.split(text, textWidth);
+        int shown = Mth.clamp((bottom - y + 1) / (font.lineHeight + 1), 0, parts.size());
+        for (int i = 0; i < shown; i++)
+            graphics.drawString(font, parts.get(i), x, y + i * (font.lineHeight + 1), colour, false);
+        if (shown > 0 && shown < parts.size())
+            graphics.drawString(font, "...", x + font.width(parts.get(shown - 1)), y + (shown - 1) * (font.lineHeight + 1), colour, false);
+        return shown == parts.size();
     }
 
     private void renderSlots(GuiGraphics graphics, AbilityProgress progress, int mouseX, int mouseY)

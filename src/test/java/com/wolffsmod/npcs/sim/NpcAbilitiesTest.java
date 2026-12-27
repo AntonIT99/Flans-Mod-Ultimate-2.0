@@ -88,6 +88,25 @@ class NpcAbilitiesTest
     }
 
     @Test
+    void whatStrengthensIsForTheFightAndSpeedForTheWayThere()
+    {
+        Situation far = new Situation(12D, true, 0, true, true, 1F, false);
+        Situation close = new Situation(3D, true, 1, false, true, 1F, false);
+        Situation many = new Situation(3D, true, 4, false, true, 1F, false);
+        assertTrue(urge(Kind.SPEED, far) > 0F);
+        assertEquals(0F, urge(Kind.SPEED, close));
+        // Whoever shoots rather runs from an enemy that is close.
+        assertTrue(urge(Kind.SPEED, new Situation(3D, true, 1, false, false, 1F, false)) > 0F);
+        assertEquals(0F, urge(Kind.RAGE, far));
+        assertTrue(urge(Kind.RAGE, many) > urge(Kind.RAGE, close));
+        assertTrue(urge(Kind.QUAKE, many) > urge(Kind.QUAKE, close));
+        assertEquals(0F, urge(Kind.QUAKE, far));
+        assertTrue(urge(Kind.SCREAM, many) > urge(Kind.SCREAM, close));
+        assertTrue(urge(Kind.MIND_TRICK, many) > urge(Kind.MIND_TRICK, close));
+        assertTrue(urge(Kind.MEDITATION, far) > 0F);
+    }
+
+    @Test
     void everyBehaviourHasAKindForAddons()
     {
         for (AbilityBehaviour behaviour : AbilityBehaviour.values())
@@ -103,6 +122,6 @@ class NpcAbilitiesTest
 
     private static float urge(Kind kind, Situation situation)
     {
-        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING || kind == Kind.CHOKE || kind == Kind.BARRIER, 16D, 40F, 4, 10F, 40), situation);
+        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING || kind == Kind.CHOKE || kind == Kind.BARRIER || kind == Kind.QUAKE, 16D, 40F, 4, 10F, 40), situation);
     }
 }

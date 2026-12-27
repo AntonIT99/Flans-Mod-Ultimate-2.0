@@ -32,6 +32,7 @@ public class AbilityType extends InfoType
     private static final float AMOUNT_LIMIT = 10_000F;
     private static final float TIME_LIMIT = 3600F;
     private static final float STRENGTH_LIMIT = 10F;
+    private static final float SHARE_LIMIT = 0.9F;
 
     @Getter
     protected AbilityBehaviour behaviour = AbilityBehaviour.PUSH;
@@ -76,9 +77,31 @@ public class AbilityType extends InfoType
     protected float[] energyLoss = {0F};
     /** Share of the health taken from others that the caster gets, where 1 is all of it */
     protected float[] lifeShare = {0.5F};
+    /** How much faster an ability makes somebody, where 0.5 is half as fast again */
+    protected float[] speedBonus = {0F};
+    /** How much more damage somebody does with it, where 0.5 is half as much again */
+    protected float[] damageBonus = {0F};
+    /** Share of the damage somebody does not take with it */
+    protected float[] resistance = {0F};
+    /** Share of the speed and the damage lost by whoever is weak after a rage, or weighed down by a meditation */
+    protected float[] weakness = {0.3F};
+    /** Seconds the weakness after a rage lasts */
+    protected float[] weakTime = {0F};
+    /** Level from which a meditation weakens the enemies around, 0 for never */
+    @Getter
+    protected int weakensFromLevel;
+    /** Level from which nothing throws or holds somebody in a rage, 0 for never */
+    @Getter
+    protected int unstoppableFromLevel;
+    /** Level from which a scream breaks off what others hold, 0 for never */
+    @Getter
+    protected int breaksHeldFromLevel;
+    /** Level from which those who were tricked fight for the caster, 0 for never */
+    @Getter
+    protected int turnsMindsFromLevel;
     /** Level from which a stasis stops its targets rather than slowing them, 0 for never */
     protected int freezeFromLevel;
-    /** Level from which a choke and a stasis hurl their targets away in the end, and a barrier bursts, 0 for never */
+    /** Level from which a choke and a stasis hurl their targets away in the end, a barrier bursts, and a quake throws outwards, 0 for never */
     @Getter
     protected int throwFromLevel;
     /** Level from which holding the ability ends in a storm, 0 for never */
@@ -152,6 +175,15 @@ public class AbilityType extends InfoType
         hits = readLevels("Hits", hits, 1F, AMOUNT_LIMIT, file);
         energyLoss = readLevels("EnergyLoss", energyLoss, 0F, AMOUNT_LIMIT, file);
         lifeShare = readLevels("LifeShare", lifeShare, 0F, 10F, file);
+        speedBonus = readLevels("SpeedBonus", speedBonus, 0F, STRENGTH_LIMIT, file);
+        damageBonus = readLevels("DamageBonus", damageBonus, 0F, STRENGTH_LIMIT, file);
+        resistance = readLevels("Resistance", resistance, 0F, SHARE_LIMIT, file);
+        weakness = readLevels("Weakness", weakness, 0F, SHARE_LIMIT, file);
+        weakTime = readLevels("WeakTime", weakTime, 0F, TIME_LIMIT, file);
+        weakensFromLevel = Math.max(0, readValue("WeakensFromLevel", weakensFromLevel, file));
+        unstoppableFromLevel = Math.max(0, readValue("UnstoppableFromLevel", unstoppableFromLevel, file));
+        breaksHeldFromLevel = Math.max(0, readValue("BreaksHeldFromLevel", breaksHeldFromLevel, file));
+        turnsMindsFromLevel = Math.max(0, readValue("TurnsMindsFromLevel", turnsMindsFromLevel, file));
         freezeFromLevel = Math.max(0, readValue("FreezeFromLevel", freezeFromLevel, file));
         throwFromLevel = Math.max(0, readValue("ThrowFromLevel", throwFromLevel, file));
         stormFromLevel = Math.max(0, readValue("StormFromLevel", stormFromLevel, file));
@@ -311,13 +343,67 @@ public class AbilityType extends InfoType
         return atLevel(lifeShare, level);
     }
 
+    /** How much faster it makes somebody, where 0.5 is half as fast again. */
+    public float getSpeedBonus(int level)
+    {
+        return atLevel(speedBonus, level);
+    }
+
+    /** How much more damage somebody does with it, where 0.5 is half as much again. */
+    public float getDamageBonus(int level)
+    {
+        return atLevel(damageBonus, level);
+    }
+
+    /** The share of the damage somebody does not take with it. */
+    public float getResistance(int level)
+    {
+        return atLevel(resistance, level);
+    }
+
+    /** The share of the speed and the damage that somebody weakened loses. */
+    public float getWeakness(int level)
+    {
+        return atLevel(weakness, level);
+    }
+
+    /** Ticks somebody is weak for after their rage. */
+    public int getWeakTicks(int level)
+    {
+        return Math.round(atLevel(weakTime, level) * TICKS_PER_SECOND);
+    }
+
+    /** Whether a meditation at this level weakens the enemies around. */
+    public boolean weakens(int level)
+    {
+        return weakensFromLevel > 0 && level >= weakensFromLevel;
+    }
+
+    /** Whether nothing throws or holds somebody in a rage of this level. */
+    public boolean isUnstoppable(int level)
+    {
+        return unstoppableFromLevel > 0 && level >= unstoppableFromLevel;
+    }
+
+    /** Whether a scream at this level breaks off what others hold. */
+    public boolean breaksHeld(int level)
+    {
+        return breaksHeldFromLevel > 0 && level >= breaksHeldFromLevel;
+    }
+
+    /** Whether those who were tricked at this level fight for the caster. */
+    public boolean turnsMinds(int level)
+    {
+        return turnsMindsFromLevel > 0 && level >= turnsMindsFromLevel;
+    }
+
     /** Whether a stasis at this level stops its targets altogether. */
     public boolean freezes(int level)
     {
         return freezeFromLevel > 0 && level >= freezeFromLevel;
     }
 
-    /** Whether the end of the ability throws others: those it choked or stopped, or whoever stands around the barrier. */
+    /** Whether the end of the ability throws others: those it choked or stopped, or whoever stands around the barrier; the shocks of a quake throw outwards. */
     public boolean throwsAtEnd(int level)
     {
         return throwFromLevel > 0 && level >= throwFromLevel;
@@ -385,7 +471,7 @@ public class AbilityType extends InfoType
         return soundAtLevel(useSounds, level);
     }
 
-    /** @return the sound when a held ability ends or a thrown blade is caught, null or empty for none */
+    /** @return the sound when a held ability or one that strengthens the caster ends, or a thrown blade is caught, null or empty for none */
     @Nullable
     public String getEndSound(int level)
     {

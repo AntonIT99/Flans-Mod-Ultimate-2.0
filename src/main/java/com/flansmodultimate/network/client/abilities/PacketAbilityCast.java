@@ -38,11 +38,11 @@ public class PacketAbilityCast implements IClientPacket
         ABSORBED,
         /** A barrier around the place broke. */
         SHATTERED,
-        /** A stasis cast from the place is over. */
+        /** A stasis cast from the place is over, or what strengthened the caster. */
         RELEASED,
         /** A projectile stops at the place in its flight, which has the velocity of the direction. */
         STOPPED,
-        /** A stopped projectile flies on from the place with the velocity of the direction. */
+        /** A stopped projectile flies on from the place with the velocity of the direction, or a mob that was tricked comes to its senses. */
         FREED
     }
 

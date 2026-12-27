@@ -54,6 +54,18 @@ public record AbilityProperties(Kind kind, int level, boolean held, double range
         /** Throws the switched-on blade in the main hand, which comes back by itself */
         SABER_THROW,
         /** Takes health from others and gives the user a share of it */
-        DRAIN
+        DRAIN,
+        /** Shakes the ground all around, which trips whoever stands on it */
+        QUAKE,
+        /** Hurts and dazes others, at high levels all around */
+        SCREAM,
+        /** Makes the user much faster for a short while */
+        SPEED,
+        /** Strengthens the user and their allies, at high levels also weakens enemies */
+        MEDITATION,
+        /** Makes the user stronger for a while and weak after it */
+        RAGE,
+        /** Makes mobs forget the user, at high levels fight for them; players only see blurred */
+        MIND_TRICK
     }
 }

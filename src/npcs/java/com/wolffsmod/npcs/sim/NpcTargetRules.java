@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.sim;
 
+import com.flansmodultimate.api.equipment.FlansAbilities;
 import com.flansmodultimate.api.teams.FlansTeams;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
@@ -13,7 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Whom an NPC's settings keep from being fought: an NPC that is never targeted is nobody's target, and an NPC with a chase
- * limit leaves alone whoever is farther than that from its start position. Server side.
+ * limit leaves alone whoever is farther than that from its start position. An ability can make either forget an enemy. Server side.
  *
  * <p>
  * Every change of a target passes here through the loader's event, whether a search, return fire, a squad order, a script or
@@ -33,6 +34,8 @@ public final class NpcTargetRules
     /** @return whether the settings of both let the attacker, an NPC or any other creature, have the entity as its target */
     public static boolean mayTarget(LivingEntity attacker, LivingEntity target)
     {
+        if (FlansAbilities.forgets(attacker, target))
+            return false;
         LivingEntity judged = FlansTeams.getJudged(target);
         // A class horse is no enemy by itself, and counts as its rider while it has one.
         if (judged == target && FlansTeams.isClassHorse(target))

@@ -25,6 +25,7 @@ final class DrainEffect extends HeldEffect
     private static final float ALL_AROUND = 180F;
     private static final int THREAD_POINTS = 26;
     private static final int SPIRAL_POINTS = 22;
+    private static final int RING_POINTS = 60;
     private static final int RIM_POINTS = 60;
     private static final int SHROUD_SEGMENTS = 14;
 
@@ -186,11 +187,11 @@ final class DrainEffect extends HeldEffect
         {
             double life = (time * 0.05D + ring * 0.5D) % 1D;
             double out = 0.35D + (1D - life) * (0.6D + 0.15D * level);
-            List<Vec3> points = new ArrayList<>(SPIRAL_POINTS);
-            for (int i = 0; i < SPIRAL_POINTS; i++)
+            List<Vec3> points = new ArrayList<>(RING_POINTS);
+            for (int i = 0; i < RING_POINTS; i++)
             {
-                double angle = (double) i / SPIRAL_POINTS * Mth.TWO_PI;
-                points.add(chest.add(Math.cos(angle) * out, 0.12D * Math.sin(angle * 3D + time * 0.3D), Math.sin(angle) * out));
+                double angle = (double) i / RING_POINTS * Mth.TWO_PI;
+                points.add(chest.add(Math.cos(angle) * out, 0.07D * Math.sin(angle * 2D + time * 0.3D), Math.sin(angle) * out));
             }
             canvas.path(points, true, 0.05D, colour.times(strength * 0.6F * Mth.sin((float) life * Mth.PI)));
         }

@@ -186,6 +186,11 @@ and `pressed=false` lets go of a held one. `flansmodultimate.abilities_screen` o
 `use_item` of the Minecraft MCP for them: it calls the game from another thread, which can crash the client.
 Teleport old mobs away before you kill them, or their death smoke is in the picture.
 
+To show an effect that needs a moving player, such as Force Speed, let a repeating command block move them:
+`execute as @p at @s run tp @s ~ ~ ~0.45`. Place it with `auto:0b` and switch it with `data merge block`. To see allies in
+an effect, give a summoned wolf an owner with `execute as @e[type=wolf] run data modify entity @s Owner set from entity @p UUID`.
+How soldiers use abilities shows in a skirmish of factions made `from` pack teams.
+
 **A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.
 `/teams ai round current team` takes the team name in lower case.
 

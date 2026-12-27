@@ -8,6 +8,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.HorseArmorItem;
@@ -17,11 +20,17 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.UUID;
+
 /** Version boundary for small entity API calls whose names or signatures changed. */
 public final class EntityPlatform
 {
     /** Command slot number of the armor in a horse's inventory. */
     private static final int HORSE_ARMOR_SLOT = 401;
+    /** The change of speed abilities make */
+    private static final UUID ABILITY_SPEED = UUID.fromString("5b0e2f0c-6f0d-4a86-9a39-1f5c2c0d7e41");
+    /** The firm stand abilities give */
+    private static final UUID ABILITY_STAND = UUID.fromString("c2a7f1de-3b58-4c0e-8d6b-7a94e05b1f36");
 
     private EntityPlatform()
     {}
@@ -35,6 +44,28 @@ public final class EntityPlatform
     public static void igniteForSeconds(Entity entity, int seconds)
     {
         entity.setSecondsOnFire(seconds);
+    }
+
+    /** Makes the entity faster by this share of its speed through abilities, slower where it is negative, and as fast as usual with 0. */
+    public static void setAbilitySpeed(LivingEntity entity, float bonus)
+    {
+        AttributeInstance attribute = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (attribute == null)
+            return;
+        attribute.removeModifier(ABILITY_SPEED);
+        if (bonus != 0F)
+            attribute.addTransientModifier(new AttributeModifier(ABILITY_SPEED, "Ability speed", bonus, AttributeModifier.Operation.MULTIPLY_TOTAL));
+    }
+
+    /** Lets no hit throw the entity back through an ability, or as many as usual again. */
+    public static void setAbilityStand(LivingEntity entity, boolean firm)
+    {
+        AttributeInstance attribute = entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (attribute == null)
+            return;
+        attribute.removeModifier(ABILITY_STAND);
+        if (firm)
+            attribute.addTransientModifier(new AttributeModifier(ABILITY_STAND, "Ability stand", 1D, AttributeModifier.Operation.ADDITION));
     }
 
     /** The player's connection latency in milliseconds. */

@@ -2,8 +2,7 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: phases 1 to 5 are implemented on both Minecraft versions** (2026-12-27). The six powers of phase 5 were not yet
-looked at in game. The wiki pages `Abilities.md`,
+**Status: phases 1 to 6 are implemented on both Minecraft versions and were tested in game** (2026-12-27). The wiki pages `Abilities.md`,
 `ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they
 differ from the starting values below, they are right.
 
@@ -203,7 +202,8 @@ A blocking lightsaber should stop lightning, with a splash of small arcs on the 
 ### More powers
 
 Chosen by the user on 2026-12-27 after a look at the lore, other mods and The Old Republic. Two batches: Choke, Light and
-Barrier first, then Stasis, Saber Throw and Drain. The user left the numbers to us.
+Barrier first, then Stasis, Saber Throw and Drain. The user then chose six more, from Speed on. The user left the numbers
+to us.
 
 | Power | Side | Use | Level 1 | Level 5 |
 | --- | --- | --- | --- | --- |
@@ -213,6 +213,12 @@ Barrier first, then Stasis, Saber Throw and Drain. The user left the numbers to 
 | Force Stasis | neutral | tap | Slows one target | Everything around stands still, projectiles too, which then fly back |
 | Saber Throw | neutral | tap | Straight out and back | Circles through many targets |
 | Force Drain | dark | hold | Takes health from one target | A death field all around |
+| Force Speed | neutral | tap | A short sprint | A blur with afterimages |
+| Forcequake | light | hold | A tremor that trips a few | Cracks, flying rocks and shocks that throw a crowd |
+| Battle Meditation | light | tap | Strengthens the caster | Strengthens the whole team and weakens all enemies near |
+| Mind Trick | light | tap | One creature forgets the caster | A group fights for the caster |
+| Force Scream | dark | tap | A short cone | Goes out all around, breaks off held powers and takes energy |
+| Force Rage | dark | tap | Hits harder, weak afterwards | Also faster, tougher and impossible to throw or hold |
 
 - **Held victims** (Choke, Stasis) can look around, but not walk, shoot, strike or use anything. The only power left to
   them is Force Light. Nobody is held for longer than `HoldTime` or `Duration`, and whoever was let go cannot be held
@@ -223,6 +229,9 @@ Barrier first, then Stasis, Saber Throw and Drain. The user left the numbers to 
   effects from the caster and allies.
 - **Barrier** stops what comes in from outside: shots, grenades, arrows, blasts and lightning. Shots from inside go out,
   and anybody can walk through. A shot counts as one hit, a shell or blast as more.
+- **Gains and burdens** (Speed, Meditation, Rage) do not add up. Only the best gain and the worst burden count, for speed,
+  damage and protection separately. Light breaks off a rage.
+- **Mind Trick** ends when the caster hurts whoever was tricked. It never takes control of a player, whose sight only blurs.
 
 ### Rules
 
@@ -413,13 +422,17 @@ Players find holocrons in chests, decided with the user on 2026-12-27.
 - Somebody who knows everything it teaches gets 50 points for its side instead.
 - Not wanted: ruins or other new buildings, quests, a random "Force-sensitive" status, crystal ores, a crafting recipe.
 
-### Phase 5: six more powers: done, not yet tested in game
+### Phase 5: six more powers: done
 
 1. Choke, Light, Barrier.
 2. Stasis, Saber Throw, Drain.
 
-See [More powers](#more-powers). Ideas for later, not requested: Forcequake, Battle Meditation, Speed, Cloak, Sense, Mind
-Trick.
+### Phase 6: another six powers: done
+
+Forcequake, Force Scream, Force Speed, Battle Meditation, Force Rage and Mind Trick.
+
+See [More powers](#more-powers). Ideas for later, not requested: Telekinesis, Tutaminis, Cloak, Sense. Force Stun and
+Repulse were left out, because Stasis and Push already do the same.
 
 ## Working rules
 

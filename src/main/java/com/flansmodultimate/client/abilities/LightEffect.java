@@ -119,11 +119,12 @@ final class LightEffect extends AbilityEffect
 
     private void flash(GlowCanvas canvas, float time)
     {
-        float strength = power * rise(time, 0F, 1.5F) * fade(time, 1.5F, 13F + 2F * level);
-        // A flash right before the eyes would be nothing but a white screen.
-        float near = Mth.clamp((float) canvas.getCameraPosition().distanceTo(hand) / 4F, own ? 0.3F : 0.15F, 1F);
-        double size = 1D + 0.45D * level;
-        canvas.spot(hand, size * 3.4D, halo.times(strength * near * 0.8F));
+        float strength = power * rise(time, 0F, 1.5F) * fade(time, 1.5F, 10F + level);
+        if (strength < 0.01F)
+            return;
+        double size = 1D + 0.4D * level;
+        float near = near(canvas, size);
+        canvas.spot(hand, size * 3.4D, halo.times(strength * near * 0.7F));
         canvas.spot(hand, size * 1.6D, colour.times(strength * near));
         canvas.spot(hand, size * 0.6D, Light.WHITE.times(strength * near));
         // The points of a star
@@ -133,12 +134,20 @@ final class LightEffect extends AbilityEffect
             Vec3 view = canvas.getCameraPosition().subtract(hand).normalize();
             Vec3 right = view.cross(new Vec3(0D, 1D, 0D)).normalize();
             Vec3 tip = right.scale(Math.cos(angle)).add(right.cross(view).scale(Math.sin(angle))).scale(size * (i % 2 == 0 ? 3.2D : 2.2D) * (0.6D + 0.4D * strength));
-            canvas.beam(hand, hand.add(tip), 0.14D, colour.whiter(0.6F).times(strength * near), colour.times(0F));
+            canvas.beam(hand, hand.add(tip), 0.14D, colour.whiter(0.6F).times(strength * strength * near), colour.times(0F));
         }
+    }
+
+    /** How much of a flash of this size is shown: right before the eyes all of it would be nothing but a white screen. */
+    private float near(GlowCanvas canvas, double size)
+    {
+        return Mth.clamp((float) (canvas.getCameraPosition().distanceTo(hand) / (size * 4D)), own ? 0.3F : 0.15F, 1F);
     }
 
     private void rays(GlowCanvas canvas, float time)
     {
+        // Close to the hand they all lie on top of each other.
+        float halos = 0.35F * near(canvas, 1D + 0.4D * level);
         for (Ray ray : beams)
         {
             float strength = power * rise(time, ray.start, ray.start + 2F) * fade(time, ray.start + 2F, ray.start + 15F);
@@ -147,7 +156,7 @@ final class LightEffect extends AbilityEffect
             double reach = ray.length * (1D - fade(time, ray.start - 1F, ray.start + 7F));
             Vec3 start = hand.add(ray.direction.scale(0.35D));
             Vec3 end = hand.add(ray.direction.scale(Math.max(0.5D, reach)));
-            canvas.line(start, end, ray.width * 0.6D, ray.width * 5D, halo.times(strength * 0.35F), halo.times(0F));
+            canvas.line(start, end, ray.width * 0.6D, ray.width * 5D, halo.times(strength * halos), halo.times(0F));
             canvas.line(start, end, ray.width * 0.25D, ray.width, colour.whiter(0.6F).times(strength * 0.7F), colour.times(0F));
         }
     }
@@ -217,7 +226,7 @@ final class LightEffect extends AbilityEffect
         Vec3 top = foot.add(0D, height, 0D);
         // Whoever stands in it looks out through its light.
         double away = canvas.getCameraPosition().subtract(foot).multiply(1D, 0D, 1D).length();
-        float clear = Mth.clamp((float) (away / (wide * 2.5D)), 0.12F, 1F);
+        float clear = Mth.clamp((float) (away / (wide * 6D)), 0.12F, 1F);
         canvas.line(foot, top, wide * 2.6D, wide * 1.6D, halo.times(strength * 0.6F * clear), halo.times(0F));
         canvas.line(foot, top, wide, wide * 0.6D, colour.times(strength * 0.8F * clear), colour.times(0F));
         canvas.line(foot, top, wide * 0.35D, wide * 0.2D, Light.WHITE.times(strength * clear), colour.times(0F));
@@ -228,7 +237,7 @@ final class LightEffect extends AbilityEffect
         {
             double out = wide * (1.5D + 0.9D * layer);
             float turn = time * (layer == 0 ? 0.03F : -0.02F);
-            Light low = colour.times(strength * (layer == 0 ? 0.5F : 0.3F));
+            Light low = colour.times(strength * clear * (layer == 0 ? 0.6F : 0.4F));
             Light high = colour.times(0F);
             for (int i = 0; i < segments; i++)
             {

@@ -1,8 +1,11 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.client.render.effects.GlowCanvas;
+import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,6 +41,16 @@ abstract class AbilityEffect
 
     /** Draws it. The time is in ticks since it began; the detail falls from 1 with the distance. */
     abstract void render(GlowCanvas canvas, float time, float detail);
+
+    /** Whether it also shows things that are not made of light. */
+    boolean hasSolids()
+    {
+        return false;
+    }
+
+    /** Draws them, before the light of all effects. */
+    void renderSolids(PoseStack poseStack, MultiBufferSource buffers, Camera camera, float time)
+    {}
 
     /** Once per tick, for particles; the age is that of the tick. */
     void tick()

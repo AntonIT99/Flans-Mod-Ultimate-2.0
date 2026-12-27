@@ -29,7 +29,19 @@ public enum AbilityBehaviour
     /** Throws the switched-on blade in the main hand, which comes back by itself, at high levels after circling the caster. */
     SABER_THROW(false),
     /** Draws the life out of others and gives the caster a share of it, at high levels all around. */
-    DRAIN(true);
+    DRAIN(true),
+    /** Shakes the ground around the caster in one shock after the other, at high levels so hard that it throws others into the air. */
+    QUAKE(true),
+    /** A scream whose wave hurts, throws back and dazes, and at high levels goes all around. */
+    SCREAM(false),
+    /** Makes the caster much faster for a short while. */
+    SPEED(false),
+    /** Strengthens the caster and later their allies, and at high levels weakens the enemies around. */
+    MEDITATION(false),
+    /** Makes the caster stronger and faster for a while, and weak after it. */
+    RAGE(false),
+    /** Makes mobs and NPCs forget the caster, and at high levels fight for them. */
+    MIND_TRICK(false);
 
     /** Whether the ability runs for as long as its key is held, instead of acting once per press. */
     private final boolean held;

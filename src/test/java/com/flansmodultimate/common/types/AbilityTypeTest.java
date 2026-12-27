@@ -88,6 +88,28 @@ class AbilityTypeTest
     }
 
     @Test
+    void whatStrengthensHasItsOwnNumbers()
+    {
+        AbilityType rage = ability("Behaviour Rage", "Duration 6 8", "SpeedBonus 0.1 0.2", "DamageBonus 0.2 0.5", "Resistance 0 5", "Weakness 0.3", "WeakTime 4 6", "UnstoppableFromLevel 2");
+        assertFalse(rage.getBehaviour().isHeld());
+        assertEquals(0.2F, rage.getSpeedBonus(5));
+        assertEquals(0.5F, rage.getDamageBonus(2));
+        assertEquals(0F, rage.getResistance(1));
+        // Nobody is ever quite invulnerable.
+        assertEquals(0.9F, rage.getResistance(2));
+        assertEquals(120, rage.getWeakTicks(2));
+        assertFalse(rage.isUnstoppable(1));
+        assertTrue(rage.isUnstoppable(2));
+        assertEquals(0, ability().getWeakTicks(1));
+        assertTrue(ability("Behaviour Meditation", "WeakensFromLevel 3").weakens(3));
+        assertFalse(ability("Behaviour Meditation").weakens(5));
+        assertTrue(ability("Behaviour Scream", "BreaksHeldFromLevel 4").breaksHeld(4));
+        assertTrue(ability("Behaviour Mind_Trick", "TurnsMindsFromLevel 4").turnsMinds(5));
+        assertFalse(ability("Behaviour Mind_Trick", "TurnsMindsFromLevel 4").turnsMinds(3));
+        assertTrue(ability("Behaviour Quake").getBehaviour().isHeld());
+    }
+
+    @Test
     void turningProjectilesIncludesGrenades()
     {
         AbilityType type = ability("TurnsGrenadesFromLevel 3", "TurnsProjectilesFromLevel 4");

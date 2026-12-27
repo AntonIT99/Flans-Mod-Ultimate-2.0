@@ -182,6 +182,19 @@ public final class GlowCanvas
         corner(consumer, fourth);
     }
 
+    /** One four-cornered piece of a surface that shines evenly. */
+    public void face(Vec3 first, Vec3 second, Vec3 third, Vec3 fourth, Light light)
+    {
+        if (light.isDark())
+            return;
+        VertexConsumer consumer = buffers.getBuffer(glowType);
+        // The middle of the glow is the brightest place of the picture.
+        vertex(consumer, first, 0.5F, 0.5F, light);
+        vertex(consumer, second, 0.5F, 0.5F, light);
+        vertex(consumer, third, 0.5F, 0.5F, light);
+        vertex(consumer, fourth, 0.5F, 0.5F, light);
+    }
+
     /** How strongly a surface with this normal shines at the point, from 0 where one looks straight at it to 1 at its outline. */
     public float outline(Vec3 at, Vec3 normal)
     {

@@ -19,7 +19,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * A flash against the other side: it breaks off what somebody holds with an ability of that side, takes their energy and closes those
+ * A flash against the other side: it breaks off what somebody holds or draws strength from with an ability of that side, takes their energy and closes those
  * abilities to them for a while, the more so the further they went down that side. The undead burn in it, and it takes harmful effects
  * from the caster and their allies.
  */
@@ -58,8 +58,7 @@ public final class AbilityLight
         AbilitySide against = type.getSide().opposite();
         AbilityEnergy energy = energy(target);
         float share = energy == null ? 0F : alignment(target).share(against);
-        // An ability of neither side has nobody to shine against.
-        boolean broken = against != AbilitySide.NEUTRAL && AbilityHolds.stop(target, against);
+        boolean broken = breakOff(target, against);
         if (energy != null && share > 0F)
         {
             energy.spend(type.getEnergyLoss(level) * share);
@@ -77,6 +76,17 @@ public final class AbilityLight
         if (broken)
             AbilityPoints.earn(caster, target, type, AbilityPoints.THROW_POINTS);
         return broken || damage > 0F || share > 0F;
+    }
+
+    /** @return whether it ended anything the target had going on that side */
+    private static boolean breakOff(LivingEntity target, AbilitySide against)
+    {
+        // An ability of neither side has nobody to shine against.
+        if (against == AbilitySide.NEUTRAL)
+            return false;
+        // Both have to run, whatever the first one finds.
+        boolean held = AbilityHolds.stop(target, against);
+        return AbilityBoosts.breakOff(target, against) || held;
     }
 
     /** @return what the target can lose, or null */

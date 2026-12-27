@@ -72,6 +72,7 @@ public final class AbilityHolds
                 case CHOKE -> new AbilityChoke(caster, type, streamLevel);
                 case BARRIER -> new AbilityBarrier(caster, type, streamLevel);
                 case DRAIN -> new AbilityDrain(caster, type, streamLevel);
+                case QUAKE -> new AbilityQuake(caster, type, streamLevel);
                 default -> new AbilityLightning(caster, type, streamLevel);
             };
             progress = caster instanceof ServerPlayer player ? AbilitySupport.getProgress(player) : null;

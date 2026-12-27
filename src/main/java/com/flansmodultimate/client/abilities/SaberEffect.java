@@ -33,6 +33,8 @@ final class SaberEffect extends AbilityEffect
     private static final int LEASE_TICKS = 4;
     private static final int TRAIL_POINTS = 11;
     private static final int TRAIL_POINTS_PER_LEVEL = 3;
+    /** Points the way is drawn with between two ticks, as the blade flies in curves */
+    private static final int CURVE_POINTS = 5;
     private static final int ARC_POINTS = 22;
     /** Radians of its last turn that are still to be seen */
     private static final double ARC = 4.6D;
@@ -195,16 +197,17 @@ final class SaberEffect extends AbilityEffect
         List<Vec3> points = new ArrayList<>(trail);
         points.set(0, middle);
         double width = 0.2D + 0.07D * level;
-        canvas.taper(points, width * 1.9D, width * 0.3D, colour.times(strength * 0.4F), colour.times(0F));
-        canvas.taper(points, width * 0.4D, 0.01D, colour.whiter(0.5F).times(strength * 0.75F), colour.times(0F));
+        List<Vec3> way = Shapes.curve(points, CURVE_POINTS);
+        canvas.taper(way, width * 1.9D, width * 0.3D, colour.times(strength * 0.4F), colour.times(0F));
+        canvas.taper(way, width * 0.4D, 0.01D, colour.whiter(0.5F).times(strength * 0.75F), colour.times(0F));
         if (level < SPARKS_FROM)
             return;
         // The tips leave threads that wind around the way.
         for (int side = 0; side < 2; side++)
         {
-            List<Vec3> thread = new ArrayList<>(points.size());
-            for (int i = 0; i < points.size(); i++)
-                thread.add(points.get(i).add(0D, Math.sin(i * 0.9D - time * 0.6D + side * Math.PI) * 0.22D, 0D));
+            List<Vec3> thread = new ArrayList<>(way.size());
+            for (int i = 0; i < way.size(); i++)
+                thread.add(way.get(i).add(0D, Math.sin(i * 0.9D / CURVE_POINTS - time * 0.6D + side * Math.PI) * 0.22D, 0D));
             canvas.taper(thread, 0.05D, 0.01D, colour.whiter(0.3F).times(strength * 0.6F), colour.times(0F));
         }
         for (int i = 1; i < points.size(); i++)
