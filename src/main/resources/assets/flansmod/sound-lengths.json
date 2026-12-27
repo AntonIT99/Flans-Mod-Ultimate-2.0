@@ -231,6 +231,11 @@
       "size": 16241,
       "ticks": 15
     },
+    "jetpack.ogg": {
+      "key": "jetpack",
+      "size": 28839,
+      "ticks": 60
+    },
     "skullboss_laugh.ogg": {
       "key": "skullboss_laugh",
       "size": 41591,
