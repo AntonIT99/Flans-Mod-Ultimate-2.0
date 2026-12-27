@@ -59,6 +59,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     private List<SkinOverrideVariant> skinOverrideVariants = List.of();
     private final Map<EquipmentSlot, String> armour = new LinkedHashMap<>();
     private ArmourVariants armourVariants = new ArmourVariants();
+    private List<ArmourOption> armourOptions = List.of();
     /** Old class names this class stands in for, each with the uniform that class wore or an empty string. */
     private Map<String, String> replacedClasses = Map.of();
     private List<StartingItem> startingItems = List.of();
@@ -101,6 +102,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         readArmour(file, EquipmentSlot.LEGS, "Legs", "Bottom");
         readArmour(file, EquipmentSlot.FEET, "Shoes", "Boots");
         armourVariants = ArmourVariants.read(file);
+        armourOptions = ArmourOption.read(file);
         replacedClasses = readReplacements(file);
 
         List<StartingItem> parsed = new ArrayList<>();
@@ -321,13 +323,48 @@ public class PlayerClass extends InfoType implements IPlayerClass
     @Override
     public ItemStack getArmour(EquipmentSlot slot, String variant)
     {
-        return JetpackAttachment.createLoadoutArmor(armourVariants.armour(slot, variant, armour.get(slot)), contentPack);
+        ArmourOption chosen = getChosenOption(slot, variant);
+        return chosen == null ? JetpackAttachment.createLoadoutArmor(getOwnPiece(slot, variant), contentPack) : chosen.createStack();
+    }
+
+    /** The short name of the piece a uniform's variant names itself, or null when it names none for the slot. */
+    @Nullable
+    public String getOwnPiece(EquipmentSlot slot, String uniform)
+    {
+        return armourVariants.armour(slot, ArmourVariant.nameOf(uniform), armour.get(slot));
+    }
+
+    /** Every option of the class, whichever uniforms it goes with. */
+    public List<ArmourOption> getArmourOptions()
+    {
+        return armourOptions;
+    }
+
+    /** What someone in a uniform can wear in a slot instead of the uniform's own piece, in definition order. */
+    public List<ArmourOption> getArmourOptions(EquipmentSlot slot, String uniform)
+    {
+        List<ArmourOption> options = getArmourOptions();
+        if (options.isEmpty())
+            return options;
+        String name = ArmourVariant.nameOf(uniform);
+        ArmourVariant variant = getArmourVariants().stream().filter(candidate -> candidate.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+        String own = getOwnPiece(slot, uniform);
+        return options.stream().filter(option -> option.slot() == slot && option.fits(variant) && !option.piece().equalsIgnoreCase(own)).toList();
+    }
+
+    /** The option a uniform names for a slot, or null when it names none or one that does not fit. */
+    @Nullable
+    public ArmourOption getChosenOption(EquipmentSlot slot, String uniform)
+    {
+        String piece = ArmourVariants.piecesOf(uniform).get(slot);
+        return piece == null ? null : getArmourOptions(slot, uniform).stream().filter(option -> option.piece().equalsIgnoreCase(piece)).findFirst().orElse(null);
     }
 
     @Override
     public boolean usesTeamArmour(EquipmentSlot slot, String variant)
     {
-        return !armourVariants.leavesEmpty(slot, variant);
+        ArmourOption chosen = getChosenOption(slot, variant);
+        return chosen == null ? !armourVariants.leavesEmpty(slot, ArmourVariant.nameOf(variant)) : !chosen.leavesEmpty();
     }
 
     @Override
@@ -345,17 +382,65 @@ public class PlayerClass extends InfoType implements IPlayerClass
 
     /**
      * The variant someone puts on: the one they wish for, else one of the set their team is issued, else any. Of each,
-     * those that are allowed come first, so an era window can narrow the choice without closing the class.
+     * those that are allowed come first, so an era window can narrow the choice without closing the class. Pieces the
+     * wish names are kept as far as they fit; a random choice without any draws them as {@link ArmourOption#bots} allows.
      *
      * @param wish
-     *            a variant or set the wearer chose, or an empty string
+     *            a variant or set the wearer chose, with or without pieces, or an empty string
      * @param issued
      *            the uniform set of the team, or an empty string
      * @param random
-     *            picks among the variants that are equally right; null for the first one
-     * @return the name of a variant, or an empty string for a class without variants
+     *            picks among the variants that are equally right, and pieces; null for the first variant as it is
+     * @return the name of a variant, empty for a class without variants, with the pieces worn instead of its own
      */
     public String chooseUniform(String wish, String issued, Predicate<InfoType> allowed, @Nullable RandomSource random)
+    {
+        String variant = chooseVariant(ArmourVariant.nameOf(wish), issued, allowed, random);
+        if (getArmourOptions().isEmpty())
+            return variant;
+        Map<EquipmentSlot, String> pieces = ArmourVariants.piecesOf(wish);
+        if (pieces.isEmpty())
+            return random == null ? variant : ArmourVariants.uniform(variant, drawPieces(variant, allowed, random));
+        String wished = ArmourVariants.uniform(variant, pieces);
+        pieces.clear();
+        for (EquipmentSlot slot : ARMOUR_SLOTS)
+        {
+            ArmourOption chosen = getChosenOption(slot, wished);
+            if (chosen != null && chosen.isAllowed(allowed))
+                pieces.put(slot, chosen.piece());
+        }
+        return ArmourVariants.uniform(variant, pieces);
+    }
+
+    /** Draws each slot on its own, then takes back every piece whose company is missing, until what is left goes together. */
+    private Map<EquipmentSlot, String> drawPieces(String variant, Predicate<InfoType> allowed, RandomSource random)
+    {
+        Map<EquipmentSlot, ArmourOption> drawn = new EnumMap<>(EquipmentSlot.class);
+        for (EquipmentSlot slot : ARMOUR_SLOTS)
+        {
+            List<ArmourOption> options = getArmourOptions(slot, variant).stream().filter(option -> option.bots() && option.isAllowed(allowed)).toList();
+            int pick = options.isEmpty() ? 0 : random.nextInt(options.size() + 1);
+            if (pick > 0)
+                drawn.put(slot, options.get(pick - 1));
+        }
+        boolean changed;
+        do
+        {
+            changed = drawn.values().removeIf(option -> !hasCompany(option, variant, drawn));
+        }
+        while (changed);
+        Map<EquipmentSlot, String> pieces = new EnumMap<>(EquipmentSlot.class);
+        drawn.forEach((slot, option) -> pieces.put(slot, option.piece()));
+        return pieces;
+    }
+
+    private boolean hasCompany(ArmourOption option, String variant, Map<EquipmentSlot, ArmourOption> worn)
+    {
+        return option.botsWith().isEmpty() || ARMOUR_SLOTS.stream().filter(slot -> slot != option.slot())
+            .map(slot -> worn.containsKey(slot) ? worn.get(slot).piece() : getOwnPiece(slot, variant)).anyMatch(piece -> option.botsWith().stream().anyMatch(name -> name.equalsIgnoreCase(piece)));
+    }
+
+    private String chooseVariant(String wish, String issued, Predicate<InfoType> allowed, @Nullable RandomSource random)
     {
         List<ArmourVariant> variants = getArmourVariants();
         List<List<ArmourVariant>> preferences = new ArrayList<>();

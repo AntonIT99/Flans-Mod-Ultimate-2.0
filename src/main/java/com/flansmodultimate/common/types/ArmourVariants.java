@@ -21,13 +21,20 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
  * {@code heer#camouflage}. Saves, packets and commands store the uniform this way, so whatever holds a class or team
  * name can hold its uniform too. Short names never contain a {@code #}.
  * </p>
+ *
+ * <p>
+ * The uniform of a class can name pieces worn instead of the variant's own, see {@link ArmourOption}:
+ * {@code heer_rifleman#forest;hat=fieldcap}. Without a variant it starts with the {@code ;}.
+ * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ArmourVariants
 {
     private static final char SEPARATOR = '#';
+    static final char PIECE_SEPARATOR = ';';
+    static final String NONE = "none";
     private static final String KEY_SET = "Set";
-    private static final String NONE = "none";
+    private static final Map<EquipmentSlot, String> SLOT_NAMES = new LinkedHashMap<>();
     private static final Map<String, EquipmentSlot> SLOTS = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     static
@@ -40,6 +47,10 @@ public final class ArmourVariants
             SLOTS.put(name, EquipmentSlot.LEGS);
         for (String name : List.of("Shoes", "Boots"))
             SLOTS.put(name, EquipmentSlot.FEET);
+        SLOT_NAMES.put(EquipmentSlot.HEAD, "hat");
+        SLOT_NAMES.put(EquipmentSlot.CHEST, "chest");
+        SLOT_NAMES.put(EquipmentSlot.LEGS, "legs");
+        SLOT_NAMES.put(EquipmentSlot.FEET, "shoes");
     }
 
     /** The slots a variant names itself; {@code none} as the piece leaves the slot empty. */
@@ -53,7 +64,7 @@ public final class ArmourVariants
         for (String[] values : readValuesInLines("ArmourVariant", file, 1).orElse(List.of()))
         {
             String name = values[0];
-            if (name.indexOf(SEPARATOR) >= 0 || name.indexOf('=') >= 0 || result.pieces.containsKey(name))
+            if (StringUtils.containsAny(name, SEPARATOR, PIECE_SEPARATOR, '=') || result.pieces.containsKey(name))
             {
                 FlansLog.log.warn("Ignoring the ArmourVariant '{}' in {}: its name is missing, invalid or used twice", name, file.getName());
                 continue;
@@ -77,6 +88,38 @@ public final class ArmourVariants
         }
         result.variants = List.copyOf(variants);
         return result;
+    }
+
+    @Nullable
+    static EquipmentSlot slot(String name)
+    {
+        return SLOTS.get(name);
+    }
+
+    /** The pieces a uniform names in place of those of its variant. */
+    public static Map<EquipmentSlot, String> piecesOf(String uniform)
+    {
+        Map<EquipmentSlot, String> chosen = new EnumMap<>(EquipmentSlot.class);
+        for (String entry : StringUtils.split(StringUtils.substringAfter(uniform, PIECE_SEPARATOR), PIECE_SEPARATOR))
+        {
+            EquipmentSlot slot = SLOTS.get(StringUtils.substringBefore(entry, "="));
+            String piece = StringUtils.substringAfter(entry, "=");
+            if (slot != null && !piece.isBlank())
+                chosen.put(slot, piece);
+        }
+        return chosen;
+    }
+
+    /** A variant with other pieces in some slots, the reverse of {@link #piecesOf} and {@link ArmourVariant#nameOf}. */
+    public static String uniform(String variant, Map<EquipmentSlot, String> pieces)
+    {
+        StringBuilder uniform = new StringBuilder(variant);
+        SLOT_NAMES.forEach((slot, name) ->
+        {
+            if (pieces.containsKey(slot))
+                uniform.append(PIECE_SEPARATOR).append(name).append('=').append(pieces.get(slot));
+        });
+        return uniform.toString();
     }
 
     List<ArmourVariant> list()

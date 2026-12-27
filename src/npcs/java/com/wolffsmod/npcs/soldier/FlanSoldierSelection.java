@@ -49,7 +49,7 @@ public record FlanSoldierSelection(@Nullable ITeam team, IPlayerClass playerClas
         if (skin < 0 || skin >= playerClass.getSkinOverrideVariants().size())
             skin = 0;
         // A blank or unknown uniform becomes the usual one, so that two selections of the same look are equal.
-        uniform = playerClass.getArmourVariants().isEmpty() ? "" : playerClass.chooseUniform(uniform, "", null);
+        uniform = playerClass.getArmourVariants().isEmpty() && uniform.isEmpty() ? "" : playerClass.chooseUniform(uniform, "", null);
     }
 
     public FlanSoldierSelection withSkin(int variant)

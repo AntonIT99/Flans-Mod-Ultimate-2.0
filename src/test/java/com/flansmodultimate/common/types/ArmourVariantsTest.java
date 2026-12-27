@@ -3,12 +3,17 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.teams.editor.EditedPlayerClass;
 import com.flansmodultimate.common.teams.editor.EditorDescriptions;
+import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,15 +25,36 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mockStatic;
 
 class ArmourVariantsTest
 {
     private static final ContentPack PACK = new ContentPack("Uniform Test", Path.of("build/test-packs/uniform-test"));
 
+    @TempDir
+    static Path gameFolder;
+    private static MockedStatic<ContentManager> content;
+
+    /** Looking up a piece asks the content manager, which reads the game and config folders as it initializes. */
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(gameFolder);
+            paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
+            content = mockStatic(ContentManager.class);
+        }
+        content.when(() -> ContentManager.getShortnameAliasInContentPack(anyString(), any())).thenAnswer(call -> call.getArgument(0));
+    }
+
+    @AfterAll
+    static void releaseContentManager()
+    {
+        content.close();
     }
 
     private static PlayerClass playerClass(String name, String... lines)
@@ -160,5 +186,40 @@ class ArmourVariantsTest
         JsonObject merged = before.deepCopy();
         EditorDescriptions.merge(merged, changes);
         assertEquals(after, merged);
+    }
+
+    @Test
+    void playersCombineTheOptionsOfAUniformFreely()
+    {
+        PlayerClass rifleman = playerClass("optionPlayer", "Hat helmet", "ArmourVariant Feldgrau Legs=greenTrousers", "ArmourVariant Forest Set=Camouflage",
+            "ArmourOption Hat=fieldCap Hat=none Bots=false", "ArmourOption Legs=greyTrousers For=feldgrau Bots=greyTunic", "ArmourOption Hat=forestCap For=Camouflage", "ArmourOption Hat=helmet");
+        assertEquals(List.of("fieldCap", "none"), rifleman.getArmourOptions(EquipmentSlot.HEAD, "Feldgrau").stream().map(ArmourOption::piece).toList(), "a uniform's own piece is no option");
+        assertEquals("Feldgrau;hat=fieldCap;legs=greyTrousers", rifleman.chooseUniform("feldgrau;legs=greytrousers;hat=FIELDCAP", "", type -> true, null));
+        assertEquals("Forest;hat=fieldCap", rifleman.chooseUniform("forest;hat=fieldcap;legs=greytrousers;chest=unknown", "", type -> true, null), "pieces that do not fit are dropped");
+        assertEquals("Forest;hat=forestCap", rifleman.chooseUniform(";hat=forestcap", "Camouflage", type -> true, null));
+        assertEquals("Feldgrau", rifleman.chooseUniform("", "", type -> true, null));
+        assertFalse(rifleman.usesTeamArmour(EquipmentSlot.HEAD, "Feldgrau;hat=none"));
+        assertTrue(rifleman.usesTeamArmour(EquipmentSlot.HEAD, "Feldgrau;hat=fieldCap"));
+        assertEquals("Feldgrau", ArmourVariant.nameOf("Feldgrau;hat=fieldCap"));
+        assertEquals("", ArmourVariant.nameOf(";hat=fieldCap"));
+        assertEquals(";hat=fieldcap", PlayerClass.uniformOf("optionPlayer#;hat=fieldcap"));
+
+        PlayerClass plain = playerClass("optionPlain", "ArmourOption Hat=fieldCap");
+        assertEquals(";hat=fieldCap", plain.chooseUniform(";hat=fieldcap", "", type -> true, null));
+        PlayerClass edited = new EditedPlayerClass("optionplain", plain, new JsonObject());
+        assertEquals(";hat=fieldCap", edited.chooseUniform(";hat=fieldcap", "", type -> true, null));
+    }
+
+    @Test
+    void soldiersOnlyCombineWhatTheDefinitionLetsThem()
+    {
+        PlayerClass rifleman = playerClass("optionBot", "Chest greenTunic", "Legs greenTrousers", "ArmourOption Hat=parade Bots=false", "ArmourOption Chest=greyTunic Bots=greyTrousers,whiteTrousers",
+            "ArmourOption Legs=greyTrousers Bots=greyTunic", "ArmourOption Shoes=lowBoots Bots=true");
+        Set<String> drawn = new HashSet<>();
+        RandomSource random = RandomSource.create(5);
+        for (int i = 0; i < 200; i++)
+            drawn.add(rifleman.chooseUniform("", "", type -> true, random));
+        assertEquals(Set.of("", ";shoes=lowBoots", ";chest=greyTunic;legs=greyTrousers", ";chest=greyTunic;legs=greyTrousers;shoes=lowBoots"), drawn);
+        assertEquals(";hat=parade;chest=greyTunic", rifleman.chooseUniform(";hat=parade;chest=greyTunic", "", type -> true, random), "a wish is not bound to what soldiers draw");
     }
 }

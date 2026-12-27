@@ -5,6 +5,7 @@
  */
 package com.flansmodultimate.api.teams;
 
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.ApiStatus;
 
 import net.minecraft.network.chat.Component;
@@ -34,16 +35,30 @@ public record ArmourVariant(String name, String set)
     }
 
     /**
+     * The variant of a uniform as {@link IPlayerClass#chooseUniform} returns it, without the pieces chosen in place of
+     * the variant's own.
+     *
+     * @param uniform
+     *            a uniform such as {@code Winter;hat=fieldcap}
+     * @return its variant, here {@code Winter}, or an empty string for a class without variants
+     */
+    public static String nameOf(String uniform)
+    {
+        return StringUtils.substringBefore(uniform, ";");
+    }
+
+    /**
      * The display name of a variant or a set. Without a translation, a name such as {@code OakLeafSpring} reads
      * "Oak Leaf Spring".
      *
      * @param uniform
-     *            the name of a variant or a set
+     *            the name of a variant or a set, or a uniform with chosen pieces, which are not named
      * @return a fresh, unstyled component
      */
     public static MutableComponent displayName(String uniform)
     {
-        String readable = uniform.replace('_', ' ').replaceAll("(?<=[a-z0-9])(?=[A-Z])", " ");
-        return Component.translatableWithFallback("uniform.flansmod." + uniform.toLowerCase(Locale.ROOT), readable);
+        String name = nameOf(uniform);
+        String readable = name.replace('_', ' ').replaceAll("(?<=[a-z0-9])(?=[A-Z])", " ");
+        return Component.translatableWithFallback("uniform.flansmod." + name.toLowerCase(Locale.ROOT), readable);
     }
 }

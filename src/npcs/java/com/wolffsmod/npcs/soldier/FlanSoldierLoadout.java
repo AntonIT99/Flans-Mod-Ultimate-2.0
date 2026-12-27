@@ -239,8 +239,9 @@ public final class FlanSoldierLoadout
             return stack;
         if (uniform.isEmpty())
             return playerClass.usesTeamArmour(slot) ? selection.team().getArmour(slot) : stack;
+        String name = ArmourVariant.nameOf(uniform);
         // The team's pieces come in sets, which the class's variants belong to.
-        String set = playerClass.getArmourVariants().stream().filter(variant -> variant.name().equals(uniform)).map(ArmourVariant::set).findFirst().orElse(uniform);
+        String set = playerClass.getArmourVariants().stream().filter(variant -> variant.name().equals(name)).map(ArmourVariant::set).findFirst().orElse(name);
         return playerClass.usesTeamArmour(slot, uniform) ? selection.team().getArmour(slot, set) : stack;
     }
 

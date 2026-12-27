@@ -3,6 +3,7 @@ package com.flansmodultimate.common.teams;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.eras.EraRestrictions;
+import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
@@ -20,23 +21,27 @@ import java.util.function.Predicate;
  * @param names
  *            the variants an era window leaves open; the first is the one the player's team is issued. Empty for a
  *            class without variants
+ * @param pieces
+ *            the pieces of the class's {@link ArmourOption}s an era window leaves open, for whichever uniform
  * @param selected
- *            the one of them the player wears or is about to wear, or an empty string
+ *            the uniform the player wears or is about to wear, with the pieces chosen for it, or an empty string
  */
-public record UniformChoices(List<String> names, String selected)
+public record UniformChoices(List<String> names, List<String> pieces, String selected)
 {
-    public static final UniformChoices NONE = new UniformChoices(List.of(), "");
+    public static final UniformChoices NONE = new UniformChoices(List.of(), List.of(), "");
 
     static UniformChoices of(PlayerClass playerClass, String issuedSet, String wish, Predicate<InfoType> allowed)
     {
         List<ArmourVariant> variants = playerClass.getArmourVariants();
-        if (variants.isEmpty())
+        List<String> pieces = playerClass.getArmourOptions().stream().filter(option -> option.isAllowed(allowed)).map(ArmourOption::piece).distinct().toList();
+        if (variants.isEmpty() && pieces.isEmpty())
             return NONE;
         String issued = playerClass.chooseUniform("", issuedSet, allowed, null);
         List<String> names = new ArrayList<>();
-        names.add(issued);
+        if (!variants.isEmpty())
+            names.add(issued);
         variants.stream().map(ArmourVariant::name).filter(name -> !name.equals(issued) && playerClass.isUniformAllowed(name, allowed)).forEach(names::add);
-        return new UniformChoices(List.copyOf(names), playerClass.chooseUniform(wish, issuedSet, allowed, null));
+        return new UniformChoices(List.copyOf(names), pieces, playerClass.chooseUniform(wish, issuedSet, allowed, null));
     }
 
     public static UniformChoices of(ServerPlayer viewer, Team team, PlayerClass playerClass)
@@ -48,17 +53,28 @@ public record UniformChoices(List<String> names, String selected)
 
     public void write(PacketBuffer data)
     {
-        data.writeVarInt(names.size());
-        names.forEach(data::writeUtf);
+        writeNames(data, names);
+        writeNames(data, pieces);
         data.writeUtf(selected);
     }
 
+    private static void writeNames(PacketBuffer data, List<String> names)
+    {
+        data.writeVarInt(names.size());
+        names.forEach(data::writeUtf);
+    }
+
     public static UniformChoices read(PacketBuffer data)
+    {
+        return new UniformChoices(readNames(data), readNames(data), data.readUtf());
+    }
+
+    private static List<String> readNames(PacketBuffer data)
     {
         int count = data.readVarInt();
         List<String> names = new ArrayList<>();
         for (int i = 0; i < count; i++)
             names.add(data.readUtf());
-        return new UniformChoices(List.copyOf(names), data.readUtf());
+        return List.copyOf(names);
     }
 }

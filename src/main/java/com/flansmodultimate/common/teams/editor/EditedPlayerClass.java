@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.ClassAbility;
 import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.HorseDefinition;
 import com.flansmodultimate.common.types.InfoType;
@@ -105,7 +106,10 @@ public final class EditedPlayerClass extends PlayerClass
     @Override
     public boolean usesTeamArmour(EquipmentSlot slot, String variant)
     {
-        JsonElement piece = EditorStacks.piece(patch, slot, variant);
+        ArmourOption chosen = getChosenOption(slot, variant);
+        if (chosen != null)
+            return !chosen.leavesEmpty();
+        JsonElement piece = EditorStacks.piece(patch, slot, ArmourVariant.nameOf(variant));
         if (piece == null)
             return original == null || original.usesTeamArmour(slot, variant);
         return piece.isJsonPrimitive() && "inherit".equals(piece.getAsString());
@@ -114,7 +118,27 @@ public final class EditedPlayerClass extends PlayerClass
     @Override
     public ItemStack getArmour(EquipmentSlot slot, String variant)
     {
-        return EditorStacks.armour(patch, slot, variant, () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, variant));
+        ArmourOption chosen = getChosenOption(slot, variant);
+        if (chosen != null)
+            return chosen.createStack();
+        return EditorStacks.armour(patch, slot, ArmourVariant.nameOf(variant), () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, variant));
+    }
+
+    @Override
+    @Nullable
+    public String getOwnPiece(EquipmentSlot slot, String uniform)
+    {
+        if (EditorStacks.piece(patch, slot, ArmourVariant.nameOf(uniform)) == null)
+            return original == null ? null : original.getOwnPiece(slot, uniform);
+        ItemStack piece = EditorStacks.armour(patch, slot, ArmourVariant.nameOf(uniform), () -> ItemStack.EMPTY);
+        return piece.getItem() instanceof IFlanItem<?> item ? item.getConfigType().getShortName() : null;
+    }
+
+    /** The editor changes the pieces of a uniform, not what can be worn instead of them. */
+    @Override
+    public List<ArmourOption> getArmourOptions()
+    {
+        return original == null ? List.of() : original.getArmourOptions();
     }
 
     @Override

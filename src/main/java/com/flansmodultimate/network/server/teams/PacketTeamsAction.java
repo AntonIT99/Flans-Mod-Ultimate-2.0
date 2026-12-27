@@ -23,6 +23,9 @@ public final class PacketTeamsAction implements IServerPacket
         SELECT_TEAM, SELECT_CLASS, CAST_VOTE, OPEN_TEAM, OPEN_CLASS, OPEN_SCOREBOARD, TOGGLE_READY
     }
 
+    /** Room for a class with its uniform and a piece in every slot. */
+    private static final int MAX_VALUE = 1024;
+
     private Action action = Action.OPEN_SCOREBOARD;
     private String value = "";
 
@@ -71,7 +74,7 @@ public final class PacketTeamsAction implements IServerPacket
     public void encodeInto(PacketBuffer data)
     {
         data.writeByte(action.ordinal());
-        data.writeUtf(value, 256);
+        data.writeUtf(value, MAX_VALUE);
     }
 
     @Override
@@ -79,7 +82,7 @@ public final class PacketTeamsAction implements IServerPacket
     {
         int actionId = data.readUnsignedByte();
         action = actionId < Action.values().length ? Action.values()[actionId] : Action.OPEN_SCOREBOARD;
-        value = data.readUtf(256);
+        value = data.readUtf(MAX_VALUE);
     }
 
     @Override

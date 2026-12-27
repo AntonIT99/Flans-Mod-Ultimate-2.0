@@ -68,7 +68,8 @@ public interface IPlayerClass extends IContentType
      * @param slot
      *            one of the four armour slots
      * @param variant
-     *            the {@link ArmourVariant#name()} of a variant; any other name gives the pieces common to all of them
+     *            the {@link ArmourVariant#name()} of a variant or what {@link #chooseUniform} returned; any other name gives the pieces
+     *            common to all of them
      * @return a new stack, empty when the class names nothing for the slot
      */
     default ItemStack getArmour(EquipmentSlot slot, String variant)
@@ -82,7 +83,7 @@ public interface IPlayerClass extends IContentType
      * @param slot
      *            one of the four armour slots
      * @param variant
-     *            the {@link ArmourVariant#name()} of a variant
+     *            the {@link ArmourVariant#name()} of a variant or what {@link #chooseUniform} returned
      * @return false when the uniform leaves the slot empty on purpose
      */
     default boolean usesTeamArmour(EquipmentSlot slot, String variant)
@@ -94,13 +95,19 @@ public interface IPlayerClass extends IContentType
      * The uniform someone of the class puts on: the one they wish for, else one of the set their team is issued, else
      * any. For an entity that era restrictions apply to, use {@code IEraContext.chooseUniform} instead.
      *
+     * <p>
+     * A class can offer other pieces for a slot of a uniform. Those a wish names are kept if they fit. A wish without any,
+     * together with a {@code random}, draws them, within what the definition lets soldiers combine.
+     * </p>
+     *
      * @param wish
-     *            the name of a variant or a set, without regard to case, or an empty string
+     *            the name of a variant or a set, without regard to case, a uniform this method returned, or an empty string
      * @param issued
      *            the {@link ITeam#getUniform()} of the team, or an empty string
      * @param random
-     *            picks among the variants that are equally right; null for the first one
-     * @return the {@link ArmourVariant#name()} of a variant, or an empty string for a class with a single uniform
+     *            picks among the variants that are equally right, and pieces; null for the first variant with its own pieces
+     * @return the {@link ArmourVariant#name()} of a variant, followed by the pieces that replace its own; hand it on whole and use
+     *         {@link ArmourVariant#nameOf} for the name. Empty for a class with a single uniform in its own pieces
      */
     default String chooseUniform(String wish, String issued, @Nullable RandomSource random)
     {

@@ -32,7 +32,7 @@ public record BotOrder(String team, String playerClass, String uniform, BotSkill
 {
     public static final int MIN_SQUAD = 2;
     public static final int MAX_SQUAD = 20;
-    private static final int MAX_NAME = 256;
+    private static final int MAX_NAME = 1024;
     private static final String NBT_ORDER = "Recruitment";
     private static final String NBT_TEAM = "Team";
     private static final String NBT_CLASS = "Class";
