@@ -14879,6 +14879,36 @@
         ]
     },
 
+    "E-5C Heavy Blaster Rifle (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.9,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.09,
+            "RandomRecoilYawRange": 0.126,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 600.0,
+            "Dispersion": 0.28,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blastere-5c"
+        ]
+    },
+
     "E-5S Blaster Sniper Rifle (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -14937,6 +14967,37 @@
         "items": [
             "blastere-11",
             "e-11"
+        ]
+    },
+
+    "E-60R Rocket Launcher (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 2,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.2,
+            "RandomRecoilYawRange": 0.28,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 110,
+            "RoundsPerMin": 20,
+            "ReloadTime": 100,
+            "Dispersion": 0.7,
+            "Damage": 1,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "rocketlaunchere-60r"
         ]
     },
 
@@ -33619,6 +33680,37 @@
             "tappu42_rpk74",
             "tappu42_rpk74m",
             "testerssoviet_rpk74"
+        ]
+    },
+
+    "RPS-6 Rocket Launcher (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 2,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.2,
+            "RandomRecoilYawRange": 0.28,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 120,
+            "RoundsPerMin": 20,
+            "ReloadTime": 100,
+            "Dispersion": 0.6,
+            "Damage": 1,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "rocketlauncherrps-6"
         ]
     },
 

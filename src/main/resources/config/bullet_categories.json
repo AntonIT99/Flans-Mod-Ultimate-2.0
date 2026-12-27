@@ -17477,7 +17477,8 @@
             "FallSpeed": 0.0
         },
         "items": [
-            "dlt-19ammo"
+            "dlt-19ammo",
+            "e-5cammo"
         ]
     },
 
@@ -18224,6 +18225,19 @@
         },
         "items": [
             "rpgdrone"
+        ]
+    },
+
+    "E-60R Rocket (Fictional)": {
+        "properties": {
+            "Mass": 6000,
+            "MuzzleVelocity": 110,
+            "FallSpeed": 0.1,
+            "PenetrationAt100m": 350,
+            "ExplosiveMassTNTg": 1000
+        },
+        "items": [
+            "e-60rrocket"
         ]
     },
 
@@ -22459,6 +22473,19 @@
         },
         "items": [
             "rpk3missile"
+        ]
+    },
+
+    "RPS-6 Rocket (Fictional)": {
+        "properties": {
+            "Mass": 6000,
+            "MuzzleVelocity": 120,
+            "FallSpeed": 0.1,
+            "PenetrationAt100m": 350,
+            "ExplosiveMassTNTg": 1000
+        },
+        "items": [
+            "rps-6rocket"
         ]
     },
 
