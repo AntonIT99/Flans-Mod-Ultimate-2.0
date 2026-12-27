@@ -40,8 +40,9 @@ condition. Choose the least expensive mode that can establish that outcome:
 
 Read only the selected mode's guide and the relevant source definitions or test
 fixtures. Version-dependent implementation or tooling fixes also use
-`../flans-version-porting/SKILL.md`. Verify the selected version's targets and capabilities;
-a passing check on one Minecraft version is not evidence for the other.
+`../flans-version-porting/SKILL.md`. Test one Minecraft version; add the other only for
+version-sensitive code, as defined in the root `AGENTS.md` ("On-demand game testing").
+Verify the selected version's targets and capabilities.
 
 ## Execute and verify
 

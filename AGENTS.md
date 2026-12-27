@@ -14,7 +14,8 @@ script and, below its `src/`, the files only that version uses, in the same modu
 | 1.21.1 (NeoForge) | `:neoforge-1.21.1` | 21 | `versions/1.21.1/run/` |
 
 - Both versions behave the same; support for the Sable mod is the only intended difference. A feature or fix is
-  finished when it works on both.
+  finished when it compiles and passes its unit tests on both; which versions need a game run is decided under
+  "On-demand game testing".
 - Write new code in `src/`. Give a class a copy per version only where the Minecraft or loader APIs force it, keep that
   part small, and never keep the same file in `src/` and a version folder. Shared code uses Java 17 features only.
 - Prefix Gradle tasks with the project. Output is in `versions/<version>/build`.
@@ -28,6 +29,18 @@ Do not automatically invoke the skill or launch clients, servers, bots,
 GameTests or profiler captures for ordinary implementation work. This does not
 change required formatting, compilation or unit checks. Creating or maintaining
 testing documentation does not itself authorize a live run.
+
+Test in one Minecraft version only, unless the change contains code that could be
+version sensitive: files below `versions/<version>/`, `platform/` code, mixins, or
+shared code whose Minecraft, loader or optional-mod calls behave differently per
+version (`docs/minecraft-version-code-differences.md`). Pack content, configuration and
+logic built on our own classes are not.
+
+- Use the version the user names or the report comes from, else one whose matching game
+  is already running, else 1.20.1.
+- For version-sensitive code, run the full scenario on one version and only the sensitive
+  part on the other. Stop your first game before starting the second.
+- Name the tested version in the report, and why the second was needed if it was.
 
 When the user requests a check of the finished JARs, such as before a release or in
 their modpack, read `.agents/skills/flans-production-testing/SKILL.md` instead.

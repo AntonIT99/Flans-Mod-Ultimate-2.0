@@ -21,7 +21,8 @@ repository: ask the user or use what memory has.
 - Check which game, launcher or server processes run before starting, and stop only your own, by process id. The user may
   be playing, or updating mods in the same launcher.
 - A running game locks its JARs. Close your copy's window normally, let it save, then replace them.
-- Both versions are checked. A pass on one says nothing about the other.
+- A release check covers every version being released, since each has its own JARs; the one-version rule for feature tests
+  does not apply. Run the versions one after the other, not at the same time.
 
 ## Steps
 
