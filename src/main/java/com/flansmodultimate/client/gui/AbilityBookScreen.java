@@ -17,7 +17,10 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -35,6 +38,7 @@ public final class AbilityBookScreen extends Screen
     private static final int GAP = 6;
     private static final int TEXT_LEFT = 36;
     private static final int DESCRIPTION_LINES = 2;
+    private static final int TOOLTIP_WIDTH = 200;
     private static final float ICON_SCALE = 1.5F;
 
     private final AbilityBookType book;
@@ -167,10 +171,13 @@ public final class AbilityBookScreen extends Screen
         super.render(graphics, mouseX, mouseY, partialTick);
         if (hovered != null)
         {
-            List<Component> lines = new ArrayList<>();
-            lines.add(Component.translatable("gui.flansmodultimate.abilities.level").append(" 1"));
-            lines.addAll(AbilitiesScreen.statistics(hovered, 1, progress.getAlignment()));
-            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+            List<FormattedCharSequence> lines = new ArrayList<>();
+            // What the row has no room for
+            if (describe(hovered, rowTextWidth()).size() > DESCRIPTION_LINES)
+                describe(hovered, TOOLTIP_WIDTH).forEach(line -> lines.add(Language.getInstance().getVisualOrder(line)));
+            lines.add(Component.translatable("gui.flansmodultimate.abilities.level").append(" 1").getVisualOrderText());
+            AbilitiesScreen.statistics(hovered, 1, progress.getAlignment()).forEach(line -> lines.add(line.getVisualOrderText()));
+            graphics.renderTooltip(font, lines, mouseX, mouseY);
         }
     }
 
@@ -193,9 +200,25 @@ public final class AbilityBookScreen extends Screen
 
         CentreStyle.badge(graphics, font, known ? text("known") : type.getSideComponent(), right - 4, y + 4, known ? CentreStyle.MUTED & 0xFFFFFF : type.getSide().getColour());
         CentreStyle.drawText(graphics, font, type.getNameComponent(), x + TEXT_LEFT, y + 5, right - x - TEXT_LEFT - 84, known ? CentreStyle.MUTED : CentreStyle.TEXT);
-        List<FormattedCharSequence> description = font.split(Component.literal(type.getDescription().replace('_', ' ')), right - x - TEXT_LEFT - 6);
+        List<FormattedText> description = describe(type, rowTextWidth());
         for (int line = 0; line < Math.min(DESCRIPTION_LINES, description.size()); line++)
-            graphics.drawString(font, description.get(line), x + TEXT_LEFT, y + 16 + line * (font.lineHeight + 1), known ? CentreStyle.MUTED : CentreStyle.DIM, false);
+        {
+            String shown = description.get(line).getString();
+            // The line that is too long with the next one ends in an ellipsis.
+            if (line == DESCRIPTION_LINES - 1 && description.size() > DESCRIPTION_LINES)
+                shown += " " + description.get(line + 1).getString();
+            graphics.drawString(font, CentreStyle.fit(font, Component.literal(shown), rowTextWidth()), x + TEXT_LEFT, y + 16 + line * (font.lineHeight + 1), known ? CentreStyle.MUTED : CentreStyle.DIM, false);
+        }
+    }
+
+    private int rowTextWidth()
+    {
+        return panelWidth - 2 * GAP - TEXT_LEFT - 6;
+    }
+
+    private List<FormattedText> describe(AbilityType type, int width)
+    {
+        return font.getSplitter().splitLines(type.getDescription().replace('_', ' '), width, Style.EMPTY);
     }
 
     @Override

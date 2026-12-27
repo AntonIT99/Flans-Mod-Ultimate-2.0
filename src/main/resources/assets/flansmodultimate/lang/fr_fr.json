@@ -574,7 +574,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "Stabilisateur de tourelle",
   "key.flansmodultimate.vehicle.zoom": "Activer la visée du véhicule",
   "message.flansmodultimate.ability.already_known": "Vous connaissez déjà %s",
-  "message.flansmodultimate.ability.learned": "Vous avez appris %1$s. Appuyez sur %2$s pour l'utiliser",
+  "message.flansmodultimate.ability.learned": "Vous avez appris %1$s. Touche : %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "Vous avez appris %s. Tous les emplacements sont pris : assignez-la dans l'écran des capacités",
   "message.flansmodultimate.ability.level_up": "%1$s a atteint le niveau %2$s",
   "message.flansmodultimate.ability.not_in_round": "Pas pendant une manche",

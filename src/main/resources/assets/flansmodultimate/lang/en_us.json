@@ -881,7 +881,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "Turret Stabiliser",
   "key.flansmodultimate.vehicle.zoom": "Toggle Vehicle Scope",
   "message.flansmodultimate.ability.already_known": "You already know %s",
-  "message.flansmodultimate.ability.learned": "You learned %1$s. Press %2$s to use it",
+  "message.flansmodultimate.ability.learned": "You learned %1$s. Key: %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "You learned %s. All slots are taken: open the Abilities screen to assign it",
   "message.flansmodultimate.ability.level_up": "%1$s reached level %2$s",
   "message.flansmodultimate.ability.not_in_round": "Not during a round",

@@ -574,7 +574,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "Стабилизатор башни",
   "key.flansmodultimate.vehicle.zoom": "Переключить прицел техники",
   "message.flansmodultimate.ability.already_known": "Вы уже знаете: %s",
-  "message.flansmodultimate.ability.learned": "Вы изучили: %1$s. Нажмите %2$s, чтобы применить",
+  "message.flansmodultimate.ability.learned": "Вы изучили: %1$s. Клавиша: %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "Вы изучили: %s. Все ячейки заняты: назначьте её на экране способностей",
   "message.flansmodultimate.ability.level_up": "%1$s: достигнут уровень %2$s",
   "message.flansmodultimate.ability.not_in_round": "Нельзя во время раунда",

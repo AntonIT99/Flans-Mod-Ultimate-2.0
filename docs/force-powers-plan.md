@@ -4,7 +4,7 @@ Handover document, written on 2026-12-27. It holds everything needed to continue
 
 **Status: phases 1 to 4 are implemented on both Minecraft versions** (2026-12-27). The wiki pages `Abilities.md`,
 `ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they
-differ from the starting values below, they are right. The look of phase 4 has not been checked in game yet.
+differ from the starting values below, they are right.
 
 All numbers are approved starting values. Adjust them for balance after testing in game, and note the change here. Ask
 the user before changing how something works.

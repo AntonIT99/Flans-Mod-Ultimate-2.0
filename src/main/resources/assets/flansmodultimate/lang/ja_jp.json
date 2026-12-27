@@ -574,7 +574,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "砲塔スタビライザー",
   "key.flansmodultimate.vehicle.zoom": "車両スコープ切り替え",
   "message.flansmodultimate.ability.already_known": "%sはすでに習得しています",
-  "message.flansmodultimate.ability.learned": "%1$sを習得した。%2$sキーで使用できる",
+  "message.flansmodultimate.ability.learned": "%1$sを習得した。キー：%2$s",
   "message.flansmodultimate.ability.learned_no_slot": "%sを習得した。スロットがすべて埋まっているため、アビリティ画面で割り当ててください",
   "message.flansmodultimate.ability.level_up": "%1$sがレベル%2$sになりました",
   "message.flansmodultimate.ability.not_in_round": "ラウンド中は使えません",

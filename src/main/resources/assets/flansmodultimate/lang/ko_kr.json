@@ -574,7 +574,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "포탑 안정화 장치",
   "key.flansmodultimate.vehicle.zoom": "차량 조준경 전환",
   "message.flansmodultimate.ability.already_known": "이미 알고 있는 능력입니다: %s",
-  "message.flansmodultimate.ability.learned": "%1$s을(를) 배웠습니다. %2$s 키로 사용하세요",
+  "message.flansmodultimate.ability.learned": "%1$s을(를) 배웠습니다. 키: %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "%s을(를) 배웠습니다. 모든 슬롯이 사용 중입니다. 능력 화면에서 지정하세요",
   "message.flansmodultimate.ability.level_up": "%1$s이(가) %2$s레벨에 도달했습니다",
   "message.flansmodultimate.ability.not_in_round": "라운드 중에는 할 수 없습니다",

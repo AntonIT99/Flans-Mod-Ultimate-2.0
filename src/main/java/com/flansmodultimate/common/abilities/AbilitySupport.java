@@ -94,7 +94,7 @@ public final class AbilitySupport
         }
         int slot = progress.learn(type, AbilityRules.slotCount());
         changed(player);
-        player.displayClientMessage(slot >= 0 ? Component.translatable("message.flansmodultimate.ability.learned", type.getNameComponent(), slot + 1)
+        player.displayClientMessage(slot >= 0 ? Component.translatable("message.flansmodultimate.ability.learned", type.getNameComponent(), Component.keybind("key." + FlansMod.MOD_ID + ".ability.slot_" + (slot + 1)))
             : Component.translatable("message.flansmodultimate.ability.learned_no_slot", type.getNameComponent()), true);
         return true;
     }

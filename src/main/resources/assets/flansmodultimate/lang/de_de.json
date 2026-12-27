@@ -881,7 +881,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "Turmstabilisator",
   "key.flansmodultimate.vehicle.zoom": "Fahrzeugvisier umschalten",
   "message.flansmodultimate.ability.already_known": "Du kennst %s bereits",
-  "message.flansmodultimate.ability.learned": "Du hast %1$s gelernt. Drücke %2$s, um sie zu benutzen",
+  "message.flansmodultimate.ability.learned": "Du hast %1$s gelernt. Taste: %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "Du hast %s gelernt. Alle Plätze sind belegt: Weise sie im Fähigkeiten-Menü zu",
   "message.flansmodultimate.ability.level_up": "%1$s hat Stufe %2$s erreicht",
   "message.flansmodultimate.ability.not_in_round": "Nicht während einer Runde",

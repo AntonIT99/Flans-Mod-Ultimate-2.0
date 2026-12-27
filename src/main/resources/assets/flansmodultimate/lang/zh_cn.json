@@ -574,7 +574,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "炮塔稳定器",
   "key.flansmodultimate.vehicle.zoom": "切换载具瞄准镜",
   "message.flansmodultimate.ability.already_known": "你已经学会了%s",
-  "message.flansmodultimate.ability.learned": "你学会了%1$s。按%2$s使用",
+  "message.flansmodultimate.ability.learned": "你学会了%1$s。按键：%2$s",
   "message.flansmodultimate.ability.learned_no_slot": "你学会了%s。所有栏位已满：请在能力界面中分配",
   "message.flansmodultimate.ability.level_up": "%1$s已达到 %2$s 级",
   "message.flansmodultimate.ability.not_in_round": "回合中无法进行",

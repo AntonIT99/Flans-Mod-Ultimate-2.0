@@ -54,6 +54,13 @@ abstract class AbilityEffect
         return List.of(glow());
     }
 
+    /** The point beside a middle that lies just above the ground, or at the height of the middle where there is no ground. */
+    final Vec3 onGround(Vec3 middle, double x, double z)
+    {
+        double ground = AbilityGround.height(world, middle.x + x, middle.y, middle.z + z, 2, 2);
+        return new Vec3(middle.x + x, (Double.isNaN(ground) ? middle.y : ground) + 0.07D, middle.z + z);
+    }
+
     static float detail(double distance)
     {
         return (float) Mth.clamp(FULL_DETAIL_DISTANCE / Math.max(1D, distance), 0.35D, 1D);

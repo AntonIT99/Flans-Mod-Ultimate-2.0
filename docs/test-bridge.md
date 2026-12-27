@@ -182,6 +182,8 @@ runs from 0 to 1 while a blade extends. Give sparks two ticks before the screens
 For abilities, `flansmodultimate.ability` uses the ability in `slot` (from 0) like its key, `level` chooses the level first
 and `pressed=false` lets go of a held one. `flansmodultimate.abilities_screen` opens the screen, or closes it with
 `open=false`, and `flansmodultimate.press_button` presses the button of the open screen whose caption contains `text`.
+`flansmodultimate.use_item` right-clicks with the held item into the air, for items that open a screen. Do not use the
+`use_item` of the Minecraft MCP for them: it calls the game from another thread, which can crash the client.
 Teleport old mobs away before you kill them, or their death smoke is in the picture.
 
 **A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.

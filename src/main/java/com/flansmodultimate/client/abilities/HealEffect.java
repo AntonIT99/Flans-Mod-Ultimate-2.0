@@ -120,12 +120,6 @@ final class HealEffect extends HeldEffect
         canvas.path(points, true, width, colour.whiter(0.4F).times(strength));
     }
 
-    private Vec3 onGround(Vec3 middle, double x, double z)
-    {
-        double ground = AbilityGround.height(world, middle.x + x, middle.y, middle.z + z, 2, 2);
-        return new Vec3(middle.x + x, (Double.isNaN(ground) ? middle.y : ground) + 0.07D, middle.z + z);
-    }
-
     /** Ribbons and motes around somebody who is healed. */
     private void wrap(GlowCanvas canvas, Entity target, int own, float time, float strength, float detail)
     {

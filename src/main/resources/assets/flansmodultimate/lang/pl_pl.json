@@ -881,7 +881,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "Stabilizator wieży",
   "key.flansmodultimate.vehicle.zoom": "Włącz/wyłącz lunetę pojazdu",
   "message.flansmodultimate.ability.already_known": "Znasz już: %s",
-  "message.flansmodultimate.ability.learned": "Nowa zdolność: %1$s. Naciśnij %2$s, aby jej użyć",
+  "message.flansmodultimate.ability.learned": "Nowa zdolność: %1$s. Klawisz: %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "Nowa zdolność: %s. Wszystkie miejsca są zajęte: przypisz ją na ekranie zdolności",
   "message.flansmodultimate.ability.level_up": "%1$s: osiągnięto poziom %2$s",
   "message.flansmodultimate.ability.not_in_round": "Nie w trakcie rundy",

@@ -574,7 +574,7 @@
   "key.flansmodultimate.vehicle.turret_stabilizer": "Estabilizador de torreta",
   "key.flansmodultimate.vehicle.zoom": "Alternar mira del vehículo",
   "message.flansmodultimate.ability.already_known": "Ya conoces %s",
-  "message.flansmodultimate.ability.learned": "Has aprendido %1$s. Pulsa %2$s para usarla",
+  "message.flansmodultimate.ability.learned": "Has aprendido %1$s. Tecla: %2$s",
   "message.flansmodultimate.ability.learned_no_slot": "Has aprendido %s. Todas las ranuras están ocupadas: asígnala en la pantalla de habilidades",
   "message.flansmodultimate.ability.level_up": "%1$s ha alcanzado el nivel %2$s",
   "message.flansmodultimate.ability.not_in_round": "No durante una ronda",

@@ -84,6 +84,14 @@ public final class TestBridgeHooks
             button.onPress();
             result.put("pressed", button.getMessage().getString());
         });
+        // A right click with the held item that hits neither a block nor an entity.
+        TestBridge.registerAction(FlansMod.MOD_ID + ".use_item", (request, result) ->
+        {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.player == null || minecraft.gameMode == null)
+                throw new IllegalStateException("No world is loaded");
+            result.put("used", minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND).consumesAction());
+        });
     }
 
     /** What the keys of the ability slots do: {@code level} chooses the level first, {@code pressed} false lets go of a held ability. */
