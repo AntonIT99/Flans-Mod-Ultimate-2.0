@@ -52,7 +52,7 @@ public final class FlanSoldierBrowser
     /** Whether an NPC of a mounted class also rides its horse; the builder's choice lasts for the session. */
     private static boolean applyClassHorse = true;
     /** Whether each class chosen gets a uniform picked at random; the builder's choice lasts for the session. */
-    private static boolean randomUniform;
+    private static boolean randomUniform = true;
     /** The uniform the builder picked last, by name and by set; the next class wears it too if it can. */
     private static String chosenUniform = "";
     private static String chosenUniformSet = "";
@@ -259,48 +259,46 @@ public final class FlanSoldierBrowser
         }
     }
 
-    /** Another skin of the same class keeps the uniform worn; a new class gets the builder's last one, or any while on random. */
+    /** Another skin of the same class keeps the uniform worn. Any other choice gets the builder's last one, or any while on random. */
     private static FlanSoldierSelection dress(FlanSoldierSelection selection, @Nullable FlanSoldierSelection worn, RandomSource random)
     {
-        if (!randomUniform && worn != null && worn.playerClass() == selection.playerClass())
+        if (worn != null && worn.playerClass() == selection.playerClass() && (!randomUniform || worn.skin() != selection.skin()))
             return selection.withUniform(worn.uniform());
-        return selection.withUniform(selection.playerClass().chooseUniform(randomUniform ? "" : chosenUniform, randomUniform ? "" : chosenUniformSet, randomUniform ? random : null));
+        return selection.withUniform(selection.playerClass().chooseUniform(chosenUniform, chosenUniformSet, randomUniform ? random : null));
     }
 
     /**
-     * The button beside the preview that steps through the uniforms of the chosen class and "random". The NPC changes at
-     * once; random stays on for the classes chosen after it.
+     * The button beside the preview that lists the uniforms of the chosen class and "random". The NPC changes at once,
+     * and the choice also holds for the classes chosen after it.
      */
     private static void addUniformButton(GuiCreationScreenInterface screen, @Nullable FlanSoldierSelection selection)
     {
         List<ArmourVariant> variants = selection == null ? List.of() : selection.playerClass().getArmourVariants();
-        Component worn = selection == null || variants.isEmpty() ? Component.translatable("wolffsmodnpcs.soldier.uniform") : ArmourVariant.displayName(selection.uniform());
-        boolean random = randomUniform && variants.size() > 1;
-        // The uniform drawn is seen on the preview, and its name would not fit the button beside "random".
-        Component label = random ? Component.translatable("wolffsmodnpcs.soldier.uniform.random.short") : worn;
-        Component described = random ? Component.translatable("wolffsmodnpcs.soldier.uniform.random", worn) : worn;
-        GuiButtonNop button = new GuiButtonNop(screen, UNIFORM_ID, screen.guiLeft + 292, screen.guiTop + 115, 96, 20, label.getString(), pressed ->
+        boolean choice = selection != null && variants.size() > 1;
+        Component help = Component.translatable("wolffsmodnpcs.soldier.uniform.none");
+        Component worn = Component.empty();
+        if (choice)
         {
-            if (selection != null)
-                nextUniform(screen, selection);
-        });
-        button.setTooltip(Tooltip.create(Component.translatable("wolffsmodnpcs.soldier.uniform.help", described)));
-        button.setEnabled(applyClassLoadout && variants.size() > 1);
+            worn = ArmourVariant.displayName(selection.uniform());
+            if (randomUniform)
+                worn = Component.translatable("wolffsmodnpcs.soldier.uniform.random", worn);
+            help = Component.translatable("wolffsmodnpcs.soldier.uniform.help", worn);
+        }
+        Component heading = worn;
+        GuiButtonNop button = new GuiButtonNop(screen, UNIFORM_ID, screen.guiLeft + 292, screen.guiTop + 115, 96, 20, "wolffsmodnpcs.soldier.uniform",
+            pressed -> screen.setSubGui(new SoldierArmourMenu(heading, variants, chosen -> wearUniform(screen, selection, chosen))));
+        button.setTooltip(Tooltip.create(help));
+        button.setEnabled(applyClassLoadout && choice);
         screen.addButton(button);
     }
 
-    private static void nextUniform(GuiCreationScreenInterface screen, FlanSoldierSelection selection)
+    /** @param chosen the uniform to wear, or null for a random one */
+    private static void wearUniform(GuiCreationScreenInterface screen, FlanSoldierSelection selection, @Nullable ArmourVariant chosen)
     {
-        List<ArmourVariant> variants = selection.playerClass().getArmourVariants();
-        int next = randomUniform ? 0 : variants.stream().map(ArmourVariant::name).toList().indexOf(selection.uniform()) + 1;
-        randomUniform = next >= variants.size();
-        if (!randomUniform)
-        {
-            chosenUniform = variants.get(next).name();
-            chosenUniformSet = variants.get(next).set();
-        }
-        String uniform = randomUniform ? selection.playerClass().chooseUniform("", "", screen.npc.getRandom()) : chosenUniform;
-        applyLoadout(screen, selection.withUniform(uniform));
+        randomUniform = chosen == null;
+        chosenUniform = chosen == null ? "" : chosen.name();
+        chosenUniformSet = chosen == null ? "" : chosen.set();
+        applyLoadout(screen, selection.withUniform(chosen == null ? selection.playerClass().chooseUniform("", "", screen.npc.getRandom()) : chosen.name()));
         screen.init();
     }
 
