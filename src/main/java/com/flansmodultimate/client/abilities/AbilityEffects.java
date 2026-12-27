@@ -131,6 +131,14 @@ public final class AbilityEffects
                 leap.land();
     }
 
+    /** Somebody learned the ability. */
+    public static void learned(@Nullable Entity learner, AbilityType type, int seed)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current != null && learner instanceof LivingEntity living)
+            add(current, new LearnEffect(current, seed, type, living, power()));
+    }
+
     /** A leap ended in a blow that runs over the ground from the place. */
     public static void landed(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin)
     {

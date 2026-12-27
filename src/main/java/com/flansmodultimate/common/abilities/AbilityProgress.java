@@ -278,6 +278,14 @@ public final class AbilityProgress
             darkPoints = Math.max(0D, darkPoints + amount);
     }
 
+    /** @return the side whose points count for this one; that is itself, and for the neutral one the side with more points */
+    public AbilitySide payingSide(AbilitySide side)
+    {
+        if (side != AbilitySide.NEUTRAL)
+            return side;
+        return lightPoints >= darkPoints ? AbilitySide.LIGHT : AbilitySide.DARK;
+    }
+
     /** @return whether the next level exists and the points for it are there; neutral abilities take either kind */
     public boolean canUpgrade(AbilityType type)
     {
@@ -298,9 +306,7 @@ public final class AbilityProgress
             return;
         int level = getLevel(type);
         double cost = type.getUpgradeCost(level);
-        AbilitySide first = type.getSide();
-        if (first == AbilitySide.NEUTRAL)
-            first = lightPoints >= darkPoints ? AbilitySide.LIGHT : AbilitySide.DARK;
+        AbilitySide first = payingSide(type.getSide());
         double fromFirst = Math.min(cost, getPoints(first));
         addPoints(first, -fromFirst);
         addPoints(first.opposite(), fromFirst - cost);

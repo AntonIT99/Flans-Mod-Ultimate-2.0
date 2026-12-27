@@ -2,10 +2,9 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: phases 1 to 3 are implemented on both Minecraft versions** (2026-12-27). Phase 4, getting the items in
-survival, is open and needs a design talk with the user first. The wiki pages `Abilities.md`, `ConfigReference.md`
-(`AbilityType`), `Commands.md` and `API.md` describe what exists; where they differ from the starting values below, they
-are right.
+**Status: phases 1 to 4 are implemented on both Minecraft versions** (2026-12-27). The wiki pages `Abilities.md`,
+`ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they
+differ from the starting values below, they are right. The look of phase 4 has not been checked in game yet.
 
 All numbers are approved starting values. Adjust them for balance after testing in game, and note the change here. Ask
 the user before changing how something works.
@@ -37,13 +36,9 @@ describes it.
 - In team rounds, powers start at levels fixed by the class. Players can still level up during the round for as long as
   they survive, as a reward for surviving. Dying in the round resets the levels.
 - Dying outside a team round keeps the levels. A config option, off by default, resets them there too.
-- How to get the items in survival is a later topic. Do not design it now.
+- Getting the items in survival was left for phase 4, see [below](#phase-4-survival).
 - The special effects should be as good as possible, so the techniques of other Star Wars mods were studied (see
   [Effects](#effects)).
-
-## Still open
-
-- How players get the items in survival (phase 4).
 
 ## Decided while building
 
@@ -379,7 +374,14 @@ Each phase ends in a working state on both Minecraft versions and gets its own c
 
 ### Phase 4: survival
 
-How players find or make the items. Needs its own design talk with the user.
+Players find holocrons in chests, decided with the user on 2026-12-27.
+
+- A holocron is an ability book (`AbilityBookType`, folder `abilityBooks`), a generic item type that any pack can use. It
+  offers a choice of the powers of its side and the neutral ones, and learning one uses it up.
+- It lies in the chests that already hold the content of Flan's packs, with a chance of its own per chest instead of a
+  share of the common loot, which would be far too small. 5 % for each of the two is a first guess.
+- Somebody who knows everything it teaches gets 50 points for its side instead.
+- Not wanted: ruins or other new buildings, quests, a random "Force-sensitive" status, crystal ores, a crafting recipe.
 
 ## Working rules
 

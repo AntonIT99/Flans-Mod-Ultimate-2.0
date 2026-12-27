@@ -95,7 +95,7 @@ public final class FlansModCreativeTabs
         ResourceKey<CreativeModeTab> shipsKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_SHIPS));
         registerCreativeTab(registerTab, TAB_PARTS, FlansMod.getItems(EnumSet.of(EnumType.PART)), List.of(EnumType.PART), shipsKey, creativeTabsFlansModReloadedKey);
         // Few packs have abilities, and without any the tab would be empty.
-        List<? extends Supplier<? extends Item>> abilities = FlansMod.getItems(EnumType.ABILITY);
+        List<? extends Supplier<? extends Item>> abilities = FlansMod.getItems(EnumSet.of(EnumType.ABILITY, EnumType.ABILITY_BOOK));
         if (!abilities.isEmpty())
             registerCreativeTab(registerTab, TAB_ABILITIES, abilities, List.of(EnumType.ABILITY), ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_PARTS)),
                 creativeTabsFlansModReloadedKey);

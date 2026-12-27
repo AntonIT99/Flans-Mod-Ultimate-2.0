@@ -1,5 +1,9 @@
 package com.flansmodultimate.hooks.client;
 
+import com.flansmodultimate.client.abilities.AbilityClient;
+import com.flansmodultimate.client.gui.AbilityBookScreen;
+import com.flansmodultimate.common.abilities.AbilityBooks;
+import com.flansmodultimate.common.types.AbilityBookType;
 import com.flansmodultimate.hooks.IClientPlayerHooks;
 
 import net.minecraft.client.Minecraft;
@@ -27,5 +31,12 @@ public final class ClientPlayerHooksImpl implements IClientPlayerHooks
     {
         if (Minecraft.getInstance().player == player)
             player.swing(hand, true);
+    }
+
+    @Override
+    public void chooseFromAbilityBook(Player player, AbilityBookType book, InteractionHand hand)
+    {
+        if (Minecraft.getInstance().player == player && !AbilityClient.isRound() && AbilityBooks.teachesSomething(book, AbilityClient.progress()))
+            Minecraft.getInstance().setScreen(new AbilityBookScreen(book, hand));
     }
 }

@@ -4,6 +4,8 @@ import com.flansmodultimate.common.abilities.AbilitySupport;
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.AbilityType;
+import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.abilities.PacketAbilityCast;
 import com.flansmodultimate.platform.item.FlanItem;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -46,6 +48,7 @@ public class AbilityItem extends FlanItem implements IFlanItem<AbilityType>
         {
             if (!AbilitySupport.learn(serverPlayer, configType))
                 return InteractionResultHolder.fail(stack);
+            PacketHandler.sendToTracking(PacketAbilityCast.learned(player, configType), player);
             if (!player.getAbilities().instabuild)
                 stack.shrink(1);
         }

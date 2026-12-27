@@ -30,6 +30,8 @@ public class PacketAbilityCast implements IClientPacket
         IMPACT,
         /** A leap ended in a blow at the place. */
         LANDED,
+        /** Somebody learned the ability. */
+        LEARNED,
         /** A storm breaks loose: the direction points up to where it spreads, and the targets are struck in their order. */
         STORM
     }
@@ -77,6 +79,11 @@ public class PacketAbilityCast implements IClientPacket
     public static PacketAbilityCast landed(LivingEntity caster, AbilityType type, int level, Vec3 at)
     {
         return new PacketAbilityCast(Phase.LANDED, caster, type, level, at, new Vec3(0D, 1D, 0D), List.of());
+    }
+
+    public static PacketAbilityCast learned(LivingEntity learner, AbilityType type)
+    {
+        return new PacketAbilityCast(Phase.LEARNED, learner, type, 1, learner.position(), Vec3.ZERO, List.of());
     }
 
     public static PacketAbilityCast storm(LivingEntity caster, AbilityType type, int level, double height, List<Entity> targets)
@@ -133,6 +140,7 @@ public class PacketAbilityCast implements IClientPacket
             case CAST -> AbilityEffects.cast(level.getEntity(entityId), type, this.level, seed, origin, direction, targets);
             case TURNED -> AbilityEffects.turned(type, this.level, seed, origin, direction);
             case LANDED -> AbilityEffects.landed(level.getEntity(entityId), type, this.level, seed, origin);
+            case LEARNED -> AbilityEffects.learned(level.getEntity(entityId), type, seed);
             case STORM -> AbilityEffects.storm(level.getEntity(entityId), type, this.level, seed, origin, direction.y, targets);
             case IMPACT -> AbilityEffects.impact(level.getEntity(entityId), type, seed, origin, direction);
         }

@@ -372,7 +372,8 @@ public final class AbilitiesScreen extends Screen
         renderWrapped(graphics, Component.literal(type.getDescription().replace('_', ' ')), x + 6, y + 3, detailWidth() - 12, bodyTop() + bodyHeight() - 24, CentreStyle.MUTED);
     }
 
-    private static List<Component> statistics(AbilityType type, int level, AbilityAlignment alignment)
+    /** What an ability does at a level and what it costs somebody with this alignment. */
+    static List<Component> statistics(AbilityType type, int level, AbilityAlignment alignment)
     {
         boolean held = type.getBehaviour().isHeld();
         boolean storm = type.hasStorm(level) && AbilityRules.hasStorms();

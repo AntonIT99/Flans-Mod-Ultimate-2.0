@@ -52,7 +52,7 @@ public final class AbilitySupport
         return round != null ? round : AbilitySavedData.get(player.server).get(player.getUUID());
     }
 
-    private static boolean isInRound(ServerPlayer player)
+    static boolean isInRound(ServerPlayer player)
     {
         return PlayerData.getInstance(player).getAbilities().getRound() != null;
     }

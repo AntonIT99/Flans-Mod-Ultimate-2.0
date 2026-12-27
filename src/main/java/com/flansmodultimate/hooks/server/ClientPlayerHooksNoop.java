@@ -1,5 +1,6 @@
 package com.flansmodultimate.hooks.server;
 
+import com.flansmodultimate.common.types.AbilityBookType;
 import com.flansmodultimate.hooks.IClientPlayerHooks;
 
 import net.minecraft.world.InteractionHand;
@@ -22,6 +23,12 @@ public final class ClientPlayerHooksNoop implements IClientPlayerHooks
 
     @Override
     public void swingIfLocalPlayer(Player player, InteractionHand hand)
+    {
+        /* no-op */
+    }
+
+    @Override
+    public void chooseFromAbilityBook(Player player, AbilityBookType book, InteractionHand hand)
     {
         /* no-op */
     }
