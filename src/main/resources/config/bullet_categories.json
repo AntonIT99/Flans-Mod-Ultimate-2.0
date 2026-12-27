@@ -17464,7 +17464,9 @@
             "a280ammo",
             "dc15afullammo",
             "t-21ammo",
-            "tamerammo"
+            "tamerammo",
+            "th-17ammo",
+            "x-22ammo"
         ]
     },
 
@@ -17522,7 +17524,7 @@
             "MuzzleVelocity": 300,
             "FallSpeed": 0.0
         },
-        "items": ["blasterammo", "dc15ammo", "e-11ammo", "starwarsbattle_blasterammo"],
+        "items": ["blasterammo", "dc15ammo", "e-11ammo", "e-1rammo", "starwarsbattle_blasterammo"],
         "exceptions": {
             "MuzzleVelocity": [
                 "dc19invisibleammo"
