@@ -28,8 +28,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import java.util.List;
 
 public class ItemHolderBlock extends FlanEntityBlock implements IFlanBlock<ItemHolderType>
 {
@@ -130,6 +133,14 @@ public class ItemHolderBlock extends FlanEntityBlock implements IFlanBlock<ItemH
         }
 
         return InteractionResult.CONSUME;
+    }
+
+    /** Content packs define these blocks, so no loot table exists for them. The stored item drops in {@link #onRemove}. */
+    @Override
+    @NotNull
+    public List<ItemStack> getDrops(@NotNull BlockState state, @NotNull LootParams.Builder params)
+    {
+        return List.of(new ItemStack(this));
     }
 
     @Override
