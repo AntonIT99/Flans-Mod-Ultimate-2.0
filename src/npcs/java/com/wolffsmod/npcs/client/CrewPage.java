@@ -231,22 +231,33 @@ final class CrewPage implements ICustomScrollListener
             case CLONE -> source.names()
                 ? Component.translatable(PREFIX + "status.clone", source.cloneName(), source.cloneTab())
                 : Component.translatable(PREFIX + "status.clone_unnamed").withStyle(ChatFormatting.DARK_RED);
-            case CLASS -> source.classes().size() > 1
-                ? Component.translatable(PREFIX + "status.classes", ComponentUtils.formatList(source.classes(), name -> FlanSoldierSelection.resolve(source.team(), name)
-                    .map(selection -> selection.playerClass().getNameComponent()).orElse(Component.literal(name)))).append(source.uniform().isEmpty() ? "" : " · ").append(uniformLabel(source, ""))
-                : FlanSoldierSelection.resolve(source.team(), source.playerClass()).<Component>map(selection ->
-            {
-                MutableComponent text = Component.translatable(PREFIX + "status.class", selection.playerClass().getNameComponent());
-                if (selection.team() != null)
-                    text.append(Component.translatable(PREFIX + "status.of_team", selection.team().getNameComponent()));
-                if (!selection.uniform().isEmpty())
-                    text.append(" · ").append(uniformLabel(source, selection.uniform()));
-                var skins = selection.playerClass().getSkinOverrideVariants();
-                if (!skins.isEmpty())
-                    text.append(" · ").append(skinLabel(source, skins));
-                return text;
-            }).orElseGet(() -> Component.translatable(PREFIX + "status.unknown_class", source.playerClass(), source.team()).withStyle(ChatFormatting.DARK_RED));
+            case CLASS -> source.classes().size() > 1 ? classesStatus(source) : classStatus(source);
         };
+    }
+
+    private static Component classesStatus(CrewSource source)
+    {
+        MutableComponent text = Component.translatable(PREFIX + "status.classes", ComponentUtils.formatList(source.classes(), name -> FlanSoldierSelection.resolve(source.team(), name)
+            .map(selection -> selection.playerClass().getNameComponent()).orElse(Component.literal(name))));
+        if (!source.uniform().isEmpty())
+            text.append(" · ").append(uniformLabel(source, ""));
+        return text;
+    }
+
+    private static Component classStatus(CrewSource source)
+    {
+        return FlanSoldierSelection.resolve(source.team(), source.playerClass()).map(selection ->
+        {
+            MutableComponent text = Component.translatable(PREFIX + "status.class", selection.playerClass().getNameComponent());
+            if (selection.team() != null)
+                text.append(Component.translatable(PREFIX + "status.of_team", selection.team().getNameComponent()));
+            if (!selection.uniform().isEmpty())
+                text.append(" · ").append(uniformLabel(source, selection.uniform()));
+            var skins = selection.playerClass().getSkinOverrideVariants();
+            if (!skins.isEmpty())
+                text.append(" · ").append(skinLabel(source, skins));
+            return text;
+        }).orElseGet(() -> Component.translatable(PREFIX + "status.unknown_class", source.playerClass(), source.team()).withStyle(ChatFormatting.DARK_RED));
     }
 
     private GuiButtonNop button(int id, int x, int y, int width, String[] labels, int value)

@@ -41,9 +41,9 @@ public final class PacketTeamsState implements IClientPacket
     /**
      * A class of the selected team. {@code capacity} is the number of players of that team who may
      * use it at once, or {@link #UNLIMITED_CLASS} for a class without a limit, and {@code used} how
-     * many of those slots other players have taken.
+     * many of those slots other players have taken. {@code eraBlocked} names the class's equipment an
+     * era window blocks for the viewer, empty when it has none.
      */
-    /** {@code eraBlocked} names the class's equipment an era window blocks for the viewer, empty when it has none. */
     @SuppressWarnings("java:S107") // One field per column of the class menu, decoded in wire order.
     public record ClassChoice(String id, String name, int unlockLevel, int requiredPrestige, int used, int capacity, List<ItemStack> loadout, Component displayName, Component eraBlocked,
         UniformChoices uniforms)
