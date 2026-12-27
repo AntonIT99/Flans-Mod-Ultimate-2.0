@@ -398,6 +398,9 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     /** This offsets the render position for item frames */
     @Getter @Setter
     protected Vector3f itemFrameOffset = new Vector3f();
+    /** For shields and standards: their front, towards positive X, looks out of an item frame, where guns are seen from the side */
+    @Getter @Setter
+    protected boolean facingOutOfFrame;
     /**
      * For blades, spears and other weapons held by a grip: how far the tip lies above the origin, in model units before ModelScale.
      * Such a model stands upright with the grip at the origin. It is then held like a flat handheld item, turns over while a throw
@@ -407,7 +410,7 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     protected float tipHeight;
     /**
      * For standards among the weapons held by a grip: how far they are raised in the hand, in model units before ModelScale. In third
-     * person a standard is carried upright beside its holder, and its front, towards positive X, looks out of an item frame.
+     * person a standard is carried upright beside its holder.
      */
     @Getter @Setter
     protected float standardLift;

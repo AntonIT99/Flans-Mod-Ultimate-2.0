@@ -72,12 +72,6 @@ public final class GripHeldFrames
         poseStack.translate(0F, lift / 16F, 0F);
     }
 
-    /** Turns the front of a standard out of its item frame. */
-    public static void frameStandard(PoseStack poseStack)
-    {
-        poseStack.mulPose(Axis.YP.rotationDegrees(-90F));
-    }
-
     /** Lays a dropped weapon level, as an upright spear would stand halfway in the ground. */
     public static void ground(PoseStack poseStack)
     {

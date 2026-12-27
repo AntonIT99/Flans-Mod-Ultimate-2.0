@@ -280,10 +280,10 @@ public final class GunItemRenderer
 
     private static void applyFixedEntityAdjustments(ModelGun model, PoseStack poseStack)
     {
-        poseStack.translate(0.2F + model.getItemFrameOffset().x, -0.2F + model.getItemFrameOffset().y, model.getItemFrameOffset().z);
-        if (isStandard(model))
-            GripHeldFrames.frameStandard(poseStack);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180F));
+        boolean facingOut = model.isFacingOutOfFrame();
+        // Guns point sideways and are moved along their barrel to be centred
+        poseStack.translate((facingOut ? 0F : 0.2F) + model.getItemFrameOffset().x, -0.2F + model.getItemFrameOffset().y, model.getItemFrameOffset().z);
+        poseStack.mulPose(Axis.YP.rotationDegrees(facingOut ? 90F : 180F));
     }
 
     private static void applyGroundAdjustments(ModelGun model, PoseStack poseStack)
