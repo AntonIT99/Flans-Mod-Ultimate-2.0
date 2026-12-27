@@ -7,8 +7,11 @@ import com.flansmodultimate.common.cartridge.EnumCartridge;
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.inventory.AmmoBenchMenu;
 import com.flansmodultimate.common.item.BulletItem;
+import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.GunType;
+import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.PacketAmmoBench;
 import com.flansmodultimate.platform.client.ClientPlatform;
@@ -20,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -39,8 +43,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -55,7 +62,7 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
     {}
 
     /** What the shown list depends on, compared each tick so that it is only rebuilt when that changes. */
-    private record Shown(boolean cartridges, String query, Set<EnumCartridge> calibers)
+    private record Shown(boolean cartridges, String query, Set<EnumCartridge> calibers, Set<GunType> guns)
     {}
 
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "textures/gui/ammo_bench.png");
@@ -72,6 +79,10 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
     private static final int THUMB_U = 200;
     private static final int INFO_X = 31;
     private static final int INFO_WIDTH = 98;
+    private static final int INFO_Y = 112;
+    private static final int TOOLTIP_WIDTH = 170;
+    private static final int SELECTED_COLOR = 0xFFFFC94A;
+    private static final int EMPTY_LIST_COLOR = 0xFF4C4C4C;
     private static final int TEXT_COLOR = 0x404040;
     private static final int HOVER_COLOR = 0x80FFFFFF;
     private static final int UNAVAILABLE_COLOR = 0xA08B8B8B;
@@ -82,12 +93,17 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
     private Button unloadButton;
     private Button fillButton;
     private EditBox searchBox;
+    /** The explanation each button shows now, since setting an equal tooltip again would only restart it. */
+    private final Map<AbstractWidget, Component> explanations = new HashMap<>();
     private boolean showCartridges;
     private boolean draggingThumb;
     private int scrollRow;
     @Nullable
     private Shown shown;
     private List<Offer> offers = List.of();
+    /** The convertible ammunition of the guns the player carries, and the cartridges it is filled with. */
+    private final Set<ShootableType> fittingAmmo = new HashSet<>();
+    private final Set<EnumCartridge> fittingCartridges = EnumSet.noneOf(EnumCartridge.class);
     /** Every convertible ammunition, read once per opening. */
     private List<Offer> allMagazines = List.of();
 
@@ -112,14 +128,20 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
 
         magazinesTab = addRenderableWidget(Button.builder(text("magazines"), button -> showTab(false)).bounds(leftPos + 8, topPos + 17, 58, 16).build());
         cartridgesTab = addRenderableWidget(Button.builder(text("cartridges"), button -> showTab(true)).bounds(leftPos + 68, topPos + 17, 58, 16).build());
+        addRenderableWidget(Button.builder(Component.literal("?"), button -> {}).bounds(leftPos + 174, topPos + 4, 13, 12).tooltip(Tooltip.create(text("help"))).build());
         searchBox = new EditBox(font, leftPos + 129, topPos + 18, 57, 14, text("search"));
         searchBox.setHint(text("search"));
         searchBox.setValue(query);
+        searchBox.setTooltip(Tooltip.create(text("search.tooltip")));
         addRenderableWidget(searchBox);
+        magazinesTab.setTooltip(Tooltip.create(text("magazines.tooltip")));
+        cartridgesTab.setTooltip(Tooltip.create(text("cartridges.tooltip", CartridgeBench.materials().get(0).getHoverName(), CartridgeBench.materials().get(1).getHoverName(),
+            CartridgeBench.materials().get(2).getHoverName())));
+        explanations.clear();
         unloadButton = addRenderableWidget(Button.builder(text("unload"), button -> PacketHandler.sendToServer(PacketAmmoBench.unload(menu.containerId, Screen.hasShiftDown())))
-            .bounds(leftPos + 131, topPos + 110, 56, 13).tooltip(Tooltip.create(text("unload.tooltip"))).build());
+            .bounds(leftPos + 131, topPos + 110, 56, 13).build());
         fillButton = addRenderableWidget(Button.builder(text("fill"), button -> PacketHandler.sendToServer(PacketAmmoBench.fill(menu.containerId)))
-            .bounds(leftPos + 131, topPos + 124, 56, 13).tooltip(Tooltip.create(text("fill.tooltip"))).build());
+            .bounds(leftPos + 131, topPos + 124, 56, 13).build());
         shown = null;
         refresh();
     }
@@ -157,21 +179,64 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
 
     private void refresh()
     {
-        magazinesTab.active = showCartridges;
-        cartridgesTab.active = !showCartridges;
         ItemStack work = menu.getWorkStack();
         unloadButton.active = CartridgeBench.unloading(player, work, true).cartridges(1) > 0;
         fillButton.active = CartridgeBench.filling(player, work) > 0;
+        explain(unloadButton, explainUnloading(work));
+        explain(fillButton, explainFilling(work));
 
-        Shown wanted = new Shown(showCartridges, searchBox.getValue().trim().toLowerCase(Locale.ROOT), calibers(work));
+        Shown wanted = new Shown(showCartridges, searchBox.getValue().trim().toLowerCase(Locale.ROOT), calibers(work), carriedGuns());
         if (wanted.equals(shown))
             return;
         boolean sameList = shown != null && shown.cartridges() == wanted.cartridges() && shown.query().equals(wanted.query());
         shown = wanted;
+        fittingAmmo.clear();
+        fittingCartridges.clear();
+        wanted.guns().forEach(gun -> fittingAmmo.addAll(gun.getAmmoTypes()));
+        fittingAmmo.forEach(ammo ->
+        {
+            if (ammo instanceof BulletType bullet && bullet.getCartridge() != null)
+                fittingCartridges.add(bullet.getCartridge());
+        });
         List<Offer> source = showCartridges ? Arrays.stream(EnumCartridge.values()).map(cartridge -> new Offer(CartridgeBench.stackOf(cartridge), cartridge, null)).toList() : allMagazines;
         offers = source.stream().filter(offer -> wanted.calibers().contains(offer.cartridge()) && matches(offer, wanted.query()))
-            .filter(offer -> offer.ammo() == null || EraEnforcement.permits(player, offer.ammo())).toList();
+            .filter(offer -> offer.ammo() == null || EraEnforcement.permits(player, offer.ammo())).sorted(Comparator.comparing(offer -> !fits(offer))).toList();
         scrollRow = sameList ? Mth.clamp(scrollRow, 0, maxScrollRow()) : 0;
+    }
+
+    private void explain(AbstractWidget widget, Component explanation)
+    {
+        if (!explanation.equals(explanations.put(widget, explanation)))
+            widget.setTooltip(Tooltip.create(explanation));
+    }
+
+    /** What the button would do now, or why it does nothing. */
+    private Component explainUnloading(ItemStack work)
+    {
+        BulletType type = CartridgeConversion.convertibleType(work);
+        if (type == null)
+            return text("unload.insert");
+        int each = CartridgeConversion.roundsEach(work, type);
+        if (each <= 0)
+            return text("unload.empty");
+        int one = CartridgeBench.unloading(player, work, false).cartridges(each);
+        int all = CartridgeBench.unloading(player, work, true).cartridges(each);
+        if (all <= 0)
+            return text("unload.no_room");
+        return work.getCount() > 1 ? text("unload.stack", one, all) : text("unload.one", one);
+    }
+
+    private Component explainFilling(ItemStack work)
+    {
+        BulletType type = CartridgeConversion.convertibleType(work);
+        if (type == null)
+            return text("fill.insert");
+        if (CartridgeConversion.roundsEach(work, type) >= CartridgeConversion.cartridgesPerItem(type))
+            return text("fill.full");
+        int added = CartridgeBench.filling(player, work);
+        if (added <= 0)
+            return text("fill.missing", CartridgeBench.stackOf(type.getCartridge()).getHoverName(), work.getCount());
+        return work.getCount() > 1 ? text("fill.stack", added, added * work.getCount()) : text("fill.one", added);
     }
 
     /** The bench's slot chooses one caliber; when it is empty, the player's cartridges do. */
@@ -191,6 +256,22 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
         return carried;
     }
 
+    private Set<GunType> carriedGuns()
+    {
+        Set<GunType> guns = new HashSet<>();
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++)
+            if (inventory.getItem(slot).getItem() instanceof GunItem gun)
+                guns.add(gun.getConfigType());
+        return guns;
+    }
+
+    /** @return whether a gun the player carries uses this; such entries come first and are framed */
+    private boolean fits(Offer offer)
+    {
+        return offer.ammo() == null ? fittingCartridges.contains(offer.cartridge()) : fittingAmmo.contains(offer.ammo());
+    }
+
     private static boolean matches(Offer offer, String query)
     {
         return query.isEmpty() || offer.stack().getHoverName().getString().toLowerCase(Locale.ROOT).contains(query) || offer.cartridge().getDisplayName().toLowerCase(Locale.ROOT).contains(query)
@@ -199,11 +280,23 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
 
     private boolean isAffordable(Offer offer)
     {
-        if (player.getAbilities().instabuild)
-            return true;
-        if (offer.ammo() == null)
-            return InventoryHelper.canConsumeAll(player.getInventory(), CartridgeBench.materials());
-        return CartridgeBench.available(player, menu.getWorkStack(), offer.cartridge()) >= CartridgeConversion.cartridgesPerItem(offer.ammo());
+        return affordableAmount(offer) > 0;
+    }
+
+    /** @return how many clicks' worth a Shift-click would make now */
+    private int affordableAmount(Offer offer)
+    {
+        boolean creative = player.getAbilities().instabuild;
+        if (offer.ammo() != null)
+        {
+            int limit = offer.stack().getMaxStackSize();
+            return creative ? limit : Math.min(limit, CartridgeBench.available(player, menu.getWorkStack(), offer.cartridge()) / CartridgeConversion.cartridgesPerItem(offer.ammo()));
+        }
+        int limit = offer.stack().getMaxStackSize() / offer.cartridge().getBatchSize();
+        if (!creative)
+            for (ItemStack material : CartridgeBench.materials())
+                limit = Math.min(limit, InventoryHelper.countInInventory(player.getInventory(), material) / material.getCount());
+        return limit;
     }
 
     private int maxScrollRow()
@@ -229,6 +322,15 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
         int thumbY = maxScrollRow() == 0 ? 0 : (SCROLL_HEIGHT - THUMB_HEIGHT) * scrollRow / maxScrollRow();
         graphics.blit(TEXTURE, leftPos + SCROLL_X, topPos + GRID_Y + thumbY, maxScrollRow() == 0 ? THUMB_U + THUMB_WIDTH : THUMB_U, 0, THUMB_WIDTH, THUMB_HEIGHT);
 
+        if (menu.getWorkStack().isEmpty())
+        {
+            // A faint cartridge shows what the slot is for.
+            int x = leftPos + AmmoBenchMenu.WORK_SLOT_X;
+            int y = topPos + AmmoBenchMenu.WORK_SLOT_Y;
+            graphics.renderFakeItem(CartridgeBench.stackOf(EnumCartridge.C_5_56X45), x, y);
+            graphics.fill(RenderType.guiGhostRecipeOverlay(), x, y, x + 16, y + 16, UNAVAILABLE_COLOR);
+        }
+
         Offer hovered = offerAt(mouseX, mouseY);
         for (int cell = 0; cell < COLUMNS * ROWS && scrollRow * COLUMNS + cell < offers.size(); cell++)
         {
@@ -236,8 +338,12 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
             int x = leftPos + GRID_X + cell % COLUMNS * CELL;
             int y = topPos + GRID_Y + cell / COLUMNS * CELL;
             graphics.renderItem(offer.stack(), x, y);
+            if (offer.ammo() == null)
+                graphics.renderItemDecorations(font, offer.stack(), x, y, Integer.toString(offer.cartridge().getBatchSize()));
             if (!isAffordable(offer))
                 graphics.fill(RenderType.guiGhostRecipeOverlay(), x, y, x + 16, y + 16, UNAVAILABLE_COLOR);
+            if (fits(offer))
+                graphics.renderOutline(x - 1, y - 1, CELL, CELL, SELECTED_COLOR);
             if (offer == hovered)
                 graphics.fill(RenderType.guiOverlay(), x, y, x + 16, y + 16, HOVER_COLOR);
         }
@@ -247,15 +353,38 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
     protected void renderLabels(@NotNull GuiGraphics graphics, int mouseX, int mouseY)
     {
         super.renderLabels(graphics, mouseX, mouseY);
+        Button selected = showCartridges ? cartridgesTab : magazinesTab;
+        graphics.renderOutline(selected.getX() - leftPos, selected.getY() - topPos, selected.getWidth(), selected.getHeight(), SELECTED_COLOR);
         if (offers.isEmpty())
-            graphics.drawWordWrap(font, text(shown != null && !shown.query().isEmpty() ? "no_match" : "hint"), GRID_X + 4, GRID_Y + 4, COLUMNS * CELL - 8, 0xFFFFFF);
+        {
+            graphics.fill(GRID_X - 1, GRID_Y - 1, GRID_X + COLUMNS * CELL - 1, GRID_Y + ROWS * CELL - 1, EMPTY_LIST_COLOR);
+            graphics.drawWordWrap(font, emptyListText(), GRID_X + 4, GRID_Y + 4, COLUMNS * CELL - 8, 0xFFFFFF);
+        }
 
-        EnumCartridge cartridge = CartridgeConversion.cartridgeOf(menu.getWorkStack());
+        ItemStack work = menu.getWorkStack();
+        EnumCartridge cartridge = CartridgeConversion.cartridgeOf(work);
         if (cartridge == null)
+        {
+            graphics.drawWordWrap(font, text("slot"), INFO_X, INFO_Y + 2, INFO_WIDTH, TEXT_COLOR);
             return;
-        graphics.drawString(font, font.plainSubstrByWidth(cartridge.getDisplayName(), INFO_WIDTH), INFO_X, AmmoBenchMenu.WORK_SLOT_Y - 1, TEXT_COLOR, false);
-        String available = text("available", CartridgeBench.available(player, menu.getWorkStack(), cartridge)).getString();
-        graphics.drawString(font, font.plainSubstrByWidth(available, INFO_WIDTH), INFO_X, AmmoBenchMenu.WORK_SLOT_Y + 9, TEXT_COLOR, false);
+        }
+        drawInfo(graphics, Component.literal(cartridge.getDisplayName()), 0);
+        drawInfo(graphics, text("available", CartridgeBench.available(player, work, cartridge)), 1);
+        BulletType type = CartridgeConversion.convertibleType(work);
+        if (type != null)
+            drawInfo(graphics, text("rounds", CartridgeConversion.roundsEach(work, type), CartridgeConversion.cartridgesPerItem(type)), 2);
+    }
+
+    private void drawInfo(GuiGraphics graphics, Component line, int row)
+    {
+        graphics.drawString(font, font.plainSubstrByWidth(line.getString(), INFO_WIDTH), INFO_X, INFO_Y + row * font.lineHeight, TEXT_COLOR, false);
+    }
+
+    private Component emptyListText()
+    {
+        if (shown != null && !shown.query().isEmpty())
+            return text("no_match");
+        return text(shown == null || shown.calibers().isEmpty() ? "hint" : "no_ammo");
     }
 
     @Override
@@ -264,17 +393,22 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
         ClientPlatform.renderBackground(this, graphics, mouseX, mouseY, partialTick);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (!menu.getCarried().isEmpty())
+            return;
+        if (hoveredSlot != null && hoveredSlot.index == 0 && !hoveredSlot.hasItem())
+            graphics.renderTooltip(font, font.split(text("slot.tooltip"), TOOLTIP_WIDTH), mouseX, mouseY);
         Offer offer = offerAt(mouseX, mouseY);
-        if (offer != null && menu.getCarried().isEmpty())
+        if (offer != null)
             graphics.renderTooltip(font, tooltip(offer), Optional.empty(), mouseX, mouseY);
     }
 
     private List<Component> tooltip(Offer offer)
     {
         List<Component> lines = new ArrayList<>(getTooltipFromItem(Minecraft.getInstance(), offer.stack()));
+        if (fits(offer))
+            lines.add(text("fits").copy().withStyle(ChatFormatting.GOLD));
         if (offer.ammo() == null)
         {
-            lines.add(text("batch", offer.cartridge().getBatchSize()).copy().withStyle(ChatFormatting.GRAY));
             for (ItemStack material : CartridgeBench.materials())
                 lines.add(cost(material.getHoverName(), InventoryHelper.countInInventory(player.getInventory(), material), material.getCount()));
         }
@@ -283,7 +417,14 @@ public class AmmoBenchScreen extends AbstractContainerScreen<AmmoBenchMenu>
             lines.add(cost(CartridgeBench.stackOf(offer.cartridge()).getHoverName(), CartridgeBench.available(player, menu.getWorkStack(), offer.cartridge()),
                 CartridgeConversion.cartridgesPerItem(offer.ammo())));
         }
-        lines.add(text("make_hint").copy().withStyle(ChatFormatting.DARK_GRAY));
+        int amount = affordableAmount(offer);
+        int each = offer.ammo() == null ? offer.cartridge().getBatchSize() : 1;
+        if (amount <= 0)
+            lines.add(text(offer.ammo() == null ? "missing.materials" : "missing.cartridges").copy().withStyle(ChatFormatting.RED));
+        else
+            lines.add(text("click", each).copy().withStyle(ChatFormatting.YELLOW));
+        if (amount > 1)
+            lines.add(text("shift_click", amount * each).copy().withStyle(ChatFormatting.YELLOW));
         return lines;
     }
 
