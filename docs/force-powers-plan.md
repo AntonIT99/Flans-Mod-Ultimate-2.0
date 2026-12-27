@@ -3,7 +3,7 @@
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
 **Status: nothing is implemented.** The specification is still under review. The user asked to review it before
-any implementation starts, and has not yet answered the [open decisions](#open-decisions). Get those answers first.
+any implementation starts, and has not yet answered all [open decisions](#open-decisions). Get those answers first.
 
 How to read the statements below:
 
@@ -26,21 +26,33 @@ describes it.
   gives better stats and more spectacular effects.
 - The highest level of Force Lightning should be comparable to Palpatine's in Episode 9: a storm that rises into the
   sky and strikes a whole fleet.
+- There are 4 slots by default, and the number is configurable.
+- In team rounds, powers start at levels fixed by the class. Players can still level up during the round for as long as
+  they survive, as a reward for surviving. Dying in the round resets the levels.
+- Dying outside a team round keeps the levels. A config option, off by default, resets them there too.
 - How to get the items in survival is a later topic. Do not design it now.
 - The special effects should be as good as possible, so the techniques of other Star Wars mods were studied (see
   [Effects](#effects)).
 
 ## Open decisions
 
-| # | Question | Recommendation |
-| --- | --- | --- |
-| 1 | Spend points on chosen powers, or let all powers of a side level up together from a total? | Spend points |
-| 2 | May one player build up both light and dark, or does one reduce the other? | Both |
-| 3 | How many slots? | 4 |
-| 4 | In team rounds: levels fixed by the class, or the player's own levels? | Fixed by the class |
+**1. How levels are gained.** Spend points on chosen powers, or let all powers of a side level up together from a total?
+Recommendation: spend points. The user asked for an explanation of the two before choosing.
 
-The user was also shown, without objecting so far: a separate Abilities screen opened from the inventory, keeping
-powers after death, using up the item, and one shared energy bar. Treat these as proposed, not decided.
+**2. How light and dark limit each other.** The user wants a restriction that keeps Jedi and Sith different, without
+making grey Jedi impossible, and wants to review options. Options:
+
+- **A. Alignment limits the top levels** (recommended). An alignment value from -100 (dark) to +100 (light) moves with the
+  light and dark powers a player uses. Levels 1 to 3 are open to everyone. Level 4 of a side needs 40 points of alignment
+  to that side, level 5 needs 75. Grey Jedi can use both sides up to level 3, but never the strongest form. Neutral
+  powers are not limited. A player who changes sides keeps the bought levels, but they work only up to the allowed level.
+- **B. Alignment changes the energy cost.** All levels are open to everyone, but powers of the opposite side cost up to
+  twice the energy.
+- **C. Choice of a path.** The player picks Jedi, Sith or Grey, which sets the allowed powers and levels. Changing it
+  costs something.
+
+The user was also shown, without objecting so far: a separate Abilities screen opened from the inventory, using up the
+item, and one shared energy bar. Treat these as proposed, not decided.
 
 ## Specification (proposed)
 
@@ -51,14 +63,17 @@ powers after death, using up the item, and one shared energy bar. Treat these as
   nothing happens and the item stays.
 - A learned power goes into the first free slot. With all slots full it is still learned, and a message says so.
 - Emptying a slot does not unlearn the power, and its level stays.
-- Learned powers, slots, levels and points are saved with the world and survive death.
+- Learned powers, slots, levels and points are saved with the world and survive death. With the config option for losing
+  levels on death, levels go back to 1 and unspent points are lost, but powers stay learned.
+- The number of slots is a server setting, 4 by default and at most 8. Lowering it only hides the extra slots.
 - If a pack is removed, keep the saved data of its unknown powers and hide them, so that adding the pack back restores
   them.
 
 ### Keys
 
-- One key binding per slot, by default V, H, J and Y. The main mod uses these only while driving, and vanilla does not
-  use them by default. Powers do not work while driving, so the driving keys keep their meaning.
+- One key binding per slot, by default V, H, J and Y. The main mod uses these four only while driving, and vanilla does
+  not use them by default. Powers do not work while driving, so the driving keys keep their meaning.
+- Key bindings are registered when the game starts, so register all 8 and leave the last 4 unbound.
 - **Tap** powers act once. **Hold** powers run while the key is held and energy lasts.
 
 ### Abilities screen
@@ -118,8 +133,11 @@ A blocking lightsaber should stop lightning, with a splash of small arcs on the 
 
 - The server decides every hit, cost, cooldown and level. The client only sends key presses.
 - Friendly fire rules, spawn protection and the limits for flag carriers apply.
-- In team rounds the player class grants powers at fixed levels, for example `AddAbility forceLightning 3`. The
+- In team rounds the player class grants powers at starting levels, for example `AddAbility forceLightning 2`. The
   player's own abilities are set aside for the round and come back afterwards, so veterans gain no advantage.
+- During the round, a power levels up by itself when it has earned enough, so that nobody has to open a screen in a
+  fight. This needs its own, lower costs, because rounds are short. Dying puts all powers back to the class levels.
+  Nothing earned in a round carries over to the player's own abilities.
 - For testing before survival acquisition exists: the items are in a creative tab, and an operator command gives
   powers, levels and points.
 
@@ -302,7 +320,8 @@ Done when: all three powers can be raised to level 5 with earned points, and the
 
 ### Phase 3: teams and bots
 
-1. `AddAbility` for player classes, setting aside and restoring the player's own abilities.
+1. `AddAbility` for player classes, setting aside and restoring the player's own abilities, levelling up within a round
+   and the reset on death.
 2. Powers for the Jedi and Sith classes, and a balance review including `JediCoat`.
 3. Use by bots and NPCs, through a public API like `FlansJetpacks`. An API change needs a version bump, see
    `docs/changelogs.md`.
@@ -328,6 +347,6 @@ How players find or make the items. Needs its own design talk with the user.
 
 ## First steps for whoever continues
 
-1. Get the user's answers to the four [open decisions](#open-decisions) and note them here.
+1. Get the user's answers to the remaining [open decisions](#open-decisions) and note them here.
 2. Read `AGENTS.md`, then the jetpack classes listed above.
 3. Check that the implementation notes still match the code, then start with phase 1, step 1.
