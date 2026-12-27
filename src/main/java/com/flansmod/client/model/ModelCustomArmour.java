@@ -226,6 +226,8 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     {
         if (!hasOwnPose())
             return;
+        // Custom NPCs lean the parts of a crouching wearer without telling the model.
+        crouching |= wearer != null && wearer.isCrouching();
         for (ModelPart part : new ModelPart[]{leftForearm, rightForearm, leftShin, rightShin, leftFoot, rightFoot, hips})
             part.loadPose(PartPose.ZERO);
         for (Joint joint : joints)

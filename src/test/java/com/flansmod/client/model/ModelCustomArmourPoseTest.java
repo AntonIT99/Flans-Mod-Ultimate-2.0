@@ -1,9 +1,11 @@
 package com.flansmod.client.model;
 
 import com.flansmod.client.tmt.ModelRendererTurbo;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class ModelCustomArmourPoseTest
 {
@@ -53,6 +58,12 @@ class ModelCustomArmourPoseTest
         assertEquals(0F, expected.distance(actual), EPSILON, () -> expected + " but was " + actual);
     }
 
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     private static JointedArmour armour()
     {
         JointedArmour model = new JointedArmour();
@@ -71,6 +82,17 @@ class ModelCustomArmourPoseTest
 
         assertPoint(SHOULDER, place(SHOULDER, model.rightArm));
         assertPoint(place(ELBOW, model.rightArm), place(ELBOW, model.rightArm, model.rightForearm));
+    }
+
+    @Test
+    void crouchesWithAWearerWhoseModelDoesNotSaySo()
+    {
+        LivingEntity wearer = mock(LivingEntity.class);
+        when(wearer.isCrouching()).thenReturn(true);
+        JointedArmour model = armour();
+        model.applyUpperBodyPose(wearer);
+
+        assertTrue(model.crouching);
     }
 
     @Test
