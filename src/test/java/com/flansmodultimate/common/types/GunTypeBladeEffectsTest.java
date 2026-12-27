@@ -46,10 +46,30 @@ class GunTypeBladeEffectsTest
         assertEquals(new BladeEffects(0, 200, new BladeEffects.Glow(1F, 0F, 0.5F, 0F, 1F), new BladeEffects.Trail(1F, 0F, 0.5F, 0F), ImpactSparks.DEFAULT, 15), effects);
     }
 
+    @Test
+    void bothBladesCanBePlacedInTheDefinition()
+    {
+        GunAnimationConfig config = animations("animBladeBase 0 0.25 0", "animBladeTip 0 1.25 0", "animSecondBladeBase 0 -0.25 0", "animSecondBladeTip 0 -1.25 0");
+        assertEquals(1.25F, config.getBladeTip().y);
+        assertEquals(-0.25F, config.getSecondBladeBase().y);
+        assertEquals(-1.25F, config.getSecondBladeTip().y);
+
+        GunAnimationConfig single = animations("animBladeBase 0 0.25 0", "animBladeTip 0 1.25 0");
+        assertNull(single.getSecondBladeBase());
+        assertNull(single.getSecondBladeTip());
+    }
+
     private static BladeEffects effects(String... lines)
     {
         GunType type = new GunType();
         type.read(new TypeFile("testBlade", EnumType.GUN, PACK, List.of(lines)));
         return type.getBladeEffects();
+    }
+
+    private static GunAnimationConfig animations(String... lines)
+    {
+        GunAnimationConfig config = new GunAnimationConfig();
+        config.read(new TypeFile("testBlade", EnumType.GUN, PACK, List.of(lines)));
+        return config;
     }
 }

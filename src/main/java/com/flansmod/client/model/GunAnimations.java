@@ -114,6 +114,7 @@ public class GunAnimations
     protected float toggleProgress;
     protected float lastToggleProgress;
     protected final BladeTrail bladeTrail = new BladeTrail();
+    protected final BladeTrail secondBladeTrail = new BladeTrail();
 
     /** Switch animations */
     @Setter
@@ -155,7 +156,10 @@ public class GunAnimations
     public void followToggle(GunType type, boolean on)
     {
         if (toggleType != type)
+        {
             bladeTrail.clear();
+            secondBladeTrail.clear();
+        }
         if (toggleType != type || toggleTicks(type, on) <= 0)
             toggleProgress = lastToggleProgress = on ? 1F : 0F;
         toggleType = type;

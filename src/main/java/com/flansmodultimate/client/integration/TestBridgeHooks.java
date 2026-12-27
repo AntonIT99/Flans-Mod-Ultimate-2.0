@@ -6,14 +6,18 @@ import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.render.effects.GunScreenShake;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.GunType;
+import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.server.gun.PacketGunToggle;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
 
 import dev.testbridge.api.StateBuilder;
 import dev.testbridge.api.TestBridge;
@@ -56,6 +60,32 @@ public final class TestBridgeHooks
             result.put("cameraRecoil", cameraRecoil);
             result.put("sustained", sustained);
             result.put("fovOffsetBefore", GunScreenShake.fovOffset(1F));
+        });
+        registerBladeActions();
+    }
+
+    /** What the toggle key, a click and the perspective key do, so a script can switch a blade on, swing it and look at it from outside. */
+    private static void registerBladeActions()
+    {
+        TestBridge.registerAction(FlansMod.MOD_ID + ".toggle", (request, result) -> PacketHandler.sendToServer(new PacketGunToggle(InteractionHand.MAIN_HAND)));
+        TestBridge.registerAction(FlansMod.MOD_ID + ".attack", (request, result) ->
+        {
+            Minecraft minecraft = Minecraft.getInstance();
+            LocalPlayer player = minecraft.player;
+            if (player == null || minecraft.gameMode == null)
+                throw new IllegalStateException("No world is loaded");
+            boolean hits = minecraft.hitResult instanceof EntityHitResult;
+            if (minecraft.hitResult instanceof EntityHitResult hit)
+                minecraft.gameMode.attack(player, hit.getEntity());
+            player.swing(InteractionHand.MAIN_HAND);
+            result.put("hitsEntity", hits);
+        });
+        TestBridge.registerAction(FlansMod.MOD_ID + ".camera", (request, result) ->
+        {
+            CameraType[] views = CameraType.values();
+            CameraType view = views[Math.floorMod((int) request.number("view", 0), views.length)];
+            Minecraft.getInstance().options.setCameraType(view);
+            result.putString("view", view);
         });
     }
 
@@ -122,6 +152,7 @@ public final class TestBridgeHooks
                 animation.put("reloadProgress", animations.getReloadAnimationProgress());
                 animation.put("pumping", animations.isPumping());
                 animation.put("charging", animations.isCharging());
+                animation.put("toggleExtension", animations.getToggleExtension(1F));
             });
         });
     }

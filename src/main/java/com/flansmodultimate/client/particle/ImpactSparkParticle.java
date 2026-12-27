@@ -20,7 +20,7 @@ public final class ImpactSparkParticle extends Particle
 {
     private static final float STREAK_WIDTH = 0.012F;
     /** How far a fresh spark's colour is lifted towards white; it cools to its own colour. */
-    private static final float HEAT = 0.6F;
+    private static final float HEAT = 0.25F;
 
     private final ImpactSparks sparks;
 

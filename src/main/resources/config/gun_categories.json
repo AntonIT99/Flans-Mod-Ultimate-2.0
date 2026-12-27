@@ -23771,9 +23771,11 @@
             "lightsaberblack",
             "lightsaberblue",
             "lightsaberbluelight",
+            "lightsabercyan",
             "lightsabergreen",
             "lightsabergreenlight",
             "lightsabergrey",
+            "lightsaberindigo",
             "lightsabermagenta",
             "lightsaberorange",
             "lightsaberpurple",
@@ -23784,6 +23786,29 @@
             "lightsaber_b",
             "lightsaber_c",
             "lightstblue"
+        ]
+    },
+
+    "Double-Bladed Lightsaber (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "BlockDeflectChance": 0.85,
+            "BlockMoveSpeed": 0.7,
+            "BlockTime": 100,
+            "CanBlock": "true",
+            "HoldToBlock": "true",
+            "MeleeDamage": 10,
+            "MeleeDamageVsDriveables": 20,
+            "MeleeSpeed": 2.0,
+            "ShieldMaxBlockableMeleeDamage": 15
+        },
+        "items": [
+            "lightsaberdoubleblue",
+            "lightsaberdoublegreen",
+            "lightsaberdoublepurple",
+            "lightsaberdoublered",
+            "lightsaberdoublewhite",
+            "lightsaberdoubleyellow"
         ]
     },
 

@@ -832,12 +832,22 @@ public final class GunItemRenderer
         float blue, float alpha, float scale, EnumRenderPass renderPass)
     {
         float extension = animations.getToggleExtension(ClientPlatform.partialTick());
-        if (extension <= 0F || model.getToggleModel().length == 0)
+        if (extension <= 0F)
             return;
-        poseStack.pushPose();
-        BladeEffectRenderer.applyExtension(model, extension, poseStack);
-        model.render(model.getToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
-        poseStack.popPose();
+        if (model.getToggleModel().length > 0)
+        {
+            poseStack.pushPose();
+            BladeEffectRenderer.applyExtension(model.getBladeBase(), model.getBladeTip(), extension, poseStack);
+            model.render(model.getToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            poseStack.popPose();
+        }
+        if (model.getSecondToggleModel().length > 0)
+        {
+            poseStack.pushPose();
+            BladeEffectRenderer.applyExtension(model.getSecondBladeBase(), model.getSecondBladeTip(), extension, poseStack);
+            model.render(model.getSecondToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+            poseStack.popPose();
+        }
     }
 
     private static void renderBulletCounterModels(ModelGun model, int numRounds, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green,

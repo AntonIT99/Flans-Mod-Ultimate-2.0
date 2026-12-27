@@ -46,17 +46,17 @@ public final class BladeEffectRenderer
     private static final float[] GLOW_STRENGTHS = {0.85F, 0.62F, 0.34F, 0.14F, 0.04F, 0F};
     /** Sides of each rounded end */
     private static final int CAP_SEGMENTS = 8;
-    private static final float TRAIL_STRENGTH = 0.55F;
+    private static final float TRAIL_STRENGTH = 0.7F;
     /** Strength of the trail at the hilt, compared with the tip, which moves faster */
     private static final float TRAIL_BASE_SHARE = 0.25F;
+    /** Share of the trail's sections, from the oldest, over which it fades in */
+    private static final float TRAIL_TAPER = 0.6F;
     private static final float MILLIS_PER_TICK = 50F;
     private static final float MIN_LENGTH = 1.0E-4F;
 
-    /** Shortens what is drawn next along the blade, towards the hilt. */
-    public static void applyExtension(ModelGun model, float extension, PoseStack poseStack)
+    /** Shortens what is drawn next along the blade between these ends, towards the hilt; without them it stays as it is. */
+    public static void applyExtension(@Nullable com.flansmod.common.vector.Vector3f base, @Nullable com.flansmod.common.vector.Vector3f tip, float extension, PoseStack poseStack)
     {
-        com.flansmod.common.vector.Vector3f base = model.getBladeBase();
-        com.flansmod.common.vector.Vector3f tip = model.getBladeTip();
         if (extension < 1F && base != null && tip != null)
             VertexPlatform.mulPose(poseStack, extensionMatrix(new Vector3f(base.x, base.y, base.z), new Vector3f(tip.x, tip.y, tip.z), extension));
     }
@@ -75,19 +75,28 @@ public final class BladeEffectRenderer
     }
 
     /**
-     * Draws the glow and the swing trail in the gun's scaled space.
+     * Draws the glow and the swing trail of each blade in the gun's scaled space.
      *
      * @param context where the weapon is drawn, or null inside another model
      */
     public static void render(ModelGun model, GunAnimations animations, @Nullable ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers)
     {
         BladeEffects effects = model.getType().getBladeEffects();
-        com.flansmod.common.vector.Vector3f modelBase = model.getBladeBase();
-        com.flansmod.common.vector.Vector3f modelTip = model.getBladeTip();
-        if (modelBase == null || modelTip == null || !effects.glow().visible() && !effects.trail().visible() || context == ItemDisplayContext.GUI || ShaderPlatform.isRenderingShadowPass())
+        if (!effects.glow().visible() && !effects.trail().visible() || context == ItemDisplayContext.GUI || ShaderPlatform.isRenderingShadowPass())
             return;
 
         float extension = animations.getToggleExtension(ClientPlatform.partialTick());
+        renderBlade(effects, model.getBladeBase(), model.getBladeTip(), animations.getBladeTrail(), extension, context, poseStack, buffers);
+        renderBlade(effects, model.getSecondBladeBase(), model.getSecondBladeTip(), animations.getSecondBladeTrail(), extension, context, poseStack, buffers);
+    }
+
+    @SuppressWarnings("java:S107") // One argument per part of the render state
+    private static void renderBlade(BladeEffects effects, @Nullable com.flansmod.common.vector.Vector3f modelBase, @Nullable com.flansmod.common.vector.Vector3f modelTip, BladeTrail history,
+        float extension, @Nullable ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers)
+    {
+        if (modelBase == null || modelTip == null)
+            return;
+
         Matrix4f pose = poseStack.last().pose();
         Vector3f base = pose.transformPosition(modelBase.x, modelBase.y, modelBase.z, new Vector3f());
         Vector3f tip = pose.transformPosition(modelTip.x, modelTip.y, modelTip.z, new Vector3f());
@@ -95,7 +104,7 @@ public final class BladeEffectRenderer
 
         boolean perspective = WorldModelPreview.perspectiveProjection(RenderSystem.getProjectionMatrix());
         if (effects.trail().visible() && perspective)
-            renderTrail(effects.trail(), animations.getBladeTrail(), context, extension > 0F, base, tip, buffers);
+            renderTrail(effects.trail(), history, context, extension > 0F, base, tip, buffers);
         if (effects.glow().visible() && extension > 0F)
         {
             float modelUnit = (float) Math.cbrt(Math.abs(pose.determinant3x3())) / 16F;
@@ -147,15 +156,15 @@ public final class BladeEffectRenderer
         {
             float inner = GLOW_RADII[ring] * size;
             float outer = GLOW_RADII[ring + 1] * size;
-            float innerAlpha = GLOW_STRENGTHS[ring] * strength;
-            float outerAlpha = GLOW_STRENGTHS[ring + 1] * strength;
+            float innerStrength = GLOW_STRENGTHS[ring] * strength;
+            float outerStrength = GLOW_STRENGTHS[ring + 1] * strength;
             for (int i = 0; i < corners; i++)
             {
                 int next = (i + 1) % corners;
-                vertex(consumer, centres[i], directions[i], inner, glow.red(), glow.green(), glow.blue(), innerAlpha);
-                vertex(consumer, centres[i], directions[i], outer, glow.red(), glow.green(), glow.blue(), outerAlpha);
-                vertex(consumer, centres[next], directions[next], outer, glow.red(), glow.green(), glow.blue(), outerAlpha);
-                vertex(consumer, centres[next], directions[next], inner, glow.red(), glow.green(), glow.blue(), innerAlpha);
+                vertex(consumer, centres[i], directions[i], inner, glow.red(), glow.green(), glow.blue(), innerStrength);
+                vertex(consumer, centres[i], directions[i], outer, glow.red(), glow.green(), glow.blue(), outerStrength);
+                vertex(consumer, centres[next], directions[next], outer, glow.red(), glow.green(), glow.blue(), outerStrength);
+                vertex(consumer, centres[next], directions[next], inner, glow.red(), glow.green(), glow.blue(), innerStrength);
             }
         }
     }
@@ -185,10 +194,12 @@ public final class BladeEffectRenderer
         {
             BladeTrail.Section older = sections.get(i);
             BladeTrail.Section newer = sections.get(i + 1);
-            trailVertex(consumer, trail, toPose(older.base(), toPose, origin), older.age(), TRAIL_BASE_SHARE);
-            trailVertex(consumer, trail, toPose(older.tip(), toPose, origin), older.age(), 1F);
-            trailVertex(consumer, trail, toPose(newer.tip(), toPose, origin), newer.age(), 1F);
-            trailVertex(consumer, trail, toPose(newer.base(), toPose, origin), newer.age(), TRAIL_BASE_SHARE);
+            float olderStrength = trailStrength(older.age(), i, sections.size());
+            float newerStrength = trailStrength(newer.age(), i + 1, sections.size());
+            trailVertex(consumer, trail, toPose(older.base(), toPose, origin), olderStrength * TRAIL_BASE_SHARE);
+            trailVertex(consumer, trail, toPose(older.tip(), toPose, origin), olderStrength);
+            trailVertex(consumer, trail, toPose(newer.tip(), toPose, origin), newerStrength);
+            trailVertex(consumer, trail, toPose(newer.base(), toPose, origin), newerStrength * TRAIL_BASE_SHARE);
         }
     }
 
@@ -219,17 +230,25 @@ public final class BladeEffectRenderer
         return rotation.transform(new Vector3f((float) (point.x - origin.x), (float) (point.y - origin.y), (float) (point.z - origin.z)));
     }
 
-    private static void trailVertex(VertexConsumer consumer, BladeEffects.Trail trail, Vector3f point, float age, float share)
+    /** Fades with age, and towards the oldest section too, so that a swing which has just begun does not trail a hard edge. */
+    static float trailStrength(float age, int section, int sectionCount)
     {
         float left = 1F - age;
-        vertex(consumer, point, point, 0F, trail.red(), trail.green(), trail.blue(), TRAIL_STRENGTH * share * left * left);
+        float taper = Mth.clamp((float) section / Math.max(1, sectionCount - 1) / TRAIL_TAPER, 0F, 1F);
+        return TRAIL_STRENGTH * left * left * taper;
     }
 
+    private static void trailVertex(VertexConsumer consumer, BladeEffects.Trail trail, Vector3f point, float strength)
+    {
+        vertex(consumer, point, point, 0F, trail.red(), trail.green(), trail.blue(), strength);
+    }
+
+    /** Fades the colour and not the opacity, because the shaders leave out every pixel below a tenth of it, which would cut the light off. */
     // One argument per vertex attribute
     @SuppressWarnings("java:S107")
-    private static void vertex(VertexConsumer consumer, Vector3f centre, Vector3f direction, float distance, float red, float green, float blue, float alpha)
+    private static void vertex(VertexConsumer consumer, Vector3f centre, Vector3f direction, float distance, float red, float green, float blue, float strength)
     {
-        VertexPlatform.vertex(consumer, centre.x + direction.x * distance, centre.y + direction.y * distance, centre.z + direction.z * distance, red, green, blue, alpha, 0.5F, 0.5F,
+        VertexPlatform.vertex(consumer, centre.x + direction.x * distance, centre.y + direction.y * distance, centre.z + direction.z * distance, red * strength, green * strength, blue * strength, 1F, 0.5F, 0.5F,
             OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, 0F, 1F, 0F);
     }
 }

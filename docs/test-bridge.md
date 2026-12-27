@@ -148,6 +148,12 @@ alike, to the float, and both settle back to zero within ten ticks. The identity
 point of keeping the two versions in step: one script asserts one set of numbers on
 either version.
 
+For blades and other melee weapons, `flansmodultimate.toggle` switches the held gun on or off like its key,
+`flansmodultimate.attack` swings it and hits the entity under the crosshair (`hitsEntity` in the answer), and
+`flansmodultimate.camera` sets `view` to 0 first person, 1 back or 2 front. `heldGun.animation.toggleExtension`
+runs from 0 to 1 while a blade extends. Give sparks two ticks before the screenshot, and hit an iron golem with
+`NoAI`: a pig dies on the first hit.
+
 When adding another source or action, keep every mention of `dev.testbridge` inside that
 one class, entered behind `ModList.get().isLoaded("testbridge")`, so a run without the
 bridge never loads it. The bridge is a `compileOnly` dependency and is absent from every

@@ -57,13 +57,13 @@ class GunCategoryMeleeBalanceTest
             Profile weapon = category(category.getKey());
             double sustainedCeiling = switch (category.getKey())
             {
-                case "Lightsaber (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 2D;
+                case "Lightsaber (Fictional)", "Double-Bladed Lightsaber (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 2D;
                 case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
                 default -> diamondSword.nominalDamagePerSecond();
             };
             double burstCeiling = netheriteAxe.damage() + switch (category.getKey())
             {
-                case "Sledgehammer" -> 1D;
+                case "Sledgehammer", "Double-Bladed Lightsaber (Fictional)" -> 1D;
                 case "Lightsaber (Fictional)" -> 4D;
                 case "Powered Hammer (Fictional)" -> 2D;
                 default -> 0D;
@@ -134,6 +134,17 @@ class GunCategoryMeleeBalanceTest
         assertTrue(powerSword.speed() > hammer.speed());
         assertTrue(hammer.speed() < category("Sledgehammer").speed());
         assertTrue(lightsaber.nominalDamagePerSecond() > vanilla(Items.NETHERITE_SWORD).nominalDamagePerSecond());
+    }
+
+    @Test
+    void theDoubleBladedLightsaberIsFasterButHitsLessHardThanTheSingleOne()
+    {
+        Profile single = category("Lightsaber (Fictional)");
+        Profile twin = category("Double-Bladed Lightsaber (Fictional)");
+        assertTrue(twin.speed() > single.speed());
+        assertTrue(twin.damage() < single.damage());
+        assertTrue(twin.nominalDamagePerSecond() <= single.nominalDamagePerSecond());
+        assertMember("Double-Bladed Lightsaber (Fictional)", "lightsaberdoublered");
     }
 
     @Test

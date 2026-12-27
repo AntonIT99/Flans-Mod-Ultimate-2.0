@@ -34,6 +34,8 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     protected ModelRendererTurbo[] backpackModel = new ModelRendererTurbo[0]; // Meant for flamethrower tanks, but never drawn, as in 1.7.10; some guns keep a muzzle flash in it
     /** Static parts only rendered while the weapon is switched on, such as a lightsaber blade or an integrated laser */
     protected ModelRendererTurbo[] toggleModel = new ModelRendererTurbo[0];
+    /** The same for the second blade of a double-bladed weapon, which extends from {@link #secondBladeBase} */
+    protected ModelRendererTurbo[] secondToggleModel = new ModelRendererTurbo[0];
 
     /** These models appear when no attachment exists */
     protected ModelRendererTurbo[] defaultBarrelModel = new ModelRendererTurbo[0];
@@ -117,6 +119,11 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     protected Vector3f bladeBase = null;
     @Getter @Setter
     protected Vector3f bladeTip = null;
+    /** The ends of the second blade of a double-bladed weapon, which has a glow and a swing trail of its own. */
+    @Getter @Setter
+    protected Vector3f secondBladeBase = null;
+    @Getter @Setter
+    protected Vector3f secondBladeTip = null;
     @Getter @Setter
     protected boolean hasFlash;
 
@@ -575,6 +582,7 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         flip(gunModel);
         flip(backpackModel);
         flip(toggleModel);
+        flip(secondToggleModel);
         flip(defaultBarrelModel);
         flip(defaultScopeModel);
         flip(defaultStockModel);
@@ -635,6 +643,7 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         translate(gunModel, x, y, z);
         translate(backpackModel, x, y, z);
         translate(toggleModel, x, y, z);
+        translate(secondToggleModel, x, y, z);
         translate(defaultBarrelModel, x, y, z);
         translate(defaultScopeModel, x, y, z);
         translate(defaultStockModel, x, y, z);
@@ -745,6 +754,8 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         setMuzzleFlashPoint(Optional.ofNullable(config.getMuzzleFlashPoint()).orElse(getMuzzleFlashPoint()));
         setBladeBase(Optional.ofNullable(config.getBladeBase()).orElse(getBladeBase()));
         setBladeTip(Optional.ofNullable(config.getBladeTip()).orElse(getBladeTip()));
+        setSecondBladeBase(Optional.ofNullable(config.getSecondBladeBase()).orElse(getSecondBladeBase()));
+        setSecondBladeTip(Optional.ofNullable(config.getSecondBladeTip()).orElse(getSecondBladeTip()));
 
         setHasFlash(Optional.ofNullable(config.getHasFlash()).orElse(isHasFlash()));
         setHasArms(Optional.ofNullable(config.getHasArms()).orElse(isHasArms()));
