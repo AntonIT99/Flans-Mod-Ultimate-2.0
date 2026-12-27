@@ -7,6 +7,7 @@ import com.wolffsmod.npcs.combat.NpcAirCombat;
 import com.wolffsmod.npcs.model.FlanModelEntity;
 import com.wolffsmod.npcs.model.FlanModelNpcs;
 import com.wolffsmod.npcs.properties.NpcCorpses;
+import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.sim.NpcTargetRules;
 import com.wolffsmod.npcs.sim.NpcTargetSearch;
 import com.wolffsmod.npcs.tactics.*;
@@ -127,6 +128,9 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
         Optional<BotCommander.Order> transport = SquadTransports.order(npc);
         if (transport.isPresent())
             return transport;
+        Vec3 service = NpcServices.destination(npc);
+        if (service != null)
+            return Optional.of(new BotCommander.Order(service, DUTY_ARRIVAL, BotRole.INFANTRY, SquadTask.Kind.HOLD));
         Optional<BotCommander.Order> duty = BotDuties.destination(npc).map(spot -> new BotCommander.Order(spot, DUTY_ARRIVAL, BotRole.INFANTRY, SquadTask.Kind.HOLD));
         if (duty.isPresent() || BotBattles.isEmpty() || !BotTag.isBot(npc))
             return duty;

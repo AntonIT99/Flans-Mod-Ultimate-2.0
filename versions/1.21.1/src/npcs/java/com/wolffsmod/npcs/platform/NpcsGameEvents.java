@@ -14,6 +14,7 @@ import com.wolffsmod.npcs.names.SoldierNameAssociations;
 import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.network.ServerControlPacket;
 import com.wolffsmod.npcs.presets.CloneEditor;
+import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.sim.NpcActivity;
 import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.NpcInactiveReturn;
@@ -127,6 +128,7 @@ public final class NpcsGameEvents
         NpcDuties.serverTick(event.getServer());
         AllyNameTags.serverTick(event.getServer());
         CloneEditor.serverTick(event.getServer());
+        NpcServices.serverTick(event.getServer());
     }
 
     /** Covers every way a creature gets a target, Custom NPCs' own, other mods' and scripts' included; it keeps the one it had. */
@@ -150,6 +152,7 @@ public final class NpcsGameEvents
     public static void livingDeath(LivingDeathEvent event)
     {
         TeamsBots.entityDied(event.getEntity(), event.getSource());
+        NpcServices.entityDied(event.getEntity());
     }
 
     /**
@@ -177,6 +180,7 @@ public final class NpcsGameEvents
         ServerBenchmark.serverStopping(event.getServer());
         CloneEditor.serverStopping(event.getServer());
         TeamsBots.serverStopping(event.getServer());
+        NpcServices.serverStopping();
         NpcActivity.clear();
         NpcCombatants.clear();
         NpcBudgets.clear();

@@ -25,6 +25,7 @@ import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.properties.*;
+import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.sim.*;
 import com.wolffsmod.npcs.tactics.*;
 import com.wolffsmod.npcs.teams.*;
@@ -860,6 +861,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         // armor attributes and the knockback resistance away again.
         wolffsmodnpcsUpdateArmorAttributes();
         NpcProtection.updateKnockback(npc);
+        NpcServices.tick(npc);
         if (!NpcEquipment.modFeatures(npc))
         {
             NpcThrowPresentation.clear(npc);
@@ -1660,11 +1662,12 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     /**
      * A player on the vehicle's side who uses it gets into a seat instead of talking to it. Placed after Custom NPCs'
      * own tools and interact event, so the wand still edits the vehicle and scripts can still cancel; sneaking talks as before.
+     * A hired soldier takes the orders of the player who hired it instead.
      */
     @Inject(method = "mobInteract", at = @At(value = "INVOKE", target = "Lnoppes/npcs/controllers/data/Faction;isAggressiveToPlayer(Lnet/minecraft/world/entity/player/Player;)Z"), cancellable = true)
     private void wolffsmodnpcsCarryPlayer(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback)
     {
-        if (NpcCrew.carry((EntityNPCInterface) (Object) this, player))
+        if (NpcCrew.carry((EntityNPCInterface) (Object) this, player) || NpcServices.openOrders((EntityNPCInterface) (Object) this, player))
             callback.setReturnValue(InteractionResult.CONSUME);
     }
 

@@ -227,7 +227,9 @@ public final class NpcTuning
         /** Percent chance that an NPC with the chance policy turns on an attacker nearer than its target. */
         RETARGET_CHANCE(25, 0, 100),
         /** Blocks from its start position beyond which the NPC takes on no enemy and lets the one it has go; 0 sets no limit. */
-        CHASE_LIMIT(0, 0, 512);
+        CHASE_LIMIT(0, 0, 512),
+        /** Blocks around a spotter within which allied NPCs learn of the enemies it sees. */
+        SPOTTER_RANGE(64, 8, 256);
 
         private final int fallback;
         private final int minimum;
@@ -602,9 +604,9 @@ public final class NpcTuning
         FROM_EQUIPMENT,
         /** Heals hurt allies near it. */
         MEDIC,
-        /** Repairs damaged allied vehicles near it. */
+        /** Repairs damaged allied vehicles near it, and refuels them from the cans it carries. */
         ENGINEER,
-        /** Hands out ammunition to allies near it. */
+        /** Hands out ammunition to allies near it, and loads what it carries into allied vehicles. */
         SUPPORT,
         /** Goes after enemy vehicles before anything else. */
         ANTI_TANK,
@@ -613,7 +615,11 @@ public final class NpcTuning
         /** Closes for melee, with an opening throw when equipped. */
         MELEE,
         /** Keeps its distance while using bows or thrown weapons. */
-        SKIRMISHER
+        SKIRMISHER,
+        /** Mans the nearest free gun with ammunition and stays at it, with or without an enemy. */
+        SENTRY,
+        /** Tells allied NPCs around it which enemy it sees. */
+        SPOTTER
     }
 
     public NpcTuning()

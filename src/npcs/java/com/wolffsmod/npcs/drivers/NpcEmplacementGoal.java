@@ -10,6 +10,7 @@ import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.sim.NpcFreeze;
 import com.wolffsmod.npcs.sim.NpcModels;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
+import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
 import com.wolffsmod.npcs.teams.FriendlyFire;
 import com.wolffsmod.npcs.teams.TeamsBots;
@@ -27,7 +28,10 @@ import net.minecraft.world.phys.*;
 
 import java.util.*;
 
-/** Soldiers use free emplacements or deploy a carried gun for a fight, inside or outside a Teams round. Server thread. */
+/**
+ * Soldiers use free emplacements or deploy a carried gun for a fight, inside or outside a Teams round. A sentry mans the
+ * nearest free one without waiting for a fight. Server thread.
+ */
 public final class NpcEmplacementGoal extends Goal
 {
     private static final double SEARCH_RANGE = 16D;
@@ -37,6 +41,8 @@ public final class NpcEmplacementGoal extends Goal
     private static final int BOARD_TIMEOUT = 200;
     private static final int IDLE_TIMEOUT = 300;
     private static final int REFUSAL_TICKS = 400;
+    /** Ticks after which a sentry that left its gun may take it again. */
+    private static final int SENTRY_REFUSAL_TICKS = 100;
 
     private final EntityNPCInterface npc;
     private final Map<UUID, Long> refused = new HashMap<>();
@@ -54,8 +60,14 @@ public final class NpcEmplacementGoal extends Goal
 
     private boolean enabled()
     {
-        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && npc.ais.onAttack == 0 && !NpcFreeze.frozen(npc) && NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS)
+        return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isNoAi() && npc.ais.onAttack == 0 && !NpcFreeze.frozen(npc) && (sentry() || NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS))
             && TeamsBots.mayManEmplacements(npc) && NpcModels.flan(npc) == null && NpcCrew.seat(npc) < 0;
+    }
+
+    /** A sentry mans a gun before there is anything to fire at, and stays at it. */
+    private boolean sentry()
+    {
+        return NpcTuning.of(npc).duty() == NpcTuning.Duty.SENTRY;
     }
 
     @Override
@@ -68,9 +80,9 @@ public final class NpcEmplacementGoal extends Goal
             mount = npc.getVehicle();
             return true;
         }
-        LivingEntity target = npc.getTarget();
+        LivingEntity target = npc.getTarget() != null && npc.getTarget().isAlive() ? npc.getTarget() : null;
         long now = npc.level().getGameTime();
-        if (npc.isPassenger() || target == null || !target.isAlive() || now < nextSearch || now < NpcDriver.of(npc).getBoardAfter() || !NpcCombatMovement.allowed(npc))
+        if (npc.isPassenger() || now < nextSearch || now < NpcDriver.of(npc).getBoardAfter() || !sentry() && (target == null || !NpcCombatMovement.allowed(npc)))
             return false;
         nextSearch = now + SEARCH_INTERVAL;
         refused.values().removeIf(until -> until <= now);
@@ -80,20 +92,21 @@ public final class NpcEmplacementGoal extends Goal
                     && !NpcDriver.of(npc).refuses(candidate.getUUID(), now) && usable(emplacement, target))
             .stream().filter(candidate -> permitted((IEmplacement) candidate))
             .min(Comparator.comparingDouble(npc::distanceToSqr)).orElse(null);
-        if (mount == null)
+        if (mount == null && target != null)
             mount = deploy(target).orElse(null);
         return mount != null;
     }
 
     private boolean permitted(IEmplacement emplacement)
     {
-        return emplacement.getEmplacementOperatorPosition(npc).filter(point -> NpcCombatMovement.permits(npc, point)).isPresent();
+        return emplacement.getEmplacementOperatorPosition(npc).filter(point -> sentry() || NpcCombatMovement.permits(npc, point)).isPresent();
     }
 
-    private boolean usable(IEmplacement emplacement, LivingEntity target)
+    /** Whether there is ammunition for the gun and, where there is a target, whether the gun can fight it. */
+    private boolean usable(IEmplacement emplacement, @Nullable LivingEntity target)
     {
         return emplacement.getEmplacementType().filter(type -> emplacement.hasEmplacementAmmunition() || !NpcAmmunition.emplacementTemplate(npc, type).isEmpty()).isPresent()
-            && engageable(emplacement, target);
+            && (target == null || engageable(emplacement, target));
     }
 
     private boolean engageable(IEmplacement emplacement, LivingEntity target)
@@ -181,7 +194,11 @@ public final class NpcEmplacementGoal extends Goal
         }
         if (target == null || !usable(emplacement, target))
         {
-            idle++;
+            // A sentry waits at its gun for someone to come, but leaves one that cannot fight the enemy it has.
+            if (target != null || !sentry())
+                idle++;
+            else
+                idle = 0;
             emplacement.setEmplacementFiring(false);
             return;
         }
@@ -238,7 +255,7 @@ public final class NpcEmplacementGoal extends Goal
             // A goal that only interrupts this one leaves the gunner at the gun; it resumes from canUse.
             if (!canContinueToUse())
             {
-                refused.put(mount.getUUID(), npc.level().getGameTime() + REFUSAL_TICKS);
+                refused.put(mount.getUUID(), npc.level().getGameTime() + (sentry() ? SENTRY_REFUSAL_TICKS : REFUSAL_TICKS));
                 if (npc.getVehicle() == mount)
                     npc.stopRiding();
             }

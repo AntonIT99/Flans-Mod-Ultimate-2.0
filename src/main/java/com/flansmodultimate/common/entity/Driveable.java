@@ -5813,7 +5813,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (source == null || destroyed || hasDriveableOccupant())
             return false;
-        if (!(source.getEntity() instanceof Player player) || !canPlayerAccess(player))
+        if (!(source.getEntity() instanceof Player player) || !canPlayerAccess(player) || !level().isClientSide && DriveablePickupRules.refused(this, player))
             return false;
         if (!player.getAbilities().instabuild && (!isSupportedByGround() || !FlansMod.teamsManager.isSurvivalCanBreakVehicles()))
             return false;

@@ -101,6 +101,21 @@ public final class NpcThreats implements ISuppressionListener
         int radius = NpcTuning.of(npc).get(Value.ALERT_RADIUS);
         if (radius <= 0 || !NpcTacticState.of(npc).alert(now, ALERT_INTERVAL) || !(npc.level() instanceof ServerLevel level))
             return;
+        tell(npc, enemy, level, radius, now);
+    }
+
+    /**
+     * Tells the allies of an NPC within a number of blocks about an enemy it sees, without anyone having shot: those that
+     * fight back take it on as they would its attacker, and those busy with someone else go on fighting that one.
+     */
+    public static void report(EntityNPCInterface npc, LivingEntity enemy, int radius, long now)
+    {
+        if (npc.level() instanceof ServerLevel level && valid(npc, enemy))
+            tell(npc, enemy, level, radius, now);
+    }
+
+    private static void tell(EntityNPCInterface npc, LivingEntity enemy, ServerLevel level, int radius, long now)
+    {
         double reach = (double) radius * radius;
         NpcCombatants combatants = NpcCombatants.of(level);
         for (int index = 0; index < combatants.npcSize(); index++)

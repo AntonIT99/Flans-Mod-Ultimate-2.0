@@ -60,11 +60,23 @@ public final class NpcNetwork
         NpcNetworkPlatform.toClient("clone_edit", CloneEditPacket.class, CloneEditPacket::write, CloneEditPacket::read, () -> com.wolffsmod.npcs.client.CloneEditing::receive);
         NpcNetworkPlatform.toServer("clone_folder_request", CloneFolderRequestPacket.class, CloneFolderRequestPacket::write, CloneFolderRequestPacket::read, CloneFolderRequestPacket::handle);
         NpcNetworkPlatform.toClient("clone_catalog", CloneCatalogPacket.class, CloneCatalogPacket::write, CloneCatalogPacket::read, () -> com.wolffsmod.npcs.client.CloneFolderControls::receive);
+        NpcNetworkPlatform.toClient("service_menu", ServiceMenuPacket.class, ServiceMenuPacket::write, ServiceMenuPacket::read, () -> com.wolffsmod.npcs.client.NpcClientPackets::serviceMenu);
+        NpcNetworkPlatform.toServer("service_choice", ServiceChoicePacket.class, ServiceChoicePacket::write, ServiceChoicePacket::read, ServiceChoicePacket::handle);
     }
 
     public static void sendTo(ServerPlayer player, AttackWarningPacket packet)
     {
         NpcNetworkPlatform.sendToPlayer(player, packet);
+    }
+
+    public static void sendTo(ServerPlayer player, ServiceMenuPacket packet)
+    {
+        NpcNetworkPlatform.sendToPlayer(player, packet);
+    }
+
+    public static void sendToServer(ServiceChoicePacket packet)
+    {
+        NpcNetworkPlatform.sendToServer(packet);
     }
 
     public static void sendTo(ServerPlayer player, CloneCatalogPacket packet)

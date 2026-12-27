@@ -6,12 +6,15 @@ import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcSkill;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
+import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.crew.NpcCrew;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.sim.NpcModels;
+import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataAI;
+import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +51,9 @@ class NpcEmplacementGoalTest
         var ai = EntityNPCInterface.class.getField("ais");
         ai.setAccessible(true);
         ai.set(npc, new DataAI(npc));
+        npc.stats = mock(DataStats.class, withSettings().extraInterfaces(NpcWeaponSettings.class));
+        NpcTuning tuning = new NpcTuning();
+        when(((NpcWeaponSettings) npc.stats).wolffsmodnpcsTuning()).thenReturn(tuning);
         when(npc.level()).thenReturn(level);
         when(npc.isAlive()).thenReturn(true);
         PathNavigation navigation = mock(PathNavigation.class);
@@ -92,6 +98,15 @@ class NpcEmplacementGoalTest
             assertFalse(goal.canContinueToUse());
             goal.stop();
             verify(npc).stopRiding();
+            // A sentry stays at its gun with nobody to fire at, whatever the setting for a fight says.
+            tuning.set(NpcTuning.Value.DUTY, NpcTuning.Duty.SENTRY.ordinal());
+            equipment.when(() -> NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS)).thenReturn(false);
+            assertTrue(goal.canUse());
+            goal.start();
+            for (int tick = 0; tick < 300; tick++)
+                goal.tick();
+            assertTrue(goal.canContinueToUse());
+            tuning.set(NpcTuning.Value.DUTY, NpcTuning.Duty.NONE.ordinal());
             equipment.when(() -> NpcEquipment.enabled(npc, Feature.MAN_EMPLACEMENTS)).thenReturn(false);
             assertFalse(goal.canUse());
         }

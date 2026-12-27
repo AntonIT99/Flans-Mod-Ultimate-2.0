@@ -55,7 +55,7 @@ import java.util.random.RandomGenerator;
 public final class BotFactory
 {
     /** Custom NPCs' respawn setting for an NPC that stays dead. */
-    private static final int NEVER_RESPAWN = 3;
+    static final int NEVER_RESPAWN = 3;
     /** Legacy moving type on generated bots, migrated so vehicle combat paths can move their hulls. */
     private static final int STANDING = 0;
     private static final int WANDERING = 1;

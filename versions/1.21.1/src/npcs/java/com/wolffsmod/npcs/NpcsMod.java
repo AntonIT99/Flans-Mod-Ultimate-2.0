@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import com.wolffsmod.npcs.combat.NpcPosture;
 import com.wolffsmod.npcs.combat.NpcVehicleCombat;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.model.FlanModelEntities;
 import com.wolffsmod.npcs.network.NpcNetwork;
 import com.wolffsmod.npcs.platform.network.NpcNetworkPlatform;
@@ -50,6 +51,7 @@ public class NpcsMod
         FriendlyFire.register();
         EvilMachines.register();
         NpcDrivers.register();
+        NpcServices.register();
         BattleEras.register();
         NpcPosture.register();
         FlansCommandCentre.addSection(BattlesSection.KEY, BattlesSection::build);

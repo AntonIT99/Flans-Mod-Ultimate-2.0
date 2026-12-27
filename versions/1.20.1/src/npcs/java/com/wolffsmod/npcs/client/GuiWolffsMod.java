@@ -477,6 +477,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         Map.entry(Feature.GUN_STABILISER, Need.on(Feature.UNSTEADY_GUNS)),
         Map.entry(Value.CORPSE_TIME, Need.on(Feature.KEEP_CORPSE)),
         Map.entry(Value.WRECK_TIME, Need.choice(Value.WRECK_LIFETIME, NpcTuning.WreckLifetime.CUSTOM)),
+        Map.entry(Value.SPOTTER_RANGE, Need.choice(Value.DUTY, NpcTuning.Duty.SPOTTER)),
         Map.entry(Value.RETARGET_CHANCE, Need.choice(Value.RETARGET, NpcTuning.Retarget.CHANCE)),
         Map.entry(Feature.DRIVING, Need.on(Feature.HULL_FACES_TRAVEL)),
         Map.entry(Value.HULL_TURN_RATE, Need.on(Feature.HULL_FACES_TRAVEL)),
@@ -574,7 +575,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             Tab.named("movement_limits", Value.TACTICAL_PROFILE, Value.COMBAT_MOVEMENT, Value.MANOEUVRE_RADIUS, Value.WITHDRAW_DISTANCE, Value.CHASE_LIMIT, Feature.ALLY_SPACING, Value.ALLY_GAP),
             Tab.named("vehicle_tactics", Feature.ADAPTIVE_VEHICLE_COMBAT, Feature.DEFENSIVE_GUNNERS, Feature.FRONTAL_ARMOR_ANGLING, Feature.UNSTEADY_GUNS, Feature.GUN_STABILISER,
                 Value.MOVING_SPREAD),
-            Tab.named("duties", Scope.STANDARD, Value.DUTY, Value.RETREAT_HEALTH, Feature.SUITED_TARGETS)),
+            Tab.named("duties", Scope.STANDARD, Value.DUTY, Value.SPOTTER_RANGE, Value.RETREAT_HEALTH, Feature.SUITED_TARGETS)),
         PATHFINDING(Section.PLANNING, Scope.ALL, Tab.of(Feature.ADAPTIVE_PATH_RANGE, Value.PATH_MARGIN, Value.PATH_RETRY_INTERVAL, Feature.RETURN_HOME_TELEPORT)),
         MOVEMENT(Section.TRAVEL, Scope.ALL,
             Tab.named("movement_terrain", Value.TERRAIN, Value.MAX_WADE_DEPTH, Value.MIN_WATER_DEPTH, Feature.STEP_CLIMB, Value.STEP_HEIGHT, Layout.COLUMN, Feature.SLOPE_PHYSICS,
@@ -1925,7 +1926,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
                 case HULL_TURN_RATE -> Scope.HULLS;
                 case STEP_HEIGHT -> Scope.GROUND_MACHINES;
                 case COVER_RADIUS, BOARD_RANGE, TAKE_DRIVEABLES, KEEP_DISTANCE, CRUISE_HEIGHT, ATTACK_HEIGHT, CIRCLE_RADIUS, PLANE_LANDING_DELAY, HOVER_HEIGHT, HELICOPTER_LANDING_DELAY, LOW_FUEL,
-                    GRENADE_USE, THROWN_WEAPON_USE, NATIVE_THROWABLE_USE, DUTY, RETREAT_HEALTH, ADVANCE_DISTANCE, ADVANCE_FIRE_TICKS -> Scope.STANDARD;
+                    GRENADE_USE, THROWN_WEAPON_USE, NATIVE_THROWABLE_USE, DUTY, SPOTTER_RANGE, RETREAT_HEALTH, ADVANCE_DISTANCE, ADVANCE_FIRE_TICKS -> Scope.STANDARD;
                 default -> Scope.ALL;
             };
         }

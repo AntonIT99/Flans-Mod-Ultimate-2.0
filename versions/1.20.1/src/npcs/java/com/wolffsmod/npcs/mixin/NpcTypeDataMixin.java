@@ -3,7 +3,6 @@ package com.wolffsmod.npcs.mixin;
 import com.wolffsmod.npcs.properties.NpcTypeProperties;
 import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataAI;
-import noppes.npcs.entity.data.DataAdvanced;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.nbt.CompoundTag;
 
-/** Keeps inherited movement and audio out of normal persistent/menu defaults. */
-@Mixin(value = {DataAI.class, DataAdvanced.class}, remap = false)
+/** Keeps inherited movement out of normal persistent/menu defaults; {@link DataAdvancedMixin} does so for audio. */
+@Mixin(value = DataAI.class, remap = false)
 public abstract class NpcTypeDataMixin
 {
     @Shadow(remap = false)

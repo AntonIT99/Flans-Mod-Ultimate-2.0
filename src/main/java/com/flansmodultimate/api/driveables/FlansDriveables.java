@@ -10,15 +10,19 @@ import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EvilCrew;
+import com.flansmodultimate.common.entity.DriveablePickupRules;
 import com.flansmodultimate.common.entity.DriveableSeatSupport;
+import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.config.ModCommonConfig;
 import org.jetbrains.annotations.ApiStatus;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
@@ -110,6 +114,18 @@ public final class FlansDriveables
     }
 
     /**
+     * Keeps players from picking placed driveables up as an item where the rule says so, as for one that is only lent to
+     * them. Their blow then harms it like any other. Asked on the server thread; register once while the mod loads.
+     *
+     * @param rule
+     *            given the driveable and the player who strikes it, whether the player may not pick it up
+     */
+    public static void addPickupRefusalRule(BiPredicate<Entity, Player> rule)
+    {
+        DriveablePickupRules.refuse(rule);
+    }
+
+    /**
      * How many more soldiers a driveable's troop hold takes. A placed transport's hold starts full of soldiers it only
      * counts until they are deployed, so its hold seats can be free while the hold itself is full. Server thread.
      *
@@ -129,5 +145,92 @@ public final class FlansDriveables
     public static boolean gunsInDestroyedPartsWork()
     {
         return ModCommonConfig.gunsInDestroyedPartsWork();
+    }
+
+    /**
+     * Fills a driveable's fuel tank to the top without using up any item. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return whether fuel was added; false for a full tank, a driveable without one, while driveables need no fuel, for a
+     *         wreck and for any other entity. {@code FlansEntityTypes.getFuelShare} says how full it is.
+     */
+    public static boolean refuel(Entity entity)
+    {
+        return entity instanceof Driveable driveable && DriveableSupplies.refuel(driveable);
+    }
+
+    /**
+     * Fills a driveable's fuel tank from a fuel part, such as a jerry can, as far as the can or the tank reaches. An
+     * electric driveable takes none. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @param fuel
+     *            the fuel item, from the holder's inventory; changed only when {@code consume} is set
+     * @param consume
+     *            whether the fuel is taken out of the item, which is used up once it is empty
+     * @return whether fuel was added
+     */
+    public static boolean refuel(Entity entity, ItemStack fuel, boolean consume)
+    {
+        return entity instanceof Driveable driveable && DriveableSupplies.refuel(driveable, fuel, consume);
+    }
+
+    /**
+     * Whether {@link #refuel(Entity, ItemStack, boolean)} or {@link #loadAmmunition(Entity, ItemStack, boolean)} would put
+     * any of an item into a driveable now. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @param supply
+     *            a fuel or ammunition item, never changed
+     * @return whether it is fuel the tank has room for, or ammunition for a weapon with an empty slot
+     */
+    public static boolean acceptsSupply(Entity entity, ItemStack supply)
+    {
+        return entity instanceof Driveable driveable && DriveableSupplies.accepts(driveable, supply);
+    }
+
+    /**
+     * How full the inventory slots are that feed a driveable's weapons. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return the share from 0 to 1, or empty for a driveable without weapons to load, a wreck and any other entity
+     */
+    public static OptionalDouble getAmmunitionShare(Entity entity)
+    {
+        return entity instanceof Driveable driveable ? DriveableSupplies.ammunitionShare(driveable) : OptionalDouble.empty();
+    }
+
+    /**
+     * Fills every weapon of a driveable with its default ammunition without using up any item. Rounds of another kind that
+     * are loaded already stay where they are. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return whether anything was loaded
+     */
+    public static boolean rearm(Entity entity)
+    {
+        return entity instanceof Driveable driveable && DriveableSupplies.rearm(driveable);
+    }
+
+    /**
+     * Loads one item of ammunition into the first empty slot of a driveable that feeds a weapon able to fire it. Server
+     * thread.
+     *
+     * @param entity
+     *            any entity
+     * @param ammunition
+     *            the ammunition item, from the holder's inventory; changed only when {@code consume} is set
+     * @param consume
+     *            whether the item is taken from the stack
+     * @return whether it was loaded; false when no weapon takes it or none has an empty slot
+     */
+    public static boolean loadAmmunition(Entity entity, ItemStack ammunition, boolean consume)
+    {
+        return entity instanceof Driveable driveable && DriveableSupplies.load(driveable, ammunition, consume);
     }
 }

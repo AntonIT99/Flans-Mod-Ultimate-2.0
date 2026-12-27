@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.teams;
 
+import com.flansmodultimate.api.driveables.FlansDriveables;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.parts.FlansRepairs;
@@ -9,6 +10,8 @@ import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.sim.*;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
+import com.wolffsmod.npcs.tactics.NpcThreats;
+import com.wolffsmod.npcs.tactics.NpcWeaponRange;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.api.NpcAPI;
@@ -28,13 +31,15 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
- * What soldiers do for their allies besides fighting, once a second: medics heal hurt allies, engineers repair damaged
- * allied vehicles, support soldiers hand out ammunition, anti-tank soldiers turn on enemy armour, and badly hurt soldiers
- * fall back to a medic or to safety. A soldier with such a duty walks to it while it has nobody to fight. Teams bots get
+ * What soldiers do for their allies besides fighting, once a second: medics heal hurt allies, engineers repair and refuel
+ * allied vehicles, support soldiers hand out ammunition and load it into allied vehicles, anti-tank soldiers turn on enemy
+ * armour, spotters report the enemies they see, and badly hurt soldiers fall back to a medic or to safety. A soldier with such a duty walks to it while it has nobody to fight. Teams bots get
  * their duty from their class and their side from their battle ({@link BotDuties}); any other NPC on foot gets its duty and
  * the health it falls back at from the Wolff's Mod tab, takes those its faction is friendly to for allies, and falls back to
  * its home. Server thread.
@@ -49,6 +54,8 @@ public final class NpcDuties
     private static final int INTERVAL = 20;
     /** Blocks around an NPC that is no bot within which it looks for allies and enemies. */
     private static final double SCAN_RANGE = 48D;
+    /** Nearest enemies a spotter looks for in one go, each of which costs a line of sight. */
+    private static final int SIGHTINGS = 8;
     /** Ticks an NPC's equipment is taken to suit the same role before it is looked at again. */
     private static final long ROLE_TICKS = 5L * 20L;
     /** Blocks within which a medic looks for the hurt, an engineer for damage, and a support soldier for the short of ammunition. */
@@ -77,6 +84,8 @@ public final class NpcDuties
     private static final double HURT = 0.75D;
     private static final double RECOVERED = 0.7D;
     private static final double DAMAGED = 0.95D;
+    /** Share of its tank and of its ammunition slots below which a vehicle is refuelled and rearmed. */
+    private static final double SHORT_OF_SUPPLIES = 0.75D;
     /** Spare ammunition items a player holds at least before a support soldier stops handing out more. */
     private static final int SPARE_STOCKS = 2;
     private static final int HANDED_OUT = 2;
@@ -131,6 +140,8 @@ public final class NpcDuties
             case ASSAULT -> BotSettings.ClassRole.ASSAULT;
             case MELEE -> BotSettings.ClassRole.MELEE;
             case SKIRMISHER -> BotSettings.ClassRole.SKIRMISHER;
+            // Whatever they carry, the one stays at its gun and the other on the lookout.
+            case SENTRY, SPOTTER -> BotSettings.ClassRole.RIFLEMAN;
             case NONE, FROM_EQUIPMENT -> kit(npc).role();
         };
     }
@@ -158,8 +169,10 @@ public final class NpcDuties
             return;
         DESTINATIONS.remove(npc.getUUID());
         NpcTuning tuning = NpcTuning.of(npc);
+        if (tuning.duty() == NpcTuning.Duty.SPOTTER)
+            spot(npc, tuning.get(Value.SPOTTER_RANGE));
         int threshold = tuning.get(Value.RETREAT_HEALTH);
-        boolean duty = tuning.duty() != NpcTuning.Duty.NONE;
+        boolean duty = tuning.duty() != NpcTuning.Duty.NONE && tuning.duty() != NpcTuning.Duty.SENTRY;
         if (!duty && threshold <= 0 || !npc.isAlive() || npc.isKilled() || NpcMounts.seated(npc) || !(npc.level() instanceof ServerLevel level) || TacticKind.of(npc) != TacticKind.STANDARD)
         {
             RETREATING.remove(npc.getUUID());
@@ -315,6 +328,91 @@ public final class NpcDuties
         }
         if (NpcEquipment.enabled(npc, Feature.CONSUME_AMMO) && !DESTINATIONS.containsKey(npc.getUUID()))
             shareAmmunition(npc, self, fighters, now);
+        if (!DESTINATIONS.containsKey(npc.getUUID()))
+        {
+            if (self.role() == BotSettings.ClassRole.ENGINEER)
+                supplyVehicle(level, npc, friendlyRider, now, ENGINEER_RANGE, FlansEntityTypes::getFuelShare, FlansDriveables::refuel);
+            else if (self.role() == BotSettings.ClassRole.SUPPORT)
+                supplyVehicle(level, npc, friendlyRider, now, SUPPORT_RANGE, FlansDriveables::getAmmunitionShare, FlansDriveables::loadAmmunition);
+        }
+    }
+
+    /** Tells the allies around a spotter of the enemy it fights, or else of the nearest one it sees. */
+    private static void spot(EntityNPCInterface spotter, int radius)
+    {
+        if (!spotter.isAlive() || spotter.isKilled() || !(spotter.level() instanceof ServerLevel level))
+            return;
+        LivingEntity target = spotter.getTarget();
+        LivingEntity seen = target != null && spots(spotter, target) ? target : null;
+        double reach = Math.max(SCAN_RANGE, NpcWeaponRange.aggro(spotter));
+        NpcCombatants combatants = NpcCombatants.of(level);
+        List<LivingEntity> enemies = new ArrayList<>();
+        for (int index = 0; seen == null && index < combatants.size(); index++)
+        {
+            LivingEntity other = combatants.get(index).entity();
+            if (alive(spotter, other) && other.distanceToSqr(spotter) <= reach * reach && NpcDrivers.hostile(spotter, other))
+                enemies.add(other);
+        }
+        if (seen == null)
+            seen = enemies.stream().sorted(Comparator.comparingDouble(spotter::distanceToSqr)).limit(SIGHTINGS).filter(other -> spots(spotter, other)).findFirst().orElse(null);
+        if (seen != null)
+            NpcThreats.report(spotter, seen, radius, level.getGameTime());
+    }
+
+    private static boolean spots(EntityNPCInterface spotter, LivingEntity enemy)
+    {
+        return NpcTargetRules.mayTarget(spotter, enemy) && spotter.hasLineOfSight(enemy);
+    }
+
+    /**
+     * Has a soldier fill up the nearest allied or empty driveable that is short of what it carries: with fuel or with
+     * ammunition, as the share and the way to supply it say.
+     */
+    private static void supplyVehicle(ServerLevel level, EntityNPCInterface soldier, Predicate<Entity> friendlyRider, long now, double range, Function<Entity, OptionalDouble> share, Supply supply)
+    {
+        List<ItemStack> carried = NpcAmmunition.supplies(soldier).stream().filter(stack -> !stack.isEmpty()).toList();
+        Entity vehicle = carried.isEmpty() ? null
+            : driveables(level, soldier, range, friendlyRider).filter(entity -> share.apply(entity).orElse(1D) < SHORT_OF_SUPPLIES)
+                .filter(entity -> carried.stream().anyMatch(stack -> FlansDriveables.acceptsSupply(entity, stack))).min(Comparator.comparingDouble(entity -> entity.distanceToSqr(soldier))).orElse(null);
+        if (vehicle == null)
+            return;
+        if (!FlansRepairs.withinReach(vehicle, soldier.getEyePosition(), REPAIR_REACH))
+        {
+            DESTINATIONS.put(soldier.getUUID(), vehicle.position());
+            return;
+        }
+        if (busy(soldier, now, REPAIR_TICKS))
+            return;
+        boolean consume = NpcEquipment.enabled(soldier, Feature.CONSUME_AMMO);
+        boolean supplied = false;
+        for (ItemStack stack : carried)
+        {
+            if (!supply.give(vehicle, stack, consume))
+                continue;
+            supplied = true;
+            if (consume)
+                NpcAmmunition.clearUsedUp(soldier, stack);
+        }
+        if (supplied)
+        {
+            soldier.updateClient = true;
+            effect(level, ParticleTypes.HAPPY_VILLAGER, vehicle.position().add(0D, vehicle.getBbHeight() / 2D, 0D));
+            soldier.swing(InteractionHand.MAIN_HAND);
+        }
+    }
+
+    /** Puts some of a carried stack into a vehicle and says whether it took any. */
+    @FunctionalInterface
+    private interface Supply
+    {
+        boolean give(Entity vehicle, ItemStack stack, boolean consume);
+    }
+
+    /** The driveables around a soldier that are empty or carry only its side. */
+    private static Stream<Entity> driveables(ServerLevel level, Entity soldier, double range, Predicate<Entity> friendlyRider)
+    {
+        return level.getEntities((Entity) null, new AABB(soldier.blockPosition()).inflate(range), entity -> FlansEntityTypes.getDriveableType(entity).isPresent()).stream()
+            .filter(entity -> entity.getPassengers().stream().allMatch(friendlyRider));
     }
 
     /** Any finite-ammunition soldier may deliver ammunition it has no weapon for, regardless of its class role. */
@@ -399,12 +497,7 @@ public final class NpcDuties
         List<Entity> candidates = new ArrayList<>();
         fighters.stream().filter(other -> other.vehicle() && other.side() == self.side() && other.entity().getHealth() < other.entity().getMaxHealth())
             .filter(other -> other.entity().distanceTo(engineer) <= ENGINEER_RANGE).forEach(other -> candidates.add(other.entity()));
-        for (Entity entity : level.getEntities((Entity) null, new AABB(engineer.blockPosition()).inflate(ENGINEER_RANGE), entity -> FlansEntityTypes.getDriveableType(entity).isPresent()))
-        {
-            boolean damaged = FlansEntityTypes.getHealthShare(entity).orElse(1D) < DAMAGED;
-            if (damaged && entity.getPassengers().stream().allMatch(friendlyRider))
-                candidates.add(entity);
-        }
+        driveables(level, engineer, ENGINEER_RANGE, friendlyRider).filter(entity -> FlansEntityTypes.getHealthShare(entity).orElse(1D) < DAMAGED).forEach(candidates::add);
         return candidates.stream().filter(candidate -> !REPAIRED.containsKey(candidate.getUUID()) && repairable(candidate))
             .min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(engineer))).orElse(null);
     }

@@ -254,6 +254,64 @@ public final class DriveableAmmoLoader
         return ammo instanceof BulletType bullet && type.isValidAmmo(bullet, weapon);
     }
 
+    /** The inventory slots that feed a weapon able to fire the round, in inventory order. */
+    public static List<Integer> slotsFor(DriveableType type, DriveableData data, ShootableType ammo)
+    {
+        List<Integer> slots = new ArrayList<>();
+        for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
+        {
+            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            if (gunType != null && gunType.getAmmoTypes().contains(ammo))
+                slots.add(data.getAmmoInventoryStart() + slot);
+        }
+        for (boolean bombBank : List.of(true, false))
+        {
+            int size = bombBank ? data.getNumBombSlots() : data.getNumMissileSlots();
+            if (size <= 0 || acceptRequestedBankAmmo(type, bankWeaponTypes(type.weaponType(false), type.weaponType(true), bombBank), ammo) == null)
+                continue;
+            int start = bombBank ? data.getBombInventoryStart() : data.getMissileInventoryStart();
+            for (int index = 0; index < size; index++)
+                slots.add(start + index);
+        }
+        return slots;
+    }
+
+    /** How full the slots are that feed the driveable's weapons, from 0 to 1; empty when nothing can be loaded into it. */
+    public static OptionalDouble filledShare(DriveableType type, DriveableData data)
+    {
+        Set<Integer> slots = new LinkedHashSet<>();
+        for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
+        {
+            GunType gunType = type.getGunTypeForAmmoSlot(slot);
+            if (gunType != null && gunAmmo(type, gunType, null) != null)
+                slots.add(data.getAmmoInventoryStart() + slot);
+        }
+        for (boolean bombBank : List.of(true, false))
+        {
+            int size = bombBank ? data.getNumBombSlots() : data.getNumMissileSlots();
+            if (size <= 0 || resolveBankAmmo(type, bankWeaponTypes(type.weaponType(false), type.weaponType(true), bombBank)) == null)
+                continue;
+            int start = bombBank ? data.getBombInventoryStart() : data.getMissileInventoryStart();
+            for (int index = 0; index < size; index++)
+                slots.add(start + index);
+        }
+        return slots.stream().mapToDouble(slot -> filledShare(data.getItem(slot), data.getMaxStackSize())).average();
+    }
+
+    private static double filledShare(ItemStack stack, int inventoryLimit)
+    {
+        if (stack.isEmpty())
+            return 0D;
+        double rounds = ShootableItem.getRoundsRemaining(stack) / (double) Math.max(1, ShootableItem.getMaxRounds(stack));
+        return filledShare(stack.getCount(), Math.min(stack.getMaxStackSize(), inventoryLimit), rounds);
+    }
+
+    /** The share of a stack that is left, only the item in use being part empty. */
+    static double filledShare(int count, int limit, double roundsLeft)
+    {
+        return Math.min(1D, (count - 1 + Math.max(0D, Math.min(1D, roundsLeft))) / Math.max(1, limit));
+    }
+
     /** One report line per distinct mounted gun, however many slots feed it. */
     private static void loadGunSlots(DriveableType type, DriveableData data, @Nullable ShootableType requested, List<BankReport> banks, List<ItemStack> displaced)
     {

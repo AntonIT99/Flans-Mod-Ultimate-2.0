@@ -49,5 +49,7 @@ class NpcInfantryRoleTest
         assertEquals(6, NpcTuning.Duty.ASSAULT.ordinal());
         assertEquals(7, NpcTuning.Duty.MELEE.ordinal());
         assertEquals(8, NpcTuning.Duty.SKIRMISHER.ordinal());
+        assertEquals(9, NpcTuning.Duty.SENTRY.ordinal());
+        assertEquals(10, NpcTuning.Duty.SPOTTER.ordinal());
     }
 }

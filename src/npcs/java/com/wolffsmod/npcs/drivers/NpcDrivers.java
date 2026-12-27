@@ -10,6 +10,7 @@ import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.crew.NpcCrew;
+import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.sim.*;
 import com.wolffsmod.npcs.sim.NpcTuning.Claim;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
@@ -93,7 +94,7 @@ public final class NpcDrivers
 
     public static boolean enabled(EntityNPCInterface npc)
     {
-        return NpcEquipment.enabled(npc, Feature.DRIVE_DRIVEABLES);
+        return NpcEquipment.enabled(npc, Feature.DRIVE_DRIVEABLES) || NpcServices.driving(npc);
     }
 
     /** Whether the NPC operates a real driveable's controls, rather than riding as crew. Server thread. */
@@ -173,6 +174,14 @@ public final class NpcDrivers
         return reserveTransportSeat(npc, entity) && board(npc, entity);
     }
 
+    /** Puts an NPC straight at the wheel of a ground vehicle that is its own, wherever it stands. @return whether it sits there. Server thread. */
+    public static boolean takeWheel(EntityNPCInterface npc, Entity driveable)
+    {
+        Entity wheel = seatsOf(driveable).stream().filter(entity -> entity instanceof ISeat seat && seat.isDriverSeat() && seat.getRiddenByEntity() == null && drivable(seat)).findFirst().orElse(null);
+        npc.stopRiding();
+        return wheel != null && board(npc, wheel);
+    }
+
     /** Gets a soldier out and prevents immediate automatic reboarding. Server thread. */
     public static void disembark(EntityNPCInterface npc)
     {
@@ -183,7 +192,7 @@ public final class NpcDrivers
     static boolean mayBoard(EntityNPCInterface npc)
     {
         return !npc.level().isClientSide && npc.isAlive() && !npc.isKilled() && !npc.isPassenger() && enabled(npc) && NpcModels.flan(npc) == null && NpcCrew.seat(npc) < 0
-            && !SquadTransports.manages(npc);
+            && !SquadTransports.manages(npc) && !NpcServices.chauffeur(npc);
     }
 
     /** @return the driver seat of a driveable NPCs drive that the NPC sits in */
@@ -439,7 +448,8 @@ public final class NpcDrivers
         if (npc.getOwner() != null)
         {
             Optional<Entity> owners = DriveableCrew.findSeat(npc, range, now);
-            if (owners.isPresent())
+            // A hired soldier goes where its player goes: it takes no vehicle of its own, such as one lent to somebody else.
+            if (owners.isPresent() || NpcServices.hired(npc))
                 return owners;
         }
         if (BotTag.isBot(npc))

@@ -18,6 +18,11 @@ import net.minecraft.client.gui.screens.Screen;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcClientPackets
 {
+    public static void serviceMenu(ServiceMenuPacket packet)
+    {
+        Minecraft.getInstance().setScreen(new ServiceMenuScreen(packet));
+    }
+
     public static void crewResult(CrewResultPacket packet)
     {
         if (Minecraft.getInstance().screen instanceof GuiWolffsMod screen)

@@ -228,7 +228,7 @@ public final class FlanSoldierLoadout
         npc.updateAI = true;
     }
 
-    private static ItemStack classArmour(FlanSoldierSelection selection, EquipmentSlot slot)
+    public static ItemStack classArmour(FlanSoldierSelection selection, EquipmentSlot slot)
     {
         IPlayerClass playerClass = selection.playerClass();
         String uniform = selection.uniform();
