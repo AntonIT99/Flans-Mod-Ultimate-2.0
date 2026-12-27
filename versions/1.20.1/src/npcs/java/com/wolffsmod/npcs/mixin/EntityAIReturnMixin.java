@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.sim.NpcReturnHome;
 import noppes.npcs.ai.EntityAIReturn;
@@ -72,7 +73,7 @@ public abstract class EntityAIReturnMixin
         "m_8045_"}, at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;isPassenger()Z", remap = true), require = 2)
     private boolean wolffsmodnpcsReturnAtTheWheel(EntityNPCInterface entity, Operation<Boolean> riding)
     {
-        return riding.call(entity) && !NpcDrivers.drivesErrands(entity);
+        return riding.call(entity) && !NpcDrivers.drivesErrands(entity) && !NpcMounts.mounted(entity);
     }
 
     /**
@@ -82,7 +83,7 @@ public abstract class EntityAIReturnMixin
     @WrapMethod(method = {"canContinueToUse", "m_8045_"})
     private boolean wolffsmodnpcsKeepDrivingHome(Operation<Boolean> goesOn)
     {
-        if (!NpcPlatform.hasCnpcPlus() || !NpcDrivers.drivesErrands(npc))
+        if (!NpcPlatform.hasCnpcPlus() || !NpcDrivers.drivesErrands(npc) && !NpcMounts.mounted(npc))
             return goesOn.call();
         if (npc.isFollower() || npc.isKilled() || npc.isAttacking() || npc.isVeryNearAssignedPlace() || npc.isInteracting())
             return false;
@@ -92,13 +93,20 @@ public abstract class EntityAIReturnMixin
     @WrapOperation(method = {"canUse", "m_8036_"}, at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;isVeryNearAssignedPlace()Z"))
     private boolean wolffsmodnpcsDriveableKeepsItsPost(EntityNPCInterface entity, Operation<Boolean> atPost)
     {
-        return NpcDrivers.drivesErrands(entity) || atPost.call(entity);
+        return NpcDrivers.drivesErrands(entity) || (NpcMounts.mounted(entity) ? NpcMounts.atPost(entity) : atPost.call(entity));
+    }
+
+    /** A rider cannot be put back at its post without its horse, so it rides all the way. */
+    @Unique
+    private boolean wolffsmodnpcsWalksHome()
+    {
+        return NpcMounts.mounted(npc) || !NpcEquipment.enabled(npc, Feature.RETURN_HOME_TELEPORT);
     }
 
     @Inject(method = {"canUse", "m_8036_"}, at = @At("RETURN"), cancellable = true)
     private void wolffsmodnpcsWaitBeforeRestart(CallbackInfoReturnable<Boolean> callback)
     {
-        if (!NpcEquipment.enabled(npc, Feature.RETURN_HOME_TELEPORT) && !wolffsmodnpcsReturn.ready(npc.level().getGameTime()))
+        if (wolffsmodnpcsWalksHome() && !wolffsmodnpcsReturn.ready(npc.level().getGameTime()))
             callback.setReturnValue(false);
     }
 
@@ -111,7 +119,7 @@ public abstract class EntityAIReturnMixin
     @Inject(method = {"tick", "m_8037_"}, at = @At("HEAD"), cancellable = true)
     private void wolffsmodnpcsPhysicalReturn(CallbackInfo callback)
     {
-        if (NpcEquipment.enabled(npc, Feature.RETURN_HOME_TELEPORT))
+        if (!wolffsmodnpcsWalksHome())
             return;
         // The dependency's continuation test must not expire this goal after 600 ticks.
         totalTicks = 0;

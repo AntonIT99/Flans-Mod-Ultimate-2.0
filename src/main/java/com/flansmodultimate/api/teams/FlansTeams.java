@@ -6,6 +6,7 @@
 package com.flansmodultimate.api.teams;
 
 import com.flansmodultimate.common.block.entity.TeamSpawnerBlockEntity;
+import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsDeathDrops;
 import com.flansmodultimate.common.teams.TeamsListeners;
@@ -20,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -299,6 +301,69 @@ public final class FlansTeams
     public static Optional<Boolean> mayHarm(LivingEntity victim, LivingEntity attacker)
     {
         return manager().flatMap(manager -> TeamsCombatants.mayHarm(manager, victim, attacker));
+    }
+
+    /**
+     * Puts an entity on a new class horse in place of the one it had, as a player joining with a mounted class is. The horse
+     * stands where the rider is or close by, drops nothing, and leaves about a minute after it has lost its rider, or with
+     * the round when the rider plays one.
+     *
+     * @param rider
+     *            the entity to put on the horse, in a server level; a player stays on it until they get off
+     * @param horse
+     *            the looks, armour and abilities of the horse, as {@link IPlayerClass#getHorse()} describes them
+     * @return whether the rider sits on the new horse; false when there is no room for one
+     */
+    public static boolean giveHorse(LivingEntity rider, ClassHorse horse)
+    {
+        return ClassHorses.give(rider, horse);
+    }
+
+    /**
+     * Takes away the class horse an entity was given, unless someone else rides it by now.
+     *
+     * @param rider
+     *            the entity the horse was given to
+     */
+    public static void removeHorse(LivingEntity rider)
+    {
+        ClassHorses.remove(rider);
+    }
+
+    /**
+     * Finds the class horse an entity was given.
+     *
+     * @param rider
+     *            the entity the horse was given to
+     * @return the horse, ridden or not, while it lives and is loaded in the rider's level
+     */
+    public static Optional<AbstractHorse> findHorse(LivingEntity rider)
+    {
+        return ClassHorses.find(rider).map(AbstractHorse.class::cast);
+    }
+
+    /**
+     * Whether an entity is a class horse. Such a horse has no side of its own: without a rider it is nobody's enemy.
+     *
+     * @param entity
+     *            the entity to check; only known on the server
+     * @return whether the horse came with a class, whoever rides it now
+     */
+    public static boolean isClassHorse(Entity entity)
+    {
+        return ClassHorses.isClassHorse(entity);
+    }
+
+    /**
+     * Whose side counts when an entity is hurt or aimed at.
+     *
+     * @param entity
+     *            the entity hurt or aimed at, on the server
+     * @return the rider of a class horse, or else the entity itself
+     */
+    public static LivingEntity getJudged(LivingEntity entity)
+    {
+        return ClassHorses.judged(entity);
     }
 
     /**

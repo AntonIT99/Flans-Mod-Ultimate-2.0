@@ -7,6 +7,7 @@ import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.wolffsmod.npcs.combat.*;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.presets.CloneEditor;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -179,8 +180,12 @@ public final class FlanSoldierLoadout
      *
      * @param entityId
      *            the NPC the request was made for
+     * @param loadout
+     *            whether to equip it with the class's armour and items
+     * @param horse
+     *            whether it rides the horse of the class, if that has one; otherwise it goes on foot
      */
-    public static void request(ServerPlayer player, int entityId, String team, String playerClass)
+    public static void request(ServerPlayer player, int entityId, String team, String playerClass, boolean loadout, boolean horse)
     {
         EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
         boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
@@ -196,7 +201,9 @@ public final class FlanSoldierLoadout
             player.sendSystemMessage(Component.translatable("wolffsmodnpcs.soldier.loadout.unknown"));
             return;
         }
-        apply(npc, selection.get());
+        if (loadout)
+            apply(npc, selection.get());
+        NpcMounts.equip(npc, horse ? selection.get().playerClass().getHorse().orElse(null) : null, false);
     }
 
     /**

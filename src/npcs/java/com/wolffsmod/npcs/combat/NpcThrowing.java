@@ -22,6 +22,7 @@ import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ThrowablePotionItem;
@@ -265,7 +266,7 @@ public final class NpcThrowing
             case PLACEABLE, REMOTE, UTILITY -> false;
             case SMOKE -> npc.distanceTo(target) >= 8F
                 && (NpcSuppression.isPinned(npc) || npc.getHealth() <= npc.getMaxHealth() * 0.5F && npc.getLastHurtByMob() == target && npc.tickCount - npc.getLastHurtByMobTimestamp() < 100);
-            case FLASH, GAS -> NpcModels.flan(target) == null && target.getVehicle() == null;
+            case FLASH, GAS -> NpcModels.flan(target) == null && (target.getVehicle() == null || target.getVehicle() instanceof AbstractHorse);
             case INCENDIARY -> !target.fireImmune() && !target.isOnFire();
             case EXPLOSIVE -> true;
         }).orElse(false);

@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.api.entity.IFriendlyFireRule;
+import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.util.FlansLog;
@@ -34,9 +35,13 @@ public final class FriendlyFireRules
         RULES.remove(rule);
     }
 
-    /** Whether the hit is held back as friendly fire. Clients and an entity hurting itself are never spared. */
-    public static boolean spares(LivingEntity victim, LivingEntity attacker)
+    /**
+     * Whether the hit is held back as friendly fire, a class horse counting as whoever rides it. Clients and an entity
+     * hurting itself are never spared.
+     */
+    public static boolean spares(LivingEntity struck, LivingEntity attacker)
     {
+        LivingEntity victim = ClassHorses.judged(struck);
         if (victim == attacker || victim.level().isClientSide)
             return false;
         Optional<Boolean> round = TeamsCombatants.mayHarm(TeamsManager.getInstance(), victim, attacker);

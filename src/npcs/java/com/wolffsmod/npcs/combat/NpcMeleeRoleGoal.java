@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.combat;
 
 import com.flansmodultimate.api.equipment.FlansEquipment;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.TacticKind;
@@ -116,7 +117,7 @@ public final class NpcMeleeRoleGoal extends Goal
 
     private static boolean automatic(EntityNPCInterface npc)
     {
-        return NpcInfantryRole.of(npc) == ClassRole.MELEE && TacticKind.of(npc) == TacticKind.STANDARD && !npc.isPassenger() && NpcTuning.of(npc).tactic() == NpcTuning.Tactic.CUSTOM_NPCS
+        return NpcInfantryRole.of(npc) == ClassRole.MELEE && TacticKind.of(npc) == TacticKind.STANDARD && !NpcMounts.seated(npc) && NpcTuning.of(npc).tactic() == NpcTuning.Tactic.CUSTOM_NPCS
             && CustomNpcsPlatform.tacticalVariant(npc) == 0 && NpcCombatMovement.allowed(npc) && !NpcDuties.retreating(npc);
     }
 

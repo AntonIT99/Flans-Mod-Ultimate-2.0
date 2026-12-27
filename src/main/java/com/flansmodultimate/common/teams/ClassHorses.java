@@ -27,12 +27,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The horses mounted player classes ride: vanilla horses that belong to a class rather than to the world. A horse has no
- * side of its own and counts as whoever rides it. It drops nothing, keeps its equipment, and leaves with its round or
- * once it has gone without a rider for a while.
+ * The horses of mounted player classes and of the soldiers dressed as them: vanilla horses that belong to a class rather
+ * than to the world. A horse has no side of its own and counts as whoever rides it. It drops nothing, keeps its
+ * equipment, and leaves with its round or once it has gone without a rider for a while.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ClassHorses
@@ -42,6 +43,8 @@ public final class ClassHorses
 
     private static final String NBT_CLASS_HORSE = "flansmodultimate_class_horse";
     private static final String NBT_OWNER = "owner";
+    /** Kept by a rider who is no player: the horse a class or an addon gave it. Players keep theirs in {@link PlayerData}. */
+    private static final String NBT_OWN_HORSE = "flansmodultimate_own_horse";
     private static final String NBT_RIDERLESS = "riderless";
 
     /** Free height a horse needs for its rider's head to stay clear of the ceiling. */
@@ -62,52 +65,89 @@ public final class ClassHorses
     }
 
     /**
-     * Puts the player on a new horse in place of the one they had. A player without room for a horse stays on foot and is
-     * told so.
+     * Puts the rider on a new horse in place of the one they had. One without room for a horse stays on foot, and a player
+     * is told so.
+     *
+     * @return whether the rider sits on the new horse
      */
-    public static void give(ServerPlayer player, ClassHorse settings)
+    public static boolean give(LivingEntity rider, ClassHorse settings)
     {
-        remove(player);
-        ServerLevel level = player.serverLevel();
-        Horse horse = create(level, player.getUUID(), settings, player.getRandom());
+        if (!(rider.level() instanceof ServerLevel level))
+            return false;
+        remove(rider);
+        Horse horse = create(level, rider.getUUID(), settings, rider.getRandom());
         if (horse == null)
-            return;
-        Vec3 place = findRoom(level, player, horse);
+            return false;
+        Vec3 place = findRoom(level, rider, horse);
         if (place == null)
         {
-            player.sendSystemMessage(Component.translatable("message.flansmodultimate.teams.no_room_for_horse"));
-            return;
+            if (rider instanceof ServerPlayer player)
+                player.sendSystemMessage(Component.translatable("message.flansmodultimate.teams.no_room_for_horse"));
+            return false;
         }
-        horse.moveTo(place.x, place.y, place.z, player.getYRot(), 0F);
-        horse.setYHeadRot(player.getYRot());
-        horse.setYBodyRot(player.getYRot());
-        TeamsManager.getInstance().stampRoundDevice(horse);
+        horse.moveTo(place.x, place.y, place.z, rider.getYRot(), 0F);
+        horse.setYHeadRot(rider.getYRot());
+        horse.setYBodyRot(rider.getYRot());
+        // The horse of someone who merely stands on the map of a round outlasts the round, as they do.
+        if (rider instanceof Player || TeamsCombatants.getTeam(rider) != null)
+            TeamsManager.getInstance().stampRoundDevice(horse);
         if (!level.addFreshEntity(horse))
-            return;
-        if (player.startRiding(horse, true))
-            PlayerData.getInstance(player).setClassHorse(horse.getUUID());
-        else
-            horse.discard();
+            return false;
+        if (rider.startRiding(horse, true))
+        {
+            remember(rider, horse.getUUID());
+            return true;
+        }
+        horse.discard();
+        return false;
     }
 
-    /** Takes away the horse the player's class gave them, unless someone else has mounted it since. */
-    public static void remove(ServerPlayer player)
+    /** Takes away the horse the rider was given, unless someone else has mounted it since. */
+    public static void remove(LivingEntity rider)
     {
-        PlayerData data = PlayerData.getInstance(player);
-        UUID id = data.getClassHorse();
-        data.setClassHorse(null);
+        UUID id = remembered(rider);
+        remember(rider, null);
         // The player's data forgets the horse when they log out, while a ridden horse comes back with them.
-        if (isOwnHorse(player.getVehicle(), player))
-            player.getVehicle().discard();
-        else if (id != null)
+        if (isOwnHorse(rider.getVehicle(), rider))
+            rider.getVehicle().discard();
+        else if (id != null && rider.getServer() != null)
         {
-            for (ServerLevel level : player.server.getAllLevels())
+            for (ServerLevel level : rider.getServer().getAllLevels())
             {
                 Entity horse = level.getEntity(id);
-                if (isClassHorse(horse) && !horse.isVehicle())
+                // A copy of a rider remembers the horse of the original, which is not its own.
+                if (isOwnHorse(horse, rider) && !horse.isVehicle())
                     horse.discard();
             }
         }
+    }
+
+    /** The living horse the rider was given, ridden or not, if it is in their level. */
+    public static Optional<Horse> find(LivingEntity rider)
+    {
+        UUID id = remembered(rider);
+        if (id == null || !(rider.level() instanceof ServerLevel level))
+            return Optional.empty();
+        return level.getEntity(id) instanceof Horse horse && horse.isAlive() && isOwnHorse(horse, rider) ? Optional.of(horse) : Optional.empty();
+    }
+
+    @Nullable
+    private static UUID remembered(LivingEntity rider)
+    {
+        if (rider instanceof Player player)
+            return PlayerData.getInstance(player).getClassHorse();
+        CompoundTag data = rider.getPersistentData();
+        return data.hasUUID(NBT_OWN_HORSE) ? data.getUUID(NBT_OWN_HORSE) : null;
+    }
+
+    private static void remember(LivingEntity rider, @Nullable UUID horse)
+    {
+        if (rider instanceof Player player)
+            PlayerData.getInstance(player).setClassHorse(horse);
+        else if (horse == null)
+            rider.getPersistentData().remove(NBT_OWN_HORSE);
+        else
+            rider.getPersistentData().putUUID(NBT_OWN_HORSE, horse);
     }
 
     /** Runs at the end of every living entity's tick on the server. */
@@ -151,12 +191,12 @@ public final class ClassHorses
             menu.slots.set(i, new LockedSlot(menu.getSlot(i)));
     }
 
-    private static boolean isOwnHorse(@Nullable Entity entity, Player player)
+    private static boolean isOwnHorse(@Nullable Entity entity, LivingEntity rider)
     {
         if (!isClassHorse(entity))
             return false;
         CompoundTag tag = entity.getPersistentData().getCompound(NBT_CLASS_HORSE);
-        return tag.hasUUID(NBT_OWNER) && tag.getUUID(NBT_OWNER).equals(player.getUUID());
+        return tag.hasUUID(NBT_OWNER) && tag.getUUID(NBT_OWNER).equals(rider.getUUID());
     }
 
     /** A tame, grown and saddled horse with the class's looks, armour and abilities, not yet in the level. */
@@ -194,11 +234,11 @@ public final class ClassHorses
             instance.setBaseValue(value);
     }
 
-    /** The player's own place, or else the nearest one in sight with a floor where a horse and its rider fit. */
+    /** The rider's own place, or else the nearest one in sight with a floor where a horse and its rider fit. */
     @Nullable
-    private static Vec3 findRoom(ServerLevel level, ServerPlayer player, Horse horse)
+    private static Vec3 findRoom(ServerLevel level, LivingEntity rider, Horse horse)
     {
-        Vec3 here = player.position();
+        Vec3 here = rider.position();
         if (fits(level, horse, here))
             return here;
         for (int radius = 1; radius <= SEARCH_RADIUS; radius++)
@@ -207,7 +247,7 @@ public final class ClassHorses
                 {
                     double angle = direction * Math.PI / 4D;
                     Vec3 place = here.add(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
-                    if (fits(level, horse, place) && hasFloor(level, horse, place) && inSight(level, player, place))
+                    if (fits(level, horse, place) && hasFloor(level, horse, place) && inSight(level, rider, place))
                         return place;
                 }
         return null;
@@ -224,9 +264,9 @@ public final class ClassHorses
         return !level.noCollision(horse, new AABB(place.x - 0.3D, place.y - 1.1D, place.z - 0.3D, place.x + 0.3D, place.y, place.z + 0.3D));
     }
 
-    private static boolean inSight(ServerLevel level, ServerPlayer player, Vec3 place)
+    private static boolean inSight(ServerLevel level, LivingEntity rider, Vec3 place)
     {
-        return level.clip(new ClipContext(player.getEyePosition(), place.add(0D, 1D, 0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+        return level.clip(new ClipContext(rider.getEyePosition(), place.add(0D, 1D, 0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rider)).getType() == HitResult.Type.MISS;
     }
 
     /** Shows what a slot holds without letting anything in or out. */

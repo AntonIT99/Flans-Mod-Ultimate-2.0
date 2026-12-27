@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.sim;
 
+import com.flansmodultimate.api.teams.FlansTeams;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
@@ -32,7 +33,11 @@ public final class NpcTargetRules
     /** @return whether the settings of both let the attacker, an NPC or any other creature, have the entity as its target */
     public static boolean mayTarget(LivingEntity attacker, LivingEntity target)
     {
-        if (target instanceof EntityNPCInterface hidden && NpcEquipment.enabled(hidden, Feature.NEVER_TARGETED))
+        LivingEntity judged = FlansTeams.getJudged(target);
+        // A class horse is no enemy by itself, and counts as its rider while it has one.
+        if (judged == target && FlansTeams.isClassHorse(target))
+            return false;
+        if (judged instanceof EntityNPCInterface hidden && NpcEquipment.enabled(hidden, Feature.NEVER_TARGETED))
             return false;
         return !(attacker instanceof EntityNPCInterface npc) || withinChase(npc, target);
     }
@@ -40,12 +45,14 @@ public final class NpcTargetRules
     /**
      * A cheap test ahead of {@link noppes.npcs.ai.selector.NPCAttackSelector}, which may trace a line of sight to an ally
      * before it asks for its faction. It accepts another NPC only when the factions make it an enemy, whatever the NPC's job
-     * or role; everyone else is left to the selector.
+     * or role, and never a class horse, whose rider is found by itself; everyone else is left to the selector.
      *
      * @return whether the selector could accept the entity at all
      */
     public static boolean mayPick(EntityNPCInterface npc, LivingEntity candidate)
     {
+        if (FlansTeams.isClassHorse(candidate))
+            return false;
         return !(candidate instanceof EntityNPCInterface other) || npc.advanced.attackOtherFactions && npc.faction.isAggressiveToNpc(other);
     }
 

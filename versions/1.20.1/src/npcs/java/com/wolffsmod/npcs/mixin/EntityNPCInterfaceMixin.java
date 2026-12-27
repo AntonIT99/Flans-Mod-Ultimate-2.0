@@ -19,6 +19,7 @@ import com.wolffsmod.npcs.diag.NpcProfiler;
 import com.wolffsmod.npcs.diag.NpcWatch;
 import com.wolffsmod.npcs.drivers.*;
 import com.wolffsmod.npcs.model.*;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.names.NpcDisplayNames;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.presets.CloneEditor;
@@ -345,7 +346,10 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         if (CloneEditor.isClone(npc))
             callback.cancel();
         else
+        {
             NpcWrecks.onReset(npc);
+            NpcMounts.onReset(npc);
+        }
     }
 
     @Shadow
@@ -835,6 +839,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         NpcSprinting.tick(npc, goalSelector.getRunningGoals().anyMatch(goal -> goal.getGoal() == wolffsmodnpcsObjectiveGoal));
         NpcJetpacks.tick(npc);
         NpcParachutes.tick(npc);
+        NpcMounts.tick(npc);
         if (npc.isKilled() || !npc.isAlive() || !NpcEquipment.enabled(npc, Feature.WEAPON_ANIMATIONS))
             NpcThrowPresentation.clear(npc);
         wolffsmodnpcsEngineAudio.tick(npc);
@@ -1649,7 +1654,10 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     private void wolffsmodnpcsCrewOnDeath(DamageSource source, CallbackInfo callback)
     {
         if (!level().isClientSide)
+        {
             NpcCrew.destroyed((EntityNPCInterface) (Object) this);
+            NpcMounts.onDeath((EntityNPCInterface) (Object) this);
+        }
     }
 
     /** Custom NPCs can enter its killed state directly, ejecting passengers before deleting its body. */
@@ -1664,6 +1672,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     private void wolffsmodnpcsCrewOnDelete(CallbackInfo callback)
     {
         NpcCrew.deleted((EntityNPCInterface) (Object) this);
+        NpcMounts.onDelete((EntityNPCInterface) (Object) this);
     }
 
     @Inject(method = {"defineSynchedData", "m_8097_"}, at = @At("TAIL"))

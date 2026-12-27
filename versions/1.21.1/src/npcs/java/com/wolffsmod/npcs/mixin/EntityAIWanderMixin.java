@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import noppes.npcs.ai.EntityAIWander;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,7 +29,7 @@ public abstract class EntityAIWanderMixin
     @WrapOperation(method = "canUse", at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;isPassenger()Z", remap = true))
     private boolean wolffsmodnpcsWanderAtTheWheel(EntityNPCInterface npc, Operation<Boolean> riding)
     {
-        return riding.call(npc) && !NpcDrivers.drivesErrands(npc);
+        return riding.call(npc) && !NpcDrivers.drivesErrands(npc) && !NpcMounts.mounted(npc);
     }
 
     @WrapOperation(method = "canUse", at = @At(value = "INVOKE", target = "Lnoppes/npcs/ai/EntityAIWander;getNearbyNPC()Lnoppes/npcs/entity/EntityNPCInterface;"))

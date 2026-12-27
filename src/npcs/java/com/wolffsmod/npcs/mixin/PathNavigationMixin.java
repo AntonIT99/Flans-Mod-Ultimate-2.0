@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wolffsmod.npcs.diag.NpcBudgets;
 import com.wolffsmod.npcs.diag.NpcProfiler;
 import com.wolffsmod.npcs.diag.NpcWatch;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.sim.NpcFlightPaths;
 import com.wolffsmod.npcs.sim.NpcMobility;
 import com.wolffsmod.npcs.sim.NpcPathWorkers;
@@ -41,7 +42,8 @@ import java.util.function.BooleanSupplier;
  * counted and the slow ones are recorded; an NPC whose live statistics an editor shows has its own searches counted. A
  * call that keeps its path or may not search is not a search.</li>
  * <li>Limits: with a path search limit set for the whole server, an NPC search over it finds no path this time and is
- * tried again later; overdue searches share a bounded extra allowance.</li>
+ * tried again later; overdue searches share a bounded extra allowance. The searches of a horse an NPC rides count as the
+ * NPC's.</li>
  * <li>Worker searches: with {@link NpcPathWorkers} on, an NPC search is handed to a worker thread and its path taken up
  * on a later tick, so the NPC keeps the path it has instead of the server thread waiting for a new one. At most one
  * search of a navigator runs at a time, superseded requests are cancelled, and overload defers new work. A worker
@@ -138,6 +140,12 @@ public abstract class PathNavigationMixin implements NpcPathWorkers.Navigator
     private Path wolffsmodnpcsLimitPathSearches(PathFinder finder, PathNavigationRegion region, Mob searcher, Set<BlockPos> targets, float followRange, int accuracy, float maxVisitedNodes, Operation<Path> search)
     {
         MinecraftServer server = level.getServer();
+        // A horse an NPC rides searches for the NPC. Without an allowance it keeps to the path it is on.
+        if (server != null && NpcMounts.carriesNpc(searcher) && !wolffsmodnpcsMaySearch(server))
+        {
+            wolffsmodnpcsSearchDeferred = true;
+            return wolffsmodnpcsUntimed(path != null && !path.isDone() ? path : null);
+        }
         if (!(searcher instanceof EntityNPCInterface) || level.isClientSide || server == null)
             return search.call(finder, region, searcher, targets, followRange, accuracy, maxVisitedNodes);
         Path direct = NpcFlightPaths.direct(searcher, targets);

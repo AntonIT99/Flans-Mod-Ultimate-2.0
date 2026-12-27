@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.tactics;
 
 import com.flansmodultimate.api.equipment.EquippedWeaponProperties;
+import com.wolffsmod.npcs.mounts.NpcMountState;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.sim.NpcTuning.Tactic;
 import com.wolffsmod.npcs.tactics.NpcCover.Cover;
@@ -102,6 +103,8 @@ public final class NpcTacticState
     private final NpcSafetyState safety = new NpcSafetyState();
     @Getter
     private final NpcTacticalPosture posture = new NpcTacticalPosture();
+    @Getter
+    private final NpcMountState mount = new NpcMountState();
     @Getter @Setter @Nullable
     private UUID meleeThrowTarget;
     /**

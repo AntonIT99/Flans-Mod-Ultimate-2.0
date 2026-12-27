@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.tactics;
 
 import com.wolffsmod.npcs.combat.NpcEquipment;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +34,7 @@ public final class NpcSignalGoal extends Goal
     @Override
     public boolean canUse()
     {
-        if (!NpcSignal.waiting(npc) || npc.level().isClientSide || !npc.isAlive() || npc.isKilled() || npc.isPassenger() || npc.getOwner() != null)
+        if (!NpcSignal.waiting(npc) || npc.level().isClientSide || !npc.isAlive() || npc.isKilled() || NpcMounts.seated(npc) || npc.getOwner() != null)
             return false;
         LivingEntity target = npc.getTarget();
         if (target == null)

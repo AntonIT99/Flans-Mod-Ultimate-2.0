@@ -7,6 +7,7 @@ import com.flansmodultimate.api.projectiles.ProjectileParameters;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.sim.NpcCombatants;
 import com.wolffsmod.npcs.sim.TacticKind;
 import com.wolffsmod.npcs.teams.TeamsBots;
@@ -68,7 +69,7 @@ public final class NpcInfantryAirDefense
 
     public static boolean infantry(EntityNPCInterface npc)
     {
-        return !npc.isPassenger() && TacticKind.of(npc) == TacticKind.STANDARD;
+        return !NpcMounts.seated(npc) && TacticKind.of(npc) == TacticKind.STANDARD;
     }
 
     public static boolean airborne(Entity entity)

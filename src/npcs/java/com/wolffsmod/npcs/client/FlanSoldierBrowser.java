@@ -43,11 +43,14 @@ public final class FlanSoldierBrowser
     private static final int NAME_APPLY_ID = 9123;
     private static final int FACTION_APPLY_ID = 9124;
     private static final int UNIFORM_ID = 9125;
+    private static final int HORSE_TOGGLE_ID = 9126;
     private static final int SKIN_WIDTH = 64;
     /** Whether choosing a class also gives the NPC its loadout; the builder's choice lasts for the session. */
     private static boolean applyClassLoadout = true;
     /** Whether choosing a class or applying its loadout also gives the NPC the class skin; the builder's choice lasts for the session. */
     private static boolean applyClassSkin = true;
+    /** Whether an NPC of a mounted class also rides its horse; the builder's choice lasts for the session. */
+    private static boolean applyClassHorse = true;
     /** Whether each class chosen gets a uniform picked at random; the builder's choice lasts for the session. */
     private static boolean randomUniform;
     /** The uniform the builder picked last, by name and by set; the next class wears it too if it can. */
@@ -249,10 +252,10 @@ public final class FlanSoldierBrowser
     {
         FlanSoldierSelection dressed = dress(selection, FlanSoldierSelection.read(screen.playerdata.extra).orElse(null), screen.npc.getRandom());
         select(screen, dressed);
-        if (applyClassLoadout)
+        if (applyClassLoadout || applyClassHorse)
         {
             screen.save();
-            NpcNetwork.sendToServer(ApplyLoadoutPacket.of(screen.npc.getId(), dressed));
+            request(screen, dressed);
         }
     }
 
@@ -299,7 +302,7 @@ public final class FlanSoldierBrowser
     }
 
     /**
-     * Adds loadout and skin toggles, the uniform choice and the NPC naming menu.
+     * Adds loadout, skin and horse toggles, the uniform choice and the NPC naming menu.
      *
      * @param browsing
      *            whether the picker is inside the soldier folder
@@ -327,6 +330,21 @@ public final class FlanSoldierBrowser
         faction.setEnabled(selection.filter(chosen -> chosen.team() != null).isPresent());
         screen.addButton(faction);
         addUniformButton(screen, selection.orElse(null));
+        addHorseButton(screen, selection.orElse(null));
+    }
+
+    /** The button below the uniforms that puts the NPC on the horse of a mounted class or takes it off again. */
+    private static void addHorseButton(GuiCreationScreenInterface screen, @Nullable FlanSoldierSelection selection)
+    {
+        Component state = Component.translatable(applyClassHorse ? "gui.yes" : "gui.no");
+        GuiButtonNop button = new GuiButtonNop(screen, HORSE_TOGGLE_ID, screen.guiLeft + 292, screen.guiTop + 138, 96, 20, Component.translatable("wolffsmodnpcs.soldier.horse", state).getString(), pressed ->
+        {
+            setApplyClassHorse(screen, selection, !applyClassHorse);
+            screen.init();
+        });
+        button.setTooltip(Tooltip.create(Component.translatable("wolffsmodnpcs.soldier.horse.help")));
+        button.setEnabled(selection != null && selection.playerClass().getHorse().isPresent());
+        screen.addButton(button);
     }
 
     private static void setApplyClassSkin(boolean apply)
@@ -349,7 +367,20 @@ public final class FlanSoldierBrowser
         select(screen, selection);
         // The server takes the skin and its model from the screen's own save, then equips the NPC.
         screen.save();
-        NpcNetwork.sendToServer(ApplyLoadoutPacket.of(screen.npc.getId(), selection));
+        request(screen, selection);
+    }
+
+    private static void request(GuiCreationScreenInterface screen, FlanSoldierSelection selection)
+    {
+        NpcNetwork.sendToServer(ApplyLoadoutPacket.of(screen.npc.getId(), selection, applyClassLoadout, applyClassHorse));
+    }
+
+    /** Puts the NPC on the horse of the class already chosen, or takes the horse away. */
+    private static void setApplyClassHorse(GuiCreationScreenInterface screen, @Nullable FlanSoldierSelection selection, boolean apply)
+    {
+        applyClassHorse = apply;
+        if (selection != null)
+            NpcNetwork.sendToServer(ApplyLoadoutPacket.of(screen.npc.getId(), selection, false, apply));
     }
 
     /** The layout of a skin image, read from the client's resources. */

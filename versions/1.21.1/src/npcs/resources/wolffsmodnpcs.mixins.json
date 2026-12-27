@@ -26,6 +26,7 @@
       "MarkovGeneratorMixin",
       "MobMixin",
       "ModelDataMixin",
+      "NodeEvaluatorMixin",
       "NoppesUtilServerMenuProviderMixin",
       "NoppesUtilServerMixin",
       "NPCAttackSelectorMixin",

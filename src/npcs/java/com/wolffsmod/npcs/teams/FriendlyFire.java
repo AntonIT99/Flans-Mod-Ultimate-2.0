@@ -92,9 +92,13 @@ public final class FriendlyFire
         return !lands(victim, attacker);
     }
 
-    /** Whether a hit lands: always between entities that are no friends, between friends only with friendly fire on. */
-    public static boolean lands(LivingEntity victim, LivingEntity attacker)
+    /**
+     * Whether a hit lands: always between entities that are no friends, between friends only with friendly fire on. A class
+     * horse is as much a friend as its rider.
+     */
+    public static boolean lands(LivingEntity struck, LivingEntity attacker)
     {
+        LivingEntity victim = FlansTeams.getJudged(struck);
         if (victim == attacker || victim.level().isClientSide)
             return true;
         Optional<Boolean> round = FlansTeams.mayHarm(victim, attacker);

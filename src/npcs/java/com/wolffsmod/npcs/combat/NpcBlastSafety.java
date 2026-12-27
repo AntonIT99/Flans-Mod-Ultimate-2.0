@@ -5,6 +5,7 @@ import com.flansmodultimate.api.projectiles.DetonationRadii;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDriver;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.sim.*;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import com.wolffsmod.npcs.tactics.NpcWeaponRange;
@@ -91,7 +92,7 @@ public final class NpcBlastSafety
             return 0D;
         double margin = NpcTuning.of(npc).get(Value.BLAST_MARGIN);
         double range = NpcWeaponRange.firing(npc);
-        if (!npc.isPassenger() && TacticKind.of(npc) == TacticKind.STANDARD)
+        if (!NpcMounts.seated(npc) && TacticKind.of(npc) == TacticKind.STANDARD)
             return infantryStandoff(reach, margin, range, npc.getHealth() / Math.max(1D, npc.getMaxHealth()));
         return standoff(reach, margin, range);
     }

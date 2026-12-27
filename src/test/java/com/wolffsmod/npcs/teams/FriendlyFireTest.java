@@ -79,6 +79,7 @@ class FriendlyFireTest
         when(ally.level()).thenReturn(level);
         try (var teams = mockStatic(FlansTeams.class))
         {
+            teams.when(() -> FlansTeams.getJudged(ally)).thenReturn(ally);
             teams.when(() -> FlansTeams.mayHarm(ally, npc)).thenReturn(Optional.of(false));
             assertFalse(FriendlyFire.harms(ally, npc), "a hit that is held back cannot hurt the ally");
             teams.when(() -> FlansTeams.mayHarm(ally, npc)).thenReturn(Optional.of(true));

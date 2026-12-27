@@ -5,6 +5,7 @@ import com.flansmodultimate.api.driveables.FlansDriveables;
 import com.flansmodultimate.api.driveables.WeaponMount;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.equipment.FlansMelee;
+import com.flansmodultimate.api.teams.FlansTeams;
 import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
@@ -19,6 +20,7 @@ import com.wolffsmod.npcs.sim.NpcParachutes;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.soldier.FlanSoldierLoadout;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.teams.FriendlyFire;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomEntities;
@@ -501,14 +503,18 @@ public final class NpcCrew
 
     /**
      * @return whom an NPC targets when asked to target someone: nobody while it holds its fire as crew, and the vehicle of a
-     *         shielded crew member rather than the crew member
+     *         shielded crew member rather than the crew member, and the rider of a class horse rather than the horse
      */
     @Nullable
-    public static LivingEntity target(EntityNPCInterface npc, @Nullable LivingEntity target)
+    public static LivingEntity target(EntityNPCInterface npc, @Nullable LivingEntity asked)
     {
-        if (target == null || npc.level().isClientSide)
-            return target;
+        if (asked == null || npc.level().isClientSide)
+            return asked;
         if (holdsFire(npc))
+            return null;
+        LivingEntity target = FlansTeams.getJudged(asked);
+        // Whoever goes for animals goes for the rider of a class horse instead, unless that is a friend.
+        if (target != asked && (target == npc || FriendlyFire.areFriends(target, npc)))
             return null;
         EntityNPCInterface vehicle = shieldingVehicle(target).orElse(null);
         return vehicle == null || vehicle == npc || vehicle.hasPassenger(npc) ? target : vehicle;

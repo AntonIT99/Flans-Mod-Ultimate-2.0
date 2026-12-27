@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.teams;
 import com.flansmodultimate.api.driveables.DriveableKind;
 import com.flansmodultimate.api.driveables.ISeat;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.tactics.NpcCover;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
@@ -160,7 +161,7 @@ public final class BotObjectiveGoal extends Goal
      */
     private boolean free()
     {
-        if (!npc.isAlive() || npc.isKilled() || npc.isPassenger() && !NpcDrivers.isDriver(npc))
+        if (!npc.isAlive() || npc.isKilled() || NpcMounts.seated(npc) && !NpcDrivers.isDriver(npc))
             return false;
         if (NpcDrivers.isDriver(npc))
             return npc.getTarget() == null;

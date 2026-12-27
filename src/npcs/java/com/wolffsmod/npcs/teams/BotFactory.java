@@ -14,6 +14,7 @@ import com.wolffsmod.npcs.combat.NpcSkill;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.model.*;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.names.*;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.presets.NpcPreset;
@@ -104,7 +105,7 @@ public final class BotFactory
     public static Optional<EntityNPCInterface> soldier(ServerLevel level, Order order, RandomGenerator random)
     {
         Vec3 position = order.position();
-        return soldier(level, order, order.slot().getRole(), position, random, npc ->
+        return soldier(level, order, order.slot().getRole(), position, random, order.slot().getSource() != BotSlot.Source.CARGO, npc ->
         {
             name(npc, order, random);
             if (order.slot().getSource() == BotSlot.Source.COMMANDER)
@@ -123,7 +124,7 @@ public final class BotFactory
      */
     public static Optional<EntityNPCInterface> crewman(ServerLevel level, Order order, String playerClass, Vec3 position, RandomGenerator random)
     {
-        return soldier(level, order, playerClass, position, random, npc ->
+        return soldier(level, order, playerClass, position, random, false, npc ->
         {
             String name = chooseName(npc, order, playerClass, "", random);
             if (name.isEmpty() && !order.force().usesClone())
@@ -134,7 +135,8 @@ public final class BotFactory
         });
     }
 
-    private static Optional<EntityNPCInterface> soldier(ServerLevel level, Order order, String className, Vec3 position, RandomGenerator random, Consumer<EntityNPCInterface> enlist)
+    /** @param mounted whether the soldier rides the horse of its class, which one bound for a seat in a vehicle does not */
+    private static Optional<EntityNPCInterface> soldier(ServerLevel level, Order order, String className, Vec3 position, RandomGenerator random, boolean mounted, Consumer<EntityNPCInterface> enlist)
     {
         IPlayerClass asked = order.team().getClasses().stream().filter(candidate -> candidate.getShortName().equals(className)).findFirst().map(IPlayerClass.class::cast).orElse(null);
         // The soldiers a troop transport carries are of its bot type, which belongs to no team.
@@ -159,6 +161,8 @@ public final class BotFactory
         // A clone may keep the weapons and armour its maker gave it instead of the class's loadout.
         if (!added || !order.force().isKeepCloneEquipment())
             FlanSoldierLoadout.apply(npc, selection);
+        if (!mounted || !added || !order.force().isKeepCloneEquipment())
+            NpcMounts.equip(npc, mounted ? playerClass.getHorse().orElse(null) : null, true);
         // A class carries a grenade or two per life, as for a player, so a bot throws them at any enemy it can safely reach
         // rather than saving them for a group the plain NPC default waits for. A clone keeps the strategy its maker chose.
         if (!added)
@@ -295,7 +299,7 @@ public final class BotFactory
             npc.ais.returnToStart = false;
         }
         // Migrate generated bots already saved in an active battle, preserving enlisted NPCs and seated crew.
-        if (!npc.isPassenger() && NpcPreset.suggested(npc) != NpcPreset.TURRET && npc.ais.getMovingType() == STANDING && BotTag.read(npc).filter(data -> !data.enlisted()).isPresent())
+        if (!NpcMounts.seated(npc) && NpcPreset.suggested(npc) != NpcPreset.TURRET && npc.ais.getMovingType() == STANDING && BotTag.read(npc).filter(data -> !data.enlisted()).isPresent())
         {
             npc.ais.setMovingType(WANDERING);
             npc.updateAI = true;

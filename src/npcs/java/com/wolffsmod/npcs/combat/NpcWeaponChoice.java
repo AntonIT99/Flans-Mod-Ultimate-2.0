@@ -6,6 +6,7 @@ import com.flansmodultimate.api.parts.PartArmor;
 import com.flansmodultimate.api.projectiles.AmmunitionArmor;
 import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.tactics.NpcTacticState;
 import com.wolffsmod.npcs.tactics.NpcInfantryAirDefense;
 import com.wolffsmod.npcs.tactics.NpcVehicleThreats;
@@ -181,7 +182,7 @@ public final class NpcWeaponChoice
     /** Exchanges actual inventory entries only when the new choice is materially better, with a switch cooldown. */
     public static boolean select(EntityNPCInterface npc, LivingEntity target)
     {
-        if (!(npc instanceof NpcTacticState.Holder) || !NpcEquipment.enabled(npc, Feature.TACTICAL_WEAPON_SWITCH) || npc.isPassenger() || !NpcEquipment.enabled(npc, Feature.ITEM_WEAPONS))
+        if (!(npc instanceof NpcTacticState.Holder) || !NpcEquipment.enabled(npc, Feature.TACTICAL_WEAPON_SWITCH) || NpcMounts.seated(npc) || !NpcEquipment.enabled(npc, Feature.ITEM_WEAPONS))
             return false;
         long now = npc.level().getGameTime();
         var state = NpcTacticState.of(npc).getSafety();

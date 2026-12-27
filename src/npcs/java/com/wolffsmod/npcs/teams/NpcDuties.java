@@ -6,6 +6,7 @@ import com.flansmodultimate.api.parts.FlansRepairs;
 import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
+import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.sim.*;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import lombok.AccessLevel;
@@ -159,7 +160,7 @@ public final class NpcDuties
         NpcTuning tuning = NpcTuning.of(npc);
         int threshold = tuning.get(Value.RETREAT_HEALTH);
         boolean duty = tuning.duty() != NpcTuning.Duty.NONE;
-        if (!duty && threshold <= 0 || !npc.isAlive() || npc.isKilled() || npc.isPassenger() || !(npc.level() instanceof ServerLevel level) || TacticKind.of(npc) != TacticKind.STANDARD)
+        if (!duty && threshold <= 0 || !npc.isAlive() || npc.isKilled() || NpcMounts.seated(npc) || !(npc.level() instanceof ServerLevel level) || TacticKind.of(npc) != TacticKind.STANDARD)
         {
             RETREATING.remove(npc.getUUID());
             return;
