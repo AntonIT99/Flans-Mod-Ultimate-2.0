@@ -14,6 +14,7 @@ import com.flansmodultimate.platform.client.ClientPlatform;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,6 +38,10 @@ public final class TeamsSelectScreen extends Screen
     /** Left border of the panel, which stays outside the part repeated to widen it. */
     private static final int BORDER_WIDTH = 9;
     private static final int SCREEN_MARGIN = 8;
+    /** Space left free beside the name inside a class button. */
+    private static final int NAME_MARGIN = 3;
+    /** Class names never get smaller than this. A name still too long is shortened, and its tooltip has it whole. */
+    private static final float MIN_NAME_SCALE = 0.6F;
     private static final List<EquipmentSlot> ICON_SLOTS = List.of(EquipmentSlot.CHEST, EquipmentSlot.HEAD, EquipmentSlot.LEGS);
 
     private final boolean classMenu;
@@ -83,16 +88,17 @@ public final class TeamsSelectScreen extends Screen
         firstRow = page * rowsPerPage;
         visibleRows = Math.min(rowsPerPage, count - firstRow);
         panelHeight = 29 + 24 * visibleRows + (pageCount > 1 ? 24 : 0);
-        extraWidth = classMenu ? Math.max(0, Math.min(CLASS_WIDTH, width - 256 - 2 * SCREEN_MARGIN)) : 0;
+        extraWidth = classMenu ? extraWidth() : 0;
         int left = left();
         int top = height / 2 - panelHeight / 2;
 
         if (classMenu)
         {
+            float nameScale = nameScale();
             for (int i = 0; i < visibleRows; i++)
             {
                 PacketTeamsState.ClassChoice choice = classChoices.get(firstRow + i);
-                Button button = Button.builder(choice.displayName().copy(), ignored -> chooseClass(choice)).bounds(left + BORDER_WIDTH, top + 24 + 24 * i, classWidth(choice), 20).build();
+                Button button = new ClassButton(left + BORDER_WIDTH, top + 24 + 24 * i, classWidth(choice), choice.displayName().copy(), nameScale, ignored -> chooseClass(choice));
                 button.active = state.getPlayerRank() >= choice.unlockLevel() && state.getPlayerPrestige() >= choice.requiredPrestige() && !choice.isFull() && !choice.isEraBlocked();
                 addRenderableWidget(button);
                 if (hasUniformChoice(choice))
@@ -147,6 +153,28 @@ public final class TeamsSelectScreen extends Screen
         return CLASS_WIDTH + extraWidth - (hasUniformChoice(choice) ? UNIFORM_WIDTH + 1 : 0);
     }
 
+    /** Enough for the longest name at the smallest even size, as far as the screen has room. */
+    private int extraWidth()
+    {
+        double guiScale = minecraft.getWindow().getGuiScale();
+        double scale = Math.min(1D, Math.ceil(MIN_NAME_SCALE * guiScale) / guiScale);
+        int longest = classChoices.stream().mapToInt(choice -> font.width(choice.displayName())).max().orElse(0);
+        int needed = (int) Math.ceil(longest * scale) + 2 * NAME_MARGIN + UNIFORM_WIDTH + 1 - CLASS_WIDTH;
+        return Math.max(0, Math.min(Math.max(CLASS_WIDTH, needed), width - 256 - 2 * SCREEN_MARGIN));
+    }
+
+    /** One size for all names, at which the longest one fits. */
+    private float nameScale()
+    {
+        float scale = 1F;
+        for (PacketTeamsState.ClassChoice choice : classChoices)
+            scale = Math.min(scale, (classWidth(choice) - 2F * NAME_MARGIN) / Math.max(1, font.width(choice.displayName())));
+        // Letters look even only if each of their dots covers whole pixels of the window.
+        float guiScale = (float) minecraft.getWindow().getGuiScale();
+        float even = (float) Math.floor(scale * guiScale + 0.001F) / guiScale;
+        return Math.max(MIN_NAME_SCALE, even >= MIN_NAME_SCALE ? even : scale);
+    }
+
     private int left()
     {
         return (width - 256 - extraWidth) / 2;
@@ -199,7 +227,9 @@ public final class TeamsSelectScreen extends Screen
     /** Draws a band of the panel. The plain part under the class buttons is repeated for the extra width. */
     private void renderPanel(GuiGraphics graphics, int x, int y, int v, int bandHeight)
     {
-        graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x, y, 0, v, BORDER_WIDTH + extraWidth, bandHeight, 256, 256);
+        graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x, y, 0, v, BORDER_WIDTH, bandHeight, 256, 256);
+        for (int drawn = 0; drawn < extraWidth; drawn += CLASS_WIDTH)
+            graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x + BORDER_WIDTH + drawn, y, BORDER_WIDTH, v, Math.min(CLASS_WIDTH, extraWidth - drawn), bandHeight, 256, 256);
         graphics.blit(FlansModTextures.TEXTURE_GUI_TEAMS, x + BORDER_WIDTH + extraWidth, y, BORDER_WIDTH, v, 256 - BORDER_WIDTH, bandHeight, 256, 256);
     }
 
@@ -291,5 +321,31 @@ public final class TeamsSelectScreen extends Screen
     public boolean isPauseScreen()
     {
         return false;
+    }
+
+    /** A button whose name is drawn smaller instead of scrolling. */
+    private static final class ClassButton extends Button
+    {
+        private final float nameScale;
+
+        private ClassButton(int x, int y, int width, Component name, float nameScale, OnPress onPress)
+        {
+            super(x, y, width, 20, name, onPress, DEFAULT_NARRATION);
+            this.nameScale = nameScale;
+        }
+
+        @Override
+        public void renderString(@NotNull GuiGraphics graphics, @NotNull Font font, int colour)
+        {
+            String name = getMessage().getString();
+            int available = (int) ((getWidth() - 2 * NAME_MARGIN) / nameScale);
+            if (font.width(name) > available)
+                name = font.plainSubstrByWidth(name, available - font.width("...")) + "...";
+            graphics.pose().pushPose();
+            graphics.pose().translate(getX() + Math.round((getWidth() - font.width(name) * nameScale) / 2F), getY() + getHeight() / 2F, 0F);
+            graphics.pose().scale(nameScale, nameScale, 1F);
+            graphics.drawString(font, name, 0, -4, colour);
+            graphics.pose().popPose();
+        }
     }
 }
