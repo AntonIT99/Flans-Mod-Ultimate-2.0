@@ -166,6 +166,9 @@ classes override it with an explicitly invented Droideka serial convention.
 Slots 80 and 81 append `droid_hk47`, the fixed name of the unique HK-47, and
 `droid_hk51` for the HK-51 classes of the Old Republic era, with the invented
 format `HK-51-####`.
+Slots 82 and 83 append `droid_x9` and `droid_sith_empire` for the war droids of
+the Old Republic and the Sith Empire, with the invented formats `X9-####` and
+`IBD-####`.
 
 B1 options are `B1-###`, `B1-####`, numeric `####`, and `3B3-##` / `3B3-####`.
 The commander pool also permits `OOM-#`, `OOM-##` and `OOM-###`; the longer OOM

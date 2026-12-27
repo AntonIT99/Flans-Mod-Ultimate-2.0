@@ -33,4 +33,14 @@ class DroidDesignationsTest
             assertTrue(SoldierNames.generate(81, 0).matches("HK-51-[0-9]{4}"));
         }
     }
+
+    @Test
+    void warDroidsOfTheOldRepublicEraHaveTheirOwnDesignations()
+    {
+        for (int sample = 0; sample < 100; sample++)
+        {
+            assertTrue(SoldierNames.generate(82, 0).matches("X9-[0-9]{4}"));
+            assertTrue(SoldierNames.generate(83, 0).matches("IBD-[0-9]{4}"));
+        }
+    }
 }

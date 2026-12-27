@@ -21750,6 +21750,36 @@
         ]
     },
 
+    "Imperial Battle Droid Arm Cannon (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.6,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.06,
+            "RandomRecoilYawRange": 0.084,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 180.0,
+            "Dispersion": 0.24,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "imperialarmcannon"
+        ]
+    },
+
     "Imperial Neutron Beam Cannon (Fictional)": {
         "properties": {
             "Damage": 1.0,
@@ -39455,6 +39485,36 @@
         },
         "items": [
             "wwsd2020"
+        ]
+    },
+
+    "X9 Arm Blaster (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.6,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.06,
+            "RandomRecoilYawRange": 0.084,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 600.0,
+            "Dispersion": 0.3,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "x9armblaster"
         ]
     },
 

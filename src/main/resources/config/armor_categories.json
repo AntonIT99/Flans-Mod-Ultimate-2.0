@@ -8578,6 +8578,22 @@
         ]
     },
 
+    "Star Wars War Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.33",
+            "BulletDefence": "0.32",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 11,
+            "Toughness": 3,
+            "MoveSpeedModifier": "0.95"
+        },
+        "items": [
+            "imperialbattledroid",
+            "x9wardroid"
+        ]
+    },
+
     "Sugarloaf Helm Service Period": {
         "properties": {
             "IssueDate": "13C",
