@@ -98,6 +98,7 @@
   "gui.flansmod.teams.vote_title": "Голосовать за следующий раунд",
   "gui.flansmod.teams.wait_for_vehicle": "Ждать уцелевшую технику",
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Ждать уничтожения предыдущей машины или её выхода за карту. Для шаблонов техники, отдельно от развёртывания NPC.",
+  "item.flansmod.cartridge": "Патрон %s",
   "item.flansmod.flagpole": "Флаг базы Teams",
   "item.flansmod.op_stick": "Операторский жезл команд",
   "item.flansmod.rainbowpaintcan": "Банка радужной краски",

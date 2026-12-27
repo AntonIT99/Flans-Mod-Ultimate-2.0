@@ -2,6 +2,7 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.common.FlanParticles;
+import com.flansmodultimate.common.cartridge.EnumCartridge;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.entity.Bullet;
 import com.flansmodultimate.common.explosions.ExplosionScaling;
@@ -51,6 +52,10 @@ public class BulletType extends ShootableType
         }
     }
 
+    /** The cartridge this ammunition is filled with, or null when it cannot be converted from and to cartridges. */
+    @Getter
+    @Nullable
+    protected EnumCartridge cartridge;
     /** Whether the round, such as an arrow, stays where it hits a block and can be picked up again. Needs {@code RoundsPerItem 1}. */
     @Getter
     protected boolean stickInBlocks;
@@ -702,6 +707,7 @@ public class BulletType extends ShootableType
             trailTexture = FlansModTextures.DEFAULT_BULLET_TRAIL_TEXTURE;
 
         readBelt(file);
+        readCartridge(file);
 
         // Mass-based ammunition always uses the kinetic penetration system. Legacy packs commonly mark shells as
         // non-penetrating to disable entity pass-through, but retaining that flag would also bypass their kinetic
@@ -728,6 +734,17 @@ public class BulletType extends ShootableType
             period.add(new RoundEntry(round[0], count, readRoundStats(round, file), round.length > 6 ? round[6] : ""));
         }
         periodLength = period.stream().mapToInt(RoundEntry::count).sum();
+    }
+
+    /** A mixed belt holds several kinds of rounds, so no single cartridge can stand for it. */
+    private void readCartridge(TypeFile file)
+    {
+        String key = readValue("Cartridge", "", file);
+        if (key.isBlank() || hasDifferentRounds())
+            return;
+        cartridge = EnumCartridge.byKey(key).orElse(null);
+        if (cartridge == null)
+            logError("Unknown cartridge '" + key + "'; the ammunition cannot be converted", file);
     }
 
     private void readTracerBeamsAndAlternateRounds(TypeFile file)

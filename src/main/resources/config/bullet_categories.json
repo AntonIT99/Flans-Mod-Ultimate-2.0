@@ -77,7 +77,8 @@
         "properties": {
             "Mass": 2.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "4.6x30mm"
         },
         "items": [
             "40x4.6ammo",
@@ -97,7 +98,12 @@
             "tapmk5_mp7ammo",
             "tf51basic_mp7ammo",
             "worldwar3_mp7ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack46x30box"
+            ]
+        }
     },
 
     "4.73x33mm DM11 Caseless": {
@@ -167,7 +173,8 @@
             "Mass": 4.15,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 6
+            "PenetrationAt100m": 6,
+            "Cartridge": "5.8x42mm"
         },
         "items": [
             "mpackqbbammo",
@@ -196,7 +203,8 @@
         "properties": {
             "Mass": 3.4,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "5.45x39mm"
         },
         "items": [
             "ak74ammo",
@@ -244,13 +252,20 @@
             "aktwoammo",
             "dwsf94auammo",
             "samammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "ak74papammo",
+                "mpack545box"
+            ]
+        }
     },
 
     "5.45x39mm 7N6M Ball": {
         "properties": {
             "Mass": 3.43,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "5.45x39mm"
         },
         "items": [
             "type88ammo"
@@ -344,7 +359,8 @@
     "5.56x45mm GP90": {
         "properties": {
             "Mass": 4.1,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "5.56x45mm"
         },
         "items": [
             "mpacksg550ammo",
@@ -370,7 +386,8 @@
     "5.56x45mm M193 Ball": {
         "properties": {
             "Mass": 3.56,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "5.56x45mm"
         },
         "items": [
             "223rem20",
@@ -459,7 +476,8 @@
             "Mass": 4.0,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 4.5,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "5.56x45mm"
         },
         "items": [
             "m4carbineammo",
@@ -642,7 +660,21 @@
             "55645mkbt",
             "pspulserounds",
             "ar91ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "acrpapammo",
+                "augpapammo",
+                "fnscarpapammo",
+                "g36papammo",
+                "l86papammo",
+                "m16a4papammo",
+                "m249papammo",
+                "mpack223box",
+                "mtarpapammo",
+                "sg550papammo"
+            ]
+        }
     },
 
     "5.6x15mmR .22 LR Subsonic": {
@@ -662,7 +694,8 @@
         "properties": {
             "Mass": 2.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "5.7x28mm"
         },
         "items": [
             "10x5728",
@@ -681,7 +714,13 @@
             "p90papammo",
             "tapmk5_p90ammo",
             "worldwar3_p90ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack57x28box",
+                "p90papammo"
+            ]
+        }
     },
 
     "5.8x21mm DAP92 Ball": {
@@ -781,7 +820,8 @@
         "properties": {
             "Mass": 9.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "6.5x50mmSR"
         },
         "items": [
             "type38ammo",
@@ -801,12 +841,18 @@
         "properties": {
             "Mass": 10.1,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "6.5x50mmSR"
         },
         "items": [
             "arisakaammo",
             "type38ammot"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "type38ammot"
+            ]
+        }
     },
 
 
@@ -1163,7 +1209,8 @@
             "Mass": 9.0,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5.5,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.5x54mm"
         },
         "items": [
             "fm2429ammo",
@@ -1181,7 +1228,8 @@
         "properties": {
             "Mass": 5.5,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x25mm"
         },
         "items": [
             "ppshammo",
@@ -1207,14 +1255,20 @@
             "71x76225",
             "8x76225",
             "7.62x25"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack762tbox"
+            ]
+        }
     },
 
     "7.62x33mm .30 Carbine": {
         "properties": {
             "Mass": 7.1,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x33mm"
         },
         "items": [
             "m1carbineammo",
@@ -1260,7 +1314,8 @@
         "properties": {
             "Mass": 7.9,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x39mm"
         },
         "items": [
             "ak47ammo",
@@ -1330,7 +1385,17 @@
             "rpdpapammo",
             "rpkpapammo",
             "dwpup762ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "7623830tracer",
+                "ak47papammo",
+                "ak48ammo",
+                "mpack762x39box",
+                "rpdpapammo",
+                "rpkpapammo"
+            ]
+        }
     },
 
     "7.62x45mm vz. 52": {
@@ -1378,7 +1443,8 @@
             "Mass": 9.5,
             "MuzzleVelocity": 850,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x51mm"
         },
         "items": [
             "planeammo_m134minigunammo"
@@ -1390,7 +1456,8 @@
             "Mass": 9.5,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 6,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x51mm"
         },
         "items": [
             "g3ammo",
@@ -1556,7 +1623,21 @@
             "tapmk5_r700ammo",
             "tappu42_m40a3ammo",
             "modernarmour_m40a3ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "aammo7",
+                "g3papammo",
+                "l96papammo",
+                "m14papammo",
+                "m21papammo",
+                "m40a3papammo",
+                "m60papammo",
+                "minigunpapammo",
+                "mpack308box",
+                "r700papammo"
+            ]
+        }
     },
 
     "7.62x51mmR .30-30 Winchester 150gr": {
@@ -1576,7 +1657,8 @@
             "Mass": 9.6,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5.7,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x54mmR"
         },
         "items": [
             "dp28ammo",
@@ -1654,7 +1736,14 @@
             "svchammo",
             "sr1ammo",
             "dragunovpapammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "dragunovpapammo",
+                "mpack762rbox",
+                "pm1910tracer"
+            ]
+        }
     },
 
     "7.62x63mm .30-06 M25 Tracer": {
@@ -1673,7 +1762,8 @@
             "Mass": 9.7,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x63mm"
         },
         "items": [
             "springfieldammo",
@@ -1715,13 +1805,21 @@
             "3006ammot_",
             "bm1919ammo",
             "m1903ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "bar2ammo40",
+                "browning30calammotracer",
+                "m1garandammot"
+            ]
+        }
     },
 
     "7.62x67mm .300 Winchester Magnum": {
         "properties": {
             "Mass": 12.3,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "7.62x67mm"
         },
         "items": [
             "g22ammo",
@@ -1733,14 +1831,20 @@
             "mpp.300winzammo",
             "wa2000mag",
             "g22ammog"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack300winbox"
+            ]
+        }
     },
 
     "7.63x25mm Mauser": {
         "properties": {
             "Mass": 5.6,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.63x25mm"
         },
         "items": [
             "c96ammo",
@@ -1758,7 +1862,8 @@
         "properties": {
             "Mass": 4.6,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.65x17mm"
         },
         "items": [
             "skorpionammo",
@@ -1779,7 +1884,13 @@
             "rubyammo",
             "skorpionpapammo",
             "tapmk5_ppkammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack32box",
+                "skorpionpapammo"
+            ]
+        }
     },
 
     "7.65x17mm Frommer Long": {
@@ -1855,7 +1966,8 @@
             "Mass": 11.3,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 4.5,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.7x56mmR"
         },
         "items": [
             "brenammo30",
@@ -1892,7 +2004,13 @@
             "tankbullets",
             "77mmammo",
             "huotammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "leeenfieldammot",
+                "vickersbelttracer"
+            ]
+        }
     },
 
     "7.7x58mm Arisaka Type 92": {
@@ -1911,7 +2029,8 @@
             "Mass": 11.8,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5.7,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.7x58mm"
         },
         "items": [
             "type99ammo",
@@ -1924,14 +2043,20 @@
             "geaw_type_99_mag",
             "7.7x58mm_arisaka_ball",
             "type99rifleammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "type99ammot"
+            ]
+        }
     },
 
     "7.92x33mm Kurz": {
         "properties": {
             "Mass": 8.1,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.92x33mm"
         },
         "items": [
             "mp44ammo",
@@ -1949,7 +2074,8 @@
             "Mass": 12.8,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.92x57mm"
         },
         "items": [
             "fg42ammo",
@@ -2005,7 +2131,13 @@
             "karabinerammo",
             "mgc.k98ammo",
             "type_24_ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "kar98kammot",
+                "mpack792box"
+            ]
+        }
     },
 
     "7.92x57mm Patrone 88": {
@@ -2027,7 +2159,8 @@
             "Mass": 10.0,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 5
+            "PenetrationAt100m": 5,
+            "Cartridge": "7.92x57mm"
         },
         "items": [
             "g98ammo",
@@ -2107,7 +2240,8 @@
         "properties": {
             "Mass": 6.6,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "8x22mm"
         },
         "items": [
             "type14ammo",
@@ -2144,7 +2278,8 @@
             "Mass": 12.8,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 4.6,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "8x50mmR-Lebel"
         },
         "items": [
             "chauchautammo",
@@ -2168,7 +2303,15 @@
             "m1909ammo",
             "berthammo",
             "rscammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "8mmlebelt",
+                "berthierammot",
+                "berthierpunjabit",
+                "mle1914belttracer"
+            ]
+        }
     },
 
 
@@ -2249,7 +2392,8 @@
     "8.6x70mm .338 Lapua Magnum": {
         "properties": {
             "Mass": 16.2,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "8.6x70mm"
         },
         "items": [
             "awmammo",
@@ -2269,7 +2413,12 @@
             "lw_ammo_t5000ammo",
             "mpackdsrammo",
             "mpp.dsrammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack338lbox"
+            ]
+        }
     },
 
 
@@ -2418,7 +2567,8 @@
         "properties": {
             "Mass": 6.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "9x18mm"
         },
         "items": [
             "bizonammo",
@@ -2464,7 +2614,14 @@
             "volkerammo",
             "skammo",
             "pt3rammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "bizonpapammo",
+                "makarovpapammo",
+                "mpack9mbox"
+            ]
+        }
     },
 
     "9x18mm PBM (7N25) armour-piercing": {
@@ -2527,7 +2684,8 @@
         "properties": {
             "Mass": 8.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "9x19mm"
         },
         "items": [
             "lugerammo",
@@ -2737,7 +2895,20 @@
             "auto9ammo",
             "auto9lockonammo",
             "k5ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "auto9lockonammo",
+                "emp4ammo",
+                "glockpapammo",
+                "m9000papammo",
+                "m92fseammo",
+                "mp5papammo",
+                "mpack9box",
+                "sigp226papammo",
+                "uzipapammo"
+            ]
+        }
     },
 
 
@@ -2747,7 +2918,8 @@
         "properties": {
             "Mass": 8.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "9x19mm"
         },
         "items": [
             "p08ammo",
@@ -2842,7 +3014,8 @@
         "properties": {
             "Mass": 10.2,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "9x33mmR"
         },
         "items": [
             "357bullet",
@@ -2857,7 +3030,12 @@
             "mp412ammo",
             "mpack357",
             "mpack357box"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack357box"
+            ]
+        }
     },
 
     "9x33mmR .357 Magnum Incendiary (Fictional)": {
@@ -2886,7 +3064,8 @@
     "9x39mm SP-5 Subsonic": {
         "properties": {
             "Mass": 16.1,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "9x39mm"
         },
         "items": [
             "asvalammo",
@@ -2923,7 +3102,12 @@
             "9x39",
             "ps9x39mmwp",
             "grozaammo30rnd"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack9x39box"
+            ]
+        }
     },
 
     "9x39mm SP-6 armour-piercing": {
@@ -3028,7 +3212,8 @@
         "properties": {
             "Mass": 11.7,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "10x22mm"
         },
         "items": [
             "ump40ammo",
@@ -3041,7 +3226,12 @@
             "dwwinnowammo",
             "dwwinnowmpammo",
             "pt24ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack40box"
+            ]
+        }
     },
 
     "10.4mm .41 Volcanic Rocket Ball": {
@@ -3092,7 +3282,8 @@
     "10.9x33mmR .44 Magnum 240gr": {
         "properties": {
             "Mass": 15.55,
-            "FallSpeed": 1.0
+            "FallSpeed": 1.0,
+            "Cartridge": "10.9x33mmR"
         },
         "items": [
             "44magnum",
@@ -3255,7 +3446,8 @@
         "properties": {
             "Mass": 14.9,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "11.43x23mm"
         },
         "items": [
             "thompsonammo",
@@ -3348,7 +3540,15 @@
             "lw_ammo_vectorammo",
             "mpackmac10ammo",
             "usppapammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "magical1911a1ammo",
+                "mpack45box",
+                "usppapammo",
+                "usppoisonammo"
+            ]
+        }
     },
 
     "11.5mm .451 Whitworth Hexagonal Bullet": {
@@ -3403,7 +3603,8 @@
         "properties": {
             "Mass": 31.4,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "18.5x70mmR"
         },
         "items": [
             "mafialuparaammo",
@@ -3521,7 +3722,8 @@
         "properties": {
             "Mass": 19.0,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "12.7x33mmRB"
         },
         "items": [
             "7x50",
@@ -3540,7 +3742,13 @@
             "mpp.deagleammo",
             "redemption_deserteagleammo",
             "worldwar3_deagleammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "deserteaglepapammo",
+                "mpack50aebox"
+            ]
+        }
     },
 
     "12.7x42mm .50 Beowulf": {
@@ -3590,7 +3798,8 @@
         "properties": {
             "Mass": 42.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 20
+            "PenetrationAt100m": 20,
+            "Cartridge": "12.7x99mm"
         },
         "items": [
             "50calammo",
@@ -3647,7 +3856,20 @@
             "12_7",
             "127mmammo",
             "127mmtracerammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "127mmtracerammo",
+                "500r50bmgammo",
+                "50bmgammo",
+                "5r50bmgammo",
+                "7r50bmgammo",
+                "amr_aw50_ammo",
+                "barrettpapammo",
+                "browning50calammotracer",
+                "mpack50bmgbox"
+            ]
+        }
     },
 
     "12.7x99mm .50 BMG Raufoss Mk 211": {
@@ -3723,7 +3945,8 @@
         "properties": {
             "Mass": 48.0,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 20
+            "PenetrationAt100m": 20,
+            "Cartridge": "12.7x108mm"
         },
         "items": [
             "44_berezinubmgammo",
@@ -3737,7 +3960,14 @@
             "5x127108",
             "50x127108",
             "5r50ruammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "5r50ruammo",
+                "dshkammo",
+                "ubermgmk2bullet"
+            ]
+        }
     },
 
     "12.7x108mm BZT-44 API-T": {
@@ -3995,7 +4225,8 @@
             "Mass": 64,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 32
+            "PenetrationAt100m": 32,
+            "Cartridge": "14.5x114mm"
         },
         "items": [
             "istiqlalammo"
@@ -4043,7 +4274,8 @@
             "Mass": 64,
             "MuzzleVelocity": 1000,
             "FallSpeed": 1.0,
-            "PenetrationAt100m": 40
+            "PenetrationAt100m": 40,
+            "Cartridge": "14.5x114mm"
         },
         "items": [
             "14.5mm_b-32_ammo_ap_",
@@ -4234,7 +4466,8 @@
         "properties": {
             "Mass": 3.5,
             "FallSpeed": 1.0,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "18.5x70mmR"
         },
         "items": [
             "trenchgunammo",
@@ -4315,7 +4548,18 @@
             "shottieshell",
             "psriflebullet",
             "12ground"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "12ammoe",
+                "12gaugepoison",
+                "m1014papammo",
+                "m1887papammo",
+                "mpack12gaugebox",
+                "spaspapammo",
+                "w1200papammo"
+            ]
+        }
     },
 
     "18.5x70mmR 12 Gauge Airburst Flak Shot (Fictional)": {
@@ -16157,7 +16401,8 @@
             "Mass": 9.7,
             "FallSpeed": 1.0,
             "PenetrationAt100m": 5,
-            "FlakParticles": 0
+            "FlakParticles": 0,
+            "Cartridge": "7.62x63mm"
         },
         "items": [
             "bar18ammo"
@@ -16269,7 +16514,8 @@
             "Mass": 27.15,
             "FallSpeed": 1.0,
             "FlakParticles": 0,
-            "PenetrationAt100m": 7
+            "PenetrationAt100m": 7,
+            "Cartridge": "10.36x77mm"
         },
         "items": [
             "7x408ammo",
@@ -16279,7 +16525,12 @@
             "mpack408ctbox",
             "mpackm200ammo",
             "ransya_m200ammo"
-        ]
+        ],
+        "exceptions": {
+            "Cartridge": [
+                "mpack408ctbox"
+            ]
+        }
     },
 
     ".410 Bore No. 6 Lead Birdshot (Generic)": {

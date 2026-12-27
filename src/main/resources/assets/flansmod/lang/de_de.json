@@ -98,6 +98,7 @@
   "gui.flansmod.teams.vote_title": "Über die nächste Runde abstimmen",
   "gui.flansmod.teams.wait_for_vehicle": "Auf überlebendes Fahrzeug warten",
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Warte, bis das vorherige Fahrzeug zerstört wird oder die Karte verlässt. Gilt für Fahrzeugvorlagen, getrennt von der NPC-Aufstellung.",
+  "item.flansmod.cartridge": "Patrone %s",
   "item.flansmod.flagpole": "Teams-Basisflagge",
   "item.flansmod.op_stick": "Teams-Administrationsstab",
   "item.flansmod.rainbowpaintcan": "Regenbogen-Farbeimer",

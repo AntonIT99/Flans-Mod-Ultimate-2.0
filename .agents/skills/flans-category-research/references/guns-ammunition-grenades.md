@@ -375,6 +375,17 @@ pressure in a Glisenti-chambered pistol risks catastrophic failure - and its own
 family would have fed both. Shared cartridges between guns are expressed by each gun
 listing the round, not by a group.
 
+### `Cartridge`: the caliber mapping
+
+`"Cartridge": "5.56x45mm"` lets magazines of a category be converted from and to the generic
+cartridge of that caliber. Valid keys are those of `EnumCartridge`.
+
+- Set it only on the ordinary service load of the caliber. Tracer, AP, incendiary, subsonic, match and
+  fictional loads stay without it, or cheap cartridges would turn into special ammunition.
+- Never derive it from the label: 8x50mmR is both Lebel and Mannlicher, which are different cartridges.
+- List a member that shoots something better or different (upgraded, tracer, poison, explosive, a "box"
+  holding a single round) under the category's `exceptions` for `Cartridge`.
+
 ### Shells and missiles: mandatory fields
 
 A definition with `Shell True`, `Missile True`, `WeaponType Shell`, or

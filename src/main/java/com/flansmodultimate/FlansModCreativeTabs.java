@@ -67,6 +67,7 @@ public final class FlansModCreativeTabs
         generalItemList.add(FlansModItems.vehicleSpawnerItem);
         generalItemList.add(FlansModItems.opStick);
         generalItemList.add(FlansModItems.recruitmentOrders);
+        generalItemList.addAll(FlansModItems.cartridges.values());
         if (ModApocalypseConfig.apocalypseEnabled())
         {
             generalItemList.add(ApocalypseContent.SULPHUR);

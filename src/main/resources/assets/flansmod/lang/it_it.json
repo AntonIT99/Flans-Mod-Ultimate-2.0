@@ -98,6 +98,7 @@
   "gui.flansmod.teams.vote_title": "Vota per il prossimo round",
   "gui.flansmod.teams.wait_for_vehicle": "Attendi il veicolo superstite",
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Attendi che il veicolo precedente venga distrutto o lasci la mappa. Vale per i modelli di veicolo, separatamente dallo schieramento PNG.",
+  "item.flansmod.cartridge": "Cartuccia %s",
   "item.flansmod.flagpole": "Bandiera della base Teams",
   "item.flansmod.op_stick": "Bastone operatore squadre",
   "item.flansmod.rainbowpaintcan": "Barattolo di vernice arcobaleno",

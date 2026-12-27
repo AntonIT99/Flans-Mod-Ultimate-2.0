@@ -98,6 +98,7 @@
   "gui.flansmod.teams.vote_title": "为下一回合投票",
   "gui.flansmod.teams.wait_for_vehicle": "等待存活载具",
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "等待上一辆载具被摧毁或离开地图。仅适用于载具模板，与NPC部署分开设置。",
+  "item.flansmod.cartridge": "%s 枪弹",
   "item.flansmod.flagpole": "团队基地旗帜",
   "item.flansmod.op_stick": "队伍管理棒",
   "item.flansmod.rainbowpaintcan": "彩虹油漆罐",

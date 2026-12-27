@@ -98,6 +98,7 @@
   "gui.flansmod.teams.vote_title": "Głosuj na następną rundę",
   "gui.flansmod.teams.wait_for_vehicle": "Czekaj na ocalały pojazd",
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Czeka, aż poprzedni pojazd zostanie zniszczony lub opuści mapę. Dotyczy szablonów pojazdów, niezależnie od rozmieszczania NPC.",
+  "item.flansmod.cartridge": "Nabój %s",
   "item.flansmod.flagpole": "Flaga bazy drużyn",
   "item.flansmod.op_stick": "Kij operatora drużyn",
   "item.flansmod.rainbowpaintcan": "Puszka tęczowej farby",
