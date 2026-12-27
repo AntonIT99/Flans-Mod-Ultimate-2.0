@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
+import java.util.stream.IntStream;
 
 /**
  * Fills a driveable's weapon inventory with the ammunition its own definition implies.
@@ -32,7 +33,8 @@ import java.util.*;
  *
  * <p>
  * Nothing here consumes items: this exists for the operator command, which hands out
- * ammunition the way {@code /defaultammo} does.
+ * ammunition the way {@code /defaultammo} does, and for the creative buttons of the
+ * driveable inventory.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -83,12 +85,109 @@ public final class DriveableAmmoLoader
         List<BankReport> banks = new ArrayList<>();
         List<ItemStack> displaced = new ArrayList<>();
 
-        loadGunSlots(type, data, requested, banks, displaced);
-        loadWeaponBank(type, data, requested, banks, displaced, true);
-        loadWeaponBank(type, data, requested, banks, displaced, false);
+        loadGunSlots(type, data, slotRange(0, data.getNumAmmoSlots()), requested, requested != null, banks, displaced);
+        loadWeaponBank(type, data, requested, requested != null, banks, displaced, true);
+        loadWeaponBank(type, data, requested, requested != null, banks, displaced, false);
         loadMechaHandGunSupply(type, data, requested, banks);
 
         return new LoadReport(List.copyOf(banks), List.copyOf(displaced));
+    }
+
+    /**
+     * Loads every weapon with its default rounds. Rounds already loaded are topped up, whatever their kind, and only
+     * exchanged for the defaults with {@code replace}; exchanged rounds are gone.
+     */
+    public static void loadAllDefaults(DriveableType type, DriveableData data, boolean replace)
+    {
+        loadGunDefaults(type, data, 0, data.getNumAmmoSlots(), replace);
+        loadBankDefaults(type, data, true, replace);
+        loadBankDefaults(type, data, false, replace);
+        loadMechaHandGunSupply(type, data, null, new ArrayList<>());
+    }
+
+    /** {@link #loadAllDefaults} for {@code count} gun ammunition slots from {@code firstSlot} on. */
+    public static void loadGunDefaults(DriveableType type, DriveableData data, int firstSlot, int count, boolean replace)
+    {
+        if (!replace)
+            topUpLoaded(data, data.getAmmoInventoryStart() + firstSlot, count);
+        loadGunSlots(type, data, slotRange(firstSlot, count), null, replace, new ArrayList<>(), new ArrayList<>());
+    }
+
+    /** {@link #loadAllDefaults} for the bomb slots or the missile slots. */
+    public static void loadBankDefaults(DriveableType type, DriveableData data, boolean bombBank, boolean replace)
+    {
+        if (!replace)
+            topUpLoaded(data, bankStart(data, bombBank), bankSize(data, bombBank));
+        loadWeaponBank(type, data, null, replace, new ArrayList<>(), new ArrayList<>(), bombBank);
+    }
+
+    /** Loads the round into each of {@code count} gun slots from {@code firstSlot} on whose gun takes it, replacing what was there. */
+    public static void loadGunRound(DriveableType type, DriveableData data, int firstSlot, int count, ShootableType round)
+    {
+        loadGunSlots(type, data, slotRange(firstSlot, count), round, true, new ArrayList<>(), new ArrayList<>());
+    }
+
+    /** Loads the round into the first empty slot of the bomb or missile slots, or into all of them, replacing what was there. */
+    public static void loadBankRound(DriveableType type, DriveableData data, boolean bombBank, ShootableType round, boolean wholeBank)
+    {
+        if (!isBankChoice(type, bombBank, round))
+            return;
+        List<Integer> slots = slotRange(bankStart(data, bombBank), bankSize(data, bombBank));
+        if (!wholeBank)
+            slots = slots.stream().filter(slot -> data.getItem(slot).isEmpty()).limit(1).toList();
+        fill(data, round.getName(), slots, round, true, new ArrayList<>());
+    }
+
+    /** The rounds a player may pick for a mounted gun, those of the driveable's own content pack first. */
+    public static List<ShootableType> gunChoices(DriveableType type, GunType gunType)
+    {
+        return gunType.getAmmoTypes().stream().distinct().sorted(Comparator.comparing(round -> !samePack(type, round))).toList();
+    }
+
+    /**
+     * The rounds a player may pick for the bomb or missile slots: the ones the driveable declares first, then, when it
+     * accepts everything, the others of its own content pack and at last those of all other packs.
+     */
+    public static List<ShootableType> bankChoices(DriveableType type, boolean bombBank)
+    {
+        Set<ShootableType> choices = new LinkedHashSet<>(type.getAmmoTypes());
+        if (type.isAcceptAllAmmo())
+            ShootableType.registeredAmmoTypes().stream().sorted(Comparator.comparing(round -> !samePack(type, round))).forEach(choices::add);
+        return choices.stream().filter(round -> isBankChoice(type, bombBank, round)).toList();
+    }
+
+    /** Only the kinds of round the driveable's weapons fire are offered, or every kind of the bank if it declares no such weapon. */
+    static boolean isBankChoice(DriveableType type, boolean bombBank, ShootableType round)
+    {
+        if (!(round instanceof BulletType bullet) || !type.isValidAmmo(bullet))
+            return false;
+        List<EnumWeaponType> bank = bombBank ? BOMB_BANK : MISSILE_BANK;
+        List<EnumWeaponType> fired = bank.stream().filter(weapon -> weapon == type.weaponType(false) || weapon == type.weaponType(true)).toList();
+        return (fired.isEmpty() ? bank : fired).contains(bullet.getWeaponType());
+    }
+
+    private static List<Integer> slotRange(int first, int count)
+    {
+        return IntStream.range(first, first + count).boxed().toList();
+    }
+
+    private static int bankSize(DriveableData data, boolean bombBank)
+    {
+        return bombBank ? data.getNumBombSlots() : data.getNumMissileSlots();
+    }
+
+    private static int bankStart(DriveableData data, boolean bombBank)
+    {
+        return bombBank ? data.getBombInventoryStart() : data.getMissileInventoryStart();
+    }
+
+    private static void topUpLoaded(DriveableData data, int start, int count)
+    {
+        for (int slot = start; slot < start + count; slot++)
+        {
+            if (data.getItem(slot).getItem() instanceof ShootableItem item)
+                fill(data, "", List.of(slot), item.getConfigType(), false, new ArrayList<>());
+        }
     }
 
     /**
@@ -313,11 +412,12 @@ public final class DriveableAmmoLoader
     }
 
     /** One report line per distinct mounted gun, however many slots feed it. */
-    private static void loadGunSlots(DriveableType type, DriveableData data, @Nullable ShootableType requested, List<BankReport> banks, List<ItemStack> displaced)
+    private static void loadGunSlots(DriveableType type, DriveableData data, List<Integer> ammoSlots, @Nullable ShootableType requested, boolean replace, List<BankReport> banks,
+        List<ItemStack> displaced)
     {
         Map<GunType, List<Integer>> slotsByGun = new LinkedHashMap<>();
         List<Integer> unmounted = new ArrayList<>();
-        for (int slot = 0; slot < data.getNumAmmoSlots(); slot++)
+        for (int slot : ammoSlots)
         {
             GunType gunType = type.getGunTypeForAmmoSlot(slot);
             if (gunType == null)
@@ -334,7 +434,7 @@ public final class DriveableAmmoLoader
                 banks.add(problem(gunType.getName(), slots.size(), requested == null ? "no default ammunition" : requested.getName() + " does not fit this gun"));
                 return;
             }
-            banks.add(fill(data, gunType.getName(), slots, ammoType, requested != null, displaced));
+            banks.add(fill(data, gunType.getName(), slots, ammoType, replace, displaced));
         });
 
         if (!unmounted.isEmpty())
@@ -363,7 +463,7 @@ public final class DriveableAmmoLoader
         return Objects.equals(ammo.getContentPack(), type.getContentPack());
     }
 
-    private static void loadWeaponBank(DriveableType type, DriveableData data, @Nullable ShootableType requested, List<BankReport> banks, List<ItemStack> displaced, boolean bombBank)
+    private static void loadWeaponBank(DriveableType type, DriveableData data, @Nullable ShootableType requested, boolean replace, List<BankReport> banks, List<ItemStack> displaced, boolean bombBank)
     {
         int size = bombBank ? data.getNumBombSlots() : data.getNumMissileSlots();
         if (size <= 0)
@@ -385,7 +485,7 @@ public final class DriveableAmmoLoader
         List<ShootableType> mix = requested == null ? declaredMix(type, ammoType) : List.of(ammoType);
         if (mix.size() <= 1 || slots.size() < 2)
         {
-            banks.add(fill(data, label, slots, mix.get(0), requested != null, displaced));
+            banks.add(fill(data, label, slots, mix.get(0), replace, displaced));
             return;
         }
         // A bank with several declared rounds of its kind gets a spread of them, so the crew can switch rounds
@@ -396,7 +496,7 @@ public final class DriveableAmmoLoader
             List<Integer> share = new ArrayList<>();
             for (int index = kind; index < slots.size(); index += kinds)
                 share.add(slots.get(index));
-            banks.add(fill(data, label, share, mix.get(kind), false, displaced));
+            banks.add(fill(data, label, share, mix.get(kind), replace, displaced));
         }
     }
 

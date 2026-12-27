@@ -2,15 +2,18 @@ package com.flansmodultimate.common.inventory;
 
 import com.flansmodultimate.FlansModMenus;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.PartItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.types.PartType;
+import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.util.InventoryHelper;
 import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,6 +34,10 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     public static final int PAGE_BUTTON_BASE = 0;
     public static final int SCROLL_UP_BUTTON = 20;
     public static final int SCROLL_DOWN_BUTTON = 21;
+    /** Creative only: loads the open weapon page, or every weapon from the hub, with default ammunition. */
+    public static final int LOAD_AMMO_BUTTON = 30;
+    /** As {@link #LOAD_AMMO_BUTTON}, exchanging ammunition already loaded as well. */
+    public static final int REPLACE_AMMO_BUTTON = 31;
     public static final int REPAIR_BUTTON_BASE = 100;
 
     private static final int GUI_X_OFFSET = 13;
@@ -65,6 +72,9 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     private Page page = Page.MENU;
     @Getter
     private int scrollRow;
+    /** Set by the screen while it shows the ammunition picker in place of the player's own slots. */
+    @Setter
+    private boolean playerSlotsHidden;
     /** Seat whose single passenger-gun slot this menu exposes, or -1 for the ordinary driver menu. */
     @Getter
     private final int passengerSeatIndex;
@@ -211,26 +221,22 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             return false;
         if (id >= PAGE_BUTTON_BASE && id < PAGE_BUTTON_BASE + Page.values().length)
         {
-            Page requested = Page.values()[id - PAGE_BUTTON_BASE];
-            if (!hasPage(requested))
-                return false;
-            page = requested;
-            scrollRow = 0;
-            remapVisibleSlots();
-            return true;
+            return selectPage(player, Page.values()[id - PAGE_BUTTON_BASE]);
         }
         if (id == SCROLL_UP_BUTTON && scrollRow > 0)
         {
             --scrollRow;
-            remapVisibleSlots();
+            remapVisibleSlots(player);
             return true;
         }
         if (id == SCROLL_DOWN_BUTTON && scrollRow < getMaxScrollRow())
         {
             ++scrollRow;
-            remapVisibleSlots();
+            remapVisibleSlots(player);
             return true;
         }
+        if (id == LOAD_AMMO_BUTTON || id == REPLACE_AMMO_BUTTON)
+            return loadDefaultAmmo(player, id == REPLACE_AMMO_BUTTON);
         if (id >= REPAIR_BUTTON_BASE && id < REPAIR_BUTTON_BASE + EnumDriveablePart.values().length)
         {
             if (!player.level().isClientSide)
@@ -238,6 +244,74 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             return true;
         }
         return false;
+    }
+
+    private boolean selectPage(Player player, Page requested)
+    {
+        if (!hasPage(requested))
+            return false;
+        page = requested;
+        scrollRow = 0;
+        remapVisibleSlots(player);
+        return true;
+    }
+
+    /** Whether the player may load ammunition out of nowhere into what the current page shows. */
+    public boolean canLoadAmmo(Player player)
+    {
+        if (!player.getAbilities().instabuild)
+            return false;
+        return switch (page)
+        {
+            case MENU -> hasPage(Page.GUNS) || hasPage(Page.BOMBS) || hasPage(Page.MISSILES);
+            case GUNS, BOMBS, MISSILES -> hasPage(page);
+            default -> false;
+        };
+    }
+
+    private boolean loadDefaultAmmo(Player player, boolean replace)
+    {
+        if (driveable == null || !canLoadAmmo(player) || !(driveableInventory instanceof DriveableData data))
+            return false;
+        if (player.level().isClientSide)
+            return true;
+        switch (page)
+        {
+            case MENU -> DriveableAmmoLoader.loadAllDefaults(driveable.getConfigType(), data, replace);
+            case GUNS -> DriveableAmmoLoader.loadGunDefaults(driveable.getConfigType(), data, getVisibleGunStart(), getVisibleGunCount(), replace);
+            case BOMBS, MISSILES -> DriveableAmmoLoader.loadBankDefaults(driveable.getConfigType(), data, page == Page.BOMBS, replace);
+            default ->
+            {
+                // The other pages hold no ammunition.
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Loads a round picked by a creative player into the open weapon page. The loader ignores a round its weapons do not take.
+     *
+     * @param gunSlot
+     *            the gun's index in the driveable's ammunition range, only used on the guns page
+     * @param wholePage
+     *            whether to load every slot of the page that takes the round
+     */
+    public void loadPickedAmmo(Player player, ShootableType round, int gunSlot, boolean wholePage)
+    {
+        if (driveable == null || !stillValid(player) || !canLoadAmmo(player) || !(driveableInventory instanceof DriveableData data))
+            return;
+        if (page == Page.GUNS)
+        {
+            int first = getVisibleGunStart();
+            int count = getVisibleGunCount();
+            if (wholePage)
+                DriveableAmmoLoader.loadGunRound(driveable.getConfigType(), data, first, count, round);
+            else if (gunSlot >= first && gunSlot < first + count)
+                DriveableAmmoLoader.loadGunRound(driveable.getConfigType(), data, gunSlot, 1, round);
+        }
+        else if (page != Page.MENU)
+            DriveableAmmoLoader.loadBankRound(driveable.getConfigType(), data, page == Page.BOMBS, round, wholePage);
+        broadcastChanges();
     }
 
     private void repairPart(Player player, EnumDriveablePart partType)
@@ -293,6 +367,17 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
             case ADDONS -> data.getMechaInventoryStart();
             case REPAIR -> -1;
         };
+    }
+
+    /**
+     * Remaps the slots for a page or scroll change. The client only ever received the slots it had in view, so slots
+     * filled while out of view are sent again even if they equal what the same visible slot showed before.
+     */
+    private void remapVisibleSlots(Player player)
+    {
+        remapVisibleSlots();
+        if (!player.level().isClientSide)
+            sendAllDataToRemote();
     }
 
     private void remapVisibleSlots()
@@ -415,7 +500,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         @Override
         public boolean isActive()
         {
-            return page != Page.REPAIR;
+            return page != Page.REPAIR && !playerSlotsHidden;
         }
     }
 }

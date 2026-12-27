@@ -3,6 +3,7 @@ package com.flansmodultimate.common.inventory;
 import com.flansmodultimate.FlansModMenus;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.EnumMechaSlotType;
+import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.MechaAddonItem;
@@ -32,6 +33,10 @@ public final class MechaInventoryMenu extends AbstractContainerMenu
     /** Legacy 1.7.10 opened the passenger gun ammunition and the repair pages straight from this window. */
     public static final int PASSENGER_GUNS_BUTTON = 2;
     public static final int REPAIR_BUTTON = 3;
+    /** Creative only: loads the passenger guns and puts ammunition for the hand-held guns into the cargo. */
+    public static final int LOAD_AMMO_BUTTON = 4;
+    /** As {@link #LOAD_AMMO_BUTTON}, exchanging the ammunition of the passenger guns as well. */
+    public static final int REPLACE_AMMO_BUTTON = 5;
 
     public static final int COLUMN_COUNT = 8;
     public static final int VISIBLE_ROWS = 3;
@@ -132,6 +137,13 @@ public final class MechaInventoryMenu extends AbstractContainerMenu
         return mechaInventory instanceof DriveableData data && data.getNumAmmoSlots() > 0;
     }
 
+    /** Whether the mecha carries any gun that ammunition can be loaded for. */
+    public boolean hasGuns()
+    {
+        return hasPassengerGunSlots() || mechaInventory instanceof DriveableData data
+            && (data.getMechaAddon(EnumMechaSlotType.LEFT_TOOL).getItem() instanceof GunItem || data.getMechaAddon(EnumMechaSlotType.RIGHT_TOOL).getItem() instanceof GunItem);
+    }
+
     public int getCargoSlotCount()
     {
         return mechaInventory instanceof DriveableData data ? data.getNumCargoSlots() : 0;
@@ -151,15 +163,17 @@ public final class MechaInventoryMenu extends AbstractContainerMenu
         if (id == SCROLL_UP_BUTTON && scrollRow > 0)
         {
             --scrollRow;
-            remapCargoSlots();
+            remapCargoSlots(player);
             return true;
         }
         if (id == SCROLL_DOWN_BUTTON && scrollRow < getMaxScrollRow())
         {
             ++scrollRow;
-            remapCargoSlots();
+            remapCargoSlots(player);
             return true;
         }
+        if (id == LOAD_AMMO_BUTTON || id == REPLACE_AMMO_BUTTON)
+            return loadDefaultAmmo(player, id == REPLACE_AMMO_BUTTON);
         if (id == PASSENGER_GUNS_BUTTON || id == REPAIR_BUTTON)
         {
             if (mecha != null && player instanceof ServerPlayer serverPlayer)
@@ -167,6 +181,23 @@ public final class MechaInventoryMenu extends AbstractContainerMenu
             return true;
         }
         return false;
+    }
+
+    private boolean loadDefaultAmmo(Player player, boolean replace)
+    {
+        if (mecha == null || !player.getAbilities().instabuild || !hasGuns() || !(mechaInventory instanceof DriveableData data))
+            return false;
+        if (!player.level().isClientSide)
+            DriveableAmmoLoader.loadAllDefaults(mecha.getConfigType(), data, replace);
+        return true;
+    }
+
+    /** Sends the slots again after scrolling: the client never received cargo that was loaded while out of view. */
+    private void remapCargoSlots(Player player)
+    {
+        remapCargoSlots();
+        if (!player.level().isClientSide)
+            sendAllDataToRemote();
     }
 
     private void remapCargoSlots()

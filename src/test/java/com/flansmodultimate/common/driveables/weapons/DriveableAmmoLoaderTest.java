@@ -1,7 +1,9 @@
 package com.flansmodultimate.common.driveables.weapons;
 
+import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.types.*;
+import com.flansmodultimate.content.IContentProvider;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -78,5 +80,61 @@ class DriveableAmmoLoaderTest
     {
         assertFalse(DriveableAmmoLoader.bankWeaponTypes(EnumWeaponType.BOMB, EnumWeaponType.SHELL, true).contains(EnumWeaponType.SHELL));
         assertFalse(DriveableAmmoLoader.bankWeaponTypes(EnumWeaponType.BOMB, EnumWeaponType.SHELL, false).contains(EnumWeaponType.BOMB));
+    }
+
+    @Test
+    void onlyRoundsTheWeaponsFireCanBePicked()
+    {
+        DriveableType type = mock(DriveableType.class);
+        BulletType shell = round(type, EnumWeaponType.SHELL);
+        BulletType missile = round(type, EnumWeaponType.MISSILE);
+        BulletType bomb = round(type, EnumWeaponType.BOMB);
+        when(type.weaponType(false)).thenReturn(EnumWeaponType.SHELL);
+        when(type.weaponType(true)).thenReturn(EnumWeaponType.GUN);
+        when(type.getAmmoTypes()).thenReturn(List.of(bomb, missile, shell));
+        assertEquals(List.of(shell), DriveableAmmoLoader.bankChoices(type, false));
+        // Bomb slots without a declared bomb weapon keep offering every round of their kind.
+        assertEquals(List.of(bomb), DriveableAmmoLoader.bankChoices(type, true));
+    }
+
+    @Test
+    void acceptAllDriveablesOfferDeclaredRoundsThenThoseOfTheirOwnPack()
+    {
+        DriveableType type = mock(DriveableType.class);
+        IContentProvider ownPack = mock(IContentProvider.class);
+        BulletType declared = round(type, EnumWeaponType.BOMB);
+        BulletType foreign = round(type, EnumWeaponType.BOMB);
+        BulletType own = round(type, EnumWeaponType.BOMB);
+        when(type.getContentPack()).thenReturn(ownPack);
+        when(own.getContentPack()).thenReturn(ownPack);
+        when(type.weaponType(false)).thenReturn(EnumWeaponType.BOMB);
+        when(type.weaponType(true)).thenReturn(EnumWeaponType.NONE);
+        when(type.isAcceptAllAmmo()).thenReturn(true);
+        when(type.getAmmoTypes()).thenReturn(List.of(declared));
+        try (var registry = mockStatic(ShootableType.class))
+        {
+            registry.when(ShootableType::registeredAmmoTypes).thenReturn(List.of(foreign, declared, own));
+            assertEquals(List.of(declared, own, foreign), DriveableAmmoLoader.bankChoices(type, true));
+        }
+    }
+
+    @Test
+    void pickedRoundTheDriveableDoesNotTakeIsIgnored()
+    {
+        DriveableType type = mock(DriveableType.class);
+        DriveableData data = mock(DriveableData.class);
+        BulletType shell = round(type, EnumWeaponType.SHELL);
+        when(type.weaponType(false)).thenReturn(EnumWeaponType.BOMB);
+        when(type.weaponType(true)).thenReturn(EnumWeaponType.NONE);
+        DriveableAmmoLoader.loadBankRound(type, data, true, shell, true);
+        verifyNoInteractions(data);
+    }
+
+    private static BulletType round(DriveableType type, EnumWeaponType weapon)
+    {
+        BulletType round = mock(BulletType.class);
+        when(round.getWeaponType()).thenReturn(weapon);
+        when(type.isValidAmmo(round)).thenReturn(true);
+        return round;
     }
 }

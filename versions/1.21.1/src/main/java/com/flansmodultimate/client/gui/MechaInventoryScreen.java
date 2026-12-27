@@ -61,6 +61,8 @@ public final class MechaInventoryScreen extends AbstractContainerScreen<MechaInv
     private static final float MODEL_TILT = 30F;
     private static final float SPIN_DEGREES_PER_TICK = 1F;
 
+    private Button loadAmmoButton;
+
     public MechaInventoryScreen(MechaInventoryMenu menu, Inventory inventory, Component title)
     {
         super(menu, inventory, title);
@@ -83,6 +85,22 @@ public final class MechaInventoryScreen extends AbstractContainerScreen<MechaInv
         addRenderableWidget(passengerGuns);
         addRenderableWidget(Button.builder(Component.translatable("gui.flansmodultimate.mecha.repair"), ignored -> sendMenuButton(MechaInventoryMenu.REPAIR_BUTTON))
             .bounds(leftPos + 107, topPos + 153, 68, 20).build());
+        loadAmmoButton = addRenderableWidget(DriveableAmmoPicker.loadButton(leftPos + 296, topPos + 84,
+            () -> sendMenuButton(hasShiftDown() ? MechaInventoryMenu.REPLACE_AMMO_BUTTON : MechaInventoryMenu.LOAD_AMMO_BUTTON)));
+        refreshLoadAmmoButton();
+    }
+
+    @Override
+    protected void containerTick()
+    {
+        super.containerTick();
+        refreshLoadAmmoButton();
+    }
+
+    private void refreshLoadAmmoButton()
+    {
+        loadAmmoButton.visible = minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild;
+        loadAmmoButton.active = menu.hasGuns();
     }
 
     private void sendMenuButton(int id)
