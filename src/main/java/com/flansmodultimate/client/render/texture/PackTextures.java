@@ -5,6 +5,7 @@ import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.config.EnumTextureSizeLimit;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.content.ContentPackPaths;
+import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
@@ -44,6 +45,10 @@ public final class PackTextures
     /** Stop handing textures to the graphics card for this frame once this many bytes went over. */
     private static final long UPLOAD_BYTES_PER_FRAME = 16L * 1024L * 1024L;
     private static final int BYTES_PER_PIXEL = 4;
+    /** How shader packs name the surface relief that goes with a skin. */
+    private static final String NORMAL_MAP_ENDING = "_n.png";
+    /** An even surface at full height, packed ABGR. */
+    private static final int FLAT_NORMAL = 0xFFFF7F7F;
     /** A decoded texture takes tens of megabytes, so only a few are decoded at once. */
     private static final int LOADER_THREADS = Runtime.getRuntime().availableProcessors() > 2 ? 2 : 1;
     private static final long PNG_SIGNATURE = 0x89504E470D0A1A0AL;
@@ -148,7 +153,7 @@ public final class PackTextures
         if (inBackground && size.pixels() >= BACKGROUND_PIXELS)
         {
             if (unassigned.getAsBoolean())
-                uploadBlank(texture);
+                uploadBlank(texture, location);
             Load load = new Load(location, texture, resource, limit, unassigned);
             pending.put(location, load);
             loaders.execute(load::run);
@@ -311,9 +316,20 @@ public final class PackTextures
         }
     }
 
-    private static void uploadBlank(SimpleTexture texture)
+    /** What a texture shows until it arrives: nothing, or an even surface where an empty one would spoil the light on the skin. */
+    private static void uploadBlank(SimpleTexture texture, ResourceLocation location)
     {
-        upload(texture, new Decoded(new NativeImage(1, 1, true), false, false));
+        NativeImage image = new NativeImage(1, 1, true);
+        if (isNormalMap(location, loaded) && ShaderPlatform.isShaderPackInUse())
+            image.setPixelRGBA(0, 0, FLAT_NORMAL);
+        upload(texture, new Decoded(image, false, false));
+    }
+
+    /** Shader mods load the normal map of a skin after the skin. The name alone could also be that of another skin. */
+    static boolean isNormalMap(ResourceLocation location, Set<ResourceLocation> loadedBefore)
+    {
+        String path = location.getPath();
+        return path.endsWith(NORMAL_MAP_ENDING) && loadedBefore.contains(location.withPath(path.substring(0, path.length() - NORMAL_MAP_ENDING.length()) + ".png"));
     }
 
     /** Closes the image. */

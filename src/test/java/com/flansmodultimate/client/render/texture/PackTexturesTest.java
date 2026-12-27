@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.ByteBuffer;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -49,6 +50,17 @@ class PackTexturesTest
         assertTrue(PackTextures.isPackTexture(ResourceLocation.fromNamespaceAndPath("flansmod", "textures/skins/tiger.png")));
         assertFalse(PackTextures.isPackTexture(ResourceLocation.fromNamespaceAndPath("flansmod", "textures/gui/scope.png")));
         assertFalse(PackTextures.isPackTexture(ResourceLocation.fromNamespaceAndPath("minecraft", "textures/armor/uniform_1.png")));
+    }
+
+    @Test
+    void tellsANormalMapFromASkinOfThatName()
+    {
+        ResourceLocation skin = ResourceLocation.fromNamespaceAndPath("flansmod", "textures/skins/tiger.png");
+        ResourceLocation normals = ResourceLocation.fromNamespaceAndPath("flansmod", "textures/skins/tiger_n.png");
+
+        assertTrue(PackTextures.isNormalMap(normals, Set.of(skin, normals)));
+        assertFalse(PackTextures.isNormalMap(normals, Set.of(normals)));
+        assertFalse(PackTextures.isNormalMap(skin, Set.of(skin, normals)));
     }
 
     @Test
