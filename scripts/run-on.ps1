@@ -65,6 +65,14 @@ function Invoke-Git
     $lines
 }
 
+# Whether the repository has the commit. Git reports a missing one as an error, which 'Stop' would make fatal.
+function Test-Commit([string]$Repository, [string]$Commit)
+{
+    $ErrorActionPreference = 'Continue'
+    & git -C $Repository cat-file -e "$Commit^{commit}" 2>$null
+    $LASTEXITCODE -eq 0
+}
+
 function Get-HostList
 {
     if (-not (Test-Path -LiteralPath $hostListFile)) { return }
@@ -196,7 +204,7 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
         {
             $repository = Join-Path $root $path
             $commit = Get-SnapshotCommit $repository
-            $bases = @($known[$path] | Where-Object { $_ } | Where-Object { & git -C $repository cat-file -e "$_^{commit}" 2>$null; $LASTEXITCODE -eq 0 })
+            $bases = @($known[$path] | Where-Object { $_ } | Where-Object { Test-Commit $repository $_ })
             $bundle = $null
             # Nothing is missing if the PC has this commit, also below a newer one of its own; git refuses an empty bundle.
             if (Invoke-Git -C $repository rev-list --max-count=1 $commit @($bases | ForEach-Object { "^$_" }))
