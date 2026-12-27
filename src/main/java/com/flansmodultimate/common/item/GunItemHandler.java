@@ -240,6 +240,8 @@ public class GunItemHandler
         }
         if (type.isDeployable() || !gunCanBeHandled(player) || type.isPoweredOff(stack) || data.getMeleeLength() > 0)
             return;
+        // The weapon ticks before the player does, so a block that has just run out must end here, or the held key would raise it again
+        MeleeBlocking.tick(player);
         if (type.isHoldToBlock() ? !MeleeBlocking.isBlocking(player) && !MeleeBlocking.isAwaitingRelease(player) : MeleeBlocking.remainingTicks(player) < MeleeBlocking.RENEW_TICKS)
             MeleeBlocking.raise(player, hand);
     }

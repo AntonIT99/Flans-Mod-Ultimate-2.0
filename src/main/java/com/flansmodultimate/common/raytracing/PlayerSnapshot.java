@@ -528,15 +528,15 @@ public class PlayerSnapshot
         if (attackArm == HumanoidArm.LEFT)
             body.yRot *= -1F;
 
-        // HumanoidModelMixin restores the non-attacking shield arm after vanilla animates it.
-        boolean keepShieldRaised = GunArmPoses.keepsOffhandShieldRaised(p);
-        if (!keepShieldRaised || attackArm == HumanoidArm.RIGHT)
+        // HumanoidModelMixin restores the steady non-attacking arm after vanilla animates it.
+        boolean keepOtherArm = GunArmPoses.steadyHand(p) != null;
+        if (!keepOtherArm || attackArm == HumanoidArm.RIGHT)
         {
             rightArm.z = Mth.sin(body.yRot) * 5F;
             rightArm.x = -Mth.cos(body.yRot) * 5F;
             rightArm.yRot += body.yRot;
         }
-        if (!keepShieldRaised || attackArm == HumanoidArm.LEFT)
+        if (!keepOtherArm || attackArm == HumanoidArm.LEFT)
         {
             leftArm.z = -Mth.sin(body.yRot) * 5F;
             leftArm.x = Mth.cos(body.yRot) * 5F;

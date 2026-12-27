@@ -325,6 +325,9 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     /** Keeps this gun's holding arm raised even when the holder uses the dynamic aim pose. */
     @Getter
     protected boolean forceAimPose;
+    /** Whether the holder's empty other arm reaches across to support this gun while it is raised and follows its swings. */
+    @Getter
+    protected boolean supportArm = true;
     /** Mirrors the held model across its side axis when rendered in the left hand. */
     @Getter
     protected boolean mirrorInLeftHand;
@@ -1021,6 +1024,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         canSetPosition = readValue("CanSetPosition", canSetPosition, file);
         oneHanded = readValue("OneHanded", oneHanded, file);
         forceAimPose = readValue("ForceAimPose", forceAimPose, file);
+        supportArm = readValue("SupportArm", supportArm, file);
         mirrorInLeftHand = readValue("MirrorInLeftHand", mirrorInLeftHand, file);
         usableByPlayers = readValue("UsableByPlayers", usableByPlayers, file);
         toggleable = readValue("Toggleable", toggleable, file);

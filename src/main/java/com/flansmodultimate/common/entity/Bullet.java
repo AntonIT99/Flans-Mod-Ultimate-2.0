@@ -87,6 +87,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     /** Kill bullets after 30 seconds */
     protected int bulletLife = 600;
     protected int ticksInAir;
+    /** The tick in which a raised block last sent the round back, or -1; server side. */
+    private int deflectedAtTick = -1;
     protected boolean initialTick = true;
     protected double initialSpeed;
     protected int soundTime;
@@ -684,7 +686,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             ClientHooks.RENDER.spawnDebugVector(position(), velocity, 1000);
 
             performRaytraceAndApplyHits(level);
-            if (isSmoking())
+            // A round just sent back flies on from the block next tick, so that nothing on its way back is skipped
+            if (isSmoking() || deflectedAtTick == tickCount)
                 return;
             applyDragAndGravity();
             updatePenetrationPower();
@@ -929,7 +932,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     {
         Vec3 origin = position();
         Vec3 traceMotion = velocity;
-        List<BulletHit> hits = Raytracer.raytraceShot(level, this, firedShot.getAttacker().orElse(null), ticksInAir < 20 ? firedShot.getOwnerEntities() : Collections.emptyList(), origin, velocity,
+        List<BulletHit> hits = Raytracer.raytraceShot(level, this, firedShot.getAttacker().orElse(null), ticksInAir < 20 || deflectedAtTick >= 0 ? firedShot.getOwnerEntities() : Collections.emptyList(), origin, velocity,
             rewindTicks, 0F, getHitboxSize(), configType);
 
         float feedbackProgress = 1F;
@@ -1034,6 +1037,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         applyDeflection(hitPos, direction.normalize().scale(velocity.length()));
         firedShot.setAttacker(defender);
         firedShot.setShooter(defender);
+        deflectedAtTick = tickCount;
         PacketHandler.sendToTracking(new PacketBulletDeflect(getId(), hitPos, velocity), this);
     }
 

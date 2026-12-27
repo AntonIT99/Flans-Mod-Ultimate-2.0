@@ -78,6 +78,8 @@ class GunTypeMeleeTest
         assertFalse(gun.canHipFireWhileSprinting());
         assertEquals(40, gun.getBlockTime());
         assertFalse(gun("ShortName plainBlade").isCanBlock());
+        assertTrue(gun("ShortName plainBlade").isSupportArm());
+        assertFalse(gun("ShortName loneArmBlade", "SupportArm false").isSupportArm());
         assertTrue(gun("ShortName guardBlade", "CanBlock true").isCanBlock());
     }
 

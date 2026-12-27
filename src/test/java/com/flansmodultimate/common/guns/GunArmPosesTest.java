@@ -4,12 +4,16 @@ import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.common.guns.GunArmPoses.Arm;
 import com.flansmodultimate.common.guns.GunArmPoses.HandItem;
 import com.flansmodultimate.common.guns.GunArmPoses.Result;
+import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
@@ -33,6 +37,57 @@ class GunArmPosesTest
         assertFalse(GunArmPoses.isDynamic(entity));
         when(policy.flansmodultimateDynamicAimPose()).thenReturn(Optional.of(true));
         assertTrue(GunArmPoses.isDynamic(entity));
+    }
+
+    @Test
+    void aWeaponWithoutSupportArmLeavesTheEmptyArmAlone()
+    {
+        ItemStack saber = weapon(false);
+        ItemStack rifle = weapon(true);
+        assertEquals(new Result(Arm.BOW, Arm.NONE), GunArmPoses.resolve(raising(rifle, ItemStack.EMPTY)));
+        assertEquals(new Result(Arm.ONE_ARM, Arm.NONE), GunArmPoses.resolve(raising(saber, ItemStack.EMPTY)));
+        assertEquals(new Result(Arm.NONE, Arm.ONE_ARM), GunArmPoses.resolve(raising(ItemStack.EMPTY, saber)));
+        assertEquals(new Result(Arm.BOTH, Arm.BOTH), GunArmPoses.resolve(raising(saber, saber)));
+    }
+
+    @Test
+    void onlyTheEmptyArmBesideAStrikingWeaponWithoutSupportArmStaysSteady()
+    {
+        ItemStack saber = weapon(false);
+        LivingEntity mainStrike = raising(saber, ItemStack.EMPTY);
+        mainStrike.swingingArm = InteractionHand.MAIN_HAND;
+        assertEquals(InteractionHand.OFF_HAND, GunArmPoses.steadyHand(mainStrike));
+        LivingEntity offStrike = raising(ItemStack.EMPTY, saber);
+        offStrike.swingingArm = InteractionHand.OFF_HAND;
+        assertEquals(InteractionHand.MAIN_HAND, GunArmPoses.steadyHand(offStrike));
+        assertNull(GunArmPoses.steadyHand(raising(saber, saber)));
+        assertNull(GunArmPoses.steadyHand(raising(weapon(true), ItemStack.EMPTY)));
+        assertNull(GunArmPoses.steadyHand(raising(ItemStack.EMPTY, ItemStack.EMPTY)));
+    }
+
+    /** An entity whose aim pose keeps every held gun raised. */
+    private static LivingEntity raising(ItemStack main, ItemStack off)
+    {
+        LivingEntity entity = mock(LivingEntity.class, withSettings().extraInterfaces(IEquipmentPolicy.class));
+        IEquipmentPolicy policy = (IEquipmentPolicy) entity;
+        Level level = mock(Level.class);
+        when(policy.flansmodultimateDynamicAimPose()).thenReturn(Optional.of(false));
+        when(policy.flansWeaponAnimations()).thenReturn(true);
+        when(entity.level()).thenReturn(level);
+        when(entity.getMainHandItem()).thenReturn(main);
+        when(entity.getOffhandItem()).thenReturn(off);
+        return entity;
+    }
+
+    private static ItemStack weapon(boolean supportArm)
+    {
+        GunType type = mock(GunType.class);
+        when(type.isSupportArm()).thenReturn(supportArm);
+        GunItem item = mock(GunItem.class);
+        when(item.getConfigType()).thenReturn(type);
+        ItemStack stack = mock(ItemStack.class);
+        when(stack.getItem()).thenReturn(item);
+        return stack;
     }
 
     private static Result enforced(HandItem main, HandItem off)

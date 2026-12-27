@@ -31,7 +31,7 @@ import java.util.WeakHashMap;
  * A shield comes first: it is always raised, on its own arm only, whatever the other hand holds and
  * whichever aim pose applies. A raised gun whose other hand is free takes the bow pose, the free arm
  * reaching across to support it. Two raised guns aim straight ahead with both arms. A raised gun next to
- * anything else, a shield included, raises only its own arm.
+ * anything else, a shield included, raises only its own arm, as does a gun whose definition needs no support arm.
  * </p>
  *
  * <p>
@@ -159,9 +159,21 @@ public final class GunArmPoses
         boolean aiming = isAiming(entity);
         Result held = resolve(main, off, isDynamic(entity), aiming || isActive(entity, InteractionHand.MAIN_HAND) || forcesAimPose(main, mainStack),
             aiming || isActive(entity, InteractionHand.OFF_HAND) || forcesAimPose(off, offStack));
+        held = new Result(withoutSupport(held.mainHand(), mainStack), withoutSupport(held.offHand(), offStack));
         Result base = throwingHand == null ? held : charging(held, throwingHand);
         return new Result(override(entity, InteractionHand.MAIN_HAND, main, off, enabled ? base.mainHand() : Arm.NONE),
             override(entity, InteractionHand.OFF_HAND, off, main, enabled ? base.offHand() : Arm.NONE));
+    }
+
+    /** A gun whose definition needs no support arm raises only its own arm where others take the bow pose. */
+    private static Arm withoutSupport(Arm arm, ItemStack stack)
+    {
+        return arm == Arm.BOW && needsNoSupport(stack) ? Arm.ONE_ARM : arm;
+    }
+
+    private static boolean needsNoSupport(ItemStack stack)
+    {
+        return stack.getItem() instanceof GunItem gunItem && !gunItem.getConfigType().isSupportArm();
     }
 
     private static Arm override(LivingEntity entity, InteractionHand hand, HandItem item, HandItem other, Arm normal)
@@ -215,6 +227,23 @@ public final class GunArmPoses
     public static boolean keepsOffhandShieldRaised(LivingEntity entity)
     {
         return entity instanceof Player && entity.swingingArm != InteractionHand.OFF_HAND && entity.getOffhandItem().getItem() instanceof GunItem gunItem && gunItem.getConfigType().isShield();
+    }
+
+    /**
+     * The arm an attack leaves at its pre-attack pose, on both sides: a player's held off-hand shield, or the empty hand next
+     * to a striking weapon that needs no support arm.
+     */
+    @Nullable
+    public static InteractionHand steadyHand(LivingEntity entity)
+    {
+        if (keepsOffhandShieldRaised(entity))
+            return InteractionHand.OFF_HAND;
+        boolean offHandStrikes = entity.swingingArm == InteractionHand.OFF_HAND;
+        ItemStack striking = offHandStrikes ? entity.getOffhandItem() : entity.getMainHandItem();
+        ItemStack other = offHandStrikes ? entity.getMainHandItem() : entity.getOffhandItem();
+        if (!other.isEmpty() || !needsNoSupport(striking))
+            return null;
+        return offHandStrikes ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
     /** Whether the entity's guns are raised only while active, from the server's rules and the player's choice. */

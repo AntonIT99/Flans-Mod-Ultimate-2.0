@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -29,29 +30,30 @@ public abstract class HumanoidModelMixin
     public ModelPart leftArm;
 
     @Unique
-    private ModelPart flansmodultimateShieldArm;
+    private ModelPart flansmodultimateSteadyArm;
     @Unique
-    private PartPose flansmodultimateShieldArmPose;
+    private PartPose flansmodultimateSteadyArmPose;
 
     @Inject(method = "setupAttackAnimation", at = @At("HEAD"))
-    private void flansmodultimateSaveShieldArm(LivingEntity entity, float ageInTicks, CallbackInfo callback)
+    private void flansmodultimateSaveSteadyArm(LivingEntity entity, float ageInTicks, CallbackInfo callback)
     {
-        flansmodultimateShieldArm = null;
-        flansmodultimateShieldArmPose = null;
-        if (GunArmPoses.keepsOffhandShieldRaised(entity))
+        flansmodultimateSteadyArm = null;
+        flansmodultimateSteadyArmPose = null;
+        InteractionHand steadyHand = GunArmPoses.steadyHand(entity);
+        if (steadyHand != null)
         {
-            flansmodultimateShieldArm = entity.getMainArm() == HumanoidArm.RIGHT ? leftArm : rightArm;
-            flansmodultimateShieldArmPose = flansmodultimateShieldArm.storePose();
+            flansmodultimateSteadyArm = (steadyHand == InteractionHand.MAIN_HAND) == (entity.getMainArm() == HumanoidArm.RIGHT) ? rightArm : leftArm;
+            flansmodultimateSteadyArmPose = flansmodultimateSteadyArm.storePose();
         }
     }
 
     @Inject(method = "setupAttackAnimation", at = @At("RETURN"))
-    private void flansmodultimateRestoreShieldArm(LivingEntity entity, float ageInTicks, CallbackInfo callback)
+    private void flansmodultimateRestoreSteadyArm(LivingEntity entity, float ageInTicks, CallbackInfo callback)
     {
-        if (flansmodultimateShieldArm != null && flansmodultimateShieldArmPose != null)
-            flansmodultimateShieldArm.loadPose(flansmodultimateShieldArmPose);
-        flansmodultimateShieldArm = null;
-        flansmodultimateShieldArmPose = null;
+        if (flansmodultimateSteadyArm != null && flansmodultimateSteadyArmPose != null)
+            flansmodultimateSteadyArm.loadPose(flansmodultimateSteadyArmPose);
+        flansmodultimateSteadyArm = null;
+        flansmodultimateSteadyArmPose = null;
     }
 
     @SuppressWarnings({"DataFlowIssue", "java:S107"}) // Merged into HumanoidModel; callback matches the target signature.

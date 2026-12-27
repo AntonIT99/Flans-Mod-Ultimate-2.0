@@ -23991,7 +23991,8 @@
             "MeleeDamage": 12,
             "MeleeDamageVsDriveables": 24,
             "MeleeSpeed": 1.8,
-            "ShieldMaxBlockableMeleeDamage": 15
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
         },
         "items": [
             "lightsaberblack",
@@ -24026,7 +24027,8 @@
             "MeleeDamage": 10,
             "MeleeDamageVsDriveables": 20,
             "MeleeSpeed": 2.0,
-            "ShieldMaxBlockableMeleeDamage": 15
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
         },
         "items": [
             "lightsaberdoubleblue",
