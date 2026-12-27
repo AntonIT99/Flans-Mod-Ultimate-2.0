@@ -96,6 +96,21 @@ public final class ItemStackData
         return save(stack, builtInRegistries());
     }
 
+    /** The custom data within a stack saved by {@link #save}, for reading only. */
+    public static CompoundTag viewSaved(CompoundTag savedStack)
+    {
+        return savedStack.getCompound("tag");
+    }
+
+    /** A stack of another item with the count and everything else the given one carries. */
+    public static ItemStack withItem(ItemStack stack, Item item)
+    {
+        // By way of the saved form, which also holds what other mods attached to the stack.
+        CompoundTag saved = saveBuiltIn(stack);
+        saved.putString("id", BuiltInRegistries.ITEM.getKey(item).toString());
+        return ItemStack.of(saved);
+    }
+
     /** Whether both stacks hold the same item with the same custom data, ignoring count. */
     public static boolean isSameItemSameData(ItemStack first, ItemStack second)
     {

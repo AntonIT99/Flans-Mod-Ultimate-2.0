@@ -2,9 +2,11 @@ package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.JetpackType;
+import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.util.ModUtils;
@@ -47,6 +49,15 @@ public final class JetpackAttachment
             return null;
         ResourceLocation id = ResourceLocation.tryParse(tag.getCompound(NBT_JETPACK).getString("id"));
         return id != null && BuiltInRegistries.ITEM.get(id) instanceof CustomArmorItem item && item.getConfigType().getJetpack() != null ? item.getConfigType() : null;
+    }
+
+    /** @return the paintjob of the jetpack item attached to the armour piece, or null */
+    @Nullable
+    public static Paintjob getAttachedPaintjob(ItemStack armor)
+    {
+        CompoundTag saved = ItemStackData.view(armor).getCompound(NBT_JETPACK);
+        ResourceLocation id = ResourceLocation.tryParse(saved.getString("id"));
+        return id != null && BuiltInRegistries.ITEM.get(id) instanceof CustomArmorItem item ? item.getPaintjob(ItemStackData.viewSaved(saved)) : null;
     }
 
     /** @return the jetpack the armour piece flies with, its own or the attached one, or null */
@@ -153,22 +164,27 @@ public final class JetpackAttachment
     /** @return the armour types a loadout names, the piece first and then the jetpack of {@code chestplate+jetpack} */
     public static List<InfoType> getLoadoutTypes(String definition, @Nullable IContentProvider provider)
     {
-        InfoType whole = InfoType.getInfoType(definition, provider);
-        if (whole != null)
-            return List.of(whole);
-        return Arrays.stream(definition.split("\\+")).map(part -> InfoType.getInfoType(part, provider)).filter(Objects::nonNull).toList();
+        return getLoadoutPieces(definition, provider).stream().map(PaintedType::type).toList();
     }
 
-    /** @return the armour piece a team, class or bot loadout names, with the jetpack of {@code chestplate+jetpack} attached if it fits */
+    private static List<PaintedType> getLoadoutPieces(String definition, @Nullable IContentProvider provider)
+    {
+        PaintedType whole = PaintedType.resolve(definition, provider);
+        if (whole != null)
+            return List.of(whole);
+        return Arrays.stream(definition.split("\\+")).map(part -> PaintedType.resolve(part, provider)).filter(Objects::nonNull).toList();
+    }
+
+    /** @return the armour piece a team, class or bot loadout names, in the paintjob of {@code piece@paintjob} and with the jetpack of {@code chestplate+jetpack} attached if it fits */
     public static ItemStack createLoadoutArmor(@Nullable String definition, @Nullable IContentProvider provider)
     {
         if (definition == null)
             return ItemStack.EMPTY;
-        List<InfoType> types = getLoadoutTypes(definition, provider);
-        ItemStack armor = types.isEmpty() ? ItemStack.EMPTY : ModUtils.getItemStack(types.get(0)).orElse(ItemStack.EMPTY);
-        if (types.size() > 1)
+        List<PaintedType> pieces = getLoadoutPieces(definition, provider);
+        ItemStack armor = pieces.isEmpty() ? ItemStack.EMPTY : pieces.get(0).createStack();
+        if (pieces.size() > 1)
         {
-            ItemStack jetpack = ModUtils.getItemStack(types.get(1)).orElse(ItemStack.EMPTY);
+            ItemStack jetpack = pieces.get(1).createStack();
             if (fits(jetpack, armor))
                 attach(armor, jetpack, ItemStackData.builtInRegistries());
         }

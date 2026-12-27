@@ -128,7 +128,8 @@ public final class AmbientMobArmor
 
     private static EquipmentPool buildEquipmentPool()
     {
-        List<ItemStack> armorPieces = FlansMod.getItems(EnumType.ARMOR).stream().map(RegistryEntry::get).filter(CustomArmorItem.class::isInstance).map(ItemStack::new).toList();
+        List<ItemStack> armorPieces = FlansMod.getItems(EnumType.ARMOR).stream().map(RegistryEntry::get).filter(CustomArmorItem.class::isInstance).map(CustomArmorItem.class::cast)
+            .flatMap(item -> item.getConfigType().getPaintjobs().values().stream().map(paintjob -> paintjob.isDefault() ? new ItemStack(item) : item.makePaintjobStack(paintjob))).toList();
 
         List<Map<EquipmentSlot, ItemStack>> teamOutfits = new ArrayList<>();
         for (Team team : Team.references().map(Team::getTeam).filter(Objects::nonNull).toList())

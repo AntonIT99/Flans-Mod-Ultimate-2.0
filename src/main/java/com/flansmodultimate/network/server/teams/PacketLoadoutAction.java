@@ -151,9 +151,10 @@ public final class PacketLoadoutAction implements IServerPacket
             edited.set(slot, ItemStack.EMPTY);
         else
         {
-            InfoType type = InfoType.getInfoType(value, pool.getContentPack());
-            if (type == null || !pool.isEntryUnlocked(slot, type, stats.getRank()))
+            PaintedType painted = PaintedType.resolve(value, pool.getContentPack());
+            if (painted == null || !pool.isEntryUnlocked(slot, painted, stats.getRank()))
                 return;
+            InfoType type = painted.type();
             if (type instanceof AttachmentType attachment)
             {
                 ItemStack gun = edited.get(slot);
@@ -172,7 +173,7 @@ public final class PacketLoadoutAction implements IServerPacket
             }
             else
             {
-                ItemStack stack = pool.createEntryStack(type);
+                ItemStack stack = pool.createEntryStack(painted);
                 if (stack.isEmpty())
                     return;
                 edited.set(slot, stack);

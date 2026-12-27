@@ -180,6 +180,12 @@ public final class LoadoutPool extends InfoType
         return entry != null && entry.unlockRank() <= rank;
     }
 
+    /** Whether the pool itself offers the type in that very paintjob at a rank, so that nobody has to own the paintjob for it. */
+    public boolean isEntryUnlocked(LoadoutSlot slot, PaintedType target, int rank)
+    {
+        return entries.get(slot).stream().anyMatch(entry -> entry.unlockRank() <= rank && target.equals(PaintedType.resolve(entry.typeId(), contentPack)));
+    }
+
     public List<ItemStack> createExtraItems(LoadoutSlot slot, InfoType target)
     {
         LoadoutEntry entry = findEntry(slot, target);
@@ -199,13 +205,13 @@ public final class LoadoutPool extends InfoType
     {
         if (StringUtils.isBlank(id) || "none".equalsIgnoreCase(id))
             return java.util.Optional.empty();
-        InfoType type = InfoType.getInfoType(id, contentPack);
+        PaintedType type = PaintedType.resolve(id, contentPack);
         return type == null ? ModUtils.getItemStack(id, 1, 0) : java.util.Optional.of(createEntryStack(type));
     }
 
-    public ItemStack createEntryStack(InfoType type)
+    public ItemStack createEntryStack(PaintedType type)
     {
-        ItemStack stack = ModUtils.getItemStack(type).orElse(ItemStack.EMPTY);
+        ItemStack stack = type.createStack();
         if (stack.getItem() instanceof GunItem gunItem)
         {
             gunItem.getConfigType().checkForTags(stack);
@@ -232,7 +238,7 @@ public final class LoadoutPool extends InfoType
             {
                 var paintjob = paintable.getPaintjob(stack);
                 String key = RewardBox.rewardKey(paintable, paintjob);
-                if (!paintjob.isDefault() && !ownsPaint.test(key))
+                if (!paintjob.isDefault() && !isEntryUnlocked(slot, new PaintedType(paintable, paintjob), rank) && !ownsPaint.test(key))
                     return false;
             }
         }

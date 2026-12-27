@@ -205,7 +205,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         for (StartingItem definition : startingItems)
             for (String part : definition.itemAndAttachments().split("\\+"))
             {
-                InfoType type = InfoType.getInfoType(part, contentPack);
+                InfoType type = PaintedType.resolveType(part, contentPack);
                 if (type != null)
                     types.add(type);
             }
@@ -256,7 +256,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
         String[] parts = definition.itemAndAttachments().split("\\+");
         // Content pack shortnames are resolved first: an unqualified AddItem name means pack content in
         // every legacy pack, and a namespaced id such as "minecraft:stone" is never a shortname anyway.
-        ItemStack stack = ModUtils.getItemStack(InfoType.getInfoType(parts[0], contentPack), definition.amount(), definition.damage())
+        PaintedType painted = PaintedType.resolve(parts[0], contentPack);
+        ItemStack stack = Optional.ofNullable(painted).map(piece -> piece.createStack(definition.amount(), definition.damage())).filter(piece -> !piece.isEmpty())
             .or(() -> ModUtils.getItemStack(parts[0], definition.amount(), definition.damage())).orElse(ItemStack.EMPTY);
         if (stack.isEmpty())
         {
@@ -285,7 +286,9 @@ public class PlayerClass extends InfoType implements IPlayerClass
             ItemStackData.set(stack, gunData);
             gunItem.getConfigType().getDefaultAmmo().flatMap(ModUtils::getItemStack).ifPresent(ammo -> gunItem.setBulletItemStack(stack, ammo, 0, ItemStackData.builtInRegistries()));
         }
-        applyPaintjob(stack, definition.paintjob());
+        // A paintjob the name itself carries stays unless the line numbers another one.
+        if (definition.paintjob() != 0 || painted == null || painted.paintjob() == null || painted.paintjob().isDefault())
+            applyPaintjob(stack, definition.paintjob());
         return stack;
     }
 
@@ -349,7 +352,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         String name = ArmourVariant.nameOf(uniform);
         ArmourVariant variant = getArmourVariants().stream().filter(candidate -> candidate.name().equalsIgnoreCase(name)).findFirst().orElse(null);
         String own = getOwnPiece(slot, uniform);
-        return options.stream().filter(option -> option.slot() == slot && option.fits(variant) && !option.piece().equalsIgnoreCase(own)).toList();
+        return options.stream().filter(option -> option.slot() == slot && option.fits(variant) && !PaintedType.isSame(option.piece(), own, contentPack)).toList();
     }
 
     /** The option a uniform names for a slot, or null when it names none or one that does not fit. */
@@ -437,7 +440,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     private boolean hasCompany(ArmourOption option, String variant, Map<EquipmentSlot, ArmourOption> worn)
     {
         return option.botsWith().isEmpty() || ARMOUR_SLOTS.stream().filter(slot -> slot != option.slot())
-            .map(slot -> worn.containsKey(slot) ? worn.get(slot).piece() : getOwnPiece(slot, variant)).anyMatch(piece -> option.botsWith().stream().anyMatch(name -> name.equalsIgnoreCase(piece)));
+            .map(slot -> worn.containsKey(slot) ? worn.get(slot).piece() : getOwnPiece(slot, variant)).anyMatch(piece -> option.botsWith().stream().anyMatch(name -> PaintedType.isSame(name, piece, contentPack)));
     }
 
     private String chooseVariant(String wish, String issued, Predicate<InfoType> allowed, @Nullable RandomSource random)

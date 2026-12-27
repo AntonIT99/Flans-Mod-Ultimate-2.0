@@ -154,7 +154,7 @@ public class ArmorBoxType extends BlockType
     protected void parseArmourLine(ArmourBoxEntry entry, int armorSlot, String line, TypeFile file, IContentProvider contentPack)
     {
         String[] lineSplit = line.split("\\s+");
-        String armorShortName = ResourceUtils.sanitize(lineSplit[0]);
+        String armorShortName = PaintedType.sanitize(lineSplit[0]);
         entry.setArmor(armorSlot, armorShortName, file, line);
         entry.requiredStackRefs.get(armorSlot).addAll(RecipeParser.parseItemThenAmountReferences(lineSplit, 1, contentPack, file, "armour recipe " + line));
     }
@@ -237,7 +237,7 @@ public class ArmorBoxType extends BlockType
 
             if (!armorResolved[armorSlot])
             {
-                InfoType type = InfoType.getInfoType(armorShortName, contentPack);
+                InfoType type = PaintedType.resolveType(armorShortName, contentPack);
                 if (type instanceof ArmorType armorType)
                     resolvedArmors[armorSlot] = armorType;
                 armorResolved[armorSlot] = true;
@@ -253,6 +253,13 @@ public class ArmorBoxType extends BlockType
             }
 
             return resolvedArmors[armorSlot];
+        }
+
+        /** @return a new stack of the piece in the paintjob the box names, or an empty one */
+        public ItemStack createStack(int armorSlot)
+        {
+            PaintedType piece = getArmorType(armorSlot) == null ? null : PaintedType.resolve(armors[armorSlot], contentPack);
+            return piece == null ? ItemStack.EMPTY : piece.createStack();
         }
 
         protected void resolveDeferredReferences()

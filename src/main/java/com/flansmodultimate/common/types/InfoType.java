@@ -60,6 +60,8 @@ public abstract class InfoType implements IContentType
 
     @Getter
     private static final Map<String, InfoType> infoTypes = new HashMap<>();
+    /** What the short names of definitions merged into others stand for now. */
+    private static final Map<String, PaintedType> replacements = new HashMap<>();
     @Getter @Setter
     private static int totalDungeonChance = 0;
     private static final ThreadLocal<LootBuildContext> activeLootBuildContext = new ThreadLocal<>();
@@ -1017,11 +1019,35 @@ public abstract class InfoType implements IContentType
     @Nullable
     public static InfoType getInfoType(String id)
     {
-        return infoTypes.get(id);
+        InfoType type = infoTypes.get(id);
+        if (type != null)
+            return type;
+        PaintedType replacement = replacements.get(id);
+        return replacement == null ? null : replacement.type();
+    }
+
+    /** Makes the short name of a definition that no longer exists stand for the one it was merged into. */
+    public static void registerReplacement(String oldName, PaintedType replacement)
+    {
+        replacements.put(oldName, replacement);
+    }
+
+    /** @return what the short name of a merged definition stands for now, or null for any other name */
+    @Nullable
+    static PaintedType getReplacement(String id, @Nullable IContentProvider provider)
+    {
+        return find(id, provider, replacements::get);
     }
 
     @Nullable
     public static InfoType getInfoType(String id, @Nullable IContentProvider provider)
+    {
+        return find(id, provider, InfoType::getInfoType);
+    }
+
+    /** Looks a name up as definitions of a pack write it: with or without namespace, and by the ID the pack's item got in a conflict. */
+    @Nullable
+    private static <T> T find(String id, @Nullable IContentProvider provider, Function<String, T> lookup)
     {
         if (StringUtils.isBlank(id))
             return null;
@@ -1037,10 +1063,10 @@ public abstract class InfoType implements IContentType
 
         String sanitizedId = ResourceUtils.sanitize(rawId);
         String aliasedId = ContentManager.getShortnameAliasInContentPack(sanitizedId, provider);
-        InfoType type = getInfoType(aliasedId);
-        if (type == null && !aliasedId.equals(sanitizedId))
-            type = getInfoType(sanitizedId);
-        return type;
+        T found = lookup.apply(aliasedId);
+        if (found == null && !aliasedId.equals(sanitizedId))
+            found = lookup.apply(sanitizedId);
+        return found;
     }
 
 }

@@ -56,6 +56,7 @@ class BoxPurchaseAccountingTest
             ArmorBoxType.ArmourBoxEntry armorEntry = mock(ArmorBoxType.ArmourBoxEntry.class);
             when(armorType.getPages()).thenReturn(List.of(armorEntry));
             when(armorEntry.getArmorType(0)).thenReturn(outputType);
+            when(armorEntry.createStack(0)).thenAnswer(call -> new ItemStack(Items.STICK));
             when(armorEntry.getRequiredStacks()).thenReturn(List.of(recipe));
             MappedRegistry<Block> registry = (MappedRegistry<Block>) BuiltInRegistries.BLOCK;
             registry.unfreeze();

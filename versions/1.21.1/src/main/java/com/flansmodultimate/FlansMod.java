@@ -94,6 +94,12 @@ public class FlansMod
         items.get(type).add(RegistryEntry.of(FlansModRegistries.itemRegistry.register(itemName, initItem)));
     }
 
+    /** Registers an item that worlds may still hold but that is offered nowhere, so {@link #getItems()} leaves it out. */
+    public static void registerHiddenItem(String itemName, Supplier<? extends Item> initItem)
+    {
+        FlansModRegistries.itemRegistry.register(itemName, initItem);
+    }
+
     public static void registerBlock(String blockName, EnumType type, Supplier<? extends Block> initItem)
     {
         blocks.get(type).put(blockName, RegistryEntry.of(FlansModRegistries.blockRegistry.register(blockName, initItem)));

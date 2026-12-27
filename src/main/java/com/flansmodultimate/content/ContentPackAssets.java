@@ -48,6 +48,9 @@ final class ContentPackAssets
         for (InfoType type : items)
             if (!Files.isRegularFile(assets.resolve("models/item/" + type.getOriginalShortName() + JSON_EXTENSION)))
                 return false;
+        for (String oldName : ContentManager.listReplacedItems(provider).keySet())
+            if (!Files.isRegularFile(assets.resolve("models/item/" + oldName + JSON_EXTENSION)))
+                return false;
         for (InfoType type : blocks)
             if (!Files.isRegularFile(assets.resolve("models/block/" + type.getOriginalShortName() + JSON_EXTENSION))
                 || !Files.isRegularFile(assets.resolve("blockstates/" + type.getOriginalShortName() + JSON_EXTENSION)))
@@ -79,7 +82,7 @@ final class ContentPackAssets
         AliasFileManager.writeToAliasMappingFile(ARMOR_TEXTURES_ALIAS_FILE, provider, DynamicReference.getAliasMapping(aliases.armor()));
         AliasFileManager.writeToAliasMappingFile(GUI_TEXTURES_ALIAS_FILE, provider, DynamicReference.getAliasMapping(aliases.gui()));
         AliasFileManager.writeToAliasMappingFile(SKINS_TEXTURES_ALIAS_FILE, provider, DynamicReference.getAliasMapping(aliases.skins()));
-        ContentPackModels.generate(provider, items, blocks);
+        ContentPackModels.generate(provider, items, blocks, ContentManager.listReplacedItems(provider));
         ContentPackLocalization.generate(provider, types);
         copyItemIcons(provider, workers);
         copyBlockTextures(provider, workers);

@@ -2,6 +2,7 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.util.FileUtils;
+import com.flansmodultimate.util.ResourceUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -12,15 +13,18 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ArmorItem;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
 
 @NoArgsConstructor
-public class ArmorType extends InfoType
+public class ArmorType extends PaintableType
 {
     @Getter
     protected float reloadMultiplier = 1F;
@@ -140,6 +144,19 @@ public class ArmorType extends InfoType
     @Getter
     @Nullable
     protected ResourceLocation capeTexture;
+    /** Sanitized short names of the definitions merged into this one, with the paintjob each stands for; empty for the default one. */
+    @Getter
+    protected Map<String, String> replacedNames = Map.of();
+
+    /** The slot decides which layer of the texture is worn, so paintjobs need both. */
+    @Override
+    protected void readTexture(TypeFile file)
+    {
+        rawArmorItemType = readValue("Type", rawArmorItemType, file);
+        armorItemType = readArmorItemType(file);
+        textureName = readResource("ArmourTexture", textureName, file);
+        textureName = readResource("ArmorTexture", textureName, file);
+    }
 
     @Override
     protected void read(TypeFile file)
@@ -155,9 +172,6 @@ public class ArmorType extends InfoType
         hasBowPouch = readValue("hasBowPouch", hasBowPouch, file);
         hasGunPouch = readValue("hasGunPouch", hasGunPouch, file);
         hasHeavyPouch = readValue("hasHeavyPouch", hasHeavyPouch, file);
-        rawArmorItemType = readValue("Type", rawArmorItemType, file);
-        textureName = readResource("ArmourTexture", textureName, file);
-        textureName = readResource("ArmorTexture", textureName, file);
         readDamageReductionDefence = file.hasConfigLine("DamageReduction");
         damageReductionDefence = readValue("DamageReduction", damageReductionDefence, file);
         readDefence = file.hasAnyConfigLine("Defence", "Defense");
@@ -203,7 +217,9 @@ public class ArmorType extends InfoType
         addEffects("AddPotionEffect", effects, file, true, false);
         addEffects("PotionEffect", effects, file, true, false);
 
-        armorItemType = readArmorItemType(file);
+        Map<String, String> replaced = new LinkedHashMap<>();
+        PlayerClass.readReplacements(file).forEach((oldName, paintjob) -> replaced.put(ResourceUtils.sanitize(oldName), paintjob));
+        replacedNames = Collections.unmodifiableMap(replaced);
 
         // Read after the slot is known so that an undeclared value falls back to the unarmoured slot resistance
         penetrationResistance = readValue("PenetrationResistance", getUnarmoredPenetrationResistance(armorItemType), file);

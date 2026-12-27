@@ -92,9 +92,9 @@ public final class PacketLoadoutState implements IClientPacket
         for (LoadoutSlot slot : LoadoutSlot.values())
             for (LoadoutPool.LoadoutEntry entry : pool.getEntries(slot))
             {
-                InfoType type = InfoType.getInfoType(entry.typeId(), pool.getContentPack());
-                if (type != null)
-                    entries.add(new Entry(slot, type.getOriginalShortName(), type.getNameComponent(), entry.unlockRank(), ModUtils.getItemStack(type).orElse(ItemStack.EMPTY)));
+                PaintedType painted = PaintedType.resolve(entry.typeId(), pool.getContentPack());
+                if (painted != null)
+                    entries.add(new Entry(slot, painted.reference(), painted.type().getNameComponent(), entry.unlockRank(), painted.createStack()));
             }
         return List.copyOf(entries);
     }

@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
+import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -20,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -399,8 +401,11 @@ public final class TeamsSelectScreen extends Screen
 
     private static Component pieceName(ItemStack stack, boolean worn)
     {
-        Component name = stack.isEmpty() ? Component.translatable("gui.flansmod.teams.uniform_piece.none") : stack.getHoverName();
-        return name.copy().withStyle(worn ? ChatFormatting.YELLOW : ChatFormatting.GRAY);
+        MutableComponent name = stack.isEmpty() ? Component.translatable("gui.flansmod.teams.uniform_piece.none") : stack.getHoverName().copy();
+        // Pieces that differ only in their colour share their name.
+        if (stack.getItem() instanceof IPaintableItem<?> paintable && !paintable.getPaintjob(stack).getDisplayName().isBlank())
+            name.append(" (" + paintable.getPaintjob(stack).getDisplayName() + ")");
+        return name.withStyle(worn ? ChatFormatting.YELLOW : ChatFormatting.GRAY);
     }
 
     /** The piece that shows the chosen uniform best: the first one that is not the same in every uniform. */

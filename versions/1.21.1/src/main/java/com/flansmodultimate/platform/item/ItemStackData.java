@@ -108,6 +108,18 @@ public final class ItemStackData
         return save(stack, builtInRegistries());
     }
 
+    /** The custom data within a stack saved by {@link #save}, for reading only. */
+    public static CompoundTag viewSaved(CompoundTag savedStack)
+    {
+        return savedStack.getCompound("components").getCompound("minecraft:custom_data");
+    }
+
+    /** A stack of another item with the count and everything else the given one carries. */
+    public static ItemStack withItem(ItemStack stack, Item item)
+    {
+        return stack.transmuteCopy(item, stack.getCount());
+    }
+
     /** Whether both stacks hold the same item with the same custom data, ignoring count. */
     public static boolean isSameItemSameData(ItemStack first, ItemStack second)
     {

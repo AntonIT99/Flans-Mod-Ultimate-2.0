@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static com.flansmodultimate.content.ContentPackPaths.*;
@@ -27,6 +28,15 @@ final class ContentPackModels
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     static void generate(IContentProvider provider, List<InfoType> items, List<InfoType> blocks)
+    {
+        generate(provider, items, blocks, Map.of());
+    }
+
+    /**
+     * @param replacedItems
+     *            the item IDs of merged definitions, which show the icon of the paintjob that stands for them
+     */
+    static void generate(IContentProvider provider, List<InfoType> items, List<InfoType> blocks, Map<String, PaintedType> replacedItems)
     {
         Path jsonBlockstatesFolderPath = provider.getAssetsPath().resolve(FOLDER_BLOCKSTATES);
         Path jsonModelsFolderPath = provider.getAssetsPath().resolve(FOLDER_MODELS);
@@ -61,6 +71,7 @@ final class ContentPackModels
             {
                 generateItemModelJson(config, jsonItemModelsFolderPath);
             }
+            generateReplacedItemModels(replacedItems, jsonItemModelsFolderPath);
         }
 
         if (blockstatesExist || blockModelsExist)
@@ -105,6 +116,21 @@ final class ContentPackModels
         }
     }
 
+    private static void generateReplacedItemModels(Map<String, PaintedType> replacedItems, Path outputFolder)
+    {
+        replacedItems.forEach((oldName, replacement) ->
+        {
+            if (replacement.paintjob() != null)
+                writePaintjobModelJson(outputFolder, oldName, replacement.paintjob(), replacement.type());
+        });
+    }
+
+    private static void writePaintjobModelJson(Path outputFolder, String modelName, Paintjob paintjob, InfoType config)
+    {
+        String icon = hasItemIcon(config.getContentPack(), paintjob.getIcon()) ? paintjob.getIcon() : config.getIcon();
+        writeGeneratedItemModelJson(outputFolder.resolve(modelName + FileUtils.JSON_EXTENSION), ResourceUtils.ModelJson.createItemModel(config, icon), config);
+    }
+
     private static void generateItemModelJson(InfoType config, Path outputFolder)
     {
         ResourceUtils.ModelJson model = ResourceUtils.ModelJson.createItemModel(config);
@@ -119,10 +145,7 @@ final class ContentPackModels
             {
                 if (!p.equals(paintableType.getDefaultPaintjob()))
                 {
-                    outputFile = outputFolder.resolve(p.getIcon() + FileUtils.JSON_EXTENSION);
-                    String icon = hasItemIcon(config.getContentPack(), p.getIcon()) ? p.getIcon() : config.getIcon();
-                    model = ResourceUtils.ModelJson.createItemModel(config, icon);
-                    writeGeneratedItemModelJson(outputFile, model, config);
+                    writePaintjobModelJson(outputFolder, p.getIcon(), p, config);
                 }
             }
         }

@@ -6,6 +6,7 @@ import com.flansmodultimate.common.types.PaintableType;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Unmodifiable;
 
 import net.minecraft.resources.ResourceLocation;
@@ -56,6 +57,12 @@ public class Paintjob
     public Paintjob(PaintableType type, int id, String displayName, String iconName, String textureName, List<Supplier<ItemStack>> dyesNeeded)
     {
         this(type, id, displayName, iconName, textureName, (PlatformEnvironment.isClient()) ? InfoType.loadTexture(textureName, type) : null, dyesNeeded);
+    }
+
+    /** The name it is shown and referred to by, the texture name when the definition gives it none. */
+    public String getName()
+    {
+        return StringUtils.defaultIfBlank(displayName, textureName);
     }
 
     public boolean isDefault()

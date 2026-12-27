@@ -9,6 +9,7 @@ import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.HorseDefinition;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -131,7 +132,8 @@ public final class EditedPlayerClass extends PlayerClass
         if (EditorStacks.piece(patch, slot, ArmourVariant.nameOf(uniform)) == null)
             return original == null ? null : original.getOwnPiece(slot, uniform);
         ItemStack piece = EditorStacks.armour(patch, slot, ArmourVariant.nameOf(uniform), () -> ItemStack.EMPTY);
-        return piece.getItem() instanceof IFlanItem<?> item ? item.getConfigType().getShortName() : null;
+        PaintedType painted = PaintedType.of(piece);
+        return painted == null ? null : painted.reference();
     }
 
     /** The editor changes the pieces of a uniform, not what can be worn instead of them. */

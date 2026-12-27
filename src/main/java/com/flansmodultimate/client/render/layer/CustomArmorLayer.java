@@ -12,6 +12,7 @@ import com.flansmodultimate.client.render.preview.WorldModelPreview;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
@@ -208,17 +209,17 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot)
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
-        renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
+        renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
         if (jetpack != null)
-            renderArmorModel(poseStack, scope, entity, slot, jetpack, false, packedLight, overlay, limbSwing, limbSwingAmount);
+            renderArmorModel(poseStack, scope, entity, slot, jetpack, JetpackAttachment.getAttachedPaintjob(itemStack), false, packedLight, overlay, limbSwing, limbSwingAmount);
     }
 
     @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
-    private void renderArmorModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ArmorType armorType, boolean backpackHidden, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
+    private void renderArmorModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ArmorType armorType, @Nullable Paintjob paintjob, boolean backpackHidden, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         if (ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model)
         {
-            ResourceLocation texture = armorType.getTexture();
+            ResourceLocation texture = paintjob == null || paintjob.isDefault() ? armorType.getTexture() : paintjob.getTexture();
             getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
             if (slimArms)
             {

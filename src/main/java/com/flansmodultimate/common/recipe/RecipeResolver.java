@@ -2,6 +2,7 @@ package com.flansmodultimate.common.recipe;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.util.*;
@@ -319,9 +320,10 @@ public final class RecipeResolver
 
     private static Optional<ItemStack> getFlansmodRecipeElement(String id, int amount, int damage)
     {
-        Optional<ItemStack> stack = ModUtils.getItemStack(InfoType.getInfoType(id), amount, damage);
-        if (stack.isPresent())
-            return stack;
+        PaintedType painted = PaintedType.resolve(id, null);
+        ItemStack stack = painted == null ? ItemStack.EMPTY : painted.createStack(amount, damage);
+        if (!stack.isEmpty())
+            return Optional.of(stack);
 
         return getRegisteredRecipeElement(FlansMod.FLANSMOD_ID, id, amount, damage);
     }

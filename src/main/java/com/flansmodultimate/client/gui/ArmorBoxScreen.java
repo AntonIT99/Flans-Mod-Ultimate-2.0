@@ -6,7 +6,6 @@ import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.teams.ArmorBoxBuyPacket;
 import com.flansmodultimate.platform.client.ClientPlatform;
-import com.flansmodultimate.util.ModUtils;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -145,11 +144,9 @@ public class ArmorBoxScreen extends AbstractContainerScreen<ArmorBoxMenu>
                 int ax = leftPos + 9 + 83 * i;
                 int ay = topPos + 44 + 22 * j;
 
-                ModUtils.getItemStack(armorType).ifPresent(armorStack ->
-                {
-                    gg.renderItem(armorStack, ax, ay);
-                    gg.renderItemDecorations(font, armorStack, ax, ay);
-                });
+                ItemStack armorStack = currentPage.createStack(idx);
+                gg.renderItem(armorStack, ax, ay);
+                gg.renderItemDecorations(font, armorStack, ax, ay);
 
                 List<ItemStack> req = currentPage.getRequiredStacks().get(idx);
                 int numParts = req.size();

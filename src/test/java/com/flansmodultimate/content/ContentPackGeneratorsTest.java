@@ -1,7 +1,10 @@
 package com.flansmodultimate.content;
 
+import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.BlockType;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.PaintedType;
+import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.util.DynamicReference;
 import com.flansmodultimate.util.ResourceUtils;
 import com.google.gson.JsonObject;
@@ -50,6 +53,31 @@ class ContentPackGeneratorsTest
         assertTrue(new String(view.json().get("models/item/crate_2.json"), StandardCharsets.UTF_8).contains("flansmod:block/crate_2"));
         assertTrue(new String(view.json().get("blockstates/crate_2.json"), StandardCharsets.UTF_8).contains("flansmod:block/crate_2"));
         assertFalse(new String(view.json().get("blockstates/crate_2.json"), StandardCharsets.UTF_8).contains("stale"));
+    }
+
+    @Test
+    void mergedArmourKeepsAnItemModelWithTheIconOfItsPaintjob() throws Exception
+    {
+        ContentPack provider = new ContentPack("test", root);
+        ArmorType type = new ArmorType()
+        {
+            @Override
+            public String getShortName()
+            {
+                return getOriginalShortName();
+            }
+        };
+        type.load(new TypeFile("tunic", EnumType.ARMOR, provider, List.of("ShortName tunic", "Type Body", "Icon green", "ArmourTexture green", "AdvPaintJob Gray gray grayTexture")));
+        Path assets = provider.getAssetsPath();
+        write(assets.resolve("textures/item/gray.png"), "");
+
+        ContentPackModels.generate(provider, List.of(type), List.of(), Map.of("oldtunic", new PaintedType(type, type.findPaintjob("Gray"))));
+
+        assertEquals("flansmod:item/gray", json(assets.resolve("models/item/oldtunic.json")).getAsJsonObject("textures").get("layer0").getAsString());
+        JsonObject model = json(assets.resolve("models/item/tunic.json"));
+        assertEquals("flansmod:item/green", model.getAsJsonObject("textures").get("layer0").getAsString());
+        assertEquals("flansmod:item/gray", model.getAsJsonArray("overrides").get(0).getAsJsonObject().get("model").getAsString());
+        assertTrue(Files.isRegularFile(assets.resolve("models/item/gray.json")));
     }
 
     @Test

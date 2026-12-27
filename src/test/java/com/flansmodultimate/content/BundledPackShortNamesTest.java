@@ -20,13 +20,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The conflict solver exists for community packs. Packs this repository publishes must not need it: an ID written twice in one pack
  * loses the second definition, and one written in two packs gives the second a runtime alias. Items share one ID space; teams, player
- * classes and the other itemless types each have their own.
+ * classes and the other itemless types each have their own. Items also claim the IDs of the pieces merged into them.
  */
 class BundledPackShortNamesTest
 {
     private static final Path SOURCES = Path.of("src");
     private static final String CONTENT = "flans_content";
     private static final String DEFINITIONS = "definitions";
+    private static final Path PAINTJOB_ORDER = SOURCES.resolve("test/resources/armor-paintjobs.txt");
 
     /** One definition file that writes an ID. */
     private record Definition(String pack, Path file)
@@ -54,6 +55,9 @@ class BundledPackShortNamesTest
                             String id = ResourceUtils.sanitize(shortName(file));
                             if (!id.isBlank())
                                 byId.computeIfAbsent(space + " '" + id + "'", ignored -> new ArrayList<>()).add(new Definition(pack, file));
+                            if (type.get() == EnumType.ARMOR)
+                                for (String[] replaced : values(file, "Replaces"))
+                                    byId.computeIfAbsent(space + " '" + ResourceUtils.sanitize(replaced[1]) + "'", ignored -> new ArrayList<>()).add(new Definition(pack, file));
                         }
                     }
                 }
@@ -63,6 +67,50 @@ class BundledPackShortNamesTest
         List<String> conflicts = byId.entrySet().stream().filter(entry -> entry.getValue().size() > 1)
             .map(entry -> entry.getKey() + ": " + entry.getValue().stream().map(definition -> definition.file().toString()).toList()).toList();
         assertTrue(conflicts.isEmpty(), conflicts.size() + " IDs are written by several definitions:\n" + String.join("\n", conflicts));
+    }
+
+    /**
+     * Pieces in worlds keep the number of their paintjob, so {@code armor-paintjobs.txt} records the order and new paintjobs go to the end
+     * of a definition and of its record. Pieces from before a merge are given the paintjob their name stood for.
+     */
+    @Test
+    void armourKeepsTheOrderOfItsPaintjobs() throws IOException
+    {
+        Map<String, String> recorded = new TreeMap<>();
+        for (String line : Files.readAllLines(PAINTJOB_ORDER))
+            recorded.put(line.substring(0, line.indexOf(':')), line.substring(line.indexOf(':') + 1).trim());
+        List<String> mistakes = new ArrayList<>();
+        for (Path definitions : definitionFolders())
+        {
+            Path folder = definitions.resolve(EnumType.ARMOR.getConfigFolderName());
+            if (!Files.isDirectory(folder))
+                continue;
+            try (Stream<Path> files = Files.walk(folder))
+            {
+                for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".txt")).toList())
+                    checkPaintjobs(file, recorded, mistakes);
+            }
+        }
+        assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    private static void checkPaintjobs(Path file, Map<String, String> recorded, List<String> mistakes) throws IOException
+    {
+        List<String> added = Stream.concat(values(file, "Paintjob").stream(), values(file, "AdvPaintJob").stream()).map(values -> values[1]).toList();
+        List<String> names = new ArrayList<>(added);
+        values(file, "PaintjobName").forEach(values -> names.add(values[1]));
+        for (String[] replaced : values(file, "Replaces"))
+            if (replaced.length > 2 && !names.contains(replaced[2]))
+                mistakes.add(file + " replaces " + replaced[1] + " with the unknown paintjob " + replaced[2]);
+        String id = ResourceUtils.sanitize(shortName(file));
+        if (!recorded.getOrDefault(id, "").equals(String.join(" ", added)))
+            mistakes.add(file + " has the paintjobs " + added + ", but " + PAINTJOB_ORDER + " records " + recorded.get(id));
+    }
+
+    /** The words of every line with that key, the key included. */
+    private static List<String[]> values(Path file, String key) throws IOException
+    {
+        return TextDecoding.readLines(file).stream().map(line -> line.trim().split("\\s+")).filter(split -> split.length > 1 && split[0].equalsIgnoreCase(key)).toList();
     }
 
     /** Every {@code flans_content/<pack>/definitions} folder of the source sets and nested pack repositories. */

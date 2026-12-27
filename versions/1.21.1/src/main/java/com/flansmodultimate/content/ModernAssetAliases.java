@@ -139,6 +139,7 @@ final class ModernAssetAliases
                     if (!config.getShortName().equals(config.getOriginalShortName()))
                         renamedModels.put(ITEM_PREFIX + config.getOriginalShortName(), ITEM_PREFIX + config.getShortName());
                 });
+                ContentManager.listReplacedItems(provider).keySet().forEach(oldName -> entryModels.add(ITEM_PREFIX + oldName));
                 ContentManager.listBlocks(provider).forEach(config ->
                 {
                     entryModels.add(BLOCK_PREFIX + config.getShortName());

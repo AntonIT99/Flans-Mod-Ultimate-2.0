@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
@@ -56,6 +57,7 @@ public abstract class PaintableType extends InfoType
     protected void read(TypeFile file)
     {
         super.read(file);
+        readTexture(file);
 
         readValuesInLines("Paintjob", file).ifPresent(lines -> lines.forEach(split ->
         {
@@ -119,12 +121,19 @@ public abstract class PaintableType extends InfoType
             }
         });
 
-        defaultPaintjob = new Paintjob(this, 0, StringUtils.EMPTY, icon, textureName, Collections.emptyList());
+        defaultPaintjob = new Paintjob(this, 0, readValues("PaintjobName", StringUtils.EMPTY, file), icon, textureName, Collections.emptyList());
         paintjobs.put(0, defaultPaintjob);
         nonLegendaryPaintjobs.put(0, defaultPaintjob);
 
         // Add all custom paintjobs to dungeon loot. Equal chance for each.
         InfoType.setTotalDungeonChance(InfoType.getTotalDungeonChance() + dungeonChance * (nonLegendaryPaintjobs.size() - 1));
+    }
+
+    /** Reads what the texture path of a paintjob depends on, for types with keys of their own for that. Runs before any paintjob is made. */
+    @SuppressWarnings("java:S1172") // Overriding types read from the file.
+    protected void readTexture(TypeFile file)
+    {
+        // The keys every type shares are read already.
     }
 
     private static Supplier<ItemStack> dyeNameToItemStack(String dyeName, String stackSize, String key, String[] values, TypeFile file)
@@ -148,11 +157,20 @@ public abstract class PaintableType extends InfoType
         return paintjobs.getOrDefault(id, defaultPaintjob);
     }
 
+    /** @return the paintjob with that display name, else the one with that texture, or null */
+    @Nullable
+    public Paintjob findPaintjob(String name)
+    {
+        String wanted = ResourceUtils.sanitize(name);
+        return paintjobs.values().stream().filter(paintjob -> StringUtils.isNotBlank(paintjob.getDisplayName()) && ResourceUtils.sanitize(paintjob.getDisplayName()).equals(wanted)).findFirst()
+            .or(() -> paintjobs.values().stream().filter(paintjob -> ResourceUtils.sanitize(paintjob.getTextureName()).equals(wanted)).findFirst()).orElse(null);
+    }
+
     @Override
     public List<PaintjobVariant> getPaintjobVariants()
     {
         return paintjobs.values().stream().sorted(Comparator.comparingInt(Paintjob::getId))
-            .map(job -> new PaintjobVariant(job.getId(), StringUtils.isBlank(job.getDisplayName()) ? job.getTextureName() : job.getDisplayName(), job.getTexture())).toList();
+            .map(job -> new PaintjobVariant(job.getId(), job.getName(), job.getTexture())).toList();
     }
 
     public void applyPaintjobToStack(ItemStack stack, Paintjob paintjob)

@@ -7,6 +7,7 @@ import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.JetpackType;
+import com.flansmodultimate.common.types.PaintableType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.config.EnumBreakableArmor;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -50,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 import java.util.function.Consumer;
 
-public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
+public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorType>
 {
     private static final int EFFECT_CHECK_PERIOD = 40; // every 2 seconds
     /** Deepest water an OnWaterWalking wearer may stand in; standing on a still surface is about 0.39 blocks. */
@@ -84,6 +85,12 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
         super(CustomArmorMaterial.create(configType), configType.getArmorItemType(), new Properties().durability(Math.max(1, configType.getDurability())));
         this.configType = configType;
         shortname = configType.getShortName();
+    }
+
+    @Override
+    public PaintableType getPaintableType()
+    {
+        return configType;
     }
 
     @Override
