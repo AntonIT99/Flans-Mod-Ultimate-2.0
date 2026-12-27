@@ -27,6 +27,7 @@ the background. Its first lines name the job id and the forwarded ports.
 - **Mineflayer on 1.21.1** reads a file of the running server and checks its process, so run server and bots on the same PC.
 - **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops by itself, every
   job after two hours (`-TimeoutSeconds`).
+- **Restart:** after `-Stop`, wait until the old command has ended. Until then its forwarded ports are taken and the new job is refused.
 
 ## Setting up a PC
 
