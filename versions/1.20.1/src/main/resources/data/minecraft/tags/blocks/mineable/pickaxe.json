@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "flansmod:ammobench",
+    "flansmod:gunworkbench",
+    "flansmod:paintjobtable",
+    "flansmod:vehiclecraftingtable",
     "flansmodapocalypse:blocklabstone",
     "flansmodapocalypse:blockpowercube"
   ]
