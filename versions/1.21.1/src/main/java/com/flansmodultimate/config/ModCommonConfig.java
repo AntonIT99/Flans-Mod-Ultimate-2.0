@@ -38,6 +38,7 @@ public final class ModCommonConfig
     private static final Supplier<Integer> DEFAULT_FLAGPOLE_HEIGHT_VALUE;
     public static final ModConfigSpec configSpec;
     public static final IntValue THROWN_GUN_DESPAWN_SECONDS;
+    public static final IntValue MAX_STUCK_THROWN_GUNS;
     public static final BooleanValue TEAMS_SPAWN_VEHICLES_WITH_FUEL;
     public static final IntValue TEAMS_SPAWN_VEHICLE_AMMO;
     public static final BooleanValue FORCE_UNCENSORED_CONTENT;
@@ -542,6 +543,10 @@ public final class ModCommonConfig
             .comment("Default time in seconds before a recoverable thrown gun despawns while stuck in the ground. 0 disables despawning.",
                 "Override per world with /thrownGunDespawn <seconds>, or use /thrownGunDespawn reset to restore this default.")
             .defineInRange("thrownGunDespawnSeconds", 300, 0, Integer.MAX_VALUE / 20);
+        MAX_STUCK_THROWN_GUNS = builder
+            .comment("How many thrown guns may stick in the ground of one dimension. Beyond that, the oldest ones nobody can pick up disappear first,",
+                "such as those of NPCs with infinite ammunition. Recoverable ones count but are never removed by this limit. 0 disables the limit.")
+            .defineInRange("maxStuckThrownGuns", 64, 0, 100000);
         GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE = builder.comment("Guns will be always usable by players in creative mode, regardless of the parameter 'UsableByPlayers' in gun configs")
             .define("gunsAlwaysUsableByPlayersInCreativeMode", true);
         FORCE_ALLOW_ALL_ATTACHMENTS = builder.comment("Always allow all attachments on all guns, regardless of the 'AllowAllAttachments' value in gun configs.").define("forceAllowAllAttachments",

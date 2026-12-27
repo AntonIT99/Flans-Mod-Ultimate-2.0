@@ -931,6 +931,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "Максимум искр от осколков одного взрыва. Общий лимит частиц за тик может дополнительно уменьшить видимое количество.",
   "options.flansmodultimate.maxPlaneSpeedKmh": "Максимальная скорость самолётов (км/ч)",
   "options.flansmodultimate.maxPlayerHealth": "Максимальное здоровье игрока",
+  "options.flansmodultimate.maxStuckThrownGuns": "Макс. воткнувшегося брошенного оружия",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "Сколько единиц брошенного оружия может торчать в земле одного измерения. Сверх этого сначала исчезает самое старое, которое никто не может подобрать. Оружие, которое можно подобрать, всегда остаётся до конца своего времени. 0 — без ограничения.",
   "options.flansmodultimate.maxVehicleSpeedKmh": "Максимальная скорость техники (км/ч)",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "Максимальный размер частей брони в пикселях для LOD",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "Максимальный размер частей в пикселях для LOD",

@@ -1252,6 +1252,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "Maximum fragmentation sparks from one explosion. The overall Max Particles Per Tick budget may limit the visible result further.",
   "options.flansmodultimate.maxPlaneSpeedKmh": "Max Plane Speed Kmh",
   "options.flansmodultimate.maxPlayerHealth": "Max Player Health",
+  "options.flansmodultimate.maxStuckThrownGuns": "Max Stuck Thrown Guns",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "How many thrown weapons may stick in the ground of one dimension. Beyond that, the oldest ones nobody can pick up disappear first. Weapons that can be picked up always stay until their own time is over. 0 means no limit.",
   "options.flansmodultimate.maxVehicleSpeedKmh": "Max Vehicle Speed Kmh",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "Maximum Armor LOD Part Pixel Size",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "Maximum LOD Part Pixel Size",

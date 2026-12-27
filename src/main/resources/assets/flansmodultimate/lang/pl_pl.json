@@ -1252,6 +1252,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "Maksymalna liczba iskier odłamków z jednego wybuchu. Ogólny limit cząsteczek na tick może dodatkowo ograniczać widoczny efekt.",
   "options.flansmodultimate.maxPlaneSpeedKmh": "Maksymalna prędkość samolotów (km/h)",
   "options.flansmodultimate.maxPlayerHealth": "Maksymalne zdrowie gracza",
+  "options.flansmodultimate.maxStuckThrownGuns": "Maks. liczba wbitej rzuconej broni",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "Ile sztuk rzuconej broni może tkwić w ziemi w jednym wymiarze. Powyżej tej liczby najpierw znikają najstarsze, których nikt nie może podnieść. Broń możliwa do podniesienia zawsze zostaje do końca własnego czasu. 0 oznacza brak limitu.",
   "options.flansmodultimate.maxVehicleSpeedKmh": "Maksymalna prędkość pojazdów (km/h)",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "Maksymalny rozmiar części pancerza w pikselach dla LOD",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "Maksymalny rozmiar części w pikselach dla LOD",

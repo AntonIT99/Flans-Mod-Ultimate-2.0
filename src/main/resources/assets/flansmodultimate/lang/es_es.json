@@ -931,6 +931,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "Máximo de chispas de fragmentación de una explosión. El límite general de partículas por tick puede reducir aún más el resultado visible.",
   "options.flansmodultimate.maxPlaneSpeedKmh": "Velocidad máxima de aeronaves (km/h)",
   "options.flansmodultimate.maxPlayerHealth": "Salud máxima del jugador",
+  "options.flansmodultimate.maxStuckThrownGuns": "Máx. de armas arrojadas clavadas",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "Cuántas armas arrojadas pueden quedar clavadas en el suelo de una dimensión. A partir de ahí desaparecen primero las más antiguas que nadie puede recoger. Las armas recogibles siempre permanecen hasta que termina su propio tiempo. 0 significa sin límite.",
   "options.flansmodultimate.maxVehicleSpeedKmh": "Velocidad máxima de vehículos (km/h)",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "Tamaño máximo en píxeles de piezas de armadura en LOD",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "Tamaño máximo en píxeles de piezas en LOD",

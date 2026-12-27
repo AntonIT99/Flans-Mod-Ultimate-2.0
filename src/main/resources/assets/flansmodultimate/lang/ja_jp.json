@@ -931,6 +931,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "1回の爆発による破片の最大火花数。1ティックあたりの最大パーティクル数の制限により、表示数がさらに減る場合があります。",
   "options.flansmodultimate.maxPlaneSpeedKmh": "航空機の最高速度 (km/h)",
   "options.flansmodultimate.maxPlayerHealth": "プレイヤーの最大体力",
+  "options.flansmodultimate.maxStuckThrownGuns": "刺さった投擲武器の最大数",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "1つのディメンションで地面に刺さったまま残る投擲武器の数。超えると、誰も拾えない武器のうち最も古いものから消えます。拾える武器は、それぞれの時間が終わるまで必ず残ります。0 で無制限。",
   "options.flansmodultimate.maxVehicleSpeedKmh": "車両の最高速度 (km/h)",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "防具LODパーツの最大ピクセルサイズ",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "LODパーツの最大ピクセルサイズ",

@@ -2,6 +2,7 @@ package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.guns.StuckThrownGuns;
 import com.flansmodultimate.common.guns.ThrownGunLifetime;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.physics.ModPhysics;
@@ -147,20 +148,38 @@ public class ThrownGun extends FlanArrow
     @Override
     protected void tickDespawn()
     {
-        if (pickup != Pickup.ALLOWED)
-        {
-            super.tickDespawn();
-            return;
-        }
-
-        if (!(level() instanceof ServerLevel serverLevel))
-            return;
-
-        int seconds = ThrownGunLifetime.get(serverLevel).seconds();
         if (life < Integer.MAX_VALUE)
             life++;
-        if (seconds > 0 && life >= seconds * 20)
-            discard();
+
+        if (!isRecoverable())
+            super.tickDespawn();
+        else if (level() instanceof ServerLevel serverLevel)
+        {
+            int seconds = ThrownGunLifetime.get(serverLevel).seconds();
+            if (seconds > 0 && life >= seconds * 20)
+                discard();
+        }
+
+        if (!isRemoved() && level() instanceof ServerLevel serverLevel)
+            StuckThrownGuns.tick(serverLevel, this);
+    }
+
+    /** Whether anyone can pick the weapon up, rather than only players in creative mode. */
+    public boolean isRecoverable()
+    {
+        return pickup == Pickup.ALLOWED;
+    }
+
+    /** Whether the weapon is still in the world, sticking in a block. */
+    public boolean isStuck()
+    {
+        return inGround && !isRemoved();
+    }
+
+    /** @return how many ticks the weapon has been sticking in the ground */
+    public int getTicksStuck()
+    {
+        return life;
     }
 
     @Override

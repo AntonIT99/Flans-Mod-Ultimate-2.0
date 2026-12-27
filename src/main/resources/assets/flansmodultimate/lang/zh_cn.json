@@ -931,6 +931,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "单次爆炸产生的破片火花数量上限。每刻最大粒子数的总预算可能进一步限制实际显示数量。",
   "options.flansmodultimate.maxPlaneSpeedKmh": "飞机最高速度 (km/h)",
   "options.flansmodultimate.maxPlayerHealth": "玩家最大生命值",
+  "options.flansmodultimate.maxStuckThrownGuns": "插地投掷武器最大数量",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "每个维度中可插在地面上的投掷武器数量。超出后，最早且无人可拾取的武器会先消失。可拾取的武器始终保留到其自身时间结束。0 表示不限制。",
   "options.flansmodultimate.maxVehicleSpeedKmh": "载具最高速度 (km/h)",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "盔甲LOD部件最大像素大小",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "LOD部件最大像素大小",

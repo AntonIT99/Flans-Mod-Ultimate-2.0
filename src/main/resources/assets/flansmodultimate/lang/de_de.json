@@ -1252,6 +1252,8 @@
   "options.flansmodultimate.maxFragSparks.tooltip": "Maximale Splitterfunken pro Explosion. Das globale Partikelbudget pro Tick kann die sichtbare Anzahl zusätzlich begrenzen.",
   "options.flansmodultimate.maxPlaneSpeedKmh": "Höchstgeschwindigkeit Flugzeuge (km/h)",
   "options.flansmodultimate.maxPlayerHealth": "Maximale Spielergesundheit",
+  "options.flansmodultimate.maxStuckThrownGuns": "Max. steckende Wurfwaffen",
+  "options.flansmodultimate.maxStuckThrownGuns.tooltip": "Wie viele geworfene Waffen in einer Dimension im Boden stecken dürfen. Darüber verschwinden zuerst die ältesten, die niemand aufheben kann. Aufhebbare Waffen bleiben immer, bis ihre eigene Zeit abgelaufen ist. 0 bedeutet kein Limit.",
   "options.flansmodultimate.maxVehicleSpeedKmh": "Höchstgeschwindigkeit Fahrzeuge (km/h)",
   "options.flansmodultimate.maximumArmorLodPartPixelSize": "Maximale Rüstungs-LOD-Teilgröße in Pixeln",
   "options.flansmodultimate.maximumDriveableLodPartPixelSize": "Größte LOD-Teil-Pixelgröße",
