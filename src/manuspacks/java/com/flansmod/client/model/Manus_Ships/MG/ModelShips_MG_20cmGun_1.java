@@ -467,5 +467,8 @@ public class ModelShips_MG_20cmGun_1 extends ModelMG {
       bipodModel[151].addShapeBox(-13.0F, 6.0F, -52.0F, 5, 1, 1, 0.0F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F, 0.0F, -0.25F, -0.25F);
       bipodModel[151].setRotationPoint(0.0F, -18.0F, 0.0F);
       flipAll();
+      // The turret was drawn pointing down X, deployed guns fire down negative Z
+      for (ModelRendererTurbo part : bipodModel)
+         part.rotateAngleY += (float) (Math.PI / 2D);
    }
 }

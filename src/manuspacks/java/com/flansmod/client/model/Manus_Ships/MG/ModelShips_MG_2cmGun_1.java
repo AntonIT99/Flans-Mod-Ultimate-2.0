@@ -5,8 +5,8 @@ import com.flansmod.client.model.ModelMG;
 import com.flansmod.client.tmt.ModelRendererTurbo;
 
 public class ModelShips_MG_2cmGun_1 extends ModelMG {
-   int textureX = 512;
-   int textureY = 512;
+   int textureX = 256;
+   int textureY = 256;
 
    public ModelShips_MG_2cmGun_1() {
       bipodModel = new ModelRendererTurbo[97];
@@ -308,5 +308,8 @@ public class ModelShips_MG_2cmGun_1 extends ModelMG {
       bipodModel[96].addShapeBox(-4.5F, 8.0F, -4.0F, 9, 1, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.0F, 0.0F, 0.0F, -4.0F, 0.0F, 0.0F, -4.0F, 0.0F, 0.0F, -4.0F, 0.0F, 0.0F);
       bipodModel[96].setRotationPoint(0.0F, -14.0F, 0.0F);
       flipAll();
+      // The turret was drawn pointing down X, deployed guns fire down negative Z
+      for (ModelRendererTurbo part : bipodModel)
+         part.rotateAngleY += (float) (Math.PI / 2D);
    }
 }

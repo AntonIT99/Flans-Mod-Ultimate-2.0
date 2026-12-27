@@ -4,8 +4,10 @@ import com.flansmodultimate.api.teams.ArmourVariant;
 import com.flansmodultimate.common.teams.editor.EditedPlayerClass;
 import com.flansmodultimate.common.teams.editor.EditorDescriptions;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.util.RandomSource;
@@ -22,6 +24,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class ArmourVariantsTest
 {
     private static final ContentPack PACK = new ContentPack("Uniform Test", Path.of("build/test-packs/uniform-test"));
+
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
 
     private static PlayerClass playerClass(String name, String... lines)
     {
