@@ -198,7 +198,8 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
             $commit = Get-SnapshotCommit $repository
             $bases = @($known[$path] | Where-Object { $_ } | Where-Object { & git -C $repository cat-file -e "$_^{commit}" 2>$null; $LASTEXITCODE -eq 0 })
             $bundle = $null
-            if ($bases -notcontains $commit)
+            # Nothing is missing if the PC has this commit, also below a newer one of its own; git refuses an empty bundle.
+            if (Invoke-Git -C $repository rev-list --max-count=1 $commit @($bases | ForEach-Object { "^$_" }))
             {
                 $bundle = "$(Split-Path $repository -Leaf).bundle"
                 if ($path -eq '.') { $bundle = 'main.bundle' }
