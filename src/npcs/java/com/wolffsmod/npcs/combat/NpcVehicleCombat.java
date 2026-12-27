@@ -134,8 +134,10 @@ public final class NpcVehicleCombat
         state.setGunnerCheckedAt(now);
         NPCAttackSelector enemies = new NPCAttackSelector(npc);
         // Nearest first, so that the costly checks stop at the first enemy that passes them all.
-        LivingEntity found = gunnerCandidates(npc, range).stream().filter(candidate -> mayFire(npc, candidate, origin, armor, false) && enemies.isEntityApplicable(candidate)
-            && NpcSight.clear(npc.level(), origin, NpcVehicleState.aimPoint(candidate), 0, npc)).findFirst().orElse(null);
+        LivingEntity found = gunnerCandidates(npc, range).stream()
+            .filter(
+                candidate -> mayFire(npc, candidate, origin, armor, false) && enemies.isEntityApplicable(candidate) && NpcSight.clear(npc.level(), origin, NpcVehicleState.aimPoint(candidate), 0, npc))
+            .findFirst().orElse(null);
         state.setGunnerTarget(found);
         return found;
     }
@@ -209,7 +211,8 @@ public final class NpcVehicleCombat
             return false;
         PathNavigation navigation = npc.getNavigation();
         // A search still running on a worker counts as a way: asking for the other side would cancel it, every time.
-        return NpcPathWorkers.ordered(navigation, () -> {
+        return NpcPathWorkers.ordered(navigation, () ->
+        {
             var path = navigation.createPath(BlockPos.containing(point), 0);
             return path != null && path.canReach();
         });
@@ -317,8 +320,8 @@ public final class NpcVehicleCombat
      */
     public static boolean holdsTarget(EntityNPCInterface npc, LivingEntity target, LivingEntity attacker)
     {
-        return NpcEquipment.enabled(npc, Feature.ADAPTIVE_VEHICLE_COMBAT) && NpcVehicleThreats.groundVehicle(npc) && danger(npc, attacker) == Danger.HARMLESS
-            && danger(npc, target) == Danger.DANGEROUS && npc.isInRange(target, NpcWeaponRange.firing(npc));
+        return NpcEquipment.enabled(npc, Feature.ADAPTIVE_VEHICLE_COMBAT) && NpcVehicleThreats.groundVehicle(npc) && danger(npc, attacker) == Danger.HARMLESS && danger(npc, target) == Danger.DANGEROUS
+            && npc.isInRange(target, NpcWeaponRange.firing(npc));
     }
 
     private static boolean attacked(EntityNPCInterface npc, LivingEntity candidate)
@@ -353,11 +356,19 @@ public final class NpcVehicleCombat
         return own == null || NpcVehicleArmament.of(own, npc.level().getGameTime()).pierces(NpcVehicleThreats.protection(NpcVehicleThreats.platform(candidate), npc.position()));
     }
 
-    /** @return the penetration of the round loaded in the held gun, or empty when no Flan gun is held */
+    /**
+     * An empty gun, such as a rocket launcher after its shot, counts with the round it is issued with: its holder is about to
+     * reload, and what its inventory holds is hidden.
+     *
+     * @return the penetration of the round loaded in the held gun, or empty when no Flan gun is held
+     */
     private static OptionalDouble heldPenetration(LivingEntity candidate)
     {
         ItemStack held = candidate.getMainHandItem();
-        return held.isEmpty() ? OptionalDouble.empty() : FlansEquipment.getArmorPenetration(held, ItemStack.EMPTY);
+        if (held.isEmpty())
+            return OptionalDouble.empty();
+        ItemStack issued = FlansEquipment.getLoadedAmmunition(held).isPresent() ? ItemStack.EMPTY : FlansEquipment.createDefaultAmmunition(held).orElse(ItemStack.EMPTY);
+        return FlansEquipment.getArmorPenetration(held, issued);
     }
 
     /** A nearby sideways firing position usable by NPC hulls and real vehicle controllers. Searches at most once a second. */

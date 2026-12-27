@@ -129,7 +129,8 @@ For Aeronautics assembly tests, place equipment on distinct off-center support b
 A driveable spawned from a bare item stack has an empty tank, and NPCs leave one without fuel alone:
 fill the stack through `DriveableData` first, as `NpcDriverGameTests` does. Its seats join the world
 with its first ticks, so seat a rider a few ticks after placing it. Arm it with
-`DriveableAmmoLoader.load`; a mecha's hand gun reloads from its cargo slots instead. What a test prints with
+`DriveableAmmoLoader.load`; a mecha's hand gun reloads from its cargo slots instead. A gun put in an
+entity's hand is empty as well: load it with `FlansEquipment.loadMagazine`. What a test prints with
 `System.out` lands in the run's `stdout.log` under `.gradle/validation-runs/<run id>`, not in
 `run/gametest/logs/latest.log`.
 

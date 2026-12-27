@@ -1,11 +1,14 @@
 package com.wolffsmod.npcs.gametest;
 
+import com.flansmodultimate.api.equipment.FlansEquipment;
+import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.types.InfoType;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.model.FlanModelEntities;
 import com.wolffsmod.npcs.model.FlanModelEntityType;
-import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.sim.NpcTuning;
+import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.tactics.*;
 import com.wolffsmod.npcs.teams.NpcDuties;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -22,8 +25,16 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.AABB;
 
 import java.io.File;
 
@@ -172,6 +183,62 @@ public class NpcServerGameTests
             float published = Mth.wrapDegrees(npc.getYHeadRot() - state.getHullYaw() - yaw);
             helper.assertTrue(Math.abs(published) < 0.01F, "The head yaw must carry the turret's traverse, but is " + published + " degrees off");
         });
+    }
+
+    /**
+     * A rifleman farther away than the tank's dangerous target hits the tank. Minecraft's own turn on the last attacker takes him
+     * at any distance, so with the positioning off that goal must want him, which shows that the scene can fail.
+     */
+    @GameTest(template = "npc_empty", batch = "npc_vehicle_hold", timeoutTicks = 200)
+    public static void tankKeepsADangerousTargetWhenARiflemanHitsIt(GameTestHelper helper)
+    {
+        for (int x = -4; x <= 16; x++)
+            for (int z = -4; z <= 6; z++)
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        // Earlier batches leave their NPCs behind, and a stray enemy would mix into the tank's choice.
+        helper.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(48D)).forEach(Entity::discard);
+        FlanModelEntityType tank = FlanModelEntities.getEntityTypes().stream().filter(type -> type.getShortName().equalsIgnoreCase("44_PanzerIVF1")).findFirst().orElse(null);
+        helper.assertTrue(tank != null, "The Warfare 44 Panzer IV F1 must be registered as an NPC model");
+        var npc = helper.spawn(CustomEntities.entityCustomNpc, 1, 1, 1);
+        npc.ais.returnToStart = false;
+        ((EntityCustomNpc) npc).modelData.setEntity(BuiltInRegistries.ENTITY_TYPE.getKey(tank));
+        // The launcher stands empty, as it does between two rockets; the rifle is loaded.
+        Mob rocketeer = armed(helper, "44_Panzerschreck", 8);
+        Mob rifleman = armed(helper, "44_Kar98k", 14);
+        ItemStack rifle = rifleman.getMainHandItem();
+        helper.assertTrue(FlansEquipment.createDefaultAmmunition(rifle).filter(rounds -> FlansEquipment.loadMagazine(rifleman, rifle, rounds)).isPresent(), "The rifle must load");
+        var options = ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions();
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(NpcVehicleState.of(npc).isActive(), "The NPC must take on the vehicle model's state")).thenExecute(() ->
+        {
+            npc.setTarget(rocketeer);
+            npc.setLastHurtByMob(rifleman);
+            HurtByTargetGoal turn = new HurtByTargetGoal(npc);
+            options.set(Feature.ADAPTIVE_VEHICLE_COMBAT, false);
+            helper.assertTrue(turn.canUse(), "Without adaptive positioning Minecraft must turn the tank on the rifleman");
+            options.set(Feature.ADAPTIVE_VEHICLE_COMBAT, true);
+            helper.assertFalse(turn.canUse(), "A rifle hit must not turn the tank from a rocket launcher");
+            npc.setTarget(rifleman);
+            npc.setLastHurtByMob(rocketeer);
+            helper.assertTrue(turn.canUse(), "A rocket launcher's hit must turn the tank from the rifleman");
+            npc.setTarget(rocketeer);
+        }).thenExecuteFor(40, () ->
+        {
+            // Real hits, with the NPC's own target goals running in between.
+            npc.invulnerableTime = 0;
+            npc.hurt(FlanDamageSources.createDamageSource(npc.level(), rifleman, FlanDamageSources.SHOOTABLE), 0.01F);
+            helper.assertTrue(npc.getLastHurtByMob() == rifleman, "The rifleman's hits must land");
+            helper.assertTrue(npc.getTarget() == rocketeer, "Rifle hits must leave the tank on the rocket launcher, but its target is " + npc.getTarget());
+        }).thenSucceed();
+    }
+
+    private static Mob armed(GameTestHelper helper, String gun, int x)
+    {
+        InfoType type = InfoType.getInfoTypes().values().stream().filter(candidate -> candidate.getShortName().equalsIgnoreCase(gun)).findFirst().orElse(null);
+        helper.assertTrue(type != null, "The bundled gun " + gun + " must be loaded");
+        Mob mob = helper.spawn(EntityType.IRON_GOLEM, x, 1, 1);
+        mob.setNoAi(true);
+        mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(type.getItem()));
+        return mob;
     }
 
     @GameTest(template = "npc_empty", batch = "npc_vehicle_idle_turret", timeoutTicks = 200)

@@ -220,6 +220,10 @@ class NpcVehicleCombatTest
         ItemStack launcher = mock(ItemStack.class);
         when(rifleman.getMainHandItem()).thenReturn(rifle);
         when(rocketeer.getMainHandItem()).thenReturn(launcher);
+        LivingEntity reloading = enemy();
+        ItemStack emptyLauncher = mock(ItemStack.class);
+        ItemStack rocket = mock(ItemStack.class);
+        when(reloading.getMainHandItem()).thenReturn(emptyLauncher);
         try (var threats = mockStatic(NpcVehicleThreats.class);
             var armaments = mockStatic(NpcVehicleArmament.class);
             var equipment = mockStatic(FlansEquipment.class);
@@ -240,9 +244,13 @@ class NpcVehicleCombatTest
             }
             equipment.when(() -> FlansEquipment.getArmorPenetration(rifle, ItemStack.EMPTY)).thenReturn(OptionalDouble.of(10D));
             equipment.when(() -> FlansEquipment.getArmorPenetration(launcher, ItemStack.EMPTY)).thenReturn(OptionalDouble.of(200D));
+            equipment.when(() -> FlansEquipment.getArmorPenetration(emptyLauncher, ItemStack.EMPTY)).thenReturn(OptionalDouble.of(0D));
+            equipment.when(() -> FlansEquipment.createDefaultAmmunition(emptyLauncher)).thenReturn(Optional.of(rocket));
+            equipment.when(() -> FlansEquipment.getArmorPenetration(emptyLauncher, rocket)).thenReturn(OptionalDouble.of(200D));
 
             assertEquals(NpcVehicleCombat.DANGEROUS, NpcVehicleCombat.targetRank(npc, tank));
             assertEquals(NpcVehicleCombat.DANGEROUS, NpcVehicleCombat.targetRank(npc, rocketeer));
+            assertEquals(NpcVehicleCombat.DANGEROUS, NpcVehicleCombat.targetRank(npc, reloading), "a launcher between two rockets is as dangerous");
             assertEquals(NpcVehicleCombat.DANGEROUS_ARMORED, NpcVehicleCombat.targetRank(npc, heavyTank), "its armour stops our shells");
             assertEquals(NpcVehicleCombat.OTHER, NpcVehicleCombat.targetRank(npc, car));
             assertEquals(NpcVehicleCombat.OTHER, NpcVehicleCombat.targetRank(npc, rifleman));
@@ -256,6 +264,7 @@ class NpcVehicleCombatTest
             options.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.ADAPTIVE_VEHICLE_COMBAT)).thenReturn(true);
             when(npc.isInRange(any(), anyDouble())).thenReturn(true);
             assertTrue(NpcVehicleCombat.holdsTarget(npc, tank, rifleman));
+            assertTrue(NpcVehicleCombat.holdsTarget(npc, reloading, rifleman), "a launcher is held while it reloads");
             assertTrue(NpcVehicleCombat.holdsTarget(npc, heavyTank, car), "a dangerous target is held even while its armour stops our shells");
             assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, rocketeer), "a rocket may turn it");
             assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, archer), "so may a weapon nothing is known of");
