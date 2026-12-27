@@ -67,6 +67,8 @@ For scenes with Custom NPCs built by commands or a datapack:
 - Bots with a team's real loadouts need no map or round: `/teams faction create A from <team>` for two teams,
   `/teams faction hostile A B`, then `/teams skirmish quick A B <soldiers> <distance>`. A distance of 300 keeps them out of
   each other's fire.
+- A summoned soldier with a 64x32 skin of a pack needs `NpcModelData:{EntityName:"customnpcs:customnpc64x32"}`,
+  otherwise its face is blank and its arms cover the sleeves. Empty both hands of the player to hide the NPC outlines.
 - A vehicle NPC is `NpcModelData:{EntityName:"wolffsmodnpcs:model/<short name>"}` in lower case;
   Flan items use the `flansmod:` namespace, for example in `Weapons`.
 
