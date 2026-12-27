@@ -73,7 +73,22 @@ public final class ShootingHelper
     public static void fireGun(@NotNull Level level, @NotNull LivingEntity shooter, @NotNull GunType gunType, @NotNull ShootableType shootableType, @NotNull ItemStack gunStack,
         @NotNull ItemStack shootableStack, @Nullable ItemStack otherHandStack, @NotNull ShootingHandler handler)
     {
+        fireGun(level, shooter, gunType, shootableType, gunStack, shootableStack, otherHandStack, 1F, handler);
+    }
+
+    /**
+     * As above, for a weapon whose shot leaves with only a share of its velocity, and of its damage unless that follows from the velocity anyway.
+     *
+     * @param power
+     *            that share, such as how far a bow is drawn
+     */
+    @SuppressWarnings("java:S107") // The overload above with the one number it leaves out
+    public static void fireGun(@NotNull Level level, @NotNull LivingEntity shooter, @NotNull GunType gunType, @NotNull ShootableType shootableType, @NotNull ItemStack gunStack,
+        @NotNull ItemStack shootableStack, @Nullable ItemStack otherHandStack, float power, @NotNull ShootingHandler handler)
+    {
         FireableGun fireableGun = new FireableGun(gunType, gunStack, shooter, otherHandStack, ModUtils.getEnumMovement(shooter), !shooter.onGround());
+        fireableGun.multiplySpeed(power);
+        fireableGun.multiplyDamage(power);
 
         fireWeapon(level, fireableGun, shootableType, gunType.getNumBullets(gunStack, shootableType), shooter.getEyePosition(0.0F), shooter.getLookAngle(), shooter, shooter,
             ShootableItem.getRoundsFired(shootableStack), handler);

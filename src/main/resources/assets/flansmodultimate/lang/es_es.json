@@ -1186,6 +1186,7 @@
   "tooltip.flansmodultimate.depleted": "Agotada: sin protección hasta repararla",
   "tooltip.flansmodultimate.deployable": "[Desplegable]",
   "tooltip.flansmodultimate.dispersion": "Dispersión",
+  "tooltip.flansmodultimate.draw_time": "Tiempo de tensado",
   "tooltip.flansmodultimate.durability": "Durabilidad",
   "tooltip.flansmodultimate.enchantability": "Encantabilidad",
   "tooltip.flansmodultimate.engine": "[Motor] %s",

@@ -45,6 +45,7 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -96,6 +97,8 @@ public final class GunItemRenderer
         poseStack.pushPose();
         GunAnimations animations = ModClient.getGunAnimations(ctx);
         model.setReloadRotate(0F);
+        if (model.isBow())
+            updateDraw(animations, stack, ctx);
 
         if (shouldRenderGun(model, ctx, stack))
         {
@@ -298,7 +301,9 @@ public final class GunItemRenderer
 
     private static void applyGroundAdjustments(ModelGun model, PoseStack poseStack)
     {
-        if (isGripHeld(model))
+        if (model.isBow())
+            BowHeldFrames.ground(poseStack);
+        else if (isGripHeld(model))
             GripHeldFrames.ground(poseStack);
         else
             poseStack.translate(model.getItemFrameOffset().x, model.getItemFrameOffset().y, model.getItemFrameOffset().z);
@@ -315,15 +320,56 @@ public final class GunItemRenderer
         return model.getStandardLift() > 0F;
     }
 
+    @Nullable
+    private static LivingEntity holder(boolean firstPerson)
+    {
+        return firstPerson ? Minecraft.getInstance().player : ModClient.entityRenderContext.get();
+    }
+
+    /** The hand a context shows, which is the off hand on the side opposite the holder's main arm. */
+    private static InteractionHand hand(LivingEntity holder, boolean leftHand)
+    {
+        return (holder.getMainArm() == HumanoidArm.LEFT) == leftHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    }
+
+    /** Lets a held bow follow its holder's draw. */
+    private static void updateDraw(GunAnimations animations, ItemStack stack, ItemDisplayContext ctx)
+    {
+        boolean leftHand = ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+        boolean held = leftHand || ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        LivingEntity holder = held ? holder(ctx.firstPerson()) : null;
+        if (holder == null || !(stack.getItem() instanceof GunItem))
+            return;
+        InteractionHand hand = hand(holder, leftHand);
+        float partialTick = ClientPlatform.partialTick();
+        boolean drawing = BowDraw.drawingHand(holder) == hand;
+        animations.updateDraw(drawing ? BowDraw.power(holder, hand, partialTick) : -1F, holder.getTicksUsingItem() + partialTick, holder.level().getGameTime() + (double) partialTick);
+    }
+
+    private static boolean isArmRaised(boolean leftHand)
+    {
+        LivingEntity holder = holder(false);
+        if (holder == null)
+            return false;
+        GunArmPoses.Arm arm = GunArmPoses.resolve(holder).get(hand(holder, leftHand));
+        return arm != GunArmPoses.Arm.NONE && arm != GunArmPoses.Arm.RELAXED;
+    }
+
     private static boolean isChargingThrow(ItemStack stack, boolean firstPerson)
     {
-        LivingEntity holder = firstPerson ? Minecraft.getInstance().player : ModClient.entityRenderContext.get();
+        LivingEntity holder = holder(firstPerson);
         return holder != null && stack.getItem() instanceof GunItem gunItem && gunItem.isChargingThrow(holder, stack);
     }
 
     private static void applyThirdPersonAdjustments(ModelGun model, GunAnimations animations, ItemStack stack, PoseStack poseStack, boolean leftHand)
     {
         LegacyHeldItemFrames.beginHand(poseStack, leftHand);
+        if (model.isBow())
+        {
+            BowHeldFrames.thirdPerson(poseStack, isArmRaised(leftHand));
+            LegacyHeldItemFrames.endHand(poseStack, leftHand);
+            return;
+        }
         LegacyHeldItemFrames.thirdPerson(poseStack);
 
         // 1.7.10 RenderGun third-person placement
@@ -352,7 +398,7 @@ public final class GunItemRenderer
     {
         boolean gripHeld = isGripHeld(model);
         // A blade or spear has no sights to look down
-        boolean scopeGun = !gripHeld && isScopeGun(leftHand);
+        boolean scopeGun = !gripHeld && !model.isBow() && isScopeGun(leftHand);
         float zoomProgress = scopeGun ? ModClient.getZoomProgress() : 0F;
         float aimProgress = scopeGun ? ModClient.getLastZoomProgress() + (ModClient.getZoomProgress() - ModClient.getLastZoomProgress()) * ClientPlatform.partialTick() : 0F;
         // Like 1.7.10, the multiplier scales only the aiming movement, so a value below one stops short of the sights
@@ -363,7 +409,11 @@ public final class GunItemRenderer
         // The left gun mirrors the right one, which also brings its sights to the center while aiming
         LegacyHeldItemFrames.beginHand(poseStack, leftHand);
         EnumGunFirstPersonFrame frame = AimOffsetDebugCommand.resolveFrame();
-        if (gripHeld)
+        if (model.isBow())
+        {
+            BowHeldFrames.firstPerson(poseStack, animations.getBowRaised());
+        }
+        else if (gripHeld)
         {
             GripHeldFrames.firstPerson(poseStack);
         }

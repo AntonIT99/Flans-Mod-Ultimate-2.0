@@ -100,7 +100,8 @@ public record GunReloader(GunItem item)
         return preferredAmmo;
     }
 
-    private boolean loadDefaultAmmo(Level level, ItemStack gunStack)
+    /** @return whether the gun was loaded with the ammunition its definition names first, which nobody has to carry */
+    public boolean loadDefaultAmmo(Level level, ItemStack gunStack)
     {
         ItemStack ammo = item.getConfigType().getDefaultAmmo().flatMap(ModUtils::getItemStack).orElse(ItemStack.EMPTY);
         if (ammo.isEmpty())

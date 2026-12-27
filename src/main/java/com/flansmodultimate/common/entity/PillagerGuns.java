@@ -83,6 +83,6 @@ public final class PillagerGuns
 
     static boolean isSupported(GunType gun)
     {
-        return gun.hasAmmoTypes() && !gun.isDeployable() && !gun.isShield() && !gun.isThrowable();
+        return gun.hasAmmoTypes() && !gun.isDeployable() && !gun.isShield() && !gun.isThrowable() && !gun.isDrawn();
     }
 }

@@ -6,7 +6,9 @@ public enum EnumFunction
 {
     SHOOT, ZOOM, ADS_ZOOM, MELEE, CUSTOM_MELEE,
     /** Hold to charge and release to throw the weapon itself, like a trident. Secondary function only. */
-    THROW;
+    THROW,
+    /** Hold to draw and release to shoot, like a bow. The further the draw, the faster the shot. Secondary function only. */
+    DRAW;
 
     public boolean isZoom()
     {
@@ -27,6 +29,7 @@ public enum EnumFunction
             case "melee" -> MELEE;
             case "custommelee", "custom_melee" -> CUSTOM_MELEE;
             case "throw" -> THROW;
+            case "draw" -> DRAW;
             default -> ADS_ZOOM;
         };
     }

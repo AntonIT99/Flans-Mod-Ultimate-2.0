@@ -3,12 +3,16 @@ package com.flansmodultimate.client.render.entity;
 import com.flansmod.client.model.ModelGun;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
+import com.flansmodultimate.client.render.LegacyTransformApplier;
 import com.flansmodultimate.client.render.item.GripHeldFrames;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
 import com.flansmodultimate.common.entity.ThrownGun;
+import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.types.GunType;
+import com.flansmodultimate.common.types.ShootableType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.wolffsmod.api.client.model.IModelBase;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +51,7 @@ public class ThrownGunRenderer extends EntityRenderer<ThrownGun>
     @Override
     public boolean shouldRender(@NotNull ThrownGun entity, @NotNull Frustum frustum, double cameraX, double cameraY, double cameraZ)
     {
-        return (FlanEntityRenderer.outsideShadowPass() || getThrownModel(entity.getGunType()) != null) && super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ);
+        return (FlanEntityRenderer.outsideShadowPass() || getThrownModel(entity.getGunType()) != null || entity.getWeapon().getItem() instanceof ShootableItem) && super.shouldRender(entity, frustum, cameraX, cameraY, cameraZ);
     }
 
     @Override
@@ -69,7 +73,7 @@ public class ThrownGunRenderer extends EntityRenderer<ThrownGun>
                 GripHeldFrames.flight(poseStack, model.getTipHeight() / 16F * scale);
                 GunItemRenderer.renderEmbedded(model, weapon, null, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             }
-            else
+            else if (!renderRound(weapon, poseStack, buffer, packedLight))
             {
                 renderSprite(entity, weapon, scale, poseStack, buffer, packedLight);
             }
@@ -77,6 +81,22 @@ public class ThrownGunRenderer extends EntityRenderer<ThrownGun>
         }
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    /** Draws a spent arrow as it flew: ammunition models point along Y. */
+    private static boolean renderRound(ItemStack weapon, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
+    {
+        if (!(weapon.getItem() instanceof ShootableItem round))
+            return false;
+        ShootableType type = round.getConfigType();
+        IModelBase model = ModelCache.getOrLoadTypeModel(type);
+        if (model == null)
+            return false;
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-90F));
+        int colour = type.getColour();
+        LegacyTransformApplier.renderModel(model, type, type.getTexture(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, (colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F,
+            (colour & 255) / 255F, 1F);
+        return true;
     }
 
     private void renderSprite(ThrownGun entity, ItemStack weapon, float scale, PoseStack poseStack, MultiBufferSource buffer, int packedLight)

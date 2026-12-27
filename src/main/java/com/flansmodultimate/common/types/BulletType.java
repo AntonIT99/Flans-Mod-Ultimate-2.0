@@ -51,6 +51,9 @@ public class BulletType extends ShootableType
         }
     }
 
+    /** Whether the round, such as an arrow, stays where it hits a block and can be picked up again. Needs {@code RoundsPerItem 1}. */
+    @Getter
+    protected boolean stickInBlocks;
     @Getter
     protected final List<RoundEntry> period = new ArrayList<>();
     protected int periodLength;
@@ -515,6 +518,7 @@ public class BulletType extends ShootableType
 
         readAmmoModelTypes(file);
 
+        stickInBlocks = readValue("StickInBlocks", stickInBlocks, file);
         explicitBulletSpeed = file.hasConfigLine("BulletSpeed") || file.hasConfigLine("MuzzleVelocity");
         bulletSpeed = readValue("BulletSpeed", bulletSpeed, file);
         float muzzleVelocity = readValue("MuzzleVelocity", 0F, file);

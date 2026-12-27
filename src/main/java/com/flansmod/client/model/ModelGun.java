@@ -409,6 +409,12 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     @Getter @Setter
     protected float tipHeight;
     /**
+     * For bows: held out upright with the string towards the holder and drawn by them. The model lies in the plane of X, the way the
+     * arrow flies, and Y, with the arrow passing through the origin. See {@link ModelBow}.
+     */
+    @Getter @Setter
+    protected boolean bow;
+    /**
      * For standards among the weapons held by a grip: how far they are raised in the hand, in model units before ModelScale. In third
      * person a standard is carried upright beside its holder.
      */

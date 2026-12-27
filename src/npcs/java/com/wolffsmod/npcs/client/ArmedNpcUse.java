@@ -30,9 +30,9 @@ public final class ArmedNpcUse
         if (player == null || player.isShiftKeyDown() || NpcsCommonConfig.talkWhileArmed() || !(minecraft.hitResult instanceof EntityHitResult hit)
             || !(hit.getEntity() instanceof EntityNPCInterface npc))
             return false;
-        // Cancelling the main hand's click also stops the off hand's, whose grenade is thrown by it.
+        // Cancelling the main hand's click also stops the off hand's, whose grenade is thrown or bow drawn by it.
         ItemStack offHand = player.getOffhandItem();
-        if (isThrown(offHand))
+        if (isHeldToUse(offHand))
             return false;
         ItemStack used = player.getItemInHand(hand);
         boolean armed = isFired(used) || used.isEmpty() && isFired(offHand);
@@ -41,11 +41,11 @@ public final class ArmedNpcUse
 
     private static boolean isFired(ItemStack stack)
     {
-        return FlansEquipment.getWeaponKind(stack).filter(kind -> kind.ranged() && !kind.throwable() && !kind.shield()).isPresent() && !FlansEquipment.isDeployable(stack);
+        return FlansEquipment.getWeaponKind(stack).filter(kind -> kind.ranged() && !kind.throwable() && !kind.shield()).isPresent() && !FlansEquipment.isDeployable(stack) && FlansEquipment.getDrawTime(stack) == 0;
     }
 
-    private static boolean isThrown(ItemStack stack)
+    private static boolean isHeldToUse(ItemStack stack)
     {
-        return FlansEquipment.getWeaponKind(stack).filter(WeaponKind::throwable).isPresent();
+        return FlansEquipment.getDrawTime(stack) > 0 || FlansEquipment.getWeaponKind(stack).filter(WeaponKind::throwable).isPresent();
     }
 }

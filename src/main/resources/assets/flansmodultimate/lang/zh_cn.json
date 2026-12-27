@@ -1186,6 +1186,7 @@
   "tooltip.flansmodultimate.depleted": "已耗尽：修复前无防护",
   "tooltip.flansmodultimate.deployable": "[可部署]",
   "tooltip.flansmodultimate.dispersion": "散布",
+  "tooltip.flansmodultimate.draw_time": "拉弓时间",
   "tooltip.flansmodultimate.durability": "耐久度",
   "tooltip.flansmodultimate.enchantability": "附魔能力",
   "tooltip.flansmodultimate.engine": "[引擎] %s",

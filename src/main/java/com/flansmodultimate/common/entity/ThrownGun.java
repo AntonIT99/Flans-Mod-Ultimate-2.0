@@ -5,11 +5,13 @@ import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.guns.StuckThrownGuns;
 import com.flansmodultimate.common.guns.ThrownGunLifetime;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.platform.entity.FlanArrow;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
+import com.flansmodultimate.util.ModUtils;
 import lombok.EqualsAndHashCode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -29,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A gun item thrown with {@code SecondaryFunction Throw}, such as a javelin or a pilum. It flies and
  * sticks like a trident, hits once, and carries the thrown stack so picking it up returns the very
- * same weapon.
+ * same weapon. Spent arrows of Flan's bows stay in the block they hit as one too, see {@link #stick}.
  */
 // The depth comes from the Minecraft entity hierarchy.
 @SuppressWarnings("java:S110")
@@ -38,6 +41,9 @@ public class ThrownGun extends FlanArrow
 {
     /** Gravity AbstractArrow applies on its own each tick, which this projectile replaces. */
     private static final double VANILLA_ARROW_GRAVITY = 0.05D;
+
+    /** How far before the surface a spent round starts its last move into the block, in blocks */
+    private static final double STICK_APPROACH = 0.25D;
 
     protected static final String NBT_DAMAGE = "throw_damage";
     protected static final String NBT_DEALT_DAMAGE = "dealt_damage";
@@ -58,6 +64,30 @@ public class ThrownGun extends FlanArrow
     {
         super(FlansModEntities.thrownGunEntity.get(), thrower, level, weapon);
         this.throwDamage = throwDamage;
+    }
+
+    /**
+     * Leaves a spent round such as an arrow sticking in the block it has just hit. It wounds nobody any more, and only a player who
+     * shot it from their own supply can pick it up again.
+     *
+     * @param hit
+     *            where the round met the block
+     * @param motion
+     *            its flight at that moment
+     */
+    public static void stick(ServerLevel level, @Nullable LivingEntity shooter, ShootableType type, Vec3 hit, Vec3 motion)
+    {
+        ItemStack round = type.getRoundsPerItem() > 1 ? ItemStack.EMPTY : ModUtils.getItemStack(type).orElse(ItemStack.EMPTY);
+        if (round.isEmpty() || shooter == null || motion.lengthSqr() < 1.0E-6D)
+            return;
+        ThrownGun stuck = new ThrownGun(level, shooter, round, 0F);
+        stuck.dealtDamage = true;
+        stuck.pickup = shooter instanceof Player player && !player.getAbilities().instabuild ? Pickup.ALLOWED : Pickup.CREATIVE_ONLY;
+        // Its first tick carries it into the block, where it settles like any arrow
+        Vec3 approach = motion.normalize().scale(STICK_APPROACH);
+        stuck.setPos(hit.subtract(approach));
+        stuck.shoot(motion.x, motion.y, motion.z, (float) STICK_APPROACH * 2F, 0F);
+        level.addFreshEntity(stuck);
     }
 
     @Override
@@ -142,7 +172,7 @@ public class ThrownGun extends FlanArrow
     @NotNull
     protected SoundEvent getDefaultHitGroundSoundEvent()
     {
-        return SoundEvents.TRIDENT_HIT_GROUND;
+        return getWeapon().getItem() instanceof ShootableItem ? SoundEvents.ARROW_HIT : SoundEvents.TRIDENT_HIT_GROUND;
     }
 
     @Override

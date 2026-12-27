@@ -563,15 +563,15 @@ public final class ClientEventHandler
             EnumFunction primaryFunction = gunItem.getConfigType().getPrimaryFunction();
             EnumFunction secondaryFunction = gunItem.getConfigType().getSecondaryFunction();
 
-            // A throw is charged through the vanilla use action, so it must reach the item. Canceling the
+            // A throw is charged and a bow drawn through the vanilla use action, so it must reach the item. Canceling the
             // main hand's use also stops vanilla before it tries the off hand, so an off-hand throwable
             // behind a main-hand gun or shield must let the use through as well, and so must a sword that
             // leaves the key to a vanilla shield.
             if (event.isUseItem() && hand == InteractionHand.MAIN_HAND
-                && (isThrowable(player.getOffhandItem()) || MeleeGuard.yieldsToOffHand(player, gunItem.getConfigType(), hand)))
+                && (isHeldToUse(player.getOffhandItem()) || MeleeGuard.yieldsToOffHand(player, gunItem.getConfigType(), hand)))
                 return;
 
-            if (isSecondaryButton && secondaryFunction != EnumFunction.MELEE && secondaryFunction != EnumFunction.THROW)
+            if (isSecondaryButton && secondaryFunction != EnumFunction.MELEE && secondaryFunction != EnumFunction.THROW && secondaryFunction != EnumFunction.DRAW)
             {
                 // Aiming with the attack button must not break the block or hit the entity under the crosshair
                 if (mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS || event.isAttack())
@@ -588,9 +588,10 @@ public final class ClientEventHandler
         }
     }
 
-    private static boolean isThrowable(ItemStack stack)
+    /** Whether the weapon is thrown or drawn, for which its use key is held. */
+    private static boolean isHeldToUse(ItemStack stack)
     {
-        return stack.getItem() instanceof GunItem gunItem && gunItem.getConfigType().isThrowable();
+        return stack.getItem() instanceof GunItem gunItem && (gunItem.getConfigType().isThrowable() || gunItem.getConfigType().isDrawn());
     }
 
     /**

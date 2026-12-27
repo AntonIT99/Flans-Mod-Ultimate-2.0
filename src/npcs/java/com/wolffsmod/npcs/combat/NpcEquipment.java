@@ -328,8 +328,9 @@ public final class NpcEquipment
         Optional<WeaponKind> kind = FlansEquipment.getWeaponKind(stack);
         if (kind.isEmpty())
             return vanillaChargeTime(stack, holder);
+        // A bow is drawn before every shot, any other gun fires at once.
         if (!kind.get().throwable())
-            return 0;
+            return FlansEquipment.getDrawTime(stack);
         return FlansEquipment.getWeaponProperties(stack, ItemStack.EMPTY).map(properties -> Math.max(1, properties.chargeTime())).orElse(1);
     }
 

@@ -5,9 +5,11 @@ import com.flansmodultimate.api.equipment.ArmPoseRule;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.client.abilities.AbilityPoses;
 import com.flansmodultimate.common.entity.ProneSupport;
+import com.flansmodultimate.common.guns.BowDraw;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.ProneArmPoses;
+import com.flansmodultimate.platform.client.ClientPlatform;
 
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -154,9 +156,28 @@ public final class EquipmentAnimationSupport
         return (!(entity instanceof IEquipmentPolicy policy) || policy.flansWeaponAnimations()) && entity.isUsingItem() && entity.getUsedItemHand() == hand;
     }
 
+    /** Holds a drawn bow out ahead while the other arm pulls the string back. */
+    private static void drawnBow(HumanoidModel<?> model, LivingEntity entity)
+    {
+        InteractionHand hand = BowDraw.drawingHand(entity);
+        if (hand == null || !mayAnimateUse(entity, hand) || ProneSupport.lyingAmount(entity, model.swimAmount) > 0F)
+            return;
+        boolean right = (hand == InteractionHand.MAIN_HAND) == (entity.getMainArm() == HumanoidArm.RIGHT);
+        ModelPart bowArm = right ? model.rightArm : model.leftArm;
+        ModelPart stringArm = right ? model.leftArm : model.rightArm;
+        float side = right ? 1F : -1F;
+        float power = BowDraw.power(entity, hand, ClientPlatform.partialTick());
+        bowArm.xRot = BowDraw.bowArmPitch(model.head.xRot);
+        bowArm.yRot = BowDraw.bowArmYaw(model.head.yRot, side);
+        stringArm.xRot = BowDraw.stringArmPitch(model.head.xRot, power);
+        stringArm.yRot = BowDraw.stringArmYaw(model.head.yRot, side, power);
+        bowArm.zRot = stringArm.zRot = 0F;
+    }
+
     /** Runs after native animation; the only path allowed to replace a shield's required rotations. */
     public static void customArms(HumanoidModel<?> model, LivingEntity entity)
     {
+        drawnBow(model, entity);
         for (InteractionHand hand : InteractionHand.values())
         {
             ArmPoseRule rule = HeldItemPresentation.rule(entity, hand);

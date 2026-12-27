@@ -1507,6 +1507,7 @@
   "tooltip.flansmodultimate.depleted": "Depleted: no protection until repaired",
   "tooltip.flansmodultimate.deployable": "[Deployable]",
   "tooltip.flansmodultimate.dispersion": "Dispersion",
+  "tooltip.flansmodultimate.draw_time": "Draw Time",
   "tooltip.flansmodultimate.durability": "Durability",
   "tooltip.flansmodultimate.enchantability": "Enchantability",
   "tooltip.flansmodultimate.engine": "[Engine] %s",

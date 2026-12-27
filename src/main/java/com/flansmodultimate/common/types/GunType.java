@@ -44,6 +44,8 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     protected static final int DEFAULT_SHOOT_DELAY = 2;
     /** The vanilla trident's charge time */
     protected static final int DEFAULT_THROW_CHARGE_TIME = 10;
+    /** The vanilla bow's draw time */
+    protected static final int DEFAULT_DRAW_TIME = 20;
     protected static final float DEFAULT_SHIELD_BLOCK_CHANCE = 0.5F;
     /** Blocks every blade and polearm of the melee ladder up to a sledgehammer (9), not energy blades */
     protected static final float DEFAULT_SHIELD_MAX_BLOCKABLE_MELEE_DAMAGE = 10F;
@@ -319,6 +321,12 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     /** Ticks the throw must be charged before releasing it launches the weapon. */
     @Getter
     protected int throwChargeTime = DEFAULT_THROW_CHARGE_TIME;
+    /** Ticks a weapon with {@link EnumFunction#DRAW} is drawn until it shoots at its full velocity. */
+    @Getter
+    protected int drawTime = DEFAULT_DRAW_TIME;
+    /** Played when a weapon with {@link EnumFunction#DRAW} starts to be drawn. */
+    @Getter
+    protected String drawSound = StringUtils.EMPTY;
     /**
      * If true, then this gun can be dual wielded
      */
@@ -1288,6 +1296,20 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
             primaryFunction = EnumFunction.SHOOT;
         }
 
+        // Like throwing, drawing is driven by the vanilla use key. The other button must not shoot without a draw.
+        if (primaryFunction == EnumFunction.DRAW)
+        {
+            logError("PrimaryFunction Draw is not supported, use SecondaryFunction Draw instead", file);
+            primaryFunction = EnumFunction.SHOOT;
+            secondaryFunction = EnumFunction.DRAW;
+        }
+        if (secondaryFunction == EnumFunction.DRAW && primaryFunction == EnumFunction.SHOOT)
+            primaryFunction = EnumFunction.MELEE;
+
+        // Drawing
+        drawTime = Math.max(1, readValue("DrawTime", drawTime, file));
+        drawSound = readSound("DrawSound", drawSound, file);
+
         // Throwing
         throwMass = readValue("ThrowMass", throwMass, file);
         throwChargeTime = Math.max(0, readValue("ThrowChargeTime", throwChargeTime, file));
@@ -1974,6 +1996,12 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     public boolean isThrowable()
     {
         return secondaryFunction == EnumFunction.THROW;
+    }
+
+    /** @return whether the weapon is drawn and shoots when it is let go, like a bow */
+    public boolean isDrawn()
+    {
+        return secondaryFunction == EnumFunction.DRAW;
     }
 
     /**

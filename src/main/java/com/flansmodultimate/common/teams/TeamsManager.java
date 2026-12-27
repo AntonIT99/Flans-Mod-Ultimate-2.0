@@ -2377,7 +2377,7 @@ public final class TeamsManager
             ItemStack stack = inventory.items.get(slot);
             if (!(stack.getItem() instanceof GunItem gun))
                 continue;
-            if (!gun.getConfigType().getPrimaryFunction().isMelee())
+            if (!gun.getConfigType().getPrimaryFunction().isMelee() || gun.getConfigType().isDrawn())
                 return;
             if (meleeSlot < 0)
                 meleeSlot = slot;

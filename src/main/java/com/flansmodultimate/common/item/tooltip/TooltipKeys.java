@@ -96,6 +96,7 @@ public final class TooltipKeys
     public static final String MOVE_SPEED = "tooltip.flansmodultimate.move_speed";
     public static final String MUZZLE_VELOCITY = "tooltip.flansmodultimate.muzzle_velocity";
     public static final String THROW_SPEED = "tooltip.flansmodultimate.throw_speed";
+    public static final String DRAW_TIME = "tooltip.flansmodultimate.draw_time";
     public static final String HOLD_TO_THROW = "tooltip.flansmodultimate.hold_to_throw";
     public static final String HOLD_TO_THROW_INVERTED = "tooltip.flansmodultimate.hold_to_throw_inverted";
     public static final String TOGGLED_OFF = "tooltip.flansmodultimate.toggled_off";

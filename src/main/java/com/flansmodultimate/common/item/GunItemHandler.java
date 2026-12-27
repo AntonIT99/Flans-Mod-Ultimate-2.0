@@ -285,18 +285,76 @@ public class GunItemHandler
         player.getCooldowns().addCooldown(item, Math.round(type.getShootDelay(gunStack)));
     }
 
+    /** @return whether the player may start to draw this weapon: a round is loaded, carried or free; either side */
+    public boolean canDraw(Player player, ItemStack gunStack)
+    {
+        return player.getAbilities().instabuild || ModCommonConfig.gunDevMode() || ModCommonConfig.get().enableDigitalAmmoSystem()
+            || findLoadedAmmoInGun(item, gunStack, item.configType, player.level().registryAccess()).isPresent() || canReload(player.getInventory());
+    }
+
+    /**
+     * Shoots a weapon with {@code SecondaryFunction Draw} on letting the string go. The round is taken straight from the
+     * inventory, as with a vanilla bow, and the fire rate becomes the cooldown before the next draw.
+     *
+     * @param power
+     *            the share of its full velocity the shot leaves with
+     */
+    public void doPlayerDraw(Level level, ServerPlayer player, ItemStack gunStack, InteractionHand hand, float power)
+    {
+        GunType type = item.configType;
+        if (refusesShot(player, gunStack) || type.isPoweredOff(gunStack))
+            return;
+        GunFiredEvent gunFireEvent = new GunFiredEvent(player);
+        PlatformEvents.post(gunFireEvent);
+        if (gunFireEvent.isCanceled())
+            return;
+        AmmoSlot nocked = nock(level, player, gunStack, hand).orElse(null);
+        if (nocked == null)
+            return;
+
+        ItemStack round = nocked.stack();
+        boolean lastBullet = isLastBullet(gunStack, level.registryAccess());
+        TeamsSpawnProtection.end(player);
+        ShootingHelper.fireGun(level, player, type, ((ShootableItem) round.getItem()).getConfigType(), gunStack, round,
+            hand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : player.getMainHandItem(), power, new PlayerShootingHandler(level, player, hand, gunStack, round, nocked.index()));
+
+        GunArmPoses.onShotFired(player, hand);
+        playShootSound(level, player, gunStack, lastBullet);
+        PacketHandler.sendToTracking(new PacketGunShotPose(player.getId(), hand), player);
+        player.getCooldowns().addCooldown(item, Math.round(type.getShootDelay(gunStack)));
+    }
+
+    /** The round already on the string, or else one put there now by the rules of a reload, without its duration. */
+    private Optional<AmmoSlot> nock(Level level, ServerPlayer player, ItemStack gunStack, InteractionHand hand)
+    {
+        Optional<AmmoSlot> nocked = findLoadedAmmoInGun(item, gunStack, item.configType, level.registryAccess());
+        if (nocked.isPresent())
+            return nocked;
+        PlayerData data = PlayerData.getInstance(player);
+        boolean creative = player.getAbilities().instabuild;
+        if (gunReloader.reload(level, player, data, gunStack, hand, false, creative, data.shouldCombineAmmoOnReload(), data.shouldPutAmmoToUpperInventoryOnReload(), 0F, UUID.randomUUID()))
+            GunReloader.handlePendingReload(level, player, data);
+        else if (creative)
+            gunReloader.loadDefaultAmmo(level, gunStack);
+        return findLoadedAmmoInGun(item, gunStack, item.configType, level.registryAccess());
+    }
+
+    /** Whether the rules or the player's situation keep them from shooting this weapon at all. */
+    private boolean refusesShot(ServerPlayer player, ItemStack gunStack)
+    {
+        GunType type = item.configType;
+        if (EraEnforcement.refuses(player, type) || type.isDeployable() || !gunCanBeHandled(player))
+            return true;
+        if (FlansMod.teamsManager.isPacifism() || FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) || FlansMod.teamsManager.getRoundRuleRuntime().blocksItemUse(player, gunStack))
+            return true;
+        if (!type.isUsableByPlayers() && (!player.getAbilities().instabuild || !ModCommonConfig.get().gunsAlwaysUsableByPlayersInCreativeMode()))
+            return true;
+        return player.getVehicle() instanceof Seat || !type.canShootUnderwater() && FluidPlatform.isEyeInWater(player);
+    }
+
     public void doPlayerShoot(Level level, ServerPlayer player, PlayerData data, ItemStack gunStack, InteractionHand hand)
     {
-        if (EraEnforcement.refuses(player, item.configType))
-            return;
-        if (item.configType.isDeployable() || !gunCanBeHandled(player) || FlansMod.teamsManager.isPacifism() || FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player)
-            || FlansMod.teamsManager.getRoundRuleRuntime().blocksItemUse(player, gunStack))
-            return;
-        if ((!item.configType.isUsableByPlayers() && (!player.getAbilities().instabuild || !ModCommonConfig.get().gunsAlwaysUsableByPlayersInCreativeMode())))
-            return;
-        if (player.getVehicle() instanceof Seat)
-            return;
-        if (!item.configType.canShootUnderwater() && FluidPlatform.isEyeInWater(player))
+        if (refusesShot(player, gunStack))
             return;
         if (player.isSprinting() && !data.isScoped() && !item.configType.canHipFireWhileSprinting())
             return;
@@ -417,8 +475,8 @@ public class GunItemHandler
 
     public boolean doPlayerReload(Level level, ServerPlayer player, PlayerData data, ItemStack gunStack, InteractionHand hand, boolean isForced)
     {
-        // A gun-sword strikes without a magazine
-        if (data.isSecondaryModeSwitching(hand) || item.configType.isShootMelee())
+        // A gun-sword strikes without a magazine, and a bow takes its arrow when it is let go
+        if (data.isSecondaryModeSwitching(hand) || item.configType.isShootMelee() || item.configType.isDrawn())
             return false;
         UUID reloadSoundUUID = UUID.randomUUID();
         ItemStack otherHand = hand == InteractionHand.MAIN_HAND ? player.getOffhandItem() : player.getMainHandItem();

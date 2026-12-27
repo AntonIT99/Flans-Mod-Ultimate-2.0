@@ -1186,6 +1186,7 @@
   "tooltip.flansmodultimate.depleted": "Изношено: нет защиты до починки",
   "tooltip.flansmodultimate.deployable": "[Устанавливаемое]",
   "tooltip.flansmodultimate.dispersion": "Разброс",
+  "tooltip.flansmodultimate.draw_time": "Время натяжения",
   "tooltip.flansmodultimate.durability": "Прочность",
   "tooltip.flansmodultimate.enchantability": "Зачаровываемость",
   "tooltip.flansmodultimate.engine": "[Двигатель] %s",

@@ -120,15 +120,18 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
     @Override
     protected int useDuration(@NotNull ItemStack stack, @Nullable LivingEntity user)
     {
-        // A throw is charged for as long as the key is held, like a trident
-        return configType.isThrowable() ? 72000 : 100;
+        // A throw is charged and a bow drawn for as long as the key is held, like a trident
+        return configType.isThrowable() || configType.isDrawn() ? 72000 : 100;
     }
 
     @Override
     @NotNull
     public UseAnim getUseAnimation(@NotNull ItemStack stack)
     {
-        return configType.isThrowable() ? UseAnim.SPEAR : configType.getItemUseAction();
+        if (configType.isThrowable())
+            return UseAnim.SPEAR;
+        // The arms and the weapon's own model show the draw, see BowDraw
+        return configType.isDrawn() ? UseAnim.NONE : configType.getItemUseAction();
     }
 
     /**
@@ -144,8 +147,35 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
     }
 
     @Override
+    public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int timeLeft)
+    {
+        // The first tick of a draw, by a player or a mob
+        if (!level.isClientSide && configType.isDrawn() && StringUtils.isNotBlank(configType.getDrawSound()) && timeLeft == useDuration(stack, entity))
+            PacketPlaySound.sendSoundPacket(entity, configType.getReloadSoundRange(), configType.getDrawSound(), false);
+    }
+
+    /** Lets the string go: the shot is as fast as the weapon was drawn far. */
+    private void releaseDraw(ItemStack stack, Level level, Player player, int timeLeft)
+    {
+        float power = BowDraw.power((float) useDuration(stack, player) - timeLeft, configType.getDrawTime());
+        if (power < BowDraw.MIN_POWER)
+            return;
+        InteractionHand hand = player.getUsedItemHand();
+        if (player instanceof ServerPlayer serverPlayer)
+            gunItemHandler.doPlayerDraw(level, serverPlayer, stack, hand, power);
+        else
+            GunArmPoses.recordShot(player, hand);
+        player.awardStat(Stats.ITEM_USED.get(this));
+    }
+
+    @Override
     public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity, int timeLeft)
     {
+        if (configType.isDrawn() && entity instanceof Player player)
+        {
+            releaseDraw(stack, level, player, timeLeft);
+            return;
+        }
         if (!configType.isThrowable() || !(entity instanceof Player player))
             return;
         if (useDuration(stack, entity) - timeLeft < configType.getThrowChargeTime())
@@ -372,7 +402,9 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
             if (configType.getSwitchDelay() > 0F)
                 tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.SWITCH_DELAY), IFlanItem.formatFloat(configType.getSwitchDelay())));
 
-            if (configType.isShowReloadTime())
+            if (configType.isDrawn())
+                tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.DRAW_TIME), IFlanItem.formatFloat(configType.getDrawTime() / 20F) + " s"));
+            else if (configType.isShowReloadTime())
                 tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.RELOAD_TIME), IFlanItem.formatFloat(configType.getReloadTime(stack) / 20F) + " s"));
 
             if (configType.isThrowable() || configType.isShowBulletSpeed())
@@ -524,6 +556,14 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
 
         if (configType.isThrowable())
         {
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(stack);
+        }
+
+        if (configType.isDrawn())
+        {
+            if (!gunItemHandler.canDraw(player, stack))
+                return InteractionResultHolder.fail(stack);
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(stack);
         }

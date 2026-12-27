@@ -22,6 +22,12 @@ public class GunAnimations
     public static final Random random = new Random();
     /** The guard stance rises or falls over this fraction per tick */
     private static final float MELEE_BLOCK_RAISE_STEP = 0.34F;
+    /** A bow comes up in this time, stays up for a moment after the shot and goes down again, in ticks */
+    private static final float BOW_RAISE_TICKS = 4F;
+    private static final float BOW_HOLD_TICKS = 3F;
+    private static final float BOW_LOWER_TICKS = 6F;
+    /** Swing of the string after the shot, as a share of the full draw */
+    private static final float STRING_HUM = 0.06F;
 
     /** (Purely aesthetic) gun animation variables */
     protected boolean isGunEmpty;
@@ -49,6 +55,15 @@ public class GunAnimations
     protected float charged = -1F;
     protected float lastCharged = -1F;
     protected boolean charging;
+
+    /** Bows, updated each time one is drawn: whether the string is held, and the share of the full draw it is pulled back by; slightly off zero while it still hums */
+    protected boolean drawing;
+    protected float drawProgress;
+    /** How far the holder has brought the bow up in front of them, from 0 to 1 */
+    protected float bowRaised;
+    /** Game time with the partial tick at which the string was last held */
+    @Getter(AccessLevel.NONE) @Setter(AccessLevel.NONE)
+    private double lastDrawnTime = Double.NEGATIVE_INFINITY;
 
     protected boolean reloading;
     protected float reloadAnimationTime;
@@ -147,6 +162,31 @@ public class GunAnimations
         {
             this.time = time;
         }
+    }
+
+    /**
+     * Follows the draw of a bow, for the model and the hand it is held in.
+     *
+     * @param power
+     *            share of the full draw, or a negative number while the string is not held
+     * @param ticksDrawn
+     *            for how long it has been held
+     * @param time
+     *            game time with the partial tick
+     */
+    public void updateDraw(float power, float ticksDrawn, double time)
+    {
+        drawing = power >= 0F;
+        if (drawing)
+        {
+            lastDrawnTime = time;
+            drawProgress = power;
+            bowRaised = Mth.clamp(ticksDrawn / BOW_RAISE_TICKS, 0F, 1F);
+            return;
+        }
+        float released = (float) Math.min(time - lastDrawnTime, 100D);
+        drawProgress = released < 0F ? 0F : STRING_HUM * Mth.sin(released * 2.6F) * (float) Math.exp(-released / 2F);
+        bowRaised = released < 0F ? 0F : Mth.clamp(1F - (released - BOW_HOLD_TICKS) / BOW_LOWER_TICKS, 0F, 1F);
     }
 
     /**

@@ -2,8 +2,10 @@ package com.flansmodultimate.common.raytracing;
 
 import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.api.equipment.ArmPoseRule;
+import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.common.driveables.physics.DriveableRiderRotation;
 import com.flansmodultimate.common.entity.ProneSupport;
+import com.flansmodultimate.common.guns.BowDraw;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.MeleeBlocking;
@@ -206,6 +208,8 @@ public class PlayerSnapshot
         ProneArmPoses.resolve(gunPoses, rightHanded, headPitch * Mth.DEG_TO_RAD, (headYaw - bodyYaw) * Mth.DEG_TO_RAD, ProneSupport.lyingAmount(p, swimAmount))
             .ifPresent(prone -> poseProne(prone, head, rightArm, leftArm));
 
+        if (ProneSupport.lyingAmount(p, swimAmount) <= 0F)
+            drawnBow(p, partialTick, rightHanded, head, rightArm, leftArm);
         customArm(p, InteractionHand.MAIN_HAND, rightHanded ? rightArm : leftArm);
         customArm(p, InteractionHand.OFF_HAND, rightHanded ? leftArm : rightArm);
 
@@ -332,6 +336,24 @@ public class PlayerSnapshot
             case THROW -> ArmPose.THROW;
             case SUPPORT -> ArmPose.SUPPORT;
         };
+    }
+
+    /** Mirrors EquipmentAnimationSupport.drawnBow */
+    private static void drawnBow(LivingEntity p, float partialTick, boolean rightHanded, Part head, Part rightArm, Part leftArm)
+    {
+        InteractionHand hand = BowDraw.drawingHand(p);
+        if (hand == null || p instanceof IEquipmentPolicy policy && !policy.flansWeaponAnimations())
+            return;
+        boolean right = (hand == InteractionHand.MAIN_HAND) == rightHanded;
+        Part bowArm = right ? rightArm : leftArm;
+        Part stringArm = right ? leftArm : rightArm;
+        float side = right ? 1F : -1F;
+        float power = BowDraw.power(p, hand, partialTick);
+        bowArm.xRot = BowDraw.bowArmPitch(head.xRot);
+        bowArm.yRot = BowDraw.bowArmYaw(head.yRot, side);
+        stringArm.xRot = BowDraw.stringArmPitch(head.xRot, power);
+        stringArm.yRot = BowDraw.stringArmYaw(head.yRot, side, power);
+        bowArm.zRot = stringArm.zRot = 0F;
     }
 
     private static void customArm(LivingEntity player, InteractionHand hand, Part arm)

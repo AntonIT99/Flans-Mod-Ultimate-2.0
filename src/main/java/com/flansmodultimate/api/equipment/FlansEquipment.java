@@ -165,6 +165,19 @@ public final class FlansEquipment
         return EquipmentSupport.deployable(weapon);
     }
 
+    /**
+     * Tells how long a weapon such as a bow is drawn before it shoots. Whoever shoots it for a mob should have the mob use the
+     * item for this time, which shows the draw to everyone, and fire afterwards.
+     *
+     * @param weapon
+     *            the stack held; any item
+     * @return ticks from a slack string to the full draw, or 0 for weapons that are not drawn and for other items; either side
+     */
+    public static int getDrawTime(ItemStack weapon)
+    {
+        return EquipmentSupport.drawTime(weapon);
+    }
+
     /** @return whether the gun has a usable loaded round; does not consume ammunition; either side */
     public static boolean hasLoadedRound(ItemStack weapon)
     {

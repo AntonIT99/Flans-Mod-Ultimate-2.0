@@ -38,7 +38,7 @@ public class FireableGun
     private final float bulletSpeed;
     /** Factor the weapon's loadout applies on top of the resolved muzzle velocity. */
     @Getter
-    private final float bulletSpeedMultiplier;
+    private float bulletSpeedMultiplier;
     @Getter
     private final EnumSpreadPattern spreadPattern;
 
@@ -105,6 +105,12 @@ public class FireableGun
     public void multiplySpread(float multiplier)
     {
         spread *= multiplier;
+    }
+
+    /** Slows or speeds up the shot whatever supplies its velocity, such as a bow that is not fully drawn. */
+    public void multiplySpeed(float multiplier)
+    {
+        bulletSpeedMultiplier *= multiplier;
     }
 
     public void multiplyDamage(float multiplier)

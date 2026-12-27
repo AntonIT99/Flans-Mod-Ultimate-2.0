@@ -164,6 +164,11 @@ public final class EquipmentSupport
         return loadedAmmunition(stack).map(ShootableItem::getRoundsFired).orElse(0);
     }
 
+    public static int drawTime(ItemStack stack)
+    {
+        return stack.getItem() instanceof GunItem gun && gun.getConfigType().isDrawn() ? gun.getConfigType().getDrawTime() : 0;
+    }
+
     public static boolean deployable(ItemStack weapon)
     {
         return weapon.getItem() instanceof GunItem gun && gun.getConfigType().isDeployable();

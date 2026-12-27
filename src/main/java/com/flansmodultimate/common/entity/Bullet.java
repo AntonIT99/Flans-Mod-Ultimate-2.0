@@ -1072,6 +1072,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (configType.getBounciness() <= 0F)
         {
             // No bounce: stop at impact point
+            if (level instanceof ServerLevel serverLevel && configType.isStickInBlocks())
+                ThrownGun.stick(serverLevel, firedShot.getAttacker().orElse(null), configType, hitVec, velocity);
             setPos(hitVec);
             setDead(level);
             return;

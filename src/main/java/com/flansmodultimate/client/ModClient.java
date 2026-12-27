@@ -18,6 +18,7 @@ import com.flansmodultimate.client.sound.SoundHelper;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.guns.BowDraw;
 import com.flansmodultimate.common.guns.GunRecoil;
 import com.flansmodultimate.common.guns.GunSoundPermissions.Kind;
 import com.flansmodultimate.common.item.GunItem;
@@ -170,6 +171,8 @@ public class ModClient
     private static final float RECOIL_SMOOTH_PER_SECOND = 35.0F;
     // deadzone to kill micro jitter
     private static final float DEADZONE = 0.0015f;
+    /** Share by which a fully drawn bow narrows the view */
+    private static final double BOW_DRAW_ZOOM = 0.12D;
 
     @Getter @Setter
     private static int lastBulletReload;
@@ -1075,6 +1078,11 @@ public class ModClient
         {
             fov /= Math.max(lastZoomLevel, lastFOVZoomLevel);
         }
+
+        LocalPlayer archer = Minecraft.getInstance().player;
+        InteractionHand drawingHand = archer == null ? null : BowDraw.drawingHand(archer);
+        if (drawingHand != null)
+            fov *= 1D - BOW_DRAW_ZOOM * BowDraw.power(archer, drawingHand, (float) partialTick);
 
         float vehicleZoom = VehicleOpticsClient.zoom();
         if (vehicleZoom > 1F)
