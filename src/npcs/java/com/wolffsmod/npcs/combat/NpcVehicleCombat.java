@@ -21,6 +21,7 @@ import com.wolffsmod.npcs.tactics.NpcCombatMovement;
 import com.wolffsmod.npcs.tactics.NpcCover;
 import com.wolffsmod.npcs.tactics.NpcTacticState;
 import com.wolffsmod.npcs.tactics.NpcVehicleThreats;
+import com.wolffsmod.npcs.tactics.NpcWeaponRange;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.ai.selector.NPCAttackSelector;
@@ -308,6 +309,16 @@ public final class NpcVehicleCombat
         if (danger != Danger.DANGEROUS)
             return OTHER;
         return hurts(npc, candidate) ? DANGEROUS : DANGEROUS_ARMORED;
+    }
+
+    /**
+     * @return whether a ground vehicle stays on its target though the attacker hits it: the target can harm it and is within
+     *         its firing range, and the attacker's weapons are known not to get through the armour facing them
+     */
+    public static boolean holdsTarget(EntityNPCInterface npc, LivingEntity target, LivingEntity attacker)
+    {
+        return NpcEquipment.enabled(npc, Feature.ADAPTIVE_VEHICLE_COMBAT) && NpcVehicleThreats.groundVehicle(npc) && danger(npc, attacker) == Danger.HARMLESS
+            && danger(npc, target) == Danger.DANGEROUS && npc.isInRange(target, NpcWeaponRange.firing(npc));
     }
 
     private static boolean attacked(EntityNPCInterface npc, LivingEntity candidate)

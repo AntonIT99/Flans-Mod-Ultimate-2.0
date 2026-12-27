@@ -19,6 +19,7 @@
       "INPCAiMixin",
       "FactionMixin",
       "FlyNodeEvaluatorMixin",
+      "HurtByTargetGoalMixin",
       "ItemNpcMovingPathMixin",
       "ItemNpcWandMixin",
       "JobSpawnerMixin",

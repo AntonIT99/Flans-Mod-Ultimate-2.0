@@ -136,7 +136,7 @@ import java.util.*;
  * <li>Collisions: an NPC searches for the entities it touches only while a script or an addon receives the outcome.</li>
  * <li>Pushing: what may push an NPC aside follows its collision setting; whatever may not is still pushed away by it.</li>
  * <li>Retargeting: an NPC already fighting turns on a nearer attacker as Custom NPCs does only under that retarget policy;
- * {@link NpcRetargeting} decides for the others.</li>
+ * {@link NpcRetargeting} decides for the others, and keeps a vehicle on a dangerous target when something harmless hits it.</li>
  * <li>Despawning: whether an NPC far from every player is removed follows its despawn setting, and a hired follower or
  * companion never is.</li>
  * <li>Death and respawn: dead bodies push nobody, and a respawning NPC comes back on the ground of its start position.</li>
@@ -1227,12 +1227,13 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     /**
      * A hit from a friend, landed or not, does not turn the NPC on that friend. Nor does Custom NPCs turn an NPC already fighting
      * on an attacker nearer than its target unless its retarget policy is that rule: {@link NpcRetargeting} decides for the
-     * others once the combat handler has counted the hit. Only that turn finds the NPC fighting and with a target here.
+     * others once the combat handler has counted the hit. Only that turn finds the NPC fighting and with a target here. A vehicle
+     * holds a dangerous target against a harmless attacker under every policy.
      */
     @Redirect(method = "hurt", at = @At(value = "INVOKE", target = "Lnoppes/npcs/entity/EntityNPCInterface;setTarget(Lnet/minecraft/world/entity/LivingEntity;)V", remap = true))
     private void wolffsmodnpcsFriendlyFireTarget(EntityNPCInterface npc, LivingEntity target)
     {
-        if (target != null && (FriendlyFire.areFriends(npc, target) || npc.isAttacking() && npc.getTarget() != null && !NpcRetargeting.customNpcsDecides(npc)))
+        if (target != null && (FriendlyFire.areFriends(npc, target) || NpcRetargeting.holds(npc, target) || npc.isAttacking() && npc.getTarget() != null && !NpcRetargeting.customNpcsDecides(npc)))
             return;
         npc.setTarget(target);
     }

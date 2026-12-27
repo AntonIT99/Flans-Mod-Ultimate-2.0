@@ -2488,7 +2488,7 @@
   "wolffsmodnpcs.weapons.adaptive_path_range": "Efficient path searches",
   "wolffsmodnpcs.weapons.adaptive_path_range.help": "A path search reaches only as far as its goal plus the detour margin, not the whole aggro range, and a pursuit keeps its path for the retry interval. No searches as Custom NPCs does.",
   "wolffsmodnpcs.weapons.adaptive_vehicle_combat": "Adaptive vehicle positioning",
-  "wolffsmodnpcs.weapons.adaptive_vehicle_combat.help": "Vehicles avoid ineffective MG fire; independent gunners can engage other enemies. After three blocked frontal shell hits, ground vehicles try to reach a side within their movement limits. Also chooses weapon groups, spacing and firing positions. Applies to NPC models and drivers, including outside Teams battles.",
+  "wolffsmodnpcs.weapons.adaptive_vehicle_combat.help": "Vehicles avoid ineffective MG fire; independent gunners can engage other enemies. After three blocked frontal shell hits, ground vehicles try to reach a side within their movement limits. Ground vehicles aim at the most dangerous enemies first and are not drawn off them by harmless hits. Also chooses weapon groups, spacing and firing positions. Applies to NPC models and drivers, including outside Teams battles.",
   "wolffsmodnpcs.weapons.advanced_lead": "Track target motion",
   "wolffsmodnpcs.weapons.advanced_lead.help": "Lead by the target's smoothed movement over recent ticks, including a cautious acceleration estimate, instead of its speed in a single tick. Teleports and gaps start over. Lead is limited to 100 ticks of flight, 96 blocks sideways and 48 up or down. No uses the current velocity only.",
   "wolffsmodnpcs.weapons.advanced_search_intervals": "Advanced search intervals",

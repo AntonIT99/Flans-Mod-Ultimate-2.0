@@ -16,6 +16,7 @@ import com.wolffsmod.npcs.sim.NpcSight;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.tactics.NpcTacticState;
 import com.wolffsmod.npcs.tactics.NpcVehicleThreats;
+import com.wolffsmod.npcs.tactics.NpcWeaponRange;
 import noppes.npcs.ai.selector.NPCAttackSelector;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.junit.jupiter.api.AfterEach;
@@ -222,6 +223,8 @@ class NpcVehicleCombatTest
         try (var threats = mockStatic(NpcVehicleThreats.class);
             var armaments = mockStatic(NpcVehicleArmament.class);
             var equipment = mockStatic(FlansEquipment.class);
+            var options = mockStatic(NpcEquipment.class);
+            var ranges = mockStatic(NpcWeaponRange.class);
             var air = mockStatic(NpcAirCombat.class))
         {
             armaments.when(() -> NpcVehicleArmament.of(gunTank, 0L)).thenReturn(new NpcVehicleArmament(true, false, 90D, 0D));
@@ -250,8 +253,23 @@ class NpcVehicleCombatTest
             assertEquals(NpcVehicleCombat.HARMLESS_ATTACKER, NpcVehicleCombat.targetRank(npc, car));
             assertEquals(NpcVehicleCombat.DANGEROUS_ATTACKER, NpcVehicleCombat.targetRank(npc, archer), "an unknown weapon is not taken for harmless");
 
+            options.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.ADAPTIVE_VEHICLE_COMBAT)).thenReturn(true);
+            when(npc.isInRange(any(), anyDouble())).thenReturn(true);
+            assertTrue(NpcVehicleCombat.holdsTarget(npc, tank, rifleman));
+            assertTrue(NpcVehicleCombat.holdsTarget(npc, heavyTank, car), "a dangerous target is held even while its armour stops our shells");
+            assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, rocketeer), "a rocket may turn it");
+            assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, archer), "so may a weapon nothing is known of");
+            assertFalse(NpcVehicleCombat.holdsTarget(npc, car, rifleman), "a harmless target is not worth holding");
+            when(npc.isInRange(any(), anyDouble())).thenReturn(false);
+            assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, rifleman), "a target out of firing range is not held");
+            when(npc.isInRange(any(), anyDouble())).thenReturn(true);
+            options.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.ADAPTIVE_VEHICLE_COMBAT)).thenReturn(false);
+            assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, rifleman), "the switch turns it off");
+            options.when(() -> NpcEquipment.enabled(npc, NpcWeaponOptions.Feature.ADAPTIVE_VEHICLE_COMBAT)).thenReturn(true);
+
             threats.when(() -> NpcVehicleThreats.protection(npc, Vec3.ZERO)).thenReturn(Optional.empty());
             assertEquals(NpcVehicleCombat.DANGEROUS_ATTACKER, NpcVehicleCombat.targetRank(npc, rifleman), "our own armour is unknown");
+            assertFalse(NpcVehicleCombat.holdsTarget(npc, tank, rifleman), "our own armour is unknown");
         }
     }
 

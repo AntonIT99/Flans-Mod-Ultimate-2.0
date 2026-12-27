@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.tactics;
 
+import com.wolffsmod.npcs.combat.NpcVehicleCombat;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Retarget;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
@@ -18,7 +19,9 @@ import java.util.Map;
  * <p>
  * While the NPC is hurt, Custom NPCs turns it on any attacker nearer than its target. That rule stands for the default policy;
  * for the others it is held back, and the choice is made here instead once the combat handler has counted the hit, so that
- * the damage each enemy has dealt in this fight is known. Server thread.
+ * the damage each enemy has dealt in this fight is known. Whatever the policy, a ground vehicle is not turned from a dangerous
+ * target by the mere hit of an attacker that cannot harm it; only the policy of most damage, which goes by the harm really
+ * done, still may. Server thread.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -28,6 +31,13 @@ public final class NpcRetargeting
     public static boolean customNpcsDecides(EntityNPCInterface npc)
     {
         return NpcTuning.of(npc).retarget() == Retarget.NEAREST;
+    }
+
+    /** @return whether the NPC keeps its target though the attacker has just hurt it, being a vehicle the attacker cannot harm */
+    public static boolean holds(EntityNPCInterface npc, LivingEntity attacker)
+    {
+        LivingEntity target = npc.getTarget();
+        return target != null && target != attacker && target.isAlive() && NpcVehicleCombat.holdsTarget(npc, target, attacker);
     }
 
     /**
@@ -42,6 +52,8 @@ public final class NpcRetargeting
             || FriendlyFire.areFriends(npc, attacker))
             return;
         NpcTuning tuning = NpcTuning.of(npc);
+        if (tuning.retarget() != Retarget.MOST_DAMAGE && holds(npc, attacker))
+            return;
         if (turns(tuning.retarget(), tuning.get(Value.RETARGET_CHANCE), npc.getRandom().nextInt(100), npc.distanceToSqr(target), npc.distanceToSqr(attacker), damage.getOrDefault(target, 0F),
             damage.getOrDefault(attacker, 0F)))
             npc.setTarget(attacker);
