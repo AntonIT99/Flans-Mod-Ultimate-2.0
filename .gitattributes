@@ -1,6 +1,9 @@
 # Use LF for text files on every platform; leave binary files unchanged.
 * text=auto eol=lf
 
+# Windows batch files need CRLF line endings.
+launchers/*.bat text eol=crlf
+
 # Generated text files always use LF.
 src/generated/**/.cache/cache text eol=lf
 src/generated/**/*.json text eol=lf

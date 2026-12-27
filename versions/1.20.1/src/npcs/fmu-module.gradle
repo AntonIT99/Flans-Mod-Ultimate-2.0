@@ -20,6 +20,11 @@ def npcsRefmap = mixin.add(npcsSourceSet, 'wolffsmodnpcs.refmap.json')
 tasks.matching { it.name.startsWith('reobf') }.configureEach { dependsOn npcsSourceSet.compileJavaTaskName }
 // Dev runs load this module's mixins alongside the main mod's.
 mixin.config 'wolffsmodnpcs.mixins.json'
+// ModDevGradle passes every mixin config to every run; a client with a single other module does not have this one.
+loader.runs.configureEach {
+    if (name.startsWith('clientOnly') && name != 'clientOnlyNpcs')
+        programArguments.set(mixin.configs.map { configs -> configs.findAll { it != 'wolffsmodnpcs.mixins.json' }.collectMany { ['--mixin.config', it] } })
+}
 tasks.named('npcsJar', Jar) {
     manifest.attributes('MixinConfigs': 'wolffsmodnpcs.mixins.json')
     from(npcsRefmap)

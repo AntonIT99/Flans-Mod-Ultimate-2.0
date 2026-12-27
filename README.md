@@ -57,6 +57,14 @@ Run the development client or server (`runClientDebug` logs at DEBUG, the others
 .\gradlew.bat :neoforge-1.21.1:runServer
 ```
 
+On Windows, the clients also start with a double-click on a file in [`launchers/`](launchers), without an IDE or a
+terminal. They build the current source first and use the same game folders as the commands above.
+
+To test one content pack without the others, run its `runClientOnly<Module>` task, for example
+`:forge-1.20.1:runClientOnlyWolffgermanypack`, or start `Client with a single pack.bat` and choose the pack. The client loads
+the main mod, that module and the modules its `mods.toml` requires. Every module has its own settings, saves and `flan`
+folder in `run/single-module/<module>`, so these tests never touch your normal worlds.
+
 For multiplayer testing, run `runClient` (`Player1`) and `runClient2` (`Player2`)
 in separate terminals, or refresh the Gradle project in IntelliJ and use the two client
 run configurations. The second client stores its settings, saves, and content in

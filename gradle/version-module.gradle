@@ -184,6 +184,8 @@ configureModSourceSet(sourceSets.tapcompat, mod_id)
 ext.fmuModuleJars = []
 // Source set name to the module's folder for this version, which holds its muzzle measurements.
 ext.fmuModuleDirectories = [:]
+// Mod ID to source set, for the client runs that load one module only.
+ext.fmuModuleSourceSets = [:]
 ext.fmuModulePublishing = [:]
 ext.fmuModuleModrinthPublishing = [:]
 ext.registerFmuModule = { Map module ->
@@ -222,6 +224,7 @@ ext.registerFmuModule = { Map module ->
         resources.exclude 'encrypted/**'
     }
     configureModSourceSet(source, modId)
+    fmuModuleSourceSets[modId] = source
 
     File encryptedInput = new File(directory, 'resources/encrypted')
     if (encryptedInput.isDirectory() && fileTree(encryptedInput).files.any { it.isFile() }) {
@@ -362,6 +365,39 @@ tasks.register('exportMuzzleMeasurements') {
         .findAll { it.isDirectory() && !(it.name in ['main', 'packsmanager', 'test']) && new File(it, 'fmu-module.gradle').isFile() }
         .sort { it.name }
         .each { apply from: new File(it, 'fmu-module.gradle') }
+
+// The modules a module requires according to its loader metadata, itself included.
+Map<String, SourceSet> moduleSources = fmuModuleSourceSets
+Closure<Set<String>> requiredModules
+requiredModules = { String modId ->
+    Set<String> required = new LinkedHashSet<>([modId])
+    File metadata = moduleSources[modId].resources.srcDirs.collect { new File(it, modsTomlPath) }.find { it.isFile() }
+    if (metadata == null)
+        throw new GradleException("FMU module '${modId}' has no ${modsTomlPath}")
+    metadata.getText('UTF-8').split(/(?m)^\s*\[\[dependencies\./).drop(1).each { String dependency ->
+        String dependencyId = (dependency =~ /(?m)^\s*modId\s*=\s*"([^"]+)"/).with { it.find() ? it.group(1) : null }
+        // Forge marks a requirement with mandatory, NeoForge with type.
+        if (dependencyId in moduleSources.keySet() && dependency =~ /(?m)^\s*(mandatory\s*=\s*true|type\s*=\s*"required")/)
+            required.addAll(requiredModules(dependencyId))
+    }
+    return required
+}
+
+// One client per module that loads only the main mod, that module and the modules it requires. Each has its own game
+// directory: a world opened without the other packs would lose their items, blocks and vehicles.
+boolean mcpInModuleClients = project.hasProperty('withMinecraftMcp')
+moduleSources.each { String modId, SourceSet source ->
+    Set<String> modIds = requiredModules(modId) + mainModId
+    if (mcpInModuleClients)
+        modIds += 'flansmcpdev'
+    loader.runs.create("clientOnly${source.name.capitalize()}") {
+        client()
+        ideFolderName = 'Single module'
+        gameDirectory = new File(runDirectory, "single-module/${source.name}")
+        programArguments.addAll('--username', 'Player1')
+        loadedMods = provider { loader.mods.findAll { it.name in modIds } }
+    }
+}
 
 // SonarLint adds every source set to check; keep the expensive analysis opt-in.
 tasks.named('check') {
