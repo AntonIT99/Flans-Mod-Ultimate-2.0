@@ -1,0 +1,21 @@
+// Identity
+Name Long Wooden Table
+ShortName 44_Table2
+
+// Rendering
+Model W44.Table2
+ModelScale 1.0144
+ModelOffset 0.5 0.5 0
+ModelRotation -90
+Texture Skin44_Table2
+Icon 44_Table2
+
+// Block
+Material Wood
+Hardness 2
+Hitbox 0 0 0 32 16 16
+Crushable True
+
+// Recipe
+Recipe T 44_Table1
+TT

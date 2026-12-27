@@ -1,0 +1,24 @@
+// Identity
+Name Short Lamp
+ShortName 44_ShortLamp
+
+// Rendering
+Model W44.ShortLamp
+ModelScale 1.12
+ModelOffset 0 0 0
+ModelRotation -90
+Texture Skin44_ShortLamp
+Icon 44_ShortLamp
+
+// Block
+Material Wood
+Hardness 1
+LightLevel 13
+Hitbox 4 0 4 12 18 12
+Crushable True
+
+// Recipe
+Recipe W wool T torch S stick
+W
+T
+S

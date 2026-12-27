@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_crate",
+    "top": "flansmod:item/44_crate",
+    "bottom": "flansmod:item/44_crate",
+    "side": "flansmod:item/44_crate"
+  }
+}

@@ -1,0 +1,80 @@
+package com.flansmod.client.model.W44;
+
+import com.flansmod.client.model.ModelProp;
+import com.flansmod.client.tmt.ModelRendererTurbo;
+
+public class ModelCouch extends ModelProp {
+   int textureX = 128;
+   int textureY = 128;
+
+   public ModelCouch() {
+      propModel = new ModelRendererTurbo[22];
+      propModel[0] = new ModelRendererTurbo(this, 1, 1, textureX, textureY);
+      propModel[1] = new ModelRendererTurbo(this, 1, 1, textureX, textureY);
+      propModel[2] = new ModelRendererTurbo(this, 9, 1, textureX, textureY);
+      propModel[3] = new ModelRendererTurbo(this, 17, 1, textureX, textureY);
+      propModel[4] = new ModelRendererTurbo(this, 25, 1, textureX, textureY);
+      propModel[5] = new ModelRendererTurbo(this, 73, 1, textureX, textureY);
+      propModel[6] = new ModelRendererTurbo(this, 1, 41, textureX, textureY);
+      propModel[7] = new ModelRendererTurbo(this, 33, 41, textureX, textureY);
+      propModel[8] = new ModelRendererTurbo(this, 49, 41, textureX, textureY);
+      propModel[9] = new ModelRendererTurbo(this, 73, 25, textureX, textureY);
+      propModel[10] = new ModelRendererTurbo(this, 1, 9, textureX, textureY);
+      propModel[11] = new ModelRendererTurbo(this, 89, 33, textureX, textureY);
+      propModel[12] = new ModelRendererTurbo(this, 1, 65, textureX, textureY);
+      propModel[13] = new ModelRendererTurbo(this, 73, 1, textureX, textureY);
+      propModel[14] = new ModelRendererTurbo(this, 89, 57, textureX, textureY);
+      propModel[15] = new ModelRendererTurbo(this, 33, 81, textureX, textureY);
+      propModel[16] = new ModelRendererTurbo(this, 73, 81, textureX, textureY);
+      propModel[17] = new ModelRendererTurbo(this, 73, 89, textureX, textureY);
+      propModel[18] = new ModelRendererTurbo(this, 1, 97, textureX, textureY);
+      propModel[19] = new ModelRendererTurbo(this, 1, 105, textureX, textureY);
+      propModel[20] = new ModelRendererTurbo(this, 89, 105, textureX, textureY);
+      propModel[21] = new ModelRendererTurbo(this, 81, 1, textureX, textureY);
+      propModel[0].addShapeBox(0.0F, 0.0F, 0.0F, 16, 4, 32, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[0].setRotationPoint(-8.0F, -5.0F, -23.0F);
+      propModel[1].addShapeBox(0.0F, 0.0F, 0.0F, 1, 1, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F);
+      propModel[1].setRotationPoint(6.0F, -1.0F, -22.0F);
+      propModel[2].addShapeBox(0.0F, 0.0F, 0.0F, 1, 1, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F);
+      propModel[2].setRotationPoint(6.0F, -1.0F, 7.0F);
+      propModel[3].addShapeBox(0.0F, 0.0F, 0.0F, 1, 1, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F);
+      propModel[3].setRotationPoint(-7.0F, -1.0F, -22.0F);
+      propModel[4].addShapeBox(0.0F, 0.0F, 0.0F, 1, 1, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F, 0.25F, 0.0F, 0.25F);
+      propModel[4].setRotationPoint(-7.0F, -1.0F, 7.0F);
+      propModel[5].addShapeBox(0.0F, 0.0F, 0.0F, 9, 4, 13, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[5].setRotationPoint(-2.0F, -9.0F, -6.85F);
+      propModel[6].addShapeBox(0.0F, 0.0F, 0.0F, 9, 4, 13, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[6].setRotationPoint(-2.0F, -9.0F, -20.15F);
+      propModel[7].addShapeBox(0.0F, 0.0F, 0.0F, 16, 6, 3, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F);
+      propModel[7].setRotationPoint(-7.99F, -11.0F, -23.0F);
+      propModel[8].addShapeBox(0.0F, 0.0F, 0.0F, 4, 12, 27, 0.0F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F, 0.0F, 0.0F, 0.3F);
+      propModel[8].setRotationPoint(-8.0F, -17.0F, -20.5F);
+      propModel[9].addShapeBox(0.0F, 0.0F, 0.0F, 16, 2, 3, 0.0F, 0.0F, 0.0F, -0.6F, 0.0F, 0.0F, -0.6F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F);
+      propModel[9].setRotationPoint(-7.99F, -13.0F, -23.0F);
+      propModel[10].addShapeBox(0.0F, 0.0F, 0.0F, 2, 8, 13, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[10].setRotationPoint(-4.0F, -16.0F, -20.15F);
+      propModel[11].addShapeBox(0.0F, 0.0F, 0.0F, 2, 8, 13, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[11].setRotationPoint(-4.0F, -16.0F, -6.85F);
+      propModel[12].addShapeBox(0.0F, 0.0F, 0.0F, 1, 2, 28, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[12].setRotationPoint(8.0F, -5.5F, -21.0F);
+      propModel[13].addShapeBox(0.0F, 0.0F, 0.0F, 1, 8, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.5F, 0.0F, 0.0F, -0.5F, 0.0F, 0.0F, -0.5F, 0.0F, 0.0F, -0.5F, 0.0F);
+      propModel[13].setRotationPoint(8.0F, -11.0F, -22.0F);
+      propModel[14].addShapeBox(0.0F, 0.0F, 0.0F, 15, 3, 1, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[14].setRotationPoint(-6.0F, -14.0F, 7.0F);
+      propModel[15].addShapeBox(0.0F, 0.0F, 0.0F, 1, 5, 30, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[15].setRotationPoint(-7.0F, -18.0F, -22.0F);
+      propModel[16].addShapeBox(0.0F, 0.0F, 0.0F, 15, 3, 1, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[16].setRotationPoint(-6.0F, -14.0F, -22.0F);
+      propModel[17].addShapeBox(0.0F, 0.0F, 0.0F, 16, 6, 3, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[17].setRotationPoint(-7.99F, -11.0F, 6.0F);
+      propModel[18].addShapeBox(0.0F, 0.0F, 0.0F, 16, 2, 3, 0.0F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.6F, 0.0F, 0.0F, -0.6F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, -0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[18].setRotationPoint(-7.99F, -13.0F, 6.0F);
+      propModel[19].addShapeBox(0.0F, 0.0F, 0.0F, 2, 4, 13, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[19].setRotationPoint(7.0F, -9.0F, -20.15F);
+      propModel[20].addShapeBox(0.0F, 0.0F, 0.0F, 2, 4, 13, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+      propModel[20].setRotationPoint(7.0F, -9.0F, -6.85F);
+      propModel[21].addShapeBox(0.0F, 0.0F, 0.0F, 1, 8, 1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.5F, 0.0F, 0.0F, -0.5F, 0.0F, 0.0F, -0.5F, 0.0F, 0.0F, -0.5F, 0.0F);
+      propModel[21].setRotationPoint(8.0F, -11.0F, 7.0F);
+      flipAll();
+   }
+}

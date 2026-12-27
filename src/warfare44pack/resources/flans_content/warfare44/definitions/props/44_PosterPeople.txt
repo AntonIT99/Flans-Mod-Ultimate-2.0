@@ -1,0 +1,25 @@
+// Identity
+Name German Home Front Poster
+ShortName 44_PosterPeople
+
+// Rendering
+Model W44.Poster
+ModelScale 1.12
+ModelOffset 0 0 -0.495
+ModelRotation -90
+Texture Skin44_PosterPeople
+Icon 44_PosterPeople
+
+// Block
+Material Cloth
+Mount Wall
+Hardness 1
+Hitbox 2 0 0 14 16 1
+Solid False
+
+// Recipe
+RecipeOutput 3
+Recipe P paper D orange_dye
+PPP
+PDP
+PPP

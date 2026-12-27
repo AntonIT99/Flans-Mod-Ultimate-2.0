@@ -195,8 +195,8 @@ final class ContentPackModels
         ResourceUtils.ModelJson model;
         if (config instanceof BlockType blockConfig)
             model = ResourceUtils.ModelJson.createBlockModel(blockConfig);
-        else if (config instanceof ItemHolderType itemHolderType)
-            model = ResourceUtils.ModelJson.createItemHolderBlockModel(itemHolderType);
+        else if (config instanceof ItemHolderType || config instanceof PropType)
+            model = ResourceUtils.ModelJson.createIconBlockModel(config);
         else
             return;
 

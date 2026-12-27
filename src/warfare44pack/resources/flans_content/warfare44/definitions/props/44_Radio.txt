@@ -1,0 +1,23 @@
+// Identity
+Name Radio Set
+ShortName 44_Radio
+
+// Rendering
+Model W44.Radio
+ModelScale 1.12
+ModelOffset 0 0 0
+ModelRotation -90
+Texture Skin44_Radio
+Icon 44_Radio
+
+// Block
+Material Metal
+Hardness 1
+Hitbox 1.6 0 1.6 14.4 10 14.4
+Crushable True
+
+// Recipe
+Recipe I iron_ingot R redstone N note_block
+  I
+RNR
+III

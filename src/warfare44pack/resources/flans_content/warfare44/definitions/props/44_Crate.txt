@@ -1,0 +1,24 @@
+// Identity
+Name Wooden Crate
+ShortName 44_Crate
+
+// Rendering
+Model W44.Crate
+ModelScale 1.016
+ModelOffset 0 0.5 0
+ModelRotation -90
+Texture Skin44_Crate
+Icon 44_Crate
+
+// Block
+Material Wood
+Hardness 3
+Hitbox 0 0 0 16 16 16
+Crushable True
+
+// Recipe
+RecipeOutput 2
+Recipe P planks S stick
+PSP
+S S
+PSP

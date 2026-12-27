@@ -105,7 +105,7 @@ public final class ResourceUtils
             return new ModelJson(parent, null, textures, null);
         }
 
-        public static ModelJson createItemHolderBlockModel(ItemHolderType config)
+        public static ModelJson createIconBlockModel(InfoType config)
         {
             String iconTexture = FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon();
 
@@ -120,7 +120,7 @@ public final class ResourceUtils
 
         public static ModelJson createItemModel(InfoType config)
         {
-            if (config instanceof ItemHolderType)
+            if (config instanceof ItemHolderType || config instanceof PropType)
             {
                 return new ModelJson(MODEL_ITEM_GENERATED, null, Map.of(KEY_LAYER0, FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon()), null);
             }
@@ -177,7 +177,7 @@ public final class ResourceUtils
 
         public static BlockStateJson create(InfoType type)
         {
-            if (type instanceof ItemHolderType)
+            if (type instanceof ItemHolderType || type instanceof PropType)
                 return BlockStateJson.horizontalFacing(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName(), true);
             return BlockStateJson.single(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
         }

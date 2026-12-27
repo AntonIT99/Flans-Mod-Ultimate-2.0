@@ -1,0 +1,24 @@
+// Identity
+Name Wooden Chair
+ShortName 44_Chair
+
+// Rendering
+Model W44.Chair
+ModelScale 1.12
+ModelOffset 0 0.55 0
+ModelRotation -90
+Texture Skin44_Chair
+Icon 44_Chair
+
+// Block
+Material Wood
+Hardness 2
+Hitbox 2 0 2 14 11 14
+Crushable True
+
+// Recipe
+RecipeOutput 2
+Recipe P planks S stick
+P
+PPP
+S S

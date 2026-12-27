@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_posterpeople",
+    "top": "flansmod:item/44_posterpeople",
+    "bottom": "flansmod:item/44_posterpeople",
+    "side": "flansmod:item/44_posterpeople"
+  }
+}

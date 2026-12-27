@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_shortlamp",
+    "top": "flansmod:item/44_shortlamp",
+    "bottom": "flansmod:item/44_shortlamp",
+    "side": "flansmod:item/44_shortlamp"
+  }
+}

@@ -1,0 +1,23 @@
+// Identity
+Name Wrecked Hispano-Suiza
+ShortName 44_HispanoSuiza
+
+// Rendering
+Model W44.HispanoSuiza
+ModelScale 1.12
+ModelOffset -0.385 0.65 0
+ModelRotation 0
+Texture Skin44_HispanoSuiza
+Icon 44_HispanoSuiza
+DisableFrustumCulling True
+
+// Block
+Material Metal
+Hardness 6
+Hitbox -16 0 -16 32 20 32
+
+// Recipe
+Recipe I iron_ingot B iron_block C coal
+IBI
+III
+C C

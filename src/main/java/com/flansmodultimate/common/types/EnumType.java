@@ -4,6 +4,7 @@ import com.flansmodultimate.common.block.ArmorBoxBlock;
 import com.flansmodultimate.common.block.GunBoxBlock;
 import com.flansmodultimate.common.block.IFlanBlock;
 import com.flansmodultimate.common.block.ItemHolderBlock;
+import com.flansmodultimate.common.block.PropBlock;
 import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.AbilityBookItem;
 import com.flansmodultimate.common.item.AbilityItem;
@@ -22,6 +23,7 @@ import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.item.MechaItem;
 import com.flansmodultimate.common.item.PartItem;
 import com.flansmodultimate.common.item.PlaneItem;
+import com.flansmodultimate.common.item.PropItem;
 import com.flansmodultimate.common.item.RewardBoxItem;
 import com.flansmodultimate.common.item.ToolItem;
 import com.flansmodultimate.common.item.VehicleItem;
@@ -60,7 +62,8 @@ public enum EnumType
                                                 14), LOADOUT_POOL("loadout_pool", "loadouts", ContentPackPaths.FOLDER_TEXTURES_SKINS, LoadoutPool.class, null, null, false, 15),
     BOT("bot", "bots", ContentPackPaths.FOLDER_TEXTURES_SKINS, BotType.class, BotItem.class, null, false, 16),
     ABILITY("ability", "abilities", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityType.class, AbilityItem.class, null, false, 8),
-    ABILITY_BOOK("ability_book", "abilityBooks", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityBookType.class, AbilityBookItem.class, null, false, 8);
+    ABILITY_BOOK("ability_book", "abilityBooks", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityBookType.class, AbilityBookItem.class, null, false, 8),
+    PROP("prop", "props", ContentPackPaths.FOLDER_TEXTURES_SKINS, PropType.class, PropItem.class, PropBlock.class, false, 9);
 
     private final String identifier;
     private final String configFolderName;

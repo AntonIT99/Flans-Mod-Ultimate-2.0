@@ -1,0 +1,23 @@
+// Identity
+Name Fuel Drum
+ShortName 44_FuelDrum
+
+// Rendering
+Model W44.Fueldrum
+ModelScale 1.12
+ModelOffset 0 0 0
+ModelRotation -90
+Texture Skin44_FuelDrum
+Icon 44_FuelDrum
+
+// Block
+Material Metal
+Hardness 4
+Hitbox 0 0 0 16 24 16
+
+// Recipe
+RecipeOutput 2
+Recipe I iron_ingot B bucket
+III
+IBI
+III

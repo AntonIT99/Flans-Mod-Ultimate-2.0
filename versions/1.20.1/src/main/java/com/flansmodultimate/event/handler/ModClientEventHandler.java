@@ -14,6 +14,7 @@ import com.flansmodultimate.client.particle.*;
 import com.flansmodultimate.client.render.RemoteDroneFeedRenderer;
 import com.flansmodultimate.client.render.blockentity.CapturePointRenderer;
 import com.flansmodultimate.client.render.blockentity.ItemHolderRenderer;
+import com.flansmodultimate.client.render.blockentity.PropRenderer;
 import com.flansmodultimate.client.render.blockentity.TeamBannerRenderer;
 import com.flansmodultimate.client.render.entity.*;
 import com.flansmodultimate.client.render.item.CustomItemRenderers;
@@ -187,6 +188,7 @@ public final class ModClientEventHandler
         event.registerEntityRenderer(FlansModEntities.botEntity.get(), BotRenderer::new);
         event.registerEntityRenderer(FlansModEntities.evilCrewEntity.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.itemHolderBlockEntity.get(), ItemHolderRenderer::new);
+        event.registerBlockEntityRenderer(FlansModBlocks.propBlockEntity.get(), context -> new PropRenderer());
         event.registerBlockEntityRenderer(FlansModBlocks.capturePointBlockEntity.get(), CapturePointRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.teamBannerBlockEntity.get(), context -> new TeamBannerRenderer());
     }

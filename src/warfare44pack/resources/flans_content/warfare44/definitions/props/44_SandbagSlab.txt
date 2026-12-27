@@ -1,0 +1,21 @@
+// Identity
+Name Sandbag Slab
+ShortName 44_SandbagSlab
+
+// Rendering
+Model W44.SandbagSlab
+ModelScale 1.28
+ModelOffset 0 1.2 0
+ModelRotation 0
+Texture Skin44_SandbagSlab
+Icon 44_SandbagSlab
+
+// Block
+Material Sand
+Hardness 1
+Hitbox 0 0 0 16 8 16
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_Sandbag
+SSS

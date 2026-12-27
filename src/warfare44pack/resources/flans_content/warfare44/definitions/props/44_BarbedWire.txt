@@ -1,0 +1,27 @@
+// Identity
+Name Barbed Wire
+ShortName 44_BarbedWire
+
+// Rendering
+Model W44.BarbedWire
+ModelScale 1.12
+ModelOffset 0 0.55 0
+ModelRotation -90
+Texture Skin44_BarbedWire
+Icon 44_BarbedWire
+
+// Block
+Material Metal
+Hardness 3
+Hitbox 0 0 0 16 16 16
+Solid False
+ContactDamage 3
+ContactSlowdown 0.75
+Crushable True
+
+// Recipe
+RecipeOutput 3
+Recipe N iron_nugget
+NNN
+N N
+NNN

@@ -1,0 +1,23 @@
+// Identity
+Name Sandbag
+ShortName 44_Sandbag
+
+// Rendering
+Model W44.Sandbag
+ModelScale 1.28
+ModelOffset 0 1.2 0
+ModelRotation 0
+Texture Skin44_Sandbag
+Icon 44_Sandbag
+
+// Block
+Material Sand
+Hardness 1
+Hitbox 0 0 0 16 16 16
+
+// Recipe
+RecipeOutput 6
+Recipe S sand W string
+SSS
+WWW
+SSS

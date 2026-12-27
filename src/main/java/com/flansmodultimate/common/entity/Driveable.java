@@ -7,6 +7,7 @@ import com.flansmodultimate.api.equipment.WeaponBallistics;
 import com.flansmodultimate.api.projectiles.AmmunitionArmor;
 import com.flansmodultimate.api.projectiles.DetonationRadii;
 import com.flansmodultimate.common.*;
+import com.flansmodultimate.common.block.PropBlock;
 import com.flansmodultimate.common.distant.DistantRenderRange;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
@@ -8327,6 +8328,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (level().getBlockState(BlockPos.containing(from)).blocksMotion())
                 continue;
             Vec3 to = localToWorld(local.x, local.y, local.z).add(overshoot);
+            // Props without collision, such as barbed wire, stop no trace and are flattened in passing.
+            BlockPos reached = BlockPos.containing(to);
+            BlockState passed = level().getBlockState(reached);
+            if (isCrushableProp(passed) && !passed.blocksMotion())
+                breakCollisionBlock(reached, speed);
             BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (hit.getType() != HitResult.Type.BLOCK)
                 continue;
@@ -8414,9 +8420,15 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return;
         BlockState state = serverLevel.getBlockState(pos);
         float hardness = state.getDestroySpeed(serverLevel, pos);
-        if (state.isAir() || hardness < 0F || hardness > Math.max(0.5D, collisionSpeed * 8D) || serverLevel.getBlockEntity(pos) != null)
+        boolean tooSolid = hardness > Math.max(0.5D, collisionSpeed * 8D) || serverLevel.getBlockEntity(pos) != null;
+        if (state.isAir() || hardness < 0F || (tooSolid && !isCrushableProp(state)))
             return;
         ModUtils.destroyBlock(serverLevel, pos, getControllingEntity(), true);
+    }
+
+    private static boolean isCrushableProp(BlockState state)
+    {
+        return state.getBlock() instanceof PropBlock prop && prop.getConfigType().isCrushable();
     }
 
     /** Executes a bounded, permission-checked legacy harvester pass. */

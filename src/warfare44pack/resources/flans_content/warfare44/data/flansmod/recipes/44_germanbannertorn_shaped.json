@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BF"
+  ],
+  "key": {
+    "B": {
+      "item": "flansmod:44_germanbanner"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    }
+  },
+  "result": {
+    "item": "flansmod:44_germanbannertorn"
+  }
+}

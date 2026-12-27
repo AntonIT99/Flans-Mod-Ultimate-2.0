@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "flansmod:block/44_tanktrap",
+      "y": 180,
+      "uvlock": true
+    },
+    "facing=south": {
+      "model": "flansmod:block/44_tanktrap",
+      "y": 0,
+      "uvlock": true
+    },
+    "facing=west": {
+      "model": "flansmod:block/44_tanktrap",
+      "y": 90,
+      "uvlock": true
+    },
+    "facing=east": {
+      "model": "flansmod:block/44_tanktrap",
+      "y": 270,
+      "uvlock": true
+    }
+  }
+}

@@ -953,7 +953,7 @@ public class ContentManager
     }
 
     /**
-     * Sanitized names of the item icons that item holder blocks draw on their faces in the world. Read from resource
+     * Sanitized names of the item icons that item holder and prop blocks draw in the world, on their faces or as particles. Read from resource
      * reload workers, so it copies the lists and settles for none if a content reload changes them meanwhile.
      */
     public static Set<String> itemHolderIcons()
@@ -965,7 +965,7 @@ public class ContentManager
             {
                 for (InfoType config : List.copyOf(providerConfigs))
                 {
-                    if (config instanceof ItemHolderType)
+                    if (config instanceof ItemHolderType || config instanceof PropType)
                         icons.add(ResourceUtils.sanitize(config.getIcon()));
                 }
             }

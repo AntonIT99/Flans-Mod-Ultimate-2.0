@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_telephonepole",
+    "top": "flansmod:item/44_telephonepole",
+    "bottom": "flansmod:item/44_telephonepole",
+    "side": "flansmod:item/44_telephonepole"
+  }
+}

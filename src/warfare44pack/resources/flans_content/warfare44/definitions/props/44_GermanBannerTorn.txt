@@ -1,0 +1,22 @@
+// Identity
+Name Torn German Banner
+ShortName 44_GermanBannerTorn
+
+// Rendering
+Model W44.GermanBanner
+ModelScale 1.12
+ModelOffset 0 -0.5 -0.5
+ModelRotation -90
+Texture Skin44_GermanBannerTorn
+Icon 44_GermanBannerTorn
+
+// Block
+Material Cloth
+Mount Wall
+Hardness 1
+Hitbox 0 -16 0 16 16 1.5
+Solid False
+
+// Recipe
+Recipe B 44_GermanBanner F flint
+BF

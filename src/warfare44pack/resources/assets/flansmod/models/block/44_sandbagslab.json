@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_sandbagslab",
+    "top": "flansmod:item/44_sandbagslab",
+    "bottom": "flansmod:item/44_sandbagslab",
+    "side": "flansmod:item/44_sandbagslab"
+  }
+}

@@ -1,0 +1,23 @@
+// Identity
+Name Czech Hedgehog
+ShortName 44_Hedgehog
+
+// Rendering
+Model W44.Hedgehog
+ModelScale 0.96
+ModelOffset -0.126 1 -0.126
+ModelRotation 0
+Texture Skin44_Hedgehog
+Icon 44_Hedgehog
+
+// Block
+Material Metal
+Hardness 4
+Hitbox 0 0 0 16 24 16
+
+// Recipe
+RecipeOutput 2
+Recipe I iron_ingot
+I I
+ I
+I I

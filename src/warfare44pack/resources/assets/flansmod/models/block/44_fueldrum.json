@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_fueldrum",
+    "top": "flansmod:item/44_fueldrum",
+    "bottom": "flansmod:item/44_fueldrum",
+    "side": "flansmod:item/44_fueldrum"
+  }
+}

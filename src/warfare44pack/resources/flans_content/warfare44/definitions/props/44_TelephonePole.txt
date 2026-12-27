@@ -1,0 +1,24 @@
+// Identity
+Name Telephone Pole
+ShortName 44_TelephonePole
+
+// Rendering
+Model W44.Telephonepole
+ModelScale 1.12
+ModelOffset 0 0 0
+ModelRotation -90
+Texture Skin44_TelephonePole
+Icon 44_TelephonePole
+DisableFrustumCulling True
+
+// Block
+Material Wood
+Hardness 2
+Hitbox 5 0 5 11 32 11
+
+// Recipe
+RecipeOutput 2
+Recipe L log
+LLL
+ L
+ L

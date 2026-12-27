@@ -1,0 +1,24 @@
+// Identity
+Name Tall Lamp
+ShortName 44_TallLamp
+
+// Rendering
+Model W44.TallLamp
+ModelScale 1.12
+ModelOffset 0 0 0
+ModelRotation -90
+Texture Skin44_TallLamp
+Icon 44_TallLamp
+
+// Block
+Material Wood
+Hardness 1
+LightLevel 14
+Hitbox 4 0 4 12 32 12
+Crushable True
+
+// Recipe
+Recipe L 44_ShortLamp S stick
+L
+S
+S

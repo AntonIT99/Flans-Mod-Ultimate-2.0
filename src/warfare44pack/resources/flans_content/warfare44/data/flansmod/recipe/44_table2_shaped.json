@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TT"
+  ],
+  "key": {
+    "T": {
+      "item": "flansmod:44_table1"
+    }
+  },
+  "result": {
+    "id": "flansmod:44_table2"
+  }
+}
