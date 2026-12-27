@@ -117,6 +117,16 @@
         ]
     },
 
+    "Celtic Tribes service period": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1C"
+        },
+        "items": [
+            "wolffrome_celtictribes"
+        ]
+    },
+
     "China": {
         "properties": {
             "VictoryFlagTexture": "flag_team_china"
@@ -319,6 +329,16 @@
         },
         "items": [
             "w39_germanarmy"
+        ]
+    },
+
+    "Germanic Tribes service period": {
+        "properties": {
+            "IssueDate": "1CBC",
+            "RetirementDate": "7C"
+        },
+        "items": [
+            "wolffrome_germanictribes"
         ]
     },
 

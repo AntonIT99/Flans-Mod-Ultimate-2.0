@@ -320,7 +320,12 @@
             "boarhelm",
             "burghcastle",
             "byzantinecataphracthelmet",
+            "celticbronzehelmet",
+            "celticironhelmet",
+            "celticravenhelmet",
             "coolus",
+            "germanicmaskhelmet",
+            "germanicspangenhelm",
             "tapmk5_coolus",
             "corinthian",
             "tapmk5_corinthian",
@@ -532,7 +537,11 @@
             "assyrialamellar",
             "aurelianscale",
             "byrnie",
+            "celticmail",
+            "celticnoblemail",
             "gaulmail",
+            "germanicmail",
+            "germanicnoblemail",
             "greeklinothorax",
             "greeklinothoraxscale",
             "hamata",
@@ -961,12 +970,33 @@
         ]
     },
 
+    "Celtic Agen-Port Helmet Service Period": {
+        "properties": {
+            "IssueDate": "1CBC",
+            "RetirementDate": "1CBC"
+        },
+        "items": [
+            "celticironhelmet"
+        ]
+    },
+
+    "Celtic Ciumesti Helmet Service Period": {
+        "properties": {
+            "IssueDate": "3CBC",
+            "RetirementDate": "2CBC"
+        },
+        "items": [
+            "celticravenhelmet"
+        ]
+    },
+
     "Celtic Montefortino Helmet Service Period": {
         "properties": {
             "IssueDate": "4CBC",
             "RetirementDate": "1CBC"
         },
         "items": [
+            "celticbronzehelmet",
             "montefortinocelt"
         ]
     },
@@ -1131,6 +1161,7 @@
         },
         "items": [
             "frankishspangenhelm",
+            "germanicspangenhelm",
             "spangenhelm"
         ]
     },
@@ -1314,6 +1345,8 @@
             "RetirementDate": "1CBC"
         },
         "items": [
+            "celticmail",
+            "celticnoblemail",
             "gaulmail"
         ]
     },
@@ -1428,6 +1461,7 @@
             "44_germanofficerhat",
             "44_germanofficerhatfeldgrau",
             "44_japanesetype3fieldcap",
+            "germanicsuebianknot",
             "tapmk5_44_japanesetype3fieldcap",
             "44_japaneseheadband",
             "44_philippinecombatfieldhat",
@@ -2178,6 +2212,11 @@
             "44_americanm42airbornechest",
             "44_americanmpofficerchest",
             "44_british40patternchest",
+            "celticsagum",
+            "celtictorc",
+            "germanicbelts",
+            "germaniccloak",
+            "germanicfurcloak",
             "tapmk5_44_british40patternchest",
             "44_fallschirmjagercamochest",
             "44_germanofficerchest",
@@ -3505,6 +3544,16 @@
             "44_americanm1943combatfielduniformpants",
             "44_americanm42airbornepants",
             "44_british40patternpants",
+            "celtictrousers",
+            "celtictunicchecked",
+            "celtictunicgreen",
+            "celtictunicred",
+            "germanictrousers",
+            "germanictrousersfrankish",
+            "germanictunicalamannic",
+            "germanictunicblue",
+            "germanictunicbrown",
+            "germanictunicthorsberg",
             "tapmk5_44_british40patternpants",
             "44_germanfeldgraupants",
             "44_germanofficerpants",
@@ -4259,6 +4308,8 @@
         "items": [
             "44_americanboots",
             "44_britishboots",
+            "celticshoes",
+            "germanicshoes",
             "tapmk5_44_britishboots",
             "44_germanboots",
             "44_germanofficerboots",
@@ -5202,6 +5253,27 @@
             "1914infanteriehelmet",
             "1914infanteriehelmetartillery",
             "1914infanteriehelmetuncovered"
+        ]
+    },
+
+    "Germanic Mail Service Period": {
+        "properties": {
+            "IssueDate": "2C",
+            "RetirementDate": "6C"
+        },
+        "items": [
+            "germanicmail",
+            "germanicnoblemail"
+        ]
+    },
+
+    "Germanic Thorsberg Mask Helmet Service Period": {
+        "properties": {
+            "IssueDate": "3C",
+            "RetirementDate": "3C"
+        },
+        "items": [
+            "germanicmaskhelmet"
         ]
     },
 

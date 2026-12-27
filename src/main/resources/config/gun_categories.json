@@ -9163,6 +9163,38 @@
         ]
     },
 
+    "Angon": {
+        "properties": {
+            "IssueDate": "5C",
+            "RetirementDate": "7C",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 6,
+            "MeleeSpeed": 1.0,
+            "ThrowSpeedMs": 25.0,
+            "RoundsPerMin": 20.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 1500
+        },
+        "items": [
+            "germanicangon"
+        ]
+    },
+
     "Animal Claw Virtual Strike (Generic)": {
         "properties": {
             "Recoil": 0,
@@ -12082,6 +12114,18 @@
         "items": [
             "cei",
             "rigotti"
+        ]
+    },
+
+    "Celtic La Tene Sword": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1C",
+            "MeleeDamage": 5,
+            "MeleeSpeed": 1.6
+        },
+        "items": [
+            "celticsword"
         ]
     },
 
@@ -17177,6 +17221,39 @@
         ]
     },
 
+    "Framea": {
+        "properties": {
+            "IssueDate": "1CBC",
+            "RetirementDate": "4C",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 7,
+            "MeleeSpeed": 1.1,
+            "MeleeRange": 3.5,
+            "ThrowSpeedMs": 28.0,
+            "RoundsPerMin": 28.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 900
+        },
+        "items": [
+            "germanicframea"
+        ]
+    },
+
     "Franchi SPAS-15": {
         "properties": {
             "MuzzleVelocity": 404,
@@ -17187,6 +17264,38 @@
         "items": [
             "mpack.spas15",
             "mpp.spas15"
+        ]
+    },
+
+    "Francisca": {
+        "properties": {
+            "IssueDate": "5C",
+            "RetirementDate": "7C",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 4,
+            "MeleeSpeed": 1.3,
+            "ThrowSpeedMs": 20.0,
+            "RoundsPerMin": 30.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 1000
+        },
+        "items": [
+            "germanicfrancisca"
         ]
     },
 
@@ -17757,6 +17866,38 @@
         ]
     },
 
+    "Gaesum": {
+        "properties": {
+            "IssueDate": "3CBC",
+            "RetirementDate": "1CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 4,
+            "MeleeSpeed": 1.1,
+            "ThrowSpeedMs": 28.0,
+            "RoundsPerMin": 28.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 1000
+        },
+        "items": [
+            "celticgaesum"
+        ]
+    },
+
     "Galil": {
         "properties": {
             "IssueDate": "1972",
@@ -17829,6 +17970,38 @@
         ]
     },
 
+    "Gallic Spear": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1C",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 9,
+            "MeleeSpeed": 1.0,
+            "MeleeRange": 4.0,
+            "MuzzleVelocity": 20.0,
+            "RoundsPerMin": 15.0,
+            "Dispersion": 3.0
+        },
+        "items": [
+            "celticspear"
+        ]
+    },
+
     "GAU-19": {
         "properties": {
             "IssueDate": "1983",
@@ -17866,6 +18039,18 @@
         },
         "items": [
             "g36pap"
+        ]
+    },
+
+    "Germanic Spatha": {
+        "properties": {
+            "IssueDate": "2C",
+            "RetirementDate": "7C",
+            "MeleeDamage": 5,
+            "MeleeSpeed": 1.6
+        },
+        "items": [
+            "germanicspatha"
         ]
     },
 
@@ -33607,6 +33792,18 @@
         ]
     },
 
+    "Seax": {
+        "properties": {
+            "IssueDate": "4C",
+            "RetirementDate": "11C",
+            "MeleeDamage": 4,
+            "MeleeSpeed": 1.8
+        },
+        "items": [
+            "germanicseax"
+        ]
+    },
+
     "Self Bow (Generic)": {
         "properties": {
             "Recoil": 0.1,
@@ -33832,6 +34029,8 @@
             "MeleeSpeed": 1.0
         },
         "items": [
+            "celticshield",
+            "germanicshield",
             "parma",
             "tapmk5_parma",
             "scutum",
@@ -33869,6 +34068,7 @@
             "ShieldMaxBlockableMeleeDamage": 10
         },
         "items": [
+            "celticshield",
             "scutum",
             "tapmk5_scutum",
             "aspis",
@@ -33892,6 +34092,7 @@
             "ShieldMaxBlockableMeleeDamage": 10
         },
         "items": [
+            "germanicshield",
             "romanauxiliashield",
             "roundshieldslav",
             "skirmishshield",
@@ -35328,6 +35529,7 @@
             "MeleeSpeed": 1.0
         },
         "items": [
+            "celticcarnyx",
             "romanaquila",
             "flaggermanww2",
             "flagspecial",
