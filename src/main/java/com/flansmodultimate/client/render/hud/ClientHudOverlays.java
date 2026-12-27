@@ -50,14 +50,8 @@ import java.util.*;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ClientHudOverlays
 {
-    private static final ResourceLocation GUI_ICONS_LOCATION = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/icons.png");
-    private static final int ARMOR_EMPTY_U = 16;
-    private static final int ARMOR_HALF_U = 25;
-    private static final int ARMOR_FULL_U = 34;
-    private static final int ARMOR_V = 9;
     /** Milliradians in a degree, the unit gunners read an artillery calculator in. */
     private static final float MILS_PER_DEGREE = 1000F * Mth.PI / 180F;
-    private static final int ARMOR_ICON_SIZE = 9;
     private static final float ABSORPTION_ICON_RED = 0.25F;
     private static final float ABSORPTION_ICON_GREEN = 0.95F;
     private static final float ABSORPTION_ICON_BLUE = 0.9F;
@@ -844,13 +838,13 @@ public final class ClientHudOverlays
         for (int i = 0; i < 10; i++)
         {
             int x = left + i * 8;
-            drawTintedArmorIcon(g, x, top, ARMOR_EMPTY_U, ABSORPTION_EMPTY_RED, ABSORPTION_EMPTY_GREEN, ABSORPTION_EMPTY_BLUE, 0.65F);
+            drawTintedArmorIcon(g, x, top, 0, ABSORPTION_EMPTY_RED, ABSORPTION_EMPTY_GREEN, ABSORPTION_EMPTY_BLUE, 0.65F);
 
             int point = i * 2 + 1;
             if (point < absorptionPoints)
-                drawTintedArmorIcon(g, x, top, ARMOR_FULL_U, ABSORPTION_ICON_RED, ABSORPTION_ICON_GREEN, ABSORPTION_ICON_BLUE, 1.0F);
+                drawTintedArmorIcon(g, x, top, 2, ABSORPTION_ICON_RED, ABSORPTION_ICON_GREEN, ABSORPTION_ICON_BLUE, 1.0F);
             else if (point == absorptionPoints)
-                drawTintedArmorIcon(g, x, top, ARMOR_HALF_U, ABSORPTION_ICON_RED, ABSORPTION_ICON_GREEN, ABSORPTION_ICON_BLUE, 1.0F);
+                drawTintedArmorIcon(g, x, top, 1, ABSORPTION_ICON_RED, ABSORPTION_ICON_GREEN, ABSORPTION_ICON_BLUE, 1.0F);
         }
 
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -863,10 +857,10 @@ public final class ClientHudOverlays
         return Mth.clamp((int) Math.round(absorption * 20.0), 0, 20);
     }
 
-    private static void drawTintedArmorIcon(GuiGraphics g, int x, int y, int u, float red, float green, float blue, float alpha)
+    private static void drawTintedArmorIcon(GuiGraphics g, int x, int y, int points, float red, float green, float blue, float alpha)
     {
         RenderSystem.setShaderColor(red, green, blue, alpha);
-        g.blit(GUI_ICONS_LOCATION, x, y, u, ARMOR_V, ARMOR_ICON_SIZE, ARMOR_ICON_SIZE);
+        HudOverlayPlatform.drawArmorIcon(g, x, y, points);
     }
 
     public static void renderPlayerAmmo(GuiGraphics g, int sw, int sh)

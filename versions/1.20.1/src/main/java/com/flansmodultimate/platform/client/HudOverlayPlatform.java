@@ -5,11 +5,14 @@ import net.minecraftforge.client.gui.overlay.*;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 
 /** Version boundary for HUD layers: Forge GUI overlays or NeoForge GUI layers. Client-only. */
 public final class HudOverlayPlatform
 {
     private static final int STATUS_ROW_HEIGHT = 10;
+    private static final int ARMOR_ICON_SIZE = 9;
+    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/gui/icons.png");
 
     /** The Forge GUI of the overlay being rendered, for left status-bar bookkeeping. */
     @Nullable
@@ -84,5 +87,11 @@ public final class HudOverlayPlatform
     {
         if (currentGui != null)
             currentGui.leftHeight += STATUS_ROW_HEIGHT;
+    }
+
+    /** Draws a vanilla armor icon in the current shader color: 0 points for an empty one, 1 for half and 2 for a full one. */
+    public static void drawArmorIcon(GuiGraphics graphics, int x, int y, int points)
+    {
+        graphics.blit(ICONS, x, y, 16 + points * ARMOR_ICON_SIZE, 9, ARMOR_ICON_SIZE, ARMOR_ICON_SIZE);
     }
 }

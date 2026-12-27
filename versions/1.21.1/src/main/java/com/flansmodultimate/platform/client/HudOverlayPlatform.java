@@ -9,9 +9,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 /** Version boundary for HUD layers: Forge GUI overlays or NeoForge GUI layers. Client-only. */
 public final class HudOverlayPlatform
 {
+    private static final int ARMOR_ICON_SIZE = 9;
+    private static final List<ResourceLocation> ARMOR_ICONS = Stream.of("empty", "half", "full").map(state -> ResourceLocation.withDefaultNamespace("hud/armor_" + state)).toList();
+
     private HudOverlayPlatform()
     {}
 
@@ -83,4 +89,10 @@ public final class HudOverlayPlatform
     /** Reserves the row returned by {@link #leftStatusRowTop}; the vanilla layout needs no bookkeeping. */
     public static void claimLeftStatusRow()
     {}
+
+    /** Draws a vanilla armor icon in the current shader color: 0 points for an empty one, 1 for half and 2 for a full one. */
+    public static void drawArmorIcon(GuiGraphics graphics, int x, int y, int points)
+    {
+        graphics.blitSprite(ARMOR_ICONS.get(points), x, y, ARMOR_ICON_SIZE, ARMOR_ICON_SIZE);
+    }
 }
