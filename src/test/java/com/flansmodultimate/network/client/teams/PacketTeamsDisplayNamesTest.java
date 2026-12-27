@@ -1,8 +1,10 @@
 package com.flansmodultimate.network.client.teams;
 
 import com.flansmodultimate.common.teams.UniformChoices;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.platform.network.TestPacketBuffers;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.network.chat.Component;
@@ -14,6 +16,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PacketTeamsDisplayNamesTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void roundTripRetainsCanonicalIdentityAndUnresolvedDisplayComponents() throws ReflectiveOperationException
     {

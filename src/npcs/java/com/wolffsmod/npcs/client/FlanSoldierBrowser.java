@@ -272,13 +272,16 @@ public final class FlanSoldierBrowser
     {
         List<ArmourVariant> variants = selection == null ? List.of() : selection.playerClass().getArmourVariants();
         Component worn = selection == null || variants.isEmpty() ? Component.translatable("wolffsmodnpcs.soldier.uniform") : ArmourVariant.displayName(selection.uniform());
-        Component label = randomUniform && variants.size() > 1 ? Component.translatable("wolffsmodnpcs.soldier.uniform.random", worn) : worn;
+        boolean random = randomUniform && variants.size() > 1;
+        // The uniform drawn is seen on the preview, and its name would not fit the button beside "random".
+        Component label = random ? Component.translatable("wolffsmodnpcs.soldier.uniform.random.short") : worn;
+        Component described = random ? Component.translatable("wolffsmodnpcs.soldier.uniform.random", worn) : worn;
         GuiButtonNop button = new GuiButtonNop(screen, UNIFORM_ID, screen.guiLeft + 292, screen.guiTop + 115, 96, 20, label.getString(), pressed ->
         {
             if (selection != null)
                 nextUniform(screen, selection);
         });
-        button.setTooltip(Tooltip.create(Component.translatable("wolffsmodnpcs.soldier.uniform.help", label)));
+        button.setTooltip(Tooltip.create(Component.translatable("wolffsmodnpcs.soldier.uniform.help", described)));
         button.setEnabled(applyClassLoadout && variants.size() > 1);
         screen.addButton(button);
     }
