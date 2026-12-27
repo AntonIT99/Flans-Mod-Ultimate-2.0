@@ -72,10 +72,15 @@ public final class GunItemRenderer
 
     public static void renderItem(ItemStack stack, ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay)
     {
-        if (stack.getItem() instanceof GunItem gunItem && gunItem.useCustomRenderer(context) && ModelCache.getOrLoadTypeModel(gunItem.getConfigType()) instanceof ModelGun modelGun)
+        if (stack.getItem() instanceof GunItem gunItem && gunItem.useCustomRenderer(context))
         {
-            GunItemRenderer.renderItem(modelGun, stack, context, poseStack, buffer, packedLight, packedOverlay);
-            return;
+            if (ModelCache.getOrLoadTypeModel(gunItem.getConfigType()) instanceof ModelGun modelGun)
+            {
+                GunItemRenderer.renderItem(modelGun, stack, context, poseStack, buffer, packedLight, packedOverlay);
+                return;
+            }
+            if (DeployableGunItemRenderer.renderItem(gunItem.getConfigType(), context, poseStack, buffer, packedLight, packedOverlay))
+                return;
         }
 
         ICustomItemRenderer.renderItemFallback(stack, context, poseStack, buffer, packedLight, packedOverlay);

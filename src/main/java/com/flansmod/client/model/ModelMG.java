@@ -13,6 +13,7 @@ import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -77,6 +78,39 @@ public class ModelMG extends ModelBase implements IFlanTypeModel<GunType>
             ammoPart.rotateAngleX = -pitch;
             ammoPart.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         }
+    }
+
+    /** The gun with its mount, level and without ammunition, as it is carried. */
+    public void renderUnloaded(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, EnumRenderPass renderPass)
+    {
+        for (ModelRendererTurbo bipodPart : bipodModel)
+            bipodPart.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, 1F, 1F, renderPass);
+        for (ModelRendererTurbo gunPart : gunModel)
+        {
+            gunPart.rotateAngleX = 0F;
+            gunPart.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, 1F, 1F, renderPass);
+        }
+    }
+
+    /** Bounds of what {@link #renderUnloaded} draws, in model pixels, or null if it draws nothing. */
+    @Nullable
+    public AABB getUnloadedBounds()
+    {
+        AABB bounds = null;
+        for (ModelRendererTurbo part : bipodModel)
+            bounds = include(bounds, part == null ? null : part.restBounds());
+        for (ModelRendererTurbo part : gunModel)
+            bounds = include(bounds, levelBounds(part));
+        return bounds;
+    }
+
+    @Nullable
+    private static AABB include(@Nullable AABB bounds, double @Nullable [] part)
+    {
+        if (part == null)
+            return bounds;
+        AABB box = new AABB(part[0], part[1], part[2], part[3], part[4], part[5]);
+        return bounds == null ? box : bounds.minmax(box);
     }
 
     /**
