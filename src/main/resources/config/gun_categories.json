@@ -13179,6 +13179,19 @@
         ]
     },
 
+    "Contus": {
+        "properties": {
+            "IssueDate": "2C",
+            "RetirementDate": "6C",
+            "MeleeDamage": 9,
+            "MeleeSpeed": 0.9,
+            "MeleeRange": 5.0
+        },
+        "items": [
+            "romancontus"
+        ]
+    },
+
     "Counter-Strike M4A4 Carbine (Fictional)": {
         "properties": {
             "MuzzleVelocity": 779,
@@ -14924,6 +14937,19 @@
         "items": [
             "blastere-11",
             "e-11"
+        ]
+    },
+
+    "Early Roman Light Lance": {
+        "properties": {
+            "IssueDate": "~4CBC",
+            "RetirementDate": "3CBC",
+            "MeleeDamage": 6,
+            "MeleeSpeed": 1.1,
+            "MeleeRange": 4.0
+        },
+        "items": [
+            "romanlightlance"
         ]
     },
 
@@ -30437,6 +30463,39 @@
         ]
     },
 
+    "Palton": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "4CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 6,
+            "MeleeSpeed": 1.1,
+            "ThrowSpeedMs": 28.0,
+            "RoundsPerMin": 30.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 800,
+            "MeleeRange": 3.25
+        },
+        "items": [
+            "greekpalton"
+        ]
+    },
+
     "Panjegan": {
         "properties": {
             "Recoil": 0,
@@ -31317,7 +31376,10 @@
             "yamashiro_su_yari",
             "bamboo_spear",
             "caroleanpike",
-            "danishpike"
+            "danishpike",
+            "greekxyston",
+            "romancontus",
+            "romanlightlance"
         ]
     },
 
@@ -33153,6 +33215,18 @@
         ]
     },
 
+    "Roman Cavalry Spatha": {
+        "properties": {
+            "IssueDate": "1C",
+            "RetirementDate": "3C",
+            "MeleeDamage": 5,
+            "MeleeSpeed": 1.6
+        },
+        "items": [
+            "romancavalryspatha"
+        ]
+    },
+
     "Roselup High Capacity Accelerator Shotgun (Fictional)": {
         "properties": {
             "MuzzleVelocity": 393,
@@ -34309,7 +34383,9 @@
             "falloutpack_zomriotshield",
             "aspissparta",
             "greekaspis",
-            "kiteshield"
+            "kiteshield",
+            "romancavalryshield",
+            "romanoxhideshield"
         ]
     },
 
@@ -34356,7 +34432,8 @@
             "chinashield",
             "egyptshield",
             "heatershield",
-            "kalkan"
+            "kalkan",
+            "romancavalryshield"
         ]
     },
 
@@ -34400,7 +34477,8 @@
             "iberiancaetra",
             "parma",
             "tapmk5_parma",
-            "romanparmula"
+            "romanparmula",
+            "romanoxhideshield"
         ]
     },
 
@@ -36768,7 +36846,8 @@
             "macuahuitl",
             "karlxii_sword",
             "shashka",
-            "szabla"
+            "szabla",
+            "romancavalryspatha"
         ]
     },
 
@@ -39364,6 +39443,19 @@
         },
         "items": [
             "chinamatchlock"
+        ]
+    },
+
+    "Xyston": {
+        "properties": {
+            "IssueDate": "4CBC",
+            "RetirementDate": "1CBC",
+            "MeleeDamage": 9,
+            "MeleeSpeed": 0.95,
+            "MeleeRange": 4.5
+        },
+        "items": [
+            "greekxyston"
         ]
     },
 

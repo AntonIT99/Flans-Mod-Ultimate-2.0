@@ -275,7 +275,8 @@
             "malukmail",
             "palmyraguard",
             "parthiancataphract",
-            "tapmk5_fullplate"
+            "tapmk5_fullplate",
+            "romancataphractarmor"
         ]
     },
 
@@ -467,7 +468,10 @@
             "whitehachigane",
             "cuirassierhead",
             "hojohelmet",
-            "tibethelm"
+            "tibethelm",
+            "greekboeotianhelmet",
+            "romancataphracthelmet",
+            "romancavalryhelmet"
         ]
     },
 
@@ -2057,7 +2061,8 @@
             "ninjamask",
             "jvdayz_bandithelmetdayz",
             "jvdayz_herohelmetdayz",
-            "jvdayz_survivorhelmetdayz"
+            "jvdayz_survivorhelmetdayz",
+            "greekpetasos"
         ]
     },
 
@@ -3599,7 +3604,9 @@
             "usmc70s",
             "minez_jacket",
             "akirascombatchestpiece",
-            "akirasshirt"
+            "akirasshirt",
+            "greekchlamys",
+            "greekchlamyscrimson"
         ]
     },
 
@@ -4056,7 +4063,10 @@
             "kewaffen3",
             "ninjapants",
             "akirascombatpants",
-            "akiraspants"
+            "akiraspants",
+            "romancataphractpants",
+            "romancavalrypants",
+            "romancavalrypantswhite"
         ]
     },
 
@@ -4706,7 +4716,8 @@
             "keheerwi4",
             "keusai4",
             "keusap4",
-            "kewaffen4"
+            "kewaffen4",
+            "greekridingboots"
         ]
     },
 
@@ -5406,6 +5417,16 @@
         },
         "items": [
             "greekbellcuirass"
+        ]
+    },
+
+    "Greek Boeotian Helmet Service Period": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1CBC"
+        },
+        "items": [
+            "greekboeotianhelmet"
         ]
     },
 
@@ -7227,6 +7248,17 @@
         ]
     },
 
+    "Roman Cataphract Armour Service Period": {
+        "properties": {
+            "IssueDate": "2C",
+            "RetirementDate": "6C"
+        },
+        "items": [
+            "romancataphractarmor",
+            "romancataphracthelmet"
+        ]
+    },
+
     "Roman Centurion Armour Service Period": {
         "properties": {
             "IssueDate": "1CBC",
@@ -7291,7 +7323,8 @@
             "romangeneralhelmet",
             "romanlegionaryhelmet",
             "romanpraetorianhelmet",
-            "romansigniferhelmet"
+            "romansigniferhelmet",
+            "romancavalryhelmet"
         ]
     },
 
