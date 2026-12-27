@@ -80,6 +80,27 @@ public final class FlanDamageSources
         }
     }
 
+    /**
+     * An explosion with a known centre. Not an anonymous class: that takes over the parameter names of the Minecraft
+     * constructor, which are not unique in every build environment, so it failed to compile there.
+     */
+    private static final class ExplosionDamageSource extends DamageSource
+    {
+        private final Vec3 center;
+
+        private ExplosionDamageSource(Holder<DamageType> type, @Nullable Entity explosive, @Nullable Entity causingEntity, Vec3 center)
+        {
+            super(type, explosive, causingEntity);
+            this.center = center;
+        }
+
+        @Override
+        public Vec3 getSourcePosition()
+        {
+            return center;
+        }
+    }
+
     /** Adds the actual killing weapon and optional distance, independently of the attacker's current held item. */
     public static Component deathMessage(DamageSource source, LivingEntity killed, @Nullable Component weapon)
     {
@@ -109,14 +130,7 @@ public final class FlanDamageSources
     {
         // Damage a player deals in person counts as a blow with the held tool, so the shooter is only named as the cause.
         DamageSource source = createDamageSource(level, explosive == causingEntity ? null : explosive, causingEntity, EXPLOSION);
-        return new DamageSource(source.typeHolder(), source.getDirectEntity(), source.getEntity())
-        {
-            @Override
-            public Vec3 getSourcePosition()
-            {
-                return center;
-            }
-        };
+        return new ExplosionDamageSource(source.typeHolder(), source.getDirectEntity(), source.getEntity(), center);
     }
 
     /** Retains ordinary player, mob and unmanned-impact damage rules while naming the vehicle that struck. */
