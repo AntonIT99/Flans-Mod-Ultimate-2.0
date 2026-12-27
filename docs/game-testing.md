@@ -150,10 +150,14 @@ The test area lies below the surface of the generated test world, so an aircraft
 it starts inside stone; lift it to the `MOTION_BLOCKING` heightmap first, as `NpcPlaneFlightGameTests`
 does. Only chunks round the test are simulated: force-load a known radius when a moving entity must
 keep ticking, and release it on every path.
-For a walking NPC use a template that spans its area, as `npc_field` does: only chunks under the template are
+For a walking NPC use a template that spans its area, as `npc_field` or the wider `npc_meadow` for riders does: only chunks under the template are
 active when the test starts, and a chunk forced later can take longer than the test, whose ticks are not throttled
 on 1.21.1. Elsewhere it freezes at the chunk border, and only now and then, because test positions are random there:
 compare the position it stopped at with multiples of 16.
+
+An NPC finds no path before it stands on the ground, so send it off some ticks after it spawned. Custom NPCs spares hits
+between NPCs of one faction and takes over a faction set with `setFaction` only in the AI tick: for a target with
+`setNoAi(true)` also set `npc.faction = npc.getFaction()`, or every hit does no damage.
 
 Assert the real behavior over sufficient ticks with a timeout. For example,
 starting a retreat goal is different from reaching a safer position while
