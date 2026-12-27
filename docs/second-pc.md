@@ -12,6 +12,8 @@ powershell -NoProfile -File scripts/run-on.ps1 panther -Stop <job id>
 `auto` takes the other PC when it is usable and this one otherwise. The command lasts as long as the game, so run it in
 the background. Its first lines name the job id and the forwarded ports.
 
+- **This PC:** `local` runs the task here, but is refused while the other PC is usable. If a test needs this PC, such as a
+  helper that posts clicks to a local window, state it: `run-on.ps1 local -Reason '<why>' <Gradle task>`.
 - **Code:** the job gets this working tree with its uncommitted changes and all nested pack repositories, as it is when
   the command starts. Start a new job after an edit.
 - **Slots:** each job has a worktree of its own next to the clone (`<checkout>-run1`, `-run2`). Slots keep build output

@@ -48,7 +48,9 @@ whenever it is available and has a free slot, so that the main PC stays free for
 
 - `auto` checks availability and slots, sends the working tree with all packs, and forwards the ports of the test
   tools, so MCP tools and HTTP calls work as for a local game. Read `docs/second-pc.md` before the first use.
-- When it falls back to the main PC, run one game at a time there and say so in the report.
+- Use `auto` for every start, restarts included; a full PANTHER may be free again minutes later. `local` is refused while
+  PANTHER is free. Add `-Reason '<why>'` only when the test cannot run there, not because `local` was used before.
+- When it falls back to the main PC, run one game at a time there and say so in the report, with the reason if you gave one.
 - Stop your job when done (`-Stop <job id>`). Do not edit files, install software or start games on PANTHER in another way
   without the user's request.
 

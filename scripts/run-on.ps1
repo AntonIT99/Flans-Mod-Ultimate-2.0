@@ -9,7 +9,8 @@
     powershell -NoProfile -File scripts/run-on.ps1 panther -Fetch <job id> versions/1.20.1/run/mcp-test/logs/latest.log
 .DESCRIPTION
     auto takes the first PC of the host list that is reachable, not in use and has a free slot, and this PC otherwise.
-    local is always this PC. The command lasts as long as the task; if it ends early, the game is stopped too.
+    local is always this PC, but needs a -Reason while another one is usable. The command lasts as long as the task;
+    if it ends early, the game is stopped too.
 
     The job gets the working tree as it is, uncommitted changes and nested pack repositories included. It travels over
     SSH as git bundles into a slot, a worktree next to the clone on that PC. Slots are reused and keep their builds.
@@ -26,6 +27,8 @@ param(
     [switch]$Fetch,
     # Stops the task after this time.
     [int]$TimeoutSeconds = 7200,
+    # Why the task must run on this PC although another one is free. Only for local.
+    [string]$Reason,
     # More ports of the game to forward, separated by commas.
     [string]$Ports,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest
@@ -267,7 +270,8 @@ if ($Stop -or $Log -or $Fetch)
 }
 
 $entry = $null
-if ($Target -eq 'auto')
+if ($Target -eq 'local' -and "$Reason".Trim()) { Write-Host "==> Running on this PC: $($Reason.Trim())" }
+elseif ($Target -in 'auto', 'local')
 {
     foreach ($candidate in Get-HostList)
     {
@@ -276,8 +280,12 @@ if ($Target -eq 'auto')
         Write-Host "$($candidate.Name): $($state.Reason)."
     }
     if (-not $entry) { Write-Host '==> No other PC is available: running on this PC.' }
+    elseif ($Target -eq 'local')
+    {
+        throw "Not started: $($entry.Name) is free, and this PC should stay free. Use 'auto' instead of 'local'. If the task cannot run there, add -Reason '<why>' before the task."
+    }
 }
-elseif ($Target -ne 'local') { $entry = Find-Host $Target }
+else { $entry = Find-Host $Target }
 
 if ($entry) { exit (Invoke-Remote $entry $Rest) }
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'run-validation.ps1') -TimeoutSeconds $TimeoutSeconds -Task "$($Rest[0]) on this PC" Gradle @Rest
