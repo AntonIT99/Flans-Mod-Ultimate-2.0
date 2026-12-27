@@ -117,6 +117,10 @@ commit the line. On 1.21.1 add `localRuntime files('<jar>')` to the version's `d
 JAR must be remapped, and `modRuntimeOnly` takes no plain file: copy it to the worktree's `libs/` as
 `<name>-<version>.jar` and add `modRuntimeOnly("local:<name>:<version>")`.
 
+**Test a content pack in a throwaway worktree next to the main checkout.** Clone the pack from its folder under
+`src/` with `git clone -c core.longpaths=true`. Below `.gradle/` the paths of large packs become too long for Windows,
+and the checkout stops with `Filename too long`.
+
 **Set `gamerule doImmediateRespawn true` before a scene that can kill the player.** On the death screen the
 bridge still answers, but shots and entities stand still, so later results mean nothing.
 
