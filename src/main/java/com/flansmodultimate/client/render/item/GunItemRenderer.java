@@ -268,7 +268,7 @@ public final class GunItemRenderer
     }
 
     /** A reflected pose reverses face winding, so its model parts need two-sided rendering. */
-    private static boolean useCulling(InfoType type, PoseStack poseStack)
+    static boolean useCulling(InfoType type, PoseStack poseStack)
     {
         return ModClientConfig.get().useCullingRendering(type) && poseStack.last().pose().determinant() > 0F;
     }

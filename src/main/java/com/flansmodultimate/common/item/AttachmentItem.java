@@ -14,7 +14,7 @@ import net.minecraft.world.item.*;
 
 import java.util.List;
 
-public class AttachmentItem extends FlanItem implements IPaintableItem<AttachmentType>
+public class AttachmentItem extends FlanItem implements IPaintableItem<AttachmentType>, ICustomRendereredItem<AttachmentType>
 {
     @Getter
     protected final AttachmentType configType;
@@ -29,6 +29,30 @@ public class AttachmentItem extends FlanItem implements IPaintableItem<Attachmen
     public PaintableType getPaintableType()
     {
         return configType;
+    }
+
+    @Override
+    public boolean useCustomRendererInHand()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean useCustomRendererOnGround()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean useCustomRendererInFrame()
+    {
+        return true;
+    }
+
+    @Override
+    public boolean useCustomRendererInGui()
+    {
+        return false;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.item;
 
+import com.flansmodultimate.common.item.AttachmentItem;
 import com.flansmodultimate.common.item.GrenadeItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ICustomRendereredItem;
@@ -25,6 +26,7 @@ public final class CustomItemRenderers
     {
         register(GunItem.class, GunItemRenderer::renderItem);
         register(GrenadeItem.class, GrenadeItemRenderer::renderItem);
+        register(AttachmentItem.class, AttachmentItemRenderer::renderItem);
         register(PlaneItem.class, DriveableItemRenderer::renderItem);
         register(VehicleItem.class, DriveableItemRenderer::renderItem);
         register(MechaItem.class, DriveableItemRenderer::renderItem);

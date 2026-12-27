@@ -6,6 +6,7 @@ import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.client.render.item.AttachmentItemRenderer;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
@@ -52,6 +53,7 @@ public final class ModelCache
         com.flansmodultimate.client.render.preview.WorldModelPreview.clear();
         com.flansmodultimate.client.render.preview.TypeModelPreview.clearBounds();
         ModelTextureFitter.clear();
+        AttachmentItemRenderer.clear();
         ModelPreloader.clear();
         cache.clear();
         renderPassCache.clear();
