@@ -30,6 +30,8 @@ Run the scripts from the repository root; each explains its arguments with `--he
 
 1. **Build and test** both versions through `scripts/run-validation.ps1` (`docs/validation.md`): all release JARs and the
    full `test` tasks. Wait for the result before drawing conclusions. A JAR task may have finished although a later test failed.
+   `build/libs` keeps JARs of older versions, which the scripts would install too: copy only the release JARs into a separate
+   folder with the same `versions/<version>/build/libs` layout and run the scripts from there.
 2. **Look into the JARs**: `scripts/check_jars.py` checks descriptors, class versions, mixin configs, JSON, duplicate and
    stray files, and lists what differs between the versions. No pack content may differ. Classes naming the other
    loader are normal in archive packs, whose old models are adapted on load, but need a look in the main mod.
@@ -52,7 +54,9 @@ Run the scripts from the repository root; each explains its arguments with `--he
    the shipped muzzle measurements do not fit the finished JARs, which development runs cannot show.
 6. **Look at the game** when rendering changed or a fast path became active for the first time. `scripts/make_tour.py`
    writes a datapack into the copied world that shows guns, vehicles, planes and mechas of every pack in turn, so
-   screenshots of the window are enough. Write it before the world opens. A clean log does not prove that models look right.
+   screenshots of the window are enough. Write it before the world opens, and set `pauseOnLostFocus:false`
+   and `fullscreen:false` in the copy's `options.txt`, or the pictures show the pause menu or nothing. A short sample of pictures is enough
+   unless the user asks for more. A clean log does not prove that models look right.
 7. **Fix, then repeat** the failed start with the rebuilt JAR on every version the change touches.
 8. **Report** per version what passed, failed and was not tested, and which problems belong to other mods. Offer to delete
    the copies and servers; they contain copies of the user's worlds.
@@ -82,6 +86,8 @@ Run the scripts from the repository root; each explains its arguments with `--he
 - A gun in scattered pieces with the right colours has the wrong model: a pack without its own copy of a class such as
   `mw.ModelM14` gets the redesigned one of the Official Packs. Ship the original class in that pack.
 - Custom NPCs looks up every pack's files by name, which repeats a vanilla message per file and pack.
+- Custom NPCs for 1.20.1 crashes on joining with newer JEI versions (`customnpcs.mixins.json:MixinJEIEventHandler`, seen with
+  15.75.0.244). Remove that entry from the mixin config in the copy's JAR and tell the user.
 - JEI resolves all recipes on joining. Work that is cheap once becomes minutes with every content pack installed.
 - Expected noise: `401` and profile key errors from `--offline`, unread reference maps, Veil's missing uniforms for
   `rigid_model`, configs being corrected after an update.
