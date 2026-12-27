@@ -41,6 +41,9 @@ Run the scripts from the repository root; each explains its arguments with `--he
    cache; `scripts/run_server.py` starts it, runs `list` and `reload`, and stops it. Bind it to `127.0.0.1` on its own port. Copy the
    mods in; with hard links, replacing a JAR in the instance also changes the server's.
 4. **Client in the modpack**: `scripts/prepare_instance.py` copies the instance without the old Flan's JARs and adds the new ones.
+   Permanent test copies are kept for repeated checks: call the script with the copy's name to replace our JARs, and add
+   `--mods-from <source instance>` to take over the other mods the user has updated since. That also undoes changes made to
+   other mods' JARs in the copy (see Known traps). It leaves configs and worlds alone; make a new copy when those have drifted.
    Start it with a world, so that joining is tested too:
    `prismlauncher.exe --launch "<copy>" --world "<world>" --offline <name>`. `<name>` must be the account's own player name
    (see Known traps). With the launcher already open, the call hands the request over and returns at once; right after a
@@ -59,7 +62,8 @@ Run the scripts from the repository root; each explains its arguments with `--he
    unless the user asks for more. A clean log does not prove that models look right.
 7. **Fix, then repeat** the failed start with the rebuilt JAR on every version the change touches.
 8. **Report** per version what passed, failed and was not tested, and which problems belong to other mods. Offer to delete
-   the copies and servers; they contain copies of the user's worlds.
+   the servers and one-time copies, which may contain copies of the user's worlds. Keep the permanent copies, but remove the
+   tour datapack from their worlds.
 
 ## Finding the cause
 
