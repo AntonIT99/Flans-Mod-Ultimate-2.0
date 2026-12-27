@@ -307,7 +307,7 @@ public final class PackTextures
             return image;
         try (image)
         {
-            return ImageShrinker.shrink(image, Math.max(1, image.getWidth() / divisor), Math.max(1, image.getHeight() / divisor));
+            return ImageShrinker.shrinkSkin(image, Math.max(1, image.getWidth() / divisor), Math.max(1, image.getHeight() / divisor));
         }
     }
 

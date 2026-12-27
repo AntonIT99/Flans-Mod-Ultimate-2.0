@@ -25,13 +25,27 @@ public final class ImageShrinker
     /** Box-filters the image, weighting colours by alpha so transparent pixels do not darken the edges. The source stays open. */
     public static NativeImage shrink(NativeImage source, int width, int height)
     {
+        return shrink(source, width, height, false);
+    }
+
+    /**
+     * Like {@link #shrink}, but empty pixels do not make their neighbours see-through. The parts of a skin border on empty
+     * pixels, and a thin part of the model would otherwise let the world shine through.
+     */
+    public static NativeImage shrinkSkin(NativeImage source, int width, int height)
+    {
+        return shrink(source, width, height, true);
+    }
+
+    private static NativeImage shrink(NativeImage source, int width, int height, boolean keepOpaque)
+    {
         NativeImage result = new NativeImage(width, height, false);
         try
         {
             IntStream rows = IntStream.range(0, height);
             if ((long) source.getWidth() * source.getHeight() >= PARALLEL_PIXELS)
                 rows = rows.parallel();
-            rows.forEach(y -> shrinkRow(source, result, y));
+            rows.forEach(y -> shrinkRow(source, result, y, keepOpaque));
             return result;
         }
         catch (RuntimeException e)
@@ -41,7 +55,7 @@ public final class ImageShrinker
         }
     }
 
-    private static void shrinkRow(NativeImage source, NativeImage result, int y)
+    private static void shrinkRow(NativeImage source, NativeImage result, int y, boolean keepOpaque)
     {
         int width = result.getWidth();
         int height = result.getHeight();
@@ -55,7 +69,7 @@ public final class ImageShrinker
             int x1 = Math.max(x0 + 1, (int) ((x + 1L) * sourceWidth / width));
             int first = source.getPixelRGBA(x0, y0);
             // Most of a skin is empty or one colour, which needs no averaging
-            result.setPixelRGBA(x, y, isPlain(source, first, x0, x1, y0, y1) ? first : average(source, x0, x1, y0, y1));
+            result.setPixelRGBA(x, y, isPlain(source, first, x0, x1, y0, y1) ? first : average(source, x0, x1, y0, y1, keepOpaque));
         }
     }
 
@@ -73,7 +87,7 @@ public final class ImageShrinker
     }
 
     /** Pixels are packed ABGR, as {@link NativeImage#getPixelRGBA} returns them. */
-    private static int average(NativeImage source, int x0, int x1, int y0, int y1)
+    private static int average(NativeImage source, int x0, int x1, int y0, int y1, boolean keepOpaque)
     {
         long alpha = 0;
         long red = 0;
@@ -82,6 +96,7 @@ public final class ImageShrinker
         long plainRed = 0;
         long plainGreen = 0;
         long plainBlue = 0;
+        int visible = 0;
         for (int y = y0; y < y1; y++)
         {
             for (int x = x0; x < x1; x++)
@@ -92,6 +107,7 @@ public final class ImageShrinker
                 int g = (pixel >> 8) & 0xFF;
                 int b = (pixel >> 16) & 0xFF;
                 alpha += a;
+                visible += a == 0 ? 0 : 1;
                 red += (long) r * a;
                 green += (long) g * a;
                 blue += (long) b * a;
@@ -116,7 +132,8 @@ public final class ImageShrinker
             g = (int) (green / alpha);
             b = (int) (blue / alpha);
         }
-        int a = (int) ((alpha + count / 2) / count);
+        int covered = keepOpaque ? Math.max(1, visible) : count;
+        int a = (int) ((alpha + covered / 2) / covered);
         return (a << 24) | (b << 16) | (g << 8) | r;
     }
 }

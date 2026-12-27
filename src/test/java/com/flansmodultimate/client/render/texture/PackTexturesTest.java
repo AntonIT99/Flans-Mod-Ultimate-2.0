@@ -83,8 +83,33 @@ class PackTexturesTest
             assertEquals(2, shrunk.getWidth());
             assertEquals(1, shrunk.getHeight());
             assertEquals(RED, shrunk.getPixelRGBA(0, 0));
-            // A quarter as opaque, but still pure blue
-            assertEquals(0x40FF0000, shrunk.getPixelRGBA(1, 0));
+            // The empty pixels around it make a part of a skin neither darker nor see-through
+            assertEquals(BLUE, shrunk.getPixelRGBA(1, 0));
+        }
+    }
+
+    @Test
+    void keepsTheTranslucencyOfASkin()
+    {
+        NativeImage image = new NativeImage(2, 2, true);
+        fill(image, 0, 0, 2, 1, 0x80FF0000);
+
+        try (NativeImage shrunk = PackTextures.shrinkToLimit(image, 1))
+        {
+            assertEquals(0x80FF0000, shrunk.getPixelRGBA(0, 0));
+        }
+    }
+
+    @Test
+    void softensTheEdgesOfOtherPictures()
+    {
+        try (NativeImage image = new NativeImage(2, 2, true))
+        {
+            image.setPixelRGBA(0, 0, BLUE);
+            try (NativeImage shrunk = ImageShrinker.shrink(image, 1, 1))
+            {
+                assertEquals(0x40FF0000, shrunk.getPixelRGBA(0, 0));
+            }
         }
     }
 
