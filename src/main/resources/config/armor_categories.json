@@ -8048,6 +8048,22 @@
         ]
     },
 
+    "Star Wars HK Assassin Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.26",
+            "BulletDefence": "0.32",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 9,
+            "Toughness": 2,
+            "MoveSpeedModifier": "0.97"
+        },
+        "items": [
+            "hk47",
+            "hk51"
+        ]
+    },
+
     "Star Wars Jedi And Sith Boots": {
         "properties": {
             "IssueDate": "Future",

@@ -23,4 +23,14 @@ class DroidDesignationsTest
                     assertTrue(PATTERNS.get(index).matcher(name).matches(), name);
                 }
     }
+
+    @Test
+    void hkDroidsHaveTheirOwnNames()
+    {
+        for (int sample = 0; sample < 100; sample++)
+        {
+            assertEquals("HK-47", SoldierNames.generate(80, 0));
+            assertTrue(SoldierNames.generate(81, 0).matches("HK-51-[0-9]{4}"));
+        }
+    }
 }

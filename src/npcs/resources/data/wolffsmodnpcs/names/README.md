@@ -163,6 +163,9 @@ Slots 63–69 append `droid_b1`, `droid_oom`, `droid_b2`, `droid_bx`,
 teams default to B1 names. Commander classes override this with a B1/OOM mixture;
 OOM is an available convention, not a universal command-rank prefix. Droideka
 classes override it with an explicitly invented Droideka serial convention.
+Slots 80 and 81 append `droid_hk47`, the fixed name of the unique HK-47, and
+`droid_hk51` for the HK-51 classes of the Old Republic era, with the invented
+format `HK-51-####`.
 
 B1 options are `B1-###`, `B1-####`, numeric `####`, and `3B3-##` / `3B3-####`.
 The commander pool also permits `OOM-#`, `OOM-##` and `OOM-###`; the longer OOM
