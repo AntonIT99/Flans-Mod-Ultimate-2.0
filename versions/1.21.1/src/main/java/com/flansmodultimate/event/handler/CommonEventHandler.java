@@ -775,14 +775,16 @@ public final class CommonEventHandler
         Entity attacker = source.getDirectEntity();
         if (attacker == null)
             attacker = source.getEntity();
-        if (attacker == null)
-            return true;
+        Vec3 origin = attacker == null ? source.getSourcePosition() : attacker.position();
+        // Falling, burning, drowning and the like come from no side a shield could be held against
+        if (origin == null)
+            return false;
 
         Vec3 playerLook = player.getLookAngle();
         // A projectile has already reached the player, so the side it came from is where it flies from
         Vec3 toAttacker = attacker instanceof Projectile projectile && projectile.getDeltaMovement().lengthSqr() > 1.0E-6
             ? projectile.getDeltaMovement().reverse().normalize()
-            : player.position().vectorTo(attacker.position()).normalize();
+            : player.position().vectorTo(origin).normalize();
         if (toAttacker.lengthSqr() < 0.001)
             return true;
 

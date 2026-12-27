@@ -362,6 +362,9 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
 
     public boolean isOwnedBy(Entity entity)
     {
+        // Clients only know the owner's name; without it a click on the soldier would also use the item in hand.
+        if (level().isClientSide)
+            return entity instanceof Player player && player.getGameProfile().getName().equals(entityData.get(DATA_OWNER_NAME));
         return ownerId != null && ownerId.equals(entity.getUUID());
     }
 

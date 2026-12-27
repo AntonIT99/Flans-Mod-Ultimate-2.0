@@ -4,6 +4,7 @@ import com.flansmodultimate.api.equipment.EquippedWeaponProperties;
 import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.flansmodultimate.api.equipment.WeaponKind;
 import com.flansmodultimate.apocalyse.common.util.ApocalypseGunCombat;
+import com.flansmodultimate.common.item.GrenadeItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.types.GunType;
@@ -100,10 +101,10 @@ public final class BotWeapons
         return items.stream().anyMatch(BotWeapons::isCarriedFirearm) || !pickBlade(items).isEmpty();
     }
 
-    /** The hardest hitting of the items made to strike with; one made to be thrown only when there is no other. */
+    /** The hardest hitting of the items made to strike with; one made to be thrown only when there is no other, and never a grenade. */
     static ItemStack pickBlade(List<ItemStack> items)
     {
-        return items.stream().filter(stack -> !isFirearm(stack) && !isShield(stack) && strikeDamage(stack) > FIST_DAMAGE + 1D)
+        return items.stream().filter(stack -> !isFirearm(stack) && !isShield(stack) && !(stack.getItem() instanceof GrenadeItem) && strikeDamage(stack) > FIST_DAMAGE + 1D)
             .max(Comparator.comparing((ItemStack stack) -> !isThrown(stack)).thenComparingDouble(BotWeapons::strikeDamage)).orElse(ItemStack.EMPTY);
     }
 

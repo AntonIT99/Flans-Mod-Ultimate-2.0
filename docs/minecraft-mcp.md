@@ -123,9 +123,11 @@ Use these tools for subsequent tests:
   poll `ui_state` for the expected control or value as well.
 - `ui_press`: presses a position in GUI coordinates, for what `ui_state` does not
   list: rows of Custom NPCs' lists (the first lies below the search box), its text
-  fields and the tabs above its editor.
+  fields and the tabs above its editor, and the tabs of the creative inventory.
 - `ui_tooltip`: focuses a widget as the Tab key does, so that the next `ui_capture` shows its tooltip. No other
-  command shows one: injected clicks do not move the pointer.
+  command shows one: injected clicks do not move the pointer. It rests in the middle of the window, so for an item's
+  tooltip put the item into `inventory.4` with `/item replace`, open the survival inventory with `hold_key`
+  `key.inventory` and capture.
 - `ui_type`: types into the field focused with `ui_press` and returns how many characters it took. The upstream
   `type_text` and `paste_text` do not reach plain text fields; `press_key` with `BACKSPACE` clears them.
 - `ui_capture`: captures the complete framebuffer with dimensions and sampled
@@ -257,6 +259,9 @@ and other-version limitations still require their own checks.
 | The Forge 1.20.1 test client crashes in `glfw.dll` while switching between live Minecraft windows | Finish and close the other disposable client. Relaunch the Forge fixture, release MCP control in the world, and complete native input with only the Forge fixture open. |
 | A Git Bash helper passes `/time set noon` to the game as `C:/Program Files/Git/time set noon` | MSYS rewrites arguments that start with a slash. Export `MSYS_NO_PATHCONV=1` and `MSYS2_ARG_CONV_EXCL="*"` before a script that takes chat commands as arguments, and confirm the `[CHAT]` reply. |
 | `/give` reports an unknown item for a content-pack item | Pack items register under `flansmod:<short name in lower case>`, not `flansmodultimate:`; entity types such as `flansmodultimate:plane` keep the mod's own namespace. |
+| `use_item` with an item that opens a screen crashes the client with a `ConcurrentModificationException` | The upstream tool opens the screen outside the game thread. Right-click with `mouse_button` instead, pressing and releasing at once. |
+| Clicks in the world stop doing anything halfway through a script | A screen is open and takes them, while commands still work. Check that `ui_state` reports `InGame` before every click in the world, and close a screen with `ui_close`, giving `snapshot`, `expected_screen` and `result_screen`. |
+| Commands work, but no feedback appears in the chat or the log | An earlier test left `sendCommandFeedback` off in the reused world. Switch it on for the test and restore it afterwards. |
 | `use_item` with a driveable item places nothing, or seats the player instead | Placement needs free ground under the crosshair: look down about 50 degrees, wait a second or two after the teleport, and check with `/execute if entity @e[type=flansmodultimate:plane]`. `/tp` moves a driveable without its `driveable_seat` and `driveable_wheel` entities, and a click near such orphans enters one: kill them before placing again. |
 | A config value edited in `run/mcp-test/config` has no effect on the running client | The config watcher only notices a file rewritten in place; `sed -i` and editors that replace the file are missed. Open it `r+b`, write and truncate, then confirm "changed, sending notifies" for that file in `logs/debug.log`. |
 | A scene needs an aircraft held in flight beyond the loaded chunks | `/forceload` the target chunks, tag the plane, and teleport it there every tick from a repeating command block (`/setblock ... minecraft:repeating_command_block{auto:1b,Command:"tp @e[tag=...] x y z"}`), with `/gamerule commandBlockOutput false` to keep chat out of captures. Check that the entity still exists beside every capture, and remove the block and the forced chunks afterwards. |
