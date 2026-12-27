@@ -117,7 +117,11 @@ tasks then fail with `ClassNotFoundException: com.flansmodultimate.content.Textu
 **Add another mod to a run through Gradle, not the mods folder.** Work in a throwaway worktree and never
 commit the line. On 1.21.1 add `localRuntime files('<jar>')` to the version's `dependencies` block. On 1.20.1 the
 JAR must be remapped, and `modRuntimeOnly` takes no plain file: copy it to the worktree's `libs/` as
-`<name>-<version>.jar` and add `modRuntimeOnly("local:<name>:<version>")`.
+`<name>-<version>.jar` and add `modRuntimeOnly("local:<name>:<version>")`. A 1.21.1 JAR that wraps the
+real mod, such as Sodium, is not unpacked this way: put it, and Iris with it, in the run's own `mods` folder.
+
+**Shader packs need no menu.** Put the ZIP in the run's `shaderpacks` folder and name it in `config/oculus.properties` (1.20.1)
+or `config/iris.properties` (1.21.1) with `shaderPack=<ZIP>` and `enableShaders=true`. `shaderpacks/<ZIP>.txt` sets its options.
 
 **Test a content pack in a throwaway worktree next to the main checkout.** Clone the pack from its folder under
 `src/` with `git clone -c core.longpaths=true`. Below `.gradle/` the paths of large packs become too long for Windows,
