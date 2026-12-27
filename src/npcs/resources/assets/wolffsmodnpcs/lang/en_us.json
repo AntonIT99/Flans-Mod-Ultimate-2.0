@@ -1862,7 +1862,7 @@
   "wolffsmodnpcs.soldier.uniform": "Choose armor",
   "wolffsmodnpcs.soldier.uniform.help": "Armor: %s\nChoose one of the uniforms this class comes in, or leave it at random.",
   "wolffsmodnpcs.soldier.uniform.none": "Choose a class that comes in several uniforms first.",
-  "wolffsmodnpcs.soldier.uniform.random": "Random: %s",
+  "wolffsmodnpcs.soldier.uniform.random": "%s (random)",
   "wolffsmodnpcs.soldier.uniform.worn": "Armor: %s",
   "wolffsmodnpcs.soldier.uniform.random.default": "Random (default)",
   "wolffsmodnpcs.soldier.uniform.random.help": "Each class you choose gets one of its uniforms at random.",

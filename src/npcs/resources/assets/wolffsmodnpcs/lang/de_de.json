@@ -1785,7 +1785,7 @@
   "wolffsmodnpcs.soldier.uniform": "Rüstung wählen",
   "wolffsmodnpcs.soldier.uniform.help": "Rüstung: %s\nWähle eine der Uniformen dieser Klasse, oder lass den Zufall entscheiden.",
   "wolffsmodnpcs.soldier.uniform.none": "Wähle zuerst eine Klasse mit mehreren Uniformen.",
-  "wolffsmodnpcs.soldier.uniform.random": "Zufällig: %s",
+  "wolffsmodnpcs.soldier.uniform.random": "%s (zufällig)",
   "wolffsmodnpcs.soldier.uniform.worn": "Rüstung: %s",
   "wolffsmodnpcs.soldier.uniform.random.default": "Zufällig (Standard)",
   "wolffsmodnpcs.soldier.uniform.random.help": "Jede gewählte Klasse bekommt zufällig eine ihrer Uniformen.",
