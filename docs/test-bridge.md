@@ -58,6 +58,7 @@ already answers `/health`.
 | `/command` | POST | Run a chat command as the player |
 | `/screenshot` | POST | Write a PNG; answers with its path, bytes and dimensions |
 | `/action` | POST | Run an action a mod registered |
+| `/input` | POST | `action=use_block` uses the block under the crosshair, `action=click` clicks in an open container screen |
 | `/wait` | POST | Advance a known number of client ticks |
 | `/world`, `/leave` | POST | Create or open, and leave, a single-player world |
 | `/quit` | POST | End the run, leaving the world first so it saves |
@@ -92,6 +93,18 @@ around the crash. It is a fault in neither the mod nor the bridge, and a client 
 by the only running build does not hit it. Drive a running client over HTTP; when a
 change needs compiling, quit it first with `POST /quit`.
 
+**Hold a mouse button with a posted window message.** Aiming, firing and throwing a grenade need a held
+button, which the bridge cannot give. Post it to the client's window as "Tested recovery lessons" in
+`minecraft-mcp.md` describes, with the PID that listens on the bridge port. A grenade leaves the hand when
+the button is released, and a scope with variable zoom starts at its highest zoom, so test the zoom-out key.
+
+**Let the player stand still for about 60 ticks before a third-person picture.** A teleport swings the legs
+and leaves the body turned away from the head, which can hide a boot or a held item. An armor stand shows a
+piece without either.
+
+**Skip test classes that do not compile.** The client run also compiles the unit tests, so another session's
+unfinished test stops it. Add `-x :forge-1.20.1:compileTestJava` or `-x :neoforge-1.21.1:compileTestJava`.
+
 ## Reporting this mod's own state
 
 The bridge's real value is `TestBridge.registerStateSource(...)`: the mod reports what
@@ -122,7 +135,7 @@ says should be drawn.
 
 `appliedRecoil` is the pair worth asserting on, because nothing outside the renderer can
 work it out: it is what the camera was given. The bridge injects no mouse input, by
-design, so `flansmodultimate.screen_shake` stands in for a trigger pull by calling the
+design (see above for real presses), so `flansmodultimate.screen_shake` stands in for a trigger pull by calling the
 same `GunScreenShake.addShot` a real shot calls, with `intensity`, `cameraRecoil` and
 `sustained`. The shake is folded in by the next client tick, so a test reads:
 
