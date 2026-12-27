@@ -243,6 +243,7 @@ public final class TeamsCommand
         root.then(Commands.literal("prestige").executes(TeamsCommand::prestige)).then(Commands.literal("deploy").executes(TeamsCommand::openDeployment))
             .then(Commands.literal("listRotation").executes(TeamsCommand::listRounds)).then(rule("pacifism", TeamsManager::setPacifism, enabled -> "Pacifism is now " + (enabled ? ENABLED : DISABLED)))
             .then(rule("bloodEffects", TeamsManager::setBloodEffects, enabled -> "Blood effects are now " + (enabled ? ENABLED : DISABLED)))
+            .then(rule("bleeding", TeamsManager::setBleeding, enabled -> "Bleeding from bullet wounds is now " + (enabled ? ENABLED : DISABLED)))
             .then(rule("movieProp", TeamsManager::setMovieProp, enabled -> "Vehicle self-driving movie prop mode is now " + (enabled ? ENABLED : DISABLED)))
             .then(Commands.literal("seaLevel").requires(source -> source.hasPermission(2)).then(Commands.literal("default").executes(context -> setSeaLevel(context, null)))
                 .then(Commands.argument("y", IntegerArgumentType.integer(-2048, 2048)).executes(context -> setSeaLevel(context, IntegerArgumentType.getInteger(context, "y")))))
@@ -465,7 +466,7 @@ public final class TeamsCommand
         {
             context.getSource().sendSuccess(() -> Component.translatable("message.flansmodultimate.centre.help"), false);
             context.getSource().sendSuccess(() -> Component.literal(
-                "Rules: /teams <explosions|restoreBlocks|bodyPartDamageModifiers|forceAdventure|fuelNeeded|vehiclesCanZoom|regeneration|overrideHunger|bombs|shells|bullets|bloodEffects|parachutesCanBeHit|canBreakGuns|canBreakAAGuns|canBreakGlass|survivalCanBreakVehicles|survivalCanPlaceVehicles|armourDrops|keepBrokenArmor|vehiclesBreakBlocks|useRotation|autobalance|alliedSpawns|corpses> <true|false>, /teams weaponDrops <on|off|smart>, /teams <playerHealth|botHealth> <HP; 0 = default>, /teams <mgLife|planeLife|vehicleLife|mechaLife|aaLife|spawnProtection|playerRegenSeconds|botRegenSeconds|corpseLife|bloodLife> <seconds>"),
+                "Rules: /teams <explosions|restoreBlocks|bodyPartDamageModifiers|forceAdventure|fuelNeeded|vehiclesCanZoom|regeneration|overrideHunger|bombs|shells|bullets|bloodEffects|bleeding|parachutesCanBeHit|canBreakGuns|canBreakAAGuns|canBreakGlass|survivalCanBreakVehicles|survivalCanPlaceVehicles|armourDrops|keepBrokenArmor|vehiclesBreakBlocks|useRotation|autobalance|alliedSpawns|corpses> <true|false>, /teams weaponDrops <on|off|smart>, /teams <playerHealth|botHealth> <HP; 0 = default>, /teams <mgLife|planeLife|vehicleLife|mechaLife|aaLife|spawnProtection|playerRegenSeconds|botRegenSeconds|corpseLife|bloodLife> <seconds>"),
                 false);
             context.getSource()
                 .sendSuccess(() -> Component.literal("Rounds and server: /teams setRound <index>, /teams goToMap <index>, /teams ping, /teams bltss [<min> <divisor>], /teams motd <text>"), false);

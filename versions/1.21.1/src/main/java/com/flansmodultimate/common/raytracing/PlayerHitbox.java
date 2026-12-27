@@ -9,6 +9,7 @@ import com.flansmodultimate.common.guns.LongRangeDamage;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.raytracing.hits.PlayerBulletHit;
 import com.flansmodultimate.common.teams.TeamsRound;
 import com.flansmodultimate.common.types.ArmorType;
@@ -303,7 +304,7 @@ public class PlayerHitbox
                         // If the attack was allowed, we should remove their immortality cooldown so we can shoot them again. Without this, any rapid fire gun become useless
                         entity.hurtTime = Math.min(entity.hurtTime + 1, entity.hurtDuration);
                         entity.invulnerableTime = entity.hurtDuration / 2;
-
+                        Bleeding.wound(entity, hitDamage, bulletType.getBleedMultiplier(), shot.getAttacker().orElse(null));
                     }
                 }
 

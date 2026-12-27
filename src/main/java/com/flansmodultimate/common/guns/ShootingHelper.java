@@ -17,6 +17,7 @@ import com.flansmodultimate.common.guns.handler.ShootingHandler;
 import com.flansmodultimate.common.guns.penetration.PenetrableBlock;
 import com.flansmodultimate.common.guns.penetration.PenetrationLoss;
 import com.flansmodultimate.common.item.ShootableItem;
+import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.raytracing.LagCompensation;
 import com.flansmodultimate.common.raytracing.MovingBlockImpulse;
 import com.flansmodultimate.common.raytracing.Raytracer;
@@ -421,6 +422,7 @@ public final class ShootingHelper
             {
                 if (!(entity instanceof Player) && !(entity instanceof com.flansmodultimate.api.entity.ILivingVisualEffects))
                     PacketHandler.sendToAllAround(new PacketParticle(FlanParticles.RED_DUST, hit.x, hit.y, hit.z, 0, 0, 0), hit, ModCommonConfig.entityHitParticleRange(), level.dimension());
+                Bleeding.wound(living, damage, bulletType.getBleedMultiplier(), shot.getAttacker().orElse(null));
                 // An instant effect such as Instant Damage hurts on its own, which the round's invulnerability would otherwise swallow
                 clearDamageCooldown(living);
                 bulletType.getHitEffects().forEach(effect -> EffectPlatform.apply(living, effect, bullet, shot.getAttacker().orElse(null)));

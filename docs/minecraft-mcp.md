@@ -147,6 +147,8 @@ Use these tools for subsequent tests:
   so a short press switches it.
 - `hold_key`: holds or releases a key binding by its name in game: `key.sneak` to sneak, `key.forward` to walk,
   `key.attack` to punch. Opening a screen releases it. Release every held key.
+- `turn_view`: turns the view by degrees the way the mouse does. Use it in the seat of a driveable, whose aim
+  `set_view_angle` and `look_delta` do not change although they report success.
 - `flan_explode`: detonates a shootable type's explosion at a world point on the server, with no
   thrower or fuse. Type ids are the lowercase short name (`44_satchelcharge`).
 - `interact_entity`: has the fixture player interact, on the server, with the nearest entity of a
@@ -240,6 +242,8 @@ and other-version limitations still require their own checks.
 | Upstream `get_player_info` returns invalid JSON on a system locale with decimal commas | Read player state with `/data get entity @s ...` through `run_command`. |
 | A summoned Flan entity vanishes, or a helper reports an unknown type | Content ids are lowercase: `/summon flansmodultimate:vehicle x y z {driveable_type:"44_m4sherman"}`, `{type:"skyshield"}` for `aa_gun`, and items as `flansmod:<lowercase short name>`. |
 | Turning the view of a mounted player with `/tp` dismounts them | Use `set_view_angle`, and `press_key` with `F5` for the third-person views. `/data get entity @s Pos` gives a passenger the position of its vehicle, so judge where they sit from a capture. |
+| A rule about who may board a seat seems to fail with `/ride` | `/ride <entity> mount <seat>` forces the rider in past every seat rule. Use `interact_entity` on `flansmodultimate:driveable_seat` next to the seat instead. |
+| A player has to be hit by a bullet without a second shooter | `/summon flansmodultimate:bullet x y z {type:"<bullet>",Motion:[0d,-2d,0d],fireable_gun:{info_type:"<gun>",spread:0f,speed:20f,speed_multiplier:1f,damage:1f,spread_pattern:"CUBE"}}` three blocks above them, in survival mode. |
 | A pose or posture of a manning NPC needs a look, but combat is slow to set up | Summon a `customnpcs:customnpc` with a tag and seat it with `/ride <npc> mount <entity>`, then capture it from the side. Use GameTests for whether it mans and fires by itself. |
 | Using an item on a block does nothing | Capture the crosshair first: from two blocks away, the top of a full block needs a pitch of about 17 degrees; 27 degrees already hits its side. |
 | An injected right-click neither mounts nor secures a large driveable | Use `interact_entity`, then read the entity's data (`deck_tie_down` for a secured driveable). |

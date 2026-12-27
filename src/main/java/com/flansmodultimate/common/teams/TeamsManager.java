@@ -11,6 +11,7 @@ import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -116,6 +117,7 @@ public final class TeamsManager
     private static final String NBT_PACIFISM = "pacifism";
     private static final String NBT_MOVIE_PROP = "movie_prop";
     private static final String NBT_BLOOD_EFFECTS = "blood_effects";
+    private static final String NBT_BLEEDING = "bleeding";
     private static final String NBT_SEA_LEVEL = "sea_level";
     private static final String NBT_WINNER = "winner";
     private static final String NBT_ROUND_DECIDED = "round_decided";
@@ -248,6 +250,9 @@ public final class TeamsManager
     /** Allows temporary blood splatters for players and entities that opt in, including NPC soldiers. */
     @Getter
     private boolean bloodEffects = true;
+    /** Labjac bleeding: bullet wounds cost players blood until they are treated. Off by default. */
+    @Getter
+    private boolean bleeding;
     /** Whether the bodies of fallen bots stay after their death animation instead of vanishing. Off by default. */
     @Getter @Setter
     private boolean corpses;
@@ -527,6 +532,12 @@ public final class TeamsManager
     public void setBloodEffects(boolean bloodEffects)
     {
         this.bloodEffects = bloodEffects;
+        saveRuntime();
+    }
+
+    public void setBleeding(boolean bleeding)
+    {
+        this.bleeding = bleeding;
         saveRuntime();
     }
 
@@ -2204,7 +2215,10 @@ public final class TeamsManager
             data.setSpawnProtectionTicks(0);
         teleportToRoundSpawn(player, data.getTeam(), reason);
         if (immediate)
+        {
             player.setHealth(player.getMaxHealth());
+            Bleeding.reset(player);
+        }
         getCurrentGameType().ifPresent(type -> type.playerRespawned(this, player));
         roundRuleRuntime.spawned(player);
         mountClassHorse(player);
@@ -2994,6 +3008,7 @@ public final class TeamsManager
     private void loadRuntime(CompoundTag tag)
     {
         bloodEffects = !tag.contains(NBT_BLOOD_EFFECTS) || tag.getBoolean(NBT_BLOOD_EFFECTS);
+        bleeding = tag.getBoolean(NBT_BLEEDING);
         if (tag.isEmpty())
             return;
 
@@ -3147,6 +3162,7 @@ public final class TeamsManager
         tag.putBoolean(NBT_PACIFISM, pacifism);
         tag.putBoolean(NBT_MOVIE_PROP, movieProp);
         tag.putBoolean(NBT_BLOOD_EFFECTS, bloodEffects);
+        tag.putBoolean(NBT_BLEEDING, bleeding);
         tag.putBoolean(NBT_ALLIED_SPAWN_SHARING, alliedSpawnSharing);
         if (seaLevelOverride == NO_SEA_LEVEL_OVERRIDE)
             tag.remove(NBT_SEA_LEVEL);

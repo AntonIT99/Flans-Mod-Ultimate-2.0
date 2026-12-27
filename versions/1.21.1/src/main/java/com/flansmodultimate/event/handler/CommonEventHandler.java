@@ -22,6 +22,7 @@ import com.flansmodultimate.common.guns.MeleeBlocking;
 import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
+import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.sync.ContentFingerprint;
 import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
@@ -283,6 +284,7 @@ public final class CommonEventHandler
         PlayerData.getInstance(player).tick(player);
         ProneSupport.tick(player);
         JetpackSupport.tick(player);
+        Bleeding.tick(player);
         AbilitySupport.tick(player);
 
         if (!player.level().isClientSide)
@@ -315,6 +317,7 @@ public final class CommonEventHandler
             // The client remembers players across connections; a player always arrives standing.
             ProneSupport.sendState(sp, sp);
             JetpackSupport.sendState(sp, sp);
+            Bleeding.sendState(sp);
             AbilitySupport.sendState(sp);
             GunArmPoses.syncPlayer(sp);
             HeldItemPresentation.sendTo(sp, sp);
@@ -351,6 +354,7 @@ public final class CommonEventHandler
         {
             ProneSupport.reset(player);
             JetpackSupport.reset(player, false);
+            Bleeding.sendState(player);
             AbilitySupport.sendState(player);
             // A dimension can carry its own era restriction.
             EraRestrictions.sync(player);
@@ -423,6 +427,7 @@ public final class CommonEventHandler
         {
             ProneSupport.reset(player);
             JetpackSupport.reset(player, !event.isEndConquered());
+            Bleeding.sendState(player);
             AbilitySupport.respawned(player, !event.isEndConquered());
             applyMaxHealth(player);
             // A player respawning after death starts at full health, including any health the setting added

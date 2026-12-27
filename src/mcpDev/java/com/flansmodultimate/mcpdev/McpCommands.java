@@ -1,5 +1,6 @@
 package com.flansmodultimate.mcpdev;
 
+import com.flansmodultimate.client.input.MouseInputHandler;
 import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.ShootableType;
@@ -17,6 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -24,6 +26,9 @@ import java.util.Comparator;
 /** Commands that act in the opened fixture world. */
 final class McpCommands
 {
+    /** What Entity.turn makes of one step of the mouse. */
+    private static final double DEGREES_PER_MOUSE_STEP = 0.15D;
+
     private McpCommands()
     {}
 
@@ -99,6 +104,26 @@ final class McpCommands
         long typed = request.get("text").getAsString().chars().filter(character -> screen.charTyped((char)character, 0)).count();
         JsonObject result = new JsonObject();
         result.addProperty("typed", typed);
+        return result;
+    }
+
+    /**
+     * Turns the view by degrees the way the mouse does. Upstream sets the player's rotation, which a rider of a driveable
+     * takes back from the aim of their seat.
+     */
+    static JsonObject turnView(JsonObject request)
+    {
+        McpFixtures.requireProfile();
+        Player player = Minecraft.getInstance().player;
+        if (player == null)
+            throw new IllegalStateException("Open the fixture world before turning the view");
+        double yaw = request.get("yaw").getAsDouble();
+        double pitch = request.get("pitch").getAsDouble();
+        if (!MouseInputHandler.turnMountedRider(player, yaw / DEGREES_PER_MOUSE_STEP, pitch / DEGREES_PER_MOUSE_STEP))
+            player.turn(yaw / DEGREES_PER_MOUSE_STEP, pitch / DEGREES_PER_MOUSE_STEP);
+        JsonObject result = new JsonObject();
+        result.addProperty("yaw", player.getYRot());
+        result.addProperty("pitch", player.getXRot());
         return result;
     }
 

@@ -82,7 +82,7 @@ public final class TeamsSection
      */
     public static final List<String> SWITCHES = List.of("restoreBlocks", "bodyPartDamageModifiers", "explosions", "canBreakGlass", "canBreakGuns", "canBreakAAGuns", "vehiclesBreakBlocks",
         "survivalCanBreakVehicles", "survivalCanPlaceVehicles", "forceAdventure", "pacifism", "bombs", "shells", "bullets", "armourDrops", "keepBrokenArmor", "overrideHunger", "regeneration", "alliedSpawns",
-        "fuelNeeded", "vehiclesCanZoom", "movieProp", "bloodEffects", "corpses");
+        "fuelNeeded", "vehiclesCanZoom", "movieProp", "bloodEffects", "bleeding", "corpses");
     /** How long abandoned driveables last, by the {@code /teams} command that sets each, in seconds. */
     public static final List<String> LIFETIMES = List.of("mgLife", "planeLife", "vehicleLife", "mechaLife", "aaLife");
     /** How long fallen bots and ground blood stay, by the {@code /teams} command that sets each, in seconds. */
@@ -280,6 +280,7 @@ public final class TeamsSection
         tag.putBoolean("vehiclesCanZoom", manager.isVehiclesCanZoom());
         tag.putBoolean("movieProp", manager.isMovieProp());
         tag.putBoolean("bloodEffects", manager.isBloodEffects());
+        tag.putBoolean("bleeding", manager.isBleeding());
         tag.putBoolean("corpses", manager.isCorpses());
         tag.putInt("corpseLife", manager.getCorpseLife());
         tag.putInt("bloodLife", manager.getBloodLife());

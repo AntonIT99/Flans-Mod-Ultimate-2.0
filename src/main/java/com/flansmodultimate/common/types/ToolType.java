@@ -3,6 +3,7 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
 import com.flansmodultimate.common.recipe.RecipeParser;
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -48,6 +49,23 @@ public class ToolType extends InfoType
     /** Labjac {@code RemoteDroneController}: links to a {@code RemoteDrone} aircraft and flies it from afar. */
     @Getter
     protected boolean remoteDroneController;
+    /** Labjac {@code bandAid}: stops light bleeding. */
+    @Getter
+    protected boolean bandAid;
+    /** Labjac {@code superBandAid}: stops light and heavy bleeding. */
+    @Getter
+    protected boolean superBandAid;
+    /** Labjac {@code surgery}: stops all bleeding, internal included. */
+    @Getter
+    protected boolean surgery;
+    /** Labjac {@code transfusion}: restores HealAmount blood. */
+    @Getter
+    protected boolean transfusion;
+    /** Labjac {@code needle}: draws HealAmount blood from its user and turns it into the SummonItem. */
+    @Getter
+    protected boolean needle;
+    @Getter @Nullable
+    protected RecipeIngredient summonItem;
 
     @Override
     protected void read(TypeFile file)
@@ -57,6 +75,14 @@ public class ToolType extends InfoType
         remote = readValue("ExplosiveRemote", remote, file);
         key = readValue("Key", key, file);
         remoteDroneController = readValue("RemoteDroneController", remoteDroneController, file);
+        bandAid = readValue("BandAid", bandAid, file);
+        superBandAid = readValue("SuperBandAid", superBandAid, file);
+        surgery = readValue("Surgery", surgery, file);
+        transfusion = readValue("Transfusion", transfusion, file);
+        needle = readValue("Needle", needle, file);
+        String summoned = readValue("SummonItem", null, file);
+        if (summoned != null && !summoned.isBlank())
+            summonItem = RecipeIngredient.parse(summoned.trim(), 1, contentPack);
         healPlayers = readValue("Heal", healPlayers, file);
         healPlayers = readValue("HealPlayers", healPlayers, file);
         healDriveables = readValue("Repair", healDriveables, file);
@@ -77,6 +103,12 @@ public class ToolType extends InfoType
         foodness = readValue("Foodness", foodness, file);
         rechargeRecipeSourceFile = file;
         rechargeRecipeRefs.addAll(RecipeParser.parseAmountThenItemReferences(readValues("RechargeRecipe", file), 1, contentPack, file, "RechargeRecipe"));
+    }
+
+    /** Whether the tool treats wounds or moves blood, which needs the Teams bleeding rule. */
+    public boolean isMedical()
+    {
+        return bandAid || superBandAid || surgery || transfusion || needle;
     }
 
     public void validateRecipeIngredients()

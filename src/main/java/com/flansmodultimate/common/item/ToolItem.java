@@ -7,6 +7,7 @@ import com.flansmodultimate.common.driveables.RemoteDroneLink;
 import com.flansmodultimate.common.driveables.RepairToolFeedback;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
+import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.types.ToolType;
 import com.flansmodultimate.network.PacketHandler;
@@ -40,6 +41,7 @@ import java.util.UUID;
 
 public class ToolItem extends FlanItem implements IFlanItem<ToolType>
 {
+    private static final int MEDICINE_COOLDOWN_TICKS = 20;
     public static final String NBT_KEY_STRING = "key";
 
     @Getter
@@ -75,11 +77,38 @@ public class ToolItem extends FlanItem implements IFlanItem<ToolType>
         if (configType.isHealDriveables())
         {
             tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.REPAIR_AMOUNT), String.valueOf(configType.getHealAmount())));
-            if (hasFiniteUses())
-                tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.TOOL_USES), (configType.getToolLife() - stack.getDamageValue()) + " / " + configType.getToolLife()));
-            else
-                tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.TOOL_USES), Component.translatable(TooltipKeys.TOOL_USES_UNLIMITED)));
+            appendUses(stack, tooltipComponents);
         }
+        else if (configType.isMedical())
+        {
+            appendMedicalUse(tooltipComponents);
+            appendUses(stack, tooltipComponents);
+        }
+    }
+
+    private void appendUses(ItemStack stack, List<Component> tooltipComponents)
+    {
+        if (hasFiniteUses())
+            tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.TOOL_USES), (configType.getToolLife() - stack.getDamageValue()) + " / " + configType.getToolLife()));
+        else
+            tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.TOOL_USES), Component.translatable(TooltipKeys.TOOL_USES_UNLIMITED)));
+    }
+
+    private void appendMedicalUse(List<Component> tooltipComponents)
+    {
+        String treatment = null;
+        if (configType.isSurgery())
+            treatment = TooltipKeys.TREATS_ALL_BLEEDING;
+        else if (configType.isSuperBandAid())
+            treatment = TooltipKeys.TREATS_HEAVY_BLEEDING;
+        else if (configType.isBandAid())
+            treatment = TooltipKeys.TREATS_LIGHT_BLEEDING;
+        if (treatment != null)
+            tooltipComponents.add(Component.translatable(treatment).withStyle(ChatFormatting.GRAY));
+        if (configType.isTransfusion())
+            tooltipComponents.add(Component.translatable(TooltipKeys.GIVES_BLOOD, configType.getHealAmount()).withStyle(ChatFormatting.GRAY));
+        if (configType.isNeedle())
+            tooltipComponents.add(Component.translatable(TooltipKeys.DRAWS_BLOOD, configType.getHealAmount()).withStyle(ChatFormatting.GRAY));
     }
 
     /** Whether a stack is a driveable repair tool, whose use must not be swallowed by entering a seat. */
@@ -138,19 +167,13 @@ public class ToolItem extends FlanItem implements IFlanItem<ToolType>
         if (configType.isHealDriveables())
             return level.isClientSide ? InteractionResultHolder.success(stack) : doRepairDriveable(level, player, stack, start, end);
 
+        // Treat wounds; a tool that also heals does both below
+        if (configType.isMedical() && !configType.isHealPlayers())
+            return useMedicine(level, player, stack, start, end);
+
         // Heal players
         if (configType.isHealPlayers())
-        {
-            if (!level.isClientSide)
-            {
-                LivingEntity target = pickLivingTarget(level, player, start, end);
-                ToolHealing.apply(configType, target);
-                spawnHealParticles(level, target);
-                consumeUse(stack, player);
-                return InteractionResultHolder.consume(stack);
-            }
-            return InteractionResultHolder.pass(stack);
-        }
+            return healTarget(level, player, stack, start, end);
 
         // Vehicle key binding / access check
         if (configType.isKey())
@@ -168,6 +191,35 @@ public class ToolItem extends FlanItem implements IFlanItem<ToolType>
         }
 
         return InteractionResultHolder.pass(stack);
+    }
+
+    private InteractionResultHolder<ItemStack> healTarget(Level level, Player player, ItemStack stack, Vec3 start, Vec3 end)
+    {
+        if (level.isClientSide)
+            return InteractionResultHolder.pass(stack);
+        LivingEntity target = pickLivingTarget(level, player, start, end);
+        ToolHealing.apply(configType, target);
+        if (configType.isMedical() && player instanceof ServerPlayer user && target instanceof Player patient)
+            Bleeding.use(user, patient, configType);
+        spawnHealParticles(level, target);
+        consumeUse(stack, player);
+        return InteractionResultHolder.consume(stack);
+    }
+
+    /** Labjac medicine: treats the player aimed at, or else the user. A use is only spent when it helped. */
+    protected InteractionResultHolder<ItemStack> useMedicine(Level level, Player player, ItemStack stack, Vec3 start, Vec3 end)
+    {
+        if (level.isClientSide || !(player instanceof ServerPlayer user))
+            return InteractionResultHolder.pass(stack);
+        Player patient = !configType.isNeedle() && pickLivingTarget(level, player, start, end) instanceof Player other ? other : player;
+        if (!Bleeding.use(user, patient, configType))
+            return InteractionResultHolder.fail(stack);
+        if (!configType.isNeedle())
+            spawnHealParticles(level, patient);
+        // A held button uses an item every four ticks, which would draw blood twice before the player lets go.
+        player.getCooldowns().addCooldown(this, MEDICINE_COOLDOWN_TICKS);
+        consumeUse(stack, player);
+        return InteractionResultHolder.consume(stack);
     }
 
     /**

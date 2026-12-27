@@ -83,6 +83,9 @@ const mappedTools = [
   ["ui_type", "Type text into the focused field of the open screen; focus it with ui_press first. Returns how many characters it took. Requires -PmcpTestProfile.", {
     text: z.string(),
   }],
+  ["turn_view", "Turn the view by degrees the way the mouse does, in the seat of a driveable too, where set_view_angle has no effect. Requires -PmcpTestProfile.", {
+    yaw: z.number(), pitch: z.number(),
+  }],
   ["flan_explode", "Detonate a shootable type's explosion at a point of the fixture world on the server, without a thrower or fuse. Requires -PmcpTestProfile and an open world.", {
     type: z.string(), x: z.number(), y: z.number(), z: z.number(),
   }],

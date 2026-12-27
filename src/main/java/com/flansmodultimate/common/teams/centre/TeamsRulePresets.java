@@ -34,6 +34,7 @@ final class TeamsRulePresets implements ISettingsPresets
         Map.entry("overrideHunger", TeamsManager::setOverrideHunger),
         Map.entry("regeneration", TeamsManager::setRegeneration), Map.entry("alliedSpawns", TeamsManager::setAlliedSpawnSharing), Map.entry("fuelNeeded", TeamsManager::setVehiclesNeedFuel),
         Map.entry("vehiclesCanZoom", TeamsManager::setVehiclesCanZoom), Map.entry("movieProp", TeamsManager::setMovieProp), Map.entry("bloodEffects", TeamsManager::setBloodEffects),
+        Map.entry("bleeding", TeamsManager::setBleeding),
         Map.entry("corpses", TeamsManager::setCorpses));
     private static final Map<String, ObjIntConsumer<TeamsManager>> NUMBERS = Map.ofEntries(Map.entry("playerHealth", TeamsManager::setPlayerHealth),
         Map.entry("botHealth", TeamsManager::setBotHealth), Map.entry("spawnProtection", TeamsManager::setSpawnProtectionSeconds), Map.entry("mgLife", TeamsManager::setMgLife),

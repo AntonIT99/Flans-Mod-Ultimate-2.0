@@ -3,6 +3,7 @@ package com.flansmodultimate.common;
 import com.flansmodultimate.common.abilities.AbilityState;
 import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.entity.JetpackState;
+import com.flansmodultimate.common.medicine.BleedingState;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
 import com.flansmodultimate.common.guns.GunSoundPermissions;
 import com.flansmodultimate.common.guns.MeleeBlocking;
@@ -101,6 +102,9 @@ public class PlayerData
     /** The jetpack of the player's armour: decided by the server, and on clients as the server last said. */
     @Getter
     private final JetpackState jetpack = new JetpackState();
+    /** Blood and wounds: decided by the server, and on the player's own client as the server last said. */
+    @Getter
+    private final BleedingState bleeding = new BleedingState();
     /** The abilities of a Teams round on the server; on the client all of the player's own as the server last said. */
     @Getter
     private final AbilityState abilities = new AbilityState();
@@ -628,6 +632,7 @@ public class PlayerData
         // state once it is out of the world, so the end of it has to be assumed here.
         scoped = false;
         shownAiming = false;
+        bleeding.reset();
         snapshots = new PlayerSnapshot[PlayerSnapshot.NUM_PLAYER_SNAPSHOTS];
     }
 

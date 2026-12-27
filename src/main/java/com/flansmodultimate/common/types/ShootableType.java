@@ -161,6 +161,9 @@ public abstract class ShootableType extends InfoType
     /** Scales the damage the weapon deals with this ammunition loaded. */
     @Getter
     protected float damageMultiplier = 1F;
+    /** Labjac {@code bleedMultiplier}: scales the wound a hit opens in a player while the Teams bleeding rule is on; 0 opens none. */
+    @Getter
+    protected float bleedMultiplier = 1F;
     /** Scales the weapon's bullet spread with this ammunition loaded. */
     @Getter
     protected float spreadMultiplier = 1F;
@@ -343,6 +346,7 @@ public abstract class ShootableType extends InfoType
         // Weapon modifiers. A zero or negative factor is meaningless here and
         // would silently disable the stat, so only positive values are taken.
         damageMultiplier = readPositiveMultiplier("DamageMultiplier", damageMultiplier, file);
+        bleedMultiplier = Math.max(0F, readValue("BleedMultiplier", bleedMultiplier, file));
         spreadMultiplier = readPositiveMultiplier("SpreadMultiplier", spreadMultiplier, file);
         recoilMultiplier = readPositiveMultiplier("RecoilMultiplier", recoilMultiplier, file);
         reloadTimeMultiplier = readPositiveMultiplier("ReloadTimeMultiplier", reloadTimeMultiplier, file);

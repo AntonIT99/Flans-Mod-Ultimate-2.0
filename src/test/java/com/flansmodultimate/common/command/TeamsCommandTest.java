@@ -66,6 +66,8 @@ class TeamsCommandTest
         assertRuns("teams bodyPartDamageModifiers false");
         assertRuns("teams bloodEffects true");
         assertRuns("teams bloodEffects false");
+        assertRuns("teams bleeding true");
+        assertRuns("teams bleeding false");
         assertRuns("teams corpses true");
         assertRuns("teams corpseLife 0");
         assertRuns("teams corpseLife 300");

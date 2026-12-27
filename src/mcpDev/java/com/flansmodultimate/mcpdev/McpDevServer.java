@@ -87,6 +87,7 @@ final class McpDevServer
                 case "mouse_button" -> McpCommands.mouseButton(request);
                 case "hold_key" -> McpCommands.holdKey(request);
                 case "ui_type" -> McpCommands.typeText(request);
+                case "turn_view" -> McpCommands.turnView(request);
                 case "flan_explode" -> McpCommands.explode(request);
                 case "interact_entity" -> McpCommands.interact(request);
                 default -> throw new IllegalArgumentException("Unknown mapped UI command");

@@ -42,6 +42,8 @@ public final class FlanDamageSources
     public static final ResourceKey<DamageType> ABILITY = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "ability"));
     /** Being thrown against a wall by an ability */
     public static final ResourceKey<DamageType> ABILITY_IMPACT = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "ability_impact"));
+    /** Dying of the wounds bullets left */
+    public static final ResourceKey<DamageType> BLEEDING = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "bleeding"));
 
     public static DamageSource createDamageSource(Level level, @Nullable Entity directAttacker, @Nullable Entity indirectAttacker, ResourceKey<DamageType> damageType)
     {
@@ -85,7 +87,7 @@ public final class FlanDamageSources
         if (!ModCommonConfig.enableKillMessages())
             return message;
         Entity attacker = source.getEntity() == null ? source.getDirectEntity() : source.getEntity();
-        boolean flanMessage = isShootableDamage(source) || source.is(MELEE) || source.is(EXPLOSION) || source.is(ABILITY) || source.is(ABILITY_IMPACT);
+        boolean flanMessage = isShootableDamage(source) || source.is(MELEE) || source.is(EXPLOSION) || source.is(ABILITY) || source.is(ABILITY_IMPACT) || source.is(BLEEDING);
         if (attacker != null && (flanMessage || weapon != null))
             message = Component.translatable("death.attack." + source.getMsgId() + (flanMessage ? ".player" : ""), killed.getDisplayName(), attacker.getDisplayName());
         if (weapon != null)
