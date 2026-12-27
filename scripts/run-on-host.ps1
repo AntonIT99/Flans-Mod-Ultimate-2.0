@@ -75,6 +75,7 @@ function Update-Repository($Repository, [string]$Slot)
     {
         $null = Invoke-Git init -q $clone
         $null = Invoke-Git -C $clone config core.longpaths true
+        $null = Invoke-Git -C $clone config core.autocrlf false
         if ($Repository.Path -ne '.') { Add-Content -LiteralPath (Join-Path $job.Checkout '.git/info/exclude') "/$($Repository.Path)/" }
     }
     if ($Repository.Bundle) { $null = Invoke-Git -C $clone fetch -q --no-tags (Join-Path $JobDirectory $Repository.Bundle) "+$($job.Ref):refs/fmu/base" }
@@ -193,6 +194,9 @@ if ($Action -eq 'Work')
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 Set-Content -LiteralPath $heartbeat ''
 Set-Content -LiteralPath $output '' -NoNewline
+# Windows keeps this process running when the connection ends, so it watches the SSH server process it came from.
+$connection = Get-CimInstance Win32_Process -Filter "ProcessId = $PID"
+while ($connection -and $connection.Name -notlike 'sshd*') { $connection = Get-CimInstance Win32_Process -Filter "ProcessId = $($connection.ParentProcessId)" }
 $name = "fmu-run-$($job.Id)"
 $worker = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}" -Action Work -JobDirectory "{1}"' -f $PSCommandPath, $JobDirectory
 $principal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType Interactive
@@ -207,6 +211,14 @@ try
     $code = $null
     while ($true)
     {
+        if ($connection -and -not (Get-Process -Id $connection.ProcessId -ErrorAction SilentlyContinue))
+        {
+            # Nobody reads the output any more. The task must stay registered until the worker has stopped the game.
+            Set-Content -LiteralPath $stopFile ''
+            for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $resultFile); $i++) { Start-Sleep -Seconds 1 }
+            $code = 1
+            break
+        }
         $ended = Test-Path -LiteralPath $resultFile
         (Get-Item -LiteralPath $heartbeat).LastWriteTime = Get-Date
         $stream = [IO.File]::Open($output, 'Open', 'Read', 'ReadWrite')

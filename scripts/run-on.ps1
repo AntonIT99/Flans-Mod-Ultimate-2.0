@@ -131,9 +131,12 @@ function Get-TaskPorts([string[]]$Arguments)
     {
         if ($line -notmatch [regex]::Escape($target.Name)) { continue }
         $mcp = $target.Value.minecraftMcp
-        if ($line -match ':runClient2\b') { if ($line -match '-PwithMinecraftMcp') { $mcp.secondPort; $mcp.secondPort + 100 } }
-        elseif ($line -match ':runClientBridge\b') { if ($line -match '-PbridgePort=(\d+)') { [int]$Matches[1] } elseif ($target.Name -eq '1.20.1') { 9876 } else { 9877 } }
-        elseif ($line -match ':runClientMcp\b|-PwithMinecraftMcp') { $mcp.port; $mcp.port + 100 }
+        if ($line -match ':runClientBridge\b') { if ($line -match '-PbridgePort=(\d+)') { [int]$Matches[1] } elseif ($target.Name -eq '1.20.1') { 9876 } else { 9877 } }
+        if ($line -match ':runClientMcp\b|-PwithMinecraftMcp' -and $line -notmatch '-PwithoutMinecraftMcp')
+        {
+            $port = if ($line -match ':runClient2\b') { $mcp.secondPort } else { $mcp.port }
+            $port; $port + 100
+        }
         if ($line -match ':runServer\b' -and $line -match '-PwithMineflayer') { $target.Value.mineflayer.port }
     }
     if ($Ports) { $Ports.Split(',') | ForEach-Object { [int]$_ } }

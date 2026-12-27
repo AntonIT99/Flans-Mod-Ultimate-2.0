@@ -16,6 +16,7 @@ the background. Its first lines name the job id and the forwarded ports.
   the command starts. Start a new job after an edit.
 - **Slots:** each job has a worktree of its own next to the clone (`<checkout>-run1`, `-run2`). Slots keep build output
   and game directories, so only their first start is slow. Their contents belong to the script: do not edit there.
+  Do not skip `compileTestJava` with `-x`: the texture index generator is a test class that a fresh slot has not built.
 - **Test tools:** the ports of `runClientMcp`, `-PwithMinecraftMcp`, `runClientBridge` and `-PwithMineflayer` are
   forwarded through SSH. MCP tools and `http://127.0.0.1:<port>` therefore work as for a local game. `-Ports 1234`
   forwards more.
@@ -23,7 +24,7 @@ the background. Its first lines name the job id and the forwarded ports.
 - **Files:** captures, logs and spark profiles are written on the other PC. `-Fetch <job id> <path in the slot>` copies
   one to `build/run-on/<job id>/`. `-Log <job id>` prints the end of the job's output.
 - **Mineflayer on 1.21.1** reads a file of the running server and checks its process, so run server and bots on the same PC.
-- **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops after two minutes, every
+- **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops by itself, every
   job after two hours (`-TimeoutSeconds`).
 
 ## Setting up a PC
