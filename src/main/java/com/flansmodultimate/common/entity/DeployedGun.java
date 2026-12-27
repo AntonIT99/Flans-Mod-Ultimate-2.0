@@ -634,13 +634,16 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
 
     /**
      * Where the operator stands or lies behind the gun, or null without ground or room. A gun more than half a block above
-     * the ground behind it is manned standing; one level with it, such as a gun on open ground, is manned lying down.
+     * the ground behind it is manned standing; one level with it, such as a gun on open ground, is manned lying down. The
+     * ground straight behind decides, so an operator who turns stops at the block under the gun rather than climbing it.
      */
     @Nullable
     private OperatorStance findStance(Entity passenger, float yaw)
     {
         double distance = configType.getStandBackDist();
-        Vec3 standing = groundBehind(passenger.getBbWidth(), yaw, distance);
+        Vec3 behind = groundBehind(passenger.getBbWidth(), Direction.from2DDataValue(getGunDirection()).toYRot(), distance, true);
+        boolean raised = behind != null && !isLevelWithGun(behind.y);
+        Vec3 standing = groundBehind(passenger.getBbWidth(), yaw, distance, !raised);
         if (standing == null)
             return null;
         if (!isLevelWithGun(standing.y))
@@ -653,7 +656,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         Vec3 forward = Vec3.directionFromRotation(0F, yaw);
         for (double setback : PRONE_SETBACKS)
         {
-            Vec3 lying = groundBehind(PRONE_SIZE, yaw, distance + setback);
+            Vec3 lying = groundBehind(PRONE_SIZE, yaw, distance + setback, true);
             if (lying == null || !isLevelWithGun(lying.y))
                 continue;
             AABB box = new AABB(lying.x - PRONE_SIZE / 2D, lying.y, lying.z - PRONE_SIZE / 2D, lying.x + PRONE_SIZE / 2D, lying.y + PRONE_SIZE, lying.z + PRONE_SIZE / 2D);
@@ -668,14 +671,14 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         return surface > getY() - STEP_HEIGHT;
     }
 
-    /** The ground this far behind the gun, or null if there is none within reach. */
+    /** The ground this far behind the gun, or null if there is none within reach; without level ground, only what lies more than half a block lower. */
     @Nullable
-    private Vec3 groundBehind(double width, float yaw, double distance)
+    private Vec3 groundBehind(double width, float yaw, double distance, boolean level)
     {
         double yawRad = yaw * Mth.DEG_TO_RAD;
         double x = getX() + distance * Math.sin(yawRad);
         double z = getZ() - distance * Math.cos(yawRad);
-        double y = getStandingY(width, x, z);
+        double y = getStandingY(width, x, z, level);
         return Double.isFinite(y) ? new Vec3(x, y, z) : null;
     }
 
@@ -683,7 +686,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
      * Surface under the operator, or NaN if no support is within one block below the gun. Where the ground is level with the
      * gun, a surface up to half a block higher counts too.
      */
-    private double getStandingY(double width, double x, double z)
+    private double getStandingY(double width, double x, double z, boolean level)
     {
         double gunY = getY();
         double halfWidth = width * 0.5D;
@@ -701,9 +704,9 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
                     double localZ = z - blockZ;
                     for (AABB box : shape.toAabbs())
                     {
-                        if (box.maxX <= localX - halfWidth || box.minX >= localX + halfWidth || box.maxZ <= localZ - halfWidth || box.minZ >= localZ + halfWidth)
-                            continue;
                         double top = blockY + box.maxY;
+                        if (!isUnder(box, localX, localZ, halfWidth) || !level && isLevelWithGun(top))
+                            continue;
                         if (top >= gunY - 1D - SURFACE_TOLERANCE && top <= gunY + SURFACE_TOLERANCE)
                             low = Math.max(low, top);
                         else if (top > gunY && top <= gunY + STEP_HEIGHT + SURFACE_TOLERANCE)
@@ -715,6 +718,11 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
         if (Double.isFinite(high) && (!Double.isFinite(low) || isLevelWithGun(low)))
             return high;
         return Double.isFinite(low) ? low : Double.NaN;
+    }
+
+    private static boolean isUnder(AABB box, double x, double z, double halfWidth)
+    {
+        return box.maxX > x - halfWidth && box.minX < x + halfWidth && box.maxZ > z - halfWidth && box.minZ < z + halfWidth;
     }
 
     /** Lays the operator down or lets them stand up. Both sides place the operator, so both work out the same posture. */
@@ -791,7 +799,7 @@ public class DeployedGun extends FlanSpawnEntity implements SpawnDataEntity, IFl
             Vec3 local = mountFrame().localPosition(passenger.position());
             double x = local.x;
             double z = local.z;
-            double standingY = getStandingY(passenger.getBbWidth(), x, z);
+            double standingY = getStandingY(passenger.getBbWidth(), x, z, true);
             if (Double.isFinite(standingY))
             {
                 Vec3 preferred = new Vec3(x, standingY, z);

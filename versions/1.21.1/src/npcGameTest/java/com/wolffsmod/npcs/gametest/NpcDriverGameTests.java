@@ -6,6 +6,7 @@ import com.flansmodultimate.common.driveables.EnumMechaSlotType;
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.Bullet;
+import com.flansmodultimate.common.entity.DeployedGun;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.AAGunItem;
@@ -13,17 +14,20 @@ import com.flansmodultimate.common.item.DriveableItem;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.InfoType;
 import com.wolffsmod.npcs.combat.NpcAmmunition;
+import com.wolffsmod.npcs.combat.NpcPosture;
 import com.wolffsmod.npcs.drivers.NpcDriver;
 import com.wolffsmod.npcs.tactics.NpcCombatMovement;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import noppes.npcs.CustomEntities;
+import noppes.npcs.api.constants.AnimationType;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -332,6 +336,56 @@ public class NpcDriverGameTests
             System.out.println("[NpcDriver] flak: " + state);
             helper.assertTrue(manning[0] > 0, "An NPC with an enemy in sight must man the gun beside it; " + state);
             helper.assertTrue(rounds[0] > 0 || !enemy.isAlive() || enemy.getHealth() < health, "An NPC at an anti-aircraft gun must fire it at its enemy; " + state);
+            helper.succeed();
+        });
+    }
+
+    /** An NPC that carries a deployable gun sets it up on the open ground, lies down behind it and fires it. */
+    @GameTest(template = "npc_empty", batch = "npc_emplacement_ground", timeoutTicks = FIGHT_TICKS + 100)
+    public static void npcLiesAtTheGunItSetsUpOnOpenGround(GameTestHelper helper)
+    {
+        ground(helper);
+        ServerLevel level = helper.getLevel();
+        ChunkPos centre = new ChunkPos(helper.absolutePos(new BlockPos(CENTRE, 1, CENTRE)));
+        Item weapon = item("WW2_MG_MG42Lafette_1A");
+        if (weapon == null)
+        {
+            helper.fail("Missing bundled deployable gun WW2_MG_MG42Lafette_1A");
+            return;
+        }
+        simulate(level, centre, SIMULATED_CHUNKS, true);
+        EntityNPCInterface npc = helper.spawn(CustomEntities.entityCustomNpc, CENTRE, 1, CENTRE);
+        npc.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon));
+        npc.ais.setStartPos(npc.blockPosition());
+        npc.updateAI = true;
+        LivingEntity enemy = enemy(helper, helper.absoluteVec(new Vec3(CENTRE + 24.5D, 1D, CENTRE + 0.5D)));
+        float health = enemy.getHealth();
+        int[] manning = {0};
+        int[] lying = {0};
+        int[] rounds = {0};
+        double[] height = {Double.NaN};
+        helper.onEachTick(() ->
+        {
+            npc.setNoActionTime(0);
+            if (enemy.isAlive())
+                npc.setTarget(enemy);
+            rounds[0] = Math.max(rounds[0], rounds(level, npc));
+            if (!(npc.getVehicle() instanceof DeployedGun gun))
+                return;
+            manning[0]++;
+            height[0] = gun.getY() - helper.absolutePos(new BlockPos(CENTRE, 1, CENTRE)).getY();
+            if (NpcPosture.liesAtGun(npc) && npc.currentAnimation == AnimationType.CRAWL)
+                lying[0]++;
+        });
+        helper.runAfterDelay(FIGHT_TICKS, () ->
+        {
+            simulate(level, centre, SIMULATED_CHUNKS, false);
+            String state = String.format(Locale.ROOT, "ticks at the gun %d, lying %d, gun %.2f above the ground, most rounds in the air %d, enemy health %.1f of %.1f, npc %s", manning[0], lying[0], height[0],
+                rounds[0], enemy.isAlive() ? enemy.getHealth() : 0F, health, brief(npc.position()));
+            System.out.println("[NpcDriver] ground gun: " + state);
+            helper.assertTrue(manning[0] > 0 && Math.abs(height[0]) < 0.01D, "An NPC must set its gun up on the ground and man it; " + state);
+            helper.assertTrue(lying[0] >= manning[0] - 5, "An NPC must lie at a gun on the ground; " + state);
+            helper.assertTrue(rounds[0] > 0 || !enemy.isAlive() || enemy.getHealth() < health, "An NPC must fire the gun it set up; " + state);
             helper.succeed();
         });
     }

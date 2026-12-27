@@ -902,7 +902,7 @@ public class GunItemHandler
 
         BlockHitResult hit = level.clip(new ClipContext(eyePos, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 
-        if (hit.getType() == HitResult.Type.BLOCK && hit.getDirection() == Direction.UP)
+        if (DeployedGunPlacement.isOnTop(level, hit, eyePos, end))
         {
             BlockPos support = hit.getBlockPos();
             EmplacementFrame frame = EmplacementFrame.at(level, support);

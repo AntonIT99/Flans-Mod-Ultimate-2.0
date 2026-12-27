@@ -6,7 +6,10 @@ import com.flansmodultimate.common.types.GunType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -40,6 +43,24 @@ public record DeployedGunPlacement(Vec3 base, Direction facing)
         if (!isFree(level, support, gun) || !isFree(level, support, barrel) || !level.getEntitiesOfClass(DeployedGun.class, gun).isEmpty())
             return Optional.empty();
         return Optional.of(placement);
+    }
+
+    /**
+     * @return whether a view line that meets this collision shape is aimed at the top of the block. The collision of fences and
+     *         walls reaches above what they show, so a line to their visible top meets it from the side.
+     */
+    public static boolean isOnTop(Level level, BlockHitResult hit, Vec3 from, Vec3 to)
+    {
+        if (hit.getType() != HitResult.Type.BLOCK)
+            return false;
+        if (hit.getDirection() == Direction.UP)
+            return true;
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = level.getBlockState(pos);
+        if (state.getCollisionShape(level, pos).max(Direction.Axis.Y) <= 1D)
+            return false;
+        BlockHitResult visible = state.getShape(level, pos).clip(from, to, pos);
+        return visible != null && visible.getDirection() == Direction.UP;
     }
 
     /** @return how high a gun stands above the bottom of the block, or 0 without a surface; fences and walls collide half a block above what they show */

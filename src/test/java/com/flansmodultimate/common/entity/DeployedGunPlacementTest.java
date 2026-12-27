@@ -11,9 +11,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -61,6 +63,18 @@ class DeployedGunPlacementTest
         assertEquals(1D / 16D, heightOn(Blocks.WHITE_CARPET), 1.0E-6D);
         assertEquals(1D, heightOn(Blocks.OAK_FENCE), 1.0E-6D);
         assertEquals(1D, heightOn(Blocks.OAK_LEAVES), 1.0E-6D);
+    }
+
+    @Test
+    void theVisibleTopOfABlockIsAimedAtEvenWhereItsCollisionIsHigher()
+    {
+        put(0, 0, 0, Blocks.OAK_FENCE);
+        assertTrue(isOnTop(new Vec3(0.5D, 1D, 0.5D)));
+        assertFalse(isOnTop(new Vec3(0.5D, 0.6D, 0.4D)));
+        assertFalse(isOnTop(new Vec3(3D, 1D, 0.5D)));
+        put(0, 0, 0, Blocks.STONE);
+        assertTrue(isOnTop(new Vec3(0.5D, 1D, 0.5D)));
+        assertFalse(isOnTop(new Vec3(0.5D, 0.6D, 0D)));
     }
 
     @Test
@@ -131,6 +145,24 @@ class DeployedGunPlacementTest
     }
 
     @Test
+    void anOperatorWhoTurnsAtARaisedGunStopsAtItsBlockInsteadOfClimbingIt()
+    {
+        floor(-1);
+        put(0, 0, 0, Blocks.STONE);
+        LivingEntity operator = operator(LivingEntity.class, new Vec3(0.5D, 0D, -0.5D));
+        when(operator.getBoundingBox()).thenReturn(new AABB(0.2D, 0D, -0.8D, 0.8D, 1.8D, -0.2D));
+        when(operator.getYRot()).thenReturn(40F);
+        DeployedGun gun = gun(1D);
+        gun.configType = new CloseGun();
+        doReturn(operator).when(gun).getFirstPassenger();
+        Vec3 position = position(gun, operator);
+        assertEquals(0D, position.y, 1.0E-6D);
+        assertTrue(position.x > 0.6D && position.z + 0.3D <= 1.0E-6D, "turns as far as the block allows");
+        assertFalse(gun.isEmplacementOperatorProne(operator));
+        assertEquals(40F, gun.getYRot(), 0.001F);
+    }
+
+    @Test
     void theOperatorStandsBehindAGunOnASlabAndLiesBehindOneOnACarpet()
     {
         floor(0);
@@ -167,6 +199,15 @@ class DeployedGunPlacementTest
         return position[0];
     }
 
+    /** @return whether a standing player north of the block aims at its top */
+    private boolean isOnTop(Vec3 point)
+    {
+        Vec3 eyes = new Vec3(0.5D, 1.62D, -1.5D);
+        Vec3 end = eyes.add(point.subtract(eyes).normalize().scale(5D));
+        BlockHitResult hit = world.level.clip(new ClipContext(eyes, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, operator(LivingEntity.class, eyes)));
+        return DeployedGunPlacement.isOnTop(world.level, hit, eyes, end);
+    }
+
     private DeployedGunPlacement find()
     {
         return DeployedGunPlacement.find(world.level, SUPPORT, Direction.SOUTH).orElseThrow();
@@ -188,6 +229,15 @@ class DeployedGunPlacementTest
     private void put(int x, int y, int z, Block block)
     {
         world.blocks.put(new BlockPos(x, y, z), block.defaultBlockState());
+    }
+
+    /** Its operator stands so close that a full turn would take them into the block under the gun. */
+    private static final class CloseGun extends GunType
+    {
+        private CloseGun()
+        {
+            standBackDist = 1F;
+        }
     }
 
     private boolean isFree(AABB space)
