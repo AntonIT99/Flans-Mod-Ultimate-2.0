@@ -14,7 +14,7 @@ public final class SeatOccupants
     public static boolean canEnter(Entity mount, Player player, boolean deployment)
     {
         // The troop hold carries soldiers, never players.
-        if (mount instanceof Seat seat && seat.isTroopHold())
+        if (mount instanceof Seat seat && (seat.isTroopHold() || seat.getDriveable() != null && seat.getDriveable().locksOut(player, seat)))
             return false;
         Entity occupant = mount.getPassengers().stream().findFirst().orElse(null);
         if (mount.level().isClientSide)

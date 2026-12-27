@@ -167,7 +167,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     private DeckTieDown tieDown;
     protected static final int FLAG_AFTERBURNER = 1 << 11;
     /** The radar is switched to passive: it no longer emits. Clear by default, so a radar starts active as in the fork. */
-    protected static final int FLAG_RADAR_PASSIVE = 1 << 12;
+    protected static final int FLAG_RADAR_PASSIVE = 1 << 15;
+    /** The driver keeps everyone out of the passenger seats; see {@link CentralGunControl}. */
+    protected static final int FLAG_PASSENGERS_LOCKED = 1 << 16;
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> DATA_WEAPON_OVERHEATED = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.BOOLEAN);
@@ -250,6 +252,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected DriveableData driveableData;
     /** The driver's standing order to the troop hold. Server side and transient. */
     private final TroopHold troopHold = new TroopHold();
+    /** The driver's hold on the guns of empty seats. Server side and transient. */
+    private final CentralGunControl centralGuns = new CentralGunControl();
     /** The target of an evil machine's crew. Server side and transient. */
     private final EvilCrew.Command evilCommand = new EvilCrew.Command();
     /** The shell count last seen on this client, and the tick of the latest shot, for the hull's rock. Client side. */
@@ -1153,6 +1157,37 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         boolean passive = !getFlag(FLAG_RADAR_PASSIVE);
         setFlag(FLAG_RADAR_PASSIVE, passive);
         player.displayClientMessage(Component.translatable(passive ? "message.flansmodultimate.driveable.radar.passive" : "message.flansmodultimate.driveable.radar.active"), true);
+    }
+
+    /** @return whether the one at the controls aims and fires the guns of this driveable's empty seats */
+    public boolean hasCentralGunControl()
+    {
+        return configType != null && configType.isCentralControl() && !(this instanceof Mecha);
+    }
+
+    /** The player at the controls fires the guns of the empty seats, or locks the passenger seats. Server side. */
+    public void orderCentralGuns(@NotNull Player player, @NotNull CentralGunControl.Order order, boolean held)
+    {
+        if (!hasCentralGunControl() || isWreck() || getOperator() != player)
+            return;
+        if (order == CentralGunControl.Order.FIRE)
+            centralGuns.setTrigger(player, held);
+        else if (order == CentralGunControl.Order.TOGGLE_LOCK && held)
+        {
+            boolean lock = !getFlag(FLAG_PASSENGERS_LOCKED);
+            setFlag(FLAG_PASSENGERS_LOCKED, lock);
+            player.displayClientMessage(Component.translatable(lock ? "message.flansmodultimate.driveable.passengers.locked" : "message.flansmodultimate.driveable.passengers.unlocked"), true);
+        }
+    }
+
+    /**
+     * Whether the driver's lock keeps someone out of a seat. The driver seat and the troop hold stay open, aircraft
+     * may still park, and whoever is aboard already may change seats.
+     */
+    public boolean locksOut(@NotNull Entity entity, @NotNull Seat seat)
+    {
+        return hasCentralGunControl() && getFlag(FLAG_PASSENGERS_LOCKED) && !seat.isDriverSeat() && !seat.isTroopHold() && !(entity instanceof Plane)
+            && !(entity.getVehicle() instanceof Seat current && current.getDriveable() == this);
     }
 
     /** The driver has the troop hold put its soldiers out, or take soldiers aboard, while the key is held. Server side. */
@@ -3721,6 +3756,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void tickPassengerGuns()
     {
+        centralGuns.tick(getOperator());
         for (int index = 0; index < seats.length; index++)
         {
             passengerShootDelay[index] = ShotCooldown.tick(passengerShootDelay[index]);
@@ -3730,8 +3766,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             GunType gun = info == null ? null : info.getGunType();
             if (passengerAmmoTracked)
                 notePassengerRestock(index, gun, passengerGunAmmo(info, gun));
-            if (seat != null && info != null && gun != null && seat.getRiddenByEntity() != null && (isPartIntact(info.getPart()) || ModCommonConfig.gunsInDestroyedPartsWork()))
-                tickPassengerGunFire(seat, info, gun, index);
+            if (seat != null && info != null && gun != null && (isPartIntact(info.getPart()) || ModCommonConfig.gunsInDestroyedPartsWork()))
+                operatePassengerGun(seat, info, gun, index);
 
             // Read back after firing, so the HUD and the next restock check both
             // see what the gun really has left this tick.
@@ -3771,11 +3807,27 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             beginPassengerReload(index, gun, magazineSize(ammo, 0));
     }
 
-    /** Fires a crewed seat gun for as long as its gunner's trigger and its cadence allow this tick. */
-    private void tickPassengerGunFire(Seat seat, SeatInfo info, GunType gun, int index)
+    /** A seat gun answers to its occupant's trigger, or with nobody in the seat to the driver's {@link CentralGunControl}. */
+    private void operatePassengerGun(Seat seat, SeatInfo info, GunType gun, int index)
     {
-        boolean held = seat.isInputDown(DriveableInput.PRIMARY_FIRE);
-        boolean rising = seat.isInputRising(DriveableInput.PRIMARY_FIRE);
+        if (seat.getRiddenByEntity() != null)
+        {
+            tickPassengerGunFire(seat, info, gun, index, seat.isInputDown(DriveableInput.PRIMARY_FIRE), seat.isInputRising(DriveableInput.PRIMARY_FIRE));
+            return;
+        }
+        if (centralGuns.operate(this, seat))
+        {
+            // The guns come to bear one after another while the key is held, so each keeps firing as fast as it can, whatever its mode.
+            tickPassengerGunFire(seat, info, gun, index, true, passengerBurstRemaining[index] <= 0);
+            return;
+        }
+        passengerHeldTicks[index] = 0;
+        passengerBurstRemaining[index] = 0;
+    }
+
+    /** Fires a seat gun for as long as its trigger and its cadence allow this tick. */
+    private void tickPassengerGunFire(Seat seat, SeatInfo info, GunType gun, int index, boolean held, boolean rising)
+    {
         passengerHeldTicks[index] = held ? passengerHeldTicks[index] + 1 : 0;
         EnumFireMode mode = gun.getFireMode(null);
         if (mode == EnumFireMode.BURST && rising)
@@ -3840,7 +3892,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
         ShootableType shootableType = shootable.getConfigType();
         FireableGun fireable = new FireableGun(gun);
-        LivingEntity attacker = seat.getRiddenByEntity() instanceof LivingEntity living ? living : null;
+        // Whoever is at the controls answers for a gun they fire from an empty seat.
+        LivingEntity attacker = seat.getRiddenByEntity() instanceof LivingEntity living ? living : getOperator();
         // A twin or quad seat gun takes its barrels in turn, keeping the gun's own cadence.
         int barrel = index < passengerBarrelIndices.length ? Math.floorMod(passengerBarrelIndices[index], info.getGunBarrelCount()) : 0;
         if (index < passengerBarrelIndices.length)

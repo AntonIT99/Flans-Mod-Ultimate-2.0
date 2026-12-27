@@ -8,6 +8,7 @@ import com.flansmodultimate.client.gui.TeamsMenuScreen;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.hud.VehicleOpticsHud;
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.driveables.CentralGunControl;
 import com.flansmodultimate.common.driveables.DriveableInput;
 import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.physics.DriveablePrediction;
@@ -17,6 +18,7 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
+import com.flansmodultimate.network.server.driveable.PacketCentralGunOrder;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
 import com.flansmodultimate.network.server.driveable.PacketTroopOrder;
 import com.flansmodultimate.network.server.gun.*;
@@ -121,6 +123,10 @@ public final class KeyInputHandler
     private static final KeyMapping radarKey = key("driveable.radar", InputConstants.KEY_F7, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping shellCameraKey = key("driveable.shell_camera", InputConstants.KEY_F6, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
 
+    // Central gun control. These share F and P with vanilla actions, which only driveables that have it take over.
+    private static final KeyMapping fireEmptyGunsKey = key("driveable.fire_empty_guns", InputConstants.KEY_F, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping lockPassengersKey = key("driveable.lock_passengers", InputConstants.KEY_P, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+
     // Planes and helicopters. Aircraft fly on their own binds rather than the
     // vanilla movement keys, so the flight axes can be rebound without changing
     // how a player walks or drives.
@@ -162,13 +168,15 @@ public final class KeyInputHandler
     private static final List<KeyMapping> VEHICLE_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, decreaseVehicleThrottleKey, increaseVehicleThrottleKey,
         vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey,
         doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, shellCameraKey);
+    /** Binds that claim their key only in a driveable with central gun control. */
+    private static final List<KeyMapping> CENTRAL_GUN_BINDS = List.of(fireEmptyGunsKey, lockPassengersKey);
     /**
      * Binds read with consumeClick. Forge gates isDown on the conflict context
      * but not consumeClick, so a press made outside the context stays queued and
      * would fire the moment the player mounts. These are drained instead.
      */
     private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, dockKey,
-        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, shellCameraKey);
+        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, shellCameraKey, lockPassengersKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
 
@@ -185,6 +193,8 @@ public final class KeyInputHandler
     /** Whether the troop keys were down last tick, so the server hears of each press and release once. */
     private static boolean wasDeployingTroops;
     private static boolean wasRecallingTroops;
+    /** Whether the key that fires the empty gun seats was down last tick at the controls. */
+    private static boolean wasFiringEmptyGuns;
     private static List<KeyMapping> claimableVanillaActions;
 
     /** The key currently bound to open and close driveable doors, as shown on the HUD. */
@@ -287,6 +297,8 @@ public final class KeyInputHandler
         register.accept(opticsEditorKey);
         register.accept(radarKey);
         register.accept(shellCameraKey);
+        register.accept(fireEmptyGunsKey);
+        register.accept(lockPassengersKey);
         register.accept(pitchDownKey);
         register.accept(pitchUpKey);
         register.accept(yawLeftKey);
@@ -416,7 +428,7 @@ public final class KeyInputHandler
         for (KeyMapping vanilla : claimableVanillaActions())
         {
             boolean alwaysReserved = vanilla == mc.options.keyInventory || vanilla == mc.options.keyDrop;
-            if (vanilla.isUnbound() || !alwaysReserved && !isClaimedBy(vanilla, claimed))
+            if (vanilla.isUnbound() || !alwaysReserved && !isClaimedBy(vanilla, claimed) && !isClaimedByGunControl(vanilla, driveable))
                 continue;
             // consumeClick drains one queued press at a time; the hotbar
             // activators are read as a held key instead, so clear that too.
@@ -447,6 +459,11 @@ public final class KeyInputHandler
     public static boolean isClaimableVanillaAction(KeyMapping mapping)
     {
         return claimableVanillaActions().contains(mapping);
+    }
+
+    private static boolean isClaimedByGunControl(KeyMapping vanilla, Driveable driveable)
+    {
+        return driveable.hasCentralGunControl() && isClaimedBy(vanilla, CENTRAL_GUN_BINDS);
     }
 
     private static boolean isClaimedBy(KeyMapping vanilla, List<KeyMapping> claimed)
@@ -565,6 +582,8 @@ public final class KeyInputHandler
         }
 
         ModClient.showDriveableTutorial(player, driveableInventoryKey.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage(), controlModeKey.getTranslatedKeyMessage());
+
+        updateCentralGunOrders(driveable, mount instanceof Seat seat && seat.isDriverSeat(), acceptInput);
 
         int mask = 0;
         int edgeMask = 0;
@@ -799,8 +818,24 @@ public final class KeyInputHandler
         wasRecallingTroops = recalling;
     }
 
+    /** Reports each press and release of the central gun control keys at the controls; a screen or a change of seat lets go of the trigger. */
+    private static void updateCentralGunOrders(Driveable driveable, boolean atControls, boolean acceptInput)
+    {
+        boolean toggled = false;
+        while (lockPassengersKey.consumeClick())
+            toggled = true;
+        boolean active = atControls && acceptInput && driveable.hasCentralGunControl();
+        boolean firing = active && fireEmptyGunsKey.isDown();
+        if (firing != wasFiringEmptyGuns)
+            PacketHandler.sendToServer(new PacketCentralGunOrder(driveable.getId(), CentralGunControl.Order.FIRE, firing));
+        wasFiringEmptyGuns = firing;
+        if (active && toggled)
+            PacketHandler.sendToServer(new PacketCentralGunOrder(driveable.getId(), CentralGunControl.Order.TOGGLE_LOCK, true));
+    }
+
     private static void resetDriveableInputState()
     {
+        wasFiringEmptyGuns = false;
         wasDeployingTroops = false;
         wasRecallingTroops = false;
         lastControlEntityId = -1;

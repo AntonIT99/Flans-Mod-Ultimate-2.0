@@ -77,6 +77,18 @@ class LabjacSmallFeaturesTest
     }
 
     @Test
+    void centralGunControlIsOnlyThereWhereAuthored()
+    {
+        VehicleType ship = new VehicleType();
+        ship.read(new TypeFile("gunShip", EnumType.VEHICLE, PACK, List.of("Driver 0 0 0", "centralControl true")));
+        assertTrue(ship.isCentralControl());
+
+        VehicleType plain = new VehicleType();
+        plain.read(new TypeFile("plainShip", EnumType.VEHICLE, PACK, List.of("Driver 0 0 0")));
+        assertFalse(plain.isCentralControl());
+    }
+
+    @Test
     void theFireControlReadoutReadsItsLayoutPerSight()
     {
         VehicleType type = new VehicleType();

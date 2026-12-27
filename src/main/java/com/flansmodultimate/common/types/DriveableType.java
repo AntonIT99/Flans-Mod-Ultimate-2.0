@@ -392,6 +392,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected int loudCannonLevel;
     /** Labjac {@code weightLimit}: the heaviest aircraft, in kilograms, that can land on this machine's aircraft spots. */
     protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
+    /** Labjac {@code centralControl}: the driver aims and fires the guns of seats nobody sits in, and can lock the passenger seats. */
+    protected boolean centralControl;
     /** Labjac {@code troopCapacity}: soldiers the troop hold carries, each in a hidden hold seat after the authored seats. */
     protected int troopCapacity;
     /** Labjac {@code troopType}: short name of the bot type the hold comes full of; blank for an empty hold. */
@@ -984,6 +986,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         }
         radar = readValue("hasRadar", radar, file);
         radar = readValue("hasPlaneRadar", radar, file);
+        centralControl = readValue("centralControl", centralControl, file);
         magicArtilleryMode = readValue("hasMagicArtilleryMode", magicArtilleryMode, file);
         float recoilStrength = readValue("primaryRecoilStrength", primaryRecoilStrength, file);
         primaryRecoilStrength = Float.isFinite(recoilStrength) ? Math.max(0F, Math.min(45F, recoilStrength)) : 0F;

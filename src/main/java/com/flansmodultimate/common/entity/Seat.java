@@ -231,6 +231,9 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
     private Entity automatedOccupant;
     /** Whether the seat last sized itself as an empty aircraft spot. */
     private boolean sizedAsOpenSpot;
+    /** Where the last player to control this seat looks, relative to the hull, which the seat's own aim follows at its speed. Server side. */
+    private float lookYaw;
+    private float lookPitch;
 
     public Seat(EntityType<?> entityType, Level level)
     {
@@ -814,7 +817,11 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         if (driveable.toggleTieDown(player, hand))
             return InteractionResult.CONSUME;
         if (!SeatOccupants.canEnter(this, player, false))
+        {
+            if (!level().isClientSide && driveable.locksOut(player, this))
+                player.displayClientMessage(Component.translatable("message.flansmodultimate.driveable.passengers.locked"), true);
             return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (level().isClientSide)
             return InteractionResult.SUCCESS;
 
@@ -858,6 +865,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
             return getPassengers().isEmpty() && isAircraftSpot() && driveable != null && driveable != plane && !driveable.isWreck() && !driveable.isPassenger();
         // The troop hold takes soldiers, never players, while the hold has room beside the soldiers it counts.
         if (isTroopHold() && (passenger instanceof Player || driveable == null || !TroopHold.hasRoom(driveable)))
+            return false;
+        if (driveable != null && driveable.locksOut(passenger, this))
             return false;
         // Nobody boards a wreck, NPC gunners included.
         return getPassengers().isEmpty() && (driveable == null || !driveable.isWreck()) && passenger instanceof LivingEntity
@@ -953,6 +962,8 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
         lastInputSequence = sequence;
         receivedInputSequence = true;
 
+        lookYaw = requestedYaw;
+        lookPitch = requestedPitch;
         turnAim(requestedYaw, requestedPitch, elapsed);
         previousInputMask = getInputMask();
         entityData.set(DATA_INPUT_MASK, DriveableInput.sanitize(mask));
@@ -984,6 +995,21 @@ public class Seat extends FlanEntity implements IControllable, ISeat, SeatVisual
 
         entityData.set(DATA_AIM_YAW, yaw);
         entityData.set(DATA_AIM_PITCH, pitch);
+    }
+
+    /**
+     * Turns the gun of this empty seat for one tick towards where the player in the driver seat looks. Server side.
+     *
+     * @return whether the gun now bears on it
+     */
+    public boolean followAim(Seat driverSeat)
+    {
+        Driveable parent = driveable;
+        if (level().isClientSide || parent == null || seatInfo == null || !getPassengers().isEmpty())
+            return false;
+        float yaw = Mth.wrapDegrees(driverSeat.lookYaw - parent.getSeatAimFrameYaw(this, 1F));
+        turnAim(CentralGunControl.nextYaw(seatInfo, getAimYaw(), yaw), driverSeat.lookPitch, 1L);
+        return CentralGunControl.bears(getAimYaw(), getAimPitch(), yaw, driverSeat.lookPitch);
     }
 
     // --- Automation, for occupants that are not players ---
