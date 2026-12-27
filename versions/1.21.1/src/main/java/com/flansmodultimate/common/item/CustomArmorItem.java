@@ -232,7 +232,7 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_NEGATES_FALL_DAMAGE).withStyle(ChatFormatting.DARK_GREEN));
         JetpackType jetpack = JetpackAttachment.getJetpack(stack);
         if (jetpack != null)
-            tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_JETPACK, IFlanItem.formatDouble(jetpack.getFuelSeconds()), Component.keybind("key.jump")).withStyle(ChatFormatting.DARK_GREEN));
+            tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_JETPACK, IFlanItem.formatDouble(jetpack.getFuelSeconds())).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isFireResistance())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_FIRE_RESISTANCE).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isWaterBreathing())

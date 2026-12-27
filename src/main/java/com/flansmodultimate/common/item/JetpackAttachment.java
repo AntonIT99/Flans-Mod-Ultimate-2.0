@@ -138,7 +138,7 @@ public final class JetpackAttachment
             player.drop(jetpack, false);
     }
 
-    /** Names the attached jetpack, or tells that this one can be attached. */
+    /** Names the attached jetpack or tells that this one can be attached, and explains how to fly with it. */
     static void appendHoverText(ItemStack armor, List<Component> tooltip)
     {
         ArmorType attached = getAttached(armor);
@@ -146,6 +146,8 @@ public final class JetpackAttachment
             tooltip.add(Component.translatable(TooltipKeys.JETPACK_ATTACHED, ModUtils.getDisplayName(attached)).withStyle(ChatFormatting.GRAY));
         else if (armor.getItem() instanceof CustomArmorItem item && item.getConfigType().isAttachableJetpack())
             tooltip.add(Component.translatable(TooltipKeys.JETPACK_ATTACHABLE).withStyle(ChatFormatting.GRAY));
+        if (getJetpack(armor) != null)
+            tooltip.add(Component.translatable(TooltipKeys.JETPACK_FLY, Component.keybind("key.jump")).withStyle(ChatFormatting.GRAY));
     }
 
     /** @return the armour types a loadout names, the piece first and then the jetpack of {@code chestplate+jetpack} */
