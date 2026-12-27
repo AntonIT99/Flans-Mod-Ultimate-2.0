@@ -3,6 +3,7 @@ package com.flansmodultimate.client.render.layer;
 import com.flansmod.client.model.ModelCustomArmour;
 import com.flansmod.client.tmt.ModelRendererTurbo;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
+import com.flansmodultimate.client.model.ArmorPatchOverlay;
 import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.EnumRenderPass;
@@ -10,9 +11,12 @@ import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.preview.WorldModelPreview;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
+import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.types.ArmorAttachmentType;
+import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
@@ -35,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -61,6 +66,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
      * every content pack and 1.7.10 knew it, so they keep the classic shoulder instead of sinking into the chest piece.
      */
     private static final float SLIM_ARM_DROP = 0.5F;
+    private static final int WHITE = 0xFFFFFF;
 
     /** Whether the parent is the slim-armed player model, whose arms hang lower than the ones the sleeves are shaped for. */
     private final boolean slimArms;
@@ -210,8 +216,45 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
         renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
+        renderAttachments(poseStack, scope, entity, itemStack, armorItem.getConfigType(), packedLight, overlay);
         if (jetpack != null)
             renderArmorModel(poseStack, scope, entity, slot, jetpack, JetpackAttachment.getAttachedPaintjob(itemStack), false, packedLight, overlay, limbSwing, limbSwingAmount);
+    }
+
+    /** Draws what the piece wears on its attachment points over its model, which must have just been drawn and still has its pose. */
+    private void renderAttachments(PoseStack poseStack, PieceScope scope, T entity, ItemStack itemStack, ArmorType armorType, int packedLight, int overlay)
+    {
+        // Attachments lie flat on the cloth, so they change neither a shadow nor a silhouette.
+        if (!armorType.hasAttachmentPoints() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask())
+            return;
+        List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
+        if (attached.isEmpty() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
+            return;
+        double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
+        for (ArmorAttachmentType attachment : attached)
+        {
+            if (attachment.getTint() != null)
+            {
+                int tint = attachment.getTint();
+                for (ArmorPatch mask : armorType.getTintMasks(attachment.getPoint()))
+                    renderPatch(poseStack, scope, model, armorType, mask, tint, distance, packedLight, overlay);
+            }
+            for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayout()))
+                renderPatch(poseStack, scope, model, armorType, patch, WHITE, distance, packedLight, overlay);
+        }
+    }
+
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    private static void renderPatch(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, ArmorPatch patch, int colour, double distance, int packedLight, int overlay)
+    {
+        if (patch.texture() == null)
+            return;
+        ArmorPatchOverlay faces = model.getPatchOverlay(patch.area());
+        // The faces are only known once they have been drawn, so the first time is never skipped.
+        if (faces.isCut() && !ArmorLodPolicy.showsPatch(faces.getLargestFace() * armorType.getModelScale(), scope.world ? viewProjectionPixels : 0F, distance))
+            return;
+        VertexConsumer consumer = scope.begin(EnumRenderPass.DEFAULT, patch.texture(), ModClientConfig.get().useTranslucentRendering(armorType), ModClientConfig.get().useCullingRendering(armorType));
+        model.renderPatch(faces, poseStack, consumer, packedLight, overlay, (colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F);
     }
 
     @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.

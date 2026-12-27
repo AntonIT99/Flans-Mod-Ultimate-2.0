@@ -6,6 +6,7 @@ import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.types.ArmourOption;
+import com.flansmodultimate.common.types.ClassAttachment;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.HorseDefinition;
 import com.flansmodultimate.common.types.InfoType;
@@ -121,7 +122,7 @@ public final class EditedPlayerClass extends PlayerClass
     {
         ArmourOption chosen = getChosenOption(slot, variant);
         if (chosen != null)
-            return chosen.createStack();
+            return wearAttachments(chosen.createStack(), variant);
         return EditorStacks.armour(patch, slot, ArmourVariant.nameOf(variant), () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, variant));
     }
 
@@ -141,6 +142,12 @@ public final class EditedPlayerClass extends PlayerClass
     public List<ArmourOption> getArmourOptions()
     {
         return original == null ? List.of() : original.getArmourOptions();
+    }
+
+    @Override
+    public List<ClassAttachment> getArmourAttachments()
+    {
+        return original == null ? List.of() : original.getArmourAttachments();
     }
 
     @Override

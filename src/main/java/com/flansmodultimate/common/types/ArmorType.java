@@ -2,6 +2,7 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.util.FileUtils;
+import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.ResourceUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +23,8 @@ import java.util.Map;
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
+import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
+import static com.flansmodultimate.util.TypeReaderUtils.recoverInteger;
 
 @NoArgsConstructor
 public class ArmorType extends PaintableType
@@ -147,6 +150,17 @@ public class ArmorType extends PaintableType
     /** Sanitized short names of the definitions merged into this one, with the paintjob each stands for; empty for the default one. */
     @Getter
     protected Map<String, String> replacedNames = Map.of();
+    /** How many attachments each named point takes. */
+    protected Map<String, Integer> attachmentPoints = Map.of();
+    /** Grey images by attachment point, which mark what an attachment with a colour paints. */
+    protected Map<String, List<ArmorPatch>> tintMasks = Map.of();
+    /** Name of the texture layout, which tells which image of an attachment fits; empty when it takes none. */
+    @Getter
+    protected String attachmentLayout = StringUtils.EMPTY;
+    protected List<String> defaultAttachmentNames = List.of();
+    /** Resolved on first use, when every definition is loaded. */
+    @Nullable
+    private List<ArmorAttachmentType> defaultAttachments;
 
     /** The slot decides which layer of the texture is worn, so paintjobs need both. */
     @Override
@@ -212,6 +226,7 @@ public class ArmorType extends PaintableType
         capeTextureName = readResource("CapeTexture", capeTextureName, file);
 
         readZoneArmor(file);
+        readAttachmentPoints(file);
 
         addEffects("AddEffect", effects, file, true, false);
         addEffects("AddPotionEffect", effects, file, true, false);
@@ -255,6 +270,25 @@ public class ArmorType extends PaintableType
                 yield ArmorItem.Type.HELMET;
             }
         };
+    }
+
+    private void readAttachmentPoints(TypeFile file)
+    {
+        Map<String, Integer> points = new LinkedHashMap<>();
+        for (String[] values : readValuesInLines("AttachmentPoint", file, 1).orElse(List.of()))
+        {
+            Integer room = values.length > 1 ? recoverInteger(values[1]) : Integer.valueOf(1);
+            if (room == null || room < 1)
+                logError("AttachmentPoint '" + values[0] + "' must take at least one attachment", file);
+            points.put(ArmorPatch.name(values[0]), room == null ? 1 : Math.max(1, room));
+        }
+        attachmentPoints = Collections.unmodifiableMap(points);
+        tintMasks = ArmorPatch.read("TintMask", file, this);
+        for (String point : tintMasks.keySet())
+            if (!attachmentPoints.containsKey(point))
+                logError("TintMask names '" + point + "', which is no AttachmentPoint of the armour", file);
+        attachmentLayout = ArmorPatch.name(readValue("AttachmentLayout", attachmentLayout, file));
+        defaultAttachmentNames = readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
     }
 
     private void readZoneArmor(TypeFile file)
@@ -330,6 +364,47 @@ public class ArmorType extends PaintableType
     public boolean fitsJetpackOn(ArmorType armor)
     {
         return jetpack != null && armor.jetpack == null && jetpack.getFits().stream().anyMatch(name -> getInfoType(name, contentPack) == armor);
+    }
+
+    public boolean hasAttachmentPoints()
+    {
+        return !attachmentPoints.isEmpty();
+    }
+
+    /** @return how many attachments the point takes, 0 for one the piece does not have */
+    public int getAttachmentRoom(String point)
+    {
+        return attachmentPoints.getOrDefault(point, 0);
+    }
+
+    /** Whether the piece has the attachment's point, and something there it can show. */
+    public boolean takesAttachment(ArmorAttachmentType attachment)
+    {
+        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || !attachment.getPatches(attachmentLayout).isEmpty());
+    }
+
+    /** @return the masks of a point, empty for one without */
+    public List<ArmorPatch> getTintMasks(String point)
+    {
+        return tintMasks.getOrDefault(point, List.of());
+    }
+
+    /** What a new piece wears on its attachment points. Only to be asked once every definition is loaded. */
+    public List<ArmorAttachmentType> getDefaultAttachments()
+    {
+        if (defaultAttachments == null)
+        {
+            List<ArmorAttachmentType> resolved = new ArrayList<>();
+            for (String attachmentName : defaultAttachmentNames)
+            {
+                if (getInfoType(attachmentName, contentPack) instanceof ArmorAttachmentType attachment && takesAttachment(attachment))
+                    resolved.add(attachment);
+                else
+                    FlansLog.log.warn("DefaultAttachment '{}' of {} does not exist or does not fit", attachmentName, this);
+            }
+            defaultAttachments = List.copyOf(resolved);
+        }
+        return defaultAttachments;
     }
 
     public boolean hasDurability()

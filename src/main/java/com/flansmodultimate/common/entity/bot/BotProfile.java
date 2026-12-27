@@ -250,7 +250,7 @@ public sealed interface BotProfile
         {
             ItemStack stack = playerClass.getArmour(slot, uniform);
             if (stack.isEmpty() && team != null && playerClass.usesTeamArmour(slot, uniform))
-                stack = team.getArmour(slot);
+                stack = playerClass.wearAttachments(team.getArmour(slot).copy(), uniform);
             return stack.copy();
         }
 

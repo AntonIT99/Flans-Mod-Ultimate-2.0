@@ -22,6 +22,24 @@ public final class ArmorLodPolicy
     /** Camera distance at which the far threshold is fully reached. */
     static final float FAR_DISTANCE = 64F;
 
+    /** Pixels the largest face of an attachment must reach on screen; what it shows is much finer than the face itself. */
+    static final float MINIMUM_PATCH_PIXELS = 8F;
+
+    /**
+     * Whether an attachment drawn onto the cloth can still be made out.
+     *
+     * @param size
+     *            length of its largest face in blocks
+     * @param projectionPixels
+     *            pixels a block takes at a distance of one block, 0 outside of the world
+     * @param distance
+     *            camera distance to the wearer
+     */
+    public static boolean showsPatch(float size, float projectionPixels, double distance)
+    {
+        return projectionPixels <= 0F || size * projectionPixels >= MINIMUM_PATCH_PIXELS * distance;
+    }
+
     /**
      * @param base
      *            the near projected part diameter, which always applies

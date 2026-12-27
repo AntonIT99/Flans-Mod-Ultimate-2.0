@@ -1,10 +1,12 @@
 package com.flansmod.client.model;
 
 import com.flansmod.client.tmt.ModelRendererTurbo;
+import com.flansmodultimate.client.model.ArmorPatchOverlay;
 import com.flansmodultimate.client.model.IFlanTypeModel;
 import com.flansmodultimate.client.model.ModelRenderer;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.common.guns.GunArmPoses;
+import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -64,6 +66,12 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     /** Whether a jetpack is attached to the piece that is drawn next, in the place of its own backpack. */
     @Setter
     private boolean backpackHidden;
+
+    /** The areas of the texture sheet attachments are drawn on, with the faces that show them. */
+    private final Map<ArmorPatch.Area, ArmorPatchOverlay> patchOverlays = new HashMap<>();
+    /** The area that is being drawn instead of the whole model. */
+    @Nullable
+    private ArmorPatchOverlay activeOverlay;
 
     protected final ModelPart leftForearm = emptyPart();
     protected final ModelPart rightForearm = emptyPart();
@@ -388,6 +396,27 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         return ArmorType.class;
     }
 
+    /** @return the faces that show an area of the texture sheet, found when they are first drawn */
+    public ArmorPatchOverlay getPatchOverlay(ArmorPatch.Area area)
+    {
+        return patchOverlays.computeIfAbsent(area, ArmorPatchOverlay::new);
+    }
+
+    /** Draws only the faces of an overlay in the pose of the model, for the ordinary pass of its small image. */
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    public void renderPatch(ArmorPatchOverlay overlay, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue)
+    {
+        activeOverlay = overlay;
+        try
+        {
+            renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, 1F, EnumRenderPass.DEFAULT);
+        }
+        finally
+        {
+            activeOverlay = null;
+        }
+    }
+
     public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
         EnumRenderPass renderPass)
     {
@@ -444,36 +473,39 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         renderJoint(hipModel, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, body, hips);
         for (Joint joint : joints)
             renderJoint(joint.models(), poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass, joint.chain());
-        for (ModelRendererTurbo mod : skirtFrontModel)
+        ModelRendererTurbo[] skirtFront = ArmorPatchOverlay.select(activeOverlay, skirtFrontModel);
+        for (ModelRendererTurbo mod : skirtFront)
         {
             mod.rotationPointX = (leftLeg.x + rightLeg.x) / 2F / modelScale;
             mod.rotationPointY = (leftLeg.y + rightLeg.y) / 2F / modelScale;
             mod.rotationPointZ = (leftLeg.z + rightLeg.z) / 2F / modelScale;
         }
-        ModelRendererTurbo.renderRotated(skirtFrontModel, Math.min(leftLeg.xRot, rightLeg.xRot), leftLeg.yRot, leftLeg.zRot, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue,
+        ModelRendererTurbo.renderRotated(skirtFront, Math.min(leftLeg.xRot, rightLeg.xRot), leftLeg.yRot, leftLeg.zRot, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue,
             pAlpha, modelScale, renderPass, false);
-        for (ModelRendererTurbo mod : skirtRearModel)
+        ModelRendererTurbo[] skirtRear = ArmorPatchOverlay.select(activeOverlay, skirtRearModel);
+        for (ModelRendererTurbo mod : skirtRear)
         {
             mod.rotationPointX = (leftLeg.x + rightLeg.x) / 2F / modelScale;
             mod.rotationPointY = (leftLeg.y + rightLeg.y) / 2F / modelScale;
             mod.rotationPointZ = (leftLeg.z + rightLeg.z) / 2F / modelScale;
         }
-        ModelRendererTurbo.renderRotated(skirtRearModel, Math.max(leftLeg.xRot, rightLeg.xRot), leftLeg.yRot, leftLeg.zRot, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue,
+        ModelRendererTurbo.renderRotated(skirtRear, Math.max(leftLeg.xRot, rightLeg.xRot), leftLeg.yRot, leftLeg.zRot, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue,
             pAlpha, modelScale, renderPass, false);
     }
 
     /** Draws the pieces of a lower limb under the chain of parts it hangs on. */
     @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
-    private static void renderJoint(ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
+    private void renderJoint(ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
         float scale, EnumRenderPass renderPass, ModelPart... chain)
     {
-        if (models.length == 0)
+        ModelRendererTurbo[] drawn = ArmorPatchOverlay.select(activeOverlay, models);
+        if (drawn.length == 0)
             return;
 
         poseStack.pushPose();
         for (ModelPart part : chain)
             part.translateAndRotate(poseStack);
-        ModelRendererTurbo.renderArray(models, poseStack, consumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, false);
+        ModelRendererTurbo.renderArray(drawn, poseStack, consumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, false);
         poseStack.popPose();
     }
 
@@ -485,12 +517,13 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     public void render(ModelRendererTurbo[] models, ModelPart bodyPart, PoseStack poseStack, VertexConsumer pBuffer, int packedLight, int packedOverlay, float pRed, float pGreen, float pBlue,
         float pAlpha, float scale, EnumRenderPass renderPass)
     {
-        if (models.length == 0)
+        ModelRendererTurbo[] drawn = ArmorPatchOverlay.select(activeOverlay, models);
+        if (drawn.length == 0)
             return;
 
         poseStack.pushPose();
         bodyPart.translateAndRotate(poseStack);
-        ModelRendererTurbo.renderArray(models, poseStack, pBuffer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, scale, renderPass, false);
+        ModelRendererTurbo.renderArray(drawn, poseStack, pBuffer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, scale, renderPass, false);
         poseStack.popPose();
     }
 }

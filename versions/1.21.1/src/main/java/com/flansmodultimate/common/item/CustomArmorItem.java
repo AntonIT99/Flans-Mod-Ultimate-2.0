@@ -192,11 +192,11 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         return isDepleted(stack) ? ItemEnchantments.EMPTY : super.getAllEnchantments(stack, lookup);
     }
 
-    /** Attaches a carried jetpack, or takes it off again. */
+    /** Puts a carried attachment or jetpack onto the piece, or takes the last one off again. */
     @Override
     public boolean overrideOtherStackedOnMe(@NotNull ItemStack stack, @NotNull ItemStack other, @NotNull Slot slot, @NotNull ClickAction action, @NotNull Player player, @NotNull SlotAccess access)
     {
-        return JetpackAttachment.click(stack, other, slot, action, player, access);
+        return ArmorAttachments.click(stack, other, slot, action, player, access) || JetpackAttachment.click(stack, other, slot, action, player, access);
     }
 
     @Override
@@ -206,6 +206,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         if (isDepleted(stack))
             tooltipComponents.add(Component.translatable(TooltipKeys.DEPLETED).withStyle(ChatFormatting.RED));
         JetpackAttachment.appendHoverText(stack, tooltipComponents);
+        ArmorAttachments.appendHoverText(stack, tooltipComponents);
         if (!IFlanItem.showDetailedDescriptions())
             return;
         tooltipComponents.add(Component.empty());
@@ -307,6 +308,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             if (!EraEnforcement.refuses(player, armor.getConfigType()))
             {
                 JetpackAttachment.removeEraBlocked(player, worn);
+                ArmorAttachments.removeEraBlocked(player, worn);
                 continue;
             }
             player.setItemSlot(slot, ItemStack.EMPTY);

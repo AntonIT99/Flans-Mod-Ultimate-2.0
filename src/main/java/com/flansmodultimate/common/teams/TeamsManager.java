@@ -2325,7 +2325,7 @@ public final class TeamsManager
         {
             ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);
             if (stack.isEmpty() && (playerClass == null || playerClass.usesTeamArmour(slot, uniform)))
-                stack = team.getArmour(slot);
+                stack = playerClass == null ? team.getArmour(slot) : playerClass.wearAttachments(team.getArmour(slot).copy(), uniform);
             player.setItemSlot(slot, stack.copy());
         }
         LoadoutPool pool = getCurrentLoadoutPool().orElse(null);

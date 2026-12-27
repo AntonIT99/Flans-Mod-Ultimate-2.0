@@ -217,7 +217,7 @@ final class TimelinePage extends TeamsPage
             case MECHA, MECHA_ITEM -> "mechas";
             case AA_GUN -> "aa_guns";
             case GRENADE -> "grenades";
-            case ARMOR -> "armor";
+            case ARMOR, ARMOR_ATTACHMENT -> "armor";
             case ATTACHMENT -> "attachments";
             case TOOL -> "tools";
             case BULLET -> "ammo";

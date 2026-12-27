@@ -82,6 +82,12 @@ public record ArmourOption(EquipmentSlot slot, String piece, List<String> unifor
     /** @param variant the variant worn, or null for a class without variants */
     boolean fits(@Nullable ArmourVariant variant)
     {
+        return fits(uniforms, variant);
+    }
+
+    /** Whether a variant is one of the uniforms named, by its own name or that of its set; no names stand for all. */
+    static boolean fits(List<String> uniforms, @Nullable ArmourVariant variant)
+    {
         return uniforms.isEmpty() || variant != null && uniforms.stream().anyMatch(name -> name.equalsIgnoreCase(variant.name()) || name.equalsIgnoreCase(variant.set()));
     }
 

@@ -8,6 +8,7 @@ import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.guns.EnumAttachmentType;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
+import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
@@ -60,6 +61,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     private final Map<EquipmentSlot, String> armour = new LinkedHashMap<>();
     private ArmourVariants armourVariants = new ArmourVariants();
     private List<ArmourOption> armourOptions = List.of();
+    private List<ClassAttachment> armourAttachments = List.of();
     /** Old class names this class stands in for, each with the uniform that class wore or an empty string. */
     private Map<String, String> replacedClasses = Map.of();
     private List<StartingItem> startingItems = List.of();
@@ -103,6 +105,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         readArmour(file, EquipmentSlot.FEET, "Shoes", "Boots");
         armourVariants = ArmourVariants.read(file);
         armourOptions = ArmourOption.read(file);
+        armourAttachments = ClassAttachment.read(file);
         replacedClasses = readReplacements(file);
 
         List<StartingItem> parsed = new ArrayList<>();
@@ -327,7 +330,41 @@ public class PlayerClass extends InfoType implements IPlayerClass
     public ItemStack getArmour(EquipmentSlot slot, String variant)
     {
         ArmourOption chosen = getChosenOption(slot, variant);
-        return chosen == null ? JetpackAttachment.createLoadoutArmor(getOwnPiece(slot, variant), contentPack) : chosen.createStack();
+        return wearAttachments(chosen == null ? JetpackAttachment.createLoadoutArmor(getOwnPiece(slot, variant), contentPack) : chosen.createStack(), variant);
+    }
+
+    /**
+     * Puts the attachments the class wears with a uniform onto a piece, as far as they fit. Pieces of {@link #getArmour} have them
+     * already; a piece that comes from the team needs them.
+     *
+     * @return the same stack
+     */
+    public ItemStack wearAttachments(ItemStack piece, String uniform)
+    {
+        List<ClassAttachment> attachments = getArmourAttachments();
+        if (attachments.isEmpty() || piece.isEmpty())
+            return piece;
+        ArmourVariant variant = findVariant(uniform);
+        for (ClassAttachment attachment : attachments)
+        {
+            ArmorAttachmentType type = attachment.fits(variant) ? attachment.resolve() : null;
+            if (type != null)
+                ArmorAttachments.equip(piece, type);
+        }
+        return piece;
+    }
+
+    /** Every attachment the class wears, whichever uniforms it goes with. */
+    public List<ClassAttachment> getArmourAttachments()
+    {
+        return armourAttachments;
+    }
+
+    @Nullable
+    private ArmourVariant findVariant(String uniform)
+    {
+        String name = ArmourVariant.nameOf(uniform);
+        return getArmourVariants().stream().filter(candidate -> candidate.name().equalsIgnoreCase(name)).findFirst().orElse(null);
     }
 
     /** The short name of the piece a uniform's variant names itself, or null when it names none for the slot. */
@@ -349,8 +386,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
         List<ArmourOption> options = getArmourOptions();
         if (options.isEmpty())
             return options;
-        String name = ArmourVariant.nameOf(uniform);
-        ArmourVariant variant = getArmourVariants().stream().filter(candidate -> candidate.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+        ArmourVariant variant = findVariant(uniform);
         String own = getOwnPiece(slot, uniform);
         return options.stream().filter(option -> option.slot() == slot && option.fits(variant) && !PaintedType.isSame(option.piece(), own, contentPack)).toList();
     }

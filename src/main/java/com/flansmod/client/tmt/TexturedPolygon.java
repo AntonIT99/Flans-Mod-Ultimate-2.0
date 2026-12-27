@@ -439,6 +439,18 @@ public class TexturedPolygon
         normalMatrix.transform(transformedNormal);
     }
 
+    /** The one normal the whole face is lit with; a face with a normal per vertex answers that of its plane. */
+    public Vector3f getFlatNormal()
+    {
+        float sign = invertNormal ? -1F : 1F;
+        if (normals.length == 3)
+            return new Vector3f(normals[0], normals[1], normals[2]).mul(sign);
+        if (vertexPositions.length < 3)
+            return new Vector3f();
+        updateFaceNormal();
+        return new Vector3f(cachedFaceNormalX, cachedFaceNormalY, cachedFaceNormalZ).mul(sign);
+    }
+
     /** The unit normal of the first three vertices, kept until a vertex moves. */
     private void updateFaceNormal()
     {

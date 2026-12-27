@@ -1,7 +1,8 @@
 # Armour paintjobs and armour attachments: design
 
 Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour paintjobs, is built and the 82 pairs of the
-Germany pack are merged, but nothing has been checked in the game yet. Part B, the attachments, is not built.**
+Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
+Nothing has been checked in the game yet, and the drawing speed is not measured.**
 
 It covers two features that build on each other:
 
@@ -179,13 +180,13 @@ old entry `FlansJetpack` is still read.
 ```
 Chest GermanCoatFeldwebelFeldgrau@Steingrau+WaffenfarbeArtillery
 ArmourAttachment WaffenfarbeArtillery
-ArmourAttachment DivisionTabExample For=ss_field Bots=true
+ArmourAttachment DivisionTabExample For=ss_field
 ```
 
 - `+` adds attachments to one piece, as it does for jetpacks.
 - `ArmourAttachment` applies to the whole class and goes on every worn piece it fits. A crew class needs one line, and no uniform
   has to be repeated.
-- `For` and `Bots` have the same meaning as in `ArmourOption`.
+- `For` has the same meaning as in `ArmourOption`. There is no `Bots`: a class attachment is no choice, so everyone in the class wears it.
 - A named attachment replaces a default one at the same point.
 
 ## Drawing and performance

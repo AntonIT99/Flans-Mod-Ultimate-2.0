@@ -23,6 +23,10 @@ public final class TooltipKeys
     public static final String BONUS_FIRE_RESISTANCE = "tooltip.flansmodultimate.bonus.fire_resistance";
     public static final String BONUS_INVISIBILITY = "tooltip.flansmodultimate.bonus.invisibility";
     public static final String BONUS_JETPACK = "tooltip.flansmodultimate.bonus.jetpack";
+    public static final String ARMOR_ATTACHMENT_ATTACHED = "tooltip.flansmodultimate.armor_attachment.attached";
+    public static final String ARMOR_ATTACHMENT_ATTACHABLE = "tooltip.flansmodultimate.armor_attachment.attachable";
+    public static final String ARMOR_ATTACHMENT_DETACH = "tooltip.flansmodultimate.armor_attachment.detach";
+    public static final String ARMOR_ATTACHMENT_ROOM = "tooltip.flansmodultimate.armor_attachment.room";
     public static final String JETPACK_ATTACHED = "tooltip.flansmodultimate.jetpack.attached";
     public static final String JETPACK_ATTACHABLE = "tooltip.flansmodultimate.jetpack.attachable";
     public static final String JETPACK_FLY = "tooltip.flansmodultimate.jetpack.fly";

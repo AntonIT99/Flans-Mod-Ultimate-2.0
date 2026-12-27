@@ -8,6 +8,7 @@ import com.flansmodultimate.common.block.PropBlock;
 import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.AbilityBookItem;
 import com.flansmodultimate.common.item.AbilityItem;
+import com.flansmodultimate.common.item.ArmorAttachmentItem;
 import com.flansmodultimate.common.item.ArmorBoxItem;
 import com.flansmodultimate.common.item.AttachmentItem;
 import com.flansmodultimate.common.item.BotItem;
@@ -63,7 +64,8 @@ public enum EnumType
     BOT("bot", "bots", ContentPackPaths.FOLDER_TEXTURES_SKINS, BotType.class, BotItem.class, null, false, 16),
     ABILITY("ability", "abilities", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityType.class, AbilityItem.class, null, false, 8),
     ABILITY_BOOK("ability_book", "abilityBooks", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityBookType.class, AbilityBookItem.class, null, false, 8),
-    PROP("prop", "props", ContentPackPaths.FOLDER_TEXTURES_SKINS, PropType.class, PropItem.class, PropBlock.class, false, 9);
+    PROP("prop", "props", ContentPackPaths.FOLDER_TEXTURES_SKINS, PropType.class, PropItem.class, PropBlock.class, false, 9),
+    ARMOR_ATTACHMENT("armor_attachment", "armorAttachments", ContentPackPaths.FOLDER_TEXTURES_SKINS, ArmorAttachmentType.class, ArmorAttachmentItem.class, null, false, 3);
 
     private final String identifier;
     private final String configFolderName;
@@ -109,7 +111,7 @@ public enum EnumType
             String identifier = normalize(type.getIdentifier());
             String enumName = normalize(type.name());
             return requested.equals(folder) || requested.equals(identifier) || requested.equals(enumName) || singular.equals(identifier) || singular.equals(enumName)
-                || (requested.equals("armour") && type == ARMOR) || (requested.equals("armourbox") && type == ARMOR_BOX) || (requested.equals("aa") && type == AA_GUN)
+                || (requested.equals("armour") && type == ARMOR) || (requested.equals("armourbox") && type == ARMOR_BOX) || (singular.equals("armourattachment") && type == ARMOR_ATTACHMENT) || (requested.equals("aa") && type == AA_GUN)
                 || (requested.equals("box") && type == GUN_BOX);
         }).findFirst();
     }

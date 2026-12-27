@@ -3,6 +3,7 @@ package com.flansmodultimate.common.item;
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.JetpackType;
@@ -161,7 +162,7 @@ public final class JetpackAttachment
             tooltip.add(Component.translatable(TooltipKeys.JETPACK_FLY, Component.keybind("key.jump")).withStyle(ChatFormatting.GRAY));
     }
 
-    /** @return the armour types a loadout names, the piece first and then the jetpack of {@code chestplate+jetpack} */
+    /** @return the armour types a loadout names, the piece first and then what is attached to it, as in {@code chestplate+jetpack} */
     public static List<InfoType> getLoadoutTypes(String definition, @Nullable IContentProvider provider)
     {
         return getLoadoutPieces(definition, provider).stream().map(PaintedType::type).toList();
@@ -175,16 +176,21 @@ public final class JetpackAttachment
         return Arrays.stream(definition.split("\\+")).map(part -> PaintedType.resolve(part, provider)).filter(Objects::nonNull).toList();
     }
 
-    /** @return the armour piece a team, class or bot loadout names, in the paintjob of {@code piece@paintjob} and with the jetpack of {@code chestplate+jetpack} attached if it fits */
+    /** @return the armour piece a team, class or bot loadout names, in the paintjob of {@code piece@paintjob} and with the jetpack or armour attachments named after plus signs, as far as they fit */
     public static ItemStack createLoadoutArmor(@Nullable String definition, @Nullable IContentProvider provider)
     {
         if (definition == null)
             return ItemStack.EMPTY;
         List<PaintedType> pieces = getLoadoutPieces(definition, provider);
         ItemStack armor = pieces.isEmpty() ? ItemStack.EMPTY : pieces.get(0).createStack();
-        if (pieces.size() > 1)
+        for (PaintedType piece : pieces.subList(Math.min(1, pieces.size()), pieces.size()))
         {
-            ItemStack jetpack = pieces.get(1).createStack();
+            if (piece.type() instanceof ArmorAttachmentType attachment)
+            {
+                ArmorAttachments.equip(armor, attachment);
+                continue;
+            }
+            ItemStack jetpack = piece.createStack();
             if (fits(jetpack, armor))
                 attach(armor, jetpack, ItemStackData.builtInRegistries());
         }

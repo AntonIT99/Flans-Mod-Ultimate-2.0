@@ -30,6 +30,7 @@ public final class FlansModCreativeTabs
 {
     public static final String TAB_GENERAL = "general";
     public static final String TAB_ARMORS = "armors";
+    public static final String TAB_ARMOR_ATTACHMENTS = "armor_attachments";
     public static final String TAB_ATTACHMENTS = "attachments";
     public static final String TAB_GUNS = "guns";
     public static final String TAB_GRENADES = "grenades";
@@ -82,6 +83,11 @@ public final class FlansModCreativeTabs
         BiConsumer<String, Supplier<CreativeModeTab>> registerTab = FlansModRegistries.creativeModeTabRegistry::register;
         registerCreativeTab(registerTab, TAB_GENERAL, generalItemList, Collections.emptyList(), CreativeModeTabs.SPAWN_EGGS, creativeTabsFlansModReloadedKey);
         registerCreativeTab(registerTab, TAB_ARMORS, FlansMod.getItems(EnumType.ARMOR), List.of(EnumType.ARMOR), creativeTabMainKey, creativeTabsFlansModReloadedKey);
+        // Few packs have armour attachments, and without any the tab would be empty.
+        List<? extends Supplier<? extends Item>> armorAttachments = FlansMod.getItems(EnumType.ARMOR_ATTACHMENT);
+        if (!armorAttachments.isEmpty())
+            registerCreativeTab(registerTab, TAB_ARMOR_ATTACHMENTS, armorAttachments, List.of(EnumType.ARMOR_ATTACHMENT),
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_ARMORS)), creativeTabsFlansModReloadedKey);
         registerCreativeTab(registerTab, TAB_ATTACHMENTS, FlansMod.getItems(EnumType.ATTACHMENT), List.of(EnumType.ATTACHMENT), creativeTabMainKey, creativeTabsFlansModReloadedKey);
         registerCreativeTab(registerTab, TAB_GUNS, FlansMod.getItems(EnumSet.of(EnumType.GUN, EnumType.BULLET)), List.of(EnumType.GUN), creativeTabMainKey, creativeTabsFlansModReloadedKey);
         registerCreativeTab(registerTab, TAB_GRENADES, FlansMod.getItems(EnumType.GRENADE), List.of(EnumType.GRENADE), creativeTabMainKey, creativeTabsFlansModReloadedKey);

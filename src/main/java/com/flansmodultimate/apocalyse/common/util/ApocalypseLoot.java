@@ -300,7 +300,7 @@ public final class ApocalypseLoot
                 continue;
             ItemStack armor = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);
             if (armor.isEmpty())
-                armor = team.getArmour(slot);
+                armor = playerClass == null ? team.getArmour(slot) : playerClass.wearAttachments(team.getArmour(slot).copy(), uniform);
             if (!armor.isEmpty())
                 entity.setItemSlot(slot, armor.copy());
         }
