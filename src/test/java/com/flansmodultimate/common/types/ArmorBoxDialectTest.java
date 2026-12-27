@@ -3,13 +3,11 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.config.ContentLoadingConfig;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.platform.PlatformPaths;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
-
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -25,22 +23,9 @@ class ArmorBoxDialectTest
     static Path configFolder;
 
     @BeforeAll
-    static void bootstrapRegistries()
+    static void bootstrapRegistries() throws ReflectiveOperationException
     {
-        SharedConstants.tryDetectVersion();
-        try
-        {
-            Bootstrap.bootStrap();
-        }
-        catch (ExceptionInInitializerError error)
-        {
-            // Plain JUnit lacks Forge's NetworkEvent transformer; vanilla registries are initialized first.
-            Throwable cause = error;
-            while (cause.getCause() != null)
-                cause = cause.getCause();
-            if (!(cause instanceof NoSuchMethodException) || !cause.getMessage().equals("net.minecraftforge.network.NetworkEvent.<init>()"))
-                throw error;
-        }
+        EntityTestBootstrap.initialize();
     }
 
     /** Recovered issues are logged through the content-loading config, which reads its file once. */
