@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.model;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.render.texture.ImageShrinker;
 import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -117,7 +118,7 @@ public final class ItemIconSpriteSource implements SpriteSource
         if (limit > 0 && Math.max(image.getWidth(), image.getHeight()) > limit)
         {
             float scale = (float) limit / Math.max(image.getWidth(), image.getHeight());
-            NativeImage scaled = downscale(image, Math.max(1, Math.round(image.getWidth() * scale)), Math.max(1, Math.round(image.getHeight() * scale)));
+            NativeImage scaled = ImageShrinker.shrink(image, Math.max(1, Math.round(image.getWidth() * scale)), Math.max(1, Math.round(image.getHeight() * scale)));
             image.close();
             image = scaled;
             decodes.countDownscaled();
@@ -160,74 +161,6 @@ public final class ItemIconSpriteSource implements SpriteSource
     @Nullable
     static NativeImage blockCopy(NativeImage image, int size)
     {
-        return Math.max(image.getWidth(), image.getHeight()) > size ? downscale(image, size, size) : null;
-    }
-
-    /** Box-filters the image, weighting colours by alpha so transparent pixels do not darken the icon's edges. */
-    static NativeImage downscale(NativeImage source, int width, int height)
-    {
-        int sourceWidth = source.getWidth();
-        int sourceHeight = source.getHeight();
-        NativeImage result = new NativeImage(width, height, false);
-        for (int y = 0; y < height; y++)
-        {
-            int y0 = y * sourceHeight / height;
-            int y1 = Math.max(y0 + 1, (y + 1) * sourceHeight / height);
-            for (int x = 0; x < width; x++)
-            {
-                int x0 = x * sourceWidth / width;
-                int x1 = Math.max(x0 + 1, (x + 1) * sourceWidth / width);
-                result.setPixelRGBA(x, y, average(source, x0, x1, y0, y1));
-            }
-        }
-        return result;
-    }
-
-    /** Pixels are packed ABGR, as {@link NativeImage#getPixelRGBA} returns them. */
-    private static int average(NativeImage source, int x0, int x1, int y0, int y1)
-    {
-        long alpha = 0;
-        long red = 0;
-        long green = 0;
-        long blue = 0;
-        long plainRed = 0;
-        long plainGreen = 0;
-        long plainBlue = 0;
-        for (int y = y0; y < y1; y++)
-        {
-            for (int x = x0; x < x1; x++)
-            {
-                int pixel = source.getPixelRGBA(x, y);
-                int a = pixel >>> 24;
-                int r = pixel & 0xFF;
-                int g = (pixel >> 8) & 0xFF;
-                int b = (pixel >> 16) & 0xFF;
-                alpha += a;
-                red += (long) r * a;
-                green += (long) g * a;
-                blue += (long) b * a;
-                plainRed += r;
-                plainGreen += g;
-                plainBlue += b;
-            }
-        }
-        int count = (x1 - x0) * (y1 - y0);
-        int r;
-        int g;
-        int b;
-        if (alpha == 0)
-        {
-            r = (int) (plainRed / count);
-            g = (int) (plainGreen / count);
-            b = (int) (plainBlue / count);
-        }
-        else
-        {
-            r = (int) (red / alpha);
-            g = (int) (green / alpha);
-            b = (int) (blue / alpha);
-        }
-        int a = (int) ((alpha + count / 2) / count);
-        return (a << 24) | (b << 16) | (g << 8) | r;
+        return Math.max(image.getWidth(), image.getHeight()) > size ? ImageShrinker.shrink(image, size, size) : null;
     }
 }

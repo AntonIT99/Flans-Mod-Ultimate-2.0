@@ -11,6 +11,7 @@ import com.flansmodultimate.client.input.EnumMouseButton;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.common.types.EnumGunFirstPersonFrame;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.platform.PlatformEnvironment;
@@ -54,6 +55,8 @@ public final class ModClientConfig
     public final boolean searchModelsInOtherContentPacks;
     public final boolean preferBuiltInModelClasses;
     public final EnumItemIconSizeLimit itemIconSizeLimit;
+    public final EnumTextureSizeLimit textureSizeLimit;
+    public final boolean loadTexturesInBackground;
     public final boolean showShootableDurabilityBars;
     public final boolean showArmorDamageAbsorptionBar;
     public final boolean showAmmoHud;
@@ -202,6 +205,8 @@ public final class ModClientConfig
     private static final Supplier<Boolean> SEARCH_MODELS_IN_OTHER_CONTENT_PACKS;
     private static final Supplier<Boolean> PREFER_BUILT_IN_MODEL_CLASSES;
     public static final EnumValue<EnumItemIconSizeLimit> ITEM_ICON_SIZE_LIMIT;
+    public static final EnumValue<EnumTextureSizeLimit> TEXTURE_SIZE_LIMIT;
+    public static final BooleanValue LOAD_TEXTURES_IN_BACKGROUND;
     public static final BooleanValue SHOW_SHOOTABLE_DURABILITY_BARS;
     public static final BooleanValue SHOW_ARMOR_DAMAGE_ABSORPTION_BAR;
     public static final BooleanValue SHOW_AMMO_HUD;
@@ -433,6 +438,16 @@ public final class ModClientConfig
             Larger icons are halved until they fit. Icons are drawn at 16 GUI pixels, so a lower limit saves video memory
             and lets more content packs fit the graphics card's texture size limit. Changing it reloads resources.
             """).defineEnum("itemIconSizeLimit", EnumItemIconSizeLimit.UNLIMITED);
+        TEXTURE_SIZE_LIMIT = builder.comment("""
+            Largest width and height the armor, vehicle, gun and flag textures of content packs keep in video memory.
+            Larger ones are halved until they fit while they load; the content packs themselves stay unchanged.
+            AUTOMATIC: no limit from 8 GB of video memory, 2048 from 4 GB or when the driver does not report it, 1024 below.
+            Changing it loads the textures in use again.
+            """).defineEnum("textureSizeLimit", EnumTextureSizeLimit.AUTOMATIC);
+        LOAD_TEXTURES_IN_BACKGROUND = builder.comment("""
+            Load large armor, vehicle, gun and flag textures while the game keeps running, instead of stopping it for each of them.
+            What wears a new texture stays invisible for the moment it takes to load.
+            """).define("loadTexturesInBackground", true);
         builder.pop();
         builder.push("Hit Markers");
         HIT_MARKER_STYLE = builder.comment("""
@@ -811,6 +826,8 @@ public final class ModClientConfig
         searchModelsInOtherContentPacks = SEARCH_MODELS_IN_OTHER_CONTENT_PACKS.get();
         preferBuiltInModelClasses = PREFER_BUILT_IN_MODEL_CLASSES.get();
         itemIconSizeLimit = ITEM_ICON_SIZE_LIMIT.get();
+        textureSizeLimit = TEXTURE_SIZE_LIMIT.get();
+        loadTexturesInBackground = LOAD_TEXTURES_IN_BACKGROUND.get();
         showShootableDurabilityBars = SHOW_SHOOTABLE_DURABILITY_BARS.get();
         showArmorDamageAbsorptionBar = SHOW_ARMOR_DAMAGE_ABSORPTION_BAR.get();
         showAmmoHud = SHOW_AMMO_HUD.get();
@@ -1366,6 +1383,8 @@ public final class ModClientConfig
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.execute(minecraft::reloadResourcePacks);
         }
+        else if (old != null && old.textureSizeLimit != get().textureSizeLimit && PlatformEnvironment.isClient())
+            PackTextures.limitChanged(old.textureSizeLimit, get().textureSizeLimit);
 
         if (PlatformEnvironment.isClient() && (old == null || old.combineAmmoOnReload != get().combineAmmoOnReload || old.ammoToUpperInventoryOnReload != get().ammoToUpperInventoryOnReload
             || old.preferOffhandAmmoOnReload != get().preferOffhandAmmoOnReload))

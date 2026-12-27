@@ -13,6 +13,7 @@ import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
 import com.flansmodultimate.client.render.effects.InstantBulletRenderer;
 import com.flansmodultimate.client.render.hud.*;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.sound.SoundHelper;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -1095,6 +1096,7 @@ public class ModClient
 
     public static void renderTick()
     {
+        PackTextures.uploadFinished();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null)

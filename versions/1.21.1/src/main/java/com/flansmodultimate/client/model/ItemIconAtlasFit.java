@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.model;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.render.texture.ImageShrinker;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.blaze3d.platform.NativeImage;
 import lombok.AccessLevel;
@@ -218,7 +219,7 @@ public final class ItemIconAtlasFit
         IconSize size = new IconSize(content.width(), content.height(), true);
         int width = scaled(content.width(), size, limit);
         int height = scaled(content.height(), size, limit);
-        NativeImage image = ItemIconSpriteSource.downscale(content.getOriginalImage(), width, height);
+        NativeImage image = ImageShrinker.shrink(content.getOriginalImage(), width, height);
         return new SpriteContents(content.name(), new FrameSize(width, height), image, ResourceMetadata.EMPTY);
     }
 

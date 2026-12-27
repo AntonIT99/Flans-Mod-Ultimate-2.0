@@ -49,6 +49,7 @@
     "PostChainAccessor",
     "ScreenMixin",
     "SessionSearchTreesMixin",
+    "SimpleTextureMixin",
     "SpriteLoaderMixin",
     "SpriteSourceListMixin",
     "VehicleOpticsLightMixin",

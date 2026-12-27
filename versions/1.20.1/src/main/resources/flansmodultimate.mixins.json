@@ -49,6 +49,7 @@
       "PlayerRendererMixin",
       "PostChainAccessor",
       "SearchRegistryLazyTreesMixin",
+      "SimpleTextureMixin",
       "SpriteLoaderMixin",
       "SpriteResourceLoaderMixin",
       "SpriteSourcesAccessor",

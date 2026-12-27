@@ -6,6 +6,7 @@ import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.VehicleType;
 import com.flansmodultimate.config.ModClientConfig;
@@ -655,6 +656,9 @@ public final class DriveableImpostorCache
         Layer layer = entry.layers[pendingLayer];
         int cellIndex = pendingPitchIndex * settings.yawAngles() + pendingYawIndex;
         if (layer.captured[cellIndex] && !needsNormals(layer, cellIndex))
+            return;
+        // The picture is kept, so it has to wait for a skin still loading in the background; the cell is requested again
+        if (!PackTextures.isReady(entry.sourceTexture))
             return;
         lastCaptureTick = gameTick;
         captureOneCell(entry, layer, pendingYawIndex, pendingPitchIndex, cellIndex);
