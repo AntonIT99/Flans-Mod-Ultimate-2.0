@@ -60,6 +60,16 @@ class GripHeldFramesTest
     }
 
     @Test
+    void standardIsRaisedAlongItsPole()
+    {
+        PoseStack pose = new PoseStack();
+        GripHeldFrames.carryStandard(pose, 8F);
+
+        assertPosition(0F, 0F, 0F, position(pose, -0.5F));
+        assertEquals(1F, position(pose, 0.5F).length(), EPSILON);
+    }
+
+    @Test
     void droppedWeaponLiesLevel()
     {
         PoseStack pose = new PoseStack();

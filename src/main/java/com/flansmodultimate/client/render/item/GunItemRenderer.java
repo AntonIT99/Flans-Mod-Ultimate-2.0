@@ -281,6 +281,8 @@ public final class GunItemRenderer
     private static void applyFixedEntityAdjustments(ModelGun model, PoseStack poseStack)
     {
         poseStack.translate(0.2F + model.getItemFrameOffset().x, -0.2F + model.getItemFrameOffset().y, model.getItemFrameOffset().z);
+        if (isStandard(model))
+            GripHeldFrames.frameStandard(poseStack);
         poseStack.mulPose(Axis.YP.rotationDegrees(180F));
     }
 
@@ -296,6 +298,11 @@ public final class GunItemRenderer
     private static boolean isGripHeld(ModelGun model)
     {
         return model.getTipHeight() > 0F;
+    }
+
+    private static boolean isStandard(ModelGun model)
+    {
+        return model.getStandardLift() > 0F;
     }
 
     private static boolean isChargingThrow(ItemStack stack, boolean firstPerson)
@@ -324,7 +331,9 @@ public final class GunItemRenderer
             renderSpinningCocking(model, animations, poseStack);
             renderReloadMovement(model, animations, stack, poseStack);
         }
-        if (isGripHeld(model))
+        if (isStandard(model))
+            GripHeldFrames.carryStandard(poseStack, model.getStandardLift());
+        else if (isGripHeld(model))
             GripHeldFrames.leanThirdPerson(poseStack, isChargingThrow(stack, false));
         LegacyHeldItemFrames.endHand(poseStack, leftHand);
     }

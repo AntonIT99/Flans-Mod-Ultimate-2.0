@@ -405,6 +405,12 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
      */
     @Getter @Setter
     protected float tipHeight;
+    /**
+     * For standards among the weapons held by a grip: how far they are raised in the hand, in model units before ModelScale. In third
+     * person a standard is carried upright beside its holder, and its front, towards positive X, looks out of an item frame.
+     */
+    @Getter @Setter
+    protected float standardLift;
     /** Allows you to move the rotation helper to determine the required offsets for moving parts */
     protected Vector3f rotationToolOffset = new Vector3f(0F, 0F, 0F);
 

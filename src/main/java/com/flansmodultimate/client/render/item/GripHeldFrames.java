@@ -28,6 +28,8 @@ public final class GripHeldFrames
     /** On top of vanilla's movement of the arm, which already raises it for the throw */
     private static final float FIRST_PERSON_THROW_LEAN = -25F;
     private static final float THIRD_PERSON_LEAN = -10F;
+    /** Upright while the arm hangs down */
+    private static final float THIRD_PERSON_STANDARD_LEAN = 70F;
     /** The arm is drawn back over the shoulder, so the weapon turns over to keep its tip forward */
     private static final float THIRD_PERSON_THROW_LEAN = THIRD_PERSON_LEAN + 180F;
 
@@ -56,6 +58,24 @@ public final class GripHeldFrames
     public static void leanThirdPerson(PoseStack poseStack, boolean chargingThrow)
     {
         poseStack.mulPose(Axis.ZP.rotationDegrees(chargingThrow ? THIRD_PERSON_THROW_LEAN : THIRD_PERSON_LEAN));
+    }
+
+    /**
+     * Stands a standard upright beside its holder, last of all movements.
+     *
+     * @param lift
+     *            how far it is raised in the hand, in model units
+     */
+    public static void carryStandard(PoseStack poseStack, float lift)
+    {
+        poseStack.mulPose(Axis.ZP.rotationDegrees(THIRD_PERSON_STANDARD_LEAN));
+        poseStack.translate(0F, lift / 16F, 0F);
+    }
+
+    /** Turns the front of a standard out of its item frame. */
+    public static void frameStandard(PoseStack poseStack)
+    {
+        poseStack.mulPose(Axis.YP.rotationDegrees(-90F));
     }
 
     /** Lays a dropped weapon level, as an upright spear would stand halfway in the ground. */
