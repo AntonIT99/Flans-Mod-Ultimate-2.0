@@ -35,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.io.File;
 
@@ -239,6 +240,73 @@ public class NpcServerGameTests
         mob.setNoAi(true);
         mob.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(type.getItem()));
         return mob;
+    }
+
+    /**
+     * An ordinary NPC in a fight is hit by others than its target while its own target goals run. Minecraft's turn on the last
+     * attacker would take any of them, which the check without the mod's features shows.
+     */
+    @GameTest(template = "npc_empty", batch = "npc_retarget", timeoutTicks = 300)
+    public static void ordinaryNpcTurnsOnAnotherAttackerOnlyAsItsSettingSays(GameTestHelper helper)
+    {
+        for (int x = -4; x <= 16; x++)
+            for (int z = -4; z <= 6; z++)
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        // Earlier batches leave their NPCs behind, and a stray enemy would mix into the NPC's choice.
+        helper.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(48D)).forEach(Entity::discard);
+        var npc = helper.spawn(CustomEntities.entityCustomNpc, 1, 1, 1);
+        npc.ais.returnToStart = false;
+        Vec3 post = npc.position();
+        Mob near = bystander(helper, 4);
+        Mob target = bystander(helper, 8);
+        Mob far = bystander(helper, 13);
+        npc.setTarget(target);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(npc.isAttacking(), "The NPC must be in a fight")).thenExecuteFor(40, () ->
+        {
+            hit(npc, far, post);
+            helper.assertTrue(npc.getLastHurtByMob() == far, "The far attacker's hits must land");
+            helper.assertTrue(npc.getTarget() == target, "Nearer attacker must leave the NPC on its target, but it is on " + npc.getTarget());
+        }).thenExecute(() ->
+        {
+            var options = ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions();
+            HurtByTargetGoal turn = new HurtByTargetGoal(npc);
+            options.set(Feature.MOD_FEATURES, false);
+            helper.assertTrue(turn.canUse(), "Without the mod's features Minecraft must turn the NPC on the far attacker");
+            options.set(Feature.MOD_FEATURES, true);
+            helper.assertFalse(turn.canUse(), "The setting must hold Minecraft's turn back");
+            NpcTuning.of(npc).set(NpcTuning.Value.RETARGET, NpcTuning.Retarget.NEVER.ordinal());
+        }).thenExecuteFor(40, () ->
+        {
+            hit(npc, near, post);
+            helper.assertTrue(npc.getLastHurtByMob() == near, "The near attacker's hits must land");
+            helper.assertTrue(npc.getTarget() == target, "Keep target must leave the NPC on its target, but it is on " + npc.getTarget());
+        }).thenExecute(() ->
+        {
+            NpcTuning.of(npc).set(NpcTuning.Value.RETARGET, NpcTuning.Retarget.NEAREST.ordinal());
+            hit(npc, near, post);
+            helper.assertTrue(npc.getTarget() == near, "Nearer attacker must turn the NPC on a nearer one, but it is on " + npc.getTarget());
+            NpcTuning.of(npc).set(NpcTuning.Value.RETARGET, NpcTuning.Retarget.NEVER.ordinal());
+            near.discard();
+        }).thenWaitUntil(() ->
+        {
+            hit(npc, far, post);
+            helper.assertTrue(npc.getTarget() == far, "Once its target is gone the NPC must take on whoever hits it, but it is on " + npc.getTarget());
+        }).thenSucceed();
+    }
+
+    private static Mob bystander(GameTestHelper helper, int x)
+    {
+        Mob mob = helper.spawn(EntityType.IRON_GOLEM, x, 1, 1);
+        mob.setNoAi(true);
+        return mob;
+    }
+
+    /** The NPC is put back first, so that neither its approach nor the knockback changes who is nearer. */
+    private static void hit(LivingEntity npc, LivingEntity attacker, Vec3 post)
+    {
+        npc.setPos(post);
+        npc.invulnerableTime = 0;
+        npc.hurt(npc.damageSources().mobAttack(attacker), 0.01F);
     }
 
     @GameTest(template = "npc_empty", batch = "npc_vehicle_idle_turret", timeoutTicks = 200)
