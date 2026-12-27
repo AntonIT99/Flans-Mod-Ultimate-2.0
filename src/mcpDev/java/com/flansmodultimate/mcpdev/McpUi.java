@@ -2,6 +2,10 @@ package com.flansmodultimate.mcpdev;
 
 import com.google.gson.*;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
 
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
@@ -142,10 +146,64 @@ final class McpUi
             throw new IllegalArgumentException("No screen is open");
         double x = request.get("x").getAsDouble();
         double y = request.get("y").getAsDouble();
-        boolean consumed = clickAt(screen, x, y);
+        boolean shift = isShift(request);
+        if (shift)
+            McpCommands.shift(true);
+        boolean consumed;
+        try
+        {
+            consumed = clickAt(screen, x, y);
+        }
+        finally
+        {
+            if (shift)
+                McpCommands.shift(false);
+        }
         JsonObject result = state();
         result.addProperty("input_consumed", consumed);
         return result;
+    }
+
+    /** Rests the pointer at a position in GUI coordinates, so that a capture shows the tooltip there. */
+    JsonObject hover(JsonObject request)
+    {
+        validateSnapshot(request);
+        double scale = minecraft.getWindow().getGuiScale();
+        McpCommands.movePointer((int) (request.get("x").getAsDouble() * scale), (int) (request.get("y").getAsDouble() * scale));
+        return state();
+    }
+
+    /** Draws the screen once more over the current frame with Shift held, for tooltips that show more then. */
+    private void drawWithShift()
+    {
+        Screen screen = minecraft.screen;
+        if (screen == null)
+            throw new IllegalArgumentException("No screen is open");
+        double scale = minecraft.getWindow().getGuiScale();
+        minecraft.getMainRenderTarget().bindWrite(true);
+        // The game takes its GUI depth range down after each frame, and without it everything drawn here would be clipped.
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0F, (float) (minecraft.getWindow().getWidth() / scale), (float) (minecraft.getWindow().getHeight() / scale), 0F, 1000F, 21000F),
+            VertexSorting.ORTHOGRAPHIC_Z);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        McpCommands.shift(true);
+        try
+        {
+            GuiGraphics graphics = new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource());
+            graphics.pose().translate(0F, 0F, -10500F);
+            screen.render(graphics, (int) (minecraft.mouseHandler.xpos() / scale), (int) (minecraft.mouseHandler.ypos() / scale), 0F);
+            graphics.flush();
+        }
+        finally
+        {
+            McpCommands.shift(false);
+            RenderSystem.restoreProjectionMatrix();
+        }
+    }
+
+    private static boolean isShift(JsonObject request)
+    {
+        return request.has("shift") && request.get("shift").getAsBoolean();
     }
 
     /** Draws one frame with the pointer there first, since some controls only take a click after a frame has marked them as hovered. */
@@ -197,6 +255,8 @@ final class McpUi
         Path path = request.has("path") ? Path.of(request.get("path").getAsString()).toAbsolutePath().normalize() : root.resolve("capture-" + System.nanoTime() + ".png");
         if (!path.getParent().equals(root) || !path.getFileName().toString().endsWith(".png"))
             throw new IllegalArgumentException("Screenshots must be PNG files directly inside " + root);
+        if (isShift(request))
+            drawWithShift();
         JsonObject result = state();
         try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget()))
         {

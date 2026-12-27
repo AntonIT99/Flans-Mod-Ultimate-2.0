@@ -93,12 +93,15 @@ const mappedTools = [
     entity: z.string(), sneak: z.boolean().optional(), tag: z.string().optional(),
   }],
   ["ui_state", "Read mapped screen, readable widget labels, snapshot IDs and framebuffer/GUI dimensions.", {}],
-  ["ui_capture", "Capture the complete framebuffer. PNG path must be directly inside versions/<version>/build/minecraft-mcp/captures. Returns dimensions and image diagnostics.", { path: z.string().optional() }],
+  ["ui_capture", "Capture the complete framebuffer; shift draws the open screen with Shift held, for detailed tooltips. PNG path must be directly inside versions/<version>/build/minecraft-mcp/captures. Returns dimensions and image diagnostics.", { path: z.string().optional(), shift: z.boolean().optional() }],
   ["ui_close", "Close the observed screen using its mapped onClose handler (including save hooks), and verify the resulting screen. Requires control mode and a current snapshot.", {
     snapshot: z.number().int(), expected_screen: z.string(), result_screen: z.string(),
     timeout_ms: z.number().int().min(100).max(10000).default(5000),
   }],
-  ["ui_press", "Press a position in GUI coordinates, for what is no widget of its own: list rows, text fields and tabs of Custom NPCs' screens. Returns the new state; assert the outcome. Requires control mode and a current snapshot.", {
+  ["ui_press", "Press a position in GUI coordinates, for what is no widget of its own: list rows, text fields and tabs of Custom NPCs' screens, optionally with Shift held. Returns the new state; assert the outcome. Requires control mode and a current snapshot.", {
+    snapshot: z.number().int(), expected_screen: z.string(), x: z.number(), y: z.number(), shift: z.boolean().optional(),
+  }],
+  ["ui_hover", "Rest the pointer at a position in GUI coordinates, so that the next ui_capture shows the tooltip there. Requires control mode and a current snapshot.", {
     snapshot: z.number().int(), expected_screen: z.string(), x: z.number(), y: z.number(),
   }],
   ["ui_tooltip", "Focus a widget as the Tab key does, so that ui_capture shows its tooltip. Requires control mode and a current snapshot.", {

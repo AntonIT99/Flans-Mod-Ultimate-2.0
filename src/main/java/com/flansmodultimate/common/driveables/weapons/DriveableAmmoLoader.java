@@ -127,15 +127,11 @@ public final class DriveableAmmoLoader
         loadGunSlots(type, data, slotRange(firstSlot, count), round, true, new ArrayList<>(), new ArrayList<>());
     }
 
-    /** Loads the round into the first empty slot of the bomb or missile slots, or into all of them, replacing what was there. */
-    public static void loadBankRound(DriveableType type, DriveableData data, boolean bombBank, ShootableType round, boolean wholeBank)
+    /** Loads the round into these bomb or missile slots, counted from the bank's first one, replacing what was there. */
+    public static void loadBankRound(DriveableType type, DriveableData data, boolean bombBank, int firstSlot, int count, ShootableType round)
     {
-        if (!isBankChoice(type, bombBank, round))
-            return;
-        List<Integer> slots = slotRange(bankStart(data, bombBank), bankSize(data, bombBank));
-        if (!wholeBank)
-            slots = slots.stream().filter(slot -> data.getItem(slot).isEmpty()).limit(1).toList();
-        fill(data, round.getName(), slots, round, true, new ArrayList<>());
+        if (isBankChoice(type, bombBank, round))
+            fill(data, round.getName(), slotRange(bankStart(data, bombBank) + firstSlot, count), round, true, new ArrayList<>());
     }
 
     /** The rounds a player may pick for a mounted gun, those of the driveable's own content pack first. */

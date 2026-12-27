@@ -8,12 +8,13 @@ import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.PartItem;
 import com.flansmodultimate.common.item.ShootableItem;
+import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.common.types.PartType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.util.InventoryHelper;
+import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
-import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +43,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
 
     private static final int GUI_X_OFFSET = 13;
     private static final int COLUMN_COUNT = 8;
-    private static final int VISIBLE_ROWS = 3;
+    public static final int VISIBLE_ROWS = 3;
     private static final int GRID_SLOT_COUNT = COLUMN_COUNT * VISIBLE_ROWS;
     private static final int GUN_SLOT_COUNT = 3;
     private static final int SLOT_SIZE = 18;
@@ -72,9 +73,6 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     private Page page = Page.MENU;
     @Getter
     private int scrollRow;
-    /** Set by the screen while it shows the ammunition picker in place of the player's own slots. */
-    @Setter
-    private boolean playerSlotsHidden;
     /** Seat whose single passenger-gun slot this menu exposes, or -1 for the ordinary driver menu. */
     @Getter
     private final int passengerSeatIndex;
@@ -291,27 +289,76 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     /**
      * Loads a round picked by a creative player into the open weapon page. The loader ignores a round its weapons do not take.
      *
-     * @param gunSlot
-     *            the gun's index in the driveable's ammunition range, only used on the guns page
+     * @param slot
+     *            the slot to load, counted from the first one of the page
      * @param wholePage
-     *            whether to load every slot of the page that takes the round
+     *            whether to load every slot of the page that takes the round instead
      */
-    public void loadPickedAmmo(Player player, ShootableType round, int gunSlot, boolean wholePage)
+    public void loadPickedAmmo(Player player, ShootableType round, int slot, boolean wholePage)
     {
-        if (driveable == null || !stillValid(player) || !canLoadAmmo(player) || !(driveableInventory instanceof DriveableData data))
+        int size = getWeaponSlotCount();
+        if (driveable == null || !stillValid(player) || !canLoadAmmo(player) || !(driveableInventory instanceof DriveableData data) || !wholePage && (slot < 0 || slot >= size))
             return;
+        int first = wholePage ? 0 : slot;
+        int count = wholePage ? size : 1;
+        if (page == Page.GUNS)
+            DriveableAmmoLoader.loadGunRound(driveable.getConfigType(), data, getVisibleGunStart() + first, count, round);
+        else if (page == Page.BOMBS || page == Page.MISSILES)
+            DriveableAmmoLoader.loadBankRound(driveable.getConfigType(), data, page == Page.BOMBS, first, count, round);
+        broadcastChanges();
+    }
+
+    private boolean isWeaponPage()
+    {
+        return page == Page.GUNS || page == Page.BOMBS || page == Page.MISSILES;
+    }
+
+    /** How many ammunition slots the open page has, in view or not; none if it is no weapon page. */
+    public int getWeaponSlotCount()
+    {
+        return isWeaponPage() ? getPageItemCount() : 0;
+    }
+
+    public int getSlotsPerRow()
+    {
+        return page == Page.GUNS ? 1 : COLUMN_COUNT;
+    }
+
+    /** The first slot in view, counted from the first one of the page. */
+    public int getFirstVisibleSlot()
+    {
+        return scrollRow * getSlotsPerRow();
+    }
+
+    /** What the ammunition slots in view hold; the client knows no others. */
+    public List<ItemStack> getVisibleWeaponStacks()
+    {
+        if (!isWeaponPage())
+            return List.of();
+        return Arrays.stream(page == Page.GUNS ? gunSlots : gridSlots).filter(Slot::isActive).map(Slot::getItem).toList();
+    }
+
+    /** The gun fed by a slot of the guns page, counted from the first one of the page. */
+    @Nullable
+    public GunType getGunType(int slot)
+    {
+        return driveable == null || driveable.getConfigType() == null ? null : driveable.getConfigType().getGunTypeForAmmoSlot(getVisibleGunStart() + slot);
+    }
+
+    /** The rounds a player may pick for a slot of the open weapon page, counted from the first one of the page. */
+    public List<ShootableType> getAmmoChoices(int slot)
+    {
+        if (!isWeaponPage() || driveable == null || driveable.getConfigType() == null)
+            return List.of();
+        List<ShootableType> choices;
         if (page == Page.GUNS)
         {
-            int first = getVisibleGunStart();
-            int count = getVisibleGunCount();
-            if (wholePage)
-                DriveableAmmoLoader.loadGunRound(driveable.getConfigType(), data, first, count, round);
-            else if (gunSlot >= first && gunSlot < first + count)
-                DriveableAmmoLoader.loadGunRound(driveable.getConfigType(), data, gunSlot, 1, round);
+            GunType gun = getGunType(slot);
+            choices = gun == null ? List.of() : DriveableAmmoLoader.gunChoices(driveable.getConfigType(), gun);
         }
-        else if (page != Page.MENU)
-            DriveableAmmoLoader.loadBankRound(driveable.getConfigType(), data, page == Page.BOMBS, round, wholePage);
-        broadcastChanges();
+        else
+            choices = DriveableAmmoLoader.bankChoices(driveable.getConfigType(), page == Page.BOMBS);
+        return choices.stream().filter(round -> ModUtils.getItemStack(round).isPresent()).toList();
     }
 
     private void repairPart(Player player, EnumDriveablePart partType)
@@ -500,7 +547,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         @Override
         public boolean isActive()
         {
-            return page != Page.REPAIR && !playerSlotsHidden;
+            return page != Page.REPAIR;
         }
     }
 }

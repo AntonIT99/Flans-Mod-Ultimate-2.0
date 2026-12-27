@@ -32,7 +32,7 @@ import java.util.*;
 import java.util.function.Function;
 
 /** 1.7.10-style driveable hub, inventory, fuel and repair interface. */
-public final class DriveableInventoryScreen extends AbstractContainerScreen<DriveableInventoryMenu>
+public final class DriveableInventoryScreen extends AbstractContainerScreen<DriveableInventoryMenu> implements DriveableAmmoScreen.WeaponDetails
 {
     private static final int LEGACY_WIDTH = 176;
     private static final int LEGACY_HEIGHT = 180;
@@ -40,7 +40,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     private static final int VISIBLE_INVENTORY_ROWS = 3;
     private final Map<Page, Button> pageButtons = new EnumMap<>(Page.class);
     private final List<Button> repairButtons = new ArrayList<>();
-    private final DriveableAmmoPicker ammoPicker;
+    private final DriveableAmmoButtons ammoButtons;
     private int repairOffset;
     private String ammoTooltipKey = "";
     private int ammoTooltipPage;
@@ -61,7 +61,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         imageHeight = LEGACY_HEIGHT;
         inventoryLabelX = LEGACY_X_OFFSET + 8;
         inventoryLabelY = 86;
-        ammoPicker = new DriveableAmmoPicker(menu, this::pressLoadAmmo);
+        ammoButtons = new DriveableAmmoButtons(menu, this::pressLoadAmmo, this::openAmmoScreen);
     }
 
     private int legacyLeft()
@@ -86,6 +86,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         // reachable without changing the six-button vehicle layout.
         addPageButton(Page.ADDONS, legacyLeft() + LEGACY_WIDTH + 4, y, "Addons");
 
+        repairButtons.clear();
         List<DriveablePart> repairParts = menu.getRepairParts();
         for (int index = 0; index < repairParts.size(); index++)
         {
@@ -93,7 +94,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             repairButtons.add(addRenderableWidget(
                 Button.builder(Component.translatable("gui.flansmodultimate.driveable.repair"), ignored -> repairPart(capturedIndex)).bounds(repairLeft() + 9, repairTop() + 23, 45, 20).build()));
         }
-        ammoPicker.createButtons(legacyLeft(), topPos).forEach(this::addRenderableWidget);
+        ammoButtons.create(legacyLeft(), topPos).forEach(this::addRenderableWidget);
         refreshButtons();
     }
 
@@ -101,6 +102,13 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     {
         sendMenuButton(id);
         clearButtonFocus();
+    }
+
+    private void openAmmoScreen()
+    {
+        clearButtonFocus();
+        if (minecraft != null)
+            minecraft.setScreen(new DriveableAmmoScreen(this, Component.literal(pageTitle()), menu, this::sendMenuButton, this));
     }
 
     private void addPageButton(Page page, int x, int y, String label)
@@ -141,7 +149,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
 
     private void refreshButtons()
     {
-        ammoPicker.refresh();
+        ammoButtons.refresh();
         boolean hub = menu.getPage() == Page.MENU;
         for (Map.Entry<Page, Button> entry : pageButtons.entrySet())
         {
@@ -248,7 +256,6 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             case REPAIR -> renderRepair(graphics);
             default -> renderInventoryPage(graphics, x, y);
         }
-        ammoPicker.render(graphics, mouseX, mouseY);
     }
 
     private void renderInventoryPage(GuiGraphics graphics, int x, int y)
@@ -260,7 +267,6 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             int visible = Math.max(0, count - menu.getScrollRow());
             for (int row = 0; row < Math.min(VISIBLE_INVENTORY_ROWS, visible); row++)
                 graphics.blit(FlansModTextures.TEXTURE_GUI_DRIVEABLEINVENTORY, x + 9, y + 24 + row * 19, 176, 0, 37, 18);
-            ammoPicker.renderSelectedGun(graphics);
             renderGunRows(graphics, x, y);
         }
         else
@@ -368,15 +374,12 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     private void renderLegacyTooltip(GuiGraphics graphics, int mouseX, int mouseY)
     {
         ammoTooltipPagesVisible = false;
-        if (hoveredSlot != null && hoveredSlot.hasItem() || ammoPicker.isOverButton())
+        if (hoveredSlot != null && hoveredSlot.hasItem() || ammoButtons.isHovered())
             return;
         int x = legacyLeft();
         int y = topPos;
         List<Component> lines = new ArrayList<>();
-        ShootableType pickable = ammoPicker.roundAt(mouseX, mouseY);
-        if (pickable != null)
-            lines.addAll(pickerTooltip(pickable));
-        else if (menu.getPage() == Page.REPAIR)
+        if (menu.getPage() == Page.REPAIR)
             lines.addAll(repairTooltip(mouseX, mouseY));
         else if (menu.getPage() == Page.MISSILES && mouseX >= x + 10 && mouseX < x + 166 && mouseY >= y + 20 && mouseY < y + 90)
         {
@@ -408,16 +411,33 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             graphics.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
     }
 
-    /** The round's name and what a click does, or its stats in this weapon while Shift is held. */
-    private List<Component> pickerTooltip(ShootableType round)
+    /** The gun of a slot of the guns page. Slots without a gun have no row, so the row is checked against the slot's gun. */
+    private Optional<GunRow> gunRow(int slot)
     {
+        GunType gun = menu.getGunType(slot);
+        List<GunRow> rows = gunRows();
+        if (slot < rows.size() && rows.get(slot).type() == gun)
+            return Optional.of(rows.get(slot));
+        return rows.stream().filter(row -> row.type() == gun).findFirst();
+    }
+
+    @Override
+    public String gunName(int slot)
+    {
+        return gunRow(slot).map(GunRow::name).orElse("");
+    }
+
+    /** The round's name and what a click does, or its stats in this weapon while Shift is held. */
+    @Override
+    public List<Component> roundTooltip(ShootableType round, int slot)
+    {
+        ammoTooltipPagesVisible = false;
         Function<ShootableType, AmmoStatContext> contexts = switch (menu.getPage())
         {
-            case GUNS -> gunRows().stream().filter(row -> row.type() == menu.getDriveable().getConfigType().getGunTypeForAmmoSlot(ammoPicker.getGunSlot())).findFirst().map(this::gunContext)
-                .orElse(ammo -> null);
+            case GUNS -> gunRow(slot).map(this::gunContext).orElse(ammo -> null);
             default -> bankContext(menu.getPage() == Page.MISSILES);
         };
-        List<Component> lines = ammoTooltip("pick:" + round.getShortName(), ModUtils.getDisplayName(round), List.of(round), contexts);
+        List<Component> lines = ammoTooltip("pick:" + slot + ":" + round.getShortName(), ModUtils.getDisplayName(round), List.of(round), contexts);
         if (!hasShiftDown())
         {
             lines.remove(1);
@@ -758,19 +778,22 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         graphics.blit(FlansModTextures.TEXTURE_GUI_DRIVEABLEREPAIR, left, top + y, 0, 65, 202, 8);
     }
 
+    /** The driveable's name, followed by the name of any page but the first. */
+    private String pageTitle()
+    {
+        String vehicleName = menu.getDriveable() == null || menu.getDriveable().getConfigType() == null ? title.getString() : ModUtils.getDisplayNameString(menu.getDriveable().getConfigType());
+        String pageName = menu.getPage() == Page.MISSILES ? missilePageName() : menu.getPage().getDisplayName();
+        return menu.getPage() == Page.MENU ? vehicleName : vehicleName + " - " + pageName;
+    }
+
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY)
     {
-        String vehicleName = menu.getDriveable() == null || menu.getDriveable().getConfigType() == null ? title.getString() : ModUtils.getDisplayNameString(menu.getDriveable().getConfigType());
         if (menu.getPage() == Page.REPAIR)
             return;
-
-        String pageName = menu.getPage() == Page.MISSILES ? missilePageName() : menu.getPage().getDisplayName();
-        String suffix = menu.getPage() == Page.MENU ? "" : " - " + pageName;
         int titleY = menu.getPage() == Page.FUEL ? 25 : 6;
-        graphics.drawString(font, Component.literal(font.plainSubstrByWidth(vehicleName + suffix, 155)), LEGACY_X_OFFSET + 6, titleY, 0x404040, false);
-        Component label = ammoPicker.isOpen() ? ammoPicker.label() : playerInventoryTitle;
-        graphics.drawString(font, label, inventoryLabelX, inventoryLabelY, 0x404040, false);
+        graphics.drawString(font, Component.literal(font.plainSubstrByWidth(pageTitle(), 155)), LEGACY_X_OFFSET + 6, titleY, 0x404040, false);
+        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
     }
 
     /** The arrows beside the slots of an inventory page, at coordinates relative to the panel. */
@@ -802,7 +825,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             selectPage(Page.MENU);
             return true;
         }
-        if (clickScrollArrow(mouseX - legacyLeft(), mouseY - topPos) || ammoPicker.mouseClicked(mouseX, mouseY, button))
+        if (clickScrollArrow(mouseX - legacyLeft(), mouseY - topPos))
             return true;
         if (menu.getPage() == Page.REPAIR && mouseX > repairLeft() + 185 && mouseX < repairLeft() + 195 && mouseY > repairTop() + 5 && mouseY < repairTop() + 15)
         {
@@ -816,15 +839,18 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     }
 
     @Override
+    public boolean scrollTooltip(double scroll)
+    {
+        if (!ammoTooltipPagesVisible || !hasShiftDown() || ammoTooltipPageCount <= 1)
+            return false;
+        ammoTooltipPage = Math.floorMod(ammoTooltipPage + (scroll < 0D ? 1 : -1), ammoTooltipPageCount);
+        return true;
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY)
     {
-        if (ammoTooltipPagesVisible && hasShiftDown() && ammoTooltipPageCount > 1)
-        {
-            int step = scrollY < 0D ? 1 : -1;
-            ammoTooltipPage = Math.floorMod(ammoTooltipPage + step, ammoTooltipPageCount);
-            return true;
-        }
-        if (ammoPicker.mouseScrolled(mouseX, mouseY, scrollY))
+        if (scrollTooltip(scrollY))
             return true;
         if (menu.getPage() == Page.REPAIR)
         {

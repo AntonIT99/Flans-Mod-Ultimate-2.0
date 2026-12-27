@@ -13,14 +13,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-/** A creative player's pick from the ammunition picker, for the weapon page the server has open for them. */
+/** A creative player's pick from the ammunition window, for a slot of the weapon page the server has open for them. */
 @NoArgsConstructor
 @AllArgsConstructor
 public class PacketLoadDriveableAmmo implements IServerPacket
 {
     private int containerId;
     private ResourceLocation ammoItem;
-    private int gunSlot;
+    private int slot;
     private boolean wholePage;
 
     @Override
@@ -28,7 +28,7 @@ public class PacketLoadDriveableAmmo implements IServerPacket
     {
         data.writeVarInt(containerId);
         data.writeResourceLocation(ammoItem);
-        data.writeVarInt(gunSlot);
+        data.writeVarInt(slot);
         data.writeBoolean(wholePage);
     }
 
@@ -37,7 +37,7 @@ public class PacketLoadDriveableAmmo implements IServerPacket
     {
         containerId = data.readVarInt();
         ammoItem = data.readResourceLocation();
-        gunSlot = data.readVarInt();
+        slot = data.readVarInt();
         wholePage = data.readBoolean();
     }
 
@@ -45,6 +45,6 @@ public class PacketLoadDriveableAmmo implements IServerPacket
     public void handleServerSide(@NotNull ServerPlayer player, @NotNull ServerLevel level)
     {
         if (player.containerMenu instanceof DriveableInventoryMenu menu && menu.containerId == containerId && BuiltInRegistries.ITEM.get(ammoItem) instanceof ShootableItem item)
-            menu.loadPickedAmmo(player, item.getConfigType(), gunSlot, wholePage);
+            menu.loadPickedAmmo(player, item.getConfigType(), slot, wholePage);
     }
 }

@@ -66,12 +66,35 @@ final class McpCommands
         int heldButton = button.equals("left") ? 1 : 2;
         var window = Minecraft.getInstance().getWindow();
         long position = (long)(window.getScreenHeight() / 2) << 16 | window.getScreenWidth() / 2;
-        WinDef.HWND handle = new WinDef.HWND(new Pointer(GLFWNativeWin32.glfwGetWin32Window(window.getWindow())));
-        User32.INSTANCE.PostMessage(handle, message, new WinDef.WPARAM(down ? heldButton : 0), new WinDef.LPARAM(position));
+        User32.INSTANCE.PostMessage(windowHandle(), message, new WinDef.WPARAM(down ? heldButton : 0), new WinDef.LPARAM(position));
         JsonObject result = new JsonObject();
         result.addProperty("button", button);
         result.addProperty("down", down);
         return result;
+    }
+
+    private static WinDef.HWND windowHandle()
+    {
+        return new WinDef.HWND(new Pointer(GLFWNativeWin32.glfwGetWin32Window(Minecraft.getInstance().getWindow().getWindow())));
+    }
+
+    /**
+     * Presses or releases the left Shift key for this client only. Screens ask GLFW whether it is down, so the message is
+     * handled at once, before the next input or frame. GLFW releases it by itself at the end of the frame while the window has the focus.
+     */
+    static void shift(boolean down)
+    {
+        if (!Platform.isWindows())
+            throw new IllegalStateException("Window messages need Windows");
+        User32.INSTANCE.SendMessage(windowHandle(), down ? 0x100 : 0x101, new WinDef.WPARAM(0x10), new WinDef.LPARAM(down ? 0x2A0001L : 0xC02A0001L));
+    }
+
+    /** Moves the pointer the game sees, in window pixels, without touching the one of the desktop. */
+    static void movePointer(int x, int y)
+    {
+        if (!Platform.isWindows())
+            throw new IllegalStateException("Window messages need Windows");
+        User32.INSTANCE.SendMessage(windowHandle(), 0x200, new WinDef.WPARAM(0), new WinDef.LPARAM((long)y << 16 | x));
     }
 
     /**

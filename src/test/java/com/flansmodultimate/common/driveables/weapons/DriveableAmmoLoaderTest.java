@@ -126,7 +126,7 @@ class DriveableAmmoLoaderTest
         BulletType shell = round(type, EnumWeaponType.SHELL);
         when(type.weaponType(false)).thenReturn(EnumWeaponType.BOMB);
         when(type.weaponType(true)).thenReturn(EnumWeaponType.NONE);
-        DriveableAmmoLoader.loadBankRound(type, data, true, shell, true);
+        DriveableAmmoLoader.loadBankRound(type, data, true, 0, 1, shell);
         verifyNoInteractions(data);
     }
 

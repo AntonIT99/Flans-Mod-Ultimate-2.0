@@ -79,6 +79,7 @@ final class McpDevServer
                 case "ui_state" -> ui.state();
                 case "ui_click" -> ui.click(request);
                 case "ui_press" -> ui.press(request);
+                case "ui_hover" -> ui.hover(request);
                 case "ui_tooltip" -> ui.tooltip(request);
                 case "ui_close" -> ui.close(request);
                 case "ui_capture" -> ui.capture(request);

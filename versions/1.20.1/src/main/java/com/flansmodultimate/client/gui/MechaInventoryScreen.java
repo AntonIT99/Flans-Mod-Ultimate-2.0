@@ -85,7 +85,7 @@ public final class MechaInventoryScreen extends AbstractContainerScreen<MechaInv
         addRenderableWidget(passengerGuns);
         addRenderableWidget(Button.builder(Component.translatable("gui.flansmodultimate.mecha.repair"), ignored -> sendMenuButton(MechaInventoryMenu.REPAIR_BUTTON))
             .bounds(leftPos + 107, topPos + 153, 68, 20).build());
-        loadAmmoButton = addRenderableWidget(DriveableAmmoPicker.loadButton(leftPos + 296, topPos + 84,
+        loadAmmoButton = addRenderableWidget(DriveableAmmoButtons.loadButton(leftPos + 296, topPos + 84,
             () -> sendMenuButton(hasShiftDown() ? MechaInventoryMenu.REPLACE_AMMO_BUTTON : MechaInventoryMenu.LOAD_AMMO_BUTTON)));
         refreshLoadAmmoButton();
     }

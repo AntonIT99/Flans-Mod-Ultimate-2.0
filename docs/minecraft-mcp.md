@@ -124,15 +124,16 @@ Use these tools for subsequent tests:
 - `ui_press`: presses a position in GUI coordinates, for what `ui_state` does not
   list: rows of Custom NPCs' lists (the first lies below the search box), its text
   fields and the tabs above its editor, and the tabs of the creative inventory.
-- `ui_tooltip`: focuses a widget as the Tab key does, so that the next `ui_capture` shows its tooltip. No other
-  command shows one: injected clicks do not move the pointer. It rests in the middle of the window, so for an item's
-  tooltip put the item into `inventory.4` with `/item replace`, open the survival inventory with `hold_key`
-  `key.inventory` and capture.
+  `shift: true` makes it a Shift-click. `press_key` with Shift does not: screens ask the window whether the key is down.
+- `ui_tooltip`: focuses a widget as the Tab key does, so that the next `ui_capture` shows its tooltip.
+- `ui_hover`: rests the pointer at a position in GUI coordinates, for the tooltips of items, slots and drawn controls.
+  It rests in the middle of the window otherwise, since injected clicks do not move it; hover at the edge to clear a tooltip.
 - `ui_type`: types into the field focused with `ui_press` and returns how many characters it took. The upstream
   `type_text` and `paste_text` do not reach plain text fields; `press_key` with `BACKSPACE` clears them.
 - `ui_capture`: captures the complete framebuffer with dimensions and sampled
   color count. Files must be PNGs directly inside
   `versions/<version>/build/minecraft-mcp/captures`.
+  `shift: true` draws the open screen with Shift held, for tooltips that show more then.
   Open the returned image for actual visual verification; these diagnostics alone
   do not prove correct layout or rendering.
 - `ui_close`: calls the observed screen's mapped close/save handler and verifies
@@ -224,7 +225,7 @@ and other-version limitations still require their own checks.
 | Offline status while Gradle is still starting Minecraft | Poll the pinned status endpoint and active log with a deadline. Run live preflight after the title screen is ready; investigate startup errors instead of treating them as gameplay failures. |
 | A script waits forever for `TitleScreen` | The first start in a game directory, such as a fresh slot on another PC, shows `AccessibilityOnboardingScreen` instead. Accept both; `fixture_world` opens the world from either. |
 | The loader warns that `mcpDev` has no valid resource pack info | Keep `versions/<version>/src/mcpDev/resources/pack.mcmeta` with that version's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
-| `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
+| `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. A press reaches the open screen twice, so it also closes the screen it returns to; close a nested screen with `ui_close`. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
 | A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Hold `key.sneak` with `hold_key` instead. |
 | Automatic fire or a melee hold cannot be tested, since `press_key` and `click` only tap | Use `mouse_button`. For a client without the companion, on this PC only, post `WM_LBUTTONDOWN` and later `WM_LBUTTONUP` (`WM_RBUTTONDOWN`/`UP` to aim) with `PostMessage` to the one visible `GLFW` window of the client's own PID from the status endpoint; it needs no focus. For vanilla attacks, hit a pig first as a control: with both versions running in the background, the 1.21.1 client took these messages and the 1.20.1 client ignored them. The server side of a player hit can still be checked there with `/damage <target> 1 minecraft:player_attack by @s`. Read the rounds before and after a timed hold to get the fire rate, and only after the reload has finished. |
 | A sound has to be shown to play, and the log has no line for it | Open F3 and compare the first number of `Sounds:` before and during the shot, or play the sound alone with `/playsound <id> player @s` and capture within about 0.2 s. This shows that the file loads and plays, not how it sounds. |
