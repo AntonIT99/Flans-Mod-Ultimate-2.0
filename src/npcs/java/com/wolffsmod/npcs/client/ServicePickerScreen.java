@@ -76,7 +76,6 @@ final class ServicePickerScreen extends Screen
     {
         EditBox box = new EditBox(font, width / 2 - COLUMN, 32, COLUMN * 2, 20, Component.translatable("wolffsmodnpcs.picker.search"));
         box.setHint(Component.translatable("wolffsmodnpcs.picker.search"));
-        box.setTooltip(Tooltip.create(Component.translatable("wolffsmodnpcs.picker.search.tip")));
         box.setValue(search);
         box.setResponder(this::search);
         addRenderableWidget(box);

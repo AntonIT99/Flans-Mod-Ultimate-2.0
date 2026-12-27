@@ -220,6 +220,14 @@ public final class NpcServices
         return CHAUFFEUR.onTrip(npc);
     }
 
+    /** Whether a service lent the vehicle to somebody the NPC does not follow, who alone finds the driver seat free. Server thread. */
+    public static boolean lentToOthers(EntityNPCInterface npc, Entity vehicle)
+    {
+        MinecraftServer server = npc.getServer();
+        ServiceStore.Loan loan = server == null ? null : ServiceStore.get(server).loan(vehicle.getUUID());
+        return loan != null && !loan.getBorrower().equals(npc.getUUID()) && (npc.getOwner() == null || !loan.getBorrower().equals(npc.getOwner().getUUID()));
+    }
+
     /** Whether the NPC is a soldier hired by a player. */
     public static boolean hired(EntityNPCInterface npc)
     {

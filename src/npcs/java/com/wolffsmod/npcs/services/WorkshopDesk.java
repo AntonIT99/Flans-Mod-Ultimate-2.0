@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.services;
 
+import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.driveables.FlansDriveables;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -52,7 +53,7 @@ final class WorkshopDesk implements ServiceDesk
             Component tooltip = tooltip(visit, vehicle, task, price, needed, affordable);
             rows.add(new ServiceMenu.Row(task.ordinal(), label, needed ? price : Component.empty(), tooltip, needed && affordable && !works.containsKey(vehicle.getUUID())));
         }
-        Component hint = vehicle == null ? Component.translatable(MESSAGE + "no_vehicle", range) : Component.translatable("wolffsmodnpcs.service.workshop.vehicle", vehicle.getDisplayName());
+        Component hint = vehicle == null ? Component.translatable(MESSAGE + "no_vehicle", range) : Component.translatable("wolffsmodnpcs.service.workshop.vehicle", name(vehicle));
         return new ServiceMenu(Component.translatable(visit.settings().getKind().key()), hint, rows);
     }
 
@@ -68,6 +69,11 @@ final class WorkshopDesk implements ServiceDesk
         if (!affordable)
             return Component.translatable(MESSAGE + "cannot_pay", price);
         return Component.translatable(task.key() + ".tip", visit.settings().get(ServiceValue.DELAY));
+    }
+
+    private static Component name(Entity vehicle)
+    {
+        return FlansEntityTypes.getDriveableType(vehicle).<Component>map(IContentType::getNameComponent).orElseGet(vehicle::getName);
     }
 
     /** The nearest vehicle that is the player's, or nobody's, and that no one else sits in. */

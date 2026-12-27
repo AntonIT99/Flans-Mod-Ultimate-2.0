@@ -472,14 +472,15 @@ public final class NpcDrivers
 
     /**
      * Whether the NPC may take the seat: the free driver seat of a driveable NPCs drive, that is neither a wreck nor about
-     * to be lost, that has fuel when it needs some, enough to fly on for an aircraft, that its choice of driveables allows, that it did not give up on and
-     * that no enemy of it rides.
+     * to be lost, that has fuel when it needs some, enough to fly on for an aircraft, that its choice of driveables allows, that it did not give up on,
+     * that no enemy of it rides and that no service lent to somebody else.
      */
     static boolean boardable(EntityNPCInterface npc, ISeat seat, long now)
     {
         Entity driveable = seat.getDriveable();
         return seat.isDriverSeat() && seat.getRiddenByEntity() == null && driveable != null && driveable.isAlive() && !FlansEntityTypes.isWreck(driveable) && drivable(seat) && !dry(driveable)
-            && !(aircraft(seat) && shortOfFuel(npc, driveable)) && permitted(npc, driveable) && BotDriveables.mayUse(npc, seat) && !NpcDriver.of(npc).refuses(driveable.getUUID(), now);
+            && !(aircraft(seat) && shortOfFuel(npc, driveable)) && permitted(npc, driveable) && BotDriveables.mayUse(npc, seat) && !NpcDriver.of(npc).refuses(driveable.getUUID(), now)
+            && !NpcServices.lentToOthers(npc, driveable);
     }
 
     static boolean permitted(EntityNPCInterface npc, Entity driveable)

@@ -55,7 +55,9 @@ final class ServiceChoices
     private static ServicePickerScreen.Entry entry(IContentType type, Consumer<String> choose)
     {
         Item item = type.getItem();
-        return new ServicePickerScreen.Entry(type.getShortName(), type.getNameComponent(), item == null ? ItemStack.EMPTY : new ItemStack(item), () -> choose.accept(type.getShortName()));
+        // Some packs leave a vehicle without a name.
+        Component name = type.getNameComponent().getString().isBlank() ? Component.literal(type.getShortName()) : type.getNameComponent();
+        return new ServicePickerScreen.Entry(type.getShortName(), name, item == null ? ItemStack.EMPTY : new ItemStack(item), () -> choose.accept(type.getShortName()));
     }
 
     static List<ServicePickerScreen.Entry> items(Predicate<ItemStack> wanted, Consumer<String> choose)

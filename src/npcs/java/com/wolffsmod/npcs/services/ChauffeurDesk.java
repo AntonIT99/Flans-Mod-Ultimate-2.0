@@ -27,6 +27,8 @@ final class ChauffeurDesk implements ServiceDesk
     private static final int REFUEL_INTERVAL = 20;
     /** Ticks without getting any nearer after which a trip counts as stuck. */
     private static final int STUCK = 60 * 20;
+    /** Ticks within which the driver has to be at the wheel. */
+    private static final int TAKING_THE_WHEEL = 40;
     /** Blocks nearer that count as getting somewhere. */
     private static final double NEARER = 2D;
     /** Blocks beyond the place where the driver stops by itself that still count as there. */
@@ -40,7 +42,7 @@ final class ChauffeurDesk implements ServiceDesk
 
     private enum Phase
     {
-        WAITING, DRIVING, RETURNING
+        GETTING_IN, WAITING, DRIVING, RETURNING
     }
 
     /** One ride, from getting in until the vehicle stands on its spot again. */
@@ -54,7 +56,7 @@ final class ChauffeurDesk implements ServiceDesk
         private final Component name;
         @Nullable
         private final UUID payment;
-        private Phase phase = Phase.WAITING;
+        private Phase phase = Phase.GETTING_IN;
         private long since;
         private double nearest = Double.MAX_VALUE;
         private long missingSince = -1L;
@@ -127,21 +129,12 @@ final class ChauffeurDesk implements ServiceDesk
             visit.say("spots_taken");
             return;
         }
-        if (!NpcDrivers.takeWheel(visit.npc(), vehicle))
-        {
-            visit.say("cannot_drive");
-            return;
-        }
         if (!ServicePayment.take(visit.player(), offer.priceItem(), offer.priceCount()))
-        {
-            NpcDrivers.disembark(visit.npc());
             return;
-        }
         UUID payment = visit.player().getAbilities().instabuild ? null : visit.store().hold(visit.player().getUUID(), offer.priceItem(), offer.priceCount());
         Component name = Component.literal(offer.label().isEmpty() ? BlockPos.containing(offer.spot().position()).toShortString() : offer.label());
         trips.put(visit.npc().getUUID(), new Trip(visit.npc(), visit.player().getUUID(), vehicle, offer.spot().position(), home.position(), name, payment, visit.now()));
         visit.startCooldown();
-        visit.say("get_in", name);
     }
 
     /** The driver's own vehicle where it still stands near the spot, or else a new one on it. */
@@ -167,7 +160,7 @@ final class ChauffeurDesk implements ServiceDesk
     Vec3 destination(EntityNPCInterface npc)
     {
         Trip trip = trips.get(npc.getUUID());
-        if (trip == null || trip.phase == Phase.WAITING)
+        if (trip == null || trip.phase == Phase.GETTING_IN || trip.phase == Phase.WAITING)
             return null;
         return trip.phase == Phase.DRIVING ? trip.destination : trip.home;
     }
@@ -180,25 +173,49 @@ final class ChauffeurDesk implements ServiceDesk
     void tick(MinecraftServer server, ServiceStore store, long now)
     {
         for (Trip trip : List.copyOf(trips.values()))
+            tick(server, store, trip, now);
+    }
+
+    private void tick(MinecraftServer server, ServiceStore store, Trip trip, long now)
+    {
+        ServerPlayer player = server.getPlayerList().getPlayer(trip.player);
+        boolean broken = trip.vehicle.isRemoved() || FlansEntityTypes.isWreck(trip.vehicle) || !trip.npc.isAlive() || trip.npc.isKilled() || trip.npc.isRemoved();
+        if (!broken && trip.phase == Phase.GETTING_IN)
         {
-            ServerPlayer player = server.getPlayerList().getPlayer(trip.player);
-            boolean broken = trip.vehicle.isRemoved() || FlansEntityTypes.isWreck(trip.vehicle) || !trip.npc.isAlive() || trip.npc.isKilled() || trip.npc.isRemoved();
-            if (broken || !VehicleSeats.aboard(trip.npc, trip.vehicle))
-            {
-                fail(store, trip, player);
-                continue;
-            }
-            // Its job is to drive: it neither stops to fight nor runs dry on the way.
-            if (trip.npc.getTarget() != null)
-                trip.npc.setTarget(null);
-            if (now % REFUEL_INTERVAL == 0)
-                FlansDriveables.refuel(trip.vehicle);
-            switch (trip.phase)
-            {
-                case WAITING -> await(store, trip, player, now);
-                case DRIVING -> drive(store, trip, player, now);
-                case RETURNING -> comeBack(trip, now);
-            }
+            getIn(store, trip, player, now);
+            return;
+        }
+        if (broken || !VehicleSeats.aboard(trip.npc, trip.vehicle))
+        {
+            fail(store, trip, player);
+            return;
+        }
+        // Its job is to drive: it neither stops to fight nor runs dry on the way.
+        if (trip.npc.getTarget() != null)
+            trip.npc.setTarget(null);
+        if (now % REFUEL_INTERVAL == 0)
+            FlansDriveables.refuel(trip.vehicle);
+        switch (trip.phase)
+        {
+            case GETTING_IN, WAITING -> await(store, trip, player, now);
+            case DRIVING -> drive(store, trip, player, now);
+            case RETURNING -> comeBack(trip, now);
+        }
+    }
+
+    /** A vehicle that was only just put out has its seats a tick later. */
+    private void getIn(ServiceStore store, Trip trip, @Nullable ServerPlayer player, long now)
+    {
+        if (NpcDrivers.takeWheel(trip.npc, trip.vehicle))
+        {
+            trip.enter(Phase.WAITING, now);
+            NpcServices.say(trip.npc, player, "get_in", trip.name);
+        }
+        else if (now - trip.since > TAKING_THE_WHEEL)
+        {
+            store.refund(trip.payment);
+            NpcServices.say(trip.npc, player, "cannot_drive");
+            end(trip);
         }
     }
 

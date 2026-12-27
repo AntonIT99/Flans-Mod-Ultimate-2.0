@@ -5,6 +5,7 @@ import com.flansmodultimate.api.driveables.ISeat;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
+import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -50,10 +51,13 @@ class NpcSeatPriorityTest
         when(npc.getVehicle()).thenReturn(gun);
         Player ally = mock(Player.class);
         Player enemy = mock(Player.class);
-        try (var drivers = mockStatic(NpcDrivers.class); var equipment = mockStatic(NpcEquipment.class); var bots = mockStatic(TeamsBots.class))
+        try (var drivers = mockStatic(NpcDrivers.class); var equipment = mockStatic(NpcEquipment.class); var bots = mockStatic(TeamsBots.class); var services = mockStatic(NpcServices.class))
         {
             drivers.when(() -> NpcDrivers.ally(npc, ally)).thenReturn(true);
             assertTrue(NpcSeatPriority.mayYield(npc, ally, false));
+            services.when(() -> NpcServices.driving(npc)).thenReturn(true);
+            assertFalse(NpcSeatPriority.mayYield(npc, ally, false), "a chauffeur keeps the wheel");
+            services.when(() -> NpcServices.driving(npc)).thenReturn(false);
             assertFalse(NpcSeatPriority.mayYield(npc, enemy, false));
             assertFalse(NpcSeatPriority.mayYield(npc, ally, true));
             equipment.when(() -> NpcEquipment.enabled(npc, Feature.PLAYER_SEAT_DEPLOYMENT)).thenReturn(true);
