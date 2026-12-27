@@ -42,6 +42,19 @@ logic built on our own classes are not.
   part on the other. Stop your first game before starting the second.
 - Name the tested version in the report, and why the second was needed if it was.
 
+Run game clients, test servers and profiling on PANTHER, the user's second PC in the LAN,
+whenever it is available and has a free slot, so that the main PC stays free for work.
+
+- Available: `ssh -o BatchMode=yes -o ConnectTimeout=6 PANTHER.fritz.box hostname` answers, it has a
+  checkout of this repository, and nobody is playing or working on it.
+- A slot is free while fewer than two Minecraft games or servers run there and at least 12 GB of its memory is free.
+- Otherwise run the test on the main PC, one game at a time, and say so in the report. Do not
+  install anything or create a checkout on PANTHER without the user's request.
+- Test the code of the task: the checkout there must hold the same commit and uncommitted changes, nested pack
+  repositories included. Never overwrite changes found there.
+- The test tools listen on `127.0.0.1` of the PC that runs the game. Reach them through an SSH tunnel; do not
+  bind them to the network. Stop your own processes there when done, by process id.
+
 When the user requests a check of the finished JARs, such as before a release or in
 their modpack, read `.agents/skills/flans-production-testing/SKILL.md` instead.
 

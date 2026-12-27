@@ -46,7 +46,8 @@ Verify the selected version's targets and capabilities.
 
 ## Execute and verify
 
-1. Reuse a matching ready process when it has the right code and test isolation.
+1. Choose the PC first: PANTHER when it is available and has a free slot, else this one
+   (root `AGENTS.md`, "On-demand game testing"). Reuse a matching ready process when it has the right code and test isolation.
    Check the matching status endpoint before action; match version, loader, port
    and PID. New classes or launch flags require restarting a process you own.
    Wait for startup readiness with a bounded status/log check before running the
