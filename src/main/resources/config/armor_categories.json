@@ -326,6 +326,9 @@
             "coolus",
             "germanicmaskhelmet",
             "germanicspangenhelm",
+            "iberiansinewcap",
+            "punicconicalhelmet",
+            "punicgeneralhelmet",
             "tapmk5_coolus",
             "corinthian",
             "tapmk5_corinthian",
@@ -545,6 +548,8 @@
             "greeklinothorax",
             "greeklinothoraxscale",
             "hamata",
+            "libyanlinothorax",
+            "puniclinothorax",
             "tapmk5_hamata",
             "hamatabyzantine",
             "hastati",
@@ -642,6 +647,9 @@
             "loricasegmentatapraetorian",
             "musclecuirassarchaic",
             "musclecuirasselite",
+            "punicgeneralcuirass",
+            "punicironcuirass",
+            "punictripledisccuirass",
             "romancenturionarmor",
             "romangeneralarmor",
             "romanlegionaryloricasegmentata",
@@ -967,6 +975,21 @@
         },
         "items": [
             "canadian"
+        ]
+    },
+
+    "Carthaginian Armour Service Period": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "2CBC"
+        },
+        "items": [
+            "punicconicalhelmet",
+            "punicgeneralhelmet",
+            "puniclinothorax",
+            "libyanlinothorax",
+            "punicironcuirass",
+            "punicgeneralcuirass"
         ]
     },
 
@@ -1461,6 +1484,7 @@
             "44_germanofficerhat",
             "44_germanofficerhatfeldgrau",
             "44_japanesetype3fieldcap",
+            "balearicheadband",
             "germanicsuebianknot",
             "tapmk5_44_japanesetype3fieldcap",
             "44_japaneseheadband",
@@ -2217,6 +2241,7 @@
             "germanicbelts",
             "germaniccloak",
             "germanicfurcloak",
+            "numidianleopardskin",
             "tapmk5_44_british40patternchest",
             "44_fallschirmjagercamochest",
             "44_germanofficerchest",
@@ -3544,6 +3569,7 @@
             "44_americanm1943combatfielduniformpants",
             "44_americanm42airbornepants",
             "44_british40patternpants",
+            "balearictunic",
             "celtictrousers",
             "celtictunicchecked",
             "celtictunicgreen",
@@ -3554,6 +3580,11 @@
             "germanictunicblue",
             "germanictunicbrown",
             "germanictunicthorsberg",
+            "iberiantunic",
+            "libyantunic",
+            "numidiantunic",
+            "punictunicpurple",
+            "punictunicwhite",
             "tapmk5_44_british40patternpants",
             "44_germanfeldgraupants",
             "44_germanofficerpants",
@@ -4309,7 +4340,9 @@
             "44_americanboots",
             "44_britishboots",
             "celticshoes",
+            "espartosandals",
             "germanicshoes",
+            "punicsandals",
             "tapmk5_44_britishboots",
             "44_germanboots",
             "44_germanofficerboots",
@@ -5461,6 +5494,30 @@
         ]
     },
 
+    "Iberian Armour Service Period": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1CBC"
+        },
+        "items": [
+            "iberiansinewcap",
+            "iberiandisccuirass"
+        ]
+    },
+
+    "Iberian Disc Breastplate": {
+        "properties": {
+            "Defence": "0.08",
+            "BulletDefence": "0.01",
+            "PenetrationResistance": "1.05",
+            "ArmorPoints": 3,
+            "Toughness": 0
+        },
+        "items": [
+            "iberiandisccuirass"
+        ]
+    },
+
     "Improvised Armour (Chest)": {
         "properties": {
             "Defence": "0.11",
@@ -5631,6 +5688,16 @@
         "items": [
             "kazakhnoblearmor",
             "kazakhhelm"
+        ]
+    },
+
+    "Ksour Essef Cuirass Service Period": {
+        "properties": {
+            "IssueDate": "4CBC",
+            "RetirementDate": "2CBC"
+        },
+        "items": [
+            "punictripledisccuirass"
         ]
     },
 

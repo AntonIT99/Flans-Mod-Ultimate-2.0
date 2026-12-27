@@ -117,6 +117,16 @@
         ]
     },
 
+    "Carthage service period": {
+        "properties": {
+            "IssueDate": "6CBC",
+            "RetirementDate": "2CBC"
+        },
+        "items": [
+            "wolffrome_carthage"
+        ]
+    },
+
     "Celtic Tribes service period": {
         "properties": {
             "IssueDate": "5CBC",

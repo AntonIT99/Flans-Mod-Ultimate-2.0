@@ -17144,6 +17144,30 @@
         ]
     },
 
+    "Balearic Lead Sling Bullet": {
+        "properties": {
+            "Mass": 60,
+            "MuzzleVelocity": 60,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "balearicleadbullet"
+        ]
+    },
+
+    "Balearic Sling Stone (One Mina)": {
+        "properties": {
+            "Mass": 430,
+            "MuzzleVelocity": 32,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "balearicslingstone"
+        ]
+    },
+
     "Ballista Bolt": {
         "properties": {
             "Mass": 1500,

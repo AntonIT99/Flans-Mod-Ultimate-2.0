@@ -10012,6 +10012,35 @@
         ]
     },
 
+    "Balearic Sling": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 45,
+            "RoundsPerMin": 30,
+            "Dispersion": 1.5,
+            "RetirementDate": "1CBC"
+        },
+        "items": [
+            "balearicsling"
+        ]
+    },
+
     "Bamboo Throwing Spear (Generic)": {
         "properties": {
             "IssueDate": "10CBC",
@@ -15290,6 +15319,18 @@
         },
         "items": [
             "handgun_legend"
+        ]
+    },
+
+    "Falcata": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1CBC",
+            "MeleeDamage": 5,
+            "MeleeSpeed": 1.6
+        },
+        "items": [
+            "iberianfalcata"
         ]
     },
 
@@ -29980,6 +30021,38 @@
         ]
     },
 
+    "Numidian Javelin": {
+        "properties": {
+            "IssueDate": "3CBC",
+            "RetirementDate": "1C",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 4,
+            "MeleeSpeed": 1.3,
+            "ThrowSpeedMs": 32.0,
+            "RoundsPerMin": 40.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 600
+        },
+        "items": [
+            "numidianjavelin"
+        ]
+    },
+
     "NWD-JR5 Heavy Repeating Blaster (Fictional)": {
         "properties": {
             "RoundsPerMin": 600,
@@ -34031,7 +34104,11 @@
         "items": [
             "celticshield",
             "germanicshield",
+            "iberiancaetra",
+            "iberianshield",
+            "numidianshield",
             "parma",
+            "punicaspis",
             "tapmk5_parma",
             "scutum",
             "tapmk5_scutum",
@@ -34069,6 +34146,8 @@
         },
         "items": [
             "celticshield",
+            "iberianshield",
+            "punicaspis",
             "scutum",
             "tapmk5_scutum",
             "aspis",
@@ -34093,6 +34172,7 @@
         },
         "items": [
             "germanicshield",
+            "numidianshield",
             "romanauxiliashield",
             "roundshieldslav",
             "skirmishshield",
@@ -34143,6 +34223,7 @@
             "ShieldMaxBlockableMeleeDamage": 10
         },
         "items": [
+            "iberiancaetra",
             "parma",
             "tapmk5_parma",
             "romanparmula"
@@ -35191,6 +35272,38 @@
         },
         "items": [
             "k14"
+        ]
+    },
+
+    "Soliferreum": {
+        "properties": {
+            "IssueDate": "5CBC",
+            "RetirementDate": "1CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MeleeDamage": 5,
+            "MeleeSpeed": 1.0,
+            "ThrowSpeedMs": 26.0,
+            "RoundsPerMin": 24.0,
+            "Dispersion": 2.0,
+            "ThrowMass": 1300
+        },
+        "items": [
+            "iberiansoliferreum"
         ]
     },
 
