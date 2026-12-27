@@ -36,9 +36,10 @@ public final class AttachmentItemRenderer
     /** Turns the front of a held attachment towards the middle of the screen, which shows its side */
     private static final float FIRST_PERSON_TURN = 30F;
     private static final float FIRST_PERSON_RAISE = 10F;
-    private static final float FIRST_PERSON_SCALE = 1.2F;
-    /** Fills an item frame about as well as a flat icon does */
-    private static final float FRAME_SCALE = 1.5F;
+    private static final float FIRST_PERSON_SCALE = 0.8F;
+    /** Item frames show their item at half size, so small attachments are enlarged as far as the opening of the frame allows */
+    private static final float FRAME_SCALE = 2.2F;
+    private static final float FRAME_OPENING = 1.4F;
     /** Texture opacity, out of 255, below which the entity shaders draw nothing */
     private static final int VISIBLE_ALPHA = 26;
 
@@ -107,7 +108,7 @@ public final class AttachmentItemRenderer
         {
             case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> {
                 LegacyHeldItemFrames.beginHand(poseStack, leftHand);
-                poseStack.translate(0F, 0.2F, 0F);
+                poseStack.translate(-0.08F, 0.18F, -0.1F);
                 poseStack.mulPose(Axis.YP.rotationDegrees(90F + FIRST_PERSON_TURN));
                 poseStack.mulPose(Axis.ZP.rotationDegrees(FIRST_PERSON_RAISE));
                 poseStack.scale(FIRST_PERSON_SCALE, FIRST_PERSON_SCALE, FIRST_PERSON_SCALE);
@@ -124,7 +125,8 @@ public final class AttachmentItemRenderer
             case FIXED -> {
                 // Pointing the same way as framed guns
                 poseStack.mulPose(Axis.YP.rotationDegrees(180F));
-                poseStack.scale(FRAME_SCALE, FRAME_SCALE, FRAME_SCALE);
+                float scale = Math.min(FRAME_SCALE, FRAME_OPENING / size);
+                poseStack.scale(scale, scale, scale);
             }
             default -> {
                 // Dropped attachments turn about their centre

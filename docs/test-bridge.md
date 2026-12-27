@@ -60,7 +60,7 @@ already answers `/health`.
 | `/action` | POST | Run an action a mod registered |
 | `/input` | POST | `action=use_block` uses the block under the crosshair, `action=click` clicks in an open container screen |
 | `/wait` | POST | Advance a known number of client ticks |
-| `/world`, `/leave` | POST | Create or open, and leave, a single-player world |
+| `/world`, `/leave` | POST | Create or open, and leave, a single-player world. `/world` answers before the player exists: poll `/state` until `player` is set before sending `/command` |
 | `/quit` | POST | End the run, leaving the world first so it saves |
 
 Wait in ticks, not seconds: `POST /wait?ticks=40` is what makes a screenshot
