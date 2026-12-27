@@ -74,6 +74,9 @@ const mappedTools = [
   ["fixture_world", "Create or reopen the fixed disposable flat creative world. Requires control mode and -PmcpTestProfile, from title. Poll ui_state until in_world.", {}],
   ["fixture_editor", "Prepare a reusable NPC and open its real equipment/tactics editor in the isolated fixture world. Requires control mode and -PmcpTestProfile.", {}],
   ["run_command", "Send a slash command as the fixture player. Requires -PmcpTestProfile and an open world. Feedback arrives in chat; read it from the profile's logs/latest.log.", { command: z.string() }],
+  ["mouse_button", "Hold or release a mouse button in game, for aiming and automatic fire. Works on a client on another PC and without focus. Requires -PmcpTestProfile on Windows; release every held button.", {
+    button: z.enum(["left", "right"]), down: z.boolean(),
+  }],
   ["flan_explode", "Detonate a shootable type's explosion at a point of the fixture world on the server, without a thrower or fuse. Requires -PmcpTestProfile and an open world.", {
     type: z.string(), x: z.number(), y: z.number(), z: z.number(),
   }],

@@ -4,6 +4,11 @@ import com.flansmodultimate.common.explosions.FlanExplosion;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.google.gson.JsonObject;
+import com.sun.jna.Platform;
+import com.sun.jna.Pointer;
+import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef;
+import org.lwjgl.glfw.GLFWNativeWin32;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,6 +34,34 @@ final class McpCommands
         minecraft.player.connection.sendCommand(command.startsWith("/") ? command.substring(1) : command);
         JsonObject result = new JsonObject();
         result.addProperty("sent", command);
+        return result;
+    }
+
+    /**
+     * Presses or releases a mouse button at the middle of this client's window with a posted window message. Guns read the
+     * button from GLFW, which only a window message reaches, and a client on another PC can only post it to itself.
+     */
+    static JsonObject mouseButton(JsonObject request)
+    {
+        McpFixtures.requireProfile();
+        if (!Platform.isWindows())
+            throw new IllegalStateException("Window messages need Windows");
+        String button = request.get("button").getAsString();
+        boolean down = request.get("down").getAsBoolean();
+        int message = switch (button)
+        {
+            case "left" -> down ? 0x201 : 0x202;
+            case "right" -> down ? 0x204 : 0x205;
+            default -> throw new IllegalArgumentException("Not a mouse button: " + button);
+        };
+        int heldButton = button.equals("left") ? 1 : 2;
+        var window = Minecraft.getInstance().getWindow();
+        long position = (long)(window.getScreenHeight() / 2) << 16 | window.getScreenWidth() / 2;
+        WinDef.HWND handle = new WinDef.HWND(new Pointer(GLFWNativeWin32.glfwGetWin32Window(window.getWindow())));
+        User32.INSTANCE.PostMessage(handle, message, new WinDef.WPARAM(down ? heldButton : 0), new WinDef.LPARAM(position));
+        JsonObject result = new JsonObject();
+        result.addProperty("button", button);
+        result.addProperty("down", down);
         return result;
     }
 
