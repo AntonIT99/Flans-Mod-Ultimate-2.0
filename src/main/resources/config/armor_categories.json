@@ -3741,13 +3741,13 @@
             "romangeneralpants",
             "romanlegionarypants",
             "romanlightpants",
+            "romanpants",
             "romantunicundyed",
             "romantunicwhite",
             "romantunicvenetian",
             "romanpantsundyed",
             "romanlegionarypantsundyed",
             "romanpraetorianpantswhite",
-            "romanpants",
             "romanpraetorianpants",
             "romansigniferpants",
             "romantriariipants",
@@ -7370,8 +7370,8 @@
         },
         "items": [
             "romanmontefortinoblackhelmet",
-            "romanmontefortinopurplehelmet",
             "romanmontefortinoredhelmet",
+            "romanmontefortinopurplehelmet",
             "montefortino"
         ]
     },
