@@ -1,0 +1,46 @@
+# Running games on a second PC
+
+`scripts/run-on.ps1` runs a Gradle task, usually a client or test server, on another Windows PC in the LAN. The rule for
+when to use it is in the root `AGENTS.md` ("On-demand game testing").
+
+```powershell
+powershell -NoProfile -File scripts/run-on.ps1 -Status
+powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientMcp -PmcpTestProfile
+powershell -NoProfile -File scripts/run-on.ps1 panther -Stop <job id>
+```
+
+`auto` takes the other PC when it is usable and this one otherwise. The command lasts as long as the game, so run it in
+the background. Its first lines name the job id and the forwarded ports.
+
+- **Code:** the job gets this working tree with its uncommitted changes and all nested pack repositories, as it is when
+  the command starts. Start a new job after an edit.
+- **Slots:** each job has a worktree of its own next to the clone (`<checkout>-run1`, `-run2`). Slots keep build output
+  and game directories, so only their first start is slow. Their contents belong to the script: do not edit there.
+- **Test tools:** the ports of `runClientMcp`, `-PwithMinecraftMcp`, `runClientBridge` and `-PwithMineflayer` are
+  forwarded through SSH. MCP tools and `http://127.0.0.1:<port>` therefore work as for a local game. `-Ports 1234`
+  forwards more.
+- **Same version twice:** a port can be forwarded once per PC. For a second client use `runClient2 -PwithMinecraftMcp`.
+- **Files:** captures, logs and spark profiles are written on the other PC. `-Fetch <job id> <path in the slot>` copies
+  one to `build/run-on/<job id>/`. `-Log <job id>` prints the end of the job's output.
+- **Mineflayer on 1.21.1** reads a file of the running server and checks its process, so run server and bots on the same PC.
+- **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops after two minutes, every
+  job after two hours (`-TimeoutSeconds`).
+
+## Setting up a PC
+
+1. Run the OpenSSH server there with key login. Check it with `ssh -o BatchMode=yes <user>@<PC> hostname`.
+2. Install Git, JDK 17 and JDK 21, and clone this repository with the nested pack repositories to a path without spaces. Set
+   `core.autocrlf false` and `core.longpaths true` in each clone, and list the packs in the main clone's
+   `.git/info/exclude`, as in this one.
+3. Stay logged in at its desktop. A program started over SSH cannot open a window, so the script starts the game through a
+   temporary scheduled task of the logged-in user.
+4. Describe it on the calling PC in `%USERPROFILE%\.fmu\hosts.json`:
+
+```json
+{ "Hosts": [ { "Name": "pc2", "Ssh": "user@PC2", "Checkout": "D:/Flans-Mod-Ultimate-2.0", "Slots": 2,
+               "JavaHome": "C:/Program Files/Java/jdk-21", "BusyFile": "%USERPROFILE%/pc-mode" } ] }
+```
+
+`JavaHome` starts Gradle; the versions' own JDKs are found by Gradle. `BusyFile` is optional: while that file on the other
+PC contains `busy`, `auto` leaves the PC alone. It also does so without a free slot, with less than 12 GB of free memory, or
+while the GPU is busy with something else.
