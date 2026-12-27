@@ -1,0 +1,476 @@
+package com.flansmodultimate.client.gui;
+
+import com.flansmodultimate.client.abilities.AbilityClient;
+import com.flansmodultimate.client.gui.centre.CentreStyle;
+import com.flansmodultimate.client.input.AbilityKeys;
+import com.flansmodultimate.common.abilities.AbilityAlignment;
+import com.flansmodultimate.common.abilities.AbilityProgress;
+import com.flansmodultimate.common.abilities.AbilityRules;
+import com.flansmodultimate.common.abilities.AbilitySide;
+import com.flansmodultimate.common.abilities.AbilitySupport;
+import com.flansmodultimate.common.types.AbilityType;
+import com.flansmodultimate.platform.client.ClientPlatform;
+import com.flansmodultimate.util.ModUtils;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The player's abilities: what they do at which level, the slots they sit in, the points that raise them, and how far the player
+ * leans to one side. Everything done here is asked of the server, whose answer the screen then shows.
+ */
+public final class AbilitiesScreen extends Screen
+{
+    private static final int MAX_WIDTH = 400;
+    private static final int MAX_HEIGHT = 236;
+    private static final int HEADER = 20;
+    private static final int SLOT_BAR = 38;
+    private static final int ROW_HEIGHT = 24;
+    private static final int SLOT_SIZE = 24;
+    private static final int SLOT_SPACING = 28;
+    private static final int LEVEL_SIZE = 16;
+    private static final int LEVEL_SPACING = 19;
+    private static final int GAP = 6;
+    private static final int LINE = 11;
+    private static final float ALL_AROUND = 180F;
+
+    @Nullable
+    private final Screen parent;
+    @Nullable
+    private AbilityType selected;
+    private int page;
+    /** Whether the next press of the unlearn button is the one that counts. */
+    private boolean confirming;
+    private int left;
+    private int top;
+    private int panelWidth;
+    private int panelHeight;
+    private int listWidth;
+    private int rows;
+    private Button upgradeButton;
+    private Button unlearnButton;
+    private Button previousButton;
+    private Button nextButton;
+
+    public AbilitiesScreen(@Nullable Screen parent)
+    {
+        super(Component.translatable("gui.flansmodultimate.abilities.title"));
+        this.parent = parent;
+    }
+
+    private static MutableComponent text(String key, Object... arguments)
+    {
+        return Component.translatable("gui.flansmodultimate.abilities." + key, arguments);
+    }
+
+    @Override
+    protected void init()
+    {
+        panelWidth = Math.min(MAX_WIDTH, width - 12);
+        panelHeight = Math.min(MAX_HEIGHT, height - 12);
+        left = (width - panelWidth) / 2;
+        top = (height - panelHeight) / 2;
+        listWidth = Mth.clamp(panelWidth * 2 / 5, 100, 150);
+        rows = Math.max(1, (bodyHeight() - 4) / ROW_HEIGHT);
+        boolean paged = AbilityClient.progress().getAbilities().size() > rows;
+        if (paged)
+            rows = Math.max(1, (bodyHeight() - 22) / ROW_HEIGHT);
+        int listBottom = bodyTop() + bodyHeight() - 18;
+        previousButton = addRenderableWidget(Button.builder(Component.literal("<"), button -> page--).bounds(left + GAP + 2, listBottom, 20, 16).build());
+        nextButton = addRenderableWidget(Button.builder(Component.literal(">"), button -> page++).bounds(left + GAP + listWidth - 22, listBottom, 20, 16).build());
+
+        int buttonWidth = (detailWidth() - 14) / 2;
+        int buttonTop = bodyTop() + bodyHeight() - 22;
+        upgradeButton = addRenderableWidget(Button.builder(text("upgrade"), button -> edit(AbilitySupport.Edit.UPGRADE, 0)).bounds(detailLeft() + 5, buttonTop, buttonWidth, 18).build());
+        unlearnButton = addRenderableWidget(Button.builder(text("unlearn"), button -> unlearn()).bounds(detailLeft() + 9 + buttonWidth, buttonTop, buttonWidth, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("x"), button -> onClose()).bounds(left + panelWidth - 18, top + 3, 14, 14).build());
+        refresh();
+    }
+
+    private int bodyTop()
+    {
+        return top + HEADER + 4;
+    }
+
+    private int bodyHeight()
+    {
+        return panelHeight - HEADER - SLOT_BAR - 10;
+    }
+
+    private int detailLeft()
+    {
+        return left + GAP * 2 + listWidth;
+    }
+
+    private int detailWidth()
+    {
+        return panelWidth - GAP * 3 - listWidth;
+    }
+
+    private int slotLeft(int slot)
+    {
+        return left + (panelWidth - AbilityRules.slotCount() * SLOT_SPACING + SLOT_SPACING - SLOT_SIZE) / 2 + slot * SLOT_SPACING;
+    }
+
+    private int slotTop()
+    {
+        return top + panelHeight - SLOT_BAR;
+    }
+
+    private int levelsTop()
+    {
+        return bodyTop() + 30;
+    }
+
+    private void edit(AbilitySupport.Edit edit, int value)
+    {
+        if (selected != null)
+            AbilityClient.edit(edit, selected, value);
+        confirming = false;
+    }
+
+    private void unlearn()
+    {
+        if (confirming)
+            edit(AbilitySupport.Edit.UNLEARN, 0);
+        else
+            confirming = true;
+    }
+
+    /** Follows the server's answers, which can change everything shown here. */
+    private void refresh()
+    {
+        AbilityProgress progress = AbilityClient.progress();
+        List<AbilityType> abilities = progress.getAbilities();
+        if (selected == null || !progress.knows(selected))
+        {
+            selected = abilities.isEmpty() ? null : abilities.get(0);
+            confirming = false;
+        }
+        int pages = Math.max(1, Mth.positiveCeilDiv(abilities.size(), rows));
+        page = Mth.clamp(page, 0, pages - 1);
+        previousButton.visible = pages > 1;
+        nextButton.visible = pages > 1;
+        previousButton.active = page > 0;
+        nextButton.active = page < pages - 1;
+
+        boolean editable = selected != null && !AbilityClient.isRound();
+        int level = selected == null ? 0 : progress.getLevel(selected);
+        upgradeButton.visible = editable && level < selected.getMaxLevel();
+        upgradeButton.active = editable && progress.canUpgrade(selected);
+        if (upgradeButton.visible)
+            upgradeButton.setMessage(text("upgrade_for", selected.getUpgradeCost(level)));
+        unlearnButton.visible = editable;
+        unlearnButton.setMessage(unlearnText(level));
+    }
+
+    private Component unlearnText(int level)
+    {
+        if (confirming)
+            return text("confirm");
+        return text(level > 1 ? "unlearn" : "forget");
+    }
+
+    @Override
+    public void tick()
+    {
+        refresh();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    {
+        if (super.mouseClicked(mouseX, mouseY, button))
+            return true;
+        AbilityProgress progress = AbilityClient.progress();
+        int slot = slotAt(mouseX, mouseY);
+        if (slot >= 0)
+        {
+            clickSlot(progress, slot, button);
+            return true;
+        }
+        AbilityType row = rowAt(progress, mouseX, mouseY);
+        if (row != null)
+        {
+            selected = row;
+            confirming = false;
+            refresh();
+            return true;
+        }
+        int level = levelAt(mouseX, mouseY);
+        if (selected != null && level >= 1 && level <= progress.getLevel(selected))
+        {
+            AbilityClient.chooseLevel(selected, level);
+            return true;
+        }
+        return false;
+    }
+
+    private void clickSlot(AbilityProgress progress, int slot, int button)
+    {
+        if (button == 1)
+            AbilityClient.edit(AbilitySupport.Edit.CLEAR_SLOT, null, slot);
+        else if (selected != null && progress.slotOf(selected) != slot)
+            edit(AbilitySupport.Edit.ASSIGN, slot);
+    }
+
+    private int slotAt(double mouseX, double mouseY)
+    {
+        for (int slot = 0; slot < AbilityRules.slotCount(); slot++)
+            if (isInside(mouseX, mouseY, slotLeft(slot), slotTop(), SLOT_SIZE, SLOT_SIZE))
+                return slot;
+        return -1;
+    }
+
+    @Nullable
+    private AbilityType rowAt(AbilityProgress progress, double mouseX, double mouseY)
+    {
+        List<AbilityType> abilities = progress.getAbilities();
+        for (int row = 0; row < rows && page * rows + row < abilities.size(); row++)
+            if (isInside(mouseX, mouseY, left + GAP + 2, bodyTop() + 2 + row * ROW_HEIGHT, listWidth - 4, ROW_HEIGHT - 1))
+                return abilities.get(page * rows + row);
+        return null;
+    }
+
+    /** @return the level whose button is there, or 0 */
+    private int levelAt(double mouseX, double mouseY)
+    {
+        if (selected != null)
+            for (int level = 1; level <= selected.getMaxLevel(); level++)
+                if (isInside(mouseX, mouseY, levelLeft(level), levelsTop(), LEVEL_SIZE, LEVEL_SIZE))
+                    return level;
+        return 0;
+    }
+
+    private int levelLeft(int level)
+    {
+        return detailLeft() + 6 + (level - 1) * LEVEL_SPACING;
+    }
+
+    private static boolean isInside(double mouseX, double mouseY, int x, int y, int width, int height)
+    {
+        return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+    }
+
+    @Override
+    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    {
+        ClientPlatform.renderBackground(this, graphics, mouseX, mouseY, partialTick);
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, CentreStyle.FRAME);
+        graphics.renderOutline(left, top, panelWidth, panelHeight, CentreStyle.FRAME_BORDER);
+        graphics.fill(left + 1, top + 1, left + panelWidth - 1, top + HEADER, CentreStyle.HEADER);
+        graphics.drawString(font, title, left + 8, top + 7, CentreStyle.ACCENT);
+
+        AbilityProgress progress = AbilityClient.progress();
+        renderPoints(graphics, progress);
+        renderList(graphics, progress, mouseX, mouseY);
+        renderDetails(graphics, progress, mouseX, mouseY);
+        renderSlots(graphics, progress, mouseX, mouseY);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltips(graphics, progress, mouseX, mouseY);
+    }
+
+    /** The points of both sides and between them the bar that shows which side the player leans to. */
+    private void renderPoints(GuiGraphics graphics, AbilityProgress progress)
+    {
+        int right = left + panelWidth - 24;
+        if (AbilityClient.isRound())
+        {
+            Component round = text("round");
+            graphics.drawString(font, round, right - font.width(round), top + 7, CentreStyle.DIM);
+            return;
+        }
+        String dark = Mth.floor(progress.getDarkPoints()) + "";
+        String light = Mth.floor(progress.getLightPoints()) + "";
+        right -= font.width(dark);
+        graphics.drawString(font, dark, right, top + 7, CentreStyle.opaque(AbilitySide.DARK.getColour()));
+        right -= 5;
+        int barLeft = right - 60;
+        AbilityAlignment alignment = progress.getAlignment();
+        graphics.fill(barLeft - 1, top + 8, right + 1, top + 14, 0xFF05080C);
+        float light01 = alignment.share(AbilitySide.LIGHT);
+        float dark01 = alignment.share(AbilitySide.DARK);
+        int middle = barLeft + (light01 + dark01 <= 0F ? 30 : Math.round(60F * light01));
+        if (light01 + dark01 > 0F)
+        {
+            graphics.fill(barLeft, top + 9, middle, top + 13, CentreStyle.opaque(AbilitySide.LIGHT.getColour()));
+            graphics.fill(middle, top + 9, right, top + 13, CentreStyle.opaque(AbilitySide.DARK.getColour()));
+        }
+        graphics.fill(middle, top + 7, middle + 1, top + 15, CentreStyle.TEXT);
+        graphics.drawString(font, light, barLeft - 5 - font.width(light), top + 7, CentreStyle.opaque(AbilitySide.LIGHT.getColour()));
+    }
+
+    private void renderList(GuiGraphics graphics, AbilityProgress progress, int mouseX, int mouseY)
+    {
+        int x = left + GAP;
+        CentreStyle.drawPanel(graphics, font, x, bodyTop(), listWidth, bodyHeight(), null);
+        List<AbilityType> abilities = progress.getAbilities();
+        AbilityType hovered = rowAt(progress, mouseX, mouseY);
+        for (int row = 0; row < rows && page * rows + row < abilities.size(); row++)
+        {
+            AbilityType type = abilities.get(page * rows + row);
+            int y = bodyTop() + 2 + row * ROW_HEIGHT;
+            int colour = type == hovered ? CentreStyle.ROW_HOVER : CentreStyle.ROW;
+            graphics.fill(x + 2, y, x + listWidth - 2, y + ROW_HEIGHT - 1, type == selected ? CentreStyle.ROW_SELECTED : colour);
+            graphics.fill(x + 2, y, x + 4, y + ROW_HEIGHT - 1, CentreStyle.opaque(type.getSide().getColour()));
+            renderIcon(graphics, type, x + 7, y + 3);
+            CentreStyle.drawText(graphics, font, type.getNameComponent(), x + 27, y + 3, listWidth - 32, CentreStyle.TEXT);
+            for (int level = 1; level <= type.getMaxLevel(); level++)
+                graphics.fill(x + 27 + (level - 1) * 8, y + 15, x + 33 + (level - 1) * 8, y + 18, level <= progress.getLevel(type) ? CentreStyle.opaque(type.getSide().getColour()) : CentreStyle.PANEL_BORDER);
+        }
+        if (abilities.isEmpty())
+            renderWrapped(graphics, text("none"), x + 6, bodyTop() + 6, listWidth - 12, bodyTop() + bodyHeight(), CentreStyle.DIM);
+    }
+
+    private void renderDetails(GuiGraphics graphics, AbilityProgress progress, int mouseX, int mouseY)
+    {
+        int x = detailLeft();
+        CentreStyle.drawPanel(graphics, font, x, bodyTop(), detailWidth(), bodyHeight(), null);
+        AbilityType type = selected;
+        if (type == null)
+            return;
+        CentreStyle.drawText(graphics, font, type.getNameComponent(), x + 6, bodyTop() + 6, detailWidth() - 90, CentreStyle.TEXT);
+        CentreStyle.badge(graphics, font, type.getSideComponent(), x + detailWidth() - 5, bodyTop() + 5, type.getSide().getColour());
+        graphics.drawString(font, text("level"), x + 6, bodyTop() + 19, CentreStyle.MUTED);
+
+        int hovered = levelAt(mouseX, mouseY);
+        int known = progress.getLevel(type);
+        int chosen = progress.getChosenLevel(type);
+        for (int level = 1; level <= type.getMaxLevel(); level++)
+        {
+            int button = levelLeft(level);
+            int fill = level == hovered && level <= known ? CentreStyle.ROW_HOVER : CentreStyle.ROW;
+            graphics.fill(button, levelsTop(), button + LEVEL_SIZE, levelsTop() + LEVEL_SIZE, level == chosen ? CentreStyle.ROW_SELECTED : fill);
+            graphics.renderOutline(button, levelsTop(), LEVEL_SIZE, LEVEL_SIZE, level == chosen ? CentreStyle.ACCENT : CentreStyle.PANEL_BORDER);
+            graphics.drawCenteredString(font, Integer.toString(level), button + LEVEL_SIZE / 2, levelsTop() + 4, level <= known ? CentreStyle.TEXT : CentreStyle.MUTED);
+        }
+
+        // The numbers are those of the level under the mouse, else of the one in use.
+        int shown = hovered > 0 ? hovered : chosen;
+        int y = levelsTop() + LEVEL_SIZE + 5;
+        for (Component line : statistics(type, shown, progress.getAlignment()))
+        {
+            CentreStyle.drawText(graphics, font, line, x + 6, y, detailWidth() - 12, CentreStyle.DIM);
+            y += LINE;
+        }
+        renderWrapped(graphics, Component.literal(type.getDescription().replace('_', ' ')), x + 6, y + 3, detailWidth() - 12, bodyTop() + bodyHeight() - 24, CentreStyle.MUTED);
+    }
+
+    private static List<Component> statistics(AbilityType type, int level, AbilityAlignment alignment)
+    {
+        String cost = number(AbilityRules.cost(type, level, alignment));
+        Component first = text(type.getBehaviour().isHeld() ? "cost_held" : "cost", cost, number(AbilityRules.cooldownTicks(type.getCooldownTicks(level)) / 20F));
+        Component reach = type.getAngle(level) >= ALL_AROUND ? text("range_around", number(type.getRange(level))) : text("range", number(type.getRange(level)));
+        return List.of(first, reach, text("targets", type.getTargets(level)));
+    }
+
+    private static String number(float value)
+    {
+        return Math.abs(value - Math.round(value)) < 0.05F ? Integer.toString(Math.round(value)) : String.format(Locale.ROOT, "%.1f", value);
+    }
+
+    private void renderWrapped(GuiGraphics graphics, Component text, int x, int y, int textWidth, int bottom, int colour)
+    {
+        int line = y;
+        for (FormattedCharSequence part : font.split(text, textWidth))
+        {
+            if (line + font.lineHeight > bottom)
+                return;
+            graphics.drawString(font, part, x, line, colour, false);
+            line += font.lineHeight + 1;
+        }
+    }
+
+    private void renderSlots(GuiGraphics graphics, AbilityProgress progress, int mouseX, int mouseY)
+    {
+        int hovered = slotAt(mouseX, mouseY);
+        for (int slot = 0; slot < AbilityRules.slotCount(); slot++)
+        {
+            int x = slotLeft(slot);
+            int y = slotTop();
+            AbilityType type = progress.getSlot(slot, AbilityRules.slotCount());
+            graphics.fill(x, y, x + SLOT_SIZE, y + SLOT_SIZE, slot == hovered ? CentreStyle.ROW_HOVER : CentreStyle.ROW);
+            graphics.renderOutline(x, y, SLOT_SIZE, SLOT_SIZE, type != null && type == selected ? CentreStyle.ACCENT : CentreStyle.PANEL_BORDER);
+            if (type != null)
+                renderIcon(graphics, type, x + 4, y + 4);
+            if (AbilityKeys.isBound(slot))
+            {
+                FormattedCharSequence key = CentreStyle.fit(font, AbilityKeys.slotKeyName(slot), SLOT_SPACING - 2);
+                graphics.drawString(font, key, x + (SLOT_SIZE - font.width(key)) / 2, y + SLOT_SIZE + 2, CentreStyle.DIM, false);
+            }
+        }
+    }
+
+    private static void renderIcon(GuiGraphics graphics, AbilityType type, int x, int y)
+    {
+        ModUtils.getItemStack(type).ifPresent(stack -> graphics.renderItem(stack, x, y));
+    }
+
+    private void renderTooltips(GuiGraphics graphics, AbilityProgress progress, int mouseX, int mouseY)
+    {
+        if (slotAt(mouseX, mouseY) >= 0)
+            graphics.renderTooltip(font, font.split(text("slot_hint"), 180), mouseX, mouseY);
+        else if (upgradeButton.visible && upgradeButton.isHovered())
+            renderPreview(graphics, progress, 1, mouseX, mouseY);
+        else if (unlearnButton.visible && unlearnButton.isHovered())
+            renderPreview(graphics, progress, -1, mouseX, mouseY);
+    }
+
+    /** What the other abilities cost once the selected one has gained or lost a level. */
+    private void renderPreview(GuiGraphics graphics, AbilityProgress progress, int levels, int mouseX, int mouseY)
+    {
+        AbilityType type = selected;
+        if (type == null)
+            return;
+        AbilityAlignment now = progress.getAlignment();
+        AbilityAlignment then = now.with(type.getSide(), levels);
+        List<Component> lines = new ArrayList<>();
+        for (AbilityType other : progress.getAbilities())
+        {
+            int level = progress.getChosenLevel(other);
+            String before = number(AbilityRules.cost(other, level, now));
+            String after = number(AbilityRules.cost(other, level, then));
+            if (!before.equals(after))
+                lines.add(text("cost_change", other.getNameComponent(), before, after));
+        }
+        if (lines.isEmpty())
+            return;
+        lines.add(0, text("cost_changes"));
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers)
+    {
+        if (AbilityKeys.isScreenKey(keyCode, scanCode))
+        {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    @SuppressWarnings("DataFlowIssue") // An open screen always has its client.
+    public void onClose()
+    {
+        minecraft.setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen()
+    {
+        return false;
+    }
+}

@@ -70,6 +70,8 @@ public final class ModClientConfig
     public final float hitMarkerBlue;
     public final float hitMarkerAlpha;
     public final boolean showFlashesWhenWounded;
+    public final boolean showAbilityHud;
+    public final boolean reduceAbilityFlashes;
     public final boolean bulletFlybySounds;
     public final double bulletFlybyVolume;
     /** Particle type ids, such as {@code somemod:plasma}, that thermal sights also show hot */
@@ -233,6 +235,8 @@ public final class ModClientConfig
     private static final Supplier<Double> HIT_MARKER_BLUE;
     private static final Supplier<Double> HIT_MARKER_ALPHA;
     public static final BooleanValue SHOW_FLASHES_WHEN_WOUNDED;
+    public static final BooleanValue SHOW_ABILITY_HUD;
+    public static final BooleanValue REDUCE_ABILITY_FLASHES;
     public static final BooleanValue BULLET_FLYBY_SOUNDS;
     public static final DoubleValue BULLET_FLYBY_VOLUME;
     // Builder#defineList imposes this wildcard type.
@@ -446,9 +450,11 @@ public final class ModClientConfig
         HIT_MARKER_GREEN = builder.comment("Green component of the hit marker colour, used whenever the fancy hit marker does not colour it").defineInRange("hitMarkerGreen", 1D, 0D, 1D);
         HIT_MARKER_BLUE = builder.comment("Blue component of the hit marker colour, used whenever the fancy hit marker does not colour it").defineInRange("hitMarkerBlue", 1D, 0D, 1D);
         HIT_MARKER_ALPHA = builder.comment("Opacity of the hit marker, applied to every style and colour").defineInRange("hitMarkerAlpha", 1D, 0D, 1D);
+        SHOW_ABILITY_HUD = builder.comment("Show the abilities in your slots and their energy at the left edge of the screen").define("showAbilityHud", true);
         builder.pop();
         builder.push("Screen Shake and Suppression");
         SHOW_FLASHES_WHEN_WOUNDED = builder.comment("Show the red blood overlay flash when the player takes damage").define("showFlashesWhenWounded", true);
+        REDUCE_ABILITY_FLASHES = builder.comment("Draw abilities such as lightning calmer and dimmer, without flashes across the screen. Meant for photosensitive players.").define("reduceAbilityFlashes", false);
         builder.pop();
         builder.push("Audio");
         BULLET_FLYBY_SOUNDS = builder.comment("Play bullet near-miss sounds, including ammunition FlyBySound overrides.").define("bulletFlybySounds", true);
@@ -821,6 +827,8 @@ public final class ModClientConfig
         hitMarkerBlue = HIT_MARKER_BLUE.get().floatValue();
         hitMarkerAlpha = HIT_MARKER_ALPHA.get().floatValue();
         showFlashesWhenWounded = SHOW_FLASHES_WHEN_WOUNDED.get();
+        showAbilityHud = SHOW_ABILITY_HUD.get();
+        reduceAbilityFlashes = REDUCE_ABILITY_FLASHES.get();
         bulletFlybySounds = BULLET_FLYBY_SOUNDS.get();
         bulletFlybyVolume = BULLET_FLYBY_VOLUME.get();
         additionalThermalHotParticles = ADDITIONAL_THERMAL_HOT_PARTICLES.get().stream().map(String::valueOf).map(String::trim).filter(id -> !id.isEmpty()).toList();

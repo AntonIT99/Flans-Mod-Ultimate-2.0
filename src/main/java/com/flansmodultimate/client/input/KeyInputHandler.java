@@ -253,6 +253,7 @@ public final class KeyInputHandler
         register.accept(commandCentreKey);
         register.accept(toggleAimPoseKey);
         register.accept(proneKey);
+        AbilityKeys.register(register);
         register.accept(driveableInventoryKey);
         register.accept(primaryKey);
         register.accept(primaryAlternativeKey);
@@ -329,7 +330,7 @@ public final class KeyInputHandler
     /** True for a bind that this router stops reading as soon as the player mounts. */
     public static boolean isOnFootOnly(KeyMapping mapping)
     {
-        return ON_FOOT_BINDS.contains(mapping);
+        return ON_FOOT_BINDS.contains(mapping) || AbilityKeys.isOnFootOnly(mapping);
     }
 
     /**
@@ -476,6 +477,7 @@ public final class KeyInputHandler
         discardInactiveClicks();
         updateDroneMunitionControls(mc, noScreen);
         ProneClient.checkKey(proneKey, player, noScreen);
+        AbilityKeys.check(mc, player != null && resolveControllable(player) == null);
         if (player != null && resolveControllable(player) != null)
         {
             updateDriveableControls(mc, player, noScreen);

@@ -1,5 +1,6 @@
 package com.flansmodultimate.common;
 
+import com.flansmodultimate.common.abilities.AbilityState;
 import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.entity.JetpackState;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
@@ -100,6 +101,9 @@ public class PlayerData
     /** The jetpack of the player's armour: decided by the server, and on clients as the server last said. */
     @Getter
     private final JetpackState jetpack = new JetpackState();
+    /** The abilities of a Teams round on the server; on the client all of the player's own as the server last said. */
+    @Getter
+    private final AbilityState abilities = new AbilityState();
     /** The speed of the minigun the player is using */
     @Getter @Setter
     private float minigunSpeed;

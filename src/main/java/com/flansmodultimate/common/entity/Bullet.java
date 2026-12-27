@@ -241,6 +241,12 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         xRotO = pitch;
     }
 
+    /** Where the round flies in the next tick, which its delta movement does not always tell. */
+    public Vec3 getVelocity()
+    {
+        return velocity;
+    }
+
     public void setVelocity(Vec3 velocity)
     {
         setDeltaMovement(velocity);
@@ -1034,6 +1040,12 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     protected void deflect(LivingEntity defender, Vec3 hitPos, Vec3 direction)
     {
         MeleeSparks.onDeflect(defender, hitPos, velocity);
+        turnBack(defender, hitPos, direction);
+    }
+
+    /** Sends the round off in the given direction at its current speed as a shot of whoever turned it. Server side. */
+    public void turnBack(LivingEntity defender, Vec3 hitPos, Vec3 direction)
+    {
         applyDeflection(hitPos, direction.normalize().scale(velocity.length()));
         firedShot.setAttacker(defender);
         firedShot.setShooter(defender);

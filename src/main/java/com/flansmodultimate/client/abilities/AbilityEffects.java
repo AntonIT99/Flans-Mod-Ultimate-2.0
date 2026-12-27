@@ -1,0 +1,183 @@
+package com.flansmodultimate.client.abilities;
+
+import com.flansmodultimate.client.render.effects.GlowCanvas;
+import com.flansmodultimate.client.render.effects.GunScreenShake;
+import com.flansmodultimate.client.render.effects.VehicleScreenShake;
+import com.flansmodultimate.common.types.AbilityType;
+import com.flansmodultimate.config.ModClientConfig;
+import com.flansmodultimate.platform.render.ShaderPlatform;
+import com.mojang.blaze3d.vertex.PoseStack;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+
+/** Everything abilities show in the world at the moment. Render thread. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AbilityEffects
+{
+    private static final int MAX_EFFECTS = 96;
+    private static final double MAX_DISTANCE = 128D;
+    /** Strength of all light for players who asked for calmer effects. */
+    private static final float REDUCED = 0.4F;
+    private static final float ALL_AROUND = 180F;
+    private static final double SHAKE_REACH = 2.5D;
+
+    private static final List<AbilityEffect> effects = new ArrayList<>();
+    @Nullable
+    private static ClientLevel world;
+
+    static boolean isReduced()
+    {
+        return ModClientConfig.get().reduceAbilityFlashes;
+    }
+
+    private static float power()
+    {
+        return isReduced() ? REDUCED : 1F;
+    }
+
+    /** An ability that acts at once went off. The caster is null when this client does not see them. */
+    @SuppressWarnings("java:S1172") // The targets are for abilities that reach out to them
+    public static void cast(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        boolean allAround = type.getAngle(level) >= ALL_AROUND;
+        if (caster instanceof LivingEntity living)
+            AbilityPoses.start(living, allAround ? AbilityPoses.Gesture.BURST : gesture(level));
+        if (allAround)
+        {
+            add(current, new PushBurstEffect(current, seed, type, level, origin, caster == null ? origin.y - 1.2D : caster.getY(), power()));
+            shake(origin, type.getRange(level), 1.6F);
+            return;
+        }
+        Vec3 hand = caster instanceof LivingEntity living ? AbilityPoses.hand(living, direction, level >= 2) : origin.add(direction.scale(0.7D));
+        add(current, new PushConeEffect(current, seed, type, level, origin, direction, hand, power()));
+        if (caster == Minecraft.getInstance().player && !isReduced())
+            GunScreenShake.addPunch(8F + 6F * level);
+    }
+
+    private static AbilityPoses.Gesture gesture(int level)
+    {
+        return level >= 2 ? AbilityPoses.Gesture.BOTH_HANDS : AbilityPoses.Gesture.ONE_HAND;
+    }
+
+    /** A projectile was turned back at the place and now flies in the direction. */
+    public static void turned(AbilityType type, int level, int seed, Vec3 at, Vec3 direction)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current != null)
+            add(current, new SparkEffect(current, seed, type.getColour(), at, direction, 0.45F + 0.08F * level, power()));
+    }
+
+    /** What an ability threw hit a wall at the velocity. */
+    public static void impact(@Nullable Entity target, AbilityType type, int seed, Vec3 at, Vec3 velocity)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        float speed = (float) velocity.length();
+        Vec3 wall = velocity.lengthSqr() < 1.0E-6D ? at : at.add(velocity.normalize().scale(target == null ? 0.4D : target.getBbWidth() * 0.6D));
+        add(current, new SparkEffect(current, seed, type.getColour(), wall, velocity.reverse(), Mth.clamp(speed, 0.6F, 1.8F), power()));
+        for (int i = 0; i < 3; i++)
+            AbilityGround.stir(current, at, velocity.scale(-0.15D), 5, true);
+    }
+
+    /** Shakes the view of a player near a burst, less the farther away they are. */
+    private static void shake(Vec3 at, float range, float strength)
+    {
+        Entity viewer = Minecraft.getInstance().getCameraEntity();
+        if (viewer == null || isReduced())
+            return;
+        float near = (float) (1D - viewer.position().distanceTo(at) / (range * SHAKE_REACH));
+        if (near <= 0F)
+            return;
+        VehicleScreenShake.add(strength * near * 6F, 0.9F, Util.getMillis());
+        GunScreenShake.addPunch(45F * near);
+    }
+
+    static void add(ClientLevel current, AbilityEffect effect)
+    {
+        if (world != current)
+        {
+            effects.clear();
+            world = current;
+        }
+        if (effects.size() >= MAX_EFFECTS)
+            effects.remove(0);
+        effects.add(effect);
+    }
+
+    /** Once per client tick. */
+    public static void tick()
+    {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != world)
+            reset();
+        if (mc.isPaused())
+            return;
+        AbilityPoses.tick();
+        effects.removeIf(effect ->
+        {
+            effect.age++;
+            if (effect.age >= effect.duration())
+                return true;
+            effect.tick();
+            return false;
+        });
+    }
+
+    public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers, Camera camera, float partialTick)
+    {
+        if (effects.isEmpty() || ShaderPlatform.isRenderingShadowPass())
+            return;
+        GlowCanvas canvas = new GlowCanvas(poseStack, buffers, camera);
+        for (AbilityEffect effect : effects)
+        {
+            double distance = effect.centre().distanceTo(camera.getPosition());
+            if (distance < MAX_DISTANCE)
+                effect.render(canvas, effect.age + partialTick, AbilityEffect.detail(distance));
+        }
+        canvas.finish();
+    }
+
+    /** @return whether any effect casts light on its surroundings */
+    public static boolean isGlowing()
+    {
+        return !effects.isEmpty();
+    }
+
+    /** Hands over the place and brightness of each light the effects cast. */
+    public static void lights(BiConsumer<BlockPos, Integer> consumer)
+    {
+        for (AbilityEffect effect : effects)
+        {
+            AbilityEffect.Glow glow = effect.glow();
+            if (glow.level() > 0)
+                consumer.accept(BlockPos.containing(glow.at()), Math.min(15, glow.level()));
+        }
+    }
+
+    public static void reset()
+    {
+        effects.clear();
+        AbilityPoses.reset();
+        world = Minecraft.getInstance().level;
+    }
+}

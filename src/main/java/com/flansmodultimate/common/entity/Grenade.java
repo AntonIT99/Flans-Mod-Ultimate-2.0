@@ -481,6 +481,22 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         }
     }
 
+    /** Whether the grenade flies or rolls freely, so that it can be thrown back. */
+    public boolean canBeTurned()
+    {
+        return !stuck && !detonated && stickedEntity == null && deckAttachment == null;
+    }
+
+    /** Throws the grenade again with this velocity, as if by whoever turned it. Server side. */
+    public void turnBack(LivingEntity by, Vec3 velocity)
+    {
+        thrower = by;
+        throwerUUID = by.getUUID();
+        setDeltaMovement(velocity);
+        hasImpulse = true;
+        hurtMarked = true;
+    }
+
     /** Resolve UUID of thrower */
     protected void resolveUUID(Level level)
     {

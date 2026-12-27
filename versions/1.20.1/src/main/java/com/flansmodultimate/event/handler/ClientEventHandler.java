@@ -2,12 +2,16 @@ package com.flansmodultimate.event.handler;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.client.*;
+import com.flansmodultimate.client.abilities.AbilityClient;
+import com.flansmodultimate.client.abilities.AbilityEffects;
+import com.flansmodultimate.client.abilities.AbilityPoses;
 import com.flansmodultimate.client.damage.DriveableDamageEffects;
 import com.flansmodultimate.client.debug.*;
 import com.flansmodultimate.client.distant.DistantBoxRenderer;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.client.eras.EraClientViews;
+import com.flansmodultimate.client.gui.AbilitiesScreen;
 import com.flansmodultimate.client.gui.TeamsDeployScreen;
 import com.flansmodultimate.client.gui.UpdateNoticeWidget;
 import com.flansmodultimate.client.gui.options.FlansOptionsScreen;
@@ -59,6 +63,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.*;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
@@ -127,6 +132,10 @@ public final class ClientEventHandler
             return;
 
         Screen screen = event.getScreen();
+        // Beside the inventory as long as there is something to see behind the button
+        if (screen instanceof InventoryScreen inventory && !AbilityClient.progress().isEmpty())
+            event.addListener(Button.builder(Component.translatable("gui.flansmodultimate.abilities.title"), button -> Minecraft.getInstance().setScreen(new AbilitiesScreen(screen)))
+                .bounds(inventory.getGuiLeft() + inventory.getXSize() - 70, inventory.getGuiTop() - 20, 70, 18).build());
         if (screen instanceof TitleScreen && config.checkForUpdates)
             event.addListener(new UpdateNoticeWidget(screen));
 
@@ -264,6 +273,8 @@ public final class ClientEventHandler
         GunInputState.tick();
         GrenadeThrowInput.tick();
         GunScreenShake.tick();
+        AbilityClient.tick();
+        AbilityEffects.tick();
         ModClient.tick();
         ParticleHelper.tick();
         DriveableDamageEffects.tickClient();
@@ -293,6 +304,11 @@ public final class ClientEventHandler
         Player player = Minecraft.getInstance().player;
         if (player == null)
             return;
+        if (AbilityClient.scroll(ClientPlatform.scrollDelta(event)))
+        {
+            event.setCanceled(true);
+            return;
+        }
 
         ItemStack mainHand = player.getMainHandItem();
 
@@ -330,6 +346,7 @@ public final class ClientEventHandler
         InstantBulletRenderer.renderAllTrails(event.getPoseStack(), buffers, partialTick, event.getCamera());
         OpStickConnectionRenderer.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
         GuidanceWireRenderer.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
+        AbilityEffects.render(event.getPoseStack(), buffers, event.getCamera(), partialTick);
 
         if (ModClient.isDebug())
         {
@@ -610,6 +627,8 @@ public final class ClientEventHandler
         com.flansmodultimate.network.client.debug.PacketDebugHitboxes.clearSession();
         DriveableDamageEffects.clear();
         GuidanceWireRenderer.reset();
+        AbilityClient.reset();
+        AbilityEffects.reset();
         FireControlClient.reset();
         DriveableCollisionBypass.reset();
         VehicleOpticsClient.reset();
@@ -669,7 +688,8 @@ public final class ClientEventHandler
     @SubscribeEvent
     public static void onRenderScopedHand(RenderHandEvent event)
     {
-        if (VehicleOpticsClient.activeSeat() != null)
+        if (VehicleOpticsClient.activeSeat() != null
+            || AbilityPoses.renderFirstPerson(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPartialTick(), event.getHand()))
             event.setCanceled(true);
     }
 }

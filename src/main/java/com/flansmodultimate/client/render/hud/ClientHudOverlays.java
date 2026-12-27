@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.api.parts.IFlanDamageModel;
 import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.RemoteDroneClient;
+import com.flansmodultimate.client.abilities.AbilityHud;
 import com.flansmodultimate.client.debug.DriveableArmorDebugHud;
 import com.flansmodultimate.client.digitalammo.LocalBulletManager;
 import com.flansmodultimate.client.gui.TeamsRankUpPopup;
@@ -136,6 +137,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("radar", RADAR);
         registrar.aboveHotbar("hover_hold", HOVER_HOLD);
         registrar.aboveHotbar("jetpack", JetpackHud.LAYER);
+        registrar.aboveHotbar("abilities", AbilityHud.LAYER);
         registrar.aboveHotbar("mecha_morale", MECHA_MORALE);
         registrar.aboveHotbar("troops", TROOPS);
         registrar.aboveHotbar("artillery_calculator", ARTILLERY_CALCULATOR);

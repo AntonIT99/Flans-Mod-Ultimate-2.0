@@ -298,6 +298,11 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES;
     private static final Supplier<Boolean> MOD_COMPATIBILITY_MAPPINGS;
     private static final Supplier<Boolean> MIRROR_TEAMS_TO_SCOREBOARD;
+    private static final Supplier<Integer> ABILITY_SLOTS;
+    private static final Supplier<Double> ABILITY_ENERGY_COST_MULTIPLIER;
+    private static final Supplier<Double> ABILITY_ENERGY_REFILL_MULTIPLIER;
+    private static final Supplier<Double> ABILITY_COOLDOWN_MULTIPLIER;
+    private static final Supplier<Boolean> LOSE_ABILITY_LEVELS_ON_DEATH;
     private static final Supplier<Double> SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION;
     private static final Supplier<Double> SUPERB_WARFARE_SHELL_PENETRATION;
     private static final Supplier<Double> FOREIGN_WEAPON_PENETRATION_PER_DAMAGE;
@@ -906,6 +911,20 @@ public final class ModCommonConfig
         MIRROR_TEAMS_TO_SCOREBOARD = builder.comment("Whether the sides of a running Teams round are mirrored onto vanilla scoreboard teams, which other mods read to tell friend from foe.",
             "Allied teams share one scoreboard team named flans_<team>. Players return to the scoreboard team they were in when the round ends.").define("mirrorTeamsToScoreboard", true);
         builder.pop();
+        builder.push("Ability Settings");
+        ABILITY_SLOTS = builder.comment("How many abilities a player can have ready at once, each with a key of its own.",
+            "Lowering the number only hides the slots above it.")
+            .defineInRange("abilitySlots", 8, 1, 8);
+        ABILITY_ENERGY_COST_MULTIPLIER = builder.comment("Multiplier on the energy abilities cost.")
+            .defineInRange("abilityEnergyCostMultiplier", 1D, 0D, 100D);
+        ABILITY_ENERGY_REFILL_MULTIPLIER = builder.comment("Multiplier on the speed at which the energy for abilities comes back.")
+            .defineInRange("abilityEnergyRefillMultiplier", 1D, 0D, 100D);
+        ABILITY_COOLDOWN_MULTIPLIER = builder.comment("Multiplier on the time before the same ability can be used again.")
+            .defineInRange("abilityCooldownMultiplier", 1D, 0D, 100D);
+        LOSE_ABILITY_LEVELS_ON_DEATH = builder.comment("Whether a death outside a Teams round puts all abilities back to level 1 and takes the points not spent yet.",
+            "Learned abilities are always kept.")
+            .define("loseAbilityLevelsOnDeath", false);
+        builder.pop();
 
         configSpec = builder.build();
     }
@@ -974,7 +993,9 @@ public final class ModCommonConfig
             EXPLOSION_SHAKE_INTENSITY.get(), EXPLOSION_SHAKE_DURATION.get(), SUPPRESSION_DURATION.get(), SUPPRESSION_CAMERA_ROLL.get(), SUPPRESSION_VIGNETTE.get(), LANDING_FLAP_DRAG_EFFECTIVENESS.get(), LANDING_FLAP_ASSIST_DECELERATION.get(), LANDING_FLAP_GEAR_DRAG_MULTIPLIER.get(), ENABLE_AFTERBURNERS.get(), AFTERBURNER_JET_DRY_THRUST_RATIO.get(), AFTERBURNER_PISTON_DRY_POWER_RATIO.get(), AFTERBURNER_THROTTLE_DETENT.get(),
             AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get(),
             FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
-            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get(), MIRROR_TEAMS_TO_SCOREBOARD.get());
+            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get(), MIRROR_TEAMS_TO_SCOREBOARD.get(),
+
+            new AbilityConfigSnapshot(ABILITY_SLOTS.get(), ABILITY_ENERGY_COST_MULTIPLIER.get(), ABILITY_ENERGY_REFILL_MULTIPLIER.get(), ABILITY_COOLDOWN_MULTIPLIER.get(), LOSE_ABILITY_LEVELS_ON_DEATH.get()));
     }
 
     public static CommonConfigSnapshot get()
@@ -1126,6 +1147,13 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null || config.mirrorTeamsToScoreboard();
+    }
+
+    /** The settings for abilities, or their defaults before the configuration is loaded. */
+    public static AbilityConfigSnapshot abilities()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.abilities() == null ? AbilityConfigSnapshot.DEFAULT : config.abilities();
     }
 
     /** Whether rated rounds hurt Superb Warfare vehicles with that mod's own damage types. */

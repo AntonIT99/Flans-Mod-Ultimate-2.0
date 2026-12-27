@@ -3,6 +3,7 @@ package com.flansmodultimate.client.model;
 import com.flansmodultimate.api.client.equipment.ArmorPoseStep;
 import com.flansmodultimate.api.equipment.ArmPoseRule;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
+import com.flansmodultimate.client.abilities.AbilityPoses;
 import com.flansmodultimate.common.entity.ProneSupport;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
@@ -171,6 +172,7 @@ public final class EquipmentAnimationSupport
             if ((rule.axes() & 4) != 0)
                 arm.zRot = rule.z() * Mth.DEG_TO_RAD;
         }
+        AbilityPoses.apply(model, entity);
     }
 
     private static void using(HumanoidModel<?> model, ModelPart arm, boolean right, UseAnim animation)

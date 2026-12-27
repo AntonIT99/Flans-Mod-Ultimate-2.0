@@ -2,6 +2,7 @@ package com.flansmodultimate.client;
 
 import com.flansmod.client.model.*;
 import com.flansmodultimate.api.equipment.IMechaEquipment;
+import com.flansmodultimate.client.abilities.AbilityEffects;
 import com.flansmodultimate.client.debug.DebugColor;
 import com.flansmodultimate.client.debug.DebugHelper;
 import com.flansmodultimate.client.input.KeyInputHandler;
@@ -605,7 +606,9 @@ public class ModClient
         if (localPlayer == null)
             return;
 
-        heldLights = false;
+        // Light that shows for less than a second has to be taken up quickly
+        heldLights = AbilityEffects.isGlowing();
+        AbilityEffects.lights((pos, light) -> DynamicLightUpdates.request(requested, pos.asLong(), light));
         double maxDistanceSq = 64D * 64D;
         for (Entity entity : level.entitiesForRendering())
         {

@@ -216,10 +216,11 @@ public record CommonConfigSnapshot(
     double superbWarfareArmorPiercingPenetration,
     double superbWarfareShellPenetration,
     boolean modCompatibilityMappings,
-    boolean mirrorTeamsToScoreboard
+    boolean mirrorTeamsToScoreboard,
+    AbilityConfigSnapshot abilities
 )
 {
-    public static final int CURRENT_VERSION = 64;
+    public static final int CURRENT_VERSION = 65;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -445,6 +446,7 @@ public record CommonConfigSnapshot(
         buf.writeDouble(s.superbWarfareShellPenetration);
         buf.writeBoolean(s.modCompatibilityMappings);
         buf.writeBoolean(s.mirrorTeamsToScoreboard);
+        AbilityConfigSnapshot.write(buf, s.abilities);
     }
 
     public static CommonConfigSnapshot read(FriendlyByteBuf buf)
@@ -659,7 +661,8 @@ public record CommonConfigSnapshot(
             buf.readDouble(),
             buf.readDouble(),
             buf.readBoolean(),
-            buf.readBoolean()
+            buf.readBoolean(),
+            AbilityConfigSnapshot.read(buf)
         );
     }
 

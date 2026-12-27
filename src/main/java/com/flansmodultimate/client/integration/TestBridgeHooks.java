@@ -3,16 +3,24 @@ package com.flansmodultimate.client.integration;
 import com.flansmod.client.model.GunAnimations;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.client.ModClient;
+import com.flansmodultimate.client.abilities.AbilityClient;
+import com.flansmodultimate.client.gui.AbilitiesScreen;
 import com.flansmodultimate.client.render.effects.GunScreenShake;
+import com.flansmodultimate.common.abilities.AbilityProgress;
+import com.flansmodultimate.common.abilities.AbilityRules;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.types.AbilityType;
 import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.gun.PacketGunToggle;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
@@ -62,6 +70,43 @@ public final class TestBridgeHooks
             result.put("fovOffsetBefore", GunScreenShake.fovOffset(1F));
         });
         registerBladeActions();
+        registerAbilityActions();
+        // Presses the button of the open screen whose caption contains the text, in any case.
+        TestBridge.registerAction(FlansMod.MOD_ID + ".press_button", (request, result) ->
+        {
+            Screen screen = Minecraft.getInstance().screen;
+            if (screen == null)
+                throw new IllegalStateException("No screen is open");
+            String text = request.string("text", "");
+            AbstractButton button = screen.children().stream().filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast)
+                .filter(widget -> widget.visible && widget.active && StringUtils.containsIgnoreCase(widget.getMessage().getString(), text)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("No active button with the text '" + text + "'"));
+            button.onPress();
+            result.put("pressed", button.getMessage().getString());
+        });
+    }
+
+    /** What the keys of the ability slots do: {@code level} chooses the level first, {@code pressed} false lets go of a held ability. */
+    private static void registerAbilityActions()
+    {
+        TestBridge.registerAction(FlansMod.MOD_ID + ".ability", (request, result) ->
+        {
+            int slot = (int) request.number("slot", 0);
+            AbilityType type = AbilityClient.progress().getSlot(slot, AbilityRules.slotCount());
+            if (type == null)
+                throw new IllegalStateException("No ability in slot " + slot);
+            int level = (int) request.number("level", 0);
+            if (level > 0)
+                AbilityClient.chooseLevel(type, level);
+            AbilityClient.use(slot, request.flag("pressed", true));
+            result.put("ability", type.getShortName());
+        });
+        TestBridge.registerAction(FlansMod.MOD_ID + ".abilities_screen", (request, result) ->
+        {
+            boolean open = request.flag("open", true);
+            Minecraft.getInstance().setScreen(open ? new AbilitiesScreen(null) : null);
+            result.put("open", open);
+        });
     }
 
     /** What the toggle key, a click and the perspective key do, so a script can switch a blade on, swing it and look at it from outside. */
@@ -104,6 +149,22 @@ public final class TestBridgeHooks
             return;
         }
         writeHeldGun(state, player);
+        writeAbilities(state);
+    }
+
+    /** The abilities as the HUD shows them, by short name with the level in use. */
+    private static void writeAbilities(StateBuilder state)
+    {
+        AbilityProgress progress = AbilityClient.progress();
+        state.object("abilities", abilities ->
+        {
+            abilities.put("energy", progress.getEnergy().getEnergy());
+            abilities.put("lightPoints", progress.getLightPoints());
+            abilities.put("darkPoints", progress.getDarkPoints());
+            abilities.put("round", AbilityClient.isRound());
+            abilities.object("levels", levels -> progress.getAbilities().forEach(type -> levels.put(type.getShortName(), progress.getChosenLevel(type))));
+            abilities.object("cooldowns", cooldowns -> progress.getEnergy().getCooldowns().forEach(cooldowns::put));
+        });
     }
 
     /**

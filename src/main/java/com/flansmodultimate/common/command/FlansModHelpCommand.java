@@ -33,6 +33,7 @@ public final class FlansModHelpCommand
                 new Entry("repair", "Fully repair driveables or vehicle NPCs; order NPC maintenance", "[target] | start <target>", "", true),
                 new Entry("armorBreaking", "Choose whether Flan's armor can break", "[on | off | unbreakable | content_pack | all_breakable]", "/armorBreaking", true),
                 new Entry("physics", "Inspect dimension physics", "[gravity | drag] [<dimension> [<factor> | reset]]", "/flansphysics", true),
+                new Entry("ability", "Manage players' abilities", "list [players] | give <players> <ability> [level] | take <players> <ability> | points light/dark <players> <amount> | refill [players] | clear <players>", "", true),
                 new Entry("particle", "Spawn a mod particle", "<name> [<pos> [<delta> <speed> <count> ...]]", "/fmparticle", true))),
         new Topic("debug", "Vehicle diagnostics", "Inspect physics, edit hitboxes and shoot points", true,
             List.of(new Entry("vehiclephysics", "Report vehicle physics", "", "/vehiclephysics", true), new Entry("debug hitbox", "Edit model hitboxes", "", "/flansdebug hitbox", true),

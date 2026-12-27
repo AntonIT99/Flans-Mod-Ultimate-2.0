@@ -41,6 +41,7 @@ public final class FlansModCreativeTabs
     public static final String TAB_VEHICLES = "vehicles";
     public static final String TAB_SHIPS = "ships";
     public static final String TAB_PARTS = "parts";
+    public static final String TAB_ABILITIES = "abilities";
 
     @SuppressWarnings("unchecked")
     static void registerCreativeModeTabs()
@@ -93,6 +94,11 @@ public final class FlansModCreativeTabs
             creativeTabsFlansModReloadedKey);
         ResourceKey<CreativeModeTab> shipsKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_SHIPS));
         registerCreativeTab(registerTab, TAB_PARTS, FlansMod.getItems(EnumSet.of(EnumType.PART)), List.of(EnumType.PART), shipsKey, creativeTabsFlansModReloadedKey);
+        // Few packs have abilities, and without any the tab would be empty.
+        List<? extends Supplier<? extends Item>> abilities = FlansMod.getItems(EnumType.ABILITY);
+        if (!abilities.isEmpty())
+            registerCreativeTab(registerTab, TAB_ABILITIES, abilities, List.of(EnumType.ABILITY), ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_PARTS)),
+                creativeTabsFlansModReloadedKey);
     }
 
     @SafeVarargs

@@ -5,6 +5,7 @@ import com.flansmodultimate.api.equipment.FlansMelee;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.api.teams.ITeamsRespawnRule;
 import com.flansmodultimate.client.render.hud.KillMessageData;
+import com.flansmodultimate.common.abilities.AbilitySupport;
 import com.flansmodultimate.common.*;
 import com.flansmodultimate.common.command.*;
 import com.flansmodultimate.common.digitalammo.DigitalAmmoStorageHandler;
@@ -152,6 +153,7 @@ public final class CommonEventHandler
         TeamsCommand.register(event.getDispatcher());
         EraCommand.register(event.getDispatcher());
         ThrownGunDespawnCommand.register(event.getDispatcher());
+        AbilityCommand.register(event.getDispatcher());
         ArmorBreakingCommand.register(event.getDispatcher());
         TryClassCommand.register(event.getDispatcher());
         TryTeamCommand.register(event.getDispatcher());
@@ -219,6 +221,7 @@ public final class CommonEventHandler
         HitboxDebugCommand.clearSession();
         CraterCarver.clear();
         DriveableCollisionBypass.reset();
+        AbilitySupport.clear();
         DistantSync.clear();
         EntityTrackingPins.clear();
         contentReferencesValidated = false;
@@ -238,6 +241,7 @@ public final class CommonEventHandler
         FlansMod.teamsManager.tick();
         MeleeBlocking.tickNonPlayers();
         CraterCarver.tick();
+        AbilitySupport.tickServer();
         DistantSync.tick(server, ticker);
 
         Iterator<UUID> it = nightVisionPlayers.iterator();
@@ -272,6 +276,7 @@ public final class CommonEventHandler
         ProneSupport.tick(player);
         JetpackSupport.tick(player);
 
+        AbilitySupport.tick(player);
         if (!player.level().isClientSide)
         {
             int regenTimer = regenTimers.merge(player.getUUID(), 1, Integer::sum);
@@ -303,6 +308,7 @@ public final class CommonEventHandler
             ProneSupport.sendState(sp, sp);
             JetpackSupport.sendState(sp, sp);
             GunArmPoses.syncPlayer(sp);
+            AbilitySupport.sendState(sp);
             HeldItemPresentation.sendTo(sp, sp);
             PacketHandler.sendTo(new PacketContentFingerprint(ContentFingerprint.get()), sp);
             ModCommonConfigSync.syncClientIfServer(sp);
@@ -338,6 +344,7 @@ public final class CommonEventHandler
             ProneSupport.reset(player);
             JetpackSupport.reset(player, false);
             // A dimension can carry its own era restriction.
+            AbilitySupport.sendState(player);
             EraRestrictions.sync(player);
         }
     }
@@ -409,6 +416,7 @@ public final class CommonEventHandler
             ProneSupport.reset(player);
             JetpackSupport.reset(player, !event.isEndConquered());
             applyMaxHealth(player);
+            AbilitySupport.respawned(player, !event.isEndConquered());
             // A player respawning after death starts at full health, including any health the setting added
             if (!event.isEndConquered())
                 player.setHealth(player.getMaxHealth());
@@ -771,6 +779,7 @@ public final class CommonEventHandler
     }
 
     private static String killFeedName(LivingEntity entity)
+            AbilitySupport.died(player);
     {
         return entity instanceof ServerPlayer player ? player.getGameProfile().getName() : entity.getName().getString();
     }

@@ -1,0 +1,229 @@
+package com.flansmodultimate.common.abilities;
+
+import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.eras.EraEnforcement;
+import com.flansmodultimate.common.teams.TeamsSpawnProtection;
+import com.flansmodultimate.common.types.AbilityType;
+import com.flansmodultimate.config.ModCommonConfig;
+import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.abilities.PacketAbilityEnergy;
+import com.flansmodultimate.network.client.abilities.PacketAbilityState;
+import com.flansmodultimate.network.client.effects.PacketPlaySound;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Learning, using and arranging abilities. The client only says which key was pressed and what the player would like changed;
+ * the server decides everything and tells the client how it stands.
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class AbilitySupport
+{
+    /** What a player asks for in the Abilities screen or with the level key. */
+    public enum Edit
+    {
+        /** Puts an ability into the slot given as the value. */
+        ASSIGN,
+        /** Empties the slot given as the value. */
+        CLEAR_SLOT,
+        /** Uses an ability at the level given as the value from now on. */
+        CHOOSE_LEVEL,
+        /** Spends points on the next level. */
+        UPGRADE,
+        /** Gives up one level, and the ability itself with the last one. */
+        UNLEARN
+    }
+
+    /** Server side: the abilities that count for the player now, those of the round while one granted them. */
+    public static AbilityProgress getProgress(ServerPlayer player)
+    {
+        AbilityProgress round = PlayerData.getInstance(player).getAbilities().getRound();
+        return round != null ? round : AbilitySavedData.get(player.server).get(player.getUUID());
+    }
+
+    private static boolean isInRound(ServerPlayer player)
+    {
+        return PlayerData.getInstance(player).getAbilities().getRound() != null;
+    }
+
+    /** Server side: keeps a change to the player's abilities and shows it to them. */
+    public static void changed(ServerPlayer player)
+    {
+        AbilitySavedData.get(player.server).setDirty();
+        sendState(player);
+    }
+
+    public static void sendState(ServerPlayer player)
+    {
+        PacketHandler.sendTo(new PacketAbilityState(getProgress(player), isInRound(player)), player);
+    }
+
+    private static void sendEnergy(ServerPlayer player)
+    {
+        PacketHandler.sendTo(new PacketAbilityEnergy(getProgress(player).getEnergy()), player);
+    }
+
+    /**
+     * Server side: teaches the player an ability at level 1 and tells them.
+     *
+     * @return whether they learned it, which they cannot while they know it or a round decides over their abilities
+     */
+    public static boolean learn(ServerPlayer player, AbilityType type)
+    {
+        if (isInRound(player))
+        {
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.ability.not_in_round"), true);
+            return false;
+        }
+        AbilityProgress progress = getProgress(player);
+        if (progress.knows(type))
+        {
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.ability.already_known", type.getNameComponent()), true);
+            return false;
+        }
+        int slot = progress.learn(type, AbilityRules.slotCount());
+        changed(player);
+        player.displayClientMessage(slot >= 0 ? Component.translatable("message.flansmodultimate.ability.learned", type.getNameComponent(), slot + 1)
+            : Component.translatable("message.flansmodultimate.ability.learned_no_slot", type.getNameComponent()), true);
+        return true;
+    }
+
+    /** Whether the entity's situation lets it use any ability. Either side. */
+    public static boolean canUse(LivingEntity caster)
+    {
+        return caster.isAlive() && !caster.isSpectator() && !caster.isSleeping() && !(caster.getVehicle() instanceof Seat);
+    }
+
+    /** Whether uses cost the player no energy. Either side. */
+    public static boolean hasEndlessEnergy(Player player)
+    {
+        return player.getAbilities().instabuild;
+    }
+
+    /** Server side: the player pressed or released the key of a slot. */
+    public static void key(ServerPlayer player, int slot, boolean pressed)
+    {
+        if (!pressed)
+            return;
+        AbilityProgress progress = getProgress(player);
+        AbilityType type = progress.getSlot(slot, AbilityRules.slotCount());
+        if (type == null || !mayUse(player, type))
+            return;
+
+        AbilityEnergy energy = progress.getEnergy();
+        int level = progress.getChosenLevel(type);
+        float cost = hasEndlessEnergy(player) ? 0F : AbilityRules.cost(type, level, progress.getAlignment());
+        if (energy.getLock() > 0 || energy.cooldown(type.getShortName()) > 0 || energy.getEnergy() < cost)
+        {
+            // The client counted differently, or it would not have asked.
+            sendEnergy(player);
+            return;
+        }
+        cast(player, type, level);
+        energy.spend(cost);
+        energy.startCooldown(type.getShortName(), AbilityRules.cooldownTicks(type.getCooldownTicks(level)));
+        energy.lock();
+        AbilitySavedData.get(player.server).setDirty();
+        sendEnergy(player);
+    }
+
+    private static boolean mayUse(ServerPlayer player, AbilityType type)
+    {
+        return canUse(player) && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
+    }
+
+    /** Server side: makes the entity use an ability that acts at once, whatever it costs. */
+    public static void cast(LivingEntity caster, AbilityType type, int level)
+    {
+        if (caster instanceof ServerPlayer player)
+            TeamsSpawnProtection.end(player);
+        String sound = type.getUseSound(level);
+        if (StringUtils.isNotBlank(sound))
+            PacketPlaySound.sendSoundPacket(caster, type.getSoundRange(), sound, false);
+        switch (type.getBehaviour())
+        {
+            case PUSH -> AbilityPush.cast(caster, type, level);
+        }
+    }
+
+    /** Server side: a change the player asked for in the Abilities screen or with the level key. */
+    public static void edit(ServerPlayer player, Edit edit, String ability, int value)
+    {
+        AbilityProgress progress = getProgress(player);
+        if (edit == Edit.CLEAR_SLOT)
+        {
+            progress.clearSlot(value);
+            changed(player);
+            return;
+        }
+        AbilityType type = AbilityType.get(ability);
+        if (type == null || !progress.knows(type))
+            return;
+        switch (edit)
+        {
+            case ASSIGN -> progress.assign(type, value, AbilityRules.slotCount());
+            case CHOOSE_LEVEL -> progress.setChosenLevel(type, value);
+            case UPGRADE ->
+            {
+                if (!isInRound(player))
+                    progress.upgrade(type);
+            }
+            case UNLEARN ->
+            {
+                if (!isInRound(player))
+                    progress.setLevel(type, progress.getLevel(type) - 1);
+            }
+            default -> throw new IllegalStateException("Unhandled edit " + edit);
+        }
+        changed(player);
+    }
+
+    /** Each player tick on the server; the player's client counts its own copy along. */
+    public static void tick(Player player)
+    {
+        if (!(player instanceof ServerPlayer serverPlayer))
+            return;
+        AbilityProgress progress = getProgress(serverPlayer);
+        if (!progress.isEmpty() && progress.getEnergy().tick(AbilityRules.refillScale()) && !isInRound(serverPlayer))
+            AbilitySavedData.get(serverPlayer.server).setDirty();
+    }
+
+    /** Server side, once per tick. */
+    public static void tickServer()
+    {
+        AbilityPush.tick();
+        AbilityImpacts.tick();
+    }
+
+    /** Server side: a player died. Outside a round that costs levels where the server says so. */
+    public static void died(ServerPlayer player)
+    {
+        if (isInRound(player) || !ModCommonConfig.abilities().loseLevelsOnDeath())
+            return;
+        getProgress(player).loseLevels();
+        changed(player);
+    }
+
+    /** Server side: a player respawned, with full energy for a new life, or came back from the End. */
+    public static void respawned(ServerPlayer player, boolean newLife)
+    {
+        if (newLife)
+            getProgress(player).getEnergy().refill();
+        changed(player);
+    }
+
+    /** Server side: drops what is under way when the server stops. */
+    public static void clear()
+    {
+        AbilityPush.clear();
+        AbilityImpacts.clear();
+    }
+}

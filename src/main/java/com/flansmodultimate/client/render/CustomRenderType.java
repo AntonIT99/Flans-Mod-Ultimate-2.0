@@ -24,7 +24,7 @@ import java.util.function.Function;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CustomRenderType
 {
-    private record TexDepthCullKey(ResourceLocation texture, boolean depthWrite, boolean cull, boolean shaderPack)
+    private record TexDepthCullKey(ResourceLocation texture, boolean depthWrite, boolean cull, boolean smooth, boolean shaderPack)
     {}
     private record TexCullKey(ResourceLocation texture, boolean cull)
     {}
@@ -158,7 +158,7 @@ public class CustomRenderType
         RenderStateShard.WriteMaskStateShard writeMask = new RenderStateShard.WriteMaskStateShard(true, key.depthWrite());
         RenderType.CompositeState state = RenderType.CompositeState.builder()
             .setShaderState(new RenderStateShard.ShaderStateShard(key.shaderPack() ? GameRenderer::getRendertypeEntityTranslucentEmissiveShader : GameRenderer::getPositionColorTexLightmapShader))
-            .setTextureState(new RenderStateShard.TextureStateShard(key.texture(), false, false)).setTransparencyState(transparency).setCullState(new RenderStateShard.CullStateShard(key.cull()))
+            .setTextureState(new RenderStateShard.TextureStateShard(key.texture(), key.smooth(), false)).setTransparencyState(transparency).setCullState(new RenderStateShard.CullStateShard(key.cull()))
             .setLightmapState(new RenderStateShard.LightmapStateShard(true)).setOverlayState(new RenderStateShard.OverlayStateShard(true)).setWriteMaskState(writeMask)
             .setDepthTestState(new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL)).createCompositeState(true);
 
@@ -168,7 +168,7 @@ public class CustomRenderType
 
     private static TexDepthCullKey emissiveKey(ResourceLocation texture, boolean depthWrite, boolean cull)
     {
-        return new TexDepthCullKey(texture, depthWrite, cull, ShaderPlatform.isShaderPackInUse());
+        return new TexDepthCullKey(texture, depthWrite, cull, false, ShaderPlatform.isShaderPackInUse());
     }
 
     /**
@@ -282,6 +282,12 @@ public class CustomRenderType
     public static RenderType entityEmissiveAdditiveNoDepthWrite(ResourceLocation tex, boolean cull)
     {
         return ENTITY_EMISSIVE_ADDITIVE.apply(emissiveKey(tex, false, cull));
+    }
+
+    /** Light added to what is behind it, from both sides and without depth, whose texture is smoothed instead of showing its texels. */
+    public static RenderType smoothGlow(ResourceLocation tex)
+    {
+        return ENTITY_EMISSIVE_ADDITIVE.apply(new TexDepthCullKey(tex, false, false, true, ShaderPlatform.isShaderPackInUse()));
     }
 
     public static RenderType entityTranslucentUnsorted(ResourceLocation tex, boolean cull)
