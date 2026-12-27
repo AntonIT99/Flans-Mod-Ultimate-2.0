@@ -14,6 +14,7 @@ import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.Parachute;
 import com.flansmodultimate.common.guns.EquipmentSupport;
 import com.flansmodultimate.common.guns.MeleeBlocking;
+import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.item.ShootableItem;
@@ -122,6 +123,17 @@ public final class FlansEquipment
         if (MeleeBlocking.isBlocking(holder, hand))
             return true;
         return MeleeBlocking.raise(holder, hand);
+    }
+
+    /**
+     * For pushes given to a struck entity other than through {@code LivingEntity.knockback}, which a melee block already softens. Server
+     * level thread only.
+     *
+     * @return the share of its knockback the entity takes: less than 1 right after its melee block held a strike, else 1
+     */
+    public static float getKnockbackShare(LivingEntity struck)
+    {
+        return MeleeGuard.knockbackFactor(struck);
     }
 
     /** Lowers the holder's raised melee block, if any, ending its slowdown. Server level thread only. */

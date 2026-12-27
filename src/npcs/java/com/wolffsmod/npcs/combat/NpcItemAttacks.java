@@ -149,8 +149,8 @@ public final class NpcItemAttacks
     /** The push Custom NPCs gives a target with the NPC's own melee knockback. */
     private static void npcKnockback(EntityNPCInterface npc, LivingEntity target)
     {
-        int knockback = npc.stats.melee.getKnockback();
-        if (knockback == 0)
+        float knockback = npc.stats.melee.getKnockback() * FlansEquipment.getKnockbackShare(target);
+        if (knockback == 0F)
             return;
         double yaw = Math.toRadians(npc.getYRot());
         target.push(-Math.sin(yaw) * knockback * 0.5D, 0.1D + knockback * 0.04D, Math.cos(yaw) * knockback * 0.5D);

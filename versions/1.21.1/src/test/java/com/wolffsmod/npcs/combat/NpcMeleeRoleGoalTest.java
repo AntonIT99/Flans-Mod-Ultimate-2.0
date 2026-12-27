@@ -17,6 +17,7 @@ import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.LookControl;
@@ -98,6 +99,8 @@ class NpcMeleeRoleGoalTest
         when(npc.getLookControl()).thenReturn(look);
         when(npc.level()).thenReturn(level);
         when(target.position()).thenReturn(new Vec3(10D, 0D, 0D));
+        RandomSource random = mock(RandomSource.class);
+        when(npc.getRandom()).thenReturn(random);
         npc.stats = mock(DataStats.class);
         npc.stats.melee = mock(DataMelee.class);
         when(npc.stats.melee.getRange()).thenReturn(3);
@@ -115,13 +118,13 @@ class NpcMeleeRoleGoalTest
             movement.when(() -> NpcCombatMovement.permits(npc, target.position())).thenReturn(true);
             NpcMeleeRoleGoal goal = new NpcMeleeRoleGoal(npc);
             goal.tick();
-            verify(navigation).moveTo(target, 1D);
+            verify(navigation).moveTo(target, 1.3D);
             when(npc.position()).thenReturn(Vec3.ZERO);
             orders.when(() -> NpcCombatAdvance.assigned(npc)).thenReturn(new NpcCombatIntent(Vec3.ZERO, 2D));
             when(level.getGameTime()).thenReturn(10L);
             goal.tick();
             verify(navigation).stop();
-            verify(navigation, times(1)).moveTo(target, 1D);
+            verify(navigation, times(1)).moveTo(target, 1.3D);
             orders.when(() -> NpcCombatAdvance.assigned(npc)).thenReturn(null);
             suppression.when(() -> NpcSuppression.isPinned(npc)).thenReturn(true);
             goal.tick();
@@ -133,6 +136,17 @@ class NpcMeleeRoleGoalTest
             when(level.getGameTime()).thenReturn(30L);
             goal.tick();
             verify(npc, times(2)).doHurtTarget(target);
+
+            when(npc.isInRange(target, 3D)).thenReturn(false);
+            when(level.getGameTime()).thenReturn(60L);
+            goal.tick();
+            when(npc.isInRange(target, 3D)).thenReturn(true);
+            when(random.nextInt(anyInt())).thenReturn(2);
+            goal.tick();
+            verify(npc, times(2)).doHurtTarget(target);
+            when(level.getGameTime()).thenReturn(62L);
+            goal.tick();
+            verify(npc, times(3)).doHurtTarget(target);
         }
     }
 }

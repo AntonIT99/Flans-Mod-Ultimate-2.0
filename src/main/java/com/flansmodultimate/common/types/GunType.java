@@ -722,6 +722,9 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     protected Vector3f blockStanceTranslate = new Vector3f(-0.1F, 0.1F, -0.1F);
     @Getter
     protected Vector3f blockStanceRotate = new Vector3f(0F, -25F, 55F);
+    /** Whether the definition sets a guard stance of its own, which then also applies in first person */
+    @Getter
+    protected boolean customBlockStance;
     /**
      * Armour penetration of custom melee swings, in the units of armour {@code PenetrationResistance}. A swing striking armour that
      * resists more is deflected. Negative disables the check.
@@ -1932,6 +1935,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         blockProjectiles = readValue("BlockProjectiles", blockProjectiles, file);
         parryTime = Math.max(0, readValue("ParryTime", parryTime, file));
         parryStaggerTime = Math.max(0, readValue("ParryStaggerTime", parryStaggerTime, file));
+        customBlockStance = file.hasAnyConfigLine("BlockStanceTranslate", "BlockStanceRotate");
         readFloatValues("BlockStanceTranslate", file, 3).ifPresent(values -> blockStanceTranslate = new Vector3f(values[0], values[1], values[2]));
         readFloatValues("BlockStanceRotate", file, 3).ifPresent(values -> blockStanceRotate = new Vector3f(values[0], values[1], values[2]));
     }

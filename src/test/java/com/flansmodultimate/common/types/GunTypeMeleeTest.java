@@ -98,6 +98,7 @@ class GunTypeMeleeTest
         assertEquals(0.75F, saber.getBlockDeflectChance(), 1E-6F);
         assertEquals(0.2F, saber.getBlockStanceTranslate().y, 1E-6F);
         assertEquals(80F, saber.getBlockStanceRotate().z, 1E-6F);
+        assertTrue(saber.isCustomBlockStance());
 
         GunType clamped = gun("ShortName wildBlade", "CanBlock true", "BlockMoveSpeed 3", "BlockDeflectChance -1");
         assertEquals(1F, clamped.getBlockMoveSpeed(), 1E-6F);

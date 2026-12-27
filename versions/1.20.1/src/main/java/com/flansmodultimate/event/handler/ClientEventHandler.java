@@ -36,6 +36,7 @@ import com.flansmodultimate.common.driveables.collision.DriveableCollisionBypass
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.EnumFunction;
 import com.flansmodultimate.common.guns.GunArmPoses;
+import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.config.*;
 import com.flansmodultimate.hooks.client.ClientGunHooksImpl;
@@ -552,8 +553,10 @@ public final class ClientEventHandler
 
             // A throw is charged through the vanilla use action, so it must reach the item. Canceling the
             // main hand's use also stops vanilla before it tries the off hand, so an off-hand throwable
-            // behind a main-hand gun or shield must let the use through as well.
-            if (event.isUseItem() && hand == InteractionHand.MAIN_HAND && isThrowable(player.getOffhandItem()))
+            // behind a main-hand gun or shield must let the use through as well, and so must a sword that
+            // leaves the key to a vanilla shield.
+            if (event.isUseItem() && hand == InteractionHand.MAIN_HAND
+                && (isThrowable(player.getOffhandItem()) || MeleeGuard.yieldsToOffHand(player, gunItem.getConfigType(), hand)))
                 return;
 
             if (isSecondaryButton && secondaryFunction != EnumFunction.MELEE && secondaryFunction != EnumFunction.THROW)

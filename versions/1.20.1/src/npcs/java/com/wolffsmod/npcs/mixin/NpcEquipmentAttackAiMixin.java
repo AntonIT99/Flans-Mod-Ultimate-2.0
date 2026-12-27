@@ -33,7 +33,8 @@ public abstract class NpcEquipmentAttackAiMixin
     @Inject(method = {"canUse", "m_8036_", "canContinueToUse", "m_8045_"}, at = @At("HEAD"), cancellable = true)
     private void wolffsmodnpcsNoMachineMelee(CallbackInfoReturnable<Boolean> callback)
     {
-        if (NpcModels.meleeless(npc))
+        // It shares its priority and its claim on movement with the melee role's goal, which it would otherwise keep out
+        if (NpcModels.meleeless(npc) || NpcMeleeRoleGoal.takesOver(npc))
             callback.setReturnValue(false);
     }
 

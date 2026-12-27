@@ -20,7 +20,7 @@ import java.util.WeakHashMap;
 
 /**
  * What a melee block raised with {@link MeleeBlocking} does to a strike: a full block stops it, a partial one, such as a sword's,
- * takes {@code BlockDamageReduction} off its damage, and either parries it within {@code ParryTime} ticks of being raised. A parry
+ * takes {@code BlockDamageReduction} off its damage and knockback, and either parries it within {@code ParryTime} ticks of being raised. A parry
  * stops the strike and staggers the attacker, who is slowed and cannot strike for {@code ParryStaggerTime} ticks. Server side.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,6 +32,12 @@ public final class MeleeGuard
     private static final Map<LivingEntity, ParryWindow> parryWindows = new WeakHashMap<>();
     /** Attackers whose strike was parried and the game time they recover at */
     private static final Map<LivingEntity, Long> staggered = new WeakHashMap<>();
+    /** The last strike each defender's guard held, for the knockback that follows it */
+    private static final Map<LivingEntity, HeldStrike> heldStrikes = new WeakHashMap<>();
+
+    /** A strike a guard held: the game time it landed at and the share of it that got through */
+    private record HeldStrike(long time, float share)
+    {}
 
     /** Opens the parry window of a guard that has just been raised, unless the last one was too recent. */
     static void onRaised(LivingEntity holder, GunType type)
@@ -69,11 +75,29 @@ public final class MeleeGuard
         return FlanDamageSources.isShootableDamage(source) && FlanDamageSources.getWeaponType(source).filter(GunType.class::isInstance).map(GunType.class::cast).filter(GunType::isShootMelee).isPresent();
     }
 
-    /** @return the share of a held strike's damage that gets through the defender's raised block */
-    public static float damageFactor(LivingEntity defender)
+    /**
+     * Records whether the defender's raised block holds the strike that is landing, which also decides its {@link #knockbackFactor}.
+     *
+     * @return the share of the strike's damage that gets through
+     */
+    public static float takeStrike(LivingEntity defender, boolean held)
     {
-        GunType guard = raisedType(defender);
-        return guard == null ? 1F : 1F - guard.getBlockDamageReduction();
+        GunType guard = held ? raisedType(defender) : null;
+        if (guard == null)
+        {
+            heldStrikes.remove(defender);
+            return 1F;
+        }
+        float share = 1F - guard.getBlockDamageReduction();
+        heldStrikes.put(defender, new HeldStrike(defender.level().getGameTime(), share));
+        return share;
+    }
+
+    /** @return the share of its knockback the entity takes: that of the damage while a strike its guard held is landing, else all of it */
+    public static float knockbackFactor(LivingEntity entity)
+    {
+        HeldStrike strike = heldStrikes.get(entity);
+        return strike == null || strike.time() != entity.level().getGameTime() ? 1F : strike.share();
     }
 
     /** @return whether the defender's block was raised recently enough to parry a strike it can hold */

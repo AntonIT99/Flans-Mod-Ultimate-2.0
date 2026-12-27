@@ -63,6 +63,11 @@ public final class GunItemRenderer
     private static final Vector3f VEC3_SWITCH_END_ANGLES = new Vector3f(0, 0, 0);
     private static final Vector3f VEC3_SPRINT_DEFAULT_TRANSLATE = new Vector3f(0, 0F, -0.2F);
     private static final Vector3f VEC3_SPRINT_DEFAULT_ROTATION = new Vector3f(-15F, 45F, -10F);
+    /** Default first-person guard: how far the grip moves up and towards the middle of the view, in the units of the held frame, and the tilt in degrees */
+    private static final float FIRST_PERSON_GUARD_RAISE = 0.3F;
+    private static final float FIRST_PERSON_GUARD_INWARD = 0.47F;
+    private static final float FIRST_PERSON_GUARD_TILT = 65F;
+    private static final float FIRST_PERSON_GUN_FRAME_GUARD_TILT = 35F;
     private static final Vector3f VEC3_LOOK_IDLE_POS = new Vector3f(0.0f, 0.0f, 0.0f);
     private static final Vector3f VEC3_LOOK1_POS = new Vector3f(0.25f, 0.25f, 0.0f);
     private static final Vector3f VEC3_LOOK2_POS = new Vector3f(0.25f, 0.25f, -0.5f);
@@ -431,7 +436,7 @@ public final class GunItemRenderer
         }
         renderSprintingMovement(model, animations, sprinting, poseStack);
         renderMeleeMovement(model.getType(), animations, poseStack);
-        renderBlockStance(model.getType(), animations, poseStack);
+        renderFirstPersonGuard(model.getType(), animations, gripHeld, poseStack);
         renderLookAtGunMovement(animations, poseStack);
         renderSpinningCocking(model, animations, poseStack);
         if (keyframes.isEnabled())
@@ -515,17 +520,44 @@ public final class GunItemRenderer
     /** Raises the weapon into its {@code BlockStanceTranslate} and {@code BlockStanceRotate} guard while a melee block is up */
     private static void renderBlockStance(GunType gunType, GunAnimations animations, PoseStack poseStack)
     {
-        float progress = Mth.lerp(ClientPlatform.partialTick(), animations.getLastMeleeBlockProgress(), animations.getMeleeBlockProgress());
-        if (progress <= 0F || !gunType.isCanBlock())
+        float progress = blockStanceProgress(gunType, animations);
+        if (progress <= 0F)
             return;
-        // Ease in and out, so the guard does not snap into place
-        progress = progress * progress * (3F - 2F * progress);
         Vector3f translate = gunType.getBlockStanceTranslate();
         Vector3f rotate = gunType.getBlockStanceRotate();
         poseStack.translate(translate.x * progress, translate.y * progress, translate.z * progress);
         poseStack.mulPose(Axis.XP.rotationDegrees(rotate.x * progress));
         poseStack.mulPose(Axis.YP.rotationDegrees(rotate.y * progress));
         poseStack.mulPose(Axis.ZP.rotationDegrees(rotate.z * progress));
+    }
+
+    /** @return how far the weapon is raised into its guard, eased in and out so that it does not snap into place */
+    private static float blockStanceProgress(GunType gunType, GunAnimations animations)
+    {
+        if (!gunType.isCanBlock())
+            return 0F;
+        float progress = Mth.lerp(ClientPlatform.partialTick(), animations.getLastMeleeBlockProgress(), animations.getMeleeBlockProgress());
+        return progress * progress * (3F - 2F * progress);
+    }
+
+    /**
+     * Holds the weapon across the view while blocking, tip to the far side. The default guard leans it back over the shoulder, which
+     * looks right from outside but takes it out of the holder's own view. A stance of the pack's own is used as it is.
+     */
+    private static void renderFirstPersonGuard(GunType gunType, GunAnimations animations, boolean gripHeld, PoseStack poseStack)
+    {
+        if (gunType.isCustomBlockStance())
+        {
+            renderBlockStance(gunType, animations, poseStack);
+            return;
+        }
+        float progress = blockStanceProgress(gunType, animations);
+        if (progress <= 0F)
+            return;
+        // The gun frame already holds other weapons higher and closer to the middle than a sword in the fist
+        if (gripHeld)
+            poseStack.translate(0F, FIRST_PERSON_GUARD_RAISE * progress, -FIRST_PERSON_GUARD_INWARD * progress);
+        poseStack.mulPose(Axis.XP.rotationDegrees(-(gripHeld ? FIRST_PERSON_GUARD_TILT : FIRST_PERSON_GUN_FRAME_GUARD_TILT) * progress));
     }
 
     private static void renderMeleeMovement(GunType gunType, GunAnimations animations, PoseStack poseStack)

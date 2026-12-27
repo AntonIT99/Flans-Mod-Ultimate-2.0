@@ -28,10 +28,24 @@ import java.util.EnumSet;
 /** Melee soldiers close while an opening javelin throw runs independently, then use ordinary item melee attacks. */
 public final class NpcMeleeRoleGoal extends Goal
 {
+    /** Speed factor of Custom NPCs' own melee charge */
+    private static final double CHARGE_SPEED = 1.3D;
+    /** Blocks beyond its own reach at which an enemy closing in makes the NPC raise its guard */
+    private static final double GUARD_MARGIN = 2D;
+    /** Ticks within which the NPC strikes once the target comes into reach */
+    private static final int HESITATION = 4;
+    /** Least ticks a guarding NPC lets the enemy's blow come before it strikes back */
+    private static final int GUARDED_WAIT = 4;
+    /** Ticks that wait varies by */
+    private static final int GUARDED_WAIT_VARIATION = 8;
+
     private final EntityNPCInterface npc;
     private long attackAt;
     private long repathAt;
-    /** Whether the NPC covers itself with a partial guard, such as a sword's, until its next strike */
+    /** When the NPC strikes at the earliest after the target came into reach */
+    private long readyAt;
+    private boolean wasInReach;
+    /** Whether the NPC covers itself from melee enemies until its next strike */
     private boolean guarding;
 
     public NpcMeleeRoleGoal(EntityNPCInterface npc)
@@ -44,7 +58,13 @@ public final class NpcMeleeRoleGoal extends Goal
     public boolean canUse()
     {
         LivingEntity target = npc.getTarget();
-        return automatic(npc) && target != null && target.isAlive() && target.level() == npc.level() && hasMelee(npc) && !NpcMountedGoal.leads(npc);
+        return target != null && target.isAlive() && target.level() == npc.level() && takesOver(npc);
+    }
+
+    /** @return whether this goal, rather than Custom NPCs' own, leads the NPC's melee */
+    public static boolean takesOver(EntityNPCInterface npc)
+    {
+        return automatic(npc) && hasMelee(npc) && !NpcMountedGoal.leads(npc);
     }
 
     @Override
@@ -69,10 +89,13 @@ public final class NpcMeleeRoleGoal extends Goal
         else if (now >= repathAt && npc.getSensing().hasLineOfSight(target))
         {
             repathAt = now + 10L;
-            npc.getNavigation().moveTo(target, 1D);
+            npc.getNavigation().moveTo(target, CHARGE_SPEED);
         }
-        boolean strike = inReach && now >= attackAt && npc.getSensing().hasLineOfSight(target);
-        updateBlock(target, inReach, strike);
+        if (inReach && !wasInReach)
+            readyAt = now + hesitation();
+        wasInReach = inReach;
+        boolean strike = inReach && now >= Math.max(attackAt, readyAt) && npc.getSensing().hasLineOfSight(target);
+        updateBlock(target, inReach || npc.isInRange(target, reach(npc) + GUARD_MARGIN), strike);
         if (strike)
         {
             attackAt = now + strike(npc, target);
@@ -84,6 +107,17 @@ public final class NpcMeleeRoleGoal extends Goal
     public static double reach(EntityNPCInterface npc)
     {
         return Math.max(0D, NpcEquipment.itemMelee(npc, EquipmentProperty.MELEE_REACH) ? NpcEquipmentStats.meleeReach(NpcEquipment.meleeWeapon(npc)) : npc.stats.melee.getRange());
+    }
+
+    /**
+     * A blow knocks both soldiers of a duel out of reach, and they come back into it on the same tick. Without a pause they would strike
+     * together for the whole duel, each as the other lowers its guard.
+     *
+     * @return ticks before the NPC strikes a target that just came into reach
+     */
+    private int hesitation()
+    {
+        return FlansEquipment.isMeleeBlocking(npc) ? GUARDED_WAIT + npc.getRandom().nextInt(GUARDED_WAIT_VARIATION) : npc.getRandom().nextInt(HESITATION);
     }
 
     /** @return ticks until the NPC may strike again */
@@ -104,26 +138,26 @@ public final class NpcMeleeRoleGoal extends Goal
 
     /**
      * A soldier whose melee weapon can block, such as a lightsaber, keeps its guard up while a ranged enemy it can see is in front of
-     * it, or while a melee enemy in reach waits out its own attack delay, and lowers it to strike. A block that runs out is raised
-     * again on the next tick that calls for it. A partial guard, such as a sword's, is no use against shots, and only covers every
-     * other of its strikes on average, so that duels do not drag on.
+     * it, and lowers it to strike. A block that runs out is raised again on the next tick that calls for it. A sword's guard is no use
+     * against shots. Against a melee enemy closing in or in reach the NPC guards after every other of its strikes on average, so that
+     * duels come to an end.
      */
-    private void updateBlock(LivingEntity target, boolean inReach, boolean strike)
+    private void updateBlock(LivingEntity target, boolean near, boolean strike)
     {
         InteractionHand hand = NpcEquipment.meleeHand(npc);
         EquippedBlockProperties block = FlansEquipment.getBlockProperties(npc.getItemInHand(hand)).orElse(null);
-        if (block != null && !strike && npc.getSensing().hasLineOfSight(target) && threatens(target, inReach, block))
+        if (block != null && !strike && npc.getSensing().hasLineOfSight(target) && threatens(target, near, block))
             FlansEquipment.raiseMeleeBlock(npc, hand);
         else if (FlansEquipment.isMeleeBlocking(npc))
             FlansEquipment.lowerMeleeBlock(npc);
     }
 
     /** @return whether the target can hurt the NPC in a way its block helps against */
-    private boolean threatens(LivingEntity target, boolean inReach, EquippedBlockProperties block)
+    private boolean threatens(LivingEntity target, boolean near, EquippedBlockProperties block)
     {
         if (ranged(target))
             return block.stopsProjectiles() || block.deflectChance() > 0D;
-        return inReach && (block.damageReduction() >= 1D || guarding);
+        return near && guarding;
     }
 
     /** @return whether the target holds a weapon that strikes from afar, Flan's or vanilla */

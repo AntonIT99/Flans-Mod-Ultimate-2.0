@@ -686,6 +686,13 @@ public final class CommonEventHandler
         return source.is(FlanDamageSources.MELEE) || source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO);
     }
 
+    /** A strike held by a guard pushes its holder as little as it hurts. */
+    @SubscribeEvent
+    public static void onLivingKnockBack(LivingKnockBackEvent event)
+    {
+        event.setStrength(event.getStrength() * MeleeGuard.knockbackFactor(event.getEntity()));
+    }
+
     /** Applies Flan damage modifiers once shields and attack cooldown have been handled. */
     public static void applyLivingHurt(MutableDamageContext damage)
     {
@@ -696,13 +703,14 @@ public final class CommonEventHandler
             return;
 
         boolean guarded = meetsGuard(entity, source, damage.amount());
+        float guardShare = MeleeGuard.takeStrike(entity, guarded);
         onMeleeImpact(entity, source, guarded);
         EnchantmentModule.applyOffHandWeaponDamage(damage);
         EnchantmentModule.applyJuggernaut(damage);
 
         if (guarded)
         {
-            damage.setAmount(damage.amount() * MeleeGuard.damageFactor(entity));
+            damage.setAmount(damage.amount() * guardShare);
             playShieldBlockSound(entity, 0.6F);
         }
 
