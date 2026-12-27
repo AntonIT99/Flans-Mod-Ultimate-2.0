@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.tactics;
 
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcVehicleCombat;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.sim.NpcTuning;
@@ -11,6 +12,8 @@ import noppes.npcs.entity.EntityNPCInterface;
 import noppes.npcs.entity.data.DataStats;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
@@ -102,6 +105,44 @@ class NpcRetargetingTest
             when(target.isAlive()).thenReturn(false);
             combat.when(() -> NpcVehicleCombat.holdsTarget(npc, target, attacker)).thenReturn(true);
             assertFalse(NpcRetargeting.holds(npc, attacker), "a fallen target frees it");
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Retarget.class)
+    void anNpcInAFightLeavesItsLastAttackerToItsPolicy(Retarget policy)
+    {
+        EntityNPCInterface npc = mock(EntityNPCInterface.class);
+        npc.stats = mock(DataStats.class, withSettings().extraInterfaces(NpcWeaponSettings.class));
+        NpcTuning tuning = new NpcTuning();
+        tuning.set(Value.RETARGET, policy.ordinal());
+        when(((NpcWeaponSettings) npc.stats).wolffsmodnpcsTuning()).thenReturn(tuning);
+        when(npc.isAttacking()).thenReturn(true);
+        LivingEntity target = mock(LivingEntity.class);
+        LivingEntity attacker = mock(LivingEntity.class);
+        when(target.isAlive()).thenReturn(true);
+        when(npc.getTarget()).thenReturn(target);
+        try (var combat = mockStatic(NpcVehicleCombat.class); var equipment = mockStatic(NpcEquipment.class))
+        {
+            equipment.when(() -> NpcEquipment.modFeatures(npc)).thenReturn(true);
+            assertTrue(NpcRetargeting.ignoresLastAttacker(npc, attacker));
+            assertFalse(NpcRetargeting.ignoresLastAttacker(npc, target), "its own target may hit it");
+
+            equipment.when(() -> NpcEquipment.modFeatures(npc)).thenReturn(false);
+            assertEquals(policy != Retarget.NEAREST, NpcRetargeting.ignoresLastAttacker(npc, attacker), "Custom NPCs alone turns on it by default");
+            equipment.when(() -> NpcEquipment.modFeatures(npc)).thenReturn(true);
+
+            when(npc.isAttacking()).thenReturn(false);
+            assertFalse(NpcRetargeting.ignoresLastAttacker(npc, attacker), "an NPC at peace defends itself");
+            combat.when(() -> NpcVehicleCombat.holdsTarget(npc, target, attacker)).thenReturn(true);
+            assertTrue(NpcRetargeting.ignoresLastAttacker(npc, attacker), "a vehicle holds its target before the fight counts as begun");
+            combat.when(() -> NpcVehicleCombat.holdsTarget(npc, target, attacker)).thenReturn(false);
+
+            when(npc.isAttacking()).thenReturn(true);
+            when(target.isAlive()).thenReturn(false);
+            assertFalse(NpcRetargeting.ignoresLastAttacker(npc, attacker), "a fallen target frees it");
+            when(npc.getTarget()).thenReturn(null);
+            assertFalse(NpcRetargeting.ignoresLastAttacker(npc, attacker), "without a target it takes on whoever hit it");
         }
     }
 

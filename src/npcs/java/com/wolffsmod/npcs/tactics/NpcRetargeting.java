@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.tactics;
 
+import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcVehicleCombat;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Retarget;
@@ -19,7 +20,8 @@ import java.util.Map;
  * <p>
  * While the NPC is hurt, Custom NPCs turns it on any attacker nearer than its target. That rule stands for the default policy;
  * for the others it is held back, and the choice is made here instead once the combat handler has counted the hit, so that
- * the damage each enemy has dealt in this fight is known. Whatever the policy, a ground vehicle is not turned from a dangerous
+ * the damage each enemy has dealt in this fight is known. Vanilla's turn on whoever hurt a creature last, at any distance, stays
+ * out of a fight for every policy. Whatever the policy, a ground vehicle is not turned from a dangerous
  * target by the mere hit of an attacker that cannot harm it; only the policy of most damage, which goes by the harm really
  * done, still may. Server thread.
  * </p>
@@ -38,6 +40,17 @@ public final class NpcRetargeting
     {
         LivingEntity target = npc.getTarget();
         return target != null && target != attacker && target.isAlive() && NpcVehicleCombat.holdsTarget(npc, target, attacker);
+    }
+
+    /**
+     * Whether vanilla's turn on the last attacker, which knows neither distance nor policy, is held back. An NPC in a fight leaves
+     * the choice to its policy; one held to what Custom NPCs alone does keeps that turn under the default policy.
+     */
+    public static boolean ignoresLastAttacker(EntityNPCInterface npc, LivingEntity attacker)
+    {
+        LivingEntity target = npc.getTarget();
+        boolean fighting = npc.isAttacking() && target != null && target != attacker && NpcThreats.valid(npc, target);
+        return fighting && (!customNpcsDecides(npc) || NpcEquipment.modFeatures(npc)) || holds(npc, attacker);
     }
 
     /**
