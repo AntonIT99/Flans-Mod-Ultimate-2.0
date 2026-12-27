@@ -67,7 +67,7 @@ public final class EquipmentSupport
         }
         EquippedWeaponProperties.Impact impact = type.isThrowable()
             ? new EquippedWeaponProperties.Impact(1D, 0.5D, 1D, 0D, SoundEvents.TRIDENT_HIT.getLocation().toString(), SoundEvents.TRIDENT_HIT_GROUND.getLocation().toString(), false)
-            : impact(ammo);
+            : impact(ammo, type.isShootMelee());
         return Optional.of(new EquippedWeaponProperties(ranged(type), type.isThrowable(), type.isShield(), damage, type.getMeleeDamage(preview, false), speed, type.getSpread(preview),
             type.getNumBullets(preview, ammo), type.getShootDelay(preview), item.getActualReloadTime(preview, ItemStackData.builtInRegistries(), ItemStack.EMPTY), type.getThrowChargeTime(),
             type.getMeleeTime(), type.getShootSound(preview, false), mode.isAutomaticFire(), mode == EnumFireMode.MINIGUN ? type.getMinigunStartSpeed() : 0F,
@@ -118,7 +118,7 @@ public final class EquipmentSupport
         return Optional.of(new WeaponTraits(Math.max(scope.getZoomFactor(), scope.getFovFactor()), capacity));
     }
 
-    static EquippedWeaponProperties.Impact impact(@Nullable ShootableType ammo)
+    static EquippedWeaponProperties.Impact impact(@Nullable ShootableType ammo, boolean meleeStrike)
     {
         if (ammo == null)
             return EquippedWeaponProperties.Impact.NONE;
@@ -126,7 +126,7 @@ public final class EquipmentSupport
             return new EquippedWeaponProperties.Impact(1D, ammo.getHitBoxSize(), ammo.getFallSpeed(), ammo.getExplosionRadius(), "", "", false);
         // Mirrors ShootingHelper: block material feedback can accompany the authored block impact sound.
         String sound = StringUtils.defaultString(bullet.getHitSound());
-        return new EquippedWeaponProperties.Impact(bullet.getKnockbackModifier(), bullet.getHitBoxSize(), bullet.getFallSpeed(), bullet.getExplosionRadius(),
+        return new EquippedWeaponProperties.Impact(bullet.getKnockbackModifier(meleeStrike), bullet.getHitBoxSize(), bullet.getFallSpeed(), bullet.getExplosionRadius(),
             bullet.isEntityHitSoundEnable() ? sound : "", bullet.isHitSoundEnable() ? sound : "", bullet.isHitSoundEnable() && bullet.usesMaterialImpactSounds());
     }
 

@@ -426,6 +426,7 @@ public final class ShootingHelper
         if (!level.isClientSide && !armourBlocked)
         {
             Vec3 motionBefore = entity.getDeltaMovement();
+            float knockbackShare = entity instanceof LivingEntity target ? knockbackShare(shot, target) : 0F;
             float damage = armoured.map(ModelArmourDamage.Result::damage).orElseGet(() -> ShootingHelper.getDamage(entity, bullet, shot));
             // The jet has already done the warhead's work on this part; its blast is left to the others.
             if (partHit != null && armoured.map(ModelArmourDamage.Result::shapedCharge).orElse(false))
@@ -445,7 +446,7 @@ public final class ShootingHelper
                 living.invulnerableTime = living.hurtDuration / 2;
             }
             if (entity instanceof LivingEntity)
-                applyKnockbackModifier(entity, motionBefore, bulletType.getKnockbackModifier());
+                applyKnockbackModifier(entity, motionBefore, knockbackShare);
         }
 
         if (bulletType.isSetEntitiesOnFire() && !armourBlocked)
@@ -484,14 +485,36 @@ public final class ShootingHelper
     }
 
     /**
-     * Keeps only the round's {@code KnockbackModifier} share of the push the hit just gave the target: 0 cancels it, 1 keeps vanilla knockback,
-     * more strengthens it. The common config's gunHitKnockbackModifier scales every round on top. Above 2 the vertical part is softened to its square root
-     * so strong rounds shove rather than launch.
+     * The share of vanilla knockback a shot gives the target it is about to hit; ask before the hit lands. A round pushes by its
+     * {@code KnockbackModifier}, scaled by the common config's gunHitKnockbackModifier. The projectiles a melee weapon strikes with are blows, not
+     * rounds: they push in full unless their definition says otherwise, and that setting leaves them alone.
      */
-    public static void applyKnockbackModifier(Entity entity, Vec3 motionBefore, float roundKnockbackModifier)
+    public static float knockbackShare(FiredShot shot, LivingEntity target)
+    {
+        BulletType round = shot.getBulletType();
+        FireableGun gun = shot.getFireableGun();
+        if (gun != null && gun.isMeleeStrike())
+            return meleeKnockbackShare(round.getKnockbackModifier(true), target.hurtTime);
+        return round.getKnockbackModifier() * ModCommonConfig.gunHitKnockbackModifier();
+    }
+
+    /** One swing may land several projectiles; as with vanilla blows, a target still reeling from a hit is not pushed again. */
+    static float meleeKnockbackShare(float knockbackModifier, int hurtTime)
+    {
+        return hurtTime > 0 ? 0F : knockbackModifier;
+    }
+
+    /**
+     * Keeps only this share of the push the hit just gave the target: 0 cancels it, 1 keeps vanilla knockback, more strengthens it. Above 2 the
+     * vertical part is softened to its square root so strong rounds shove rather than launch.
+     *
+     * @param knockbackShare
+     *            the {@link #knockbackShare} from before the hit
+     */
+    public static void applyKnockbackModifier(Entity entity, Vec3 motionBefore, float knockbackShare)
     {
         Vec3 current = entity.getDeltaMovement();
-        Vec3 adjusted = knockbackMotion(motionBefore, current, roundKnockbackModifier * ModCommonConfig.gunHitKnockbackModifier());
+        Vec3 adjusted = knockbackMotion(motionBefore, current, knockbackShare);
         if (adjusted != current)
             entity.setDeltaMovement(adjusted);
     }

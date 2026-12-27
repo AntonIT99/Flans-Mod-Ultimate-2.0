@@ -283,6 +283,7 @@ public class PlayerHitbox
             case LEGS, BODY, BACK, HEAD, NAPE, FACE, LEFTARM, RIGHTARM :
             {
                 Vec3 motBefore = entity.getDeltaMovement();
+                float knockbackShare = ShootingHelper.knockbackShare(shot, entity);
 
                 if (!entity.level().isClientSide)
                 {
@@ -312,7 +313,7 @@ public class PlayerHitbox
                 if (type == EnumHitboxType.LEGS)
                     entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 0, true, false));
 
-                ShootingHelper.applyKnockbackModifier(entity, motBefore, bulletType.getKnockbackModifier());
+                ShootingHelper.applyKnockbackModifier(entity, motBefore, knockbackShare);
 
                 if (ModCommonConfig.get().useNewPenetrationSystem())
                     penetratingPower -= totalPenetrationResistance;

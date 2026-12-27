@@ -62,6 +62,13 @@ class AttachmentTypeTest
     }
 
     @Test
+    void secondaryAmmoIsKeptUnderTheNamesRoundsAreRegisteredWith()
+    {
+        assertEquals(List.of("gspgr30", "gpzgr30"), read("SecondaryAmmo Gspgr30", "SecondaryAmmo Gpzgr30").getSecondaryAmmo());
+        assertEquals(List.of(), read("SecondaryAmmo").getSecondaryAmmo());
+    }
+
+    @Test
     void explicitFireModesOverrideTheGunMode()
     {
         assertEquals(EnumFireMode.SEMIAUTO, read("ModeOverride SemiAuto").modeOverride);

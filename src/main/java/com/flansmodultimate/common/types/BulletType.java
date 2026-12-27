@@ -148,6 +148,7 @@ public class BulletType extends ShootableType
     /** Knocback modifier. less gives less kb, more gives more kb, 1 = normal kb. */
     @Getter
     protected float knockbackModifier;
+    protected boolean knockbackModifierDeclared;
     /** Lock on variables. If true, then the bullet will search for a target at the moment it is fired */
     @Getter
     protected boolean lockOnToPlanes;
@@ -394,6 +395,15 @@ public class BulletType extends ShootableType
     protected String alternateTrailParticleType = FlanParticles.SMOKE;
     @Getter
     protected int alternateTrailParticleCount = 10;
+
+    /**
+     * The share of vanilla knockback a hit gives. A bullet pushes only if its definition says so; a melee strike pushes like any blow unless its
+     * definition says otherwise.
+     */
+    public float getKnockbackModifier(boolean meleeStrike)
+    {
+        return meleeStrike && !knockbackModifierDeclared ? 1F : knockbackModifier;
+    }
 
     /** Unconfigured packs retain the old material fallback; an explicit flag controls the extra layer. */
     public boolean usesMaterialImpactSounds()
@@ -646,6 +656,7 @@ public class BulletType extends ShootableType
         shootForSettingPosHeight = readValue("ShootForSettingPosHeight", shootForSettingPosHeight, file);
         isDoTopAttack = readValue("IsDoTopAttack", isDoTopAttack, file);
         knockbackModifier = readValue("KnockbackModifier", knockbackModifier, file);
+        knockbackModifierDeclared = hasValueForConfigField("KnockbackModifier", file);
 
         // Submunitions
         hasSubmunitions = readValue("HasSubmunitions", hasSubmunitions, file);

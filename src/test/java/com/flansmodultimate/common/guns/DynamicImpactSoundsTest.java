@@ -33,7 +33,7 @@ class DynamicImpactSoundsTest
         assertFalse(bullet("HitSound custom").usesMaterialImpactSounds());
         assertTrue(bullet("HitSound custom", "DynamicHitSoundEnable true").usesMaterialImpactSounds());
         assertFalse(bullet("DynamicHitSoundEnable false").usesMaterialImpactSounds());
-        var impact = EquipmentSupport.impact(bullet("HitSoundEnable true", "HitSound custom", "DynamicHitSoundEnable true"));
+        var impact = EquipmentSupport.impact(bullet("HitSoundEnable true", "HitSound custom", "DynamicHitSoundEnable true"), false);
         assertTrue(impact.materialImpactSounds());
         assertFalse(impact.blockHitSound().isBlank());
     }

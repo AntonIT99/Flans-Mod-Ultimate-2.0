@@ -41,12 +41,16 @@ public class FireableGun
     private float bulletSpeedMultiplier;
     @Getter
     private final EnumSpreadPattern spreadPattern;
+    /** Whether the shot is the short-lived projectile a {@code ShootMelee} weapon or a bayonet strikes with. */
+    @Getter
+    private boolean meleeStrike;
 
     /** A gun item held by a living entity, with its attachments and stance resolved. */
     public FireableGun(GunType gunType, @Nullable ItemStack gunStack, @Nullable LivingEntity shooter, @Nullable ItemStack otherHandStack, EnumMovement enumMovement, boolean airborne)
     {
         this(gunType, gunType.getDamage(gunStack), gunType.getSpread(gunStack, enumMovement, airborne),
             gunType.getBaseBulletSpeed(gunStack), gunType.getBulletSpeedMultiplier(gunStack), gunType.getSpreadPattern(gunStack));
+        meleeStrike |= gunStack != null && gunType.isBayonetMode(gunStack);
         EnchantmentModule.modifyGun(this, shooter, otherHandStack);
 
         if (isAimingDownSights(shooter))
@@ -84,6 +88,7 @@ public class FireableGun
         this.bulletSpeed = bulletSpeed;
         this.bulletSpeedMultiplier = bulletSpeedMultiplier > 0F ? bulletSpeedMultiplier : 1F;
         this.spreadPattern = spreadPattern;
+        meleeStrike = type instanceof GunType gunType && gunType.isShootMelee();
     }
 
     /**

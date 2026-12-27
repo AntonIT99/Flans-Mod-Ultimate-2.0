@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.item.AttachmentItem;
 import com.flansmodultimate.platform.item.ItemStackData;
+import com.flansmodultimate.util.ResourceUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
+import static com.flansmodultimate.util.TypeReaderUtils.readLines;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
 
 @NoArgsConstructor
@@ -176,9 +178,7 @@ public class AttachmentType extends PaintableType implements IScope
         renderOnlyOnMode = readValue("RenderOnlyOnMode", renderOnlyOnMode, file);
         hasSecondaryModeAnimations = readValue("HasSecondaryModeAnimations", hasSecondaryModeAnimations, file);
 
-        String ammo = readValue("SecondaryAmmo", StringUtils.EMPTY, file);
-        if (!ammo.isBlank())
-            secondaryAmmo.add(ammo);
+        readLines("SecondaryAmmo", file).ifPresent(lines -> lines.stream().filter(StringUtils::isNotBlank).map(ResourceUtils::sanitize).forEach(secondaryAmmo::add));
 
         secondaryDamage = readValue("SecondaryDamage", secondaryDamage, file);
         secondarySpread = readValue("SecondarySpread", secondarySpread, file);
