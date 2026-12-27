@@ -13179,6 +13179,35 @@
         ]
     },
 
+    "Composite Recurve Bow (Roman Era)": {
+        "properties": {
+            "IssueDate": "~2CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 60,
+            "Dispersion": 1.0,
+            "RetirementDate": "5C"
+        },
+        "items": [
+            "compositerecurvebow"
+        ]
+    },
+
     "Contus": {
         "properties": {
             "IssueDate": "2C",
@@ -34205,6 +34234,35 @@
         ]
     },
 
+    "Scythian Bow": {
+        "properties": {
+            "IssueDate": "7CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 60,
+            "RoundsPerMin": 80,
+            "Dispersion": 1.3,
+            "RetirementDate": "1C"
+        },
+        "items": [
+            "scythianbow"
+        ]
+    },
+
     "Seax": {
         "properties": {
             "IssueDate": "4C",
@@ -39548,6 +39606,35 @@
         },
         "items": [
             "greekxyston"
+        ]
+    },
+
+    "Yew Bow (Iron Age)": {
+        "properties": {
+            "IssueDate": "~2CBC",
+            "Recoil": 0,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.0,
+            "RandomRecoilYawRange": 0.0,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 55,
+            "RoundsPerMin": 60,
+            "Dispersion": 0.9,
+            "RetirementDate": "6C"
+        },
+        "items": [
+            "yewbow"
         ]
     },
 

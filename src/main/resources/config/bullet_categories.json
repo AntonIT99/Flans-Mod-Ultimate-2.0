@@ -17686,6 +17686,17 @@
         ]
     },
 
+    "Bronze Trefoil Arrow": {
+        "properties": {
+            "Mass": 40,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "bronzetrefoilarrow"
+        ]
+    },
+
     "Bronze-Tipped Arrow": {
         "properties": {
             "Mass": 32,
@@ -21088,6 +21099,17 @@
         ]
     },
 
+    "Narrow Iron Arrow (Nydam Type)": {
+        "properties": {
+            "Mass": 80,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "narrowironarrow"
+        ]
+    },
+
     "Naval Canister Ball (Generic)": {
         "properties": {
             "Mass": 500,
@@ -23419,6 +23441,17 @@
             "parsl3sub",
             "gfs_pars3sub",
             "gfs_pars3"
+        ]
+    },
+
+    "Trilobate Arrow (Iron)": {
+        "properties": {
+            "Mass": 60,
+            "FallSpeed": 1.0,
+            "FlakParticles": 0
+        },
+        "items": [
+            "trilobatearrow"
         ]
     },
 

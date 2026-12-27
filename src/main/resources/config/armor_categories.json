@@ -2062,7 +2062,8 @@
             "jvdayz_bandithelmetdayz",
             "jvdayz_herohelmetdayz",
             "jvdayz_survivorhelmetdayz",
-            "greekpetasos"
+            "greekpetasos",
+            "greekscythiancap"
         ]
     },
 
@@ -3606,7 +3607,11 @@
             "akirascombatchestpiece",
             "akirasshirt",
             "greekchlamys",
-            "greekchlamyscrimson"
+            "greekchlamyscrimson",
+            "greekgorytos",
+            "greekquiver",
+            "celticquiver",
+            "libyanquiver"
         ]
     },
 
@@ -4066,7 +4071,8 @@
             "akiraspants",
             "romancataphractpants",
             "romancavalrypants",
-            "romancavalrypantswhite"
+            "romancavalrypantswhite",
+            "greekscythiandress"
         ]
     },
 
@@ -7702,6 +7708,17 @@
         },
         "items": [
             "savoyardcuirassier"
+        ]
+    },
+
+    "Scythian Archer Dress Service Period": {
+        "properties": {
+            "IssueDate": "~6CBC",
+            "RetirementDate": "5CBC"
+        },
+        "items": [
+            "greekscythiancap",
+            "greekscythiandress"
         ]
     },
 
