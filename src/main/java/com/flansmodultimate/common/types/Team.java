@@ -1,10 +1,10 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.api.teams.ITeam;
+import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.util.FlansLog;
-import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -155,11 +155,7 @@ public class Team extends InfoType implements ITeam
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
-        String id = armour.get(slot);
-        if (id == null)
-            return ItemStack.EMPTY;
-        InfoType type = InfoType.getInfoType(id, contentPack);
-        return ModUtils.getItemStack(type).orElse(ItemStack.EMPTY);
+        return JetpackAttachment.createLoadoutArmor(armour.get(slot), contentPack);
     }
 
     /** Rebuilt after all packs load, independently of server editor overrides. */

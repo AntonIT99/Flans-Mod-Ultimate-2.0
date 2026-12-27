@@ -1106,6 +1106,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "Recuo horizontal",
   "tooltip.flansmodultimate.item_holder": "Coloque itens em exposição",
   "tooltip.flansmodultimate.jump_height": "Altura do salto",
+  "tooltip.flansmodultimate.jetpack.attachable": "Clique com ela em um peitoral compatível no inventário para acoplá-la",
+  "tooltip.flansmodultimate.jetpack.attached": "Acoplado: %s (clique com o botão direito com o cursor vazio para remover)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "Visual lendário criado por %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "Dano contra alvos leves após %s s",
   "tooltip.flansmodultimate.mass": "Massa",

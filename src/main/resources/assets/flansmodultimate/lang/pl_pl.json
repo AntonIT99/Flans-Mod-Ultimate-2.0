@@ -1429,6 +1429,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "Odrzut poziomy",
   "tooltip.flansmodultimate.item_holder": "Umieszczaj przedmioty na wystawie",
   "tooltip.flansmodultimate.jump_height": "Wysokość skoku",
+  "tooltip.flansmodultimate.jetpack.attachable": "Kliknij nim pasujący napierśnik w ekwipunku, aby go zamocować",
+  "tooltip.flansmodultimate.jetpack.attached": "Zamocowano: %s (kliknij prawym przyciskiem z pustym kursorem, aby zdjąć)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "Legendarna skórka autorstwa %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "Obrażenia przeciw celom miękkim po %s s",
   "tooltip.flansmodultimate.mass": "Masa",

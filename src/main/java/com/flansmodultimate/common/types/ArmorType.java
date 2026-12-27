@@ -304,6 +304,18 @@ public class ArmorType extends InfoType
         return "textures/" + type.getTextureFolderName() + "/" + textureName + (armorItemType != ArmorItem.Type.LEGGINGS ? "_1" : "_2") + FileUtils.PNG_EXTENSION;
     }
 
+    /** Whether this piece is a jetpack that can be attached to other armour pieces. */
+    public boolean isAttachableJetpack()
+    {
+        return jetpack != null && !jetpack.getFits().isEmpty();
+    }
+
+    /** Whether this piece is a jetpack that can be attached to the given one, which must not carry its own. */
+    public boolean fitsJetpackOn(ArmorType armor)
+    {
+        return jetpack != null && armor.jetpack == null && jetpack.getFits().stream().anyMatch(name -> getInfoType(name, contentPack) == armor);
+    }
+
     public boolean hasDurability()
     {
         return durability > 0;

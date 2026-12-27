@@ -1106,6 +1106,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "Retroceso horizontal",
   "tooltip.flansmodultimate.item_holder": "Coloca objetos para exponerlos",
   "tooltip.flansmodultimate.jump_height": "Altura de salto",
+  "tooltip.flansmodultimate.jetpack.attachable": "Haz clic con ella sobre un peto compatible en el inventario para acoplarla",
+  "tooltip.flansmodultimate.jetpack.attached": "Acoplado: %s (clic derecho con el cursor vacío para quitarlo)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "Aspecto legendario creado por %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "Daño contra blancos blandos tras %s s",
   "tooltip.flansmodultimate.mass": "Masa",

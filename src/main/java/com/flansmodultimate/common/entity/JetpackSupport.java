@@ -2,6 +2,7 @@ package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.JetpackType;
 import com.flansmodultimate.network.PacketHandler;
@@ -31,8 +32,9 @@ public final class JetpackSupport
     {
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (armor.getItem() instanceof CustomArmorItem armorItem && armorItem.getConfigType().getJetpack() != null && !armorItem.isDepleted(armor))
-                return armorItem.getConfigType().getJetpack();
+            JetpackType jetpack = armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(armor) ? JetpackAttachment.getJetpack(armor) : null;
+            if (jetpack != null)
+                return jetpack;
         }
         return null;
     }

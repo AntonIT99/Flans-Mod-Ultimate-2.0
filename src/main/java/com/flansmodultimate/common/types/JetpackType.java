@@ -6,6 +6,7 @@ import org.joml.Vector3f;
 
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
@@ -40,6 +41,8 @@ public class JetpackType
     private String particle = "flame";
     /** Where the exhaust leaves, in the pixels of the wearer's body model: x to the left, y down from the neck, z to the back */
     private List<Vector3f> nozzles = List.of(new Vector3f(0F, 9F, 4F));
+    /** Shortnames of the armour pieces this jetpack can be attached to; none for a jetpack that is part of its own piece */
+    private List<String> fits = List.of();
 
     static JetpackType read(TypeFile file)
     {
@@ -52,6 +55,7 @@ public class JetpackType
         jetpack.sound = InfoType.readSound("JetpackSound", jetpack.sound, file);
         jetpack.particle = readValue("JetpackParticle", jetpack.particle, file);
         readValuesInLines("JetpackNozzle", file, 3).ifPresent(lines -> jetpack.nozzles = readNozzles(lines, jetpack.nozzles, file));
+        jetpack.fits = readValuesInLines("JetpackFits", file, 1).orElse(List.of()).stream().flatMap(Arrays::stream).toList();
         return jetpack;
     }
 

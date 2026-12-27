@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.guns.EnumAttachmentType;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
+import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
 import com.flansmodultimate.content.IContentProvider;
@@ -150,11 +151,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
                     types.add(type);
             }
         for (String id : armour.values())
-        {
-            InfoType type = InfoType.getInfoType(id, contentPack);
-            if (type != null)
-                types.add(type);
-        }
+            types.addAll(JetpackAttachment.getLoadoutTypes(id, contentPack));
         return List.copyOf(types);
     }
 
@@ -232,10 +229,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
-        String id = armour.get(slot);
-        if (id == null)
-            return ItemStack.EMPTY;
-        return ModUtils.getItemStack(InfoType.getInfoType(id, contentPack)).orElse(ItemStack.EMPTY);
+        return JetpackAttachment.createLoadoutArmor(armour.get(slot), contentPack);
     }
 
     /** Original content names keep translation keys independent of registry collision aliases. */

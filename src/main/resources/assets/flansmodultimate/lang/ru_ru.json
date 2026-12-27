@@ -1106,6 +1106,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "Горизонтальная отдача",
   "tooltip.flansmodultimate.item_holder": "Разместить предметы для демонстрации",
   "tooltip.flansmodultimate.jump_height": "Высота прыжка",
+  "tooltip.flansmodultimate.jetpack.attachable": "Щёлкните им по подходящему нагруднику в инвентаре, чтобы закрепить",
+  "tooltip.flansmodultimate.jetpack.attached": "Закреплено: %s (щёлкните правой кнопкой пустым курсором, чтобы снять)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "Легендарный облик создан: %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "Урон по небронированным целям через %s с",
   "tooltip.flansmodultimate.mass": "Масса",

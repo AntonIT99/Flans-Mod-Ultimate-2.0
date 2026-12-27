@@ -1106,6 +1106,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "Recul horizontal",
   "tooltip.flansmodultimate.item_holder": "Exposez des objets",
   "tooltip.flansmodultimate.jump_height": "Hauteur de saut",
+  "tooltip.flansmodultimate.jetpack.attachable": "Cliquez avec sur un plastron compatible dans l’inventaire pour le fixer",
+  "tooltip.flansmodultimate.jetpack.attached": "Fixé : %s (clic droit avec le curseur vide pour le retirer)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "Apparence légendaire créée par %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "Dégâts contre cibles non blindées après %s s",
   "tooltip.flansmodultimate.mass": "Masse",

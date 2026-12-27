@@ -5,6 +5,7 @@ import com.flansmodultimate.api.entity.IBotType;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.BotItem;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.util.ModUtils;
 import lombok.Getter;
@@ -128,10 +129,7 @@ public class BotType extends InfoType implements IBotType
     @Override
     public ItemStack getArmour(EquipmentSlot slot)
     {
-        String id = armour.get(slot);
-        if (id == null)
-            return ItemStack.EMPTY;
-        return ModUtils.getItemStack(InfoType.getInfoType(id, contentPack)).orElse(ItemStack.EMPTY);
+        return JetpackAttachment.createLoadoutArmor(armour.get(slot), contentPack);
     }
 
     @Override

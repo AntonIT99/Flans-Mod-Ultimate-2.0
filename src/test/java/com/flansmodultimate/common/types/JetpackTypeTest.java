@@ -2,16 +2,22 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.FlansModSounds;
 import com.flansmodultimate.common.entity.JetpackState;
+import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
+import com.flansmodultimate.platform.PlatformPaths;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.mockStatic;
 
 /** The jetpack keys of armour, and how thrust, fuel and falls work out from them. */
 class JetpackTypeTest
@@ -49,6 +55,33 @@ class JetpackTypeTest
         assertEquals(6F, jetpack.getFuelSeconds());
         assertEquals(2F, jetpack.getThrust());
         assertEquals(1, jetpack.getNozzles().size());
+    }
+
+    @Test
+    void anAttachableJetpackFitsTheArmourItListsUnlessThatHasItsOwn(@TempDir Path folder)
+    {
+        ArmorType listed = armor();
+        listed.onItemRegistration("jetpackfitslisted");
+        ArmorType flying = armor("Jetpack True");
+        flying.onItemRegistration("jetpackfitsflying");
+        ArmorType jetpack = armor("Jetpack True", "JetpackFits JetpackFitsListed jetpackFitsMissing", "JetpackFits jetpackFitsFlying");
+
+        assertTrue(jetpack.isAttachableJetpack());
+        assertFalse(flying.isAttachableJetpack());
+        // ContentManager reads the game and config folders as it initializes, so the paths are stubbed before it is mocked.
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(folder);
+            paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
+            try (MockedStatic<ContentManager> content = mockStatic(ContentManager.class))
+            {
+                content.when(() -> ContentManager.getShortnameAliasInContentPack(anyString(), any())).thenAnswer(call -> call.getArgument(0));
+                assertTrue(jetpack.fitsJetpackOn(listed));
+                assertFalse(jetpack.fitsJetpackOn(flying));
+                assertFalse(jetpack.fitsJetpackOn(armor()));
+                assertFalse(armor("JetpackFits jetpackFitsListed").fitsJetpackOn(listed));
+            }
+        }
     }
 
     @Test

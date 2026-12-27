@@ -1106,6 +1106,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "수평 반동",
   "tooltip.flansmodultimate.item_holder": "아이템을 전시합니다",
   "tooltip.flansmodultimate.jump_height": "점프 높이",
+  "tooltip.flansmodultimate.jetpack.attachable": "인벤토리에서 맞는 흉갑에 클릭하면 장착됩니다",
+  "tooltip.flansmodultimate.jetpack.attached": "장착됨: %s (빈 커서로 우클릭하면 분리)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "전설 스킨 제작자: %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "%s초 후 비장갑 목표 피해",
   "tooltip.flansmodultimate.mass": "질량",

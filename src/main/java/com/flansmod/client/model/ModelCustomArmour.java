@@ -58,6 +58,13 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     protected ModelRendererTurbo[] rightFootModel = new ModelRendererTurbo[0]; // Hangs on the shin
     protected ModelRendererTurbo[] hipModel = new ModelRendererTurbo[0]; // Hangs on the body, for a torso that turns at the waist
 
+    /** Boxes of the body that make way for an attached jetpack, see {@link #detachableBackpack}. */
+    private ModelRendererTurbo[] backpackModel = new ModelRendererTurbo[0];
+
+    /** Whether a jetpack is attached to the piece that is drawn next, in the place of its own backpack. */
+    @Setter
+    private boolean backpackHidden;
+
     protected final ModelPart leftForearm = emptyPart();
     protected final ModelPart rightForearm = emptyPart();
     protected final ModelPart leftShin = emptyPart();
@@ -107,7 +114,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
      */
     private void discardOwnBoxTransforms()
     {
-        for (ModelRendererTurbo[] boxes : new ModelRendererTurbo[][]{headModel, bodyModel, leftArmModel, rightArmModel, leftLegModel, rightLegModel})
+        for (ModelRendererTurbo[] boxes : new ModelRendererTurbo[][]{headModel, bodyModel, backpackModel, leftArmModel, rightArmModel, leftLegModel, rightLegModel})
         {
             if (isLaidOutByRotationPoints(boxes))
                 continue;
@@ -121,6 +128,18 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
                 box.rotateAngleZ = 0F;
             }
         }
+    }
+
+    /**
+     * Marks finished boxes of the body as a backpack, which is left out while a jetpack is attached to the armour piece. Call it at the end of
+     * the constructor of a model whose backpack is where the jetpack goes.
+     */
+    protected void detachableBackpack(int firstBox, int lastBox)
+    {
+        backpackModel = Arrays.copyOfRange(bodyModel, firstBox, lastBox + 1);
+        List<ModelRendererTurbo> body = new ArrayList<>(Arrays.asList(bodyModel));
+        body.subList(firstBox, lastBox + 1).clear();
+        bodyModel = body.toArray(ModelRendererTurbo[]::new);
     }
 
     /** Whether all boxes of a part were built at the origin, so that only their rotation points tell them apart. */
@@ -408,6 +427,8 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         EnumRenderPass renderPass)
     {
         render(bodyModel, body, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
+        if (!backpackHidden)
+            render(backpackModel, body, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
         render(leftArmModel, leftArm, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
         render(rightArmModel, rightArm, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);
         render(leftLegModel, leftLeg, poseStack, vertexConsumer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, modelScale, renderPass);

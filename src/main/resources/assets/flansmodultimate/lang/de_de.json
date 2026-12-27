@@ -1430,6 +1430,8 @@
   "tooltip.flansmodultimate.horizontal_recoil": "Horizontaler Rückstoß",
   "tooltip.flansmodultimate.item_holder": "Gegenstände ausstellen",
   "tooltip.flansmodultimate.jump_height": "Sprunghöhe",
+  "tooltip.flansmodultimate.jetpack.attachable": "Im Inventar auf einen passenden Brustpanzer klicken, um es zu befestigen",
+  "tooltip.flansmodultimate.jetpack.attached": "Befestigt: %s (mit leerem Mauszeiger rechtsklicken zum Abnehmen)",
   "tooltip.flansmodultimate.legendary_skin_crafter": "Legendärer Skin hergestellt von %s",
   "tooltip.flansmodultimate.long_range_soft_damage": "Schaden gegen weiche Ziele nach %s s",
   "tooltip.flansmodultimate.mass": "Masse",

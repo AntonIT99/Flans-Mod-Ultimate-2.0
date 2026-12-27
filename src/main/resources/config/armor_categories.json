@@ -8056,6 +8056,15 @@
         ]
     },
 
+    "Star Wars Clone Jetpack Service Period": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "clonejetpack"
+        ]
+    },
+
     "Star Wars Trooper Armour (Chest)": {
         "properties": {
             "IssueDate": "Future",

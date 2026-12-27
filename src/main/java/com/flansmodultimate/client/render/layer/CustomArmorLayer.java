@@ -11,6 +11,7 @@ import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.preview.WorldModelPreview;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
@@ -31,7 +32,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
@@ -201,15 +201,23 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         return minimumPartPixels;
     }
 
-    @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
     private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         ItemStack itemStack = entity.getItemBySlot(slot);
-        Item item = itemStack.getItem();
+        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot)
+            return;
+        ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
+        renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
+        if (jetpack != null)
+            renderArmorModel(poseStack, scope, entity, slot, jetpack, false, packedLight, overlay, limbSwing, limbSwingAmount);
+    }
 
-        if (item instanceof CustomArmorItem armorItem && armorItem.getEquipmentSlot() == slot && ModelCache.getOrLoadTypeModel(armorItem.getConfigType()) instanceof ModelCustomArmour model)
+    @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
+    private void renderArmorModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ArmorType armorType, boolean backpackHidden, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
+    {
+        if (ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model)
         {
-            ArmorType armorType = armorItem.getConfigType();
             ResourceLocation texture = armorType.getTexture();
             getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
             if (slimArms)
@@ -224,6 +232,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             model.applyLegPose(entity, limbSwing, limbSwingAmount);
 
             setModelPartVisibility(model, slot, entity);
+            model.setBackpackHidden(backpackHidden);
 
             boolean translucent = ModClientConfig.get().useTranslucentRendering(armorType);
             boolean cull = ModClientConfig.get().useCullingRendering(armorType);

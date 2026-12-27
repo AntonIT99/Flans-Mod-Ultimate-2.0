@@ -6,6 +6,7 @@ import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.JetpackType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.config.EnumBreakableArmor;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -30,8 +31,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
@@ -163,12 +167,20 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
         return isDepleted(stack) ? Map.of() : super.getAllEnchantments(stack);
     }
 
+    /** Attaches a carried jetpack, or takes it off again. */
+    @Override
+    public boolean overrideOtherStackedOnMe(@NotNull ItemStack stack, @NotNull ItemStack other, @NotNull Slot slot, @NotNull ClickAction action, @NotNull Player player, @NotNull SlotAccess access)
+    {
+        return JetpackAttachment.click(stack, other, slot, action, player, access);
+    }
+
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced)
     {
         appendContentPackNameAndItemDescription(stack, tooltipComponents);
         if (isDepleted(stack))
             tooltipComponents.add(Component.translatable(TooltipKeys.DEPLETED).withStyle(ChatFormatting.RED));
+        JetpackAttachment.appendHoverText(stack, tooltipComponents);
         if (!IFlanItem.showDetailedDescriptions())
             return;
         tooltipComponents.add(Component.empty());
@@ -198,10 +210,11 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_NIGHT_VISION).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isInvisible())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_INVISIBILITY).withStyle(ChatFormatting.DARK_GREEN));
-        if (configType.isNegateFallDamage())
+        if (JetpackAttachment.negatesFallDamage(stack))
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_NEGATES_FALL_DAMAGE).withStyle(ChatFormatting.DARK_GREEN));
-        if (configType.getJetpack() != null)
-            tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_JETPACK, IFlanItem.formatDouble(configType.getJetpack().getFuelSeconds()), Component.keybind("key.jump")).withStyle(ChatFormatting.DARK_GREEN));
+        JetpackType jetpack = JetpackAttachment.getJetpack(stack);
+        if (jetpack != null)
+            tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_JETPACK, IFlanItem.formatDouble(jetpack.getFuelSeconds()), Component.keybind("key.jump")).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isFireResistance())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_FIRE_RESISTANCE).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isWaterBreathing())
@@ -271,8 +284,13 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
             if (slot.getType() != EquipmentSlot.Type.ARMOR)
                 continue;
             ItemStack worn = player.getItemBySlot(slot);
-            if (!(worn.getItem() instanceof CustomArmorItem armor) || !EraEnforcement.refuses(player, armor.getConfigType()))
+            if (!(worn.getItem() instanceof CustomArmorItem armor))
                 continue;
+            if (!EraEnforcement.refuses(player, armor.getConfigType()))
+            {
+                JetpackAttachment.removeEraBlocked(player, worn);
+                continue;
+            }
             player.setItemSlot(slot, ItemStack.EMPTY);
             if (!player.getInventory().add(worn))
                 player.drop(worn, false);
@@ -462,7 +480,7 @@ public class CustomArmorItem extends ArmorItem implements IFlanItem<ArmorType>
             return;
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(armor) && armorItem.configType.isNegateFallDamage())
+            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(armor) && JetpackAttachment.negatesFallDamage(armor))
             {
                 entity.fallDistance = 0F;
                 return;
