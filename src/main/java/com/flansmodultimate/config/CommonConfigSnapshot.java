@@ -220,7 +220,7 @@ public record CommonConfigSnapshot(
     AbilityConfigSnapshot abilities
 )
 {
-    public static final int CURRENT_VERSION = 65;
+    public static final int CURRENT_VERSION = 66;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {

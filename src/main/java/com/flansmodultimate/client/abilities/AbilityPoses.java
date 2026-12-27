@@ -16,12 +16,14 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /** The arms of whoever uses an ability: on their model for others, and in front of the player's own eyes. Render thread. */
@@ -31,6 +33,8 @@ public final class AbilityPoses
     private static final float RAISE_TICKS = 1.5F;
     private static final float HOLD_TICKS = 6F;
     private static final float LOWER_TICKS = 6F;
+    /** Ticks the arms stay up while a storm rages. */
+    private static final float SKY_TICKS = 34F;
 
     /** How the arms move. */
     public enum Gesture
@@ -40,24 +44,36 @@ public final class AbilityPoses
         /** Both hands are thrust forward, except one that holds something. */
         BOTH_HANDS,
         /** Both arms are flung out to the sides. */
-        BURST
+        BURST,
+        /** The free hand is held up in front of the chest, open. */
+        HEAL,
+        /** Both arms are raised to the sky. */
+        SKY
     }
 
     private static final class Cast
     {
         private final Gesture gesture;
+        /** When the arms start to come down, never for as long as the ability is held */
+        private float lowerFrom;
         private int age;
 
-        private Cast(Gesture gesture)
+        private Cast(Gesture gesture, float lowerFrom)
         {
             this.gesture = gesture;
+            this.lowerFrom = lowerFrom;
+        }
+
+        private boolean isOver()
+        {
+            return age > lowerFrom + LOWER_TICKS;
         }
 
         private float weight(float partialTick)
         {
             float time = age + partialTick;
             float raised = Mth.clamp(time / RAISE_TICKS, 0F, 1F);
-            float lowered = Mth.clamp((time - RAISE_TICKS - HOLD_TICKS) / LOWER_TICKS, 0F, 1F);
+            float lowered = Mth.clamp((time - lowerFrom) / LOWER_TICKS, 0F, 1F);
             return raised * (1F - lowered * lowered * (3F - 2F * lowered));
         }
     }
@@ -66,14 +82,29 @@ public final class AbilityPoses
 
     public static void start(LivingEntity caster, Gesture gesture)
     {
-        casts.put(caster.getId(), new Cast(gesture));
+        casts.put(caster.getId(), new Cast(gesture, RAISE_TICKS + (gesture == Gesture.SKY ? SKY_TICKS : HOLD_TICKS)));
+    }
+
+    /** Keeps the arms up until they are released. */
+    static void hold(LivingEntity caster, Gesture gesture)
+    {
+        casts.put(caster.getId(), new Cast(gesture, Float.POSITIVE_INFINITY));
+    }
+
+    static void release(LivingEntity caster)
+    {
+        Cast cast = casts.get(caster.getId());
+        if (cast != null && Float.isInfinite(cast.lowerFrom))
+            cast.lowerFrom = Math.max(RAISE_TICKS, cast.age);
     }
 
     static void tick()
     {
-        for (Iterator<Cast> iterator = casts.values().iterator(); iterator.hasNext();)
-            if (++iterator.next().age > RAISE_TICKS + HOLD_TICKS + LOWER_TICKS)
-                iterator.remove();
+        casts.values().removeIf(cast ->
+        {
+            cast.age++;
+            return cast.isOver();
+        });
     }
 
     static void reset()
@@ -84,7 +115,7 @@ public final class AbilityPoses
     /** Whether the arm takes part: a hand that holds something only does when no other is free. */
     private static boolean usesArm(LivingEntity caster, Gesture gesture, HumanoidArm arm)
     {
-        if (gesture == Gesture.BURST)
+        if (gesture == Gesture.BURST || gesture == Gesture.SKY)
             return true;
         boolean mainFree = caster.getMainHandItem().isEmpty();
         boolean offFree = caster.getOffhandItem().isEmpty();
@@ -108,7 +139,24 @@ public final class AbilityPoses
         return new Vec3(caster.getX(), caster.getY() + 1.3D * scale, caster.getZ()).add(right.scale(side * scale)).add(look.scale(0.75D * scale));
     }
 
-    private static boolean isOwnView(LivingEntity entity)
+    /** Where the hands of a caster are at this part of the tick, only those that take part. */
+    static List<Vec3> hands(LivingEntity caster, float partialTick, boolean both)
+    {
+        Vec3 look = caster.getViewVector(partialTick);
+        Vec3 right = look.cross(new Vec3(0D, 1D, 0D));
+        right = right.lengthSqr() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : right.normalize();
+        double scale = caster.getBbHeight() / 1.8D;
+        boolean own = isOwnView(caster);
+        Vec3 middle = own ? caster.getEyePosition(partialTick).add(look.scale(1.25D)).subtract(right.cross(look).scale(0.42D))
+            : caster.getPosition(partialTick).add(0D, 1.3D * scale, 0D).add(look.scale(0.75D * scale));
+        List<Vec3> hands = new ArrayList<>(2);
+        for (HumanoidArm arm : HumanoidArm.values())
+            if (usesArm(caster, both ? Gesture.BOTH_HANDS : Gesture.ONE_HAND, arm))
+                hands.add(middle.add(right.scale((arm == HumanoidArm.RIGHT ? 1D : -1D) * (own ? 0.5D : 0.33D * scale))));
+        return hands;
+    }
+
+    static boolean isOwnView(Entity entity)
     {
         Minecraft mc = Minecraft.getInstance();
         return entity == mc.player && mc.options.getCameraType().isFirstPerson();
@@ -139,6 +187,20 @@ public final class AbilityPoses
             part.xRot = Mth.lerp(weight, part.xRot, -0.35F);
             part.yRot = Mth.lerp(weight, part.yRot, 0F);
             part.zRot = Mth.lerp(weight, part.zRot, side * 1.45F);
+            return;
+        }
+        if (gesture == Gesture.SKY)
+        {
+            part.xRot = Mth.lerp(weight, part.xRot, -2.75F);
+            part.yRot = Mth.lerp(weight, part.yRot, 0F);
+            part.zRot = Mth.lerp(weight, part.zRot, side * 0.45F);
+            return;
+        }
+        if (gesture == Gesture.HEAL)
+        {
+            part.xRot = Mth.lerp(weight, part.xRot, -1.15F);
+            part.yRot = Mth.lerp(weight, part.yRot, side * -0.35F);
+            part.zRot = Mth.lerp(weight, part.zRot, 0F);
             return;
         }
         part.xRot = Mth.lerp(weight, part.xRot, model.head.xRot - Mth.HALF_PI);
@@ -181,8 +243,9 @@ public final class AbilityPoses
     {
         float side = arm == HumanoidArm.RIGHT ? 1F : -1F;
         float inwards = gesture == Gesture.BURST ? 0.12F : -0.18F;
+        float lift = gesture == Gesture.SKY ? 0.3F : 0.06F;
         poseStack.pushPose();
-        poseStack.translate(side * (0.64F + inwards * weight), -0.6F - 0.6F * (1F - weight) + 0.06F * weight, -0.72F - 0.28F * weight);
+        poseStack.translate(side * (0.64F + inwards * weight), -0.6F - 0.6F * (1F - weight) + lift * weight, -0.72F - 0.28F * weight);
         poseStack.mulPose(Axis.YP.rotationDegrees(side * 45F));
         if (gesture == Gesture.BURST)
             poseStack.mulPose(Axis.ZP.rotationDegrees(side * -18F * weight));

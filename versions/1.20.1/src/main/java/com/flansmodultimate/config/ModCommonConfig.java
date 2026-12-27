@@ -303,6 +303,8 @@ public final class ModCommonConfig
     private static final Supplier<Double> ABILITY_ENERGY_REFILL_MULTIPLIER;
     private static final Supplier<Double> ABILITY_COOLDOWN_MULTIPLIER;
     private static final Supplier<Boolean> LOSE_ABILITY_LEVELS_ON_DEATH;
+    private static final Supplier<Boolean> ABILITY_STORMS;
+    private static final Supplier<Double> ABILITY_POINTS_MULTIPLIER;
     private static final Supplier<Double> SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION;
     private static final Supplier<Double> SUPERB_WARFARE_SHELL_PENETRATION;
     private static final Supplier<Double> FOREIGN_WEAPON_PENETRATION_PER_DAMAGE;
@@ -924,6 +926,11 @@ public final class ModCommonConfig
         LOSE_ABILITY_LEVELS_ON_DEATH = builder.comment("Whether a death outside a Teams round puts all abilities back to level 1 and takes the points not spent yet.",
             "Learned abilities are always kept.")
             .define("loseAbilityLevelsOnDeath", false);
+        ABILITY_STORMS = builder.comment("Whether abilities such as Force Lightning can end in a storm that strikes everyone around at their highest level.",
+            "They break no blocks, but disable vehicles for a few seconds. Without storms the level is like the one below it.")
+            .define("abilityStorms", true);
+        ABILITY_POINTS_MULTIPLIER = builder.comment("Multiplier on the points players earn by using abilities, which pay for higher levels.")
+            .defineInRange("abilityPointsMultiplier", 1D, 0D, 1000D);
         builder.pop();
 
         configSpec = builder.build();
@@ -995,7 +1002,8 @@ public final class ModCommonConfig
             FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
             SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get(), MIRROR_TEAMS_TO_SCOREBOARD.get(),
 
-            new AbilityConfigSnapshot(ABILITY_SLOTS.get(), ABILITY_ENERGY_COST_MULTIPLIER.get(), ABILITY_ENERGY_REFILL_MULTIPLIER.get(), ABILITY_COOLDOWN_MULTIPLIER.get(), LOSE_ABILITY_LEVELS_ON_DEATH.get()));
+            new AbilityConfigSnapshot(ABILITY_SLOTS.get(), ABILITY_ENERGY_COST_MULTIPLIER.get(), ABILITY_ENERGY_REFILL_MULTIPLIER.get(), ABILITY_COOLDOWN_MULTIPLIER.get(), LOSE_ABILITY_LEVELS_ON_DEATH.get(),
+                ABILITY_STORMS.get(), ABILITY_POINTS_MULTIPLIER.get()));
     }
 
     public static CommonConfigSnapshot get()

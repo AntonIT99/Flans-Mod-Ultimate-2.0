@@ -77,8 +77,16 @@ public final class AbilityClient
         for (int i = 0; i < refused.length; i++)
             refused[i] = Math.max(0, refused[i] - 1);
         AbilityState state = state();
-        if (state != null)
-            state.getShown().getEnergy().tick(AbilityRules.refillScale());
+        if (state == null)
+            return;
+        AbilityEnergy energy = state.getShown().getEnergy();
+        HeldEffect held = AbilityEffects.heldBy(Minecraft.getInstance().player);
+        if (held != null)
+        {
+            energy.lock();
+            energy.spend(cost(held.getType(), held.isCharging() ? state.getShown().getChosenLevel(held.getType()) : held.getLevel()) / 20F);
+        }
+        energy.tick(AbilityRules.refillScale());
     }
 
     /** Energy one use of the ability costs the local player at its chosen level, or at the level given. */
@@ -94,6 +102,8 @@ public final class AbilityClient
     public static boolean lacksEnergy(AbilityType type)
     {
         AbilityProgress progress = progress();
+        if (type.getBehaviour().isHeld())
+            return progress.getEnergy().isExhausted() && cost(type, progress.getChosenLevel(type)) > 0F;
         return progress.getEnergy().getEnergy() < cost(type, progress.getChosenLevel(type));
     }
 

@@ -103,7 +103,9 @@ public final class AbilityImpacts
             float damage = impactDamage(speed, type.getImpactDamage(level));
             if (damage <= 0F)
                 return;
-            target.hurt(FlanDamageSources.createDamageSource(target.level(), caster, caster, FlanDamageSources.ABILITY_IMPACT, type), damage);
+            float before = AbilityDamage.health(target);
+            if (target.hurt(FlanDamageSources.createDamageSource(target.level(), caster, caster, FlanDamageSources.ABILITY_IMPACT, type), damage))
+                AbilityPoints.earn(caster, target, type, before - AbilityDamage.health(target));
             PacketHandler.sendToTracking(PacketAbilityCast.impact(target, type, level, direction.scale(speed)), target);
         }
     }

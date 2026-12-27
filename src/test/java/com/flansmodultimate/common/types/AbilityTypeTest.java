@@ -66,6 +66,24 @@ class AbilityTypeTest
         assertTrue(ability("TurnsProjectilesFromLevel 2").turnsGrenades(2));
     }
 
+    @Test
+    void anAbilityThatEndsInAStormRunsLikeTheLevelBeforeUntilThen()
+    {
+        AbilityType type = ability("Behaviour Lightning", "EnergyPerSecond 6 8 11 15 16", "Damage 3 4 5 6 10", "StormFromLevel 5", "StormEnergy 20", "StormCooldown 60", "DisableTime 5", "Colour 1 2 3");
+        assertTrue(type.getBehaviour().isHeld());
+        assertEquals(16F, type.getEnergy(5));
+        assertFalse(type.hasStorm(4));
+        assertTrue(type.hasStorm(5));
+        assertEquals(4, type.getStreamLevel(5));
+        assertEquals(3, type.getStreamLevel(3));
+        assertEquals(1200, type.getStormCooldownTicks());
+        assertEquals(100, type.getDisableTicks());
+        // The glow has the main colour unless it is given one of its own.
+        assertEquals(0x010203, type.getGlowColour());
+        assertEquals(0xFF0080, ability("GlowColour 255 0 128").getGlowColour());
+        assertFalse(ability("Behaviour Heal").hasStorm(5));
+    }
+
     private static AbilityType ability(String... lines)
     {
         List<String> all = new ArrayList<>(List.of("ShortName abilityTest", "Name Ability Test"));

@@ -33,6 +33,23 @@ public final class AbilityRules
         return alignment.costFactor(type.getSide()) * (float) ModCommonConfig.abilities().energyCostMultiplier();
     }
 
+    /** Energy a storm costs when it breaks loose, besides that of its charge. */
+    public static float stormCost(AbilityType type, AbilityAlignment alignment)
+    {
+        return type.getStormEnergy() * costFactor(type, alignment);
+    }
+
+    /** Whether the server lets abilities end in a storm. */
+    public static boolean hasStorms()
+    {
+        return ModCommonConfig.abilities().storms();
+    }
+
+    public static double pointsScale()
+    {
+        return ModCommonConfig.abilities().pointsMultiplier();
+    }
+
     public static int cooldownTicks(int ticks)
     {
         return (int) Math.round(ticks * ModCommonConfig.abilities().cooldownMultiplier());

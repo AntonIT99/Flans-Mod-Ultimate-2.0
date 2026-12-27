@@ -160,6 +160,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_TIED_DOWN = 1 << 12;
     /** A catapult stroke is under way; the predicting client applies it too. */
     protected static final int FLAG_CATAPULT = 1 << 13;
+    /** A discharge has cut the power: no engine and no weapons until it returns. */
+    protected static final int FLAG_DISABLED = 1 << 14;
     private static final String NBT_TIE_DOWN = "deck_tie_down";
     @Nullable
     private DeckTieDown tieDown;
@@ -257,6 +259,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     @Getter
     protected Seat[] seats = new Seat[0];
+    /** Ticks until the power comes back after a discharge */
+    private int disabledTicks;
     /**
      * Seat aims read from a save, as a yaw and a pitch per seat index, held until
      * the seats are created again: seats are not saved themselves. NaN marks a
@@ -1983,6 +1987,28 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             PacketPlaySound.sendSoundPacket(this, ModCommonConfig.get().reloadSoundRange(), secondarySound, false);
     }
 
+    /** Cuts the power of engine and weapons for this many ticks, or longer if it was cut for longer already. Server side. */
+    public void disableEngine(int ticks)
+    {
+        disabledTicks = Math.max(disabledTicks, ticks);
+    }
+
+    /** @return whether a discharge has cut the power, on either side */
+    public boolean isEngineDisabled()
+    {
+        return getFlag(FLAG_DISABLED);
+    }
+
+    private void tickDisabled()
+    {
+        if (level().isClientSide)
+            return;
+        if (disabledTicks > 0)
+            disabledTicks--;
+        if (isEngineDisabled() != disabledTicks > 0)
+            setFlag(FLAG_DISABLED, disabledTicks > 0);
+    }
+
     /**
      * Whether something is currently commanding this driveable, so its engine may run and
      * its controls may be acted on. Normally that means an occupied driver seat; autonomous
@@ -1995,6 +2021,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void updateEngineState()
     {
+        tickDisabled();
         if (configType == null)
             return;
         boolean occupied = isUnderCommand();
@@ -2017,11 +2044,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
         boolean flooded = isUnderWater() && !configType.isWorksUnderWater();
         // Pacifism, the other Labjac rule, holds every driveable where it stands.
-        if (flooded || !level().isClientSide && (FlansMod.teamsManager.isPacifism() || FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(this)))
+        boolean disabled = isEngineDisabled();
+        if (flooded || disabled || !level().isClientSide && (FlansMod.teamsManager.isPacifism() || FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(this)))
             setThrottle(0F);
         else if (movieProp)
             setThrottle(1F);
-        boolean canStart = ridden && !flooded && hasFuelForEngine();
+        boolean canStart = ridden && !flooded && !disabled && hasFuelForEngine();
         if (!engineRequested || !canStart)
         {
             setFlag(FLAG_ENGINE, false);
@@ -2144,7 +2172,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected boolean canFireWeaponBank(boolean secondary)
     {
-        if (configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
+        if (isEngineDisabled() || configType != null && weaponHeat.locked(configType.getOverheatLimit()) || ticksRepairing > 0 || !epicShipWeaponsAllowed())
             return false;
         if (configType == null || !configType.isWorksUnderWater() && isUnderWater())
             return false;
@@ -5215,6 +5243,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 return true;
         }
         return false;
+    }
+
+    /** @return whoever the vehicle belongs to for the moment: its {@link #getOperator operator}, else the first living rider; null when nobody is aboard */
+    @Nullable
+    public LivingEntity getCrewLeader()
+    {
+        LivingEntity operator = getOperator();
+        if (operator != null)
+            return operator;
+        for (Seat seat : seats)
+            if (seat != null && seat.getFirstPassenger() instanceof LivingEntity rider)
+                return rider;
+        return null;
     }
 
     @Nullable

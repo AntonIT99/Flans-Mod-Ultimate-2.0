@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Random;
 
 /** Something an ability shows in the world for a while. All clients draw it alike, as its chance comes from the seed they were sent. */
@@ -45,6 +46,12 @@ abstract class AbilityEffect
     Glow glow()
     {
         return new Glow(centre(), 0);
+    }
+
+    /** All lights of an effect that casts more than one. */
+    List<Glow> glows()
+    {
+        return List.of(glow());
     }
 
     static float detail(double distance)

@@ -131,7 +131,7 @@ class LegacyGameplayConfigTest
         if (type == List.class)
             return List.of("line" + index);
         if (type == AbilityConfigSnapshot.class)
-            return new AbilityConfigSnapshot(3, 1.25D, 2.25D, 3.25D, true);
+            return new AbilityConfigSnapshot(3, 1.25D, 2.25D, 3.25D, true, false, 4.25D);
         if (type.isEnum())
             return type.getEnumConstants()[index % type.getEnumConstants().length];
         throw new IllegalArgumentException("No sample for " + type);

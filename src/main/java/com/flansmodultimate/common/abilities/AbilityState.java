@@ -10,6 +10,9 @@ public final class AbilityState
     /** Server side: what the player's class granted for the round, which stands in for their own abilities; null outside of one. */
     @Getter @Setter @Nullable
     private AbilityProgress round;
+    /** Server side: whether the player earned points their client was not told about yet. */
+    @Getter @Setter
+    private boolean pointsChanged;
     /** Client side: the player's abilities as the server last said, with the energy counted along in between. */
     @Getter
     private AbilityProgress shown = new AbilityProgress();

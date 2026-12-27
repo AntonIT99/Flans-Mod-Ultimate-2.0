@@ -9,7 +9,11 @@ import lombok.RequiredArgsConstructor;
 public enum AbilityBehaviour
 {
     /** Shoves what stands in front of the caster, and at the highest level everything around. */
-    PUSH(false);
+    PUSH(false),
+    /** Lightning from the hands at whoever stands in front, and a storm at the highest levels. */
+    LIGHTNING(true),
+    /** Gives back health to the caster and later to allies too. */
+    HEAL(true);
 
     /** Whether the ability runs for as long as its key is held, instead of acting once per press. */
     private final boolean held;

@@ -75,7 +75,7 @@ class CommonConfigSnapshotRoundTripTest
         if (type == List.class)
             return List.of("sample");
         if (type == AbilityConfigSnapshot.class)
-            return new AbilityConfigSnapshot(3, 1.25D, 2.25D, 3.25D, true);
+            return new AbilityConfigSnapshot(3, 1.25D, 2.25D, 3.25D, true, false, 4.25D);
         if (type.isEnum())
             return type.getEnumConstants()[0];
         throw new IllegalStateException("No sample for " + component);

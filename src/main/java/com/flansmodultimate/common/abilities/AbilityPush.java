@@ -17,8 +17,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -28,10 +26,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -125,6 +121,7 @@ public final class AbilityPush
             living.setLastHurtByMob(caster);
             if (caster instanceof Player player)
                 living.setLastHurtByPlayer(player);
+            AbilityPoints.earn(caster, living, type, AbilityPoints.THROW_POINTS);
             AbilityImpacts.watch(living, caster, type, level, velocity);
         }
 
@@ -135,7 +132,7 @@ public final class AbilityPush
             Vec3 outwards = distance < 1.0E-3D ? look : away.scale(1D / distance);
             // A cone throws along the line of sight as much as away from the caster, so that a target is not flung aside.
             Vec3 direction = isAllAround() ? outwards : outwards.add(look).normalize();
-            double strength = type.getStrength(level) * falloff(distance, type.getRange(level)) * give(entity);
+            double strength = type.getStrength(level) * falloff(distance, type.getRange(level)) * AbilityTargets.give(entity);
             double lift = strength * 0.12D + 0.22D * Math.min(1D, strength);
             double up = Mth.clamp(direction.y * strength * 0.6D + lift, lift, 1.1D);
             Vec3 flat = new Vec3(direction.x, 0D, direction.z);
@@ -160,7 +157,7 @@ public final class AbilityPush
                 if (motion.dot(origin.subtract(from)) <= 0D && !(entity instanceof Grenade grenade && from.distanceTo(origin) <= front && !isOwn(grenade)))
                     continue;
                 Vec3 meeting = meetingPoint(from, motion, origin, front);
-                if (meeting == null || !isInCone(meeting, origin, look, type.getAngle(level) + 10F))
+                if (meeting == null || !AbilityTargets.isInCone(meeting, origin, look, type.getAngle(level) + 10F))
                     continue;
                 turned.add(entity);
                 turn(entity, meeting, motion);
@@ -223,14 +220,14 @@ public final class AbilityPush
             // Whoever sits in a vehicle of this mod is held by their seat, and the vehicle is too heavy.
             if (entity == own || entity instanceof Driveable || entity instanceof AAGun || entity instanceof Seat || !isMovable(entity) || !seen.add(entity))
                 continue;
-            Vec3 nearest = nearestPoint(entity.getBoundingBox(), origin);
+            Vec3 nearest = AbilityTargets.nearestPoint(entity.getBoundingBox(), origin);
             double distance = nearest.distanceTo(origin);
-            if (distance > range || !reaches(entity, origin, look, angle) || isSpared(found, caster) || isSpared(entity, caster) || !isInSight(caster, origin, entity))
+            if (distance > range || !AbilityTargets.reaches(entity, origin, look, angle) || isSpared(found, caster) || isSpared(entity, caster) || !AbilityTargets.isInSight(caster, origin, entity))
                 continue;
             (entity instanceof LivingEntity ? living : loose).add(new Target(entity, distance));
         }
         // Whoever stands closest to the line of sight goes first, then whoever is closest.
-        living.sort(Comparator.comparingDouble(target -> target.distance + (angle >= 180F ? 0D : offLine(target.entity, origin, look))));
+        living.sort(Comparator.comparingDouble(target -> target.distance + (angle >= 180F ? 0D : AbilityTargets.offLine(target.entity, origin, look))));
         loose.sort(Comparator.comparingDouble(Target::distance));
         List<Target> result = new ArrayList<>(living.subList(0, Math.min(living.size(), type.getTargets(level))));
         result.addAll(loose.subList(0, Math.min(loose.size(), MAX_LOOSE_THINGS)));
@@ -247,55 +244,7 @@ public final class AbilityPush
 
     private static boolean isSpared(Entity entity, LivingEntity caster)
     {
-        if (!(entity instanceof LivingEntity target))
-            return false;
-        return AbilityTargets.isSpared(target, caster) || target instanceof OwnableEntity pet && pet.getOwner() == caster;
-    }
-
-    /** How much of a push the entity takes, by its resistance to knockback. */
-    private static double give(Entity entity)
-    {
-        if (!(entity instanceof LivingEntity living) || living.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null)
-            return 1D;
-        return Mth.clamp(1D - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0D, 1D);
-    }
-
-    private static boolean isInSight(LivingEntity caster, Vec3 origin, Entity entity)
-    {
-        AABB box = entity.getBoundingBox();
-        return isClear(caster, origin, box.getCenter()) || isClear(caster, origin, new Vec3(entity.getX(), box.maxY - 0.1D, entity.getZ()));
-    }
-
-    private static boolean isClear(LivingEntity caster, Vec3 from, Vec3 to)
-    {
-        return caster.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() == HitResult.Type.MISS;
-    }
-
-    private static boolean reaches(Entity entity, Vec3 origin, Vec3 look, float angle)
-    {
-        AABB box = entity.getBoundingBox();
-        // The point of the target nearest to the line of sight decides, so that a big one is not missed for its middle.
-        double along = Math.max(0D, box.getCenter().subtract(origin).dot(look));
-        return isInCone(nearestPoint(box, origin.add(look.scale(along))), origin, look, angle);
-    }
-
-    private static double offLine(Entity entity, Vec3 origin, Vec3 look)
-    {
-        Vec3 to = entity.getBoundingBox().getCenter().subtract(origin);
-        return to.subtract(look.scale(to.dot(look))).length() * 3D;
-    }
-
-    private static Vec3 nearestPoint(AABB box, Vec3 point)
-    {
-        return new Vec3(Mth.clamp(point.x, box.minX, box.maxX), Mth.clamp(point.y, box.minY, box.maxY), Mth.clamp(point.z, box.minZ, box.maxZ));
-    }
-
-    /** Whether the point lies within the angle in degrees from the line of sight. */
-    static boolean isInCone(Vec3 point, Vec3 origin, Vec3 look, float angle)
-    {
-        Vec3 to = point.subtract(origin);
-        double distance = to.length();
-        return angle >= 180F || distance < 0.5D || to.dot(look) >= distance * Math.cos(Math.toRadians(angle));
+        return entity instanceof LivingEntity target && AbilityTargets.isSpared(target, caster);
     }
 
     /** The share of the strength that is left at this distance. */

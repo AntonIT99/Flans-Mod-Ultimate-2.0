@@ -14,12 +14,12 @@ class AbilityPushTest
     @Test
     void theConeTakesWhatLiesWithinItsAngle()
     {
-        assertTrue(AbilityPush.isInCone(new Vec3(1D, 0D, 5D), Vec3.ZERO, LOOK, 12F));
-        assertFalse(AbilityPush.isInCone(new Vec3(2D, 0D, 5D), Vec3.ZERO, LOOK, 12F));
-        assertFalse(AbilityPush.isInCone(new Vec3(0D, 0D, -5D), Vec3.ZERO, LOOK, 45F));
-        assertTrue(AbilityPush.isInCone(new Vec3(0D, 0D, -5D), Vec3.ZERO, LOOK, 180F));
+        assertTrue(AbilityTargets.isInCone(new Vec3(1D, 0D, 5D), Vec3.ZERO, LOOK, 12F));
+        assertFalse(AbilityTargets.isInCone(new Vec3(2D, 0D, 5D), Vec3.ZERO, LOOK, 12F));
+        assertFalse(AbilityTargets.isInCone(new Vec3(0D, 0D, -5D), Vec3.ZERO, LOOK, 45F));
+        assertTrue(AbilityTargets.isInCone(new Vec3(0D, 0D, -5D), Vec3.ZERO, LOOK, 180F));
         // Whoever stands inside the caster has no direction worth the name.
-        assertTrue(AbilityPush.isInCone(new Vec3(0D, 0D, -0.2D), Vec3.ZERO, LOOK, 12F));
+        assertTrue(AbilityTargets.isInCone(new Vec3(0D, 0D, -0.2D), Vec3.ZERO, LOOK, 12F));
     }
 
     @Test

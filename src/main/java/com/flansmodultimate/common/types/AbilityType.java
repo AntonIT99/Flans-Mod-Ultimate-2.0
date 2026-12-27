@@ -55,6 +55,22 @@ public class AbilityType extends InfoType
     protected float[] damage = {0F};
     /** Damage per block per tick of speed at which a thrown target hits a wall */
     protected float[] impactDamage = {0F};
+    /** Blocks lightning jumps on from a target to the next one, 0 for not at all */
+    protected float[] jumpRange = {0F};
+    /** Health given back per second */
+    protected float[] heal = {0F};
+    /** Blocks around the caster in which allies are healed too, 0 for the caster alone */
+    protected float[] allyRange = {0F};
+    /** Level from which holding the ability ends in a storm, 0 for never */
+    @Getter
+    protected int stormFromLevel;
+    /** Energy of the storm when it breaks loose, besides that of the charge */
+    @Getter
+    protected float stormEnergy;
+    /** Seconds */
+    protected float stormCooldown = 60F;
+    /** Seconds for which vehicles struck by the storm have no power */
+    protected float disableTime;
     /** Level from which grenades are turned back, 0 for never */
     @Getter
     protected int turnsGrenadesFromLevel;
@@ -64,6 +80,16 @@ public class AbilityType extends InfoType
     /** Points for level 2, 3 and so on */
     protected float[] upgradeCosts = {50F, 150F, 400F, 1000F};
     protected List<String> useSounds = new ArrayList<>();
+    protected List<String> endSounds = new ArrayList<>();
+    protected List<String> loopSounds = new ArrayList<>();
+    @Getter @Nullable
+    protected String stormChargeSound;
+    @Getter @Nullable
+    protected String stormSound;
+    protected List<String> strikeSounds = new ArrayList<>();
+    /** Colour of the glow around what shines in {@code Colour} */
+    @Getter
+    protected int glowColour;
     @Getter
     protected float soundRange = 48F;
 
@@ -86,10 +112,23 @@ public class AbilityType extends InfoType
         strength = readLevels("Strength", strength, 0F, STRENGTH_LIMIT, file);
         damage = readLevels("Damage", damage, 0F, AMOUNT_LIMIT, file);
         impactDamage = readLevels("ImpactDamage", impactDamage, 0F, AMOUNT_LIMIT, file);
+        jumpRange = readLevels("JumpRange", jumpRange, 0F, RANGE_LIMIT, file);
+        heal = readLevels("Heal", heal, 0F, AMOUNT_LIMIT, file);
+        allyRange = readLevels("AllyRange", allyRange, 0F, RANGE_LIMIT, file);
+        stormFromLevel = Math.max(0, readValue("StormFromLevel", stormFromLevel, file));
+        stormEnergy = Mth.clamp(readValue("StormEnergy", stormEnergy, file), 0F, AMOUNT_LIMIT);
+        stormCooldown = Mth.clamp(readValue("StormCooldown", stormCooldown, file), 0F, TIME_LIMIT);
+        disableTime = Mth.clamp(readValue("DisableTime", disableTime, file), 0F, TIME_LIMIT);
+        glowColour = readIntValues("GlowColour", file, 3).map(c -> (c[0] & 0xFF) << 16 | (c[1] & 0xFF) << 8 | c[2] & 0xFF).orElse(colour);
         turnsGrenadesFromLevel = Math.max(0, readValue("TurnsGrenadesFromLevel", turnsGrenadesFromLevel, file));
         turnsProjectilesFromLevel = Math.max(0, readValue("TurnsProjectilesFromLevel", turnsProjectilesFromLevel, file));
         upgradeCosts = readLevels("UpgradeCosts", upgradeCosts, 0F, 1_000_000F, file);
         useSounds = readSounds("UseSound", file);
+        endSounds = readSounds("EndSound", file);
+        loopSounds = readSounds("LoopSound", file);
+        stormChargeSound = soundAtLevel(readSounds("StormChargeSound", file), 1);
+        stormSound = soundAtLevel(readSounds("StormSound", file), 1);
+        strikeSounds = readSounds("StrikeSound", file);
         soundRange = Mth.clamp(readValue("SoundRange", soundRange, file), 1F, 1024F);
     }
 
@@ -169,6 +208,49 @@ public class AbilityType extends InfoType
         return atLevel(impactDamage, level);
     }
 
+    public float getJumpRange(int level)
+    {
+        return atLevel(jumpRange, level);
+    }
+
+    /** Health given back per second. */
+    public float getHeal(int level)
+    {
+        return atLevel(heal, level);
+    }
+
+    public float getAllyRange(int level)
+    {
+        return atLevel(allyRange, level);
+    }
+
+    public boolean hasStorm(int level)
+    {
+        return stormFromLevel > 0 && level >= stormFromLevel;
+    }
+
+    /** The level whose numbers the held ability has at a level: one that ends in a storm is until then like the level before it. */
+    public int getStreamLevel(int level)
+    {
+        return hasStorm(level) ? Math.max(1, stormFromLevel - 1) : level;
+    }
+
+    public int getStormCooldownTicks()
+    {
+        return Math.round(stormCooldown * TICKS_PER_SECOND);
+    }
+
+    /** The name the storm's own cooldown is kept under, beside that of the ability itself. */
+    public String getStormCooldownKey()
+    {
+        return getShortName() + ":storm";
+    }
+
+    public int getDisableTicks()
+    {
+        return Math.round(disableTime * TICKS_PER_SECOND);
+    }
+
     /** @return the points an upgrade from this level to the next one costs */
     public int getUpgradeCost(int level)
     {
@@ -190,6 +272,27 @@ public class AbilityType extends InfoType
     public String getUseSound(int level)
     {
         return soundAtLevel(useSounds, level);
+    }
+
+    /** @return the sound when a held ability ends, null or empty for none */
+    @Nullable
+    public String getEndSound(int level)
+    {
+        return soundAtLevel(endSounds, level);
+    }
+
+    /** @return the sound that repeats while the ability is held, null or empty for none */
+    @Nullable
+    public String getLoopSound(int level)
+    {
+        return soundAtLevel(loopSounds, level);
+    }
+
+    /** @return one of the sounds of a bolt of the storm, null or empty for none */
+    @Nullable
+    public String getStrikeSound(int choice)
+    {
+        return strikeSounds.isEmpty() ? null : strikeSounds.get(Math.floorMod(choice, strikeSounds.size()));
     }
 
     public Component getSideComponent()

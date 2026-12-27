@@ -3,8 +3,11 @@ package com.flansmodultimate.client.abilities;
 import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GunScreenShake;
 import com.flansmodultimate.client.render.effects.VehicleScreenShake;
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
+import com.flansmodultimate.common.abilities.AbilityLink;
 import com.flansmodultimate.common.types.AbilityType;
 import com.flansmodultimate.config.ModClientConfig;
+import com.flansmodultimate.network.client.abilities.PacketAbilityHold;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.AccessLevel;
@@ -78,6 +81,58 @@ public final class AbilityEffects
         return level >= 2 ? AbilityPoses.Gesture.BOTH_HANDS : AbilityPoses.Gesture.ONE_HAND;
     }
 
+    /** The server tells about an ability someone holds: that it began or goes on, with whom it reaches, or that it is over. */
+    public static void hold(LivingEntity caster, AbilityType type, int level, PacketAbilityHold.Stage stage, int seed, List<AbilityLink> links)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        HeldEffect held = heldBy(caster);
+        boolean stopped = stage == PacketAbilityHold.Stage.STOPPED;
+        if (held != null && (stopped || held.seed != seed))
+        {
+            held.stop();
+            held = null;
+        }
+        if (stopped)
+        {
+            AbilityPoses.release(caster);
+            return;
+        }
+        if (held == null)
+        {
+            boolean heals = type.getBehaviour() == AbilityBehaviour.HEAL;
+            held = heals ? new HealEffect(caster, current, seed, type, level, power()) : new LightningEffect(caster, current, seed, type, level, power());
+            add(current, held);
+            AbilityPoses.hold(caster, heals ? AbilityPoses.Gesture.HEAL : gesture(level));
+        }
+        held.renew(links, stage == PacketAbilityHold.Stage.CHARGING);
+    }
+
+    /** @return what the caster holds at the moment, or null */
+    @Nullable
+    static HeldEffect heldBy(@Nullable Entity caster)
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof HeldEffect held && held.getCaster() == caster && held.isRunning())
+                return held;
+        return null;
+    }
+
+    /** A storm breaks loose above the place and strikes the targets in their order. */
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    public static void storm(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin, double height, int[] targets)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        if (caster instanceof LivingEntity living)
+            AbilityPoses.start(living, AbilityPoses.Gesture.SKY);
+        add(current, new StormEffect(current, seed, type, level, origin, height, targets, power()));
+        shake(origin, type.getRange(level) * 0.5F, 2F);
+    }
+
     /** A projectile was turned back at the place and now flies in the direction. */
     public static void turned(AbilityType type, int level, int seed, Vec3 at, Vec3 direction)
     {
@@ -100,7 +155,7 @@ public final class AbilityEffects
     }
 
     /** Shakes the view of a player near a burst, less the farther away they are. */
-    private static void shake(Vec3 at, float range, float strength)
+    static void shake(Vec3 at, float range, float strength)
     {
         Entity viewer = Minecraft.getInstance().getCameraEntity();
         if (viewer == null || isReduced())
@@ -133,14 +188,14 @@ public final class AbilityEffects
         if (mc.isPaused())
             return;
         AbilityPoses.tick();
-        effects.removeIf(effect ->
+        // An effect can start others while it ticks, such as a storm that strikes a vehicle.
+        for (AbilityEffect effect : List.copyOf(effects))
         {
             effect.age++;
-            if (effect.age >= effect.duration())
-                return true;
-            effect.tick();
-            return false;
-        });
+            if (effect.age < effect.duration())
+                effect.tick();
+        }
+        effects.removeIf(effect -> effect.age >= effect.duration());
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers, Camera camera, float partialTick)
@@ -168,9 +223,9 @@ public final class AbilityEffects
     {
         for (AbilityEffect effect : effects)
         {
-            AbilityEffect.Glow glow = effect.glow();
-            if (glow.level() > 0)
-                consumer.accept(BlockPos.containing(glow.at()), Math.min(15, glow.level()));
+            for (AbilityEffect.Glow glow : effect.glows())
+                if (glow.level() > 0)
+                    consumer.accept(BlockPos.containing(glow.at()), Math.min(15, glow.level()));
         }
     }
 

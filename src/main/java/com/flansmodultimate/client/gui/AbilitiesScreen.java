@@ -4,6 +4,7 @@ import com.flansmodultimate.client.abilities.AbilityClient;
 import com.flansmodultimate.client.gui.centre.CentreStyle;
 import com.flansmodultimate.client.input.AbilityKeys;
 import com.flansmodultimate.common.abilities.AbilityAlignment;
+import com.flansmodultimate.common.abilities.AbilityHolds;
 import com.flansmodultimate.common.abilities.AbilityProgress;
 import com.flansmodultimate.common.abilities.AbilityRules;
 import com.flansmodultimate.common.abilities.AbilitySide;
@@ -369,10 +370,30 @@ public final class AbilitiesScreen extends Screen
 
     private static List<Component> statistics(AbilityType type, int level, AbilityAlignment alignment)
     {
-        String cost = number(AbilityRules.cost(type, level, alignment));
-        Component first = text(type.getBehaviour().isHeld() ? "cost_held" : "cost", cost, number(AbilityRules.cooldownTicks(type.getCooldownTicks(level)) / 20F));
-        Component reach = type.getAngle(level) >= ALL_AROUND ? text("range_around", number(type.getRange(level))) : text("range", number(type.getRange(level)));
-        return List.of(first, reach, text("targets", type.getTargets(level)));
+        boolean held = type.getBehaviour().isHeld();
+        boolean storm = type.hasStorm(level) && AbilityRules.hasStorms();
+        int shown = storm ? level : type.getStreamLevel(level);
+        List<Component> lines = new ArrayList<>();
+        lines.add(text(held ? "cost_held" : "cost", number(AbilityRules.cost(type, shown, alignment)), seconds(AbilityRules.cooldownTicks(type.getCooldownTicks(shown)))));
+        if (type.getHeal(shown) > 0F)
+        {
+            lines.add(text("heal", number(type.getHeal(shown))));
+            boolean allies = type.getAllyRange(shown) > 0F && type.getTargets(shown) > 1;
+            lines.add(allies ? text("allies", type.getTargets(shown) - 1, number(type.getAllyRange(shown))) : text("self"));
+            return lines;
+        }
+        if (storm)
+            lines.add(text("storm", seconds(AbilityHolds.CHARGE_TICKS), number(AbilityRules.stormCost(type, alignment)), seconds(AbilityRules.cooldownTicks(type.getStormCooldownTicks()))));
+        if (type.getDamage(shown) > 0F)
+            lines.add(text(held && !storm ? "damage_held" : "damage", number(type.getDamage(shown))));
+        lines.add(storm || type.getAngle(shown) >= ALL_AROUND ? text("range_around", number(type.getRange(shown))) : text("range", number(type.getRange(shown))));
+        lines.add(text("targets", type.getTargets(shown)));
+        return lines;
+    }
+
+    private static String seconds(int ticks)
+    {
+        return number(ticks / 20F);
     }
 
     private static String number(float value)

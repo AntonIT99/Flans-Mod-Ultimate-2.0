@@ -42,6 +42,9 @@ public final class AbilitySupport
         UNLEARN
     }
 
+    /** Ticks between updates of the points while they are earned. */
+    private static final int POINTS_TICKS = 20;
+
     /** Server side: the abilities that count for the player now, those of the round while one granted them. */
     public static AbilityProgress getProgress(ServerPlayer player)
     {
@@ -66,7 +69,7 @@ public final class AbilitySupport
         PacketHandler.sendTo(new PacketAbilityState(getProgress(player), isInRound(player)), player);
     }
 
-    private static void sendEnergy(ServerPlayer player)
+    static void sendEnergy(ServerPlayer player)
     {
         PacketHandler.sendTo(new PacketAbilityEnergy(getProgress(player).getEnergy()), player);
     }
@@ -112,7 +115,10 @@ public final class AbilitySupport
     public static void key(ServerPlayer player, int slot, boolean pressed)
     {
         if (!pressed)
+        {
+            AbilityHolds.release(player, slot);
             return;
+        }
         AbilityProgress progress = getProgress(player);
         AbilityType type = progress.getSlot(slot, AbilityRules.slotCount());
         if (type == null || !mayUse(player, type))
@@ -120,11 +126,20 @@ public final class AbilitySupport
 
         AbilityEnergy energy = progress.getEnergy();
         int level = progress.getChosenLevel(type);
+        boolean held = type.getBehaviour().isHeld();
         float cost = hasEndlessEnergy(player) ? 0F : AbilityRules.cost(type, level, progress.getAlignment());
-        if (energy.getLock() > 0 || energy.cooldown(type.getShortName()) > 0 || energy.getEnergy() < cost)
+        boolean lacking = held ? cost > 0F && energy.isExhausted() : energy.getEnergy() < cost;
+        if (energy.getLock() > 0 || energy.cooldown(type.getShortName()) > 0 || lacking)
         {
             // The client counted differently, or it would not have asked.
             sendEnergy(player);
+            return;
+        }
+        if (held)
+        {
+            TeamsSpawnProtection.end(player);
+            float stormCost = hasEndlessEnergy(player) ? 0F : AbilityRules.stormCost(type, progress.getAlignment());
+            AbilityHolds.start(player, type, level, slot, 0, AbilityHolds.isStormReady(type, level, energy, cost, stormCost));
             return;
         }
         cast(player, type, level);
@@ -135,7 +150,7 @@ public final class AbilitySupport
         sendEnergy(player);
     }
 
-    private static boolean mayUse(ServerPlayer player, AbilityType type)
+    static boolean mayUse(ServerPlayer player, AbilityType type)
     {
         return canUse(player) && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
     }
@@ -151,6 +166,8 @@ public final class AbilitySupport
         switch (type.getBehaviour())
         {
             case PUSH -> AbilityPush.cast(caster, type, level);
+            // Held abilities have a start and an end instead of one moment.
+            case LIGHTNING, HEAL -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }
     }
 
@@ -194,11 +211,18 @@ public final class AbilitySupport
         AbilityProgress progress = getProgress(serverPlayer);
         if (!progress.isEmpty() && progress.getEnergy().tick(AbilityRules.refillScale()) && !isInRound(serverPlayer))
             AbilitySavedData.get(serverPlayer.server).setDirty();
+        AbilityState state = PlayerData.getInstance(player).getAbilities();
+        if (!state.isPointsChanged() || player.tickCount % POINTS_TICKS != 0)
+            return;
+        state.setPointsChanged(false);
+        changed(serverPlayer);
     }
 
     /** Server side, once per tick. */
     public static void tickServer()
     {
+        AbilityHolds.tick();
+        AbilityStorm.tick();
         AbilityPush.tick();
         AbilityImpacts.tick();
     }
@@ -223,6 +247,9 @@ public final class AbilitySupport
     /** Server side: drops what is under way when the server stops. */
     public static void clear()
     {
+        AbilityHolds.clear();
+        AbilityStorm.clear();
+        AbilityPoints.clear();
         AbilityPush.clear();
         AbilityImpacts.clear();
     }

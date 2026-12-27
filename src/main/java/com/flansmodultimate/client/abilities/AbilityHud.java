@@ -12,6 +12,7 @@ import com.flansmodultimate.util.ModUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -95,6 +96,8 @@ public final class AbilityHud
         boolean scrolled = AbilityClient.isChoosingLevel() && type == AbilityClient.scrolled();
         g.fill(SLOTS_LEFT, y, SLOTS_LEFT + SLOT_SIZE, y + SLOT_SIZE, BACKGROUND);
         g.renderOutline(SLOTS_LEFT, y, SLOT_SIZE, SLOT_SIZE, scrolled ? COST_COLOUR : BORDER);
+        if (AbilityRules.hasStorms() && type.hasStorm(chosen))
+            renderStorm(g, progress.getEnergy(), type, y);
         ModUtils.getItemStack(type).ifPresent(stack -> g.renderItem(stack, SLOTS_LEFT + 2, y + 2));
 
         g.pose().pushPose();
@@ -110,6 +113,19 @@ public final class AbilityHud
         if (AbilityClient.isChoosingLevel())
             g.drawString(font, Component.translatable("hud.flansmodultimate.ability.cost", Mth.ceil(AbilityClient.cost(type, chosen))), TEXT_LEFT + 24, y + 11, COST_COLOUR);
         g.drawString(font, chosen + "/" + progress.getLevel(type), TEXT_LEFT, y + 11, LEVEL_COLOUR);
+    }
+
+    /** A line below the icon grows until the next storm is ready, and then the frame glows. */
+    private static void renderStorm(GuiGraphics g, AbilityEnergy energy, AbilityType type, int y)
+    {
+        int left = energy.cooldown(type.getStormCooldownKey());
+        int whole = Math.max(1, Math.max(left, AbilityRules.cooldownTicks(type.getStormCooldownTicks())));
+        int colour = type.getColour() & 0xFFFFFF;
+        g.fill(SLOTS_LEFT + 1, y + SLOT_SIZE - 2, SLOTS_LEFT + 1 + (SLOT_SIZE - 2) * (whole - left) / whole, y + SLOT_SIZE - 1, 0xFF000000 | colour);
+        if (left > 0)
+            return;
+        int alpha = 150 + Math.round(90F * Mth.sin(Util.getMillis() % 2000L / 2000F * Mth.TWO_PI));
+        g.renderOutline(SLOTS_LEFT, y, SLOT_SIZE, SLOT_SIZE, alpha << 24 | colour);
     }
 
     /** The cooldown sinks from the top of the icon; what the energy does not suffice for is tinted red. */

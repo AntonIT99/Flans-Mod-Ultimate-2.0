@@ -56,6 +56,11 @@ public final class GlowCanvas
             return new Light(red + (1F - red) * share, green + (1F - green) * share, blue + (1F - blue) * share);
         }
 
+        private Light towards(Light other, float share)
+        {
+            return new Light(red + (other.red - red) * share, green + (other.green - green) * share, blue + (other.blue - blue) * share);
+        }
+
         private boolean isDark()
         {
             return red < 0.004F && green < 0.004F && blue < 0.004F;
@@ -121,11 +126,24 @@ public final class GlowCanvas
     /** A line of light through all the points, without gaps at its bends; closed ones run back to the first point. */
     public void path(List<Vec3> points, boolean closed, double width, Light light)
     {
+        strip(points, closed, width, width, light, light);
+    }
+
+    /** A line of light through all the points whose width and light change evenly from the first to the last. */
+    public void taper(List<Vec3> points, double fromWidth, double toWidth, Light fromLight, Light toLight)
+    {
+        strip(points, false, fromWidth, toWidth, fromLight, toLight);
+    }
+
+    private void strip(List<Vec3> points, boolean closed, double fromWidth, double toWidth, Light fromLight, Light toLight)
+    {
         int count = points.size();
-        if (count < 2 || light.isDark())
+        if (count < 2 || fromLight.isDark() && toLight.isDark())
             return;
         VertexConsumer consumer = buffers.getBuffer(glowType);
         int sections = closed ? count : count - 1;
+        Light light = fromLight;
+        double width = fromWidth;
         Vec3 side = pathSide(points, 0, closed);
         for (int i = 0; i < sections; i++)
         {
@@ -134,8 +152,13 @@ public final class GlowCanvas
             // Neighbours that face opposite ways would twist the line into a knot.
             if (nextSide.dot(side) < 0D)
                 nextSide = nextSide.reverse();
-            section(consumer, points.get(i), points.get(next), side.scale(width), nextSide.scale(width), light, light);
+            float share = (float) (i + 1) / sections;
+            double nextWidth = fromWidth + (toWidth - fromWidth) * share;
+            Light nextLight = fromLight.towards(toLight, share);
+            section(consumer, points.get(i), points.get(next), side.scale(width), nextSide.scale(nextWidth), light, nextLight);
             side = nextSide;
+            width = nextWidth;
+            light = nextLight;
         }
     }
 
