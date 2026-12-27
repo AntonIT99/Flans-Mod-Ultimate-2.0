@@ -2,19 +2,16 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: nothing is implemented.** The specification is still under review. The user asked to review it before
-any implementation starts. Only the points under [open decisions](#open-decisions) are left to confirm.
+**Status: the specification is final and ready for phase 1.** The user approved it on 2026-12-27. Nothing is
+implemented yet.
 
-How to read the statements below:
-
-- **Decided**: the user said so.
-- **Proposed**: suggested to the user, not confirmed. Numbers are starting values for balancing.
-- **Open**: needs the user's answer.
+All numbers are approved starting values. Adjust them for balance after testing in game, and note the change here. Ask
+the user before changing how something works.
 
 Update this file when a decision is made or a phase is finished. Delete it once the feature is complete and the wiki
 describes it.
 
-## What the user wants (decided)
+## What the user wants
 
 - Force powers, available with the Star Wars pack.
 - Powers are **not** tied to armour. An earlier proposal to enable them through armour keys was rejected.
@@ -42,17 +39,13 @@ describes it.
 - The special effects should be as good as possible, so the techniques of other Star Wars mods were studied (see
   [Effects](#effects)).
 
-## Open decisions
+## Still open, not needed for phase 1
 
-1. The lower costs of the lower levels. The user agreed to the costs when all levels cost the same. Choosing a level only
-   makes sense if lower levels are cheaper, so the agreed values now apply to the highest levels.
-2. How the level is changed: hold Left Alt and press the slot's key, or scroll, see
-   [Choosing the level](#choosing-the-level).
+- Where icons and sounds come from. Phase 1 needs at least an icon for the Push item and a Push sound: use simple own
+  ones until this is settled.
+- How players get the items in survival (phase 4).
 
-The user was also shown, without objecting so far: a separate Abilities screen opened from the inventory, using up the
-item, and one shared energy bar. Treat these as proposed, not decided.
-
-## Specification (proposed)
+## Specification
 
 ### Learning and slots
 
@@ -418,6 +411,5 @@ How players find or make the items. Needs its own design talk with the user.
 
 ## First steps for whoever continues
 
-1. Get the user's answers to the remaining [open decisions](#open-decisions) and note them here.
-2. Read `AGENTS.md`, then the jetpack classes listed above.
-3. Check that the implementation notes still match the code, then start with phase 1, step 1.
+1. Read `AGENTS.md`, then the jetpack classes listed above.
+2. Check that the implementation notes still match the code, then start with phase 1, step 1.
