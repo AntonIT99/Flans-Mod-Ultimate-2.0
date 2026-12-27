@@ -60,8 +60,13 @@ For scenes with Custom NPCs built by commands or a datapack:
 - `/noppes` is refused inside functions; send it as the player. `/noppes clone add` also
   saves the NPC's scoreboard tags, so select the source by position.
 - Fighters must belong to hostile factions, and the player must stay within about 25 blocks.
+  `FactionID:2` makes an NPC attack players, outside Peaceful and in survival mode.
   Without a player, as on a dedicated server, force-load the chunks and merge
   `WolffsModWeapons:{STAY_ACTIVE:1b}` and `AttackOtherFactions:1b` instead.
+- Worn armor is `Armor:[{Slot:1b,id:"flansmod:<short name>",...}]`, with slot 0 for the helmet and 3 for the boots.
+- Bots with a team's real loadouts need no map or round: `/teams faction create A from <team>` for two teams,
+  `/teams faction hostile A B`, then `/teams skirmish quick A B <soldiers> <distance>`. A distance of 300 keeps them out of
+  each other's fire.
 - A vehicle NPC is `NpcModelData:{EntityName:"wolffsmodnpcs:model/<short name>"}` in lower case;
   Flan items use the `flansmod:` namespace, for example in `Weapons`.
 

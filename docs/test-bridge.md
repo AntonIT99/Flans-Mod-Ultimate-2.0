@@ -98,6 +98,11 @@ button, which the bridge cannot give. Post it to the client's window as "Tested 
 `minecraft-mcp.md` describes, with the PID that listens on the bridge port. A grenade leaves the hand when
 the button is released, and a scope with variable zoom starts at its highest zoom, so test the zoom-out key.
 
+**Press a key with posted messages too.** `WM_KEYDOWN` and later `WM_KEYUP`, with the key's scan code in bits 16 to 23
+of `lParam`, reach both versions without focus: hold Space to jump or fly, tap E to open the inventory for `/input`
+clicks, tap Esc to close it. Release every held key, also after a failed script, or the next scene starts with it down.
+A posted `WM_MOUSEMOVE` does not move the pointer, so an item tooltip needs the [Minecraft MCP](minecraft-mcp.md).
+
 **Let the player stand still for about 60 ticks before a third-person picture.** A teleport swings the legs
 and leaves the body turned away from the head, which can hide a boot or a held item. An armor stand shows a
 piece without either.
