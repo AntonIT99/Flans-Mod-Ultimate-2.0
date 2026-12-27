@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 
-/** The creative ammunition buttons of the driveable inventory: one loads the default rounds, the other opens {@link DriveableAmmoScreen}. */
+/** The ammunition buttons of the driveable inventory: one loads the default rounds in creative mode, the other opens {@link DriveableAmmoScreen}. */
 public final class DriveableAmmoButtons
 {
     private static final int BUTTON_TOP = 84;
@@ -66,9 +66,8 @@ public final class DriveableAmmoButtons
             hasChoices = IntStream.range(0, menu.getWeaponSlotCount()).anyMatch(slot -> !menu.getAmmoChoices(slot).isEmpty());
         }
         Minecraft minecraft = Minecraft.getInstance();
-        boolean allowed = minecraft.player != null && menu.canLoadAmmo(minecraft.player);
-        loadButton.visible = allowed;
-        chooseButton.visible = allowed && shownPage != Page.MENU;
+        loadButton.visible = minecraft.player != null && menu.canLoadAmmo(minecraft.player);
+        chooseButton.visible = menu.canChooseAmmo();
         chooseButton.active = hasChoices;
     }
 

@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.gui;
 
+import com.flansmodultimate.common.driveables.weapons.CarriedAmmoLoader;
 import com.flansmodultimate.common.inventory.DriveableInventoryMenu;
 import com.flansmodultimate.common.inventory.DriveableInventoryMenu.Page;
 import com.flansmodultimate.common.types.GunType;
@@ -14,7 +15,9 @@ import org.jetbrains.annotations.NotNull;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
@@ -24,6 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntConsumer;
@@ -32,6 +36,11 @@ import java.util.stream.IntStream;
 /**
  * Lists every round the weapons on the open page of a driveable inventory support, below the slots they go into. The
  * inventory's menu stays open underneath, so the slots show what the server put there.
+ *
+ * <p>
+ * Creative players load any round. Others load the ones they carry, the rest being greyed out; whoever may use /give can
+ * switch to having the rounds made instead.
+ * </p>
  */
 public final class DriveableAmmoScreen extends ScrollableScreen
 {
@@ -53,14 +62,24 @@ public final class DriveableAmmoScreen extends ScrollableScreen
     private static final int SELECTED_COLOR = 0xFF30A030;
     private static final int LABEL_COLOR = 0x404040;
     private static final int ROUND_NAME_COLOR = 0xFFFFFF;
+    private static final int MISSING_NAME_COLOR = 0xB0B0B0;
+    private static final int MISSING_COLOR = 0xA08B8B8B;
+    private static final int GIVE_COLOR = 0xFFB04800;
+    private static final String KEY = "gui.flansmodultimate.driveable.pick_ammo.";
+
+    /** Where the rounds come from. */
+    private enum Source
+    {
+        CREATIVE, INVENTORY, GIVE
+    }
 
     /** What only the inventory screen knows about the weapons. Slots count from the first one of the open page. */
     public interface WeaponDetails
     {
         String gunName(int slot);
 
-        /** The round's name, or its stats in this weapon while Shift is held. */
-        List<Component> roundTooltip(ShootableType round, int slot);
+        /** The round's name with the hints, or its stats in this weapon while Shift is held. */
+        List<Component> roundTooltip(ShootableType round, int slot, List<Component> hints);
 
         /** Turns the pages of a long tooltip, if one is shown. */
         boolean scrollTooltip(double scroll);
@@ -82,6 +101,8 @@ public final class DriveableAmmoScreen extends ScrollableScreen
     private int visibleRows;
     private Button previousSlots;
     private Button nextSlots;
+    private Button sourceButton;
+    private Source source = Source.INVENTORY;
     /** The slot the next round goes into. */
     private int selectedSlot = -1;
     private List<Round> rounds = List.of();
@@ -100,6 +121,7 @@ public final class DriveableAmmoScreen extends ScrollableScreen
     @Override
     protected void init()
     {
+        updateSource(source);
         if (selectedSlot < 0)
             selectFirstSlot();
         panelWidth = Math.min(MAX_WIDTH, width - 2 * MARGIN);
@@ -120,7 +142,42 @@ public final class DriveableAmmoScreen extends ScrollableScreen
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, ignored -> onClose()).bounds(left + panelWidth - MARGIN - 80, top + panelHeight - 24, 80, 18).build());
         previousSlots = addRenderableWidget(Button.builder(Component.literal("<"), ignored -> scrollSlots(-1)).bounds(left + panelWidth - MARGIN - 30, top + 4, 14, 14).build());
         nextSlots = addRenderableWidget(Button.builder(Component.literal(">"), ignored -> scrollSlots(1)).bounds(left + panelWidth - MARGIN - 14, top + 4, 14, 14).build());
+        sourceButton = addRenderableWidget(Button.builder(sourceName(), ignored ->
+        {
+            updateSource(source == Source.GIVE ? Source.INVENTORY : Source.GIVE);
+            refreshRounds();
+            refreshSourceButton();
+        }).bounds(left + MARGIN, top + panelHeight - 24, 130, 18).tooltip(Tooltip.create(Component.translatable(KEY + "source.tooltip"))).build());
+        refreshSourceButton();
         refreshSlotButtons();
+    }
+
+    /** Takes the source over as far as the player's game mode and permissions allow it. */
+    private void updateSource(Source wanted)
+    {
+        if (minecraft == null || minecraft.player == null)
+            return;
+        if (menu.canLoadAmmo(minecraft.player))
+            source = Source.CREATIVE;
+        else
+            source = wanted == Source.GIVE && mayGive() ? Source.GIVE : Source.INVENTORY;
+    }
+
+    /** The server only tells a client about the commands its player may use. */
+    private boolean mayGive()
+    {
+        return minecraft != null && minecraft.player != null && minecraft.player.connection.getCommands().getRoot().getChild(DriveableInventoryMenu.GIVE_COMMAND) != null;
+    }
+
+    private Component sourceName()
+    {
+        return source == Source.GIVE ? Component.translatable(KEY + "source.give").withStyle(ChatFormatting.GOLD) : Component.translatable(KEY + "source.inventory");
+    }
+
+    private void refreshSourceButton()
+    {
+        sourceButton.visible = source != Source.CREATIVE && mayGive();
+        sourceButton.setMessage(sourceName());
     }
 
     private int listWidth()
@@ -141,13 +198,30 @@ public final class DriveableAmmoScreen extends ScrollableScreen
     {
         boolean sameRounds = selectedSlot >= 0 && gunAt(slot) == gunAt(selectedSlot);
         selectedSlot = slot;
-        if (sameRounds)
-            return;
+        if (!sameRounds)
+            refreshRounds();
+    }
+
+    /** Lists the rounds for the selected slot, those the player carries first if they are loaded from there. */
+    private void refreshRounds()
+    {
         List<Round> supported = new ArrayList<>();
-        for (ShootableType type : menu.getAmmoChoices(slot))
+        for (ShootableType type : menu.getAmmoChoices(selectedSlot))
             ModUtils.getItemStack(type).ifPresent(stack -> supported.add(new Round(type, stack, ModUtils.getDisplayName(type))));
+        if (source == Source.INVENTORY)
+            supported.sort(Comparator.comparing(round -> carriedCount(round) == 0));
         rounds = supported;
         firstRow = 0;
+    }
+
+    private int carriedCount(Round round)
+    {
+        return minecraft == null || minecraft.player == null ? 0 : CarriedAmmoLoader.count(minecraft.player.getInventory(), round.stack().getItem());
+    }
+
+    private boolean isAvailable(Round round)
+    {
+        return source != Source.INVENTORY || !menu.rearmingInFlight() && carriedCount(round) > 0;
     }
 
     /** The gun the slot feeds, or null on the pages whose slots all take the same rounds. */
@@ -158,8 +232,10 @@ public final class DriveableAmmoScreen extends ScrollableScreen
 
     private void load(Round round)
     {
+        if (!isAvailable(round))
+            return;
         boolean wholePage = hasShiftDown();
-        PacketHandler.sendToServer(new PacketLoadDriveableAmmo(menu.containerId, BuiltInRegistries.ITEM.getKey(round.stack().getItem()), selectedSlot, wholePage));
+        PacketHandler.sendToServer(new PacketLoadDriveableAmmo(menu.containerId, BuiltInRegistries.ITEM.getKey(round.stack().getItem()), selectedSlot, wholePage, source == Source.GIVE));
         playClick();
         if (!wholePage && menu.getPage() != Page.GUNS)
             selectNextEmptySlot();
@@ -200,8 +276,16 @@ public final class DriveableAmmoScreen extends ScrollableScreen
             minecraft.setScreen(null);
         else if (!minecraft.player.isAlive() || minecraft.player.isRemoved())
             minecraft.player.closeContainer();
-        else if (!menu.canLoadAmmo(minecraft.player))
+        else if (!menu.canChooseAmmo())
             onClose();
+        else
+        {
+            Source previous = source;
+            updateSource(source);
+            if (source != previous)
+                refreshRounds();
+            refreshSourceButton();
+        }
     }
 
     @Override
@@ -217,9 +301,22 @@ public final class DriveableAmmoScreen extends ScrollableScreen
         renderSlots(graphics, mouseX, mouseY);
         Component label = Component.translatable("gui.flansmodultimate.driveable.ammo_choices").append(" (" + rounds.size() + ")");
         graphics.drawString(font, label, left + MARGIN, listTop - 11, LABEL_COLOR, false);
+        renderSourceNote(graphics, font.width(label) + 8);
         renderRounds(graphics, mouseX, mouseY);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderHoveredTooltip(graphics, mouseX, mouseY);
+    }
+
+    /** Says at the right of the list's label whether loading costs anything, and frames the list while rounds are given. */
+    private void renderSourceNote(GuiGraphics graphics, int labelWidth)
+    {
+        if (source == Source.CREATIVE)
+            return;
+        boolean give = source == Source.GIVE;
+        String note = fit(Component.translatable(KEY + (give ? "note.give" : "note.inventory")), panelWidth - 2 * MARGIN - labelWidth);
+        graphics.drawString(font, note, left + panelWidth - MARGIN - font.width(note), listTop - 11, give ? GIVE_COLOR : LABEL_COLOR, false);
+        if (give)
+            graphics.renderOutline(left + MARGIN - 2, listTop - 2, panelWidth - 2 * MARGIN + 4, visibleRows * ROUND_HEIGHT + 3, GIVE_COLOR);
     }
 
     private void renderSlots(GuiGraphics graphics, int mouseX, int mouseY)
@@ -258,14 +355,7 @@ public final class DriveableAmmoScreen extends ScrollableScreen
             int index = firstRow * columns + cell;
             if (index >= rounds.size())
                 break;
-            Round round = rounds.get(index);
-            int x = left + MARGIN + cell % columns * columnWidth;
-            int y = listTop + cell / columns * ROUND_HEIGHT;
-            graphics.fill(x, y, x + columnWidth - 2, y + ROUND_HEIGHT - 1, SLOT_COLOR);
-            if (index == hovered)
-                graphics.fill(x, y, x + columnWidth - 2, y + ROUND_HEIGHT - 1, HOVER_COLOR);
-            graphics.renderItem(round.stack(), x + 2, y + 1);
-            graphics.drawString(font, fit(round.name(), columnWidth - 26), x + 21, y + 6, ROUND_NAME_COLOR);
+            renderRound(graphics, rounds.get(index), left + MARGIN + cell % columns * columnWidth, listTop + cell / columns * ROUND_HEIGHT, columnWidth, index == hovered);
         }
         if (maxFirstRow() > 0)
         {
@@ -278,12 +368,35 @@ public final class DriveableAmmoScreen extends ScrollableScreen
         }
     }
 
+    private void renderRound(GuiGraphics graphics, Round round, int x, int y, int columnWidth, boolean hovered)
+    {
+        int right = x + columnWidth - 2;
+        int bottom = y + ROUND_HEIGHT - 1;
+        boolean available = isAvailable(round);
+        graphics.fill(x, y, right, bottom, SLOT_COLOR);
+        if (hovered && available)
+            graphics.fill(x, y, right, bottom, HOVER_COLOR);
+        graphics.renderItem(round.stack(), x + 2, y + 1);
+        if (!available)
+            graphics.fill(RenderType.guiOverlay(), x, y, right, bottom, MISSING_COLOR);
+        int color = available ? ROUND_NAME_COLOR : MISSING_NAME_COLOR;
+        int nameWidth = columnWidth - 26;
+        int carried = source == Source.INVENTORY ? carriedCount(round) : 0;
+        if (carried > 0)
+        {
+            String count = "x" + carried;
+            graphics.drawString(font, count, right - 3 - font.width(count), y + 6, color);
+            nameWidth -= font.width(count) + 4;
+        }
+        graphics.drawString(font, fit(round.name(), nameWidth), x + 21, y + 6, color);
+    }
+
     private void renderHoveredTooltip(GuiGraphics graphics, int mouseX, int mouseY)
     {
         int roundIndex = roundIndexAt(mouseX, mouseY);
         if (roundIndex >= 0)
         {
-            graphics.renderTooltip(font, details.roundTooltip(rounds.get(roundIndex).type(), selectedSlot), Optional.empty(), mouseX, mouseY);
+            graphics.renderTooltip(font, details.roundTooltip(rounds.get(roundIndex).type(), selectedSlot, hints(rounds.get(roundIndex))), Optional.empty(), mouseX, mouseY);
             return;
         }
         int slot = visibleSlotAt(mouseX, mouseY);
@@ -295,6 +408,21 @@ public final class DriveableAmmoScreen extends ScrollableScreen
             lines.add(stack.getHoverName());
         lines.add(Component.translatable("gui.flansmodultimate.driveable.pick_ammo.select_hint").withStyle(ChatFormatting.GRAY));
         graphics.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
+    }
+
+    /** What a click on the round does, or why it does nothing. */
+    private List<Component> hints(Round round)
+    {
+        if (source == Source.INVENTORY && menu.rearmingInFlight())
+            return List.of(Component.translatable(KEY + "in_flight").withStyle(ChatFormatting.RED));
+        if (!isAvailable(round))
+            return List.of(Component.translatable(KEY + "not_carried").withStyle(ChatFormatting.RED));
+        List<Component> hints = new ArrayList<>();
+        if (source == Source.GIVE)
+            hints.add(Component.translatable(KEY + "note.give").withStyle(ChatFormatting.GOLD));
+        hints.add(Component.translatable(KEY + (menu.getPage() == Page.GUNS ? "gun_hint" : "slot_hint")).withStyle(ChatFormatting.GRAY));
+        hints.add(Component.translatable(KEY + "fill_hint").withStyle(ChatFormatting.GRAY));
+        return hints;
     }
 
     private String fit(Component text, int maxWidth)

@@ -2,6 +2,7 @@ package com.flansmodultimate.common.inventory;
 
 import com.flansmodultimate.FlansModMenus;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.weapons.CarriedAmmoLoader;
 import com.flansmodultimate.common.driveables.weapons.DriveableAmmoLoader;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
@@ -14,10 +15,13 @@ import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.util.InventoryHelper;
 import com.flansmodultimate.util.ModUtils;
+import com.mojang.brigadier.tree.CommandNode;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -40,6 +44,8 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     /** As {@link #LOAD_AMMO_BUTTON}, exchanging ammunition already loaded as well. */
     public static final int REPLACE_AMMO_BUTTON = 31;
     public static final int REPAIR_BUTTON_BASE = 100;
+    /** The command whose permission lets a player load rounds made from nothing outside creative mode. */
+    public static final String GIVE_COMMAND = "give";
 
     private static final int GUI_X_OFFSET = 13;
     private static final int COLUMN_COUNT = 8;
@@ -254,7 +260,7 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         return true;
     }
 
-    /** Whether the player may load ammunition out of nowhere into what the current page shows. */
+    /** Whether the player may load ammunition out of nowhere into what the current page shows, as creative players do. */
     public boolean canLoadAmmo(Player player)
     {
         if (!player.getAbilities().instabuild)
@@ -287,25 +293,50 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
     }
 
     /**
-     * Loads a round picked by a creative player into the open weapon page. The loader ignores a round its weapons do not take.
+     * Loads a round picked by the player into the open weapon page; one its weapons do not take is ignored. Creative players
+     * and those who ask to be given it, if they may use /give, get it for nothing. Everyone else loads what they carry.
      *
      * @param slot
      *            the slot to load, counted from the first one of the page
      * @param wholePage
      *            whether to load every slot of the page that takes the round instead
+     * @param give
+     *            whether to make the rounds instead of taking them from the player's inventory
      */
-    public void loadPickedAmmo(Player player, ShootableType round, int slot, boolean wholePage)
+    public void loadPickedAmmo(ServerPlayer player, ShootableItem item, int slot, boolean wholePage, boolean give)
     {
         int size = getWeaponSlotCount();
-        if (driveable == null || !stillValid(player) || !canLoadAmmo(player) || !(driveableInventory instanceof DriveableData data) || !wholePage && (slot < 0 || slot >= size))
+        if (driveable == null || !stillValid(player) || !canChooseAmmo() || !(driveableInventory instanceof DriveableData data) || !wholePage && (slot < 0 || slot >= size))
             return;
+        boolean creative = canLoadAmmo(player);
+        if (!creative && (give ? !mayGive(player) : rearmingInFlight()))
+            return;
+        ShootableType round = item.getConfigType();
         int first = wholePage ? 0 : slot;
         int count = wholePage ? size : 1;
-        if (page == Page.GUNS)
-            DriveableAmmoLoader.loadGunRound(driveable.getConfigType(), data, getVisibleGunStart() + first, count, round);
-        else if (page == Page.BOMBS || page == Page.MISSILES)
-            DriveableAmmoLoader.loadBankRound(driveable.getConfigType(), data, page == Page.BOMBS, first, count, round);
+        List<Integer> slots = page == Page.GUNS ? DriveableAmmoLoader.gunSlotsFor(driveable.getConfigType(), data, getVisibleGunStart() + first, count, round)
+            : DriveableAmmoLoader.bankSlotsFor(driveable.getConfigType(), data, page == Page.BOMBS, first, count, round);
+        if (creative)
+            DriveableAmmoLoader.loadRound(data, slots, round);
+        else
+        {
+            List<ItemStack> displaced = give ? DriveableAmmoLoader.loadRound(data, slots, round) : CarriedAmmoLoader.load(data, slots, player.getInventory(), item);
+            displaced.forEach(player.getInventory()::placeItemBackInInventory);
+        }
         broadcastChanges();
+    }
+
+    /** Asks the command itself, so that a changed permission level or a permission mod counts here as well. */
+    private static boolean mayGive(ServerPlayer player)
+    {
+        CommandNode<CommandSourceStack> command = player.server.getCommands().getDispatcher().getRoot().getChild(GIVE_COMMAND);
+        return command != null && command.canUse(player.createCommandSourceStack());
+    }
+
+    /** Whether the open page has weapons to choose rounds for. */
+    public boolean canChooseAmmo()
+    {
+        return isWeaponPage() && hasPage(page);
     }
 
     private boolean isWeaponPage()
@@ -461,7 +492,8 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
         }
     }
 
-    private boolean rearmingInFlight()
+    /** Whether the viewer may not bring ammunition aboard because the aircraft is flying. */
+    public boolean rearmingInFlight()
     {
         return driveable instanceof Plane plane && plane.getPlaneMode() != EnumPlaneMode.HELI && !plane.isSupportedByGround() && plane.getParkingSpot() == null
             && (viewer == null || !viewer.isCreative());

@@ -427,9 +427,9 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         return gunRow(slot).map(GunRow::name).orElse("");
     }
 
-    /** The round's name and what a click does, or its stats in this weapon while Shift is held. */
+    /** The round's name and the hints, or its stats in this weapon while Shift is held. */
     @Override
-    public List<Component> roundTooltip(ShootableType round, int slot)
+    public List<Component> roundTooltip(ShootableType round, int slot, List<Component> hints)
     {
         ammoTooltipPagesVisible = false;
         Function<ShootableType, AmmoStatContext> contexts = switch (menu.getPage())
@@ -441,9 +441,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         if (!hasShiftDown())
         {
             lines.remove(1);
-            String hint = menu.getPage() == Page.GUNS ? "gui.flansmodultimate.driveable.pick_ammo.gun_hint" : "gui.flansmodultimate.driveable.pick_ammo.slot_hint";
-            lines.add(1, Component.translatable(hint).withStyle(ChatFormatting.GRAY));
-            lines.add(2, Component.translatable("gui.flansmodultimate.driveable.pick_ammo.fill_hint").withStyle(ChatFormatting.GRAY));
+            lines.addAll(1, hints);
         }
         return lines;
     }

@@ -34,7 +34,7 @@ import java.util.stream.IntStream;
  * <p>
  * Nothing here consumes items: this exists for the operator command, which hands out
  * ammunition the way {@code /defaultammo} does, and for the creative buttons of the
- * driveable inventory.
+ * driveable inventory. {@link CarriedAmmoLoader} loads what a player carries.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -121,17 +121,32 @@ public final class DriveableAmmoLoader
         loadWeaponBank(type, data, null, replace, new ArrayList<>(), new ArrayList<>(), bombBank);
     }
 
-    /** Loads the round into each of {@code count} gun slots from {@code firstSlot} on whose gun takes it, replacing what was there. */
-    public static void loadGunRound(DriveableType type, DriveableData data, int firstSlot, int count, ShootableType round)
+    /** The inventory slots among these gun slots, counted from the first gun slot, whose gun takes the round. */
+    public static List<Integer> gunSlotsFor(DriveableType type, DriveableData data, int firstSlot, int count, ShootableType round)
     {
-        loadGunSlots(type, data, slotRange(firstSlot, count), round, true, new ArrayList<>(), new ArrayList<>());
+        return slotRange(firstSlot, count).stream().filter(slot ->
+        {
+            GunType gun = type.getGunTypeForAmmoSlot(slot);
+            return gun != null && gun.getAmmoTypes().contains(round);
+        }).map(slot -> data.getAmmoInventoryStart() + slot).toList();
     }
 
-    /** Loads the round into these bomb or missile slots, counted from the bank's first one, replacing what was there. */
-    public static void loadBankRound(DriveableType type, DriveableData data, boolean bombBank, int firstSlot, int count, ShootableType round)
+    /** The inventory slots of these bomb or missile slots, counted from the bank's first one, or none if the bank does not take the round. */
+    public static List<Integer> bankSlotsFor(DriveableType type, DriveableData data, boolean bombBank, int firstSlot, int count, ShootableType round)
     {
-        if (isBankChoice(type, bombBank, round))
-            fill(data, round.getName(), slotRange(bankStart(data, bombBank) + firstSlot, count), round, true, new ArrayList<>());
+        return isBankChoice(type, bombBank, round) ? slotRange(bankStart(data, bombBank) + firstSlot, count) : List.of();
+    }
+
+    /**
+     * Fills these inventory slots with full stacks of the round, made from nothing.
+     *
+     * @return the other rounds taken out of the slots
+     */
+    public static List<ItemStack> loadRound(DriveableData data, List<Integer> slots, ShootableType round)
+    {
+        List<ItemStack> displaced = new ArrayList<>();
+        fill(data, round.getName(), slots, round, true, displaced);
+        return displaced;
     }
 
     /** The rounds a player may pick for a mounted gun, those of the driveable's own content pack first. */
