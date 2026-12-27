@@ -363,6 +363,7 @@
             "romanlegionaryhelmet",
             "romanmontefortinoblackhelmet",
             "romanmontefortinoredhelmet",
+            "romanmontefortinopurplehelmet",
             "romanpraetorianhelmet",
             "romansigniferhelmet",
             "romanspangenhelm",
@@ -560,6 +561,7 @@
             "romanhastatiarmor",
             "romanlegionaryloricahamata",
             "romanpraetorianloricahamata",
+            "romanpraetorianloricahamatabrown",
             "romantriariiarmor",
             "romanvelitesarmor",
             "romanvigilesarmor",
@@ -654,6 +656,7 @@
             "romangeneralarmor",
             "romanlegionaryloricasegmentata",
             "romanpraetorianloricasegmentata",
+            "romanpraetorianloricasegmentatabrown",
             "romansigniferarmor",
             "krug",
             "redemption_byzantinelightarmor",
@@ -2244,6 +2247,10 @@
             "44_americanmpofficerchest",
             "44_british40patternchest",
             "celticsagum",
+            "romansagumbrown",
+            "romansagumolive",
+            "romansagumwhite",
+            "romansagumblue",
             "celtictorc",
             "germanicbelts",
             "germaniccloak",
@@ -3734,6 +3741,12 @@
             "romangeneralpants",
             "romanlegionarypants",
             "romanlightpants",
+            "romantunicundyed",
+            "romantunicwhite",
+            "romantunicvenetian",
+            "romanpantsundyed",
+            "romanlegionarypantsundyed",
+            "romanpraetorianpantswhite",
             "romanpants",
             "romanpraetorianpants",
             "romansigniferpants",
@@ -7302,7 +7315,8 @@
             "loricasegmentatapraetorian",
             "redemption_loricasegmentata",
             "romanlegionaryloricasegmentata",
-            "romanpraetorianloricasegmentata"
+            "romanpraetorianloricasegmentata",
+            "romanpraetorianloricasegmentatabrown"
         ]
     },
 
@@ -7333,7 +7347,8 @@
             "RetirementDate": "4C"
         },
         "items": [
-            "romanpraetorianloricahamata"
+            "romanpraetorianloricahamata",
+            "romanpraetorianloricahamatabrown"
         ]
     },
 
@@ -7355,6 +7370,7 @@
         },
         "items": [
             "romanmontefortinoblackhelmet",
+            "romanmontefortinopurplehelmet",
             "romanmontefortinoredhelmet",
             "montefortino"
         ]
