@@ -22,6 +22,7 @@ import com.flansmodultimate.network.server.debug.PacketRequestDebug;
 import com.flansmodultimate.network.server.driveable.*;
 import com.flansmodultimate.network.server.effects.PacketRequestPlaySound;
 import com.flansmodultimate.network.server.gun.*;
+import com.flansmodultimate.network.server.recruitment.PacketRecruitmentOrder;
 import com.flansmodultimate.network.server.teams.*;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import com.flansmodultimate.platform.network.NetworkPlatform;
@@ -87,7 +88,7 @@ public final class PacketHandler
             PacketGunSecondaryMode.class, PacketGunToggle.class, PacketGunVariableZoom.class, PacketRequestPlaySound.class, PacketJetpackRequest.class, PacketProneRequest.class, PacketReloadPreferences.class,
             PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketTroopOrder.class, PacketCentralGunOrder.class, PacketSelectPaintjob.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
             PacketLoadoutAction.class, PacketCapturePointEditAction.class, PacketDeployLayoutSave.class, PacketDeploySpawnSelect.class, PacketEditorAction.class, PacketCommandCentreAction.class,
-            PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class, PacketDroneMunitionInput.class, PacketAbilityUse.class, PacketAbilityEdit.class, PacketAbilityBookChoice.class);
+            PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class, PacketDroneMunitionInput.class, PacketAbilityUse.class, PacketAbilityEdit.class, PacketRecruitmentOrder.class, PacketAbilityBookChoice.class);
 
         Comparator<Class<?>> byName = Comparator.comparing(Class::getName, String.CASE_INSENSITIVE_ORDER);
         CLIENT_PACKET_TYPES.sort(byName);

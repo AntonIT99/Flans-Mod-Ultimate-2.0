@@ -1,5 +1,7 @@
 package com.flansmodultimate.hooks.client;
 
+import com.flansmodultimate.client.gui.centre.RecruitmentScreen;
+import com.flansmodultimate.common.entity.bot.BotOrder;
 import com.flansmodultimate.client.abilities.AbilityClient;
 import com.flansmodultimate.client.gui.AbilityBookScreen;
 import com.flansmodultimate.common.abilities.AbilityBooks;
@@ -10,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 public final class ClientPlayerHooksImpl implements IClientPlayerHooks
 {
@@ -31,6 +34,13 @@ public final class ClientPlayerHooksImpl implements IClientPlayerHooks
     {
         if (Minecraft.getInstance().player == player)
             player.swing(hand, true);
+    }
+
+    @Override
+    public void openRecruitment(Player player, ItemStack stack, InteractionHand hand)
+    {
+        if (Minecraft.getInstance().player == player)
+            RecruitmentScreen.open(hand, BotOrder.of(stack).orElse(null));
     }
 
     @Override

@@ -6,6 +6,7 @@ import com.flansmodultimate.hooks.IClientPlayerHooks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 public final class ClientPlayerHooksNoop implements IClientPlayerHooks
 {
@@ -23,6 +24,12 @@ public final class ClientPlayerHooksNoop implements IClientPlayerHooks
 
     @Override
     public void swingIfLocalPlayer(Player player, InteractionHand hand)
+    {
+        /* no-op */
+    }
+
+    @Override
+    public void openRecruitment(Player player, ItemStack stack, InteractionHand hand)
     {
         /* no-op */
     }

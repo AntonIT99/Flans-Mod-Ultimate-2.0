@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "팀 기지 깃발",
   "item.flansmod.op_stick": "팀 오퍼레이터 스틱",
   "item.flansmod.rainbowpaintcan": "무지개 페인트통",
+  "item.flansmod.recruitment_orders": "모병 명령서",
   "jei.flansmod.acid_bucket": "아포칼립스 차원의 황산 원천에서 빈 양동이로 채집합니다.",
   "jei.flansmod.engine_hint": "필요한 모든 엔진은 같은 호환 유형이어야 합니다. 작업대는 사용 가능한 가장 빠른 엔진 세트를 선택합니다.",
   "jei.flansmod.engines": "동일한 엔진 %s개",

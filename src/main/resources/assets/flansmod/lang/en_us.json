@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "Teams Base Flag",
   "item.flansmod.op_stick": "Teams Operator Stick",
   "item.flansmod.rainbowpaintcan": "Rainbow Paintcan",
+  "item.flansmod.recruitment_orders": "Recruitment Orders",
   "jei.flansmod.acid_bucket": "Fill an empty bucket from a sulphuric acid source in the Apocalypse dimension.",
   "jei.flansmod.engine_hint": "Use one compatible engine type for all required engines. The workbench selects the fastest available set.",
   "jei.flansmod.engines": "%s matching engines",

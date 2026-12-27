@@ -36,6 +36,8 @@ import java.util.function.DoubleSupplier;
  */
 public final class ApocalypseGunCombat
 {
+    /** Shoot delays a {@link Profile#BOT} waits between two semi-automatic shots. */
+    public static final float BOT_SEMI_AUTOMATIC_DELAY = 3F;
     private static final String NBT_RESERVE = "ApocalypseReserveAmmo";
     private static final String NBT_SHOOT_DELAY = "ApocalypseShootDelay";
 
@@ -101,6 +103,12 @@ public final class ApocalypseGunCombat
     public boolean isReady()
     {
         return ShotCooldown.isReady(shootDelay);
+    }
+
+    /** Whether the next shot can be fired within that many ticks. */
+    public boolean isReadyWithin(float ticks)
+    {
+        return shootDelay <= ticks;
     }
 
     /** Holds the next shot back by that many more ticks. */
@@ -269,7 +277,7 @@ public final class ApocalypseGunCombat
         if (profile == Profile.BOT)
             return switch (mode)
             {
-                case SEMIAUTO -> 3F * delay;
+                case SEMIAUTO -> BOT_SEMI_AUTOMATIC_DELAY * delay;
                 case BURST -> roundsFired % 3 == 0 ? 4F * delay : 2F * delay;
                 default -> 2F * delay;
             };

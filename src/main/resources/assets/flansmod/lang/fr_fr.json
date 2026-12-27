@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "Drapeau de base Teams",
   "item.flansmod.op_stick": "Bâton d'administration des équipes",
   "item.flansmod.rainbowpaintcan": "Pot de peinture arc-en-ciel",
+  "item.flansmod.recruitment_orders": "Ordre de recrutement",
   "jei.flansmod.acid_bucket": "Remplissez un seau vide à une source d’acide sulfurique dans la dimension Apocalypse.",
   "jei.flansmod.engine_hint": "Utilisez un seul type de moteur compatible pour tous les moteurs requis. L’établi choisit le lot disponible le plus rapide.",
   "jei.flansmod.engines": "%s moteurs identiques",

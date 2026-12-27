@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "Teams-Basisflagge",
   "item.flansmod.op_stick": "Teams-Administrationsstab",
   "item.flansmod.rainbowpaintcan": "Regenbogen-Farbeimer",
+  "item.flansmod.recruitment_orders": "Rekrutierungsbefehl",
   "jei.flansmod.acid_bucket": "Fülle einen leeren Eimer an einer Schwefelsäurequelle in der Apokalypse-Dimension.",
   "jei.flansmod.engine_hint": "Alle benötigten Motoren müssen vom selben kompatiblen Typ sein. Die Werkbank wählt den schnellsten verfügbaren Satz.",
   "jei.flansmod.engines": "%s gleiche Motoren",

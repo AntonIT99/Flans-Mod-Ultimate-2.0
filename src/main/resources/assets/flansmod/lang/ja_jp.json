@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "チーム拠点フラッグ",
   "item.flansmod.op_stick": "チームオペレータースティック",
   "item.flansmod.rainbowpaintcan": "虹色ペイント缶",
+  "item.flansmod.recruitment_orders": "募兵命令書",
   "jei.flansmod.acid_bucket": "アポカリプス次元の硫酸源から空のバケツで採取します。",
   "jei.flansmod.engine_hint": "必要なエンジンはすべて同じ互換タイプにしてください。作業台は利用可能な最速の組を選びます。",
   "jei.flansmod.engines": "同型エンジン %s 個",

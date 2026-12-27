@@ -4,11 +4,12 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.api.entity.IFlanHumanoidBody;
 import com.flansmodultimate.apocalyse.common.util.ApocalypseGunCombat;
-import com.flansmodultimate.apocalyse.common.util.ApocalypseGunHelper;
 import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.BotType;
+import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
 import com.flansmodultimate.platform.entity.FlanMonster;
 import com.flansmodultimate.platform.entity.SynchedDataDefinition;
@@ -51,11 +52,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A soldier of a content-pack bot type, as the Labjac Edition's {@code EntityFlansBot}: it wears the type's armour, carries
- * one of its guns with unlimited spare magazines, and fights for the player who placed it, following them until told to hold
- * its ground, or, for a hostile type, against everyone. A soldier placed by a player of a running Teams round fights for
- * that player's team and leaves once the round ends or the player changes team. Its aim and its hesitation before the first
- * shot at a new target follow the type's intelligence. Gameplay state is server side; clients know its type and owner name.
+ * A soldier of a content-pack bot type, as the Labjac Edition's {@code EntityFlansBot}, or of any player class: it wears the
+ * armour its {@link BotProfile} gives it, carries its {@link BotWeapons weapons} with unlimited spare magazines, and fights for
+ * the player who placed it, following them until told to hold its ground, or, for a hostile one, against everyone but its
+ * comrades. A soldier placed by a player of a running Teams round fights for that player's team and leaves once the round ends
+ * or the player changes team; one that fights for its own team joins that team if it plays. Its aim, its hesitation before the
+ * first shot at a new target and how well it covers itself hand to hand follow its intelligence. Gameplay state is server side;
+ * clients know its type, or its class and skin, and its owner's name.
  */
 // The depth comes from the Minecraft entity hierarchy.
 @SuppressWarnings("java:S110")
@@ -64,8 +67,10 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
 {
     private static final EntityDataAccessor<String> DATA_TYPE = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_OWNER_NAME = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
-    /** The Labjac Edition's own keys for the type and the placer's name. */
-    private static final String NBT_TYPE = "Type";
+    /** The class of a soldier that has no bot type, and its skin among those of the class. */
+    private static final EntityDataAccessor<String> DATA_CLASS = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Integer> DATA_SKIN = SynchedEntityData.defineId(FlanBot.class, EntityDataSerializers.INT);
+    /** The Labjac Edition's own key for the placer's name. */
     private static final String NBT_OWNER_NAME = "Placer";
     private static final String NBT_OWNER = "Owner";
     private static final String NBT_FOLLOWING = "FollowingOwner";
@@ -74,9 +79,13 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
 
     private static final HumanoidBody BODY = HumanoidBody.standard(HumanoidBody.PLAYER_SCALE, 0F);
     private static final float EYE_HEIGHT = 1.62F;
-    private static final int RESERVE_SLOTS = 5;
+    private static final EquipmentSlot[] ARMOUR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     /** How far a soldier notices and shoots at targets, as the Labjac Edition set its follow range. */
     private static final double TARGET_RANGE = 160D;
+    /** How far a soldier without a gun goes looking for a fight; it answers an attack from further away. */
+    private static final double MELEE_SEEK_RANGE = 48D;
+    /** What a strike with bare hands deals; the weapon in hand adds its own. */
+    private static final double FIST_DAMAGE = 1D;
     /** Seconds' worth of ticks between checks that a Teams soldier's round and owner's team still hold. */
     private static final int TEAM_CHECK_INTERVAL = 20;
     /** Beyond this many blocks from its owner a following soldier walks back; it stops within the second distance. */
@@ -91,9 +100,11 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     private static final float BARELY_PENETRATED_DAMAGE = 0.5F;
     private static final float PENETRATED_DAMAGE = 0.95F;
 
-    private final ApocalypseGunCombat gun = new ApocalypseGunCombat(this, ApocalypseGunCombat.Profile.BOT, RESERVE_SLOTS, this::aimLean);
+    @Getter
+    private final BotWeapons weapons = new BotWeapons(this, this::aimLean);
+    private final ApocalypseGunCombat gun = weapons.getGun();
     @Nullable
-    private BotType type;
+    private BotProfile profile;
     @Nullable
     @Getter
     private UUID ownerId;
@@ -114,14 +125,15 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         if (getNavigation() instanceof GroundPathNavigation navigation)
             navigation.setCanOpenDoors(true);
         setDropChance(EquipmentSlot.MAINHAND, 1F);
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
+        setDropChance(EquipmentSlot.OFFHAND, 0.5F);
+        for (EquipmentSlot slot : ARMOUR_SLOTS)
             setDropChance(slot, 0.5F);
     }
 
     public static AttributeSupplier.Builder createAttributes()
     {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 20D).add(Attributes.MOVEMENT_SPEED, 0.3D).add(Attributes.FOLLOW_RANGE, TARGET_RANGE)
-            .add(Attributes.ATTACK_DAMAGE, 2D);
+            .add(Attributes.ATTACK_DAMAGE, FIST_DAMAGE);
     }
 
     /**
@@ -134,20 +146,33 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     @Nullable
     public static FlanBot place(ServerLevel level, BotType type, Vec3 position, @Nullable Player placer)
     {
+        return place(level, new BotProfile.OfType(type), position, placer);
+    }
+
+    /**
+     * Places a soldier, armed and dressed, for the player who placed it.
+     *
+     * @param placer
+     *            the owner, or null for none; a hostile soldier never has one
+     * @return the soldier, or null when it did not fit or was not added
+     */
+    @Nullable
+    public static FlanBot place(ServerLevel level, BotProfile profile, Vec3 position, @Nullable Player placer)
+    {
         FlanBot bot = new FlanBot(FlansModEntities.botEntity.get(), level);
         bot.moveTo(position.x, position.y, position.z, placer == null ? level.random.nextFloat() * 360F : placer.getYRot() + 180F, 0F);
         bot.setYHeadRot(bot.getYRot());
         bot.setYBodyRot(bot.getYRot());
-        bot.setBotType(type);
-        if (placer != null && !type.isHostile())
+        bot.setProfile(profile);
+        TeamsManager manager = TeamsManager.getInstance();
+        if (placer != null && !profile.isHostile())
         {
             bot.ownerId = placer.getUUID();
             bot.entityData.set(DATA_OWNER_NAME, placer.getGameProfile().getName());
-            TeamsManager manager = TeamsManager.getInstance();
-            Team team = TeamsCombatants.getPlayingTeam(manager, placer);
-            if (team != null && TeamsCombatants.assign(manager, bot, team, 0F))
-                bot.roundTeam = team.getShortName();
+            bot.joinRound(manager, TeamsCombatants.getPlayingTeam(manager, placer));
         }
+        else if (profile instanceof BotProfile.OfClass soldier && soldier.team() != null)
+            bot.joinRound(manager, BotRecruiter.playingTeam(manager, soldier.team()));
         bot.arm();
         bot.setHealth(bot.getMaxHealth());
         if (!level.noCollision(bot) || !level.addFreshEntity(bot))
@@ -158,19 +183,38 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         return bot;
     }
 
+    /** Makes the soldier fight for the team if the running round is played by it. */
+    private void joinRound(TeamsManager manager, @Nullable Team team)
+    {
+        if (team != null && TeamsCombatants.assign(manager, this, team, 0F))
+            roundTeam = team.getShortName();
+    }
+
     @Override
     protected void defineEntityData(SynchedDataDefinition data)
     {
         data.define(DATA_TYPE, StringUtils.EMPTY);
         data.define(DATA_OWNER_NAME, StringUtils.EMPTY);
+        data.define(DATA_CLASS, StringUtils.EMPTY);
+        data.define(DATA_SKIN, BotProfile.NO_SKIN);
     }
 
     @Override
     public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> accessor)
     {
         super.onSyncedDataUpdated(accessor);
-        if (DATA_TYPE.equals(accessor) && level().isClientSide)
-            type = BotType.getBotType(entityData.get(DATA_TYPE));
+        if (level().isClientSide && (DATA_TYPE.equals(accessor) || DATA_CLASS.equals(accessor) || DATA_SKIN.equals(accessor)))
+            profile = readAppearance();
+    }
+
+    @Nullable
+    private BotProfile readAppearance()
+    {
+        PlayerClass playerClass = PlayerClass.getPlayerClass(entityData.get(DATA_CLASS));
+        if (playerClass != null)
+            return BotProfile.OfClass.appearance(playerClass, entityData.get(DATA_SKIN));
+        BotType type = BotType.getBotType(entityData.get(DATA_TYPE));
+        return type == null ? null : new BotProfile.OfType(type);
     }
 
     @Override
@@ -178,28 +222,63 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     {
         goalSelector.addGoal(1, new FloatGoal(this));
         goalSelector.addGoal(2, new OpenDoorGoal(this, true));
-        goalSelector.addGoal(3, new GunAttackGoal());
-        goalSelector.addGoal(4, new FollowOwnerGoal());
-        goalSelector.addGoal(5, new StrollGoal());
-        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8F));
-        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(3, new BotMeleeGoal(this));
+        goalSelector.addGoal(4, new GunAttackGoal());
+        goalSelector.addGoal(5, new FollowOwnerGoal());
+        goalSelector.addGoal(6, new StrollGoal());
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8F));
+        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, this::seeks));
     }
 
-    /** @return the soldier's type, or empty before it is known */
+    /** @return the soldier's bot type, or empty for a soldier of a player class and before it is known */
     public Optional<BotType> getBotType()
     {
-        return Optional.ofNullable(type);
+        return profile instanceof BotProfile.OfType soldier ? Optional.of(soldier.type()) : Optional.empty();
     }
 
-    private void setBotType(BotType botType)
+    /** @return what the soldier is, or empty before it is known; clients know only its appearance */
+    public Optional<BotProfile> getProfile()
     {
-        type = botType;
-        entityData.set(DATA_TYPE, botType.getShortName());
-        setBase(Attributes.MAX_HEALTH, botType.getMaxHealth());
-        setBase(Attributes.MOVEMENT_SPEED, botType.getMovementSpeed());
-        setBase(Attributes.KNOCKBACK_RESISTANCE, botType.getKnockbackResistance());
+        return Optional.ofNullable(profile);
+    }
+
+    /** Shows a soldier that is in no world, as a screen does. Client only. */
+    public void setAppearance(BotProfile appearance)
+    {
+        profile = appearance;
+        for (EquipmentSlot slot : EquipmentSlot.values())
+            setItemSlot(slot, ItemStack.EMPTY);
+        arm();
+    }
+
+    /** How cleverly the soldier fights; 100 is average. */
+    public float getIntelligence()
+    {
+        return profile == null ? 0F : profile.intelligence();
+    }
+
+    /** Whether the soldier was told to stay where it is. */
+    public boolean isHoldingGround()
+    {
+        return ownerId != null && !followingOwner;
+    }
+
+    private void setProfile(BotProfile botProfile)
+    {
+        profile = botProfile;
+        if (botProfile instanceof BotProfile.OfClass soldier)
+        {
+            entityData.set(DATA_CLASS, soldier.playerClass().getShortName());
+            entityData.set(DATA_SKIN, soldier.skinIndex());
+        }
+        else if (botProfile instanceof BotProfile.OfType soldier)
+            entityData.set(DATA_TYPE, soldier.type().getShortName());
+        setBase(Attributes.MAX_HEALTH, botProfile.maxHealth());
+        setBase(Attributes.MOVEMENT_SPEED, botProfile.movementSpeed());
+        setBase(Attributes.KNOCKBACK_RESISTANCE, botProfile.knockbackResistance());
+        setBase(Attributes.ATTACK_DAMAGE, FIST_DAMAGE);
     }
 
     private void setBase(Holder<Attribute> attribute, double value)
@@ -209,23 +288,19 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
             instance.setBaseValue(value);
     }
 
-    /** Dresses the soldier in the type's armour and hands it one of the type's guns with spare magazines. */
+    /** Dresses the soldier and hands it its weapons. */
     private void arm()
     {
-        if (type == null)
+        if (profile == null)
             return;
         armed = true;
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET})
+        for (EquipmentSlot slot : ARMOUR_SLOTS)
         {
-            ItemStack armour = type.getArmour(slot);
+            ItemStack armour = profile.armour(slot);
             if (!armour.isEmpty())
                 setItemSlot(slot, armour);
         }
-        type.rollWeapon(random).flatMap(weapon -> ApocalypseGunHelper.loadGun(weapon, random, true)).ifPresent(stack ->
-        {
-            setItemSlot(EquipmentSlot.MAINHAND, stack);
-            gun.stockReserve(random, random.nextInt(4) + 2);
-        });
+        profile.equip(weapons, random);
     }
 
     @Override
@@ -234,7 +309,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         super.aiStep();
         if (level().isClientSide)
             return;
-        if (type == null)
+        if (profile == null)
         {
             discard();
             return;
@@ -254,8 +329,8 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         if (target != lastTarget && target != null)
         {
             // Taking aim at a new target takes a moment, and a moment more to steady.
-            hesitation = Math.max(0F, 85F - 0.25F * type.getIntelligence());
-            gun.addDelay(Math.max(0F, 50F - 0.15F * type.getIntelligence()));
+            hesitation = Math.max(0F, 85F - 0.25F * getIntelligence());
+            gun.addDelay(Math.max(0F, 50F - 0.15F * getIntelligence()));
         }
         lastTarget = target;
         if (roundTeam != null && tickCount % TEAM_CHECK_INTERVAL == 0 && !stillFightsForTeam())
@@ -276,7 +351,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     /** As in the Labjac Edition: up to three, less one percent per IQ point, plus a tenth of the remaining hesitation. */
     private double aimLean()
     {
-        return type == null ? 0D : Math.max(0D, 3D - 0.01D * type.getIntelligence() + 0.1D * hesitation);
+        return Math.max(0D, 3D - 0.01D * getIntelligence() + 0.1D * hesitation);
     }
 
     @Nullable
@@ -293,7 +368,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     /** Whether the target goal goes looking for the entity. */
     private boolean seeks(LivingEntity candidate)
     {
-        if (!mayAttack(candidate))
+        if (!mayAttack(candidate) || weapons.isMeleeOnly() && distanceToSqr(candidate) > MELEE_SEEK_RANGE * MELEE_SEEK_RANGE)
             return false;
         if (TeamsCombatants.isParticipant(TeamsManager.getInstance(), this) && TeamsCombatants.isParticipant(TeamsManager.getInstance(), candidate))
             return TeamsCombatants.areEnemies(TeamsManager.getInstance(), this, candidate);
@@ -303,7 +378,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     /** Whether the soldier may fight the entity at all, hunted down or in return for an attack. */
     private boolean mayAttack(LivingEntity candidate)
     {
-        if (candidate == this || type == null)
+        if (candidate == this || profile == null || !weapons.isArmed())
             return false;
         TeamsManager manager = TeamsManager.getInstance();
         if (TeamsCombatants.isParticipant(manager, this) && TeamsCombatants.isParticipant(manager, candidate))
@@ -315,12 +390,10 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         return !(candidate instanceof FlanBot other) || mayAttackSoldier(other);
     }
 
-    /** Soldiers spare those of their own type, hostile ones each other, and owned ones those of their owner. */
+    /** Soldiers spare their comrades, and owned ones those of their owner. */
     private boolean mayAttackSoldier(FlanBot other)
     {
-        if (type == null || other.type == null || other.type.getShortName().equals(type.getShortName()))
-            return false;
-        if (type.isHostile() && other.type.isHostile())
+        if (profile == null || other.profile == null || profile.isComrade(other.profile))
             return false;
         return ownerId == null || !ownerId.equals(other.ownerId);
     }
@@ -339,14 +412,25 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
 
     /**
      * Friendly fire between a player and their own soldiers, and between soldiers of one owner, is held back, as the
-     * Labjac Edition kept their rounds from hitting each other.
+     * Labjac Edition kept their rounds from hitting each other. So is that between soldiers of player classes of one team,
+     * who fight in squads.
      */
     public static boolean sparesFriendly(LivingEntity victim, LivingEntity attacker)
     {
         if (!(victim instanceof FlanBot) && !(attacker instanceof FlanBot))
             return false;
+        if (victim instanceof FlanBot struck && attacker instanceof FlanBot striker && struck.profile instanceof BotProfile.OfClass soldier && striker.profile != null
+            && soldier.isComrade(striker.profile) && !areOpponents(struck, striker))
+            return true;
         UUID victimSide = side(victim);
         return victimSide != null && victimSide.equals(side(attacker));
+    }
+
+    /** Whether a running round has the two on different sides, whatever they wear. */
+    private static boolean areOpponents(FlanBot first, FlanBot second)
+    {
+        TeamsManager manager = TeamsManager.getInstance();
+        return TeamsCombatants.isParticipant(manager, first) && TeamsCombatants.isParticipant(manager, second) && TeamsCombatants.areEnemies(manager, first, second);
     }
 
     @Nullable
@@ -369,9 +453,9 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
      */
     public float armourDamageFactor(float penetration, Vec3 wound)
     {
-        if (type == null || type.getArmorRating() <= 0F || random.nextFloat() >= type.getArmorCoverage())
+        if (profile == null || profile.armorRating() <= 0F || random.nextFloat() >= profile.armorCoverage())
             return 1F;
-        float armour = type.getArmorRating();
+        float armour = profile.armorRating();
         float effective = Float.isFinite(penetration) ? Math.max(MIN_PENETRATION, penetration) : MIN_PENETRATION;
         if (effective < BLOCKING_SHARE * armour)
         {
@@ -402,10 +486,34 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     @NotNull
     protected Component getTypeName()
     {
-        if (type == null)
+        if (profile == null)
             return super.getTypeName();
         String owner = entityData.get(DATA_OWNER_NAME);
-        return owner.isEmpty() ? type.getNameComponent() : Component.translatable("entity.flansmodultimate.bot.owned", owner, type.getNameComponent());
+        return owner.isEmpty() ? profile.displayName() : Component.translatable("entity.flansmodultimate.bot.owned", owner, profile.displayName());
+    }
+
+    /** Armour that hides its wearer, such as a droid's body, does so from the first moment, not once its effect sets in. */
+    @Override
+    public boolean isInvisible()
+    {
+        return super.isInvisible() || level().isClientSide && isHiddenByArmour();
+    }
+
+    /** A soldier whose armour stands in for its body is as easy to spot as any other. */
+    @Override
+    public double getVisibilityPercent(@Nullable Entity looker)
+    {
+        return isHiddenByArmour() ? 1D : super.getVisibilityPercent(looker);
+    }
+
+    private boolean isHiddenByArmour()
+    {
+        for (EquipmentSlot slot : ARMOUR_SLOTS)
+        {
+            if (getItemBySlot(slot).getItem() instanceof CustomArmorItem armour && armour.getConfigType().isInvisible())
+                return true;
+        }
+        return false;
     }
 
     @Override
@@ -428,7 +536,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     {
         // Ammunition piling up on a Teams map would only feed the players, so soldiers drop none during a round.
         if (TeamsManager.getInstance().getCurrentRound().isEmpty())
-            gun.dropReserve();
+            weapons.dropCarried();
     }
 
     @Override
@@ -440,7 +548,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     @Override
     protected boolean shouldDespawnInPeaceful()
     {
-        return type == null || type.isHostile();
+        return profile == null || profile.isHostile();
     }
 
     @Override
@@ -453,8 +561,8 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
     public void addAdditionalSaveData(@NotNull CompoundTag tag)
     {
         super.addAdditionalSaveData(tag);
-        if (type != null)
-            tag.putString(NBT_TYPE, type.getShortName());
+        if (profile != null)
+            profile.save(tag);
         if (ownerId != null)
             tag.putUUID(NBT_OWNER, ownerId);
         String ownerName = entityData.get(DATA_OWNER_NAME);
@@ -464,18 +572,18 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         if (roundTeam != null)
             tag.putString(NBT_ROUND_TEAM, roundTeam);
         tag.putBoolean(NBT_ARMED, armed);
-        gun.save(tag);
+        weapons.save(tag);
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag)
     {
         super.readAdditionalSaveData(tag);
-        BotType saved = BotType.getBotType(tag.getString(NBT_TYPE));
+        BotProfile saved = BotProfile.load(tag);
         if (saved != null)
         {
             float health = getHealth();
-            setBotType(saved);
+            setProfile(saved);
             setHealth(tag.contains("Health") ? health : getMaxHealth());
         }
         ownerId = tag.hasUUID(NBT_OWNER) ? tag.getUUID(NBT_OWNER) : null;
@@ -483,7 +591,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         followingOwner = !tag.contains(NBT_FOLLOWING) || tag.getBoolean(NBT_FOLLOWING);
         roundTeam = tag.contains(NBT_ROUND_TEAM) ? tag.getString(NBT_ROUND_TEAM) : null;
         armed = tag.getBoolean(NBT_ARMED);
-        gun.load(tag);
+        weapons.load(tag);
     }
 
     /**
@@ -505,7 +613,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         public boolean canUse()
         {
             LivingEntity target = getTarget();
-            return target != null && target.isAlive() && gun.hasGun();
+            return target != null && target.isAlive() && weapons.hasFirearmInHand();
         }
 
         @Override
@@ -618,7 +726,7 @@ public class FlanBot extends FlanMonster implements IFlanHumanoidBody
         @Override
         public boolean canUse()
         {
-            return (ownerId == null || followingOwner) && super.canUse();
+            return !isHoldingGround() && super.canUse();
         }
     }
 }

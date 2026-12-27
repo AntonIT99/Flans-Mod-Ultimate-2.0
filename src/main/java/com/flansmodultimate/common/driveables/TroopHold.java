@@ -236,7 +236,8 @@ public final class TroopHold
         return riders;
     }
 
-    private static int countDeployed(ServerLevel level, Player driver)
+    /** @return how many soldiers fight for the player on foot */
+    public static int countDeployed(ServerLevel level, Player driver)
     {
         int count = 0;
         for (FlanBot bot : level.getEntities(FlansModEntities.botEntity.get(), entity -> entity.isAlive() && entity.isOwnedBy(driver)))

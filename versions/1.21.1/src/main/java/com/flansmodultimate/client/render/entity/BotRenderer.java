@@ -2,8 +2,8 @@ package com.flansmodultimate.client.render.entity;
 
 import com.flansmodultimate.api.entity.HumanoidBody;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
+import com.flansmodultimate.common.entity.bot.BotProfile;
 import com.flansmodultimate.common.entity.bot.FlanBot;
-import com.flansmodultimate.common.types.BotType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,10 +21,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Draws a content-pack soldier as a player is drawn: the player model at player scale, wearing the type's skin, its armour
+ * Draws a content-pack soldier as a player is drawn: the player model at player scale, wearing its type's or class's skin, its armour
  * and the gun in its hands. A legacy 2:1 skin is rebuilt into the modern layout. A texture that exists but is no skin, such
  * as the transparent sheet of a soldier that is all armour, is drawn as it is; without a texture the default player skin is
- * used.
+ * used, or for a soldier of a player class one of several, so that a squad is not made of twins.
  */
 public class BotRenderer extends HumanoidMobRenderer<FlanBot, PlayerModel<FlanBot>>
 {
@@ -48,9 +48,9 @@ public class BotRenderer extends HumanoidMobRenderer<FlanBot, PlayerModel<FlanBo
     @NotNull
     public ResourceLocation getTextureLocation(@NotNull FlanBot bot)
     {
-        ResourceLocation texture = bot.getBotType().map(BotType::getSkinOverrideTexture).orElse(null);
+        ResourceLocation texture = bot.getProfile().map(BotProfile::skin).orElse(null);
         if (texture == null)
-            return DefaultPlayerSkin.getDefaultTexture();
+            return bot.getBotType().isPresent() ? DefaultPlayerSkin.getDefaultTexture() : BotSkins.ofClass(bot.getUUID());
         return skins.computeIfAbsent(texture, BotRenderer::resolve);
     }
 

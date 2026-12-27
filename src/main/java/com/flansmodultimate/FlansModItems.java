@@ -2,6 +2,7 @@ package com.flansmodultimate;
 
 import com.flansmodultimate.common.item.FlagpoleItem;
 import com.flansmodultimate.common.item.ItemOpStick;
+import com.flansmodultimate.common.item.RecruitmentItem;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -33,6 +34,7 @@ public final class FlansModItems
     public static final Supplier<? extends Item> teamBannerItem = FlansModRegistries.itemRegistry.register("teams_banner", () -> new BlockItem(FlansModBlocks.teamBanner.get(), new Item.Properties()));
     public static final Supplier<? extends Item> opStick = FlansModRegistries.itemRegistry.register("op_stick", ItemOpStick::new);
     public static final Supplier<? extends Item> flagpoleItem = FlansModRegistries.itemRegistry.register("flagpole", FlagpoleItem::new);
+    public static final Supplier<? extends Item> recruitmentOrders = FlansModRegistries.itemRegistry.register("recruitment_orders", RecruitmentItem::new);
 
     /** Forces supplier registration without resolving any registry entries. */
     static void initialize()

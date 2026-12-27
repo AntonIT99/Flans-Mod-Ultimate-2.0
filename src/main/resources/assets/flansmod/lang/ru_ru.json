@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "Флаг базы Teams",
   "item.flansmod.op_stick": "Операторский жезл команд",
   "item.flansmod.rainbowpaintcan": "Банка радужной краски",
+  "item.flansmod.recruitment_orders": "Приказ о наборе",
   "jei.flansmod.acid_bucket": "Наполните пустое ведро из источника серной кислоты в измерении Апокалипсиса.",
   "jei.flansmod.engine_hint": "Все необходимые двигатели должны быть одного совместимого типа. Верстак выбирает самый быстрый доступный комплект.",
   "jei.flansmod.engines": "%s одинаковых двигателей",

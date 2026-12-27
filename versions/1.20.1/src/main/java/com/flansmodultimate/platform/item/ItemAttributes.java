@@ -6,7 +6,9 @@ import net.minecraftforge.common.ForgeMod;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -36,6 +38,21 @@ public final class ItemAttributes
     public static String meleeReachDescriptionId()
     {
         return meleeReachAttribute().getDescriptionId();
+    }
+
+    /** The value an attribute of the given base has for someone holding the item in the main hand and nothing else. */
+    public static double mainHandValue(ItemStack stack, Attribute attribute, double base)
+    {
+        AttributeInstance instance = new AttributeInstance(attribute, ignored ->
+        {
+        });
+        instance.setBaseValue(base);
+        stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(attribute).forEach(modifier ->
+        {
+            if (!instance.hasModifier(modifier))
+                instance.addTransientModifier(modifier);
+        });
+        return instance.getValue();
     }
 
     /** Modifiers an item adds on top of its vanilla ones. */

@@ -7,9 +7,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import java.util.*;
@@ -40,6 +42,21 @@ public final class ItemAttributes
     public static String meleeReachDescriptionId()
     {
         return meleeReachAttribute().value().getDescriptionId();
+    }
+
+    /** The value an attribute of the given base has for someone holding the item in the main hand and nothing else. */
+    public static double mainHandValue(ItemStack stack, Holder<Attribute> attribute, double base)
+    {
+        AttributeInstance instance = new AttributeInstance(attribute, ignored ->
+        {
+        });
+        instance.setBaseValue(base);
+        stack.forEachModifier(EquipmentSlot.MAINHAND, (changed, modifier) ->
+        {
+            if (changed.equals(attribute) && !instance.hasModifier(modifier.id()))
+                instance.addTransientModifier(modifier);
+        });
+        return instance.getValue();
     }
 
     /** Modifiers an item adds on top of its vanilla ones. */

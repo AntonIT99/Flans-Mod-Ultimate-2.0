@@ -101,6 +101,7 @@
   "item.flansmod.flagpole": "团队基地旗帜",
   "item.flansmod.op_stick": "队伍管理棒",
   "item.flansmod.rainbowpaintcan": "彩虹油漆罐",
+  "item.flansmod.recruitment_orders": "征兵令",
   "jei.flansmod.acid_bucket": "在末日维度中，用空桶收集硫酸源方块。",
   "jei.flansmod.engine_hint": "所需引擎必须为同一种兼容型号。工作台会选择可用的最快引擎组。",
   "jei.flansmod.engines": "%s 个同型号引擎",
