@@ -96,6 +96,7 @@ class SoldierNameAssociationsTest
         assertEquals(56, defaults.find("WolffStarWars_Imperial", "WolffStarWars_ImperialShadowtrooper").orElseThrow());
         assertEquals(63, defaults.find("WolffStarWars_SeparatistStandard", "WolffStarWars_SeparatistStandardBattleDroid").orElseThrow());
         assertEquals(64, defaults.find("WolffStarWars_SeparatistStandard", "WolffStarWars_SeparatistStandardCommander").orElseThrow());
+        assertTrue(defaults.find("WolffStarWars_SeparatistStandard", "WolffStarWars_SeparatistStandardUmbaranSoldier").isEmpty());
         assertEquals(69, defaults.find("WolffStarWars_SeparatistGeonosis", "WolffStarWars_SeparatistGeonosisDroideka").orElseThrow());
         assertEquals(44, defaults.find("W44_SovietArmy", "W44_SovietArmyRifleman").orElseThrow());
         String edited = "{\"teams\":{\"myTeam\":\"wolffsmodnpcs:japanese_20th\"},\"classes\":{}}";
