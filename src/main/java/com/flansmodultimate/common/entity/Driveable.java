@@ -4572,7 +4572,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
     }
 
-    protected void ensureProxyEntities()
+    /** Makes the seats and wheels it lacks. It does so on its first tick, and whoever boards it before then calls this. */
+    public void ensureProxyEntities()
     {
         if (level().isClientSide || configType == null || !isAlive())
             return;

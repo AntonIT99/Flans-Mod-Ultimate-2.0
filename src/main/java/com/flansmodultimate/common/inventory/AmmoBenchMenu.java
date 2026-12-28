@@ -6,6 +6,7 @@ import com.flansmodultimate.common.cartridge.CartridgeConversion;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -35,14 +36,7 @@ public class AmmoBenchMenu extends AbstractContainerMenu
         super(FlansModMenus.ammoBenchMenu.get(), id);
         access = ContainerLevelAccess.create(playerInv.player.level(), pos);
 
-        addSlot(new Slot(workspace, 0, WORK_SLOT_X, WORK_SLOT_Y)
-        {
-            @Override
-            public boolean mayPlace(@NotNull ItemStack stack)
-            {
-                return CartridgeConversion.cartridgeOf(stack) != null;
-            }
-        });
+        addSlot(new WorkSlot(workspace));
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++)
                 addSlot(new Slot(playerInv, col + row * 9 + 9, INVENTORY_X + col * 18, INVENTORY_Y + row * 18));
@@ -100,5 +94,23 @@ public class AmmoBenchMenu extends AbstractContainerMenu
     private boolean moveWithinInventory(ItemStack stack, int index)
     {
         return index < HOTBAR_START ? moveItemStackTo(stack, HOTBAR_START, PLAYER_END, false) : moveItemStackTo(stack, PLAYER_START, HOTBAR_START, false);
+    }
+
+    /**
+     * Takes only what the bench can convert. Not an anonymous class: that takes over the parameter names of the
+     * Minecraft constructor, which are not unique in every build environment, so it failed to compile there.
+     */
+    private static final class WorkSlot extends Slot
+    {
+        private WorkSlot(Container workspace)
+        {
+            super(workspace, 0, WORK_SLOT_X, WORK_SLOT_Y);
+        }
+
+        @Override
+        public boolean mayPlace(@NotNull ItemStack stack)
+        {
+            return CartridgeConversion.cartridgeOf(stack) != null;
+        }
     }
 }

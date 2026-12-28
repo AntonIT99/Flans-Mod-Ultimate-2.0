@@ -5,12 +5,15 @@ import com.flansmodultimate.common.types.BlockType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.common.types.TypeFile;
+import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.util.DynamicReference;
 import com.flansmodultimate.util.ResourceUtils;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -21,10 +24,23 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mockStatic;
 
 class ContentPackGeneratorsTest
 {
     @TempDir Path root;
+
+    // ContentManager reads the game and config folders as it initializes, and the loader does not set them here.
+    @BeforeAll
+    static void initializeContentManager(@TempDir Path gameFolder)
+    {
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(gameFolder);
+            paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
+            assertTrue(ContentManager.listReplacedItems(new ContentPack("unread", gameFolder)).isEmpty());
+        }
+    }
 
     @Test
     void carriesCustomModelsAndMultipartStatesThroughAnIdAlias() throws Exception

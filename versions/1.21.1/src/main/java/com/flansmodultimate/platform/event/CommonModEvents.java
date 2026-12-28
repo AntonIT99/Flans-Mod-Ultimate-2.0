@@ -7,6 +7,7 @@ import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
 import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.entity.ProjectedImage;
+import com.flansmodultimate.common.integration.AgentHooks;
 import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
@@ -17,8 +18,10 @@ import com.flansmodultimate.content.SoundPriority;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
@@ -36,6 +39,14 @@ import java.nio.file.Files;
 @EventBusSubscriber(modid = FlansMod.MOD_ID)
 public final class CommonModEvents
 {
+    @SubscribeEvent
+    public static void commonSetup(FMLCommonSetupEvent event)
+    {
+        // Checked first, because AgentHooks refers to classes of the bridge.
+        if (ModList.get().isLoaded("testbridge") || ModList.get().isLoaded("promptbridge"))
+            AgentHooks.register();
+    }
+
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event)
     {

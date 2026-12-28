@@ -2,7 +2,8 @@
 
 Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour paintjobs, is built and the 82 pairs of the
 Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
-Its looks, clicks and drawing speed are checked in the game; phases 4 to 6 are open.**
+Its looks, clicks and drawing speed are checked in the game. In phase 4, 90 tunics take a Waffenfarbe; division tabs and phases 5
+and 6 are open.**
 
 It covers two features that build on each other:
 
@@ -224,6 +225,11 @@ longer be needed. This is not part of the plan, but the format allows it.
 - One item per branch, about ten to twelve, shared by all tunics with a mask.
 - It colours the shoulder strap piping, and the collar patches where the cut has them. Generals have their own insignia and no
   `piping` point.
+- Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
+  named people, which had no changing branch colour, and the camouflage and paratrooper garments, which have no straps.
+- All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of collar tabs
+  leave out the rank wings, so each rank has its own.
+- Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
 - Rank stays part of the tunic for now.
 - Division tabs are image attachments for the SS tunics, on `collar`. The historically correct set per division is
   researched and shown to you before it is drawn.
