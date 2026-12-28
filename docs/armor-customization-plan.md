@@ -291,15 +291,15 @@ Status: planned on 2026-12-28. Step 6a and the trial of step 6b are built, see [
 
 The second rule needs no new class syntax. A piece without attachment data already shows its defaults, and an `ArmourAttachment`
 only replaces the default at its own point. 413 of the 501 classes name no attachment, so they follow automatically. The
-three tunics of the medals trial are the first with `DefaultAttachment` lines. A test has to compare every class piece with the same piece from
+officers' tunics are the first with `DefaultAttachment` lines. A test has to compare every class piece with the same piece from
 the creative tab, and allow a difference only at points the class names.
 
 The Waffenfarbe painted on a tunic today becomes a default attachment too, so it is listed in the tooltip and can be taken off.
 
 ### Medals
 
-Painted today on 68 officers' tunics, in one shared arrangement. Enlisted men and NCOs wear none. The navy jackets have a model and
-an arrangement of their own.
+Default attachments of all 69 officers' tunics, in one shared arrangement. Enlisted men and NCOs wear none, except for the painted
+ribbons of the four Bootsmann ranks of the navy. The navy jackets have an arrangement of their own.
 
 | Army rank (SS and Luftwaffe alike) | Ribbon bar | Buttonhole | Breast | Neck |
 | --- | --- | --- | --- | --- |
@@ -312,18 +312,22 @@ an arrangement of their own.
 | Oberst (SS Oberführer) | 6 (7), with First World War awards | Clasp to the Iron Cross of 1914 | Iron Cross 1st class | Knight's Cross |
 | Generals | 8 to 12 in two rows | Clasp to the Iron Cross of 1914 | Iron Cross 1st class | Knight's Cross |
 
-The General Corps and the Security Corps have a similar row of their own, without the Eastern Medal.
+The General Corps and the Security Corps have a similar row of their own, without the Eastern Medal. The navy officers have one as
+well: they start with the Eastern Medal like the army and get the Iron Cross 1st Class as Kapitänleutnant. The Oberleutnant zur See
+and the Kapitänleutnant wear the U-Boat War Badge.
 
-- **New points:** `ribbon_bar` and `buttonhole`, next to `breast_left` and `neck`. With one award per point, a named attachment always
-  replaces the right one.
-- **Ribbon bars:** one item per complete bar, 23 in all, named by the number of ribbons. Single ribbons that line up by themselves would
-  mean up to 12 items on one tunic.
+- **New points:** `ribbon_bar`, `buttonhole` and, on the navy jackets, `badge`, next to `breast_left` and `neck`. With one award per point,
+  a named attachment always replaces the right one.
+- **Ribbon bars:** one item per complete bar, 34 in all, named by the number of ribbons: 12 of the Wehrmacht and a single long service
+  ribbon, 10 of the General Corps, 11 of the navy. Single ribbons that line up by themselves would mean up to 12 items on one tunic.
+  All bars are put together from the same 15 ribbons on the medal texture (`ModelRibbonBar`).
 - **Kinds:** the buttonhole ribbon is an image, because the field tunic of the men already has an empty face for it. The other awards
   are small 3D models, because that tunic uses the texture area of the officers' bar for cloth. This way every award also fits
   a private.
 - **Layouts:** the awards sit at different heights on the field, officer, Luftwaffe and General Corps cuts, while the collar tabs share one
   layout. `AttachmentLayout` therefore accepts several names. The first one an attachment knows decides. The medals of the
-  light and officer cut use the layout `feldbluse`, where both have the same places.
+  light and officer cut use the layout `feldbluse`, where both have the same places. The others are `luftwaffe`, `general_corps` and
+  `navy`. The Knight's Cross hangs differently from the Luftwaffe collar and the navy shirt, so it brings images for their own shapes.
 - **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
 - Tunics of named people keep their painted awards.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
@@ -390,7 +394,7 @@ This will also apply to `GermanStahlhelmDesert` in step 6c.
 | Step | Content |
 | --- | --- |
 | 6a | Merge the variants that need no decal work (67). **Built** |
-| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, **built** and checked in the game. Their [speed](#speed-of-the-medals) is improved. Next: all officers |
+| 6b | Several layouts per piece, the new points, all awards, on all 69 officers' tunics and navy jackets. **Built** |
 | 6c | Helmet decals, then the last two helmets |
 | 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
