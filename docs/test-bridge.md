@@ -58,10 +58,13 @@ already answers `/health`.
 | `/command` | POST | Run a chat command as the player |
 | `/screenshot` | POST | Write a PNG; answers with its path, bytes and dimensions |
 | `/action` | POST | Run an action a mod registered |
-| `/input` | POST | `action=use_block` uses the block under the crosshair, `action=click` clicks in an open container screen |
+| `/input` | POST | `action=use_block` uses the block under the crosshair, `action=click` clicks in an open container screen. A bridge build without it answers 404 |
 | `/wait` | POST | Advance a known number of client ticks |
 | `/world`, `/leave` | POST | Create or open, and leave, a single-player world. `/world` answers before the player exists: poll `/state` until `player` is set before sending `/command` |
 | `/quit` | POST | End the run, leaving the world first so it saves |
+
+`tp @s <x y z> facing <x y z>` aims from the feet, not the eyes: subtract 1.62 from the target's height to put the
+crosshair on it. A block shape reaching out of its own cell is only hit where the ray also crosses that cell.
 
 Wait in ticks, not seconds: `POST /wait?ticks=40` is what makes a screenshot
 reproducible on a cold and a warm run alike. A 200 from `/command` means the command
