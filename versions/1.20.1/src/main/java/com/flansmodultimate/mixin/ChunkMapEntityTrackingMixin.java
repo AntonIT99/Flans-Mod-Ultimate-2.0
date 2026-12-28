@@ -4,6 +4,8 @@ import com.flansmodultimate.common.driveables.RemoteDroneViews;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.EntityPairingUpdate;
 import com.flansmodultimate.common.entity.EntityTrackingRefresh;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -59,25 +61,27 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
             ((EntityTrackingRefresh) tracker).flansmodultimateRefreshTracking(level.players());
     }
 
-    // Remote drone views
+    // Remote drone views. A player who flies no drone goes to the original call, which another mod may have redirected to a view of its own.
 
-    @Redirect(method = {"move", "updatePlayerPos",
+    @WrapOperation(method = {"move", "updatePlayerPos",
         "updatePlayerStatus"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/core/SectionPos;of(Lnet/minecraft/world/level/entity/EntityAccess;)Lnet/minecraft/core/SectionPos;"))
-    private SectionPos flansmodultimateRemoteViewSection(EntityAccess entity)
+    private SectionPos flansmodultimateRemoteViewSection(EntityAccess entity, Operation<SectionPos> original)
     {
-        return SectionPos.of(entity instanceof ServerPlayer player ? RemoteDroneViews.viewAnchor(player) : entity);
+        return original.call(entity instanceof ServerPlayer player ? RemoteDroneViews.viewAnchor(player) : entity);
     }
 
-    @Redirect(method = {"move", "updatePlayerStatus"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getBlockX()I"))
-    private int flansmodultimateRemoteViewBlockX(ServerPlayer player)
+    @WrapOperation(method = {"move", "updatePlayerStatus"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getBlockX()I"))
+    private int flansmodultimateRemoteViewBlockX(ServerPlayer player, Operation<Integer> original)
     {
-        return RemoteDroneViews.viewAnchor(player).getBlockX();
+        Entity viewer = RemoteDroneViews.viewAnchor(player);
+        return viewer == player ? original.call(player) : viewer.getBlockX();
     }
 
-    @Redirect(method = {"move", "updatePlayerStatus"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getBlockZ()I"))
-    private int flansmodultimateRemoteViewBlockZ(ServerPlayer player)
+    @WrapOperation(method = {"move", "updatePlayerStatus"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getBlockZ()I"))
+    private int flansmodultimateRemoteViewBlockZ(ServerPlayer player, Operation<Integer> original)
     {
-        return RemoteDroneViews.viewAnchor(player).getBlockZ();
+        Entity viewer = RemoteDroneViews.viewAnchor(player);
+        return viewer == player ? original.call(player) : viewer.getBlockZ();
     }
 
     // Radium and Canary send the chunks from a method of their own, which is absent without them.

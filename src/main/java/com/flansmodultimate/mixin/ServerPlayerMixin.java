@@ -3,10 +3,11 @@ package com.flansmodultimate.mixin;
 import com.flansmodultimate.common.teams.RoundRule;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsManager;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.server.level.ServerPlayer;
@@ -26,14 +27,14 @@ public abstract class ServerPlayerMixin
             callback.cancel();
     }
 
-    @SuppressWarnings("ConstantValue") // Mixin supplies the runtime game-rule key; static analysis cannot follow the redirect.
-    @Redirect(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
-    private boolean flansmodultimateRoundDeathMessages(GameRules rules, GameRules.Key<GameRules.BooleanValue> pKey)
+    @SuppressWarnings("ConstantValue") // Mixin supplies the runtime game-rule key; static analysis cannot follow the wrapped call.
+    @WrapOperation(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/GameRules;getBoolean(Lnet/minecraft/world/level/GameRules$Key;)Z"))
+    private boolean flansmodultimateRoundDeathMessages(GameRules rules, GameRules.Key<GameRules.BooleanValue> pKey, Operation<Boolean> original)
     {
         TeamsManager manager = TeamsManager.getInstance();
         if (pKey == GameRules.RULE_SHOWDEATHMESSAGES && TeamsCombatants.getPlayingTeam(manager, (ServerPlayer) (Object) this) != null
             && manager.getRoundRuleRuntime().rules().enabled(RoundRule.HIDE_KILL_MESSAGES))
             return false;
-        return rules.getBoolean(pKey);
+        return original.call(rules, pKey);
     }
 }

@@ -4,12 +4,13 @@ import com.flansmodultimate.common.driveables.RemoteDroneViews;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.entity.EntityTrackingPins;
 import com.flansmodultimate.common.entity.EntityTrackingRefresh;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -104,12 +105,13 @@ public abstract class EntityTrackingDistanceMixin implements EntityTrackingRefre
         updatePlayers(players);
     }
 
-    // Remote drone views
+    // Remote drone views. A player who flies no drone goes to the original call, which another mod may have redirected to a view of its own.
 
-    @Redirect(method = "updatePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;position()Lnet/minecraft/world/phys/Vec3;"))
-    private Vec3 flansmodultimateRemoteViewPosition(ServerPlayer player)
+    @WrapOperation(method = "updatePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;position()Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 flansmodultimateRemoteViewPosition(ServerPlayer player, Operation<Vec3> original)
     {
-        return RemoteDroneViews.viewAnchor(player).position();
+        Entity viewer = RemoteDroneViews.viewAnchor(player);
+        return viewer == player ? original.call(player) : viewer.position();
     }
 
     // Pinned entities

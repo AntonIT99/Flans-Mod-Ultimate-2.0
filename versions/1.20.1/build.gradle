@@ -116,6 +116,12 @@ dependencies {
     }
 
     annotationProcessor "org.spongepowered:mixin:$version_mixin:processor"
+    // MixinExtras lets our mixins wrap calls that other mods redirect. Forge does not provide it, so the jar nests it and
+    // Forge loads the newest copy among all installed mods; its processor writes the wrapped targets to the refmap.
+    compileOnly "io.github.llamalad7:mixinextras-common:$version_mixin_extras"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:$version_mixin_extras"
+    jarJar "io.github.llamalad7:mixinextras-forge:$version_mixin_extras"
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:$version_mixin_extras"
 
     // JEI discovers the client plugin only when installed; the API never ships in our jar.
     modCompileOnly("mezz.jei:jei-1.20.1-common-api:$version_jei")
