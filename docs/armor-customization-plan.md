@@ -280,7 +280,7 @@ Phases 1 and 2 belong together in one release. Otherwise, players could collect 
 
 ## Phase 6: medals, decals, emblems and colour variants
 
-Status: planned on 2026-12-28. Step 6a and the trial of step 6b are built, see [Steps](#steps).
+Status: planned on 2026-12-28. Steps 6a to 6c are built, see [Steps](#steps).
 
 ### Two rules
 
@@ -344,16 +344,20 @@ Two findings:
   with one `ArmourAttachment` line. The armbands on the peaked caps of the General and Security Corps have the same fault.
 - **Some decals do not match what was mostly worn.**
 
-| Decal | Finding | Proposal |
+| Decal | Finding | Result |
 | --- | --- | --- |
-| Army, Luftwaffe and navy eagle | Ordered off new helmets in October 1943 | Default |
-| Black, white and red shield | Ordered off new helmets on 21 March 1940 | Craftable, no default |
-| SS runes and party shield | The order of 1940 did not cover the party shield | Default, as today. Hidden in the normal version |
+| Army, Luftwaffe and navy eagle | Left off new helmets from the second half of 1943 | Default |
+| Black, white and red shield | Ordered off on 21 March 1940, for the Luftwaffe on 12 June 1940 | Craftable, no default |
+| SS runes | Worn on the right until late 1943 | Default. Hidden in the normal version |
+| Party shield of the SS | Dropped in 1940 as well. Some soldiers kept it | Default only on the new early war helmet `GermanSpecialStahlhelmEarly`, together with the runes |
 | Afrikakorps palm | Used on vehicles. Little or no evidence on helmets | Craftable. Default is the army eagle |
-| National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Craftable. Default is the army eagle or the runes |
+| National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Default, as decided: all 12 foreign helmets keep the look they had |
 
-- Points: `left` and `right`, as images. All steel helmets with decals share one arrangement except the paratrooper helmet and
-  the foreign ones, which use a sheet of another shape.
+- Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The paratrooper
+  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with goggles, with gas mask and without insignia
+  take decals as well, but come without.
+- 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
+- The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
 - The helmet without insignia stays an item of its own, because a class cannot take a default attachment away.
 - After this, the 12 foreign helmets are the same as the army and the SS helmet and can be merged into them. `Replaces` has to learn to
   add attachments, so that an old foreign helmet keeps its national decal.
@@ -375,7 +379,7 @@ is a complete image, so differences in braid, belt or pouches stay as they are.
 | --- | --- | --- |
 | Trousers: black, desert, forest, winter | 4 | Merge |
 | Caps: field caps and peaked caps of army and SS | 16 | Merge |
-| Steel helmets: plain, army, SS, goggles, gas mask | 15 | Merge. The desert and the black army helmet only after the decals, as theirs differ |
+| Steel helmets: plain, army, SS, goggles, gas mask | 15 | Merge. The desert helmet is a paintjob of the army helmet, the black one of the helmet without insignia |
 | Black SS tunics | 20 | Merge. The black look stays as the paintjob "Black" |
 | Other tunics: desert, forest, winter, coat in snow colours | 14 | Merge. Two tunics get two desert paintjobs, sand and olive |
 | `GermanCoatLeutnantDesert` | 1 | Keep. In Africa he wears no Eastern Medal, and all paintjobs of a piece share its defaults |
@@ -387,7 +391,7 @@ So 69 of 75 can be merged. The merge works as in phase 2, with hidden old items.
 Winter and Black.
 
 Service dates belong to the piece and not to its colour. The desert helmets therefore take the dates of the field-grey ones.
-This will also apply to `GermanStahlhelmDesert` in step 6c.
+This also applies to `GermanStahlhelmDesert`.
 
 ### Steps
 
@@ -395,7 +399,7 @@ This will also apply to `GermanStahlhelmDesert` in step 6c.
 | --- | --- |
 | 6a | Merge the variants that need no decal work (67). **Built** |
 | 6b | Several layouts per piece, the new points, all awards, on all 69 officers' tunics and navy jackets. **Built** |
-| 6c | Helmet decals, then the last two helmets |
+| 6c | Helmet decals, the early war helmet of the SS, then the last two helmets. **Built** |
 | 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
 
@@ -453,8 +457,8 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 | 6 | Does rank become an attachment later? | Leave it open until the Waffenfarbe trial has been seen |
 | 7 | Do the medals keep their progression by rank? | Decided: yes, as default attachments |
 | 8 | Do classes wear the default attachments? | Decided: yes, the same as in the creative tab |
-| 9 | Which helmet decals are defaults? | Open. Proposal: only the eagle, or runes and party shield. Tricolour, palm and national shields are craftable |
-| 10 | Merge the 69 variants? | Decided: yes. 67 are merged, the last two follow in step 6c |
+| 9 | Which helmet decals are defaults? | Decided: the eagle or the runes. The party shield only on the early war helmet, national shields on the foreign helmets. Tricolour and palm are craftable |
+| 10 | Merge the 69 variants? | Decided: yes. All 69 are merged |
 
 ## Not checked yet
 
