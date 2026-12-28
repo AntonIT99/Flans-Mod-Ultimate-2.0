@@ -4,7 +4,7 @@ Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour 
 Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
 Its looks, clicks and drawing speed are checked in the game. Phase 4 is built: 90 tunics take a Waffenfarbe and 32 SS tunics a
 division tab. Phase 5 is built: 3D attachments, the attachments page of the paintjob table, and the jetpack in the shared
-storage. Phases 4 and 5 are not yet looked at in the game. Phase 6 is open.**
+storage. Phases 4 and 5 are not yet looked at in the game. Of phase 6, step 6a is built: 67 more colour variants are merged.**
 
 It covers two features that build on each other:
 
@@ -378,13 +378,17 @@ is a complete image, so differences in braid, belt or pouches stay as they are.
 | `GermanCoatSchuetzeWinter`, `GermanSpecialCoatSchuetzeWinter` | 2 | Keep, another cut |
 | `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army |
 
-So 69 of 75 can be merged. The merge works as in phase 2, with hidden old items.
+So 69 of 75 can be merged. The merge works as in phase 2, with hidden old items. The paintjobs are called Desert, Olive, Forest,
+Winter and Black.
+
+Service dates belong to the piece and not to its colour. The desert helmets therefore take the dates of the field-grey ones.
+This will also apply to `GermanStahlhelmDesert` in step 6c.
 
 ### Steps
 
 | Step | Content |
 | --- | --- |
-| 6a | Merge the variants that need no decal work (67) |
+| 6a | Merge the variants that need no decal work (67). **Built** |
 | 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, then all officers |
 | 6c | Helmet decals, then the last two helmets |
 | 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
@@ -426,7 +430,7 @@ attachments, so the speed has to be measured again with many officers.
 | 7 | Do the medals keep their progression by rank? | Decided: yes, as default attachments |
 | 8 | Do classes wear the default attachments? | Decided: yes, the same as in the creative tab |
 | 9 | Which helmet decals are defaults? | Open. Proposal: only the eagle, or runes and party shield. Tricolour, palm and national shields are craftable |
-| 10 | Merge the 69 variants? | Open. Proposal: yes |
+| 10 | Merge the 69 variants? | Decided: yes. 67 are merged, the last two follow in step 6c |
 
 ## Not checked yet
 
