@@ -903,11 +903,11 @@ public class ContentManager
                 FlansLog.log.error("{} replaces '{}' with the unknown paintjob '{}'; using the default one", typeFile, oldName, paintjobName);
                 paintjob = armor.getDefaultPaintjob();
             }
-            PaintedType replacement = new PaintedType(armor, paintjob);
+            PaintedType replacement = new PaintedType(armor, paintjob, armor.hasReplacedAttachments(oldName) ? oldName : null);
             registeredItems.put(oldName, typeFile.toString());
             replacedItems.computeIfAbsent(provider, ignored -> new LinkedHashMap<>()).put(oldName, replacement);
             InfoType.registerReplacement(oldName, replacement);
-            FlansMod.registerHiddenItem(oldName, () -> new ReplacedArmorItem(armor, replacement.paintjob()));
+            FlansMod.registerHiddenItem(oldName, () -> new ReplacedArmorItem(armor, replacement.paintjob(), oldName));
         });
     }
 

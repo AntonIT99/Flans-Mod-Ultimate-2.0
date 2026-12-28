@@ -16,6 +16,7 @@ import net.minecraft.world.item.ArmorItem;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -158,6 +159,8 @@ public class ArmorType extends PaintableType
     /** Sanitized short names of the definitions merged into this one, with the paintjob each stands for; empty for the default one. */
     @Getter
     protected Map<String, String> replacedNames = Map.of();
+    /** Names of the attachments a merged definition wore besides the default ones, by its sanitized short name; only where there are any. */
+    protected Map<String, List<String>> replacedAttachmentNames = Map.of();
     /** How many attachments each named point takes. */
     protected Map<String, Integer> attachmentPoints = Map.of();
     /** Grey images by attachment point, which mark what an attachment with a colour paints. */
@@ -245,6 +248,11 @@ public class ArmorType extends PaintableType
         Map<String, String> replaced = new LinkedHashMap<>();
         PlayerClass.readReplacements(file).forEach((oldName, paintjob) -> replaced.put(ResourceUtils.sanitize(oldName), paintjob));
         replacedNames = Collections.unmodifiableMap(replaced);
+        Map<String, List<String>> replacedAttachments = new HashMap<>();
+        for (String[] values : readValuesInLines("Replaces", file, 1).orElse(List.of()))
+            if (values.length > 2)
+                replacedAttachments.put(ResourceUtils.sanitize(values[0]), List.of(values).subList(2, values.length));
+        replacedAttachmentNames = Collections.unmodifiableMap(replacedAttachments);
 
         // Read after the slot is known so that an undeclared value falls back to the unarmoured slot resistance
         penetrationResistance = readValue("PenetrationResistance", getUnarmoredPenetrationResistance(armorItemType), file);
@@ -409,18 +417,33 @@ public class ArmorType extends PaintableType
     public List<ArmorAttachmentType> getDefaultAttachments()
     {
         if (defaultAttachments == null)
-        {
-            List<ArmorAttachmentType> resolved = new ArrayList<>();
-            for (String attachmentName : defaultAttachmentNames)
-            {
-                if (getInfoType(attachmentName, contentPack) instanceof ArmorAttachmentType attachment && takesAttachment(attachment))
-                    resolved.add(attachment);
-                else
-                    FlansLog.log.warn("DefaultAttachment '{}' of {} does not exist or does not fit", attachmentName, this);
-            }
-            defaultAttachments = List.copyOf(resolved);
-        }
+            defaultAttachments = resolveAttachments("DefaultAttachment", defaultAttachmentNames);
         return defaultAttachments;
+    }
+
+    /** @return whether a definition merged into this one wore more than the default attachments */
+    public boolean hasReplacedAttachments(String oldName)
+    {
+        return replacedAttachmentNames.containsKey(oldName);
+    }
+
+    /** What a definition merged into this one wore besides the default attachments. Only to be asked once every definition is loaded. */
+    public List<ArmorAttachmentType> getReplacedAttachments(String oldName)
+    {
+        return resolveAttachments("Replaces", replacedAttachmentNames.getOrDefault(oldName, List.of()));
+    }
+
+    private List<ArmorAttachmentType> resolveAttachments(String key, List<String> attachmentNames)
+    {
+        List<ArmorAttachmentType> resolved = new ArrayList<>();
+        for (String attachmentName : attachmentNames)
+        {
+            if (getInfoType(attachmentName, contentPack) instanceof ArmorAttachmentType attachment && takesAttachment(attachment))
+                resolved.add(attachment);
+            else
+                FlansLog.log.warn("{} '{}' of {} does not exist or does not fit", key, attachmentName, this);
+        }
+        return List.copyOf(resolved);
     }
 
     public boolean hasDurability()

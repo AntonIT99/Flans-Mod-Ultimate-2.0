@@ -26,7 +26,6 @@ germancoatunteroffizierfeldgrau: Steingrau Desert
 germanfeldhosefeldgrau: Steingrau Desert Forest Winter Black
 germanfeldmuetzem38feldgrau: Steingrau Desert Forest Winter Black
 germanfeldmuetzem43feldgrau: Steingrau Desert Forest Winter Black
-germanfeldmuetzem43feldgraurussia: Steingrau
 germangeneralfeldhosefeldgrau: Steingrau
 germangeneralschirmmuetzefeldgrau: Steingrau
 germangreatcoatschuetzefeldgrau: Steingrau Winter
@@ -53,29 +52,12 @@ germanspecialcoatunterscharcommanderfeldgrau: Steingrau Black
 germanspecialcoatuntersturmcommanderfeldgrau: Steingrau Black
 germanspecialfeldmuetzem38feldgrau: Steingrau Forest Winter Black
 germanspecialfeldmuetzem43feldgrau: Steingrau Forest Winter Black
-germanspecialfeldmuetzem43feldgraubelgian: Steingrau
-germanspecialfeldmuetzem43feldgraufrench: Steingrau
-germanspecialfeldmuetzem43feldgraulatvia: Steingrau
-germanspecialfeldmuetzem43feldgraurussia: Steingrau
 germanspecialschirmmuetzefeldgrau: Steingrau Black
 germanspecialstahlhelmearly: Steingrau Forest Winter Black
 germanspecialstahlhelmfeldgrau: Steingrau Forest Winter Black
-germanspecialstahlhelmfeldgraubelgian: Steingrau
-germanspecialstahlhelmfeldgraudenmark: Steingrau
-germanspecialstahlhelmfeldgrauestonia: Steingrau
-germanspecialstahlhelmfeldgraufrench: Steingrau
-germanspecialstahlhelmfeldgraulatvia: Steingrau
-germanspecialstahlhelmfeldgraurussia: Steingrau
-germanspecialstahlhelmfeldgrauukraine: Steingrau
 germanspecialuniformjackefeldgrau: Steingrau
 germanspecialuniformstahlhelmfeldgrau: Steingrau
 germanstahlhelmfeldgrau: Steingrau Forest Winter Desert
-germanstahlhelmfeldgraubelgian: Steingrau
-germanstahlhelmfeldgraucroatia: Steingrau
-germanstahlhelmfeldgraufrench: Steingrau
-germanstahlhelmfeldgraugd: Steingrau
-germanstahlhelmfeldgraurussia: Steingrau
-germanstahlhelmfeldgrauspain: Steingrau
 germanstahlhelmgasmaskfeldgrau: Steingrau Black
 germanstahlhelmglassesfeldgrau: Steingrau Desert Forest Winter Black
 germanstahlhelmplainfeldgrau: Steingrau Desert Forest Winter Black

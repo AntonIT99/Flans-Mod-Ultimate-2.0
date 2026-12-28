@@ -380,6 +380,46 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void aMergedPieceKeepsWhatItsDefinitionWore() throws ReflectiveOperationException
+    {
+        ArmorType merged = armor("attachmentTunicMerged", "AttachmentPoint piping", "AttachmentPoint Breast 2", "TintMask Piping mask 690 30 330 40", "AttachmentLayout M36", "DefaultAttachment white_dye",
+            "PaintjobName Green", "Replaces attachmentTunicPlain", "Replaces attachmentTunicBadge Green gold_nugget", "Replaces attachmentTunicRed Green red_dye gold_nugget missing");
+        assertFalse(merged.hasReplacedAttachments("attachmenttunicplain"));
+        assertTrue(merged.hasReplacedAttachments("attachmenttunicbadge"));
+        assertEquals(List.of(), merged.getReplacedAttachments("attachmenttunicplain"));
+        assertEquals(List.of(red, badge), merged.getReplacedAttachments("attachmenttunicred"), "one that does not exist is left out");
+
+        assertEquals(List.of(white), replaced(merged, "attachmenttunicplain").getDefaultAttachments());
+        assertEquals(List.of(white, badge), replaced(merged, "attachmenttunicbadge").getDefaultAttachments());
+        ReplacedArmorItem old = replaced(merged, "attachmenttunicred");
+        assertEquals(List.of(red, badge), old.getDefaultAttachments(), "its own one takes the place of the default at a full point");
+
+        utils.when(() -> ModUtils.getItem(merged)).thenReturn(Optional.of(Items.IRON_CHESTPLATE));
+        assertEquals(old.getDefaultAttachments(), worn(old.convert(new ItemStack(Items.LEATHER_CHESTPLATE)), merged));
+        assertFalse(ArmorAttachments.hasOwn(ItemStackData.view(replaced(merged, "attachmenttunicplain").convert(new ItemStack(Items.LEATHER_CHESTPLATE)))));
+
+        ItemStack bare = new ItemStack(Items.LEATHER_CHESTPLATE);
+        ArmorAttachments.detachLast(bare, merged, registries);
+        assertEquals(List.of(), worn(old.convert(bare), merged), "what a player took off stays off");
+    }
+
+    private static ReplacedArmorItem replaced(ArmorType type, String oldName) throws ReflectiveOperationException
+    {
+        ReplacedArmorItem item = mock(ReplacedArmorItem.class, CALLS_REAL_METHODS);
+        set(item, ReplacedArmorItem.class, "paintjob", type.getDefaultPaintjob());
+        set(item, ReplacedArmorItem.class, "oldName", oldName);
+        set(item, ReplacedArmorItem.class.getSuperclass(), "configType", type);
+        return item;
+    }
+
+    private static void set(Object target, Class<?> owner, String name, Object value) throws ReflectiveOperationException
+    {
+        var field = owner.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    @Test
     void loadoutsNameAttachmentsAfterAPlus()
     {
         assertEquals(List.of(tunic, red, badge), JetpackAttachment.getLoadoutTypes("attachmentTunic+red_dye+gold_nugget", PACK));

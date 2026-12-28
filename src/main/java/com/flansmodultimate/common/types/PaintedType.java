@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
@@ -23,12 +24,19 @@ import java.util.concurrent.ConcurrentHashMap;
  *            the type named
  * @param paintjob
  *            the paintjob named, the default one when none is, or null for a type without paintjobs
+ * @param mergedName
+ *            the short name of the merged armour definition named, when it wore attachments the type does not come with, else null
  */
-public record PaintedType(InfoType type, @Nullable Paintjob paintjob)
+public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable String mergedName)
 {
     public static final char PAINTJOB_SEPARATOR = '@';
     /** References already reported, since loadouts are made up again for every player and bot. */
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+
+    public PaintedType(InfoType type, @Nullable Paintjob paintjob)
+    {
+        this(type, paintjob, null);
+    }
 
     /** @return what the reference names, or null for an unknown type; an unknown paintjob gives the default one */
     @Nullable
@@ -94,6 +102,8 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob)
     /** How a definition names this. */
     public String reference()
     {
+        if (mergedName != null)
+            return mergedName;
         return paintjob == null || paintjob.isDefault() ? type.getShortName() : type.getShortName() + PAINTJOB_SEPARATOR + paintjob.getName();
     }
 
@@ -102,12 +112,14 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob)
         return createStack(1, 0);
     }
 
-    /** @return a new stack in this colour, empty for a type without an item */
+    /** @return a new stack in this colour and with what a merged definition wore, empty for a type without an item */
     public ItemStack createStack(int amount, int damage)
     {
         ItemStack stack = ModUtils.getItemStack(type, amount, damage).orElse(ItemStack.EMPTY);
         if (!stack.isEmpty() && paintjob != null && !paintjob.isDefault() && type instanceof PaintableType paintable)
             paintable.applyPaintjobToStack(stack, paintjob);
+        if (!stack.isEmpty() && mergedName != null && type instanceof ArmorType armor)
+            armor.getReplacedAttachments(mergedName).forEach(attachment -> ArmorAttachments.equip(stack, attachment));
         return stack;
     }
 }

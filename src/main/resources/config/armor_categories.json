@@ -5075,20 +5075,6 @@
             "RetirementDate": "1945-05"
         },
         "items": [
-            "germanspecialstahlhelmbelgian",
-            "germanspecialstahlhelmdenmark",
-            "germanspecialstahlhelmestonia",
-            "germanspecialstahlhelmfeldgraubelgian",
-            "germanspecialstahlhelmfeldgraudenmark",
-            "germanspecialstahlhelmfeldgrauestonia",
-            "germanspecialstahlhelmfeldgraufrench",
-            "germanspecialstahlhelmfeldgraulatvia",
-            "germanspecialstahlhelmfeldgraurussia",
-            "germanspecialstahlhelmfeldgrauukraine",
-            "germanspecialstahlhelmfrench",
-            "germanspecialstahlhelmlatvia",
-            "germanspecialstahlhelmrussia",
-            "germanspecialstahlhelmukraine",
             "germanssstahlhelmbelgian",
             "germanssstahlhelmdenmark",
             "germanssstahlhelmestonia",
@@ -5104,17 +5090,7 @@
             "germanssstahlhelmlatvia",
             "germanspecialcorpsstahlhelmlatvia",
             "germanssstahlhelmrussia",
-            "germanssstahlhelmukraine",
-            "germanstahlhelmbelgian",
-            "germanstahlhelmcroatia",
-            "germanstahlhelmfeldgraubelgian",
-            "germanstahlhelmfeldgraucroatia",
-            "germanstahlhelmfeldgraufrench",
-            "germanstahlhelmfeldgraurussia",
-            "germanstahlhelmfeldgrauspain",
-            "germanstahlhelmfrench",
-            "germanstahlhelmrussia",
-            "germanstahlhelmspain"
+            "germanssstahlhelmukraine"
         ]
     },
 

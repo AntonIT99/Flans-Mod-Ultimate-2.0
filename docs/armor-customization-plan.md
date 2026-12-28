@@ -358,8 +358,10 @@ Two findings:
 - 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
 - The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
 - The helmet without insignia stays an item of its own, because a class cannot take a default attachment away.
-- The 12 foreign helmets and 5 foreign field caps are the same as the standard ones of army and SS, apart from their default decals, and can be merged into them. `Replaces` has to learn to
-  add attachments, so that an old foreign helmet keeps its national decal.
+- The 12 foreign helmets and 5 foreign field caps are the same as the standard ones of army and SS, apart from their default decals, and were merged into them, together with the plain copy of the army helmet that
+  the "Großdeutschland" classes wore. A `Replaces` line can name attachments after the paintjob, so an old foreign helmet keeps its national decal. Classes and teams name the standard
+  helmet and the decal.
+- The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
 - Goggles, gas mask and camouflage covers could become attachments at `front` and `cover` later. They need new models and are
   not part of this phase.
 
@@ -416,7 +418,7 @@ This also applies to `GermanStahlhelmDesert`.
 | 6b | Several layouts per piece, the new points, all awards, on all 69 officers' tunics and navy jackets. **Built** |
 | 6c | Helmet decals, the early war helmet of the SS, then the last two helmets. **Built** |
 | 6d | Arm shields and cuff title on the tunics, class lines. **Built** |
-| 6d2 | The 12 foreign helmets and 5 foreign field caps merged into the standard ones |
+| 6d2 | The 12 foreign helmets and 5 foreign field caps merged into the standard ones. **Built** |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
 
 Each step is finished when both texture versions match today's look, apart from the listed changes. A general then carries four

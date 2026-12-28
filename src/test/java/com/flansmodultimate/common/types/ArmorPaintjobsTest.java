@@ -115,6 +115,9 @@ class ArmorPaintjobsTest
         assertNull(PaintedType.resolve("paintMissing@Steingrau", PACK));
         assertEquals("painttunicfeldgrau", new PaintedType(tunic, tunic.getDefaultPaintjob()).reference());
         assertEquals(1, paintjobOf(new PaintedType(tunic, tunic.findPaintjob("Steingrau")).reference()).getId());
+        PaintedType merged = new PaintedType(tunic, tunic.findPaintjob("Steingrau"), "painttunicshield");
+        assertEquals("painttunicshield", merged.reference(), "the plain colour would lose what the old piece wore");
+        assertNotEquals(new PaintedType(tunic, tunic.findPaintjob("Steingrau")), merged);
         assertEquals("painttunicfeldgrau@steingrau", PaintedType.sanitize("paintTunicFeldgrau@Steingrau"));
     }
 

@@ -46,12 +46,21 @@ public final class ArmorAttachments
     /** @return the attachments an armour piece wears, in the order they went on; those whose content pack is gone are left out */
     public static List<ArmorAttachmentType> getAttached(ItemStack armor)
     {
-        return armor.getItem() instanceof CustomArmorItem item ? getAttached(item.getConfigType(), ItemStackData.view(armor)) : List.of();
+        if (!(armor.getItem() instanceof CustomArmorItem item))
+            return List.of();
+        CompoundTag data = ItemStackData.view(armor);
+        return item instanceof ReplacedArmorItem replaced && !hasOwn(data) ? replaced.getDefaultAttachments() : getAttached(item.getConfigType(), data);
+    }
+
+    /** @return whether the data tells what the piece wears, instead of the definition */
+    static boolean hasOwn(CompoundTag data)
+    {
+        return data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST);
     }
 
     static List<ArmorAttachmentType> getAttached(ArmorType type, CompoundTag data)
     {
-        if (!data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST))
+        if (!hasOwn(data))
             return type.getDefaultAttachments();
         ListTag saved = data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND);
         List<ArmorAttachmentType> attached = new ArrayList<>(saved.size());
@@ -112,7 +121,7 @@ public final class ArmorAttachments
     /** The saved items of a piece as a list to change, which starts with the default attachments of a piece without data. */
     private static ListTag savedItems(ArmorType type, CompoundTag data, HolderLookup.Provider registries)
     {
-        boolean own = data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST);
+        boolean own = hasOwn(data);
         ListTag saved = own ? data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND).copy() : new ListTag();
         if (!own)
             for (ArmorAttachmentType attachment : type.getDefaultAttachments())
@@ -348,7 +357,12 @@ public final class ArmorAttachments
     public static void equip(ItemStack armor, ArmorAttachmentType attachment)
     {
         if (armor.getItem() instanceof CustomArmorItem item)
-            ModUtils.getItemStack(attachment).ifPresent(stack -> equip(armor, item.getConfigType(), attachment, stack, ItemStackData.builtInRegistries()));
+            equip(armor, item.getConfigType(), attachment);
+    }
+
+    static void equip(ItemStack armor, ArmorType type, ArmorAttachmentType attachment)
+    {
+        ModUtils.getItemStack(attachment).ifPresent(stack -> equip(armor, type, attachment, stack, ItemStackData.builtInRegistries()));
     }
 
     static void equip(ItemStack armor, ArmorType type, ArmorAttachmentType attachment, ItemStack stack, HolderLookup.Provider registries)
@@ -360,7 +374,7 @@ public final class ArmorAttachments
         {
             List<ArmorAttachmentType> attached = getAttached(type, data);
             // A jetpack the loadout put on before writes the list too, but leaves the defaults in it.
-            boolean untouched = !data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST) || JetpackAttachment.getSaved(data) != null && attached.equals(type.getDefaultAttachments());
+            boolean untouched = !hasOwn(data) || JetpackAttachment.getSaved(data) != null && attached.equals(type.getDefaultAttachments());
             if (!untouched || attached.stream().noneMatch(worn -> worn.getPoint().equals(attachment.getPoint())))
                 return;
             ListTag saved = savedItems(type, data, registries);
