@@ -40,6 +40,8 @@ public final class ArmorAttachments
     static final String NBT_ATTACHMENTS = "FlansArmorAttachments";
     /** Where older versions kept an attached jetpack. It is still read, and joins the others at the next change. */
     static final String NBT_OLD_JETPACK = "FlansJetpack";
+    /** Marks a saved attachment that came with the piece, which a loadout may replace. */
+    private static final String NBT_CAME_WITH_PIECE = "FlansCameWithPiece";
     /** The point a jetpack goes to, which a piece need not name. */
     static final String POINT_BACK = "back";
 
@@ -125,7 +127,12 @@ public final class ArmorAttachments
         ListTag saved = own ? data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND).copy() : new ListTag();
         if (!own)
             for (ArmorAttachmentType attachment : type.getDefaultAttachments())
-                ModUtils.getItemStack(attachment).ifPresent(stack -> saved.add(ItemStackData.save(stack, registries)));
+                ModUtils.getItemStack(attachment).ifPresent(stack ->
+                {
+                    CompoundTag item = ItemStackData.save(stack, registries);
+                    item.putBoolean(NBT_CAME_WITH_PIECE, true);
+                    saved.add(item);
+                });
         if (data.contains(NBT_OLD_JETPACK, Tag.TAG_COMPOUND))
             saved.add(data.getCompound(NBT_OLD_JETPACK).copy());
         return saved;
@@ -372,21 +379,13 @@ public final class ArmorAttachments
         CompoundTag data = ItemStackData.view(armor);
         if (!fits(attachment, type, data))
         {
-            List<ArmorAttachmentType> attached = getAttached(type, data);
-            // A jetpack the loadout put on before writes the list too, but leaves the defaults in it.
-            boolean untouched = !hasOwn(data) || JetpackAttachment.getSaved(data) != null && attached.equals(type.getDefaultAttachments());
-            if (!untouched || attached.stream().noneMatch(worn -> worn.getPoint().equals(attachment.getPoint())))
-                return;
             ListTag saved = savedItems(type, data, registries);
-            for (int i = 0; i < saved.size(); i++)
-            {
-                ArmorAttachmentType worn = typeOf(saved.getCompound(i));
-                if (worn != null && worn.getPoint().equals(attachment.getPoint()))
-                {
-                    saved.remove(i);
-                    break;
-                }
-            }
+            int replaced = 0;
+            while (replaced < saved.size() && !(saved.getCompound(replaced).getBoolean(NBT_CAME_WITH_PIECE) && attachment.getPoint().equals(pointOf(saved.getCompound(replaced)))))
+                replaced++;
+            if (replaced == saved.size())
+                return;
+            saved.remove(replaced);
             store(armor, type, saved);
         }
         attach(armor, type, stack, registries);

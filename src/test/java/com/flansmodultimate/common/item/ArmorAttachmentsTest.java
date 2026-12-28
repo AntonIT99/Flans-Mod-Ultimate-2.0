@@ -240,6 +240,24 @@ class ArmorAttachmentsTest
         ItemStack medals = new ItemStack(Items.IRON_CHESTPLATE);
         ArmorAttachments.equip(medals, whiteTunic, badge, new ItemStack(Items.GOLD_NUGGET), registries);
         assertEquals(List.of(white, badge), worn(medals, whiteTunic), "a default at another point stays");
+        ArmorAttachments.equip(medals, whiteTunic, red, new ItemStack(Items.RED_DYE), registries);
+        assertEquals(List.of(badge, red), worn(medals, whiteTunic), "it can still be replaced after another attachment went on");
+        ArmorAttachments.equip(medals, whiteTunic, white, new ItemStack(Items.WHITE_DYE), registries);
+        assertEquals(List.of(badge, red), worn(medals, whiteTunic), "what the loadout put on stays");
+
+        ItemStack named = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.equip(named, whiteTunic, white, new ItemStack(Items.WHITE_DYE), registries);
+        ArmorAttachments.equip(named, whiteTunic, red, new ItemStack(Items.RED_DYE), registries);
+        assertEquals(List.of(white), worn(named, whiteTunic), "a named attachment stays, even when it is the same as the default");
+    }
+
+    @Test
+    void aPieceNamesTheColoursItsTextureShows()
+    {
+        ArmorType painted = armor("attachmentTunicPainted", "AttachmentPoint piping", "TintMask Piping mask 690 30 330 40", "PaintedAttachment white_dye");
+        assertTrue(painted.isPainted(white));
+        assertFalse(painted.isPainted(red));
+        assertFalse(whiteTunic.isPainted(white), "a default need not be painted");
     }
 
     @Test

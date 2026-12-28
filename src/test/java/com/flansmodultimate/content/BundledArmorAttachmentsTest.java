@@ -1,0 +1,143 @@
+package com.flansmodultimate.content;
+
+import com.flansmodultimate.common.types.EnumType;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A class hands out its armour as the creative tab shows it, so it names an attachment only where it differs. Bundled packs must not
+ * name one that is missing, that nothing in the class can wear, or that every piece comes with already.
+ */
+class BundledArmorAttachmentsTest
+{
+    private static final Set<String> SLOTS = Set.of("hat", "chest", "legs", "shoes");
+
+    /** Where an attachment goes, whether it has a colour, and the layouts it has an image or model for. */
+    private record Attachment(String name, String point, boolean tinted, Set<String> layouts)
+    {}
+
+    private record Piece(Set<String> points, Set<String> masks, Set<String> layouts, List<String> defaults)
+    {
+        boolean takes(Attachment attachment)
+        {
+            return points.contains(attachment.point())
+                && (attachment.tinted() && masks.contains(attachment.point()) || attachment.layouts().isEmpty() && !attachment.tinted() || attachment.layouts().stream().anyMatch(layouts::contains));
+        }
+    }
+
+    @Test
+    void bundledPacksNameAttachmentsThatShow() throws IOException
+    {
+        List<String> mistakes = new ArrayList<>();
+        for (Path definitions : BundledPackShortNamesTest.definitionFolders())
+        {
+            Map<String, Attachment> attachments = readAttachments(definitions);
+            Map<String, Piece> pieces = readPieces(definitions, attachments, mistakes);
+            for (Path file : files(definitions, EnumType.PLAYER_CLASS))
+                checkClass(file, attachments, pieces, mistakes);
+        }
+        assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    private static Map<String, Attachment> readAttachments(Path definitions) throws IOException
+    {
+        Map<String, Attachment> attachments = new HashMap<>();
+        for (Path file : files(definitions, EnumType.ARMOR_ATTACHMENT))
+        {
+            Set<String> layouts = words(file, "Patch");
+            layouts.addAll(words(file, "ModelOffset"));
+            String name = lower(BundledPackShortNamesTest.shortName(file));
+            attachments.put(name, new Attachment(name, words(file, "Point").stream().findFirst().orElse(""), !words(file, "Tint").isEmpty(), layouts));
+        }
+        return attachments;
+    }
+
+    private static Map<String, Piece> readPieces(Path definitions, Map<String, Attachment> attachments, List<String> mistakes) throws IOException
+    {
+        Map<String, Piece> pieces = new HashMap<>();
+        for (Path file : files(definitions, EnumType.ARMOR))
+        {
+            Set<String> layouts = new HashSet<>();
+            for (String[] line : BundledPackShortNamesTest.values(file, "AttachmentLayout"))
+                List.of(line).subList(1, line.length).forEach(layout -> layouts.add(lower(layout)));
+            List<String> defaults = BundledPackShortNamesTest.values(file, "DefaultAttachment").stream().map(line -> lower(line[1])).toList();
+            Piece piece = new Piece(words(file, "AttachmentPoint"), words(file, "TintMask"), layouts, defaults);
+            Set<String> named = new HashSet<>(defaults);
+            named.addAll(words(file, "PaintedAttachment"));
+            for (String name : named)
+                if (!attachments.containsKey(name) || !piece.takes(attachments.get(name)))
+                    mistakes.add(file + " comes with " + name + ", which does not exist or does not fit");
+            pieces.put(lower(BundledPackShortNamesTest.shortName(file)), piece);
+            BundledPackShortNamesTest.values(file, "Replaces").forEach(line -> pieces.put(lower(line[1]), piece));
+        }
+        return pieces;
+    }
+
+    private static void checkClass(Path file, Map<String, Attachment> attachments, Map<String, Piece> pieces, List<String> mistakes) throws IOException
+    {
+        List<Piece> worn = new ArrayList<>();
+        for (String slot : SLOTS)
+            BundledPackShortNamesTest.values(file, slot).forEach(line -> addPiece(line[1], pieces, worn));
+        for (String key : List.of("ArmourVariant", "ArmourOption"))
+            for (String[] line : BundledPackShortNamesTest.values(file, key))
+                for (String word : line)
+                    if (word.contains("=") && SLOTS.contains(lower(word.substring(0, word.indexOf('=')))))
+                        addPiece(word.substring(word.indexOf('=') + 1), pieces, worn);
+        // A class without armour of its own wears that of its team.
+        if (worn.isEmpty())
+            return;
+        for (String name : words(file, "ArmourAttachment"))
+        {
+            Attachment attachment = attachments.get(name);
+            List<Piece> takers = attachment == null ? List.of() : worn.stream().filter(piece -> piece.takes(attachment)).toList();
+            if (takers.isEmpty())
+                mistakes.add(file + " names " + name + ", which does not exist or fits nothing the class wears");
+            else if (takers.stream().allMatch(piece -> piece.defaults().contains(name)))
+                mistakes.add(file + " names " + name + ", which everything it fits comes with already");
+        }
+    }
+
+    private static void addPiece(String reference, Map<String, Piece> pieces, List<Piece> worn)
+    {
+        Piece piece = pieces.get(lower(reference.split("[@+]")[0]));
+        if (piece != null)
+            worn.add(piece);
+    }
+
+    /** The first value of every line with that key, in lower case. */
+    private static Set<String> words(Path file, String key) throws IOException
+    {
+        Set<String> words = new HashSet<>();
+        BundledPackShortNamesTest.values(file, key).forEach(line -> words.add(lower(line[1])));
+        return words;
+    }
+
+    private static List<Path> files(Path definitions, EnumType type) throws IOException
+    {
+        Path folder = definitions.resolve(type.getConfigFolderName());
+        if (!Files.isDirectory(folder))
+            return List.of();
+        try (Stream<Path> files = Files.walk(folder))
+        {
+            return files.filter(file -> file.getFileName().toString().endsWith(".txt")).toList();
+        }
+    }
+
+    private static String lower(String name)
+    {
+        return name.toLowerCase(Locale.ROOT);
+    }
+}

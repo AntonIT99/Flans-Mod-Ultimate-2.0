@@ -226,7 +226,7 @@ longer be needed. This is not part of the plan, but the format allows it.
 
 ## Waffenfarbe and division tabs
 
-- One item per branch, about ten to twelve, shared by all tunics with a mask.
+- One item per branch, thirteen so far, shared by all tunics with a mask.
 - It colours the shoulder strap piping, and the collar patches where the cut has them. Generals have their own insignia and no
   `piping` point.
 - Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
@@ -294,7 +294,20 @@ only replaces the default at its own point. 413 of the 501 classes name no attac
 officers' tunics are the first with `DefaultAttachment` lines. A test has to compare every class piece with the same piece from
 the creative tab, and allow a difference only at points the class names.
 
-The Waffenfarbe painted on a tunic today becomes a default attachment too, so it is listed in the tooltip and can be taken off.
+Every tunic with a `piping` point comes with the usual Waffenfarbe as a default attachment:
+
+| Tunics | Default |
+| --- | --- |
+| Heer and Waffen-SS tunics and coats | Infantry, white |
+| Heer medic | Medical troops, cornflower blue |
+| Panzer jackets and tropical panzer tunics | Panzer troops, pink |
+| Luftwaffe | Flying troops and paratroopers, golden yellow. A new item, as its yellow is lighter than that of the cavalry |
+
+- The images keep their painted colour. `PaintedAttachment` names it, and the game does not draw it a second time, so the defaults
+  cost no drawing time. Taking the default off therefore leaves the painted colour, until another one is put on.
+- The staff officers of the Heer and Waffen-SS and the medic show a colour in the creative tab that is not painted, so it is drawn.
+- 19 classes no longer name the Waffenfarbe their tunic comes with. The panzer mechanics name pink for their winter tunic.
+- `BundledArmorAttachmentsTest` finds class attachments that are missing, fit nothing, or repeat a default.
 
 ### Medals
 
@@ -419,7 +432,7 @@ This also applies to `GermanStahlhelmDesert`.
 | 6c | Helmet decals, the early war helmet of the SS, then the last two helmets. **Built** |
 | 6d | Arm shields and cuff title on the tunics, class lines. **Built** |
 | 6d2 | The 12 foreign helmets and 5 foreign field caps merged into the standard ones. **Built** |
-| 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
+| 6e | Waffenfarbe as default attachment, and a test that classes name only what differs from the creative tab. **Built** |
 
 Each step is finished when both texture versions match today's look, apart from the listed changes. A general then carries four
 attachments, so the speed has to be measured again with many officers.
