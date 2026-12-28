@@ -72,6 +72,7 @@ class TeamFactionPacketTest
         when(wand.getItem()).thenReturn(CustomItems.wand);
         ITeam team = mock(ITeam.class);
         when(team.getBase()).thenReturn(team);
+        when(team.getUniform()).thenReturn("");
         // Minecraft 1.21 rejects a null argument of a translated message.
         when(team.getNameComponent()).thenReturn(Component.literal("Team"));
         when(team.getName()).thenReturn("Test team");
