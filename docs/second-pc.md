@@ -18,6 +18,7 @@ the background. Its first lines name the job id and the forwarded ports.
   the command starts. Start a new job after an edit.
 - **Slots:** each job has a worktree of its own next to the clone (`<checkout>-run1`, `-run2`, up to `Slots`). Slots keep build output
   and game directories, so only their first start is slow. Their contents belong to the script: do not edit there.
+  A restart may get another slot, whose fixture world holds other leftovers: arrange the scene again, away from the spawn.
   Do not skip `compileTestJava` with `-x`: the texture index generator is a test class that a fresh slot has not built.
 - **Test tools:** the ports of `runClientMcp`, `-PwithMinecraftMcp`, `runClientBridge` and `-PwithMineflayer` are
   forwarded through SSH. MCP tools and `http://127.0.0.1:<port>` therefore work as for a local game. `-Ports 1234`
