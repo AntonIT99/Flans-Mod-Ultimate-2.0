@@ -77,6 +77,8 @@ before measuring or judging anything, or clear the area with `/fill` first.
 
 **Frame rates stop at the client's limit,** 120 by default. A cost is only visible below it: add more subjects within
 their drawing distance, alternate the compared cases after a warm-up, and compare milliseconds per frame.
+A game of another session on the same PC makes the times jump: take the median of the difference per round. The draw counters of
+`/flansrenderstats start` and `stop` do not depend on that and show whether a change reduces the draw calls at all.
 
 **Item ids use the `flansmod` namespace, not the mod id.** A gun whose definition reads
 `ShortName ak47` is `flansmod:ak47`; `give @s flansmodultimate:ak47` answers
