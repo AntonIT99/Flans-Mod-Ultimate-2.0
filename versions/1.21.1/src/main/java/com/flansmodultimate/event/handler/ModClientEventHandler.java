@@ -103,10 +103,10 @@ public final class ModClientEventHandler
             ItemProperties.register(FlansModItems.opStick.get(), ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "teams_mode"),
                 (stack, level, entity, seed) -> ItemOpStick.getMode(stack).ordinal());
 
-            // The Test Bridge is a development tool that only one run loads, so its classes must
-            // not be touched before this check. The literal mod id is deliberate: naming a
+            // The Test Bridge, or PromptBridge with the same API, is rarely installed, so its classes
+            // must not be touched before this check. The literal mod id is deliberate: naming a
             // constant from the bridge would load a bridge class to read it.
-            if (ModList.get().isLoaded("testbridge"))
+            if (ModList.get().isLoaded("testbridge") || ModList.get().isLoaded("promptbridge"))
                 TestBridgeHooks.register();
         });
     }
