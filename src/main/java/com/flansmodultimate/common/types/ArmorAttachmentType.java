@@ -74,10 +74,16 @@ public class ArmorAttachmentType extends InfoType
         return Math.max(0, Math.min(255, value));
     }
 
-    /** @return its images for a layout of armour textures, empty for one it has none for */
-    public List<ArmorPatch> getPatches(String layout)
+    /** @return its images for the first of the layouts of an armour texture it has any for, empty when there is none */
+    public List<ArmorPatch> getPatches(List<String> layouts)
     {
-        return patches.getOrDefault(layout, List.of());
+        for (String layout : layouts)
+        {
+            List<ArmorPatch> images = patches.get(layout);
+            if (images != null)
+                return images;
+        }
+        return List.of();
     }
 
     public boolean hasModel()
@@ -85,22 +91,28 @@ public class ArmorAttachmentType extends InfoType
         return StringUtils.isNotBlank(modelName);
     }
 
-    /** @return where its model sits on a layout of armour textures, or null for the place it was built at */
+    /** @return where its model sits on the first of the layouts of an armour texture it has a place for, or null for the place it was built at */
     @Nullable
-    public Vector3f getModelOffset(String layout)
+    public Vector3f getModelOffset(List<String> layouts)
     {
-        return modelOffsets.get(layout);
+        for (String layout : layouts)
+        {
+            Vector3f offset = modelOffsets.get(layout);
+            if (offset != null)
+                return offset;
+        }
+        return null;
     }
 
-    /** @return whether its model can be worn on a layout of armour textures; one without offsets sits right on all of them */
-    public boolean showsModel(String layout)
+    /** @return whether its model can be worn on an armour texture of these layouts; one without offsets sits right on all of them */
+    public boolean showsModel(List<String> layouts)
     {
-        return hasModel() && (modelOffsets.isEmpty() || modelOffsets.containsKey(layout));
+        return hasModel() && (modelOffsets.isEmpty() || getModelOffset(layouts) != null);
     }
 
-    /** @return whether it brings something of its own for a layout of armour textures */
-    public boolean fitsLayout(String layout)
+    /** @return whether it brings something of its own for one of the layouts of an armour texture */
+    public boolean fitsLayout(List<String> layouts)
     {
-        return !getPatches(layout).isEmpty() || showsModel(layout);
+        return !getPatches(layouts).isEmpty() || showsModel(layouts);
     }
 }

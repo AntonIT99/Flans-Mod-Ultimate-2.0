@@ -140,10 +140,10 @@ class ArmorAttachmentsTest
         assertEquals("piping", red.getPoint());
         assertEquals(0xC81EFF, red.getTint(), "channels end at 255");
         assertNull(badge.getTint());
-        assertEquals(new ArmorPatch.Area(10F, 20F, 30F, 40F), badge.getPatches("m36").get(0).area());
-        assertTrue(badge.getPatches("other").isEmpty());
+        assertEquals(new ArmorPatch.Area(10F, 20F, 30F, 40F), badge.getPatches(List.of("m36")).get(0).area());
+        assertTrue(badge.getPatches(List.of("other")).isEmpty());
         assertEquals("mask", tunic.getTintMasks("piping").get(0).textureName());
-        assertEquals("m36", tunic.getAttachmentLayout());
+        assertEquals(List.of("m36"), tunic.getAttachmentLayouts());
         assertEquals(EnumType.ARMOR_ATTACHMENT, EnumType.getType("armorAttachments").orElseThrow());
         assertEquals(EnumType.ARMOR_ATTACHMENT, EnumType.getType("armourAttachments").orElseThrow());
     }
@@ -245,15 +245,27 @@ class ArmorAttachmentsTest
     @Test
     void aModelFitsTheLayoutsItHasAPlaceFor()
     {
-        assertTrue(pouch.showsModel("anything"), "without places of its own it sits right everywhere");
-        assertNull(pouch.getModelOffset("anything"));
-        assertTrue(helmetLamp.showsModel("m36"));
-        assertFalse(helmetLamp.showsModel("m40"), "a line that cannot be read places nothing");
-        assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset("m36"));
+        assertTrue(pouch.showsModel(List.of("anything")), "without places of its own it sits right everywhere");
+        assertNull(pouch.getModelOffset(List.of("anything")));
+        assertTrue(helmetLamp.showsModel(List.of("m36")));
+        assertFalse(helmetLamp.showsModel(List.of("m40")), "a line that cannot be read places nothing");
+        assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset(List.of("m36")));
         assertEquals(0.5F, helmetLamp.getModelScale());
-        assertFalse(red.showsModel("m36"), "it has no model");
+        assertFalse(red.showsModel(List.of("m36")), "it has no model");
         assertTrue(ArmorAttachments.fits(pouch, backTunic, List.of(), false));
         assertFalse(ArmorAttachments.fits(pouch, tunic, List.of(), false), "the piece has no such point");
+    }
+
+    @Test
+    void aPieceCanHaveSeveralLayouts()
+    {
+        ArmorType both = armor("attachmentTunicBoth", "AttachmentPoint piping", "AttachmentPoint breast", "AttachmentLayout Collar m40", "AttachmentLayout M36 collar");
+        assertEquals(List.of("collar", "m40", "m36"), both.getAttachmentLayouts());
+        assertEquals("badge40", badge.getPatches(both.getAttachmentLayouts()).get(0).textureName(), "only the images of the first layout it knows are drawn");
+        assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset(both.getAttachmentLayouts()));
+        assertTrue(ArmorAttachments.fits(strangeBadge, both, List.of(), false));
+        assertTrue(ArmorAttachments.fits(helmetLamp, both, List.of(), false));
+        assertTrue(armor("attachmentTunicNone").getAttachmentLayouts().isEmpty());
     }
 
     @Test

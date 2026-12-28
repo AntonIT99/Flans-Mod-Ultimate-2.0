@@ -230,7 +230,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (!armorType.hasAttachmentPoints())
             return;
         List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
-        renderAttachedModels(poseStack, scope, entity, slot, attached, armorType.getAttachmentLayout(), packedLight, overlay, limbSwing, limbSwingAmount);
+        renderAttachedModels(poseStack, scope, entity, slot, attached, armorType.getAttachmentLayouts(), packedLight, overlay, limbSwing, limbSwingAmount);
         // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
         if (attached.isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
             return;
@@ -243,7 +243,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
                 for (ArmorPatch mask : armorType.getTintMasks(attachment.getPoint()))
                     renderPatch(poseStack, scope, model, armorType, mask, tint, distance, packedLight, overlay);
             }
-            for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayout()))
+            for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayouts()))
                 renderPatch(poseStack, scope, model, armorType, patch, WHITE, distance, packedLight, overlay);
         }
     }
@@ -273,14 +273,14 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     }
 
     @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
-    private void renderAttachedModels(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, List<ArmorAttachmentType> attached, String layout, int packedLight, int overlay,
+    private void renderAttachedModels(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, List<ArmorAttachmentType> attached, List<String> layouts, int packedLight, int overlay,
         float limbSwing, float limbSwingAmount)
     {
         for (ArmorAttachmentType attachment : attached)
         {
-            if (attachment.showsModel(layout) && ModelCache.getOrLoadTypeModel(attachment) instanceof ModelCustomArmour worn)
+            if (attachment.showsModel(layouts) && ModelCache.getOrLoadTypeModel(attachment) instanceof ModelCustomArmour worn)
             {
-                worn.setAttachment(attachment.getModelOffset(layout), attachment.getModelScale());
+                worn.setAttachment(attachment.getModelOffset(layouts), attachment.getModelScale());
                 renderModel(poseStack, scope, entity, slot, worn, attachment, attachment.getTexture(), packedLight, overlay, limbSwing, limbSwingAmount);
             }
         }

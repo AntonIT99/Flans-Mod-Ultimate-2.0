@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ArmorItem;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -161,9 +162,9 @@ public class ArmorType extends PaintableType
     protected Map<String, Integer> attachmentPoints = Map.of();
     /** Grey images by attachment point, which mark what an attachment with a colour paints. */
     protected Map<String, List<ArmorPatch>> tintMasks = Map.of();
-    /** Name of the texture layout, which tells which image of an attachment fits; empty when it takes none. */
+    /** Names of the texture layouts, which tell which images and models of an attachment fit, the first ones before the others; empty when it takes none. */
     @Getter
-    protected String attachmentLayout = StringUtils.EMPTY;
+    protected List<String> attachmentLayouts = List.of();
     protected List<String> defaultAttachmentNames = List.of();
     /** Resolved on first use, when every definition is loaded. */
     @Nullable
@@ -296,7 +297,7 @@ public class ArmorType extends PaintableType
         for (String point : tintMasks.keySet())
             if (!attachmentPoints.containsKey(point))
                 logError("TintMask names '" + point + "', which is no AttachmentPoint of the armour", file);
-        attachmentLayout = ArmorPatch.name(readValue("AttachmentLayout", attachmentLayout, file));
+        attachmentLayouts = readValuesInLines("AttachmentLayout", file, 1).orElse(List.of()).stream().flatMap(Arrays::stream).map(ArmorPatch::name).distinct().toList();
         defaultAttachmentNames = readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
     }
 
@@ -395,7 +396,7 @@ public class ArmorType extends PaintableType
     /** Whether the piece has the attachment's point, and something there it can show. */
     public boolean takesAttachment(ArmorAttachmentType attachment)
     {
-        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || attachment.fitsLayout(attachmentLayout));
+        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || attachment.fitsLayout(attachmentLayouts));
     }
 
     /** @return the masks of a point, empty for one without */
