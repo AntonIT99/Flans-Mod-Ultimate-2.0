@@ -156,6 +156,12 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   `docs/bundled-pack-indexes.md` before touching them. Never hand-edit
   `texture-index.json` (the build writes it) or `muzzle-measurements.json` and
   `muzzle-confirmations.json` (run `exportMuzzleMeasurements`, which needs a live run and therefore the user's request).
+- Keep affiliated models (same faction, series or manufacturer, such as the Separatist battle droids) consistent in style and
+  level of detail: similar box count for their size, round shapes built the same way, similar texture density, shading, wear and
+  line strength. Before making or refining one, compare it side by side with its finished relatives. Take proportions and colours
+  from the original, but simplify its details to the level of the relatives.
+- The Star Wars pack keeps to a middle ground: never too high poly, never too low poly. The B1 battle droid (`ModelBattleDroid`,
+  about 200 boxes) is the yardstick for a humanoid droid.
 - Star Wars sounds must remind players of familiar Star Wars content, not sound generated out of nowhere. Before making
   one, study matching existing content: local files (installed games and mods) or online material such as videos. Use
   these as measured references (loudness, frequency range, rhythm) and do not copy their audio into a pack.
