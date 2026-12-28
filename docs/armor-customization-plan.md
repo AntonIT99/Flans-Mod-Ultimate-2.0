@@ -338,10 +338,9 @@ and the Kapitänleutnant wear the U-Boat War Badge.
 
 Two findings:
 
-- **Arm shields belong to the wrong piece.** On 12 foreign helmets the national shield on the sleeve is part of the helmet, and so
-  is the cuff title of "Großdeutschland". Without the helmet, the soldier loses his shield. They become attachments at
-  `sleeve_left` and `sleeve_right` of the tunic. The 147 classes with a foreign helmet and the 12 of "Großdeutschland" name theirs
-  with one `ArmourAttachment` line. The armbands on the peaked caps of the General and Security Corps have the same fault.
+- **Arm shields belonged to the wrong piece.** On 12 foreign helmets and 5 foreign field caps the national shield on the sleeve was
+  part of the headgear, and so was the cuff title of "Großdeutschland". Without it, the soldier lost his shield. They are attachments
+  of the tunic now, see [Arm shields and cuff title](#arm-shields-and-cuff-title). The armbands on the peaked caps of the General and Security Corps have the same fault.
 - **Some decals do not match what was mostly worn.**
 
 | Decal | Finding | Result |
@@ -359,11 +358,27 @@ Two findings:
 - 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
 - The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
 - The helmet without insignia stays an item of its own, because a class cannot take a default attachment away.
-- After this, the 12 foreign helmets are the same as the army and the SS helmet and can be merged into them. `Replaces` has to learn to
+- The 12 foreign helmets and 5 foreign field caps are the same as the standard ones of army and SS, apart from their default decals, and can be merged into them. `Replaces` has to learn to
   add attachments, so that an old foreign helmet keeps its national decal.
 - Goggles, gas mask and camouflage covers could become attachments at `front` and `cover` later. They need new models and are
   not part of this phase.
-- Before building: check which arm each shield was worn on. The game shows all on the left, but the French legion wore it on the right.
+
+### Arm shields and cuff title
+
+| Point | Attachments | Finding |
+| --- | --- | --- |
+| `sleeve_right` | Croatian, Spanish and French volunteers of the army, Russian Liberation Army | The army rule was the right upper arm. Some soldiers wore theirs on the left |
+| `sleeve_left` | Danish, Estonian, French, Latvian, Russian and Ukrainian volunteers of the Waffen-SS, Walloons | The Waffen-SS wore it on the left, below the sleeve eagle. For the Walloons in the army no source names a side, so they keep the left as before |
+| `cuff_right` | Cuff title "Großdeutschland" | Army cuff titles were worn on the right |
+| `shoulder_straps` | Cipher "GD" | Belongs to the same division |
+
+- 13 attachments, all 3D models with a small texture of their own. 55 tunics of army and Waffen-SS have the four points,
+  except that the summer tunic with its rolled-up sleeves has no `cuff_right`.
+- No tunic has a shield by default, because the tunics are the same for all units. The 204 classes and 13 teams name theirs, so officers
+  with a peaked cap wear it too.
+- The Ukrainian shield shows runes. They are hidden in the normal version.
+- On the army medic tunic the Walloon shield touches the red cross armband, as before.
+- For 400 soldiers in view, a shield costs about 0.9 ms per frame, and cuff title and ciphers together about 1.3 ms.
 
 ### Emblems on caps
 
@@ -400,7 +415,8 @@ This also applies to `GermanStahlhelmDesert`.
 | 6a | Merge the variants that need no decal work (67). **Built** |
 | 6b | Several layouts per piece, the new points, all awards, on all 69 officers' tunics and navy jackets. **Built** |
 | 6c | Helmet decals, the early war helmet of the SS, then the last two helmets. **Built** |
-| 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
+| 6d | Arm shields and cuff title on the tunics, class lines. **Built** |
+| 6d2 | The 12 foreign helmets and 5 foreign field caps merged into the standard ones |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
 
 Each step is finished when both texture versions match today's look, apart from the listed changes. A general then carries four
@@ -431,6 +447,9 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 - Palm on helmets: [WW2 Helmets](https://ww2helmets.com/the-afrika-korps-palm-tree-swastika/)
 - Decals of foreign SS volunteers: [Weitze, dealer listing](https://www.weitze.com/militaria/40/Waffen_SS_Stahlhelm_M_42_mit_1_Emblem_fuer_auslaendische_Freiwillige__474940.html)
 - French arm shield: [Legion of French Volunteers](https://en.wikipedia.org/wiki/Legion_of_French_Volunteers_Against_Bolshevism)
+- Army arm shields on the right: [Medalbook](https://www.medalbook.com/germany-organizations/organizations-of-the-third-reich/german-army-heer/insignia/uniform-insignia/foreign-units-sleeve-insignia-7/german-army-croatia-sleeve-insignia-5),
+  [Weitze](https://www.weitze.com/militaria/53/Wehrmacht_Heer_Aermelschild_der_kroatischen_Freiwilligen_in_der_Wehrmacht__172853.html)
+- Cuff titles: [Cuff title](https://en.wikipedia.org/wiki/Cuff_title)
 - Wearing and order of awards: [Hand Grenade Division](https://handgrenadedivision.com/germanuniforms/decorations.htm), [Iron Cross](https://en.wikipedia.org/wiki/Iron_Cross), [Eastern Medal](https://en.wikipedia.org/wiki/Eastern_Front_Medal)
 - Number of Knight's Crosses: [Orders and medals](https://en.wikipedia.org/wiki/Orders,_decorations,_and_medals_of_Nazi_Germany)
 
@@ -465,4 +484,4 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 - The hidden old item and the patch drawing are designs. No prototype exists.
 - The 82 pairs were compared by definition and image size, not one by one by eye. Six pairs have slightly different outlines.
 - How many cuts need their own layout is not counted yet.
-- Phase 6: how the navy jackets arrange their awards, and on which arm each foreign unit wore its shield.
+- Phase 6: how the navy jackets arrange their awards, and on which arm the Walloon Legion wore its shield in the army.
