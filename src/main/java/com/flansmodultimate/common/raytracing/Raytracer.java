@@ -46,6 +46,8 @@ public class Raytracer
     private static final double ENTITY_SEARCH_MARGIN = 10D;
     /** Fastest a target is expected to move per tick, which bounds how far a rewound target can be from where it is now */
     private static final double REWIND_TARGET_SPEED = 0.5D;
+    /** How far behind a rider a round looks for the hull the rider sits in, in blocks */
+    private static final double HULL_BEHIND_RIDER = 8D;
 
     @FunctionalInterface
     public interface MovingBlockClipper
@@ -104,6 +106,9 @@ public class Raytracer
             if (owner != null && entity instanceof LivingEntity && owner.getVehicle() == entity)
                 continue;
 
+            if (isInFrontOfOwnHull(entity, origin, motion))
+                continue;
+
             if (entity instanceof Driveable driveable)
                 checkDriveableHit(driveable, origin, motion, owner, hits);
             else if (entity instanceof Player player)
@@ -124,6 +129,20 @@ public class Raytracer
         }
 
         return hits;
+    }
+
+    /**
+     * Whether a round that meets this rider of a driveable would also meet the driveable. Riders take no damage, so one
+     * looking out of a hull would otherwise stop every shell aimed at it: a tank whose front plate was gone could not be
+     * destroyed as long as its bow gunner lived. A round that meets only the rider still ends there.
+     */
+    static boolean isInFrontOfOwnHull(Entity rider, Vec3 origin, Vec3 motion)
+    {
+        if (!(rider.getVehicle() instanceof Seat seat) || seat.getDriveable() == null)
+            return false;
+        // A slow round may reach the rider in one tick and the hull only in the next.
+        Vec3 onwards = motion.add(motion.normalize().scale(HULL_BEHIND_RIDER));
+        return !seat.getDriveable().attackFromBullet(origin, onwards).isEmpty();
     }
 
     private static void checkDriveableHit(Driveable driveable, Vec3 origin, Vec3 motion, @Nullable LivingEntity owner, List<BulletHit> hits)
