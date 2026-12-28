@@ -4,7 +4,7 @@ Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour 
 Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
 Its looks, clicks and drawing speed are checked in the game. Phase 4 is built: 90 tunics take a Waffenfarbe and 32 SS tunics a
 division tab. Phase 5 is built: 3D attachments, the attachments page of the paintjob table, and the jetpack in the shared
-storage. Phases 4 and 5 are not yet looked at in the game. Phase 6 is open.**
+storage. Phases 4 and 5 are not yet looked at in the game. Of phase 6, step 6a is built: 67 more colour variants are merged.**
 
 It covers two features that build on each other:
 
@@ -192,6 +192,7 @@ ArmourAttachment DivisionTabExample For=ss_field
   has to be repeated.
 - `For` has the same meaning as in `ArmourOption`. There is no `Bots`: a class attachment is no choice, so everyone in the class wears it.
 - A named attachment replaces a default one at the same point.
+- Every other default stays: a class wears its pieces as the creative tab shows them.
 
 ## Drawing and performance
 
@@ -273,9 +274,137 @@ Each phase can be used and released by itself. It ends with tests for both versi
 | 3 | Attachments with colours and images, storage, clicks, tooltip, tab, class syntax. **Trial:** one tunic with Waffenfarbe | You have seen the trial tunic and its speed is measured |
 | 4 | Waffenfarbe for all suitable tunics, then division tabs | Every cut is checked in both texture versions |
 | 5 | 3D attachments, page in the paintjob table, jetpack moved over | Old jetpack chestplates still work |
-| 6 | Medals, decals, emblems. Review of the other 66 colour variants | Decided piece by piece |
+| 6 | Medals, helmet decals and arm shields as default attachments. Merge of 69 more colour variants. See [Phase 6](#phase-6-medals-decals-emblems-and-colour-variants) | Every rank, class and old item looks as before, apart from the changes listed there |
 
 Phases 1 and 2 belong together in one release. Otherwise, players could collect items that are merged shortly afterwards.
+
+## Phase 6: medals, decals, emblems and colour variants
+
+Status: planned on 2026-12-28, nothing built yet.
+
+### Two rules
+
+1. **The progression stays.** The higher the rank, the more awards a tunic shows, exactly as today. The awards only move from
+   the image into the default attachments of the piece.
+2. **Classes look like the creative tab.** A class hands out every piece with its default attachments. A class names an attachment
+   only where it differs, such as its Waffenfarbe or a national arm shield.
+
+The second rule needs no new class syntax. A piece without attachment data already shows its defaults, and an `ArmourAttachment`
+only replaces the default at its own point. 413 of the 501 classes name no attachment, so they follow automatically. No
+armour piece of the pack has a `DefaultAttachment` line yet. A test has to compare every class piece with the same piece from
+the creative tab, and allow a difference only at points the class names.
+
+The Waffenfarbe painted on a tunic today becomes a default attachment too, so it is listed in the tooltip and can be taken off.
+
+### Medals
+
+Painted today on 68 officers' tunics, in one shared arrangement. Enlisted men and NCOs wear none. The navy jackets have a model and
+an arrangement of their own.
+
+| Army rank (SS and Luftwaffe alike) | Ribbon bar | Buttonhole | Breast | Neck |
+| --- | --- | --- | --- | --- |
+| Private to Stabsfeldwebel | - | - | - | - |
+| Leutnant | 1: Eastern Medal | - | - | - |
+| Oberleutnant | 2: adds 4 years' service | Iron Cross 2nd class | - | - |
+| Hauptmann | 3: adds a campaign medal | Iron Cross 2nd class | Iron Cross 1st class | - |
+| Major | 4: adds the War Merit Cross | Iron Cross 2nd class | Iron Cross 1st class | - |
+| Oberstleutnant | 5 | Iron Cross 2nd class | Iron Cross 1st class | - |
+| Oberst (SS Oberführer) | 6 (7), with First World War awards | Clasp to the Iron Cross of 1914 | Iron Cross 1st class | Knight's Cross |
+| Generals | 8 to 12 in two rows | Clasp to the Iron Cross of 1914 | Iron Cross 1st class | Knight's Cross |
+
+The General Corps and the Security Corps have a similar row of their own, without the Eastern Medal.
+
+- **New points:** `ribbon_bar` and `buttonhole`, next to `breast_left` and `neck`. With one award per point, a named attachment always
+  replaces the right one.
+- **Ribbon bars:** one item per complete bar, 23 in all, named by the number of ribbons. Single ribbons that line up by themselves would
+  mean up to 12 items on one tunic.
+- **Kinds:** the buttonhole ribbon is an image, because the field tunic of the men already has an empty face for it. The other awards
+  are small 3D models, because that tunic uses the texture area of the officers' bar for cloth. This way every award also fits
+  a private.
+- **Layouts:** the awards sit at different heights on the field, officer, Luftwaffe and General Corps cuts, while the collar tabs share one
+  layout. `AttachmentLayout` therefore has to accept several names.
+- **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
+- Tunics of named people keep their painted awards.
+- The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
+  Oberst and general is generous, as only about 7,300 were awarded. It stays, because it is part of the progression.
+- The small party badge of the General Corps is a sensitive symbol. It stays painted.
+
+### Helmet decals and arm shields
+
+Two findings:
+
+- **Arm shields belong to the wrong piece.** On 12 foreign helmets the national shield on the sleeve is part of the helmet, and so
+  is the cuff title of "Großdeutschland". Without the helmet, the soldier loses his shield. They become attachments at
+  `sleeve_left` and `sleeve_right` of the tunic. The 147 classes with a foreign helmet and the 12 of "Großdeutschland" name theirs
+  with one `ArmourAttachment` line. The armbands on the peaked caps of the General and Security Corps have the same fault.
+- **Some decals do not match what was mostly worn.**
+
+| Decal | Finding | Proposal |
+| --- | --- | --- |
+| Army, Luftwaffe and navy eagle | Ordered off new helmets in October 1943 | Default |
+| Black, white and red shield | Ordered off new helmets on 21 March 1940 | Craftable, no default |
+| SS runes and party shield | The order of 1940 did not cover the party shield | Default, as today. Hidden in the normal version |
+| Afrikakorps palm | Used on vehicles. Little or no evidence on helmets | Craftable. Default is the army eagle |
+| National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Craftable. Default is the army eagle or the runes |
+
+- Points: `left` and `right`, as images. All steel helmets with decals share one arrangement except the paratrooper helmet and
+  the foreign ones, which use a sheet of another shape.
+- The helmet without insignia stays an item of its own, because a class cannot take a default attachment away.
+- After this, the 12 foreign helmets are the same as the army and the SS helmet and can be merged into them. `Replaces` has to learn to
+  add attachments, so that an old foreign helmet keeps its national decal.
+- Goggles, gas mask and camouflage covers could become attachments at `front` and `cover` later. They need new models and are
+  not part of this phase.
+- Before building: check which arm each shield was worn on. The game shows all on the left, but the French legion wore it on the right.
+
+### Emblems on caps
+
+Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
+A mountain edelweiss or similar can be added later at `left`.
+
+### Colour variants
+
+The number was too low: there are 75 further variants, not 66. All were compared by definition, model and image. A paintjob
+is a complete image, so differences in braid, belt or pouches stay as they are.
+
+| Pieces | Variants | Verdict |
+| --- | --- | --- |
+| Trousers: black, desert, forest, winter | 4 | Merge |
+| Caps: field caps and peaked caps of army and SS | 16 | Merge |
+| Steel helmets: plain, army, SS, goggles, gas mask | 15 | Merge. The desert and the black army helmet only after the decals, as theirs differ |
+| Black SS tunics | 20 | Merge. The black look stays as the paintjob "Black" |
+| Other tunics: desert, forest, winter, coat in snow colours | 14 | Merge. Two tunics get two desert paintjobs, sand and olive |
+| `GermanCoatLeutnantDesert` | 1 | Keep. In Africa he wears no Eastern Medal, and all paintjobs of a piece share its defaults |
+| `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut |
+| `GermanCoatSchuetzeWinter`, `GermanSpecialCoatSchuetzeWinter` | 2 | Keep, another cut |
+| `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army |
+
+So 69 of 75 can be merged. The merge works as in phase 2, with hidden old items. The paintjobs are called Desert, Olive, Forest,
+Winter and Black.
+
+Service dates belong to the piece and not to its colour. The desert helmets therefore take the dates of the field-grey ones.
+This will also apply to `GermanStahlhelmDesert` in step 6c.
+
+### Steps
+
+| Step | Content |
+| --- | --- |
+| 6a | Merge the variants that need no decal work (67). **Built** |
+| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, then all officers |
+| 6c | Helmet decals, then the last two helmets |
+| 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
+| 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
+
+Each step is finished when both texture versions match today's look, apart from the listed changes. A general then carries four
+attachments, so the speed has to be measured again with many officers.
+
+### Sources
+
+- Decal orders of 1940 and 1943: [German Helmet Vault](https://germanhelmetvault.com/about-decals/)
+- Palm on helmets: [WW2 Helmets](https://ww2helmets.com/the-afrika-korps-palm-tree-swastika/)
+- Decals of foreign SS volunteers: [Weitze, dealer listing](https://www.weitze.com/militaria/40/Waffen_SS_Stahlhelm_M_42_mit_1_Emblem_fuer_auslaendische_Freiwillige__474940.html)
+- French arm shield: [Legion of French Volunteers](https://en.wikipedia.org/wiki/Legion_of_French_Volunteers_Against_Bolshevism)
+- Wearing and order of awards: [Hand Grenade Division](https://handgrenadedivision.com/germanuniforms/decorations.htm), [Iron Cross](https://en.wikipedia.org/wiki/Iron_Cross), [Eastern Medal](https://en.wikipedia.org/wiki/Eastern_Front_Medal)
+- Number of Knight's Crosses: [Orders and medals](https://en.wikipedia.org/wiki/Orders,_decorations,_and_medals_of_Nazi_Germany)
 
 ## Risks
 
@@ -298,9 +427,14 @@ Phases 1 and 2 belong together in one release. Otherwise, players could collect 
 | 4 | What does an attachment cost in survival? | A simple recipe for each, and always removable without loss |
 | 5 | Can players choose attachments in the class menu? | Not at first. The class sets them, and choosing can follow after phase 4 |
 | 6 | Does rank become an attachment later? | Leave it open until the Waffenfarbe trial has been seen |
+| 7 | Do the medals keep their progression by rank? | Decided: yes, as default attachments |
+| 8 | Do classes wear the default attachments? | Decided: yes, the same as in the creative tab |
+| 9 | Which helmet decals are defaults? | Open. Proposal: only the eagle, or runes and party shield. Tricolour, palm and national shields are craftable |
+| 10 | Merge the 69 variants? | Decided: yes. 67 are merged, the last two follow in step 6c |
 
 ## Not checked yet
 
 - The hidden old item and the patch drawing are designs. No prototype exists.
 - The 82 pairs were compared by definition and image size, not one by one by eye. Six pairs have slightly different outlines.
 - How many cuts need their own layout is not counted yet.
+- Phase 6: how the navy jackets arrange their awards, and on which arm each foreign unit wore its shield.
