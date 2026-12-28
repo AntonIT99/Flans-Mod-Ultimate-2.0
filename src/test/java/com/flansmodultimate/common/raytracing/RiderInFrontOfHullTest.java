@@ -3,6 +3,8 @@ package com.flansmodultimate.common.raytracing;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.raytracing.hits.DriveableHit;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -23,6 +25,13 @@ class RiderInFrontOfHullTest
     private final Driveable tank = mock(Driveable.class);
     private final Seat seat = mock(Seat.class);
     private final LivingEntity gunner = mock(LivingEntity.class);
+
+    // Entity classes need Minecraft's registries.
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
 
     @Test
     void aRoundThatWouldMeetTheHullPassesItsRider()
