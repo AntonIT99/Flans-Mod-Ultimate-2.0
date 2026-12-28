@@ -281,6 +281,17 @@ final class RigidBatch implements RigidGeometryConsumer
         }
     }
 
+    /**
+     * Draws what is pending, so that the scope can go on with another texture.
+     *
+     * @return false when vertices still wait in the buffer of the fallback, which belongs to the texture so far
+     */
+    boolean complete()
+    {
+        flush();
+        return fallback == null;
+    }
+
     /** A nested renderer can change any buffer/state. Complete our work before it runs. */
     void suspend()
     {
