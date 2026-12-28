@@ -948,7 +948,13 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         // A barrier ends the way of the round there, as long as nothing stops it before.
         BarrierShells.Meeting barrier = BarrierShells.meet(level, origin, velocity);
         Vec3 traceMotion = barrier == null ? velocity : barrier.at().subtract(origin);
-        List<BulletHit> hits = Raytracer.raytraceShot(level, this, firedShot.getAttacker().orElse(null), ticksInAir < 20 || deflectedAtTick >= 0 ? firedShot.getOwnerEntities() : Collections.emptyList(), origin, traceMotion,
+        DeflectorShields.Meeting shield = DeflectorShields.meet(level, firedShot, this, origin, traceMotion);
+        if (shield != null)
+        {
+            barrier = null;
+            traceMotion = shield.at().subtract(origin);
+        }
+        List<BulletHit> hits = Raytracer.raytraceShot(level, this, firedShot.getAttacker().orElse(null), !firedShot.isGlanced() && (ticksInAir < 20 || deflectedAtTick >= 0) ? firedShot.getOwnerEntities() : Collections.emptyList(), origin, traceMotion,
             rewindTicks, 0F, getHitboxSize(), configType);
 
         float feedbackProgress = 1F;
@@ -962,10 +968,10 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         Set<Entity> deflectionRolled = new HashSet<>();
         for (BulletHit bulletHit : hits)
         {
-            if (isHitIgnored(level, bulletHit))
+            if (shield != null && bulletHit.getEntity() == shield.wearer() || isHitIgnored(level, bulletHit))
                 continue;
 
-            Vec3 hitPos = origin.add((barrier == null ? velocity : traceMotion).scale(bulletHit.getIntersectTime()));
+            Vec3 hitPos = origin.add(traceMotion.scale(bulletHit.getIntersectTime()));
             if (tryDeflect(bulletHit, hitPos, deflectionRolled))
                 break;
             // A block contact may bounce the round and change velocity. Feedback only covers the incoming traced segment.
@@ -989,7 +995,10 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             }
         }
         // Not one that was turned aside or bounced off something on the way there
-        if (barrier != null && !isRemoved() && !isSmoking() && deflectedAtTick != tickCount && position().equals(origin) && velocity.cross(traceMotion).lengthSqr() < 1.0E-6D)
+        boolean arrives = !isRemoved() && !isSmoking() && deflectedAtTick != tickCount && position().equals(origin) && velocity.cross(traceMotion).lengthSqr() < 1.0E-6D;
+        if (shield != null && arrives)
+            glanceOff(shield);
+        else if (barrier != null && arrives)
         {
             setPos(barrier.at());
             barrier.shell().take(barrier.at(), AbilityBarrier.weigh(firedShot), firedShot.getAttacker().orElse(null));
@@ -1026,7 +1035,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             return true;
         BulletHitEvent bulletHitEvent = new BulletHitEvent(this, bulletHit);
         PlatformEvents.post(bulletHitEvent);
-        return bulletHitEvent.isCanceled() || level.isClientSide && isDeflectingBlockHit(bulletHit);
+        return bulletHitEvent.isCanceled() || level.isClientSide && (isDeflectingBlockHit(bulletHit) || DeflectorShields.mayDeflect(bulletHit.getEntity()));
     }
 
     private boolean isDeflectingBlockHit(BulletHit bulletHit)
@@ -1068,6 +1077,16 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         firedShot.setShooter(defender);
         deflectedAtTick = tickCount;
         PacketHandler.sendToTracking(new PacketBulletDeflect(getId(), hitPos, velocity), this);
+    }
+
+    /** Lets the round glance off a deflector shield, weaker but still a shot of who fired it. Server side. */
+    private void glanceOff(DeflectorShields.Meeting shield)
+    {
+        firedShot = firedShot.glancedOff(shield.damageShare());
+        shield.strike(velocity);
+        applyDeflection(shield.at(), shield.direction().scale(velocity.length()));
+        deflectedAtTick = tickCount;
+        PacketHandler.sendToTracking(new PacketBulletDeflect(getId(), shield.at(), velocity), this);
     }
 
     /** Moves the round to where it was deflected and gives it its new velocity; either side */

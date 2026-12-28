@@ -70,6 +70,8 @@ public final class ShootingHelper
     public static final float ANGULAR_SPREAD_FACTOR = 0.0025F;
     /** Preserves the established infantry-damage baseline while larger projectiles scale geometrically. */
     public static final double KINETIC_DAMAGE_REFERENCE_MASS_GRAMS = 9D;
+    /** How often one instant shot may glance off deflector shields */
+    private static final int MAX_GLANCES = 4;
 
     /** Call this to fire bullets or grenades from a living entity holding a gun item (Server side) */
     public static void fireGun(@NotNull Level level, @NotNull LivingEntity shooter, @NotNull GunType gunType, @NotNull ShootableType shootableType, @NotNull ItemStack gunStack,
@@ -705,6 +707,11 @@ public final class ShootingHelper
 
     public static float getDamage(Entity entity, @Nullable Shootable shootable, @Nullable FiredShot firedShot)
     {
+        return fullDamage(entity, shootable, firedShot) * (firedShot == null ? 1F : firedShot.getDamageShare());
+    }
+
+    private static float fullDamage(Entity entity, @Nullable Shootable shootable, @Nullable FiredShot firedShot)
+    {
         ShootableType type;
         if (firedShot != null)
             type = firedShot.getBulletType();
@@ -1024,12 +1031,30 @@ public final class ShootingHelper
     private static void createShot(Level level, FiredShot shot, Vec3 shootingOrigin, Vec3 shootingDirection)
     {
         Vec3 shootingVector = calculateShootingMotionVector(level.random, shootingDirection, shot.getSpread(), 500F, shot.getSpreadPattern());
+        traceShot(level, shot, shootingOrigin, shootingVector, shootingOrigin.add(shootingDirection), new HitData(getInitialPenetratingPower(shot), 0F, false), MAX_GLANCES);
+    }
+
+    /**
+     * Traces an instant shot, onwards too after it glanced off a deflector shield.
+     *
+     * @param unmetTrailEnd
+     *            where the trail ends when the shot strikes nothing
+     */
+    private static void traceShot(Level level, FiredShot shot, Vec3 shootingOrigin, Vec3 motion, Vec3 unmetTrailEnd, HitData power, int glancesLeft)
+    {
+        Vec3 shootingVector = motion;
         BarrierShells.Meeting barrier = BarrierShells.meet(level, shootingOrigin, shootingVector);
         if (barrier != null)
             shootingVector = barrier.at().subtract(shootingOrigin);
+        DeflectorShields.Meeting shield = glancesLeft <= 0 ? null : DeflectorShields.meet(level, shot, null, shootingOrigin, shootingVector);
+        if (shield != null)
+        {
+            barrier = null;
+            shootingVector = shield.at().subtract(shootingOrigin);
+        }
 
-        HitData hitData = new HitData(getInitialPenetratingPower(shot), 0F, false);
-        List<BulletHit> hits = Raytracer.raytraceShot(level, null, shot.getAttacker().orElse(null), shot.getOwnerEntities(), shootingOrigin, shootingVector, LagCompensation.rewindTicks(shot),
+        HitData hitData = power;
+        List<BulletHit> hits = Raytracer.raytraceShot(level, null, shot.getAttacker().orElse(null), shot.isGlanced() ? List.of() : shot.getOwnerEntities(), shootingOrigin, shootingVector, LagCompensation.rewindTicks(shot),
             hitData.penetratingPower(), 0F, shot.getBulletType());
         Vec3 previousHitPos = shootingOrigin;
         Vec3 finalhit = null;
@@ -1039,6 +1064,8 @@ public final class ShootingHelper
         for (int i = 0; i < hits.size(); i++)
         {
             BulletHit hit = hits.get(i);
+            if (shield != null && hit.getEntity() == shield.wearer())
+                continue;
             Vec3 shotVector = shootingVector.scale(hit.getIntersectTime());
             Vec3 hitPos = shootingOrigin.add(shotVector);
 
@@ -1068,16 +1095,30 @@ public final class ShootingHelper
             barrier.shell().take(finalhit, AbilityBarrier.weigh(shot), shot.getAttacker().orElse(null));
             onDetonate(level, shot, finalhit);
         }
+        boolean glances = finalhit == null && shield != null;
+        if (glances)
+            finalhit = shield.at();
 
         NearMissHandler.dispatch(level, shot, shootingOrigin, feedbackEnd, directHits, null);
 
         if (finalhit == null)
         {
-            finalhit = shootingOrigin.add(shootingDirection);
+            finalhit = unmetTrailEnd;
         }
 
         PacketHandler.sendToAllAround(new PacketBulletTrail(shootingOrigin, finalhit, 0.05F, 10F, 10F, shot.getBulletType().getTrailTexture()), shootingOrigin.x, shootingOrigin.y, shootingOrigin.z,
             500F, level.dimension());
+
+        if (glances)
+            glanceOn(level, shot, shield, motion, motion.length() - shootingVector.length(), hitData, glancesLeft - 1);
+    }
+
+    private static void glanceOn(Level level, FiredShot shot, DeflectorShields.Meeting shield, Vec3 motion, double lengthLeft, HitData power, int glancesLeft)
+    {
+        FiredShot ricochet = shot.glancedOff(shield.damageShare());
+        shield.strike(motion);
+        Vec3 onwards = shield.direction().scale(Math.max(1D, lengthLeft));
+        traceShot(level, ricochet, shield.at(), onwards, shield.at().add(onwards), power, glancesLeft);
     }
 
     public static Vec3 calculateShootingMotionVector(RandomSource random, Vec3 direction, float spread, float speed, EnumSpreadPattern pattern)

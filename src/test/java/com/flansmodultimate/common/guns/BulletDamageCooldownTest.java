@@ -1,5 +1,7 @@
 package com.flansmodultimate.common.guns;
 
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -9,6 +11,12 @@ import static org.mockito.Mockito.*;
 
 class BulletDamageCooldownTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void roundsLandInsideTheCooldownLeftByAnotherHit()
     {

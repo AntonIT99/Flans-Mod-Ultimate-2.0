@@ -1630,6 +1630,8 @@
   "tooltip.flansmodultimate.depleted": "Depleted: no protection until repaired",
   "tooltip.flansmodultimate.deployable": "[Deployable]",
   "tooltip.flansmodultimate.disabled_while_sprinting": "Off While Sprinting",
+  "tooltip.flansmodultimate.deflects_shots": "Deflects shots of up to %s damage",
+  "tooltip.flansmodultimate.deflector_strength": "Shield breaks down after deflecting %s damage",
   "tooltip.flansmodultimate.dispersion": "Dispersion",
   "tooltip.flansmodultimate.draw_time": "Draw Time",
   "tooltip.flansmodultimate.durability": "Durability",

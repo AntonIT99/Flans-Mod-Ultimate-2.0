@@ -4,8 +4,10 @@ import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.ForeignWeapons;
+import com.flansmodultimate.common.guns.DeflectorShields;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.DeflectorType;
 import com.flansmodultimate.common.types.JetpackType;
 import com.flansmodultimate.common.types.PaintableType;
 import com.flansmodultimate.common.types.ShootableType;
@@ -165,10 +167,14 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         return isDepleted(stack) || isSwitchedOff(stack, wearer);
     }
 
-    /** @return whether the worn piece is off for now, as {@code DisabledWhileSprinting} armor of a sprinting wearer, and is not drawn either */
+    /**
+     * @return whether the worn piece is off for now and is not drawn either: {@code DisabledWhileSprinting} armor of a sprinting
+     *         wearer, or a deflector shield that broke down
+     */
     public static boolean isSwitchedOff(ItemStack stack, LivingEntity wearer)
     {
-        return stack.getItem() instanceof CustomArmorItem armorItem && armorItem.getConfigType().isDisabledWhileSprinting() && wearer.isSprinting();
+        return stack.getItem() instanceof CustomArmorItem armorItem && (armorItem.getConfigType().isDisabledWhileSprinting() && wearer.isSprinting()
+            || armorItem.getConfigType().getDeflector() != null && DeflectorShields.isDown(wearer));
     }
 
     @Override
@@ -248,6 +254,13 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         if (Math.abs(configType.getJumpModifier() - 1F) > 0F)
             tooltipComponents.add(IFlanItem.modifierLine(Component.translatable(TooltipKeys.JUMP_HEIGHT), configType.getJumpModifier(), false));
 
+        DeflectorType deflector = configType.getDeflector();
+        if (deflector != null)
+        {
+            tooltipComponents.add(Component.translatable(TooltipKeys.DEFLECTS_SHOTS, IFlanItem.formatDouble(deflector.getDamage())).withStyle(ChatFormatting.DARK_GREEN));
+            if (deflector.getStrength() > 0F)
+                tooltipComponents.add(Component.translatable(TooltipKeys.DEFLECTOR_STRENGTH, IFlanItem.formatDouble(deflector.getStrength())).withStyle(ChatFormatting.GRAY));
+        }
         if (configType.isDisabledWhileSprinting())
             tooltipComponents.add(Component.translatable(TooltipKeys.DISABLED_WHILE_SPRINTING).withStyle(ChatFormatting.GRAY));
         if (configType.isSmokeProtection())

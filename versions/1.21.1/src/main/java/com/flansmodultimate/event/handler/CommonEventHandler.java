@@ -18,6 +18,7 @@ import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.explosions.CraterCarver;
 import com.flansmodultimate.common.explosions.ExplosionKillAudit;
+import com.flansmodultimate.common.guns.DeflectorShields;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.HeldItemPresentation;
 import com.flansmodultimate.common.guns.MeleeBlocking;
@@ -508,6 +509,7 @@ public final class CommonEventHandler
         {
             CustomArmorItem.removeEraBlockedArmor(living);
             EraEntities.dismountBlocked(living);
+            DeflectorShields.tick(living);
             CustomArmorItem.handleSwitchedOffArmor(living);
             CustomArmorItem.handleSpecialEffects(living);
             MobJetpacks.tick(living);

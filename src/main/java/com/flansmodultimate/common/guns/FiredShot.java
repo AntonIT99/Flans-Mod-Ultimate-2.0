@@ -48,6 +48,12 @@ public class FiredShot
     /** Where the shot left the weapon, once known; ranges for drag are measured from here. */
     @Getter @Setter @Nullable
     private Vec3 launchOrigin;
+    /** Share of its damage the shot still does after it glanced off deflector shields */
+    @Getter
+    private float damageShare = 1F;
+    /** Whether the shot glanced off a deflector shield and may now strike even who fired it */
+    @Getter
+    private boolean glanced;
 
     /** Constructor for living entities shooting with a gun item in hand */
     public FiredShot(GunType gunType, BulletType bulletType, @NotNull ItemStack gunStack, @NotNull ItemStack shootableStack, @Nullable ItemStack otherHandStack, @NotNull LivingEntity shooter)
@@ -78,6 +84,16 @@ public class FiredShot
         this.shooter = shooter;
         this.shot = shot;
         this.platformType = platformType;
+    }
+
+    /** @return this shot after it glanced off a deflector shield: still fired by the same shooter, but weaker */
+    public FiredShot glancedOff(float share)
+    {
+        FiredShot ricochet = new FiredShot(fireableGun, bulletType, shooter, attacker, shot, platformType);
+        ricochet.launchOrigin = launchOrigin;
+        ricochet.damageShare = damageShare * share;
+        ricochet.glanced = true;
+        return ricochet;
     }
 
     /**
