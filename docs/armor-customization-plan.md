@@ -280,7 +280,7 @@ Phases 1 and 2 belong together in one release. Otherwise, players could collect 
 
 ## Phase 6: medals, decals, emblems and colour variants
 
-Status: planned on 2026-12-28, nothing built yet.
+Status: planned on 2026-12-28. Step 6a and the trial of step 6b are built, see [Steps](#steps).
 
 ### Two rules
 
@@ -290,8 +290,8 @@ Status: planned on 2026-12-28, nothing built yet.
    only where it differs, such as its Waffenfarbe or a national arm shield.
 
 The second rule needs no new class syntax. A piece without attachment data already shows its defaults, and an `ArmourAttachment`
-only replaces the default at its own point. 413 of the 501 classes name no attachment, so they follow automatically. No
-armour piece of the pack has a `DefaultAttachment` line yet. A test has to compare every class piece with the same piece from
+only replaces the default at its own point. 413 of the 501 classes name no attachment, so they follow automatically. The
+three tunics of the medals trial are the first with `DefaultAttachment` lines. A test has to compare every class piece with the same piece from
 the creative tab, and allow a difference only at points the class names.
 
 The Waffenfarbe painted on a tunic today becomes a default attachment too, so it is listed in the tooltip and can be taken off.
@@ -322,7 +322,8 @@ The General Corps and the Security Corps have a similar row of their own, withou
   are small 3D models, because that tunic uses the texture area of the officers' bar for cloth. This way every award also fits
   a private.
 - **Layouts:** the awards sit at different heights on the field, officer, Luftwaffe and General Corps cuts, while the collar tabs share one
-  layout. `AttachmentLayout` therefore has to accept several names.
+  layout. `AttachmentLayout` therefore accepts several names. The first one an attachment knows decides. The medals of the
+  light and officer cut use the layout `feldbluse`, where both have the same places.
 - **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
 - Tunics of named people keep their painted awards.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
@@ -389,7 +390,7 @@ This will also apply to `GermanStahlhelmDesert` in step 6c.
 | Step | Content |
 | --- | --- |
 | 6a | Merge the variants that need no decal work (67). **Built** |
-| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, then all officers |
+| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, **built** and identical to the old look in rendered pictures, not yet seen in the game. Then all officers |
 | 6c | Helmet decals, then the last two helmets |
 | 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
