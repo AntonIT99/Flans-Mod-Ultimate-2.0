@@ -142,6 +142,7 @@ class FlanSoldierSkinsTest
         IPlayerClass playerClass = mock(IPlayerClass.class);
         ITeam team = mock(ITeam.class);
         when(team.getBase()).thenReturn(team);
+        when(team.getUniform()).thenReturn("");
         when(team.getShortName()).thenReturn("team");
         when(playerClass.getShortName()).thenReturn("class");
         doReturn(List.of(playerClass)).when(team).getClasses();
