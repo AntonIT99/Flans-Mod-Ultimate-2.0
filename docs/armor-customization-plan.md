@@ -390,7 +390,7 @@ This will also apply to `GermanStahlhelmDesert` in step 6c.
 | Step | Content |
 | --- | --- |
 | 6a | Merge the variants that need no decal work (67). **Built** |
-| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, **built** and checked in the game. Then all officers, after the [speed](#speed-of-the-medals) is improved |
+| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, **built** and checked in the game. Their [speed](#speed-of-the-medals) is improved. Next: all officers |
 | 6c | Helmet decals, then the last two helmets |
 | 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
@@ -400,16 +400,22 @@ attachments, so the speed has to be measured again with many officers.
 
 ### Speed of the medals
 
-Measured in the game (1.20.1, RTX 4080) with a crowd of generals up to 17 blocks away, with and without their four medals:
+Measured in the game (1.20.1, RTX 4080) with 400 generals up to 17 blocks away, with and without their four medals. A crowd of 100
+stays at the limit of 120 frames per second either way.
 
-| Crowd | Without | With |
-| --- | --- | --- |
-| 100 | at the limit of 120 frames per second | at the limit |
-| 400 | 12.5 ms per frame | 17.7 ms per frame |
+| 400 generals | Without | With | Cost of the medals |
+| --- | --- | --- | --- |
+| At first | 12.0 to 12.5 ms per frame | 16.9 to 17.7 ms per frame | about 5 ms |
+| Now | 12.1 ms per frame | 12.9 ms per frame | about 1 ms |
 
-The three 3D medals cause almost all of it, each about 2 to 3 ms with 400 generals. The clasp, an image, costs about 0.5 ms. Each
-3D medal has a texture of its own and repeats the pose of the wearer. Images are already left out where they are too small to be
-seen, models are not. Sharing one texture between the medals and leaving out models at a distance are the first things to try.
+The medals look the same as before. Almost all of the time went into preparing the graphics card again for every 3D medal. Two changes
+removed that:
+
+- An attachment is drawn together with the armor piece it is on. Only the texture is switched.
+- All medals share one texture, `wolffgermany_medals`, so that the medals of a soldier are one draw call instead of three. New medals
+  go into its free space. A model takes its place there with the texture offsets of its boxes.
+
+More medals per soldier therefore cost little. Leaving out models at a distance was not needed.
 
 ### Sources
 

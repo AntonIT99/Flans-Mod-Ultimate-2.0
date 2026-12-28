@@ -591,6 +591,27 @@ class RigidBatchTest
         }
     }
 
+    @Test
+    void anotherTextureDrawsWhatIsPendingAndGoesOnOnlyWithoutFallbackVertices()
+    {
+        Backend backend = new Backend();
+        RigidBatch batch = new RigidBatch(2, 8, 100000);
+        PoseStack pose = new PoseStack();
+        batch.begin(backend);
+        assertTrue(batch.complete());
+        submit(batch, geometry(), pose);
+        assertTrue(batch.complete());
+        submit(batch, geometry(), pose);
+        batch.end();
+        assertEquals(List.of("barrier", "gpu:1", "gpu:1"), backend.events);
+
+        backend.available = false;
+        batch.begin(backend);
+        submit(batch, geometry(), pose);
+        assertFalse(batch.complete());
+        batch.end();
+    }
+
     private static class Backend implements RigidBatch.Backend
     {
         final List<String> events = new ArrayList<>();

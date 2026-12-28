@@ -10,6 +10,7 @@ import com.flansmodultimate.platform.render.MeshUploadBuffer;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.flansmodultimate.platform.render.VertexPlatform;
 import com.flansmodultimate.util.FlansLog;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
@@ -19,6 +20,7 @@ import org.lwjgl.system.MemoryUtil;
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
 
 import java.io.IOException;
@@ -486,6 +488,23 @@ public final class GpuModelCache
         return context.batch;
     }
 
+    /**
+     * Goes on with another texture in an open scope of the ordinary pass, whose remaining render state stays set up. Setting
+     * all of it up again costs several times what the draw itself does, which small pieces of one wearer would each pay.
+     *
+     * @return false when the scope cannot go on, and has to be closed and opened again for the texture
+     */
+    public static boolean switchTexture(VertexConsumer consumer, ResourceLocation texture, boolean translucent, boolean cull, boolean armor)
+    {
+        if (depth == 0 || !(consumer instanceof RigidBatch batch) || contexts.get(depth - 1).active != batch || !batch.complete())
+            return false;
+        Context context = contexts.get(depth - 1);
+        context.vanilla = armor ? EnumRenderPass.DEFAULT.getArmorRenderType(texture, translucent, cull) : EnumRenderPass.DEFAULT.getRenderType(texture, translucent, cull);
+        context.gpu = armor ? CustomRenderType.gpuArmorModel(texture, translucent, cull) : CustomRenderType.gpuModel(texture, translucent, cull);
+        context.switchTexture(texture);
+        return true;
+    }
+
     public static void end(VertexConsumer consumer)
     {
         if (!(consumer instanceof RigidBatch) && !(consumer instanceof DirectRigidSink))
@@ -624,6 +643,26 @@ public final class GpuModelCache
             }
             if (RenderDiagnostics.enabled)
                 RenderDiagnostics.stateSetups++;
+        }
+
+        /** Replaces the texture the render type of the open draws bound; without open draws the next one sets it up. */
+        private void switchTexture(ResourceLocation texture)
+        {
+            if (!open || RenderSystem.getShader() != shader)
+                return;
+            // The first sampler reads the first texture unit, and changing the filter binds the texture to the active one.
+            int unit = GlStateManager._getActiveTexture();
+            RenderSystem.activeTexture(GL13C.GL_TEXTURE0);
+            AbstractTexture image = Minecraft.getInstance().getTextureManager().getTexture(texture);
+            image.setFilter(false, false);
+            int id = image.getId();
+            RenderSystem.bindTexture(id);
+            RenderSystem.activeTexture(unit);
+            RenderSystem.setShaderTexture(0, id);
+            shader.setSampler(SAMPLERS[0], id);
+            samplerTextures[0] = id;
+            if (RenderDiagnostics.enabled)
+                RenderDiagnostics.textureSwitches++;
         }
 
         @Override

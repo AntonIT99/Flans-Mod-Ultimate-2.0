@@ -1095,7 +1095,7 @@ public final class ModClientConfig
 
         return switch (type.getType())
         {
-            case ARMOR -> alwaysEnableArmorTranslucentRenderingByDefault;
+            case ARMOR, ARMOR_ATTACHMENT -> alwaysEnableArmorTranslucentRenderingByDefault;
             case GUN -> alwaysEnableGunTranslucentRenderingByDefault;
             case GRENADE -> alwaysEnableGrenadeTranslucentRenderingByDefault;
             case BULLET -> alwaysEnableBulletTranslucentRenderingByDefault;
@@ -1115,7 +1115,7 @@ public final class ModClientConfig
 
         return switch (type.getType())
         {
-            case ARMOR -> alwaysEnableArmorCullingByDefault;
+            case ARMOR, ARMOR_ATTACHMENT -> alwaysEnableArmorCullingByDefault;
             case GUN -> alwaysEnableGunCullingByDefault;
             case GRENADE -> alwaysEnableGrenadeCullingByDefault;
             case BULLET -> alwaysEnableBulletCullingByDefault;

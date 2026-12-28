@@ -76,7 +76,8 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
      * The model scope the pieces of one wearer draw through. A uniform's pieces usually share a texture, and then their
      * ordinary pass stays in one scope: a scope of its own for every piece sets the render state up, draws and restores it
      * four times a soldier. The pieces are drawn one after the other with nothing in between, so the order of what reaches
-     * the screen stays the same; a piece with another texture or state, or a glow pass, closes the scope first.
+     * the screen stays the same. A piece with another texture, such as a medal or a collar tab, draws in the same scope as well
+     * and only swaps the texture where it can; one with another state, or a glow pass, closes the scope first.
      */
     private static final class PieceScope
     {
@@ -98,8 +99,12 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         private VertexConsumer begin(EnumRenderPass pass, ResourceLocation pieceTexture, boolean pieceTranslucent, boolean pieceCull)
         {
             // An open scope is always one of the ordinary pass: every other pass is closed as soon as it is drawn.
-            if (consumer != null && pass == EnumRenderPass.DEFAULT && Objects.equals(texture, pieceTexture) && translucent == pieceTranslucent && cull == pieceCull)
+            if (consumer != null && pass == EnumRenderPass.DEFAULT && translucent == pieceTranslucent && cull == pieceCull
+                && (Objects.equals(texture, pieceTexture) || GpuModelCache.switchTexture(consumer, pieceTexture, pieceTranslucent, pieceCull, true)))
+            {
+                texture = pieceTexture;
                 return consumer;
+            }
             end();
             texture = pieceTexture;
             translucent = pieceTranslucent;
