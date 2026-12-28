@@ -156,6 +156,9 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   `docs/bundled-pack-indexes.md` before touching them. Never hand-edit
   `texture-index.json` (the build writes it) or `muzzle-measurements.json` and
   `muzzle-confirmations.json` (run `exportMuzzleMeasurements`, which needs a live run and therefore the user's request).
+- Star Wars sounds must remind players of familiar Star Wars content, not sound generated out of nowhere. Before making
+  one, study matching existing content: local files (installed games and mods) or online material such as videos. Use
+  these as measured references (loudness, frequency range, rhythm) and do not copy their audio into a pack.
 - Create or update documentation only when it adds practical value for users or
   developers by explaining a new mechanic or a fundamental change. Routine content
   additions, such as textures, paintjobs, or new items, do not warrant documentation
