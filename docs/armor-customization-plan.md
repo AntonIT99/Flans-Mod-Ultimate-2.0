@@ -390,13 +390,26 @@ This will also apply to `GermanStahlhelmDesert` in step 6c.
 | Step | Content |
 | --- | --- |
 | 6a | Merge the variants that need no decal work (67). **Built** |
-| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, **built** and identical to the old look in rendered pictures, not yet seen in the game. Then all officers |
+| 6b | Several layouts per piece, the new points, all awards. **Trial:** Leutnant, Hauptmann and Generalmajor, **built** and checked in the game. Then all officers, after the [speed](#speed-of-the-medals) is improved |
 | 6c | Helmet decals, then the last two helmets |
 | 6d | Arm shields and cuff title on the tunics, class lines, foreign helmets merged |
 | 6e | Waffenfarbe as default attachment, and the test that compares classes with the creative tab |
 
 Each step is finished when both texture versions match today's look, apart from the listed changes. A general then carries four
 attachments, so the speed has to be measured again with many officers.
+
+### Speed of the medals
+
+Measured in the game (1.20.1, RTX 4080) with a crowd of generals up to 17 blocks away, with and without their four medals:
+
+| Crowd | Without | With |
+| --- | --- | --- |
+| 100 | at the limit of 120 frames per second | at the limit |
+| 400 | 12.5 ms per frame | 17.7 ms per frame |
+
+The three 3D medals cause almost all of it, each about 2 to 3 ms with 400 generals. The clasp, an image, costs about 0.5 ms. Each
+3D medal has a texture of its own and repeats the pose of the wearer. Images are already left out where they are too small to be
+seen, models are not. Sharing one texture between the medals and leaving out models at a distance are the first things to try.
 
 ### Sources
 
