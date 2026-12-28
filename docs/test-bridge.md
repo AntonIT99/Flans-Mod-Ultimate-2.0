@@ -141,8 +141,8 @@ bridge still answers, but shots and entities stand still, so later results mean 
 The bridge's real value is `TestBridge.registerStateSource(...)`: the mod reports what
 its own code actually applied - the recoil a gun computed, the fog a renderer used this
 frame - and a question of "does this look right?" becomes a number a script compares.
-`client/integration/TestBridgeHooks.java` is the whole of it, and the only class in this
-mod that mentions `dev.testbridge`.
+`client/integration/TestBridgeHooks.java` is the whole of it. Only this class and
+`AgentHooks` and `AgentVehicles` below mention `dev.testbridge`.
 
 `GET /state?sources=flansmodultimate` answers:
 
@@ -200,8 +200,26 @@ How soldiers use abilities shows in a skirmish of factions made `from` pack team
 **A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.
 `/teams ai round current team` takes the team name in lower case.
 
-When adding another source or action, keep every mention of `dev.testbridge` inside that
-one class, entered behind `ModList.get().isLoaded("testbridge")`, so a run without the
-bridge never loads it. The bridge is a `compileOnly` dependency and is absent from every
+## Tools and driveables for agents
+
+PromptBridge is the edition of the bridge for real games, where an agent such as Claude builds, commands squads and
+directs scenes. Both editions carry the same API, so the hooks are registered when `testbridge` or `promptbridge` is
+loaded. `common/integration/AgentHooks.java` registers these in common setup, so a dedicated server has them too:
+
+- The tool `flansmodultimate_find_content` finds content by name, pack and kind, with the ids the bridge's own tools take.
+- `AgentVehicles` lets squads and scenes use every driveable under its item id, such as `flansmod:<short name>`. It
+  spawns with fuel and ammunition, which its crew never uses up; the crew drives with the keys and pulls the triggers a
+  player would. Ground vehicles, ships and mechas drive over open ground straight to their goal, back off when stuck,
+  stop 40 blocks from an enemy in their sights and back off from one much closer. They know no paths; the NPC drivers of
+  the CustomNPCs addon do.
+- Planes and helicopters fly only in scenes, where the bridge moves them along their track. A squad's crew stays on the
+  ground with one, and never drops bombs.
+
+To check a tank battle, read `core_Health` and `primary_shoot_delay` of the vehicles with `data get entity`, not the
+health of the crews: riders take no damage, and leave only when their vehicle is destroyed.
+
+When adding another source or action, keep every mention of `dev.testbridge` inside these
+classes, entered behind the mod list check, so a run without the
+bridge never loads them. The bridge is a `compileOnly` dependency and is absent from every
 other run. Add it on both versions: the API is identical, so the hook class is the same
 file twice.
