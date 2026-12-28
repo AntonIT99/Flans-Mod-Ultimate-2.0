@@ -67,6 +67,12 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     @Setter
     private boolean backpackHidden;
 
+    /** Where a model that is worn as an attachment sits, in pixels from where it was built. Armour itself has no such offset. */
+    @Nullable
+    private Vector3f attachmentOffset;
+    /** The scale of a model that is worn as an attachment; armour has that of its type. */
+    private float attachmentScale = 1F;
+
     /** The areas of the texture sheet attachments are drawn on, with the faces that show them. */
     private final Map<ArmorPatch.Area, ArmorPatchOverlay> patchOverlays = new HashMap<>();
     /** The area that is being drawn instead of the whole model. */
@@ -148,6 +154,25 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         List<ModelRendererTurbo> body = new ArrayList<>(Arrays.asList(bodyModel));
         body.subList(firstBox, lastBox + 1).clear();
         bodyModel = body.toArray(ModelRendererTurbo[]::new);
+    }
+
+    /** Prepares a model that is worn as an attachment for being drawn next on a piece of armour. */
+    public void setAttachment(@Nullable Vector3f offset, float scale)
+    {
+        attachmentOffset = offset;
+        attachmentScale = scale;
+    }
+
+    private float modelScale()
+    {
+        return type != null ? type.getModelScale() : attachmentScale;
+    }
+
+    /** Moves an attachment along with the body part it is on; the pose stack must be at that part. */
+    private void applyAttachmentOffset(PoseStack poseStack)
+    {
+        if (attachmentOffset != null)
+            poseStack.translate(attachmentOffset.x / 16F, attachmentOffset.y / 16F, attachmentOffset.z / 16F);
     }
 
     /** Whether all boxes of a part were built at the origin, so that only their rotation points tell them apart. */
@@ -343,7 +368,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
             local.sub(part == leftArm ? 5F : -5F, 2F, 0F);
         else if (part == rightLeg || part == leftLeg)
             local.sub(part == leftLeg ? 1.9F : -1.9F, 12F, 0F);
-        return local.mul(type != null ? type.getModelScale() : 1F);
+        return local.mul(modelScale());
     }
 
     protected static Quaternionf rotation(ModelPart part)
@@ -420,7 +445,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,
         EnumRenderPass renderPass)
     {
-        float modelScale = type != null ? type.getModelScale() : 1F;
+        float modelScale = modelScale();
 
         if (young)
         {
@@ -505,6 +530,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         poseStack.pushPose();
         for (ModelPart part : chain)
             part.translateAndRotate(poseStack);
+        applyAttachmentOffset(poseStack);
         ModelRendererTurbo.renderArray(drawn, poseStack, consumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass, false);
         poseStack.popPose();
     }
@@ -523,6 +549,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
 
         poseStack.pushPose();
         bodyPart.translateAndRotate(poseStack);
+        applyAttachmentOffset(poseStack);
         ModelRendererTurbo.renderArray(drawn, poseStack, pBuffer, packedLight, packedOverlay, pRed, pGreen, pBlue, pAlpha, scale, renderPass, false);
         poseStack.popPose();
     }

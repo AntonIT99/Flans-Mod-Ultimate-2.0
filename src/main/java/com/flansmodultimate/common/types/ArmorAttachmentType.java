@@ -4,18 +4,21 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.readIntValues;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
+import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 
 /**
  * Something worn on an armour piece that only changes its look, such as the piping of a branch or a badge. It goes to one named
- * point of the piece. A {@code Tint} colours what the piece marks there with a mask, and a {@code Patch} brings an image of its
- * own for every texture layout it fits.
+ * point of the piece. A {@code Tint} colours what the piece marks there with a mask, a {@code Patch} brings an image of its own
+ * for every texture layout it fits, and a {@code Model} is worn on top of the piece.
  */
 @NoArgsConstructor
 public class ArmorAttachmentType extends InfoType
@@ -29,6 +32,8 @@ public class ArmorAttachmentType extends InfoType
     protected Integer tint;
     /** Its images by the layout of the armour texture they are made for. */
     protected Map<String, List<ArmorPatch>> patches = Map.of();
+    /** Where its model sits by layout, in pixels from where it was built; empty for a model that sits right on every piece. */
+    protected Map<String, Vector3f> modelOffsets = Map.of();
 
     @Override
     protected void read(TypeFile file)
@@ -39,8 +44,29 @@ public class ArmorAttachmentType extends InfoType
         patches = ArmorPatch.read("Patch", file, this);
         if (point.isEmpty())
             logError("An armour attachment needs the Point of the armour piece it goes to", file);
-        if (tint == null && patches.isEmpty())
-            logError("An armour attachment needs a Tint or a Patch to be seen", file);
+        modelOffsets = readModelOffsets(file);
+        if (tint == null && patches.isEmpty() && !hasModel())
+            logError("An armour attachment needs a Tint, a Patch or a Model to be seen", file);
+    }
+
+    private static Map<String, Vector3f> readModelOffsets(TypeFile file)
+    {
+        Map<String, Vector3f> offsets = new HashMap<>();
+        for (String[] values : readValuesInLines("ModelOffset", file, 4).orElse(List.of()))
+        {
+            try
+            {
+                Vector3f offset = new Vector3f(Float.parseFloat(values[1]), Float.parseFloat(values[2]), Float.parseFloat(values[3]));
+                if (!offset.isFinite())
+                    throw new NumberFormatException("not finite");
+                offsets.put(ArmorPatch.name(values[0]), offset);
+            }
+            catch (NumberFormatException ignored)
+            {
+                logError("ModelOffset needs a layout and three numbers, x y z; ignoring '" + String.join(" ", values) + "'", file);
+            }
+        }
+        return Map.copyOf(offsets);
     }
 
     private static int channel(int value)
@@ -52,5 +78,29 @@ public class ArmorAttachmentType extends InfoType
     public List<ArmorPatch> getPatches(String layout)
     {
         return patches.getOrDefault(layout, List.of());
+    }
+
+    public boolean hasModel()
+    {
+        return StringUtils.isNotBlank(modelName);
+    }
+
+    /** @return where its model sits on a layout of armour textures, or null for the place it was built at */
+    @Nullable
+    public Vector3f getModelOffset(String layout)
+    {
+        return modelOffsets.get(layout);
+    }
+
+    /** @return whether its model can be worn on a layout of armour textures; one without offsets sits right on all of them */
+    public boolean showsModel(String layout)
+    {
+        return hasModel() && (modelOffsets.isEmpty() || modelOffsets.containsKey(layout));
+    }
+
+    /** @return whether it brings something of its own for a layout of armour textures */
+    public boolean fitsLayout(String layout)
+    {
+        return !getPatches(layout).isEmpty() || showsModel(layout);
     }
 }
