@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "particle": "flansmod:item/44_dirtybrick",
+    "top": "flansmod:item/44_dirtybrick",
+    "bottom": "flansmod:item/44_dirtybrick",
+    "side": "flansmod:item/44_dirtybrick"
+  }
+}

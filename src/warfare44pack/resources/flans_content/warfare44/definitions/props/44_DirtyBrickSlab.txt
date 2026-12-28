@@ -1,0 +1,17 @@
+// Identity
+Name Dirty Brick Slab
+ShortName 44_DirtyBrickSlab
+
+// Rendering
+Icon 44_DirtyBrick
+
+// Block
+Shape Slab
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_DirtyBrick
+SSS

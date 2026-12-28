@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "particle": "flansmod:item/44_agedbrick",
+    "top": "flansmod:item/44_agedbrick",
+    "bottom": "flansmod:item/44_agedbrick",
+    "side": "flansmod:item/44_agedbrick"
+  }
+}

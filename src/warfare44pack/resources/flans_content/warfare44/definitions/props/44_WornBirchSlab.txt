@@ -1,0 +1,17 @@
+// Identity
+Name Worn Birch Wood Slab
+ShortName 44_WornBirchSlab
+
+// Rendering
+Icon 44_WornBirchPlanks
+
+// Block
+Shape Slab
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_WornBirchPlanks
+SSS

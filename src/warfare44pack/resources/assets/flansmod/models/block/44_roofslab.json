@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "particle": "flansmod:item/44_roof",
+    "top": "flansmod:item/44_roof",
+    "bottom": "flansmod:item/44_roof",
+    "side": "flansmod:item/44_roof"
+  }
+}

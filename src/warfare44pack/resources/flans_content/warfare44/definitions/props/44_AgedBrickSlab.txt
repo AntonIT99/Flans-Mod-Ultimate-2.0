@@ -1,0 +1,17 @@
+// Identity
+Name Aged Brick Slab
+ShortName 44_AgedBrickSlab
+
+// Rendering
+Icon 44_AgedBrick
+
+// Block
+Shape Slab
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_AgedBrick
+SSS

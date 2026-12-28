@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "flansmod:block/44_wornacaciaslab"
+    },
+    "type=double": {
+      "model": "flansmod:block/44_wornacaciaslab_double"
+    },
+    "type=top": {
+      "model": "flansmod:block/44_wornacaciaslab_top"
+    }
+  }
+}

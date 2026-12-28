@@ -18,7 +18,7 @@ public class PropType extends InfoType
     /** Whether the prop shows its 3D model, or is an ordinary block textured with its icon. */
     public enum Shape
     {
-        MODEL, CUBE, STAIRS
+        MODEL, CUBE, STAIRS, SLAB
     }
 
     /** What the prop is made of: its sounds and its colour on maps. */

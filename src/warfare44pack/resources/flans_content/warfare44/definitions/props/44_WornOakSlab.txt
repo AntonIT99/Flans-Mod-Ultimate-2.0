@@ -1,0 +1,17 @@
+// Identity
+Name Worn Oak Wood Slab
+ShortName 44_WornOakSlab
+
+// Rendering
+Icon 44_WornOakPlanks
+
+// Block
+Shape Slab
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_WornOakPlanks
+SSS

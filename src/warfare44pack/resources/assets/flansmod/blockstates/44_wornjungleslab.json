@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "flansmod:block/44_wornjungleslab"
+    },
+    "type=double": {
+      "model": "flansmod:block/44_wornjungleslab_double"
+    },
+    "type=top": {
+      "model": "flansmod:block/44_wornjungleslab_top"
+    }
+  }
+}

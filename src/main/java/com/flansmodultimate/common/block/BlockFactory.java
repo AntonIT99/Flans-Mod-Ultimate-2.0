@@ -18,8 +18,16 @@ public final class BlockFactory
     {
         try
         {
-            if (config instanceof PropType prop && prop.getShape() != PropType.Shape.MODEL)
-                return prop.getShape() == PropType.Shape.STAIRS ? new PropStairBlock(prop) : new PropCubeBlock(prop);
+            if (config instanceof PropType prop)
+            {
+                return switch (prop.getShape())
+                {
+                    case MODEL -> new PropBlock(prop);
+                    case CUBE -> new PropCubeBlock(prop);
+                    case STAIRS -> new PropStairBlock(prop);
+                    case SLAB -> new PropSlabBlock(prop);
+                };
+            }
 
             Class<? extends InfoType> typeClass = config.getType().getTypeClass();
             Class<? extends IFlanBlock<?>> blockClass = config.getType().getBlockClass();

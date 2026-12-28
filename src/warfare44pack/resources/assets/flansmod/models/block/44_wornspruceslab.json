@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "particle": "flansmod:item/44_wornspruceplanks",
+    "top": "flansmod:item/44_wornspruceplanks",
+    "bottom": "flansmod:item/44_wornspruceplanks",
+    "side": "flansmod:item/44_wornspruceplanks"
+  }
+}

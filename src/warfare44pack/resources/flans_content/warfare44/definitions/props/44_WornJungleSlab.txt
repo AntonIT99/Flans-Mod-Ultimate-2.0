@@ -1,0 +1,17 @@
+// Identity
+Name Worn Jungle Wood Slab
+ShortName 44_WornJungleSlab
+
+// Rendering
+Icon 44_WornJunglePlanks
+
+// Block
+Shape Slab
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_WornJunglePlanks
+SSS

@@ -49,10 +49,11 @@ class PropTypeTest
     }
 
     @Test
-    void propsCanBeOrdinaryBlocksOrStairs()
+    void propsCanBeOrdinaryBlocksStairsOrSlabs()
     {
         assertEquals(PropType.Shape.CUBE, load("ShortName wall", "Shape Cube").getShape());
         assertEquals(PropType.Shape.STAIRS, load("ShortName steps", "Shape stairs").getShape());
+        assertEquals(PropType.Shape.SLAB, load("ShortName ledge", "Shape Slab").getShape());
     }
 
     @Test
@@ -88,12 +89,7 @@ class PropTypeTest
     {
         Gson gson = new Gson();
         JsonObject ours = gson.toJsonTree(ResourceUtils.BlockStateJson.stairs("minecraft:block/oak_stairs")).getAsJsonObject().getAsJsonObject("variants");
-        JsonObject vanilla;
-        try (InputStream file = Blocks.class.getResourceAsStream("/assets/minecraft/blockstates/oak_stairs.json"))
-        {
-            assertNotNull(file);
-            vanilla = JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("variants");
-        }
+        JsonObject vanilla = vanillaVariants("oak_stairs");
 
         assertEquals(vanilla.keySet(), ours.keySet());
         for (String key : vanilla.keySet())
@@ -114,6 +110,23 @@ class PropTypeTest
     }
 
     @Test
+    void slabsGetAModelForEachHalfAndForBoth() throws IOException
+    {
+        Gson gson = new Gson();
+        JsonObject ours = gson.toJsonTree(ResourceUtils.BlockStateJson.slab("minecraft:block/oak_slab")).getAsJsonObject().getAsJsonObject("variants");
+
+        // Minecraft's own double slabs borrow the model of the full block, ours have one of their own.
+        assertEquals(vanillaVariants("oak_slab").keySet(), ours.keySet());
+        assertEquals(vanillaVariants("oak_slab").get("type=bottom"), ours.get("type=bottom"));
+        assertEquals(vanillaVariants("oak_slab").get("type=top"), ours.get("type=top"));
+        assertEquals("minecraft:block/oak_slab_double", ours.getAsJsonObject("type=double").get("model").getAsString());
+
+        var models = ResourceUtils.ModelJson.createIconBlockModels(load("ShortName ledge", "Icon bags", "Shape Slab"));
+        assertEquals(Set.of("", "_top", "_double"), models.keySet());
+        models.forEach((ending, model) -> assertTrue(ResourceUtils.isGeneratedBlockModel(gson.toJsonTree(model).getAsJsonObject()), ending));
+    }
+
+    @Test
     void warfare44PropsHaveTheirAssets() throws IOException
     {
         Path root = Files.isDirectory(WARFARE_44) ? WARFARE_44 : Path.of("..", "..").resolve(WARFARE_44);
@@ -122,7 +135,7 @@ class PropTypeTest
         {
             definitions = files.sorted().toList();
         }
-        assertEquals(64, definitions.size());
+        assertEquals(76, definitions.size());
 
         Path assets = root.resolve("assets/flansmod");
         String translations = Files.readString(assets.resolve("lang/en_us.json"));
@@ -135,10 +148,21 @@ class PropTypeTest
             assertTrue(Files.exists(assets.resolve("models/block/" + id + ".json")), id);
             assertTrue(Files.exists(assets.resolve("models/item/" + id + ".json")), id);
             assertTrue(Files.exists(assets.resolve("textures/item/" + prop.getIcon() + ".png")), id);
+            for (String ending : ResourceUtils.ModelJson.createIconBlockModels(prop).keySet())
+                assertTrue(Files.exists(assets.resolve("models/block/" + id + ending + ".json")), id + ending);
             if (prop.getShape() == PropType.Shape.MODEL)
                 assertTrue(Files.exists(assets.resolve("textures/skins/" + prop.textureName + ".png")), id);
             assertTrue(translations.contains("\"block.flansmod." + id + "\""), id);
             assertEquals(prop.getMount() == PropType.Mount.WALL, id.contains("poster") || id.contains("banner"), id);
+        }
+    }
+
+    private static JsonObject vanillaVariants(String block) throws IOException
+    {
+        try (InputStream file = Blocks.class.getResourceAsStream("/assets/minecraft/blockstates/" + block + ".json"))
+        {
+            assertNotNull(file);
+            return JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("variants");
         }
     }
 

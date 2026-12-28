@@ -1,0 +1,17 @@
+// Identity
+Name Worn Acacia Wood Slab
+ShortName 44_WornAcaciaSlab
+
+// Rendering
+Icon 44_WornAcaciaPlanks
+
+// Block
+Shape Slab
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_WornAcaciaPlanks
+SSS

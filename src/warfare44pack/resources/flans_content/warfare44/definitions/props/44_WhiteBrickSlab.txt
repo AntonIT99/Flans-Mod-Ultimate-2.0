@@ -1,0 +1,17 @@
+// Identity
+Name White Brick Slab
+ShortName 44_WhiteBrickSlab
+
+// Rendering
+Icon 44_WhiteBrick
+
+// Block
+Shape Slab
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_WhiteBrick
+SSS

@@ -1,0 +1,17 @@
+// Identity
+Name Concrete Slab
+ShortName 44_ConcreteSlab
+
+// Rendering
+Icon 44_Concrete
+
+// Block
+Shape Slab
+Material Stone
+Hardness 1.8
+BlastResistance 6
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_Concrete
+SSS

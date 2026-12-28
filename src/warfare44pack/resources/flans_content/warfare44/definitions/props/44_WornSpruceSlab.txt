@@ -1,0 +1,17 @@
+// Identity
+Name Worn Spruce Wood Slab
+ShortName 44_WornSpruceSlab
+
+// Rendering
+Icon 44_WornSprucePlanks
+
+// Block
+Shape Slab
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_WornSprucePlanks
+SSS

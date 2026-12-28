@@ -1,0 +1,17 @@
+// Identity
+Name Dark Stone Brick Slab
+ShortName 44_DarkStoneBrickSlab
+
+// Rendering
+Icon 44_DarkStoneBrick
+
+// Block
+Shape Slab
+Material Stone
+Hardness 1.5
+BlastResistance 6
+
+// Recipe
+RecipeOutput 6
+Recipe S 44_DarkStoneBrick
+SSS

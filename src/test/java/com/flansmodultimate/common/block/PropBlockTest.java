@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.AABB;
 
@@ -47,6 +49,25 @@ class PropBlockTest
 
         assertEquals(1, drops.size());
         assertTrue(drops.get(0).is(Items.STONE));
+    }
+
+    @Test
+    void aDoubleSlabDropsBothSlabs()
+    {
+        PropSlabBlock block = mock(PropSlabBlock.class);
+        when(block.asItem()).thenReturn(Items.STONE);
+        when(block.getDrops(any(), any())).thenCallRealMethod();
+
+        for (SlabType type : SlabType.values())
+        {
+            BlockState state = mock(BlockState.class);
+            when(state.getValue(SlabBlock.TYPE)).thenReturn(type);
+
+            List<ItemStack> drops = block.getDrops(state, mock(LootParams.Builder.class));
+
+            assertEquals(1, drops.size());
+            assertEquals(type == SlabType.DOUBLE ? 2 : 1, drops.get(0).getCount(), type.getSerializedName());
+        }
     }
 
     private static AABB bounds(Direction facing)

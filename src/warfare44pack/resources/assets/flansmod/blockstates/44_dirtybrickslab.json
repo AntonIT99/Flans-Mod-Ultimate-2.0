@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "flansmod:block/44_dirtybrickslab"
+    },
+    "type=double": {
+      "model": "flansmod:block/44_dirtybrickslab_double"
+    },
+    "type=top": {
+      "model": "flansmod:block/44_dirtybrickslab_top"
+    }
+  }
+}

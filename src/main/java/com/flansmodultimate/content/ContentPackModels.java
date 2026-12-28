@@ -246,7 +246,7 @@ final class ContentPackModels
     private static String canonicalIds(String json, InfoType config)
     {
         String canonical = json;
-        for (String ending : List.of("\"", "_inner\"", "_outer\""))
+        for (String ending : List.of("\"", "_inner\"", "_outer\"", "_top\"", "_double\""))
             canonical = canonical.replace(FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getShortName() + ending, FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getOriginalShortName() + ending);
         return canonical;
     }

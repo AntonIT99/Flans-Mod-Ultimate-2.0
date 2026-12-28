@@ -19,6 +19,8 @@ public final class ResourceUtils
     private static final String MODEL_CUBE_BOTTOM_TOP = "minecraft:block/cube_bottom_top";
     /** Block models of stairs by the ending of the file name: straight, inner corner and outer corner. */
     private static final Map<String, String> STAIR_MODELS = Map.of(StringUtils.EMPTY, "minecraft:block/stairs", "_inner", "minecraft:block/inner_stairs", "_outer", "minecraft:block/outer_stairs");
+    /** Block models of slabs by the ending of the file name: lower half, upper half and both. */
+    private static final Map<String, String> SLAB_MODELS = Map.of(StringUtils.EMPTY, "minecraft:block/slab", "_top", "minecraft:block/slab_top", "_double", MODEL_CUBE_BOTTOM_TOP);
     private static final String KEY_TEXTURES = "textures";
     private static final String KEY_BOTTOM = "bottom";
     private static final String BLOCK_INFIX = ":block/";
@@ -32,7 +34,7 @@ public final class ResourceUtils
      */
     private static final Pattern IMPOSSIBLE_IN_FILE_NAMES = Pattern.compile("[:*?\"<>|/\\\\]");
 
-    /** Recognize only the basic cube and stair shapes emitted by this mod, so authored geometry survives regeneration. */
+    /** Recognize only the basic cube, stair and slab shapes emitted by this mod, so authored geometry survives regeneration. */
     public static boolean isGeneratedBlockModel(JsonObject model)
     {
         if (model.size() != 2 || !model.has(KEY_PARENT) || !model.get(KEY_PARENT).isJsonPrimitive() || !isGeneratedParent(model.get(KEY_PARENT).getAsString()) || !model.has(KEY_TEXTURES)
@@ -44,12 +46,22 @@ public final class ResourceUtils
 
     private static boolean isGeneratedParent(String parent)
     {
-        return parent.equals(MODEL_CUBE_BOTTOM_TOP) || STAIR_MODELS.containsValue(parent);
+        return parent.equals(MODEL_CUBE_BOTTOM_TOP) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
     }
 
-    private static boolean isStairs(InfoType config)
+    private static boolean hasShape(InfoType config, PropType.Shape shape)
     {
-        return config instanceof PropType prop && prop.getShape() == PropType.Shape.STAIRS;
+        return config instanceof PropType prop && prop.getShape() == shape;
+    }
+
+    /** Parents of the block models of a block that shows its icon, by the ending of their file names. */
+    private static Map<String, String> iconBlockParents(InfoType config)
+    {
+        if (hasShape(config, PropType.Shape.STAIRS))
+            return STAIR_MODELS;
+        if (hasShape(config, PropType.Shape.SLAB))
+            return SLAB_MODELS;
+        return Map.of(StringUtils.EMPTY, MODEL_CUBE_BOTTOM_TOP);
     }
 
     public static String sanitize(@Nullable String name)
@@ -121,10 +133,7 @@ public final class ResourceUtils
         public static Map<String, ModelJson> createIconBlockModels(InfoType config)
         {
             Map<String, ModelJson> models = new TreeMap<>();
-            if (isStairs(config))
-                STAIR_MODELS.forEach((ending, parent) -> models.put(ending, createIconBlockModel(config, parent)));
-            else
-                models.put(StringUtils.EMPTY, createIconBlockModel(config, MODEL_CUBE_BOTTOM_TOP));
+            iconBlockParents(config).forEach((ending, parent) -> models.put(ending, createIconBlockModel(config, parent)));
             return models;
         }
 
@@ -143,7 +152,7 @@ public final class ResourceUtils
 
         public static ModelJson createItemModel(InfoType config)
         {
-            if (config instanceof ItemHolderType || (config instanceof PropType prop && prop.getShape() == PropType.Shape.MODEL))
+            if (config instanceof ItemHolderType || hasShape(config, PropType.Shape.MODEL))
             {
                 return new ModelJson(MODEL_ITEM_GENERATED, null, Map.of(KEY_LAYER0, FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon()), null);
             }
@@ -200,9 +209,11 @@ public final class ResourceUtils
 
         public static BlockStateJson create(InfoType type)
         {
-            if (isStairs(type))
+            if (hasShape(type, PropType.Shape.STAIRS))
                 return BlockStateJson.stairs(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
-            if (type instanceof ItemHolderType || (type instanceof PropType prop && prop.getShape() == PropType.Shape.MODEL))
+            if (hasShape(type, PropType.Shape.SLAB))
+                return BlockStateJson.slab(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
+            if (type instanceof ItemHolderType || hasShape(type, PropType.Shape.MODEL))
                 return BlockStateJson.horizontalFacing(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName(), true);
             return BlockStateJson.single(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
         }
@@ -312,6 +323,16 @@ public final class ResourceUtils
                     }
                 }
             }
+            return bs;
+        }
+
+        /** The states of Minecraft's own slabs, for the models {@code <model>}, {@code <model>_top} and {@code <model>_double}. */
+        public static BlockStateJson slab(String model)
+        {
+            BlockStateJson bs = new BlockStateJson();
+            bs.variants.put("type=bottom", new Variant(model));
+            bs.variants.put("type=double", new Variant(model + "_double"));
+            bs.variants.put("type=top", new Variant(model + "_top"));
             return bs;
         }
 
