@@ -190,6 +190,7 @@ class FlanSoldierNamesTest
             editor.when(() -> NoppesUtilServer.getEditingNpc(player)).thenReturn(npc);
             permissions.when(() -> CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_DISPLAY)).thenReturn(true);
             api.when(() -> FlansModApi.getPlayerClass("class")).thenReturn(Optional.of(playerClass));
+            api.when(() -> FlansModApi.getUniform(anyString())).thenReturn("");
             config.when(SoldierNameAssociations::current).thenReturn(associations);
             SoldierNamePacket reply = FlanSoldierNames.request(player, 42, "", "class", 1).orElseThrow();
             assertEquals(1, reply.gender());

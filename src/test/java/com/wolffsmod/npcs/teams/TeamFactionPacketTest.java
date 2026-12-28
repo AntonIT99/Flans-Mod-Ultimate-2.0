@@ -92,6 +92,7 @@ class TeamFactionPacketTest
             members.when(() -> FactionMembers.get(player.server)).thenReturn(new FactionMembers());
             editor.when(() -> NoppesUtilServer.getEditingNpc(player)).thenReturn(npc);
             api.when(() -> FlansModApi.getTeam("team")).thenReturn(Optional.of(team));
+            api.when(() -> FlansModApi.getUniform(anyString())).thenReturn("");
             data.when(() -> TeamFactions.get(player.server)).thenReturn(factions);
             TeamFactionPacket create = new TeamFactionPacket(42, "team", "", false);
             TeamFactionPacket apply = new TeamFactionPacket(42, "team", "class", true);
