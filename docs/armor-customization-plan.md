@@ -2,8 +2,8 @@
 
 Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour paintjobs, is built and the 82 pairs of the
 Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
-Its looks, clicks and drawing speed are checked in the game. In phase 4, 90 tunics take a Waffenfarbe; division tabs and phases 5
-and 6 are open.**
+Its looks, clicks and drawing speed are checked in the game. Phase 4 is built: 90 tunics take a Waffenfarbe and 32 SS tunics a
+division tab, not yet looked at in the game. Phases 5 and 6 are open.**
 
 It covers two features that build on each other:
 
@@ -231,8 +231,15 @@ longer be needed. This is not part of the plan, but the format allows it.
   leave out the rank wings, so each rank has its own.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
 - Rank stays part of the tunic for now.
-- Division tabs are image attachments for the SS tunics, on `collar`. The historically correct set per division is
-  researched and shown to you before it is drawn.
+- Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
+- Division tabs are 16 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
+  collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian
+  and the penal brigade tab are added.
+- No `collar` point: ranks with oak leaves on both collars, generals, and garments without collar tabs.
+- The normal version shows sensitive tabs in plain black, with neutral names. The picture and the division name are in `encrypted/`.
+- A default is what was mostly worn, not merely what was designed. The Estonian, Latvian and Ukrainian SS teams therefore wear their
+  tab. The French, Belgian and Danish teams keep the SS runes: the French tab was most likely never issued, runes soon replaced the
+  Belgian one, and the sun wheel belongs to a later unit than the Danish Free Corps. The Russian team has none that fits.
 - The uniforms you wanted left alone keep their insignia until you say otherwise.
 
 ## Order of work
