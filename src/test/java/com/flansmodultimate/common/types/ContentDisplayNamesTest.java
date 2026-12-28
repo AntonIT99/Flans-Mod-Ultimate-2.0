@@ -3,7 +3,9 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.common.teams.editor.EditedPlayerClass;
 import com.flansmodultimate.common.teams.editor.EditedTeam;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.google.gson.JsonObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -19,6 +21,13 @@ import static org.mockito.Mockito.*;
 
 class ContentDisplayNamesTest
 {
+    // Some definition classes hold item stacks, which need Minecraft's registries.
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @ParameterizedTest
     @EnumSource(value = EnumType.class, names = {"TEAM", "PLAYER_CLASS"}, mode = EnumSource.Mode.EXCLUDE)
     void everyOtherDefinitionKindHasATranslationKeyAndNameFallback(EnumType category)
