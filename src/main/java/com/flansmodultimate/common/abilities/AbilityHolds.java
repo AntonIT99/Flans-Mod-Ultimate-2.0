@@ -73,6 +73,9 @@ public final class AbilityHolds
                 case BARRIER -> new AbilityBarrier(caster, type, streamLevel);
                 case DRAIN -> new AbilityDrain(caster, type, streamLevel);
                 case QUAKE -> new AbilityQuake(caster, type, streamLevel);
+                case TELEKINESIS -> new AbilityTelekinesis(caster, type, streamLevel);
+                case TUTAMINIS -> new AbilityTutaminis(caster, type, streamLevel);
+                case CLOAK -> new AbilityCloak(caster, type, streamLevel);
                 default -> new AbilityLightning(caster, type, streamLevel);
             };
             progress = caster instanceof ServerPlayer player ? AbilitySupport.getProgress(player) : null;

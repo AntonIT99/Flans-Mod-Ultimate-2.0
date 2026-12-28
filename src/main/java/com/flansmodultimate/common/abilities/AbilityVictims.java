@@ -2,6 +2,7 @@ package com.flansmodultimate.common.abilities;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -32,6 +33,8 @@ public final class AbilityVictims
     private static final float LIFT_TICKS = 14F;
     private static final double PULL = 0.4D;
     private static final double MAX_SPEED = 0.6D;
+    /** The same for those who are carried about. */
+    private static final double CARRY_SPEED = 1.3D;
     /** Blocks a player may be away from where they are held before the server moves them itself. */
     private static final double TOLERANCE = 2D;
 
@@ -45,6 +48,9 @@ public final class AbilityVictims
         private final Level world;
         private final Vec3 start;
         private final double lift;
+        /** Where the one who holds the victim wants it, or null for above where it was seized */
+        @Nullable
+        private Vec3 carried;
         private int lease;
         private int age;
 
@@ -57,7 +63,7 @@ public final class AbilityVictims
 
         private Vec3 place()
         {
-            return start.add(0D, lift * ease(age / LIFT_TICKS), 0D);
+            return carried == null ? start.add(0D, lift * ease(age / LIFT_TICKS), 0D) : carried;
         }
     }
 
@@ -88,6 +94,17 @@ public final class AbilityVictims
     /** Holds the entity for the next moment, raised by this many blocks. Has to be called again every tick. Either side. */
     public static void hold(LivingEntity entity, double lift)
     {
+        renew(entity, lift);
+    }
+
+    /** Holds the entity for the next moment and carries its feet to the place. Has to be called again every tick. Either side. */
+    public static void carry(LivingEntity entity, Vec3 place)
+    {
+        renew(entity, 0D).carried = place;
+    }
+
+    private static Grip renew(LivingEntity entity, double lift)
+    {
         Map<LivingEntity, Grip> grips = grips(entity.level());
         Grip grip = grips.get(entity);
         if (grip == null)
@@ -98,6 +115,7 @@ public final class AbilityVictims
                 seize(entity);
         }
         grip.lease = LEASE_TICKS;
+        return grip;
     }
 
     private static void seize(LivingEntity entity)
@@ -146,12 +164,13 @@ public final class AbilityVictims
         entity.resetFallDistance();
         Vec3 way = grip.place().subtract(entity.position());
         Vec3 velocity = way.scale(PULL);
-        if (velocity.length() > MAX_SPEED)
-            velocity = velocity.normalize().scale(MAX_SPEED);
+        double most = grip.carried == null ? MAX_SPEED : CARRY_SPEED;
+        if (velocity.length() > most)
+            velocity = velocity.normalize().scale(most);
         if (entity instanceof ServerPlayer)
         {
             // Their own client holds them, which looks smoother; this is for one that does not.
-            if (way.length() <= TOLERANCE)
+            if (way.length() <= (grip.carried == null ? TOLERANCE : TOLERANCE * 2D))
                 return;
             entity.hurtMarked = true;
         }

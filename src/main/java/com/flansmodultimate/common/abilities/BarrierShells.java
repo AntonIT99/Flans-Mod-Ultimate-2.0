@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Where barriers stand. They stop what comes in from outside and let out what comes from inside. A client keeps those it draws, so that
@@ -35,14 +36,14 @@ public final class BarrierShells
         private final float angle;
         /** What it belongs to on the server, null on a client */
         @Nullable
-        private final AbilityBarrier barrier;
+        private final BarrierKeeper keeper;
 
-        private Shell(LivingEntity caster, double radius, float angle, @Nullable AbilityBarrier barrier)
+        private Shell(LivingEntity caster, double radius, float angle, @Nullable BarrierKeeper keeper)
         {
             this.caster = caster;
             this.radius = radius;
             this.angle = angle;
-            this.barrier = barrier;
+            this.keeper = keeper;
         }
 
         public Vec3 centre()
@@ -63,14 +64,24 @@ public final class BarrierShells
         /** Takes a hit of this weight at the point. Does nothing on a client. */
         public void take(Vec3 at, float weight, @Nullable Entity attacker)
         {
-            if (barrier != null)
-                barrier.take(at, weight, attacker);
+            if (keeper != null)
+                keeper.take(at, weight, attacker);
         }
 
         void takeBlast(Vec3 at, float amount, @Nullable Entity attacker)
         {
-            if (barrier != null)
-                barrier.takeBlast(at, amount, attacker);
+            if (keeper != null)
+                keeper.takeBlast(at, amount, attacker);
+        }
+
+        private boolean wards()
+        {
+            return keeper == null || keeper.wards();
+        }
+
+        private boolean stopsBlasts()
+        {
+            return keeper == null || keeper.stopsBlasts();
         }
     }
 
@@ -89,9 +100,9 @@ public final class BarrierShells
     }
 
     /** Raises a barrier on the side the caster is on. */
-    public static Shell raise(LivingEntity caster, double radius, float angle, @Nullable AbilityBarrier barrier)
+    public static Shell raise(LivingEntity caster, double radius, float angle, @Nullable BarrierKeeper keeper)
     {
-        Shell shell = new Shell(caster, radius, angle, barrier);
+        Shell shell = new Shell(caster, radius, angle, keeper);
         shells(caster.level()).add(shell);
         return shell;
     }
@@ -110,12 +121,18 @@ public final class BarrierShells
     @Nullable
     public static Meeting meet(Level level, Vec3 from, Vec3 motion)
     {
+        return meet(level, from, motion, shell -> true);
+    }
+
+    @Nullable
+    private static Meeting meet(Level level, Vec3 from, Vec3 motion, Predicate<Shell> which)
+    {
         Meeting first = null;
         double nearest = Double.MAX_VALUE;
         for (Shell shell : shells(level))
         {
             boolean gone = shell.caster.level() != level || shell.caster.isRemoved();
-            Vec3 at = gone ? null : entry(from, motion, shell.centre(), shell.radius);
+            Vec3 at = gone || !which.test(shell) ? null : entry(from, motion, shell.centre(), shell.radius);
             if (at == null || !shell.covers(at) || at.distanceToSqr(from) >= nearest)
                 continue;
             nearest = at.distanceToSqr(from);
@@ -131,10 +148,21 @@ public final class BarrierShells
         return from.distanceTo(centre) <= radius - GAP * 1.5D ? null : AbilityPush.meetingPoint(from, motion, centre, radius);
     }
 
-    /** Whether a barrier stands between the point and the entity. */
+    /** Whether a barrier that keeps abilities off stands between the point and the entity. */
     static boolean isShielded(LivingEntity target, Vec3 from)
     {
-        return meet(target.level(), from, target.getBoundingBox().getCenter().subtract(from)) != null;
+        return meet(target.level(), from, target.getBoundingBox().getCenter().subtract(from), Shell::wards) != null;
+    }
+
+    /** Whether something stops the lightning on its way from the point to the entity, which then takes it in. Server side. */
+    static boolean stopsLightning(LivingEntity target, Vec3 from, LivingEntity attacker)
+    {
+        Meeting meeting = meet(target.level(), from, target.getBoundingBox().getCenter().subtract(from), Shell::stopsBlasts);
+        if (meeting == null)
+            return false;
+        if (meeting.shell().keeper != null)
+            meeting.shell().keeper.takeLightning(meeting.at(), attacker);
+        return true;
     }
 
     /** @return the barrier that keeps a blast at the point from the entity, or null. Server side. */
@@ -143,7 +171,7 @@ public final class BarrierShells
     {
         Vec3 body = target.getBoundingBox().getCenter();
         for (Shell shell : SERVER)
-            if (shell.caster.level() == target.level() && shell.contains(body) && !shell.contains(blast) && shell.covers(blast))
+            if (shell.stopsBlasts() && shell.caster.level() == target.level() && shell.contains(body) && !shell.contains(blast) && shell.covers(blast))
                 return shell;
         return null;
     }

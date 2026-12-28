@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +19,6 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -26,6 +26,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Bends the minds of mobs and NPCs: they forget the caster and the caster's allies, and from a level on fight for them instead. A wound
@@ -83,14 +84,7 @@ public final class AbilityMindTrick
 
     static void cast(LivingEntity caster, AbilityType type, int level)
     {
-        Vec3 look = AbilityTargets.look(caster);
-        Vec3 origin = caster.getEyePosition();
-        float range = type.getRange(level);
-        float angle = type.getAngle(level);
-        List<LivingEntity> found = caster.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(origin, range * 2D, range * 2D, range * 2D),
-            target -> AbilityTargets.nearestPoint(target.getBoundingBox(), origin).distanceTo(origin) <= range && AbilityTargets.canHarm(target, caster) && isPliable(target)
-                && AbilityTargets.reaches(target, origin, look, angle) && AbilityTargets.isInSight(caster, origin, target))
-            .stream().sorted(Comparator.comparingDouble(target -> target.distanceTo(caster) + (angle >= 180F ? 0D : AbilityTargets.offLine(target, origin, look)))).limit(type.getTargets(level)).toList();
+        List<LivingEntity> found = AbilityTargets.ahead(caster, type, level, AbilityMindTrick::isPliable);
         int ticks = type.getDurationTicks(level);
         for (LivingEntity target : found)
         {
@@ -99,34 +93,36 @@ public final class AbilityMindTrick
             {
                 Trick trick = new Trick(mob, caster, type, level);
                 tricks.put(mob, trick);
-                calm(mob, trick);
+                calm(mob, trick::forgets);
             }
             else
                 target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, Math.min(MAX_BLUR_TICKS, ticks), 0), caster);
         }
-        PacketHandler.sendToTracking(PacketAbilityCast.cast(caster, type, level, origin, look, new ArrayList<Entity>(found)), caster);
+        PacketHandler.sendToTracking(PacketAbilityCast.cast(caster, type, level, caster.getEyePosition(), AbilityTargets.look(caster), new ArrayList<Entity>(found)), caster);
     }
 
-    private static boolean isPliable(LivingEntity target)
+    /** Whether the mind of the target can be worked on at all. */
+    static boolean isPliable(LivingEntity target)
     {
         return target instanceof Player || target instanceof Mob && !(target instanceof WitherBoss) && !(target instanceof EnderDragon);
     }
 
-    /** Makes the mob let go of the caster and their allies. */
-    private static void calm(Mob mob, Trick trick)
+    /** Makes the mob let go of all those the test tells of. */
+    static void calm(Mob mob, Predicate<LivingEntity> forgotten)
     {
         LivingEntity target = mob.getTarget();
-        if (target != null && trick.forgets(target))
+        if (target != null && forgotten.test(target))
         {
             mob.setTarget(null);
             mob.getNavigation().stop();
         }
-        if (mob.getLastHurtByMob() != null && trick.forgets(mob.getLastHurtByMob()))
+        if (mob.getLastHurtByMob() != null && forgotten.test(mob.getLastHurtByMob()))
             mob.setLastHurtByMob(null);
         // Some mobs keep whom they fight in their memory instead.
-        if (mob.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET) && mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(trick::forgets).isPresent())
+        if (mob.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET) && mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(forgotten).isPresent())
             mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
-        if (mob.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT))
+        if (mob.level() instanceof ServerLevel world && mob.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT)
+            && mob.getBrain().getMemory(MemoryModuleType.ANGRY_AT).map(world::getEntity).filter(entity -> entity instanceof LivingEntity living && forgotten.test(living)).isPresent())
             mob.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
     }
 
@@ -137,16 +133,19 @@ public final class AbilityMindTrick
         if (target != null && target.isAlive() && isFoe(target, trick.caster))
             return;
         mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(SEARCH), other -> other != mob && isFoe(other, trick.caster) && mob.hasLineOfSight(other)).stream()
-            .min(Comparator.comparingDouble(mob::distanceToSqr)).ifPresent(foe ->
-            {
-                mob.setTarget(foe);
-                if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED))
-                    mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, foe);
-            });
+            .min(Comparator.comparingDouble(mob::distanceToSqr)).ifPresent(foe -> setFoe(mob, foe));
+    }
+
+    /** Makes the mob go for somebody, whichever way it keeps whom it fights. */
+    static void setFoe(Mob mob, LivingEntity foe)
+    {
+        mob.setTarget(foe);
+        if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED))
+            mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, foe);
     }
 
     /** Whether the entity is an enemy of the caster that is still one: something hostile, or whoever is after the caster. */
-    private static boolean isFoe(LivingEntity entity, LivingEntity caster)
+    static boolean isFoe(LivingEntity entity, LivingEntity caster)
     {
         if (!AbilityTargets.canHarm(entity, caster) || AbilityTargets.isAlly(entity, caster))
             return false;
@@ -171,7 +170,7 @@ public final class AbilityMindTrick
                     mob.setTarget(null);
                 continue;
             }
-            calm(mob, trick);
+            calm(mob, trick::forgets);
             if (trick.fights && trick.left % SEARCH_TICKS == 0)
                 fight(mob, trick);
         }

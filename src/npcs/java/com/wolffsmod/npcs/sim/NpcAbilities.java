@@ -27,10 +27,10 @@ import java.util.WeakHashMap;
 
 /**
  * NPCs use the abilities of their class on the same energy as players: they push back what crowds them and what is thrown at them,
- * strike from afar with lightning or lift an enemy by the throat, leap at an enemy or pull it close when they fight hand to hand,
- * raise a barrier under fire, turn the light on whoever fears it, stop those who crowd or shoot at them, throw their blade at who is out
- * of its reach, drain others above all when wounded, and heal once they are out of danger. They shake the ground and scream among many
- * enemies, run faster to get at an enemy or away from one, strengthen themselves and their allies in a fight, and trick the minds of
+ * strike from afar with lightning or lift an enemy off the ground, leap at an enemy or pull it close when they fight hand to hand,
+ * raise a barrier or catch the shots under fire, turn the light on whoever fears it, stop those who crowd or shoot at them, throw their blade at who is out
+ * of its reach, drain others above all when wounded, and heal once they are out of danger. They shake the ground, scream and send dark orbs
+ * among many enemies, run faster to get at an enemy or away from one, strengthen themselves and their allies in a fight, and trick the minds of
  * those who outnumber them. Server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -71,6 +71,9 @@ public final class NpcAbilities
     private static final double QUAKE_SHARE = 0.7D;
     /** How far beyond a leap its goal may lie, as a share of it. */
     private static final double LEAP_SHORTFALL = 1.15D;
+
+    /** Ticks an NPC stays cloaked at most. */
+    private static final int CLOAK = 200;
 
     private static final Map<EntityNPCInterface, State> STATES = new WeakHashMap<>();
 
@@ -188,7 +191,7 @@ public final class NpcAbilities
     @Nullable
     private static Vec3 aim(Kind kind, @Nullable LivingEntity target)
     {
-        if (kind == Kind.HEAL || kind == Kind.SPEED || kind == Kind.RAGE || kind == Kind.MEDITATION || target == null)
+        if (kind == Kind.HEAL || kind == Kind.SPEED || kind == Kind.RAGE || kind == Kind.MEDITATION || kind == Kind.PROJECTION || kind == Kind.CLOAK || target == null)
             return null;
         return kind == Kind.LEAP ? target.position() : target.getBoundingBox().getCenter();
     }
@@ -229,18 +232,20 @@ public final class NpcAbilities
             case PULL -> pullUrge(ability, situation);
             case LEAP -> leapUrge(ability, situation);
             case LIGHTNING -> lightningUrge(ability, situation);
-            case CHOKE -> situation.engaged() && distance <= ability.range() && situation.crowd <= ability.targets() ? 0.35F : 0F;
+            case CHOKE, TELEKINESIS -> situation.engaged() && distance <= ability.range() && situation.crowd <= ability.targets() ? 0.35F : 0F;
             case LIGHT -> situation.engaged() && situation.dark && distance <= ability.range() ? 0.5F : 0F;
-            case BARRIER -> barrierUrge(situation);
+            case BARRIER, TUTAMINIS -> barrierUrge(situation);
             case STASIS -> stasisUrge(ability, situation);
             case SABER_THROW -> saberThrowUrge(ability, situation);
             case DRAIN -> drainUrge(ability, situation);
             case QUAKE -> quakeUrge(ability, situation);
-            case SCREAM -> screamUrge(ability, situation);
+            case SCREAM, DESTRUCTION -> screamUrge(ability, situation);
             case SPEED -> speedUrge(situation);
             case RAGE -> rageUrge(situation);
             case MEDITATION -> situation.engaged() ? 0.25F : 0F;
-            case MIND_TRICK -> mindTrickUrge(ability, situation);
+            case MIND_TRICK, FEAR -> mindTrickUrge(ability, situation);
+            case PROJECTION -> projectionUrge(situation);
+            case CLOAK -> cloakUrge(situation);
             case HEAL -> healUrge(situation);
         };
     }
@@ -288,6 +293,22 @@ public final class NpcAbilities
         if (!situation.engaged() || situation.distance > ability.range())
             return 0F;
         return situation.crowd > 1 || situation.health < THREATENED ? 0.3F : 0.08F;
+    }
+
+    /** Images are for a fight against many, or against somebody who shoots. */
+    private static float projectionUrge(Situation situation)
+    {
+        if (!situation.engaged())
+            return 0F;
+        return situation.crowd > 1 || situation.shooter || situation.health < THREATENED ? 0.35F : 0.1F;
+    }
+
+    /** To come close unseen with a blade, which the first blow ends. */
+    private static float cloakUrge(Situation situation)
+    {
+        if (!situation.engaged() || !situation.melee || situation.distance < PULL_FROM)
+            return 0F;
+        return situation.shooter ? 0.35F : 0.15F;
     }
 
     private static float barrierUrge(Situation situation)
@@ -356,10 +377,12 @@ public final class NpcAbilities
     private static int ticks(EntityNPCInterface npc, Option option, Situation situation)
     {
         Kind kind = option.properties.kind();
-        if (kind == Kind.CHOKE)
+        if (kind == Kind.CHOKE || kind == Kind.TELEKINESIS)
             return CHOKE + npc.getRandom().nextInt(STREAM_SPREAD);
-        if (kind == Kind.BARRIER)
+        if (kind == Kind.BARRIER || kind == Kind.TUTAMINIS)
             return BARRIER + npc.getRandom().nextInt(BARRIER_SPREAD);
+        if (kind == Kind.CLOAK)
+            return CLOAK;
         if (kind == Kind.DRAIN || kind == Kind.QUAKE)
             return STREAM + npc.getRandom().nextInt(STREAM_SPREAD);
         if (kind != Kind.LIGHTNING)
@@ -391,7 +414,12 @@ public final class NpcAbilities
         boolean seen = target != null && target.isAlive() && npc.getSensing().hasLineOfSight(target);
         if (seen && state.held != Kind.HEAL)
             npc.getLookControl().setLookAt(target, 40F, 60F);
-        boolean done = state.held == Kind.HEAL ? npc.getHealth() >= npc.getMaxHealth() || seen && npc.distanceTo(target) < CLOSE : !state.storm && !seen;
+        boolean done = switch (state.held)
+        {
+            case HEAL -> npc.getHealth() >= npc.getMaxHealth() || seen && npc.distanceTo(target) < CLOSE;
+            case CLOAK -> target == null || !target.isAlive();
+            default -> !state.storm && !seen;
+        };
         if (done || !FlansAbilities.isHolding(npc))
             stop(npc, state);
     }

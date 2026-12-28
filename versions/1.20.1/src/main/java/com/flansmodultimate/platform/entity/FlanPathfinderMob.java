@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 
-/** Version boundary for pathfinder-mob custom death loot. */
+/** Version boundary for pathfinder-mob synchronized data and custom death loot. */
 // The depth comes from the Minecraft entity hierarchy.
 @SuppressWarnings("java:S110")
 public abstract class FlanPathfinderMob extends PathfinderMob
@@ -14,6 +14,17 @@ public abstract class FlanPathfinderMob extends PathfinderMob
     {
         super(type, level);
     }
+
+    @Override
+    protected final void defineSynchedData()
+    {
+        super.defineSynchedData();
+        defineEntityData(new SynchedDataDefinition(entityData));
+    }
+
+    /** Shared hook for synchronized data; 1.21 defines it on the builder that this bridge receives. */
+    protected void defineEntityData(SynchedDataDefinition data)
+    {}
 
     @Override
     protected final void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit)

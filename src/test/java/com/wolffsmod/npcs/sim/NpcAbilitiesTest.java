@@ -120,8 +120,18 @@ class NpcAbilitiesTest
         assertEquals(abilities, NpcAbilitySettings.decode(NpcAbilitySettings.encode(abilities)));
     }
 
+    @Test
+    void imagesAreForACrowdAndACloakForTheWayToAShooter()
+    {
+        assertTrue(urge(Kind.PROJECTION, new Situation(8D, true, 3, false, true, 1F, false)) > urge(Kind.PROJECTION, new Situation(8D, true, 1, false, true, 1F, false)));
+        assertTrue(urge(Kind.CLOAK, new Situation(12D, true, 0, true, true, 1F, false)) > 0F);
+        assertEquals(0F, urge(Kind.CLOAK, new Situation(3D, true, 1, false, true, 1F, false)));
+        assertEquals(0F, urge(Kind.CLOAK, new Situation(12D, true, 0, true, false, 1F, false)));
+        assertTrue(urge(Kind.FEAR, new Situation(4D, true, 4, false, true, 0.4F, false)) > 0F);
+    }
+
     private static float urge(Kind kind, Situation situation)
     {
-        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING || kind == Kind.CHOKE || kind == Kind.BARRIER || kind == Kind.QUAKE, 16D, 40F, 4, 10F, 40), situation);
+        return NpcAbilities.urge(new AbilityProperties(kind, 3, kind == Kind.HEAL || kind == Kind.LIGHTNING || kind == Kind.CHOKE || kind == Kind.BARRIER || kind == Kind.QUAKE || kind == Kind.CLOAK, 16D, 40F, 4, 10F, 40), situation);
     }
 }

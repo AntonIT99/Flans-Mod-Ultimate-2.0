@@ -1,13 +1,25 @@
 package com.flansmodultimate.client.abilities;
 
+import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Corner;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Light;
+import com.flansmodultimate.platform.render.VertexPlatform;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -19,10 +31,159 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class Shapes
 {
+    private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final int DOME_RINGS = 12;
+    private static final int BALL_RINGS = 14;
+    private static final int BALL_SEGMENTS = 28;
     private static final int VEIL_SEGMENTS = 36;
+    /** Where a veil begins and is full, in halves of the height of the view */
+    private static final double VEIL_INNER = 0.62D;
+    private static final double VEIL_OUTER = 1.7D;
+    private static final int PHANTOM_SEGMENTS = 14;
+    private static final int SLEEVE_STEPS = 6;
+    /** Half the width of a phantom from the tip of its hood to the hem, as shares of its height, and how dense it is there. */
+    private static final double[] PHANTOM_WIDTH = {0.015D, 0.075D, 0.1D, 0.085D, 0.17D, 0.165D, 0.17D, 0.19D, 0.22D, 0.25D, 0.27D};
+    private static final float[] PHANTOM_ALPHA = {1F, 1F, 1F, 1F, 1F, 0.95F, 0.85F, 0.7F, 0.45F, 0.2F, 0F};
+    /** Blocks before the eye at which the edges of a view are darkened, near enough to lie before everything else. */
+    private static final double TUNNEL_NEAR = 0.16D;
     /** From straight up to a little below the horizon. */
     private static final double DOME_ANGLE = Math.toRadians(102D);
+
+    /** A ball of black that nothing shines through, as light alone cannot darken anything. */
+    static void darkness(PoseStack poseStack, MultiBufferSource buffers, Camera camera, Vec3 centre, double radius)
+    {
+        if (radius < 0.01D)
+            return;
+        VertexConsumer consumer = buffers.getBuffer(CustomRenderType.entityTranslucentUnsorted(PLAIN, false));
+        Matrix4f pose = poseStack.last().pose();
+        Vec3 middle = centre.subtract(camera.getPosition());
+        for (int ring = 0; ring < BALL_RINGS; ring++)
+            for (int i = 0; i < BALL_SEGMENTS; i++)
+            {
+                dark(consumer, pose, middle, radius, ring, i);
+                dark(consumer, pose, middle, radius, ring, i + 1);
+                dark(consumer, pose, middle, radius, ring + 1, i + 1);
+                dark(consumer, pose, middle, radius, ring + 1, i);
+            }
+    }
+
+    private static void dark(VertexConsumer consumer, Matrix4f pose, Vec3 middle, double radius, int ring, int segment)
+    {
+        Vec3 at = middle.add(onDome(Math.PI * ring / BALL_RINGS, (double) segment / BALL_SEGMENTS * Mth.TWO_PI).scale(radius));
+        Vector3f seen = pose.transformPosition((float) at.x, (float) at.y, (float) at.z, new Vector3f());
+        VertexPlatform.vertex(consumer, seen.x, seen.y, seen.z, 0F, 0F, 0F, 1F, 0.5F, 0.5F, OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, 0F, 1F, 0F);
+    }
+
+    /**
+     * A hooded figure of black smoke without legs, which frays out towards the ground.
+     *
+     * @param yaw
+     *            the angle it looks at, in degrees
+     * @param arms
+     *            how far its arms are spread, from 0 for none to 1
+     */
+    // The place and look of the figure besides what everything is drawn with
+    @SuppressWarnings("java:S107")
+    static void phantom(PoseStack poseStack, MultiBufferSource buffers, Camera camera, Vec3 feet, float yaw, double height, float time, float alpha, float arms)
+    {
+        if (alpha < 0.02F)
+            return;
+        VertexConsumer consumer = buffers.getBuffer(CustomRenderType.entityTranslucentUnsorted(PLAIN, false));
+        Matrix4f pose = poseStack.last().pose();
+        double angle = Math.toRadians(yaw);
+        Vec3 ahead = new Vec3(-Math.sin(angle), 0D, Math.cos(angle));
+        Vec3 side = new Vec3(-ahead.z, 0D, ahead.x);
+        Vec3 base = feet.subtract(camera.getPosition());
+        for (int ring = 0; ring < PHANTOM_WIDTH.length - 1; ring++)
+            for (int i = 0; i < PHANTOM_SEGMENTS; i++)
+            {
+                smoke(consumer, pose, robe(base, ahead, side, height, time, ring, i), alpha * PHANTOM_ALPHA[ring]);
+                smoke(consumer, pose, robe(base, ahead, side, height, time, ring, i + 1), alpha * PHANTOM_ALPHA[ring]);
+                smoke(consumer, pose, robe(base, ahead, side, height, time, ring + 1, i + 1), alpha * PHANTOM_ALPHA[ring + 1]);
+                smoke(consumer, pose, robe(base, ahead, side, height, time, ring + 1, i), alpha * PHANTOM_ALPHA[ring + 1]);
+            }
+        if (arms > 0.02F)
+            for (int hand = -1; hand <= 1; hand += 2)
+                sleeve(consumer, pose, base, ahead, side.scale(hand), height, time + hand * 9F, alpha, arms);
+    }
+
+    /** A point of the robe: its rings lie from the tip of the hood to the hem, which waves. */
+    private static Vec3 robe(Vec3 base, Vec3 ahead, Vec3 side, double height, float time, int ring, int segment)
+    {
+        double turn = (double) (segment % PHANTOM_SEGMENTS) / PHANTOM_SEGMENTS * Mth.TWO_PI;
+        double down = (double) ring / (PHANTOM_WIDTH.length - 1);
+        double wave = down * down * (0.16D * Math.sin(turn * 3D + time * 0.21D) + 0.1D * Math.sin(turn * 5D - time * 0.13D));
+        double wide = height * (PHANTOM_WIDTH[ring] + 0.35D * wave);
+        double lean = height * (0.07D * (1D - down) - 0.12D * down * down + 0.02D * Math.sin(time * 0.1D + down * 4D));
+        double high = height * (1D - down) + height * 0.14D * wave * 3D;
+        return base.add(side.scale(Math.cos(turn) * wide)).add(ahead.scale(Math.sin(turn) * wide * 0.72D + lean)).add(0D, high, 0D);
+    }
+
+    /** An arm that reaches out and forward, two crossed strips that end in smoke. */
+    // The place and look of the arm besides what everything is drawn with
+    @SuppressWarnings("java:S107")
+    private static void sleeve(VertexConsumer consumer, Matrix4f pose, Vec3 base, Vec3 ahead, Vec3 out, double height, float time, float alpha, float spread)
+    {
+        Vec3 shoulder = base.add(out.scale(height * 0.1D)).add(0D, height * 0.74D, 0D);
+        Vec3 reach = out.scale(height * 0.42D * spread).add(ahead.scale(height * 0.2D)).add(0D, height * (0.12D * spread + 0.03D * Math.sin(time * 0.12D)), 0D);
+        for (int i = 0; i < SLEEVE_STEPS; i++)
+        {
+            double from = (double) i / SLEEVE_STEPS;
+            double to = (double) (i + 1) / SLEEVE_STEPS;
+            float before = alpha * (float) (1D - from * from);
+            float after = alpha * (float) (1D - to * to);
+            Vec3 near = shoulder.add(reach.scale(from));
+            Vec3 far = shoulder.add(reach.scale(to));
+            Vec3 hang = new Vec3(0D, -height * (0.07D + 0.13D * from + 0.02D * Math.sin(time * 0.2D + i)), 0D);
+            Vec3 next = new Vec3(0D, -height * (0.07D + 0.13D * to + 0.02D * Math.sin(time * 0.2D + i + 1D)), 0D);
+            smoke(consumer, pose, near, before);
+            smoke(consumer, pose, far, after);
+            smoke(consumer, pose, far.add(next), after * 0.25F);
+            smoke(consumer, pose, near.add(hang), before * 0.4F);
+            Vec3 thick = ahead.scale(height * 0.05D);
+            smoke(consumer, pose, near.add(thick), before);
+            smoke(consumer, pose, far.add(thick), after);
+            smoke(consumer, pose, far.subtract(thick), after);
+            smoke(consumer, pose, near.subtract(thick), before);
+        }
+    }
+
+    private static void smoke(VertexConsumer consumer, Matrix4f pose, Vec3 at, float alpha)
+    {
+        Vector3f seen = pose.transformPosition((float) at.x, (float) at.y, (float) at.z, new Vector3f());
+        VertexPlatform.vertex(consumer, seen.x, seen.y, seen.z, 0.012F, 0.004F, 0.02F, alpha, 0.5F, 0.5F, OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, 0F, 1F, 0F);
+    }
+
+    /** Black that closes in from the edges of what somebody sees and leaves this share of the view open. */
+    // What the view is made of besides what everything is drawn with
+    @SuppressWarnings("java:S107")
+    static void tunnel(PoseStack poseStack, MultiBufferSource buffers, Camera camera, LivingEntity viewer, float partial, float time, double open, float alpha)
+    {
+        VertexConsumer consumer = buffers.getBuffer(CustomRenderType.entityTranslucentUnsorted(PLAIN, false));
+        Matrix4f pose = poseStack.last().pose();
+        Vec3 view = viewer.getViewVector(partial);
+        Vec3 right = view.cross(new Vec3(0D, 1D, 0D));
+        right = (right.lengthSqr() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : right.normalize()).scale(1.5D * TUNNEL_NEAR);
+        Vec3 up = right.cross(view).normalize().scale(TUNNEL_NEAR);
+        Vec3 middle = viewer.getEyePosition(partial).add(view.scale(TUNNEL_NEAR)).subtract(camera.getPosition());
+        double[] out = {open * 0.75D, open, open + 0.45D, 3D};
+        float[] dark = {0F, alpha * 0.45F, alpha, alpha};
+        for (int ring = 0; ring < out.length - 1; ring++)
+            for (int i = 0; i < VEIL_SEGMENTS; i++)
+            {
+                smoke(consumer, pose, edge(middle, right, up, i, out[ring], time), dark[ring]);
+                smoke(consumer, pose, edge(middle, right, up, i + 1, out[ring], time), dark[ring]);
+                smoke(consumer, pose, edge(middle, right, up, i + 1, out[ring + 1], time), dark[ring + 1]);
+                smoke(consumer, pose, edge(middle, right, up, i, out[ring + 1], time), dark[ring + 1]);
+            }
+    }
+
+    private static Vec3 edge(Vec3 middle, Vec3 right, Vec3 up, int segment, double out, float time)
+    {
+        double turn = (double) (segment % VEIL_SEGMENTS) / VEIL_SEGMENTS * Mth.TWO_PI;
+        double wide = out * (1D + 0.07D * Math.sin(turn * 4D + time * 0.08D) + 0.05D * Math.sin(turn * 7D - time * 0.11D));
+        return middle.add(right.scale(Math.cos(turn) * wide)).add(up.scale(Math.sin(turn) * wide));
+    }
 
     /** @param fromTop angle from straight up */
     static Vec3 onDome(double fromTop, double around)
@@ -76,19 +237,21 @@ final class Shapes
         Vec3 right = view.cross(new Vec3(0D, 1D, 0D));
         right = right.lengthSqr() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : right.normalize();
         Vec3 up = right.cross(view);
-        Vec3 wide = right.scale(1.4D);
+        double open = Math.tan(Math.toRadians(Minecraft.getInstance().options.fov().get() * 0.5D));
+        Vec3 wide = right.scale(1.5D * open);
+        Vec3 high = up.scale(open);
         Vec3 middle = viewer.getEyePosition(partial).add(view);
         Light clear = edge.times(0F);
         for (int i = 0; i < VEIL_SEGMENTS; i++)
         {
             double angle = (double) i / VEIL_SEGMENTS * Mth.TWO_PI;
             double next = (double) (i + 1) / VEIL_SEGMENTS * Mth.TWO_PI;
-            Vec3 from = wide.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
-            Vec3 to = wide.scale(Math.cos(next)).add(up.scale(Math.sin(next)));
+            Vec3 from = wide.scale(Math.cos(angle)).add(high.scale(Math.sin(angle)));
+            Vec3 to = wide.scale(Math.cos(next)).add(high.scale(Math.sin(next)));
             float u = (float) i / VEIL_SEGMENTS * 4F;
             float beside = u + 4F / VEIL_SEGMENTS;
-            canvas.wisps(new Corner(middle.add(from.scale(0.95D)), u, drift, clear), new Corner(middle.add(to.scale(0.95D)), beside, drift, clear),
-                new Corner(middle.add(to.scale(2.1D)), beside, drift + 1F, edge), new Corner(middle.add(from.scale(2.1D)), u, drift + 1F, edge));
+            canvas.wisps(new Corner(middle.add(from.scale(VEIL_INNER)), u, drift, clear), new Corner(middle.add(to.scale(VEIL_INNER)), beside, drift, clear),
+                new Corner(middle.add(to.scale(VEIL_OUTER)), beside, drift + 1F, edge), new Corner(middle.add(from.scale(VEIL_OUTER)), u, drift + 1F, edge));
         }
     }
 

@@ -66,6 +66,18 @@ public record AbilityProperties(Kind kind, int level, boolean held, double range
         /** Makes the user stronger for a while and weak after it */
         RAGE,
         /** Makes mobs forget the user, at high levels fight for them; players only see blurred */
-        MIND_TRICK
+        MIND_TRICK,
+        /** Lifts others and things and carries them about, at high levels vehicles too, and hurls them in the end */
+        TELEKINESIS,
+        /** Catches shots with the hand for energy, at high levels to throw them back in one blast */
+        TUTAMINIS,
+        /** An orb that flies off, pulls others in and bursts */
+        DESTRUCTION,
+        /** Images of the user that draw enemies, at high levels to fight them */
+        PROJECTION,
+        /** Makes mobs run away; players only see less and are weaker */
+        FEAR,
+        /** Hides the user until they attack, at high levels also while they run */
+        CLOAK
     }
 }

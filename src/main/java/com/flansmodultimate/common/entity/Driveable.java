@@ -171,6 +171,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_RADAR_PASSIVE = 1 << 15;
     /** The driver keeps everyone out of the passenger seats; see {@link CentralGunControl}. */
     protected static final int FLAG_PASSENGERS_LOCKED = 1 << 16;
+    /** Something else moves the driveable, as {@link DriveableCarry} describes. */
+    protected static final int FLAG_CARRIED = 1 << 17;
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> DATA_WEAPON_OVERHEATED = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.BOOLEAN);
@@ -300,6 +302,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected SurfaceTraction.Sample wheelSurface = SurfaceTraction.Sample.FIRM;
     /** Tells this driveable's own motion apart from outside pushes, which are weighed against its mass. Server only. */
     private final ExternalImpulseTracker externalImpulses = new ExternalImpulseTracker();
+    private final DriveableCarry carry = new DriveableCarry();
     @Getter
     protected final RotatedAxes axes = new RotatedAxes();
 
@@ -1726,7 +1729,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         updateEngineState();
         updateLockOnTargeting();
         absorbExternalImpulses();
-        tickDriveable();
+        if (!carry.tick(this))
+            tickDriveable();
+        if (isCarried() != carry.isActive())
+            setFlag(FLAG_CARRIED, carry.isActive());
         if (ticksRepairing > 0)
             setThrottle(0F);
         finishEpicShipSinking();
@@ -1847,7 +1853,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public void submitPredictedInput(@NotNull DriveablePrediction.Frame frame)
     {
-        if (!level().isClientSide || !supportsClientPrediction() || isWreck())
+        if (!level().isClientSide || !supportsClientPrediction() || isWreck() || isCarried())
             return;
         if (prediction == null)
             startPrediction();
@@ -1941,7 +1947,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Tells a predicting driver where the server has the driveable after this tick. */
     private void sendPredictionReport()
     {
-        if (isRemoved() || !supportsClientPrediction())
+        if (isRemoved() || !supportsClientPrediction() || isCarried())
             return;
         Seat driver = getDriverSeat();
         if (driver == null || !driver.isInputPredicted() || !(driver.getRiddenByEntity() instanceof ServerPlayer player))
@@ -2027,6 +2033,18 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public void disableEngine(int ticks)
     {
         disabledTicks = Math.max(disabledTicks, ticks);
+    }
+
+    /** Moves the driveable in place of its own engine and wheels while it is active. Server side. */
+    public DriveableCarry getCarry()
+    {
+        return carry;
+    }
+
+    /** Whether something else moves the driveable, on either side */
+    public boolean isCarried()
+    {
+        return getFlag(FLAG_CARRIED);
     }
 
     /** @return whether a discharge has cut the power, on either side */

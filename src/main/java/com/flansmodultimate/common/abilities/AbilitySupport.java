@@ -168,7 +168,8 @@ public final class AbilitySupport
 
     static boolean mayUse(ServerPlayer player, AbilityType type)
     {
-        return canUse(player) && !(type.getBehaviour() == AbilityBehaviour.LEAP && FlansMod.teamsManager.isFlagFlightRestricted(player)) && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
+        return canUse(player) && !(type.getBehaviour() == AbilityBehaviour.LEAP && FlansMod.teamsManager.isFlagFlightRestricted(player)) && !(type.getBehaviour() == AbilityBehaviour.CLOAK && AbilityCloak.isFlagCarrier(player))
+            && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
     }
 
     /** Server side: makes the entity use an ability that acts at once, whatever it costs. */
@@ -190,8 +191,11 @@ public final class AbilitySupport
             case SPEED, RAGE -> AbilitySelf.cast(caster, type, level);
             case MEDITATION -> AbilitySelf.meditate(caster, type, level);
             case MIND_TRICK -> AbilityMindTrick.cast(caster, type, level);
+            case DESTRUCTION -> AbilityDestruction.cast(caster, type, level);
+            case PROJECTION -> AbilityProjection.cast(caster, type, level);
+            case FEAR -> AbilityFear.cast(caster, type, level);
             // Held abilities have a start and an end instead of one moment.
-            case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN, QUAKE -> throw new IllegalArgumentException(type.getShortName() + " is held");
+            case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN, QUAKE, TELEKINESIS, TUTAMINIS, CLOAK -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }
     }
 
@@ -248,6 +252,7 @@ public final class AbilitySupport
     {
         AbilityHolds.tick();
         AbilityStasis.tick();
+        AbilityDestruction.tick();
         AbilityVictims.tick(false);
         StoppedProjectiles.tick(false);
         AbilitySaberThrow.tick();
@@ -258,6 +263,7 @@ public final class AbilitySupport
         AbilityScream.tick();
         AbilityBoosts.tick();
         AbilityMindTrick.tick();
+        AbilityFear.tick();
     }
 
     /** Server side: a player died. Outside a round that costs levels where the server says so. */
@@ -284,6 +290,7 @@ public final class AbilitySupport
         AbilityVictims.clear(false);
         BarrierShells.clear();
         AbilityStasis.clear();
+        AbilityDestruction.clear();
         StoppedProjectiles.clear(false);
         AbilitySaberThrow.clear(false);
         AbilityStorm.clear();
@@ -294,6 +301,8 @@ public final class AbilitySupport
         AbilityScream.clear();
         AbilityBoosts.clear();
         AbilityMindTrick.clear();
+        AbilityFear.clear();
+        AbilityCloak.clear();
         MobAbilities.clear();
     }
 

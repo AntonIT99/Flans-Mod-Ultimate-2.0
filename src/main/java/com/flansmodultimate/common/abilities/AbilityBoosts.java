@@ -116,9 +116,12 @@ public final class AbilityBoosts
     /** The damage somebody takes once the strength of both sides is counted in. */
     public static float scale(LivingEntity victim, DamageSource source, float amount)
     {
-        if (boosts.isEmpty() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             return amount;
-        float scaled = amount * (1F - change(victim).guard);
+        float dealt = AbilityCloak.strike(victim, source.getEntity() instanceof LivingEntity attacker ? attacker : null, amount);
+        if (boosts.isEmpty())
+            return dealt;
+        float scaled = dealt * (1F - change(victim).guard);
         return source.getEntity() instanceof LivingEntity attacker && attacker != victim ? Math.max(0F, scaled * (1F + change(attacker).damage)) : scaled;
     }
 

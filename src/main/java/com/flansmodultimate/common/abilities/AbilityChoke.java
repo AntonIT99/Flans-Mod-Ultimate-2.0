@@ -3,7 +3,6 @@ package com.flansmodultimate.common.abilities;
 import com.flansmodultimate.common.types.AbilityType;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -90,11 +89,7 @@ final class AbilityChoke implements AbilityStream
         victims.addAll(found.subList(0, Math.min(type.getTargets(level), found.size())));
         seized = !victims.isEmpty();
         for (LivingEntity victim : victims)
-        {
-            victim.setLastHurtByMob(caster);
-            if (caster instanceof Player player)
-                victim.setLastHurtByPlayer(player);
-        }
+            AbilityTargets.provoke(victim, caster);
     }
 
     private boolean canSeize(LivingEntity target)

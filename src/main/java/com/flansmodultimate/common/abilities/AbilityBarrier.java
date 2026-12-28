@@ -24,7 +24,7 @@ import java.util.List;
  * A shell in front of the caster, and at high levels all around, that stops what comes in from outside until it has taken too many
  * hits. One that was held for long enough and still stands bursts outwards at the end, from a level on.
  */
-public final class AbilityBarrier implements AbilityStream
+public final class AbilityBarrier implements AbilityStream, BarrierKeeper
 {
     /** Farthest a projectile is looked for, as fast ones cross many blocks in a tick. */
     private static final double PROJECTILE_SEARCH = 6D;
@@ -74,19 +74,26 @@ public final class AbilityBarrier implements AbilityStream
             if (meeting == null || meeting.shell() != shell)
                 continue;
             throwOff(entity, meeting.at(), centre);
-            take(meeting.at(), 1F, entity instanceof Projectile projectile ? projectile.getOwner() : ((Grenade) entity).getOwner().orElse(null));
+            take(meeting.at(), 1F, ownerOf(entity));
         }
     }
 
     /** Bullets of this mod end at the barrier themselves. */
-    private static boolean isStopped(Entity entity)
+    static boolean isStopped(Entity entity)
     {
         if (entity instanceof Grenade grenade)
             return grenade.canBeTurned();
         return entity instanceof Projectile && !(entity instanceof Bullet) && !(entity instanceof FishingHook);
     }
 
-    private static void throwOff(Entity entity, Vec3 at, Vec3 centre)
+    /** @return who shot or threw something that is stopped */
+    @Nullable
+    static Entity ownerOf(Entity entity)
+    {
+        return entity instanceof Projectile projectile ? projectile.getOwner() : ((Grenade) entity).getOwner().orElse(null);
+    }
+
+    static void throwOff(Entity entity, Vec3 at, Vec3 centre)
     {
         if (entity instanceof AbstractHurtingProjectile)
         {
@@ -101,8 +108,8 @@ public final class AbilityBarrier implements AbilityStream
         entity.hurtMarked = true;
     }
 
-    /** Takes a hit of this weight at the point. */
-    void take(Vec3 at, float weight, @Nullable Entity attacker)
+    @Override
+    public void take(Vec3 at, float weight, @Nullable Entity attacker)
     {
         left -= weight;
         if (attacker instanceof LivingEntity living && AbilityTargets.canHarm(living, caster))
@@ -181,7 +188,8 @@ public final class AbilityBarrier implements AbilityStream
         return BarrierShells.against(entity, at) != null;
     }
 
-    void takeBlast(Vec3 at, float amount, @Nullable Entity attacker)
+    @Override
+    public void takeBlast(Vec3 at, float amount, @Nullable Entity attacker)
     {
         long time = caster.level().getGameTime();
         if (time == lastBlastTime && at.equals(lastBlast))

@@ -4,6 +4,7 @@ import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.entity.FriendlyFireRules;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.teams.TeamsManager;
+import com.flansmodultimate.common.types.AbilityType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -19,6 +20,10 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.Predicate;
 
 /** Who abilities may act on, and who stands where they reach. Server side. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -63,6 +68,20 @@ public final class AbilityTargets
     private static boolean wasHurtBy(LivingEntity victim, LivingEntity attacker)
     {
         return victim.getLastHurtByMob() == attacker && victim.tickCount - victim.getLastHurtByMobTimestamp() < GRUDGE_TICKS;
+    }
+
+    /** Those an ability reaches at once: within its range and angle, in sight and accepted by the test, the nearest to the line of sight first. */
+    static List<LivingEntity> ahead(LivingEntity caster, AbilityType type, int level, Predicate<LivingEntity> accepted)
+    {
+        Vec3 look = look(caster);
+        Vec3 origin = caster.getEyePosition();
+        float range = type.getRange(level);
+        float angle = type.getAngle(level);
+        return caster.level()
+            .getEntitiesOfClass(LivingEntity.class, AABB.ofSize(origin, range * 2D, range * 2D, range * 2D),
+                target -> nearestPoint(target.getBoundingBox(), origin).distanceTo(origin) <= range && canHarm(target, caster) && accepted.test(target) && reaches(target, origin, look, angle)
+                    && isInSight(caster, origin, target))
+            .stream().sorted(Comparator.comparingDouble(target -> target.distanceTo(caster) + (angle >= 180F ? 0D : offLine(target, origin, look)))).limit(type.getTargets(level)).toList();
     }
 
     /** How much of a push the entity takes, by its resistance to knockback; nothing moves somebody in a rage. */
@@ -119,5 +138,13 @@ public final class AbilityTargets
         Vec3 to = point.subtract(origin);
         double distance = to.length();
         return angle >= 180F || distance < 0.5D || to.dot(look) >= distance * Math.cos(Math.toRadians(angle));
+    }
+
+    /** Makes the target blame the caster, as a hit without damage does not by itself. */
+    static void provoke(LivingEntity target, LivingEntity caster)
+    {
+        target.setLastHurtByMob(caster);
+        if (caster instanceof Player player)
+            target.setLastHurtByPlayer(player);
     }
 }

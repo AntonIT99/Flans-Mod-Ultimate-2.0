@@ -6,6 +6,7 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.apocalyse.ApocalypseDatapackSource;
 import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.entity.EvilCrew;
+import com.flansmodultimate.common.entity.ProjectedImage;
 import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
@@ -47,6 +48,7 @@ public final class CommonModEvents
     {
         event.put(FlansModEntities.botEntity.get(), FlanBot.createAttributes().build());
         event.put(FlansModEntities.evilCrewEntity.get(), EvilCrew.createAttributes().build());
+        event.put(FlansModEntities.projectedImageEntity.get(), ProjectedImage.createAttributes().build());
     }
 
     @SubscribeEvent

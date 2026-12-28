@@ -1,12 +1,14 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.client.render.effects.GlowCanvas;
+import com.flansmodultimate.common.types.AbilityType;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -54,6 +56,10 @@ abstract class AbilityEffect
 
     /** Once per tick, for particles; the age is that of the tick. */
     void tick()
+    {}
+
+    /** The ability lets go of somebody or something before its time. */
+    void freed(Entity entity, AbilityType type)
     {}
 
     /** It makes room for others before its time. */

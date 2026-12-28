@@ -12,6 +12,7 @@ import com.flansmodultimate.common.entity.Mecha;
 import com.flansmodultimate.common.entity.Parachute;
 import com.flansmodultimate.common.entity.PlacedFlag;
 import com.flansmodultimate.common.entity.Plane;
+import com.flansmodultimate.common.entity.ProjectedImage;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.Shootable;
 import com.flansmodultimate.common.entity.TeamItemEntity;
@@ -53,6 +54,9 @@ public final class FlansModEntities
     public static final Supplier<? extends EntityType<ThrownSaber>> thrownSaberEntity = FlansModRegistries.entityRegistry.register("thrown_saber",
         () -> EntityType.Builder.<ThrownSaber>of(ThrownSaber::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(1).setShouldReceiveVelocityUpdates(false).noSave().noSummon()
             .build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "thrown_saber").toString()));
+    public static final Supplier<? extends EntityType<ProjectedImage>> projectedImageEntity = FlansModRegistries.entityRegistry.register("projected_image",
+        () -> EntityType.Builder.<ProjectedImage>of(ProjectedImage::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(8).updateInterval(2).noSave().noSummon()
+            .build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "projected_image").toString()));
     public static final Supplier<? extends EntityType<DeployedGun>> deployedGunEntity = FlansModRegistries.entityRegistry.register("deployed_gun",
         () -> EntityType.Builder.<DeployedGun>of(DeployedGun::new, MobCategory.MISC).sized(DeployedGun.DEFAULT_HITBOX_SIZE, DeployedGun.DEFAULT_HITBOX_SIZE)
             .clientTrackingRange(ModCommonConfig.deployedGunRegistrationTrackingRange()).updateInterval(5).setShouldReceiveVelocityUpdates(true)

@@ -3,6 +3,7 @@ package com.flansmodultimate.client.abilities;
 import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Corner;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Light;
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.types.AbilityType;
 
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -70,9 +71,11 @@ final class MindTrickEffect extends AbilityEffect
     }
 
     /** One of the minds is its own again. */
-    void wake(Entity entity)
+    @Override
+    void freed(Entity entity, AbilityType ability)
     {
-        awake.add(entity.getId());
+        if (ability.getBehaviour() == AbilityBehaviour.MIND_TRICK)
+            awake.add(entity.getId());
     }
 
     @Override

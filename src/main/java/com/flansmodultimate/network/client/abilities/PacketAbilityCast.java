@@ -81,7 +81,7 @@ public class PacketAbilityCast implements IClientPacket
         return new PacketAbilityCast(Phase.TURNED, caster, type, level, at, direction, List.of());
     }
 
-    public static PacketAbilityCast impact(LivingEntity target, AbilityType type, int level, Vec3 velocity)
+    public static PacketAbilityCast impact(Entity target, AbilityType type, int level, Vec3 velocity)
     {
         return new PacketAbilityCast(Phase.IMPACT, target, type, level, target.getBoundingBox().getCenter(), velocity, List.of());
     }

@@ -137,7 +137,7 @@ public final class AbilityStorm
         return x * x + z * z <= range * range;
     }
 
-    private static boolean isEnemyVehicle(Driveable vehicle, LivingEntity caster)
+    static boolean isEnemyVehicle(Driveable vehicle, LivingEntity caster)
     {
         LivingEntity crew = vehicle.isAlive() ? vehicle.getCrewLeader() : null;
         return crew != null && !AbilityTargets.isSpared(crew, caster);

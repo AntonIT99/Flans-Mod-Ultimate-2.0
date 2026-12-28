@@ -415,7 +415,7 @@ public final class ClientEventHandler
         // Vanilla invisibility only hides the body and still draws armor and held
         // items. Canceling here skips every layer; Post is not fired, so do it
         // before the render context is set.
-        if (Driveable.isRiderHiddenByDriveable(event.getEntity()))
+        if (Driveable.isRiderHiddenByDriveable(event.getEntity()) || AbilityEffects.isCloaked(event.getEntity()))
         {
             event.setCanceled(true);
             return;

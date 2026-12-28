@@ -29,6 +29,13 @@ abstract class ConeEffect extends AbilityEffect
 
     protected ConeEffect(ClientLevel world, int seed, AbilityType type, int level, Vec3 origin, Vec3 look, float power)
     {
+        this(world, seed, type, level, origin, look, type.getAngle(level), power);
+    }
+
+    // One argument per field
+    @SuppressWarnings("java:S107")
+    protected ConeEffect(ClientLevel world, int seed, AbilityType type, int level, Vec3 origin, Vec3 look, float degrees, float power)
+    {
         super(world, seed);
         this.origin = origin;
         this.look = look;
@@ -36,7 +43,7 @@ abstract class ConeEffect extends AbilityEffect
         this.power = power;
         range = type.getRange(level);
         // A wide cone would show its front only at the sides of the caster's view.
-        angle = Math.toRadians(Mth.clamp(type.getAngle(level), 9F, 60F));
+        angle = Math.toRadians(Mth.clamp(degrees, 9F, 60F));
         colour = Light.of(type.getColour());
         Vec3 flat = look.cross(new Vec3(0D, 1D, 0D));
         right = flat.lengthSqr() < 1.0E-4D ? new Vec3(1D, 0D, 0D) : flat.normalize();

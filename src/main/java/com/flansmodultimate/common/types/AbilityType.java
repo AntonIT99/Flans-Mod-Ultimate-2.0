@@ -71,7 +71,7 @@ public class AbilityType extends InfoType
     protected float[] liftHeight = {1F};
     /** Blocks from the caster to the shell of a barrier; {@code Range} is how far it bursts */
     protected float[] radius = {3F};
-    /** Hits a barrier takes, where a rifle round counts as one */
+    /** Hits a barrier takes, where a rifle round counts as one, or those that end one of the images of a projection */
     protected float[] hits = {4F};
     /** Energy taken from somebody who only knows abilities of the other side */
     protected float[] energyLoss = {0F};
@@ -96,12 +96,30 @@ public class AbilityType extends InfoType
     /** Level from which a scream breaks off what others hold, 0 for never */
     @Getter
     protected int breaksHeldFromLevel;
+    /** Level from which the images of a projection walk along with the caster, and a cloak hides somebody who runs, 0 for never */
+    @Getter
+    protected int movesFromLevel;
+    /** Level from which the images of a projection fight, 0 for never */
+    @Getter
+    protected int fightsFromLevel;
+    /** How much of somebody cloaked others can still make out, where 1 is a clear outline */
+    protected float[] shimmer = {0.3F};
     /** Level from which those who were tricked fight for the caster, 0 for never */
     @Getter
     protected int turnsMindsFromLevel;
     /** Level from which a stasis stops its targets rather than slowing them, 0 for never */
     protected int freezeFromLevel;
-    /** Level from which a choke and a stasis hurl their targets away in the end, a barrier bursts, and a quake throws outwards, 0 for never */
+    /** Tonnes of the heaviest vehicle a telekinesis lifts, 0 for none */
+    protected float[] vehicleMass = {0F};
+    /** Energy the caster gets for every hit caught by hand */
+    protected float[] energyPerHit = {0F};
+    /** Level from which lightning and blasts are caught by hand too, 0 for never */
+    @Getter
+    protected int lightningFromLevel;
+    /**
+     * Level from which a choke, a stasis and a telekinesis hurl their targets away in the end, a barrier bursts, a quake throws outwards,
+     * and what was caught by hand is thrown back, 0 for never
+     */
     @Getter
     protected int throwFromLevel;
     /** Level from which holding the ability ends in a storm, 0 for never */
@@ -183,8 +201,14 @@ public class AbilityType extends InfoType
         weakensFromLevel = Math.max(0, readValue("WeakensFromLevel", weakensFromLevel, file));
         unstoppableFromLevel = Math.max(0, readValue("UnstoppableFromLevel", unstoppableFromLevel, file));
         breaksHeldFromLevel = Math.max(0, readValue("BreaksHeldFromLevel", breaksHeldFromLevel, file));
+        movesFromLevel = Math.max(0, readValue("MovesFromLevel", movesFromLevel, file));
+        fightsFromLevel = Math.max(0, readValue("FightsFromLevel", fightsFromLevel, file));
+        shimmer = readLevels("Shimmer", shimmer, 0F, 1F, file);
         turnsMindsFromLevel = Math.max(0, readValue("TurnsMindsFromLevel", turnsMindsFromLevel, file));
         freezeFromLevel = Math.max(0, readValue("FreezeFromLevel", freezeFromLevel, file));
+        vehicleMass = readLevels("VehicleMass", vehicleMass, 0F, 1_000_000F, file);
+        energyPerHit = readLevels("EnergyPerHit", energyPerHit, 0F, AMOUNT_LIMIT, file);
+        lightningFromLevel = Math.max(0, readValue("LightningFromLevel", lightningFromLevel, file));
         throwFromLevel = Math.max(0, readValue("ThrowFromLevel", throwFromLevel, file));
         stormFromLevel = Math.max(0, readValue("StormFromLevel", stormFromLevel, file));
         stormEnergy = Mth.clamp(readValue("StormEnergy", stormEnergy, file), 0F, AMOUNT_LIMIT);
@@ -391,6 +415,24 @@ public class AbilityType extends InfoType
         return breaksHeldFromLevel > 0 && level >= breaksHeldFromLevel;
     }
 
+    /** Whether images of this level walk along with the caster, and a cloak of it hides somebody who runs. */
+    public boolean worksInMotion(int level)
+    {
+        return movesFromLevel > 0 && level >= movesFromLevel;
+    }
+
+    /** Whether the images of this level fight. */
+    public boolean imagesFight(int level)
+    {
+        return fightsFromLevel > 0 && level >= fightsFromLevel;
+    }
+
+    /** How much of somebody cloaked others can still make out, from 0 for nothing to 1 for a clear outline. */
+    public float getShimmer(int level)
+    {
+        return atLevel(shimmer, level);
+    }
+
     /** Whether those who were tricked at this level fight for the caster. */
     public boolean turnsMinds(int level)
     {
@@ -403,7 +445,24 @@ public class AbilityType extends InfoType
         return freezeFromLevel > 0 && level >= freezeFromLevel;
     }
 
-    /** Whether the end of the ability throws others: those it choked or stopped, or whoever stands around the barrier; the shocks of a quake throw outwards. */
+    /** Kilograms of the heaviest vehicle a telekinesis lifts, 0 for none. */
+    public double getVehicleMassKg(int level)
+    {
+        return atLevel(vehicleMass, level) * 1000D;
+    }
+
+    public float getEnergyPerHit(int level)
+    {
+        return atLevel(energyPerHit, level);
+    }
+
+    /** Whether lightning and blasts are caught by hand at this level. */
+    public boolean catchesLightning(int level)
+    {
+        return lightningFromLevel > 0 && level >= lightningFromLevel;
+    }
+
+    /** Whether the end of the ability throws others: those it held, or whoever stands around the barrier or in the way of the blast; the shocks of a quake throw outwards. */
     public boolean throwsAtEnd(int level)
     {
         return throwFromLevel > 0 && level >= throwFromLevel;

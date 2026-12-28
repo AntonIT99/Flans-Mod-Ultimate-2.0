@@ -151,6 +151,56 @@ class AbilityTypeTest
         assertFalse(ability("Behaviour Heal").hasStorm(5));
     }
 
+    @Test
+    void aGraspTakesVehiclesOnlyWhereItIsGivenAWeight()
+    {
+        AbilityType type = ability("Behaviour Telekinesis", "VehicleMass 0 0 0 8 120", "ThrowFromLevel 2");
+        assertTrue(type.getBehaviour().isHeld());
+        assertEquals(0F, type.getVehicleMassKg(3));
+        assertEquals(8000F, type.getVehicleMassKg(4));
+        assertEquals(120000F, type.getVehicleMassKg(5));
+        assertFalse(type.throwsAtEnd(1));
+        assertTrue(type.throwsAtEnd(2));
+        assertEquals(0F, ability("Behaviour Telekinesis").getVehicleMassKg(5));
+    }
+
+    @Test
+    void anOpenHandCatchesLightningFromItsLevelOn()
+    {
+        AbilityType type = ability("Behaviour Tutaminis", "Hits 4 7 12 20 40", "EnergyPerHit 1 1 2 2 3", "LightningFromLevel 3");
+        assertTrue(type.getBehaviour().isHeld());
+        assertFalse(type.catchesLightning(2));
+        assertTrue(type.catchesLightning(3));
+        assertEquals(3F, type.getEnergyPerHit(5));
+        assertFalse(ability("Behaviour Tutaminis").catchesLightning(5));
+        assertFalse(ability("Behaviour Destruction").getBehaviour().isHeld());
+    }
+
+    @Test
+    void imagesWalkAndFightFromTheirLevelsOn()
+    {
+        AbilityType type = ability("Behaviour Projection", "Targets 1 2 3 4 5", "MovesFromLevel 2", "FightsFromLevel 4");
+        assertFalse(type.getBehaviour().isHeld());
+        assertFalse(type.worksInMotion(1));
+        assertTrue(type.worksInMotion(2));
+        assertFalse(type.imagesFight(3));
+        assertTrue(type.imagesFight(4));
+        assertFalse(ability("Behaviour Projection").worksInMotion(5));
+        assertFalse(ability("Behaviour Projection").imagesFight(5));
+        assertFalse(ability("Behaviour Fear").getBehaviour().isHeld());
+    }
+
+    @Test
+    void lessOfACloakIsSeenTheHigherItsLevel()
+    {
+        AbilityType type = ability("Behaviour Cloak", "Shimmer 0.5 0.4 0.3 0.2 0.1", "MovesFromLevel 3");
+        assertTrue(type.getBehaviour().isHeld());
+        assertEquals(0.5F, type.getShimmer(1));
+        assertEquals(0.1F, type.getShimmer(5));
+        assertFalse(type.worksInMotion(2));
+        assertTrue(type.worksInMotion(3));
+    }
+
     private static AbilityType ability(String... lines)
     {
         List<String> all = new ArrayList<>(List.of("ShortName abilityTest", "Name Ability Test"));

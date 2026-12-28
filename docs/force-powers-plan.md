@@ -2,7 +2,7 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: phases 1 to 6 are implemented on both Minecraft versions and were tested in game** (2026-12-27). The wiki pages `Abilities.md`,
+**Status: phases 1 to 7 are implemented on both Minecraft versions and were tested in game** (2026-12-28). The wiki pages `Abilities.md`,
 `ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they
 differ from the starting values below, they are right.
 
@@ -202,8 +202,8 @@ A blocking lightsaber should stop lightning, with a splash of small arcs on the 
 ### More powers
 
 Chosen by the user on 2026-12-27 after a look at the lore, other mods and The Old Republic. Two batches: Choke, Light and
-Barrier first, then Stasis, Saber Throw and Drain. The user then chose six more, from Speed on. The user left the numbers
-to us.
+Barrier first, then Stasis, Saber Throw and Drain. The user then chose six more, from Speed on, and another six, from
+Telekinesis on. The user left the numbers to us.
 
 | Power | Side | Use | Level 1 | Level 5 |
 | --- | --- | --- | --- | --- |
@@ -219,6 +219,12 @@ to us.
 | Mind Trick | light | tap | One creature forgets the caster | A group fights for the caster |
 | Force Scream | dark | tap | A short cone | Goes out all around, breaks off held powers and takes energy |
 | Force Rage | dark | tap | Hits harder, weak afterwards | Also faster, tougher and impossible to throw or hold |
+| Telekinesis | neutral | hold | Carries one light creature or item | Tears vehicles off the ground and hurls them |
+| Tutaminis | light | hold | Catches three bolts by hand | Drinks in a barrage and lightning, and gives it back as a blast |
+| Force Destruction | dark | tap | A small dark orb | A black sun that pulls everyone in and bursts |
+| Force Projection | light | tap | One image that stands still | Five images that walk along and fight |
+| Force Fear | dark | tap | One enemy flees | A crowd panics under a giant shadow |
+| Force Cloak | neutral | hold | Hidden while standing still | Hidden while running, nearly without a shimmer |
 
 - **Held victims** (Choke, Stasis) can look around, but not walk, shoot, strike or use anything. The only power left to
   them is Force Light. Nobody is held for longer than `HoldTime` or `Duration`, and whoever was let go cannot be held
@@ -232,6 +238,12 @@ to us.
 - **Gains and burdens** (Speed, Meditation, Rage) do not add up. Only the best gain and the worst burden count, for speed,
   damage and protection separately. Light breaks off a rage.
 - **Mind Trick** ends when the caster hurts whoever was tricked. It never takes control of a player, whose sight only blurs.
+- **Fear** never takes control of a player either: their view darkens for 7 seconds at most, and their blows are weaker.
+  Nothing frightens somebody whom a rage makes unstoppable.
+- **Projection** makes mobs that are after the caster go for an image, with a chance that grows the nearer it is to them.
+- **Cloak** ends with any attack. The first blow within 1.5 seconds is stronger, also one that a bullet carries. Flag
+  carriers cannot hide in a round. Friends and the caster see a clear shimmer.
+- **Telekinesis** lifts vehicles by their mass (`VehicleMass`), whoever sits in them.
 
 ### Rules
 
@@ -431,8 +443,13 @@ Players find holocrons in chests, decided with the user on 2026-12-27.
 
 Forcequake, Force Scream, Force Speed, Battle Meditation, Force Rage and Mind Trick.
 
-See [More powers](#more-powers). Ideas for later, not requested: Telekinesis, Tutaminis, Cloak, Sense. Force Stun and
-Repulse were left out, because Stasis and Push already do the same.
+### Phase 7: six more again: done
+
+1. Telekinesis, Tutaminis, Force Destruction.
+2. Force Projection, Force Fear, Force Cloak.
+
+See [More powers](#more-powers). Ideas for later, not requested: Phase Walk, Rescue (pulls an ally away), Force Sense,
+Plant Surge. Force Stun and Repulse were left out, because Stasis and Push already do the same.
 
 ## Working rules
 

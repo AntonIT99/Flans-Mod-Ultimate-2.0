@@ -89,7 +89,7 @@ final class AbilityLightning implements AbilityStream
     private void reach(LivingEntity from, LivingEntity target, List<LivingEntity> reached, List<AbilityLink> found)
     {
         reached.add(target);
-        boolean blocked = MeleeBlocking.meetsDeflectingBlock(target, target.position().subtract(from.position())) || BarrierShells.isShielded(target, from.getBoundingBox().getCenter());
+        boolean blocked = MeleeBlocking.meetsDeflectingBlock(target, target.position().subtract(from.position())) || BarrierShells.stopsLightning(target, from.getBoundingBox().getCenter(), caster);
         if (!blocked)
             struck.add(target);
         found.add(new AbilityLink(from.getId(), target.getId(), blocked));

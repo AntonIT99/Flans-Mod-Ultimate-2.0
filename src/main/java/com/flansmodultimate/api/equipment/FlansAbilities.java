@@ -5,6 +5,8 @@
  */
 package com.flansmodultimate.api.equipment;
 
+import com.flansmodultimate.common.abilities.AbilityCloak;
+import com.flansmodultimate.common.abilities.AbilityFear;
 import com.flansmodultimate.common.abilities.AbilityHolds;
 import com.flansmodultimate.common.abilities.AbilityLight;
 import com.flansmodultimate.common.abilities.AbilityMindTrick;
@@ -79,10 +81,10 @@ public final class FlansAbilities
         return AbilityType.find(ability).filter(type -> AbilityLight.isFeared(target, type)).isPresent();
     }
 
-    /** @return whether an ability made the entity forget that the target is its enemy, for a while. Server thread. */
+    /** @return whether an ability keeps the entity from fighting the target for a while: it forgot that this is its enemy, is too afraid, or does not see it. Server thread. */
     public static boolean forgets(LivingEntity entity, LivingEntity target)
     {
-        return AbilityMindTrick.forgets(entity, target);
+        return AbilityMindTrick.forgets(entity, target) || AbilityFear.isAfraid(entity) || AbilityCloak.hides(target, entity);
     }
 
     /**

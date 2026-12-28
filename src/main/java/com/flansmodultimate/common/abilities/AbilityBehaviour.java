@@ -41,7 +41,19 @@ public enum AbilityBehaviour
     /** Makes the caster stronger and faster for a while, and weak after it. */
     RAGE(false),
     /** Makes mobs and NPCs forget the caster, and at high levels fight for them. */
-    MIND_TRICK(false);
+    MIND_TRICK(false),
+    /** Lifts a creature or a thing and carries it along the line of sight, later also a vehicle, and hurls it in the end. */
+    TELEKINESIS(true),
+    /** Catches shots with the hand and turns them into energy, at high levels to throw all of it back in one blast. */
+    TUTAMINIS(true),
+    /** A dark orb that flies off, pulls in whoever is near where it stops, and bursts. */
+    DESTRUCTION(false),
+    /** Images of the caster that draw their enemies, walk along with them and at high levels fight. */
+    PROJECTION(false),
+    /** Makes mobs run away; players keep control of themselves, but their view darkens and their blows get weaker. */
+    FEAR(false),
+    /** Hides the caster for as long as it is held and they attack nobody, at high levels also while they run. */
+    CLOAK(true);
 
     /** Whether the ability runs for as long as its key is held, instead of acting once per press. */
     private final boolean held;

@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.teams;
 
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.abilities.AbilityCloak;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -41,10 +42,12 @@ public final class TeamsSpawnProtection
             end(attacker);
     }
 
-    /** Ends a player's protection because they fired, threw or swung a weapon. Server side. */
+    /** Ends a player's protection because they fired, threw or swung a weapon, which gives away a cloaked one too. Server side. */
     public static void end(Player player)
     {
-        if (!player.level().isClientSide)
-            PlayerData.getInstance(player).setSpawnProtectionTicks(0);
+        if (player.level().isClientSide)
+            return;
+        PlayerData.getInstance(player).setSpawnProtectionTicks(0);
+        AbilityCloak.reveal(player);
     }
 }

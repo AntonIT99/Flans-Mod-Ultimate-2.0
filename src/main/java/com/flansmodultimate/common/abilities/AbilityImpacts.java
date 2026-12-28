@@ -1,6 +1,9 @@
 package com.flansmodultimate.common.abilities;
 
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.driveables.DriveablePart;
+import com.flansmodultimate.common.driveables.EnumDriveablePart;
+import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.types.AbilityType;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.abilities.PacketAbilityCast;
@@ -13,7 +16,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -29,6 +31,9 @@ public final class AbilityImpacts
     private static final int START_TICKS = 12;
     /** Blocks per tick below which a wall does no harm. */
     private static final double HARMLESS_SPEED = 0.45D;
+    /** Share of its health a vehicle loses for every block per tick beyond that, and the most it loses. */
+    private static final double VEHICLE_SHARE = 0.3D;
+    private static final double MOST_VEHICLE_SHARE = 0.6D;
     private static final double MOVING_SPEED = 0.12D;
     /** Reach of the look ahead for a wall. */
     private static final double WALL_REACH = 0.3D;
@@ -114,6 +119,22 @@ public final class AbilityImpacts
     static float impactDamage(double speed, float damagePerSpeed)
     {
         return speed <= HARMLESS_SPEED ? 0F : (float) (speed - HARMLESS_SPEED) * damagePerSpeed;
+    }
+
+    /** A thrown vehicle struck something at this velocity, which costs it a share of its health. Server side. */
+    static void strike(Driveable vehicle, LivingEntity caster, AbilityType type, int level, Vec3 velocity)
+    {
+        double speed = velocity.length();
+        PacketHandler.sendToTracking(PacketAbilityCast.impact(vehicle, type, level, velocity), vehicle);
+        DriveablePart core = vehicle.getDriveableData() == null ? null : vehicle.getDriveableData().getPart(EnumDriveablePart.CORE);
+        if (core != null && type.getImpactDamage(level) > 0F && speed > HARMLESS_SPEED)
+            vehicle.damagePart(EnumDriveablePart.CORE, core.getMaxHealth() * vehicleShare(speed), FlanDamageSources.createDamageSource(vehicle.level(), caster, caster, FlanDamageSources.ABILITY_IMPACT, type));
+    }
+
+    /** @return the share of its health a vehicle loses that strikes something at this speed */
+    static float vehicleShare(double speed)
+    {
+        return (float) Math.min(MOST_VEHICLE_SHARE, Math.max(0D, speed - HARMLESS_SPEED) * VEHICLE_SHARE);
     }
 
     /** Server side: starts watching a target thrown with this velocity. A target thrown again starts over. */

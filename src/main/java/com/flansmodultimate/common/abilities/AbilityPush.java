@@ -258,7 +258,7 @@ public final class AbilityPush
         return result;
     }
 
-    private static boolean isMovable(Entity entity)
+    static boolean isMovable(Entity entity)
     {
         if (entity.isSpectator() || !entity.isAlive() || entity instanceof ArmorStand)
             return false;

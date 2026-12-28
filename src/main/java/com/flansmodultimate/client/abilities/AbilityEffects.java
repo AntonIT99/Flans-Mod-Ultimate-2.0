@@ -79,6 +79,10 @@ public final class AbilityEffects
             case SCREAM -> scream(current, living, type, level, seed, origin, direction, targets);
             case SPEED, RAGE, MEDITATION -> strengthen(current, living, type, level, seed, targets);
             case MIND_TRICK -> trick(current, living, type, level, seed, origin, direction, targets);
+            case TUTAMINIS -> blast(current, living, type, level, seed, origin, direction, targets);
+            case DESTRUCTION -> destroy(current, living, type, level, seed, origin, direction);
+            case PROJECTION -> project(current, living, type, level, seed, origin, targets);
+            case FEAR -> frighten(current, living, type, level, seed, origin, direction, targets);
             default -> push(current, living, type, level, seed, origin, direction);
         }
     }
@@ -177,6 +181,41 @@ public final class AbilityEffects
             punch(caster, 9F + 5F * level);
     }
 
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void blast(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        float gathered = 1F;
+        for (AbilityEffect effect : effects)
+            if (effect instanceof TutaminisEffect catching && catching.getCaster() == caster)
+                gathered = catching.getGathered();
+        if (caster != null)
+            AbilityPoses.start(caster, AbilityPoses.Gesture.BOTH_HANDS);
+        add(current, new BlastEffect(current, seed, type, level, origin, direction, hand(caster, origin, direction, level), targets, gathered, power()));
+        punch(caster, (6F + 4F * level) * gathered);
+        shake(origin, 6F + 2F * level, 0.25F * level * gathered);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void destroy(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, AbilityPoses.Gesture.BOTH_HANDS);
+        add(current, new DestructionEffect(current, seed, type, level, origin, direction, caster, power()));
+        punch(caster, 3F + 2F * level);
+    }
+
+    /** @return the orb of the caster that has not burst yet */
+    @Nullable
+    private static DestructionEffect orbOf(@Nullable Entity caster, AbilityType type)
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof DestructionEffect orb && orb.isFrom(caster, type))
+                return orb;
+        return null;
+    }
+
     /** An ability that acts on the caster for a while, and perhaps on others along with them. */
     private static void strengthen(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, int[] targets)
     {
@@ -220,12 +259,47 @@ public final class AbilityEffects
         add(current, new MindTrickEffect(current, seed, type, level, origin, direction, hand(caster, origin, direction, 1), feet(caster, origin), targets, power()));
     }
 
+    private static void project(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, level >= 3 ? AbilityPoses.Gesture.BURST : AbilityPoses.Gesture.VORTEX);
+        add(current, new ProjectionEffect(current, seed, type, level, origin, caster, targets, power()));
+        punch(caster, 3F + 2F * level);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void frighten(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, level >= FearEffect.SHADOW_FROM ? AbilityPoses.Gesture.BURST : AbilityPoses.Gesture.CHOKE);
+        add(current, new FearEffect(current, seed, type, level, origin, direction, caster, targets, power()));
+        if (level >= FearEffect.SHADOW_FROM)
+            shake(origin, type.getRange(level), 0.35F * level);
+    }
+
+    /** Whether a cloak hides the entity so that its body is not drawn. */
+    public static boolean isCloaked(LivingEntity entity)
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof CloakEffect cloak && cloak.hides(entity))
+                return true;
+        return false;
+    }
+
     /** Time goes on where the caster had stopped it, or what strengthened them is over. */
     public static void released(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin)
     {
         ClientLevel current = Minecraft.getInstance().level;
         if (current == null)
             return;
+        if (type.getBehaviour() == AbilityBehaviour.DESTRUCTION)
+        {
+            DestructionEffect orb = orbOf(caster, type);
+            if (orb != null)
+                orb.burst(origin);
+            return;
+        }
         LivingEntity living = caster instanceof LivingEntity entity ? entity : null;
         for (AbilityEffect effect : effects)
             if (effect instanceof StasisEffect stasis && stasis.isFrom(living, type))
@@ -250,17 +324,14 @@ public final class AbilityEffects
             add(current, new StoppedEffect(current, seed, type, projectile, at, velocity, power()));
     }
 
-    /** A stopped projectile flies on, or the mind of a mob is its own again. */
+    /** A stopped projectile flies on, the mind of a mob is its own again, or an image is gone. */
     public static void freed(@Nullable Entity projectile, AbilityType type, int level, int seed, Vec3 at, Vec3 velocity)
     {
-        if (projectile != null && type.getBehaviour() == AbilityBehaviour.MIND_TRICK)
+        if (projectile != null)
         {
-            for (AbilityEffect effect : effects)
-                if (effect instanceof MindTrickEffect trick)
-                    trick.wake(projectile);
-        }
-        else if (projectile != null)
+            effects.forEach(effect -> effect.freed(projectile, type));
             StoppedProjectiles.release(projectile);
+        }
         ClientLevel current = Minecraft.getInstance().level;
         if (current != null)
             add(current, new SparkEffect(current, seed, type.getColour(), at, velocity, 0.35F + 0.05F * level, power()));
@@ -339,14 +410,21 @@ public final class AbilityEffects
                 case BARRIER -> new BarrierEffect(caster, current, seed, type, level, power());
                 case DRAIN -> new DrainEffect(caster, current, seed, type, level, power());
                 case QUAKE -> new QuakeEffect(caster, current, seed, type, level, power());
+                case TELEKINESIS -> new TelekinesisEffect(caster, current, seed, type, level, power());
+                case TUTAMINIS -> new TutaminisEffect(caster, current, seed, type, level, power());
+                case CLOAK -> new CloakEffect(caster, current, seed, type, level, power());
                 default -> new LightningEffect(caster, current, seed, type, level, power());
             };
             add(current, held);
-            AbilityPoses.hold(caster, switch (type.getBehaviour())
+            // Whoever is cloaked has their hands free.
+            if (type.getBehaviour() == AbilityBehaviour.CLOAK)
+                AbilityPoses.start(caster, AbilityPoses.Gesture.VORTEX);
+            else
+                AbilityPoses.hold(caster, switch (type.getBehaviour())
             {
                 case HEAL -> AbilityPoses.Gesture.HEAL;
-                case CHOKE -> AbilityPoses.Gesture.CHOKE;
-                case BARRIER -> AbilityPoses.Gesture.SHIELD;
+                case CHOKE, TELEKINESIS -> AbilityPoses.Gesture.CHOKE;
+                case BARRIER, TUTAMINIS -> AbilityPoses.Gesture.SHIELD;
                 case QUAKE -> AbilityPoses.Gesture.PRESS;
                 case DRAIN -> type.getAngle(level) >= ALL_AROUND ? AbilityPoses.Gesture.DRAW_IN : gesture(level);
                 default -> gesture(level);
@@ -383,6 +461,13 @@ public final class AbilityEffects
     public static void turned(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 at, Vec3 direction)
     {
         ClientLevel current = Minecraft.getInstance().level;
+        if (type.getBehaviour() == AbilityBehaviour.DESTRUCTION)
+        {
+            DestructionEffect orb = orbOf(caster, type);
+            if (orb != null)
+                orb.stopAt(at);
+            return;
+        }
         boolean blade = type.getBehaviour() == AbilityBehaviour.SABER_THROW && caster instanceof LivingEntity;
         int colour = blade ? SaberEffect.colourOf(((LivingEntity) caster).getMainHandItem(), type) : type.getColour();
         if (current != null)
@@ -404,13 +489,16 @@ public final class AbilityEffects
     }
 
     /** The caster's barrier took a hit at the place and has this share of its strength left. */
-    public static void absorbed(@Nullable Entity caster, AbilityType type, int seed, Vec3 at, float left)
+    public static void absorbed(@Nullable Entity caster, AbilityType type, int seed, Vec3 at, float share)
     {
         ClientLevel current = Minecraft.getInstance().level;
         if (current == null)
             return;
-        if (caster != null && heldBy(caster) instanceof BarrierEffect barrier)
-            barrier.hit(at, left);
+        HeldEffect held = caster == null ? null : heldBy(caster);
+        if (held instanceof BarrierEffect barrier)
+            barrier.hit(at, share);
+        else if (held instanceof TutaminisEffect catching)
+            catching.caught(at, share);
         SoundHelper.playSound(type.getStrikeSound(seed), at, type.getSoundRange(), true, false, false, UUID.randomUUID(), null);
         add(current, new SparkEffect(current, seed, type.getColour(), at, caster == null ? Vec3.ZERO : at.subtract(BarrierShells.centreOf(caster)), 0.4F, power()));
     }
@@ -528,6 +616,7 @@ public final class AbilityEffects
         AbilityVictims.clear(true);
         StoppedProjectiles.clear(true);
         AbilitySaberThrow.clear(true);
+        ImageFigure.clear();
     }
 
     public static void reset()

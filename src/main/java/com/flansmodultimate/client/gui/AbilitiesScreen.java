@@ -47,6 +47,9 @@ public final class AbilitiesScreen extends Screen
     private static final int LINE = 11;
     private static final float ALL_AROUND = 180F;
     private static final String TARGETS_KEY = "targets";
+    private static final String RANGE_KEY = "range";
+    private static final String RANGE_AROUND_KEY = "range_around";
+    private static final String HOLD_TIME_KEY = "hold_time";
 
     @Nullable
     private final Screen parent;
@@ -393,8 +396,12 @@ public final class AbilitiesScreen extends Screen
         {
             case LEAP -> addLeap(lines, type, shown);
             case BARRIER -> addBarrier(lines, type, shown);
+            case TUTAMINIS -> addTutaminis(lines, type, shown);
             case SPEED, RAGE, MEDITATION -> addStrength(lines, type, shown);
             case MIND_TRICK -> addMindTrick(lines, type, shown);
+            case PROJECTION -> addProjection(lines, type, shown);
+            case FEAR -> addFear(lines, type, shown);
+            case CLOAK -> addCloak(lines, type, shown);
             default ->
             {
                 if (type.getHeal(shown) > 0F)
@@ -412,7 +419,7 @@ public final class AbilitiesScreen extends Screen
             lines.add(text("storm", seconds(AbilityHolds.CHARGE_TICKS), number(AbilityRules.stormCost(type, alignment)), seconds(AbilityRules.cooldownTicks(type.getStormCooldownTicks()))));
         if (type.getDamage(shown) > 0F)
             lines.add(text(type.getBehaviour().isHeld() && !storm ? "damage_held" : "damage", number(type.getDamage(shown))));
-        lines.add(text(storm || type.getAngle(shown) >= ALL_AROUND ? "range_around" : "range", number(type.getRange(shown))));
+        lines.add(text(storm || type.getAngle(shown) >= ALL_AROUND ? RANGE_AROUND_KEY : RANGE_KEY, number(type.getRange(shown))));
         if (type.getBehaviour() == AbilityBehaviour.SABER_THROW)
             addSaberThrow(lines, type, shown);
         else
@@ -434,9 +441,21 @@ public final class AbilitiesScreen extends Screen
             lines.add(text("burst", number(type.getRange(shown))));
     }
 
+    private static void addTutaminis(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("catches", number(type.getHits(shown))));
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? "shell_around" : "shell", number(type.getRadius(shown))));
+        if (type.catchesLightning(shown))
+            lines.add(text("catch_lightning"));
+        if (type.getEnergyPerHit(shown) > 0F)
+            lines.add(text("energy_per_hit", number(type.getEnergyPerHit(shown))));
+        if (type.throwsAtEnd(shown))
+            lines.add(text("throw_back", number(type.getDamage(shown)), number(type.getRange(shown))));
+    }
+
     private static void addStrength(List<Component> lines, AbilityType type, int shown)
     {
-        lines.add(text("hold_time", seconds(type.getDurationTicks(shown))));
+        lines.add(text(HOLD_TIME_KEY, seconds(type.getDurationTicks(shown))));
         if (type.getSpeedBonus(shown) > 0F)
             lines.add(text("faster", percent(type.getSpeedBonus(shown))));
         if (type.getDamageBonus(shown) > 0F)
@@ -459,12 +478,40 @@ public final class AbilitiesScreen extends Screen
 
     private static void addMindTrick(List<Component> lines, AbilityType type, int shown)
     {
-        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? "range_around" : "range", number(type.getRange(shown))));
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? RANGE_AROUND_KEY : RANGE_KEY, number(type.getRange(shown))));
         lines.add(text(TARGETS_KEY, type.getTargets(shown)));
         lines.add(text("forget", seconds(type.getDurationTicks(shown))));
         if (type.turnsMinds(shown))
             lines.add(text("turn_minds"));
         lines.add(text("blur"));
+    }
+
+    private static void addProjection(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("images", type.getTargets(shown), number(type.getHits(shown))));
+        lines.add(text(HOLD_TIME_KEY, seconds(type.getDurationTicks(shown))));
+        lines.add(text(type.worksInMotion(shown) ? "images_walk" : "images_stand"));
+        if (type.imagesFight(shown))
+            lines.add(text("images_fight", number(type.getDamage(shown))));
+    }
+
+    private static void addFear(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? RANGE_AROUND_KEY : RANGE_KEY, number(type.getRange(shown))));
+        lines.add(text(TARGETS_KEY, type.getTargets(shown)));
+        lines.add(text("flee", seconds(type.getDurationTicks(shown))));
+        if (type.getWeakness(shown) > 0F)
+            lines.add(text("fear_weakness", percent(type.getWeakness(shown))));
+        lines.add(text("darken"));
+    }
+
+    private static void addCloak(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text(type.worksInMotion(shown) ? "hidden_moving" : "hidden_still"));
+        lines.add(text("noticed", number(type.getRange(shown))));
+        if (type.getDamageBonus(shown) > 0F)
+            lines.add(text("ambush", percent(type.getDamageBonus(shown))));
+        lines.add(text("reveals"));
     }
 
     private static void addHeal(List<Component> lines, AbilityType type, int shown)
@@ -494,9 +541,13 @@ public final class AbilitiesScreen extends Screen
             addScream(lines, type, shown);
         if (type.getBehaviour() == AbilityBehaviour.QUAKE)
             lines.add(text(type.throwsAtEnd(shown) ? "throw_up" : "trip"));
+        if (type.getBehaviour() == AbilityBehaviour.DESTRUCTION)
+            lines.add(text("orb", number(type.getRadius(shown)), seconds(type.getDurationTicks(shown))));
+        if (type.getVehicleMassKg(shown) > 0D)
+            lines.add(text("vehicle_mass", number((float) (type.getVehicleMassKg(shown) / 1000D))));
         if (type.getHoldTicks(shown) > 0)
-            lines.add(text("hold_time", seconds(type.getHoldTicks(shown))));
-        if (type.getBehaviour() == AbilityBehaviour.CHOKE && type.throwsAtEnd(shown))
+            lines.add(text(HOLD_TIME_KEY, seconds(type.getHoldTicks(shown))));
+        if ((type.getBehaviour() == AbilityBehaviour.CHOKE || type.getBehaviour() == AbilityBehaviour.TELEKINESIS) && type.throwsAtEnd(shown))
             lines.add(text("hurl"));
     }
 

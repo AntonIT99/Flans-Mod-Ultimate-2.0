@@ -112,12 +112,18 @@ public final class AbilityLight
     /** @return whether it took a harmful effect from anybody */
     private static boolean cleanse(LivingEntity caster, AbilityType type, int level)
     {
-        boolean helped = EffectPlatform.removeHarmful(caster);
+        boolean helped = relieve(caster);
         float range = type.getAllyRange(level);
         if (range <= 0F)
             return helped;
         for (LivingEntity ally : caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range), target -> target.distanceTo(caster) <= range && AbilityTargets.isAlly(target, caster)))
-            helped |= EffectPlatform.removeHarmful(ally);
+            helped |= relieve(ally);
         return helped;
+    }
+
+    private static boolean relieve(LivingEntity target)
+    {
+        boolean soothed = AbilityFear.soothe(target);
+        return EffectPlatform.removeHarmful(target) || soothed;
     }
 }

@@ -100,7 +100,8 @@ public final class MobAbilities
         if (mob.level().isClientSide || mob instanceof Player || level < 1 || level > type.getMaxLevel() || !AbilitySupport.canUse(mob) || !AbilitySupport.canStart(mob, type))
             return false;
         TeamsManager teams = TeamsManager.getInstance();
-        if (teams.isPacifism() || type.getBehaviour() == AbilityBehaviour.LEAP && teams.isFlagFlightRestricted(mob) || EraEnforcement.refuses(mob, type))
+        if (teams.isPacifism() || type.getBehaviour() == AbilityBehaviour.LEAP && teams.isFlagFlightRestricted(mob)
+            || type.getBehaviour() == AbilityBehaviour.CLOAK && AbilityCloak.isFlagCarrier(mob) || EraEnforcement.refuses(mob, type))
             return false;
         AbilityEnergy energy = getEnergy(mob);
         RESERVES.get(mob).known.put(type, level);

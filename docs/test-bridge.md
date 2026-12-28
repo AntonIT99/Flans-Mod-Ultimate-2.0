@@ -197,6 +197,11 @@ To show an effect that needs a moving player, such as Force Speed, let a repeati
 an effect, give a summoned wolf an owner with `execute as @e[type=wolf] run data modify entity @s Owner set from entity @p UUID`.
 How soldiers use abilities shows in a skirmish of factions made `from` pack teams.
 
+To shoot at the player, summon a shot: `summon flansmodultimate:bullet <x y z> {type:"dc15ammo",Motion:[0d,0d,-2d],
+fireable_gun:{info_type:"blasterdc-15a",spread:0f,speed:20f,speed_multiplier:1f,damage:4f,spread_pattern:"CUBE"}}`. Let the
+last one arrive before you let go of a held ability, or it hits the player.
+Look at effects that draw a whole figure on somebody in full pack armor too: its many layers change how bright the figure is.
+
 **A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.
 `/teams ai round current team` takes the team name in lower case.
 
