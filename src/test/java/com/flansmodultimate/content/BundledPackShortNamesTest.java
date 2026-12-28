@@ -108,13 +108,13 @@ class BundledPackShortNamesTest
     }
 
     /** The words of every line with that key, the key included. */
-    private static List<String[]> values(Path file, String key) throws IOException
+    static List<String[]> values(Path file, String key) throws IOException
     {
         return TextDecoding.readLines(file).stream().map(line -> line.trim().split("\\s+")).filter(split -> split.length > 1 && split[0].equalsIgnoreCase(key)).toList();
     }
 
     /** Every {@code flans_content/<pack>/definitions} folder of the source sets and nested pack repositories. */
-    private static List<Path> definitionFolders() throws IOException
+    static List<Path> definitionFolders() throws IOException
     {
         List<Path> folders = new ArrayList<>();
         try (Stream<Path> paths = Files.walk(SOURCES, 6))
@@ -131,7 +131,7 @@ class BundledPackShortNamesTest
     }
 
     /** The last ShortName line wins, and a name split by spaces is joined, as the parser reads it. */
-    private static String shortName(Path file) throws IOException
+    static String shortName(Path file) throws IOException
     {
         String value = "";
         for (String line : TextDecoding.readLines(file))

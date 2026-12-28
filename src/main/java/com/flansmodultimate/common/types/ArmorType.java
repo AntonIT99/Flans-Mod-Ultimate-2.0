@@ -172,6 +172,11 @@ public class ArmorType extends PaintableType
     /** Resolved on first use, when every definition is loaded. */
     @Nullable
     private List<ArmorAttachmentType> defaultAttachments;
+    /** Names of the attachments whose colour the texture already shows, so that it need not be drawn over it. */
+    protected List<String> paintedAttachmentNames = List.of();
+    /** Resolved on first use, when every definition is loaded. */
+    @Nullable
+    private List<ArmorAttachmentType> paintedAttachments;
 
     /** The slot decides which layer of the texture is worn, so paintjobs need both. */
     @Override
@@ -307,6 +312,7 @@ public class ArmorType extends PaintableType
                 logError("TintMask names '" + point + "', which is no AttachmentPoint of the armour", file);
         attachmentLayouts = readValuesInLines("AttachmentLayout", file, 1).orElse(List.of()).stream().flatMap(Arrays::stream).map(ArmorPatch::name).distinct().toList();
         defaultAttachmentNames = readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
+        paintedAttachmentNames = readValuesInLines("PaintedAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
     }
 
     private void readZoneArmor(TypeFile file)
@@ -419,6 +425,14 @@ public class ArmorType extends PaintableType
         if (defaultAttachments == null)
             defaultAttachments = resolveAttachments("DefaultAttachment", defaultAttachmentNames);
         return defaultAttachments;
+    }
+
+    /** @return whether the texture shows the colour of the attachment without it. Only to be asked once every definition is loaded. */
+    public boolean isPainted(ArmorAttachmentType attachment)
+    {
+        if (paintedAttachments == null)
+            paintedAttachments = resolveAttachments("PaintedAttachment", paintedAttachmentNames);
+        return paintedAttachments.contains(attachment);
     }
 
     /** @return whether a definition merged into this one wore more than the default attachments */

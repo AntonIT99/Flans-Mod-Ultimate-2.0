@@ -242,7 +242,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
         for (ArmorAttachmentType attachment : attached)
         {
-            if (attachment.getTint() != null)
+            if (attachment.getTint() != null && !armorType.isPainted(attachment))
             {
                 int tint = attachment.getTint();
                 for (ArmorPatch mask : armorType.getTintMasks(attachment.getPoint()))
