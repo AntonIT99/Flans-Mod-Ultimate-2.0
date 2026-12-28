@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_wornlimeclay",
+    "top": "flansmod:item/44_wornlimeclay",
+    "bottom": "flansmod:item/44_wornlimeclay",
+    "side": "flansmod:item/44_wornlimeclay"
+  }
+}

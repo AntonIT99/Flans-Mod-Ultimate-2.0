@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_wetmud",
+    "top": "flansmod:item/44_wetmud",
+    "bottom": "flansmod:item/44_wetmud",
+    "side": "flansmod:item/44_wetmud"
+  }
+}

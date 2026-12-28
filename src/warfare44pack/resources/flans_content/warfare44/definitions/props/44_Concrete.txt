@@ -1,0 +1,19 @@
+// Identity
+Name Concrete
+ShortName 44_Concrete
+
+// Rendering
+Icon 44_Concrete
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.8
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B light_gray_concrete X gravel
+BBB
+BXB
+BBB

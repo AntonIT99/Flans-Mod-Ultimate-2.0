@@ -1,0 +1,19 @@
+// Identity
+Name Worn Blue Stained Clay
+ShortName 44_WornBlueClay
+
+// Rendering
+Icon 44_WornBlueClay
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.25
+BlastResistance 4.2
+
+// Recipe
+RecipeOutput 8
+Recipe B blue_terracotta X dirt
+BBB
+BXB
+BBB

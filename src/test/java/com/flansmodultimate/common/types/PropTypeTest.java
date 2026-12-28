@@ -122,7 +122,7 @@ class PropTypeTest
         {
             definitions = files.sorted().toList();
         }
-        assertEquals(21, definitions.size());
+        assertEquals(51, definitions.size());
 
         Path assets = root.resolve("assets/flansmod");
         String translations = Files.readString(assets.resolve("lang/en_us.json"));
@@ -135,7 +135,8 @@ class PropTypeTest
             assertTrue(Files.exists(assets.resolve("models/block/" + id + ".json")), id);
             assertTrue(Files.exists(assets.resolve("models/item/" + id + ".json")), id);
             assertTrue(Files.exists(assets.resolve("textures/item/" + prop.getIcon() + ".png")), id);
-            assertTrue(Files.exists(assets.resolve("textures/skins/" + prop.textureName + ".png")), id);
+            if (prop.getShape() == PropType.Shape.MODEL)
+                assertTrue(Files.exists(assets.resolve("textures/skins/" + prop.textureName + ".png")), id);
             assertTrue(translations.contains("\"block.flansmod." + id + "\""), id);
             assertEquals(prop.getMount() == PropType.Mount.WALL, id.contains("poster") || id.contains("banner"), id);
         }

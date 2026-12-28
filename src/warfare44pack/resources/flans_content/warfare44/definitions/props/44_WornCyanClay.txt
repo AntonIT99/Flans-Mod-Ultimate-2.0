@@ -1,0 +1,19 @@
+// Identity
+Name Worn Cyan Stained Clay
+ShortName 44_WornCyanClay
+
+// Rendering
+Icon 44_WornCyanClay
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.25
+BlastResistance 4.2
+
+// Recipe
+RecipeOutput 8
+Recipe B cyan_terracotta X dirt
+BBB
+BXB
+BBB

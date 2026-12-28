@@ -1,0 +1,19 @@
+// Identity
+Name Worn Brown Stained Clay
+ShortName 44_WornBrownClay
+
+// Rendering
+Icon 44_WornBrownClay
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.25
+BlastResistance 4.2
+
+// Recipe
+RecipeOutput 8
+Recipe B brown_terracotta X dirt
+BBB
+BXB
+BBB

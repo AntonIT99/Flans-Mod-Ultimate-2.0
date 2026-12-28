@@ -1,0 +1,19 @@
+// Identity
+Name Worn Red Stained Clay
+ShortName 44_WornRedClay
+
+// Rendering
+Icon 44_WornRedClay
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.25
+BlastResistance 4.2
+
+// Recipe
+RecipeOutput 8
+Recipe B red_terracotta X dirt
+BBB
+BXB
+BBB

@@ -1,0 +1,19 @@
+// Identity
+Name White Brick
+ShortName 44_WhiteBrick
+
+// Rendering
+Icon 44_WhiteBrick
+
+// Block
+Shape Cube
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B bricks X white_dye
+BBB
+BXB
+BBB

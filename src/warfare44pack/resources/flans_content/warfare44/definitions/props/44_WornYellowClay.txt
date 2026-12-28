@@ -1,0 +1,19 @@
+// Identity
+Name Worn Yellow Stained Clay
+ShortName 44_WornYellowClay
+
+// Rendering
+Icon 44_WornYellowClay
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.25
+BlastResistance 4.2
+
+// Recipe
+RecipeOutput 8
+Recipe B yellow_terracotta X dirt
+BBB
+BXB
+BBB

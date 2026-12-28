@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BBB",
+    "BXB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:dirt"
+    },
+    "X": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "result": {
+    "id": "flansmod:44_scorcheddirt",
+    "count": 8
+  }
+}

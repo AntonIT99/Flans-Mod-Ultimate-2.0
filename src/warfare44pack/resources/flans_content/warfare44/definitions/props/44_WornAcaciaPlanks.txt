@@ -1,0 +1,19 @@
+// Identity
+Name Worn Acacia Wood Planks
+ShortName 44_WornAcaciaPlanks
+
+// Rendering
+Icon 44_WornAcaciaPlanks
+
+// Block
+Shape Cube
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 8
+Recipe B acacia_planks X dirt
+BBB
+BXB
+BBB

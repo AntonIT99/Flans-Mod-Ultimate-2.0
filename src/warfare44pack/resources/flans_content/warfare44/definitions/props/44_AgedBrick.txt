@@ -1,0 +1,19 @@
+// Identity
+Name Aged Brick
+ShortName 44_AgedBrick
+
+// Rendering
+Icon 44_AgedBrick
+
+// Block
+Shape Cube
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B bricks X gravel
+BBB
+BXB
+BBB

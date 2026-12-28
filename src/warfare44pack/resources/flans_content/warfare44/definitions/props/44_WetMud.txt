@@ -1,0 +1,19 @@
+// Identity
+Name Wet Mud
+ShortName 44_WetMud
+
+// Rendering
+Icon 44_WetMud
+
+// Block
+Shape Cube
+Material Gravel
+Hardness 0.5
+BlastResistance 0.5
+
+// Recipe
+RecipeOutput 8
+Recipe B dirt X clay_ball
+BBB
+BXB
+BBB

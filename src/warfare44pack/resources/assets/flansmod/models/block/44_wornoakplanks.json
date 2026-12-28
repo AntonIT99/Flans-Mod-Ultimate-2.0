@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "flansmod:item/44_wornoakplanks",
+    "top": "flansmod:item/44_wornoakplanks",
+    "bottom": "flansmod:item/44_wornoakplanks",
+    "side": "flansmod:item/44_wornoakplanks"
+  }
+}

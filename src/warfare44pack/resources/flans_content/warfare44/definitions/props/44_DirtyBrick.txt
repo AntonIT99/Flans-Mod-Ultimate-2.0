@@ -1,0 +1,19 @@
+// Identity
+Name Dirty Brick
+ShortName 44_DirtyBrick
+
+// Rendering
+Icon 44_DirtyBrick
+
+// Block
+Shape Cube
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B bricks X dirt
+BBB
+BXB
+BBB

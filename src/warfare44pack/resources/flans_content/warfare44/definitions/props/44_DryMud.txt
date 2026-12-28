@@ -1,0 +1,19 @@
+// Identity
+Name Dry Mud
+ShortName 44_DryMud
+
+// Rendering
+Icon 44_DryMud
+
+// Block
+Shape Cube
+Material Gravel
+Hardness 0.5
+BlastResistance 0.5
+
+// Recipe
+RecipeOutput 8
+Recipe B dirt X sand
+BBB
+BXB
+BBB

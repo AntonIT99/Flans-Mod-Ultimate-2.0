@@ -1,0 +1,19 @@
+// Identity
+Name Concrete Bottom
+ShortName 44_ConcreteBottom
+
+// Rendering
+Icon 44_ConcreteBottom
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.8
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B light_gray_concrete X dirt
+BBB
+BXB
+BBB

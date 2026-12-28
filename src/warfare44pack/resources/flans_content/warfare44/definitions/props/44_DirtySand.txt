@@ -1,0 +1,19 @@
+// Identity
+Name Dirty Sand
+ShortName 44_DirtySand
+
+// Rendering
+Icon 44_DirtySand
+
+// Block
+Shape Cube
+Material Sand
+Hardness 0.5
+BlastResistance 0.5
+
+// Recipe
+RecipeOutput 8
+Recipe B sand X dirt
+BBB
+BXB
+BBB

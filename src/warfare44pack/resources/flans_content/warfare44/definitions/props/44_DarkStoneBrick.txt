@@ -1,0 +1,19 @@
+// Identity
+Name Dark Stone Brick
+ShortName 44_DarkStoneBrick
+
+// Rendering
+Icon 44_DarkStoneBrick
+
+// Block
+Shape Cube
+Material Stone
+Hardness 1.5
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B stone_bricks X black_dye
+BBB
+BXB
+BBB

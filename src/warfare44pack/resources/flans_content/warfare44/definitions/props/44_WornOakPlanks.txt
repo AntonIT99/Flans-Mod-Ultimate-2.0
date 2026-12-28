@@ -1,0 +1,19 @@
+// Identity
+Name Worn Oak Wood Planks
+ShortName 44_WornOakPlanks
+
+// Rendering
+Icon 44_WornOakPlanks
+
+// Block
+Shape Cube
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 8
+Recipe B oak_planks X dirt
+BBB
+BXB
+BBB

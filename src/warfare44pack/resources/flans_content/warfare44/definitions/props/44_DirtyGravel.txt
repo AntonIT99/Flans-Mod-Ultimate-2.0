@@ -1,0 +1,19 @@
+// Identity
+Name Dirty Gravel
+ShortName 44_DirtyGravel
+
+// Rendering
+Icon 44_DirtyGravel
+
+// Block
+Shape Cube
+Material Gravel
+Hardness 0.6
+BlastResistance 0.6
+
+// Recipe
+RecipeOutput 8
+Recipe B gravel X dirt
+BBB
+BXB
+BBB
