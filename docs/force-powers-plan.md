@@ -2,7 +2,7 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: phases 1 to 7 are implemented on both Minecraft versions and were tested in game** (2026-12-28). The wiki pages `Abilities.md`,
+**Status: phases 1 to 7 are implemented on both Minecraft versions and were tested in game** (2026-12-28). Phase 8 is only planned. The wiki pages `Abilities.md`,
 `ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they
 differ from the starting values below, they are right.
 
@@ -448,8 +448,126 @@ Forcequake, Force Scream, Force Speed, Battle Meditation, Force Rage and Mind Tr
 1. Telekinesis, Tutaminis, Force Destruction.
 2. Force Projection, Force Fear, Force Cloak.
 
-See [More powers](#more-powers). Ideas for later, not requested: Phase Walk, Rescue (pulls an ally away), Force Sense,
-Plant Surge. Force Stun and Repulse were left out, because Stasis and Push already do the same.
+See [More powers](#more-powers). Force Stun and Repulse were left out, because Stasis and Push already do the same.
+
+### Phase 8: four more powers: planned, not built
+
+The user asked for a plan of these four on 2026-12-28. Nothing of it exists in code yet, and all numbers are first guesses.
+Phase Walk and Rescue come from The Old Republic, Plant Surge and Force Sense from the lore and older mods.
+
+| Power | Side | Use | Level 1 | Level 5 |
+| --- | --- | --- | --- | --- |
+| Phase Walk | neutral | tap twice | Marks a place and returns to it from close by | A rift over 60 blocks that throws enemies back on arrival |
+| Rescue | light | tap | Pulls one ally out of danger | Pulls in the whole team, frees and shields it |
+| Force Sense | neutral | tap | Shows living things near through walls | Shows a wide area to the whole team and warns of attacks |
+| Plant Surge | light | tap | Roots slow one enemy | A forest breaks out of the ground, holds a crowd and heals allies |
+
+Starting numbers, level 1 to 5. They all have five levels and the usual upgrade costs.
+
+| Power | Energy | Cooldown (s) | Range (blocks) | Targets | Duration (s) |
+| --- | --- | --- | --- | --- | --- |
+| Phase Walk | 12 14 16 19 24 | 20 20 22 25 30 | 16 24 32 45 60 | caster | mark: 20 30 45 60 90 |
+| Rescue | 10 13 16 20 28 | 12 14 16 20 30 | 12 16 20 25 30 | 1 1 2 3 8 | shield: 0 0 2 3 4 |
+| Force Sense | 8 10 12 15 20 | 15 16 18 22 26 | 16 24 32 40 48 | all in range | 6 8 10 12 15 |
+| Plant Surge | 12 15 19 24 32 | 12 13 14 17 22 | 8 10 12 10 14 | 1 2 5 10 20 | 3 3 3.5 4 5 |
+
+#### Phase Walk
+
+- The first press leaves a mark where the caster stands, the second one returns to it at once. Energy is paid and the
+  cooldown starts on the return, as in The Old Republic. Its reach of 60 metres is our level 5.
+- Level 2 and 3 reach farther. From level 4 the caster takes 30 % less damage for 3 seconds after the return. At level 5
+  the arrival throws back every enemy within 5 blocks.
+- Pressing while sneaking moves the mark. If the mark is too far away, a message says so and nothing is used up.
+- The mark is gone after its time, on death, at the end of the round and on leaving the dimension.
+- The server checks the place on return and takes the nearest free spot within 2 blocks, otherwise the return fails for
+  free. It never loads chunks for it.
+- Not possible while held, in a vehicle or while carrying a flag. Roots of Plant Surge do not stop it.
+- Everybody can see the mark, faintly, so that enemies can wait there. The slot shows the time left.
+- **Look:** the mark is a slowly turning ring of light with a pale figure of the caster in it. On the return the body
+  dissolves into streaks that shoot to the mark, where they form the figure again. At level 5 both ends tear open into a
+  rift with bent light, and a ring wave runs over the ground.
+
+#### Rescue
+
+- Pulls the ally nearest to the line of sight to the caster in a flat arc and lets them land in front of them unhurt,
+  however deep the fall. Without an ally in sight nothing happens and nothing is used up.
+- From level 2 it puts out fire. From level 3 a shield takes 30 % of the damage, up to 50 % at level 5. From level 4 it frees
+  from Choke, Stasis, Telekinesis and roots, even during the 5 seconds in which nobody can be held again.
+- At level 5 it reaches every ally in sight all around. Mobs that were after somebody rescued lose track of them.
+- **An ally who sneaks stays where they are.** Outside of rounds every player without a fight counts as an ally, so this
+  keeps strangers from dragging somebody around.
+- Flag carriers, drivers and passengers are not pulled.
+- It earns points only with an enemy near, so that two friends cannot farm it.
+- **Look:** a ribbon of light winds around the ally, lifts them and draws a trail along the arc. At level 5 a column of
+  light stands over the caster, a ribbon flies to every ally, and each landing sends a ring over the ground.
+
+#### Force Sense
+
+- Shows living things as figures of light through walls: red for enemies, blue for allies, white for the rest.
+- From level 2 the caster also sees in the dark. From level 3 it shows whoever is hidden by Force Cloak or invisible and
+  makes images of Force Projection look hollow. While it runs, Mind Trick and Fear do not darken the view.
+- From level 4 it warns: a sign at the edge of the view points to incoming grenades and missiles and to whoever aims at
+  the caster. At level 5 allies within 16 blocks see everything too.
+- **Fair in rounds:** players of the other team show only as a pulse every 2 seconds (1 second at level 5), at the place
+  where they were at that moment. The server decides who is shown and sends only that.
+- **Look:** the world grows darker and loses colour, a wave runs out from the caster and lights up each figure as it
+  passes. Figures beat like a heart. At level 5 the waves repeat, threads of light join the allies, and the paths of
+  incoming grenades glow.
+
+#### Plant Surge
+
+- Roots break out of the ground. At level 1 and 2 they slow by 50 and 70 %, from level 3 they hold the feet. Whoever is
+  rooted can still turn, shoot, strike and use powers, unlike a held victim. In the lore, too, victims cut themselves free.
+- Level 3 reaches a cone of 60 degrees, level 4 everything around, with thorns that hurt a little every second. At level 5
+  allies among the plants get back one health per second.
+- Each strike with a blade while rooted takes a second off. Fire burns the roots at once. Force Leap does not get away,
+  but Phase Walk and Rescue do. Afterwards nobody can be rooted or held again for 5 seconds.
+- On earth, grass, sand and wood it lasts a quarter longer. Whoever is more than 2 blocks above the ground is missed.
+  Vehicles, bosses and whoever a rage makes unstoppable are not caught.
+- The plants are only an effect and leave no blocks behind.
+- **Look:** cracks run to each target, then roots wind up the legs. At high levels thick vines rise 6 blocks high, bend
+  over the crowd, open glowing flowers and fill the air with spores, then wither to dust.
+
+#### Sounds
+
+One own sound per level, made after measured references as the project rule says. To measure first:
+
+| Power | References |
+| --- | --- |
+| Phase Walk | Phase Walk in The Old Republic, the measured `blink` and `ghostcast`, `force_travel` in Legends |
+| Rescue | Rescue in The Old Republic, the measured `gust` and `tkcharge`, `force_pull` in Legends |
+| Force Sense | `deadly_sight` in Legends, the measured `aura` and `meditation`; a start, a quiet loop with heartbeat and an end |
+| Plant Surge | The measured `raiserock` and `tkrumble` for the ground, `force_net` in Legends; creaking wood is our own |
+
+#### Bots, NPCs and classes
+
+- NPCs mark a place when a fight starts and return when badly wounded, rescue a wounded ally, root those who crowd them,
+  and use Force Sense when they have lost their target.
+- Suggested classes: Phase Walk for Sith Assassin (3), Sith Apprentice (1) and Jedi Temple Guard (2), Rescue for Jedi
+  Master (3) and the blue Knight (1), Force Sense for Jedi Wayfarer (3), Sith Assassin (2) and Darth Vader (3), Plant
+  Surge for Jedi Wayfarer (3) and the green Knight (1).
+- Only 8 powers fit into the slots. The Jedi Master (11), the Wayfarer (10) and Darth Vader (9) have more already, so
+  their further powers have to be put into a slot by hand, or replace others in the class.
+- Holocrons offer the new powers by themselves, since they go by side.
+
+#### Building
+
+1. **Phase Walk and Rescue.** Both move somebody. Rescue uses the throw of `AbilityPull` and the safe landing of
+   `AbilityLeap`, both looks use `Afterimage`. New: the mark, which the server keeps and sends to the clients.
+2. **Plant Surge and Force Sense.** Plant Surge uses the cracks of Forcequake and needs a rooted state of its own beside
+   `AbilityVictims`, known to the client so that walking does not stutter. Force Sense needs a new render type for
+   figures that shines through walls, checked with shader mods on both versions.
+
+New definition keys: `MarkTime`, `RootsFromLevel`, `FreesFromLevel`, `SeesHiddenFromLevel`, `WarnsFromLevel`,
+`PulseTime`. Everything else exists. The see-through figures and the roots are sensitive to the version and need a look
+in both games.
+
+#### To decide by the user
+
+- May Force Sense show enemy players through walls in rounds? Suggested: yes, but only as pulses, as described.
+- Is sneaking enough to refuse a Rescue? Suggested: yes.
+- Should Plant Surge also make crops and saplings grow, as in the lore? Suggested: not at first, because it changes the
+  world and works like free bone meal.
 
 ## Working rules
 
