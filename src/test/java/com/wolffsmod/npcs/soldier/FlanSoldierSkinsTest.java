@@ -39,6 +39,7 @@ class FlanSoldierSkinsTest
             api.when(FlansModApi::getTeams).thenReturn(List.of());
             api.when(FlansModApi::getPlayerClasses).thenReturn(List.of(playerClass));
             api.when(() -> FlansModApi.getPlayerClass("custom:rifleman")).thenReturn(Optional.of(playerClass));
+            api.when(() -> FlansModApi.getUniform(anyString())).thenReturn("");
             FlanSoldierBrowser browser = new FlanSoldierBrowser();
             assertEquals(List.of("Server editor"), browser.labels());
             assertTrue(browser.open(0).isEmpty());
@@ -148,6 +149,7 @@ class FlanSoldierSkinsTest
         try (MockedStatic<FlansModApi> api = mockStatic(FlansModApi.class))
         {
             api.when(() -> FlansModApi.getTeam("team")).thenReturn(Optional.of(team));
+            api.when(() -> FlansModApi.getUniform(anyString())).thenReturn("");
             CompoundTag extra = new CompoundTag();
             FlanSoldierSelection selected = new FlanSoldierSelection(team, playerClass, 1);
             selected.write(extra);

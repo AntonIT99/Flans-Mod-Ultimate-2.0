@@ -46,6 +46,7 @@ class SoldierCloneNamesTest
         try (var selections = mockStatic(FlansModApi.class); var naming = mockStatic(FlanSoldierNames.class))
         {
             selections.when(() -> FlansModApi.getPlayerClass("rifleman")).thenReturn(Optional.of(playerClass));
+            selections.when(() -> FlansModApi.getUniform(anyString())).thenReturn("");
             SoldierCloneNames.loaded(npc, saved);
             naming.verifyNoInteractions();
             when(npc.getUUID()).thenReturn(UUID.randomUUID());
