@@ -12,13 +12,19 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
@@ -39,6 +45,7 @@ public final class CraftingChoiceButton extends AbstractButton
     private static final int HEIGHT = 10;
     private static final int BELOW_RESULT = 24;
     private static final int LISTED = 9;
+    private static final int TOOLTIP_WIDTH = 170;
     private static final int BORDER = 0xFF000000;
     private static final int BACKGROUND = 0xFF6E6E6E;
     private static final int HOVERED_BACKGROUND = 0xFF7E88BF;
@@ -51,6 +58,7 @@ public final class CraftingChoiceButton extends AbstractButton
     private List<ItemStack> shownIngredients = List.of();
     private ItemStack shownResult = ItemStack.EMPTY;
     private List<CraftingPlatform.Option> options = List.of();
+    private List<FormattedCharSequence> tooltipLines = List.of();
     private boolean backwards;
 
     private CraftingChoiceButton(AbstractContainerScreen<?> screen, Slot resultSlot, CraftingContainer grid)
@@ -110,12 +118,20 @@ public final class CraftingChoiceButton extends AbstractButton
         graphics.fill(getX(), getY(), getX() + WIDTH, getY() + HEIGHT, BORDER);
         graphics.fill(getX() + 1, getY() + 1, getX() + WIDTH - 1, getY() + HEIGHT - 1, isHoveredOrFocused() ? HOVERED_BACKGROUND : BACKGROUND);
         graphics.drawCenteredString(Minecraft.getInstance().font, "<>", getX() + WIDTH / 2, getY() + 1, TEXT);
+
+        // A vanilla widget tooltip leaves the screen when it is higher than the space above or below the button
+        if (isHovered() || isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard())
+            screen.setTooltipForNextRenderPass(tooltipLines, (screenWidth, screenHeight, x, y, width, height) ->
+                DefaultTooltipPositioner.INSTANCE.positionTooltip(screenWidth, screenHeight, getX() + WIDTH / 2, getY() + HEIGHT / 2, width, height), true);
     }
 
     @Override
     protected void updateWidgetNarration(@NotNull NarrationElementOutput output)
     {
         defaultButtonNarrationText(output);
+        int current = currentOption();
+        if (current >= 0)
+            output.add(NarratedElementType.HINT, describe(options.get(current).result(), true));
     }
 
     private void followResultSlot()
@@ -138,7 +154,7 @@ public final class CraftingChoiceButton extends AbstractButton
 
         shownResult = result.copy();
         active = !options.isEmpty() && !result.isEmpty();
-        setTooltip(active ? Tooltip.create(describeOptions()) : null);
+        tooltipLines = active ? describeOptions() : List.of();
     }
 
     private List<ItemStack> ingredients()
@@ -189,19 +205,36 @@ public final class CraftingChoiceButton extends AbstractButton
         return -1;
     }
 
-    private Component describeOptions()
+    /** Spells out the current option and gives the others one line each, so that the list fits on small screens. */
+    private List<FormattedCharSequence> describeOptions()
     {
+        Font font = Minecraft.getInstance().font;
         int current = currentOption();
-        MutableComponent text = Component.translatable(KEY_PREFIX + "title").append(" (" + (current + 1) + "/" + options.size() + ")");
         int first = Math.max(0, Math.min(current - LISTED / 2, options.size() - LISTED));
         int end = Math.min(options.size(), first + LISTED);
+        List<FormattedCharSequence> lines = new ArrayList<>(font.split(Component.translatable(KEY_PREFIX + "title").append(" (" + (current + 1) + "/" + options.size() + ")"), TOOLTIP_WIDTH));
         if (first > 0)
-            text.append("\n...");
+            lines.add(CommonComponents.ELLIPSIS.getVisualOrderText());
         for (int i = first; i < end; i++)
-            text.append("\n").append(describe(options.get(i).result(), i == current));
+        {
+            Component option = describe(options.get(i).result(), i == current);
+            if (i == current)
+                lines.addAll(font.split(option, TOOLTIP_WIDTH));
+            else
+                lines.add(shorten(font, option));
+        }
         if (end < options.size())
-            text.append("\n...");
-        return text.append("\n").append(Component.translatable(KEY_PREFIX + "hint").withStyle(ChatFormatting.GRAY));
+            lines.add(CommonComponents.ELLIPSIS.getVisualOrderText());
+        lines.addAll(font.split(Component.translatable(KEY_PREFIX + "hint").withStyle(ChatFormatting.GRAY), TOOLTIP_WIDTH));
+        return List.copyOf(lines);
+    }
+
+    private static FormattedCharSequence shorten(Font font, Component text)
+    {
+        if (font.width(text) <= TOOLTIP_WIDTH)
+            return text.getVisualOrderText();
+        FormattedText start = font.substrByWidth(text, TOOLTIP_WIDTH - font.width(CommonComponents.ELLIPSIS));
+        return Language.getInstance().getVisualOrder(FormattedText.composite(start, CommonComponents.ELLIPSIS));
     }
 
     private static Component describe(ItemStack stack, boolean current)
