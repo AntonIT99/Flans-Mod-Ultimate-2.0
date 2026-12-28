@@ -2,7 +2,7 @@
 
 Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour paintjobs, is built and the 82 pairs of the
 Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
-Nothing has been checked in the game yet, and the drawing speed is not measured.**
+Its looks, clicks and drawing speed are checked in the game; phases 4 to 6 are open.**
 
 It covers two features that build on each other:
 
@@ -199,8 +199,11 @@ a few dozen different soldiers would fill the graphics memory. This design uses 
 - The faces are found once per model and patch and then kept.
 - A Waffenfarbe mask is one small image, used in every colour.
 - Beyond a set distance, patches and small models are not drawn. The existing level of detail for armour sets that distance.
-- Each attachment adds draw calls. Before the pack is converted, a scene with about 100 bots is measured with and without
-  attachments, in the ordinary view and with shaders.
+- Each attachment adds draw calls. Measured on 2026-12-28 on 1.20.1 without shaders, with one Waffenfarbe per wearer:
+  400 wearers within 18 blocks took 13.3 ms per frame with and 12.4 ms without attachments, so about 0.25 ms per
+  100 close wearers. 100 wearers stayed at the 120 fps limit either way. With shaders it is not measured yet.
+- In a profile `renderAttachments` looks several times more expensive than that, because it also closes the batch of the
+  tunic itself. Compare the whole `CustomArmorLayer.render` with and without attachments instead.
 
 Paintjobs cost nothing extra: a painted piece uses one image, as today.
 

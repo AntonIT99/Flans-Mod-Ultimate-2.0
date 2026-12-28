@@ -69,6 +69,12 @@ was sent, not that it did anything - assert the effect with `/state`.
 
 ## What a scenario must arrange itself
 
+**A flat world has villages.** A house or ruin can stand where a scene is built and hide it. Look at a screenshot
+before measuring or judging anything, or clear the area with `/fill` first.
+
+**Frame rates stop at the client's limit,** 120 by default. A cost is only visible below it: add more subjects within
+their drawing distance, alternate the compared cases after a warm-up, and compare milliseconds per frame.
+
 **Item ids use the `flansmod` namespace, not the mod id.** A gun whose definition reads
 `ShortName ak47` is `flansmod:ak47`; `give @s flansmodultimate:ak47` answers
 `Unknown item`. The namespace is `FlansMod.FLANSMOD_ID`, which every content-pack
