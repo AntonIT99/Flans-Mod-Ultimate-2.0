@@ -1309,6 +1309,8 @@
   "tooltip.flansmodultimate.depleted": "Agotada: sin protección hasta repararla",
   "tooltip.flansmodultimate.deployable": "[Desplegable]",
   "tooltip.flansmodultimate.disabled_while_sprinting": "Desactivado al esprintar",
+  "tooltip.flansmodultimate.deflects_shots": "Desvía disparos de hasta %s de daño",
+  "tooltip.flansmodultimate.deflector_strength": "El escudo cae tras desviar %s de daño",
   "tooltip.flansmodultimate.dispersion": "Dispersión",
   "tooltip.flansmodultimate.draw_time": "Tiempo de tensado",
   "tooltip.flansmodultimate.durability": "Durabilidad",

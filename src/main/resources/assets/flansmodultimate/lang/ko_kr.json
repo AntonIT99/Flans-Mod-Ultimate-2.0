@@ -1309,6 +1309,8 @@
   "tooltip.flansmodultimate.depleted": "소진됨: 수리할 때까지 보호 없음",
   "tooltip.flansmodultimate.deployable": "[설치 가능]",
   "tooltip.flansmodultimate.disabled_while_sprinting": "달리는 동안 비활성화",
+  "tooltip.flansmodultimate.deflects_shots": "피해 %s 이하의 사격을 튕겨냄",
+  "tooltip.flansmodultimate.deflector_strength": "피해 %s을(를) 튕겨내면 보호막이 꺼짐",
   "tooltip.flansmodultimate.dispersion": "분산",
   "tooltip.flansmodultimate.draw_time": "시위 당김 시간",
   "tooltip.flansmodultimate.durability": "내구도",

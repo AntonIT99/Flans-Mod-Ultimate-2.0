@@ -1630,6 +1630,8 @@
   "tooltip.flansmodultimate.depleted": "Aufgebraucht: kein Schutz bis zur Reparatur",
   "tooltip.flansmodultimate.deployable": "[Aufstellbar]",
   "tooltip.flansmodultimate.disabled_while_sprinting": "Beim Sprinten abgeschaltet",
+  "tooltip.flansmodultimate.deflects_shots": "Lenkt Schüsse mit bis zu %s Schaden ab",
+  "tooltip.flansmodultimate.deflector_strength": "Schild bricht nach %s abgelenktem Schaden zusammen",
   "tooltip.flansmodultimate.dispersion": "Streuung",
   "tooltip.flansmodultimate.draw_time": "Spannzeit",
   "tooltip.flansmodultimate.durability": "Haltbarkeit",

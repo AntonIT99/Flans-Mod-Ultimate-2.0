@@ -4,6 +4,7 @@ import com.flansmodultimate.network.client.PacketBleedingState;
 import com.flansmodultimate.network.client.PacketJetpackState;
 import com.flansmodultimate.network.client.PacketMobJetpack;
 import com.flansmodultimate.network.client.PacketProneState;
+import com.flansmodultimate.network.client.PacketShieldDown;
 import com.flansmodultimate.network.client.abilities.*;
 import com.flansmodultimate.network.client.config.*;
 import com.flansmodultimate.network.client.debug.*;
@@ -81,7 +82,7 @@ public final class PacketHandler
             PacketGunHolderAnimation.class, PacketGunLoopSound.class, PacketGunMeleeClient.class, PacketGunMuzzleFlash.class, PacketGunPreferredAmmoClient.class, PacketGunReloadClient.class, PacketGunSecondaryModeClient.class,
             PacketGunShootClient.class, PacketGunShotPose.class, PacketGunToggleClient.class, PacketGunVariableZoomClient.class, PacketHeldItemPresentation.class, PacketHitMarker.class, PacketImpactSparks.class,
             PacketJetpackState.class, PacketKillMessage.class, PacketLoadoutState.class, PacketParticle.class, PacketParticles.class, PacketPassiveAps.class, PacketPlayerClassSkins.class, PacketProneState.class, PacketPlaySound.class,
-            PacketLockMarker.class, PacketMeleeBlock.class, PacketMobJetpack.class, PacketBulletDeflect.class, PacketWeaponShotEffects.class, PacketSmokeShell.class, PacketSyncCommonConfig.class, PacketSyncDigitalAmmo.class, PacketRankUp.class, PacketTeamsObjectives.class,
+            PacketLockMarker.class, PacketMeleeBlock.class, PacketMobJetpack.class, PacketBulletDeflect.class, PacketShieldDown.class, PacketWeaponShotEffects.class, PacketSmokeShell.class, PacketSyncCommonConfig.class, PacketSyncDigitalAmmo.class, PacketRankUp.class, PacketTeamsObjectives.class,
             PacketTeamsState.class, PacketEditorState.class, PacketCommandCentreState.class, PacketSpawnerEditState.class, PacketBannerEditState.class, PacketPresetResult.class, PacketRemoteDroneFeedLost.class, PacketAbilityState.class,
             PacketAbilityEnergy.class, PacketAbilityCast.class, PacketAbilityHold.class);
         addServerPackets(PacketAimPosePreference.class, PacketBaseEditAction.class, ArmorBoxBuyPacket.class, PacketDeployedGunInput.class, PacketDistantSubscription.class, PacketDriveableInput.class, PacketLoadDriveableAmmo.class, PacketFireControlRange.class,

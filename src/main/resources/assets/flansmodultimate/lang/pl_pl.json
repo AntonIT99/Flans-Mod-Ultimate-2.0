@@ -1630,6 +1630,8 @@
   "tooltip.flansmodultimate.depleted": "Zużyty: brak ochrony do czasu naprawy",
   "tooltip.flansmodultimate.deployable": "[Do rozstawienia]",
   "tooltip.flansmodultimate.disabled_while_sprinting": "Wyłączone podczas sprintu",
+  "tooltip.flansmodultimate.deflects_shots": "Odbija strzały o obrażeniach do %s",
+  "tooltip.flansmodultimate.deflector_strength": "Tarcza pada po odbiciu %s obrażeń",
   "tooltip.flansmodultimate.dispersion": "Rozrzut",
   "tooltip.flansmodultimate.draw_time": "Czas naciągania",
   "tooltip.flansmodultimate.durability": "Wytrzymałość",

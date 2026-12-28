@@ -1309,6 +1309,8 @@
   "tooltip.flansmodultimate.depleted": "Épuisée : aucune protection jusqu’à réparation",
   "tooltip.flansmodultimate.deployable": "[Déployable]",
   "tooltip.flansmodultimate.disabled_while_sprinting": "Désactivé pendant le sprint",
+  "tooltip.flansmodultimate.deflects_shots": "Dévie les tirs jusqu’à %s dégâts",
+  "tooltip.flansmodultimate.deflector_strength": "Le bouclier cède après %s dégâts déviés",
   "tooltip.flansmodultimate.dispersion": "Dispersion",
   "tooltip.flansmodultimate.draw_time": "Temps de tension",
   "tooltip.flansmodultimate.durability": "Durabilité",

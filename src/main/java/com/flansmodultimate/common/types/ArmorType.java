@@ -141,6 +141,9 @@ public class ArmorType extends PaintableType
     @Getter
     @Nullable
     protected JetpackType jetpack;
+    /** The deflector shield the piece raises around its wearer, or null */
+    @Getter @Nullable
+    protected DeflectorType deflector;
     @Getter
     protected String equipSound = StringUtils.EMPTY;
     /** Name of a textures/skins texture drawn as a cape on the wearer, replacing any cape of their own */
@@ -226,6 +229,7 @@ public class ArmorType extends PaintableType
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);
         jetpack = readValue("Jetpack", false, file) ? JetpackType.read(file) : null;
+        deflector = DeflectorType.read(file);
         equipSound = readSound("EquipSound", equipSound, file);
         capeTextureName = readResource("CapeTexture", capeTextureName, file);
 
