@@ -62,6 +62,10 @@ abstract class AbilityEffect
     void freed(Entity entity, AbilityType type)
     {}
 
+    /** A friend took somebody out of whatever holds them. */
+    void rescued(Entity entity)
+    {}
+
     /** It makes room for others before its time. */
     void dropped()
     {}

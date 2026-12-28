@@ -53,7 +53,15 @@ public enum AbilityBehaviour
     /** Makes mobs run away; players keep control of themselves, but their view darkens and their blows get weaker. */
     FEAR(false),
     /** Hides the caster for as long as it is held and they attack nobody, at high levels also while they run. */
-    CLOAK(true);
+    CLOAK(true),
+    /** Sets a mark and takes the caster back to it with the next use. */
+    PHASE_WALK(false),
+    /** Pulls allies out of a fight to the caster, at high levels all around and behind a shield. */
+    RESCUE(false),
+    /** Roots that grow out of the ground and slow or hold the feet of whoever stands there. */
+    PLANT_SURGE(false),
+    /** Shows the caster every living thing around, through walls too, and at high levels what threatens them. */
+    FORCE_SENSE(false);
 
     /** Whether the ability runs for as long as its key is held, instead of acting once per press. */
     private final boolean held;

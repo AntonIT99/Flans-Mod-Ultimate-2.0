@@ -80,7 +80,7 @@ public final class AbilityFear
                 AbilityBoosts.give(target, type, level, new Change(0F, -loss, 0F), ticks, false);
             if (target instanceof Mob mob)
                 run(mob, frights.get(target));
-            else
+            else if (!AbilitySense.isSensing(target))
                 target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, ticks, 0, false, false), caster);
         }
         PacketHandler.sendToTracking(PacketAbilityCast.cast(caster, type, level, caster.getEyePosition(), AbilityTargets.look(caster), new ArrayList<Entity>(found)), caster);

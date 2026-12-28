@@ -402,6 +402,10 @@ public final class AbilitiesScreen extends Screen
             case PROJECTION -> addProjection(lines, type, shown);
             case FEAR -> addFear(lines, type, shown);
             case CLOAK -> addCloak(lines, type, shown);
+            case PHASE_WALK -> addPhaseWalk(lines, type, shown);
+            case RESCUE -> addRescue(lines, type, shown);
+            case PLANT_SURGE -> addPlantSurge(lines, type, shown);
+            case FORCE_SENSE -> addForceSense(lines, type, shown);
             default ->
             {
                 if (type.getHeal(shown) > 0F)
@@ -512,6 +516,54 @@ public final class AbilitiesScreen extends Screen
         if (type.getDamageBonus(shown) > 0F)
             lines.add(text("ambush", percent(type.getDamageBonus(shown))));
         lines.add(text("reveals"));
+    }
+
+    private static void addPhaseWalk(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("mark_time", seconds(type.getMarkTicks(shown))));
+        lines.add(text("mark_return", number(type.getRange(shown))));
+        if (type.getResistance(shown) > 0F)
+            lines.add(text("mark_guard", percent(type.getResistance(shown)), seconds(type.getDurationTicks(shown))));
+        if (type.hasLanding(shown))
+            lines.add(text("landing", number(type.getDamage(shown)), number(type.getRadius(shown))));
+    }
+
+    private static void addRescue(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text("rescue", type.getTargets(shown)));
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? RANGE_AROUND_KEY : RANGE_KEY, number(type.getRange(shown))));
+        if (type.quenches(shown))
+            lines.add(text("quench"));
+        if (type.frees(shown))
+            lines.add(text("free"));
+        if (type.getResistance(shown) > 0F)
+            lines.add(text("guard", percent(type.getResistance(shown)), seconds(type.getDurationTicks(shown))));
+    }
+
+    private static void addPlantSurge(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text(type.getAngle(shown) >= ALL_AROUND ? RANGE_AROUND_KEY : RANGE_KEY, number(type.getRange(shown))));
+        lines.add(text(TARGETS_KEY, type.getTargets(shown)));
+        lines.add(type.roots(shown) ? text("root", seconds(type.getDurationTicks(shown))) : text("slow_by", percent(type.getWeakness(shown)), seconds(type.getDurationTicks(shown))));
+        if (type.getDamage(shown) > 0F)
+            lines.add(text("root_damage", number(type.getDamage(shown))));
+        if (type.getHeal(shown) > 0F)
+            lines.add(text("root_heal", number(type.getHeal(shown))));
+    }
+
+    private static void addForceSense(List<Component> lines, AbilityType type, int shown)
+    {
+        lines.add(text(RANGE_AROUND_KEY, number(type.getRange(shown))));
+        lines.add(text("sense", seconds(type.getDurationTicks(shown))));
+        if (type.givesNightSight(shown))
+            lines.add(text("night_sight"));
+        if (type.seesHidden(shown))
+            lines.add(text("sees_hidden"));
+        if (type.warns(shown))
+            lines.add(text("warns"));
+        if (type.getAllyRange(shown) > 0F)
+            lines.add(text("sense_share", number(type.getAllyRange(shown))));
+        lines.add(text("sense_rounds", seconds(type.getPulseTicks(shown))));
     }
 
     private static void addHeal(List<Component> lines, AbilityType type, int shown)

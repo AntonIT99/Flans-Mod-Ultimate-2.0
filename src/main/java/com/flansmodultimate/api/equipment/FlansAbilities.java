@@ -5,11 +5,13 @@
  */
 package com.flansmodultimate.api.equipment;
 
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityCloak;
 import com.flansmodultimate.common.abilities.AbilityFear;
 import com.flansmodultimate.common.abilities.AbilityHolds;
 import com.flansmodultimate.common.abilities.AbilityLight;
 import com.flansmodultimate.common.abilities.AbilityMindTrick;
+import com.flansmodultimate.common.abilities.AbilityPhaseWalk;
 import com.flansmodultimate.common.abilities.MobAbilities;
 import com.flansmodultimate.common.types.AbilityType;
 import org.jetbrains.annotations.ApiStatus;
@@ -101,6 +103,18 @@ public final class FlansAbilities
     public static boolean use(LivingEntity user, String ability, int level, @Nullable Vec3 aim, int ticks)
     {
         return AbilityType.find(ability).filter(type -> MobAbilities.use(user, type, level(type, level), aim, ticks)).isPresent();
+    }
+
+    /** @return whether the entity left a mark that the next use of the ability takes it back to. Server thread. */
+    public static boolean isMarked(LivingEntity user, String ability)
+    {
+        return AbilityType.find(ability).filter(type -> AbilityPhaseWalk.isMarked(user, type)).isPresent();
+    }
+
+    /** @return the badly wounded ally that the ability would bring to the entity first. Server thread. */
+    public static Optional<LivingEntity> findInNeed(LivingEntity user, String ability, int level)
+    {
+        return AbilityType.find(ability).filter(type -> type.getBehaviour() == AbilityBehaviour.RESCUE).flatMap(type -> MobAbilities.findInNeed(user, type, level(type, level)));
     }
 
     /** @return whether the entity holds an ability at the moment. Server thread. */

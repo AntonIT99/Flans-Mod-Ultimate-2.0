@@ -100,7 +100,7 @@ final class AbilityChoke implements AbilityStream
 
     private boolean holdsOn(LivingEntity victim, int age)
     {
-        if (!victim.isAlive() || victim.level() != caster.level() || !AbilityTargets.canHarm(victim, caster) || victim.distanceTo(caster) > type.getRange(level) * HOLD_ON)
+        if (!victim.isAlive() || victim.level() != caster.level() || AbilityVictims.isFreed(victim) || !AbilityTargets.canHarm(victim, caster) || victim.distanceTo(caster) > type.getRange(level) * HOLD_ON)
             return false;
         return age % SIGHT_TICKS != 0 || AbilityTargets.isInSight(caster, caster.getEyePosition(), victim);
     }

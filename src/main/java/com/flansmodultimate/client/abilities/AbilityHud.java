@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.client.input.AbilityKeys;
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityEnergy;
 import com.flansmodultimate.common.abilities.AbilityProgress;
 import com.flansmodultimate.common.abilities.AbilityRules;
@@ -99,6 +100,9 @@ public final class AbilityHud
         g.renderOutline(SLOTS_LEFT, y, SLOT_SIZE, SLOT_SIZE, scrolled ? COST_COLOUR : BORDER);
         if (AbilityRules.hasStorms() && type.hasStorm(chosen))
             renderStorm(g, progress.getEnergy(), type, y);
+        int mark = type.getBehaviour() == AbilityBehaviour.PHASE_WALK ? AbilityEffects.markOf(Minecraft.getInstance().player, type) : -1;
+        if (mark >= 0)
+            renderMark(g, type, chosen, mark, y);
         ModUtils.getItemStack(type).ifPresent(stack -> g.renderItem(stack, SLOTS_LEFT + 2, y + 2));
 
         g.pose().pushPose();
@@ -137,6 +141,15 @@ public final class AbilityHud
             return;
         int alpha = 150 + Math.round(90F * Mth.sin(Util.getMillis() % 2000L / 2000F * Mth.TWO_PI));
         g.renderOutline(SLOTS_LEFT, y, SLOT_SIZE, SLOT_SIZE, alpha << 24 | colour);
+    }
+
+    /** While a mark stands, the frame glows and a line below the icon shrinks with its time. */
+    private static void renderMark(GuiGraphics g, AbilityType type, int level, int left, int y)
+    {
+        int colour = type.getColour() & 0xFFFFFF;
+        int whole = Math.max(1, Math.max(left, type.getMarkTicks(level)));
+        g.fill(SLOTS_LEFT + 1, y + SLOT_SIZE - 2, SLOTS_LEFT + 1 + (SLOT_SIZE - 2) * left / whole, y + SLOT_SIZE - 1, 0xFF000000 | colour);
+        g.renderOutline(SLOTS_LEFT, y, SLOT_SIZE, SLOT_SIZE, 0xC0000000 | colour);
     }
 
     /** The cooldown sinks from the top of the icon; what the energy does not suffice for is tinted red. */

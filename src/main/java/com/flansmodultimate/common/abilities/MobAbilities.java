@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.WeakHashMap;
 
 /**
@@ -72,6 +73,12 @@ public final class MobAbilities
         return AbilityPush.findThreat(mob, type, level);
     }
 
+    /** @return the ally that a rescue would help most */
+    public static Optional<LivingEntity> findInNeed(LivingEntity mob, AbilityType type, int level)
+    {
+        return AbilityRescue.inNeed(mob, type, level);
+    }
+
     public static AbilityEnergy getEnergy(LivingEntity mob)
     {
         return RESERVES.computeIfAbsent(mob, entity -> new Reserve(entity.tickCount)).at(mob.tickCount);
@@ -101,7 +108,7 @@ public final class MobAbilities
             return false;
         TeamsManager teams = TeamsManager.getInstance();
         if (teams.isPacifism() || type.getBehaviour() == AbilityBehaviour.LEAP && teams.isFlagFlightRestricted(mob)
-            || type.getBehaviour() == AbilityBehaviour.CLOAK && AbilityCloak.isFlagCarrier(mob) || EraEnforcement.refuses(mob, type))
+            || AbilitySupport.isBarredByFlag(mob, type) || EraEnforcement.refuses(mob, type))
             return false;
         AbilityEnergy energy = getEnergy(mob);
         RESERVES.get(mob).known.put(type, level);
@@ -136,6 +143,13 @@ public final class MobAbilities
             AbilityHolds.start(mob, type, level, 0, Math.max(0, ticks), charging);
             return true;
         }
+        if (type.getBehaviour() == AbilityBehaviour.PHASE_WALK && AbilityPhaseWalk.isMarking(mob, type))
+        {
+            AbilityPhaseWalk.mark(mob, type, level);
+            return true;
+        }
+        if (!AbilitySupport.hasGoal(mob, type, level))
+            return false;
         AbilitySupport.cast(mob, type, level);
         AbilityEnergy energy = getEnergy(mob);
         energy.spend(AbilityRules.cost(type, level, AbilityAlignment.NONE));

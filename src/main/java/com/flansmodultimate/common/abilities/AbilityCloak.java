@@ -66,7 +66,7 @@ public final class AbilityCloak implements AbilityStream
     public static boolean hides(@Nullable LivingEntity entity, LivingEntity from)
     {
         AbilityCloak cloak = entity == null || cloaks.isEmpty() ? null : cloaks.get(entity);
-        return cloak != null && cloak.hidden && from.distanceTo(entity) > cloak.type.getRange(cloak.level);
+        return cloak != null && cloak.hidden && from.distanceTo(entity) > cloak.type.getRange(cloak.level) && !AbilitySense.feels(from, entity);
     }
 
     /** Whoever carries a flag in a round has to be seen. */

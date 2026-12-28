@@ -107,6 +107,28 @@ public class AbilityType extends InfoType
     /** Level from which those who were tricked fight for the caster, 0 for never */
     @Getter
     protected int turnsMindsFromLevel;
+    /** Seconds the mark of a phase walk stays */
+    protected float[] markTime = {30F};
+    /** Level from which roots hold the feet of their targets rather than slowing them, 0 for never */
+    @Getter
+    protected int rootsFromLevel;
+    /** Level from which a rescue puts out the fire on its targets, 0 for never */
+    @Getter
+    protected int quenchesFromLevel;
+    /** Level from which a rescue frees its targets from what holds them, 0 for never */
+    @Getter
+    protected int freesFromLevel;
+    /** Level from which a sense lights up the dark for the caster, 0 for never */
+    @Getter
+    protected int nightSightFromLevel;
+    /** Level from which a sense shows who is hidden and which figures are only images, 0 for never */
+    @Getter
+    protected int seesHiddenFromLevel;
+    /** Level from which a sense warns of what flies at the caster and who aims at them, 0 for never */
+    @Getter
+    protected int warnsFromLevel;
+    /** Seconds between two moments at which a sense shows where the enemy players of a round are */
+    protected float[] pulseTime = {2F};
     /** Level from which a stasis stops its targets rather than slowing them, 0 for never */
     protected int freezeFromLevel;
     /** Tonnes of the heaviest vehicle a telekinesis lifts, 0 for none */
@@ -158,6 +180,8 @@ public class AbilityType extends InfoType
     protected List<String> throwSounds = new ArrayList<>();
     /** A barrier that breaks */
     protected List<String> breakSounds = new ArrayList<>();
+    /** The sound when the mark of a phase walk is set, one per level */
+    protected List<String> markSounds = new ArrayList<>();
     /** Colour of the glow around what shines in {@code Colour} */
     @Getter
     protected int glowColour;
@@ -205,6 +229,14 @@ public class AbilityType extends InfoType
         fightsFromLevel = Math.max(0, readValue("FightsFromLevel", fightsFromLevel, file));
         shimmer = readLevels("Shimmer", shimmer, 0F, 1F, file);
         turnsMindsFromLevel = Math.max(0, readValue("TurnsMindsFromLevel", turnsMindsFromLevel, file));
+        markTime = readLevels("MarkTime", markTime, 1F, TIME_LIMIT, file);
+        rootsFromLevel = Math.max(0, readValue("RootsFromLevel", rootsFromLevel, file));
+        quenchesFromLevel = Math.max(0, readValue("QuenchesFromLevel", quenchesFromLevel, file));
+        freesFromLevel = Math.max(0, readValue("FreesFromLevel", freesFromLevel, file));
+        nightSightFromLevel = Math.max(0, readValue("NightSightFromLevel", nightSightFromLevel, file));
+        seesHiddenFromLevel = Math.max(0, readValue("SeesHiddenFromLevel", seesHiddenFromLevel, file));
+        warnsFromLevel = Math.max(0, readValue("WarnsFromLevel", warnsFromLevel, file));
+        pulseTime = readLevels("PulseTime", pulseTime, 0.5F, TIME_LIMIT, file);
         freezeFromLevel = Math.max(0, readValue("FreezeFromLevel", freezeFromLevel, file));
         vehicleMass = readLevels("VehicleMass", vehicleMass, 0F, 1_000_000F, file);
         energyPerHit = readLevels("EnergyPerHit", energyPerHit, 0F, AMOUNT_LIMIT, file);
@@ -228,6 +260,7 @@ public class AbilityType extends InfoType
         strikeSounds = readSounds("StrikeSound", file);
         throwSounds = readSounds("ThrowSound", file);
         breakSounds = readSounds("BreakSound", file);
+        markSounds = readSounds("MarkSound", file);
         soundRange = Mth.clamp(readValue("SoundRange", soundRange, file), 1F, 1024F);
     }
 
@@ -397,6 +430,54 @@ public class AbilityType extends InfoType
         return Math.round(atLevel(weakTime, level) * TICKS_PER_SECOND);
     }
 
+    /** Ticks the mark of a phase walk stays. */
+    public int getMarkTicks(int level)
+    {
+        return Math.round(atLevel(markTime, level) * TICKS_PER_SECOND);
+    }
+
+    /** Ticks between two moments at which a sense shows where the enemy players of a round are. */
+    public int getPulseTicks(int level)
+    {
+        return Math.round(atLevel(pulseTime, level) * TICKS_PER_SECOND);
+    }
+
+    /** Whether roots of this level hold the feet of their targets. */
+    public boolean roots(int level)
+    {
+        return rootsFromLevel > 0 && level >= rootsFromLevel;
+    }
+
+    /** Whether a rescue at this level puts out the fire on its targets. */
+    public boolean quenches(int level)
+    {
+        return quenchesFromLevel > 0 && level >= quenchesFromLevel;
+    }
+
+    /** Whether a rescue at this level frees its targets from what holds them. */
+    public boolean frees(int level)
+    {
+        return freesFromLevel > 0 && level >= freesFromLevel;
+    }
+
+    /** Whether a sense at this level lights up the dark. */
+    public boolean givesNightSight(int level)
+    {
+        return nightSightFromLevel > 0 && level >= nightSightFromLevel;
+    }
+
+    /** Whether a sense at this level shows who is hidden and which figures are only images. */
+    public boolean seesHidden(int level)
+    {
+        return seesHiddenFromLevel > 0 && level >= seesHiddenFromLevel;
+    }
+
+    /** Whether a sense at this level warns of what flies at the caster and who aims at them. */
+    public boolean warns(int level)
+    {
+        return warnsFromLevel > 0 && level >= warnsFromLevel;
+    }
+
     /** Whether a meditation at this level weakens the enemies around. */
     public boolean weakens(int level)
     {
@@ -507,10 +588,10 @@ public class AbilityType extends InfoType
         return Math.round(atLevel(roundUpgradeCosts, level));
     }
 
-    /** Whether a leap at this level throws back those around the place it ends at. */
+    /** Whether a leap or a return to a mark at this level throws back those around the place it ends at. */
     public boolean hasLanding(int level)
     {
-        return behaviour == AbilityBehaviour.LEAP && landingFromLevel > 0 && level >= landingFromLevel;
+        return (behaviour == AbilityBehaviour.LEAP || behaviour == AbilityBehaviour.PHASE_WALK) && landingFromLevel > 0 && level >= landingFromLevel;
     }
 
     public boolean turnsGrenades(int level)
@@ -551,6 +632,13 @@ public class AbilityType extends InfoType
         return soundAtLevel(throwSounds, level);
     }
 
+    /** @return the sound of a mark that is set, null or empty for none */
+    @Nullable
+    public String getMarkSound(int level)
+    {
+        return soundAtLevel(markSounds, level);
+    }
+
     /** @return the sound of a barrier that breaks, null or empty for none */
     @Nullable
     public String getBreakSound(int level)
@@ -558,7 +646,7 @@ public class AbilityType extends InfoType
         return soundAtLevel(breakSounds, level);
     }
 
-    /** @return one of the sounds of a bolt of the storm, a hit on a barrier or one of a thrown blade, null or empty for none */
+    /** @return one of the sounds of a bolt of the storm, a hit on a barrier, one of a thrown blade or a warning, null or empty for none */
     @Nullable
     public String getStrikeSound(int choice)
     {

@@ -95,7 +95,7 @@ public final class AbilityMindTrick
                 tricks.put(mob, trick);
                 calm(mob, trick::forgets);
             }
-            else
+            else if (!AbilitySense.isSensing(target))
                 target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, Math.min(MAX_BLUR_TICKS, ticks), 0), caster);
         }
         PacketHandler.sendToTracking(PacketAbilityCast.cast(caster, type, level, caster.getEyePosition(), AbilityTargets.look(caster), new ArrayList<Entity>(found)), caster);

@@ -14,8 +14,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * Time that comes to a halt: a front runs out from the hand, rings close around whoever it catches and turn ever more slowly, and at
@@ -51,6 +53,8 @@ final class StasisEffect extends AbilityEffect
     private final Shapes.Ground ground;
     private int overAt = -1;
     private boolean holdsPlayer;
+    /** Those a friend took out of it. */
+    private final Set<Entity> rescued = new HashSet<>();
 
     // One argument per field of the message
     @SuppressWarnings("java:S107")
@@ -90,6 +94,14 @@ final class StasisEffect extends AbilityEffect
     }
 
     @Override
+    void rescued(Entity entity)
+    {
+        rescued.add(entity);
+        if (entity == Minecraft.getInstance().player)
+            holdsPlayer = false;
+    }
+
+    @Override
     int duration()
     {
         return overAt < 0 ? Integer.MAX_VALUE : overAt + FADE_TICKS;
@@ -116,7 +128,7 @@ final class StasisEffect extends AbilityEffect
             return;
         // The client moves its own player itself.
         for (int target : targets)
-            if (target == player.getId())
+            if (target == player.getId() && !rescued.contains(player))
             {
                 AbilityVictims.hold(player, 0D);
                 holdsPlayer = true;
@@ -136,7 +148,7 @@ final class StasisEffect extends AbilityEffect
         float strength = power * (overAt < 0 ? 1F : fade(time, overAt, (float) overAt + FADE_TICKS));
         front(canvas, time, detail);
         for (int target : targets)
-            if (world.getEntity(target) instanceof LivingEntity victim)
+            if (world.getEntity(target) instanceof LivingEntity victim && !rescued.contains(victim))
                 cage(canvas, victim, time, strength);
         if (allAround)
             field(canvas, time, detail, strength);

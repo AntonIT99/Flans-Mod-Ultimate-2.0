@@ -78,6 +78,14 @@ public record AbilityProperties(Kind kind, int level, boolean held, double range
         /** Makes mobs run away; players only see less and are weaker */
         FEAR,
         /** Hides the user until they attack, at high levels also while they run */
-        CLOAK
+        CLOAK,
+        /** Sets a mark first, and takes the user back to it with the next use */
+        PHASE_WALK,
+        /** Pulls allies to the user */
+        RESCUE,
+        /** Roots that slow others or hold their feet */
+        PLANT_SURGE,
+        /** Shows every living thing around, through walls too */
+        FORCE_SENSE
     }
 }

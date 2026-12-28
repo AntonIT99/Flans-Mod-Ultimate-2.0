@@ -1,5 +1,6 @@
 package com.flansmodultimate.mixin;
 
+import com.flansmodultimate.common.abilities.AbilityRoots;
 import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.event.handler.CommonEventHandler;
@@ -9,12 +10,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Stack;
 
@@ -33,6 +36,8 @@ import java.util.Stack;
  * {@code decreaseAirSupply} every tick, so a snorkel's refill becomes a negative consumption.</li>
  * <li>Held in place: whoever an ability holds counts as immobile, so that neither the AI of a mob nor the input
  * of a player moves them. The local player's own client asks too.</li>
+ * <li>Rooted: whoever roots hold by the feet neither walks nor jumps, but still turns, strikes and shoots. The local
+ * player's own client asks too.</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)
@@ -68,6 +73,21 @@ public abstract class LivingEntityWaterWalkingMixin
     {
         if (AbilityVictims.isHeld((LivingEntity) (Object) this))
             callback.setReturnValue(true);
+    }
+
+    // Held by the feet
+
+    @ModifyVariable(method = "travel", at = @At("HEAD"), argsOnly = true)
+    private Vec3 flansmodultimateRootedTravel(Vec3 input)
+    {
+        return AbilityRoots.isRooted((LivingEntity) (Object) this) ? Vec3.ZERO : input;
+    }
+
+    @Inject(method = "jumpFromGround", at = @At("HEAD"), cancellable = true)
+    private void flansmodultimateRootedJump(CallbackInfo callback)
+    {
+        if (AbilityRoots.isRooted((LivingEntity) (Object) this))
+            callback.cancel();
     }
 
     // Underwater air

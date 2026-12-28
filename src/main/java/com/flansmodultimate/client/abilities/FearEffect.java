@@ -233,7 +233,7 @@ final class FearEffect extends AbilityEffect
         for (Phantom phantom : phantoms)
             Shapes.phantom(poseStack, buffers, camera, phantom.feet, phantom.yaw, phantom.height, time + (float) phantom.height * 11F, phantom.alpha * clear(phantom, camera.getPosition()), phantom.arms);
         for (int target : targets)
-            if (world.getEntity(target) instanceof LivingEntity victim && AbilityPoses.isOwnView(victim))
+            if (world.getEntity(target) instanceof LivingEntity victim && AbilityPoses.isOwnView(victim) && !AbilityEffects.isSensing())
             {
                 float hold = hold(victim, time, arrival(victim));
                 if (hold > 0.01F)

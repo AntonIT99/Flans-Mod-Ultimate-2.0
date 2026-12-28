@@ -201,6 +201,46 @@ class AbilityTypeTest
         assertTrue(type.worksInMotion(3));
     }
 
+    @Test
+    void aMarkStaysLongerWithTheLevelAndAnArrivalStrikesFromItsLevelOn()
+    {
+        AbilityType type = ability("Behaviour Phase_Walk", "MarkTime 20 30 45 60 90", "LandingFromLevel 5", "Radius 5");
+        assertFalse(type.getBehaviour().isHeld());
+        assertEquals(400, type.getMarkTicks(1));
+        assertEquals(1800, type.getMarkTicks(5));
+        assertFalse(type.hasLanding(4));
+        assertTrue(type.hasLanding(5));
+    }
+
+    @Test
+    void aRescueQuenchesAndFreesFromItsLevelsOn()
+    {
+        AbilityType type = ability("Behaviour Rescue", "QuenchesFromLevel 2", "FreesFromLevel 4");
+        assertFalse(type.quenches(1));
+        assertTrue(type.quenches(2));
+        assertFalse(type.frees(3));
+        assertTrue(type.frees(4));
+        assertFalse(ability("Behaviour Rescue").quenches(5));
+        assertFalse(ability("Behaviour Rescue").frees(5));
+    }
+
+    @Test
+    void rootsHoldAndASenseShowsMoreFromTheirLevelsOn()
+    {
+        AbilityType roots = ability("Behaviour Plant_Surge", "RootsFromLevel 3");
+        assertFalse(roots.roots(2));
+        assertTrue(roots.roots(3));
+        AbilityType sense = ability("Behaviour Force_Sense", "NightSightFromLevel 2", "SeesHiddenFromLevel 3", "WarnsFromLevel 4", "PulseTime 2 2 2 2 1");
+        assertFalse(sense.givesNightSight(1));
+        assertTrue(sense.givesNightSight(2));
+        assertFalse(sense.seesHidden(2));
+        assertTrue(sense.seesHidden(3));
+        assertFalse(sense.warns(3));
+        assertTrue(sense.warns(4));
+        assertEquals(40, sense.getPulseTicks(1));
+        assertEquals(20, sense.getPulseTicks(5));
+    }
+
     private static AbilityType ability(String... lines)
     {
         List<String> all = new ArrayList<>(List.of("ShortName abilityTest", "Name Ability Test"));

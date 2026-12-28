@@ -27,6 +27,8 @@ public final class AbilityVictims
 {
     /** Ticks after which whoever was let go can be held again. */
     static final int REST_TICKS = 100;
+    /** Ticks within which whoever held somebody has to notice that they were freed. */
+    private static final int FREED_TICKS = 40;
     /** Ticks a hold lasts without being renewed. */
     private static final int LEASE_TICKS = 2;
     /** Ticks it takes to lift somebody. */
@@ -40,6 +42,8 @@ public final class AbilityVictims
 
     private static final Map<LivingEntity, Grip> SERVER = new HashMap<>();
     private static final Map<LivingEntity, Grip> CLIENT = new HashMap<>();
+    /** The game time until which nothing seizes those who were freed, on both sides, as their holders only learn of it later. */
+    private static final Map<LivingEntity, Long> FREED = new WeakHashMap<>();
     /** The game time from which those who were held can be held again. */
     private static final Map<LivingEntity, Long> RESTED = new WeakHashMap<>();
 
@@ -94,13 +98,35 @@ public final class AbilityVictims
     /** Holds the entity for the next moment, raised by this many blocks. Has to be called again every tick. Either side. */
     public static void hold(LivingEntity entity, double lift)
     {
-        renew(entity, lift);
+        if (!isFreed(entity))
+            renew(entity, lift);
     }
 
     /** Holds the entity for the next moment and carries its feet to the place. Has to be called again every tick. Either side. */
     public static void carry(LivingEntity entity, Vec3 place)
     {
+        if (!isFreed(entity))
+            renew(entity, 0D).carried = place;
+    }
+
+    /** Like {@link #carry}, but by a friend, whom it does not matter to that the entity was just freed. */
+    public static void bring(LivingEntity entity, Vec3 place)
+    {
         renew(entity, 0D).carried = place;
+    }
+
+    /** Takes the entity from whoever holds it and keeps it from being seized again for a while. Either side. */
+    public static void free(LivingEntity entity)
+    {
+        FREED.put(entity, entity.level().getGameTime() + FREED_TICKS);
+        grips(entity.level()).remove(entity);
+        rest(entity);
+    }
+
+    /** Whether the entity was freed a moment ago, so that whoever held it has to let go. */
+    static boolean isFreed(LivingEntity entity)
+    {
+        return !FREED.isEmpty() && FREED.getOrDefault(entity, Long.MIN_VALUE) > entity.level().getGameTime();
     }
 
     private static Grip renew(LivingEntity entity, double lift)
@@ -134,7 +160,8 @@ public final class AbilityVictims
             rest(entity);
     }
 
-    private static void rest(LivingEntity entity)
+    /** Keeps the entity from being held again at once. */
+    static void rest(LivingEntity entity)
     {
         if (!entity.level().isClientSide)
             RESTED.put(entity, entity.level().getGameTime() + REST_TICKS);
@@ -182,6 +209,7 @@ public final class AbilityVictims
     public static void clear(boolean client)
     {
         (client ? CLIENT : SERVER).clear();
+        FREED.keySet().removeIf(entity -> entity.level().isClientSide == client);
         if (!client)
             RESTED.clear();
     }

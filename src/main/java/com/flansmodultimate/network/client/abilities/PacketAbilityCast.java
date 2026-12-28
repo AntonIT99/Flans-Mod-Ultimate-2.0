@@ -43,7 +43,11 @@ public class PacketAbilityCast implements IClientPacket
         /** A projectile stops at the place in its flight, which has the velocity of the direction. */
         STOPPED,
         /** A stopped projectile flies on from the place with the velocity of the direction, or a mob that was tricked comes to its senses. */
-        FREED
+        FREED,
+        /** The caster set a mark at the place, which stays for the ticks in the height of the direction. Repeated for those who come by. */
+        MARKED,
+        /** The mark is gone. */
+        UNMARKED
     }
 
     private static final int MAX_TARGETS = 256;
@@ -126,6 +130,16 @@ public class PacketAbilityCast implements IClientPacket
         return new PacketAbilityCast(Phase.FREED, projectile, type, level, at, velocity, List.of());
     }
 
+    public static PacketAbilityCast marked(LivingEntity caster, AbilityType type, int level, Vec3 at, int ticks)
+    {
+        return new PacketAbilityCast(Phase.MARKED, caster, type, level, at, new Vec3(0D, ticks, 0D), List.of());
+    }
+
+    public static PacketAbilityCast unmarked(LivingEntity caster, AbilityType type, int level, Vec3 at)
+    {
+        return new PacketAbilityCast(Phase.UNMARKED, caster, type, level, at, Vec3.ZERO, List.of());
+    }
+
     @Override
     public void encodeInto(PacketBuffer data)
     {
@@ -172,7 +186,7 @@ public class PacketAbilityCast implements IClientPacket
             return;
         switch (phase)
         {
-            case CAST -> AbilityEffects.cast(level.getEntity(entityId), type, this.level, seed, origin, direction, targets);
+            case CAST -> AbilityEffects.cast(level.getEntity(entityId), entityId, type, this.level, seed, origin, direction, targets);
             case TURNED -> AbilityEffects.turned(level.getEntity(entityId), type, this.level, seed, origin, direction);
             case LANDED -> AbilityEffects.landed(level.getEntity(entityId), type, this.level, seed, origin);
             case LEARNED -> AbilityEffects.learned(level.getEntity(entityId), type, seed);
@@ -182,6 +196,8 @@ public class PacketAbilityCast implements IClientPacket
             case RELEASED -> AbilityEffects.released(level.getEntity(entityId), type, this.level, seed, origin);
             case STOPPED -> AbilityEffects.stopped(level.getEntity(entityId), type, this.level, seed, origin, direction);
             case FREED -> AbilityEffects.freed(level.getEntity(entityId), type, this.level, seed, origin, direction);
+            case MARKED -> AbilityEffects.marked(entityId, type, this.level, seed, origin, (int) direction.y);
+            case UNMARKED -> AbilityEffects.unmarked(entityId);
             case IMPACT -> AbilityEffects.impact(level.getEntity(entityId), type, seed, origin, direction);
         }
     }

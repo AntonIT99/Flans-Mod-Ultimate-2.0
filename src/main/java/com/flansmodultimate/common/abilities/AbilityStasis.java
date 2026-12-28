@@ -72,7 +72,7 @@ public final class AbilityStasis
         private boolean tick()
         {
             age++;
-            held.removeIf(victim -> !victim.isAlive() || victim.level() != world);
+            held.removeIf(victim -> !victim.isAlive() || victim.level() != world || AbilityVictims.isFreed(victim));
             if (age > type.getDurationTicks(level) || caster.isRemoved() || caster.level() != world)
             {
                 end();

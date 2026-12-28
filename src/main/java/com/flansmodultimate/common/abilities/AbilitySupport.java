@@ -117,6 +117,7 @@ public final class AbilitySupport
         {
             case LEAP, QUAKE -> AbilityLeap.hasFooting(caster);
             case SABER_THROW -> AbilitySaberThrow.hasBlade(caster) && !AbilitySaberThrow.isAway(caster);
+            case PHASE_WALK -> !caster.isPassenger();
             default -> true;
         };
     }
@@ -142,6 +143,12 @@ public final class AbilitySupport
 
         AbilityEnergy energy = progress.getEnergy();
         int level = progress.getChosenLevel(type);
+        // A mark costs nothing and waits for nothing; only the way back to it does.
+        if (type.getBehaviour() == AbilityBehaviour.PHASE_WALK && AbilityPhaseWalk.isMarking(player, type))
+        {
+            AbilityPhaseWalk.mark(player, type, level);
+            return;
+        }
         boolean held = type.getBehaviour().isHeld();
         float cost = hasEndlessEnergy(player) ? 0F : AbilityRules.cost(type, level, progress.getAlignment());
         boolean lacking = held ? cost > 0F && energy.isExhausted() : energy.getEnergy() < cost;
@@ -158,6 +165,8 @@ public final class AbilitySupport
             AbilityHolds.start(player, type, level, slot, 0, AbilityHolds.isStormReady(type, level, energy, cost, stormCost));
             return;
         }
+        if (!hasGoal(player, type, level))
+            return;
         cast(player, type, level);
         energy.spend(cost);
         energy.startCooldown(type.getShortName(), AbilityRules.cooldownTicks(type.getCooldownTicks(level)));
@@ -168,8 +177,28 @@ public final class AbilitySupport
 
     static boolean mayUse(ServerPlayer player, AbilityType type)
     {
-        return canUse(player) && !(type.getBehaviour() == AbilityBehaviour.LEAP && FlansMod.teamsManager.isFlagFlightRestricted(player)) && !(type.getBehaviour() == AbilityBehaviour.CLOAK && AbilityCloak.isFlagCarrier(player))
+        return canUse(player) && !(type.getBehaviour() == AbilityBehaviour.LEAP && FlansMod.teamsManager.isFlagFlightRestricted(player)) && !isBarredByFlag(player, type)
             && !FlansMod.teamsManager.isPacifism() && !FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player) && !EraEnforcement.refuses(player, type);
+    }
+
+    /** Whether whoever carries a flag may not use the ability, as nobody could follow them. */
+    static boolean isBarredByFlag(LivingEntity caster, AbilityType type)
+    {
+        return (type.getBehaviour() == AbilityBehaviour.CLOAK || type.getBehaviour() == AbilityBehaviour.PHASE_WALK) && AbilityCloak.isFlagCarrier(caster);
+    }
+
+    /** Whether a use would do anything at all. A player learns why it would not, and it costs them nothing. */
+    static boolean hasGoal(LivingEntity caster, AbilityType type, int level)
+    {
+        String refusal = switch (type.getBehaviour())
+        {
+            case PHASE_WALK -> AbilityPhaseWalk.refusal(caster, type, level);
+            case RESCUE -> AbilityRescue.allies(caster, type, level).isEmpty() ? "nobody_to_rescue" : null;
+            default -> null;
+        };
+        if (refusal != null && caster instanceof ServerPlayer player)
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.ability." + refusal, type.getNameComponent()), true);
+        return refusal == null;
     }
 
     /** Server side: makes the entity use an ability that acts at once, whatever it costs. */
@@ -194,6 +223,10 @@ public final class AbilitySupport
             case DESTRUCTION -> AbilityDestruction.cast(caster, type, level);
             case PROJECTION -> AbilityProjection.cast(caster, type, level);
             case FEAR -> AbilityFear.cast(caster, type, level);
+            case PHASE_WALK -> AbilityPhaseWalk.cast(caster, type, level);
+            case RESCUE -> AbilityRescue.cast(caster, type, level);
+            case PLANT_SURGE -> AbilityPlantSurge.cast(caster, type, level);
+            case FORCE_SENSE -> AbilitySense.cast(caster, type, level);
             // Held abilities have a start and an end instead of one moment.
             case LIGHTNING, HEAL, CHOKE, BARRIER, DRAIN, QUAKE, TELEKINESIS, TUTAMINIS, CLOAK -> throw new IllegalArgumentException(type.getShortName() + " is held");
         }
@@ -264,6 +297,11 @@ public final class AbilitySupport
         AbilityBoosts.tick();
         AbilityMindTrick.tick();
         AbilityFear.tick();
+        AbilityPhaseWalk.tick();
+        AbilityRescue.tick();
+        AbilityRoots.tick(false);
+        AbilityPlantSurge.tick();
+        AbilitySense.tick();
     }
 
     /** Server side: a player died. Outside a round that costs levels where the server says so. */
@@ -303,6 +341,11 @@ public final class AbilitySupport
         AbilityMindTrick.clear();
         AbilityFear.clear();
         AbilityCloak.clear();
+        AbilityPhaseWalk.clear();
+        AbilityRescue.clear();
+        AbilityRoots.clear(false);
+        AbilityPlantSurge.clear();
+        AbilitySense.clear();
         MobAbilities.clear();
     }
 

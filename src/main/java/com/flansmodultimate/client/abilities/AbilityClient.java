@@ -1,8 +1,10 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityEnergy;
 import com.flansmodultimate.common.abilities.AbilityProgress;
+import com.flansmodultimate.common.abilities.AbilityRoots;
 import com.flansmodultimate.common.abilities.AbilityRules;
 import com.flansmodultimate.common.abilities.AbilityState;
 import com.flansmodultimate.common.abilities.AbilitySupport;
@@ -79,6 +81,7 @@ public final class AbilityClient
         for (int i = 0; i < refused.length; i++)
             refused[i] = Math.max(0, refused[i] - 1);
         AbilityVictims.tick(true);
+        AbilityRoots.tick(true);
         StoppedProjectiles.tick(true);
         AbilityState state = state();
         if (state == null)
@@ -132,7 +135,9 @@ public final class AbilityClient
         if (pressed)
         {
             lastTouched = type.getShortName();
-            if (lacksEnergy(type) || AbilityRules.waitTicks(progress().getEnergy(), type) > 0 || !AbilitySupport.canUse(player) || !AbilitySupport.canStart(player, type))
+            // A mark is set for free at any time.
+            boolean marking = type.getBehaviour() == AbilityBehaviour.PHASE_WALK && (AbilityEffects.markOf(player, type) < 0 || player.isShiftKeyDown());
+            if (!marking && (lacksEnergy(type) || AbilityRules.waitTicks(progress().getEnergy(), type) > 0) || !AbilitySupport.canUse(player) || !AbilitySupport.canStart(player, type))
                 refused[slot] = REFUSED_TICKS;
         }
         PacketHandler.sendToServer(new PacketAbilityUse(slot, pressed));

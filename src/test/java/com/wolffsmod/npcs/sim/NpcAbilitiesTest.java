@@ -66,7 +66,7 @@ class NpcAbilitiesTest
         assertTrue(urge(Kind.BARRIER, underFire) > urge(Kind.BARRIER, new Situation(15D, true, 0, true, true, 1F, true)));
         assertEquals(0F, urge(Kind.BARRIER, new Situation(15D, true, 0, false, true, 0.5F, false)));
         assertEquals(0F, urge(Kind.LIGHT, underFire));
-        assertTrue(urge(Kind.LIGHT, new Situation(15D, true, 0, true, true, 1F, false, true)) > 0F);
+        assertTrue(urge(Kind.LIGHT, new Situation(15D, true, 0, true, true, 1F, false, true, false, false)) > 0F);
         assertTrue(urge(Kind.CHOKE, underFire) > 0F);
         assertEquals(0F, urge(Kind.CHOKE, new Situation(3D, true, 6, false, true, 1F, false)));
     }
@@ -128,6 +128,31 @@ class NpcAbilitiesTest
         assertEquals(0F, urge(Kind.CLOAK, new Situation(3D, true, 1, false, true, 1F, false)));
         assertEquals(0F, urge(Kind.CLOAK, new Situation(12D, true, 0, true, false, 1F, false)));
         assertTrue(urge(Kind.FEAR, new Situation(4D, true, 4, false, true, 0.4F, false)) > 0F);
+    }
+
+    @Test
+    void aMarkIsLeftInGoodHealthAndReturnedToInBadHealth()
+    {
+        assertTrue(urge(Kind.PHASE_WALK, new Situation(12D, true, 0, true, true, 1F, true)) > 0F);
+        assertEquals(0F, urge(Kind.PHASE_WALK, new Situation(12D, true, 0, true, true, 0.3F, false)));
+        assertEquals(0F, urge(Kind.PHASE_WALK, new Situation(12D, true, 0, true, true, 1F, false, false, true, false)));
+        assertTrue(urge(Kind.PHASE_WALK, new Situation(3D, true, 2, false, true, 0.3F, false, false, true, false)) > 0F);
+    }
+
+    @Test
+    void alliesInNeedAreBroughtOnlyToWhereItIsSafer()
+    {
+        assertTrue(urge(Kind.RESCUE, new Situation(12D, true, 0, true, true, 1F, false, false, false, true)) > 0F);
+        assertEquals(0F, urge(Kind.RESCUE, new Situation(3D, true, 4, false, true, 1F, false, false, false, true)));
+        assertEquals(0F, urge(Kind.RESCUE, new Situation(12D, true, 0, true, true, 1F, false)));
+    }
+
+    @Test
+    void rootsAreForACrowdAndTheSenseForWhoIsNotSeen()
+    {
+        assertTrue(urge(Kind.PLANT_SURGE, new Situation(4D, true, 3, false, true, 1F, false)) > urge(Kind.PLANT_SURGE, new Situation(4D, true, 1, false, true, 1F, false)));
+        assertTrue(urge(Kind.FORCE_SENSE, new Situation(-1D, false, 0, false, true, 1F, false)) > 0F);
+        assertEquals(0F, urge(Kind.FORCE_SENSE, new Situation(6D, true, 1, false, true, 1F, false)));
     }
 
     private static float urge(Kind kind, Situation situation)

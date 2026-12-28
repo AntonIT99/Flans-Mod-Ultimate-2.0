@@ -31,7 +31,8 @@ import java.util.WeakHashMap;
  * raise a barrier or catch the shots under fire, turn the light on whoever fears it, stop those who crowd or shoot at them, throw their blade at who is out
  * of its reach, drain others above all when wounded, and heal once they are out of danger. They shake the ground, scream and send dark orbs
  * among many enemies, run faster to get at an enemy or away from one, strengthen themselves and their allies in a fight, and trick the minds of
- * those who outnumber them. Server thread.
+ * those who outnumber them. They mark a place when a fight begins and return to it when it goes badly, bring wounded allies to themselves, let
+ * roots hold who crowds them, and feel for whoever hurts them unseen. Server thread.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcAbilities
@@ -103,12 +104,16 @@ public final class NpcAbilities
      *            whether nobody hurt it lately
      * @param dark
      *            whether the light would do anything to the target
+     * @param marked
+     *            whether it can return to a mark
+     * @param need
+     *            whether an ally in reach needs a rescue
      */
-    record Situation(double distance, boolean seen, int crowd, boolean shooter, boolean melee, float health, boolean calm, boolean dark)
+    record Situation(double distance, boolean seen, int crowd, boolean shooter, boolean melee, float health, boolean calm, boolean dark, boolean marked, boolean need)
     {
         Situation(double distance, boolean seen, int crowd, boolean shooter, boolean melee, float health, boolean calm)
         {
-            this(distance, seen, crowd, shooter, melee, health, calm, false);
+            this(distance, seen, crowd, shooter, melee, health, calm, false, false, false);
         }
 
         boolean engaged()
@@ -168,7 +173,7 @@ public final class NpcAbilities
         LivingEntity target = npc.getTarget();
         if (target != null && (!target.isAlive() || target.level() != npc.level()))
             target = null;
-        if (target == null && npc.getHealth() >= npc.getMaxHealth() * WOUNDED)
+        if (target == null && npc.getHealth() >= npc.getMaxHealth() * WOUNDED && isCalm(npc))
             return;
         // Whoever may not shoot at an enemy yet, having only just seen it, does nothing else to it either.
         if (target != null && NpcSkill.holdsFire(npc, target))
@@ -183,15 +188,18 @@ public final class NpcAbilities
             Kind kind = option.properties.kind();
             if (kind == Kind.LEAP && (!npc.onGround() || !NpcCombatMovement.permits(npc, target.position()) || !headroom(npc)))
                 continue;
-            if (use(npc, state, option, aim(kind, target), ticks(npc, option, situation)))
+            if (use(npc, state, option, aim(npc, option, target), ticks(npc, option, situation)))
                 return;
         }
     }
 
     @Nullable
-    private static Vec3 aim(Kind kind, @Nullable LivingEntity target)
+    private static Vec3 aim(EntityNPCInterface npc, Option option, @Nullable LivingEntity target)
     {
-        if (kind == Kind.HEAL || kind == Kind.SPEED || kind == Kind.RAGE || kind == Kind.MEDITATION || kind == Kind.PROJECTION || kind == Kind.CLOAK || target == null)
+        Kind kind = option.properties.kind();
+        if (kind == Kind.RESCUE)
+            return inNeed(npc, option).map(ally -> ally.getBoundingBox().getCenter()).orElse(null);
+        if (kind == Kind.HEAL || kind == Kind.SPEED || kind == Kind.RAGE || kind == Kind.MEDITATION || kind == Kind.PROJECTION || kind == Kind.CLOAK || kind == Kind.PHASE_WALK || kind == Kind.FORCE_SENSE || target == null)
             return null;
         return kind == Kind.LEAP ? target.position() : target.getBoundingBox().getCenter();
     }
@@ -200,9 +208,20 @@ public final class NpcAbilities
     {
         boolean dark = target != null && options.stream().anyMatch(option -> option.properties.kind() == Kind.LIGHT && FlansAbilities.isFeared(target, option.ability.ability()));
         int crowd = npc.level().getEntitiesOfClass(LivingEntity.class, npc.getBoundingBox().inflate(CLOSE), other -> other == target || isEnemy(npc, other)).size();
-        boolean calm = npc.hurtTime <= 0 && (npc.getLastHurtByMob() == null || npc.tickCount - npc.getLastHurtByMobTimestamp() > CALM);
+        boolean marked = options.stream().anyMatch(option -> option.properties.kind() == Kind.PHASE_WALK && FlansAbilities.isMarked(npc, option.ability.ability()));
+        boolean need = options.stream().anyMatch(option -> option.properties.kind() == Kind.RESCUE && inNeed(npc, option).isPresent());
         return new Situation(target == null ? -1D : npc.distanceTo(target), target != null && npc.getSensing().hasLineOfSight(target), crowd, target != null && shoots(target),
-            !NpcEquipment.fightsAtRange(npc), npc.getHealth() / npc.getMaxHealth(), calm, dark);
+            !NpcEquipment.fightsAtRange(npc), npc.getHealth() / npc.getMaxHealth(), isCalm(npc), dark, marked, need);
+    }
+
+    private static boolean isCalm(EntityNPCInterface npc)
+    {
+        return npc.hurtTime <= 0 && (npc.getLastHurtByMob() == null || npc.tickCount - npc.getLastHurtByMobTimestamp() > CALM);
+    }
+
+    private static Optional<LivingEntity> inNeed(EntityNPCInterface npc, Option option)
+    {
+        return FlansAbilities.findInNeed(npc, option.ability.ability(), option.ability.level());
     }
 
     private static boolean isEnemy(EntityNPCInterface npc, LivingEntity other)
@@ -235,7 +254,7 @@ public final class NpcAbilities
             case CHOKE, TELEKINESIS -> situation.engaged() && distance <= ability.range() && situation.crowd <= ability.targets() ? 0.35F : 0F;
             case LIGHT -> situation.engaged() && situation.dark && distance <= ability.range() ? 0.5F : 0F;
             case BARRIER, TUTAMINIS -> barrierUrge(situation);
-            case STASIS -> stasisUrge(ability, situation);
+            case STASIS, PLANT_SURGE -> stasisUrge(ability, situation);
             case SABER_THROW -> saberThrowUrge(ability, situation);
             case DRAIN -> drainUrge(ability, situation);
             case QUAKE -> quakeUrge(ability, situation);
@@ -247,6 +266,11 @@ public final class NpcAbilities
             case PROJECTION -> projectionUrge(situation);
             case CLOAK -> cloakUrge(situation);
             case HEAL -> healUrge(situation);
+            case PHASE_WALK -> phaseWalkUrge(situation);
+            // Nobody is helped by being brought into a crowd.
+            case RESCUE -> situation.need && situation.crowd <= 1 ? 0.6F : 0F;
+            // For whoever hurts it without being seen.
+            case FORCE_SENSE -> !situation.seen && !situation.calm ? 0.5F : 0F;
         };
     }
 
@@ -309,6 +333,16 @@ public final class NpcAbilities
         if (!situation.engaged() || !situation.melee || situation.distance < PULL_FROM)
             return 0F;
         return situation.shooter ? 0.35F : 0.15F;
+    }
+
+    /** A mark while all is well, and the way back to it when the fight goes badly. */
+    private static float phaseWalkUrge(Situation situation)
+    {
+        if (!situation.engaged())
+            return 0F;
+        if (situation.marked)
+            return situation.health < WOUNDED && !situation.calm ? 0.8F : 0F;
+        return situation.health >= THREATENED && situation.distance >= CLOSE ? 0.6F : 0F;
     }
 
     private static float barrierUrge(Situation situation)

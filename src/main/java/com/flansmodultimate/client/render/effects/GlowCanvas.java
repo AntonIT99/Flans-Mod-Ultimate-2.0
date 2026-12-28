@@ -4,6 +4,7 @@ import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.platform.render.VertexPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -31,8 +32,11 @@ public final class GlowCanvas
     private final Vec3 cameraPosition;
     private final Vec3 cameraRight;
     private final Vec3 cameraUp;
-    private final RenderType glowType = CustomRenderType.smoothGlow(GlowTextures.glow());
-    private final RenderType wispType = CustomRenderType.smoothGlow(GlowTextures.wisps());
+    private final RenderType glowType;
+    private final RenderType wispType;
+    /** The one that draws through walls, once something was drawn that way */
+    @Nullable
+    private GlowCanvas through;
 
     /** A colour with a strength from 0 to 1, which fades light out by darkening it. */
     public record Light(float red, float green, float blue)
@@ -78,6 +82,29 @@ public final class GlowCanvas
         cameraPosition = camera.getPosition();
         cameraRight = new Vec3(camera.getLeftVector()).reverse();
         cameraUp = new Vec3(camera.getUpVector());
+        glowType = CustomRenderType.smoothGlow(GlowTextures.glow());
+        wispType = CustomRenderType.smoothGlow(GlowTextures.wisps());
+    }
+
+    /** The same canvas, but nothing hides what it draws. */
+    private GlowCanvas(GlowCanvas source)
+    {
+        pose = source.pose;
+        buffers = source.buffers;
+        cameraPosition = source.cameraPosition;
+        cameraRight = source.cameraRight;
+        cameraUp = source.cameraUp;
+        glowType = CustomRenderType.smoothGlowSeeThrough(GlowTextures.glow());
+        wispType = CustomRenderType.smoothGlowSeeThrough(GlowTextures.wisps());
+        through = this;
+    }
+
+    /** @return a canvas whose light shines through everything in front of it; it is finished along with this one */
+    public GlowCanvas seeThrough()
+    {
+        if (through == null)
+            through = new GlowCanvas(this);
+        return through;
     }
 
     public Vec3 getCameraPosition()
@@ -90,6 +117,8 @@ public final class GlowCanvas
     {
         buffers.endBatch(wispType);
         buffers.endBatch(glowType);
+        if (through != null && through != this)
+            through.finish();
     }
 
     /** A spot of light with this radius that always faces the camera. */

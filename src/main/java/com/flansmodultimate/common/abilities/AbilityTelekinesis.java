@@ -188,7 +188,7 @@ public final class AbilityTelekinesis implements AbilityStream
         Entity entity = load.entity();
         if (!entity.isAlive() || entity.isRemoved() || entity.level() != caster.level() || entity instanceof Driveable vehicle && vehicle.isWreck())
             return false;
-        if (entity instanceof LivingEntity living && !AbilityTargets.canHarm(living, caster))
+        if (entity instanceof LivingEntity living && (!AbilityTargets.canHarm(living, caster) || AbilityVictims.isFreed(living)))
             return false;
         return entity.getBoundingBox().getCenter().distanceTo(caster.getEyePosition()) <= load.distance() + LOSE_DISTANCE;
     }

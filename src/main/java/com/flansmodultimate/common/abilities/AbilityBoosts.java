@@ -118,6 +118,7 @@ public final class AbilityBoosts
     {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             return amount;
+        AbilityRoots.struck(victim, source);
         float dealt = AbilityCloak.strike(victim, source.getEntity() instanceof LivingEntity attacker ? attacker : null, amount);
         if (boosts.isEmpty())
             return dealt;

@@ -6,7 +6,9 @@ import com.flansmodultimate.client.render.effects.VehicleScreenShake;
 import com.flansmodultimate.client.sound.SoundHelper;
 import com.flansmodultimate.common.abilities.AbilityBehaviour;
 import com.flansmodultimate.common.abilities.AbilityLink;
+import com.flansmodultimate.common.abilities.AbilityRoots;
 import com.flansmodultimate.common.abilities.AbilitySaberThrow;
+import com.flansmodultimate.common.abilities.AbilitySense;
 import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.abilities.BarrierShells;
 import com.flansmodultimate.common.abilities.StoppedProjectiles;
@@ -63,7 +65,9 @@ public final class AbilityEffects
     }
 
     /** An ability that acts at once went off. The caster is null when this client does not see them. */
-    public static void cast(@Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    public static void cast(@Nullable Entity caster, int casterId, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
     {
         ClientLevel current = Minecraft.getInstance().level;
         if (current == null)
@@ -83,6 +87,10 @@ public final class AbilityEffects
             case DESTRUCTION -> destroy(current, living, type, level, seed, origin, direction);
             case PROJECTION -> project(current, living, type, level, seed, origin, targets);
             case FEAR -> frighten(current, living, type, level, seed, origin, direction, targets);
+            case PHASE_WALK -> phaseWalk(current, living, type, level, seed, origin, direction);
+            case RESCUE -> rescue(current, living, type, level, seed, origin, direction, targets);
+            case PLANT_SURGE -> grow(current, caster, type, level, seed, origin, targets, casterId);
+            case FORCE_SENSE -> openMind(current, living, type, level, seed, origin, targets);
             default -> push(current, living, type, level, seed, origin, direction);
         }
     }
@@ -276,6 +284,128 @@ public final class AbilityEffects
         add(current, new FearEffect(current, seed, type, level, origin, direction, caster, targets, power()));
         if (level >= FearEffect.SHADOW_FROM)
             shake(origin, type.getRange(level), 0.35F * level);
+    }
+
+    private static void phaseWalk(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 from, Vec3 to)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, level >= PhaseWalkEffect.RIFT_FROM ? AbilityPoses.Gesture.BURST : AbilityPoses.Gesture.VORTEX);
+        add(current, new PhaseWalkEffect(current, seed, type, level, from, to, caster, power()));
+        punch(caster, 6F + 4F * level);
+        if (type.hasLanding(level))
+            shake(to, type.getRadius(level) * 2F, 1.3F);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void rescue(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, Vec3 direction, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, type.getAngle(level) >= ALL_AROUND ? AbilityPoses.Gesture.VORTEX : AbilityPoses.Gesture.PULL);
+        Vec3 hand = caster == null ? origin.add(0D, 1.3D, 0D) : hand(caster, origin, direction, level);
+        RescueEffect rescue = new RescueEffect(current, seed, type, level, origin, direction, hand, targets, caster, power());
+        for (LivingEntity ally : rescue.allies())
+        {
+            effects.forEach(effect -> effect.rescued(ally));
+            if (ally == Minecraft.getInstance().player)
+                AbilityVictims.free(ally);
+        }
+        add(current, rescue);
+        punch(caster, 4F + 3F * level);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void grow(ClientLevel current, @Nullable Entity caster, AbilityType type, int level, int seed, Vec3 origin, int[] targets, int casterId)
+    {
+        if (caster instanceof LivingEntity living)
+            AbilityPoses.start(living, level >= RootsEffect.THICKET_FROM ? AbilityPoses.Gesture.SKY : AbilityPoses.Gesture.RAISED);
+        add(current, new RootsEffect(current, seed, type, level, origin, caster, casterId, targets, power()));
+        if (level >= RootsEffect.THICKET_FROM)
+            shake(origin, type.getRange(level), 0.25F * level);
+    }
+
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    private static void openMind(ClientLevel current, @Nullable LivingEntity caster, AbilityType type, int level, int seed, Vec3 origin, int[] targets)
+    {
+        if (caster != null)
+            AbilityPoses.start(caster, level >= 3 ? AbilityPoses.Gesture.MEDITATE : AbilityPoses.Gesture.HEAL);
+        add(current, new SenseWaveEffect(current, seed, type, level, origin, targets, caster, power()));
+    }
+
+    /** The server tells the player what they sense, or that it is over when no time is left. */
+    public static void sensed(LivingEntity viewer, AbilityType type, int level, int left, List<AbilitySense.Sign> signs)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        SenseEffect running = null;
+        for (AbilityEffect effect : effects)
+            if (effect instanceof SenseEffect sense && sense.isRunning())
+                running = sense;
+        // More time than before means that it began anew.
+        if (running != null && (left <= 0 || !running.isOf(viewer, type) || running.level != level || left > type.getDurationTicks(level) - running.age + SPARE_TICKS))
+        {
+            running.end();
+            running = null;
+        }
+        if (left <= 0)
+            return;
+        if (running == null)
+        {
+            running = new SenseEffect(current, current.random.nextInt(), type, level, viewer, power());
+            add(current, running);
+        }
+        running.sense(signs);
+    }
+
+    /** A mark stands at the place, for these ticks from now. */
+    // One argument per field of the message
+    @SuppressWarnings("java:S107")
+    public static void marked(int owner, AbilityType type, int level, int seed, Vec3 at, int ticks)
+    {
+        ClientLevel current = Minecraft.getInstance().level;
+        if (current == null)
+            return;
+        for (AbilityEffect effect : effects)
+            if (effect instanceof MarkEffect mark && mark.getOwner() == owner)
+            {
+                if (mark.isAt(at))
+                {
+                    mark.renew(ticks);
+                    return;
+                }
+                mark.end();
+            }
+        if (current.getEntity(owner) instanceof LivingEntity caster && caster.position().distanceTo(at) < 1D)
+            AbilityPoses.start(caster, AbilityPoses.Gesture.WAVE);
+        add(current, new MarkEffect(current, seed, owner, type, level, at, ticks, power()));
+    }
+
+    public static void unmarked(int owner)
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof MarkEffect mark && mark.getOwner() == owner)
+                mark.end();
+    }
+
+    /** Whether the player senses the living now, which no darkness hides from them. */
+    static boolean isSensing()
+    {
+        for (AbilityEffect effect : effects)
+            if (effect instanceof SenseEffect sense && sense.isRunning())
+                return true;
+        return false;
+    }
+
+    /** @return the ticks for which the entity can still return to its mark, or -1 without one */
+    static int markOf(@Nullable Entity owner, AbilityType type)
+    {
+        for (AbilityEffect effect : effects)
+            if (owner != null && effect instanceof MarkEffect mark && mark.isOf(owner.getId(), type))
+                return mark.left();
+        return -1;
     }
 
     /** Whether a cloak hides the entity so that its body is not drawn. */
@@ -614,6 +744,7 @@ public final class AbilityEffects
         effects.clear();
         BarrierShells.clearClient();
         AbilityVictims.clear(true);
+        AbilityRoots.clear(true);
         StoppedProjectiles.clear(true);
         AbilitySaberThrow.clear(true);
         ImageFigure.clear();

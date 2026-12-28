@@ -108,6 +108,8 @@ public class CustomRenderType
         .memoize(key -> createEntityEmissive(key, EMISSIVE_ALPHA_TRANSPARENCY, key.depthWrite() ? "entity_emissive_alpha" : "entity_emissive_alpha_no_depth_write"));
     private static final Function<TexDepthCullKey, RenderType> ENTITY_EMISSIVE_ADDITIVE = Util
         .memoize(key -> createEntityEmissive(key, EMISSIVE_ADDITIVE_TRANSPARENCY, key.depthWrite() ? "entity_emissive_additive" : "entity_emissive_additive_no_depth_write"));
+    private static final Function<TexDepthCullKey, RenderType> SMOOTH_GLOW_SEE_THROUGH = Util
+        .memoize(key -> createEntityEmissive(key, EMISSIVE_ADDITIVE_TRANSPARENCY, "smooth_glow_see_through", new RenderStateShard.DepthTestStateShard("always", GL11C.GL_ALWAYS)));
     private static final Function<TexCullKey, RenderType> ENTITY_TRANSLUCENT_UNSORTED = Util.memoize(key -> createEntityTranslucentUnsorted(key.texture(), key.cull()));
     private static final Function<ResourceLocation, RenderType> IMPOSTOR_NORMALS = Util.memoize(CustomRenderType::createImpostorNormals);
     /** Texture unit of the page that holds which way an impostor's texels face; the overlay and the lightmap take 1 and 2. */
@@ -155,12 +157,17 @@ public class CustomRenderType
      */
     private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName)
     {
+        return createEntityEmissive(key, transparency, debugName, new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL));
+    }
+
+    private static RenderType createEntityEmissive(TexDepthCullKey key, RenderStateShard.TransparencyStateShard transparency, String debugName, RenderStateShard.DepthTestStateShard depthTest)
+    {
         RenderStateShard.WriteMaskStateShard writeMask = new RenderStateShard.WriteMaskStateShard(true, key.depthWrite());
         RenderType.CompositeState state = RenderType.CompositeState.builder()
             .setShaderState(new RenderStateShard.ShaderStateShard(key.shaderPack() ? GameRenderer::getRendertypeEntityTranslucentEmissiveShader : GameRenderer::getPositionColorTexLightmapShader))
             .setTextureState(new RenderStateShard.TextureStateShard(key.texture(), key.smooth(), false)).setTransparencyState(transparency).setCullState(new RenderStateShard.CullStateShard(key.cull()))
             .setLightmapState(new RenderStateShard.LightmapStateShard(true)).setOverlayState(new RenderStateShard.OverlayStateShard(true)).setWriteMaskState(writeMask)
-            .setDepthTestState(new RenderStateShard.DepthTestStateShard("<=", GL11C.GL_LEQUAL)).createCompositeState(true);
+            .setDepthTestState(depthTest).createCompositeState(true);
 
         String name = (key.cull() ? debugName + "_cull" : debugName) + (key.shaderPack() ? "_shader_pack" : "");
         return RenderType.create(name, key.shaderPack() ? DefaultVertexFormat.NEW_ENTITY : DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, true, true, state);
@@ -288,6 +295,12 @@ public class CustomRenderType
     public static RenderType smoothGlow(ResourceLocation tex)
     {
         return ENTITY_EMISSIVE_ADDITIVE.apply(new TexDepthCullKey(tex, false, false, true, ShaderPlatform.isShaderPackInUse()));
+    }
+
+    /** Like {@link #smoothGlow}, but through everything that stands in front of it. */
+    public static RenderType smoothGlowSeeThrough(ResourceLocation tex)
+    {
+        return SMOOTH_GLOW_SEE_THROUGH.apply(new TexDepthCullKey(tex, false, false, true, ShaderPlatform.isShaderPackInUse()));
     }
 
     public static RenderType entityTranslucentUnsorted(ResourceLocation tex, boolean cull)

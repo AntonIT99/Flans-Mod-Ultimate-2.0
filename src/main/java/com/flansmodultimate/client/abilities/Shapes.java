@@ -16,9 +16,12 @@ import org.joml.Vector3f;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -178,6 +181,20 @@ final class Shapes
             }
     }
 
+    /** Takes some of the light from everything somebody sees, without hiding what is drawn after it. */
+    static void dim(PoseStack poseStack, MultiBufferSource buffers, Camera camera, float alpha)
+    {
+        VertexConsumer consumer = buffers.getBuffer(CustomRenderType.entityEmissiveAlphaNoDepthWrite(PLAIN, false));
+        Matrix4f pose = poseStack.last().pose();
+        Vec3 view = new Vec3(camera.getLookVector()).scale(TUNNEL_NEAR);
+        Vec3 right = new Vec3(camera.getLeftVector()).scale(-4D * TUNNEL_NEAR);
+        Vec3 up = new Vec3(camera.getUpVector()).scale(4D * TUNNEL_NEAR);
+        smoke(consumer, pose, view.subtract(right).subtract(up), alpha);
+        smoke(consumer, pose, view.add(right).subtract(up), alpha);
+        smoke(consumer, pose, view.add(right).add(up), alpha);
+        smoke(consumer, pose, view.subtract(right).add(up), alpha);
+    }
+
     private static Vec3 edge(Vec3 middle, Vec3 right, Vec3 up, int segment, double out, float time)
     {
         double turn = (double) (segment % VEIL_SEGMENTS) / VEIL_SEGMENTS * Mth.TWO_PI;
@@ -278,6 +295,113 @@ final class Shapes
         if (!points.isEmpty())
             curve.add(points.get(points.size() - 1));
         return curve;
+    }
+
+    /** Draws branches of bark, or the leaves on them, in the light of the place they grow at. */
+    static final class Branches
+    {
+        private static final ResourceLocation BARK = ResourceLocation.withDefaultNamespace("textures/block/dark_oak_log.png");
+        private static final ResourceLocation LEAVES = ResourceLocation.withDefaultNamespace("textures/block/azalea_leaves.png");
+        private static final int SIDES = 5;
+
+        private final VertexConsumer consumer;
+        private final Matrix4f pose;
+        private final Vec3 eye;
+        private final ClientLevel world;
+
+        Branches(PoseStack poseStack, MultiBufferSource buffers, Camera camera, ClientLevel world, boolean leaves)
+        {
+            consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(leaves ? LEAVES : BARK));
+            pose = poseStack.last().pose();
+            eye = camera.getPosition();
+            this.world = world;
+        }
+
+        /** A round branch through all the points that grows thinner from the first to the last. */
+        void draw(List<Vec3> points, double fromWidth, double toWidth)
+        {
+            int last = points.size() - 1;
+            Vec3 right = null;
+            Vec3[] before = null;
+            double run = 0D;
+            for (int i = 0; i <= last; i++)
+            {
+                Vec3 along = points.get(Math.min(last, i + 1)).subtract(points.get(Math.max(0, i - 1)));
+                if (along.lengthSqr() < 1.0E-8D)
+                    continue;
+                along = along.normalize();
+                // Each ring is turned like the one before, so that the bark does not twist.
+                right = across(along, right);
+                Vec3 up = right.cross(along);
+                Vec3[] outwards = new Vec3[SIDES + 1];
+                double width = Mth.lerp((double) i / last, fromWidth, toWidth);
+                Vec3[] ring = new Vec3[SIDES + 1];
+                for (int corner = 0; corner <= SIDES; corner++)
+                {
+                    double angle = (double) (corner % SIDES) / SIDES * Mth.TWO_PI;
+                    outwards[corner] = right.scale(Math.cos(angle)).add(up.scale(Math.sin(angle)));
+                    ring[corner] = points.get(i).add(outwards[corner].scale(width));
+                }
+                double next = i == 0 ? 0D : run + points.get(i).distanceTo(points.get(i - 1));
+                int light = light(points.get(i));
+                if (before != null)
+                    bark(before, ring, outwards, (float) run, (float) next, light);
+                before = ring;
+                run = next;
+            }
+        }
+
+        /** The direction across the branch that is nearest to the one of the ring before, if there is one. */
+        private static Vec3 across(Vec3 along, @Nullable Vec3 before)
+        {
+            Vec3 side;
+            if (before != null)
+                side = before.subtract(along.scale(before.dot(along)));
+            else
+                side = along.cross(Math.abs(along.y) < 0.9D ? new Vec3(0D, 1D, 0D) : new Vec3(1D, 0D, 0D));
+            return side.lengthSqr() < 1.0E-8D ? new Vec3(1D, 0D, 0D) : side.normalize();
+        }
+
+        /** The bark between two rings. */
+        private void bark(Vec3[] from, Vec3[] to, Vec3[] outwards, float run, float next, int light)
+        {
+            for (int corner = 0; corner < SIDES; corner++)
+            {
+                float u = (float) corner / SIDES;
+                float beside = (corner + 1F) / SIDES;
+                corner(from[corner], u, run, light, outwards[corner]);
+                corner(from[corner + 1], beside, run, light, outwards[corner + 1]);
+                corner(to[corner + 1], beside, next, light, outwards[corner + 1]);
+                corner(to[corner], u, next, light, outwards[corner]);
+            }
+        }
+
+        /** A leaf that hangs at the point and reaches out from there. */
+        void leaf(Vec3 at, Vec3 out, double width)
+        {
+            Vec3 side = out.cross(new Vec3(0D, 1D, 0D));
+            if (side.lengthSqr() < 1.0E-8D)
+                return;
+            side = side.normalize().scale(width);
+            Vec3 up = new Vec3(0D, 1D, 0D);
+            int light = light(at);
+            corner(at.subtract(side), 0F, 0F, light, up);
+            corner(at.add(side), 0.5F, 0F, light, up);
+            corner(at.add(out).add(side), 0.5F, 0.5F, light, up);
+            corner(at.add(out).subtract(side), 0F, 0.5F, light, up);
+        }
+
+        private int light(Vec3 at)
+        {
+            return LevelRenderer.getLightColor(world, BlockPos.containing(at.x, at.y + 0.3D, at.z));
+        }
+
+        private void corner(Vec3 at, float u, float v, int light, Vec3 normal)
+        {
+            Vector3f seen = pose.transformPosition((float) (at.x - eye.x), (float) (at.y - eye.y), (float) (at.z - eye.z), new Vector3f());
+            Vector3f turned = pose.transformDirection((float) normal.x, (float) normal.y, (float) normal.z, new Vector3f());
+            VertexPlatform.vertex(consumer, seen.x, seen.y, seen.z, 1F, 1F, 1F, 1F, u, v, OverlayTexture.NO_OVERLAY, light, turned.x, turned.y, turned.z);
+        }
     }
 
     /** The ground around a place, over which walls and lines of light run. */

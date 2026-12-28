@@ -2,9 +2,10 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: phases 1 to 7 are implemented on both Minecraft versions and were tested in game** (2026-12-28). Phase 8 is only planned. The wiki pages `Abilities.md`,
-`ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they
-differ from the starting values below, they are right.
+**Status: phases 1 to 7 are implemented on both Minecraft versions and were tested in game** (2026-12-28). Phase 8 is
+implemented on both versions too, but **not yet tested in game**. The wiki pages `Abilities.md`, `ConfigReference.md`
+(`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they differ from the starting
+values below, they are right.
 
 All numbers are approved starting values. Adjust them for balance after testing in game, and note the change here. Ask
 the user before changing how something works.
@@ -203,7 +204,7 @@ A blocking lightsaber should stop lightning, with a splash of small arcs on the 
 
 Chosen by the user on 2026-12-27 after a look at the lore, other mods and The Old Republic. Two batches: Choke, Light and
 Barrier first, then Stasis, Saber Throw and Drain. The user then chose six more, from Speed on, and another six, from
-Telekinesis on. The user left the numbers to us.
+Telekinesis on, and the last four, from Phase Walk on. The user left the numbers to us.
 
 | Power | Side | Use | Level 1 | Level 5 |
 | --- | --- | --- | --- | --- |
@@ -225,6 +226,10 @@ Telekinesis on. The user left the numbers to us.
 | Force Projection | light | tap | One image that stands still | Five images that walk along and fight |
 | Force Fear | dark | tap | One enemy flees | A crowd panics under a giant shadow |
 | Force Cloak | neutral | hold | Hidden while standing still | Hidden while running, nearly without a shimmer |
+| Phase Walk | neutral | tap twice | Marks a place and returns to it from close by | A rift over 60 blocks that throws enemies back on arrival |
+| Force Rescue | light | tap | Pulls one ally out of danger | Pulls in the whole team, frees and shields it |
+| Force Sense | neutral | tap | Shows living things near through walls | Shows a wide area to the whole team and warns of attacks |
+| Plant Surge | light | tap | Roots slow one enemy | A forest breaks out of the ground, holds a crowd and heals allies |
 
 - **Held victims** (Choke, Stasis) can look around, but not walk, shoot, strike or use anything. The only power left to
   them is Force Light. Nobody is held for longer than `HoldTime` or `Duration`, and whoever was let go cannot be held
@@ -450,19 +455,13 @@ Forcequake, Force Scream, Force Speed, Battle Meditation, Force Rage and Mind Tr
 
 See [More powers](#more-powers). Force Stun and Repulse were left out, because Stasis and Push already do the same.
 
-### Phase 8: four more powers: planned, not built
+### Phase 8: four more powers: done, not tested in game
 
-The user asked for a plan of these four on 2026-12-28. Nothing of it exists in code yet, and all numbers are first guesses.
-Phase Walk and Rescue come from The Old Republic, Plant Surge and Force Sense from the lore and older mods.
+Planned and built on 2026-12-28. All numbers are first guesses. Phase Walk and Rescue come from The Old
+Republic, Plant Surge and Force Sense from the lore and older mods.
 
-| Power | Side | Use | Level 1 | Level 5 |
-| --- | --- | --- | --- | --- |
-| Phase Walk | neutral | tap twice | Marks a place and returns to it from close by | A rift over 60 blocks that throws enemies back on arrival |
-| Rescue | light | tap | Pulls one ally out of danger | Pulls in the whole team, frees and shields it |
-| Force Sense | neutral | tap | Shows living things near through walls | Shows a wide area to the whole team and warns of attacks |
-| Plant Surge | light | tap | Roots slow one enemy | A forest breaks out of the ground, holds a crowd and heals allies |
-
-Starting numbers, level 1 to 5. They all have five levels and the usual upgrade costs.
+Starting numbers, level 1 to 5. The table under [More powers](#more-powers) says what they do. They
+all have five levels and the usual upgrade costs.
 
 | Power | Energy | Cooldown (s) | Range (blocks) | Targets | Duration (s) |
 | --- | --- | --- | --- | --- | --- |
@@ -530,44 +529,36 @@ Starting numbers, level 1 to 5. They all have five levels and the usual upgrade 
 
 #### Sounds
 
-One own sound per level, made after measured references as the project rule says. To measure first:
+One own sound per level, made after measured references as the project rule says:
 
 | Power | References |
 | --- | --- |
-| Phase Walk | Phase Walk in The Old Republic, the measured `blink` and `ghostcast`, `force_travel` in Legends |
-| Rescue | Rescue in The Old Republic, the measured `gust` and `tkcharge`, `force_pull` in Legends |
-| Force Sense | `deadly_sight` in Legends, the measured `aura` and `meditation`; a start, a quiet loop with heartbeat and an end |
-| Plant Surge | The measured `raiserock` and `tkrumble` for the ground, `force_net` in Legends; creaking wood is our own |
+| Phase Walk | Mark, rings, channel and reappearing of Phase Walk in The Old Republic, `force_travel` in Legends |
+| Rescue | Force Pull and the gust of a Whirlwind in The Old Republic, `force_pull` in Legends, a warm chord of our own |
+| Force Sense | `deadly_sight` in Legends, Mental Acuity and a heartbeat in The Old Republic; a start, a quiet loop, a warning and an end |
+| Plant Surge | Rising rocks in The Old Republic, `force_net` and `force_lift` in Legends; creaking wood and leaves are our own |
 
 #### Bots, NPCs and classes
 
 - NPCs mark a place when a fight starts and return when badly wounded, rescue a wounded ally, root those who crowd them,
-  and use Force Sense when they have lost their target.
-- Suggested classes: Phase Walk for Sith Assassin (3), Sith Apprentice (1) and Jedi Temple Guard (2), Rescue for Jedi
-  Master (3) and the blue Knight (1), Force Sense for Jedi Wayfarer (3), Sith Assassin (2) and Darth Vader (3), Plant
-  Surge for Jedi Wayfarer (3) and the green Knight (1).
-- Only 8 powers fit into the slots. The Jedi Master (11), the Wayfarer (10) and Darth Vader (9) have more already, so
-  their further powers have to be put into a slot by hand, or replace others in the class.
+  and use Force Sense when somebody they cannot see hurts them.
+- Phase Walk went to Sith Assassin (3), Sith Apprentice (1) and Jedi Temple Guard (2), Rescue to Jedi Master (3) and the
+  blue Knight (1), Force Sense to Jedi Wayfarer (3), Sith Assassin (2) and Darth Vader (3), Plant Surge to Jedi
+  Wayfarer (3) and the green Knight (1).
+- Only 8 powers fit into the slots. The Jedi Master, the Wayfarer, Darth Vader, the Sith Assassin and the Temple Guard
+  have more, so their further powers have to be put into a slot by hand.
 - Holocrons offer the new powers by themselves, since they go by side.
 
-#### Building
+#### Decided by the user
 
-1. **Phase Walk and Rescue.** Both move somebody. Rescue uses the throw of `AbilityPull` and the safe landing of
-   `AbilityLeap`, both looks use `Afterimage`. New: the mark, which the server keeps and sends to the clients.
-2. **Plant Surge and Force Sense.** Plant Surge uses the cracks of Forcequake and needs a rooted state of its own beside
-   `AbilityVictims`, known to the client so that walking does not stutter. Force Sense needs a new render type for
-   figures that shines through walls, checked with shader mods on both versions.
+- Force Sense shows enemy players through walls in rounds, but only as pulses.
+- Sneaking is enough to refuse a Rescue.
+- Plant Surge does not make crops and saplings grow, because that changes the world and works like free bone meal.
 
-New definition keys: `MarkTime`, `RootsFromLevel`, `FreesFromLevel`, `SeesHiddenFromLevel`, `WarnsFromLevel`,
-`PulseTime`. Everything else exists. The see-through figures and the roots are sensitive to the version and need a look
-in both games.
+#### To look at in game
 
-#### To decide by the user
-
-- May Force Sense show enemy players through walls in rounds? Suggested: yes, but only as pulses, as described.
-- Is sneaking enough to refuse a Rescue? Suggested: yes.
-- Should Plant Surge also make crops and saplings grow, as in the lore? Suggested: not at first, because it changes the
-  world and works like free bone meal.
+- The figures that shine through walls, also with shader mods, and the roots, on both versions.
+- Whether walking stutters for a player whose feet are held, and whether a rescued player flies smoothly.
 
 ## Working rules
 
