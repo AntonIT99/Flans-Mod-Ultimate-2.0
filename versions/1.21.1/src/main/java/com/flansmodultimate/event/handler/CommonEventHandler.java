@@ -26,6 +26,7 @@ import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.medicine.Bleeding;
+import com.flansmodultimate.common.recipe.CraftingChoices;
 import com.flansmodultimate.common.sync.ContentFingerprint;
 import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
@@ -400,6 +401,7 @@ public final class CommonEventHandler
         ProneSupport.forget(event.getEntity());
         JetpackSupport.forget(event.getEntity());
         EraRestrictions.loggedOut(event.getEntity());
+        CraftingChoices.forget(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer player)
             FlansMod.teamsManager.playerLoggedOut(player);
     }

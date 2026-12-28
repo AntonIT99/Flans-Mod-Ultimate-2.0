@@ -6,6 +6,7 @@
   "mixins": [
     "ChunkMapEntityTrackingMixin",
     "ConnectionMixin",
+    "CraftingMenuMixin",
     "DistanceManagerMixin",
     "EntityMixin",
     "EntityTrackingDistanceMixin",

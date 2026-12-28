@@ -360,6 +360,8 @@
   "gui.flansmodultimate.centre.timeline.set": "Fijar fecha",
   "gui.flansmodultimate.centre.timeline.undated": "Sin fecha",
   "gui.flansmodultimate.centre.timeline.undated_count": "%s objetos sin fecha",
+  "gui.flansmodultimate.crafting_choice.hint": "Clic: objeto siguiente. Clic derecho: objeto anterior.",
+  "gui.flansmodultimate.crafting_choice.title": "Varios objetos tienen esta receta",
   "gui.flansmodultimate.driveable.ammo": "Ranuras de munición: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Munición",
   "gui.flansmodultimate.driveable.ammo_page": "Página %s/%s (Mayús + rueda)",

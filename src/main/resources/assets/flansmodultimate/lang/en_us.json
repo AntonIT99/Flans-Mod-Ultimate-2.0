@@ -609,6 +609,8 @@
   "gui.flansmodultimate.centre.weapon_drops.off": "none",
   "gui.flansmodultimate.centre.weapon_drops.on": "everything",
   "gui.flansmodultimate.centre.weapon_drops.smart": "smart",
+  "gui.flansmodultimate.crafting_choice.hint": "Click: next item. Right-click: previous item.",
+  "gui.flansmodultimate.crafting_choice.title": "Several items have this recipe",
   "gui.flansmodultimate.driveable.ammo": "Ammo slots: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Rounds",
   "gui.flansmodultimate.driveable.ammo_page": "Page %s/%s (Shift + scroll)",

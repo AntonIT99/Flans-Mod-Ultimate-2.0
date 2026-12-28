@@ -360,6 +360,8 @@
   "gui.flansmodultimate.centre.timeline.set": "날짜 설정",
   "gui.flansmodultimate.centre.timeline.undated": "날짜 없음",
   "gui.flansmodultimate.centre.timeline.undated_count": "날짜 없는 아이템 %s개",
+  "gui.flansmodultimate.crafting_choice.hint": "클릭: 다음 아이템, 우클릭: 이전 아이템",
+  "gui.flansmodultimate.crafting_choice.title": "여러 아이템의 제작법이 같습니다",
   "gui.flansmodultimate.driveable.ammo": "탄약 슬롯: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "탄약",
   "gui.flansmodultimate.driveable.ammo_page": "페이지 %s/%s (Shift + 휠)",

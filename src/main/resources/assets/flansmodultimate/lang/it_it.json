@@ -360,6 +360,8 @@
   "gui.flansmodultimate.centre.timeline.set": "Imposta data",
   "gui.flansmodultimate.centre.timeline.undated": "Non datati",
   "gui.flansmodultimate.centre.timeline.undated_count": "%s oggetti non datati",
+  "gui.flansmodultimate.crafting_choice.hint": "Clic: oggetto successivo. Clic destro: oggetto precedente.",
+  "gui.flansmodultimate.crafting_choice.title": "Più oggetti hanno questa ricetta",
   "gui.flansmodultimate.driveable.ammo": "Slot munizioni: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Munizioni",
   "gui.flansmodultimate.driveable.ammo_page": "Pagina %s/%s (Maiusc + rotellina)",

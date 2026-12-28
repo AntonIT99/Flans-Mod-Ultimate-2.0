@@ -360,6 +360,8 @@
   "gui.flansmodultimate.centre.timeline.set": "设置日期",
   "gui.flansmodultimate.centre.timeline.undated": "无日期",
   "gui.flansmodultimate.centre.timeline.undated_count": "%s 个无日期物品",
+  "gui.flansmodultimate.crafting_choice.hint": "左键：下一个物品；右键：上一个物品",
+  "gui.flansmodultimate.crafting_choice.title": "多个物品使用此配方",
   "gui.flansmodultimate.driveable.ammo": "弹药槽：%s",
   "gui.flansmodultimate.driveable.ammo_choices": "弹药",
   "gui.flansmodultimate.driveable.ammo_page": "第 %s/%s 页（Shift + 滚轮）",

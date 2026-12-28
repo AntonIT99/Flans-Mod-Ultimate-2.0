@@ -12,6 +12,7 @@ import com.flansmodultimate.client.distant.DistantHorizonsClient;
 import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.client.eras.EraClientViews;
 import com.flansmodultimate.client.gui.AbilitiesScreen;
+import com.flansmodultimate.client.gui.CraftingChoiceButton;
 import com.flansmodultimate.client.gui.TeamsDeployScreen;
 import com.flansmodultimate.client.gui.UpdateNoticeWidget;
 import com.flansmodultimate.client.gui.options.FlansOptionsScreen;
@@ -76,6 +77,7 @@ import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.model.HumanoidModel;
@@ -136,16 +138,24 @@ public final class ClientEventHandler
 
     /**
      * Adds the mod's options button to the vanilla options screen and pause menu, as configured, and the update
-     * notice to the title screen, which shows what the loader's update check found.
+     * notice to the title screen, which shows what the loader's update check found. Crafting grids get a button to
+     * choose between items with the same recipe.
      */
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event)
     {
+        Screen screen = event.getScreen();
+        if (screen instanceof AbstractContainerScreen<?> container)
+        {
+            CraftingChoiceButton choice = CraftingChoiceButton.create(container);
+            if (choice != null)
+                event.addListener(choice);
+        }
+
         ModClientConfig config = ModClientConfig.get();
         if (config == null)
             return;
 
-        Screen screen = event.getScreen();
         // Beside the inventory as long as there is something to see behind the button
         if (screen instanceof InventoryScreen inventory && !AbilityClient.progress().isEmpty())
             event.addListener(Button.builder(Component.translatable("gui.flansmodultimate.abilities.title"), button -> Minecraft.getInstance().setScreen(new AbilitiesScreen(screen)))

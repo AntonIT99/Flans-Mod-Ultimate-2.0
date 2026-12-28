@@ -3,6 +3,7 @@ package com.flansmodultimate.mixin;
 import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionWorld;
 import com.flansmodultimate.common.entity.JetpackSupport;
+import com.flansmodultimate.common.recipe.CraftingChoices;
 import com.flansmodultimate.common.teams.TeamsManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
@@ -24,7 +26,8 @@ import net.minecraft.world.entity.Entity;
  * check, which otherwise disconnects a player for flying after four seconds on
  * any deck more than half a block above terrain, and lets a thrusting jetpack
  * hold its wearer up for as long as it has fuel. Whoever an ability lifts is not flying either.
- * Also rejects spectator movement, spectator teleports and flag-carrier flight disallowed by a Teams round.
+ * Also rejects spectator movement, spectator teleports and flag-carrier flight disallowed by a Teams round,
+ * and makes the item a player clicked in the recipe book when other items have the same recipe.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerDriveableMixin
@@ -70,6 +73,13 @@ public abstract class ServerGamePacketListenerDriveableMixin
             player.onUpdateAbilities();
             callback.cancel();
         }
+    }
+
+    // At the end, because laid out ingredients stay as they are and then leave the old result in place.
+    @Inject(method = "handlePlaceRecipe", at = @At("TAIL"))
+    private void flansmodultimateMakeClickedRecipe(ServerboundPlaceRecipePacket pPacket, CallbackInfo callback)
+    {
+        CraftingChoices.chooseFromRecipeBook(player, pPacket.getContainerId(), pPacket.getRecipe());
     }
 
     @org.spongepowered.asm.mixin.Unique
