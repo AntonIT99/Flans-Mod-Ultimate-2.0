@@ -14,6 +14,7 @@ import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.util.DynamicReference;
 import com.flansmodultimate.util.ModUtils;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
@@ -47,6 +49,7 @@ class ArmorAttachmentsTest
     static Path gameFolder;
     private static MockedStatic<ContentManager> content;
     private static MockedStatic<ModUtils> utils;
+    private static MockedStatic<JetpackAttachment> jetpacks;
     private static HolderLookup.Provider registries;
     private static ArmorAttachmentType red;
     private static ArmorAttachmentType white;
@@ -54,6 +57,9 @@ class ArmorAttachmentsTest
     private static ArmorAttachmentType strangeBadge;
     private static ArmorType tunic;
     private static ArmorType whiteTunic;
+    private static ArmorType backTunic;
+    private static ArmorAttachmentType pouch;
+    private static ArmorAttachmentType helmetLamp;
 
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException
@@ -79,7 +85,16 @@ class ArmorAttachmentsTest
         withDefault.addAll(List.of("DefaultAttachment white_dye", "DefaultAttachment iron_nugget"));
         whiteTunic = armor("attachmentTunicWhite", withDefault.toArray(String[]::new));
 
-        Map<InfoType, Item> items = Map.of(red, Items.RED_DYE, white, Items.WHITE_DYE, badge, Items.GOLD_NUGGET, strangeBadge, Items.IRON_NUGGET);
+        pouch = attachment("leather", "Point back", "Model test.Pouch");
+        helmetLamp = attachment("torch", "Point piping", "Model test.Lamp", "ModelScale 0.5", "ModelOffset M36 1 -2.5 3", "ModelOffset m40 1 two 3");
+        backTunic = armor("attachmentTunicBack", "AttachmentPoint piping", "AttachmentPoint back", "AttachmentLayout m36", "TintMask Piping mask 690 30 330 40");
+
+        // An elytra stands in for the jetpack, which needs a registered item of its own in the game.
+        ArmorType jetpack = armor("attachmentJetpack", "Jetpack true");
+        jetpacks = mockStatic(JetpackAttachment.class, CALLS_REAL_METHODS);
+        jetpacks.when(() -> JetpackAttachment.jetpackOf(any())).thenAnswer(call -> call.<CompoundTag>getArgument(0).getString("id").equals("minecraft:elytra") ? jetpack : null);
+
+        Map<InfoType, Item> items = Map.of(red, Items.RED_DYE, white, Items.WHITE_DYE, badge, Items.GOLD_NUGGET, strangeBadge, Items.IRON_NUGGET, pouch, Items.LEATHER);
         utils = mockStatic(ModUtils.class, CALLS_REAL_METHODS);
         utils.when(() -> ModUtils.getItemStack(any(ArmorAttachmentType.class))).thenAnswer(call -> Optional.of(new ItemStack(items.get(call.<InfoType>getArgument(0)))));
     }
@@ -87,6 +102,7 @@ class ArmorAttachmentsTest
     @AfterAll
     static void releaseMocks()
     {
+        jetpacks.close();
         utils.close();
         content.close();
     }
@@ -135,12 +151,12 @@ class ArmorAttachmentsTest
     @Test
     void aPieceTakesWhatItCanShow()
     {
-        assertTrue(ArmorAttachments.fits(red, tunic, List.of()));
-        assertFalse(ArmorAttachments.fits(red, tunic, List.of(white)), "one attachment at a point is enough");
-        assertTrue(ArmorAttachments.fits(badge, tunic, List.of(red, badge)), "this point takes two");
-        assertFalse(ArmorAttachments.fits(badge, tunic, List.of(badge, badge)));
-        assertFalse(ArmorAttachments.fits(strangeBadge, tunic, List.of()), "it has no image for this layout");
-        assertFalse(ArmorAttachments.fits(red, armor("attachmentPlain"), List.of()));
+        assertTrue(ArmorAttachments.fits(red, tunic, List.of(), false));
+        assertFalse(ArmorAttachments.fits(red, tunic, List.of(white), false), "one attachment at a point is enough");
+        assertTrue(ArmorAttachments.fits(badge, tunic, List.of(red, badge), false), "this point takes two");
+        assertFalse(ArmorAttachments.fits(badge, tunic, List.of(badge, badge), false));
+        assertFalse(ArmorAttachments.fits(strangeBadge, tunic, List.of(), false), "it has no image for this layout");
+        assertFalse(ArmorAttachments.fits(red, armor("attachmentPlain"), List.of(), false));
     }
 
     @Test
@@ -224,6 +240,131 @@ class ArmorAttachmentsTest
         ItemStack medals = new ItemStack(Items.IRON_CHESTPLATE);
         ArmorAttachments.equip(medals, whiteTunic, badge, new ItemStack(Items.GOLD_NUGGET), registries);
         assertEquals(List.of(white, badge), worn(medals, whiteTunic), "a default at another point stays");
+    }
+
+    @Test
+    void aModelFitsTheLayoutsItHasAPlaceFor()
+    {
+        assertTrue(pouch.showsModel("anything"), "without places of its own it sits right everywhere");
+        assertNull(pouch.getModelOffset("anything"));
+        assertTrue(helmetLamp.showsModel("m36"));
+        assertFalse(helmetLamp.showsModel("m40"), "a line that cannot be read places nothing");
+        assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset("m36"));
+        assertEquals(0.5F, helmetLamp.getModelScale());
+        assertFalse(red.showsModel("m36"), "it has no model");
+        assertTrue(ArmorAttachments.fits(pouch, backTunic, List.of(), false));
+        assertFalse(ArmorAttachments.fits(pouch, tunic, List.of(), false), "the piece has no such point");
+    }
+
+    @Test
+    void aJetpackIsKeptWithTheOtherAttachments()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ItemStack untouched = armor.copy();
+        ItemStack jetpack = new ItemStack(Items.ELYTRA);
+        ItemStackData.update(jetpack, tag -> tag.putInt("Worn", 7));
+        ItemStack original = jetpack.copy();
+
+        ArmorAttachments.attach(armor, tunic, jetpack, registries);
+        ArmorAttachments.attach(armor, tunic, new ItemStack(Items.RED_DYE), registries);
+
+        assertTrue(jetpack.isEmpty());
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        assertFalse(ArmorAttachments.hasRoomForJetpack(tunic, ItemStackData.view(armor)));
+        assertEquals(List.of(red), worn(armor, tunic), "it is no attachment of the piece's own points");
+        ItemStack taken = ArmorAttachments.detachJetpack(armor, tunic, registries);
+        assertTrue(ItemStackData.isSameItemSameData(original, taken));
+        assertNull(JetpackAttachment.getAttached(armor));
+        assertEquals(List.of(red), worn(armor, tunic));
+        assertTrue(ArmorAttachments.detachLast(armor, tunic, registries).is(Items.RED_DYE));
+        assertTrue(ItemStackData.isSameItemSameData(untouched, armor));
+    }
+
+    @Test
+    void aJetpackOfAnOlderVersionIsReadAndJoinsTheOthers()
+    {
+        ItemStack armor = withOldJetpack("minecraft:elytra");
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        assertEquals(List.of(white), worn(armor, whiteTunic), "the defaults are still those of the definition");
+        assertEquals(2, ArmorAttachments.getItems(armor, whiteTunic, registries).size());
+
+        assertTrue(ArmorAttachments.detach(armor, whiteTunic, white, registries).is(Items.WHITE_DYE));
+
+        assertFalse(ItemStackData.view(armor).contains(ArmorAttachments.NBT_OLD_JETPACK));
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        assertEquals(List.of(), worn(armor, whiteTunic));
+        assertTrue(ArmorAttachments.detachJetpack(armor, whiteTunic, registries).is(Items.ELYTRA));
+        assertNull(JetpackAttachment.getAttached(armor));
+        assertEquals(List.of(), worn(armor, whiteTunic), "what was taken off does not come back with it");
+    }
+
+    @Test
+    void aJetpackThatNoLongerExistsStaysOnThePiece()
+    {
+        ItemStack armor = withOldJetpack("flansmod:removed_jetpack");
+        ItemStack before = armor.copy();
+        assertNull(JetpackAttachment.getAttached(armor));
+        assertTrue(ArmorAttachments.detachJetpack(armor, tunic, registries).isEmpty());
+        assertTrue(ArmorAttachments.detachLast(armor, tunic, registries).isEmpty());
+        assertTrue(ItemStackData.isSameItemSameData(before, armor));
+
+        ArmorAttachments.attach(armor, tunic, new ItemStack(Items.RED_DYE), registries);
+        assertEquals("flansmod:removed_jetpack", ItemStackData.view(armor).getList(ArmorAttachments.NBT_ATTACHMENTS, Tag.TAG_COMPOUND).getCompound(0).getString("id"));
+    }
+
+    private static ItemStack withOldJetpack(String id)
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        CompoundTag saved = ItemStackData.save(new ItemStack(Items.ELYTRA), registries);
+        saved.putString("id", id);
+        ItemStackData.update(armor, tag -> tag.put(ArmorAttachments.NBT_OLD_JETPACK, saved));
+        return armor;
+    }
+
+    @Test
+    void theBackTakesAJetpackOrAnAttachment()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        assertEquals(List.of("piping", "back"), ArmorAttachments.getFreePoints(backTunic, ItemStackData.view(armor)));
+        ArmorAttachments.attach(armor, backTunic, new ItemStack(Items.LEATHER), registries);
+        assertFalse(ArmorAttachments.hasRoomForJetpack(backTunic, ItemStackData.view(armor)));
+
+        List<ItemStack> removed = ArmorAttachments.makeRoom(armor, backTunic, ArmorAttachments.POINT_BACK, true, registries);
+        assertEquals(1, removed.size());
+        assertTrue(removed.get(0).is(Items.LEATHER));
+        ArmorAttachments.attach(armor, backTunic, new ItemStack(Items.ELYTRA), registries);
+        assertEquals(List.of("piping"), ArmorAttachments.getFreePoints(backTunic, ItemStackData.view(armor)));
+        assertFalse(ArmorAttachments.fits(pouch, backTunic, List.of(), true));
+
+        removed = ArmorAttachments.makeRoom(armor, backTunic, ArmorAttachments.POINT_BACK, false, registries);
+        assertEquals(1, removed.size());
+        assertTrue(removed.get(0).is(Items.ELYTRA));
+        assertTrue(ArmorAttachments.hasRoomForJetpack(backTunic, ItemStackData.view(armor)));
+    }
+
+    @Test
+    void roomIsMadeOnlyAtAFullPoint()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.attach(armor, tunic, new ItemStack(Items.RED_DYE), registries);
+        ArmorAttachments.attach(armor, tunic, new ItemStack(Items.GOLD_NUGGET), registries);
+
+        assertTrue(ArmorAttachments.makeRoom(armor, tunic, "breast", false, registries).isEmpty(), "one more fits");
+        List<ItemStack> removed = ArmorAttachments.makeRoom(armor, tunic, "piping", false, registries);
+        assertEquals(1, removed.size());
+        assertTrue(removed.get(0).is(Items.RED_DYE));
+        assertEquals(List.of(badge), worn(armor, tunic));
+    }
+
+    @Test
+    void aJetpackOfTheLoadoutKeepsTheDefaultsReplaceable()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.attach(armor, whiteTunic, new ItemStack(Items.ELYTRA), registries);
+        ArmorAttachments.equip(armor, whiteTunic, red, new ItemStack(Items.RED_DYE), registries);
+
+        assertEquals(List.of(red), worn(armor, whiteTunic));
+        assertNotNull(JetpackAttachment.getAttached(armor));
     }
 
     @Test

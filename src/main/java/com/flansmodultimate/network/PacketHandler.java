@@ -16,6 +16,7 @@ import com.flansmodultimate.network.client.teams.*;
 import com.flansmodultimate.network.server.PacketJetpackRequest;
 import com.flansmodultimate.network.server.PacketProneRequest;
 import com.flansmodultimate.network.server.PacketAmmoBench;
+import com.flansmodultimate.network.server.PacketArmorAttachment;
 import com.flansmodultimate.network.server.PacketSelectPaintjob;
 import com.flansmodultimate.network.server.abilities.*;
 import com.flansmodultimate.network.server.config.PacketRequestCommonConfig;
@@ -88,7 +89,7 @@ public final class PacketHandler
         addServerPackets(PacketAimPosePreference.class, PacketBaseEditAction.class, ArmorBoxBuyPacket.class, PacketDeployedGunInput.class, PacketDistantSubscription.class, PacketDriveableInput.class, PacketLoadDriveableAmmo.class, PacketFireControlRange.class,
             PacketBuyWeapon.class, PacketGrenadeThrow.class, PacketGunFireMode.class, PacketGunInput.class, PacketGunPreferredAmmo.class, PacketGunReload.class, PacketGunScopedState.class,
             PacketGunSecondaryMode.class, PacketGunToggle.class, PacketGunVariableZoom.class, PacketRequestPlaySound.class, PacketJetpackRequest.class, PacketProneRequest.class, PacketReloadPreferences.class,
-            PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketTroopOrder.class, PacketCentralGunOrder.class, PacketSelectPaintjob.class, PacketAmmoBench.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
+            PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketTroopOrder.class, PacketCentralGunOrder.class, PacketSelectPaintjob.class, PacketAmmoBench.class, PacketArmorAttachment.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
             PacketLoadoutAction.class, PacketCapturePointEditAction.class, PacketDeployLayoutSave.class, PacketDeploySpawnSelect.class, PacketEditorAction.class, PacketCommandCentreAction.class,
             PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class, PacketDroneMunitionInput.class, PacketAbilityUse.class, PacketAbilityEdit.class, PacketRecruitmentOrder.class, PacketAbilityBookChoice.class);
 

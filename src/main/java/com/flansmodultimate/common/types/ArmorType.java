@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
@@ -379,6 +380,12 @@ public class ArmorType extends PaintableType
         return !attachmentPoints.isEmpty();
     }
 
+    /** @return the names of its attachment points, in the order of the definition */
+    public Set<String> getAttachmentPointNames()
+    {
+        return attachmentPoints.keySet();
+    }
+
     /** @return how many attachments the point takes, 0 for one the piece does not have */
     public int getAttachmentRoom(String point)
     {
@@ -388,7 +395,7 @@ public class ArmorType extends PaintableType
     /** Whether the piece has the attachment's point, and something there it can show. */
     public boolean takesAttachment(ArmorAttachmentType attachment)
     {
-        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || !attachment.getPatches(attachmentLayout).isEmpty());
+        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || attachment.fitsLayout(attachmentLayout));
     }
 
     /** @return the masks of a point, empty for one without */

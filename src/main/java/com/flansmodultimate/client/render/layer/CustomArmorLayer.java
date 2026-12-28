@@ -18,6 +18,7 @@ import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -216,19 +217,22 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
         renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
-        renderAttachments(poseStack, scope, entity, itemStack, armorItem.getConfigType(), packedLight, overlay);
+        renderAttachments(poseStack, scope, entity, slot, itemStack, armorItem.getConfigType(), packedLight, overlay, limbSwing, limbSwingAmount);
         if (jetpack != null)
             renderArmorModel(poseStack, scope, entity, slot, jetpack, JetpackAttachment.getAttachedPaintjob(itemStack), false, packedLight, overlay, limbSwing, limbSwingAmount);
     }
 
     /** Draws what the piece wears on its attachment points over its model, which must have just been drawn and still has its pose. */
-    private void renderAttachments(PoseStack poseStack, PieceScope scope, T entity, ItemStack itemStack, ArmorType armorType, int packedLight, int overlay)
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
+    private void renderAttachments(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ItemStack itemStack, ArmorType armorType, int packedLight, int overlay, float limbSwing,
+        float limbSwingAmount)
     {
-        // Attachments lie flat on the cloth, so they change neither a shadow nor a silhouette.
-        if (!armorType.hasAttachmentPoints() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask())
+        if (!armorType.hasAttachmentPoints())
             return;
         List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
-        if (attached.isEmpty() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
+        renderAttachedModels(poseStack, scope, entity, slot, attached, armorType.getAttachmentLayout(), packedLight, overlay, limbSwing, limbSwingAmount);
+        // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
+        if (attached.isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
             return;
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
         for (ArmorAttachmentType attachment : attached)
@@ -257,44 +261,65 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         model.renderPatch(faces, poseStack, consumer, packedLight, overlay, (colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F);
     }
 
-    @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
     private void renderArmorModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ArmorType armorType, @Nullable Paintjob paintjob, boolean backpackHidden, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         if (ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model)
         {
-            ResourceLocation texture = paintjob == null || paintjob.isDefault() ? armorType.getTexture() : paintjob.getTexture();
-            getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
-            if (slimArms)
-            {
-                model.rightArm.y -= SLIM_ARM_DROP;
-                model.leftArm.y -= SLIM_ARM_DROP;
-            }
-            if (entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
-                EquipmentAnimationSupport.restArmor(model);
-            EquipmentAnimationSupport.armorPoseSteps(model, entity);
-            model.applyUpperBodyPose(entity);
-            model.applyLegPose(entity, limbSwing, limbSwingAmount);
-
-            setModelPartVisibility(model, slot, entity);
             model.setBackpackHidden(backpackHidden);
+            renderModel(poseStack, scope, entity, slot, model, armorType, paintjob == null || paintjob.isDefault() ? armorType.getTexture() : paintjob.getTexture(), packedLight, overlay, limbSwing,
+                limbSwingAmount);
+        }
+    }
 
-            boolean translucent = ModClientConfig.get().useTranslucentRendering(armorType);
-            boolean cull = ModClientConfig.get().useCullingRendering(armorType);
-            for (EnumRenderPass renderPass : ModelCache.getRenderPasses(model))
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
+    private void renderAttachedModels(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, List<ArmorAttachmentType> attached, String layout, int packedLight, int overlay,
+        float limbSwing, float limbSwingAmount)
+    {
+        for (ArmorAttachmentType attachment : attached)
+        {
+            if (attachment.showsModel(layout) && ModelCache.getOrLoadTypeModel(attachment) instanceof ModelCustomArmour worn)
             {
-                MultiBufferSource late = renderPass == EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE && scope.world ? LateArmorGlow.collect(entity) : null;
-                if (late != null)
-                {
-                    scope.end();
-                    model.renderToBuffer(poseStack, late.getBuffer(renderPass.getArmorRenderType(texture, translucent, cull)), packedLight, overlay, 1F, 1F, 1F, 1F, renderPass);
-                    continue;
-                }
-                VertexConsumer consumer = scope.begin(renderPass, texture, translucent, cull);
-                model.renderToBuffer(poseStack, consumer, packedLight, overlay, 1F, 1F, 1F, 1F, renderPass);
-                // Only the ordinary pass is shared with the next piece; glow draws at once, in its place.
-                if (renderPass != EnumRenderPass.DEFAULT)
-                    scope.end();
+                worn.setAttachment(attachment.getModelOffset(layout), attachment.getModelScale());
+                renderModel(poseStack, scope, entity, slot, worn, attachment, attachment.getTexture(), packedLight, overlay, limbSwing, limbSwingAmount);
             }
+        }
+    }
+
+    /** Draws a whole model in the pose of the wearer. */
+    @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
+    private void renderModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ModelCustomArmour model, InfoType type, ResourceLocation texture, int packedLight, int overlay,
+        float limbSwing, float limbSwingAmount)
+    {
+        getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
+        if (slimArms)
+        {
+            model.rightArm.y -= SLIM_ARM_DROP;
+            model.leftArm.y -= SLIM_ARM_DROP;
+        }
+        if (entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
+            EquipmentAnimationSupport.restArmor(model);
+        EquipmentAnimationSupport.armorPoseSteps(model, entity);
+        model.applyUpperBodyPose(entity);
+        model.applyLegPose(entity, limbSwing, limbSwingAmount);
+
+        setModelPartVisibility(model, slot, entity);
+        boolean translucent = ModClientConfig.get().useTranslucentRendering(type);
+        boolean cull = ModClientConfig.get().useCullingRendering(type);
+        for (EnumRenderPass renderPass : ModelCache.getRenderPasses(model))
+        {
+            MultiBufferSource late = renderPass == EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE && scope.world ? LateArmorGlow.collect(entity) : null;
+            if (late != null)
+            {
+                scope.end();
+                model.renderToBuffer(poseStack, late.getBuffer(renderPass.getArmorRenderType(texture, translucent, cull)), packedLight, overlay, 1F, 1F, 1F, 1F, renderPass);
+                continue;
+            }
+            VertexConsumer consumer = scope.begin(renderPass, texture, translucent, cull);
+            model.renderToBuffer(poseStack, consumer, packedLight, overlay, 1F, 1F, 1F, 1F, renderPass);
+            // Only the ordinary pass is shared with the next piece; glow draws at once, in its place.
+            if (renderPass != EnumRenderPass.DEFAULT)
+                scope.end();
         }
     }
 

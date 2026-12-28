@@ -1,8 +1,11 @@
 package com.flansmodultimate.client.model;
 
 import com.flansmodultimate.common.entity.IFlanEntity;
+import com.flansmodultimate.common.item.ArmorAttachments;
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.types.AttachmentType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.util.FlansLog;
@@ -90,6 +93,11 @@ public final class ModelPreloader
         {
             for (AttachmentType attachment : gunItem.getConfigType().getCurrentAttachments(stack))
                 request(attachment);
+        }
+        if (stack.getItem() instanceof CustomArmorItem)
+        {
+            ArmorAttachments.getAttached(stack).forEach(ModelPreloader::request);
+            request(JetpackAttachment.getAttached(stack));
         }
     }
 

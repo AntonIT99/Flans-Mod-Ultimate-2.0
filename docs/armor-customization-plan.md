@@ -3,7 +3,8 @@
 Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour paintjobs, is built and the 82 pairs of the
 Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
 Its looks, clicks and drawing speed are checked in the game. Phase 4 is built: 90 tunics take a Waffenfarbe and 32 SS tunics a
-division tab, not yet looked at in the game. Phases 5 and 6 are open.**
+division tab. Phase 5 is built: 3D attachments, the attachments page of the paintjob table, and the jetpack in the shared
+storage. Phases 4 and 5 are not yet looked at in the game. Phase 6 is open.**
 
 It covers two features that build on each other:
 
@@ -150,8 +151,8 @@ Patch m43 wolffgermany_collar_example 1180 310 128 64
 
 The four numbers are the position and size of the patch on the garment's texture sheet.
 
-**3. Model.** Medals, goggles or a pouch bring a 3D model with its own texture, drawn on top like the jetpack. An offset per
-layout moves it into place.
+**3. Model.** Medals, goggles or a pouch bring a 3D model with its own texture, drawn on top like the jetpack. `ModelOffset <layout>
+<x> <y> <z>` moves it into place on a layout. An attachment without such lines fits every piece that has the point.
 
 One attachment may combine all three.
 
@@ -169,12 +170,14 @@ first attachment off writes the list. An old tunic also keeps its insignia when 
 
 - In the inventory, a click with an attachment puts it on the first free point that fits. A right click with an empty hand takes the last
   one off. This is how the jetpack works now.
-- The paintjob table gets a second page for armour that shows the points, for choosing one of several and seeing the result.
+- The paintjob table has a second page for armour. It shows what the piece wears, its free points and the fitting items the
+  player carries, with the piece on an armour stand. At a full point, a new attachment replaces the last one.
 - The server checks every change. Era restrictions remove a blocked attachment and give it back, as with jetpacks.
 - The tooltip lists the attachments.
 
-Attachments are stored as whole items in the data of the piece. The jetpack moves to the same storage and point `back`. The
-old entry `FlansJetpack` is still read.
+Attachments are stored as whole items in the data of the piece. The jetpack is in the same storage, at the point
+`back`, and a piece without that point still takes one. The old entry `FlansJetpack` is still read, and moves over at the next
+change.
 
 ### Classes, teams and bots
 
@@ -232,14 +235,31 @@ longer be needed. This is not part of the plan, but the format allows it.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
 - Rank stays part of the tunic for now.
 - Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
-- Division tabs are 16 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
-  collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian
-  and the penal brigade tab are added.
+- Division tabs are 17 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
+  collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian,
+  the penal brigade and the early Latvian tab are added.
 - No `collar` point: ranks with oak leaves on both collars, generals, and garments without collar tabs.
 - The normal version shows sensitive tabs in plain black, with neutral names. The picture and the division name are in `encrypted/`.
-- A default is what was mostly worn, not merely what was designed. The Estonian, Latvian and Ukrainian SS teams therefore wear their
-  tab. The French, Belgian and Danish teams keep the SS runes: the French tab was most likely never issued, runes soon replaced the
-  Belgian one, and the sun wheel belongs to a later unit than the Danish Free Corps. The Russian team has none that fits.
+- A default is what was mostly worn, not merely what was designed, and a tab without runes needs proof that it was worn in their
+  place. Only the Estonian, Latvian and Ukrainian SS teams wear a tab by default. The Russian team has none that fits.
+
+| Tab | Worn in place of the runes? | Use |
+| --- | --- | --- |
+| Estonian, arm with sword | Yes. It was unofficial at first and replaced the unpopular official one | Default |
+| Galician, lion | Yes, from late 1943. Few of the later trident tabs were issued | Default |
+| Latvian 1943, fire cross | Yes. Authorised in March 1943 and shown on a period photo. Some wore runes | Default. Its shape is a swastika, so it is sensitive |
+| Latvian 1944, sun and stars | Only from late 1944 | Craftable |
+| Guard Division, Mountain Volunteers, Dutch | Yes, as the normal tab | Craftable, no team |
+| Croatian | Yes, from late 1943. Runes were not allowed, and photos show the tab | Craftable, no team |
+| Italian, fasces | Yes, next to runes, at first on red | Craftable, no team |
+| Flemish, Nordic | Partly. Runes were also common | Craftable. The Belgian and Danish teams wear runes |
+| Walloon | Briefly, soon replaced by runes | Craftable. The Belgian team wears runes |
+| Hungarian | By a few. Many wore blank tabs or runes | Craftable, no team |
+| Penal Brigade | Authorised. Wear rests on a forum post only | Craftable, no team |
+| Turkestan | No proof found | Craftable, no team |
+| Albanian | Authorised, probably not worn | Craftable, no team |
+| French, sword | Probably never produced for issue | Craftable. The French team wears runes |
+
 - The uniforms you wanted left alone keep their insignia until you say otherwise.
 
 ## Order of work

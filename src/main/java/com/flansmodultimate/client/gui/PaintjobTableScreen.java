@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -58,11 +59,18 @@ public class PaintjobTableScreen extends AbstractContainerScreen<PaintjobTableMe
     private static final int ITEM_PAD_X = 3;
     private static final int ITEM_PAD_Y = 3;
 
+    private static final int PAGE_BUTTON_W = 76;
+    private static final int PAGE_BUTTON_H = 16;
+
     private Paintjob hoveringPaintjob = null;
+    private final ArmorAttachmentsPage attachmentsPage;
+    private boolean showAttachments;
+    private Button pageButton;
 
     public PaintjobTableScreen(PaintjobTableMenu menu, Inventory inv, Component title)
     {
         super(menu, inv, title);
+        attachmentsPage = new ArmorAttachmentsPage(menu);
         imageWidth = GUI_W;
         imageHeight = GUI_H;
     }
@@ -77,6 +85,32 @@ public class PaintjobTableScreen extends AbstractContainerScreen<PaintjobTableMe
 
         inventoryLabelX = 8;
         inventoryLabelY = imageHeight - 94;
+
+        pageButton = addRenderableWidget(Button.builder(pageButtonText(), button ->
+        {
+            showAttachments = !showAttachments;
+            button.setMessage(pageButtonText());
+        }).bounds(leftPos + GUI_W - PAGE_BUTTON_W - 6, topPos + 5, PAGE_BUTTON_W, PAGE_BUTTON_H).build());
+        pageButton.visible = attachmentsPage.isUseful();
+    }
+
+    /** The button names the page it leads to. */
+    private Component pageButtonText()
+    {
+        return Component.translatable(showAttachments ? "gui.flansmodultimate.paintjob_table.paintjobs" : "gui.flansmodultimate.paintjob_table.attachments");
+    }
+
+    @Override
+    protected void containerTick()
+    {
+        super.containerTick();
+        pageButton.visible = attachmentsPage.isUseful();
+    }
+
+    /** Whether the page for attachments is shown; a piece that takes none always shows its paintjobs. */
+    private boolean isAttachmentsPage()
+    {
+        return showAttachments && pageButton.visible;
     }
 
     @Override
@@ -91,6 +125,13 @@ public class PaintjobTableScreen extends AbstractContainerScreen<PaintjobTableMe
         // Render paintjob icons
         ItemStack paintable = menu.slots.get(0).getItem();
         hoveringPaintjob = null;
+
+        if (isAttachmentsPage())
+        {
+            attachmentsPage.render(gg, x0 + 8, y0 + TOP_H + 8, mouseX, mouseY);
+            attachmentsPage.renderStand(gg, x0 + GUI_W / 2, y0 + TOP_H - 8, mouseX, mouseY);
+            return;
+        }
 
         if (!paintable.isEmpty() && paintable.getItem() instanceof IPaintableItem<?> p)
         {
@@ -129,6 +170,8 @@ public class PaintjobTableScreen extends AbstractContainerScreen<PaintjobTableMe
         ClientPlatform.renderBackground(this, gg, mouseX, mouseY, partialTick);
         super.render(gg, mouseX, mouseY, partialTick);
         renderTooltip(gg, mouseX, mouseY);
+        if (isAttachmentsPage())
+            attachmentsPage.renderTooltip(gg, font, mouseX, mouseY);
         if (hoveringPaintjob != null)
         {
             List<Component> lines = new ArrayList<>();
@@ -142,6 +185,8 @@ public class PaintjobTableScreen extends AbstractContainerScreen<PaintjobTableMe
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
+        if (isAttachmentsPage() && attachmentsPage.mouseClicked(button))
+            return true;
         if (hoveringPaintjob != null && (button == 0 || button == 1 && hoveringPaintjob.hasDyeCost()))
         {
             PacketHandler.sendToServer(new PacketSelectPaintjob(hoveringPaintjob.getId(), button == 1));

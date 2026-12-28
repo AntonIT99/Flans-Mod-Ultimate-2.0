@@ -19,6 +19,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -33,22 +35,42 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Jetpack items attached to another armour piece. The whole jetpack stack is kept in the data of the piece, so it follows the
- * piece everywhere and comes off as it went on. Only its jetpack, its look and its fall protection count while it is attached.
+ * Jetpack items attached to another armour piece. The whole jetpack stack is kept among the {@link ArmorAttachments} of the
+ * piece, at the point {@code back}, so it follows the piece everywhere and comes off as it went on. Only its jetpack, its look and its fall protection count while it is attached.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JetpackAttachment
 {
-    static final String NBT_JETPACK = "FlansJetpack";
-
     /** @return the type of the jetpack item attached to the armour piece, or null */
     @Nullable
     public static ArmorType getAttached(ItemStack armor)
     {
-        CompoundTag tag = ItemStackData.view(armor);
-        if (!tag.contains(NBT_JETPACK))
+        CompoundTag saved = getSaved(ItemStackData.view(armor));
+        return saved == null ? null : jetpackOf(saved);
+    }
+
+    /** @return the attached jetpack in the data of an armour piece, or null; one whose content pack is gone does not count */
+    @Nullable
+    static CompoundTag getSaved(CompoundTag data)
+    {
+        if (data.contains(ArmorAttachments.NBT_ATTACHMENTS, Tag.TAG_LIST))
+        {
+            ListTag saved = data.getList(ArmorAttachments.NBT_ATTACHMENTS, Tag.TAG_COMPOUND);
+            for (int i = 0; i < saved.size(); i++)
+                if (jetpackOf(saved.getCompound(i)) != null)
+                    return saved.getCompound(i);
+        }
+        if (!data.contains(ArmorAttachments.NBT_OLD_JETPACK, Tag.TAG_COMPOUND))
             return null;
-        ResourceLocation id = ResourceLocation.tryParse(tag.getCompound(NBT_JETPACK).getString("id"));
+        CompoundTag old = data.getCompound(ArmorAttachments.NBT_OLD_JETPACK);
+        return jetpackOf(old) == null ? null : old;
+    }
+
+    /** @return the type of a saved item if it is a jetpack, or null */
+    @Nullable
+    static ArmorType jetpackOf(CompoundTag savedStack)
+    {
+        ResourceLocation id = ResourceLocation.tryParse(savedStack.getString("id"));
         return id != null && BuiltInRegistries.ITEM.get(id) instanceof CustomArmorItem item && item.getConfigType().getJetpack() != null ? item.getConfigType() : null;
     }
 
@@ -56,7 +78,9 @@ public final class JetpackAttachment
     @Nullable
     public static Paintjob getAttachedPaintjob(ItemStack armor)
     {
-        CompoundTag saved = ItemStackData.view(armor).getCompound(NBT_JETPACK);
+        CompoundTag saved = getSaved(ItemStackData.view(armor));
+        if (saved == null)
+            return null;
         ResourceLocation id = ResourceLocation.tryParse(saved.getString("id"));
         return id != null && BuiltInRegistries.ITEM.get(id) instanceof CustomArmorItem item ? item.getPaintjob(ItemStackData.viewSaved(saved)) : null;
     }
@@ -88,27 +112,20 @@ public final class JetpackAttachment
     /** @return whether the jetpack item can go onto the armour piece as it is */
     public static boolean fits(ItemStack jetpack, ItemStack armor)
     {
-        return jetpack.getItem() instanceof CustomArmorItem jetpackItem && armor.getItem() instanceof CustomArmorItem armorItem && jetpackItem.getConfigType().fitsJetpackOn(armorItem.getConfigType())
-            && !jetpackItem.isDepleted(jetpack) && !ItemStackData.view(armor).contains(NBT_JETPACK);
+        return takes(armor, jetpack) && ArmorAttachments.hasRoomForJetpack(((CustomArmorItem) armor.getItem()).getConfigType(), ItemStackData.view(armor));
     }
 
-    /** Puts one jetpack of the stack onto the armour piece, and takes it from the stack. */
-    static void attach(ItemStack armor, ItemStack jetpack, HolderLookup.Provider registries)
+    /** @return whether the armour piece can wear the jetpack item once its back is free */
+    static boolean takes(ItemStack armor, ItemStack jetpack)
     {
-        CompoundTag saved = ItemStackData.save(jetpack.split(1), registries);
-        ItemStackData.update(armor, tag -> tag.put(NBT_JETPACK, saved));
+        return jetpack.getItem() instanceof CustomArmorItem jetpackItem && armor.getItem() instanceof CustomArmorItem armorItem && jetpackItem.getConfigType().fitsJetpackOn(armorItem.getConfigType())
+            && !jetpackItem.isDepleted(jetpack);
     }
 
     /** @return the jetpack taken off the armour piece, or an empty stack; one whose content pack is gone stays on */
-    static ItemStack detach(ItemStack armor, HolderLookup.Provider registries)
+    private static ItemStack detach(ItemStack armor, HolderLookup.Provider registries)
     {
-        CompoundTag tag = ItemStackData.view(armor);
-        if (!tag.contains(NBT_JETPACK))
-            return ItemStack.EMPTY;
-        ItemStack jetpack = ItemStackData.parse(registries, tag.getCompound(NBT_JETPACK).copy());
-        if (!jetpack.isEmpty())
-            ItemStackData.update(armor, data -> data.remove(NBT_JETPACK));
-        return jetpack;
+        return armor.getItem() instanceof CustomArmorItem item ? ArmorAttachments.detachJetpack(armor, item.getConfigType(), registries) : ItemStack.EMPTY;
     }
 
     /**
@@ -134,7 +151,7 @@ public final class JetpackAttachment
         }
         if (!fits(carried, armor) || EraEnforcement.refuses(player, ((CustomArmorItem) carried.getItem()).getConfigType()))
             return false;
-        attach(armor, carried, player.level().registryAccess());
+        ArmorAttachments.attach(armor, ((CustomArmorItem) armor.getItem()).getConfigType(), carried, player.level().registryAccess());
         player.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F);
         return true;
     }
@@ -145,9 +162,7 @@ public final class JetpackAttachment
         ArmorType attached = getAttached(armor);
         if (attached == null || !EraEnforcement.refuses(player, attached))
             return;
-        ItemStack jetpack = detach(armor, player.level().registryAccess());
-        if (!jetpack.isEmpty() && !player.getInventory().add(jetpack))
-            player.drop(jetpack, false);
+        ArmorAttachments.giveBack(player, detach(armor, player.level().registryAccess()));
     }
 
     /** Names the attached jetpack or tells that this one can be attached, and explains how to fly with it. */
@@ -192,7 +207,7 @@ public final class JetpackAttachment
             }
             ItemStack jetpack = piece.createStack();
             if (fits(jetpack, armor))
-                attach(armor, jetpack, ItemStackData.builtInRegistries());
+                ArmorAttachments.attach(armor, ((CustomArmorItem) armor.getItem()).getConfigType(), jetpack, ItemStackData.builtInRegistries());
         }
         return armor;
     }

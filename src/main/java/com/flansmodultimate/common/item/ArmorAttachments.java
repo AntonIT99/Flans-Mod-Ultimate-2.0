@@ -23,6 +23,7 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -31,12 +32,16 @@ import java.util.List;
 /**
  * What an armour piece wears on its attachment points. The whole items are kept in the data of the piece, in the order they went
  * on. A piece without such data wears the default attachments of its definition; data that is there, even an empty list, is all
- * the piece wears.
+ * the piece wears. An attached jetpack is kept in the same list, see {@link JetpackAttachment}.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ArmorAttachments
 {
     static final String NBT_ATTACHMENTS = "FlansArmorAttachments";
+    /** Where older versions kept an attached jetpack. It is still read, and joins the others at the next change. */
+    static final String NBT_OLD_JETPACK = "FlansJetpack";
+    /** The point a jetpack goes to, which a piece need not name. */
+    static final String POINT_BACK = "back";
 
     /** @return the attachments an armour piece wears, in the order they went on; those whose content pack is gone are left out */
     public static List<ArmorAttachmentType> getAttached(ItemStack armor)
@@ -67,19 +72,53 @@ public final class ArmorAttachments
     }
 
     /** @return whether the armour piece has a free point the attachment fits */
-    static boolean fits(ArmorAttachmentType attachment, ArmorType armor, List<ArmorAttachmentType> attached)
+    static boolean fits(ArmorAttachmentType attachment, ArmorType armor, List<ArmorAttachmentType> attached, boolean jetpack)
     {
-        return armor.takesAttachment(attachment) && attached.stream().filter(other -> other.getPoint().equals(attachment.getPoint())).count() < armor.getAttachmentRoom(attachment.getPoint());
+        return armor.takesAttachment(attachment) && countAt(attachment.getPoint(), attached, jetpack) < armor.getAttachmentRoom(attachment.getPoint());
+    }
+
+    private static boolean fits(ArmorAttachmentType attachment, ArmorType armor, CompoundTag data)
+    {
+        return fits(attachment, armor, getAttached(armor, data), JetpackAttachment.getSaved(data) != null);
+    }
+
+    /** @return how many attachments are at a point, where a jetpack takes one place on the back */
+    private static long countAt(String point, List<ArmorAttachmentType> attached, boolean jetpack)
+    {
+        return attached.stream().filter(other -> other.getPoint().equals(point)).count() + (jetpack && point.equals(POINT_BACK) ? 1 : 0);
+    }
+
+    /** @return whether the piece has room for a jetpack on its back; one that does not name the point takes one */
+    static boolean hasRoomForJetpack(ArmorType armor, CompoundTag data)
+    {
+        return JetpackAttachment.getSaved(data) == null && countAt(POINT_BACK, getAttached(armor, data), false) < jetpackRoom(armor);
+    }
+
+    private static int jetpackRoom(ArmorType armor)
+    {
+        return Math.max(1, armor.getAttachmentRoom(POINT_BACK));
+    }
+
+    /** @return the point a saved item is at, or null when it is no longer known */
+    @Nullable
+    private static String pointOf(CompoundTag savedStack)
+    {
+        ArmorAttachmentType attachment = typeOf(savedStack);
+        if (attachment != null)
+            return attachment.getPoint();
+        return JetpackAttachment.jetpackOf(savedStack) == null ? null : POINT_BACK;
     }
 
     /** The saved items of a piece as a list to change, which starts with the default attachments of a piece without data. */
     private static ListTag savedItems(ArmorType type, CompoundTag data, HolderLookup.Provider registries)
     {
-        if (data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST))
-            return data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND).copy();
-        ListTag saved = new ListTag();
-        for (ArmorAttachmentType attachment : type.getDefaultAttachments())
-            ModUtils.getItemStack(attachment).ifPresent(stack -> saved.add(ItemStackData.save(stack, registries)));
+        boolean own = data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST);
+        ListTag saved = own ? data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND).copy() : new ListTag();
+        if (!own)
+            for (ArmorAttachmentType attachment : type.getDefaultAttachments())
+                ModUtils.getItemStack(attachment).ifPresent(stack -> saved.add(ItemStackData.save(stack, registries)));
+        if (data.contains(NBT_OLD_JETPACK, Tag.TAG_COMPOUND))
+            saved.add(data.getCompound(NBT_OLD_JETPACK).copy());
         return saved;
     }
 
@@ -87,6 +126,7 @@ public final class ArmorAttachments
     {
         ItemStackData.update(armor, data ->
         {
+            data.remove(NBT_OLD_JETPACK);
             // A bare piece that comes without attachments is the same as a new one.
             if (saved.isEmpty() && type.getDefaultAttachments().isEmpty())
                 data.remove(NBT_ATTACHMENTS);
@@ -107,6 +147,16 @@ public final class ArmorAttachments
     static ItemStack detachLast(ItemStack armor, ArmorType type, HolderLookup.Provider registries)
     {
         return detach(armor, type, savedItems(type, ItemStackData.view(armor), registries).size() - 1, registries);
+    }
+
+    /** Takes off the attached jetpack. */
+    static ItemStack detachJetpack(ItemStack armor, ArmorType type, HolderLookup.Provider registries)
+    {
+        ListTag saved = savedItems(type, ItemStackData.view(armor), registries);
+        for (int i = saved.size() - 1; i >= 0; i--)
+            if (JetpackAttachment.jetpackOf(saved.getCompound(i)) != null)
+                return detach(armor, type, i, registries);
+        return ItemStack.EMPTY;
     }
 
     /** Takes off the last attachment of a type. */
@@ -157,12 +207,138 @@ public final class ArmorAttachments
             player.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F);
             return true;
         }
-        if (!(carried.getItem() instanceof ArmorAttachmentItem attachment) || !fits(attachment.getConfigType(), type, getAttached(armor))
+        if (!(carried.getItem() instanceof ArmorAttachmentItem attachment) || !fits(attachment.getConfigType(), type, ItemStackData.view(armor))
             || EraEnforcement.refuses(player, attachment.getConfigType()))
             return false;
         attach(armor, type, carried, player.level().registryAccess());
         player.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F);
         return true;
+    }
+
+    /** @return whether an armour piece can wear the item once there is room for it */
+    public static boolean takes(ItemStack armor, ItemStack attachment)
+    {
+        if (!(armor.getItem() instanceof CustomArmorItem item))
+            return false;
+        return attachment.getItem() instanceof ArmorAttachmentItem attachmentItem ? item.getConfigType().takesAttachment(attachmentItem.getConfigType()) : JetpackAttachment.takes(armor, attachment);
+    }
+
+    /**
+     * @return everything an armour piece wears, jetpack included, in the order of {@link #takeOff}; an empty stack stands for an
+     *         item whose content pack is gone
+     */
+    public static List<ItemStack> getItems(ItemStack armor, HolderLookup.Provider registries)
+    {
+        return armor.getItem() instanceof CustomArmorItem item ? getItems(armor, item.getConfigType(), registries) : List.of();
+    }
+
+    static List<ItemStack> getItems(ItemStack armor, ArmorType type, HolderLookup.Provider registries)
+    {
+        ListTag saved = savedItems(type, ItemStackData.view(armor), registries);
+        List<ItemStack> items = new ArrayList<>(saved.size());
+        for (int i = 0; i < saved.size(); i++)
+            items.add(ItemStackData.parse(registries, saved.getCompound(i).copy()));
+        return items;
+    }
+
+    /** @return the points of an armour piece that still have room, each as often as it has */
+    public static List<String> getFreePoints(ItemStack armor)
+    {
+        if (!(armor.getItem() instanceof CustomArmorItem item))
+            return List.of();
+        return getFreePoints(item.getConfigType(), ItemStackData.view(armor));
+    }
+
+    static List<String> getFreePoints(ArmorType type, CompoundTag data)
+    {
+        List<ArmorAttachmentType> attached = getAttached(type, data);
+        boolean jetpack = JetpackAttachment.getSaved(data) != null;
+        List<String> free = new ArrayList<>();
+        for (String point : type.getAttachmentPointNames())
+            for (long i = countAt(point, attached, jetpack); i < type.getAttachmentRoom(point); i++)
+                free.add(point);
+        return free;
+    }
+
+    /**
+     * Server side, for the paintjob table: puts one item of a stack onto an armour piece. When its point is full, the last
+     * attachment there makes way and goes back to the player.
+     *
+     * @return whether it was put on
+     */
+    public static boolean putOn(Player player, ItemStack armor, ItemStack attachment)
+    {
+        if (!takes(armor, attachment) || !(armor.getItem() instanceof CustomArmorItem item) || !(attachment.getItem() instanceof IFlanItem<?> flanItem)
+            || EraEnforcement.refuses(player, flanItem.getConfigType()))
+            return false;
+        ArmorType type = item.getConfigType();
+        HolderLookup.Provider registries = player.level().registryAccess();
+        boolean jetpack = !(flanItem.getConfigType() instanceof ArmorAttachmentType);
+        String point = flanItem.getConfigType() instanceof ArmorAttachmentType attachmentType ? attachmentType.getPoint() : POINT_BACK;
+        // The new one leaves its stack first, so that a stack that is full of what comes back has room for it.
+        ItemStack one = attachment.split(1);
+        makeRoom(armor, type, point, jetpack, registries).forEach(removed -> giveBack(player, removed));
+        attach(armor, type, one, registries);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_INSERT, player.getSoundSource(), 0.8F, 0.8F);
+        return true;
+    }
+
+    /** Takes attachments off a point until one more fits there. A jetpack also makes way for another one. */
+    static List<ItemStack> makeRoom(ItemStack armor, ArmorType type, String point, boolean jetpack, HolderLookup.Provider registries)
+    {
+        List<ItemStack> removed = new ArrayList<>();
+        int room = jetpack ? jetpackRoom(type) : type.getAttachmentRoom(point);
+        if (jetpack)
+        {
+            ItemStack worn = detachJetpack(armor, type, registries);
+            if (!worn.isEmpty())
+                removed.add(worn);
+        }
+        while (true)
+        {
+            ListTag saved = savedItems(type, ItemStackData.view(armor), registries);
+            int last = -1;
+            int count = 0;
+            for (int i = 0; i < saved.size(); i++)
+            {
+                if (point.equals(pointOf(saved.getCompound(i))))
+                {
+                    last = i;
+                    count++;
+                }
+            }
+            if (last < 0 || count < room)
+                return removed;
+            ItemStack taken = detach(armor, type, last, registries);
+            if (taken.isEmpty())
+                return removed;
+            removed.add(taken);
+        }
+    }
+
+    /**
+     * Server side, for the paintjob table: takes one of the {@linkplain #getItems items} off an armour piece and gives it to the
+     * player.
+     *
+     * @return whether it came off
+     */
+    public static boolean takeOff(Player player, ItemStack armor, int index, Item expected)
+    {
+        if (!(armor.getItem() instanceof CustomArmorItem item))
+            return false;
+        HolderLookup.Provider registries = player.level().registryAccess();
+        List<ItemStack> items = getItems(armor, item.getConfigType(), registries);
+        if (index < 0 || index >= items.size() || items.get(index).isEmpty() || !items.get(index).is(expected))
+            return false;
+        giveBack(player, detach(armor, item.getConfigType(), index, registries));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE, player.getSoundSource(), 0.8F, 0.8F);
+        return true;
+    }
+
+    static void giveBack(Player player, ItemStack stack)
+    {
+        if (!stack.isEmpty() && !player.getInventory().add(stack))
+            player.drop(stack, false);
     }
 
     /**
@@ -180,9 +356,12 @@ public final class ArmorAttachments
         if (!type.takesAttachment(attachment))
             return;
         CompoundTag data = ItemStackData.view(armor);
-        if (!fits(attachment, type, getAttached(type, data)))
+        if (!fits(attachment, type, data))
         {
-            if (data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST))
+            List<ArmorAttachmentType> attached = getAttached(type, data);
+            // A jetpack the loadout put on before writes the list too, but leaves the defaults in it.
+            boolean untouched = !data.contains(NBT_ATTACHMENTS, Tag.TAG_LIST) || JetpackAttachment.getSaved(data) != null && attached.equals(type.getDefaultAttachments());
+            if (!untouched || attached.stream().noneMatch(worn -> worn.getPoint().equals(attachment.getPoint())))
                 return;
             ListTag saved = savedItems(type, data, registries);
             for (int i = 0; i < saved.size(); i++)
@@ -209,9 +388,7 @@ public final class ArmorAttachments
         {
             if (!EraEnforcement.refuses(player, attachment))
                 continue;
-            ItemStack removed = detach(armor, item.getConfigType(), attachment, player.level().registryAccess());
-            if (!removed.isEmpty() && !player.getInventory().add(removed))
-                player.drop(removed, false);
+            giveBack(player, detach(armor, item.getConfigType(), attachment, player.level().registryAccess()));
         }
     }
 
