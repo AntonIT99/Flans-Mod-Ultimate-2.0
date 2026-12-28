@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s ha raggiunto il livello %2$s",
   "message.flansmodultimate.ability.mark_blocked": "%s: qualcosa blocca il tuo segno",
   "message.flansmodultimate.ability.mark_gone": "%s: il tuo segno è svanito",
-  "message.flansmodultimate.ability.mark_too_far": "%s: il tuo segno è troppo lontano",
+  "message.flansmodultimate.ability.mark_too_far": "%s: il tuo segno è troppo lontano. Accovacciati per lasciarne uno nuovo",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: nessun alleato in vista da portare da te",
   "message.flansmodultimate.ability.not_in_round": "Non durante un round",
   "message.flansmodultimate.ability_book.nothing_new": "Conosci già tutto ciò che insegna",

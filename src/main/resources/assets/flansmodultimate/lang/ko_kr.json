@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s이(가) %2$s레벨에 도달했습니다",
   "message.flansmodultimate.ability.mark_blocked": "%s: 표식이 있는 자리가 막혀 있습니다",
   "message.flansmodultimate.ability.mark_gone": "%s: 표식이 사라졌습니다",
-  "message.flansmodultimate.ability.mark_too_far": "%s: 표식이 너무 멉니다",
+  "message.flansmodultimate.ability.mark_too_far": "%s: 표식이 너무 멉니다. 웅크리고 쓰면 새로 남깁니다",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: 데려올 아군이 보이지 않습니다",
   "message.flansmodultimate.ability.not_in_round": "라운드 중에는 할 수 없습니다",
   "message.flansmodultimate.ability_book.nothing_new": "가르치는 것을 이미 모두 알고 있습니다",

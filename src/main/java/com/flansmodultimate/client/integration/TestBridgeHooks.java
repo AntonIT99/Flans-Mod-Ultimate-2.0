@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,6 +30,8 @@ import net.minecraft.world.phys.EntityHitResult;
 
 import dev.testbridge.api.StateBuilder;
 import dev.testbridge.api.TestBridge;
+
+import java.util.Arrays;
 
 /**
  * The only class in this mod that mentions the Test Bridge, so that a run without the bridge never
@@ -139,6 +142,15 @@ public final class TestBridgeHooks
             CameraType view = views[Math.floorMod((int) request.number("view", 0), views.length)];
             Minecraft.getInstance().options.setCameraType(view);
             result.putString("view", view);
+        });
+        TestBridge.registerAction(FlansMod.MOD_ID + ".key", (request, result) ->
+        {
+            String name = request.string("key", "");
+            boolean pressed = request.flag("pressed", true);
+            KeyMapping key = Arrays.stream(Minecraft.getInstance().options.keyMappings).filter(mapping -> mapping.getName().equals(name)).findAny()
+                .orElseThrow(() -> new IllegalStateException("No key is named " + name));
+            key.setDown(pressed);
+            result.put("pressed", pressed);
         });
     }
 

@@ -184,7 +184,8 @@ either version.
 
 For blades and other melee weapons, `flansmodultimate.toggle` switches the held gun on or off like its key,
 `flansmodultimate.attack` swings it and hits the entity under the crosshair (`hitsEntity` in the answer), and
-`flansmodultimate.camera` sets `view` to 0 first person, 1 back or 2 front. `heldGun.animation.toggleExtension`
+`flansmodultimate.camera` sets `view` to 0 first person, 1 back or 2 front. `flansmodultimate.key` holds a key by its
+name, such as `key=key.sneak` or `key.forward`, until a call with `pressed=false`. `heldGun.animation.toggleExtension`
 runs from 0 to 1 while a blade extends. Give sparks two ticks before the screenshot, and hit an iron golem with
 `NoAI`: a pig dies on the first hit.
 
@@ -198,7 +199,10 @@ Teleport old mobs away before you kill them, or their death smoke is in the pict
 To show an effect that needs a moving player, such as Force Speed, let a repeating command block move them:
 `execute as @p at @s run tp @s ~ ~ ~0.45`. Place it with `auto:0b` and switch it with `data merge block`. To see allies in
 an effect, give a summoned wolf an owner with `execute as @e[type=wolf] run data modify entity @s Owner set from entity @p UUID`.
-How soldiers use abilities shows in a skirmish of factions made `from` pack teams.
+How soldiers use abilities shows in a skirmish of factions made `from` pack teams. To test
+selected ones, wait until the soldiers have spawned (about 35 ticks), then write them to
+`ForgeData.WolffsModAbilities` with `data modify`, or `NeoForgeData.WolffsModAbilities` on 1.21.1, such as
+`{plantsurge:3}`. A wrong path changes nothing and gives no error the scene would notice.
 
 To shoot at the player, summon a shot: `summon flansmodultimate:bullet <x y z> {type:"dc15ammo",Motion:[0d,0d,-2d],
 fireable_gun:{info_type:"blasterdc-15a",spread:0f,speed:20f,speed_multiplier:1f,damage:4f,spread_pattern:"CUBE"}}`. Let the

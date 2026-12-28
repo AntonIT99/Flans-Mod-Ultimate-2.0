@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s: достигнут уровень %2$s",
   "message.flansmodultimate.ability.mark_blocked": "%s: что-то мешает на месте метки",
   "message.flansmodultimate.ability.mark_gone": "%s: ваша метка исчезла",
-  "message.flansmodultimate.ability.mark_too_far": "%s: ваша метка слишком далеко",
+  "message.flansmodultimate.ability.mark_too_far": "%s: ваша метка слишком далеко. Пригнитесь, чтобы поставить новую",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: не видно союзника, которого можно перенести",
   "message.flansmodultimate.ability.not_in_round": "Нельзя во время раунда",
   "message.flansmodultimate.ability_book.nothing_new": "Вы уже знаете всё, чему он учит",

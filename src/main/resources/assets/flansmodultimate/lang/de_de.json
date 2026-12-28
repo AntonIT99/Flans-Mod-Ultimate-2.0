@@ -1004,7 +1004,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s hat Stufe %2$s erreicht",
   "message.flansmodultimate.ability.mark_blocked": "%s: An deiner Marke ist etwas im Weg",
   "message.flansmodultimate.ability.mark_gone": "%s: Deine Marke ist verschwunden",
-  "message.flansmodultimate.ability.mark_too_far": "%s: Deine Marke ist zu weit entfernt",
+  "message.flansmodultimate.ability.mark_too_far": "%s: Deine Marke ist zu weit entfernt. Schleichen setzt eine neue",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: Kein Verbündeter in Sicht, den du holen kannst",
   "message.flansmodultimate.ability.not_in_round": "Nicht während einer Runde",
   "message.flansmodultimate.ability_book.nothing_new": "Du kennst bereits alles, was es lehrt",

@@ -1004,7 +1004,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s reached level %2$s",
   "message.flansmodultimate.ability.mark_blocked": "%s: something is in the way at your mark",
   "message.flansmodultimate.ability.mark_gone": "%s: your mark is gone",
-  "message.flansmodultimate.ability.mark_too_far": "%s: your mark is too far away",
+  "message.flansmodultimate.ability.mark_too_far": "%s: your mark is too far away. Sneak to set a new one",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: no ally in sight to bring to you",
   "message.flansmodultimate.ability.not_in_round": "Not during a round",
   "message.flansmodultimate.ability_book.nothing_new": "You already know everything it teaches",

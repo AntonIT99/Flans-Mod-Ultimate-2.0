@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$sがレベル%2$sになりました",
   "message.flansmodultimate.ability.mark_blocked": "%s：印の場所が何かにふさがれている",
   "message.flansmodultimate.ability.mark_gone": "%s：印は消えている",
-  "message.flansmodultimate.ability.mark_too_far": "%s：印が遠すぎる",
+  "message.flansmodultimate.ability.mark_too_far": "%s：印が遠すぎる。スニーク中に使うと新しい印を置く",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s：引き寄せられる味方が見えない",
   "message.flansmodultimate.ability.not_in_round": "ラウンド中は使えません",
   "message.flansmodultimate.ability_book.nothing_new": "すでにすべて習得しています",

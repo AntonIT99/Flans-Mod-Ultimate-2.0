@@ -1004,7 +1004,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s: osiągnięto poziom %2$s",
   "message.flansmodultimate.ability.mark_blocked": "%s: coś blokuje twój znak",
   "message.flansmodultimate.ability.mark_gone": "%s: twój znak zniknął",
-  "message.flansmodultimate.ability.mark_too_far": "%s: twój znak jest za daleko",
+  "message.flansmodultimate.ability.mark_too_far": "%s: twój znak jest za daleko. Skradaj się, aby zostawić nowy",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: nie widać sojusznika, którego można sprowadzić",
   "message.flansmodultimate.ability.not_in_round": "Nie w trakcie rundy",
   "message.flansmodultimate.ability_book.nothing_new": "Znasz już wszystko, czego uczy",

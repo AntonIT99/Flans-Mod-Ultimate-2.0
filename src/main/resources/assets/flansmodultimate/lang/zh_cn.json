@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s已达到 %2$s 级",
   "message.flansmodultimate.ability.mark_blocked": "%s：标记处被挡住了",
   "message.flansmodultimate.ability.mark_gone": "%s：你的标记已消失",
-  "message.flansmodultimate.ability.mark_too_far": "%s：你的标记太远了",
+  "message.flansmodultimate.ability.mark_too_far": "%s：你的标记太远了。潜行时使用可设置新标记",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s：视野内没有可以带来的盟友",
   "message.flansmodultimate.ability.not_in_round": "回合中无法进行",
   "message.flansmodultimate.ability_book.nothing_new": "你已掌握它传授的一切",

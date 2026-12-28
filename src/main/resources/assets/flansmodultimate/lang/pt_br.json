@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s alcançou o nível %2$s",
   "message.flansmodultimate.ability.mark_blocked": "%s: algo bloqueia a sua marca",
   "message.flansmodultimate.ability.mark_gone": "%s: a sua marca sumiu",
-  "message.flansmodultimate.ability.mark_too_far": "%s: a sua marca está longe demais",
+  "message.flansmodultimate.ability.mark_too_far": "%s: a sua marca está longe demais. Agache-se para deixar outra",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s: nenhum aliado à vista para trazer",
   "message.flansmodultimate.ability.not_in_round": "Não durante uma rodada",
   "message.flansmodultimate.ability_book.nothing_new": "Você já conhece tudo o que ele ensina",

@@ -2,10 +2,9 @@
 
 Handover document, written on 2026-12-27. It holds everything needed to continue without the earlier conversation.
 
-**Status: phases 1 to 7 are implemented on both Minecraft versions and were tested in game** (2026-12-28). Phase 8 is
-implemented on both versions too, but **not yet tested in game**. The wiki pages `Abilities.md`, `ConfigReference.md`
-(`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what exists; where they differ from the starting
-values below, they are right.
+**Status: phases 1 to 8 are implemented on both Minecraft versions and were tested in game** (2026-12-28). The wiki
+pages `Abilities.md`, `ConfigReference.md` (`AbilityType`, `AbilityBookType`), `Commands.md` and `API.md` describe what
+exists; where they differ from the starting values below, they are right.
 
 All numbers are approved starting values. Adjust them for balance after testing in game, and note the change here. Ask
 the user before changing how something works.
@@ -455,7 +454,7 @@ Forcequake, Force Scream, Force Speed, Battle Meditation, Force Rage and Mind Tr
 
 See [More powers](#more-powers). Force Stun and Repulse were left out, because Stasis and Push already do the same.
 
-### Phase 8: four more powers: done, not tested in game
+### Phase 8: four more powers: done
 
 Planned and built on 2026-12-28. All numbers are first guesses. Phase Walk and Rescue come from The Old
 Republic, Plant Surge and Force Sense from the lore and older mods.
@@ -555,10 +554,16 @@ One own sound per level, made after measured references as the project rule says
 - Sneaking is enough to refuse a Rescue.
 - Plant Surge does not make crops and saplings grow, because that changes the world and works like free bone meal.
 
-#### To look at in game
+#### Tested in game
 
-- The figures that shine through walls, also with shader mods, and the roots, on both versions.
-- Whether walking stutters for a player whose feet are held, and whether a rescued player flies smoothly.
+- Looks, costs, refusals and the freeing of roots by fire on 1.20.1; the looks, the roots and the rescue also on 1.21.1.
+- Roots hold a player who keeps walking within a tenth of a block, apart from the push of blows. A soldier's rescue
+  brings a player over, and whoever sneaks stays.
+- Soldiers root crowds, mark a place and return to it when wounded, and rescue a wounded player on their side. They
+  think about a rescue only while they have an enemy themselves.
+- The message about a mark that is too far away now says that sneaking sets a new one.
+- Still open: the pulses of Force Sense in a round with players on the other team, Force Sense with shader mods, how
+  smooth a hold or a rescue feels to the player, and how the sounds come across.
 
 ## Working rules
 

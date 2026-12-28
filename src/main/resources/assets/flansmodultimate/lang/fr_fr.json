@@ -697,7 +697,7 @@
   "message.flansmodultimate.ability.level_up": "%1$s a atteint le niveau %2$s",
   "message.flansmodultimate.ability.mark_blocked": "%s : quelque chose bloque votre marque",
   "message.flansmodultimate.ability.mark_gone": "%s : votre marque a disparu",
-  "message.flansmodultimate.ability.mark_too_far": "%s : votre marque est trop loin",
+  "message.flansmodultimate.ability.mark_too_far": "%s : votre marque est trop loin. Accroupissez-vous pour en poser une autre",
   "message.flansmodultimate.ability.nobody_to_rescue": "%s : aucun allié en vue à ramener",
   "message.flansmodultimate.ability.not_in_round": "Pas pendant une manche",
   "message.flansmodultimate.ability_book.nothing_new": "Vous connaissez déjà tout ce qu'il enseigne",
