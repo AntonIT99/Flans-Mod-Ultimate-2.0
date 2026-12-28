@@ -340,6 +340,12 @@ public final class GpuModelCache
         levelPasses++;
     }
 
+    /** Whether the world renderer is drawing a level right now. */
+    public static boolean isLevelPass()
+    {
+        return levelPasses > 0;
+    }
+
     /** The world renderer finished the level it last started. */
     public static void endLevelPass()
     {

@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Может стоять на корабельных стоянках для авиации",
   "tooltip.flansmodultimate.depleted": "Изношено: нет защиты до починки",
   "tooltip.flansmodultimate.deployable": "[Устанавливаемое]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Отключается при беге",
   "tooltip.flansmodultimate.dispersion": "Разброс",
   "tooltip.flansmodultimate.draw_time": "Время натяжения",
   "tooltip.flansmodultimate.durability": "Прочность",

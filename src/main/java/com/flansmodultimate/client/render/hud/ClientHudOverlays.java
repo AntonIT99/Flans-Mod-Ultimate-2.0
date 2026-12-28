@@ -304,7 +304,7 @@ public final class ClientHudOverlays
         {
             if (!slot.isArmor())
                 continue;
-            if (player.getItemBySlot(slot).getItem() instanceof CustomArmorItem armorItem)
+            if (player.getItemBySlot(slot).getItem() instanceof CustomArmorItem armorItem && !CustomArmorItem.isSwitchedOff(player.getItemBySlot(slot), player))
             {
                 armorItem.getConfigType().getOverlay().ifPresent(overlayTexture -> g.blit(overlayTexture, sw / 2 - 2 * sh, 0, 0, 0, 4 * sh, sh, 4 * sh, sh));
             }
@@ -824,7 +824,7 @@ public final class ClientHudOverlays
 
         for (ItemStack stack : player.getArmorSlots())
         {
-            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || armorItem.isDepleted(stack))
+            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(stack, player))
                 continue;
 
             ArmorType armorType = armorItem.getConfigType();

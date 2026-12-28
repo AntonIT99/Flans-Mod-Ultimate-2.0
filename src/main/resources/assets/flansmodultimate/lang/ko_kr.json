@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "함선의 항공기 자리에 주기 가능",
   "tooltip.flansmodultimate.depleted": "소진됨: 수리할 때까지 보호 없음",
   "tooltip.flansmodultimate.deployable": "[설치 가능]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "달리는 동안 비활성화",
   "tooltip.flansmodultimate.dispersion": "분산",
   "tooltip.flansmodultimate.draw_time": "시위 당김 시간",
   "tooltip.flansmodultimate.durability": "내구도",

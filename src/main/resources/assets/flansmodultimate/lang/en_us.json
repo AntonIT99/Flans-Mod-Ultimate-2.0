@@ -1610,6 +1610,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Can park on ship aircraft spots",
   "tooltip.flansmodultimate.depleted": "Depleted: no protection until repaired",
   "tooltip.flansmodultimate.deployable": "[Deployable]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Off While Sprinting",
   "tooltip.flansmodultimate.dispersion": "Dispersion",
   "tooltip.flansmodultimate.draw_time": "Draw Time",
   "tooltip.flansmodultimate.durability": "Durability",

@@ -1610,6 +1610,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Może parkować na stanowiskach lotniczych okrętów",
   "tooltip.flansmodultimate.depleted": "Zużyty: brak ochrony do czasu naprawy",
   "tooltip.flansmodultimate.deployable": "[Do rozstawienia]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Wyłączone podczas sprintu",
   "tooltip.flansmodultimate.dispersion": "Rozrzut",
   "tooltip.flansmodultimate.draw_time": "Czas naciągania",
   "tooltip.flansmodultimate.durability": "Wytrzymałość",

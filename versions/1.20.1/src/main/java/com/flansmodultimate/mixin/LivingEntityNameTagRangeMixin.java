@@ -4,6 +4,7 @@ import com.flansmodultimate.api.client.NameTagRanges;
 import com.flansmodultimate.api.driveables.IFlanSeatOccupant;
 import com.flansmodultimate.api.entity.ILivingVisualEffects;
 import com.flansmodultimate.common.driveables.physics.DriveableRiderRotation;
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.api.entity.FlansCorpses;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,7 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Controls living-entity name range, optional hurt/death effects and seated body alignment, including driveable pitch and roll. */
+/** Controls living-entity name range, bodies hidden by armor, optional hurt/death effects and seated body alignment, including driveable pitch and roll. */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityNameTagRangeMixin
 {
@@ -38,6 +39,15 @@ public abstract class LivingEntityNameTagRangeMixin
         Quaternionf tilt = DriveableRiderRotation.at(rider.getVehicle(), partialTick, bodyYaw);
         if (tilt != null)
             pose.mulPose(tilt);
+    }
+
+    // Bodies hidden by armor
+
+    /** Spectators and team mates see invisible entities as a ghost, whose depth would cut holes into the armor drawn in the body's place. */
+    @ModifyVariable(method = "getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), ordinal = 1, argsOnly = true)
+    private boolean flansmodultimateGhostBody(boolean ghost, LivingEntity entity)
+    {
+        return ghost && !CustomArmorItem.hidesBody(entity);
     }
 
     // Presentation and name range

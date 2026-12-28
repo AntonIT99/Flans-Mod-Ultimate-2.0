@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "可停靠在舰船机位上",
   "tooltip.flansmodultimate.depleted": "已耗尽：修复前无防护",
   "tooltip.flansmodultimate.deployable": "[可部署]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "疾跑时关闭",
   "tooltip.flansmodultimate.dispersion": "散布",
   "tooltip.flansmodultimate.draw_time": "拉弓时间",
   "tooltip.flansmodultimate.durability": "耐久度",

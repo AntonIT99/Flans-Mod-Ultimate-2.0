@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Peut se garer sur les emplacements d'aéronefs des navires",
   "tooltip.flansmodultimate.depleted": "Épuisée : aucune protection jusqu’à réparation",
   "tooltip.flansmodultimate.deployable": "[Déployable]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Désactivé pendant le sprint",
   "tooltip.flansmodultimate.dispersion": "Dispersion",
   "tooltip.flansmodultimate.draw_time": "Temps de tension",
   "tooltip.flansmodultimate.durability": "Durabilité",

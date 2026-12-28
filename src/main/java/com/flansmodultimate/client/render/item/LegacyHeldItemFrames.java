@@ -5,6 +5,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * The frames 1.7.10 set up before a Flan's IItemRenderer drew a held item, rebuilt on top of the modern vanilla hand
@@ -52,6 +55,21 @@ public final class LegacyHeldItemFrames
         poseStack.mulPose(Axis.XP.rotationDegrees(-100F));
         poseStack.mulPose(Axis.YP.rotationDegrees(45F));
         equippedItem(poseStack);
+    }
+
+    /**
+     * Turns a held item as a first-person movement does, but about the hand instead of the item's origin and without the
+     * movement's shift, which would lift the item out of a hand that stays where it is.
+     *
+     * @param hand
+     *            the pose of the hand holding the item
+     * @param movement
+     *            the first-person movement on its own
+     */
+    public static void turnInHand(PoseStack poseStack, Matrix4f hand, Matrix4f movement)
+    {
+        Vector3f pivot = new Matrix4f(poseStack.last().pose()).invert().transformPosition(hand.getTranslation(new Vector3f()));
+        poseStack.rotateAround(movement.getNormalizedRotation(new Quaternionf()), pivot.x, pivot.y, pivot.z);
     }
 
     /** ForgeHooksClient.renderEquippedItem for renderers that do not use the render helper. */

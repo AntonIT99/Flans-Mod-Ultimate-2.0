@@ -27,6 +27,7 @@ import com.flansmodultimate.client.render.effects.*;
 import com.flansmodultimate.client.render.entity.DriveableImpostorCache;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.hud.*;
+import com.flansmodultimate.client.render.layer.LateArmorGlow;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
 import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
@@ -338,9 +339,11 @@ public final class ClientEventHandler
         {
             DistantBoxRenderer.render(event.getPoseStack(), event.getCamera(), ClientPlatform.partialTick(event));
             DriveableDamageEffects.render(event.getPoseStack(), event.getCamera(), ClientPlatform.partialTick(event));
+            LateArmorGlow.drawAfterEntities();
         }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
             return;
+        LateArmorGlow.drawAfterWater();
         WeaponShotEffects.captureWorldView(event.getPoseStack(), event.getProjectionMatrix());
         float partialTick = ClientPlatform.partialTick(event);
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();

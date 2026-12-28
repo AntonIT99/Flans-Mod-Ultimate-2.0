@@ -1610,6 +1610,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Kann auf Flugzeugstellplätzen von Schiffen parken",
   "tooltip.flansmodultimate.depleted": "Aufgebraucht: kein Schutz bis zur Reparatur",
   "tooltip.flansmodultimate.deployable": "[Aufstellbar]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Beim Sprinten abgeschaltet",
   "tooltip.flansmodultimate.dispersion": "Streuung",
   "tooltip.flansmodultimate.draw_time": "Spannzeit",
   "tooltip.flansmodultimate.durability": "Haltbarkeit",

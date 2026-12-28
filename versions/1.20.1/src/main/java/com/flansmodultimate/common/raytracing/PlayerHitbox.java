@@ -178,16 +178,17 @@ public class PlayerHitbox
     public static float getArmorPenetrationResistance(LivingEntity entity, EnumHitboxType type)
     {
         if (type.isHead())
-            return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.HEAD), ArmorType.UNARMORED_HELMET_PENETRATION_RESISTANCE);
+            return getSlotPenetrationResistance(entity, EquipmentSlot.HEAD, ArmorType.UNARMORED_HELMET_PENETRATION_RESISTANCE);
         if (type == EnumHitboxType.LEGS)
-            return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.LEGS), ArmorType.UNARMORED_LEGGINGS_PENETRATION_RESISTANCE)
-                + getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.FEET), ArmorType.UNARMORED_BOOTS_PENETRATION_RESISTANCE);
-        return getSlotPenetrationResistance(entity.getItemBySlot(EquipmentSlot.CHEST), ArmorType.UNARMORED_CHESTPLATE_PENETRATION_RESISTANCE);
+            return getSlotPenetrationResistance(entity, EquipmentSlot.LEGS, ArmorType.UNARMORED_LEGGINGS_PENETRATION_RESISTANCE)
+                + getSlotPenetrationResistance(entity, EquipmentSlot.FEET, ArmorType.UNARMORED_BOOTS_PENETRATION_RESISTANCE);
+        return getSlotPenetrationResistance(entity, EquipmentSlot.CHEST, ArmorType.UNARMORED_CHESTPLATE_PENETRATION_RESISTANCE);
     }
 
-    private static float getSlotPenetrationResistance(ItemStack stack, float unarmored)
+    private static float getSlotPenetrationResistance(LivingEntity entity, EquipmentSlot slot, float unarmored)
     {
-        return stack.getItem() instanceof CustomArmorItem armour && !armour.isDepleted(stack) ? armour.getConfigType().getPenetrationResistance() : unarmored;
+        ItemStack stack = entity.getItemBySlot(slot);
+        return stack.getItem() instanceof CustomArmorItem armour && !armour.isInactive(stack, entity) ? armour.getConfigType().getPenetrationResistance() : unarmored;
     }
 
     /**
@@ -222,7 +223,7 @@ public class PlayerHitbox
             if (slot.getType() != EquipmentSlot.Type.ARMOR)
                 continue;
             ItemStack stack = entity.getItemBySlot(slot);
-            if (!(stack.getItem() instanceof CustomArmorItem armour) || armour.isDepleted(stack) || !armour.getConfigType().isHasZoneArmor())
+            if (!(stack.getItem() instanceof CustomArmorItem armour) || armour.isInactive(stack, entity) || !armour.getConfigType().isHasZoneArmor())
                 continue;
             ZoneArmor.Result result = ZoneArmor.resolve(penetration, armour.getConfigType().getZoneArmor(zone));
             if (result == ZoneArmor.Result.PENETRATED)

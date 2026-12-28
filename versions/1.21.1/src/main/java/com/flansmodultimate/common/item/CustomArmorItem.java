@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
@@ -33,6 +34,9 @@ import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
@@ -53,6 +57,8 @@ import java.util.function.Consumer;
 
 public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorType>
 {
+    /** Modifier that takes back what switched-off pieces give, see {@link #handleSwitchedOffArmor} */
+    private static final ResourceLocation SWITCHED_OFF = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "armor_switched_off");
     private static final int EFFECT_CHECK_PERIOD = 40; // every 2 seconds
     /** Deepest water an OnWaterWalking wearer may stand in; standing on a still surface is about 0.39 blocks. */
     private static final double WATER_WALKING_MAX_DEPTH = 0.5;
@@ -153,6 +159,18 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         return ItemStackData.view(stack).getBoolean(DEPLETED_TAG) && isDamageable(stack) && stack.getDamageValue() >= getMaxDamage(stack) - 1;
     }
 
+    /** @return whether the worn piece currently gives no protection or bonuses: it is depleted, or switched off by what its wearer does */
+    public boolean isInactive(ItemStack stack, LivingEntity wearer)
+    {
+        return isDepleted(stack) || isSwitchedOff(stack, wearer);
+    }
+
+    /** @return whether the worn piece is off for now, as {@code DisabledWhileSprinting} armor of a sprinting wearer, and is not drawn either */
+    public static boolean isSwitchedOff(ItemStack stack, LivingEntity wearer)
+    {
+        return stack.getItem() instanceof CustomArmorItem armorItem && armorItem.getConfigType().isDisabledWhileSprinting() && wearer.isSprinting();
+    }
+
     @Override
     public <T extends LivingEntity> int damageItem(@NotNull ItemStack stack, int amount, @Nullable T entity, @NotNull Consumer<Item> onBroken)
     {
@@ -230,6 +248,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         if (Math.abs(configType.getJumpModifier() - 1F) > 0F)
             tooltipComponents.add(IFlanItem.modifierLine(Component.translatable(TooltipKeys.JUMP_HEIGHT), configType.getJumpModifier(), false));
 
+        if (configType.isDisabledWhileSprinting())
+            tooltipComponents.add(Component.translatable(TooltipKeys.DISABLED_WHILE_SPRINTING).withStyle(ChatFormatting.GRAY));
         if (configType.isSmokeProtection())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_SMOKE_PROTECTION).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isNightVision())
@@ -317,6 +337,47 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         }
     }
 
+    /** Takes the armor points and toughness of worn pieces that are switched off back from their wearer, and returns them afterwards. */
+    public static void handleSwitchedOffArmor(LivingEntity entity)
+    {
+        withholdSwitchedOff(entity, Attributes.ARMOR, "armor/");
+        withholdSwitchedOff(entity, Attributes.ARMOR_TOUGHNESS, "armor_toughness/");
+    }
+
+    private static void withholdSwitchedOff(LivingEntity entity, Holder<Attribute> attribute, String idPath)
+    {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance == null)
+            return;
+        double granted = 0D;
+        for (EquipmentSlot slot : EquipmentSlot.values())
+        {
+            // Only what the piece really gave: an NPC may keep its own armor values instead.
+            if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && isSwitchedOff(entity.getItemBySlot(slot), entity))
+            {
+                AttributeModifier modifier = instance.getModifier(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, idPath + slot.getName()));
+                granted += modifier == null ? 0D : modifier.amount();
+            }
+        }
+        AttributeModifier withheld = instance.getModifier(SWITCHED_OFF);
+        if ((withheld == null ? 0D : -withheld.amount()) == granted)
+            return;
+        instance.removeModifier(SWITCHED_OFF);
+        if (granted != 0D)
+            instance.addTransientModifier(new AttributeModifier(SWITCHED_OFF, -granted, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** Whether a worn piece makes the wearer's own body disappear, so that nothing of it is drawn even for viewers who see invisible entities. */
+    public static boolean hidesBody(LivingEntity entity)
+    {
+        for (ItemStack armor : entity.getArmorSlots())
+        {
+            if (armor.getItem() instanceof CustomArmorItem armorItem && armorItem.getConfigType().isInvisible() && !armorItem.isInactive(armor, entity))
+                return true;
+        }
+        return false;
+    }
+
     public static void handleMobEffects(LivingEntity entity)
     {
         if (!effectsEnabled(entity) || (entity instanceof IEquipmentPolicy policy && !policy.flansmodultimateArmorPotionEffects()))
@@ -340,7 +401,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (!(armor.getItem() instanceof CustomArmorItem armorItem) || armorItem.isDepleted(armor))
+            if (!(armor.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(armor, entity))
                 continue;
 
             collectArmorEffects(armorItem.configType, counts, desiredExtra);
@@ -500,7 +561,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             return;
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(armor) && JetpackAttachment.negatesFallDamage(armor))
+            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isInactive(armor, entity) && JetpackAttachment.negatesFallDamage(armor))
             {
                 entity.fallDistance = 0F;
                 return;
@@ -525,7 +586,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(armor) && armorItem.configType.isOnWaterWalking())
+            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isInactive(armor, entity) && armorItem.configType.isOnWaterWalking())
                 return true;
         }
         return false;
@@ -543,7 +604,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         float snorkelDepth = 0F;
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(armor))
+            if (armor.getItem() instanceof CustomArmorItem armorItem && !armorItem.isInactive(armor, entity))
             {
                 airSupply += armorItem.configType.getAirSupply();
                 snorkelDepth = Math.max(snorkelDepth, armorItem.configType.getSnorkelDepth());
@@ -579,7 +640,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         for (ItemStack armor : entity.getArmorSlots())
         {
             if (armor.getItem() instanceof CustomArmorItem armorItem)
-                mul *= armorItem.isDepleted(armor) ? Math.min(1F, armorItem.configType.getJumpModifier()) : armorItem.configType.getJumpModifier();
+                mul *= armorItem.isInactive(armor, entity) ? Math.min(1F, armorItem.configType.getJumpModifier()) : armorItem.configType.getJumpModifier();
         }
 
         if (Math.abs(mul - 1F) < 1e-6f)
@@ -603,7 +664,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
         for (ItemStack stack : entity.getArmorSlots())
         {
-            if (stack.getItem() instanceof CustomArmorItem armorItem && !armorItem.isDepleted(stack))
+            if (stack.getItem() instanceof CustomArmorItem armorItem && !armorItem.isInactive(stack, entity))
             {
                 double r = armorItem.getConfigType().getDefence();
                 if (r > 0.0)
@@ -680,7 +741,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         // Sum up defences from all 4 armor slots
         for (ItemStack stack : entity.getArmorSlots())
         {
-            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || armorItem.isDepleted(stack))
+            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(stack, entity))
                 continue;
             totalNormalDef += (float) armorItem.getConfigType().getDefence();
             totalBulletDef += (float) armorItem.getConfigType().getBulletDefence();
@@ -728,7 +789,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             ItemStack stack = entity.getItemBySlot(slot);
             if (!(stack.getItem() instanceof ArmorItem) || !stack.canBeHurtBy(source))
                 continue;
-            float ratio = stack.getItem() instanceof CustomArmorItem armor && !armor.isDepleted(stack) ? armor.wearRatio(bullet) : 0F;
+            float ratio = stack.getItem() instanceof CustomArmorItem armor && !armor.isInactive(stack, entity) ? armor.wearRatio(bullet) : 0F;
             if (ratio > 0F)
             {
                 worn.add(stack);

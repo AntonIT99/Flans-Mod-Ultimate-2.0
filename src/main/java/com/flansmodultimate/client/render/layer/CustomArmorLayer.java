@@ -212,7 +212,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         ItemStack itemStack = entity.getItemBySlot(slot);
-        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot)
+        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot || CustomArmorItem.isSwitchedOff(itemStack, entity))
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
         renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
@@ -282,6 +282,13 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             boolean cull = ModClientConfig.get().useCullingRendering(armorType);
             for (EnumRenderPass renderPass : ModelCache.getRenderPasses(model))
             {
+                MultiBufferSource late = renderPass == EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE && scope.world ? LateArmorGlow.collect(entity) : null;
+                if (late != null)
+                {
+                    scope.end();
+                    model.renderToBuffer(poseStack, late.getBuffer(renderPass.getArmorRenderType(texture, translucent, cull)), packedLight, overlay, 1F, 1F, 1F, 1F, renderPass);
+                    continue;
+                }
                 VertexConsumer consumer = scope.begin(renderPass, texture, translucent, cull);
                 model.renderToBuffer(poseStack, consumer, packedLight, overlay, 1F, 1F, 1F, 1F, renderPass);
                 // Only the ordinary pass is shared with the next piece; glow draws at once, in its place.

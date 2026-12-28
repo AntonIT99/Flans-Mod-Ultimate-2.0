@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Può parcheggiare sulle postazioni aeree delle navi",
   "tooltip.flansmodultimate.depleted": "Esaurita: nessuna protezione finché non viene riparata",
   "tooltip.flansmodultimate.deployable": "[Dispiegabile]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Disattivato durante lo scatto",
   "tooltip.flansmodultimate.dispersion": "Dispersione",
   "tooltip.flansmodultimate.draw_time": "Tempo di tensione",
   "tooltip.flansmodultimate.durability": "Durabilità",

@@ -107,6 +107,9 @@ public class ArmorType extends PaintableType
     /** If true, then smoke effects from grenades will have no effect on players wearing this */
     @Getter
     protected boolean smokeProtection;
+    /** If true, the piece is off while its wearer sprints: it is not drawn and gives no protection or bonuses, as the shield of a rolling droideka */
+    @Getter
+    protected boolean disabledWhileSprinting;
     /** If ture, the player will not receive fall damage */
     @Getter
     protected boolean negateFallDamage;
@@ -218,6 +221,7 @@ public class ArmorType extends PaintableType
         airSupply = Math.max(0F, readValue("AirSupply", airSupply, file));
         snorkelDepth = Math.max(0F, readValue("SnorkelDepth", snorkelDepth, file));
         smokeProtection = readValue("SmokeProtection", smokeProtection, file);
+        disabledWhileSprinting = readValue("DisabledWhileSprinting", disabledWhileSprinting, file);
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);

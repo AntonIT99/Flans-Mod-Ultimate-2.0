@@ -33,6 +33,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -370,6 +371,7 @@ public final class GunItemRenderer
             LegacyHeldItemFrames.endHand(poseStack, leftHand);
             return;
         }
+        Matrix4f hand = new Matrix4f(poseStack.last().pose());
         LegacyHeldItemFrames.thirdPerson(poseStack);
 
         // 1.7.10 RenderGun third-person placement
@@ -385,7 +387,12 @@ public final class GunItemRenderer
             renderMeleeMovement(model.getType(), animations, poseStack);
             renderBlockStance(model.getType(), animations, poseStack);
             renderSpinningCocking(model, animations, poseStack);
-            renderReloadMovement(model, animations, stack, poseStack);
+            if (animations.isReloading())
+            {
+                PoseStack reload = new PoseStack();
+                renderReloadMovement(model, animations, stack, reload);
+                LegacyHeldItemFrames.turnInHand(poseStack, hand, reload.last().pose());
+            }
         }
         if (isStandard(model))
             GripHeldFrames.carryStandard(poseStack, model.getStandardLift());

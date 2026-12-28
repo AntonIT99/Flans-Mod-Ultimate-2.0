@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.mixin;
 
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wolffsmod.npcs.client.NpcBorrowedArms;
 import com.wolffsmod.npcs.diag.NpcProfiler;
@@ -62,12 +63,13 @@ public abstract class NpcRenderContextMixin
     /**
      * Custom NPCs gives its humanoid body a render type whether or not the body is visible. An invisible NPC, which is one
      * wearing Flan armor that hides its wearer, is drawn as vanilla draws an invisible mob: only its outline while it glows.
+     * Spectators and team mates do not see such a body as a ghost either, whose depth would cut holes into the armor.
      */
     @SuppressWarnings("unchecked") // The renderer's entity type is erased; every RenderCustomNpc draws an EntityCustomNpc.
     @Inject(method = "getRenderType(Lnoppes/npcs/entity/EntityCustomNpc;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), cancellable = true)
     private void wolffsmodnpcsInvisibleBody(EntityCustomNpc npc, boolean bodyVisible, boolean translucent, boolean glowing, CallbackInfoReturnable<RenderType> callback)
     {
-        if (!bodyVisible && !translucent)
+        if (!bodyVisible && (!translucent || CustomArmorItem.hidesBody(npc)))
             callback.setReturnValue(glowing ? RenderType.outline(((RenderCustomNpc<EntityCustomNpc, ?>) (Object) this).getTextureLocation(npc)) : null);
     }
 

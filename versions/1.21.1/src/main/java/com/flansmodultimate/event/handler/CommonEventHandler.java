@@ -508,6 +508,7 @@ public final class CommonEventHandler
         {
             CustomArmorItem.removeEraBlockedArmor(living);
             EraEntities.dismountBlocked(living);
+            CustomArmorItem.handleSwitchedOffArmor(living);
             CustomArmorItem.handleSpecialEffects(living);
             MobJetpacks.tick(living);
             CustomArmorItem.handleMobEffects(living);

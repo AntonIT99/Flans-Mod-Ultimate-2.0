@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "Pode estacionar em vagas de aeronave de navios",
   "tooltip.flansmodultimate.depleted": "Esgotada: sem proteção até ser reparada",
   "tooltip.flansmodultimate.deployable": "[Implantável]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "Desativado ao correr",
   "tooltip.flansmodultimate.dispersion": "Dispersão",
   "tooltip.flansmodultimate.draw_time": "Tempo de tensionamento",
   "tooltip.flansmodultimate.durability": "Durabilidade",

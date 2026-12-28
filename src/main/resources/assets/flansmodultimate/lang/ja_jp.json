@@ -1289,6 +1289,7 @@
   "tooltip.flansmodultimate.deck_aircraft": "艦船の航空機スポットに駐機可能",
   "tooltip.flansmodultimate.depleted": "消耗済み：修理するまで防御なし",
   "tooltip.flansmodultimate.deployable": "[設置可能]",
+  "tooltip.flansmodultimate.disabled_while_sprinting": "ダッシュ中は無効",
   "tooltip.flansmodultimate.dispersion": "拡散",
   "tooltip.flansmodultimate.draw_time": "引き絞り時間",
   "tooltip.flansmodultimate.durability": "耐久度",
