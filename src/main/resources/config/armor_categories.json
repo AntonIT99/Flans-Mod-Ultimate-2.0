@@ -7896,6 +7896,21 @@
         ]
     },
 
+    "Star Wars Commando Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.30",
+            "BulletDefence": "0.29",
+            "PenetrationResistance": "2.10",
+            "ArmorPoints": 10,
+            "Toughness": 2,
+            "MoveSpeedModifier": "1.05"
+        },
+        "items": [
+            "commandodroid"
+        ]
+    },
+
     "Star Wars Darth Malgus Armour (Boots)": {
         "properties": {
             "IssueDate": "Future",
