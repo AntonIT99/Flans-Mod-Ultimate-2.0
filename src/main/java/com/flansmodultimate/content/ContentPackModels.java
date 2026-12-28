@@ -215,21 +215,20 @@ final class ContentPackModels
 
     private static void generateBlockModelJson(InfoType config, Path outputFolder)
     {
-        ResourceUtils.ModelJson model;
+        Map<String, ResourceUtils.ModelJson> models;
         if (config instanceof BlockType blockConfig)
-            model = ResourceUtils.ModelJson.createBlockModel(blockConfig);
+            models = Map.of("", ResourceUtils.ModelJson.createBlockModel(blockConfig));
         else if (config instanceof ItemHolderType || config instanceof PropType)
-            model = ResourceUtils.ModelJson.createIconBlockModel(config);
+            models = ResourceUtils.ModelJson.createIconBlockModels(config);
         else
             return;
 
-        String jsonContent = canonicalIds(gson.toJson(model), config);
-        String shortName = config.getOriginalShortName();
-
-        Path outputFile = outputFolder.resolve(shortName + FileUtils.JSON_EXTENSION);
-        if (shouldPreserveExistingBlockModel(outputFile))
-            return;
-        FileUtils.writeString(outputFile, jsonContent);
+        models.forEach((ending, model) ->
+        {
+            Path outputFile = outputFolder.resolve(config.getOriginalShortName() + ending + FileUtils.JSON_EXTENSION);
+            if (!shouldPreserveExistingBlockModel(outputFile))
+                FileUtils.writeString(outputFile, canonicalIds(gson.toJson(model), config));
+        });
     }
 
     private static void generateBlockstateJson(InfoType config, Path outputFolder)
@@ -246,7 +245,10 @@ final class ContentPackModels
 
     private static String canonicalIds(String json, InfoType config)
     {
-        return json.replace(FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getShortName() + "\"", FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getOriginalShortName() + "\"");
+        String canonical = json;
+        for (String ending : List.of("\"", "_inner\"", "_outer\""))
+            canonical = canonical.replace(FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getShortName() + ending, FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getOriginalShortName() + ending);
+        return canonical;
     }
 
     private static void restoreOriginal(Path folder, InfoType config, java.util.Map<String, String> previous)

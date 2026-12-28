@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.block;
 
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PropType;
 import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.LogUtils;
 import lombok.AccessLevel;
@@ -17,6 +18,9 @@ public final class BlockFactory
     {
         try
         {
+            if (config instanceof PropType prop && prop.getShape() != PropType.Shape.MODEL)
+                return prop.getShape() == PropType.Shape.STAIRS ? new PropStairBlock(prop) : new PropCubeBlock(prop);
+
             Class<? extends InfoType> typeClass = config.getType().getTypeClass();
             Class<? extends IFlanBlock<?>> blockClass = config.getType().getBlockClass();
             return blockClass.getConstructor(typeClass).newInstance(typeClass.cast(config)).asBlock();

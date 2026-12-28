@@ -15,6 +15,12 @@ import static com.flansmodultimate.util.TypeReaderUtils.*;
 @NoArgsConstructor
 public class PropType extends InfoType
 {
+    /** Whether the prop shows its 3D model, or is an ordinary block textured with its icon. */
+    public enum Shape
+    {
+        MODEL, CUBE, STAIRS
+    }
+
     /** What the prop is made of: its sounds and its colour on maps. */
     public enum Material
     {
@@ -30,6 +36,7 @@ public class PropType extends InfoType
     private static final float MIN_COORDINATE = -16F;
     private static final float MAX_COORDINATE = 32F;
 
+    private Shape shape = Shape.MODEL;
     private Material material = Material.STONE;
     private Mount mount = Mount.FREE;
     private float hardness = 2F;
@@ -52,6 +59,7 @@ public class PropType extends InfoType
     {
         super.read(file);
 
+        shape = readValue("Shape", shape, Shape.class, file);
         material = readValue("Material", material, Material.class, file);
         mount = readValue("Mount", mount, Mount.class, file);
         hardness = readValue("Hardness", hardness, file);

@@ -17,6 +17,8 @@ public final class ResourceUtils
 {
     private static final String KEY_PARENT = "parent";
     private static final String MODEL_CUBE_BOTTOM_TOP = "minecraft:block/cube_bottom_top";
+    /** Block models of stairs by the ending of the file name: straight, inner corner and outer corner. */
+    private static final Map<String, String> STAIR_MODELS = Map.of(StringUtils.EMPTY, "minecraft:block/stairs", "_inner", "minecraft:block/inner_stairs", "_outer", "minecraft:block/outer_stairs");
     private static final String KEY_TEXTURES = "textures";
     private static final String KEY_BOTTOM = "bottom";
     private static final String BLOCK_INFIX = ":block/";
@@ -30,14 +32,24 @@ public final class ResourceUtils
      */
     private static final Pattern IMPOSSIBLE_IN_FILE_NAMES = Pattern.compile("[:*?\"<>|/\\\\]");
 
-    /** Recognize only the basic cube shape emitted by this mod, so authored geometry survives regeneration. */
+    /** Recognize only the basic cube and stair shapes emitted by this mod, so authored geometry survives regeneration. */
     public static boolean isGeneratedBlockModel(JsonObject model)
     {
-        if (model.size() != 2 || !model.has(KEY_PARENT) || !model.get(KEY_PARENT).isJsonPrimitive() || !model.get(KEY_PARENT).getAsString().equals(MODEL_CUBE_BOTTOM_TOP) || !model.has(KEY_TEXTURES)
+        if (model.size() != 2 || !model.has(KEY_PARENT) || !model.get(KEY_PARENT).isJsonPrimitive() || !isGeneratedParent(model.get(KEY_PARENT).getAsString()) || !model.has(KEY_TEXTURES)
             || !model.get(KEY_TEXTURES).isJsonObject())
             return false;
         Set<String> slots = model.getAsJsonObject(KEY_TEXTURES).keySet();
         return slots.equals(Set.of("top", KEY_BOTTOM, "side")) || slots.equals(Set.of("top", KEY_BOTTOM, "side", "particle"));
+    }
+
+    private static boolean isGeneratedParent(String parent)
+    {
+        return parent.equals(MODEL_CUBE_BOTTOM_TOP) || STAIR_MODELS.containsValue(parent);
+    }
+
+    private static boolean isStairs(InfoType config)
+    {
+        return config instanceof PropType prop && prop.getShape() == PropType.Shape.STAIRS;
     }
 
     public static String sanitize(@Nullable String name)
@@ -105,7 +117,18 @@ public final class ResourceUtils
             return new ModelJson(parent, null, textures, null);
         }
 
-        public static ModelJson createIconBlockModel(InfoType config)
+        /** The block models of a block that shows its icon, by the ending of their file names. */
+        public static Map<String, ModelJson> createIconBlockModels(InfoType config)
+        {
+            Map<String, ModelJson> models = new TreeMap<>();
+            if (isStairs(config))
+                STAIR_MODELS.forEach((ending, parent) -> models.put(ending, createIconBlockModel(config, parent)));
+            else
+                models.put(StringUtils.EMPTY, createIconBlockModel(config, MODEL_CUBE_BOTTOM_TOP));
+            return models;
+        }
+
+        private static ModelJson createIconBlockModel(InfoType config, String parent)
         {
             String iconTexture = FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon();
 
@@ -115,12 +138,12 @@ public final class ResourceUtils
             textures.put(KEY_BOTTOM, iconTexture);
             textures.put("side", iconTexture);
 
-            return new ModelJson(MODEL_CUBE_BOTTOM_TOP, null, textures, null);
+            return new ModelJson(parent, null, textures, null);
         }
 
         public static ModelJson createItemModel(InfoType config)
         {
-            if (config instanceof ItemHolderType || config instanceof PropType)
+            if (config instanceof ItemHolderType || (config instanceof PropType prop && prop.getShape() == PropType.Shape.MODEL))
             {
                 return new ModelJson(MODEL_ITEM_GENERATED, null, Map.of(KEY_LAYER0, FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon()), null);
             }
@@ -177,7 +200,9 @@ public final class ResourceUtils
 
         public static BlockStateJson create(InfoType type)
         {
-            if (type instanceof ItemHolderType || type instanceof PropType)
+            if (isStairs(type))
+                return BlockStateJson.stairs(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
+            if (type instanceof ItemHolderType || (type instanceof PropType prop && prop.getShape() == PropType.Shape.MODEL))
                 return BlockStateJson.horizontalFacing(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName(), true);
             return BlockStateJson.single(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
         }
@@ -263,6 +288,36 @@ public final class ResourceUtils
             bs.variants.put("facing=west", new Variant(model).rotY(90).uvlock(uvLock));
             bs.variants.put("facing=east", new Variant(model).rotY(270).uvlock(uvLock));
             return bs;
+        }
+
+        /** The rotations of Minecraft's own stairs, for the models {@code <model>}, {@code <model>_inner} and {@code <model>_outer}. */
+        public static BlockStateJson stairs(String model)
+        {
+            BlockStateJson bs = new BlockStateJson();
+            List<String> facings = List.of("east", "south", "west", "north");
+            for (int i = 0; i < facings.size(); i++)
+            {
+                for (boolean top : new boolean[]{false, true})
+                {
+                    String key = "facing=" + facings.get(i) + ",half=" + (top ? "top" : KEY_BOTTOM) + ",shape=";
+                    int angle = 90 * i;
+                    // A corner model covers the right side; upside down, that is the left one.
+                    int left = top ? angle : (angle + 270) % 360;
+                    int right = top ? (angle + 90) % 360 : angle;
+                    bs.variants.put(key + "straight", stair(model, top, angle));
+                    for (String corner : List.of("inner", "outer"))
+                    {
+                        bs.variants.put(key + corner + "_left", stair(model + "_" + corner, top, left));
+                        bs.variants.put(key + corner + "_right", stair(model + "_" + corner, top, right));
+                    }
+                }
+            }
+            return bs;
+        }
+
+        private static Variant stair(String model, boolean top, int angle)
+        {
+            return new Variant(model).rotX(top ? 180 : 0).rotY(angle).uvlock(true);
         }
     }
 }

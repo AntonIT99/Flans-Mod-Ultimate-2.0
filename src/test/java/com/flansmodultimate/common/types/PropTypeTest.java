@@ -2,13 +2,23 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.flansmodultimate.util.ResourceUtils;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.world.level.block.Blocks;
+
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,6 +45,14 @@ class PropTypeTest
         assertEquals(PropType.Mount.FREE, prop.getMount());
         assertEquals(0F, prop.getContactDamage());
         assertEquals(prop.getHardness(), prop.getBlastResistance());
+        assertEquals(PropType.Shape.MODEL, prop.getShape());
+    }
+
+    @Test
+    void propsCanBeOrdinaryBlocksOrStairs()
+    {
+        assertEquals(PropType.Shape.CUBE, load("ShortName wall", "Shape Cube").getShape());
+        assertEquals(PropType.Shape.STAIRS, load("ShortName steps", "Shape stairs").getShape());
     }
 
     @Test
@@ -63,6 +81,36 @@ class PropTypeTest
         assertArrayEquals(FULL_BLOCK, load("ShortName flat", "Hitbox 0 0 0 16 0 16").getHitbox());
         assertArrayEquals(FULL_BLOCK, load("ShortName swapped", "Hitbox 16 16 16 0 0 0").getHitbox());
         assertArrayEquals(FULL_BLOCK, load("ShortName nan", "Hitbox NaN 0 0 16 16 16").getHitbox());
+    }
+
+    @Test
+    void stairsTurnTheirModelsLikeMinecraft() throws IOException
+    {
+        Gson gson = new Gson();
+        JsonObject ours = gson.toJsonTree(ResourceUtils.BlockStateJson.stairs("minecraft:block/oak_stairs")).getAsJsonObject().getAsJsonObject("variants");
+        JsonObject vanilla;
+        try (InputStream file = Blocks.class.getResourceAsStream("/assets/minecraft/blockstates/oak_stairs.json"))
+        {
+            assertNotNull(file);
+            vanilla = JsonParser.parseReader(new InputStreamReader(file, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("variants");
+        }
+
+        assertEquals(vanilla.keySet(), ours.keySet());
+        for (String key : vanilla.keySet())
+        {
+            JsonObject expected = vanilla.getAsJsonObject(key);
+            JsonObject actual = ours.getAsJsonObject(key);
+            assertEquals(expected.get("model"), actual.get("model"), key);
+            for (String axis : List.of("x", "y"))
+                assertEquals(expected.has(axis) ? expected.get(axis).getAsInt() : 0, actual.get(axis).getAsInt(), key);
+        }
+    }
+
+    @Test
+    void stairsGetAModelForEachCorner()
+    {
+        assertEquals(Set.of("", "_inner", "_outer"), ResourceUtils.ModelJson.createIconBlockModels(load("ShortName steps", "Icon bags", "Shape Stairs")).keySet());
+        assertEquals(Set.of(""), ResourceUtils.ModelJson.createIconBlockModels(load("ShortName wall", "Icon bags", "Shape Cube")).keySet());
     }
 
     @Test

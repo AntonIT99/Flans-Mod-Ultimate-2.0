@@ -52,17 +52,18 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PropType>
 
     public PropBlock(PropType type)
     {
-        super(properties(type));
+        super(properties(type).noOcclusion());
         configType = type;
         for (Direction facing : Direction.Plane.HORIZONTAL)
             shapes[facing.get2DDataValue()] = shape(type.getHitbox(), facing);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    private static Properties properties(PropType type)
+    /** Block properties every shape of prop shares. */
+    static Properties properties(PropType type)
     {
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(mapColour(type.getMaterial())).sound(sound(type.getMaterial()))
-            .strength(type.getHardness(), type.getBlastResistance()).lightLevel(state -> type.getLightLevel()).noOcclusion();
+            .strength(type.getHardness(), type.getBlastResistance()).lightLevel(state -> type.getLightLevel());
         return type.isSolid() ? properties : properties.noCollission();
     }
 
