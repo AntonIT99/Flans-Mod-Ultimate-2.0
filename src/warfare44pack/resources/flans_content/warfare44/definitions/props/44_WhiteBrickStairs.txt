@@ -1,0 +1,19 @@
+// Identity
+Name White Brick Stairs
+ShortName 44_WhiteBrickStairs
+
+// Rendering
+Icon 44_WhiteBrick
+
+// Block
+Shape Stairs
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_WhiteBrick
+S
+SS
+SSS

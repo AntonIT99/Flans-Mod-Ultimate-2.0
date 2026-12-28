@@ -1,0 +1,19 @@
+// Identity
+Name Roof
+ShortName 44_Roof
+
+// Rendering
+Icon 44_Roof
+
+// Block
+Shape Cube
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 8
+Recipe B deepslate_tiles X gravel
+BBB
+BXB
+BBB

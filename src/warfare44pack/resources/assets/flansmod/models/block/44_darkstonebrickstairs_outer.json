@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "particle": "flansmod:item/44_darkstonebrick",
+    "top": "flansmod:item/44_darkstonebrick",
+    "bottom": "flansmod:item/44_darkstonebrick",
+    "side": "flansmod:item/44_darkstonebrick"
+  }
+}

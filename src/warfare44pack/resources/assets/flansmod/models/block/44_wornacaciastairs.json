@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "particle": "flansmod:item/44_wornacaciaplanks",
+    "top": "flansmod:item/44_wornacaciaplanks",
+    "bottom": "flansmod:item/44_wornacaciaplanks",
+    "side": "flansmod:item/44_wornacaciaplanks"
+  }
+}

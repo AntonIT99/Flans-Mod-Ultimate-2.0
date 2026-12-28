@@ -1,0 +1,19 @@
+// Identity
+Name Worn Acacia Wood Stairs
+ShortName 44_WornAcaciaStairs
+
+// Rendering
+Icon 44_WornAcaciaPlanks
+
+// Block
+Shape Stairs
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_WornAcaciaPlanks
+S
+SS
+SSS

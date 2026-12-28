@@ -1,0 +1,19 @@
+// Identity
+Name Aged Brick Stairs
+ShortName 44_AgedBrickStairs
+
+// Rendering
+Icon 44_AgedBrick
+
+// Block
+Shape Stairs
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_AgedBrick
+S
+SS
+SSS

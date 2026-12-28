@@ -1,0 +1,19 @@
+// Identity
+Name Worn Dark Oak Wood Stairs
+ShortName 44_WornDarkOakStairs
+
+// Rendering
+Icon 44_WornDarkOakPlanks
+
+// Block
+Shape Stairs
+Material Wood
+Hardness 2
+BlastResistance 3
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_WornDarkOakPlanks
+S
+SS
+SSS

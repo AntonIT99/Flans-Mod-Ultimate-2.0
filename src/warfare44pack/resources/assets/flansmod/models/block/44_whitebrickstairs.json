@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "particle": "flansmod:item/44_whitebrick",
+    "top": "flansmod:item/44_whitebrick",
+    "bottom": "flansmod:item/44_whitebrick",
+    "side": "flansmod:item/44_whitebrick"
+  }
+}

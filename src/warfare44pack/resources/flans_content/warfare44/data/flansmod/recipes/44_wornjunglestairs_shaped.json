@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S  ",
+    "SS ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "flansmod:44_wornjungleplanks"
+    }
+  },
+  "result": {
+    "item": "flansmod:44_wornjunglestairs",
+    "count": 4
+  }
+}

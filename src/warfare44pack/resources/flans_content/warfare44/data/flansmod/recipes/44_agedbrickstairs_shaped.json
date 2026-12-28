@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S  ",
+    "SS ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "flansmod:44_agedbrick"
+    }
+  },
+  "result": {
+    "item": "flansmod:44_agedbrickstairs",
+    "count": 4
+  }
+}

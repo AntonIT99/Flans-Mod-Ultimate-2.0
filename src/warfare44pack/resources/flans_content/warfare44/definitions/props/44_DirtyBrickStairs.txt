@@ -1,0 +1,19 @@
+// Identity
+Name Dirty Brick Stairs
+ShortName 44_DirtyBrickStairs
+
+// Rendering
+Icon 44_DirtyBrick
+
+// Block
+Shape Stairs
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_DirtyBrick
+S
+SS
+SSS

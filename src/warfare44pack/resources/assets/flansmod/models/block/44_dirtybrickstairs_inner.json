@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "particle": "flansmod:item/44_dirtybrick",
+    "top": "flansmod:item/44_dirtybrick",
+    "bottom": "flansmod:item/44_dirtybrick",
+    "side": "flansmod:item/44_dirtybrick"
+  }
+}

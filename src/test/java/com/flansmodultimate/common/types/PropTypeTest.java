@@ -122,7 +122,7 @@ class PropTypeTest
         {
             definitions = files.sorted().toList();
         }
-        assertEquals(51, definitions.size());
+        assertEquals(64, definitions.size());
 
         Path assets = root.resolve("assets/flansmod");
         String translations = Files.readString(assets.resolve("lang/en_us.json"));

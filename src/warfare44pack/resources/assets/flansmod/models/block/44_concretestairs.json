@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "particle": "flansmod:item/44_concrete",
+    "top": "flansmod:item/44_concrete",
+    "bottom": "flansmod:item/44_concrete",
+    "side": "flansmod:item/44_concrete"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "particle": "flansmod:item/44_wornjungleplanks",
+    "top": "flansmod:item/44_wornjungleplanks",
+    "bottom": "flansmod:item/44_wornjungleplanks",
+    "side": "flansmod:item/44_wornjungleplanks"
+  }
+}

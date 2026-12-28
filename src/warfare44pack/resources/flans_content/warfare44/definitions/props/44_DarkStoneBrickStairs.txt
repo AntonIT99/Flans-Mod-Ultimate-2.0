@@ -1,0 +1,19 @@
+// Identity
+Name Dark Stone Brick Stairs
+ShortName 44_DarkStoneBrickStairs
+
+// Rendering
+Icon 44_DarkStoneBrick
+
+// Block
+Shape Stairs
+Material Stone
+Hardness 1.5
+BlastResistance 6
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_DarkStoneBrick
+S
+SS
+SSS

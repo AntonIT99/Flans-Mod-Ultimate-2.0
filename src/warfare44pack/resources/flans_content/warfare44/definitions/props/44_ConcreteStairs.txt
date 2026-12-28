@@ -1,0 +1,19 @@
+// Identity
+Name Concrete Stairs
+ShortName 44_ConcreteStairs
+
+// Rendering
+Icon 44_Concrete
+
+// Block
+Shape Stairs
+Material Stone
+Hardness 1.8
+BlastResistance 6
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_Concrete
+S
+SS
+SSS

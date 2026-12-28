@@ -1,0 +1,19 @@
+// Identity
+Name Roof Stairs
+ShortName 44_RoofStairs
+
+// Rendering
+Icon 44_Roof
+
+// Block
+Shape Stairs
+Material Stone
+Hardness 2
+BlastResistance 6
+
+// Recipe
+RecipeOutput 4
+Recipe S 44_Roof
+S
+SS
+SSS

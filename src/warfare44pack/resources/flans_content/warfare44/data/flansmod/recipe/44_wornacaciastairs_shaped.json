@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S  ",
+    "SS ",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "flansmod:44_wornacaciaplanks"
+    }
+  },
+  "result": {
+    "id": "flansmod:44_wornacaciastairs",
+    "count": 4
+  }
+}
