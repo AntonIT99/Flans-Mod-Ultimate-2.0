@@ -42,6 +42,12 @@ public final class TeamsSpawnerBaseScreen extends Screen
         this.apply = apply;
     }
 
+    /** Opens the screen for a packet. A packet that names {@link Screen} itself cannot be loaded by a dedicated server. */
+    public static void open(List<BaseChoice> bases, @Nullable UUID selected, Consumer<BaseChoice> apply)
+    {
+        Minecraft.getInstance().setScreen(new TeamsSpawnerBaseScreen(null, bases, selected, apply));
+    }
+
     @Override
     protected void init()
     {

@@ -10,6 +10,7 @@ import com.flansmodultimate.network.server.teams.PacketCapturePointEditAction;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import org.jetbrains.annotations.NotNull;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.Screen;
@@ -47,6 +48,12 @@ public final class TeamsCapturePointEditScreen extends Screen
         selectedSymbol = state.getSymbol();
         selectedOwner = state.getOwnerId();
         selectedMap = state.getSelectedMap();
+    }
+
+    /** Opens the screen for a packet. A packet that names {@link Screen} itself cannot be loaded by a dedicated server. */
+    public static void open(PacketCapturePointEditState state)
+    {
+        Minecraft.getInstance().setScreen(new TeamsCapturePointEditScreen(state));
     }
 
     @Override

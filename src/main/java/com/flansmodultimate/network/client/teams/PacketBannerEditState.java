@@ -10,7 +10,6 @@ import com.flansmodultimate.platform.network.PacketBuffer;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -67,7 +66,6 @@ public final class PacketBannerEditState implements IClientPacket
     @Override
     public void handleClientSide(@NotNull Player player, @NotNull Level level)
     {
-        Minecraft.getInstance()
-            .setScreen(new TeamsSpawnerBaseScreen(null, bases, baseId, choice -> PacketHandler.sendToServer(new PacketBannerEditAction(pos, objectId, choice == null ? null : choice.id()))));
+        TeamsSpawnerBaseScreen.open(bases, baseId, choice -> PacketHandler.sendToServer(new PacketBannerEditAction(pos, objectId, choice == null ? null : choice.id())));
     }
 }

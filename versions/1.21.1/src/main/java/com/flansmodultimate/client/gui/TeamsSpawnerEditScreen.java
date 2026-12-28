@@ -47,6 +47,12 @@ public final class TeamsSpawnerEditScreen extends Screen
         baseName = state.getBaseName();
     }
 
+    /** Opens the screen for a packet. A packet that names {@link Screen} itself cannot be loaded by a dedicated server. */
+    public static void open(PacketSpawnerEditState state)
+    {
+        Minecraft.getInstance().setScreen(new TeamsSpawnerEditScreen(state));
+    }
+
     /** Names the policy the way the spawner applies it, so the current setting is readable without opening the selection. */
     private static Component npcPolicyValue(SpawnerNpcPolicy policy)
     {

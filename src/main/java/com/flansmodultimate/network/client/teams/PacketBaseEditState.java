@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -73,7 +72,7 @@ public final class PacketBaseEditState implements IClientPacket
     @Override
     public void handleClientSide(@NotNull Player player, @NotNull Level level)
     {
-        Minecraft.getInstance().setScreen(new TeamsBaseEditScreen(this));
+        TeamsBaseEditScreen.open(this);
     }
 
 }

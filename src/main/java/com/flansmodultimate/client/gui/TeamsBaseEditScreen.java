@@ -9,6 +9,7 @@ import com.flansmodultimate.network.server.teams.PacketBaseEditAction;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import org.jetbrains.annotations.NotNull;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -46,6 +47,12 @@ public final class TeamsBaseEditScreen extends Screen
         selectedOwner = state.getOwnerId();
         teamNumber = Math.max(1, Math.min(TeamsRound.MAX_TEAMS, selectedOwner - TeamsRound.FIRST_TEAM_ID + 1));
         selectedMap = state.getSelectedMap();
+    }
+
+    /** Opens the screen for a packet. A packet that names {@link Screen} itself cannot be loaded by a dedicated server. */
+    public static void open(PacketBaseEditState state)
+    {
+        Minecraft.getInstance().setScreen(new TeamsBaseEditScreen(state));
     }
 
     @Override

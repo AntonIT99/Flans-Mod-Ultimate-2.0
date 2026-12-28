@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -92,6 +91,6 @@ public final class PacketSpawnerEditState implements IClientPacket
     @Override
     public void handleClientSide(@NotNull Player player, @NotNull Level level)
     {
-        Minecraft.getInstance().setScreen(new TeamsSpawnerEditScreen(this));
+        TeamsSpawnerEditScreen.open(this);
     }
 }
