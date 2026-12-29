@@ -17369,6 +17369,43 @@
         ]
     },
 
+    "B3 Homing Rocket (Fictional)": {
+        "properties": {
+            "Mass": 4500,
+            "MuzzleVelocity": 90,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 250,
+            "ExplosiveMassTNTg": 750
+        },
+        "items": [
+            "b3rocketpack"
+        ]
+    },
+
+    "B3 Plasma Bolt (Fictional)": {
+        "properties": {
+            "Damage": 9,
+            "MuzzleVelocity": 160,
+            "FallSpeed": 0
+        },
+        "items": [
+            "b3plasmacell"
+        ]
+    },
+
+    "B3 Shoulder Missile (Fictional)": {
+        "properties": {
+            "Mass": 9000,
+            "MuzzleVelocity": 100,
+            "FallSpeed": 0,
+            "PenetrationAt100m": 450,
+            "ExplosiveMassTNTg": 1600
+        },
+        "items": [
+            "b3shouldermissile"
+        ]
+    },
+
     "B61 Nuclear Bomb (340 kt Setting)": {
         "properties": {
             "ExplosiveMassTNTKg": 340000000,
@@ -18978,6 +19015,7 @@
             "tapmk5_flammenwerfer35ammo",
             "m2flamethrowerammo",
             "zxflameprojectorammo",
+            "b3flameprojectorfuel",
             "roks2ammo",
             "type93ammo",
             "flamerammo",

@@ -9809,6 +9809,129 @@
         ]
     },
 
+    "B3 Flame Projector (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.03,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.003,
+            "RandomRecoilYawRange": 0.004,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 45,
+            "RoundsPerMin": 600,
+            "Dispersion": 0.8,
+            "ReloadTime": 120,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "b3flameprojector"
+        ]
+    },
+
+    "B3 Heavy Twin Blaster (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.9,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.09,
+            "RandomRecoilYawRange": 0.126,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300,
+            "RoundsPerMin": 300,
+            "Dispersion": 0.4,
+            "ReloadTime": 90,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "b3twinblaster"
+        ]
+    },
+
+    "B3 Plasma Cannon (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 1.4,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.14,
+            "RandomRecoilYawRange": 0.196,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 160,
+            "RoundsPerMin": 75,
+            "Dispersion": 4.5,
+            "ReloadTime": 100,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "b3plasmacannon"
+        ]
+    },
+
+    "B3 Rocket Launcher (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 1.2,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.12,
+            "RandomRecoilYawRange": 0.168,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 90,
+            "RoundsPerMin": 40,
+            "ReloadTime": 160,
+            "Dispersion": 1,
+            "Damage": 1,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "b3rocketlauncher"
+        ]
+    },
+
     "B4 Compound Crossbow (Fictional)": {
         "properties": {
             "IssueDate": "1975",
