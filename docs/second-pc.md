@@ -16,6 +16,8 @@ the background. Its first lines name the job id and the forwarded ports.
   helper that posts clicks to a local window, state it: `run-on.ps1 local -Reason '<why>' <Gradle task>`.
 - **Code:** the job gets this working tree with its uncommitted changes and all nested pack repositories, as it is when
   the command starts. Start a new job after an edit.
+  If an unfinished edit of another session does not compile, start the script from a temporary `git worktree` of `HEAD`
+  that also has a worktree of each needed pack repository in its `src/`.
 - **Slots:** each job has a worktree of its own next to the clone (`<checkout>-run1`, `-run2`, up to `Slots`). Slots keep build output
   and game directories, so only their first start is slow. Their contents belong to the script: do not edit there.
   A restart may get another slot, whose fixture world holds other leftovers: arrange the scene again, away from the spawn.
