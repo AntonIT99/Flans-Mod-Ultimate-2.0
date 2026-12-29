@@ -211,6 +211,9 @@ selected ones, wait until the soldiers have spawned (about 35 ticks), then write
 To shoot at the player, summon a shot: `summon flansmodultimate:bullet <x y z> {type:"dc15ammo",Motion:[0d,0d,-2d],
 fireable_gun:{info_type:"blasterdc-15a",spread:0f,speed:20f,speed_multiplier:1f,damage:4f,spread_pattern:"CUBE"}}`. Let the
 last one arrive before you let go of a held ability, or it hits the player.
+The height of the shot picks the hit zone: 1.2 blocks above the feet is the body, 1.7 the head. `damage` multiplies the damage of
+the cartridge, so `1f` is an ordinary rifle shot. To compare armor, give the target 1000 maximum health and read `Health` before
+and after. The shot hits an NPC of a skirmish the same way once it has `NoAI:1b`.
 Look at effects that draw a whole figure on somebody in full pack armor too: its many layers change how bright the figure is.
 
 **A round with bots** needs a flagpole and player spawners for each team on the map, otherwise no bot appears.
