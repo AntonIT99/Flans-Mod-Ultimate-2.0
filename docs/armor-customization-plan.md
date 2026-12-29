@@ -244,7 +244,14 @@ same rank attachment, which only appears on the layouts `camouflage_army`, `camo
 that wear camouflage name their rank.
 
 A uniform that fits every rank has one base, that of a private. Its layout `corps_all_ranks` takes images of the officer and general ranks
-that bring their own straps. The ceremonial tunic and the uniform of the American General Corps use it.
+that bring their own straps. The ceremonial tunic and the uniforms of the American General Corps use it.
+
+The American General Corps has three uniforms on one bare tunic: for enlisted men and NCOs, for officers and for generals. They differ only in
+their default attachments, after *The Man in the High Castle*: a black roll-neck and Y-straps for the men, a white shirt and tie, the cross
+strap and the America Shield for officers, and a gold sleeve eagle for generals.
+
+The shirt has a point of its own, `shirt`. The tunic marks the front of the shirt with a `TintMask`, and the attachment brings the colour as
+`Tint` and the collar with the tie as a model. A white front drawn as a `Patch` would vanish at about 20 blocks, a `Tint` stays visible for longer.
 
 | Tunics | Attachments | Bare tunic |
 | --- | --- | --- |
@@ -462,7 +469,8 @@ and the Kapitänleutnant wear the U-Boat War Badge.
 - **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
 - The awards of named people can be taken off as well. The Leader, Rommel and the Reichsmarschall wear theirs as default attachments, each on a
   layout of its own. The Grand Cross and the Pour le Mérite (`neck_order`) only fit the Reichsmarschall, because he wore both at once.
-- John Smith's uniform is a ready-made version of the "American General Corps Uniform": rank, awards and the cuff title "New York" are attachments.
+- John Smith's uniform is a ready-made version of the "American General Corps General Uniform": rank, awards and the cuff title "New York" are
+  attachments.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
   Oberst and general is generous, as only about 7,300 were awarded. It stays, because it is part of the progression.
 - The party badge of the General and Security Corps is an attachment at its own point `party_badge`, a default on their 39 tunics. The
