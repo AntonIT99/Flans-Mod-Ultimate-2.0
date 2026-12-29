@@ -887,6 +887,8 @@
   "options.flansmodultimate.checkForUpdates": "Проверять обновления",
   "options.flansmodultimate.checkForUpdates.tooltip": "Показывает уведомление в главном меню, если проверка обновлений загрузчика модов находит более новый релиз для этой версии Minecraft. Сама проверка выполняется один раз за запуск, если versionCheck не отключён в fml.toml. Ничего не устанавливается автоматически.",
   "options.flansmodultimate.chestshotDamageModifier": "Множитель урона в грудь",
+  "options.flansmodultimate.classAttachmentChoice": "Выбор деталей формы в меню классов",
+  "options.flansmodultimate.classAttachmentChoice.tooltip": "Игроки могут менять в меню классов то, что закреплено на форме их класса, например петлицы, медали или очки. Если выключено, все носят детали, заданные классом. Выбор сохраняется и снова действует после включения.",
   "options.flansmodultimate.combineAmmoOnReload": "Объединять боеприпасы при перезарядке",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Множитель разброса при прицеливании по умолчанию",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Разброс при прицеливании по умолчанию (дробовик)",

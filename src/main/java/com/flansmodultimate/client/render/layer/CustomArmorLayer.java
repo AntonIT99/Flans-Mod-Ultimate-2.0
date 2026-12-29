@@ -297,7 +297,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     {
         for (ArmorAttachmentType attachment : attached)
         {
-            if (attachment.showsModel(layouts) && ModelCache.getOrLoadTypeModel(attachment) instanceof ModelCustomArmour worn)
+            if (attachment.showsModel(layouts) && ModelCache.getOrLoadAttachmentModel(attachment, layouts) instanceof ModelCustomArmour worn)
             {
                 worn.setAttachment(attachment.getModelOffset(layouts), attachment.getModelScale());
                 renderModel(poseStack, scope, entity, slot, worn, attachment, attachment.getTexture(), packedLight, overlay, limbSwing, limbSwingAmount);
