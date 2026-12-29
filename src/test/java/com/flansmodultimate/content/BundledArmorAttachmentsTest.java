@@ -118,6 +118,7 @@ class BundledArmorAttachmentsTest
         {
             Set<String> layouts = words(file, "Patch");
             layouts.addAll(words(file, "ModelOffset"));
+            layouts.addAll(words(file, "ModelOnLayout"));
             String name = lower(BundledPackShortNamesTest.shortName(file));
             attachments.put(name, new Attachment(name, words(file, "Point").stream().findFirst().orElse(""), !words(file, "Tint").isEmpty(), layouts));
         }

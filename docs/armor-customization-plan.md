@@ -238,6 +238,14 @@ The enlisted and NCO tunics have a `rank` point: 61 tunics became 9, with 42 ran
 tunic. The officers and generals of all branches followed, see [Officer ranks](#officer-ranks).
 Tunics of named people and pieces with a cut of their own, such as the Reichsmarschall's, keep their rank.
 
+Camouflage and paratrooper garments have no straps and show the rank as a badge on the sleeve: green bars and leaves for the army and
+the Waffen-SS (introduced in August 1942) on the left upper arm, wings on both arms for the Luftwaffe. The badge is a small model of the
+same rank attachment, which only appears on the layouts `camouflage_army`, `camouflage_special_corps` and `paratrooper_smock`. The classes
+that wear camouflage name their rank.
+
+A uniform that fits every rank has one base, that of a private. Its layout `corps_all_ranks` takes images of the officer and general ranks
+that bring their own straps. The ceremonial tunic and the uniform of the American General Corps use it.
+
 | Tunics | Attachments | Bare tunic |
 | --- | --- | --- |
 | Army field tunic | 12 `RankArmy…` | Schütze |
@@ -339,7 +347,7 @@ These tunics take the ranks of the field tunics. No rank needed an attachment of
 - One item per branch, thirteen so far, shared by all tunics with a mask.
 - It colours the shoulder strap piping, and the collar patches where the cut has them. Generals have their own insignia and no
   `piping` point.
-- Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
+- Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial tunic and those of
   named people, which had no changing branch colour, and the camouflage and paratrooper garments, which have no straps.
 - All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of
   collar tabs cover the whole tab where the rank is an attachment.
@@ -452,11 +460,13 @@ and the Kapitänleutnant wear the U-Boat War Badge.
   light and officer cut use the layout `feldbluse`, where both have the same places. The others are `luftwaffe`, `general_corps` and
   `navy`. The Knight's Cross hangs differently from the Luftwaffe collar and the navy shirt, so it brings images for their own shapes.
 - **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
-- Tunics of named people keep their painted awards.
+- The awards of named people can be taken off as well. The Leader, Rommel and the Reichsmarschall wear theirs as default attachments, each on a
+  layout of its own. The Grand Cross and the Pour le Mérite (`neck_order`) only fit the Reichsmarschall, because he wore both at once.
+- John Smith's uniform is a ready-made version of the "American General Corps Uniform": rank, awards and the cuff title "New York" are attachments.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
   Oberst and general is generous, as only about 7,300 were awarded. It stays, because it is part of the progression.
 - The party badge of the General and Security Corps is an attachment at its own point `party_badge`, a default on their 39 tunics. The
-  normal version shows it without the middle of the symbol. On the tunics of named people it stays painted.
+  normal version shows it without the middle of the symbol. It also is one on the tunics of the Leader and the American General Corps.
 
 ### Helmet decals and arm shields
 
@@ -507,12 +517,15 @@ Two findings:
 | `sleeve_right` | Croatian, Spanish and French volunteers of the army, Russian Liberation Army | The army rule was the right upper arm. Some soldiers wore theirs on the left |
 | `sleeve_left` | Danish, Estonian, French, Latvian, Russian and Ukrainian volunteers of the Waffen-SS, Walloons | The Waffen-SS wore it on the left, below the sleeve eagle. A captioned photo of the Walloon officer Jean Vermeire shows the shield on the left sleeve |
 | `cuff_right` | Cuff title "Großdeutschland" | Army cuff titles were worn on the right |
+| `cuff_left` | Cuff titles of the Leibstandarte and "New York" | The Waffen-SS wore cuff titles on the left. Only the ceremonial tunic and the American uniform have the point |
 | `shoulder_straps` | Cipher "GD" | Belongs to the same division |
 
 - 13 attachments, all 3D models with a small texture of their own. 55 tunics of army and Waffen-SS have the four points,
   except that the summer tunic with its rolled-up sleeves has no `cuff_right`.
 - No tunic has a shield by default, because the tunics are the same for all units. The 204 classes and 13 teams name theirs, so officers
   with a peaked cap wear it too.
+- The cuff title was the only marking of the Leibstandarte on the ceremonial guard tunic. Without it, the tunic is a general ceremonial one of
+  the Waffen-SS. The guard's version stays ready-made in the creative tab. The normal version shows the band without the name.
 - The Ukrainian shield shows runes. They are hidden in the normal version.
 - On the army medic tunic the Walloon shield touches the red cross armband, as before.
 - For 400 soldiers in view, a shield costs about 0.9 ms per frame, and cuff title and ciphers together about 1.3 ms.
