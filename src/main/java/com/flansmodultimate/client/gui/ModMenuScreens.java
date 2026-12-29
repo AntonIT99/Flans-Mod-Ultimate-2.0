@@ -29,6 +29,7 @@ public final class ModMenuScreens
         registrar.register(FlansModMenus.mechaInventoryMenu.get(), MechaInventoryScreen::new);
         registrar.register(FlansModMenus.paintjobTableMenu.get(), PaintjobTableScreen::new);
         registrar.register(FlansModMenus.ammoBenchMenu.get(), AmmoBenchScreen::new);
+        registrar.register(FlansModMenus.partWorkbenchMenu.get(), PartWorkbenchScreen::new);
         registrar.register(FlansModMenus.armorBoxMenu.get(), ArmorBoxScreen::new);
         registrar.register(FlansModMenus.gunBoxMenu.get(), GunBoxScreen::new);
     }

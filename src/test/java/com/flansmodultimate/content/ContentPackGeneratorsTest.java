@@ -163,9 +163,10 @@ class ContentPackGeneratorsTest
 
         JsonObject model = json(assets.resolve("models/item/saber.json"));
         assertEquals("flansmod:item/blue", model.getAsJsonObject("textures").get("layer0").getAsString());
-        assertEquals("[{\"predicate\":{\"flansmod:preset\":1},\"model\":\"flansmod:item/saberred\"},{\"predicate\":{\"flansmod:preset\":2},\"model\":\"flansmod:item/saberplain\"}]",
+        assertEquals("[{\"predicate\":{\"flansmod:preset\":1},\"model\":\"flansmod:item/saberred\"},{\"predicate\":{\"flansmod:preset\":2},\"model\":\"flansmod:item/saberplain\"},"
+                + "{\"predicate\":{\"flansmod:preset\":3},\"model\":\"flansmod:item/sabercore\"}]",
             model.getAsJsonArray("overrides").toString());
-        for (Map.Entry<String, String> icon : Map.of("saberred", "saberred", "oldred", "saberred", "saberplain", "blue").entrySet())
+        for (Map.Entry<String, String> icon : Map.of("saberred", "saberred", "oldred", "saberred", "saberplain", "blue", "sabercore", "blue").entrySet())
             assertEquals("flansmod:item/" + icon.getValue(), json(assets.resolve("models/item/" + icon.getKey() + ".json")).getAsJsonObject("textures").get("layer0").getAsString());
     }
 

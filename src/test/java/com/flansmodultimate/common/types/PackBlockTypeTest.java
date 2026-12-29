@@ -65,6 +65,18 @@ class PackBlockTypeTest
     }
 
     @Test
+    void aPropCanOpenTheWorkbenchForParts() throws IOException
+    {
+        assertEquals(PackBlockType.Screen.NONE, load("ShortName crate", "Model test.Crate").getOpens());
+        assertEquals(PackBlockType.Screen.PART_WORKBENCH, load("ShortName forge", "Model test.Forge", "Opens PartWorkbench").getOpens());
+        assertEquals(PackBlockType.Screen.NONE, load("ShortName wall", "Opens PartWorkbench").getOpens(), "only props react to a click");
+
+        Path forge = STAR_WARS.resolve("resources/flans_content/wolffstarwars/definitions/blocks/Lightsaber Forge.txt");
+        assumeTrue(Files.exists(forge));
+        assertEquals(PackBlockType.Screen.PART_WORKBENCH, load(Files.readAllLines(forge).toArray(String[]::new)).getOpens());
+    }
+
+    @Test
     void aPropCanHaveASeatAndBeADoor()
     {
         PackBlockType plain = load("ShortName crate", "Model test.Crate");
