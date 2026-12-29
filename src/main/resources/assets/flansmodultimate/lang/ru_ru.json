@@ -362,6 +362,8 @@
   "gui.flansmodultimate.centre.timeline.undated_count": "%s предметов без даты",
   "gui.flansmodultimate.crafting_choice.hint": "Щелчок: следующий предмет. Правый щелчок: предыдущий предмет.",
   "gui.flansmodultimate.crafting_choice.title": "Этот рецепт есть у нескольких предметов",
+  "gui.flansmodultimate.creative_packs.all": "Все наборы контента",
+  "gui.flansmodultimate.creative_packs.title": "Показать один набор контента",
   "gui.flansmodultimate.driveable.ammo": "Слоты боеприпасов: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Снаряды",
   "gui.flansmodultimate.driveable.ammo_page": "Страница %s/%s (Shift + колесо мыши)",

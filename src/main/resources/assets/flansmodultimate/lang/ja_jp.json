@@ -362,6 +362,8 @@
   "gui.flansmodultimate.centre.timeline.undated_count": "日付なしのアイテム %s 個",
   "gui.flansmodultimate.crafting_choice.hint": "クリック：次のアイテム、右クリック：前のアイテム",
   "gui.flansmodultimate.crafting_choice.title": "複数のアイテムが同じレシピです",
+  "gui.flansmodultimate.creative_packs.all": "すべてのコンテンツパック",
+  "gui.flansmodultimate.creative_packs.title": "コンテンツパックを1つだけ表示",
   "gui.flansmodultimate.driveable.ammo": "弾薬スロット: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "弾薬",
   "gui.flansmodultimate.driveable.ammo_page": "ページ %s/%s（Shift + ホイール）",

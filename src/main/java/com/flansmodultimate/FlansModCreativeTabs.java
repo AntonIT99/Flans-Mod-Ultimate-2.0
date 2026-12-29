@@ -1,6 +1,7 @@
 package com.flansmodultimate;
 
 import com.flansmodultimate.apocalyse.ApocalypseContent;
+import com.flansmodultimate.common.creative.ArmorSets;
 import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.item.*;
@@ -224,7 +225,9 @@ public final class FlansModCreativeTabs
             .comparing((Supplier<? extends Item> ro) -> getPackName(ro.get()), Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER))
             // 2) item type (EnumType)
             .thenComparing(ro -> getPackType(ro.get()), Comparator.nullsFirst(Comparator.naturalOrder()))
-            // 3) registry name (alphabetical)
+            // 3) armor by set and from head to feet, with the pieces without a set last
+            .thenComparing(ro -> getArmorSet(ro.get())).thenComparing(ro -> getArmorSlot(ro.get()))
+            // 4) registry name (alphabetical)
             .thenComparing(ro -> getRegistryName(ro.get()), Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
         sorted.sort(cmp);
         return sorted;
@@ -246,6 +249,16 @@ public final class FlansModCreativeTabs
             return flanItem.getConfigType().getType();
         }
         return null;
+    }
+
+    private static int getArmorSet(Item item)
+    {
+        return item instanceof CustomArmorItem armorItem ? ArmorSets.getSet(armorItem.getConfigType()) : 0;
+    }
+
+    private static int getArmorSlot(Item item)
+    {
+        return item instanceof CustomArmorItem armorItem ? ArmorSets.getSlot(armorItem.getConfigType()) : 0;
     }
 
     private static String getRegistryName(Item item)

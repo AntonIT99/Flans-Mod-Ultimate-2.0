@@ -234,6 +234,13 @@ public class PlayerClass extends InfoType implements IPlayerClass
         return types;
     }
 
+    /** What is worn together in each uniform of the class, as far as it is armor from content packs. */
+    public List<List<ArmorType>> getOutfits()
+    {
+        List<String> uniforms = getArmourVariants().isEmpty() ? List.of(getDefaultUniform()) : getArmourVariants().stream().map(ArmourVariant::name).toList();
+        return uniforms.stream().map(uniform -> getArmourTypes(uniform).stream().filter(ArmorType.class::isInstance).map(ArmorType.class::cast).toList()).toList();
+    }
+
     /**
      * What keeps someone from using the class: the items it grants that are not allowed and, when none of its uniforms
      * is allowed either, the pieces of the first one that are not.

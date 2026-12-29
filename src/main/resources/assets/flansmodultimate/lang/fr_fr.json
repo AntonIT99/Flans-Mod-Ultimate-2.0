@@ -362,6 +362,8 @@
   "gui.flansmodultimate.centre.timeline.undated_count": "%s objets non datés",
   "gui.flansmodultimate.crafting_choice.hint": "Clic : objet suivant. Clic droit : objet précédent.",
   "gui.flansmodultimate.crafting_choice.title": "Plusieurs objets ont cette recette",
+  "gui.flansmodultimate.creative_packs.all": "Tous les packs de contenu",
+  "gui.flansmodultimate.creative_packs.title": "Afficher un seul pack de contenu",
   "gui.flansmodultimate.driveable.ammo": "Emplacements de munitions : %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Munitions",
   "gui.flansmodultimate.driveable.ammo_page": "Page %s/%s (Maj + molette)",
