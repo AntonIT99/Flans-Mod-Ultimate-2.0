@@ -470,7 +470,7 @@ Two findings:
 - The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
 - `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
   The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
-  The steel helmets are wider, so the goggles have a second model for them, named by `ModelOnLayout stahlhelm`.
+  The steel helmets are wider, so the goggles have a second model for them, named by `ModelOnLayout stahlhelm`, and a third one for the flight helmet.
 - The steel helmets have five shapes, all built by `SteelHelmetModel`: M35 (rolled rim, early war helmet), M40 (pressed vent holes, all helmets with
   emblem), M42 (sharp, wider rim, the helmet without insignia and the one with gas mask), M42 under a camouflage cover, and the paratrooper M38 without the flared rim.
   They share one texture layout, so one colour sheet fits all of them.
