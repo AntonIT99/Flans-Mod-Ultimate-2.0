@@ -107,6 +107,21 @@ restarts while a previous process holds its file.
   and shove the player. Compare hits on a player with a live mob's blow (about 1 block), not with `/damage`, which pushes
   about twice as far because it lands before the tick's friction.
 
+### Testing one content pack
+
+If a client test only needs one content pack, start that pack's client, which loads the main mod, the pack and the
+modules it requires, but no other pack. For the Star Wars pack with the Minecraft MCP tools:
+
+```powershell
+powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyWolffstarwarspack -PwithMinecraftMcp
+```
+
+- Do not add `-PmcpTestProfile`: it moves the client into the shared `mcp-test` world, which would lose the items, blocks
+  and vehicles of the packs left out. The fixture tools need that profile, so create a flat creative world through the
+  menus instead. Worlds and logs are in `run/single-module/<module>`.
+- Use the normal client when the test involves another pack, the NPC module (`wolffsmodnpcs`) with its soldiers and
+  editor, or the Test Bridge. Servers and GameTests always load every pack.
+
 ## Headless server scenarios
 
 Inspect the `gameTestServer` run and source-set wiring in `gradle/version-module.gradle` before use.
