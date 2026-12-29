@@ -23,6 +23,7 @@ germancoatstabsfeldwebelfeldgrau: Steingrau
 germancoatstabsgefreiterfeldgrau: Steingrau
 germancoatunterfeldwebelfeldgrau: Steingrau
 germancoatunteroffizierfeldgrau: Steingrau Desert
+germanfeldhoseerbsenmuster: Splittermuster Sumpfmuster EichenlaubmusterSpring EichenlaubmusterAutumn Leibermuster
 germanfeldhosefeldgrau: Steingrau Desert Forest Winter Black
 germanfeldmuetzem38feldgrau: Steingrau Desert Forest Winter Black
 germanfeldmuetzem43feldgrau: Steingrau Desert Forest Winter Black
@@ -43,6 +44,8 @@ germanspecialcoatobersturmbanncommanderfeldgrau: Steingrau Black
 germanspecialcoatobersturmcommanderfeldgrau: Steingrau Black
 germanspecialcoatrottencommanderfeldgrau: Steingrau Black
 germanspecialcoatscharcommanderfeldgrau: Steingrau Black
+germanspecialcoatschuetzeeichenlaubmusterspring: EichenlaubmusterAutumn PlatanenmusterSpring PlatanenmusterAutumn ItalianCamouflage
+germanspecialcoatschuetzeerbsenmuster: Leibermuster
 germanspecialcoatschuetzefeldgrau: Steingrau Forest Black
 germanspecialcoatstandartencommanderfeldgrau: Steingrau Black
 germanspecialcoatsturmbanncommanderfeldgrau: Steingrau Black
@@ -61,7 +64,9 @@ germanstahlhelmfeldgrau: Steingrau Forest Winter Desert
 germanstahlhelmgasmaskfeldgrau: Steingrau Black
 germanstahlhelmglassesfeldgrau: Steingrau Desert Forest Winter Black
 germanstahlhelmplainfeldgrau: Steingrau Desert Forest Winter Black
+germanstahlhelmsplittermuster: Sumpfmuster PlatanenmusterSpring PlatanenmusterAutumn EichenlaubmusterSpring EichenlaubmusterAutumn Erbsenmuster Leibermuster
 germansummercoatschuetzefeldgrau: Steingrau Desert Olive
+germantarnhemdsplittermuster: Sumpfmuster
 germanuniformhosefeldgrau: Steingrau
 germanuniformjackefeldgrau: Steingrau
 germanuniformstahlhelmfeldgrau: Steingrau

@@ -404,7 +404,7 @@ public final class TeamsSelectScreen extends Screen
         MutableComponent name = stack.isEmpty() ? Component.translatable("gui.flansmod.teams.uniform_piece.none") : stack.getHoverName().copy();
         // Pieces that differ only in their colour share their name.
         if (stack.getItem() instanceof IPaintableItem<?> paintable && !paintable.getPaintjob(stack).getDisplayName().isBlank())
-            name.append(" (" + paintable.getPaintjob(stack).getDisplayName() + ")");
+            name.append(" (").append(paintable.getPaintjob(stack).getDisplayText()).append(")");
         return name.withStyle(worn ? ChatFormatting.YELLOW : ChatFormatting.GRAY);
     }
 
