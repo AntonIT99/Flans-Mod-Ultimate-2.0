@@ -77,6 +77,8 @@ For scenes with Custom NPCs built by commands or a datapack:
   `FactionID:2` target 16 blocks away, and strong slowness for both, or the target walks into the picture.
 - `MoveState:4` makes an NPC crouch. Its model does not know it, so check poses that depend on crouching on an NPC too.
 - Worn armor is `Armor:[{Slot:1b,id:"flansmod:<short name>",...}]`, with slot 0 for the helmet and 3 for the boots.
+- Look at new armor on a wide-armed and a slim-armed skin, walking and from behind. The skin of a dev player follows its name, so `runClient2`
+  shows another one than `runClient`. Sleeves must also cover the outer skin layer, 0.25 pixels around the arm, and slim arms that hang 0.5 lower.
 - Bots with a team's real loadouts need no map or round: `/teams faction create A from <team>` for two teams,
   `/teams faction hostile A B`, then `/teams skirmish quick A B <soldiers> <distance>`. A distance of 300 keeps them out of
   each other's fire.
