@@ -7,10 +7,13 @@ import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.content.ContentPackPaths;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.flansmodultimate.util.FlansLog;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL14C;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -34,7 +37,8 @@ import java.util.function.BooleanSupplier;
 /**
  * Loads the armor and skin textures of content packs: scaled down to the configured size limit, and the large ones on
  * other threads so that the first sight of a uniform or vehicle does not stall the game. Until a large texture arrives,
- * its first users draw nothing. GUI and scope pictures keep the vanilla path. Render thread, except where noted.
+ * its first users draw nothing. Armor also gets smaller copies of its texture, which it draws from when seen small, so that
+ * fine insignia do not break up into single pixels. GUI and scope pictures keep the vanilla path. Render thread, except where noted.
  */
 public final class PackTextures
 {
@@ -45,6 +49,8 @@ public final class PackTextures
     /** Stop handing textures to the graphics card for this frame once this many bytes went over. */
     private static final long UPLOAD_BYTES_PER_FRAME = 16L * 1024L * 1024L;
     private static final int BYTES_PER_PIXEL = 4;
+    /** The smaller copies of an armor texture end at this length of the longer side, where the parts of the model start to mix. */
+    static final int SMALLEST_COPY = 256;
     /** How shader packs name the surface relief that goes with a skin. */
     private static final String NORMAL_MAP_ENDING = "_n.png";
     /** An even surface at full height, packed ABGR. */
@@ -54,6 +60,12 @@ public final class PackTextures
     private static final long PNG_SIGNATURE = 0x89504E470D0A1A0AL;
     private static final int PNG_WIDTH_OFFSET = 16;
     private static final int PNG_SIZE_END = 24;
+
+    /**
+     * Uses a smaller copy later than usual, once about three and a half pixels of a texture share one on the screen. Close views
+     * keep their finest lines this way, while badges still stay whole from a few blocks away.
+     */
+    private static final float SMALLER_COPY_BIAS = -1.25F;
 
     private static final ExecutorService loaders = Executors.newFixedThreadPool(LOADER_THREADS, PackTextures::loaderThread);
     /** The newest load of each texture still on its way. */
@@ -73,9 +85,22 @@ public final class PackTextures
         }
     }
 
-    /** A texture's pixels, scaled to the limit, and how its metadata wants it sampled. */
-    private record Decoded(NativeImage image, boolean blur, boolean clamp)
-    {}
+    /** A texture's pixels, scaled to the limit, each smaller copy half the size of the one before, and how its metadata wants it sampled. */
+    private record Decoded(List<NativeImage> levels, boolean blur, boolean clamp)
+    {
+        private long bytes()
+        {
+            long pixels = 0;
+            for (NativeImage level : levels)
+                pixels += (long) level.getWidth() * level.getHeight();
+            return pixels * BYTES_PER_PIXEL;
+        }
+
+        private void close()
+        {
+            levels.forEach(NativeImage::close);
+        }
+    }
 
     /** One texture on its way; {@code decoded} is handed over through {@link #finished}, and stays null when it could not be read. */
     private static final class Load
@@ -117,7 +142,7 @@ public final class PackTextures
         private void discard()
         {
             if (decoded != null)
-                decoded.image.close();
+                decoded.close();
         }
     }
 
@@ -143,7 +168,8 @@ public final class PackTextures
         ModClientConfig config = ModClientConfig.get();
         boolean inBackground = config == null || config.loadTexturesInBackground;
         int limit = limit(config == null ? EnumTextureSizeLimit.AUTOMATIC : config.textureSizeLimit);
-        if (limit == 0 && !inBackground)
+        boolean copies = hasSmallerCopies(location);
+        if (limit == 0 && !inBackground && !copies)
             return false;
         Resource resource = resources.getResource(location).orElse(null);
         Size size = resource == null ? null : readSize(resource);
@@ -159,7 +185,8 @@ public final class PackTextures
             loaders.execute(load::run);
             return true;
         }
-        if (ImageShrinker.divisor(size.width, size.height, limit) == 1)
+        int divisor = ImageShrinker.divisor(size.width, size.height, limit);
+        if (divisor == 1 && !(copies && smallerCopies(size.width, size.height) > 0))
             return false;
         Decoded decoded = decode(location, resource, limit);
         if (decoded == null)
@@ -189,7 +216,7 @@ public final class PackTextures
             }
             else
             {
-                bytes += (long) load.decoded.image.getWidth() * load.decoded.image.getHeight() * BYTES_PER_PIXEL;
+                bytes += load.decoded.bytes();
                 upload(load.texture, load.decoded);
             }
         }
@@ -222,6 +249,48 @@ public final class PackTextures
     static boolean isPackTexture(ResourceLocation location)
     {
         return FlansMod.FLANSMOD_ID.equals(location.getNamespace()) && (location.getPath().startsWith(ARMOR_FOLDER) || location.getPath().startsWith(SKINS_FOLDER));
+    }
+
+    /**
+     * Makes the bound texture, whose filter was just set to use its smaller copies, draw from one of them at a time. Mixed copies
+     * would give the edge of a badge half transparent pixels, which hide what is behind them and show the sky instead.
+     */
+    public static void drawFromOneCopy()
+    {
+        GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST_MIPMAP_NEAREST);
+    }
+
+    /** Whether a texture is drawn from smaller copies when it is seen small. Skins are drawn in too many ways that would not use them. */
+    private static boolean hasSmallerCopies(ResourceLocation location)
+    {
+        return location.getPath().startsWith(ARMOR_FOLDER);
+    }
+
+    /** How many times a texture can be halved before it gets shorter than {@link #SMALLEST_COPY}. */
+    static int smallerCopies(int width, int height)
+    {
+        int copies = 0;
+        while (Math.max(width, height) >> copies + 1 >= SMALLEST_COPY && Math.min(width, height) >> copies + 1 >= 1)
+            copies++;
+        return copies;
+    }
+
+    /** The image and its smaller copies. Closes them all if one cannot be made. */
+    static List<NativeImage> withSmallerCopies(NativeImage image, int copies)
+    {
+        List<NativeImage> levels = new ArrayList<>(copies + 1);
+        levels.add(image);
+        try
+        {
+            for (int copy = 1; copy <= copies; copy++)
+                levels.add(ImageShrinker.shrinkSkin(levels.get(copy - 1), image.getWidth() >> copy, image.getHeight() >> copy));
+            return levels;
+        }
+        catch (RuntimeException e)
+        {
+            levels.forEach(NativeImage::close);
+            throw e;
+        }
     }
 
     /** The largest side in pixels a setting allows on this computer, or 0 for no limit. */
@@ -280,7 +349,8 @@ public final class PackTextures
         {
             TextureMetadataSection metadata = readMetadata(location, resource);
             NativeImage image = shrinkToLimit(NativeImage.read(input), limit);
-            return new Decoded(image, metadata != null && metadata.isBlur(), metadata != null && metadata.isClamp());
+            int copies = hasSmallerCopies(location) ? smallerCopies(image.getWidth(), image.getHeight()) : 0;
+            return new Decoded(withSmallerCopies(image, copies), metadata != null && metadata.isBlur(), metadata != null && metadata.isClamp());
         }
         catch (IOException | RuntimeException e)
         {
@@ -322,7 +392,7 @@ public final class PackTextures
         NativeImage image = new NativeImage(1, 1, true);
         if (isNormalMap(location, loaded) && ShaderPlatform.isShaderPackInUse())
             image.setPixelRGBA(0, 0, FLAT_NORMAL);
-        upload(texture, new Decoded(image, false, false));
+        upload(texture, new Decoded(List.of(image), false, false));
     }
 
     /** Shader mods load the normal map of a skin after the skin. The name alone could also be that of another skin. */
@@ -332,12 +402,19 @@ public final class PackTextures
         return path.endsWith(NORMAL_MAP_ENDING) && loadedBefore.contains(location.withPath(path.substring(0, path.length() - NORMAL_MAP_ENDING.length()) + ".png"));
     }
 
-    /** Closes the image. */
+    /** Closes the images. */
     private static void upload(SimpleTexture texture, Decoded decoded)
     {
-        NativeImage image = decoded.image;
-        TextureUtil.prepareImage(texture.getId(), 0, image.getWidth(), image.getHeight());
-        image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), decoded.blur, decoded.clamp, false, true);
+        List<NativeImage> levels = decoded.levels;
+        boolean copies = levels.size() > 1;
+        TextureUtil.prepareImage(texture.getId(), levels.size() - 1, levels.get(0).getWidth(), levels.get(0).getHeight());
+        if (copies)
+            GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL14C.GL_TEXTURE_LOD_BIAS, SMALLER_COPY_BIAS);
+        for (int level = 0; level < levels.size(); level++)
+        {
+            NativeImage image = levels.get(level);
+            image.upload(level, 0, 0, 0, 0, image.getWidth(), image.getHeight(), decoded.blur, decoded.clamp, copies, true);
+        }
     }
 
     private static Thread loaderThread(Runnable task)
