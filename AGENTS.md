@@ -42,6 +42,9 @@ logic built on our own classes are not.
   part on the other. Stop your first game before starting the second.
 - Name the tested version in the report, and why the second was needed if it was.
 
+When a client test only concerns one content pack, such as the Star Wars pack, start its single-pack client without the
+other packs to save time: `runClientOnly<Module>`, see "Testing one content pack" in `docs/game-testing.md`.
+
 Run game clients, test servers and profiling on PANTHER, the user's second PC in the LAN,
 whenever it is available and has a free slot, so that the main PC stays free for work:
 `powershell -NoProfile -File scripts/run-on.ps1 auto <Gradle task> [arguments]`, in the background.
