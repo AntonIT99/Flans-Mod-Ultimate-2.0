@@ -203,6 +203,13 @@ public final class NpcSafetyGoal extends Goal
         }
         if (holdAgainstAircraft(target))
             return;
+        if (target != null && !NpcVehicleThreats.groundVehicle(target) && NpcMeleeRoleGoal.charges(npc))
+        {
+            // Out of reach of its enemy it can do nothing, so it runs at him rather than from cover to cover.
+            state.clear();
+            state.setAdvanceIntent(null);
+            return;
+        }
         planFight(target, now);
     }
 

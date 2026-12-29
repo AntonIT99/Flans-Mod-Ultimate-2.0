@@ -53,6 +53,9 @@ final class BotReadiness
     private static double ammunition(EntityNPCInterface npc)
     {
         ItemStack weapon = NpcEquipment.rangedWeapon(npc);
+        // A staff or blade takes no ammunition: without this its bearers count as out of rounds, and their squad withdraws at first sight of an enemy.
+        if (!NpcEquipment.ranged(weapon))
+            return 1D;
         var properties = FlansEquipment.getWeaponProperties(weapon, ItemStack.EMPTY);
         if (properties.isEmpty() || properties.get().throwable() || FlansEquipment.hasLoadedRound(weapon))
             return 1D;

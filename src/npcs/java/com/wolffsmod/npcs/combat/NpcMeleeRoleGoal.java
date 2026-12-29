@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.combat;
 
 import com.flansmodultimate.api.equipment.EquippedBlockProperties;
 import com.flansmodultimate.api.equipment.FlansEquipment;
+import com.flansmodultimate.api.projectiles.FlansProjectiles;
 import com.wolffsmod.npcs.mounts.NpcMountedGoal;
 import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
@@ -15,6 +16,7 @@ import com.wolffsmod.npcs.tactics.NpcTacticState;
 import com.wolffsmod.npcs.teams.BotSettings.ClassRole;
 import com.wolffsmod.npcs.teams.NpcDuties;
 import com.wolffsmod.npcs.teams.NpcSuppression;
+import com.wolffsmod.npcs.teams.TeamsBots;
 import noppes.npcs.entity.EntityNPCInterface;
 
 import net.minecraft.world.InteractionHand;
@@ -181,6 +183,9 @@ public final class NpcMeleeRoleGoal extends Goal
 
     private boolean permits(LivingEntity target)
     {
+        // The area of a squad's task is a place to shoot from. Kept to it, a melee soldier would stand and be shot at.
+        if (charges(npc))
+            return true;
         NpcCombatIntent assigned = NpcCombatAdvance.assigned(npc);
         return NpcCombatMovement.permits(npc, target.position()) && (assigned == null || assigned.permits(npc.position(), target.position()));
     }
@@ -189,6 +194,21 @@ public final class NpcMeleeRoleGoal extends Goal
     public static boolean hasMelee(EntityNPCInterface npc)
     {
         return NpcEquipment.meleeWeapon(NpcEquipment.meleeWeapon(npc)) || NpcAmmunition.inventory(npc).stream().anyMatch(NpcEquipment::meleeWeapon);
+    }
+
+    /** @return whether the NPC can fight by hand only: it has a melee weapon and, but for grenades, nothing to shoot or throw */
+    public static boolean meleeOnly(EntityNPCInterface npc)
+    {
+        return NpcEquipment.weaponAuthority(npc) && hasMelee(npc) && NpcAmmunition.supplies(npc).stream().noneMatch(item -> NpcEquipment.ranged(item) && !FlansProjectiles.isGrenade(item));
+    }
+
+    /**
+     * @return whether the NPC runs at its enemy through fire and beyond the area of its squad's task: a soldier that can fight by hand only, unless a player's order or a tactic
+     *         tells it otherwise or it falls back badly hurt
+     */
+    public static boolean charges(EntityNPCInterface npc)
+    {
+        return TeamsBots.inAutonomousSquad(npc) && NpcTuning.of(npc).tactic() == NpcTuning.Tactic.CUSTOM_NPCS && !NpcDuties.retreating(npc) && meleeOnly(npc);
     }
 
     /** Takes the best melee weapon the NPC carries in hand. */

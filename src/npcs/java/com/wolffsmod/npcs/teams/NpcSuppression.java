@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.teams;
 
 import com.flansmodultimate.api.entity.ISuppressionListener;
 import com.wolffsmod.npcs.combat.NpcEquipment;
+import com.wolffsmod.npcs.combat.NpcMeleeRoleGoal;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.sim.TacticKind;
@@ -101,11 +102,11 @@ public final class NpcSuppression implements ISuppressionListener
         aim(npc, accuracy, state.at(npc.level().getGameTime()));
     }
 
-    /** Whether a soldier is pinned down by fire and holds where it is rather than advance. */
+    /** Whether a soldier is pinned down by fire and holds where it is rather than advance; one that can only strike by hand is safest at the enemy and runs on. */
     public static boolean isPinned(Entity npc)
     {
         State state = STATES.get(npc.getUUID());
-        return state != null && state.at(npc.level().getGameTime()) >= PINNED;
+        return state != null && state.at(npc.level().getGameTime()) >= PINNED && !(npc instanceof EntityNPCInterface soldier && NpcMeleeRoleGoal.charges(soldier));
     }
 
     /** @return the accuracy a suppressed NPC gets back once the suppression wears off, which is the one it is saved with; empty while it is not suppressed */

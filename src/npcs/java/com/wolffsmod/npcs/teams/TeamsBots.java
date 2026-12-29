@@ -326,6 +326,12 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
             .orElse(false);
     }
 
+    /** @return whether the NPC is a soldier of a squad that acts on its commander's plan, with no order of a player */
+    public static boolean inAutonomousSquad(EntityNPCInterface npc)
+    {
+        return combatSquad(npc).map(CombatSquad::squad).filter(squad -> squad.getOrder() == null && squad.getTask() != null).isPresent();
+    }
+
     /** Leadership orders are cached by the commander; reading them never samples combat or starts a path search. */
     public static Optional<Vec3> squadWithdrawal(EntityNPCInterface npc)
     {
