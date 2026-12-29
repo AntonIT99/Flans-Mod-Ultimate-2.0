@@ -150,6 +150,8 @@ Use these tools for subsequent tests:
 - `mouse_button`: holds (`down` true) or releases the `left` or `right` button in game, for aiming and automatic
   fire. It works without focus and on a client on another PC. Release every held button. Aiming toggles by default,
   so a short press switches it. It does not swing a melee weapon: use `hold_key` with `key.attack` for that, and check that the target lost health.
+  It does not break blocks either. `key.attack` breaks a block at the first hit in creative mode; digging for longer needs a focused
+  window, so give a survival player `effect give @s haste 60 250` and a good tool, which breaks a block at the first hit too.
 - `hold_key`: holds or releases a key binding by its name in game: `key.sneak` to sneak, `key.forward` to walk,
   `key.attack` to punch. Opening a screen releases it. Release every held key.
   Hold `key.jump` to fly a jetpack in survival mode, and press and release `key.togglePerspective` for third person
@@ -229,7 +231,7 @@ and other-version limitations still require their own checks.
 | Offline status while Gradle is still starting Minecraft | Poll the pinned status endpoint and active log with a deadline. Run live preflight after the title screen is ready; investigate startup errors instead of treating them as gameplay failures. |
 | A script waits forever for `TitleScreen` | The first start in a game directory, such as a fresh slot on another PC, shows `AccessibilityOnboardingScreen` instead. Accept both; `fixture_world` opens the world from either. |
 | The client answers on the upstream port but the companion times out for good right after `fixture_world`, and the log stops at "Starting integrated minecraft server" | The world was opened while the loading screen was still up, which locks up 1.21.1. Call `fixture_world` once, a few seconds after `ui_state` names one of the two start screens, not in a retry loop, and send commands only when the player is in the world. |
-| A bolt or rocket is gone between two captures | Request `ui_capture` from several threads, about 0.05 s apart, instead of waiting for each answer. Let an NPC shoot past a camera at its side: summon its target when the captures start, and keep turning it to the target with `/tp` until it has noticed it. |
+| A bolt or rocket is gone between two captures | Request `ui_capture` from several threads, about 0.05 s apart, instead of waiting for each answer. Let an NPC shoot past a camera at its side: summon its target when the captures start, and keep turning it to the target with `/tp` until it has noticed it. A newly armed NPC loads its weapon first, so give it about 10 s before its target appears. |
 | The loader warns that `mcpDev` has no valid resource pack info | Keep `versions/<version>/src/mcpDev/resources/pack.mcmeta` with that version's pack format. Restart the owned client and verify the warning is gone; do not merely dismiss it. |
 | `press_key key.keyboard.escape` opens the inventory instead | Pass `ESCAPE` to close a screen. A press reaches the open screen twice, so it also closes the screen it returns to; close a nested screen with `ui_close`. In game it does not open the pause menu, number keys may apply late, and the `F3,T` hotkey is not delivered: hold items with `/item replace entity @s weapon.mainhand with ...` and stop an owned disposable client through its Gradle task. |
 | A sneaking player still counts as standing | `press_key` only taps a key, also with `toggleCrouch` on. Hold `key.sneak` with `hold_key` instead. |
