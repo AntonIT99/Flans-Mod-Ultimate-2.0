@@ -8826,6 +8826,21 @@
         ]
     },
 
+    "Star Wars Sith War Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.30",
+            "BulletDefence": "0.32",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 10,
+            "Toughness": 2,
+            "MoveSpeedModifier": "0.96"
+        },
+        "items": [
+            "sithwardroid"
+        ]
+    },
+
     "Star Wars War Droid Chassis": {
         "properties": {
             "IssueDate": "Future",

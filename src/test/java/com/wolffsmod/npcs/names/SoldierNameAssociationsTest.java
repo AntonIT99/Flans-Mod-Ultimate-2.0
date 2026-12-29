@@ -105,6 +105,7 @@ class SoldierNameAssociationsTest
         assertEquals(81, defaults.find("WolffStarWars_OldRepublic", "WolffStarWars_OldRepublicHK51").orElseThrow());
         assertEquals(82, defaults.find("WolffStarWars_OldRepublic", "WolffStarWars_OldRepublicX9WarDroid").orElseThrow());
         assertEquals(83, defaults.find("WolffStarWars_SithEmpire", "WolffStarWars_SithEmpireBattleDroid").orElseThrow());
+        assertEquals(84, defaults.find("WolffStarWars_SithEmpire", "WolffStarWars_SithEmpireWarDroid").orElseThrow());
         assertEquals(44, defaults.find("W44_SovietArmy", "W44_SovietArmyRifleman").orElseThrow());
         Map<String, String> immutableTeams = defaults.teams();
         assertThrows(UnsupportedOperationException.class, () -> immutableTeams.put("extra", "wolffsmodnpcs:german_21st"));

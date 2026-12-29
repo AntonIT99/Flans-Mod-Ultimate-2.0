@@ -172,6 +172,8 @@ format `HK-51-####`.
 Slots 82 and 83 append `droid_x9` and `droid_sith_empire` for the war droids of
 the Old Republic and the Sith Empire, with the invented formats `X9-####` and
 `IBD-####`.
+Slot 84 appends `droid_sith_war` for the Sith war droid, with the invented format
+`SWD-####`.
 
 B1 options are `B1-###`, `B1-####`, numeric `####`, and `3B3-##` / `3B3-####`.
 The commander pool also permits `OOM-#`, `OOM-##` and `OOM-###`; the longer OOM
