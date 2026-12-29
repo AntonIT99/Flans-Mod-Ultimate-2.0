@@ -9234,6 +9234,21 @@
         ]
     },
 
+    "Star Wars Ultra Battle Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.40",
+            "BulletDefence": "0.40",
+            "PenetrationResistance": "3.20",
+            "ArmorPoints": 14,
+            "Toughness": 4,
+            "MoveSpeedModifier": "0.85"
+        },
+        "items": [
+            "ultrabattledroid"
+        ]
+    },
+
     "Star Wars Utility Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
