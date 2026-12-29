@@ -823,6 +823,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "Sight stabiliser released",
   "gui.flansmodultimate.sight_stabilizer.on": "Sight stabiliser engaged",
   "gui.flansmodultimate.submarine.no_oxygen": "Out of oxygen: surfacing",
+  "gui.flansmodultimate.airship.status": "Altitude %s / %s m  Lift %s%%",
   "gui.flansmodultimate.submarine.status": "Depth %s m  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "Overtime",
   "gui.flansmodultimate.teams.ready": "Ready",

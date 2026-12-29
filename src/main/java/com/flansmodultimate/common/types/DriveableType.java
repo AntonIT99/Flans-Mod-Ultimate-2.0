@@ -394,6 +394,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected int weightLimit = CarrierDocking.DEFAULT_WEIGHT_LIMIT;
     /** Labjac {@code centralControl}: the driver aims and fires the guns of seats nobody sits in, and can lock the passenger seats. */
     protected boolean centralControl;
+    /** Labjac {@code canStab}: energy blades and thrown spears ({@code SwordEnergy}) strike this machine instead of passing through it to its crew. */
+    protected boolean canStab;
+    /** Labjac {@code needsThrottle}: the primary weapon is a ram, which strikes only above 70 % throttle and throws the machine back. */
+    protected boolean needsThrottle;
     /** Labjac {@code troopCapacity}: soldiers the troop hold carries, each in a hidden hold seat after the authored seats. */
     protected int troopCapacity;
     /** Labjac {@code troopType}: short name of the bot type the hold comes full of; blank for an empty hold. */
@@ -987,6 +991,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         radar = readValue("hasRadar", radar, file);
         radar = readValue("hasPlaneRadar", radar, file);
         centralControl = readValue("centralControl", centralControl, file);
+        canStab = readValue("canStab", canStab, file);
+        needsThrottle = readValue("needsThrottle", needsThrottle, file);
         magicArtilleryMode = readValue("hasMagicArtilleryMode", magicArtilleryMode, file);
         float recoilStrength = readValue("primaryRecoilStrength", primaryRecoilStrength, file);
         primaryRecoilStrength = Float.isFinite(recoilStrength) ? Math.max(0F, Math.min(45F, recoilStrength)) : 0F;

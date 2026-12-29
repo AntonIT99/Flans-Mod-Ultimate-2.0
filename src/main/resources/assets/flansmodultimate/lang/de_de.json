@@ -821,6 +821,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "Visierstabilisator ausgeschaltet",
   "gui.flansmodultimate.sight_stabilizer.on": "Visierstabilisator eingeschaltet",
   "gui.flansmodultimate.submarine.no_oxygen": "Kein Sauerstoff: Auftauchen",
+  "gui.flansmodultimate.airship.status": "Höhe %s / %s m  Auftrieb %s%%",
   "gui.flansmodultimate.submarine.status": "Tiefe %s m  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "Verlängerung",
   "gui.flansmodultimate.teams.ready": "Bereit",

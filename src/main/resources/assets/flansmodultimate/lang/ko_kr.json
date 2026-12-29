@@ -550,6 +550,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "조준 안정화 장치 해제",
   "gui.flansmodultimate.sight_stabilizer.on": "조준 안정화 장치 작동",
   "gui.flansmodultimate.submarine.no_oxygen": "산소 고갈: 부상 중",
+  "gui.flansmodultimate.airship.status": "고도 %s / %s m  부력 %s%%",
   "gui.flansmodultimate.submarine.status": "심도 %s m  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "연장전",
   "gui.flansmodultimate.teams.ready": "준비 완료",

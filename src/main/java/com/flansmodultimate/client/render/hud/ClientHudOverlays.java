@@ -113,6 +113,14 @@ public final class ClientHudOverlays
     /** Widest the right readout block has been for {@link #rightBlockOwner}, in unscaled GUI pixels. */
     private static int rightBlockWidth;
 
+    /** Altitude, ceiling and commanded lift of an airship. */
+    private static void drawAirshipStatus(GuiGraphics g, Minecraft mc, Vehicle vehicle, VehicleType type, int x, int y)
+    {
+        Component label = Component.translatable("gui.flansmodultimate.airship.status", String.format(Locale.ROOT, "%.0f", vehicle.getY()), String.format(Locale.ROOT, "%.0f", type.getMaxAltitude()),
+            Math.round(100F * vehicle.getDivingRate()));
+        g.drawString(mc.font, label, x, y, vehicle.getY() >= type.getMaxAltitude() ? 0xFFAA00 : 0xFFFFFF);
+    }
+
     /** The seat the player sits in, or the driver seat of the remote drone they fly when it shows its pilot HUD. */
     @Nullable
     private static Seat pilotSeat(@Nullable LocalPlayer player)
@@ -171,7 +179,7 @@ public final class ClientHudOverlays
         g.drawString(mc.font, label, sw / 2 + 96, sh - 26, range < 0D ? 0xAAAAAA : 0xFFFFFF);
     };
 
-    /** Depth and oxygen of a diving vehicle, for its driver. */
+    /** Depth and oxygen of a diving vehicle or the altitude of an airship, for its driver. */
     public static final HudOverlayPlatform.HudLayer SUBMARINE = (g, partialTick, sw, sh) ->
     {
         Minecraft mc = Minecraft.getInstance();
@@ -179,7 +187,9 @@ public final class ClientHudOverlays
         if (player == null || mc.options.hideGui || !(player.getVehicle() instanceof Seat seat) || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Vehicle vehicle))
             return;
         VehicleType type = vehicle.getVehicleType();
-        if (type == null || !type.isCanDive())
+        if (type != null && type.isAirship())
+            drawAirshipStatus(g, mc, vehicle, type, sw / 2 + 96, sh - 37);
+        if (type == null || !type.isCanDive() || type.isAirship())
             return;
         double depth = vehicle.getDiveDepth();
         String depthText = Double.isFinite(depth) ? String.format(Locale.ROOT, "%.0f", depth) : "-";

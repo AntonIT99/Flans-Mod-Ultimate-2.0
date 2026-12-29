@@ -550,6 +550,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "照準スタビライザー解除",
   "gui.flansmodultimate.sight_stabilizer.on": "照準スタビライザー作動",
   "gui.flansmodultimate.submarine.no_oxygen": "酸素切れ：浮上中",
+  "gui.flansmodultimate.airship.status": "高度 %s / %s m  浮力 %s%%",
   "gui.flansmodultimate.submarine.status": "深度 %s m  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "延長戦",
   "gui.flansmodultimate.teams.ready": "準備完了",

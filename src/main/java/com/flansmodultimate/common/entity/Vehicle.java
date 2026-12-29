@@ -102,7 +102,10 @@ public class Vehicle extends Driveable implements VehicleVisual
     @Nullable
     private Entity fireControlRangedBy;
     /** Depth rate of a diving vehicle, from -1 (diving) to 1 (surfacing). Transient; the predicting client steps its own. */
+    @Getter
     private float divingRate;
+    /** Ticks left of the rebound a ram throws the vehicle into. Transient; the predicting client counts its own. */
+    private int ramRebound;
     /** Depth of the hull below the water surface measured this tick, or NaN out of water, and the tick it was measured. */
     private double diveDepth = Double.NaN;
     private int diveDepthTick = -1;
@@ -246,7 +249,7 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** Steps the driver's depth rate of a diving vehicle from this tick's controls. Server and predicting client. */
     private void stepDivingRate(VehicleType type)
     {
-        if (!type.isCanDive())
+        if (!type.isCanDive() && !type.isAirship())
         {
             divingRate = 0F;
             return;
@@ -254,17 +257,39 @@ public class Vehicle extends Driveable implements VehicleVisual
         int mask = getInputMask();
         boolean driven = getControllingEntity() instanceof Player;
         divingRate = SubmarineDiving.stepRate(divingRate, driven && DriveableInput.isDown(mask, DriveableInput.DESCEND), driven && DriveableInput.isDown(mask, DriveableInput.SURFACE),
-            DriveableInput.isDown(mask, DriveableInput.BRAKE | DriveableInput.ASCEND), getOxygen() > 0.1F);
+            DriveableInput.isDown(mask, DriveableInput.BRAKE | DriveableInput.ASCEND), type.isAirship() || getOxygen() > 0.1F);
+    }
+
+    /** Whether an airship's gas carries it: in the air, on the ground, and out of water once it climbs. A wreck falls. */
+    private boolean isCarriedByGas(VehicleType type)
+    {
+        return type.isAirship() && !destroyed && !isWreck() && (!isInWater() || divingRate > AirshipLift.FLOATING_RATE);
+    }
+
+    private double airshipLift(VehicleType type)
+    {
+        DriveablePart gasBag = driveableData == null ? null : driveableData.getPart(EnumDriveablePart.GASBAG);
+        float gas = gasBag == null || gasBag.getMaxHealth() <= 0F ? 1F : gasBag.getHealth() / gasBag.getMaxHealth();
+        return AirshipLift.verticalVelocity(divingRate, gas, type.getDiveSpeed(), type.getSurfaceSpeed(), getControllingEntity() instanceof Player, getY() < type.getMaxAltitude());
+    }
+
+    /** The suspension must not hold a climbing airship to the ground it lifts off from. */
+    private Vec3 keepAirshipLift(Vec3 velocity, double lift, VehicleType type)
+    {
+        return lift > velocity.y && lift > 0D && isCarriedByGas(type) ? new Vec3(velocity.x, lift, velocity.z) : velocity;
     }
 
     /**
-     * Moves a diving vehicle at its depth rate instead of letting it float, once it is submerged or diving.
+     * Moves a diving vehicle at its depth rate instead of letting it float, once it is submerged or diving, and an airship at
+     * its gas's lift.
      *
      * @return the velocity, or null to leave a surfaced or dry vehicle to the ordinary physics
      */
     @Nullable
     private Vec3 applyDiving(Vec3 velocity, VehicleType type)
     {
+        if (isCarriedByGas(type))
+            return new Vec3(velocity.x, airshipLift(type), velocity.z);
         if (!type.isCanDive())
             return null;
         double depth = getDiveDepth();
@@ -585,7 +610,7 @@ public class Vehicle extends Driveable implements VehicleVisual
 
         velocity = applyVehicleVerticalPhysics(velocity, type);
         double descent = velocity.y;
-        velocity = applyWheelContactPhysics(velocity, !isFloatingOnWater(), verticalGravity(type));
+        velocity = keepAirshipLift(applyWheelContactPhysics(velocity, !isFloatingOnWater(), verticalGravity(type)), descent, type);
         double horizontalDrag = GroundPropulsionPhysics.postIntegrationHorizontalDrag(derivedPhysics || pushed, type.getDrag());
         velocity = velocity.multiply(ModPhysics.dragRetention(horizontalDrag, level()), 1D, ModPhysics.dragRetention(horizontalDrag, level()));
 
@@ -621,7 +646,8 @@ public class Vehicle extends Driveable implements VehicleVisual
     {
         // Settling onto its suspension on the tick it is placed is not a landing,
         // and water breaks a fall rather than stopping it dead.
-        if (level().isClientSide || tickCount <= 20 || !verticalCollision || isInWater())
+        // An airship is set down as softly as its driver lets it sink.
+        if (level().isClientSide || tickCount <= 20 || !verticalCollision || isInWater() || isCarriedByGas(type))
             return;
 
         VehicleLandingDamage.Impact impact = VehicleLandingDamage.evaluate(-descentSpeed, type.getFallDamageFactor());
@@ -710,6 +736,16 @@ public class Vehicle extends Driveable implements VehicleVisual
         return Float.isNaN(authored) ? usual : authored;
     }
 
+    /** A ram strikes from this tick's throttle; the ticks after it, the rebound owns the throttle. Server and predicting client. */
+    private float stepRam(VehicleType type, float throttle)
+    {
+        if (ramRebound > 0)
+            return RammingThrottle.reboundThrottle(ramRebound--);
+        if (type.isNeedsThrottle() && RammingThrottle.canRam(throttle) && DriveableInput.isDown(getInputMask(), DriveableInput.PRIMARY_FIRE))
+            ramRebound = RammingThrottle.REBOUND_TICKS;
+        return throttle;
+    }
+
     private void updateThrottleAndSteering(VehicleType type)
     {
         int input = DriveableControlPhysics.vehicleThrottleInput(getInputMask());
@@ -787,7 +823,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         // Whatever moved the lever through zero — the driver, the brake, or the
         // idle decay — the progressive step starts again from the base rate.
         throttleRamp.resetOnZeroCrossing(getThrottle(), throttle);
-        setThrottle(throttle);
+        setThrottle(stepRam(type, throttle));
 
         float steeringInput = isPartIntact(EnumDriveablePart.STEERING) ? axis(input, DriveableInput.RIGHT, DriveableInput.LEFT) : 0F;
         prevWheelYaw = wheelYaw;
@@ -889,7 +925,7 @@ public class Vehicle extends Driveable implements VehicleVisual
     /** Per-tick downward velocity gravity contributes, shared with the suspension. */
     private double verticalGravity(VehicleType type)
     {
-        return isFloatingOnWater() ? 0D : ModPhysics.gravity(Math.max(0.005D, Math.min(0.08D, type.getGravity() * 0.08D)), level());
+        return isFloatingOnWater() || isCarriedByGas(type) ? 0D : ModPhysics.gravity(Math.max(0.005D, Math.min(0.08D, type.getGravity() * 0.08D)), level());
     }
 
     private Vec3 applyVehicleVerticalPhysics(Vec3 velocity, VehicleType type)
@@ -1038,6 +1074,8 @@ public class Vehicle extends Driveable implements VehicleVisual
     protected boolean canFireWeaponBank(boolean secondary)
     {
         VehicleType type = getVehicleType();
+        if (!secondary && type != null && type.isNeedsThrottle() && !RammingThrottle.canRam(getThrottle()))
+            return false;
         // As in 1.7.10, the door only matters to vehicles marked ShootWithOpenDoor, whose weapons
         // are armed by opening it; every other vehicle fires whatever the state of its door
         return super.canFireWeaponBank(secondary) && (type == null || type.doorAllowsFiring(isDoorOpen()));

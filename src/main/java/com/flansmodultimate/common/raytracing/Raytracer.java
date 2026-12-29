@@ -106,7 +106,10 @@ public class Raytracer
             if (owner != null && entity instanceof LivingEntity && owner.getVehicle() == entity)
                 continue;
 
-            if (isInFrontOfOwnHull(entity, origin, motion))
+            if (entity instanceof Driveable driveable && passesHull(type, driveable))
+                continue;
+
+            if (!isBehindPassableHull(type, entity) && isInFrontOfOwnHull(entity, origin, motion))
                 continue;
 
             if (entity instanceof Driveable driveable)
@@ -143,6 +146,17 @@ public class Raytracer
         // A slow round may reach the rider in one tick and the hull only in the next.
         Vec3 onwards = motion.add(motion.normalize().scale(HULL_BEHIND_RIDER));
         return !seat.getDriveable().attackFromBullet(origin, onwards).isEmpty();
+    }
+
+    /** Whether an energy blade or a thrown spear goes through this driveable without effect, on to its crew. */
+    static boolean passesHull(@Nullable BulletType type, Driveable driveable)
+    {
+        return type != null && type.isSwordEnergy() && (driveable.getConfigType() == null || !driveable.getConfigType().isCanStab());
+    }
+
+    private static boolean isBehindPassableHull(@Nullable BulletType type, Entity rider)
+    {
+        return rider.getVehicle() instanceof Seat seat && seat.getDriveable() != null && passesHull(type, seat.getDriveable());
     }
 
     private static void checkDriveableHit(Driveable driveable, Vec3 origin, Vec3 motion, @Nullable LivingEntity owner, List<BulletHit> hits)

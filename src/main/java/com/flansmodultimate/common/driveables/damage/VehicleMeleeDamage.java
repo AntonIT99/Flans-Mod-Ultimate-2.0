@@ -76,11 +76,18 @@ public final class VehicleMeleeDamage
     public static boolean protectRider(LivingEntity rider, DamageSource source, float amount)
     {
         Entity vehicle = rider.getVehicle();
-        if (!(vehicle instanceof Driveable) && !(vehicle instanceof Seat))
+        if (!(vehicle instanceof Driveable) && !(vehicle instanceof Seat) || isStabbedThroughHull(vehicle, source))
             return false;
         if (!rider.level().isClientSide && isMelee(source) && source.getEntity() != rider && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             vehicle.hurt(source, amount);
         return true;
+    }
+
+    /** Whether an energy blade or a thrown spear reached the rider through a hull that does not stop it. */
+    private static boolean isStabbedThroughHull(Entity vehicle, DamageSource source)
+    {
+        Driveable driveable = Driveable.ofRiddenEntity(vehicle);
+        return driveable != null && driveable.getConfigType() != null && !driveable.getConfigType().isCanStab() && FlanDamageSources.passesHulls(source);
     }
 
     private static final class WeaponSource extends DamageSource

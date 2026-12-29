@@ -263,7 +263,7 @@ public class FiredShot
     /** @return this shot's DamageSource under another damage type, which the level's registry must hold */
     public DamageSource getDamageSource(Level level, @Nullable Bullet bullet, net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> type)
     {
-        return FlanDamageSources.createDamageSource(level, (bullet != null) ? bullet : shooter, attacker, type, fireableGun != null ? fireableGun.getType() : bulletType);
+        return FlanDamageSources.createDamageSource(level, (bullet != null) ? bullet : shooter, attacker, type, fireableGun != null ? fireableGun.getType() : bulletType, bulletType.isSwordEnergy());
     }
 
     /**
@@ -272,7 +272,7 @@ public class FiredShot
     public DamageSource getDamageSource(boolean headshot, Level level, @Nullable Bullet bullet)
     {
         return FlanDamageSources.createDamageSource(level, (bullet != null) ? bullet : shooter, attacker, headshot ? FlanDamageSources.HEADSHOT : FlanDamageSources.SHOOTABLE,
-            fireableGun != null ? fireableGun.getType() : bulletType);
+            fireableGun != null ? fireableGun.getType() : bulletType, bulletType.isSwordEnergy());
     }
 
     public Optional<ServerPlayer> getPlayerAttacker()

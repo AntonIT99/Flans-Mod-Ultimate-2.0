@@ -57,6 +57,7 @@ import java.util.*;
 public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
 {
     public static final int RENDER_DISTANCE = 64;
+    private static final int SMOKE_BURST_PUFFS = 5;
     private static final EntityDataAccessor<Boolean> DATA_STATIONARY_PLACEMENT = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.BOOLEAN);
 
     private static final EntityDataAccessor<CompoundTag> DATA_DECK_ATTACHMENT = SynchedEntityData.defineId(Grenade.class, EntityDataSerializers.COMPOUND_TAG);
@@ -921,6 +922,8 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
         if (deckAttachment != null)
             updateStuckState(level);
         detonate(level, thrower);
+        if (configType.isSmokerino())
+            PacketHandler.sendToAllAround(new PacketFlak(position(), SMOKE_BURST_PUFFS, FlanParticles.FM_SMOKE_SHELL), position(), ModCommonConfig.smokeParticlesRange(), level.dimension());
         startSmokeCounter();
         handleFlashbang(level);
     }

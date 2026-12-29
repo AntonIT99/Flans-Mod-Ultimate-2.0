@@ -550,6 +550,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "Стабилизатор прицела выключен",
   "gui.flansmodultimate.sight_stabilizer.on": "Стабилизатор прицела включён",
   "gui.flansmodultimate.submarine.no_oxygen": "Нет кислорода: всплытие",
+  "gui.flansmodultimate.airship.status": "Высота %s / %s м  Подъём %s%%",
   "gui.flansmodultimate.submarine.status": "Глубина %s м  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "Доп. время",
   "gui.flansmodultimate.teams.ready": "Готов",

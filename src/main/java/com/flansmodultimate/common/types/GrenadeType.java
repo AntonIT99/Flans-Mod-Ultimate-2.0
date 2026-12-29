@@ -88,6 +88,10 @@ public class GrenadeType extends ShootableType
     @Getter
     protected String stickSound;
 
+    /** Labjac {@code smokerino}: bursts into a few large, lasting puffs of smoke. */
+    @Getter
+    protected boolean smokerino;
+
     @Getter
     protected boolean flashBang;
     @Getter
@@ -197,6 +201,8 @@ public class GrenadeType extends ShootableType
         spinWhenThrown = readValue("SpinWhenThrown", spinWhenThrown, file);
         randomDirection = readValue("RandomDirection", randomDirection, file);
         remote = readValue("Remote", remote, file);
+
+        smokerino = readValue("smokerino", smokerino, file);
 
         flashBang = readValue("FlashBang", flashBang, file);
         flashTime = readValue("FlashTime", flashTime, file);

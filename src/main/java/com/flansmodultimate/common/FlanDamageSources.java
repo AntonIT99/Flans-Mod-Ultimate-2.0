@@ -53,8 +53,21 @@ public final class FlanDamageSources
     /** Carries the weapon at firing time, including hitscan shots with no projectile entity. */
     public static DamageSource createDamageSource(Level level, @Nullable Entity directAttacker, @Nullable Entity indirectAttacker, ResourceKey<DamageType> damageType, @Nullable InfoType weapon)
     {
+        return createDamageSource(level, directAttacker, indirectAttacker, damageType, weapon, false);
+    }
+
+    /** As above, for a round that may pass through the hulls of driveables without harm to them, see {@link #passesHulls}. */
+    public static DamageSource createDamageSource(Level level, @Nullable Entity directAttacker, @Nullable Entity indirectAttacker, ResourceKey<DamageType> damageType, @Nullable InfoType weapon,
+        boolean passesHulls)
+    {
         var holder = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(damageType);
-        return new FlanDamageSource(holder, directAttacker, indirectAttacker, weapon);
+        return new FlanDamageSource(holder, directAttacker, indirectAttacker, weapon, passesHulls);
+    }
+
+    /** Whether the damage comes from an energy blade or a thrown spear, which reach the crew through the hull. */
+    public static boolean passesHulls(DamageSource source)
+    {
+        return source instanceof FlanDamageSource flan && flan.passesHulls;
     }
 
     /**
@@ -65,11 +78,13 @@ public final class FlanDamageSources
     {
         @Nullable
         private final InfoType weapon;
+        private final boolean passesHulls;
 
-        private FlanDamageSource(Holder<DamageType> type, @Nullable Entity directAttacker, @Nullable Entity indirectAttacker, @Nullable InfoType weapon)
+        private FlanDamageSource(Holder<DamageType> type, @Nullable Entity directAttacker, @Nullable Entity indirectAttacker, @Nullable InfoType weapon, boolean passesHulls)
         {
             super(type, directAttacker, indirectAttacker);
             this.weapon = weapon;
+            this.passesHulls = passesHulls;
         }
 
         @Override
@@ -143,7 +158,7 @@ public final class FlanDamageSources
             original = vehicle.level().damageSources().mobAttack(living);
         else
             original = vehicle.level().damageSources().flyIntoWall();
-        return new FlanDamageSource(original.typeHolder(), vehicle, original.getEntity(), null);
+        return new FlanDamageSource(original.typeHolder(), vehicle, original.getEntity(), null, false);
     }
 
     /** Resolves the weapon from the damage itself before considering a melee attacker's held item. */

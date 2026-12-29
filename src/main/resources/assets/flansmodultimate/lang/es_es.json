@@ -550,6 +550,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "Estabilizador de mira desactivado",
   "gui.flansmodultimate.sight_stabilizer.on": "Estabilizador de mira activado",
   "gui.flansmodultimate.submarine.no_oxygen": "Sin oxígeno: emergiendo",
+  "gui.flansmodultimate.airship.status": "Altitud %s / %s m  Elevación %s%%",
   "gui.flansmodultimate.submarine.status": "Profundidad %s m  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "Prórroga",
   "gui.flansmodultimate.teams.ready": "Listo",

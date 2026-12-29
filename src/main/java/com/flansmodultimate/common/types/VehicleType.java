@@ -4,6 +4,7 @@ import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
 import com.flansmodultimate.common.driveables.optics.FcsReadout;
+import com.flansmodultimate.common.driveables.physics.AirshipLift;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.driveables.physics.LabjacThrottle;
 import com.flansmodultimate.common.driveables.physics.LegacyPhysicsHints;
@@ -120,6 +121,10 @@ public class VehicleType extends DriveableType
     /** Ticks of oxygen the crew has while submerged. */
     protected float maxOxygen = 9001F;
     protected boolean unlimitedOxygen;
+    /** Labjac {@code airship}: gas carries the vehicle, whose driver climbs and sinks with the surface and dive keys. */
+    protected boolean airship;
+    /** Labjac {@code maxAltitude}: the height an airship climbs to. */
+    protected float maxAltitude = AirshipLift.DEFAULT_MAX_ALTITUDE;
     /** Labjac {@code HasPassiveAPS}: a soft-kill protection system that throws incoming wire- and beam-guided missiles off course. */
     protected boolean hasPassiveAPS;
     /** Labjac {@code PassiveAPSCanForceAim}: the system covers every side, not just the vehicle's front. */
@@ -152,7 +157,7 @@ public class VehicleType extends DriveableType
         float rate = forward ? accelerationSpeed : decelerationSpeed;
         if (Float.isNaN(rate))
             return Float.NaN;
-        return LabjacThrottle.pedalStep(rate, forward, isEpicShip() || canDive);
+        return LabjacThrottle.pedalStep(rate, forward, isEpicShip() || canDive || airship);
     }
 
     private void readPassiveAps(TypeFile file)
@@ -175,6 +180,10 @@ public class VehicleType extends DriveableType
         if (Float.isFinite(oxygen) && oxygen > 0F)
             maxOxygen = oxygen;
         unlimitedOxygen = readValue("UnlimitedOxygen", unlimitedOxygen, file);
+        airship = readValue("airship", airship, file);
+        float altitude = readValue("maxAltitude", maxAltitude, file);
+        if (Float.isFinite(altitude))
+            maxAltitude = altitude;
     }
 
     private void readFireControl(TypeFile file)

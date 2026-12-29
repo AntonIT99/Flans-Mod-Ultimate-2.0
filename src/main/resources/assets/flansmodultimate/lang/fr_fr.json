@@ -550,6 +550,7 @@
   "gui.flansmodultimate.sight_stabilizer.off": "Stabilisateur de visée désactivé",
   "gui.flansmodultimate.sight_stabilizer.on": "Stabilisateur de visée activé",
   "gui.flansmodultimate.submarine.no_oxygen": "Plus d'oxygène : remontée",
+  "gui.flansmodultimate.airship.status": "Altitude %s / %s m  Portance %s%%",
   "gui.flansmodultimate.submarine.status": "Profondeur %s m  O2 %s%%",
   "gui.flansmodultimate.teams.overtime": "Prolongation",
   "gui.flansmodultimate.teams.ready": "Prêt",

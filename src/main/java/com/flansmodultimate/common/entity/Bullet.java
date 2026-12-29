@@ -19,6 +19,7 @@ import com.flansmodultimate.common.raytracing.LagCompensation;
 import com.flansmodultimate.common.raytracing.Raytracer;
 import com.flansmodultimate.common.raytracing.hits.BlockHit;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
+import com.flansmodultimate.common.raytracing.hits.DriveableHit;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -150,6 +151,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     protected boolean passiveApsJammed;
     protected int passiveApsSeed;
     protected int passiveApsTicks;
+    /** Fly-over top attack of a missile that has one, from its first tick on. */
+    @Nullable
+    private FlyOverGuidance flyOver;
     /** Whether a TV-guided round has offered its camera to the player who fired it. Client side. */
     protected boolean tvCameraOffered;
     /** Whether a scout round has told its shooter where it came down. Server side. */
@@ -412,11 +416,78 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         passiveApsSeed = seed;
         passiveApsTicks = 0;
         lockedOnTo = null;
+        if (flyOver != null)
+            flyOver.setTarget(null);
         applyDeflection(position, newVelocity);
     }
 
+    // Fly-over top attack
+
+    /** @return whether the missile struck its target from above and is gone */
+    private boolean updateFlyOver(Level level)
+    {
+        if (flyOver == null && configType.getFlyOverTopAttack() != null)
+            flyOver = new FlyOverGuidance(this, configType.getFlyOverTopAttack());
+        if (flyOver == null || level.isClientSide || passiveApsJammed || isRemoved())
+            return false;
+        Vehicle struck = flyOver.tick(level);
+        if (struck == null)
+            return false;
+        strikeFromAbove(level, struck, flyOver.strikeRay(struck));
+        setDead(level);
+        return true;
+    }
+
+    /** Hits the vehicle's parts straight down through the roof, one after the other as far as the round penetrates. */
+    private void strikeFromAbove(Level level, Vehicle vehicle, Vec3[] ray)
+    {
+        List<BulletHit> hits = new ArrayList<>(vehicle.attackFromBullet(ray[0], ray[1]));
+        Collections.sort(hits);
+        Vec3 downward = new Vec3(0D, -velocity.length(), 0D);
+        for (BulletHit hit : hits)
+        {
+            ShootingHelper.HitData hitData = ShootingHelper.onHit(level, firedShot, hit, ray[0].add(ray[1].scale(hit.getIntersectTime())), downward,
+                new ShootingHelper.HitData(penetratingPower, lastHitPenAmount, lastHitHeadshot, resolvedDriveableParts), this);
+            penetratingPower = hitData.penetratingPower();
+            lastHitPenAmount = hitData.lastHitPenAmount();
+            lastHitHeadshot = hitData.lastHitHeadshot();
+            if (penetratingPower <= 0F || isRemoved())
+                return;
+        }
+    }
+
+    /** Leaves any other guidance for the attack on this vehicle. Server side. */
+    void engageFlyOver(Vehicle vehicle)
+    {
+        lockedOnTo = null;
+        if (flyOver != null)
+            flyOver.setTarget(vehicle);
+    }
+
+    /** Takes the attack and the missile's motion from the server; without a target, the attack is over. Client side. */
+    public void syncFlyOver(@Nullable Driveable target, Vec3 position, Vec3 newVelocity)
+    {
+        if (flyOver == null || passiveApsJammed)
+            return;
+        flyOver.setTarget(target);
+        lockedOnTo = null;
+        applyDeflection(position, newVelocity);
+    }
+
+    private boolean isFlyingOver()
+    {
+        return flyOver != null && flyOver.isEngaged();
+    }
+
+    /** @return where the operator of a manually guided missile looks, or null for any other */
+    @Nullable
+    Vec3 operatorLook()
+    {
+        return configType.isManualGuidance() ? firedShot.getAttacker().map(this::guidanceLook).orElse(null) : null;
+    }
+
     /** @return whether the one who fired this round rides the given driveable, which a torpedo must not hunt */
-    private boolean isLaunchersMount(Driveable driveable)
+    boolean isLaunchersMount(Driveable driveable)
     {
         LivingEntity attacker = firedShot.getAttacker().orElse(null);
         return attacker != null && (attacker.getRootVehicle() == driveable || remoteLauncher(attacker) == driveable);
@@ -706,6 +777,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             applyDragAndGravity();
             updatePenetrationPower();
             updatePassiveAps(level);
+            if (updateFlyOver(level))
+                return;
             listenForTarget(level);
             applyHomingIfLocked(level);
             updateShootForSettingPos();
@@ -1031,7 +1104,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
      */
     private boolean isHitIgnored(Level level, BulletHit bulletHit)
     {
-        if (trySkimGround(bulletHit))
+        // An attack from above is not spent on the side it flies over.
+        if (trySkimGround(bulletHit) || flyOver != null && bulletHit instanceof DriveableHit hit && flyOver.isAttacking(hit.getDriveable()))
             return true;
         BulletHitEvent bulletHitEvent = new BulletHitEvent(this, bulletHit);
         PlatformEvents.post(bulletHitEvent);
@@ -1259,7 +1333,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     protected void applyHomingIfLocked(Level level)
     {
-        if (isRemoved() || passiveApsJammed)
+        if (isRemoved() || passiveApsJammed || isFlyingOver())
             return;
 
         LivingEntity owner = firedShot.getAttacker().orElse(null);
@@ -1503,7 +1577,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     {
         LivingEntity owner = firedShot.getAttacker().orElse(null);
 
-        if (owner != null && configType.isManualGuidance() && configType.getRotorcraftDrone() == null && vlsDelay <= 0 && lockedOnTo == null && !passiveApsJammed)
+        if (owner != null && configType.isManualGuidance() && configType.getRotorcraftDrone() == null && vlsDelay <= 0 && lockedOnTo == null && !passiveApsJammed && !isFlyingOver())
         {
             // On the server these are the authoritative owner coordinates and rotation.
             Vec3 lookVec = guidanceLook(owner);

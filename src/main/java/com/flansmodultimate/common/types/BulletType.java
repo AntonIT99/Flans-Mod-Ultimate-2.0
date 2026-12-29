@@ -93,6 +93,10 @@ public class BulletType extends ShootableType
     @Getter
     protected boolean deflectable = true;
 
+    /** Labjac {@code SwordEnergy}: the reach of a blade or a thrown spear, which passes through driveables without {@code canStab} and wounds their crew. */
+    @Getter
+    protected boolean swordEnergy;
+
     /** Exclusively for driveable usage. Replaces old isBomb and isShell booleans with something more flexible */
     @Getter
     protected EnumWeaponType weaponType = EnumWeaponType.GUN;
@@ -200,6 +204,10 @@ public class BulletType extends ShootableType
     protected int maxRangeOfMissile = 256;
     @Getter
     protected boolean manualGuidance;
+    /** Labjac {@code FlyOverTopAttack} of an operator-guided missile, or null. */
+    @Getter
+    @Nullable
+    protected FlyOverTopAttack flyOverTopAttack;
 
     @Getter
     protected List<MobEffectInstance> hitEffects = new ArrayList<>();
@@ -682,6 +690,7 @@ public class BulletType extends ShootableType
         rotorcraftDrone = readValue("RotorcraftDroneFlight", false, file) || readValue("RotorcraftDrone", false, file) ? RotorcraftDroneTuning.read(file) : null;
         laserGuidance = readValue("LaserGuidance", laserGuidance, file);
         readMissileFlightProfile(file);
+        readFlyOverTopAttack(file);
         readLongRangePerformance(file);
         readZoneArmorPenetration(file);
         projectileChunkLoading = readValue("ProjectileChunkLoading", projectileChunkLoading, file);
@@ -716,6 +725,15 @@ public class BulletType extends ShootableType
             penetrates = true;
         else if (!penetrates)
             penetratingPower = DEFAULT_PENETRATING_POWER;
+    }
+
+    /** Only a missile its operator steers flies over its target; one with a camera or a drone pilot does not. */
+    private void readFlyOverTopAttack(TypeFile file)
+    {
+        boolean flyOver = readValue("FlyOverTopAttack", false, file);
+        FlyOverTopAttack attack = new FlyOverTopAttack(readValue("FlyOverTopAttackAcquireRange", 35F, file), readValue("FlyOverTopAttackCorridor", 3F, file),
+            readValue("FlyOverTopAttackClearance", 3.5F, file), readValue("FlyOverTopAttackDetonationWindow", 1.5F, file), readValue("FlyOverTopAttackTurnRate", 0.12F, file));
+        flyOverTopAttack = flyOver && (manualGuidance || enableSACLOS) && !tvGuided && !isDroneMunition() ? attack : null;
     }
 
     private void readBelt(TypeFile file)
@@ -1047,6 +1065,10 @@ public class BulletType extends ShootableType
         flyBySoundRange = Float.isFinite(flyBySoundRange) ? Mth.clamp(flyBySoundRange, 0F, 32F) : 5F;
         suppression = Float.isFinite(suppression) ? Mth.clamp(suppression, 0F, 160F) : 0F;
         suppressionRange = Float.isFinite(suppressionRange) ? Mth.clamp(suppressionRange, 0F, 32F) : 0F;
+        swordEnergy = readValue("SwordEnergy", swordEnergy, file);
+        // Nobody ducks from a blade that missed.
+        if (swordEnergy)
+            suppression = 0F;
     }
 
     /** The gun model's ammo variant (1 to 10) this round shows in the given gun; 1 is the plain {@code ammoModel}. */
