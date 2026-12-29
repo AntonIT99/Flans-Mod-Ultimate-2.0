@@ -8298,6 +8298,7 @@
             "royalguardboots",
             "tiepilotboots",
             "atatpilotboots",
+            "infernosquadboots",
             "stormtrooperboots",
             "umbaraboots"
         ]
@@ -8496,6 +8497,9 @@
             "royalguardarmor",
             "tiepilotarmor",
             "atatpilotarmor",
+            "idenversioarmor",
+            "gideonhaskarmor",
+            "delmeekoarmor",
             "snowtrooperheavyarmor",
             "stormtrooperarmor",
             "stormtrooperheavyarmor",
@@ -8726,6 +8730,7 @@
             "royalguardhelmet",
             "tiepilothelmet",
             "atatpilothelmet",
+            "infernosquadhelmet",
             "stormtrooperhelmet",
             "umbarahelmet"
         ]
@@ -8891,6 +8896,9 @@
             "royalguardpants",
             "tiepilotpants",
             "atatpilotpants",
+            "idenversiopants",
+            "gideonhaskpants",
+            "delmeekopants",
             "stormtrooperpants",
             "umbarapants"
         ]
