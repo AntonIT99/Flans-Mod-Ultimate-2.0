@@ -237,33 +237,57 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (!armorType.hasAttachmentPoints())
             return;
         List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
-        renderAttachedModels(poseStack, scope, entity, slot, attached, armorType.getAttachmentLayouts(), packedLight, overlay, limbSwing, limbSwingAmount);
+        Paintjob paintjob = armorItem.getPaintjob(itemStack);
+        List<String> layouts = armorType.getAttachmentLayouts(paintjob);
+        renderAttachedModels(poseStack, scope, entity, slot, attached, layouts, packedLight, overlay, limbSwing, limbSwingAmount);
         // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
         if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
             return;
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
         for (String point : armorType.getBareTintPoints())
         {
-            Integer bare = attached.stream().anyMatch(attachment -> attachment.getTint() != null && attachment.getPoint().equals(point)) ? null
-                : armorType.getBareTint(point, armorItem.getPaintjob(itemStack));
-            if (bare != null)
-                renderTint(poseStack, scope, model, armorType, point, bare, distance, packedLight, overlay);
+            Integer bare = armorType.getBareTint(point, paintjob);
+            if (bare != null && attached.stream().noneMatch(attachment -> attachment.getTint() != null && attachment.getPoint().equals(point)))
+            {
+                List<ArmorPatch> own = findOwnMasks(scope, model, armorType, layouts, attached, point, distance);
+                renderTint(poseStack, scope, model, armorType, armorType.getTintMasks(point, paintjob, own), bare, distance, packedLight, overlay);
+                renderTint(poseStack, scope, model, armorType, own, bare, distance, packedLight, overlay);
+            }
         }
-        for (ArmorAttachmentType attachment : attached)
+        for (ArmorAttachmentType attachment : armorType.inDrawOrder(attached))
         {
-            if (attachment.getTint() != null && !armorType.isPainted(attachment))
-                renderTint(poseStack, scope, model, armorType, attachment.getPoint(), attachment.getTint(), distance, packedLight, overlay);
-            for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayouts()))
+            if (attachment.getTint() != null)
+            {
+                List<ArmorPatch> own = findOwnMasks(scope, model, armorType, layouts, attached, attachment.getPoint(), distance);
+                if (!armorType.isPainted(attachment))
+                    renderTint(poseStack, scope, model, armorType, armorType.getTintMasks(attachment.getPoint(), paintjob, own), attachment.getTint(), distance, packedLight, overlay);
+                renderTint(poseStack, scope, model, armorType, own, attachment.getTint(), distance, packedLight, overlay);
+            }
+            for (ArmorPatch patch : attachment.getPatches(layouts))
                 renderPatch(poseStack, scope, model, armorType, patch, WHITE, false, distance, packedLight, overlay);
         }
     }
 
-    /** Colours what the masks of a point mark. */
+    /** The masks an attachment brings for a point. They outline an image; where that is too far away to be drawn, the piece shows its own outline again. */
     @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
-    private static void renderTint(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, String point, int tint, double distance, int packedLight, int overlay)
+    private static List<ArmorPatch> findOwnMasks(PieceScope scope, ModelCustomArmour model, ArmorType armorType, List<String> layouts, List<ArmorAttachmentType> attached, String point, double distance)
     {
-        for (ArmorPatch mask : armorType.getTintMasks(point))
+        List<ArmorPatch> own = ArmorAttachments.getOwnTintMasks(layouts, attached, point);
+        return own.isEmpty() || isShown(scope, model.getPatchOverlay(own.get(0).area(), distance), armorType, distance, false) ? own : List.of();
+    }
+
+    /** Colours what masks mark. */
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    private static void renderTint(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, List<ArmorPatch> masks, int tint, double distance, int packedLight, int overlay)
+    {
+        for (ArmorPatch mask : masks)
             renderPatch(poseStack, scope, model, armorType, mask, tint, true, distance, packedLight, overlay);
+    }
+
+    private static boolean isShown(PieceScope scope, ArmorPatchOverlay faces, ArmorType armorType, double distance, boolean tint)
+    {
+        // The faces are only known once they have been drawn, so the first time is never skipped.
+        return !faces.isCut() || ArmorLodPolicy.showsPatch(faces.getLargestFace() * armorType.getModelScale(), scope.world ? viewProjectionPixels : 0F, distance, tint);
     }
 
     @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
@@ -272,8 +296,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (patch.texture() == null)
             return;
         ArmorPatchOverlay faces = model.getPatchOverlay(patch.area(), distance);
-        // The faces are only known once they have been drawn, so the first time is never skipped.
-        if (faces.isCut() && !ArmorLodPolicy.showsPatch(faces.getLargestFace() * armorType.getModelScale(), scope.world ? viewProjectionPixels : 0F, distance, tint))
+        if (!isShown(scope, faces, armorType, distance, tint))
             return;
         PackTextures.addArmorPatch(patch.texture());
         VertexConsumer consumer = scope.begin(EnumRenderPass.DEFAULT, patch.texture(), ModClientConfig.get().useTranslucentRendering(armorType), ModClientConfig.get().useCullingRendering(armorType));
@@ -297,7 +320,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     {
         for (ArmorAttachmentType attachment : attached)
         {
-            if (attachment.showsModel(layouts) && ModelCache.getOrLoadTypeModel(attachment) instanceof ModelCustomArmour worn)
+            if (attachment.showsModel(layouts) && ModelCache.getOrLoadAttachmentModel(attachment, layouts) instanceof ModelCustomArmour worn)
             {
                 worn.setAttachment(attachment.getModelOffset(layouts), attachment.getModelScale());
                 renderModel(poseStack, scope, entity, slot, worn, attachment, attachment.getTexture(), packedLight, overlay, limbSwing, limbSwingAmount);

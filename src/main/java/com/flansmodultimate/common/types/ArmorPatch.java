@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,19 +25,29 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
  *            the rectangle of the sheet the image covers
  * @param texture
  *            the location of the image, or null on a dedicated server
+ * @param paintjob
+ *            the name of the only paintjob it is drawn on, or null when it belongs to every one
  */
-public record ArmorPatch(String textureName, Area area, @Nullable ResourceLocation texture)
+public record ArmorPatch(String textureName, Area area, @Nullable ResourceLocation texture, @Nullable String paintjob)
 {
     /** A rectangle in the pixels of a garment's texture sheet. */
     public record Area(float x, float y, float width, float height)
     {}
 
-    /** Reads lines of {@code <key> <name> <texture> <x> <y> <width> <height>}, grouped by their name in lower case. */
+    /** Reads lines of {@code <key> <name> <texture> <x> <y> <width> <height> [paintjob]}, grouped by their name in lower case. */
     static Map<String, List<ArmorPatch>> read(String key, TypeFile file, InfoType type)
     {
+        return read(key, file, type, 1);
+    }
+
+    /** Reads lines that start with several names instead of one, grouped by all of them with a space in between. */
+    static Map<String, List<ArmorPatch>> read(String key, TypeFile file, InfoType type, int names)
+    {
         Map<String, List<ArmorPatch>> patches = new LinkedHashMap<>();
-        for (String[] values : readValuesInLines(key, file, 6).orElse(List.of()))
+        for (String[] line : readValuesInLines(key, file, names + 5).orElse(List.of()))
         {
+            String[] values = Arrays.copyOfRange(line, names - 1, line.length);
+            values[0] = String.join(" ", Arrays.copyOf(line, names));
             Area area = parseArea(values);
             if (area == null)
             {
@@ -44,7 +55,8 @@ public record ArmorPatch(String textureName, Area area, @Nullable ResourceLocati
                 continue;
             }
             String texture = ResourceUtils.sanitize(values[1]);
-            patches.computeIfAbsent(name(values[0]), unused -> new ArrayList<>()).add(new ArmorPatch(texture, area, PlatformEnvironment.isClient() ? InfoType.loadSkinTexture(texture, type) : null));
+            patches.computeIfAbsent(name(values[0]), unused -> new ArrayList<>()).add(new ArmorPatch(texture, area, PlatformEnvironment.isClient() ? InfoType.loadSkinTexture(texture, type) : null,
+                values.length > 6 ? values[6] : null));
         }
         patches.replaceAll((name, list) -> List.copyOf(list));
         return patches;

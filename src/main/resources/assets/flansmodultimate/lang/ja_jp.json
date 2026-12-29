@@ -888,6 +888,8 @@
   "options.flansmodultimate.checkForUpdates": "更新を確認する",
   "options.flansmodultimate.checkForUpdates.tooltip": "モッドローダーの更新確認がこの Minecraft バージョン向けの新しいリリースを見つけた場合、タイトル画面に通知を表示します。確認自体は fml.toml の versionCheck が無効でない限り、起動ごとに一度行われます。自動でインストールされることはありません。",
   "options.flansmodultimate.chestshotDamageModifier": "胸へのダメージ倍率",
+  "options.flansmodultimate.classAttachmentChoice": "クラスメニューでアタッチメントを選択",
+  "options.flansmodultimate.classAttachmentChoice.tooltip": "プレイヤーはクラスメニューで、襟章、勲章、ゴーグルなど、クラスの制服の取り付け位置に付けるものを変更できます。オフにすると全員がクラスのアタッチメントを着用します。選択は保存され、オンに戻すと再び有効になります。",
   "options.flansmodultimate.combineAmmoOnReload": "リロード時に弾薬をまとめる",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "照準時の既定拡散倍率",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "ショットガン照準時の既定拡散倍率",

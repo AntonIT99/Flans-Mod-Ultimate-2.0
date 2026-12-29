@@ -1,6 +1,8 @@
 package com.flansmodultimate.content;
 
 import com.flansmodultimate.common.types.EnumType;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -36,6 +38,31 @@ class BundledArmorAttachmentsTest
             return points.contains(attachment.point())
                 && (attachment.tinted() && masks.contains(attachment.point()) || attachment.layouts().isEmpty() && !attachment.tinted() || attachment.layouts().stream().anyMatch(layouts::contains));
         }
+
+        /** The piece as a merged definition wore it, whose own attachments take the place of the default ones at their point. */
+        Piece wearing(List<String> own, Map<String, Attachment> attachments, Path file, List<String> mistakes)
+        {
+            List<String> worn = new ArrayList<>(defaults);
+            for (String name : own.stream().map(BundledArmorAttachmentsTest::lower).toList())
+            {
+                // A minus names a default the merged piece did not wear.
+                if (name.startsWith("-"))
+                {
+                    if (!worn.remove(name.substring(1)))
+                        mistakes.add(file + " replaces a piece without " + name.substring(1) + ", which it does not come with");
+                    continue;
+                }
+                Attachment attachment = attachments.get(name);
+                if (attachment == null || !takes(attachment))
+                {
+                    mistakes.add(file + " replaces a piece that wore " + name + ", which does not exist or does not fit");
+                    continue;
+                }
+                worn.removeIf(other -> attachments.containsKey(other) && attachments.get(other).point().equals(attachment.point()));
+                worn.add(name);
+            }
+            return new Piece(points, masks, layouts, worn);
+        }
     }
 
     @Test
@@ -50,6 +77,38 @@ class BundledArmorAttachmentsTest
                 checkClass(file, attachments, pieces, mistakes);
         }
         assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    /** The game writes recipes only for packs in the Flan folder. Bundled packs ship theirs, in the folder and notation of each Minecraft version. */
+    @Test
+    void bundledAttachmentsShipTheirRecipe() throws IOException
+    {
+        List<String> mistakes = new ArrayList<>();
+        for (Path definitions : BundledPackShortNamesTest.definitionFolders())
+            for (Path file : files(definitions, EnumType.ARMOR_ATTACHMENT))
+                for (String[] recipe : BundledPackShortNamesTest.values(file, "ShapelessRecipe"))
+                {
+                    checkRecipe(file, definitions.resolveSibling("data/flansmod/recipes"), "item", recipe, mistakes);
+                    checkRecipe(file, definitions.resolveSibling("data/flansmod/recipe"), "id", recipe, mistakes);
+                }
+        assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    private static void checkRecipe(Path definition, Path folder, String resultKey, String[] recipe, List<String> mistakes) throws IOException
+    {
+        String name = lower(BundledPackShortNamesTest.shortName(definition));
+        Path file = folder.resolve(name + "_shapeless.json");
+        if (!Files.isRegularFile(file))
+        {
+            mistakes.add(definition + " has a recipe, but " + file + " is missing");
+            return;
+        }
+        JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        List<String> ingredients = new ArrayList<>();
+        json.getAsJsonArray("ingredients").forEach(ingredient -> ingredients.add(ingredient.getAsJsonObject().get("item").getAsString()));
+        List<String> expected = Stream.of(recipe).skip(1).map(item -> "minecraft:" + lower(item)).toList();
+        if (!ingredients.equals(expected) || !json.getAsJsonObject("result").get(resultKey).getAsString().equals("flansmod:" + name))
+            mistakes.add(file + " differs from the recipe in " + definition);
     }
 
     private static Map<String, Attachment> readAttachments(Path definitions) throws IOException
@@ -73,6 +132,11 @@ class BundledArmorAttachmentsTest
             Set<String> layouts = new HashSet<>();
             for (String[] line : BundledPackShortNamesTest.values(file, "AttachmentLayout"))
                 List.of(line).subList(1, line.length).forEach(layout -> layouts.add(lower(layout)));
+            Set<String> general = Set.copyOf(layouts);
+            Map<String, Set<String>> byPaintjob = new HashMap<>();
+            for (String[] line : BundledPackShortNamesTest.values(file, "PaintjobLayout"))
+                List.of(line).subList(2, line.length).forEach(layout -> byPaintjob.computeIfAbsent(lower(line[1]), unused -> new HashSet<>()).add(lower(layout)));
+            byPaintjob.values().forEach(layouts::addAll);
             List<String> defaults = BundledPackShortNamesTest.values(file, "DefaultAttachment").stream().map(line -> lower(line[1])).toList();
             Piece piece = new Piece(words(file, "AttachmentPoint"), words(file, "TintMask"), layouts, defaults);
             Set<String> named = new HashSet<>(defaults);
@@ -80,10 +144,18 @@ class BundledArmorAttachmentsTest
             for (String name : named)
                 if (!attachments.containsKey(name) || !piece.takes(attachments.get(name)))
                     mistakes.add(file + " comes with " + name + ", which does not exist or does not fit");
+            for (String[] line : BundledPackShortNamesTest.values(file, "DefaultAttachment"))
+            {
+                Set<String> shown = line.length > 2 ? byPaintjob.getOrDefault(lower(line[2]), general) : general;
+                Attachment attachment = attachments.get(lower(line[1]));
+                if (attachment != null && piece.takes(attachment) && !new Piece(piece.points(), piece.masks(), shown, defaults).takes(attachment))
+                    mistakes.add(file + " comes with " + lower(line[1]) + " in a paintjob that has no layout for it");
+            }
             if (!words(file, "PaintedAttachment").isEmpty() && words(file, "BareTint").isEmpty())
                 mistakes.add(file + " has no BareTint, so its painted color stays when the attachment is taken off");
             pieces.put(lower(BundledPackShortNamesTest.shortName(file)), piece);
-            BundledPackShortNamesTest.values(file, "Replaces").forEach(line -> pieces.put(lower(line[1]), piece));
+            for (String[] line : BundledPackShortNamesTest.values(file, "Replaces"))
+                pieces.put(lower(line[1]), piece.wearing(List.of(line).subList(Math.min(3, line.length), line.length), attachments, file, mistakes));
         }
         return pieces;
     }

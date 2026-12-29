@@ -111,7 +111,7 @@ Each armour piece lists the points it offers. A point holds one attachment unles
 
 | Piece | Points |
 | --- | --- |
-| Helmet, cap | `front`, `left`, `right`, `cover` |
+| Helmet, cap | `front`, `face`, `left`, `right`, `cover` |
 | Tunic | `piping`, `collar`, `shoulders`, `breast_left`, `breast_right`, `neck`, `sleeve_left`, `sleeve_right`, `back` |
 | Trousers | `piping`, `belt` |
 
@@ -192,6 +192,16 @@ ArmourAttachment DivisionTabExample For=ss_field
 - A named attachment replaces a default one at the same point.
 - Every other default stays: a class wears its pieces as the creative tab shows them.
 
+Players change the attachments of each point in the class menu. Default, nothing and every attachment that fits are offered:
+
+- A class offers the attachments of its own pack and of the pack of the piece. `AttachmentChoice` limits this to the attachments
+  and points it lists, or to `none`. The jetpack is never offered.
+- The choice travels and is saved with the uniform: `heer_rifleman#forest;chest.collar=signals;chest.breast=none`.
+- The server remembers it for every class. Another class or team, a death and a new round keep it, and the menu need not be
+  confirmed by clicking the class.
+- The server ignores what the class does not offer or the piece does not take, so an old choice cannot break anything.
+- The server option `classAttachmentChoice` switches the choice off. Bots always wear the defaults.
+
 ## Drawing and performance
 
 **Correction to my first idea.** I had suggested combining everything into one stored image per outfit. With images of 32 MB each,
@@ -211,7 +221,7 @@ a few dozen different soldiers would fill the graphics memory. This design uses 
 Paintjobs cost nothing extra: a painted piece uses one image, as today.
 
 **Possible later gain:** many tunics differ only in rank insignia. If ranks became patches too, much of the 32 MB images would no
-longer be needed. This is not part of the plan, but the format allows it.
+longer be needed. The enlisted and NCO tunics now work this way, see [Rank insignia](#rank-insignia).
 
 ## Textures
 
@@ -219,8 +229,72 @@ longer be needed. This is not part of the plan, but the format allows it.
   done by script and checked by eye for each cut.
 - Every sensitive patch exists twice: a neutral one in the normal files and the historical one in the encrypted files. The same holds
   for names. The normal version of a sensitive tab is a plain tab without a symbol.
-- Clean images must not reveal a symbol that the normal version hides.
+- Clean images must not reveal a symbol that the normal version hides. That includes the colours under fully transparent pixels.
 - Position differences between cuts are handled by the layouts.
+
+## Rank insignia
+
+The enlisted and NCO tunics have a `rank` point: 61 tunics became 9, with 42 rank attachments. It began as a trial with the army field
+tunic. The officers of the army and the Luftwaffe followed, see [Officer ranks](#officer-ranks). The other officers and all generals keep a tunic per rank.
+
+| Tunics | Attachments | Bare tunic |
+| --- | --- | --- |
+| Army field tunic | 12 `RankArmy…` | Schütze |
+| Special Corps field tunic, General Corps and Security Corps uniforms | 8 `RankSpecialCorps…`, shared by all three | Schütze or Mann |
+| Luftwaffe field tunic | 10 `RankLuftwaffe…` | None: the gull of the Flieger is his default attachment |
+| Pea jacket, shirt, senior NCO tunic and naval artillery of the navy | 12 `RankNavy…` | Naval artillery only. The star of the Matrose and the straps of the Bootsmann are default attachments |
+
+- One attachment per rank brings all of its insignia: the sleeve badge of the enlisted ranks, or the lace and pips of both shoulder
+  straps and the lace of both collar halves of the NCOs. A rank fits several tunics through a patch per layout.
+- The tunic lists `rank` before `piping`, because attachments are drawn in the order of the points. The branch colour then lies over
+  the lace. On the Luftwaffe tunic `rank` comes after `piping`, because the gulls lie on the coloured collar tab.
+- The images hold only what the rank adds, partly transparent at the edges, so one image fits every cloth colour. Two NCO ranks have
+  a tropical version with copper-brown lace.
+- Each former tunic has a `Replaces` line with its paintjob and rank. It stays a ready-made item in the creative tab, and classes and
+  worlds that name it need no change.
+
+Result of the army field tunic, compared in game with the former tunics:
+
+- Looks: at most 0.2 % of the pixels of a close-up change. The collar lace of the NCOs is about one pixel wider.
+- Drawing time: about 0.1 ms per 100 soldiers of mixed ranks, and 0.2 to 0.3 ms per 100 soldiers of the same rank.
+- Graphics memory, calculated: the 11 ranks in one colour need about 350 MB as tunics of their own. One tunic with ranks needs 32 MB and up
+  to 2 MB per rank.
+- The lace at the back of the collar is on another part of the sheet and needs a small image of its own (`..._nco_collar_edge`).
+
+The other branches measured the same: at most 0.25 % of the pixels of a close-up change, and a mixed crowd takes about 0.1 ms longer per 100
+soldiers. Two changes are intended: the collar tabs of the Luftwaffe's enlisted ranks sit where those of the NCOs do, and the
+Matrosenoberstabsgefreiter has two braided chevrons.
+
+### Officer ranks
+
+The seven field tunics of the army officers, Leutnant to Oberst and the tropical one, are one tunic with 5 `RankArmy…` attachments. A
+bare tunic is that of a Leutnant.
+
+- The company and staff cuts differed only in the shoulder cords and one collar button, so they became one item.
+- The staff officers' cords have another outline than those of the company officers. Their attachments bring a `TintMask` of their
+  own, which takes the place of the tunic's mask on the same area and covers its piping. Without a branch colour, `BareTint` hides the
+  tunic's piping as usual.
+- Every mask is a draw of its own for each soldier. So one image now holds the piping of both shoulder straps, on all tunics.
+- The layout `officer_straps` stands for the usual shoulder straps, so the ranks also fit the officers' panzer tunics and great coat.
+- Staff officers wear no holster. Their `Replaces` lines take the default one off with `-GermanBrownPistolHolster`.
+- Compared in game with the former tunics: under 0.6 % of the pixels change from the front and under 4 % on the finely braided straps,
+  which cannot be seen by eye. 400 soldiers take the same time to draw, 11.9 to 12.7 ms per frame before and 12.2 to 12.3 ms now.
+- The same can be done for the officers of the navy and the Special Corps.
+
+The six field tunics of the Luftwaffe officers became one tunic with 6 `RankLuftwaffe…` attachments:
+
+- Their collar tabs show the rank as well. The texture has plain yellow tabs, and one mask colours both. The gulls and the wreath are
+  part of the rank and lie on the tab with soft edges, in every branch colour. So Leutnant is a default attachment too, and
+  `rank` comes after `piping`.
+- The mask of the staff officers fills the whole strap, because their cords are drawn over it.
+- Rank image and mask lie on each other, so both have the same rectangle, `87 400 593 749`, with the tabs and the straps. With different
+  rectangles the model is cut differently, and parts of the wreath vanished on coloured tabs. One rectangle for both also saves draws.
+  The tunic of the enlisted ranks does the same.
+- The mask reaches three pixels over the white edge of the tabs. It floats just above the cloth, and a line of yellow showed beside it.
+- The Luftwaffe version of the officers' great coat takes the same ranks. It is a paintjob, so `PaintjobLayout` gives it a layout of its own.
+  The Luftwaffe ranks fit no other version of the coat, and the army ranks do not fit this one.
+- Compared in game with the former tunics: they look alike in yellow, and in other branch colours the wings and wreaths are complete
+  now. 400 soldiers of mixed ranks take 12.5 ms per frame instead of 12.2 ms, 400 staff officers 13.5 ms instead of 12.5 ms.
 
 ## Waffenfarbe and division tabs
 
@@ -229,10 +303,10 @@ longer be needed. This is not part of the plan, but the format allows it.
   `piping` point.
 - Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
   named people, which had no changing branch colour, and the camouflage and paratrooper garments, which have no straps.
-- All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of collar tabs
-  leave out the rank wings, so each rank has its own.
+- All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of
+  collar tabs cover the whole tab where the rank is an attachment.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
-- Rank stays part of the tunic for now.
+- Rank stays part of the tunic only for generals and for the officers of the navy and the Special Corps. See [Rank insignia](#rank-insignia).
 - Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
 - Division tabs are 17 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
   collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian,
@@ -343,7 +417,8 @@ and the Kapitänleutnant wear the U-Boat War Badge.
 - Tunics of named people keep their painted awards.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
   Oberst and general is generous, as only about 7,300 were awarded. It stays, because it is part of the progression.
-- The small party badge of the General Corps is a sensitive symbol. It stays painted.
+- The party badge of the General and Security Corps is an attachment at its own point `party_badge`, a default on their 39 tunics. The
+  normal version shows it without the middle of the symbol. On the tunics of named people it stays painted.
 
 ### Helmet decals and arm shields
 
@@ -351,7 +426,9 @@ Two findings:
 
 - **Arm shields belonged to the wrong piece.** On 12 foreign helmets and 5 foreign field caps the national shield on the sleeve was
   part of the headgear, and so was the cuff title of "Großdeutschland". Without it, the soldier lost his shield. They are attachments
-  of the tunic now, see [Arm shields and cuff title](#arm-shields-and-cuff-title). The armbands on the peaked caps of the General and Security Corps have the same fault.
+  of the tunic now, see [Arm shields and cuff title](#arm-shields-and-cuff-title). The armbands of the General Corps and the
+  sleeve diamond of the Security Corps were part of the peaked caps in the same way, and are attachments at `sleeve_left` now. The American
+  corps wears the German tunics, so its classes name their own armband.
 - **Some decals do not match what was mostly worn.**
 
 | Decal | Finding | Result |
@@ -363,8 +440,7 @@ Two findings:
 | Afrikakorps palm | Used on vehicles. Little or no evidence on helmets | Craftable. Default is the army eagle |
 | National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Default, as decided: all 12 foreign helmets keep the look they had |
 
-- Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The paratrooper
-  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with goggles, with gas mask and without insignia
+- Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The helmets with gas mask and without insignia
   take decals as well, but come without.
 - 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
 - The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
@@ -373,7 +449,16 @@ Two findings:
   the "Großdeutschland" classes wore. A `Replaces` line can name attachments after the paintjob, so an old foreign helmet keeps its national decal. Classes and teams name the standard
   helmet and the decal.
 - The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
-- Goggles and gas mask could become attachments at `front` later. They need new models and are not part of this phase.
+- `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
+  The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
+  The steel helmets are wider, so the goggles have a second model for them, named by `ModelOnLayout stahlhelm`.
+- The steel helmets have five shapes, all built by `SteelHelmetModel`: M35 (rolled rim, early war helmet), M40 (pressed vent holes, all helmets with
+  emblem), M42 (sharp, wider rim, the helmet without insignia and the one with gas mask), M42 under a camouflage cover, and the paratrooper M38 without the flared rim.
+  They share one texture layout, so one colour sheet fits all of them.
+- The creative tab shows every merged helmet with decals or goggles of its own again, as the standard helmet that already wears them (`ArmorType.getReadyMade`).
+- The older helmet with goggles was merged into the helmet without insignia. Its old names give that helmet with `DustGoggles`, and its four classes name both: the two motorcycle riflemen always, the MG42 gunner in
+  forest camouflage and the squad leader in winter dress.
+- The older helmet with gas mask stays an item, because it has `SmokeProtection`, which an attachment does not give.
 - Camouflage is a paintjob, not an attachment, because it covers the whole piece. 23 camouflage pieces were merged by cut into five: the helmet with a cover, the SS smock, the SS field tunic, the army
   smock and the trousers. The army Leibermuster tunic and the panzer Erbsenmuster tunic have a cut or insignia of their own and stay separate.
 
@@ -397,7 +482,9 @@ Two findings:
 ### Emblems on caps
 
 Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
-A mountain edelweiss or similar can be added later at `left`.
+The metal edelweiss of the mountain troops is an attachment at `left` of the field caps M38 and M43 (`EdelweissCapBadge`). Its cloth
+versions are at `sleeve_right` of the tunics, in the place of an arm shield: `EdelweissSleeveBadge` of the army and
+`EdelweissSleeveBadgeSpecialCorps`. The mountain troop classes of the Heer and Special Corps teams wear them.
 
 ### Colour variants
 
@@ -414,7 +501,7 @@ is a complete image, so differences in braid, belt or pouches stay as they are.
 | `GermanCoatLeutnantDesert` | 1 | Keep. In Africa he wears no Eastern Medal, and all paintjobs of a piece share its defaults |
 | `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut |
 | `GermanCoatSchuetzeWinter`, `GermanSpecialCoatSchuetzeWinter` | 2 | Keep, another cut |
-| `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army |
+| `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army. It has a field-grey paintjob of its own |
 
 So 69 of 75 can be merged. The merge works as in phase 2, with hidden old items. The paintjobs are called Desert, Olive, Forest,
 Winter and Black.
@@ -486,18 +573,18 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 | 1 | Which item survives the merge? | The feldgrau one. The plain name turns into steingrau, so nothing changes colour |
 | 2 | How long do the hidden old items stay? | Permanently. They are invisible, and a chest may be opened years later |
 | 3 | Are attachments only for looks? | Yes, except the jetpack |
-| 4 | What does an attachment cost in survival? | A simple recipe for each, and always removable without loss |
-| 5 | Can players choose attachments in the class menu? | Not at first. The class sets them, and choosing can follow after phase 4 |
+| 4 | What does an attachment cost in survival? | A simple recipe for each, and always removable without loss. A bundled pack must also ship the recipe files, in `recipes/` and `recipe/`; `BundledArmorAttachmentsTest` checks them |
+| 5 | Can players choose attachments in the class menu? | Decided: yes. Without a choice a player wears the defaults of the class |
 | 6 | Does rank become an attachment later? | Leave it open until the Waffenfarbe trial has been seen |
 | 7 | Do the medals keep their progression by rank? | Decided: yes, as default attachments |
 | 8 | Do classes wear the default attachments? | Decided: yes, the same as in the creative tab |
 | 9 | Which helmet decals are defaults? | Decided: the eagle or the runes. The party shield only on the early war helmet, national shields on the foreign helmets. Tricolour and palm are craftable |
 | 10 | Merge the 69 variants? | Decided: yes. All 69 are merged |
+| 11 | Which gear does a soldier wear? | Decided: tunics come with the gear of their rank as default attachments. A class names the pouches of its weapon, which take the place of the default at the same point |
 
 ## Left for later
 
-- Choosing attachments in the class menu, and rank as an attachment.
-- Goggles, gas mask and the edelweiss as attachments.
+- Officer ranks of the navy and Special Corps as attachments.
 
 ## Checked last
 

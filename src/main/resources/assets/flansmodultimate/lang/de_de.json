@@ -1209,6 +1209,8 @@
   "options.flansmodultimate.checkForUpdates": "Nach Updates suchen",
   "options.flansmodultimate.checkForUpdates.tooltip": "Zeigt im Hauptmenü einen Hinweis, wenn die Update-Prüfung des Mod-Loaders eine neuere Veröffentlichung für diese Minecraft-Version findet. Die Prüfung selbst läuft einmal pro Start, sofern versionCheck in fml.toml nicht ausgeschaltet ist. Es wird nichts automatisch installiert.",
   "options.flansmodultimate.chestshotDamageModifier": "Schadensfaktor Brusttreffer",
+  "options.flansmodultimate.classAttachmentChoice": "Anbauteile im Klassenmenü wählen",
+  "options.flansmodultimate.classAttachmentChoice.tooltip": "Spieler können im Klassenmenü ändern, was die Uniform ihrer Klasse an ihren Befestigungspunkten trägt, etwa Kragenspiegel, Orden oder Schutzbrillen. Ausgeschaltet tragen alle die Anbauteile der Klasse. Eine Auswahl bleibt gespeichert und gilt wieder, sobald dies eingeschaltet wird.",
   "options.flansmodultimate.combineAmmoOnReload": "Munition beim Nachladen zusammenlegen",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Standard-Streuungsfaktor beim Zielen",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Standard-Streuung beim Zielen (Schrotflinte)",

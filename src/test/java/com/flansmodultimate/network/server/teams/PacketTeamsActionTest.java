@@ -54,6 +54,26 @@ class PacketTeamsActionTest
     }
 
     @Test
+    void rememberingAUniformNeitherChoosesTheClassNorCostsALife()
+    {
+        PlayerClass rifleman = mock(PlayerClass.class);
+        ServerPlayer player = mock(ServerPlayer.class);
+        try (var managers = mockStatic(TeamsManager.class); var classes = mockStatic(PlayerClass.class))
+        {
+            TeamsManager manager = mock(TeamsManager.class);
+            managers.when(TeamsManager::getInstance).thenReturn(manager);
+            String reference = "rifleman#forest;chest.collar=signals";
+            classes.when(() -> PlayerClass.getPlayerClass(reference)).thenReturn(rifleman);
+            classes.when(() -> PlayerClass.uniformOf(reference)).thenReturn("forest;chest.collar=signals");
+
+            received(PacketTeamsAction.rememberUniform(reference)).handleServerSide(player, mock(ServerLevel.class));
+
+            verify(manager).rememberUniform(player, rifleman, "forest;chest.collar=signals");
+            verifyNoMoreInteractions(manager);
+        }
+    }
+
+    @Test
     void aTeamWithClassesWaitsForTheClassChoice()
     {
         Team team = mock(Team.class);

@@ -1,10 +1,12 @@
 package com.flansmodultimate.common.item;
 
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.content.ContentManager;
@@ -87,7 +89,7 @@ class ArmorAttachmentsTest
         whiteTunic = armor("attachmentTunicWhite", withDefault.toArray(String[]::new));
 
         pouch = attachment("leather", "Point back", "Model test.Pouch");
-        helmetLamp = attachment("torch", "Point piping", "Model test.Lamp", "ModelScale 0.5", "ModelOffset M36 1 -2.5 3", "ModelOffset m40 1 two 3");
+        helmetLamp = attachment("torch", "Point piping", "Model test.Lamp", "ModelScale 0.5", "ModelOffset M36 1 -2.5 3", "ModelOffset m40 1 two 3", "ModelOnLayout Helmet test.HelmetLamp");
         backTunic = armor("attachmentTunicBack", "AttachmentPoint piping", "AttachmentPoint back", "AttachmentLayout m36", "TintMask Piping mask 690 30 330 40");
 
         // An elytra stands in for the jetpack, which needs a registered item of its own in the game.
@@ -143,7 +145,7 @@ class ArmorAttachmentsTest
         assertNull(badge.getTint());
         assertEquals(new ArmorPatch.Area(10F, 20F, 30F, 40F), badge.getPatches(List.of("m36")).get(0).area());
         assertTrue(badge.getPatches(List.of("other")).isEmpty());
-        assertEquals("mask", tunic.getTintMasks("piping").get(0).textureName());
+        assertEquals("mask", tunic.getTintMasks("piping", null).get(0).textureName());
         assertEquals(List.of("m36"), tunic.getAttachmentLayouts());
         assertEquals(EnumType.ARMOR_ATTACHMENT, EnumType.getType("armorAttachments").orElseThrow());
         assertEquals(EnumType.ARMOR_ATTACHMENT, EnumType.getType("armourAttachments").orElseThrow());
@@ -152,12 +154,12 @@ class ArmorAttachmentsTest
     @Test
     void aPieceTakesWhatItCanShow()
     {
-        assertTrue(ArmorAttachments.fits(red, tunic, List.of(), false));
-        assertFalse(ArmorAttachments.fits(red, tunic, List.of(white), false), "one attachment at a point is enough");
-        assertTrue(ArmorAttachments.fits(badge, tunic, List.of(red, badge), false), "this point takes two");
-        assertFalse(ArmorAttachments.fits(badge, tunic, List.of(badge, badge), false));
-        assertFalse(ArmorAttachments.fits(strangeBadge, tunic, List.of(), false), "it has no image for this layout");
-        assertFalse(ArmorAttachments.fits(red, armor("attachmentPlain"), List.of(), false));
+        assertTrue(ArmorAttachments.fits(red, tunic, null, List.of(), false));
+        assertFalse(ArmorAttachments.fits(red, tunic, null, List.of(white), false), "one attachment at a point is enough");
+        assertTrue(ArmorAttachments.fits(badge, tunic, null, List.of(red, badge), false), "this point takes two");
+        assertFalse(ArmorAttachments.fits(badge, tunic, null, List.of(badge, badge), false));
+        assertFalse(ArmorAttachments.fits(strangeBadge, tunic, null, List.of(), false), "it has no image for this layout");
+        assertFalse(ArmorAttachments.fits(red, armor("attachmentPlain"), null, List.of(), false));
     }
 
     @Test
@@ -183,6 +185,16 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void attachmentsAreDrawnInTheOrderOfThePoints()
+    {
+        List<ArmorAttachmentType> ordered = List.of(white, badge, strangeBadge);
+        assertSame(ordered, tunic.inDrawOrder(ordered));
+        assertEquals(List.of(white, badge, strangeBadge), tunic.inDrawOrder(List.of(badge, white, strangeBadge)));
+        assertEquals(List.of(white, strangeBadge, badge), tunic.inDrawOrder(List.of(strangeBadge, badge, white)));
+        assertEquals(List.of(white, pouch), tunic.inDrawOrder(List.of(pouch, white)));
+    }
+
+    @Test
     void aDefaultAttachmentStaysOffOnceItIsTakenOff()
     {
         ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
@@ -194,6 +206,62 @@ class ArmorAttachmentsTest
         assertTrue(ArmorAttachments.detachLast(armor, whiteTunic, registries).isEmpty());
         ArmorAttachments.attach(armor, whiteTunic, new ItemStack(Items.RED_DYE), registries);
         assertEquals(List.of(red), worn(armor, whiteTunic));
+    }
+
+    @Test
+    void aMaskCanBelongToOnePaintjob()
+    {
+        ArmorType painted = armor("attachmentMaskPaintjobs", "AttachmentPoint piping", "PaintjobName Green", "AdvPaintJob Grey icon texture gray 1", "AdvPaintJob Black icon texture2 black 1",
+            "TintMask piping straps 0 0 10 10", "TintMask piping tabs 20 0 10 10 grey", "TintMask piping lost 40 0 10 10 missing");
+        assertEquals(List.of("straps"), masks(painted, "Green"));
+        assertEquals(List.of("straps", "tabs"), masks(painted, "Grey"));
+        assertEquals(List.of("straps"), masks(painted, "Black"));
+        assertEquals(List.of(), painted.getTintMasks("breast", null));
+        assertTrue(painted.takesAttachment(red, null));
+    }
+
+    @Test
+    void aPaintjobCanShowAnotherCut()
+    {
+        ArmorType painted = armor("attachmentLayoutPaintjobs", "AttachmentPoint breast", "AttachmentLayout M36", "PaintjobName Green", "AdvPaintJob Grey icon texture gray 1", "AdvPaintJob Black icon texture2 black 1",
+            "PaintjobLayout grey M40 collar", "PaintjobLayout missing m36", "DefaultAttachment iron_nugget Grey", "Replaces attachmentGreyBadge Grey iron_nugget");
+        Paintjob grey = painted.findPaintjob("Grey");
+        assertEquals(List.of("m40", "collar"), painted.getAttachmentLayouts(grey));
+        assertEquals(List.of("m36"), painted.getAttachmentLayouts(painted.findPaintjob("Black")));
+        assertEquals(List.of("m36"), painted.getAttachmentLayouts(null));
+
+        assertTrue(ArmorAttachments.fits(strangeBadge, painted, grey, List.of(), false));
+        assertFalse(ArmorAttachments.fits(strangeBadge, painted, null, List.of(), false), "it has no image for the other paintjobs");
+        assertEquals(List.of(strangeBadge), painted.getDefaultAttachments(grey));
+        assertEquals(List.of(strangeBadge), painted.getReplacedAttachments("attachmentgreybadge"));
+
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.equip(armor, painted, strangeBadge, new ItemStack(Items.IRON_NUGGET), registries);
+        assertEquals(List.of(), worn(armor, painted));
+        ArmorAttachments.equip(armor, painted, badge, new ItemStack(Items.GOLD_NUGGET), registries);
+        assertEquals(List.of(badge), worn(armor, painted));
+    }
+
+    private static List<String> masks(ArmorType type, String paintjob)
+    {
+        return type.getTintMasks("piping", type.findPaintjob(paintjob)).stream().map(ArmorPatch::textureName).toList();
+    }
+
+    @Test
+    void aPaintjobCanHaveItsOwnDefault()
+    {
+        ArmorType painted = armor("attachmentTunicPaintjobs", "AttachmentPoint piping", "AttachmentPoint breast", "TintMask Piping mask 690 30 330 40", "AttachmentLayout M36", "AttachmentLayout M40", "PaintjobName Green",
+            "AdvPaintJob Grey icon texture gray 1", "AdvPaintJob Black icon texture2 black 1", "DefaultAttachment white_dye", "DefaultAttachment red_dye grey", "DefaultAttachment gold_nugget Grey", "DefaultAttachment gold_nugget missing");
+        assertEquals(List.of(white), painted.getDefaultAttachments(null));
+        assertEquals(List.of(white), painted.getDefaultAttachments(painted.findPaintjob("Black")));
+        assertEquals(List.of(red, badge), painted.getDefaultAttachments(painted.findPaintjob("Grey")), "it takes the place of the general one at its point");
+
+        ItemStack armor = new ItemStack(Items.LEATHER_CHESTPLATE);
+        assertEquals(List.of(white), worn(armor, painted));
+        painted.applyPaintjobToStack(armor, painted.findPaintjob("Grey"));
+        assertEquals(List.of(red, badge), worn(armor, painted));
+        ArmorAttachments.detachLast(armor, painted, registries);
+        assertEquals(List.of(red), worn(armor, painted), "the first change starts from the defaults of the paintjob");
     }
 
     @Test
@@ -253,12 +321,78 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void aChoiceTakesThePlaceOfEverythingAtItsPoint()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.equip(armor, whiteTunic, badge, new ItemStack(Items.GOLD_NUGGET), registries);
+
+        ArmorAttachments.replace(armor, whiteTunic, "piping", List.of(red), registries);
+        assertEquals(List.of(red, badge), worn(armor, whiteTunic), "it takes the place in the order too");
+        ArmorAttachments.replace(armor, whiteTunic, "piping", List.of(), registries);
+        assertEquals(List.of(badge), worn(armor, whiteTunic), "the default stays off");
+        ArmorAttachments.replace(armor, whiteTunic, "breast", List.of(badge, strangeBadge, red, badge, badge), registries);
+        assertEquals(List.of(badge, badge), worn(armor, whiteTunic), "only what fits, and as many as there is room for");
+    }
+
+    @Test
+    void aChoiceLeavesTheJetpackOn()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.attach(armor, backTunic, new ItemStack(Items.ELYTRA), registries);
+
+        ArmorAttachments.replace(armor, backTunic, "back", List.of(), registries);
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        ArmorAttachments.replace(armor, backTunic, "back", List.of(pouch), registries);
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        assertEquals(List.of(), worn(armor, backTunic), "the jetpack takes the room");
+    }
+
+    @Test
     void aPieceNamesTheColoursItsTextureShows()
     {
         ArmorType painted = armor("attachmentTunicPainted", "AttachmentPoint piping", "TintMask Piping mask 690 30 330 40", "PaintedAttachment white_dye");
         assertTrue(painted.isPainted(white));
         assertFalse(painted.isPainted(red));
         assertFalse(whiteTunic.isPainted(white), "a default need not be painted");
+    }
+
+    @Test
+    void anAttachmentBringsItsOwnMasksForAColour()
+    {
+        ArmorType straps = armor("attachmentTunicStraps", "AttachmentPoint piping", "AttachmentPoint breast", "AttachmentLayout M36", "TintMask piping strap 0 0 10 10", "TintMask piping tab 20 0 10 10");
+        ArmorAttachmentType rank = attachment("attachmentRank", "Point breast", "Patch m36 cords 0 0 10 10", "TintMask Piping M36 edge 0 0 10 10", "TintMask piping m40 edge40 0 0 10 10",
+            "TintMask piping m36 unreadable 0 0 10");
+        assertEquals(List.of(), ArmorAttachments.getOwnTintMasks(straps.getAttachmentLayouts(), List.of(red, badge), "piping"));
+        List<ArmorPatch> own = ArmorAttachments.getOwnTintMasks(straps.getAttachmentLayouts(), List.of(red, rank), "piping");
+        assertEquals(List.of("edge"), names(own));
+        assertEquals(List.of(), ArmorAttachments.getOwnTintMasks(straps.getAttachmentLayouts(), List.of(rank), "breast"));
+
+        assertEquals(List.of("tab"), names(straps.getTintMasks("piping", null, own)), "the one on the same area makes way");
+        assertEquals(List.of("strap", "tab"), names(straps.getTintMasks("piping", null, List.of())));
+    }
+
+    private static List<String> names(List<ArmorPatch> masks)
+    {
+        return masks.stream().map(ArmorPatch::textureName).toList();
+    }
+
+    @Test
+    void aMergedPieceLeavesOffWhatItsDefinitionDidNotWear() throws ReflectiveOperationException
+    {
+        ArmorType merged = armor("attachmentTunicLess", "AttachmentPoint piping", "AttachmentPoint breast", "TintMask piping mask 690 30 330 40", "AttachmentLayout M36", "DefaultAttachment white_dye",
+            "PaintjobName Green", "Replaces attachmentTunicBare Green -white_dye", "Replaces attachmentTunicOnly Green gold_nugget -white_dye", "Replaces attachmentTunicBoth Green gold_nugget");
+        assertEquals(List.of("attachmenttunicbare", "attachmenttuniconly", "attachmenttunicboth"), merged.getReadyMade().stream().map(PaintedType::mergedName).toList());
+        assertTrue(merged.hasReplacedAttachments("attachmenttunicbare"));
+        assertEquals(List.of(badge), merged.getReplacedAttachments("attachmenttuniconly"));
+        assertEquals(List.of(white), merged.getReplacedWithout("attachmenttuniconly"));
+
+        utils.when(() -> ModUtils.getItem(merged)).thenReturn(Optional.of(Items.IRON_CHESTPLATE));
+        for (Map.Entry<String, List<ArmorAttachmentType>> old : Map.of("attachmenttunicbare", List.<ArmorAttachmentType>of(), "attachmenttuniconly", List.of(badge)).entrySet())
+        {
+            ReplacedArmorItem item = replaced(merged, old.getKey());
+            assertEquals(old.getValue(), item.getDefaultAttachments());
+            assertEquals(old.getValue(), worn(item.convert(new ItemStack(Items.LEATHER_CHESTPLATE)), merged));
+        }
     }
 
     @Test
@@ -281,12 +415,15 @@ class ArmorAttachmentsTest
         assertTrue(pouch.showsModel(List.of("anything")), "without places of its own it sits right everywhere");
         assertNull(pouch.getModelOffset(List.of("anything")));
         assertTrue(helmetLamp.showsModel(List.of("m36")));
+        assertTrue(helmetLamp.showsModel(List.of("helmet")), "it has a model of its own for that layout");
+        assertEquals("helmet", helmetLamp.findModelLayout(List.of("m36", "helmet")));
+        assertNull(helmetLamp.findModelLayout(List.of("m36")));
         assertFalse(helmetLamp.showsModel(List.of("m40")), "a line that cannot be read places nothing");
         assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset(List.of("m36")));
         assertEquals(0.5F, helmetLamp.getModelScale());
         assertFalse(red.showsModel(List.of("m36")), "it has no model");
-        assertTrue(ArmorAttachments.fits(pouch, backTunic, List.of(), false));
-        assertFalse(ArmorAttachments.fits(pouch, tunic, List.of(), false), "the piece has no such point");
+        assertTrue(ArmorAttachments.fits(pouch, backTunic, null, List.of(), false));
+        assertFalse(ArmorAttachments.fits(pouch, tunic, null, List.of(), false), "the piece has no such point");
     }
 
     @Test
@@ -296,8 +433,8 @@ class ArmorAttachmentsTest
         assertEquals(List.of("collar", "m40", "m36"), both.getAttachmentLayouts());
         assertEquals("badge40", badge.getPatches(both.getAttachmentLayouts()).get(0).textureName(), "only the images of the first layout it knows are drawn");
         assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset(both.getAttachmentLayouts()));
-        assertTrue(ArmorAttachments.fits(strangeBadge, both, List.of(), false));
-        assertTrue(ArmorAttachments.fits(helmetLamp, both, List.of(), false));
+        assertTrue(ArmorAttachments.fits(strangeBadge, both, null, List.of(), false));
+        assertTrue(ArmorAttachments.fits(helmetLamp, both, null, List.of(), false));
         assertTrue(armor("attachmentTunicNone").getAttachmentLayouts().isEmpty());
     }
 
@@ -379,7 +516,7 @@ class ArmorAttachmentsTest
         assertTrue(removed.get(0).is(Items.LEATHER));
         ArmorAttachments.attach(armor, backTunic, new ItemStack(Items.ELYTRA), registries);
         assertEquals(List.of("piping"), ArmorAttachments.getFreePoints(backTunic, ItemStackData.view(armor)));
-        assertFalse(ArmorAttachments.fits(pouch, backTunic, List.of(), true));
+        assertFalse(ArmorAttachments.fits(pouch, backTunic, null, List.of(), true));
 
         removed = ArmorAttachments.makeRoom(armor, backTunic, ArmorAttachments.POINT_BACK, false, registries);
         assertEquals(1, removed.size());
@@ -416,11 +553,14 @@ class ArmorAttachmentsTest
     void aMergedPieceKeepsWhatItsDefinitionWore() throws ReflectiveOperationException
     {
         ArmorType merged = armor("attachmentTunicMerged", "AttachmentPoint piping", "AttachmentPoint Breast 2", "TintMask Piping mask 690 30 330 40", "AttachmentLayout M36", "DefaultAttachment white_dye",
-            "PaintjobName Green", "Replaces attachmentTunicPlain", "Replaces attachmentTunicBadge Green gold_nugget", "Replaces attachmentTunicRed Green red_dye gold_nugget missing");
+            "PaintjobName Green", "Replaces attachmentTunicPlain", "Replaces attachmentTunicBadge Green gold_nugget", "Replaces attachmentTunicRed Green red_dye gold_nugget missing", "Replaces attachmentTunicTwin Green gold_nugget red_dye");
         assertFalse(merged.hasReplacedAttachments("attachmenttunicplain"));
         assertTrue(merged.hasReplacedAttachments("attachmenttunicbadge"));
         assertEquals(List.of(), merged.getReplacedAttachments("attachmenttunicplain"));
         assertEquals(List.of(red, badge), merged.getReplacedAttachments("attachmenttunicred"), "one that does not exist is left out");
+
+        assertEquals(List.of("attachmenttunicbadge", "attachmenttunicred"), merged.getReadyMade().stream().map(PaintedType::mergedName).toList(),
+            "the creative tab shows the one without attachments of its own as the piece itself, and those that look the same once");
 
         assertEquals(List.of(white), replaced(merged, "attachmenttunicplain").getDefaultAttachments());
         assertEquals(List.of(white, badge), replaced(merged, "attachmenttunicbadge").getDefaultAttachments());
@@ -430,6 +570,12 @@ class ArmorAttachmentsTest
         utils.when(() -> ModUtils.getItem(merged)).thenReturn(Optional.of(Items.IRON_CHESTPLATE));
         assertEquals(old.getDefaultAttachments(), worn(old.convert(new ItemStack(Items.LEATHER_CHESTPLATE)), merged));
         assertFalse(ArmorAttachments.hasOwn(ItemStackData.view(replaced(merged, "attachmenttunicplain").convert(new ItemStack(Items.LEATHER_CHESTPLATE)))));
+
+        ItemStack ofAClass = old.convert(new ItemStack(Items.LEATHER_CHESTPLATE));
+        ArmorAttachments.equip(ofAClass, merged, white);
+        assertEquals(List.of(badge, white), worn(ofAClass, merged), "what a class names takes the place of what the old piece wore");
+        ArmorAttachments.equip(ofAClass, merged, red);
+        assertEquals(List.of(badge, white), worn(ofAClass, merged), "but not of what the class named before");
 
         ItemStack bare = new ItemStack(Items.LEATHER_CHESTPLATE);
         ArmorAttachments.detachLast(bare, merged, registries);

@@ -209,6 +209,7 @@ try
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $position = 0L
     $code = $null
+    $idle = 0
     while ($true)
     {
         if ($connection -and -not (Get-Process -Id $connection.ProcessId -ErrorAction SilentlyContinue))
@@ -231,7 +232,10 @@ try
         }
         finally { $stream.Dispose() }
         if ($ended) { $code = (Get-Content -LiteralPath $resultFile -Raw | ConvertFrom-Json).exitCode; break }
-        if ($clock.Elapsed.TotalSeconds -gt 30 -and (Get-ScheduledTask -TaskName $name).State -ne 'Running' -and -not (Test-Path -LiteralPath $resultFile))
+        # A single query may fail while the task runs, for example when another job registers its own task.
+        if ((Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue).State -eq 'Running') { $idle = 0 }
+        else { $idle++ }
+        if ($clock.Elapsed.TotalSeconds -gt 30 -and $idle -ge 15 -and -not (Test-Path -LiteralPath $resultFile))
         {
             [Console]::Out.WriteLine("==> The job ended without a result. Is $env:USERNAME logged in at the desktop of ${env:COMPUTERNAME}?")
             $code = 1
