@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.ClassAbility;
 import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ClassAttachment;
 import com.flansmodultimate.common.types.EnumType;
@@ -123,7 +124,8 @@ public final class EditedPlayerClass extends PlayerClass
         ArmourOption chosen = getChosenOption(slot, variant);
         if (chosen != null)
             return wearAttachments(chosen.createStack(), variant);
-        return EditorStacks.armour(patch, slot, ArmourVariant.nameOf(variant), () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, variant));
+        // A piece of the editor wears what it was given there, until its wearer chooses something else.
+        return wearChosenAttachments(EditorStacks.armour(patch, slot, ArmourVariant.nameOf(variant), () -> original == null ? ItemStack.EMPTY : original.getArmour(slot, variant)), variant);
     }
 
     @Override
@@ -148,6 +150,12 @@ public final class EditedPlayerClass extends PlayerClass
     public List<ClassAttachment> getArmourAttachments()
     {
         return original == null ? List.of() : original.getArmourAttachments();
+    }
+
+    @Override
+    public boolean isAttachmentOffered(ArmorAttachmentType attachment)
+    {
+        return original == null ? super.isAttachmentOffered(attachment) : original.isAttachmentOffered(attachment);
     }
 
     @Override

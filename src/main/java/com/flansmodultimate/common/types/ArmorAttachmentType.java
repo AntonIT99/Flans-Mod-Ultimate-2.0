@@ -6,6 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,10 @@ public class ArmorAttachmentType extends InfoType
     protected Map<String, List<ArmorPatch>> patches = Map.of();
     /** Where its model sits by layout, in pixels from where it was built; empty for a model that sits right on every piece. */
     protected Map<String, Vector3f> modelOffsets = Map.of();
+    /** Names of the models it has instead of the usual one, by layout. */
+    protected Map<String, String> layoutModelNames = Map.of();
+    /** The classes of those models. Client only. */
+    private Map<String, String> layoutModelClassNames = Map.of();
 
     @Override
     protected void read(TypeFile file)
@@ -45,8 +50,21 @@ public class ArmorAttachmentType extends InfoType
         if (point.isEmpty())
             logError("An armour attachment needs the Point of the armour piece it goes to", file);
         modelOffsets = readModelOffsets(file);
+        Map<String, String> layoutModels = new HashMap<>();
+        for (String[] values : readValuesInLines("ModelOnLayout", file, 2).orElse(List.of()))
+            layoutModels.put(ArmorPatch.name(values[0]), values[1]);
+        layoutModelNames = Map.copyOf(layoutModels);
         if (tint == null && patches.isEmpty() && !hasModel())
             logError("An armour attachment needs a Tint, a Patch or a Model to be seen", file);
+    }
+
+    @Override
+    protected void readClient(TypeFile file)
+    {
+        super.readClient(file);
+        Map<String, String> classNames = new HashMap<>();
+        layoutModelNames.forEach((layout, name) -> classNames.put(layout, findModelClass(name, contentPack)));
+        layoutModelClassNames = Map.copyOf(classNames);
     }
 
     private static Map<String, Vector3f> readModelOffsets(TypeFile file)
@@ -110,10 +128,30 @@ public class ArmorAttachmentType extends InfoType
         return null;
     }
 
+    /** @return the first of the layouts it has a model of its own for, null if it has none for them */
+    @Nullable
+    public String findModelLayout(List<String> layouts)
+    {
+        return layouts.stream().filter(layoutModelNames::containsKey).findFirst().orElse(null);
+    }
+
+    /** @return the class of the model it has for the first of the layouts that has one of its own, or of the usual model. Client only. */
+    public String getModelClassName(List<String> layouts)
+    {
+        String layout = findModelLayout(layouts);
+        return layout == null ? getModelClassName() : layoutModelClassNames.get(layout);
+    }
+
+    /** @return the classes of all its models for single layouts. Client only. */
+    public Collection<String> getLayoutModelClassNames()
+    {
+        return layoutModelClassNames.values();
+    }
+
     /** @return whether its model can be worn on an armour texture of these layouts; one without offsets sits right on all of them */
     public boolean showsModel(List<String> layouts)
     {
-        return hasModel() && (modelOffsets.isEmpty() || getModelOffset(layouts) != null);
+        return hasModel() && (modelOffsets.isEmpty() || getModelOffset(layouts) != null || findModelLayout(layouts) != null);
     }
 
     /** @return whether it brings something of its own for one of the layouts of an armour texture */
