@@ -21,6 +21,21 @@
       "size": 84173,
       "ticks": 116
     },
+    "44_p38distant.ogg": {
+      "key": "44_p38distant",
+      "size": 19272,
+      "ticks": 30
+    },
+    "44_p38reload.ogg": {
+      "key": "44_p38reload",
+      "size": 38800,
+      "ticks": 59
+    },
+    "44_p38shoot.ogg": {
+      "key": "44_p38shoot",
+      "size": 21199,
+      "ticks": 32
+    },
     "47mmshoot.ogg": {
       "key": "47mmshoot",
       "size": 85548,

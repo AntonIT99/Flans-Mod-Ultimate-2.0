@@ -23,6 +23,24 @@
       "flansmod:37mmshoot"
     ]
   },
+  "44_p38distant": {
+    "category": "player",
+    "sounds": [
+      "flansmod:44_p38distant"
+    ]
+  },
+  "44_p38reload": {
+    "category": "player",
+    "sounds": [
+      "flansmod:44_p38reload"
+    ]
+  },
+  "44_p38shoot": {
+    "category": "player",
+    "sounds": [
+      "flansmod:44_p38shoot"
+    ]
+  },
   "47mmshoot": {
     "category": "player",
     "sounds": [

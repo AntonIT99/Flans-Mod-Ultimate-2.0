@@ -73,6 +73,9 @@ AddAmmo 44_C96Ammo 1 44_Magazine 2 ingotIron 2 gunpowder
 AddGun 44_Luger 1 44_Gun_Barrel 1 44_Receiver 1 ingotIron 1 44_Grip
 AddAmmo 44_LugerAmmo 1 44_Magazine 1 ingotIron 1 gunpowder
 
+AddGun 44_P38 1 44_Gun_Barrel 1 44_Receiver 1 ingotIron 1 44_Grip
+AddAmmo 44_P38Ammo 1 44_Magazine 1 ingotIron 1 gunpowder
+
 AddGun 44_PPk 1 44_Gun_Barrel 1 44_Receiver 1 ingotIron 1 44_Grip
 AddAmmo 44_PPkAmmo 1 44_Magazine 1 ingotIron 1 gunpowder
 
