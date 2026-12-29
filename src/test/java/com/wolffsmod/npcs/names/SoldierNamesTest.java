@@ -36,7 +36,7 @@ class SoldierNamesTest
     void bundledListsOnlyProduceWholeComponentsOfTheSelectedGender() throws Exception
     {
         for (String id : SoldierNames.ids().stream()
-            .filter(id -> !id.startsWith("clone_") && !id.startsWith("imperial_") && !id.startsWith("droid_") && !id.startsWith("jedi_") && !id.startsWith("sith_")).toList())
+            .filter(id -> !id.startsWith("clone_") && !id.startsWith("imperial_") && !id.startsWith("droid_") && !id.startsWith("jedi_") && !id.startsWith("sith_") && !id.startsWith("first_order_")).toList())
         {
             try (var stream = SoldierNames.class.getResourceAsStream("/data/wolffsmodnpcs/names/" + id + ".json"))
             {
@@ -135,7 +135,7 @@ class SoldierNamesTest
         Arrays.fill(legacy, "legacy");
         String[] labels = SoldierNames.appendLabels(legacy);
         assertArrayEquals(legacy, Arrays.copyOf(labels, 10));
-        assertEquals(90, labels.length);
+        assertEquals(91, labels.length);
         assertEquals("wolffsmodnpcs.names.german_21st", labels[10]);
         assertEquals("wolffsmodnpcs.names.russian_21st", labels[13]);
         for (int slot = 0; slot < 10; slot++)
@@ -168,7 +168,7 @@ class SoldierNamesTest
         assertEquals(14, SoldierNames.generatorId("wolffsmodnpcs:german_20th"));
         assertEquals(44, SoldierNames.generatorId("wolffsmodnpcs:soviet_20th"));
         assertEquals(45, SoldierNames.generatorId("wolffsmodnpcs:japanese_20th"));
-        assertEquals(80, SoldierNames.ids().stream().distinct().count());
+        assertEquals(81, SoldierNames.ids().stream().distinct().count());
     }
 
     @Test

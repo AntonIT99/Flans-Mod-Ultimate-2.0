@@ -8471,7 +8471,9 @@
             "tiepilotboots",
             "atatpilotboots",
             "infernosquadboots",
+            "firstorderofficerboots",
             "imperialofficerboots",
+            "firstorderstormtrooperboots",
             "stormtrooperboots",
             "umbaraboots"
         ]
@@ -8687,6 +8689,7 @@
             "idenversioarmor",
             "gideonhaskarmor",
             "delmeekoarmor",
+            "firstorderofficerarmor",
             "imperialofficerarmor",
             "imperialfieldofficerarmor",
             "deathstartrooperarmor",
@@ -8695,6 +8698,9 @@
             "atatcommanderarmor",
             "imperialgunnerarmor",
             "snowtrooperheavyarmor",
+            "firstorderheavyarmor",
+            "firstorderspecialistarmor",
+            "firstorderstormtrooperarmor",
             "stormtrooperarmor",
             "stormtrooperheavyarmor",
             "umbaracoat"
@@ -8937,6 +8943,7 @@
             "tiepilothelmet",
             "atatpilothelmet",
             "infernosquadhelmet",
+            "firstorderofficerhelmet",
             "imperialofficerhelmet",
             "imperialfieldofficerhelmet",
             "deathstartrooperhelmet",
@@ -8944,6 +8951,7 @@
             "atstpilothelmet",
             "atatcommanderhelmet",
             "imperialgunnerhelmet",
+            "firstorderstormtrooperhelmet",
             "stormtrooperhelmet",
             "umbarahelmet"
         ]
@@ -9125,6 +9133,7 @@
             "gideonhaskpants",
             "darktrooperpants",
             "delmeekopants",
+            "firstorderofficerpants",
             "imperialofficerpants",
             "imperialfieldofficerpants",
             "deathstartrooperpants",
@@ -9132,6 +9141,7 @@
             "atstpilotpants",
             "atatcommanderpants",
             "imperialgunnerpants",
+            "firstorderstormtrooperpants",
             "stormtrooperpants",
             "umbarapants"
         ]
