@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,6 +61,7 @@ public class FiredShot
     {
         this(withAmmunition(new FireableGun(gunType, gunStack, shooter, otherHandStack, ModUtils.getEnumMovement(shooter), !shooter.onGround()), bulletType), bulletType, shooter, shooter,
             ShootableItem.getRoundsFired(shootableStack));
+        fireableGun.fireFromHand(shooter, gunStack);
     }
 
     /** Folds the round's weapon modifiers into the gun before the shot is composed. */
@@ -94,6 +96,13 @@ public class FiredShot
         ricochet.damageShare = damageShare * share;
         ricochet.glanced = true;
         return ricochet;
+    }
+
+    /** The hand whose weapon the shot is seen to leave, or {@code null} when it comes from elsewhere: a mount, a blade or a shield it glanced off. */
+    @Nullable
+    public InteractionHand getFiringHand()
+    {
+        return fireableGun == null || glanced || fireableGun.isMeleeStrike() ? null : fireableGun.getFiringHand();
     }
 
     /**

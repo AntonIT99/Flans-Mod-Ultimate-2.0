@@ -14,12 +14,13 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class BulletRenderer extends FlanEntityRenderer<Bullet>
 {
-    /** A projectile spawns at the shooter's eye. Until it is this far away, the camera would see the inside of its model. */
+    /** A projectile leaves the muzzle or the eye of whoever may be looking on. Until it is this far away, the camera would see the inside of its model. */
     private static final double MIN_CAMERA_DISTANCE = 1.5;
     private static final int FRESH_TICKS = 2;
 
@@ -38,10 +39,12 @@ public class BulletRenderer extends FlanEntityRenderer<Bullet>
     @Override
     public void render(@NotNull Bullet bullet, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight)
     {
-        if (isLeavingCamera(bullet, partialTicks))
+        Vec3 muzzleOffset = bullet.muzzleOffset(partialTicks);
+        if (isLeavingCamera(bullet, bullet.getPosition(partialTicks).add(muzzleOffset)))
             return;
 
         poseStack.pushPose();
+        poseStack.translate(muzzleOffset.x, muzzleOffset.y, muzzleOffset.z);
 
         float yaw = Mth.lerp(partialTicks, bullet.yRotO, bullet.getYRot());
         float pitch = Mth.lerp(partialTicks, bullet.xRotO, bullet.getXRot());
@@ -57,10 +60,10 @@ public class BulletRenderer extends FlanEntityRenderer<Bullet>
         poseStack.popPose();
     }
 
-    private boolean isLeavingCamera(Bullet bullet, float partialTicks)
+    private boolean isLeavingCamera(Bullet bullet, Vec3 position)
     {
         return bullet.tickCount < FRESH_TICKS
-            && bullet.getPosition(partialTicks).distanceToSqr(entityRenderDispatcher.camera.getPosition()) < MIN_CAMERA_DISTANCE * MIN_CAMERA_DISTANCE;
+            && position.distanceToSqr(entityRenderDispatcher.camera.getPosition()) < MIN_CAMERA_DISTANCE * MIN_CAMERA_DISTANCE;
     }
 
     /** A drone that has let its submunition go, and alternate rounds of a mixed belt, use the models the ammunition names for them. */

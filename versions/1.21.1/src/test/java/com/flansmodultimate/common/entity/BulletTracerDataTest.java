@@ -17,6 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
@@ -55,6 +56,44 @@ class BulletTracerDataTest
             {
                 buffer.release();
             }
+        }
+    }
+
+    @Test
+    void onlyAFreshRoundFromTheHandStartsAtTheMuzzle()
+    {
+        try (EntityTestWorld world = new EntityTestWorld())
+        {
+            Bullet source = bullet(world);
+            FireableGun gun = new FireableGun(new SavedGunType(), 3F, 0.5F, 40F, EnumSpreadPattern.CIRCLE);
+            source.firedShot = new FiredShot(gun, source.configType, null, null, 7);
+            assertNull(received(world, source).muzzleHand, "a mounted weapon is in no hand");
+            gun.setFiringHand(InteractionHand.OFF_HAND);
+            assertEquals(InteractionHand.OFF_HAND, received(world, source).muzzleHand);
+            source.tickCount = 5;
+            assertNull(received(world, source).muzzleHand, "the round is on its way already");
+            source.tickCount = 0;
+            source.firedShot = source.firedShot.glancedOff(0.5F);
+            assertNull(received(world, source).muzzleHand, "the round comes from the shield");
+        }
+    }
+
+    private static Bullet received(EntityTestWorld world, Bullet source)
+    {
+        PacketBuffer buffer = new PacketBuffer(new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY, ConnectionType.NEOFORGE));
+        try
+        {
+            source.writeSpawnData(buffer);
+            Bullet client = new Bullet(EntityType.SNOWBALL, world.level);
+            client.configType = source.configType;
+            client.readSpawnData(buffer);
+            assertFalse(client.isRemoved());
+            assertEquals(0, buffer.readableBytes());
+            return client;
+        }
+        finally
+        {
+            buffer.release();
         }
     }
 

@@ -1507,6 +1507,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Standard-Respawnzeit für Geschosse",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Annäherungszünder trifft Verbündete",
   "options.flansmodultimate.shootablesCanBreakGlass": "Geschosse können Glas zerbrechen",
+  "options.flansmodultimate.shotsFromMuzzle": "Schüsse aus der Mündung",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Zeigt Projektile, Leuchtspuren und Schweife gehaltener Waffen von der Mündung bis zum anvisierten Punkt. Rein optisch: Treffer bleiben gleich. Ausgeschaltet kommen Schüsse sichtbar aus dem Auge des Schützen.",
   "options.flansmodultimate.showAbilityHud": "Fähigkeiten-HUD anzeigen",
   "options.flansmodultimate.showAbilityHud.tooltip": "Zeigt Plätze, Energie und Abklingzeiten deiner Fähigkeiten, solange du welche kennst.",
   "options.flansmodultimate.showAmmoHud": "Munitions-HUD zeigen",

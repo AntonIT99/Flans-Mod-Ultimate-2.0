@@ -1186,6 +1186,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Délai de réapparition des projectiles par défaut",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Tir allié des déclencheurs de proximité",
   "options.flansmodultimate.shootablesCanBreakGlass": "Les projectiles cassent le verre",
+  "options.flansmodultimate.shotsFromMuzzle": "Tirs depuis la bouche du canon",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Affiche les projectiles, traçantes et traînées des armes tenues depuis la bouche du canon jusqu'au point visé. Purement visuel : les impacts ne changent pas. Désactivé, les tirs partent visuellement de l'œil du tireur.",
   "options.flansmodultimate.showAbilityHud": "Afficher le HUD des capacités",
   "options.flansmodultimate.showAbilityHud.tooltip": "Affiche les emplacements, l'énergie et les temps de recharge de vos capacités dès que vous en connaissez.",
   "options.flansmodultimate.showAmmoHud": "Afficher les munitions à l’écran",

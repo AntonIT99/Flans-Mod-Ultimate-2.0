@@ -1186,6 +1186,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "発射物の既定リスポーン時間",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "近接信管のフレンドリーファイア",
   "options.flansmodultimate.shootablesCanBreakGlass": "発射物でガラスを破壊",
+  "options.flansmodultimate.shotsFromMuzzle": "銃口から発射を表示",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "手持ち武器の弾、曳光弾、弾道の軌跡を銃口から照準点まで描画します。見た目だけの設定で、命中判定は変わりません。オフにすると射手の目の位置から描画されます。",
   "options.flansmodultimate.showAbilityHud": "アビリティHUDを表示",
   "options.flansmodultimate.showAbilityHud.tooltip": "習得したアビリティのスロット、エネルギー、クールダウンを表示します。",
   "options.flansmodultimate.showAmmoHud": "弾薬HUDを表示",

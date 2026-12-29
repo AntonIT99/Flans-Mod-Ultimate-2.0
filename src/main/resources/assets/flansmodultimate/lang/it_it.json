@@ -1186,6 +1186,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Tempo di ricomparsa predefinito dei proiettili",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Fuoco amico degli inneschi di prossimità",
   "options.flansmodultimate.shootablesCanBreakGlass": "I proiettili rompono il vetro",
+  "options.flansmodultimate.shotsFromMuzzle": "Colpi dalla bocca dell'arma",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Mostra proiettili, traccianti e scie delle armi impugnate dalla bocca dell'arma fino al punto mirato. Solo visivo: i colpi a segno non cambiano. Se disattivato, i colpi partono visivamente dall'occhio del tiratore.",
   "options.flansmodultimate.showAbilityHud": "Mostra HUD delle abilità",
   "options.flansmodultimate.showAbilityHud.tooltip": "Mostra gli slot, l'energia e le ricariche delle tue abilità quando ne conosci.",
   "options.flansmodultimate.showAmmoHud": "Mostra HUD munizioni",

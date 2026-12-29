@@ -259,6 +259,7 @@ public final class ApocalypseGunCombat
             float lean = profile == Profile.BOT ? (float) Math.max(0D, aimLean.getAsDouble()) : SURVIVOR_AIM_LEAN;
             direction = direction.add(random.nextFloat() * direction.x * lean, random.nextFloat() * direction.y * lean, random.nextFloat() * direction.z * lean);
             fireableGun = new FireableGun(gunType, gunStack, owner, null, EnumMovement.NONE, !owner.onGround());
+            fireableGun.fireFromHand(owner, gunStack);
         }
         if (direction.lengthSqr() < 1.0E-6D)
             return false;

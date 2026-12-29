@@ -1507,6 +1507,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Domyślny czas odradzania amunicji",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Ogień sojuszniczy zapalników zbliżeniowych",
   "options.flansmodultimate.shootablesCanBreakGlass": "Pociski mogą niszczyć szkło",
+  "options.flansmodultimate.shotsFromMuzzle": "Strzały z wylotu lufy",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Rysuje pociski, smugacze i smugi trzymanej broni od wylotu lufy do celowanego punktu. Tylko efekt wizualny: trafienia się nie zmieniają. Po wyłączeniu strzały są rysowane od oka strzelca.",
   "options.flansmodultimate.showAbilityHud": "Pokaż HUD zdolności",
   "options.flansmodultimate.showAbilityHud.tooltip": "Pokazuje miejsca, energię i czasy odnowienia zdolności, jeśli jakieś znasz.",
   "options.flansmodultimate.showAmmoHud": "Pokaż HUD amunicji",

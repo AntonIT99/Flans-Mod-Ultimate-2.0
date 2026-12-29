@@ -33,6 +33,22 @@ public interface IClientRenderHooks
     default void heldShotEffects(LivingEntity shooter, InteractionHand hand)
     {}
 
+    /**
+     * Where the muzzle of the gun in this hand is seen right now, or {@code null} when shots are to be drawn from the shooter's eye: in the
+     * shooter's own view while the gun is not drawn, such as behind a scope, or because the player has chosen so.
+     */
+    @Nullable
+    default Vec3 heldMuzzle(LivingEntity shooter, InteractionHand hand)
+    {
+        return null;
+    }
+
+    /** Whether the local player sees through this entity's eyes. */
+    default boolean isFirstPersonView(Entity entity)
+    {
+        return false;
+    }
+
     default void weaponShotEffects(String weapon, Vec3 origin, Vec3 direction, float scale, boolean heavy)
     {}
 

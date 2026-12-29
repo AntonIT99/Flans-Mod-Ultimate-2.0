@@ -1186,6 +1186,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "投射物默认重生时间",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "近炸引信友军伤害",
   "options.flansmodultimate.shootablesCanBreakGlass": "投射物打碎玻璃",
+  "options.flansmodultimate.shotsFromMuzzle": "射击从枪口显示",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "将手持武器的弹丸、曳光和弹道轨迹从枪口绘制到瞄准点。仅影响视觉效果，命中判定不变。关闭后从射手眼睛位置绘制。",
   "options.flansmodultimate.showAbilityHud": "显示能力 HUD",
   "options.flansmodultimate.showAbilityHud.tooltip": "学会能力后显示其栏位、能量和冷却时间。",
   "options.flansmodultimate.showAmmoHud": "显示弹药HUD",

@@ -14,6 +14,7 @@ import com.flansmodultimate.client.render.PoseScaling;
 import com.flansmodultimate.client.render.effects.BladeEffectRenderer;
 import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
 import com.flansmodultimate.client.render.effects.MuzzleFlashRenderer;
+import com.flansmodultimate.client.render.effects.RenderedMuzzles;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.item.BulletItem;
@@ -1573,8 +1574,14 @@ public final class GunItemRenderer
         boolean flashCoordinates = StringUtils.isNotBlank(model.getType().getFlashModelClassName());
         Vector3f point = MuzzleFlashRenderer.muzzlePosition(model, barrelModel, flashCoordinates);
         float modelScale = model.getType().getModelScale();
+        if (context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+        {
+            LivingEntity holder = holder(false);
+            if (holder != null)
+                RenderedMuzzles.thirdPerson(holder, hand(holder, context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND), poseStack, point.x * modelScale, point.y * modelScale, point.z * modelScale);
+        }
         if (context != null && context.firstPerson())
-            WeaponShotEffects.firstPersonSmoke(model.getType(), context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, point.x * modelScale, point.y * modelScale, point.z * modelScale);
+            WeaponShotEffects.firstPersonMuzzle(model.getType(), context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, point.x * modelScale, point.y * modelScale, point.z * modelScale);
         if (animations.getMuzzleFlashTime() <= 0 || model.getType().getSecondaryFire(item) || barrelAttachment != null && barrelAttachment.isDisableMuzzleFlash())
             return;
 
