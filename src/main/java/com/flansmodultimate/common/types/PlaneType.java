@@ -67,6 +67,8 @@ public class PlaneType extends DriveableType
     /** Labjac {@code Kamikaze} warhead, or null for an aircraft without one. */
     @Nullable
     protected KamikazeWarhead kamikaze;
+    /** Labjac {@code kamikazeBonus}: damage added to every ram, for an aircraft built to be flown into its target. */
+    protected float ramBonusDamage;
     /** Labjac {@code QuadcopterMaxSpeedKmh}, {@code QuadcopterMaxClimbMps}, {@code QuadcopterMaxTiltDegrees} and {@code QuadcopterYawRate}. */
     protected QuadcopterPhysics.Profile quadcopterProfile = DEFAULT_QUADCOPTER;
     /** Weight weighed against a ship's {@code weightLimit}: the authored {@code Mass}, or the fork's 4000 kg. */
@@ -363,6 +365,7 @@ public class PlaneType extends DriveableType
         mode = EnumPlaneMode.parse(readValue("Mode", mode.name(), file));
         readRemoteDroneKeys(file);
         kamikaze = readKamikaze(file);
+        ramBonusDamage = readNonNegative("kamikazeBonus", ramBonusDamage, file);
         newFlightControl = readValue("NewFlightControl", newFlightControl, file);
         turnLeftModifier = readOptionalValue("TurnLeftSpeed", turnLeftModifier, file);
         turnRightModifier = readValue("TurnRightSpeed", turnRightModifier, file);

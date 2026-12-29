@@ -95,6 +95,12 @@ public class AttachmentType extends PaintableType implements IScope
     /** Tyrants and Plebeians: the gun plays its secondary-mode keyframe animations with this grip, which then animates itself and its ammo */
     @Getter
     protected boolean hasSecondaryModeAnimations;
+    /** Labjac {@code RefundAmmoOnSwitch}: switching the secondary mode off hands the loaded secondary rounds back */
+    @Getter
+    protected boolean refundAmmoOnSwitch;
+    /** Labjac {@code UnSwitchAnimationOnEmpty}: whether switching off an unloaded secondary mode takes its time and plays its sound and animation */
+    @Getter
+    protected boolean unSwitchAnimationOnEmpty = true;
     @Getter
     protected boolean bayonet;
     @Getter
@@ -177,6 +183,8 @@ public class AttachmentType extends PaintableType implements IScope
         secondaryFire = readValue("SecondaryMode", secondaryFire, file);
         renderOnlyOnMode = readValue("RenderOnlyOnMode", renderOnlyOnMode, file);
         hasSecondaryModeAnimations = readValue("HasSecondaryModeAnimations", hasSecondaryModeAnimations, file);
+        refundAmmoOnSwitch = readValue("RefundAmmoOnSwitch", refundAmmoOnSwitch, file);
+        unSwitchAnimationOnEmpty = readValue("UnSwitchAnimationOnEmpty", unSwitchAnimationOnEmpty, file);
 
         readLines("SecondaryAmmo", file).ifPresent(lines -> lines.stream().filter(StringUtils::isNotBlank).map(ResourceUtils::sanitize).forEach(secondaryAmmo::add));
 

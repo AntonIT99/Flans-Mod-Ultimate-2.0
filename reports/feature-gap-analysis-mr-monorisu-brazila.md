@@ -186,12 +186,14 @@ Reference: `GunType` (`TacticalReloadTime`, `StagedReloadTime`, `ForceStagedRelo
 
 **Present (2026-10-12):** tactical reload selection from the actual loaded ammunition before scheduling; per-gun explicit timing and configurable default magazine multiplier; independent server-authoritative secondary enter/exit delays, a cosmetic switching movement, and grip/ammo visibility gated by secondary mode while retained during transitions. The normal attachment, ammunition and enchantment reload multipliers still apply; secondary attachment reload timing stays independent.
 
-**Missing:** glTF switch clips, ammo refund, empty-secondary unswitch-animation policy, the fork's forced/staged reload behavior and run/crouch timing keys. Existing legacy staged-reload rendering remains available but is not the fork's full staged-reload mechanic.
+**Present (2026-12-29):** ammo refund and the empty-secondary unswitch policy; see the thirty-third batch under Pack-driven ports.
+
+**Missing:** glTF switch clips, the fork's forced/staged reload behavior and run/crouch timing keys. Existing legacy staged-reload rendering remains available but is not the fork's full staged-reload mechanic.
 
 ### Gun carry limits and gun tiers — PARTIAL
 
 Reference: `GunType` (`Heavy`, `sidearm`, `OldGun`, `RepeatingGun`, `labigunLimit`, `hasLabigunDelay`, `Tier`), `ArmourType` pouches (`hasGunPouch`, `hasHeavyPouch`, `hasOldGunPouch`, …)
-**Corrected 2026-11-22:** the current reference has no carry limits. `sidearm` only also charges the fork's melee timer, which counts down with the shoot timer and so changes nothing, and keeps the gun out of shot buffering (checked 2026-12-05), `labigunLimit` with `hasLabigunDelay` caps a firing timer, and `OldGun` only matches `hasOldGunPouch` for reload pouches. `Tier` is shown in every item's tooltip and sets a base `expValue` for the fork's experience bonus when a lower-tier weapon kills a higher-tier vehicle.
+**Corrected 2026-11-22:** the current reference has no carry limits. `sidearm` only also charges the fork's melee timer, which counts down with the shoot timer and so changes nothing, and keeps the gun out of shot buffering (checked 2026-12-05), `hasLabigunDelay` delays the shot (ported in the thirty-third batch) and `labigunLimit` is dormant, and `OldGun` only matches `hasOldGunPouch` for reload pouches. `Tier` is shown in every item's tooltip and sets a base `expValue` for the fork's experience bonus when a lower-tier weapon kills a higher-tier vehicle.
 
 Target checked: `T/common/item/GunItem`, `T/common/types/GunType`, `ArmorType`
 **Present (2026-11-22):** `Tier` on any definition (2047 Tyrants and Plebeians items) as a tooltip line; reload-duration pouches were implemented earlier.
@@ -361,8 +363,8 @@ Reference: `PlaneType` (`HeliCrashEffects`, `HeliCrashSmokeHealth`, `HeliCrashSp
 A crashing helicopter trails smoke and fire from the engine and airframe, spins, descends more slowly, hides its tail rotor and plays a crash sound that stops on impact.
 
 Target checked: `T/common/entity/Plane` (`SpinWithoutTail`, `PlaneCrashDamage`), `T/common/driveables/DriveableCrashExplosion`
-**Present:** spin without a tail, and the crash explosion and fire.
-**Missing:** the crash smoke and fire threshold, spin strength, slower crash descent, tail-rotor hiding, and crash sounds.
+**Present:** spin without a tail, and the crash explosion and fire. **Corrected 2026-12-29:** the realistic aircraft damage, autorotation and distress effects (`AircraftDamageModel`, `AircraftCrashPhysics`, `AircraftDistressEffects`) cover the smoke, fire, spin and descent of `HeliCrash*` (15 TaP helicopters).
+**Missing:** the pack-defined crash sounds (`PlaneCrashSound`, `HeliCrashSound`, `CrashSoundRange`), which no TaP pack authors.
 
 ### Distant and situational vehicle audio — PARTIAL
 
@@ -762,7 +764,13 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - Dormant in the fork: `bigWater`, `diveBonus`, `highAltMax(Dry)`, `energyGainRate` / `energyLossRate`, `stallSuffering`, `planeDiveFactor` and the rest of that dogfight family, `missileRadarVisible`, `accelBonus`, `MotionSensor*`, `LockOnFuse`, `gasmaskable`, `stolenSmoke`, `navalMine`, `NewDrivingModel`, `flipLinkFix`, vehicle `RecoilDistance`, and `swapInitialWing`, whose animation runs only for `valkyrie` aircraft. `mechStomp` repeats the throttle test of `collisionDamageThrottle`.
   - Left out: `hasTopMount` / `hasFrontMount` (15 TaP helmets), which the fork copies to the armour item but never reads again, and `sustainedRecoilPitch` / `sustainedRecoilYaw`, which TaP does not author. Not exercised in a running game.
   - Needs nothing: `autisticHitDetection` (69 TaP ships) picks a hit test that turns the turret's box with the turret, falling back to the ordinary one; ours does this for every driveable.
-  - Still open, each live in the fork: `BoostLimit` (5 TaP vehicles: braking above this throttle stops the engine at once), `lance` (1 TaP gun: custom melee only while walking forward), and `missilePrimaryAuto` / `missileSecondaryAuto` (the Nintendo DS vehicle: stored missiles drawn at the shoot points).
+  - Still open, live in the fork: `missilePrimaryAuto` / `missileSecondaryAuto` (the Nintendo DS vehicle: stored missiles drawn at the shoot points).
+- **Fuses, ram bonus and round refund (thirty-third batch, 2026-12-29):** the last small gun and aircraft keys. Not run in game.
+  - `hasLabigunDelay` (5 TaP guns: Huochong, Bee Nest, Three Eye, Divine Machine, HERO Tanegashima): the trigger lights a fuse and the shot leaves `MinigunStartSpeed` ticks later (15, as no TaP gun sets it), also after the trigger is released (`GunFuse`, `GunItemHandler.computeFireDecision`). Deliberate difference: in the fork the delay only holds back full-auto guns, because semi-automatic and burst guns still fire on the press and then once more when the delay ends; here every fire mode waits, and fires once. `labigunLimit` is only read by commented-out code in the fork and stays ignored. NPCs fire these guns without a fuse.
+  - `kamikazeBonus` (the Ohka, 10000): added to the ram damage of the twentieth batch below its cap, to the target and the aircraft (`Plane.ramDamage`).
+  - `RefundAmmoOnSwitch` and `UnSwitchAnimationOnEmpty` (the Schiessbecher): leaving the secondary mode hands loaded rounds back, and leaving it unloaded takes no time and makes no sound (`PacketGunSecondaryMode`). `UseSecondarySwitchAnimation` / `UseSecondaryUnSwitchAnimation` are not read.
+  - Needs nothing: `lance` (one TaP gun, which players cannot use: the key only limits the cosmetic swing to walking forward, while its `shootMelee` attack ignores it) and `BoostLimit` (5 TaP vehicles, all with 1: braking above this throttle drops it to zero, and the target pulls a throttle above 1 back by itself).
+  - Left out: `driftMultiplier` / `animationMultiplier` (4 TaP vehicles, two of which only switch the effect off) tilt the drawn hull in turns and while accelerating. Only the model would tilt, away from its riders, hitboxes and muzzles.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 

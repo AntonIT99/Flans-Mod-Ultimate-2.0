@@ -16,7 +16,7 @@ mechanics.
 
 ## Inputs
 
-- Reference: `../Mr-Monorisu-Brazila-master/src/main/java/com/flansmod/` (1.7.10 Java).
+- Reference: `../Flan's Mod Sources/Mr-Monorisu-Brazila-master/src/main/java/com/flansmod/` (1.7.10 Java).
   The large files (`EntityDriveable`, `EntityVehicle`, `EntityPlane`, `EntitySeat`,
   `FlightController`, `TickHandlerClient`, `DriveableType`) are read by `rg -n` and range only.
 - Pack corpus: the TaP zips. They move between folders under `run/` (`flan`, `flan2`,

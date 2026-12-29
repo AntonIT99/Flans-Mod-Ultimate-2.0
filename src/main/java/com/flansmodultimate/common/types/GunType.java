@@ -293,6 +293,10 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     @Getter
     protected float minigunStartSpeed = 15F;
     /**
+     * Labjac {@code hasLabigunDelay}: the trigger lights a fuse, and the round leaves {@code MinigunStartSpeed} ticks later
+     */
+    protected boolean fuseLit;
+    /**
      * Whether this gun can be used underwater
      */
     protected boolean canShootUnderwater = true;
@@ -1053,6 +1057,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         showCrosshair = readValue("ShowCrosshair", showCrosshair, file);
         dropItemOnShoot = readValue("DropItemOnShoot", dropItemOnShoot, file);
         minigunStartSpeed = readValue("MinigunStartSpeed", minigunStartSpeed, file);
+        fuseLit = readValue("hasLabigunDelay", fuseLit, file);
         canShootUnderwater = readValue("CanShootUnderwater", canShootUnderwater, file);
         canSetPosition = readValue("CanSetPosition", canSetPosition, file);
         oneHanded = readValue("OneHanded", oneHanded, file);
@@ -2437,6 +2442,14 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     public void setSecondaryFire(ItemStack stack, boolean mode)
     {
         ItemStackData.update(stack, tag -> tag.putBoolean(GunItem.NBT_SECONDARY_FIRE, mode));
+    }
+
+    /** @return ticks from pulling the trigger to the shot, 0 for a gun that fires at once. A rotary gun spins up and a grip's own weapon has no fuse. */
+    public int getFuseTicks(ItemStack stack)
+    {
+        if (!fuseLit || !Float.isFinite(minigunStartSpeed) || getFireMode(stack) == EnumFireMode.MINIGUN || getSecondaryFire(stack))
+            return 0;
+        return Math.max(0, Math.round(minigunStartSpeed));
     }
 
     public boolean isBayonetMode(ItemStack stack)

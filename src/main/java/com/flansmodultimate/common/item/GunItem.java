@@ -815,6 +815,22 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
         ItemStackData.set(gun, tag);
     }
 
+    /** Empties the magazine slots of the gun's current mode and returns the stacks that still held rounds. */
+    public List<ItemStack> unloadLiveRounds(ItemStack gun, HolderLookup.Provider registries)
+    {
+        List<ItemStack> unloaded = new ArrayList<>();
+        for (int i = 0; i < configType.getNumAmmoItemsInGun(gun); i++)
+        {
+            ItemStack loaded = getAmmoItemStack(gun, i, registries);
+            if (loaded.isEmpty())
+                continue;
+            if (ShootableItem.hasRoundsLeft(loaded))
+                unloaded.add(loaded);
+            setBulletItemStack(gun, ItemStack.EMPTY, i, registries);
+        }
+        return unloaded;
+    }
+
     @Unmodifiable
     public List<ItemStack> getBulletItemStackList(ItemStack gun, HolderLookup.Provider registries)
     {
