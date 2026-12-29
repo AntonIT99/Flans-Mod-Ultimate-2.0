@@ -5,7 +5,7 @@ when to use it is in the root `AGENTS.md` ("On-demand game testing").
 
 ```powershell
 powershell -NoProfile -File scripts/run-on.ps1 -Status
-powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientMcp -PmcpTestProfile
+powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientBridge
 powershell -NoProfile -File scripts/run-on.ps1 panther -Stop <job id>
 ```
 
@@ -22,15 +22,15 @@ the background. Its first lines name the job id and the forwarded ports.
   and game directories, so only their first start is slow. Their contents belong to the script: do not edit there.
   A restart may get another slot, whose fixture world holds other leftovers: arrange the scene again, away from the spawn.
   Do not skip `compileTestJava` with `-x`: the texture index generator is a test class that a fresh slot has not built.
-- **Test tools:** the ports of `runClientMcp`, `-PwithMinecraftMcp`, `runClientBridge` and `-PwithMineflayer` are
+- **Test tools:** the ports of `runClientBridge`, `-PwithTestBridge` and `-PwithMineflayer` are
   forwarded through SSH. MCP tools and `http://127.0.0.1:<port>` therefore work as for a local game. `-Ports 1234`
   forwards more.
-- **Same version twice:** a port can be forwarded once per PC. For a second client use `runClient2 -PwithMinecraftMcp`.
+- **Same version twice:** a port can be forwarded once per PC. For a second client use `runClient2 -PwithTestBridge`, or give any client its own `-PbridgePort=`.
 - **Files:** captures, logs and spark profiles are written on the other PC. `-Fetch <job id> <path in the slot>` copies
   one, a whole folder or every match of a pattern (`…/captures/<scene>_*.png`) at once, to `build/run-on/<job id>/`. A call
   takes up to a minute or two, so number the pictures of a scene and fetch them together. `-Log <job id>` prints the end of the job's output. Both
   need the PC's name first, like `-Stop`. From Git Bash, add `</dev/null`, or they may wait for input.
-  Give `ui_capture` the slot's own path (`<slot>\versions\<version>\build\minecraft-mcp\captures\<name>.png`), not one of this PC.
+  `ui_capture` and `take_picture` show their picture in the answer; fetch the file, below `screenshots` in the game directory, only for the full size.
 - **Mineflayer on 1.21.1** reads a file of the running server and checks its process, so run server and bots on the same PC.
 - **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops by itself, every
   job after two hours (`-TimeoutSeconds`).

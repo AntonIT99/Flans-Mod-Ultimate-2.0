@@ -162,20 +162,10 @@ if ($Action -eq 'Work')
 
         # The game would silently move to another port and the caller would talk to the wrong game.
         $used = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | ForEach-Object { $_.Port })
-        foreach ($port in $job.Ports) { if ($used -contains $port) { throw "Port $port is already used on $env:COMPUTERNAME. For a second client of the same version use runClient2 -PwithMinecraftMcp." } }
+        foreach ($port in $job.Ports) { if ($used -contains $port) { throw "Port $port is already used on $env:COMPUTERNAME. Give your client another one with -PbridgePort=." } }
 
         if ($job.JavaHome) { $env:JAVA_HOME = $job.JavaHome }
-        $code = 0
-        if ($job.McpProject)
-        {
-            $version = $job.McpProject -replace '^[^-]+-', ''
-            if (-not (Get-ChildItem -Path (Join-Path $slot "versions/$version/build/minecraft-mcp") -Filter '*.jar' -Recurse -ErrorAction SilentlyContinue))
-            {
-                $code = Invoke-SlotGradle $slot @(":$($job.McpProject):prepareMinecraftMcp", '-PwithoutMinecraftMcp')
-            }
-        }
-        if ($code -eq 0) { $code = Invoke-SlotGradle $slot @($job.Arguments) }
-        $result.exitCode = $code
+        $result.exitCode = Invoke-SlotGradle $slot @($job.Arguments)
     }
     catch
     {

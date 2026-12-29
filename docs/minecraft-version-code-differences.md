@@ -26,22 +26,6 @@ This development module is never packaged into released artifacts. Both bridges
 derive Flan packet IDs from the version's registration order; Forge uses a
 combined byte discriminator and NeoForge separate VarInt envelopes by direction.
 
-### Optional Minecraft MCP mapped companion
-
-`scripts/minecraft-mcp.gradle` registers the development-only `mcpDev` source set
-(`flansmcpdev`) for both versions and adds the `clientMcp` run while the pinned MCP jar
-is prepared. Neither ModDevGradle flavour has a per-run mod list here without
-replacing the NPC module's `loadedMods` filter, so both register the companion
-globally, `McpDevMod` stays idle unless its run sets `fmu.mcp.port`, and only MCP
-client runs receive the MCP jar through their additional runtime classpath; with
-`-PwithMinecraftMcp` that applies to every client run, never to servers. Forge 1.20.1
-remaps the SRG-named MCP jar through `obfuscation.createRemappingConfiguration` (an
-`mcpRuntime` configuration that those runs extend) and verifies it before each of them;
-NeoForge 1.21.1 adds the task-backed prepared jar unchanged. The companion
-server and its commands are shared, while `McpDevMod` and `McpFixtures` exist per version. The
-1.21.1 companion uses NeoForge metadata, and opens the fixture world with 1.21's `WorldOpenFlows.openWorld` and
-`createFreshLevel(..., lastScreen)`. Neither the source set nor the jar is packaged.
-
 ### Optional spark development profiler
 
 Both versions use `scripts/spark.gradle` and `tools/targets.json` to pin and

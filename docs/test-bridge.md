@@ -1,19 +1,15 @@
 # Driving a client with the Test Bridge
 
-The Test Bridge is a client-side development mod that answers HTTP on loopback, so a
-script or an agent can run commands, load a world, read game state and take
-screenshots without touching the keyboard. It lives in its own repository,
-`Minecraft-Test-Bridge`, with a module per Minecraft version: `forge-1.20.1`, published as
+The Test Bridge is a client-side development mod through which an agent or a script plays a development client: it runs
+commands, opens worlds, reads game state, works the screens, presses keys and mouse buttons and takes pictures, without
+touching the keyboard and with the window in the background. It answers MCP and plain HTTP on loopback. Use it for
+[on-demand game testing](game-testing.md) of GUIs, rendering and gameplay. For headless test players see
+[Mineflayer](mineflayer.md), for captures of the performance [spark](spark.md).
+
+It lives in its own repository, `Minecraft-Test-Bridge`, with a module per Minecraft version: `forge-1.20.1`, published as
 `dev.testbridge:testbridge-1.20.1`, and `neoforge-1.21.1`, published as `dev.testbridge:testbridge`.
-
-The two versions are the same tool: the same endpoints, the same JSON shapes, the same
-item ids in a command. A script written against one drives the other unchanged, which is
-the point of keeping both.
-
-Use it when the scenario is scripted: arrange a scene with commands, assert on
-structured state, capture a frame. Use [Minecraft MCP](minecraft-mcp.md) instead when
-the test needs the UI itself - widget references, clicks, typing into an editor - which
-the bridge deliberately does not offer.
+The two versions are the same tool: the same tools and endpoints, the same JSON shapes, the same item ids in a command. A
+script written against one drives the other unchanged, which is the point of keeping both.
 
 ## Prerequisites
 
@@ -38,17 +34,64 @@ run of this project can load it, and the mod opens no socket unless that run set
 ## Running
 
 ```powershell
-./gradlew :forge-1.20.1:runClientBridge
-./gradlew :neoforge-1.21.1:runClientBridge
+powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientBridge
+powershell -NoProfile -File scripts/run-on.ps1 auto :neoforge-1.21.1:runClientBridge
 ```
 
-The run uses its own game directory and listens on 127.0.0.1: `run/bridge` and port 9876 for 1.20.1,
-`versions/1.21.1/run/bridge` and port 9877 for 1.21.1.
-`-PbridgePort=` changes the port, `-PbridgeToken=` requires a shared secret.
+| Version | MCP server | Port | Game directory | Port of `runClient2` |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | `minecraft_1_20_1` | 9876 | `run/bridge` | 9878 |
+| 1.21.1 | `minecraft_1_21_1` | 9877 | `versions/1.21.1/run/bridge` | 9879 |
+
+- `-PwithTestBridge` puts the bridge into the other clients: `runClient2`, a second player with the game directory `bridge-2`, a
+  [client of one content pack](game-testing.md#testing-one-content-pack), or `runClient` with its normal worlds.
+- `-PbridgePort=` changes the port, `-PbridgeToken=` requires a shared secret, and `-PbridgeWidth=` and `-PbridgeHeight=`
+  set the window size, 1280 by 800 by default. The saved GUI scale of the game directory applies.
+
+## Tools for agents
+
+`.mcp.json` registers `tools/test-bridge/proxy.mjs` for both versions. It needs only Node.js, and passes every call on to the
+running game. For an agent that does not read `.mcp.json`, register `node` with the absolute path of that file and the
+Minecraft version as arguments, such as `codex mcp add minecraft_1_20_1 -- node <checkout>/tools/test-bridge/proxy.mjs 1.20.1`.
+`FMU_BRIDGE_PORT` makes it talk to another client, such as the second one, and `FMU_BRIDGE_TOKEN` sends the secret.
+
+`bridge_status` always answers; the tools of the game are those of the last one that ran until a game is up. If a session shows
+none, send the same calls to `http://127.0.0.1:<port>/mcp`, with the header `MCP-Protocol-Version: 2025-11-25`:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ui_state","arguments":{}}}
+```
+
+1. Call `bridge_status` until `clientReady` is true, and check that the client is [yours](#what-a-scenario-must-arrange-itself).
+2. `open_world` opens a flat creative world, or creates it, and returns once the player is in it or a screen asks something:
+   answer that with `ui_click`. A first start in a game directory shows `AccessibilityOnboardingScreen` instead of `TitleScreen`; both will do.
+3. Arrange the scene with `run_commands`. It acts as the server and returns every command's own result: write
+   `execute as @p at @s run ...` where the command needs the player.
+4. Play it, and assert the outcome from `get_state`, `ui_state` or a command such as `data get`, not from the tool's `handled`.
+5. Release every key and button, then `leave_world` with `quit`, or stop the job.
+
+- **Screens:** `ui_state` lists the widgets with their ids, captions, places and values, and numbers what it saw. `ui_click`,
+  `ui_hover`, `ui_scroll` and `ui_close` need that `snapshot` number and refuse an old one, and they answer with the new state.
+  Click by widget id where there is one. Slots, the rows and fields of Custom NPCs' lists, its tabs and the tabs of the creative inventory are no
+  widgets: give `x` and `y` in GUI units. `to_x` and `to_y` drag, `wait_for` waits for the next screen.
+- **Text:** focus a field with `ui_click`, then `ui_type`.
+- **Pictures:** `ui_capture` shows the frame with its screen and HUD and saves it in the `screenshots` folder of the game directory;
+  `shift` draws a tooltip as with Shift held. `take_picture` is for the world alone, from any camera.
+- **Playing:** `mouse_button` holds a button to aim, fire or guard, and `hold_key` a key binding such as `key.sneak`, `key.forward` or
+  `key.attack`. `press_key` only taps. `turn_view` turns the player like the mouse.
+- **This mod's own:** `flansmodultimate_explode` detonates a shootable type at a point. `run_action` runs the actions described
+  [below](#reporting-this-mods-own-state), such as `flansmodultimate.turn_seat` for the aim of a driveable's seat, which `turn_view` does not reach.
+- **NPC editor:** summon `customnpcs:customnpc` with `{NoAI:1b,Tags:["fixture"]}`, put `customnpcs:npcwand` into the main hand and use
+  `interact_entity` on it with that tag. The wand has to be in the hand for the editor to accept anything.
+  Its buttons are widgets, but it draws its tabs and text fields itself: click them by the position they have
+  in a `ui_capture`, times `gui_width` and divided by the width of the picture. Empty a field with `press_key` `end`, then
+  `backspace` with `times`, before `ui_type`. A click elsewhere in the editor takes the text over.
+
+## Endpoints for scripts
 
 Poll `GET /health` until `clientReady` is true. It turns true once the game loop has
 ticked, which is later than the socket opening - a client that is still loading mods
-already answers `/health`.
+already answers `/health`. The tools above are called through `/mcp`.
 
 | Endpoint | Method | Use |
 | --- | --- | --- |
@@ -106,17 +149,9 @@ around the crash. It is a fault in neither the mod nor the bridge, and a client 
 by the only running build does not hit it. Drive a running client over HTTP; when a
 change needs compiling, quit it first with `POST /quit`.
 
-**Hold a mouse button with a posted window message.** Aiming, firing and throwing a grenade need a held
-button, which the bridge cannot give. Post it to the client's window as "Tested recovery lessons" in
-`minecraft-mcp.md` describes, with the PID that listens on the bridge port. A grenade leaves the hand when
+**Hold a mouse button about 200 ms, not a moment.** A quick press and release fires or aims only sometimes. Aiming toggles by
+default, so a short press switches it, and takes a second to settle before the picture. A grenade leaves the hand when
 the button is released, and a scope with variable zoom starts at its highest zoom, so test the zoom-out key.
-
-**Press a key with posted messages too.** `WM_KEYDOWN` and later `WM_KEYUP`, with the key's scan code in bits 16 to 23
-of `lParam`, reach both versions without focus: hold Space to jump or fly, tap E to open the inventory for `/input`
-clicks, tap Esc to close it. Release every held key, also after a failed script, or the next scene starts with it down.
-A client on another PC takes no posted messages: use `runClientMcp -PmcpTestProfile` and `hold_key` there. Do not add that
-profile to `runClientBridge`: both set the window size, and the client stops at the start.
-A posted `WM_MOUSEMOVE` does not move the pointer, so an item tooltip needs the [Minecraft MCP](minecraft-mcp.md).
 
 **Let the player stand still for about 60 ticks before a third-person picture.** A teleport swings the legs
 and leaves the body turned away from the head, which can hide a boot or a held item. An armor stand shows a
@@ -142,6 +177,54 @@ and the checkout stops with `Filename too long`.
 
 **Set `gamerule doImmediateRespawn true` before a scene that can kill the player.** On the death screen the
 bridge still answers, but shots and entities stand still, so later results mean nothing.
+
+## Tested lessons
+
+| Situation | What to do |
+| --- | --- |
+| A menu does not change, or a click hits the wrong thing | Judge by the state a tool answers with. Within one screen, such as `GuiWolffsMod`, poll `ui_state` for the expected control or value. The NPC editor remembers its selected tab, which is then disabled by design. |
+| Clicks in the world stop doing anything halfway through a script | A screen is open and takes them, while commands still work. Check that `ui_state` reports no screen, and close one with `ui_close`. |
+| Reopening a world stops at a screen | The game asks for confirmation: `ConfirmScreen` with **Proceed** on 1.20.1, `BackupConfirmScreen` on 1.21.1. `DatapackLoadFailureScreen` means that a pack this working tree lacks gave the world a dimension; the log names it after `Failed to get element`. Use another world then. |
+| The log of a reopened world says "did not get ID it asked for" or "unidentified mapping" | The world remembers registry ids from before short names were renamed. That is no content error. For an audit of the startup log, open **Create New World** instead, which loads the default datapacks, and cancel. |
+| Summoned monsters vanish | `open_world` creates peaceful worlds by default: pass `difficulty` or run `difficulty normal`. |
+| A player without command permission has to be tested | Create a world with cheats off in the menu, use "Open to LAN" with cheats on to arrange the scene, then leave and reopen the world. The permission ends with the LAN session. `run_commands` acts as the server, so test the refusal by typing the command into the chat. |
+| A player class needs a look without a map, teams and a round | `/tryclass <class shortname>` puts on its armor and hands out its items, `/tryclass list <pack>` names the classes. Clean up with `/tryclass clear` and `/tryteam clear`. |
+| Lettering on a held gun or grenade reads mirrored in third person | Not a texture fault: the mod keeps the mirrored third-person frame of 1.7.10 (`LegacyHeldItemFrames.thirdPerson`). Judge lettering in first person. |
+| A held gun blocks the view while aiming | Try offsets live with `/flansdebug aimoffset <x> <y> <z>` and `clear`, then write the result to `animAimOffset` in its definition. |
+| A sound has to be shown to play, and the log has no line for it | Open F3 and compare the first number of `Sounds:` before and during the shot. This shows that the file loads and plays, not how it sounds. |
+| The guard or parry of a melee weapon needs a repeatable hit | Hold `mouse_button` right and run `damage @p 10 minecraft:mob_attack by <mob>` with a `NoAI` mob in front of the player, in survival mode. Right after raising it tests the parry, after about 0.6 s the plain guard. |
+| A survival player has to break a block | Give them a good tool and `effect give @p haste 60 250`: the block then breaks at the first hit. |
+| A bolt or rocket is gone between two captures | Let an NPC shoot past a camera at its side, and take several `ui_capture` one right after the other from when its target is summoned. A newly armed NPC loads first, so give it about 10 s before the target appears. |
+| Using an item on a block does nothing | Capture the crosshair first: from two blocks away, the top of a full block needs a pitch of about 17 degrees; 27 degrees already hits its side. |
+| A driveable has to be damaged | `/data merge` on a part's health and vanilla TNT do nothing. Use `flansmodultimate_explode` beside the part, or a gun, and compare `<part>_Health` from `data get entity` before and after. |
+| A summoned Flan entity vanishes, or a helper reports an unknown type | Content ids are lowercase: `summon flansmodultimate:vehicle x y z {driveable_type:"44_m4sherman"}`, `{type:"skyshield"}` for `aa_gun`. Entity types keep the mod's own namespace, items use `flansmod:`. |
+| A driveable item places nothing, or seats the player instead | Placement needs free ground under the crosshair: look down about 50 degrees and wait a second or two after a teleport. `/tp` moves a driveable without its `driveable_seat` and `driveable_wheel` entities, and a click near such orphans enters one: kill them first. |
+| Turning the view of a mounted player with `/tp` dismounts them | Use `flansmodultimate.turn_seat`. `data get entity @p Pos` gives a passenger the position of its vehicle, so judge where they sit from a capture. |
+| A rule about who may board a seat seems to fail with `/ride` | `/ride <entity> mount <seat>` forces the rider in past every seat rule. Use `interact_entity` on `flansmodultimate:driveable_seat` next to the seat instead, also to mount or secure a large driveable. |
+| A pose of a manning NPC needs a look, but combat is slow to set up | Summon a `customnpcs:customnpc` with a tag and seat it with `/ride <npc> mount <entity>`, then capture it from the side. Use GameTests for whether it mans and fires by itself. |
+| A zombie or other plain mob floats above a driveable's seat | Only players and player-shaped NPCs get the seat's riding offset of -0.5 blocks (`Seat.getPassengerRidingOffset`). |
+| A walking pose is wanted, but the NPC stands still or leaves the picture | Let two repeating command blocks move the NPC and the spectating player by the same step every tick, and capture a few frames in a row. |
+| A stopping distance or speed curve is needed | Let a repeating command block record every tick (`data modify storage test:run x append from entity @e[tag=b,limit=1] Pos[0]`) and read the storage once at the end. |
+| Boarding and departure have to be checked with two clients | Set both players to survival first. Have them join while the vehicle is secured, then release it with both aboard. Compare vehicle position and seat occupants on both clients and the server. Server movement alone can hide a driver prediction failure. |
+| A config value edited in the game directory has no effect on the running client | The config watcher only notices a file rewritten in place; `sed -i` and editors that replace the file are missed. Open it `r+b`, write and truncate, then confirm "changed, sending notifies" for that file in `logs/debug.log`. |
+| A scene needs an aircraft held in flight beyond the loaded chunks, or a plane teleported far away is gone | `/forceload` the target chunks first and check `/forceload query x z`, then teleport the tagged plane there every tick from a repeating command block, with `gamerule commandBlockOutput false`. A client stopped through its task does not save the world, so place blocks and forced chunks again in every run. |
+| The game keeps running after its background task was stopped, and every other Gradle run waits for it | Stopping the shell does not end the client. Use `leave_world` with `quit`, or look up the process id with `bridge_status` and end that process if you started it. |
+| The CNPCPlus-Fix cloner shows entries, but Copy stays disabled after a click on one | Seen with injected clicks of an earlier tool, not tried again with this one. Click it by hand, and check that the row is highlighted. |
+
+With Sable or Distant Horizons:
+
+| Situation | What to do |
+| --- | --- |
+| Arranging and measuring a Sable structure without Aeronautics | `/sable assemble area <from> <to>` turns placed blocks into a structure, `/sable info @e` prints position, orientation, mass and velocities, `/sable teleport @e <x y z> <yaw> <pitch>` moves and turns it, and `/sable remove @e` clears the scene. An unsupported structure falls; a beam balanced on a single world block shows loads as tilt. |
+| Separating a push from a centre-of-mass shift after a blast | The reported position is the centre of mass, which moves when blocks are lost. Read velocity instead, on a structure in free fall, and compare with an undisturbed drop. Obsidian isolates the push from block loss. |
+| Placing an entity in a structure's own grid | Sable moves ordinary entities out to world coordinates. Secure a driveable on the deck, read `support` from its `deck_tie_down` data for a grid address, and summon at an offset from it. |
+| Measuring a throw from a deck | Confirm that Sable tracks the thrower on the intended structure at release. Compare launch velocity against the same throw from stationary ground, then repeat away from the rotation center. A player on terrain underneath a deck can appear grounded in both cases. |
+| Checking a passenger exit on a moving deck | Grounded state alone can also mean the terrain below the deck. Compare feet height with the transformed deck surface at dismount and one server tick later, and client and server positions again once the deck settles. |
+| Large opaque polygons obscure a vehicle with Sable and Veil | Hold camera and vehicle fixed and capture cache on, off, on. The active rigid shader once read `PartPalette` at binding 0 while the renderer supplied binding 7. Check the active program after the first shader upload and again after F3+T. |
+| Something drawn through the vanilla pipeline beyond the loaded chunks is missing with Distant Horizons (`-PwithDistantHorizons`) | Distant Horizons 3.3 replaces every vanilla pixel beyond its fade distance with what it drew there itself, in a pass at `AFTER_LEVEL`; drawing later in the level does not survive it. Its clouds, about 192 blocks up, also hide what lies behind them. Only what goes into its own pass or its box renderer is shown out there. |
+| A shape on the far terrain is only a few pixels wide | Stop the client, set `renderDistance:2` in the `options.txt` of its game directory and start it again: the far terrain then begins 32 blocks out. Keep at least 70 blocks, as the mod draws shapes within 64 itself. Put the value back afterwards. To compare pictures with shapes in one run, rewrite `distantHorizonsImpostors` in place; `false` sends every far driveable down the box path a shader pack gets. |
+| A driveable beyond the loaded chunks is drawn by nobody, and it is unclear whether the client still tracks it | Open the debug screen with `F3` and read `E: drawn/known`: driveables are tracked up to `driveableTrackingRange`, and one the client knows is drawn from the entity, not from server reports. `LevelRenderer.isChunkCompiled` wraps around the built sections, so ask it only about positions within the render distance. |
+| A brown cross sits over a distant object in a capture | It is the crosshair, drawn inverted against the sky. Aim a few degrees off the object. |
 
 ## Reporting this mod's own state
 
@@ -196,8 +279,8 @@ runs from 0 to 1 while a blade extends. Give sparks two ticks before the screens
 For abilities, `flansmodultimate.ability` uses the ability in `slot` (from 0) like its key, `level` chooses the level first
 and `pressed=false` lets go of a held one. `flansmodultimate.abilities_screen` opens the screen, or closes it with
 `open=false`, and `flansmodultimate.press_button` presses the button of the open screen whose caption contains `text`.
-`flansmodultimate.use_item` right-clicks with the held item into the air, for items that open a screen. Do not use the
-`use_item` of the Minecraft MCP for them: it calls the game from another thread, which can crash the client.
+`flansmodultimate.use_item` right-clicks with the held item into the air, for items that open a screen.
+`flansmodultimate.turn_seat` turns the aim of the seat the player sits in by `yaw` and `pitch` degrees.
 Teleport old mobs away before you kill them, or their death smoke is in the picture.
 
 To show an effect that needs a moving player, such as Force Speed, let a repeating command block move them:

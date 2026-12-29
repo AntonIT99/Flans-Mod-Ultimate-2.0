@@ -66,15 +66,13 @@ in `docs/game-testing.md`. Correct stale advice and consolidate workarounds;
 do not add session transcripts or duplicate manuals. Maintenance does not schedule
 future testing or expand the user's requested scope.
 
-## In-game testing with Minecraft MCP
+## In-game testing with the Test Bridge
 
-For client UI, rendering or gameplay verification, read `docs/minecraft-mcp.md`.
-Use the optional `-PwithMinecraftMcp` Gradle flag and the MCP server of
-the Minecraft version under test. Check `get_minecraft_status` before acting;
-the bridge pins the loader and port and checks the MCP mod version.
-Setup and agent registration are
-available through `scripts/setup-minecraft-mcp.ps1 -RegisterCodex`. Use the
-HTTP fallback documented there if tools are unavailable in the current session.
+For client UI, rendering or gameplay verification, read `docs/test-bridge.md`.
+Start `runClientBridge` of the version under test, or another client with
+`-PwithTestBridge`, and use its MCP server, `minecraft_<minecraft version>`.
+Check `bridge_status` before acting. The guide also describes the HTTP calls
+for sessions without these tools.
 
 For performance profiling, read `docs/spark.md`. Spark loads in default dev runs;
 use the matching `spark_<minecraft version>` analysis MCP server or `-PwithoutSpark` to opt out.

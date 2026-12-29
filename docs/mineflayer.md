@@ -6,7 +6,7 @@ that guide's maintenance protocol. Ordinary code changes do not start bots.
 
 Mineflayer is an optional Node.js test client for the dedicated development
 server. It complements the graphical clients controlled through
-[Minecraft MCP](minecraft-mcp.md). Bots can move, observe health and inventory,
+the [Test Bridge](test-bridge.md). Bots can move, observe health and inventory,
 act as multiplayer targets, and send the version's Flan packets. They do not
 execute Java client code or validate rendering, audio, animation, GUI behavior,
 vehicle prediction, or client-side configuration application.

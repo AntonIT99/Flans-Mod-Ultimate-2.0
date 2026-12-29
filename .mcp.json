@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "tools/minecraft-mcp/bridge.mjs",
+        "tools/test-bridge/proxy.mjs",
         "1.20.1"
       ]
     },
@@ -28,7 +28,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "tools/minecraft-mcp/bridge.mjs",
+        "tools/test-bridge/proxy.mjs",
         "1.21.1"
       ]
     },

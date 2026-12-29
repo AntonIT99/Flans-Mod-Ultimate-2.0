@@ -17,8 +17,7 @@ test-infrastructure readiness from the feature assertion.
 | --- | --- | --- |
 | Deterministic logic or parsing | Focused Gradle unit tests | Real entity lifecycle or client presentation |
 | Entity lifecycle, server ticks and navigation | Headless GameTests | Client rendering, menus or multiplayer synchronization |
-| GUI, rendering, animation, audio, riding and prediction | [Real Minecraft client](minecraft-mcp.md) | Server authority or a second client's observations |
-| Scripted client scene, structured state or a screenshot | [Test Bridge](test-bridge.md) | Widget-level interaction, or anything needing real input |
+| GUI, rendering, animation, audio, riding and prediction | [Real client with the Test Bridge](test-bridge.md) | Server authority or a second client's observations |
 | Dedicated-server multiplayer and packet outcomes | [Mineflayer](mineflayer.md), with real clients for Java client features | Modded-client rendering or custom physics from bot prediction |
 | Finished JARs on an installed loader and in a modpack | [Production testing skill](../.agents/skills/flans-production-testing/SKILL.md) | Individual features beyond starting, joining and what is looked at |
 | Performance under a repeatable workload | [spark](spark.md) | GPU time from Java stacks, or causal improvement from percentages alone |
@@ -92,15 +91,14 @@ To test another value of an addon's `serverconfig` option, leave the world, edit
 file in the save and reopen the world. An edit made while the world was running
 did not take effect for CNPCPlus-Fix, although the file showed it.
 
-For GUI tests, follow the [mapped UI preflight](minecraft-mcp.md#repeatable-ui-preflight-mapped-companion).
-The reusable NPC editor fixture is one example, not a required scene for unrelated
-features. The profile respects saved GUI scale; choose a representative window
-size and report actual dimensions. Its fixed world preserves edits between runs,
-so reused state is intentional, not a clean reset.
+For GUI tests, use the [screen tools of the Test Bridge](test-bridge.md#tools-for-agents).
+The client respects the saved GUI scale; choose a representative window
+size and report actual dimensions. `open_world` keeps the edits of earlier runs
+unless it gets `recreate`.
 
 Poll readiness rather than sending clicks during startup or sleeping for an
-assumed duration. Preserve logs with the active run directory: the isolated
-client uses `run/mcp-test`, the bridged client uses `run/bridge`, GameTests use
+assumed duration. Preserve logs with the active run directory: the bridged
+client uses `run/bridge`, GameTests use
 `run/gametest`, and Mineflayer uses `build/mineflayer/server`. For 1.21.1 `run` means
 `versions/1.21.1/run`, and `build` is always `versions/<version>/build`. A different
 profile's `run/logs/latest.log` can be stale. Use distinct log filenames for
@@ -112,16 +110,16 @@ restarts while a previous process holds its file.
 ### Testing one content pack
 
 If a client test only needs one content pack, start that pack's client, which loads the main mod, the pack and the
-modules it requires, but no other pack. For the Star Wars pack with the Minecraft MCP tools:
+modules it requires, but no other pack. For the Star Wars pack with the Test Bridge:
 
 ```powershell
-powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyWolffstarwarspack -PwithMinecraftMcp -PmcpTestProfile
+powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyWolffstarwarspack -PwithTestBridge
 ```
 
-- `fixture_world` opens a world of this pack's client only, in `run/single-module/<module>/mcp-test`, where its logs are too.
+- The client has worlds of its own, in `run/single-module/<module>/bridge`, where its logs are too.
   Never open the world of a client with more packs there: it would lose their items, blocks and vehicles.
 - Use the normal client when the test involves another pack, the NPC module (`wolffsmodnpcs`) with its soldiers and
-  editor, or the Test Bridge. Servers and GameTests always load every pack.
+  editor. Servers and GameTests always load every pack.
 
 ## Headless server scenarios
 
@@ -218,7 +216,7 @@ suite must pass; remove the mixin, its config and the registration afterwards.
 Prefer structured state for navigation and waiting. Save and open an image when
 evaluating visible layout or rendering. Validate full framebuffer dimensions;
 a saved PNG or nonuniform color sample alone is not visual proof. For exact UI
-recovery limits and known failures, use the [MCP guide](minecraft-mcp.md#tested-recovery-lessons).
+recovery limits and known failures, use the [Test Bridge guide](test-bridge.md#tested-lessons).
 
 Bound polls and retries. After a failed action, inspect fresh state and the
 relevant new log output, classify the failure, and make a justified recovery.
@@ -243,7 +241,7 @@ At the end of every requested game-testing or testing-tool repair session:
    as hypotheses; do not promote them into mandatory rules. Record the relevant
    version/loader/profile when a lesson is environment-specific.
 2. Update the owning location in the same task: workflow selection and maintenance
-   rules here; client controls and recovery in `minecraft-mcp.md`; bot protocols
+   rules here; client controls and lessons in `test-bridge.md`; bot protocols
    and multiplayer setup in `mineflayer.md`; capture/analysis in `spark.md`;
    cross-version seams in `minecraft-version-code-differences.md`. Update the
    skill only for changes to activation, routing or decision rules. Prefer fixing
