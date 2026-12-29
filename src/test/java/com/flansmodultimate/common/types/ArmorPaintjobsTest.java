@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -103,6 +104,15 @@ class ArmorPaintjobsTest
         assertNull(tunic.findPaintjob("pink"));
         assertEquals(1, jetpack.getPaintjobs().size());
         assertEquals("", jetpack.getDefaultPaintjob().getDisplayName());
+    }
+
+    @Test
+    void aTranslatedNameIsShownForAPaintjob()
+    {
+        TranslatableContents contents = assertInstanceOf(TranslatableContents.class, tunic.findPaintjob("Steingrau").getDisplayText().getContents());
+        assertEquals("paintjob.flansmod.steingrau", contents.getKey());
+        assertEquals("Steingrau", contents.getFallback());
+        assertEquals("", jetpack.getDefaultPaintjob().getDisplayText().getString());
     }
 
     @Test
