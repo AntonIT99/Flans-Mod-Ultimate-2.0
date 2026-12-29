@@ -198,6 +198,23 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void aPaintjobCanHaveItsOwnDefault()
+    {
+        ArmorType painted = armor("attachmentTunicPaintjobs", "AttachmentPoint piping", "AttachmentPoint breast", "TintMask Piping mask 690 30 330 40", "AttachmentLayout M36", "AttachmentLayout M40", "PaintjobName Green",
+            "AdvPaintJob Grey icon texture gray 1", "AdvPaintJob Black icon texture2 black 1", "DefaultAttachment white_dye", "DefaultAttachment red_dye grey", "DefaultAttachment gold_nugget Grey", "DefaultAttachment gold_nugget missing");
+        assertEquals(List.of(white), painted.getDefaultAttachments(null));
+        assertEquals(List.of(white), painted.getDefaultAttachments(painted.findPaintjob("Black")));
+        assertEquals(List.of(red, badge), painted.getDefaultAttachments(painted.findPaintjob("Grey")), "it takes the place of the general one at its point");
+
+        ItemStack armor = new ItemStack(Items.LEATHER_CHESTPLATE);
+        assertEquals(List.of(white), worn(armor, painted));
+        painted.applyPaintjobToStack(armor, painted.findPaintjob("Grey"));
+        assertEquals(List.of(red, badge), worn(armor, painted));
+        ArmorAttachments.detachLast(armor, painted, registries);
+        assertEquals(List.of(red), worn(armor, painted), "the first change starts from the defaults of the paintjob");
+    }
+
+    @Test
     void anAttachmentThatNoLongerExistsStaysOnThePiece()
     {
         ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);

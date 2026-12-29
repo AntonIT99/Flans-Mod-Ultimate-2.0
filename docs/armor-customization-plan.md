@@ -516,13 +516,11 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 | 8 | Do classes wear the default attachments? | Decided: yes, the same as in the creative tab |
 | 9 | Which helmet decals are defaults? | Decided: the eagle or the runes. The party shield only on the early war helmet, national shields on the foreign helmets. Tricolour and palm are craftable |
 | 10 | Merge the 69 variants? | Decided: yes. All 69 are merged |
+| 11 | Which gear does a soldier wear? | Decided: tunics come with the gear of their rank as default attachments. A class names the pouches of its weapon, which take the place of the default at the same point |
 
 ## Left for later
 
 - Rank as an attachment.
-- Field gear as attachments, which is still modelled into the tunics: belt and buckle, Y-straps, ammunition pouches and the gas mask
-  canister. They would be remodelled to match the new helmets, and gear that is missing would follow: shelter quarter, bread bag and
-  canteen, gas cape pouch, spade, bayonet, stick grenade in the belt, pouches for submachine and assault rifles, wire cutter case.
 
 ## Checked last
 

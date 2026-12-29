@@ -63,7 +63,7 @@ public final class ArmorAttachments
     static List<ArmorAttachmentType> getAttached(ArmorType type, CompoundTag data)
     {
         if (!hasOwn(data))
-            return type.getDefaultAttachments();
+            return getDefaults(type, data);
         ListTag saved = data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND);
         List<ArmorAttachmentType> attached = new ArrayList<>(saved.size());
         for (int i = 0; i < saved.size(); i++)
@@ -73,6 +73,12 @@ public final class ArmorAttachments
                 attached.add(attachment);
         }
         return attached;
+    }
+
+    /** @return what a piece comes with in the paintjob its data tells */
+    private static List<ArmorAttachmentType> getDefaults(ArmorType type, CompoundTag data)
+    {
+        return type.getDefaultAttachments(type.getPaintjob(data.getInt(IPaintableItem.NBT_PAINTJOB_ID)));
     }
 
     @Nullable
@@ -126,7 +132,7 @@ public final class ArmorAttachments
         boolean own = hasOwn(data);
         ListTag saved = own ? data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND).copy() : new ListTag();
         if (!own)
-            for (ArmorAttachmentType attachment : type.getDefaultAttachments())
+            for (ArmorAttachmentType attachment : getDefaults(type, data))
                 ModUtils.getItemStack(attachment).ifPresent(stack ->
                 {
                     CompoundTag item = ItemStackData.save(stack, registries);
@@ -144,7 +150,7 @@ public final class ArmorAttachments
         {
             data.remove(NBT_OLD_JETPACK);
             // A bare piece that comes without attachments is the same as a new one.
-            if (saved.isEmpty() && type.getDefaultAttachments().isEmpty())
+            if (saved.isEmpty() && getDefaults(type, data).isEmpty())
                 data.remove(NBT_ATTACHMENTS);
             else
                 data.put(NBT_ATTACHMENTS, saved);

@@ -56,7 +56,7 @@ public class ReplacedArmorItem extends CustomArmorItem
     {
         if (defaultAttachments == null)
         {
-            List<ArmorAttachmentType> worn = new ArrayList<>(configType.getDefaultAttachments());
+            List<ArmorAttachmentType> worn = new ArrayList<>(configType.getDefaultAttachments(paintjob));
             for (ArmorAttachmentType attachment : getOwnAttachments())
             {
                 // As ArmorAttachments.equip does: at a full point it takes the place of a default one.
@@ -72,8 +72,12 @@ public class ReplacedArmorItem extends CustomArmorItem
     /** Writes what only this item stands for into the data of the stack, before the stack changes or becomes the other piece. */
     private void wearOwnAttachments(ItemStack stack)
     {
-        if (!getOwnAttachments().isEmpty() && !ArmorAttachments.hasOwn(ItemStackData.view(stack)))
-            getOwnAttachments().forEach(attachment -> ArmorAttachments.equip(stack, configType, attachment));
+        CompoundTag data = ItemStackData.view(stack);
+        if (ArmorAttachments.hasOwn(data))
+            return;
+        // The default attachments, which the change starts from, may belong to the paintjob.
+        configType.applyPaintjobToStack(stack, getPaintjob(data));
+        getOwnAttachments().forEach(attachment -> ArmorAttachments.equip(stack, configType, attachment));
     }
 
     @Override
