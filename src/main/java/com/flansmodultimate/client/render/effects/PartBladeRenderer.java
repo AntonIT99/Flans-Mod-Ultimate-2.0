@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.effects;
 
+import com.flansmodultimate.client.render.CustomRenderType;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.WhiteTexture;
 import com.flansmodultimate.common.guns.parts.BladeShape;
@@ -14,6 +15,7 @@ import lombok.NoArgsConstructor;
 
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -62,8 +64,9 @@ public final class PartBladeRenderer
             draw(shell, flat, flat ? FLAT_SHELL : ROUND_SHELL, blade.length());
         }
         boolean dark = tint.core().brightness() < DARK_CORE;
-        Pen core = new Pen(buffers.getBuffer((dark ? EnumRenderPass.DEFAULT : EnumRenderPass.GLOW_ALPHA).getRenderType(white, false, cull)), poseStack.last(), tint.core(), 1F,
-            dark ? packedLight : LightTexture.FULL_BRIGHT);
+        // Shader mods draw everything opaque first, which would put the shell over the core. So the dark core counts as see-through as well, though it is not.
+        RenderType coreType = dark ? CustomRenderType.entityTranslucentUnsorted(white, cull) : EnumRenderPass.GLOW_ALPHA.getRenderType(white, false, cull);
+        Pen core = new Pen(buffers.getBuffer(coreType), poseStack.last(), tint.core(), 1F, dark ? packedLight : LightTexture.FULL_BRIGHT);
         draw(core, flat, flat ? FLAT_CORE : ROUND_CORE, blade.length());
         poseStack.popPose();
     }
