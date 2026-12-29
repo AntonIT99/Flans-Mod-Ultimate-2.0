@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.ToDoubleFunction;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,7 +45,7 @@ class ArmorPatchOverlayTest
     @Test
     void onlyThePartOfAFaceInsideTheAreaIsDrawn()
     {
-        ModelRendererTurbo[] drawn = new ArmorPatchOverlay(new ArmorPatch.Area(6F, 5F, 4F, 6F)).of(new ModelRendererTurbo[]{box(), null});
+        ModelRendererTurbo[] drawn = new ArmorPatchOverlay(new ArmorPatch.Area(6F, 5F, 4F, 6F), ArmorPatchOverlay.LIFT).of(new ModelRendererTurbo[]{box(), null});
 
         assertEquals(1, drawn.length);
         assertEquals(1, drawn[0].getRenderPolygons().length);
@@ -59,20 +60,48 @@ class ArmorPatchOverlayTest
     }
 
     @Test
+    void theFacesLieCloserToTheClothForANearViewer()
+    {
+        ModelCustomArmour model = new ModelCustomArmour();
+        ArmorPatch.Area area = new ArmorPatch.Area(6F, 5F, 4F, 6F);
+        ArmorPatchOverlay near = model.getPatchOverlay(area, 1D);
+
+        assertSame(near, model.getPatchOverlay(area, 2D));
+        assertNotSame(near, model.getPatchOverlay(area, 20D));
+        TexturedPolygon face = near.of(new ModelRendererTurbo[]{box()})[0].getRenderPolygons()[0];
+        assertEquals(2F + ArmorPatchOverlay.CLOSE_LIFT, Math.abs(face.vertexPositions[0].vector3D.z), EPSILON);
+    }
+
+    @Test
     void anAreaAcrossTwoFacesIsContinuedOnBoth()
     {
-        ModelRendererTurbo[] drawn = new ArmorPatchOverlay(new ArmorPatch.Area(2F, 6F, 4F, 4F)).of(new ModelRendererTurbo[]{box()});
+        ModelRendererTurbo[] drawn = new ArmorPatchOverlay(new ArmorPatch.Area(2F, 6F, 4F, 4F), ArmorPatchOverlay.LIFT).of(new ModelRendererTurbo[]{box()});
 
         TexturedPolygon[] faces = drawn[0].getRenderPolygons();
-        assertEquals(2, faces.length);
-        for (TexturedPolygon face : faces)
+        // Each face, and a strip beyond the edge between the two.
+        assertEquals(4, faces.length);
+        for (TexturedPolygon face : List.of(faces[0], faces[2]))
             assertEquals(0.5D, range(face, vertex -> vertex.texturePositionX), INSET / 4D);
+    }
+
+    @Test
+    void aPieceReachesBeyondTheEdgesOfTheFaceOnly()
+    {
+        // The left half of the front, up to its left, upper and lower edges.
+        TexturedPolygon[] faces = new ArmorPatchOverlay(new ArmorPatch.Area(4F, 4F, 4F, 12F), ArmorPatchOverlay.LIFT).of(new ModelRendererTurbo[]{box()})[0].getRenderPolygons();
+        TexturedPolygon whole = new TexturedPolygon(Arrays.stream(faces).flatMap(face -> Arrays.stream(face.vertexPositions)).toArray(PositionTextureVertex[]::new));
+
+        assertEquals(4, faces.length, "the piece and a strip beyond three of its edges");
+        assertEquals(12D, range(faces[0], vertex -> vertex.vector3D.y), EPSILON);
+        assertEquals(12D + 2D * ArmorPatchOverlay.OVERHANG, range(whole, vertex -> vertex.vector3D.y), EPSILON);
+        assertEquals(range(faces[0], vertex -> vertex.vector3D.x) + ArmorPatchOverlay.OVERHANG, range(whole, vertex -> vertex.vector3D.x), EPSILON);
+        assertEquals(range(faces[0], vertex -> vertex.texturePositionY), range(whole, vertex -> vertex.texturePositionY), EPSILON);
     }
 
     @Test
     void anAreaNoFaceShowsDrawsNothing()
     {
-        ArmorPatchOverlay overlay = new ArmorPatchOverlay(new ArmorPatch.Area(40F, 20F, 8F, 8F));
+        ArmorPatchOverlay overlay = new ArmorPatchOverlay(new ArmorPatch.Area(40F, 20F, 8F, 8F), ArmorPatchOverlay.LIFT);
 
         assertFalse(overlay.isCut());
         assertEquals(0, overlay.of(new ModelRendererTurbo[]{box()}).length);
@@ -84,7 +113,7 @@ class ArmorPatchOverlayTest
     void theFacesFollowThePartAndAreCutOnce()
     {
         ModelRendererTurbo[] models = {box()};
-        ArmorPatchOverlay overlay = new ArmorPatchOverlay(new ArmorPatch.Area(6F, 5F, 3F, 4F));
+        ArmorPatchOverlay overlay = new ArmorPatchOverlay(new ArmorPatch.Area(6F, 5F, 3F, 4F), ArmorPatchOverlay.LIFT);
         ModelRendererTurbo[] first = overlay.of(models);
         models[0].rotationPointY = 7F;
         models[0].rotateAngleX = 0.5F;

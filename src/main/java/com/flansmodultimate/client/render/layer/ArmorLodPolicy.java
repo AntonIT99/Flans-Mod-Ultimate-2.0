@@ -24,6 +24,8 @@ public final class ArmorLodPolicy
 
     /** Pixels the largest face of an attachment must reach on screen; what it shows is much finer than the face itself. */
     static final float MINIMUM_PATCH_PIXELS = 8F;
+    /** The same for a colour laid over a painted one, which would come back. */
+    static final float MINIMUM_TINT_PIXELS = 1.5F;
 
     /**
      * Whether an attachment drawn onto the cloth can still be made out.
@@ -34,10 +36,12 @@ public final class ArmorLodPolicy
      *            pixels a block takes at a distance of one block, 0 outside of the world
      * @param distance
      *            camera distance to the wearer
+     * @param tint
+     *            whether it only colours the cloth
      */
-    public static boolean showsPatch(float size, float projectionPixels, double distance)
+    public static boolean showsPatch(float size, float projectionPixels, double distance, boolean tint)
     {
-        return projectionPixels <= 0F || size * projectionPixels >= MINIMUM_PATCH_PIXELS * distance;
+        return projectionPixels <= 0F || size * projectionPixels >= (tint ? MINIMUM_TINT_PIXELS : MINIMUM_PATCH_PIXELS) * distance;
     }
 
     /**

@@ -80,6 +80,8 @@ class BundledArmorAttachmentsTest
             for (String name : named)
                 if (!attachments.containsKey(name) || !piece.takes(attachments.get(name)))
                     mistakes.add(file + " comes with " + name + ", which does not exist or does not fit");
+            if (!words(file, "PaintedAttachment").isEmpty() && words(file, "BareTint").isEmpty())
+                mistakes.add(file + " has no BareTint, so its painted color stays when the attachment is taken off");
             pieces.put(lower(BundledPackShortNamesTest.shortName(file)), piece);
             BundledPackShortNamesTest.values(file, "Replaces").forEach(line -> pieces.put(lower(line[1]), piece));
         }

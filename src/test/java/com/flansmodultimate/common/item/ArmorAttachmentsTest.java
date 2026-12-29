@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -258,6 +259,20 @@ class ArmorAttachmentsTest
         assertTrue(painted.isPainted(white));
         assertFalse(painted.isPainted(red));
         assertFalse(whiteTunic.isPainted(white), "a default need not be painted");
+    }
+
+    @Test
+    void aPieceHasAColourForAPointWithoutOne()
+    {
+        ArmorType bare = armor("attachmentTunicBare", "AttachmentPoint piping", "AttachmentPoint breast", "TintMask Piping mask 690 30 330 40", "PaintjobName Green",
+            "AdvPaintJob Grey icon texture gray 1", "AdvPaintJob Black icon texture2 black 1", "BareTint Piping 1 2 300", "BareTint piping 0 0 4 grey", "BareTint breast 1 1 1",
+            "BareTint piping 1 1 1 missing", "BareTint piping a b c");
+        assertEquals(Set.of("piping"), bare.getBareTintPoints(), "a point without a mask shows no colour");
+        assertEquals(0x0102FF, bare.getBareTint("piping", null));
+        assertEquals(0x0102FF, bare.getBareTint("piping", bare.findPaintjob("Green")));
+        assertEquals(4, bare.getBareTint("piping", bare.findPaintjob("Grey")));
+        assertEquals(0x0102FF, bare.getBareTint("piping", bare.findPaintjob("Black")));
+        assertNull(whiteTunic.getBareTint("piping", null));
     }
 
     @Test

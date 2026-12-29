@@ -1,10 +1,8 @@
 # Armour paintjobs and armour attachments: design
 
-Written on 2026-12-27. **Status: the proposals are accepted. Part A, the armour paintjobs, is built and the 82 pairs of the
-Germany pack are merged. Of Part B, the attachments, phase 3 is built with one trial tunic, the Heer Feldwebel field tunic.
-Its looks, clicks and drawing speed are checked in the game. Phase 4 is built: 90 tunics take a Waffenfarbe and 32 SS tunics a
-division tab. Phase 5 is built: 3D attachments, the attachments page of the paintjob table, and the jetpack in the shared
-storage. Phases 4 and 5 are not yet looked at in the game. Of phase 6, step 6a is built: 67 more colour variants are merged.**
+Written on 2026-12-27. **Status on 2026-12-29: all steps are built, Part A (armour paintjobs) and Part B (armour attachments) with
+phase 6. The Germany pack is converted, and the looks, the clicks and the old items are checked in the game.** What is left is
+optional and listed at the end.
 
 It covers two features that build on each other:
 
@@ -304,15 +302,15 @@ Every tunic with a `piping` point comes with the usual Waffenfarbe as a default 
 | Luftwaffe | Flying troops and paratroopers, golden yellow. A new item, as its yellow is lighter than that of the cavalry |
 
 - The images keep their painted colour. `PaintedAttachment` names it, and the game does not draw it a second time, so the defaults
-  cost no drawing time. Taking the default off therefore leaves the painted colour, until another one is put on.
+  cost no drawing time. Without a Waffenfarbe, `BareTint` draws the colour of the cloth over it, one for each paintjob.
 - The staff officers of the Heer and Waffen-SS and the medic show a colour in the creative tab that is not painted, so it is drawn.
 - 19 classes no longer name the Waffenfarbe their tunic comes with. The panzer mechanics name pink for their winter tunic.
 - `BundledArmorAttachmentsTest` finds class attachments that are missing, fit nothing, or repeat a default.
 
 ### Medals
 
-Default attachments of all 69 officers' tunics, in one shared arrangement. Enlisted men and NCOs wear none, except for the painted
-ribbons of the four Bootsmann ranks of the navy. The navy jackets have an arrangement of their own.
+Default attachments of all 69 officers' tunics, in one shared arrangement. Enlisted men and NCOs wear none, except for the
+ribbons of the four Bootsmann ranks of the navy: long service, and the Eastern Medal for the two upper ones. The navy jackets have an arrangement of their own.
 
 | Army rank (SS and Luftwaffe alike) | Ribbon bar | Buttonhole | Breast | Neck |
 | --- | --- | --- | --- | --- |
@@ -433,6 +431,7 @@ This also applies to `GermanStahlhelmDesert`.
 | 6d | Arm shields and cuff title on the tunics, class lines. **Built** |
 | 6d2 | The 12 foreign helmets and 5 foreign field caps merged into the standard ones. **Built** |
 | 6e | Waffenfarbe as default attachment, and a test that classes name only what differs from the creative tab. **Built** |
+| 6f | Plain shoulder straps without a Waffenfarbe, the navy ribbons as attachments, and the game check of old items, clicks and jetpack. **Built** |
 
 Each step is finished when both texture versions match today's look, apart from the listed changes. A general then carries four
 attachments, so the speed has to be measured again with many officers.
@@ -494,9 +493,13 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 | 9 | Which helmet decals are defaults? | Decided: the eagle or the runes. The party shield only on the early war helmet, national shields on the foreign helmets. Tricolour and palm are craftable |
 | 10 | Merge the 69 variants? | Decided: yes. All 69 are merged |
 
+## Left for later
+
+- Choosing attachments in the class menu, and rank as an attachment.
+- Goggles, gas mask, camouflage covers and the edelweiss as attachments.
+
 ## Not checked yet
 
-- The hidden old item and the patch drawing are designs. No prototype exists.
 - The 82 pairs were compared by definition and image size, not one by one by eye. Six pairs have slightly different outlines.
 - How many cuts need their own layout is not counted yet.
 - Phase 6: how the navy jackets arrange their awards, and on which arm the Walloon Legion wore its shield in the army.

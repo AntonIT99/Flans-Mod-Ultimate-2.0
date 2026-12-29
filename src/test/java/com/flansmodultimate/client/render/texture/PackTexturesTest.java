@@ -53,6 +53,9 @@ class PackTexturesTest
         assertEquals(0, PackTextures.smallerCopies(256, 128));
         assertEquals(0, PackTextures.smallerCopies(64, 32));
         assertEquals(0, PackTextures.smallerCopies(4096, 1));
+        assertEquals(PackTextures.COPIES_OF_PATCH, PackTextures.smallerCopiesOfPatch(160, 168));
+        assertEquals(3, PackTextures.smallerCopiesOfPatch(64, 9));
+        assertEquals(0, PackTextures.smallerCopiesOfPatch(40, 1));
     }
 
     @Test
