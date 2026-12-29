@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** An item in a paintjob shows the model its override names. Without that model file, the icon is the purple and black square. */
 class BundledItemModelsTest
@@ -21,6 +22,9 @@ class BundledItemModelsTest
     private static final Pattern OVERRIDE_MODEL = Pattern.compile("\"model\"\\s*:\\s*\"flansmod:([^\"]+)\"");
 
     private static final List<String> MERGING_FOLDERS = List.of("armorFiles", "guns");
+
+    /** The pack with most merged items. It has a repository of its own, so a checkout may lack it. */
+    private static final Path MERGING_PACK = Path.of("src/wolffgermanypack");
 
     /** An armour piece or gun merged into another one stays registered under its old name, for those that still lie in chests. */
     private static final Pattern REPLACED = Pattern.compile("(?m)^Replaces\\s+(\\S+)");
@@ -75,6 +79,7 @@ class BundledItemModelsTest
             }
         }
         assertTrue(missing.isEmpty(), missing.size() + " old names have no icon model:\n" + String.join("\n", missing));
+        assumeTrue(checked > 0 || Files.isDirectory(MERGING_PACK), "No pack with merged items in this checkout");
         assertTrue(checked > 0, "no merged item was found");
     }
 
