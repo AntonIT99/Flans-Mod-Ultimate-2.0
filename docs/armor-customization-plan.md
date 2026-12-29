@@ -197,6 +197,8 @@ Players change the attachments of each point in the class menu. Default, nothing
 - A class offers the attachments of its own pack and of the pack of the piece. `AttachmentChoice` limits this to the attachments
   and points it lists, or to `none`. The jetpack is never offered.
 - The choice travels and is saved with the uniform: `heer_rifleman#forest;chest.collar=signals;chest.breast=none`.
+- The server remembers it for every class. Another class or team, a death and a new round keep it, and the menu need not be
+  confirmed by clicking the class.
 - The server ignores what the class does not offer or the piece does not take, so an old choice cannot break anything.
 - The server option `classAttachmentChoice` switches the choice off. Bots always wear the defaults.
 

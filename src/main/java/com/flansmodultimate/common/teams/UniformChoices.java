@@ -1,7 +1,6 @@
 package com.flansmodultimate.common.teams;
 
 import com.flansmodultimate.api.teams.ArmourVariant;
-import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.eras.EraRestrictions;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ArmourVariants;
@@ -29,7 +28,7 @@ import java.util.function.Predicate;
  *            whether the server lets players change the attachments of the pieces. What there is to choose from follows from the
  *            class and the piece, see {@link PlayerClass#getAttachmentChoices}
  * @param selected
- *            the uniform the player wears or is about to wear, with the pieces and attachments chosen for it, or an empty string
+ *            the uniform the player last chose for the class, with the pieces and attachments chosen for it, or an empty string
  */
 public record UniformChoices(List<String> names, List<String> pieces, boolean attachments, String selected)
 {
@@ -51,8 +50,7 @@ public record UniformChoices(List<String> names, List<String> pieces, boolean at
 
     public static UniformChoices of(ServerPlayer viewer, Team team, PlayerClass playerClass)
     {
-        PlayerData data = PlayerData.getInstance(viewer);
-        String wish = data.getNewPlayerClass() == playerClass ? data.getNewUniform() : "";
+        String wish = TeamsManager.getInstance().getStats(viewer).getUniform(playerClass.getShortName());
         return of(playerClass, team.getUniform(), wish, ModCommonConfig.classAttachmentChoice(), type -> EraRestrictions.isAllowed(viewer, type));
     }
 

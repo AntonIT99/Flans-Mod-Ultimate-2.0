@@ -20,7 +20,7 @@ public final class PacketTeamsAction implements IServerPacket
 {
     public enum Action
     {
-        SELECT_TEAM, SELECT_CLASS, CAST_VOTE, OPEN_TEAM, OPEN_CLASS, OPEN_SCOREBOARD, TOGGLE_READY
+        SELECT_TEAM, SELECT_CLASS, CAST_VOTE, OPEN_TEAM, OPEN_CLASS, OPEN_SCOREBOARD, TOGGLE_READY, REMEMBER_UNIFORM
     }
 
     /** Room for a class with its uniform, a piece in every slot and attachments on every point of them. */
@@ -43,6 +43,12 @@ public final class PacketTeamsAction implements IServerPacket
     public static PacketTeamsAction selectClass(String id)
     {
         return new PacketTeamsAction(Action.SELECT_CLASS, id);
+    }
+
+    /** Remembers the uniform of a class reference without choosing the class. */
+    public static PacketTeamsAction rememberUniform(String id)
+    {
+        return new PacketTeamsAction(Action.REMEMBER_UNIFORM, id);
     }
 
     public static PacketTeamsAction castVote(int option)
@@ -125,6 +131,7 @@ public final class PacketTeamsAction implements IServerPacket
             }
             case SELECT_TEAM -> selectTeam(manager, player);
             case SELECT_CLASS -> selectClass(manager, player);
+            case REMEMBER_UNIFORM -> manager.rememberUniform(player, PlayerClass.getPlayerClass(value), PlayerClass.uniformOf(value));
         }
     }
 

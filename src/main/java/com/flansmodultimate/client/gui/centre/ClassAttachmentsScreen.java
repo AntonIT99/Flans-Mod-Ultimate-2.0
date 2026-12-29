@@ -84,6 +84,7 @@ public final class ClassAttachmentsScreen extends Screen
     private final Team team;
     private final Consumer<String> onChange;
     private String uniform;
+    private boolean edited;
     private List<Point> points = List.of();
     private String selectedPoint = StringUtils.EMPTY;
     private int pointScroll;
@@ -99,7 +100,7 @@ public final class ClassAttachmentsScreen extends Screen
      * @param uniform
      *            what the class menu has chosen so far
      * @param onChange
-     *            takes the uniform with the attachments after every change
+     *            takes the uniform with the attachments when the screen closes, if the player changed it
      */
     public ClassAttachmentsScreen(Screen parent, PlayerClass playerClass, @Nullable Team team, String uniform, Consumer<String> onChange)
     {
@@ -324,7 +325,7 @@ public final class ClassAttachmentsScreen extends Screen
     private void change(String changed)
     {
         uniform = changed;
-        onChange.accept(uniform);
+        edited = true;
         rebuildWidgets();
     }
 
@@ -397,6 +398,16 @@ public final class ClassAttachmentsScreen extends Screen
     {
         turning = false;
         return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** Also called when another screen takes over, as on death, so that no choice is lost. */
+    @Override
+    public void removed()
+    {
+        super.removed();
+        if (edited)
+            onChange.accept(uniform);
+        edited = false;
     }
 
     @Override

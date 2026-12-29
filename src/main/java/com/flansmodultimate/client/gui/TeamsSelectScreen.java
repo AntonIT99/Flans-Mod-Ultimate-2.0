@@ -32,8 +32,10 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /** Modern recreation of the legacy team and class selection window. */
@@ -67,6 +69,8 @@ public final class TeamsSelectScreen extends Screen
     private final List<PacketTeamsState.ClassChoice> classChoices;
     /** The uniform picked for a class in this screen with the pieces chosen for it, by class id. */
     private final Map<String, String> uniforms = new HashMap<>();
+    /** Classes whose changed uniform the server does not know yet. */
+    private final Set<String> unsentUniforms = new LinkedHashSet<>();
     /** What the attachment button of a class shows, by class id; only classes with attachments to choose from have one. */
     private final Map<String, ItemStack> attachmentIcons = new HashMap<>();
     private int panelHeight;
@@ -208,7 +212,11 @@ public final class TeamsSelectScreen extends Screen
     {
         PlayerClass playerClass = PlayerClass.getPlayerClass(choice.id());
         if (playerClass != null)
-            minecraft.setScreen(new ClassAttachmentsScreen(this, playerClass, ownTeam(), uniform(choice), uniform -> uniforms.put(choice.id(), uniform)));
+            minecraft.setScreen(new ClassAttachmentsScreen(this, playerClass, ownTeam(), uniform(choice), uniform ->
+            {
+                changeUniform(choice, uniform);
+                sendUniforms();
+            }));
     }
 
     /** A button that changes the uniform of a class. Changing it can open or close the choice of a piece. */
@@ -216,7 +224,7 @@ public final class TeamsSelectScreen extends Screen
     {
         Button button = Button.builder(Component.empty(), ignored ->
         {
-            uniforms.put(choice.id(), next.get());
+            changeUniform(choice, next.get());
             rebuildWidgets();
         }).bounds(x, y, uniformWidth, 20).build();
         button.active = active;
@@ -331,14 +339,42 @@ public final class TeamsSelectScreen extends Screen
         return ArmourVariants.uniform(ArmourVariant.nameOf(worn), pieces, ArmourVariants.attachmentsOf(worn));
     }
 
-    private void chooseClass(PacketTeamsState.ClassChoice choice)
+    private void changeUniform(PacketTeamsState.ClassChoice choice, String uniform)
+    {
+        uniforms.put(choice.id(), uniform);
+        unsentUniforms.add(choice.id());
+    }
+
+    /** The reference that tells the server the class and what to wear as it. */
+    private String reference(PacketTeamsState.ClassChoice choice)
     {
         String uniform = uniform(choice);
         String name = ArmourVariant.nameOf(uniform);
         // The issued uniform is not named, so that it follows the team when that is issued another one.
         boolean issued = choice.uniforms().names().isEmpty() || choice.uniforms().names().get(0).equals(name);
         String wish = ArmourVariants.uniform(issued ? "" : name, ArmourVariants.piecesOf(uniform), ArmourVariants.attachmentsOf(uniform));
-        PacketHandler.sendToServer(PacketTeamsAction.selectClass(ArmourVariants.reference(choice.id(), wish)));
+        return ArmourVariants.reference(choice.id(), wish);
+    }
+
+    /** Has the server remember what was changed, also for classes the player does not choose now. */
+    private void sendUniforms()
+    {
+        if (minecraft != null && minecraft.getConnection() != null)
+            classChoices.stream().filter(choice -> unsentUniforms.contains(choice.id())).forEach(choice -> PacketHandler.sendToServer(PacketTeamsAction.rememberUniform(reference(choice))));
+        unsentUniforms.clear();
+    }
+
+    @Override
+    public void removed()
+    {
+        super.removed();
+        sendUniforms();
+    }
+
+    private void chooseClass(PacketTeamsState.ClassChoice choice)
+    {
+        sendUniforms();
+        PacketHandler.sendToServer(PacketTeamsAction.selectClass(reference(choice)));
         minecraft.setScreen(null);
     }
 

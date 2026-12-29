@@ -781,7 +781,8 @@ public final class TeamsCommand
         String reference = StringArgumentType.getString(context, CLASS);
         PlayerClass playerClass = PlayerClass.getPlayerClass(reference);
         Component refusal = manager().describeClassRefusal(player, playerClass);
-        if (playerClass == null || refusal != null || !manager().selectClass(player, playerClass, PlayerClass.uniformOf(reference)))
+        String uniform = PlayerClass.uniformOf(reference);
+        if (playerClass == null || refusal != null || !(uniform.isEmpty() ? manager().selectClass(player, playerClass) : manager().selectClass(player, playerClass, uniform)))
         {
             context.getSource().sendFailure(refusal == null ? Component.translatable("message.flansmodultimate.teams.class_unavailable") : refusal);
             return 0;
