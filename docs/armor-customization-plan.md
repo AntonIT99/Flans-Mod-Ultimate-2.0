@@ -322,6 +322,10 @@ These tunics take the ranks of the field tunics. No rank needed an attachment of
 - Summer, medic and winter tunics of the army and the winter tunic of the Special Corps use the images of the field tunic. The summer and medic
   models take the collar ends of the field tunic (`FieldTunicInsignia`). The sleeve badge of the medic sits below the red cross armband.
 - The collar ends have layouts of their own, `feldbluse_collar` and `winter_collar`, because the winter tunics show them on another part of the sheet.
+  The Special Corps has its own pair, `special_corps_feldbluse_collar` and `special_corps_winter_collar`. With shared names the ranks of one would fit
+  the tunics of the other and show only their lace.
+- The lieutenants of the army and the Special Corps fit the winter tunics too, with officers' cords, brighter collar bars and a silver cord round the tabs.
+  The winter uniform of every NCO and officer class wears its rank through an `ArmourAttachment … For=Winter` line.
 - The panzer tunics of the army, the Afrikakorps and the Special Corps were an enlisted and an officer tunic each and are one now. A bare tunic is
   that of a Schütze, so the company officers' images hold the cords as well. They serve all three tunics.
 - NCOs have no collar lace on the panzer jackets. The tropical tunic has a collar of another height and copper-brown lace of its own.
