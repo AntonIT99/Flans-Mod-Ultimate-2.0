@@ -67,6 +67,29 @@ class MuzzlePathTest
         assertEquals(Vec3.ZERO, aimed(0D, EYE.add(1D, 0D, 0D)).offsetAt(0D));
     }
 
+    @Test
+    void followsTheMuzzleUntilItsTrailHasBegun()
+    {
+        Vec3 raised = EYE.add(1D, -0.3D, 0.4D);
+        MuzzlePath path = aimed(20D, EYE.add(1D, -1.2D, 0.4D));
+        path.aimFrom(raised);
+        path.settle();
+        path.aimFrom(EYE.add(1.3D, -0.7D, 0.1D));
+        assertPoint(raised, EYE.add(path.offsetAt(0D)));
+        path.aimFrom(null);
+        assertPoint(raised, EYE.add(path.offsetAt(0D)));
+    }
+
+    @Test
+    void stillTakesAMuzzleThatIsKnownLate()
+    {
+        MuzzlePath path = aimed(20D, null);
+        path.settle();
+        Vec3 muzzle = EYE.add(1D, -0.3D, 0.4D);
+        path.aimFrom(muzzle);
+        assertPoint(muzzle, EYE.add(path.offsetAt(0D)));
+    }
+
     private static MuzzlePath aimed(double reach, Vec3 muzzle)
     {
         MuzzlePath path = new MuzzlePath(EYE, AHEAD, reach);
