@@ -11169,6 +11169,32 @@
         ]
     },
 
+    "Beskar Sabre (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "MeleeDamage": 7,
+            "MeleeSpeed": 1.6,
+            "ShieldMaxBlockableMeleeDamage": 15
+        },
+        "items": [
+            "beskad"
+        ]
+    },
+
+    "Beskar Spear (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "MeleeDamage": 9,
+            "MeleeSpeed": 1.2,
+            "MeleeRange": 4.0,
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
+        },
+        "items": [
+            "beskarspear"
+        ]
+    },
+
     "BGM-71 TOW Launcher": {
         "properties": {
             "IssueDate": "1970",
@@ -24619,7 +24645,8 @@
             "SupportArm": "false"
         },
         "items": [
-            "electrostaff"
+            "electrostaff",
+            "techstaff"
         ]
     },
 
@@ -31872,7 +31899,8 @@
             "danishpike",
             "greekxyston",
             "romancontus",
-            "romanlightlance"
+            "romanlightlance",
+            "beskarspear"
         ]
     },
 
@@ -37521,7 +37549,10 @@
             "karlxii_sword",
             "shashka",
             "szabla",
-            "romancavalryspatha"
+            "romancavalryspatha",
+            "beskad",
+            "hk55vibrosword",
+            "vibrosword"
         ]
     },
 
@@ -39088,6 +39119,19 @@
         },
         "items": [
             "vetterli"
+        ]
+    },
+
+    "Vibrosword (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "MeleeDamage": 8,
+            "MeleeSpeed": 1.6,
+            "ShieldMaxBlockableMeleeDamage": 15
+        },
+        "items": [
+            "hk55vibrosword",
+            "vibrosword"
         ]
     },
 

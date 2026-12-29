@@ -59,7 +59,8 @@ class GunCategoryMeleeBalanceTest
             double sustainedCeiling = switch (category.getKey())
             {
                 case "Lightsaber (Fictional)", "Double-Bladed Lightsaber (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 2D;
-                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Electrostaff (Fictional)", "Force Pike (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
+                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Electrostaff (Fictional)", "Force Pike (Fictional)", "Vibrosword (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
+                case "Beskar Sabre (Fictional)", "Beskar Spear (Fictional)" -> netheriteSword.nominalDamagePerSecond();
                 default -> diamondSword.nominalDamagePerSecond();
             };
             double burstCeiling = netheriteAxe.damage() + switch (category.getKey())
@@ -174,6 +175,30 @@ class GunCategoryMeleeBalanceTest
         JsonObject properties = categories.getAsJsonObject("Electrostaff (Fictional)").getAsJsonObject("properties");
         assertTrue(properties.get("ShieldMaxBlockableMeleeDamage").getAsDouble() >= category("Lightsaber (Fictional)").damage());
         assertMember("Electrostaff (Fictional)", "electrostaff");
+    }
+
+    @Test
+    void beskarAndVibroswordsHoldLightsabersButHitLessHard()
+    {
+        Profile lightsaber = category("Lightsaber (Fictional)");
+        Profile sabre = category("Beskar Sabre (Fictional)");
+        Profile spear = category("Beskar Spear (Fictional)");
+        Profile vibrosword = category("Vibrosword (Fictional)");
+        for (String name : new String[] {"Beskar Sabre (Fictional)", "Beskar Spear (Fictional)", "Vibrosword (Fictional)"})
+        {
+            assertTrue(category(name).nominalDamagePerSecond() < lightsaber.nominalDamagePerSecond(), name);
+            assertTrue(categories.getAsJsonObject(name).getAsJsonObject("properties").get("ShieldMaxBlockableMeleeDamage").getAsDouble() >= lightsaber.damage(), name);
+        }
+        assertTrue(sabre.nominalDamagePerSecond() > category("Sword (Generic)").nominalDamagePerSecond());
+        assertTrue(spear.nominalDamagePerSecond() > category("Polearm (Generic)").nominalDamagePerSecond());
+        assertTrue(vibrosword.damage() > sabre.damage());
+        assertTrue(spear.damage() > vibrosword.damage());
+        assertTrue(spear.speed() < sabre.speed());
+        assertMember("Sword Guard (Generic)", "beskad");
+        assertMember("Sword Guard (Generic)", "vibrosword");
+        assertMember("Sword Guard (Generic)", "hk55vibrosword");
+        assertMember("Polearm Guard (Generic)", "beskarspear");
+        assertMember("Electrostaff (Fictional)", "techstaff");
     }
 
     @Test
