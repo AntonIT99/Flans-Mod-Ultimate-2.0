@@ -1469,7 +1469,7 @@
             "RealTurnRateDegPerSec": 30,
             "RealWingSpanM": 4,
             "RealWingAreaM2": 10,
-            "RealClimbRateMs": 40,
+            "RealClimbRateMs": 20,
             "UseRealisticVehicleHealth": "true"
         },
         "items": [
