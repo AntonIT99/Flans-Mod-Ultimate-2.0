@@ -9,12 +9,15 @@ import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Unmodifiable;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 public class Paintjob
@@ -63,6 +66,17 @@ public class Paintjob
     public String getName()
     {
         return StringUtils.defaultIfBlank(displayName, textureName);
+    }
+
+    /**
+     * The name shown to players. Display names are single words, so a pack translates {@code paintjob.flansmod.<name>} for
+     * one such as {@code PeaDotSpring}; without a translation the name itself is shown.
+     *
+     * @return a fresh, unstyled component, empty for a paintjob without a display name
+     */
+    public MutableComponent getDisplayText()
+    {
+        return StringUtils.isBlank(displayName) ? Component.empty() : Component.translatableWithFallback("paintjob.flansmod." + displayName.toLowerCase(Locale.ROOT), displayName);
     }
 
     public boolean isDefault()

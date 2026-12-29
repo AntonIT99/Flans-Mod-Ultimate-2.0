@@ -373,8 +373,9 @@ Two findings:
   the "Großdeutschland" classes wore. A `Replaces` line can name attachments after the paintjob, so an old foreign helmet keeps its national decal. Classes and teams name the standard
   helmet and the decal.
 - The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
-- Goggles, gas mask and camouflage covers could become attachments at `front` and `cover` later. They need new models and are
-  not part of this phase.
+- Goggles and gas mask could become attachments at `front` later. They need new models and are not part of this phase.
+- Camouflage is a paintjob, not an attachment, because it covers the whole piece. 23 camouflage pieces were merged by cut into five: the helmet with a cover, the SS smock, the SS field tunic, the army
+  smock and the trousers. The army Leibermuster tunic and the panzer Erbsenmuster tunic have a cut or insignia of their own and stay separate.
 
 ### Arm shields and cuff title
 
@@ -496,7 +497,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 ## Left for later
 
 - Choosing attachments in the class menu, and rank as an attachment.
-- Goggles, gas mask, camouflage covers and the edelweiss as attachments.
+- Goggles, gas mask and the edelweiss as attachments.
 
 ## Checked last
 

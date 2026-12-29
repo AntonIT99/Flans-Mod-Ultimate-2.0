@@ -37,9 +37,9 @@ public interface IPaintableItem<T extends InfoType> extends IFlanItem<T>
     {
         IFlanItem.super.appendContentPackNameAndItemDescription(stack, tooltipComponents);
 
-        String paintjobName = getPaintjob(stack).getDisplayName();
-        if (StringUtils.isNotBlank(paintjobName))
-            tooltipComponents.add(Component.literal(paintjobName).withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
+        Paintjob paintjob = getPaintjob(stack);
+        if (StringUtils.isNotBlank(paintjob.getDisplayName()))
+            tooltipComponents.add(paintjob.getDisplayText().withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
     }
 
     default ItemStack makePaintjobStack(Paintjob paintjob)
