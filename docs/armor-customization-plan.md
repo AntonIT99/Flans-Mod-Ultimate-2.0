@@ -276,7 +276,7 @@ bare tunic is that of a Leutnant.
   own, which takes the place of the tunic's mask on the same area and covers its piping. Without a branch colour, `BareTint` hides the
   tunic's piping as usual.
 - Every mask is a draw of its own for each soldier. So one image now holds the piping of both shoulder straps, on all tunics.
-- The layout `officer_straps` stands for the usual shoulder straps, so the ranks also fit the officers' panzer tunics and great coat.
+- The layout `officer_straps` stands for the usual shoulder straps, so the ranks also fit the great coat.
 - Staff officers wear no holster. Their `Replaces` lines take the default one off with `-GermanBrownPistolHolster`.
 - Compared in game with the former tunics: under 0.6 % of the pixels change from the front and under 4 % on the finely braided straps,
   which cannot be seen by eye. 400 soldiers take the same time to draw, 11.9 to 12.7 ms per frame before and 12.2 to 12.3 ms now.
@@ -314,6 +314,25 @@ The other 55 tunics of officers and generals became 9, with 32 rank attachments:
 - Army and Luftwaffe generals take only the stars and batons from the image. The cords stay in the texture of the tunic.
 - Compared in game with the former tunics: they look alike in every rank. 400 soldiers of mixed ranks take 13.1 ms per frame
   instead of 12.4 ms.
+
+### Panzer, winter, summer and medic tunics
+
+These tunics take the ranks of the field tunics. No rank needed an attachment of its own except `RankArmyLeutnant`.
+
+- Summer, medic and winter tunics of the army and the winter tunic of the Special Corps use the images of the field tunic. The summer and medic
+  models take the collar ends of the field tunic (`FieldTunicInsignia`). The sleeve badge of the medic sits below the red cross armband.
+- The collar ends have layouts of their own, `feldbluse_collar` and `winter_collar`, because the winter tunics show them on another part of the sheet.
+  The Special Corps has its own pair, `special_corps_feldbluse_collar` and `special_corps_winter_collar`. With shared names the ranks of one would fit
+  the tunics of the other and show only their lace.
+- The lieutenants of the army and the Special Corps fit the winter tunics too, with officers' cords, brighter collar bars and a silver cord round the tabs.
+  The winter uniform of every NCO and officer class wears its rank through an `ArmourAttachment … For=Winter` line.
+- The panzer tunics of the army, the Afrikakorps and the Special Corps were an enlisted and an officer tunic each and are one now. A bare tunic is
+  that of a Schütze, so the company officers' images hold the cords as well. They serve all three tunics.
+- NCOs have no collar lace on the panzer jackets. The tropical tunic has a collar of another height and copper-brown lace of its own.
+- On the Special Corps tunic, officers have a silver collar edge instead of one in the branch colour. Their attachments bring an empty `TintMask` for
+  that edge, so the colour of the tunic does not cover it.
+- An overlay floats just above the cloth. Where a collar fold hides the edge below it, the image needs a gap or the colour of the cloth, or a dotted line shows.
+- Compared in game with the former tunics: they look alike. 300 soldiers take the same time to draw, 27.0 to 27.8 ms per frame before and 27.0 to 28.6 ms now.
 
 ## Waffenfarbe and division tabs
 
@@ -501,6 +520,8 @@ Two findings:
 ### Emblems on caps
 
 Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
+The piping of the army and Luftwaffe peaked caps takes the Waffenfarbe. The Luftwaffe cap keeps its painted silver by default. The five peaked
+caps of the navy are one in blue and white, and the 12 officer attachments `RankNavy…` bring the gold embroidery of the visor.
 The metal edelweiss of the mountain troops is an attachment at `left` of the field caps M38 and M43 (`EdelweissCapBadge`). Its cloth
 versions are at `sleeve_right` of the tunics, in the place of an arm shield: `EdelweissSleeveBadge` of the army and
 `EdelweissSleeveBadgeSpecialCorps`. The mountain troop classes of the Heer and Special Corps teams wear them.
@@ -518,7 +539,7 @@ is a complete image, so differences in braid, belt or pouches stay as they are.
 | Black SS tunics | 20 | Merge. The black look stays as the paintjob "Black" |
 | Other tunics: desert, forest, winter, coat in snow colours | 14 | Merge. Two tunics get two desert paintjobs, sand and olive |
 | `GermanCoatLeutnantDesert` | 1 | Keep. In Africa he wears no Eastern Medal, and all paintjobs of a piece share its defaults |
-| `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut |
+| `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut. The first is now the second with a rank attachment |
 | `GermanCoatSchuetzeWinter`, `GermanSpecialCoatSchuetzeWinter` | 2 | Keep, another cut |
 | `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army. It has a field-grey paintjob of its own |
 
