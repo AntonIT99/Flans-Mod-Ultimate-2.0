@@ -58,6 +58,44 @@ final class BotPopulation
         }
     }
 
+    /**
+     * Calls soldiers off the field whose limited class a player took. They come back as another class at once, without
+     * costing a ticket or a unit of a budget; those that never come back leave for good. Fallen soldiers of the class give it
+     * up first, then loose infantry and squad members, the newest first, and a commander last.
+     */
+    static void recall(BotBattle battle)
+    {
+        if (!battle.getSettings().isEnabled())
+            return;
+        for (ITeam team : battle.getGround().teams())
+        {
+            BotClassLimits own = BotClassLimits.joining(battle, team, 0);
+            for (IPlayerClass playerClass : team.getClasses())
+            {
+                int surrendered = own.surrendered(playerClass.getShortName());
+                if (surrendered == 0)
+                    continue;
+                battle.getSlots().values().stream().filter(slot -> BotClassLimits.counts(slot, team) && slot.getRole().equals(playerClass.getShortName()))
+                    .sorted(Comparator.comparing(BotPopulation::isInField).thenComparing(slot -> slot.getSource() == BotSlot.Source.COMMANDER)
+                        .thenComparing(Comparator.comparingInt(BotSlot::getId).reversed()))
+                    .limit(surrendered).filter(BotPopulation::isInField).forEach(BotPopulation::recall);
+            }
+        }
+    }
+
+    private static void recall(BotSlot slot)
+    {
+        if (slot.getSource() == BotSlot.Source.INFANTRY || slot.getSource() == BotSlot.Source.SQUAD)
+            slot.setRecalled(true);
+        else
+            slot.setRetired(true);
+    }
+
+    private static boolean isInField(BotSlot slot)
+    {
+        return slot.getEntity() != null && slot.getDiedAt() == 0;
+    }
+
     /** Players fighting for each team, by short name. */
     static Map<String, Integer> playersPerTeam(MinecraftServer server)
     {
@@ -130,7 +168,7 @@ final class BotPopulation
 
     /**
      * Whether a soldier off the field must come in as another class: a fallen one whose class has fewer slots now, or one that
-     * found every class full. A living one keeps its class.
+     * found every class full. A living one keeps its class until it falls or is recalled.
      */
     private static boolean mustChangeClass(BotSlot slot, BotClassLimits own)
     {
@@ -241,9 +279,8 @@ final class BotPopulation
         {
             if (slot.getSource() != BotSlot.Source.SQUAD || !slot.getTeam().equals(name) || !mustChangeClass(slot, own))
                 continue;
-            String playerClass = pickClass(battle, team, force, own::hasSlot, random);
-            if (!playerClass.isEmpty())
-                changeClass(slot, playerClass);
+            // Without an open class it waits for one, instead of coming back as the class that is full.
+            changeClass(slot, pickClass(battle, team, force, own::hasSlot, random));
         }
     }
 
@@ -341,7 +378,7 @@ final class BotPopulation
     /** Whether every member of a squad has fallen and none is about to come back. */
     private static boolean wipedOut(BotBattle battle, BotSquad squad)
     {
-        return squad.getSlots().stream().map(battle.getSlots()::get).filter(Objects::nonNull).allMatch(slot -> slot.getSpawns() > 0 && slot.getEntity() == null && !slot.isQueued());
+        return squad.getSlots().stream().map(battle.getSlots()::get).filter(Objects::nonNull).allMatch(slot -> slot.getSpawns() > 0 && slot.getEntity() == null && !slot.isQueued() && !slot.isRecalled());
     }
 
     /**
@@ -427,7 +464,7 @@ final class BotPopulation
                 return CommanderBots.canSpawn(battle, slot);
             }
             case INFANTRY -> {
-                if (force.getBudget() > 0 && battle.getInfantrySpawns().getOrDefault(slot.getTeam(), 0) >= force.getBudget())
+                if (!slot.isRecalled() && force.getBudget() > 0 && battle.getInfantrySpawns().getOrDefault(slot.getTeam(), 0) >= force.getBudget())
                     return false;
             }
             case CARGO -> {
@@ -444,7 +481,7 @@ final class BotPopulation
                     return false;
                 // A squad with a budget is lost as a whole: its members do not come back one by one.
                 boolean budgeted = slot.getEntry() < force.getSquads().size() && force.getSquads().get(slot.getEntry()).budget() > 0;
-                if (budgeted && slot.getSpawns() > 0)
+                if (budgeted && slot.getSpawns() > 0 && !slot.isRecalled())
                     return false;
             }
             case VEHICLE -> {
@@ -487,17 +524,17 @@ final class BotPopulation
         int side = battle.sideOf(slot.getTeam());
         if (BotRespawnBudget.limit(battle) > 0 && cost > 0)
             battle.getTickets().put(side, ticketsLeft(battle, side) - cost);
-        if (slot.getSource() == BotSlot.Source.INFANTRY)
+        if (slot.getSource() == BotSlot.Source.INFANTRY && !slot.isRecalled())
             battle.getInfantrySpawns().merge(slot.getTeam(), 1, Integer::sum);
         else if (slot.getSource() == BotSlot.Source.VEHICLE)
             battle.increment(battle.getVehicleSpawns(), slot.getTeam(), slot.getEntry());
         battle.getSidesThatFought().add(side);
     }
 
-    /** Tickets a spawn costs: none for the first spawn of the force the round started with. */
+    /** Tickets a spawn costs: none for the first spawn of the force the round started with, or after leaving for a player. */
     static int ticketCost(BotBattle battle, BotSlot slot)
     {
-        if (slot.isInitial() && slot.getSpawns() == 0)
+        if (slot.isRecalled() || slot.isInitial() && slot.getSpawns() == 0)
             return 0;
         if (slot.getSource() != BotSlot.Source.VEHICLE)
             return 1;

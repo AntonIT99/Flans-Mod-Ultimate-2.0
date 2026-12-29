@@ -42,6 +42,20 @@ record BotClassLimits(BotBattle battle, ITeam team, int size)
         return slots.isPresent() && fielded(playerClass) > slots.getAsInt();
     }
 
+    /**
+     * How many soldiers must give a class up because players took it. A limit that shrank for another reason, such as an
+     * operator's edit or a smaller team, sends nobody off the field.
+     */
+    int surrendered(String playerClass)
+    {
+        OptionalInt left = slots(playerClass);
+        OptionalInt own = find(playerClass).map(found -> found.getClassSlots(size)).orElse(OptionalInt.empty());
+        if (left.isEmpty() || own.isEmpty())
+            return 0;
+        int taken = own.getAsInt() - left.getAsInt();
+        return (int) Math.max(0L, Math.min(taken, fielded(playerClass) - left.getAsInt()));
+    }
+
     /** Whether a class limits itself at all in this battle. */
     boolean isLimited(String playerClass)
     {
@@ -50,8 +64,12 @@ record BotClassLimits(BotBattle battle, ITeam team, int size)
 
     private OptionalInt slots(String playerClass)
     {
-        Optional<IPlayerClass> found = team.getClasses().stream().filter(candidate -> candidate.getShortName().equals(playerClass)).findFirst().map(IPlayerClass.class::cast);
-        return found.isEmpty() ? OptionalInt.empty() : battle.getGround().classSlots(team, found.get(), size);
+        return find(playerClass).map(found -> battle.getGround().classSlots(team, found, size)).orElse(OptionalInt.empty());
+    }
+
+    private Optional<IPlayerClass> find(String playerClass)
+    {
+        return team.getClasses().stream().filter(candidate -> candidate.getShortName().equals(playerClass)).findFirst().map(IPlayerClass.class::cast);
     }
 
     private long fielded(String playerClass)
@@ -59,7 +77,8 @@ record BotClassLimits(BotBattle battle, ITeam team, int size)
         return battle.getSlots().values().stream().filter(slot -> counts(slot, team) && slot.getRole().equals(playerClass)).count();
     }
 
-    private static boolean counts(BotSlot slot, ITeam team)
+    /** Whether a slot holds a soldier of the team that class limits count. */
+    static boolean counts(BotSlot slot, ITeam team)
     {
         return !slot.isRetired() && !slot.isVehicle() && slot.getTeam().equals(team.getShortName());
     }

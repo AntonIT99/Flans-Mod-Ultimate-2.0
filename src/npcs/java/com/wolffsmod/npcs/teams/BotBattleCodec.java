@@ -48,6 +48,7 @@ final class BotBattleCodec
     private static final String NBT_LAST_POSITION = "last_position";
     private static final String NBT_DIED_AT = "died_at";
     private static final String NBT_RETIRED = "retired";
+    private static final String NBT_RECALLED = "recalled";
     private static final String NBT_SPAWNS = "spawns";
     private static final String NBT_KILLS = "kills";
     private static final String NBT_DEATHS = "deaths";
@@ -125,6 +126,7 @@ final class BotBattleCodec
             tag.put(NBT_LAST_POSITION, position(slot.getLastPosition()));
         tag.putLong(NBT_DIED_AT, slot.getDiedAt());
         tag.putBoolean(NBT_RETIRED, slot.isRetired());
+        tag.putBoolean(NBT_RECALLED, slot.isRecalled());
         tag.putInt(NBT_SPAWNS, slot.getSpawns());
         tag.putInt(NBT_KILLS, slot.getKills());
         tag.putInt(NBT_DEATHS, slot.getDeaths());
@@ -245,6 +247,7 @@ final class BotBattleCodec
         slot.setLastPosition(tag.contains(NBT_LAST_POSITION, Tag.TAG_LIST) ? readPosition(tag.getList(NBT_LAST_POSITION, Tag.TAG_DOUBLE)) : null);
         slot.setDiedAt(tag.getLong(NBT_DIED_AT));
         slot.setRetired(tag.getBoolean(NBT_RETIRED));
+        slot.setRecalled(tag.getBoolean(NBT_RECALLED));
         slot.setSpawns(tag.getInt(NBT_SPAWNS));
         slot.setKills(tag.getInt(NBT_KILLS));
         slot.setDeaths(tag.getInt(NBT_DEATHS));

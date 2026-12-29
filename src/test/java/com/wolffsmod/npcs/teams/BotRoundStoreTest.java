@@ -39,6 +39,7 @@ class BotRoundStoreTest
         slot.setKills(7);
         slot.setDeaths(3);
         slot.setSpawns(4);
+        slot.setRecalled(true);
         squad.getSlots().add(slot.getId());
         round.getTickets().put(1, 42);
         round.getInfantrySpawns().put("Germans", 12);
@@ -68,6 +69,7 @@ class BotRoundStoreTest
         assertEquals(7, slot.getKills());
         assertEquals(3, slot.getDeaths());
         assertEquals(4, slot.getSpawns());
+        assertTrue(slot.isRecalled());
         assertEquals(original.getLastPosition(), slot.getLastPosition());
         assertTrue(slot.getLastSeen() >= NOW + BotBattleCodec.RESTORE_GRACE, "a restored bot gets time to be loaded before it counts as lost");
         assertEquals(slot.getId(), after.getSlotOfEntity().get(slot.getEntity()));

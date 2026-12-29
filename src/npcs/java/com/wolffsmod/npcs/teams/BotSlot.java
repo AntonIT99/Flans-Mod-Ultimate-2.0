@@ -61,6 +61,8 @@ public final class BotSlot
     private boolean queued;
     /** A retired slot never comes back; it is dropped once its entity is gone. */
     private boolean retired;
+    /** Whether the soldier leaves, or left, the field for a player who took its class. Its next spawn replaces no loss and is free. */
+    private boolean recalled;
     private int spawns;
     private int kills;
     private int deaths;

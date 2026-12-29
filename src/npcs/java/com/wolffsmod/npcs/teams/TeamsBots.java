@@ -443,11 +443,12 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
     }
 
     /**
-     * Keeps the force of a battle going: notes who fell or went missing, brings the force in line with the settings, puts
+     * Keeps the force of a battle going: calls off bots whose class a player took, notes who fell or went missing, brings the force in line with the settings, puts
      * down the squads transports carried to the front, and gives soldiers their duties.
      */
     static void upkeep(MinecraftServer server, ServerLevel level, BotBattle battle, long now, RandomGenerator random)
     {
+        BotPopulation.recall(battle);
         track(level, battle, now);
         SquadTransports.tick(level, battle, now);
         BotPopulation.upkeep(server, battle, now, random);
@@ -531,10 +532,10 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
         }
     }
 
-    /** Whether a living bot must leave the field after the operator changed the force. */
+    /** Whether a living bot must leave the field after the operator changed the force or a player took its class. */
     private static boolean withdrawn(BotBattle current, BotSlot slot)
     {
-        return slot.isRetired() || slot.isVehicle() && !current.getSettings().isVehiclesEnabled();
+        return slot.isRetired() || slot.isRecalled() || slot.isVehicle() && !current.getSettings().isVehiclesEnabled();
     }
 
     /** Trains a bot and the crew riding in it again once the round's difficulty has changed, so a saved level takes effect at once. */
@@ -566,6 +567,7 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
     private static void fallen(BotBattle current, BotSlot slot, long now)
     {
         slot.setDiedAt(now);
+        slot.setRecalled(false);
         CommanderBots.fallen(current, slot, now);
         int seconds = respawnSeconds(current.getSettings(), slot);
         slot.setRespawnAt(now + seconds * 20L);
@@ -668,6 +670,7 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
             return npc;
         }
         BotPopulation.charge(current, slot);
+        slot.setRecalled(false);
         Map<Vec3, Integer> uses = slot.isVehicle() ? current.getVehicleSpawnUses() : current.getSoldierSpawnUses();
         uses.merge(deployment.source().origin(), 1, Integer::sum);
         if (slot.isVehicle() && deployment.source().spawner() != null)
