@@ -1850,9 +1850,10 @@ public final class TeamsManager
         return true;
     }
 
+    /** Queues a class for the player's next spawn in the uniform the player last chose for it. */
     public boolean selectClass(ServerPlayer player, @Nullable PlayerClass playerClass)
     {
-        return selectClass(player, playerClass, "");
+        return selectClass(player, playerClass, playerClass == null ? "" : getStats(player).getUniform(playerClass.getShortName()));
     }
 
     /**
@@ -1868,9 +1869,30 @@ public final class TeamsManager
         if (playerClass == null || team == null || describeClassRefusal(player, playerClass) != null)
             return false;
         data.choosePlayerClass(playerClass, uniform);
+        getStats(player).setUniform(playerClass.getShortName(), uniform);
         getStats(player).setSelection(team.getShortName(), playerClass.getReference(uniform));
         markDirty();
         return true;
+    }
+
+    /**
+     * Remembers what a player wants to wear as a class without choosing the class. If it is their class already, they wear
+     * it from their next spawn. The team does not matter: the end of a round takes it away before a choice still open in
+     * the menu arrives. What is not allowed is left out when the player spawns.
+     */
+    public void rememberUniform(ServerPlayer player, @Nullable PlayerClass playerClass, String uniform)
+    {
+        if (playerClass == null)
+            return;
+        getStats(player).setUniform(playerClass.getShortName(), uniform);
+        PlayerData data = PlayerData.getInstance(player);
+        Team team = data.getNewTeam();
+        if (team != null && data.getNewPlayerClass() == playerClass)
+        {
+            data.choosePlayerClass(playerClass, uniform);
+            getStats(player).setSelection(team.getShortName(), playerClass.getReference(uniform));
+        }
+        markDirty();
     }
 
     /**
@@ -2320,7 +2342,8 @@ public final class TeamsManager
         AbilityRounds.grant(player, playerClass);
         data.setReloadedAfterRespawn(false);
         player.getInventory().clearContent();
-        String uniform = playerClass == null ? "" : playerClass.chooseUniform(data.getUniform(), team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);
+        String wish = ModCommonConfig.classAttachmentChoice() ? data.getUniform() : ArmourVariants.withoutAttachments(data.getUniform());
+        String uniform = playerClass == null ? "" : playerClass.chooseUniform(wish, team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
         {
             ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);

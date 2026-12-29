@@ -26,12 +26,20 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
  * The uniform of a class can name pieces worn instead of the variant's own, see {@link ArmourOption}:
  * {@code heer_rifleman#forest;hat=fieldcap}. Without a variant it starts with the {@code ;}.
  * </p>
+ *
+ * <p>
+ * It can also name what its wearer puts on the attachment points of the pieces, or {@code none} for a point left bare:
+ * {@code heer_rifleman#forest;chest.collar=signals;chest.breast=ribbon,badge}. Points it does not name keep what the class
+ * wears there.
+ * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ArmourVariants
 {
     private static final char SEPARATOR = '#';
     static final char PIECE_SEPARATOR = ';';
+    private static final char POINT_SEPARATOR = '.';
+    private static final char ATTACHMENT_SEPARATOR = ',';
     static final String NONE = "none";
     private static final String KEY_SET = "Set";
     private static final Map<EquipmentSlot, String> SLOT_NAMES = new LinkedHashMap<>();
@@ -110,8 +118,36 @@ public final class ArmourVariants
         return chosen;
     }
 
+    /** The attachments a uniform names for the points of the pieces, by their short names; an empty list leaves the point bare. */
+    public static Map<EquipmentSlot, Map<String, List<String>>> attachmentsOf(String uniform)
+    {
+        Map<EquipmentSlot, Map<String, List<String>>> chosen = new EnumMap<>(EquipmentSlot.class);
+        for (String entry : StringUtils.split(StringUtils.substringAfter(uniform, PIECE_SEPARATOR), PIECE_SEPARATOR))
+        {
+            String key = StringUtils.substringBefore(entry, "=");
+            EquipmentSlot slot = SLOTS.get(StringUtils.substringBefore(key, POINT_SEPARATOR));
+            String point = StringUtils.substringAfter(key, POINT_SEPARATOR).toLowerCase(Locale.ROOT);
+            String names = StringUtils.substringAfter(entry, "=");
+            if (slot != null && !point.isBlank() && !names.isBlank())
+                chosen.computeIfAbsent(slot, unused -> new TreeMap<>()).put(point, NONE.equalsIgnoreCase(names) ? List.of() : List.of(StringUtils.split(names, ATTACHMENT_SEPARATOR)));
+        }
+        return chosen;
+    }
+
+    /** Whether a uniform can name something, such as an attachment point; the characters it is written with are left out. */
+    static boolean canName(String name)
+    {
+        return StringUtils.isNotBlank(name) && !StringUtils.containsAny(name, SEPARATOR, PIECE_SEPARATOR, ATTACHMENT_SEPARATOR, '=');
+    }
+
     /** A variant with other pieces in some slots, the reverse of {@link #piecesOf} and {@link ArmourVariant#nameOf}. */
     public static String uniform(String variant, Map<EquipmentSlot, String> pieces)
+    {
+        return uniform(variant, pieces, Map.of());
+    }
+
+    /** As {@link #uniform(String, Map)}, with attachments on the points of the pieces, the reverse of {@link #attachmentsOf}. */
+    public static String uniform(String variant, Map<EquipmentSlot, String> pieces, Map<EquipmentSlot, Map<String, List<String>>> attachments)
     {
         StringBuilder uniform = new StringBuilder(variant);
         SLOT_NAMES.forEach((slot, name) ->
@@ -119,7 +155,32 @@ public final class ArmourVariants
             if (pieces.containsKey(slot))
                 uniform.append(PIECE_SEPARATOR).append(name).append('=').append(pieces.get(slot));
         });
+        SLOT_NAMES.forEach((slot, name) -> attachments.getOrDefault(slot, Map.of()).forEach((point, names) -> uniform.append(PIECE_SEPARATOR).append(name).append(POINT_SEPARATOR).append(point)
+            .append('=').append(names.isEmpty() ? NONE : String.join(String.valueOf(ATTACHMENT_SEPARATOR), names))));
         return uniform.toString();
+    }
+
+    /**
+     * The uniform with other attachments on one point.
+     *
+     * @param names
+     *            the short names of the attachments, empty to leave the point bare, or null for what the class wears there
+     */
+    public static String withAttachments(String uniform, EquipmentSlot slot, String point, @Nullable List<String> names)
+    {
+        Map<EquipmentSlot, Map<String, List<String>>> attachments = attachmentsOf(uniform);
+        Map<String, List<String>> points = attachments.computeIfAbsent(slot, unused -> new TreeMap<>());
+        if (names == null)
+            points.remove(point);
+        else
+            points.put(point, names);
+        return uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform), attachments);
+    }
+
+    /** The uniform with the attachments its class wears by default. */
+    public static String withoutAttachments(String uniform)
+    {
+        return uniform(ArmourVariant.nameOf(uniform), piecesOf(uniform));
     }
 
     List<ArmourVariant> list()

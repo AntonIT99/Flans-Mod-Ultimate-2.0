@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.teams;
 
+import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.LoadoutPool;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -29,6 +30,7 @@ public final class PlayerStats
     private static final String NBT_VEHICLES_DESTROYED = "vehicles_destroyed";
     private static final String NBT_SELECTED_TEAM = "selected_team";
     private static final String NBT_SELECTED_CLASS = "selected_class";
+    private static final String NBT_UNIFORMS = "uniforms";
     private static final String NBT_SELECTED_LOADOUT = "selected_loadout";
     private static final String NBT_KILLSTREAK = "killstreak";
     private static final String NBT_BEST_KILLSTREAK = "best_killstreak";
@@ -82,6 +84,8 @@ public final class PlayerStats
     private int killstreak;
     @Getter
     private int bestKillstreak;
+    /** What the player last chose to wear as each class, by the short name of the class. Outlasts rounds and other choices. */
+    private final Map<String, String> uniforms = new LinkedHashMap<>();
     private final Map<String, List<PlayerLoadout>> loadoutProfiles = new LinkedHashMap<>();
     private final List<RewardBoxInstance> rewardBoxes = new ArrayList<>();
 
@@ -149,6 +153,20 @@ public final class PlayerStats
     {
         selectedTeam = StringUtils.defaultIfBlank(team, "spectators");
         selectedClass = StringUtils.defaultString(playerClass);
+    }
+
+    /** The uniform, pieces and attachments the player chose for a class, or an empty string for its defaults. */
+    public String getUniform(String playerClass)
+    {
+        return uniforms.getOrDefault(playerClass, "");
+    }
+
+    public void setUniform(String playerClass, String uniform)
+    {
+        if (StringUtils.isBlank(uniform))
+            uniforms.remove(playerClass);
+        else
+            uniforms.put(playerClass, uniform);
     }
 
     public void setSelectedLoadout(int index)
@@ -310,6 +328,9 @@ public final class PlayerStats
         tag.putInt(NBT_VEHICLES_DESTROYED, vehiclesDestroyed);
         tag.putString(NBT_SELECTED_TEAM, selectedTeam);
         tag.putString(NBT_SELECTED_CLASS, selectedClass);
+        CompoundTag chosenUniforms = new CompoundTag();
+        uniforms.forEach(chosenUniforms::putString);
+        tag.put(NBT_UNIFORMS, chosenUniforms);
         tag.putInt(NBT_SELECTED_LOADOUT, selectedLoadout);
         tag.putInt(NBT_KILLSTREAK, killstreak);
         tag.putInt(NBT_BEST_KILLSTREAK, bestKillstreak);
@@ -350,6 +371,11 @@ public final class PlayerStats
         result.vehiclesDestroyed = tag.getInt(NBT_VEHICLES_DESTROYED);
         result.selectedTeam = tag.getString(NBT_SELECTED_TEAM);
         result.selectedClass = tag.getString(NBT_SELECTED_CLASS);
+        CompoundTag chosenUniforms = tag.getCompound(NBT_UNIFORMS);
+        chosenUniforms.getAllKeys().forEach(playerClass -> result.setUniform(playerClass, chosenUniforms.getString(playerClass)));
+        // Older saves only know the uniform of the selected class.
+        if (!tag.contains(NBT_UNIFORMS))
+            result.setUniform(ArmourVariants.baseOf(result.selectedClass), ArmourVariants.uniformOf(result.selectedClass));
         result.selectedLoadout = Math.max(0, Math.min(LoadoutPool.LOADOUT_COUNT - 1, tag.getInt(NBT_SELECTED_LOADOUT)));
         result.killstreak = tag.getInt(NBT_KILLSTREAK);
         result.bestKillstreak = tag.getInt(NBT_BEST_KILLSTREAK);
