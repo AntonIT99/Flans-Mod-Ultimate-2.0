@@ -61,7 +61,7 @@ public class ReplacedArmorItem extends CustomArmorItem
             for (ArmorAttachmentType attachment : getOwnAttachments())
             {
                 // As ArmorAttachments.equip does: at a full point it takes the place of a default one.
-                if (!ArmorAttachments.fits(attachment, configType, worn, false))
+                if (!ArmorAttachments.fits(attachment, configType, paintjob, worn, false))
                     worn.stream().filter(other -> other.getPoint().equals(attachment.getPoint())).findFirst().ifPresent(worn::remove);
                 worn.add(attachment);
             }

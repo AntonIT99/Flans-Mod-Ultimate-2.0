@@ -139,32 +139,32 @@ class AttachmentChoiceTest
         String uniform = ";chest.breast=choiceribbon,choicebadge;chest.collar=none";
         String saved = ArmourVariants.reference("choiceOpen", uniform);
         assertEquals("choiceopen", ArmourVariants.baseOf(saved).toLowerCase(Locale.ROOT));
-        assertEquals(List.of(ribbon, badge), open.getChosenAttachments(tunic, choose(open, ArmourVariants.uniformOf(saved))).get("breast"));
-        assertEquals(List.of(), open.getChosenAttachments(tunic, choose(open, ArmourVariants.uniformOf(saved))).get("collar"));
+        assertEquals(List.of(ribbon, badge), open.getChosenAttachments(tunic, null, choose(open, ArmourVariants.uniformOf(saved))).get("breast"));
+        assertEquals(List.of(), open.getChosenAttachments(tunic, null, choose(open, ArmourVariants.uniformOf(saved))).get("collar"));
     }
 
     @Test
     void aClassOffersWhatFitsFromItsPackOrThatOfThePiece()
     {
-        assertEquals(List.of(infantry, signals), open.getAttachmentChoices(tunic, "collar"));
-        assertEquals(List.of(foreign, infantry, signals), open.getAttachmentChoices(foreignTunic, "collar"));
-        assertEquals(List.of(), open.getAttachmentChoices(tunic, "back"), "nothing goes there");
-        assertEquals(List.of(), open.getAttachmentChoices(tunic, "goggles"), "the piece has no such point");
+        assertEquals(List.of(infantry, signals), open.getAttachmentChoices(tunic, null, "collar"));
+        assertEquals(List.of(foreign, infantry, signals), open.getAttachmentChoices(foreignTunic, null, "collar"));
+        assertEquals(List.of(), open.getAttachmentChoices(tunic, null, "back"), "nothing goes there");
+        assertEquals(List.of(), open.getAttachmentChoices(tunic, null, "goggles"), "the piece has no such point");
     }
 
     @Test
     void aClassCanLimitTheChoice()
     {
         PlayerClass some = playerClass("choiceSome", "AttachmentChoice choiceSignals", "AttachmentChoice breast");
-        assertEquals(List.of(signals), some.getAttachmentChoices(tunic, "collar"));
-        assertEquals(List.of(badge, ribbon), some.getAttachmentChoices(tunic, "breast"));
+        assertEquals(List.of(signals), some.getAttachmentChoices(tunic, null, "collar"));
+        assertEquals(List.of(badge, ribbon), some.getAttachmentChoices(tunic, null, "breast"));
         assertEquals(";chest.collar=choicesignals", choose(some, ";chest.collar=choiceinfantry,choicesignals"));
 
         PlayerClass none = playerClass("choiceNone", "AttachmentChoice none");
-        assertEquals(List.of(), none.getAttachmentChoices(tunic, "collar"));
+        assertEquals(List.of(), none.getAttachmentChoices(tunic, null, "collar"));
         assertEquals("", choose(none, ";chest.collar=choicesignals"));
-        assertEquals(Map.of(), none.getChosenAttachments(tunic, ";chest.collar=none"), "a point without a choice cannot be bared either");
-        assertEquals(List.of(), new EditedPlayerClass("choicenone", none, new JsonObject()).getAttachmentChoices(tunic, "collar"), "the editor keeps the limits");
+        assertEquals(Map.of(), none.getChosenAttachments(tunic, null, ";chest.collar=none"), "a point without a choice cannot be bared either");
+        assertEquals(List.of(), new EditedPlayerClass("choicenone", none, new JsonObject()).getAttachmentChoices(tunic, null, "collar"), "the editor keeps the limits");
     }
 
     @Test
@@ -177,12 +177,12 @@ class AttachmentChoiceTest
         assertEquals(";chest.collar=choicesignals", choose(open, ";chest.collar=choiceremoved,choicesignals"));
         assertEquals("", open.chooseUniform(";chest.collar=choicesignals", "", type -> type != signals, null), "its period is over");
 
-        assertEquals(Map.of(), open.getChosenAttachments(tunic, ";chest.collar=choicemisfit"), "it has no image for this cut");
-        assertEquals(Map.of(), open.getChosenAttachments(tunic, ";chest.collar=choiceforeign"), "it belongs to another pack");
-        assertEquals(Map.of(), open.getChosenAttachments(tunic, ";chest.back=none"), "a jetpack is no free choice");
-        assertEquals(Map.of(), open.getChosenAttachments(tunic, ";hat.collar=choicesignals"), "it is meant for another piece");
-        assertEquals(Map.of("collar", List.of(infantry)), open.getChosenAttachments(tunic, ";chest.collar=choiceinfantry,choicesignals"), "the point holds one");
-        assertEquals(Map.of("breast", List.of(ribbon)), open.getChosenAttachments(tunic, ";chest.breast=choiceribbon,choiceribbon"), "one of a kind");
+        assertEquals(Map.of(), open.getChosenAttachments(tunic, null, ";chest.collar=choicemisfit"), "it has no image for this cut");
+        assertEquals(Map.of(), open.getChosenAttachments(tunic, null, ";chest.collar=choiceforeign"), "it belongs to another pack");
+        assertEquals(Map.of(), open.getChosenAttachments(tunic, null, ";chest.back=none"), "a jetpack is no free choice");
+        assertEquals(Map.of(), open.getChosenAttachments(tunic, null, ";hat.collar=choicesignals"), "it is meant for another piece");
+        assertEquals(Map.of("collar", List.of(infantry)), open.getChosenAttachments(tunic, null, ";chest.collar=choiceinfantry,choicesignals"), "the point holds one");
+        assertEquals(Map.of("breast", List.of(ribbon)), open.getChosenAttachments(tunic, null, ";chest.breast=choiceribbon,choiceribbon"), "one of a kind");
     }
 
     @Test

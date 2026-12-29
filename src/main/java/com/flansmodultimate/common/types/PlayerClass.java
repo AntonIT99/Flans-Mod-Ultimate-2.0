@@ -11,6 +11,7 @@ import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
 import com.flansmodultimate.content.IContentProvider;
@@ -364,7 +365,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
     protected ItemStack wearChosenAttachments(ItemStack piece, String uniform)
     {
         if (piece.getItem() instanceof CustomArmorItem item)
-            getChosenAttachments(item.getConfigType(), uniform).forEach((point, chosen) -> ArmorAttachments.replace(piece, point, chosen));
+            getChosenAttachments(item.getConfigType(), item.getPaintjob(piece), uniform).forEach((point, chosen) -> ArmorAttachments.replace(piece, point, chosen));
         return piece;
     }
 
@@ -373,13 +374,13 @@ public class PlayerClass extends InfoType implements IPlayerClass
      * bare. Names of attachments the class does not offer or the piece does not take are left out, and a point without any that is
      * right keeps what it has.
      */
-    public Map<String, List<ArmorAttachmentType>> getChosenAttachments(ArmorType piece, String uniform)
+    public Map<String, List<ArmorAttachmentType>> getChosenAttachments(ArmorType piece, @Nullable Paintjob paintjob, String uniform)
     {
         Map<String, List<String>> named = ArmourVariants.attachmentsOf(uniform).getOrDefault(piece.getArmorItemType().getSlot(), Map.of());
         Map<String, List<ArmorAttachmentType>> chosen = new LinkedHashMap<>();
         named.forEach((point, names) ->
         {
-            List<ArmorAttachmentType> choices = getAttachmentChoices(piece, point);
+            List<ArmorAttachmentType> choices = getAttachmentChoices(piece, paintjob, point);
             List<ArmorAttachmentType> worn = names.stream().flatMap(name -> choices.stream().filter(choice -> choice.getShortName().equalsIgnoreCase(name))).distinct()
                 .limit(piece.getAttachmentRoom(point)).toList();
             if (!choices.isEmpty() && (names.isEmpty() || !worn.isEmpty()))
@@ -389,15 +390,15 @@ public class PlayerClass extends InfoType implements IPlayerClass
     }
 
     /**
-     * What a player can put on a point of a piece: every attachment that fits it, from the content pack of the class or of the piece,
+     * What a player can put on a point of a piece in a paintjob: every attachment that fits it, from the content pack of the class or of the piece,
      * as far as the class leaves it to them. A jetpack is no such attachment. Without any choice the point cannot be bared either.
      */
-    public List<ArmorAttachmentType> getAttachmentChoices(ArmorType piece, String point)
+    public List<ArmorAttachmentType> getAttachmentChoices(ArmorType piece, @Nullable Paintjob paintjob, String point)
     {
         if (!ArmourVariants.canName(point) || piece.getAttachmentRoom(point) == 0)
             return List.of();
         return InfoType.getInfoTypes().values().stream().filter(ArmorAttachmentType.class::isInstance).map(ArmorAttachmentType.class::cast).distinct()
-            .filter(attachment -> attachment.getPoint().equals(point) && piece.takesAttachment(attachment)
+            .filter(attachment -> attachment.getPoint().equals(point) && piece.takesAttachment(attachment, paintjob)
                 && (Objects.equals(attachment.getContentPack(), contentPack) || Objects.equals(attachment.getContentPack(), piece.getContentPack())) && isAttachmentOffered(attachment))
             .sorted(Comparator.comparing(InfoType::getShortName)).toList();
     }

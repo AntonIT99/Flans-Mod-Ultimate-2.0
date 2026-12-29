@@ -237,33 +237,43 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (!armorType.hasAttachmentPoints())
             return;
         List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
-        renderAttachedModels(poseStack, scope, entity, slot, attached, armorType.getAttachmentLayouts(), packedLight, overlay, limbSwing, limbSwingAmount);
+        Paintjob paintjob = armorItem.getPaintjob(itemStack);
+        List<String> layouts = armorType.getAttachmentLayouts(paintjob);
+        renderAttachedModels(poseStack, scope, entity, slot, attached, layouts, packedLight, overlay, limbSwing, limbSwingAmount);
         // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
         if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
             return;
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
-        Paintjob paintjob = armorItem.getPaintjob(itemStack);
         for (String point : armorType.getBareTintPoints())
         {
             Integer bare = armorType.getBareTint(point, paintjob);
             if (bare != null && attached.stream().noneMatch(attachment -> attachment.getTint() != null && attachment.getPoint().equals(point)))
-                renderTint(poseStack, scope, model, armorType, armorType.getTintMasks(point, paintjob), bare, distance, packedLight, overlay);
+            {
+                List<ArmorPatch> own = findOwnMasks(scope, model, armorType, layouts, attached, point, distance);
+                renderTint(poseStack, scope, model, armorType, armorType.getTintMasks(point, paintjob, own), bare, distance, packedLight, overlay);
+                renderTint(poseStack, scope, model, armorType, own, bare, distance, packedLight, overlay);
+            }
         }
         for (ArmorAttachmentType attachment : armorType.inDrawOrder(attached))
         {
             if (attachment.getTint() != null)
             {
-                List<ArmorPatch> own = ArmorAttachments.getOwnTintMasks(armorType, attached, attachment.getPoint());
-                // They outline an image. Where that is too far away to be drawn, the piece shows its own outline again.
-                if (!own.isEmpty() && !isShown(scope, model.getPatchOverlay(own.get(0).area(), distance), armorType, distance, false))
-                    own = List.of();
+                List<ArmorPatch> own = findOwnMasks(scope, model, armorType, layouts, attached, attachment.getPoint(), distance);
                 if (!armorType.isPainted(attachment))
                     renderTint(poseStack, scope, model, armorType, armorType.getTintMasks(attachment.getPoint(), paintjob, own), attachment.getTint(), distance, packedLight, overlay);
                 renderTint(poseStack, scope, model, armorType, own, attachment.getTint(), distance, packedLight, overlay);
             }
-            for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayouts()))
+            for (ArmorPatch patch : attachment.getPatches(layouts))
                 renderPatch(poseStack, scope, model, armorType, patch, WHITE, false, distance, packedLight, overlay);
         }
+    }
+
+    /** The masks an attachment brings for a point. They outline an image; where that is too far away to be drawn, the piece shows its own outline again. */
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    private static List<ArmorPatch> findOwnMasks(PieceScope scope, ModelCustomArmour model, ArmorType armorType, List<String> layouts, List<ArmorAttachmentType> attached, String point, double distance)
+    {
+        List<ArmorPatch> own = ArmorAttachments.getOwnTintMasks(layouts, attached, point);
+        return own.isEmpty() || isShown(scope, model.getPatchOverlay(own.get(0).area(), distance), armorType, distance, false) ? own : List.of();
     }
 
     /** Colours what masks mark. */

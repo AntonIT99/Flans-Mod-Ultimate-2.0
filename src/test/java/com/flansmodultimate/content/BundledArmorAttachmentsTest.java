@@ -132,6 +132,11 @@ class BundledArmorAttachmentsTest
             Set<String> layouts = new HashSet<>();
             for (String[] line : BundledPackShortNamesTest.values(file, "AttachmentLayout"))
                 List.of(line).subList(1, line.length).forEach(layout -> layouts.add(lower(layout)));
+            Set<String> general = Set.copyOf(layouts);
+            Map<String, Set<String>> byPaintjob = new HashMap<>();
+            for (String[] line : BundledPackShortNamesTest.values(file, "PaintjobLayout"))
+                List.of(line).subList(2, line.length).forEach(layout -> byPaintjob.computeIfAbsent(lower(line[1]), unused -> new HashSet<>()).add(lower(layout)));
+            byPaintjob.values().forEach(layouts::addAll);
             List<String> defaults = BundledPackShortNamesTest.values(file, "DefaultAttachment").stream().map(line -> lower(line[1])).toList();
             Piece piece = new Piece(words(file, "AttachmentPoint"), words(file, "TintMask"), layouts, defaults);
             Set<String> named = new HashSet<>(defaults);
@@ -139,6 +144,13 @@ class BundledArmorAttachmentsTest
             for (String name : named)
                 if (!attachments.containsKey(name) || !piece.takes(attachments.get(name)))
                     mistakes.add(file + " comes with " + name + ", which does not exist or does not fit");
+            for (String[] line : BundledPackShortNamesTest.values(file, "DefaultAttachment"))
+            {
+                Set<String> shown = line.length > 2 ? byPaintjob.getOrDefault(lower(line[2]), general) : general;
+                Attachment attachment = attachments.get(lower(line[1]));
+                if (attachment != null && piece.takes(attachment) && !new Piece(piece.points(), piece.masks(), shown, defaults).takes(attachment))
+                    mistakes.add(file + " comes with " + lower(line[1]) + " in a paintjob that has no layout for it");
+            }
             if (!words(file, "PaintedAttachment").isEmpty() && words(file, "BareTint").isEmpty())
                 mistakes.add(file + " has no BareTint, so its painted color stays when the attachment is taken off");
             pieces.put(lower(BundledPackShortNamesTest.shortName(file)), piece);

@@ -8,6 +8,7 @@ import com.flansmodultimate.common.entity.bot.BotSkill;
 import com.flansmodultimate.common.entity.bot.FlanBot;
 import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.ArmourOption;
@@ -65,7 +66,7 @@ public final class ClassAttachmentsScreen extends Screen
     private static final String ROW_ATTACHMENT = "+";
 
     /** A point of a piece the player can change. */
-    private record Point(EquipmentSlot slot, String name, ArmorType piece, List<ArmorAttachmentType> choices)
+    private record Point(EquipmentSlot slot, String name, ArmorType piece, @Nullable Paintjob paintjob, List<ArmorAttachmentType> choices)
     {
         private String key()
         {
@@ -127,19 +128,22 @@ public final class ClassAttachmentsScreen extends Screen
         List<Point> found = new ArrayList<>();
         BotProfile.OfClass wearer = wearer(playerClass, team, uniform);
         for (EquipmentSlot slot : SLOTS)
-            if (wearer.armour(slot).getItem() instanceof CustomArmorItem item)
-                found.addAll(findPoints(playerClass, slot, item.getConfigType()));
+            found.addAll(findPoints(playerClass, slot, wearer.armour(slot)));
         return found;
     }
 
-    private static List<Point> findPoints(PlayerClass playerClass, EquipmentSlot slot, ArmorType piece)
+    private static List<Point> findPoints(PlayerClass playerClass, EquipmentSlot slot, ItemStack worn)
     {
-        return piece.getAttachmentPointNames().stream().map(point -> new Point(slot, point, piece, choices(playerClass, piece, point))).filter(point -> !point.choices().isEmpty()).toList();
+        if (!(worn.getItem() instanceof CustomArmorItem item))
+            return List.of();
+        ArmorType piece = item.getConfigType();
+        Paintjob paintjob = item.getPaintjob(worn);
+        return piece.getAttachmentPointNames().stream().map(point -> new Point(slot, point, piece, paintjob, choices(playerClass, piece, paintjob, point))).filter(point -> !point.choices().isEmpty()).toList();
     }
 
-    private static List<ArmorAttachmentType> choices(PlayerClass playerClass, ArmorType piece, String point)
+    private static List<ArmorAttachmentType> choices(PlayerClass playerClass, ArmorType piece, @Nullable Paintjob paintjob, String point)
     {
-        return playerClass.getAttachmentChoices(piece, point).stream().filter(attachment -> EraClientState.check(attachment).allowed())
+        return playerClass.getAttachmentChoices(piece, paintjob, point).stream().filter(attachment -> EraClientState.check(attachment).allowed())
             .sorted(Comparator.comparing(attachment -> ModUtils.getDisplayName(attachment).getString(), String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
@@ -160,7 +164,7 @@ public final class ClassAttachmentsScreen extends Screen
             {
                 if (!(piece.getItem() instanceof CustomArmorItem item) || !seen.add(item.getConfigType()))
                     continue;
-                Optional<ItemStack> icon = findPoints(playerClass, slot, item.getConfigType()).stream().flatMap(point -> point.choices().stream())
+                Optional<ItemStack> icon = findPoints(playerClass, slot, piece).stream().flatMap(point -> point.choices().stream())
                     .map(choice -> ModUtils.getItemStack(choice).orElse(ItemStack.EMPTY)).filter(stack -> !stack.isEmpty()).findFirst();
                 if (icon.isPresent())
                     return icon.get();
@@ -175,8 +179,11 @@ public final class ClassAttachmentsScreen extends Screen
         BotProfile.OfClass wearer = wearer(playerClass, team, uniform);
         List<Component> changes = new ArrayList<>();
         for (EquipmentSlot slot : SLOTS)
-            if (wearer.armour(slot).getItem() instanceof CustomArmorItem item)
-                playerClass.getChosenAttachments(item.getConfigType(), uniform).forEach((point, chosen) -> changes.add(Component.empty().append(pointTitle(slot, point)).append(": ").append(names(chosen))));
+        {
+            ItemStack worn = wearer.armour(slot);
+            if (worn.getItem() instanceof CustomArmorItem item)
+                playerClass.getChosenAttachments(item.getConfigType(), item.getPaintjob(worn), uniform).forEach((point, chosen) -> changes.add(Component.empty().append(pointTitle(slot, point)).append(": ").append(names(chosen))));
+        }
         return changes;
     }
 
@@ -196,7 +203,7 @@ public final class ClassAttachmentsScreen extends Screen
     @Nullable
     private List<ArmorAttachmentType> chosen(Point point)
     {
-        return playerClass.getChosenAttachments(point.piece(), uniform).get(point.name());
+        return playerClass.getChosenAttachments(point.piece(), point.paintjob(), uniform).get(point.name());
     }
 
     @Nullable

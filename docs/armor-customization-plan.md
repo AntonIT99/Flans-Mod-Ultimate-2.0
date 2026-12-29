@@ -235,7 +235,7 @@ longer be needed. The enlisted and NCO tunics now work this way, see [Rank insig
 ## Rank insignia
 
 The enlisted and NCO tunics have a `rank` point: 61 tunics became 9, with 42 rank attachments. It began as a trial with the army field
-tunic. The army officers followed, see [Officer ranks](#officer-ranks). The other officers and all generals keep a tunic per rank.
+tunic. The officers of the army and the Luftwaffe followed, see [Officer ranks](#officer-ranks). The other officers and all generals keep a tunic per rank.
 
 | Tunics | Attachments | Bare tunic |
 | --- | --- | --- |
@@ -279,7 +279,22 @@ bare tunic is that of a Leutnant.
 - Staff officers wear no holster. Their `Replaces` lines take the default one off with `-GermanBrownPistolHolster`.
 - Compared in game with the former tunics: under 0.6 % of the pixels change from the front and under 4 % on the finely braided straps,
   which cannot be seen by eye. 400 soldiers take the same time to draw, 11.9 to 12.7 ms per frame before and 12.2 to 12.3 ms now.
-- The same can be done for the officers of the other branches. Their collar tabs show the rank as well and need clean images.
+- The same can be done for the officers of the navy and the Special Corps.
+
+The six field tunics of the Luftwaffe officers became one tunic with 6 `RankLuftwaffe…` attachments:
+
+- Their collar tabs show the rank as well. The texture has plain yellow tabs, and one mask colours both. The gulls and the wreath are
+  part of the rank and lie on the tab with soft edges, in every branch colour. So Leutnant is a default attachment too, and
+  `rank` comes after `piping`.
+- The mask of the staff officers fills the whole strap, because their cords are drawn over it.
+- Rank image and mask lie on each other, so both have the same rectangle, `87 400 593 749`, with the tabs and the straps. With different
+  rectangles the model is cut differently, and parts of the wreath vanished on coloured tabs. One rectangle for both also saves draws.
+  The tunic of the enlisted ranks does the same.
+- The mask reaches three pixels over the white edge of the tabs. It floats just above the cloth, and a line of yellow showed beside it.
+- The Luftwaffe version of the officers' great coat takes the same ranks. It is a paintjob, so `PaintjobLayout` gives it a layout of its own.
+  The Luftwaffe ranks fit no other version of the coat, and the army ranks do not fit this one.
+- Compared in game with the former tunics: they look alike in yellow, and in other branch colours the wings and wreaths are complete
+  now. 400 soldiers of mixed ranks take 12.5 ms per frame instead of 12.2 ms, 400 staff officers 13.5 ms instead of 12.5 ms.
 
 ## Waffenfarbe and division tabs
 
@@ -288,10 +303,10 @@ bare tunic is that of a Leutnant.
   `piping` point.
 - Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
   named people, which had no changing branch colour, and the camouflage and paratrooper garments, which have no straps.
-- All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of collar tabs
-  leave out the rank wings, so each officer rank has its own.
+- All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of
+  collar tabs cover the whole tab where the rank is an attachment.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
-- Rank stays part of the tunic only for generals and for the officers outside the army. See [Rank insignia](#rank-insignia).
+- Rank stays part of the tunic only for generals and for the officers of the navy and the Special Corps. See [Rank insignia](#rank-insignia).
 - Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
 - Division tabs are 17 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
   collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian,
@@ -569,7 +584,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 
 ## Left for later
 
-- Officer ranks of the Luftwaffe, navy and Special Corps as attachments.
+- Officer ranks of the navy and Special Corps as attachments.
 
 ## Checked last
 

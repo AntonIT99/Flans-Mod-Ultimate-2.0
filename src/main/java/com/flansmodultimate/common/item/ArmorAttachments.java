@@ -2,6 +2,7 @@ package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
@@ -79,7 +80,12 @@ public final class ArmorAttachments
     /** @return what a piece comes with in the paintjob its data tells */
     private static List<ArmorAttachmentType> getDefaults(ArmorType type, CompoundTag data)
     {
-        return type.getDefaultAttachments(type.getPaintjob(data.getInt(IPaintableItem.NBT_PAINTJOB_ID)));
+        return type.getDefaultAttachments(paintjobOf(type, data));
+    }
+
+    private static Paintjob paintjobOf(ArmorType type, CompoundTag data)
+    {
+        return type.getPaintjob(data.getInt(IPaintableItem.NBT_PAINTJOB_ID));
     }
 
     @Nullable
@@ -89,23 +95,23 @@ public final class ArmorAttachments
         return id != null && InfoType.getInfoType(id.getPath()) instanceof ArmorAttachmentType type ? type : null;
     }
 
-    /** @return whether the armour piece has a free point the attachment fits */
-    static boolean fits(ArmorAttachmentType attachment, ArmorType armor, List<ArmorAttachmentType> attached, boolean jetpack)
+    /** @return whether the armour piece has a free point the attachment fits in a paintjob */
+    static boolean fits(ArmorAttachmentType attachment, ArmorType armor, @Nullable Paintjob paintjob, List<ArmorAttachmentType> attached, boolean jetpack)
     {
-        return armor.takesAttachment(attachment) && countAt(attachment.getPoint(), attached, jetpack) < armor.getAttachmentRoom(attachment.getPoint());
+        return armor.takesAttachment(attachment, paintjob) && countAt(attachment.getPoint(), attached, jetpack) < armor.getAttachmentRoom(attachment.getPoint());
     }
 
     private static boolean fits(ArmorAttachmentType attachment, ArmorType armor, CompoundTag data)
     {
-        return fits(attachment, armor, getAttached(armor, data), JetpackAttachment.getSaved(data) != null);
+        return fits(attachment, armor, paintjobOf(armor, data), getAttached(armor, data), JetpackAttachment.getSaved(data) != null);
     }
 
-    /** @return the masks one of the attachments brings for a point of the piece, empty when none does */
-    public static List<ArmorPatch> getOwnTintMasks(ArmorType armor, List<ArmorAttachmentType> attached, String point)
+    /** @return the masks one of the attachments brings for a point on an armour texture of these layouts, empty when none does */
+    public static List<ArmorPatch> getOwnTintMasks(List<String> layouts, List<ArmorAttachmentType> attached, String point)
     {
         for (ArmorAttachmentType attachment : attached)
         {
-            List<ArmorPatch> masks = attachment.getTintMasks(point, armor.getAttachmentLayouts());
+            List<ArmorPatch> masks = attachment.getTintMasks(point, layouts);
             if (!masks.isEmpty())
                 return masks;
         }
@@ -255,7 +261,7 @@ public final class ArmorAttachments
     {
         if (!(armor.getItem() instanceof CustomArmorItem item))
             return false;
-        return attachment.getItem() instanceof ArmorAttachmentItem attachmentItem ? item.getConfigType().takesAttachment(attachmentItem.getConfigType()) : JetpackAttachment.takes(armor, attachment);
+        return attachment.getItem() instanceof ArmorAttachmentItem attachmentItem ? item.getConfigType().takesAttachment(attachmentItem.getConfigType(), item.getPaintjob(armor)) : JetpackAttachment.takes(armor, attachment);
     }
 
     /**
@@ -393,9 +399,9 @@ public final class ArmorAttachments
 
     static void equip(ItemStack armor, ArmorType type, ArmorAttachmentType attachment, ItemStack stack, HolderLookup.Provider registries)
     {
-        if (!type.takesAttachment(attachment))
-            return;
         CompoundTag data = ItemStackData.view(armor);
+        if (!type.takesAttachment(attachment, paintjobOf(type, data)))
+            return;
         if (!fits(attachment, type, data))
         {
             ListTag saved = savedItems(type, data, registries);
@@ -464,7 +470,7 @@ public final class ArmorAttachments
         int room = type.getAttachmentRoom(point) - (POINT_BACK.equals(point) && JetpackAttachment.getSaved(data) != null ? 1 : 0);
         for (ArmorAttachmentType attachment : chosen)
         {
-            ItemStack stack = room > 0 && type.takesAttachment(attachment) && attachment.getPoint().equals(point) ? ModUtils.getItemStack(attachment).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+            ItemStack stack = room > 0 && type.takesAttachment(attachment, paintjobOf(type, data)) && attachment.getPoint().equals(point) ? ModUtils.getItemStack(attachment).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
             if (stack.isEmpty())
                 continue;
             saved.add(place++, ItemStackData.save(stack, registries));

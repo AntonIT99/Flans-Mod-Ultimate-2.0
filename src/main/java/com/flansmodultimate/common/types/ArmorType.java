@@ -176,6 +176,8 @@ public class ArmorType extends PaintableType
     /** Names of the texture layouts, which tell which images and models of an attachment fit, the first ones before the others; empty when it takes none. */
     @Getter
     protected List<String> attachmentLayouts = List.of();
+    /** The layouts of paintjobs that show another cut, by paintjob ID; they stand in for the general ones. */
+    protected Map<Integer, List<String>> paintjobLayouts = Map.of();
     /** Names of the default attachments, by the ID of the paintjob they belong to or {@link #EVERY_PAINTJOB}. */
     protected Map<Integer, List<String>> defaultAttachmentNames = Map.of();
     /** Resolved on first use, when every definition is loaded; by paintjob as the names. */
@@ -339,6 +341,7 @@ public class ArmorType extends PaintableType
             if (!attachmentPoints.containsKey(point))
                 logError("TintMask names '" + point + "', which is no AttachmentPoint of the armour", file);
         attachmentLayouts = readValuesInLines("AttachmentLayout", file, 1).orElse(List.of()).stream().flatMap(Arrays::stream).map(ArmorPatch::name).distinct().toList();
+        paintjobLayouts = readPaintjobLayouts(file);
         defaultAttachmentNames = readDefaultAttachments(file);
         paintedAttachmentNames = readValuesInLines("PaintedAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
         bareTints = readBareTints(file);
@@ -363,6 +366,20 @@ public class ArmorType extends PaintableType
             masks.put(point, shown);
         });
         return Collections.unmodifiableMap(masks);
+    }
+
+    private Map<Integer, List<String>> readPaintjobLayouts(TypeFile file)
+    {
+        Map<Integer, List<String>> layouts = new HashMap<>();
+        for (String[] values : readValuesInLines("PaintjobLayout", file, 2).orElse(List.of()))
+        {
+            Paintjob paintjob = findPaintjob(values[0]);
+            if (paintjob == null)
+                logError("PaintjobLayout names '" + values[0] + "', which is no paintjob of the armour; ignoring it", file);
+            else
+                Arrays.stream(values).skip(1).map(ArmorPatch::name).forEach(layouts.computeIfAbsent(paintjob.getId(), unused -> new ArrayList<>())::add);
+        }
+        return Collections.unmodifiableMap(layouts);
     }
 
     private Map<Integer, List<String>> readDefaultAttachments(TypeFile file)
@@ -506,10 +523,27 @@ public class ArmorType extends PaintableType
         return attachmentPoints.getOrDefault(point, 0);
     }
 
-    /** Whether the piece has the attachment's point, and something there it can show. */
-    public boolean takesAttachment(ArmorAttachmentType attachment)
+    /** @return the layouts of the texture of a paintjob */
+    public List<String> getAttachmentLayouts(@Nullable Paintjob paintjob)
     {
-        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || attachment.fitsLayout(attachmentLayouts));
+        return paintjob == null ? attachmentLayouts : paintjobLayouts.getOrDefault(paintjob.getId(), attachmentLayouts);
+    }
+
+    /** Whether the piece has the attachment's point, and something there it can show on a paintjob. */
+    public boolean takesAttachment(ArmorAttachmentType attachment, @Nullable Paintjob paintjob)
+    {
+        return takesAttachment(attachment, getAttachmentLayouts(paintjob));
+    }
+
+    /** Whether the piece takes the attachment in one of its paintjobs. */
+    private boolean takesAttachment(ArmorAttachmentType attachment)
+    {
+        return takesAttachment(attachment, attachmentLayouts) || paintjobLayouts.values().stream().anyMatch(layouts -> takesAttachment(attachment, layouts));
+    }
+
+    private boolean takesAttachment(ArmorAttachmentType attachment, List<String> layouts)
+    {
+        return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || attachment.fitsLayout(layouts));
     }
 
     /** @return the masks of a point that show on a paintjob, empty for one without */
