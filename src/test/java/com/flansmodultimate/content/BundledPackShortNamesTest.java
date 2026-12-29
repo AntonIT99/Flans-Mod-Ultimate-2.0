@@ -99,6 +99,8 @@ class BundledPackShortNamesTest
         List<String> added = Stream.concat(values(file, "Paintjob").stream(), values(file, "AdvPaintJob").stream()).map(values -> values[1]).toList();
         List<String> names = new ArrayList<>(added);
         values(file, "PaintjobName").forEach(values -> names.add(values[1]));
+        // A default paintjob without a name is found by its texture, as in PaintableType#findPaintjob
+        values(file, "ArmourTexture").forEach(values -> names.add(values[1]));
         for (String[] replaced : values(file, "Replaces"))
             if (replaced.length > 2 && !names.contains(replaced[2]))
                 mistakes.add(file + " replaces " + replaced[1] + " with the unknown paintjob " + replaced[2]);

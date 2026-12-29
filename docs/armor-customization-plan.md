@@ -221,7 +221,7 @@ a few dozen different soldiers would fill the graphics memory. This design uses 
 Paintjobs cost nothing extra: a painted piece uses one image, as today.
 
 **Possible later gain:** many tunics differ only in rank insignia. If ranks became patches too, much of the 32 MB images would no
-longer be needed. The [rank insignia trial](#rank-insignia-trial) tries this with one tunic.
+longer be needed. The enlisted and NCO tunics now work this way, see [Rank insignia](#rank-insignia).
 
 ## Textures
 
@@ -232,15 +232,22 @@ longer be needed. The [rank insignia trial](#rank-insignia-trial) tries this wit
 - Clean images must not reveal a symbol that the normal version hides.
 - Position differences between cuts are handled by the layouts.
 
-## Rank insignia trial
+## Rank insignia
 
-The 11 enlisted and NCO field tunics of the army are one tunic, `GermanCoatSchuetzeFeldgrau`, with a `rank` point. The other tunics keep
-their rank until this trial is decided on.
+The enlisted and NCO tunics have a `rank` point: 61 tunics became 9, with 42 rank attachments. It began as a trial with the army field
+tunic. Officers and generals keep a tunic per rank.
+
+| Tunics | Attachments | Bare tunic |
+| --- | --- | --- |
+| Army field tunic | 12 `RankArmy…` | Schütze |
+| Special Corps field tunic, General Corps and Security Corps uniforms | 8 `RankSpecialCorps…`, shared by all three | Schütze or Mann |
+| Luftwaffe field tunic | 10 `RankLuftwaffe…` | None: the gull of the Flieger is his default attachment |
+| Pea jacket, shirt, senior NCO tunic and naval artillery of the navy | 12 `RankNavy…` | Naval artillery only. The star of the Matrose and the straps of the Bootsmann are default attachments |
 
 - One attachment per rank brings all of its insignia: the sleeve badge of the enlisted ranks, or the lace and pips of both shoulder
-  straps and the lace of both collar halves of the NCOs. A bare tunic is that of a Schütze.
+  straps and the lace of both collar halves of the NCOs. A rank fits several tunics through a patch per layout.
 - The tunic lists `rank` before `piping`, because attachments are drawn in the order of the points. The branch colour then lies over
-  the lace.
+  the lace. On the Luftwaffe tunic `rank` comes after `piping`, because the gulls lie on the coloured collar tab.
 - The images hold only what the rank adds, partly transparent at the edges, so one image fits every cloth colour. Two NCO ranks have
   a tropical version with copper-brown lace.
 - Each former tunic has a `Replaces` line with its paintjob and rank. It stays a ready-made item in the creative tab, and classes and
@@ -248,13 +255,17 @@ their rank until this trial is decided on.
 - Officers need more than this: their cords have no cloth edge like that of the lower ranks, so the branch colour has to be masked by
   the rank instead of the tunic.
 
-Result, compared in game with the former tunics:
+Result of the army field tunic, compared in game with the former tunics:
 
 - Looks: at most 0.2 % of the pixels of a close-up change. The collar lace of the NCOs is about one pixel wider.
 - Drawing time: about 0.1 ms per 100 soldiers of mixed ranks, and 0.2 to 0.3 ms per 100 soldiers of the same rank.
 - Graphics memory, calculated: the 11 ranks in one colour need about 350 MB as tunics of their own. One tunic with ranks needs 32 MB and up
   to 2 MB per rank.
 - The lace at the back of the collar is on another part of the sheet and needs a small image of its own (`..._nco_collar_edge`).
+
+The other branches measured the same: at most 0.25 % of the pixels of a close-up change, and a mixed crowd takes about 0.1 ms longer per 100
+soldiers. Two changes are intended: the collar tabs of the Luftwaffe's enlisted ranks sit where those of the NCOs do, and the
+Matrosenoberstabsgefreiter has two braided chevrons.
 
 ## Waffenfarbe and division tabs
 
@@ -264,10 +275,9 @@ Result, compared in game with the former tunics:
 - Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
   named people, which had no changing branch colour, and the camouflage and paratrooper garments, which have no straps.
 - All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of collar tabs
-  leave out the rank wings, so each rank has its own.
+  leave out the rank wings, so each officer rank has its own.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
-- Rank stays part of the tunic, except on the enlisted and NCO field tunic of the army, which is a trial. See
-  [Rank insignia](#rank-insignia-trial).
+- Rank stays part of the tunic for officers and generals only. See [Rank insignia](#rank-insignia).
 - Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
 - Division tabs are 17 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
   collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian,
@@ -545,7 +555,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 
 ## Left for later
 
-- Rank as an attachment.
+- Officer ranks as attachments.
 
 ## Checked last
 
