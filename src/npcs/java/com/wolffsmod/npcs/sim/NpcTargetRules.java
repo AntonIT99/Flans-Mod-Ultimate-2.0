@@ -5,6 +5,7 @@ import com.flansmodultimate.api.teams.FlansTeams;
 import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
+import com.wolffsmod.npcs.tactics.NpcInfantryAirDefense;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Whom an NPC's settings keep from being fought: an NPC that is never targeted is nobody's target, and an NPC with a chase
- * limit leaves alone whoever is farther than that from its start position. An ability can make either forget an enemy. Server side.
+ * limit leaves alone whoever is farther than that from its start position. A soldier leaves alone aircraft in the air that it
+ * may not fire at with anything it carries. An ability can make either forget an enemy. Server side.
  *
  * <p>
  * Every change of a target passes here through the loader's event, whether a search, return fire, a squad order, a script or
@@ -33,6 +35,12 @@ public final class NpcTargetRules
 
     /** @return whether the settings of both let the attacker, an NPC or any other creature, have the entity as its target */
     public static boolean mayTarget(LivingEntity attacker, LivingEntity target)
+    {
+        return mayReport(attacker, target) && (!(attacker instanceof EntityNPCInterface npc) || NpcInfantryAirDefense.mayFight(npc, target));
+    }
+
+    /** @return whether the attacker could have the entity as its target but for the rule on aircraft, which does not keep it from telling allies of one */
+    public static boolean mayReport(LivingEntity attacker, LivingEntity target)
     {
         if (FlansAbilities.forgets(attacker, target))
             return false;

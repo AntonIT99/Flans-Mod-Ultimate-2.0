@@ -7,6 +7,7 @@ import com.flansmodultimate.api.teams.ITeam;
 import com.wolffsmod.npcs.names.SoldierNames;
 import com.wolffsmod.npcs.network.*;
 import com.wolffsmod.npcs.platform.client.NpcClientPlatform;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import com.wolffsmod.npcs.tactics.NpcTacticalProfile;
 import com.wolffsmod.npcs.teams.*;
 import org.jetbrains.annotations.NotNull;
@@ -225,6 +226,7 @@ public final class BotEditorScreen extends Screen
         addRenderableWidget(switchButton(second, y(1), COLUMN_WIDTH, "suppression", settings.isSuppression(), settings::setSuppression));
         addRenderableWidget(switchButton(second, y(3), COLUMN_WIDTH, "consume_ammo", settings.isConsumeAmmo(), settings::setConsumeAmmo));
         addRenderableWidget(switchButton(left, y(5), COLUMN_WIDTH, "minefields", settings.isMinefields(), settings::setMinefields));
+        addRenderableWidget(enumButton(second, y(5), COLUMN_WIDTH, "air_targets", AirTargets.Choice.values(), settings.getAirTargets(), settings::setAirTargets));
     }
 
     private void initCommander(int left)

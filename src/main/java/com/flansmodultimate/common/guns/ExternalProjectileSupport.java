@@ -59,6 +59,18 @@ public final class ExternalProjectileSupport
         return !stack.isEmpty() && stack.getItem() instanceof ShootableItem item && item.getConfigType() instanceof GrenadeType;
     }
 
+    public static boolean isMissile(ItemStack stack)
+    {
+        return !stack.isEmpty() && stack.getItem() instanceof ShootableItem item && item.getConfigType() instanceof BulletType bullet && isMissile(bullet);
+    }
+
+    /** Many packs give a shoulder-fired missile a seeker but no weapon type, which only driveables read. */
+    static boolean isMissile(BulletType type)
+    {
+        boolean seeks = type.isLockOnToPlanes() || type.isLockOnToVehicles() || type.isLockOnToMechas() || type.isLockOnToPlayers() || type.isLockOnToLivings();
+        return type.getWeaponType() == EnumWeaponType.MISSILE || seeks || type.isEnableSACLOS() || type.isManualGuidance() || type.isLaserGuidance() || type.isTvGuided();
+    }
+
     public static int roundsPerItem(ItemStack stack)
     {
         return Math.max(0, ShootableItem.getMaxRounds(stack));

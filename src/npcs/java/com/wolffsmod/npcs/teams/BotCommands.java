@@ -9,6 +9,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -151,6 +152,7 @@ public final class BotCommands
         round.then(switchSetting("gunrealvehicles", BotSettings::setGunRealVehicles));
         round.then(switchSetting("riderealvehicles", BotSettings::setRideRealVehicles));
         round.then(switchSetting("emplacements", BotSettings::setEmplacements));
+        round.then(enumSetting("airtargets", AirTargets.Choice.class, BotSettings::setAirTargets));
         round.then(switchSetting("minefields", BotSettings::setMinefields));
         round.then(switchSetting("playerseatdeployment", BotSettings::setPlayerSeatDeployment));
         round.then(intSetting("retreat", 0, BotSettings::setRetreatHealth));
@@ -333,6 +335,7 @@ public final class BotCommands
         lines.add(text("show.crews", onOff(settings.isVehicleCrews())));
         lines.add(text("show.real_vehicles", onOff(settings.isDriveRealVehicles()), onOff(settings.isGunRealVehicles()), onOff(settings.isRideRealVehicles())));
         lines.add(text("show.emplacements", onOff(settings.isEmplacements())));
+        lines.add(text("show.air_targets", lower(settings.getAirTargets())));
         lines.add(text("show.minefields", onOff(settings.isMinefields())));
         lines.add(text("show.player_seat_deployment", onOff(settings.isPlayerSeatDeployment())));
         lines.add(text("show.commander", onOff(settings.isCommanderBot()), settings.getCommanderDisruptionSeconds()));

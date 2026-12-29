@@ -3,6 +3,8 @@ package com.wolffsmod.npcs.sim;
 import com.wolffsmod.npcs.combat.AttackWarnings;
 import com.wolffsmod.npcs.diag.NpcServerSettings;
 import com.wolffsmod.npcs.diag.NpcServerSettings.AmmoPolicy;
+import com.wolffsmod.npcs.tactics.AirTargets;
+import com.wolffsmod.npcs.tactics.AirTargets.Choice;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +20,22 @@ class NpcServerRulesTest
         assertTrue(NpcServerRules.consumesAmmo(AmmoPolicy.ALWAYS, false));
         // Off the server thread there is no rule to apply.
         assertTrue(NpcServerRules.consumesAmmo((AmmoPolicy) null, true));
+    }
+
+    @Test
+    void aRoundsRuleOnAircraftOutranksTheNpcsChoiceAndThatTheServers()
+    {
+        assertEquals(AirTargets.NEVER, NpcServerRules.airTargets(Choice.NEVER, Choice.ALWAYS, AirTargets.MISSILES_ONLY));
+        assertEquals(AirTargets.ALWAYS, NpcServerRules.airTargets(Choice.ALWAYS, Choice.NEVER, AirTargets.NEVER));
+        assertEquals(AirTargets.MISSILES_ONLY, NpcServerRules.airTargets(Choice.INHERIT, Choice.MISSILES_ONLY, AirTargets.NEVER));
+        assertEquals(AirTargets.NEVER, NpcServerRules.airTargets(Choice.INHERIT, Choice.INHERIT, AirTargets.NEVER));
+    }
+
+    @Test
+    void soldiersFireAtAircraftUnlessSomeoneChangesIt()
+    {
+        assertEquals(AirTargets.ALWAYS.ordinal(), NpcServerSettings.Setting.AIR_TARGETS.getFallback());
+        assertEquals(Choice.INHERIT, new NpcTuning().airTargets());
     }
 
     @Test

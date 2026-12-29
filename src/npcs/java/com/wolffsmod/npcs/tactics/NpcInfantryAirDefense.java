@@ -9,6 +9,7 @@ import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.mounts.NpcMounts;
 import com.wolffsmod.npcs.sim.NpcCombatants;
+import com.wolffsmod.npcs.sim.NpcServerRules;
 import com.wolffsmod.npcs.sim.TacticKind;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import lombok.AccessLevel;
@@ -184,28 +185,78 @@ public final class NpcInfantryAirDefense
         return measured.lengthSqr() > 16D ? entity.getDeltaMovement() : measured;
     }
 
-    /** Avoid speculative fire only while suited-target selection is enabled; mounted weapons keep their own policy. */
+    /**
+     * Whether the rule on aircraft leaves a soldier anything to fight the target with. One it does not is no target at all, so
+     * that the soldier goes on fighting others instead of watching a plane it may not fire at.
+     */
+    public static boolean mayFight(EntityNPCInterface npc, LivingEntity target)
+    {
+        if (!holdsPosition(npc, target))
+            return true;
+        return switch (NpcServerRules.airTargets(npc))
+        {
+            case ALWAYS -> true;
+            case MISSILES_ONLY -> carriesMissiles(npc);
+            case NEVER -> false;
+        };
+    }
+
+    /** A launcher in the pack counts only while {@link NpcWeaponChoice#select} may put it into the soldier's hands. */
+    private static boolean carriesMissiles(EntityNPCInterface npc)
+    {
+        if (!NpcEquipment.weaponAuthority(npc))
+            return FlansProjectiles.isMissile(NpcAmmunition.modelTemplate(npc));
+        boolean switches = NpcEquipment.enabled(npc, Feature.TACTICAL_WEAPON_SWITCH) && npc.getOffhandItem().isEmpty();
+        List<ItemStack> weapons = switches ? NpcAmmunition.supplies(npc) : List.of(NpcEquipment.rangedWeapon(npc));
+        return weapons.stream().anyMatch(weapon -> NpcEquipment.ranged(weapon) && supplied(npc, weapon) && firesMissiles(npc, weapon));
+    }
+
+    private static boolean firesMissiles(EntityNPCInterface npc, ItemStack weapon)
+    {
+        return !weapon.isEmpty() && FlansProjectiles.isMissile(NpcWeaponChoice.ammunition(npc, weapon));
+    }
+
+    private static boolean permits(AirTargets rule, EntityNPCInterface npc, ItemStack weapon)
+    {
+        return rule == AirTargets.ALWAYS || rule == AirTargets.MISSILES_ONLY && firesMissiles(npc, weapon);
+    }
+
+    /** The rule on aircraft always holds; speculative fire is avoided only while suited-target selection is enabled. Mounted weapons keep their own policy. */
     public static boolean holdsFire(EntityNPCInterface npc, LivingEntity target, ItemStack weapon)
     {
-        return NpcEquipment.enabled(npc, Feature.SUITED_TARGETS) && holdsPosition(npc, target) && !usefulWeapon(npc, target, weapon);
+        if (!holdsPosition(npc, target))
+            return false;
+        return !permits(NpcServerRules.airTargets(npc), npc, weapon) || NpcEquipment.enabled(npc, Feature.SUITED_TARGETS) && !usefulWeapon(npc, target, weapon);
     }
 
     /** Covers both authoritative hand items and Custom NPCs' projectile-slot fallback, including scripted triggers. */
     public static boolean holdsFire(EntityNPCInterface npc, LivingEntity target)
     {
-        if (!NpcEquipment.enabled(npc, Feature.SUITED_TARGETS) || !holdsPosition(npc, target))
+        if (!holdsPosition(npc, target))
             return false;
         if (NpcEquipment.weaponAuthority(npc))
-            return !usefulWeapon(npc, target, NpcEquipment.rangedWeapon(npc));
+            return holdsFire(npc, target, NpcEquipment.rangedWeapon(npc));
+        AirTargets rule = NpcServerRules.airTargets(npc);
+        boolean suited = NpcEquipment.enabled(npc, Feature.SUITED_TARGETS);
+        if (rule == AirTargets.NEVER || rule == AirTargets.ALWAYS && !suited)
+            return rule == AirTargets.NEVER;
         ItemStack ammo = NpcAmmunition.modelTemplate(npc);
-        if (ammo.isEmpty() || blockedByArmor(npc, target, ItemStack.EMPTY, ammo))
+        if (rule == AirTargets.MISSILES_ONLY && !FlansProjectiles.isMissile(ammo))
             return true;
+        return suited && !usefulProjectile(npc, target, ammo);
+    }
+
+    /** Whether the round of the projectile slot could reach and harm the aircraft. */
+    private static boolean usefulProjectile(EntityNPCInterface npc, LivingEntity target, ItemStack ammo)
+    {
+        if (ammo.isEmpty() || blockedByArmor(npc, target, ItemStack.EMPTY, ammo))
+            return false;
         double speed = NpcEquipment.speed(npc.stats.ranged.getSpeed());
         if (!npc.isInRange(target, NpcWeaponRange.firing(npc)))
-            return true;
+            return false;
         var shot = FlansProjectiles.prepare(npc, ammo, ItemStack.EMPTY, null, null, false, new ProjectileParameters(0, false, 0F, 0F, (float) speed));
-        return shot.map(value -> value.dropped() || !plausibleShot(target.getEyePosition().subtract(npc.getEyePosition()), velocity(NpcVehicleThreats.platform(target)), value.speed(),
-            value.gravity(), value.drag(npc.getEyePosition().distanceTo(target.getEyePosition())))).orElseGet(() -> !plausibleShot(target.getEyePosition().subtract(npc.getEyePosition()), velocity(NpcVehicleThreats.platform(target)), speed, 0.03D, 0.99D));
+        return shot.map(value -> !value.dropped() && plausibleShot(target.getEyePosition().subtract(npc.getEyePosition()), velocity(NpcVehicleThreats.platform(target)), value.speed(),
+            value.gravity(), value.drag(npc.getEyePosition().distanceTo(target.getEyePosition())))).orElseGet(() -> plausibleShot(target.getEyePosition().subtract(npc.getEyePosition()), velocity(NpcVehicleThreats.platform(target)), speed, 0.03D, 0.99D));
     }
 
     public static boolean canEngage(EntityNPCInterface npc, LivingEntity target)
@@ -216,7 +267,8 @@ public final class NpcInfantryAirDefense
             return false;
         if (!NpcEquipment.weaponAuthority(npc))
             return !holdsFire(npc, target);
-        return NpcAmmunition.supplies(npc).stream().anyMatch(weapon -> NpcEquipment.ranged(weapon) && usefulWeapon(npc, target, weapon));
+        AirTargets rule = NpcServerRules.airTargets(npc);
+        return NpcAmmunition.supplies(npc).stream().anyMatch(weapon -> NpcEquipment.ranged(weapon) && permits(rule, npc, weapon) && usefulWeapon(npc, target, weapon));
     }
 
     private static boolean usefulWeapon(EntityNPCInterface npc, LivingEntity target, ItemStack weapon)
@@ -224,8 +276,7 @@ public final class NpcInfantryAirDefense
         if (!npc.isInRange(target, NpcWeaponRange.firing(npc)) || weapon.isEmpty() || FlansProjectiles.isGrenade(weapon) || FlansEquipment.isDeployable(weapon))
             return false;
         ItemStack ammo = NpcWeaponChoice.ammunition(npc, weapon);
-        if (NpcEquipment.enabled(npc, Feature.CONSUME_AMMO) && !FlansEquipment.hasLoadedRound(weapon)
-            && NpcAmmunition.supplies(npc).stream().noneMatch(supply -> FlansEquipment.acceptsAmmunition(weapon, supply)))
+        if (!supplied(npc, weapon))
             return false;
         var properties = FlansEquipment.getWeaponProperties(weapon, ammo);
         if (properties.isEmpty())
@@ -243,6 +294,13 @@ public final class NpcInfantryAirDefense
             return false;
         return plausibleShot(target.getEyePosition().subtract(npc.getEyePosition()), velocity(NpcVehicleThreats.platform(target)), shot.get().speed(), shot.get().gravity(),
             shot.get().drag(npc.getEyePosition().distanceTo(target.getEyePosition())));
+    }
+
+    /** Whether the weapon has a round to fire, loaded or carried, or needs none. */
+    private static boolean supplied(EntityNPCInterface npc, ItemStack weapon)
+    {
+        return !NpcEquipment.enabled(npc, Feature.CONSUME_AMMO) || FlansEquipment.hasLoadedRound(weapon)
+            || NpcAmmunition.supplies(npc).stream().anyMatch(supply -> FlansEquipment.acceptsAmmunition(weapon, supply));
     }
 
     private static boolean blockedByArmor(EntityNPCInterface npc, LivingEntity target, ItemStack weapon, ItemStack ammo)

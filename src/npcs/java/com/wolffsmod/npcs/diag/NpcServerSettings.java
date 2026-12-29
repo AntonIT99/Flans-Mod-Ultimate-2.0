@@ -4,6 +4,7 @@ import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.combat.AttackWarnings;
 import com.wolffsmod.npcs.platform.CustomNpcsPlatform;
 import com.wolffsmod.npcs.platform.world.NpcSavedData;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,7 +25,7 @@ import java.util.List;
  * and firing ranges a new NPC starts with, which an operator can hand to every NPC as well, the ranges an AA gun,
  * vehicle, plane or mecha model lends the NPC wearing it, the limits that keep many NPCs from overloading the server,
  * whether every NPC is frozen, the health and ammunition rules every NPC follows, whether allies harm each other, whether a
- * killed NPC drops its items, whether NPCs fight players on Peaceful, whether players can die at all, and whether NPC armor and melee weapons wear out. Saved with the world, edited from the Server page of the Wolff's Mod tab by operators.
+ * killed NPC drops its items, whether NPCs fight players on Peaceful, whether players can die at all, when soldiers fire at aircraft, and whether NPC armor and melee weapons wear out. Saved with the world, edited from the Server page of the Wolff's Mod tab by operators.
  */
 public final class NpcServerSettings extends NpcSavedData
 {
@@ -91,7 +92,9 @@ public final class NpcServerSettings extends NpcSavedData
         /** Whether melee weapons held by NPCs lose durability and break, as a player's do. Off unless an operator turns it on. */
         MELEE_DURABILITY(0, 0, 1, "MeleeDurability"),
         /** Index into {@link AttackWarnings.Mode}: which explosive rounds NPCs launch are marked where they land. Thrown grenades only unless an operator changes it. */
-        ATTACK_WARNINGS(AttackWarnings.Mode.GRENADES.ordinal(), 0, AttackWarnings.Mode.values().length - 1, "AttackWarnings");
+        ATTACK_WARNINGS(AttackWarnings.Mode.GRENADES.ordinal(), 0, AttackWarnings.Mode.values().length - 1, "AttackWarnings"),
+        /** Index into {@link AirTargets}: when soldiers fire at aircraft in the air, for NPCs without a choice of their own. */
+        AIR_TARGETS(AirTargets.ALWAYS.ordinal(), 0, AirTargets.values().length - 1, "AirTargets");
 
         @Getter
         private final int fallback;
@@ -288,6 +291,12 @@ public final class NpcServerSettings extends NpcSavedData
     public AttackWarnings.Mode attackWarnings()
     {
         return AttackWarnings.Mode.values()[get(Setting.ATTACK_WARNINGS)];
+    }
+
+    /** @return when soldiers without a choice of their own fire at aircraft in the air */
+    public AirTargets airTargets()
+    {
+        return AirTargets.values()[get(Setting.AIR_TARGETS)];
     }
 
     /**

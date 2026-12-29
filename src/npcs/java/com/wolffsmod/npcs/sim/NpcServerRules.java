@@ -5,6 +5,7 @@ import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.diag.NpcServerSettings;
 import com.wolffsmod.npcs.platform.NpcPlatform;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import com.wolffsmod.npcs.teams.BotTag;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import lombok.AccessLevel;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * What the settings of the whole server ask of every NPC: the share of its health it has, the search intervals it follows
- * once an operator hands them to every NPC, and whether it uses up its ammunition. Server side.
+ * once an operator hands them to every NPC, whether it uses up its ammunition, and when it fires at aircraft. Server side.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NpcServerRules
@@ -104,6 +105,22 @@ public final class NpcServerRules
         Level level = npc.level();
         NpcServerSettings server = level == null || level.isClientSide ? null : NpcServerSettings.of(npc);
         return consumesAmmo(server == null ? null : server.ammoPolicy(), server == null ? own : TeamsBots.consumesAmmo(npc, own));
+    }
+
+    /**
+     * @return when the NPC fires at aircraft in the air: as its round of bots says, or else as it says itself, or else as the
+     *         server does; off the server thread, only its own choice counts
+     */
+    public static AirTargets airTargets(EntityNPCInterface npc)
+    {
+        AirTargets.Choice own = NpcTuning.of(npc).airTargets();
+        NpcServerSettings server = npc.level().isClientSide ? null : NpcServerSettings.of(npc);
+        return server == null ? own.or(AirTargets.ALWAYS) : airTargets(TeamsBots.airTargets(npc), own, server.airTargets());
+    }
+
+    static AirTargets airTargets(AirTargets.Choice round, AirTargets.Choice own, AirTargets server)
+    {
+        return round.or(own.or(server));
     }
 
     /** @return whether the NPC may attack players on Peaceful difficulty, as the server's setting says; never off the server thread */

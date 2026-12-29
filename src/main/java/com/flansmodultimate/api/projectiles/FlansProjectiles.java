@@ -85,6 +85,20 @@ public final class FlansProjectiles
     }
 
     /**
+     * Whether the stack is a Flan round that its definition makes a missile: one of the missile weapon type, or one that
+     * locks on to a target or is guided to it. An unguided rocket is one only if its definition says so. Readable on either
+     * side after content loading.
+     *
+     * @param stack
+     *            item to inspect
+     * @return whether it is a missile; false for grenades and any other item
+     */
+    public static boolean isMissile(ItemStack stack)
+    {
+        return ExternalProjectileSupport.isMissile(stack);
+    }
+
+    /**
      * Reads a grenade's purpose and additional effect reach from its definition, without changing the stack.
      * Readable on either side after content loading.
      *

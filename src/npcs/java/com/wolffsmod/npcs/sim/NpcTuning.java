@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.sim;
 
 import com.wolffsmod.npcs.combat.NpcSkill;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import com.wolffsmod.npcs.tactics.NpcTacticalProfile;
 import noppes.npcs.entity.EntityNPCInterface;
 
@@ -229,7 +230,9 @@ public final class NpcTuning
         /** Blocks from its start position beyond which the NPC takes on no enemy and lets the one it has go; 0 sets no limit. */
         CHASE_LIMIT(0, 0, 512),
         /** Blocks around a spotter within which allied NPCs learn of the enemies it sees. */
-        SPOTTER_RANGE(64, 8, 256);
+        SPOTTER_RANGE(64, 8, 256),
+        /** Index into {@link AirTargets.Choice}: when the NPC, as a soldier on foot, fires at aircraft in the air. */
+        AIR_TARGETS(0, 0, AirTargets.Choice.values().length - 1);
 
         private final int fallback;
         private final int minimum;
@@ -690,6 +693,12 @@ public final class NpcTuning
     public Retarget retarget()
     {
         return Retarget.values()[get(Value.RETARGET)];
+    }
+
+    /** @return the NPC's own choice; {@link NpcServerRules#airTargets(EntityNPCInterface)} has the rule it follows */
+    public AirTargets.Choice airTargets()
+    {
+        return AirTargets.Choice.values()[get(Value.AIR_TARGETS)];
     }
 
     public Despawn despawn()

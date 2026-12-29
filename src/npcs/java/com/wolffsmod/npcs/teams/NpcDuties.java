@@ -361,7 +361,7 @@ public final class NpcDuties
 
     private static boolean spots(EntityNPCInterface spotter, LivingEntity enemy)
     {
-        return NpcTargetRules.mayTarget(spotter, enemy) && spotter.hasLineOfSight(enemy);
+        return NpcTargetRules.mayReport(spotter, enemy) && spotter.hasLineOfSight(enemy);
     }
 
     /**

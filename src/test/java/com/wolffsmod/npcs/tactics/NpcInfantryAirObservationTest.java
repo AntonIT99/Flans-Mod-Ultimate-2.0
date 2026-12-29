@@ -13,6 +13,7 @@ import com.wolffsmod.npcs.combat.*;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.drivers.NpcDrivers;
 import com.wolffsmod.npcs.sim.NpcCombatants;
+import com.wolffsmod.npcs.sim.NpcServerRules;
 import com.wolffsmod.npcs.sim.TacticKind;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -160,8 +162,9 @@ class NpcInfantryAirObservationTest
         when(npc.isInRange(eq(aircraft), anyDouble())).thenReturn(true);
         try (var equipment = mockStatic(NpcEquipment.class); var kinds = mockStatic(TacticKind.class); var bodies = mockStatic(NpcVehicleThreats.class);
             var air = mockStatic(NpcAirCombat.class); var items = mockStatic(FlansEquipment.class); var rounds = mockStatic(FlansProjectiles.class);
-            var choice = mockStatic(NpcWeaponChoice.class); var ranges = mockStatic(NpcWeaponRange.class))
+            var choice = mockStatic(NpcWeaponChoice.class); var ranges = mockStatic(NpcWeaponRange.class); var rules = mockStatic(NpcServerRules.class))
         {
+            rules.when(() -> NpcServerRules.airTargets(npc)).thenReturn(AirTargets.ALWAYS);
             equipment.when(() -> NpcEquipment.enabled(npc, Feature.SUITED_TARGETS)).thenReturn(true);
             equipment.when(() -> NpcEquipment.inherits(eq(npc), any())).thenReturn(true);
             kinds.when(() -> TacticKind.of(npc)).thenReturn(TacticKind.STANDARD);
@@ -186,6 +189,53 @@ class NpcInfantryAirObservationTest
             when(npc.isPassenger()).thenReturn(false);
             air.when(() -> NpcAirCombat.airborne(aircraft)).thenReturn(false);
             assertFalse(NpcInfantryAirDefense.holdsFire(npc, aircraft, rifle), "landed aircraft remain ordinary targets");
+        }
+    }
+
+    @Test
+    void theRuleOnAircraftHoldsWithoutSuitedTargetsAndSparesOnlyMissiles()
+    {
+        EntityNPCInterface npc = mock(EntityNPCInterface.class);
+        LivingEntity aircraft = mock(LivingEntity.class);
+        ItemStack rifle = new ItemStack(Items.BLAZE_ROD);
+        ItemStack launcher = new ItemStack(Items.STICK);
+        ItemStack bullet = new ItemStack(Items.IRON_NUGGET);
+        ItemStack missile = new ItemStack(Items.ARROW);
+        when(npc.getOffhandItem()).thenReturn(ItemStack.EMPTY);
+        try (var equipment = mockStatic(NpcEquipment.class); var kinds = mockStatic(TacticKind.class); var air = mockStatic(NpcAirCombat.class);
+            var rounds = mockStatic(FlansProjectiles.class); var choice = mockStatic(NpcWeaponChoice.class); var supplies = mockStatic(NpcAmmunition.class);
+            var rules = mockStatic(NpcServerRules.class))
+        {
+            kinds.when(() -> TacticKind.of(npc)).thenReturn(TacticKind.STANDARD);
+            air.when(() -> NpcAirCombat.airborne(aircraft)).thenReturn(true);
+            equipment.when(() -> NpcEquipment.weaponAuthority(npc)).thenReturn(true);
+            equipment.when(() -> NpcEquipment.ranged(any(ItemStack.class))).thenReturn(true);
+            equipment.when(() -> NpcEquipment.rangedWeapon(npc)).thenReturn(rifle);
+            choice.when(() -> NpcWeaponChoice.ammunition(npc, rifle)).thenReturn(bullet);
+            choice.when(() -> NpcWeaponChoice.ammunition(npc, launcher)).thenReturn(missile);
+            rounds.when(() -> FlansProjectiles.isMissile(missile)).thenReturn(true);
+            supplies.when(() -> NpcAmmunition.supplies(npc)).thenReturn(List.of(rifle, launcher));
+
+            rules.when(() -> NpcServerRules.airTargets(npc)).thenReturn(AirTargets.ALWAYS);
+            assertFalse(NpcInfantryAirDefense.holdsFire(npc, aircraft));
+            assertTrue(NpcInfantryAirDefense.mayFight(npc, aircraft));
+
+            rules.when(() -> NpcServerRules.airTargets(npc)).thenReturn(AirTargets.MISSILES_ONLY);
+            assertTrue(NpcInfantryAirDefense.holdsFire(npc, aircraft, rifle));
+            assertFalse(NpcInfantryAirDefense.holdsFire(npc, aircraft, launcher));
+            assertFalse(NpcInfantryAirDefense.mayFight(npc, aircraft), "a launcher it never takes out of its pack is no use");
+            equipment.when(() -> NpcEquipment.enabled(npc, Feature.TACTICAL_WEAPON_SWITCH)).thenReturn(true);
+            assertTrue(NpcInfantryAirDefense.mayFight(npc, aircraft));
+
+            rules.when(() -> NpcServerRules.airTargets(npc)).thenReturn(AirTargets.NEVER);
+            assertTrue(NpcInfantryAirDefense.holdsFire(npc, aircraft, launcher));
+            assertFalse(NpcInfantryAirDefense.mayFight(npc, aircraft));
+
+            when(npc.isPassenger()).thenReturn(true);
+            assertTrue(NpcInfantryAirDefense.mayFight(npc, aircraft), "mounted gunners keep their own policy");
+            when(npc.isPassenger()).thenReturn(false);
+            air.when(() -> NpcAirCombat.airborne(aircraft)).thenReturn(false);
+            assertTrue(NpcInfantryAirDefense.mayFight(npc, aircraft), "landed aircraft remain ordinary targets");
         }
     }
 }

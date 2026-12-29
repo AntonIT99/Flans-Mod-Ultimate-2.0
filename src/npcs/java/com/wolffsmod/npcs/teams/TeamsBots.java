@@ -156,6 +156,12 @@ public final class TeamsBots implements ITeamsListener, ITeamsSpawnProvider
         return BotBattles.of(npc).map(battle -> battle.getSettings().isConsumeAmmo()).orElse(own);
     }
 
+    /** When the battle lets its bots fire at aircraft; ordinary NPCs, and bots of a battle that leaves it to them, inherit. Server thread. */
+    public static AirTargets.Choice airTargets(EntityNPCInterface npc)
+    {
+        return BotBattles.of(npc).map(battle -> battle.getSettings().getAirTargets()).orElse(AirTargets.Choice.INHERIT);
+    }
+
     /** Whether allied players may deploy into seats occupied by bots of this battle. */
     public static boolean playerSeatDeployment(EntityNPCInterface npc)
     {

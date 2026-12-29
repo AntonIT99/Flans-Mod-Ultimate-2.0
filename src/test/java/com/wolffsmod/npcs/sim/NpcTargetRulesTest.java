@@ -5,6 +5,7 @@ import com.wolffsmod.npcs.combat.NpcEquipment;
 import com.wolffsmod.npcs.combat.NpcWeaponOptions.Feature;
 import com.wolffsmod.npcs.combat.NpcWeaponSettings;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
+import com.wolffsmod.npcs.tactics.NpcInfantryAirDefense;
 import com.wolffsmod.npcs.teams.TeamsBots;
 import noppes.npcs.controllers.data.Faction;
 import noppes.npcs.entity.EntityNPCInterface;
@@ -114,6 +115,20 @@ class NpcTargetRulesTest
             EntityNPCInterface bot = npc(LIMIT);
             bots.when(() -> TeamsBots.underOrders(bot)).thenReturn(true);
             assertTrue(NpcTargetRules.mayTarget(bot, enemy));
+        }
+    }
+
+    @Test
+    void anAircraftASoldierMayNotFireAtIsNoTargetButMayStillBeReported()
+    {
+        EntityNPCInterface npc = npc(0);
+        LivingEntity aircraft = at(HOME);
+        try (var equipment = mockStatic(NpcEquipment.class); var bots = mockStatic(TeamsBots.class); var air = mockStatic(NpcInfantryAirDefense.class))
+        {
+            assertFalse(NpcTargetRules.mayTarget(npc, aircraft));
+            assertTrue(NpcTargetRules.mayReport(npc, aircraft));
+            air.when(() -> NpcInfantryAirDefense.mayFight(npc, aircraft)).thenReturn(true);
+            assertTrue(NpcTargetRules.mayTarget(npc, aircraft));
         }
     }
 

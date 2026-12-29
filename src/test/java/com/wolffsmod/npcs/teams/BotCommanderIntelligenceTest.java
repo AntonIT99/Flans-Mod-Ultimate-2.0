@@ -94,6 +94,7 @@ class BotCommanderIntelligenceTest
             try (var air = mockStatic(com.wolffsmod.npcs.tactics.NpcInfantryAirDefense.class))
             {
                 air.when(() -> com.wolffsmod.npcs.tactics.NpcInfantryAirDefense.airborne(enemy)).thenReturn(true);
+                air.when(() -> com.wolffsmod.npcs.tactics.NpcInfantryAirDefense.mayFight(observer, enemy)).thenReturn(true);
                 TeamsBots.reportAirAttack(observer, enemy);
                 assertTrue(battle.getIntelligence().contacts(0, 640L).get(0).intercept(), "actual attacks request interception without a Mob target field");
                 when(level.getEntity(enemyId)).thenReturn(enemy);

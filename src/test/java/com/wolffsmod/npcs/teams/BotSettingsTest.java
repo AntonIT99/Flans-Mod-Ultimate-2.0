@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.teams;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.wolffsmod.npcs.crew.CrewPost;
 import com.wolffsmod.npcs.model.FlanModelKind;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import com.wolffsmod.npcs.tactics.NpcTacticalProfile;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,18 @@ class BotSettingsTest
         assertFalse(BotSettings.load(settings.save()).isEmplacements());
         assertFalse(BotSettings.load(settings.save()).isPlayerSeatDeployment());
         assertFalse(BotPresets.carryOver(settings.save(), List.of("red"), List.of("blue")).isEmplacements());
+    }
+
+    @Test
+    void theRuleOnAircraftSurvivesCopiesAndOldRoundsLeaveItToTheirNpcs()
+    {
+        BotSettings settings = new BotSettings();
+        CompoundTag old = settings.save();
+        old.remove("air_targets");
+        assertEquals(AirTargets.Choice.INHERIT, BotSettings.load(old).getAirTargets());
+        settings.setAirTargets(AirTargets.Choice.MISSILES_ONLY);
+        assertEquals(AirTargets.Choice.MISSILES_ONLY, BotSettings.load(settings.save()).getAirTargets());
+        assertEquals(AirTargets.Choice.MISSILES_ONLY, BotPresets.carryOver(settings.save(), List.of("red"), List.of("blue")).getAirTargets());
     }
 
     @Test

@@ -2,6 +2,8 @@ package com.flansmodultimate.common.guns;
 
 import com.flansmodultimate.api.projectiles.GrenadeProperties.Use;
 import com.flansmodultimate.common.types.GrenadeType;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,6 +15,12 @@ import static org.mockito.Mockito.*;
 
 class GrenadePropertiesTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     private static GrenadeType timedGrenade()
     {
         GrenadeType type = mock(GrenadeType.class);

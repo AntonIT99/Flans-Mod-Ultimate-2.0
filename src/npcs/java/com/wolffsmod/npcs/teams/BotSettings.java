@@ -6,6 +6,7 @@ import com.wolffsmod.npcs.crew.CrewPost;
 import com.wolffsmod.npcs.model.FlanModelKind;
 import com.wolffsmod.npcs.sim.NpcTuning.AircraftRole;
 import com.wolffsmod.npcs.soldier.ContentNames;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import com.wolffsmod.npcs.tactics.NpcTacticalProfile;
 import lombok.*;
 import org.jetbrains.annotations.Nullable;
@@ -50,6 +51,7 @@ public final class BotSettings
     private static final String NBT_RALLY = "rally_points";
     private static final String NBT_VEHICLE_CREWS = "vehicle_crews";
     private static final String NBT_EMPLACEMENTS = "emplacements";
+    private static final String NBT_AIR_TARGETS = "air_targets";
     private static final String NBT_MINEFIELDS = "minefields";
     private static final String NBT_PLAYER_SEAT_DEPLOYMENT = "player_seat_deployment";
     private static final String NBT_DRIVE_REAL_VEHICLES = "drive_real_vehicles";
@@ -222,6 +224,8 @@ public final class BotSettings
     private boolean vehicleCrews = true;
     /** Whether soldiers place and man deployable and AA guns. */
     private boolean emplacements = true;
+    /** When soldiers fire at aircraft in the air; inheriting leaves it to each NPC and the server. */
+    private AirTargets.Choice airTargets = AirTargets.Choice.INHERIT;
     /** Whether soldiers mine the approaches to the objectives their side holds, instead of only trapping enemies they see. */
     private boolean minefields = true;
     /** Whether allied players may deploy into NPC-occupied seats in real vehicles and AA guns. */
@@ -684,6 +688,7 @@ public final class BotSettings
         tag.putBoolean(NBT_RALLY, rallyPoints);
         tag.putBoolean(NBT_VEHICLE_CREWS, vehicleCrews);
         tag.putBoolean(NBT_EMPLACEMENTS, emplacements);
+        tag.putString(NBT_AIR_TARGETS, airTargets.name());
         tag.putBoolean(NBT_MINEFIELDS, minefields);
         tag.putBoolean(NBT_PLAYER_SEAT_DEPLOYMENT, playerSeatDeployment);
         tag.putBoolean(NBT_DRIVE_REAL_VEHICLES, driveRealVehicles);
@@ -730,6 +735,7 @@ public final class BotSettings
         settings.rallyPoints = !tag.contains(NBT_RALLY) || tag.getBoolean(NBT_RALLY);
         settings.vehicleCrews = !tag.contains(NBT_VEHICLE_CREWS) || tag.getBoolean(NBT_VEHICLE_CREWS);
         settings.emplacements = !tag.contains(NBT_EMPLACEMENTS) || tag.getBoolean(NBT_EMPLACEMENTS);
+        settings.airTargets = parse(AirTargets.Choice.class, tag.getString(NBT_AIR_TARGETS), AirTargets.Choice.INHERIT);
         settings.minefields = enabledByDefault(tag, NBT_MINEFIELDS);
         settings.playerSeatDeployment = !tag.contains(NBT_PLAYER_SEAT_DEPLOYMENT) || tag.getBoolean(NBT_PLAYER_SEAT_DEPLOYMENT);
         settings.driveRealVehicles = enabledByDefault(tag, NBT_DRIVE_REAL_VEHICLES);

@@ -13,6 +13,7 @@ import com.wolffsmod.npcs.properties.*;
 import com.wolffsmod.npcs.sim.NpcMobility;
 import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
+import com.wolffsmod.npcs.tactics.AirTargets;
 import com.wolffsmod.npcs.tactics.NpcTacticalProfile;
 import com.wolffsmod.npcs.teams.FriendlyFire;
 import lombok.RequiredArgsConstructor;
@@ -152,6 +153,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
     private static final int SERVER_ARMOR_DURABILITY_ID = 1229;
     private static final int SERVER_MELEE_DURABILITY_ID = 1230;
     private static final int SERVER_ATTACK_WARNINGS_ID = 1231;
+    private static final int SERVER_AIR_TARGETS_ID = 1232;
     /** The first of the labels a page of read-only lines lays out, one per line or table cell. */
     private static final int LINE_LABEL_ID = 1500;
     /** Room for the lines of a page of read-only lines. */
@@ -300,7 +302,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         FRIENDLY_FIRE_NPCS(SERVER_FRIENDLY_FIRE_NPCS_ID, Setting.FRIENDLY_FIRE_NPCS), FRIENDLY_FIRE_PLAYERS(SERVER_FRIENDLY_FIRE_PLAYERS_ID, Setting.FRIENDLY_FIRE_PLAYERS),
         PEACEFUL_COMBAT(SERVER_PEACEFUL_COMBAT_ID, Setting.PEACEFUL_COMBAT), CINEMATIC(SERVER_CINEMATIC_ID, Setting.CINEMATIC),
         ARMOR_DURABILITY(SERVER_ARMOR_DURABILITY_ID, Setting.ARMOR_DURABILITY), MELEE_DURABILITY(SERVER_MELEE_DURABILITY_ID, Setting.MELEE_DURABILITY),
-        ATTACK_WARNINGS(SERVER_ATTACK_WARNINGS_ID, Setting.ATTACK_WARNINGS);
+        ATTACK_WARNINGS(SERVER_ATTACK_WARNINGS_ID, Setting.ATTACK_WARNINGS), AIR_TARGETS(SERVER_AIR_TARGETS_ID, Setting.AIR_TARGETS);
         // spotless:on
 
         private final int id;
@@ -340,6 +342,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
                 case AMMO_POLICY -> NpcServerSettings.AmmoPolicy.values();
                 case FRIENDLY_FIRE_NPCS, FRIENDLY_FIRE_PLAYERS -> FriendlyFire.Setting.values();
                 case ATTACK_WARNINGS -> AttackWarnings.Mode.values();
+                case AIR_TARGETS -> AirTargets.values();
                 default -> new Enum<?>[0];
             };
         }
@@ -575,7 +578,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             Tab.named("movement_limits", Value.TACTICAL_PROFILE, Value.COMBAT_MOVEMENT, Value.MANOEUVRE_RADIUS, Value.WITHDRAW_DISTANCE, Value.CHASE_LIMIT, Feature.ALLY_SPACING, Value.ALLY_GAP),
             Tab.named("vehicle_tactics", Feature.ADAPTIVE_VEHICLE_COMBAT, Feature.DEFENSIVE_GUNNERS, Feature.FRONTAL_ARMOR_ANGLING, Feature.UNSTEADY_GUNS, Feature.GUN_STABILISER,
                 Value.MOVING_SPREAD),
-            Tab.named("duties", Scope.STANDARD, Value.DUTY, Value.SPOTTER_RANGE, Value.RETREAT_HEALTH, Feature.SUITED_TARGETS)),
+            Tab.named("duties", Scope.STANDARD, Value.DUTY, Value.SPOTTER_RANGE, Value.RETREAT_HEALTH, Feature.SUITED_TARGETS, Value.AIR_TARGETS)),
         PATHFINDING(Section.PLANNING, Scope.ALL, Tab.of(Feature.ADAPTIVE_PATH_RANGE, Value.PATH_MARGIN, Value.PATH_RETRY_INTERVAL, Feature.RETURN_HOME_TELEPORT)),
         MOVEMENT(Section.TRAVEL, Scope.ALL,
             Tab.named("movement_terrain", Value.TERRAIN, Value.MAX_WADE_DEPTH, Value.MIN_WATER_DEPTH, Feature.STEP_CLIMB, Value.STEP_HEIGHT, Layout.COLUMN, Feature.SLOPE_PHYSICS,
@@ -619,8 +622,8 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
         SERVER_LIMITS(Section.SERVER_PERFORMANCE, Scope.ALL, Tab.of(ServerRow.FREEZE_AI, ServerRow.STAY_ACTIVE_LIMIT, ServerRow.PATH_BUDGET)),
         SERVER_RANGES(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.AGGRO_RANGE, ServerRow.FIRING_RANGE, ServerRow.MODEL_AGGRO_RANGE, ServerRow.MODEL_FIRING_RANGE)),
         SERVER_RULES(Section.SERVER_RULES, Scope.ALL,
-            Tab.of(ServerRow.HEALTH_PERCENT, ServerRow.AMMO_POLICY, ServerRow.NAME_TAG_RANGE, ServerRow.ITEM_DROPS, ServerRow.PEACEFUL_COMBAT, ServerRow.CINEMATIC,
-                ServerRow.ATTACK_WARNINGS)),
+            Tab.of(ServerRow.HEALTH_PERCENT, ServerRow.AMMO_POLICY, ServerRow.NAME_TAG_RANGE, ServerRow.ITEM_DROPS, ServerRow.PEACEFUL_COMBAT, ServerRow.CINEMATIC)),
+        SERVER_COMBAT(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.AIR_TARGETS, ServerRow.ATTACK_WARNINGS)),
         SERVER_FRIENDLY_FIRE(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.FRIENDLY_FIRE_NPCS, ServerRow.FRIENDLY_FIRE_PLAYERS)),
         SERVER_EQUIPMENT(Section.SERVER_RULES, Scope.ALL, Tab.of(ServerRow.ARMOR_DURABILITY, ServerRow.MELEE_DURABILITY)),
         FACTIONS(Section.SERVER_WORLD, Scope.ALL, Tab.named("team_factions")),
@@ -1926,7 +1929,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
                 case HULL_TURN_RATE -> Scope.HULLS;
                 case STEP_HEIGHT -> Scope.GROUND_MACHINES;
                 case COVER_RADIUS, BOARD_RANGE, TAKE_DRIVEABLES, KEEP_DISTANCE, CRUISE_HEIGHT, ATTACK_HEIGHT, CIRCLE_RADIUS, PLANE_LANDING_DELAY, HOVER_HEIGHT, HELICOPTER_LANDING_DELAY, LOW_FUEL,
-                    GRENADE_USE, THROWN_WEAPON_USE, NATIVE_THROWABLE_USE, DUTY, SPOTTER_RANGE, RETREAT_HEALTH, ADVANCE_DISTANCE, ADVANCE_FIRE_TICKS -> Scope.STANDARD;
+                    GRENADE_USE, THROWN_WEAPON_USE, NATIVE_THROWABLE_USE, DUTY, SPOTTER_RANGE, RETREAT_HEALTH, ADVANCE_DISTANCE, ADVANCE_FIRE_TICKS, AIR_TARGETS -> Scope.STANDARD;
                 default -> Scope.ALL;
             };
         }
@@ -2054,6 +2057,7 @@ public class GuiWolffsMod extends GuiNPCInterface2 implements IGuiData, ITextfie
             case WRECK_LIFETIME -> NpcTuning.WreckLifetime.values();
             case COLLISION -> NpcTuning.Collision.values();
             case RETARGET -> NpcTuning.Retarget.values();
+            case AIR_TARGETS -> AirTargets.Choice.values();
             case DESPAWN -> NpcTuning.Despawn.values();
             default -> new Enum<?>[0];
         };
