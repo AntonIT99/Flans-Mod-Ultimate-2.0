@@ -8272,6 +8272,8 @@
             "snowrebellionboots",
             "snowsithempireboots",
             "sandtrooperboots",
+            "magmatrooperboots",
+            "shocktrooperboots",
             "stormtrooperboots",
             "umbaraboots"
         ]
@@ -8435,6 +8437,8 @@
             "snowrebellioncoat",
             "snowsithempirecoat",
             "sandtrooperarmor",
+            "magmatrooperarmor",
+            "shocktrooperarmor",
             "stormtrooperarmor",
             "stormtrooperheavyarmor",
             "umbaracoat"
@@ -8626,6 +8630,8 @@
             "snowrebellionhelmet",
             "snowsithempirehelmet",
             "sandtrooperhelmet",
+            "magmatrooperhelmet",
+            "shocktrooperhelmet",
             "stormtrooperhelmet",
             "umbarahelmet"
         ]
@@ -8765,6 +8771,7 @@
             "snowrebellionpants",
             "snowsithempirepants",
             "sandtrooperpants",
+            "shocktrooperpants",
             "stormtrooperpants",
             "umbarapants"
         ]
