@@ -53,7 +53,8 @@ public final class AbilityRounds
         AbilitySupport.changed(player);
     }
 
-    private static boolean isPlaying(ServerPlayer player)
+    /** Whether the player is in a round of Teams, where the class decides over them. */
+    public static boolean isPlaying(ServerPlayer player)
     {
         Team team = PlayerData.getInstance(player).getTeam();
         return TeamsManager.getInstance().isRoundRunning() && team != null && team != Team.SPECTATORS;

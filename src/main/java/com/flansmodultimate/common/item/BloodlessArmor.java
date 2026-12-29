@@ -1,5 +1,7 @@
 package com.flansmodultimate.common.item;
 
+import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.types.SpeciesType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -17,6 +19,6 @@ public final class BloodlessArmor
             if (worn.getItem() instanceof CustomArmorItem armor && armor.getConfigType().isBloodless() && !armor.isInactive(worn, wearer))
                 return true;
         }
-        return false;
+        return Species.has(wearer, SpeciesType::isBloodless);
     }
 }

@@ -6,9 +6,11 @@ import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.guns.DeflectorShields;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.DeflectorType;
 import com.flansmodultimate.common.types.JetpackType;
+import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.common.types.PaintableType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.config.EnumBreakableArmor;
@@ -329,7 +331,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             ItemStack worn = player.getItemBySlot(slot);
             if (!(worn.getItem() instanceof CustomArmorItem armor))
                 continue;
-            if (!EraEnforcement.refuses(player, armor.getConfigType()))
+            // Whoever may give themselves every droid keeps the one they are.
+            if (armor.getConfigType().getBodyState() != null && Species.hasEveryArmorBody(player) || !EraEnforcement.refuses(player, armor.getConfigType()))
             {
                 JetpackAttachment.removeEraBlocked(player, worn);
                 ArmorAttachments.removeEraBlocked(player, worn);
@@ -387,9 +390,14 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         return granted;
     }
 
-    /** Whether a worn piece makes the wearer's own body disappear, so that nothing of it is drawn even for viewers who see invisible entities. */
+    /**
+     * Whether nothing of the wearer's own body is drawn, even for viewers who see invisible entities: a worn piece makes it
+     * disappear, or is itself the body of the wearer's species.
+     */
     public static boolean hidesBody(LivingEntity entity)
     {
+        if (Species.hidesBody(entity))
+            return true;
         for (ItemStack armor : entity.getArmorSlots())
         {
             if (armor.getItem() instanceof CustomArmorItem armorItem && armorItem.getConfigType().isInvisible() && !armorItem.isInactive(armor, entity))
@@ -409,8 +417,9 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         if (((entity.tickCount + offset) % EFFECT_CHECK_PERIOD) != 0)
             return;
 
-        // If no custom armor now, remove only those effects we previously applied.
-        if (!hasCustomArmor(entity))
+        // If nothing gives effects now, remove only those effects we previously applied.
+        SpeciesType species = Species.of(entity).species();
+        if (species == null && !hasCustomArmor(entity))
         {
             removeNoLongerDesiredArmorEffects(entity, Collections.emptySet());
             return;
@@ -426,6 +435,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
             collectArmorEffects(armorItem.configType, counts, desiredExtra);
         }
+        if (species != null)
+            collectSpeciesEffects(species, counts);
 
         Set<MobEffect> desiredNow = new HashSet<>(desiredExtra.keySet());
         desiredNow.addAll(counts.keySet());
@@ -460,6 +471,17 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             if (effect != null)
                 mergeBestOf(extra, new MobEffectInstance(effect.getEffect(), EFFECT_DURATION, effect.getAmplifier(), true, effect.isVisible(), effect.showIcon()));
         }
+    }
+
+    /** What the species can do by itself. Armor that gives the same makes it no stronger. */
+    private static void collectSpeciesEffects(SpeciesType species, Map<MobEffect, Integer> counts)
+    {
+        if (species.isNightVision())
+            counts.putIfAbsent(MobEffects.NIGHT_VISION, 1);
+        if (species.isFireResistance())
+            counts.putIfAbsent(MobEffects.FIRE_RESISTANCE, 1);
+        if (species.isWaterBreathing())
+            counts.putIfAbsent(MobEffects.WATER_BREATHING, 1);
     }
 
     private static void countArmorEffect(Map<MobEffect, Integer> counts, MobEffect effect, boolean enabled)
@@ -587,6 +609,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
                 return;
             }
         }
+        if (Species.has(entity, SpeciesType::isNegateFallDamage))
+            entity.fallDistance = 0F;
     }
 
     /**
@@ -661,6 +685,9 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             if (armor.getItem() instanceof CustomArmorItem armorItem)
                 mul *= armorItem.isInactive(armor, entity) ? Math.min(1F, armorItem.configType.getJumpModifier()) : armorItem.configType.getJumpModifier();
         }
+        SpeciesType species = Species.of(entity).species();
+        if (species != null)
+            mul *= species.getJumpModifier();
 
         if (Math.abs(mul - 1F) < 1e-6f)
             return;

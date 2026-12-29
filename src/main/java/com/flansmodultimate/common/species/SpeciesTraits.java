@@ -1,0 +1,47 @@
+package com.flansmodultimate.common.species;
+
+import com.flansmodultimate.api.equipment.IEquipmentPolicy;
+import com.flansmodultimate.common.types.SpeciesType;
+import com.flansmodultimate.platform.entity.EntityPlatform;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * Gives living entities the health, speed and knockback resistance of their species. The other traits are asked for where
+ * they matter, next to those of armor. Server side.
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class SpeciesTraits
+{
+    public static void tick(LivingEntity entity)
+    {
+        // The health and speed of a Custom NPC are what its editor says.
+        if (entity instanceof IEquipmentPolicy)
+            return;
+        ISpeciesHolder holder = (ISpeciesHolder) entity;
+        SpeciesType species = Species.of(entity).species();
+        // The health is saved with the entity, so one that was saved as another species still has it.
+        if (species == holder.flansmodultimateTraitSpecies() && (species != null || !EntityPlatform.hasSpeciesHealth(entity)))
+            return;
+        holder.flansmodultimateSetTraitSpecies(species);
+
+        float before = entity.getMaxHealth();
+        float share = before > 0F ? Math.min(1F, entity.getHealth() / before) : 1F;
+        if (species == null)
+            EntityPlatform.setSpeciesAttributes(entity, 1F, 1F, 0F);
+        else
+            EntityPlatform.setSpeciesAttributes(entity, species.getHealthModifier(), species.getMoveSpeedModifier(), species.getKnockbackModifier());
+        // Being hurt stays being hurt as badly, so that changing back and forth heals nobody.
+        if (entity.isAlive() && entity.getMaxHealth() != before)
+            entity.setHealth(share * entity.getMaxHealth());
+    }
+
+    /** A maximum health set for everyone in hit points, as it is for this entity with the health of its species. */
+    public static float maximumHealth(LivingEntity entity, float maximum)
+    {
+        SpeciesType species = entity instanceof ISpeciesHolder holder ? holder.flansmodultimateTraitSpecies() : null;
+        return species == null ? maximum : maximum * species.getHealthModifier();
+    }
+}

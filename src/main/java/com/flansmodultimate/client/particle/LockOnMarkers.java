@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.particle;
 
 import com.flansmodultimate.common.FlanParticles;
+import com.flansmodultimate.common.species.Species;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -44,7 +45,7 @@ public final class LockOnMarkers
         for (Lock lock : LOCKS.values())
         {
             Entity target = level.getEntity(lock.target);
-            if (target != null && target.isAlive() && !target.isInvisible())
+            if (target != null && target.isAlive() && !Species.isUnseen(target))
                 ParticleHelper.spawnFromString(FlanParticles.FM_LOCKED, target.getX(), target.getBoundingBox().maxY + 0.4D, target.getZ(), 0D, 0D, 0D, 1F, 0.3F);
         }
     }

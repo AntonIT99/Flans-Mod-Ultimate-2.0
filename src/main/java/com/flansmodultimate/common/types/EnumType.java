@@ -65,7 +65,8 @@ public enum EnumType
     ABILITY("ability", "abilities", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityType.class, AbilityItem.class, null, false, 8),
     ABILITY_BOOK("ability_book", "abilityBooks", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityBookType.class, AbilityBookItem.class, null, false, 8),
     BLOCK("block", "blocks", ContentPackPaths.FOLDER_TEXTURES_SKINS, PackBlockType.class, PackBlockItem.class, PropBlock.class, false, 9),
-    ARMOR_ATTACHMENT("armor_attachment", "armorAttachments", ContentPackPaths.FOLDER_TEXTURES_SKINS, ArmorAttachmentType.class, ArmorAttachmentItem.class, null, false, 3);
+    ARMOR_ATTACHMENT("armor_attachment", "armorAttachments", ContentPackPaths.FOLDER_TEXTURES_SKINS, ArmorAttachmentType.class, ArmorAttachmentItem.class, null, false, 3),
+    SPECIES("species", "species", ContentPackPaths.FOLDER_TEXTURES_SKINS, SpeciesType.class, null, null, false, 11);
 
     private final String identifier;
     private final String configFolderName;

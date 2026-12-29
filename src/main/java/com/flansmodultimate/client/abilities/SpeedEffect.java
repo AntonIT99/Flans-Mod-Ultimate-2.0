@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.client.render.effects.GlowCanvas;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.AbilityType;
 
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -75,7 +76,7 @@ final class SpeedEffect extends SelfEffect
         if (caster.onGround())
             AbilityGround.stir(world, caster.position(), way.scale(-0.25D).add(0D, 0.06D, 0D), 1 + level / 2, age % 2 == 0);
         // Of oneself there is nothing to be seen from within.
-        if (age % (level >= 4 ? 1 : 2) == 0 && !AbilityPoses.isOwnView(caster) && !caster.isInvisible())
+        if (age % (level >= 4 ? 1 : 2) == 0 && !AbilityPoses.isOwnView(caster) && !Species.isUnseen(caster))
             left.add(new Left(Afterimage.of(caster, 1F), age));
     }
 

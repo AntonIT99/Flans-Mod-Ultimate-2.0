@@ -46,6 +46,13 @@ public abstract class LivingEntityNameTagRangeMixin
 
     // Bodies hidden by armor
 
+    /** A worn armor that is the body of a species is drawn in place of the entity's own, which then does not show at all. */
+    @ModifyVariable(method = "getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    private boolean flansmodultimateVisibleBody(boolean visible, LivingEntity entity)
+    {
+        return visible && !CustomArmorItem.hidesBody(entity);
+    }
+
     /** Spectators and team mates see invisible entities as a ghost, whose depth would cut holes into the armor drawn in the body's place. */
     @ModifyVariable(method = "getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private boolean flansmodultimateGhostBody(boolean ghost, LivingEntity entity)

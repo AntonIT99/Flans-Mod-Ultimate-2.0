@@ -1,6 +1,8 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.species.BodyState;
+import com.flansmodultimate.common.species.SpeciesBodyKeys;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.util.FileUtils;
 import com.flansmodultimate.util.FlansLog;
@@ -25,6 +27,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
@@ -37,6 +40,14 @@ public class ArmorType extends PaintableType
 {
     @Getter
     protected float reloadMultiplier = 1F;
+    /** The species the armor makes its wearer, as the definition names it, or empty for none. */
+    private String speciesName = StringUtils.EMPTY;
+    private SpeciesBodyKeys bodyKeys = new SpeciesBodyKeys(0F, 0F, null, List.of());
+    /** Whether other worn pieces are drawn along with an armor that brings a species. */
+    @Getter
+    private boolean drawOtherArmor = true;
+    /** What the armor makes of its wearer, worked out on first use because species load after armor. Human when its species does not exist. */
+    private final AtomicReference<BodyState> bodyState = new AtomicReference<>();
     @Getter
     protected boolean hasPouch;
     @Getter
@@ -260,6 +271,9 @@ public class ArmorType extends PaintableType
         protectsAlone = readValue("ProtectsAlone", protectsAlone, file);
         headHitsAsBody = readValue("HeadHitsAsBody", headHitsAsBody, file);
         bloodless = readValue("Bloodless", bloodless, file);
+        speciesName = readValue("Species", speciesName, file);
+        bodyKeys = SpeciesBodyKeys.read(file, "BodyHeight", "BodyEyeHeight");
+        drawOtherArmor = readValue("DrawOtherArmor", drawOtherArmor, file);
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);
@@ -487,6 +501,33 @@ public class ArmorType extends PaintableType
     protected String getTexturePath(String textureName)
     {
         return "textures/" + type.getTextureFolderName() + "/" + textureName + (armorItemType != ArmorItem.Type.LEGGINGS ? "_1" : "_2") + FileUtils.PNG_EXTENSION;
+    }
+
+    /** What wearing the armor makes of anyone, or null when it brings no species. */
+    @Nullable
+    public BodyState getBodyState()
+    {
+        if (StringUtils.isBlank(speciesName))
+            return null;
+        BodyState state = bodyState.get();
+        // Two threads that get here at once find the same answer.
+        if (state == null)
+        {
+            state = findBodyState();
+            bodyState.set(state);
+        }
+        return state == BodyState.HUMAN ? null : state;
+    }
+
+    private BodyState findBodyState()
+    {
+        SpeciesType species = SpeciesType.find(speciesName, contentPack);
+        if (species == null)
+        {
+            FlansLog.log.warn("Ignoring Species '{}' of armor {}: no content pack has a species of that name", speciesName, getOriginalShortName());
+            return BodyState.HUMAN;
+        }
+        return new BodyState(species, StringUtils.EMPTY, bodyKeys.applyTo(species.getBody()), this);
     }
 
     /** Whether this piece is a jetpack that can be attached to other armour pieces. */

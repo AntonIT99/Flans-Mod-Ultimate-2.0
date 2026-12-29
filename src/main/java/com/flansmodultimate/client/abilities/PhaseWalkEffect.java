@@ -2,6 +2,7 @@ package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Light;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.AbilityType;
 import org.jetbrains.annotations.Nullable;
 
@@ -191,7 +192,7 @@ final class PhaseWalkEffect extends AbilityEffect
         float partial = Mth.clamp(time - age, 0F, 1F);
         if (AbilityPoses.isOwnView(caster))
             Shapes.veil(canvas, caster, partial, time * -0.09F, colour.times(strength * 0.8F));
-        else if (caster.position().distanceTo(to) < 6D && !caster.isInvisible())
+        else if (caster.position().distanceTo(to) < 6D && !Species.isUnseen(caster))
             Afterimage.of(caster, partial).render(canvas, Vec3.ZERO, colour.whiter(0.4F).times(strength * 0.45F));
     }
 

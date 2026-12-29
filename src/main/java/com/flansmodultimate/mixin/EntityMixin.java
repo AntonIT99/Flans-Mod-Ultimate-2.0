@@ -7,13 +7,18 @@ import com.flansmodultimate.common.driveables.collision.*;
 import com.flansmodultimate.common.driveables.parts.PartBodies;
 import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.species.Species;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 
 /**
@@ -36,6 +41,10 @@ import net.minecraft.world.phys.*;
  * <p>
  * Saves an entity riding a driveable seat as an entity of its own, with the seat to return to. Seats are never saved,
  * and vanilla saves a passenger only inside its vehicle, so the rider would otherwise be dropped from the save.
+ * </p>
+ *
+ * <p>
+ * Lets a species walk with a step sound of its own in place of that of the ground.
  * </p>
  *
  * <p>
@@ -69,6 +78,15 @@ public abstract class EntityMixin implements HullCarriedEntity, SeatRiderEntity
             result = DriveableCollisionWorld.collide(entity, movement);
         if (result != null)
             callback.setReturnValue(result);
+    }
+
+    // Steps of a species
+
+    @WrapOperation(method = "walkingStepSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;playStepSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void flansmodultimateSpeciesStep(Entity entity, BlockPos position, BlockState ground, Operation<Void> original)
+    {
+        if (!(entity instanceof LivingEntity living) || !Species.playStep(living))
+            original.call(entity, position, ground);
     }
 
     // Carrying by hulls

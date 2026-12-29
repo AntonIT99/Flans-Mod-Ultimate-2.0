@@ -27,6 +27,9 @@ import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.recipe.CraftingChoices;
+import com.flansmodultimate.common.species.SpeciesChoices;
+import com.flansmodultimate.common.species.SpeciesSize;
+import com.flansmodultimate.common.species.SpeciesTraits;
 import com.flansmodultimate.common.sync.ContentFingerprint;
 import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsCombatants;
@@ -166,6 +169,7 @@ public final class CommonEventHandler
         TeamsCommand.register(event.getDispatcher());
         EraCommand.register(event.getDispatcher());
         AbilityCommand.register(event.getDispatcher());
+        SpeciesCommand.register(event.getDispatcher());
         ThrownGunDespawnCommand.register(event.getDispatcher());
         ArmorBreakingCommand.register(event.getDispatcher());
         TryClassCommand.register(event.getDispatcher());
@@ -234,6 +238,7 @@ public final class CommonEventHandler
         HitboxDebugCommand.clearSession();
         CraterCarver.clear();
         AbilitySupport.clear();
+        SpeciesChoices.clearServer();
         DriveableCollisionBypass.reset();
         DistantSync.clear();
         EntityTrackingPins.clear();
@@ -323,6 +328,7 @@ public final class CommonEventHandler
             JetpackSupport.sendState(sp, sp);
             Bleeding.sendState(sp);
             AbilitySupport.sendState(sp);
+            SpeciesChoices.sendTo(sp);
             GunArmPoses.syncPlayer(sp);
             HeldItemPresentation.sendTo(sp, sp);
             PacketHandler.sendTo(new PacketContentFingerprint(ContentFingerprint.get()), sp);
@@ -500,6 +506,10 @@ public final class CommonEventHandler
     /** Runs at the end of every living entity tick. */
     public static void onLivingTick(LivingEntity living)
     {
+        if (living instanceof ServerPlayer player)
+            SpeciesChoices.tick(player);
+        if (living instanceof Player || living instanceof Mob)
+            SpeciesSize.tick(living);
         if (living.level().isClientSide)
             return;
 
@@ -509,6 +519,7 @@ public final class CommonEventHandler
 
         if (living instanceof Player || living instanceof Mob)
         {
+            SpeciesTraits.tick(living);
             CustomArmorItem.removeEraBlockedArmor(living);
             EraEntities.dismountBlocked(living);
             DeflectorShields.tick(living);

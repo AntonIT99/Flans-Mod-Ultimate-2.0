@@ -833,7 +833,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     /**
      * Custom NPCs builds the NPC's box in getDimensions. Its crouch animation otherwise retains a standing box (crawl already has
      * native dimensions), and Minecraft 1.21 takes the eye height from the final dimensions, so the driveable eye height
-     * applies after the posture scaling.
+     * applies after the posture scaling and the size of a species.
      */
     @Inject(method = "getDimensions", at = @At("RETURN"), cancellable = true)
     private void wolffsmodnpcsDimensions(Pose pose, CallbackInfoReturnable<EntityDimensions> callback)
@@ -846,7 +846,7 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         else if (npc.deathTime <= 0 && npc.currentAnimation != noppes.npcs.api.constants.AnimationType.SLEEP && npc.currentAnimation != noppes.npcs.api.constants.AnimationType.CRAWL
             && NpcDrivers.standsWhileRiding(npc))
             dimensions = dimensions.scale(1F, 1F / 0.77F);
-        EntityDimensions sized = dimensions;
+        EntityDimensions sized = FlansEquipment.speciesDimensions(npc, dimensions);
         callback.setReturnValue(wolffsmodnpcsVehicleState().eyeHeight(npc, sized.height()).map(sized::withEyeHeight).orElse(sized));
     }
 
@@ -1060,14 +1060,15 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     }
 
     /**
-     * Flan armor that makes its wearer invisible hides the NPC's body and leaves the armor drawn, as the effect does for a
-     * player. Custom NPCs ignores that effect, so the armor is read directly; only on the client, which leaves what the
+     * Flan armor that makes its wearer invisible, or is itself the body of a species, hides the NPC's body and leaves the
+     * armor drawn, as it does for a player. Custom NPCs ignores that effect, so the armor is read directly; only on the client, which leaves what the
      * server makes of the NPC unchanged.
      */
     @Inject(method = "isInvisible", at = @At("RETURN"), cancellable = true)
     private void wolffsmodnpcsArmorHidesBody(CallbackInfoReturnable<Boolean> callback)
     {
-        if (level().isClientSide && !callback.getReturnValueZ() && NpcEquipment.armorProtects((EntityNPCInterface) (Object) this, EquippedArmorProperties::invisibility))
+        EntityNPCInterface npc = (EntityNPCInterface) (Object) this;
+        if (level().isClientSide && !callback.getReturnValueZ() && (FlansEquipment.hidesBody(npc) || NpcEquipment.armorProtects(npc, EquippedArmorProperties::invisibility)))
             callback.setReturnValue(true);
     }
 

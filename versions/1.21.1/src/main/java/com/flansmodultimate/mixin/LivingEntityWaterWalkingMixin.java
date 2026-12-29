@@ -3,11 +3,17 @@ package com.flansmodultimate.mixin;
 import com.flansmodultimate.common.abilities.AbilityRoots;
 import com.flansmodultimate.common.abilities.AbilityVictims;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.species.ISpeciesHolder;
+import com.flansmodultimate.common.species.SpeciesBody;
+import com.flansmodultimate.common.species.SpeciesSize;
+import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.event.handler.CommonEventHandler;
 import com.flansmodultimate.platform.neoforge.NeoForgeDamageContext;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -15,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -38,14 +45,20 @@ import java.util.Stack;
  * of a player moves them. The local player's own client asks too.</li>
  * <li>Rooted: whoever roots hold by the feet neither walks nor jumps, but still turns, strikes and shoots. The local
  * player's own client asks too.</li>
+ * <li>Species: keeps the body and traits a species has given the entity and sizes its box after that body. The size events
+ * of the loaders are not enough: the check whether a pose has room never asks them.</li>
  * </ul>
  */
 @Mixin(LivingEntity.class)
 @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
-public abstract class LivingEntityWaterWalkingMixin
+public abstract class LivingEntityWaterWalkingMixin implements ISpeciesHolder
 {
     @Shadow(remap = false)
     protected Stack<DamageContainer> damageContainers;
+    @Unique
+    private SpeciesBody flansmodultimateCollisionBody;
+    @Unique
+    private SpeciesType flansmodultimateTraitSpecies;
 
     // NeoForge hurt timing: keep the shared pre-armor behavior after shield and cooldown handling.
     @Inject(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Ljava/util/Stack;peek()Ljava/lang/Object;", ordinal = 0, remap = false), cancellable = true)
@@ -56,6 +69,38 @@ public abstract class LivingEntityWaterWalkingMixin
         CommonEventHandler.applyLivingHurt(damage);
         if (damage.isCanceled() || damage.amount() <= 0F)
             callback.cancel();
+    }
+
+    // Size and traits of a species
+
+    @Override
+    public SpeciesBody flansmodultimateCollisionBody()
+    {
+        return flansmodultimateCollisionBody;
+    }
+
+    @Override
+    public void flansmodultimateSetCollisionBody(SpeciesBody body)
+    {
+        flansmodultimateCollisionBody = body;
+    }
+
+    @Override
+    public SpeciesType flansmodultimateTraitSpecies()
+    {
+        return flansmodultimateTraitSpecies;
+    }
+
+    @Override
+    public void flansmodultimateSetTraitSpecies(SpeciesType species)
+    {
+        flansmodultimateTraitSpecies = species;
+    }
+
+    @ModifyReturnValue(method = "getDimensions", at = @At("RETURN"))
+    private EntityDimensions flansmodultimateSpeciesSize(EntityDimensions dimensions)
+    {
+        return SpeciesSize.scale((LivingEntity) (Object) this, dimensions);
     }
 
     // Water-walking armor collision and movement.

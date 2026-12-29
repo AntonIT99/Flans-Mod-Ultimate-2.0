@@ -153,6 +153,7 @@ class FlansModCommandAliasesTest
         DefaultAmmoCommand.register(dispatcher);
         DigitalAmmoCommand.register(dispatcher);
         RearmCommand.register(dispatcher);
+        SpeciesCommand.register(dispatcher);
         TryClassCommand.register(dispatcher);
         TryTeamCommand.register(dispatcher);
         TeamsCommand.register(dispatcher);
@@ -162,7 +163,7 @@ class FlansModCommandAliasesTest
         ArmorBreakingCommand.register(dispatcher);
         FlansModCommandAliases.register(dispatcher);
 
-        for (String name : List.of("craftingparts", "defaultammo", "digitalammo", "rearm", "tryclass", "tryteam", "teams", "ranks", "vehiclephysics", "armorBreaking", "particle", "physics"))
+        for (String name : List.of("craftingparts", "defaultammo", "digitalammo", "rearm", "species", "tryclass", "tryteam", "teams", "ranks", "vehiclephysics", "armorBreaking", "particle", "physics"))
         {
             String original = switch (name)
             {

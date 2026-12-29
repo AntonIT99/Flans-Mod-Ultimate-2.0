@@ -3,6 +3,7 @@ package com.flansmodultimate.common.abilities;
 import com.flansmodultimate.common.entity.Bullet;
 import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.entity.ProjectedImage;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.teams.TeamsCombatants;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.AbilityType;
@@ -175,7 +176,7 @@ public final class AbilitySense
     {
         if (entity == viewer || !entity.isAlive() || entity.isSpectator() || entity instanceof ArmorStand || entity.distanceTo(viewer) > range)
             return false;
-        return sense.type.seesHidden(sense.level) || !entity.isInvisible() && !AbilityCloak.hides(entity, viewer) || AbilityTargets.isAlly(entity, viewer);
+        return sense.type.seesHidden(sense.level) || !Species.isUnseen(entity) && !AbilityCloak.hides(entity, viewer) || AbilityTargets.isAlly(entity, viewer);
     }
 
     /** What the viewer takes the entity for. An image passes for whoever it shows until somebody can tell the difference. */

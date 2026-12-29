@@ -16,6 +16,7 @@ import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
@@ -219,7 +220,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
     private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         ItemStack itemStack = entity.getItemBySlot(slot);
-        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot || CustomArmorItem.isSwitchedOff(itemStack, entity))
+        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot || CustomArmorItem.isSwitchedOff(itemStack, entity) || Species.hidesArmor(entity, itemStack))
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
         renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);

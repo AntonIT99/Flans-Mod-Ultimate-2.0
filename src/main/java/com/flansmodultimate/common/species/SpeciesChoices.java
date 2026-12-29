@@ -1,0 +1,85 @@
+package com.flansmodultimate.common.species;
+
+import com.flansmodultimate.common.abilities.AbilityRounds;
+import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.client.PacketSpeciesChoices;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The species players have without counting their armor. In a round their own choice is set aside. The server and the
+ * client each keep a table of their own, because both run in one process in single player.
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class SpeciesChoices
+{
+    private record Entry(SpeciesChoice choice, BodyState state)
+    {}
+
+    /** Only players who are something other than human are listed. */
+    private static final Map<UUID, Entry> SERVER = new ConcurrentHashMap<>();
+    private static final Map<UUID, Entry> CLIENT = new ConcurrentHashMap<>();
+
+    public static BodyState get(Player player)
+    {
+        // Asked for many times a tick, mostly where everyone is human
+        if (SERVER.isEmpty() && CLIENT.isEmpty())
+            return BodyState.HUMAN;
+        Map<UUID, Entry> table = player.level().isClientSide ? CLIENT : SERVER;
+        Entry entry = table.get(player.getUUID());
+        return entry == null ? BodyState.HUMAN : entry.state();
+    }
+
+    /** Lets the player's choice count or not, whichever fits the moment, and tells the clients when that changed. */
+    public static void tick(ServerPlayer player)
+    {
+        SpeciesChoice wanted = AbilityRounds.isPlaying(player) ? SpeciesChoice.HUMAN : SpeciesSavedData.get(player.server).get(player.getUUID());
+        if (put(SERVER, player.getUUID(), wanted))
+            PacketHandler.sendToAll(new PacketSpeciesChoices(Map.of(player.getUUID(), wanted), false));
+    }
+
+    /** Tells a player who joins what everyone is. */
+    public static void sendTo(ServerPlayer player)
+    {
+        Map<UUID, SpeciesChoice> all = new HashMap<>();
+        SERVER.forEach((id, entry) -> all.put(id, entry.choice()));
+        PacketHandler.sendTo(new PacketSpeciesChoices(all, true), player);
+    }
+
+    /** Takes over what the server sent: a full table at login, single changes after that. */
+    public static void receive(Map<UUID, SpeciesChoice> choices, boolean everyone)
+    {
+        if (everyone)
+            CLIENT.clear();
+        choices.forEach((id, choice) -> put(CLIENT, id, choice));
+    }
+
+    private static boolean put(Map<UUID, Entry> table, UUID player, SpeciesChoice choice)
+    {
+        Entry before = table.get(player);
+        if (choice.isHuman())
+            return before != null && table.remove(player) != null;
+        if (before != null && before.choice().equals(choice))
+            return false;
+        table.put(player, new Entry(choice, choice.resolve()));
+        return true;
+    }
+
+    public static void clearServer()
+    {
+        SERVER.clear();
+    }
+
+    public static void clearClient()
+    {
+        CLIENT.clear();
+    }
+}

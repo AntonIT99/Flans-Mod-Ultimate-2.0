@@ -4,6 +4,7 @@ import com.flansmodultimate.client.render.effects.GlowCanvas;
 import com.flansmodultimate.client.render.effects.GlowCanvas.Light;
 import com.flansmodultimate.common.abilities.AbilityRescue.Path;
 import com.flansmodultimate.common.abilities.AbilityVictims;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.AbilityType;
 import org.jetbrains.annotations.Nullable;
 
@@ -208,7 +209,7 @@ final class RescueEffect extends AbilityEffect
             canvas.path(line, false, 0.12D, halo.times(strength * 0.5F));
             canvas.path(line, false, 0.025D, colour.whiter(0.5F).times(strength));
         }
-        if (!ally.isInvisible())
+        if (!Species.isUnseen(ally))
             Afterimage.of(ally, partial).render(canvas, Vec3.ZERO, colour.whiter(0.3F).times(strength * 0.2F));
         canvas.spot(feet.add(0D, tall * 0.5D, 0D), tall * 0.8D, halo.times(strength * 0.35F));
     }

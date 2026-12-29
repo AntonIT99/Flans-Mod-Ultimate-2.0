@@ -9,6 +9,8 @@ import com.flansmodultimate.common.driveables.parts.PartBody;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.raytracing.hits.*;
+import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.species.SpeciesBody;
 import com.flansmodultimate.common.tracksrivets.TankHits;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.hooks.ClientHooks;
@@ -89,6 +91,8 @@ public class Raytracer
         // by the largest hull radius instead of widening the search for every entity.
         AABB segment = new AABB(origin, destination);
         double margin = Math.min(Math.max(motion.length(), (rewindTicks + LagCompensation.WINDOW_TICKS) * REWIND_TARGET_SPEED), ENTITY_SEARCH_MARGIN);
+        // The body of a species can reach out of the box its entity is found by.
+        margin = Math.max(margin, SpeciesBody.getLargestOverhang());
         AABB search = segment.inflate(margin);
         List<Entity> candidates = new ArrayList<>(ModUtils.queryEntities(level, bullet, search, entity -> !(entity instanceof Driveable)));
         candidates.addAll(ModUtils.queryEntities(level, bullet, segment.inflate(DriveableType.getMaxBulletDetectionRadius()), Driveable.class, null));
@@ -281,18 +285,22 @@ public class Raytracer
         final double len2 = motion.lengthSqr();
         final boolean noMotion = len2 <= 1e-9;
         AABB current = entity.getBoundingBox();
+        // Where the body reaches out of the entity's box, the round is tested against a box around all of it.
+        SpeciesBody species = Species.of(entity).body();
         EntityHit boxHit = null;
         // How far each box crossed lies from where the entity is now, which moves the round onto the limbs instead
         List<Vec3> offsets = new ArrayList<>(2 * LagCompensation.WINDOW_TICKS + 2);
         for (AABB box : LagCompensation.entityBoxes(entity, gameTime, rewindTicks))
         {
-            EntityHit hit = tryHitBox(entity, box.inflate(hitBoxSize), origin, motion, len2, noMotion);
+            EntityHit hit = tryHitBox(entity, species.enclose(box).inflate(hitBoxSize), origin, motion, len2, noMotion);
             if (hit == null)
                 continue;
             boxHit = boxHit == null ? hit : boxHit;
             offsets.add(new Vec3((current.minX + current.maxX - box.minX - box.maxX) / 2D, current.minY - box.minY, (current.minZ + current.maxZ - box.minZ - box.maxZ) / 2D));
         }
         EntityHit currentHit = findHitAgainstEntityAndParts(entity, origin, motion, hitBoxSize);
+        if (currentHit == null && !species.isStandard())
+            currentHit = tryHitBox(entity, species.enclose(current).inflate(hitBoxSize), origin, motion, len2, noMotion);
         if (currentHit != null)
         {
             boxHit = boxHit == null ? currentHit : boxHit;

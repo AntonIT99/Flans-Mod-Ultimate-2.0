@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render.layer;
 
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.util.FlansLog;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -101,7 +102,7 @@ public class ArmorCapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> 
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTicks,
         float ageInTicks, float netHeadYaw, float headPitch)
     {
-        if (entity.isInvisible() || entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem)
+        if (entity.isInvisible() || Species.hidesArmor(entity, entity.getItemBySlot(EquipmentSlot.CHEST)) || entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem)
             return;
 
         ResourceLocation texture = getCape(entity);
