@@ -55,6 +55,8 @@ For scenes with Custom NPCs built by commands or a datapack:
   only get the merged data when they load the NPC again: teleport the player away and back.
 - `MovingState` 1 wanders and 2 follows `MovingPathNew`; `MovementType` only chooses
   between walking, flying and swimming. A spawner's job needs a `SpawnerId`.
+- To photograph a walk, give a path of two `{Array:[I;x,y,z]}` points and `MovingPause:0b`, or the NPC stops while a player is near.
+  Take each picture right after moving the spectator along: `execute as @e[tag=a,limit=1] at @s run tp @p ^-2.6 ^0.1 ^0.5 facing entity @s feet`.
 - NPCs respawn after `/kill`. Merge `SpawnCycle:4` into all of them before clearing a scene,
   with the player near it: commands miss NPCs in chunks that are not loaded.
 - `/noppes` is refused inside functions; send it as the player. `/noppes clone add` also
