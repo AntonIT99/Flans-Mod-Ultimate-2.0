@@ -1,6 +1,6 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: proposal, nothing is built.** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: step 0 is done, see [Result of the trial](#result-of-the-trial). Nothing is converted yet.** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
@@ -12,7 +12,7 @@ Names of new definition keys are proposals. Points that need a decision are coll
 
 - Free combination of blade colour, hilt shapes and metals instead of fixed lightsabers.
 - **No diversity is lost.** Every colour, hilt and metal of today can still be had, and every lightsaber of today is a preset
-  that looks the same as before.
+  that looks the same as before, apart from the two faults that the trial found.
 - Players who ignore the forge notice no difference: creative tab, classes and commands still give complete lightsabers.
 - Old worlds, loadouts and packs that name the old lightsabers keep working.
 - The mechanism is open to other packs. The main mod knows weapon parts, not lightsabers.
@@ -103,8 +103,9 @@ The hilts of today are stacks of tubes on one axis and nearly break at the same 
   the same scale: 1.55 units long on the classic hilt, 1.6 on the double one of the guards.
 - The double-bladed hilts have slightly shorter blades today, 15.7 instead of 16.9. So the weapon has a factor for the blade length, 0.93 for
   the double-bladed one, and an emitter needs only one length.
-- At the joints the radii run from about 0.6 to 1.0. Each part ends in a short collar of 0.85, so that no gap opens between a thin
-  and a thick part. The dark hilt is flat and gets an adapter from flat to round.
+- At the joints the radii run from about 0.6 to 1.0. The trial showed no gap in any mix of the Classic and the Sith hilt,
+  because their emitters and pommels already end in collars that are wider than the grips. Only a part without such a collar gets one of 0.85. The
+  dark hilt is flat and gets an adapter from flat to round.
 - A curved grip also names an angle for its upper end.
 
 These values are in the definitions and not in the models, because the server needs the length and the number of blades too.
@@ -137,6 +138,8 @@ HeldLight 11
 
 - The blade texture becomes neutral, and shell and core are tinted. They are drawn in different passes already, so each can have
   its own colour. All 20 textures use the same transparency for the shell, so the result is the same as today.
+- **A dark core does not glow.** Shader mods brighten everything that glows, black included. The core of a black crystal is therefore drawn as a
+  solid part like the hilt; see the result of the trial.
 - `BladeEffects.of(stack)` lays the values of the crystal over those of the weapon. Everything that reads `getBladeEffects()` today
   moves to it: toggle times, held light, glow and trail, melee sparks and the colour of Saber Throw.
 - **Colour comes from the crystal, shape from the emitter.** The black blade of today is a black crystal in a flat emitter. The black
@@ -352,11 +355,12 @@ does not cover hilts from The Old Republic, so these are not rebuilt either.
 Each step ends with both versions compiled and their unit tests passed. Steps 1 to 4 are released together, because the old lightsabers are replaced in
 step 2.
 
-0. **Trial.** Classic and Sith hilt cut into three parts, neutral blade with tint. Compare pictures of the blue, red and black blades with
+0. **Trial, done.** Classic and Sith hilt cut into three parts, neutral blade with tint. Compare pictures of the blue, red and black blades with
    today, with and without shader mods, and look at a mixed hilt. If the blade or the joints do not convince, the design changes here.
 1. **Engine.** `PartSlot`, storage, default parts, `WeaponAssembly`, blade effects per item, drawing, `Preset` and `Replaces` for weapons, class
-   syntax, tooltips. Nothing changes for packs without these keys.
-2. **Conversion of the pack.** 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Update classes and category files.
+   syntax, tooltips. Nothing changes for packs without these keys. Parts are drawn through `GpuModelCache` like the weapon itself; the present
+   drawing of attachments does not use it.
+2. **Conversion of the pack.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Update classes and category files.
 3. **Forge.** Block, menu, screen, sounds, translations.
 4. **Icons.** Layers and the model that combines them.
 5. **More presets and colours.** 8 double-bladed ones, 5 new crystals with 10 presets, missing colours of the crystal blocks.
@@ -367,10 +371,32 @@ step 2.
 Possible later: joining two lightsabers to a double-bladed one, a second crystal for a blade of another colour, crystals in caves, a rack for
 display, an own switch section, parts for the electrostaff and for blasters.
 
+## Result of the trial
+
+Done on 2026-12-29 with the Classic and the Sith hilt, in a separate copy of the project. Pictures were taken of today's lightsabers and of the trial
+at the same place, on 1.20.1 without shaders, with Complementary Reimagined and with BSL, and on 1.21.1 without shaders and with Complementary.
+
+| Question | Result |
+| --- | --- |
+| Is the tinted blade the same as today? | **Yes.** Blue, red and black (flat) stay within the flicker of today's glow, on both versions and with both shader packs. Only a handful of single pixels at blade edges differ more |
+| Do the parts fit? | **Yes.** All 8 combinations of the two hilts are free of gaps and steps. No tube or box crosses a joint |
+| Does a black crystal work in a round emitter? | **Only with two corrections**, see below |
+
+Two faults showed up that the lightsabers have today already. Step 2 has to correct them, and both corrections were tried:
+
+1. **The tubes are inside out.** `addCylinder` winds upright and sideways tubes the other way round than lengthwise ones. Weapons leave out faces that
+   look away, so one sees the inner back wall of each tube instead of its outside. `part.flip = true` before `addCylinder` corrects it, and
+   the hilts look clearly more solid. On a round black blade the glow shines through the missing front and turns it grey; with solid
+   tubes it is black. The hilts then no longer look exactly as today, but better.
+2. **The black blade is white with shaders.** They brighten all glowing parts, also a black core. Drawn as a solid part without glow, the
+   core is black without shaders and with Complementary. With BSL it is only light grey, because the light of the white edge spreads over it. That is
+   better than today; a dimmer edge may improve it further and is tried in step 2.
+
 ## Tests
 
 Unit tests:
 
+- **Solid tubes:** the faces of every tube of a part look outwards.
 - **No diversity lost:** each of the 20 old names leads to a preset with the colour values, hilt parts and finishes written down in a fixed table.
 - Every crystal has a single and a double-bladed preset. Every part and paintjob that a preset names exists and fits its slot.
 - No data gives the defaults, empty data gives an empty hilt, and an empty required slot keeps the weapon switched off.
@@ -389,7 +415,7 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | Old lightsabers vanish or change colour | Hidden old items, the fixed table in the tests, a trial with a copy of a real world |
 | Parts are doubled or lost at the forge | Only the server changes items, with tests for each path |
 | Mixed hilts show gaps or steps | Collars at the joints, and a picture of all 5 × 5 × 5 shapes to check by eye |
-| Tinted blades look different with shaders | Compared in the trial, before anything is converted |
+| Tinted blades look different with shaders | Settled by the trial: they do not |
 | Three models instead of one per hilt slow down crowds | Models are cached already. Measure a crowd in step 1, and join the parts of a combination if needed |
 | Icon layers do not line up | Cut at the same place for all hilts. The 3D model is the fallback |
 | The creative tab gets crowded | Parts in the attachments tab, presets in the weapons tab |
