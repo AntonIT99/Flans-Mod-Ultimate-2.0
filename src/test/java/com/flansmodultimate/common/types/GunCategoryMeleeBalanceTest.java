@@ -59,12 +59,12 @@ class GunCategoryMeleeBalanceTest
             double sustainedCeiling = switch (category.getKey())
             {
                 case "Lightsaber (Fictional)", "Double-Bladed Lightsaber (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 2D;
-                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Electrostaff (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
+                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Electrostaff (Fictional)", "Force Pike (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
                 default -> diamondSword.nominalDamagePerSecond();
             };
             double burstCeiling = netheriteAxe.damage() + switch (category.getKey())
             {
-                case "Sledgehammer", "Double-Bladed Lightsaber (Fictional)" -> 1D;
+                case "Sledgehammer", "Double-Bladed Lightsaber (Fictional)", "Force Pike (Fictional)" -> 1D;
                 case "Lightsaber (Fictional)" -> 4D;
                 case "Powered Hammer (Fictional)" -> 2D;
                 default -> 0D;

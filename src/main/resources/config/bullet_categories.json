@@ -17769,7 +17769,19 @@
         },
         "items": [
             "dlt-19ammo",
-            "e-5cammo"
+            "e-5cammo",
+            "rt-97cammo"
+        ]
+    },
+
+    "Blaster Bolt, Heavy Carbine (Fictional)": {
+        "properties": {
+            "Damage": 18,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 0.0
+        },
+        "items": [
+            "e-11dammo"
         ]
     },
 
@@ -17782,6 +17794,29 @@
         },
         "items": [
             "dc-17msniperammo"
+        ]
+    },
+
+    "Blaster Bolt, Light Sidearm (Fictional)": {
+        "properties": {
+            "Damage": 10,
+            "MuzzleVelocity": 250,
+            "FallSpeed": 0.0
+        },
+        "items": [
+            "rk-3ammo"
+        ]
+    },
+
+    "Blaster Bolt, Marksman (Fictional)": {
+        "properties": {
+            "Damage": 30,
+            "MuzzleVelocity": 420,
+            "FallSpeed": 0.0,
+            "RoundsPerItem": 30
+        },
+        "items": [
+            "dlt-20aammo"
         ]
     },
 
@@ -17806,6 +17841,7 @@
         "items": [
             "dc17ammo",
             "dh-17ammo",
+            "se-14cammo",
             "westar-34ammo",
             "westar-35ammo"
         ]
@@ -23328,6 +23364,19 @@
         },
         "items": [
             "smallhe"
+        ]
+    },
+
+    "Smart Rocket (Fictional)": {
+        "properties": {
+            "Mass": 5500,
+            "MuzzleVelocity": 110,
+            "FallSpeed": 0.0,
+            "PenetrationAt100m": 310,
+            "ExplosiveMassTNTg": 900
+        },
+        "items": [
+            "smartrocket"
         ]
     },
 
