@@ -8296,6 +8296,8 @@
             "shoretrooperboots",
             "deathtrooperboots",
             "royalguardboots",
+            "tiepilotboots",
+            "atatpilotboots",
             "stormtrooperboots",
             "umbaraboots"
         ]
@@ -8492,6 +8494,8 @@
             "rockettrooperarmor",
             "rockettroopercommanderarmor",
             "royalguardarmor",
+            "tiepilotarmor",
+            "atatpilotarmor",
             "snowtrooperheavyarmor",
             "stormtrooperarmor",
             "stormtrooperheavyarmor",
@@ -8716,6 +8720,8 @@
             "rockettrooperhelmet",
             "rockettroopercommanderhelmet",
             "royalguardhelmet",
+            "tiepilothelmet",
+            "atatpilothelmet",
             "stormtrooperhelmet",
             "umbarahelmet"
         ]
@@ -8879,6 +8885,8 @@
             "shoretrooperpants",
             "deathtrooperpants",
             "royalguardpants",
+            "tiepilotpants",
+            "atatpilotpants",
             "stormtrooperpants",
             "umbarapants"
         ]
