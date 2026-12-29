@@ -22,7 +22,7 @@ public final class BlockFactory
             {
                 return switch (block.getShape())
                 {
-                    case MODEL -> new PropBlock(block);
+                    case MODEL -> block.getDoor() == PackBlockType.Door.NONE ? new PropBlock(block) : new PropDoorBlock(block);
                     case CUBE -> createCube(block);
                     case STAIRS -> new PackStairBlock(block);
                     case SLAB -> new PackSlabBlock(block);

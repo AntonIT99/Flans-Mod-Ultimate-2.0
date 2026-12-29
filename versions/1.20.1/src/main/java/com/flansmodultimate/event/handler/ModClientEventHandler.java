@@ -188,6 +188,7 @@ public final class ModClientEventHandler
         event.registerEntityRenderer(FlansModEntities.teamItemEntity.get(), net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
         event.registerEntityRenderer(FlansModEntities.botEntity.get(), BotRenderer::new);
         event.registerEntityRenderer(FlansModEntities.evilCrewEntity.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(FlansModEntities.propSeatEntity.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.itemHolderBlockEntity.get(), ItemHolderRenderer::new);
         event.registerBlockEntityRenderer(FlansModBlocks.propBlockEntity.get(), context -> new PropRenderer());
         event.registerBlockEntityRenderer(FlansModBlocks.capturePointBlockEntity.get(), CapturePointRenderer::new);

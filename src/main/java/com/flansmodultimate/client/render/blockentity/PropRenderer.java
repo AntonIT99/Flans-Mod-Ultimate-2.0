@@ -33,7 +33,11 @@ public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
             return;
 
         if (model instanceof ModelProp propModel && prop.getLevel() != null)
+        {
             propModel.animate((prop.getLevel().getGameTime() + prop.getPhase()) % ANIMATION_WRAP_TICKS + partialTick);
+            if (type.getDoor() != PackBlockType.Door.NONE)
+                propModel.open(prop.getOpenness(partialTick));
+        }
 
         int colour = type.getColour();
         Vector3f offset = type.getModelOffset();

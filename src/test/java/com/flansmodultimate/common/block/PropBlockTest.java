@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -68,6 +69,26 @@ class PropBlockTest
             Vec3 middleOfHitbox = new Vec3(1D, 0.25D, 0.125D);
             assertEquals(bounds(facing).getCenter(), PropBlockEntity.turn(middleOfHitbox.subtract(centre), facing).add(centre), facing.getName());
         }
+    }
+
+    /** The door is two blocks wide, so it is watched over that width, but only in front and behind. */
+    @Test
+    void anAutomaticDoorWatchesInFrontAndBehind()
+    {
+        assertEquals(new AABB(0D, 0D, -3D, 2D, 0.5D, 3.25D), PropDoorBlock.watchedArea(bounds(Direction.NORTH), Direction.NORTH, 3D));
+        assertEquals(new AABB(-2.25D, 0D, 0D, 4D, 0.5D, 2D), PropDoorBlock.watchedArea(bounds(Direction.EAST), Direction.EAST, 3D));
+    }
+
+    @Test
+    void aDoorAgainstAWallStaysShut()
+    {
+        BlockGetter level = mock(BlockGetter.class);
+        when(level.getBlockState(any())).thenReturn(Blocks.AIR.defaultBlockState());
+        assertFalse(PropDoorBlock.isWalledUp(level, BlockPos.ZERO, Direction.EAST));
+
+        when(level.getBlockState(BlockPos.ZERO.west())).thenReturn(Blocks.STONE.defaultBlockState());
+        assertTrue(PropDoorBlock.isWalledUp(level, BlockPos.ZERO, Direction.EAST));
+        assertFalse(PropDoorBlock.isWalledUp(level, BlockPos.ZERO, Direction.NORTH));
     }
 
     @Test

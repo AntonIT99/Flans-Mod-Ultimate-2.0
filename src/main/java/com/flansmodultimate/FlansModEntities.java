@@ -13,6 +13,7 @@ import com.flansmodultimate.common.entity.Parachute;
 import com.flansmodultimate.common.entity.PlacedFlag;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.ProjectedImage;
+import com.flansmodultimate.common.entity.PropSeat;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.Shootable;
 import com.flansmodultimate.common.entity.TeamItemEntity;
@@ -85,6 +86,9 @@ public final class FlansModEntities
     public static final Supplier<? extends EntityType<Seat>> seatEntity = FlansModRegistries.entityRegistry.register("driveable_seat",
         () -> EntityType.Builder.<Seat>of(Seat::new, MobCategory.MISC).sized(0.6F, 0.6F).clientTrackingRange(32).updateInterval(PROXY_UPDATE_INTERVAL)
             .setShouldReceiveVelocityUpdates(false).noSave().noSummon().build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "driveable_seat").toString()));
+    public static final Supplier<? extends EntityType<PropSeat>> propSeatEntity = FlansModRegistries.entityRegistry.register("prop_seat",
+        () -> EntityType.Builder.<PropSeat>of(PropSeat::new, MobCategory.MISC).sized(0.1F, 0.1F).fireImmune().clientTrackingRange(10).updateInterval(20).setShouldReceiveVelocityUpdates(false).noSave()
+            .noSummon().build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "prop_seat").toString()));
     public static final Supplier<? extends EntityType<Wheel>> wheelEntity = FlansModRegistries.entityRegistry.register("driveable_wheel",
         () -> EntityType.Builder.<Wheel>of(Wheel::new, MobCategory.MISC).sized(0.75F, 0.75F).clientTrackingRange(32).updateInterval(PROXY_UPDATE_INTERVAL)
             .setShouldReceiveVelocityUpdates(false).noSave().noSummon().build(ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "driveable_wheel").toString()));
