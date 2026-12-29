@@ -23,6 +23,8 @@ textures it ships and nothing is committed. The task reruns whenever a file belo
 
 ## Muzzle measurements
 
+Only driveables, AA guns and deployed guns are measured. A changed model of a handheld gun or grenade needs no export.
+
 `assets/flansmod/muzzle-measurements.json`, one per module, holds what measuring
 the models of its packs produced, with the inputs those measurements stay valid
 for: the measuring code, the options that decide what a measurement returns, the
