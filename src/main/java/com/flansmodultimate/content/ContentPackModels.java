@@ -216,10 +216,10 @@ final class ContentPackModels
     private static void generateBlockModelJson(InfoType config, Path outputFolder)
     {
         Map<String, ResourceUtils.ModelJson> models;
-        if (config instanceof BlockType blockConfig)
+        if (config instanceof ItemHolderType || config instanceof PackBlockType)
+            models = ResourceUtils.ModelJson.createBlockModels(config);
+        else if (config instanceof BlockType blockConfig)
             models = Map.of("", ResourceUtils.ModelJson.createBlockModel(blockConfig));
-        else if (config instanceof ItemHolderType || config instanceof PropType)
-            models = ResourceUtils.ModelJson.createIconBlockModels(config);
         else
             return;
 

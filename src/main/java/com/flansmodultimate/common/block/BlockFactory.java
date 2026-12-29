@@ -1,7 +1,7 @@
 package com.flansmodultimate.common.block;
 
 import com.flansmodultimate.common.types.InfoType;
-import com.flansmodultimate.common.types.PropType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.LogUtils;
 import lombok.AccessLevel;
@@ -18,14 +18,14 @@ public final class BlockFactory
     {
         try
         {
-            if (config instanceof PropType prop)
+            if (config instanceof PackBlockType block)
             {
-                return switch (prop.getShape())
+                return switch (block.getShape())
                 {
-                    case MODEL -> new PropBlock(prop);
-                    case CUBE -> new PropCubeBlock(prop);
-                    case STAIRS -> new PropStairBlock(prop);
-                    case SLAB -> new PropSlabBlock(prop);
+                    case MODEL -> new PropBlock(block);
+                    case CUBE -> createCube(block);
+                    case STAIRS -> new PackStairBlock(block);
+                    case SLAB -> new PackSlabBlock(block);
                 };
             }
 
@@ -39,5 +39,16 @@ public final class BlockFactory
             LogUtils.logErrorWithoutStacktrace(e);
             return null;
         }
+    }
+
+    /** Minecraft builds the states of a block before the block knows its type, so each orientation needs its own class. */
+    private static Block createCube(PackBlockType type)
+    {
+        return switch (type.getOrientation())
+        {
+            case NONE -> new PackCubeBlock(type);
+            case AXIS -> new PackPillarBlock(type);
+            case HORIZONTAL -> new PackFacingBlock(type);
+        };
     }
 }

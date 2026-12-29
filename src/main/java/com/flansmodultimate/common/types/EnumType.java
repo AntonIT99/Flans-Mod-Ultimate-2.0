@@ -24,7 +24,7 @@ import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.item.MechaItem;
 import com.flansmodultimate.common.item.PartItem;
 import com.flansmodultimate.common.item.PlaneItem;
-import com.flansmodultimate.common.item.PropItem;
+import com.flansmodultimate.common.item.PackBlockItem;
 import com.flansmodultimate.common.item.RewardBoxItem;
 import com.flansmodultimate.common.item.ToolItem;
 import com.flansmodultimate.common.item.VehicleItem;
@@ -64,7 +64,7 @@ public enum EnumType
     BOT("bot", "bots", ContentPackPaths.FOLDER_TEXTURES_SKINS, BotType.class, BotItem.class, null, false, 16),
     ABILITY("ability", "abilities", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityType.class, AbilityItem.class, null, false, 8),
     ABILITY_BOOK("ability_book", "abilityBooks", ContentPackPaths.FOLDER_TEXTURES_SKINS, AbilityBookType.class, AbilityBookItem.class, null, false, 8),
-    PROP("prop", "props", ContentPackPaths.FOLDER_TEXTURES_SKINS, PropType.class, PropItem.class, PropBlock.class, false, 9),
+    BLOCK("block", "blocks", ContentPackPaths.FOLDER_TEXTURES_SKINS, PackBlockType.class, PackBlockItem.class, PropBlock.class, false, 9),
     ARMOR_ATTACHMENT("armor_attachment", "armorAttachments", ContentPackPaths.FOLDER_TEXTURES_SKINS, ArmorAttachmentType.class, ArmorAttachmentItem.class, null, false, 3);
 
     private final String identifier;

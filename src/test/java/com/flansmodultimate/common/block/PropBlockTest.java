@@ -1,18 +1,32 @@
 package com.flansmodultimate.common.block;
 
+import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.PackBlockType;
+import com.flansmodultimate.common.types.TypeFile;
+import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
+import java.lang.reflect.Field;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -41,20 +55,20 @@ class PropBlockTest
     @Test
     void dropsItselfWithoutALootTable()
     {
-        PropBlock block = mock(PropBlock.class);
-        when(block.asItem()).thenReturn(Items.STONE);
-        when(block.getDrops(any(), any())).thenCallRealMethod();
-
-        List<ItemStack> drops = block.getDrops(mock(BlockState.class), mock(LootParams.Builder.class));
+        List<ItemStack> drops = drops(1, Items.DIAMOND_PICKAXE);
 
         assertEquals(1, drops.size());
         assertTrue(drops.get(0).is(Items.STONE));
+        assertEquals(1, drops.get(0).getCount());
     }
 
     @Test
-    void aDoubleSlabDropsBothSlabs()
+    void aDoubleSlabDropsBothSlabs() throws ReflectiveOperationException
     {
-        PropSlabBlock block = mock(PropSlabBlock.class);
+        PackSlabBlock block = mock(PackSlabBlock.class);
+        Field configType = PackSlabBlock.class.getDeclaredField("configType");
+        configType.setAccessible(true);
+        configType.set(block, type());
         when(block.asItem()).thenReturn(Items.STONE);
         when(block.getDrops(any(), any())).thenCallRealMethod();
 
@@ -63,11 +77,70 @@ class PropBlockTest
             BlockState state = mock(BlockState.class);
             when(state.getValue(SlabBlock.TYPE)).thenReturn(type);
 
-            List<ItemStack> drops = block.getDrops(state, mock(LootParams.Builder.class));
+            List<ItemStack> drops = block.getDrops(state, params(Items.AIR));
 
             assertEquals(1, drops.size());
             assertEquals(type == SlabType.DOUBLE ? 2 : 1, drops.get(0).getCount(), type.getSerializedName());
         }
+    }
+
+    @Test
+    void dropsAnotherItemInStacks()
+    {
+        List<ItemStack> drops = drops(1, Items.AIR, "Drops minecraft:iron_nugget 70");
+
+        assertEquals(List.of(64, 6), drops.stream().map(ItemStack::getCount).toList());
+        assertTrue(drops.stream().allMatch(stack -> stack.is(Items.IRON_NUGGET)));
+        assertTrue(drops(1, Items.AIR, "Drops None").isEmpty());
+        assertTrue(drops(1, Items.AIR, "Drops minecraft:no_such_item").get(0).is(Items.STONE));
+    }
+
+    @Test
+    void aBouncyBlockThrowsBackWhoeverDoesNotSneak()
+    {
+        Entity entity = mock(Entity.class);
+        when(entity.getDeltaMovement()).thenReturn(new Vec3(1D, -2D, 0D));
+
+        assertFalse(PackBlockBehaviour.bounce(type(), entity));
+        assertTrue(PackBlockBehaviour.bounce(type("Bounciness 0.5"), entity));
+        verify(entity).setDeltaMovement(1D, 0.8D, 0D);
+        when(entity.isSuppressingBounce()).thenReturn(true);
+        assertFalse(PackBlockBehaviour.bounce(type("Bounciness 0.5"), entity));
+    }
+
+    @Test
+    void propertiesOfEveryKindOfBlockCanBeBuilt()
+    {
+        for (PackBlockType.Material material : PackBlockType.Material.values())
+            assertNotNull(PackBlockBehaviour.properties(type("Material " + material)));
+        for (PackBlockType.Piston piston : PackBlockType.Piston.values())
+            assertNotNull(PackBlockBehaviour.properties(type("Piston " + piston, "RenderLayer Cutout", "ToolTier Iron", "Flammability 5", "Emissive True", "Sounds bamboo", "MapColour red_wool")));
+    }
+
+    private static List<ItemStack> drops(int blocks, Item tool, String... lines)
+    {
+        Block block = mock(Block.class);
+        when(block.asItem()).thenReturn(Items.STONE);
+        return PackBlockBehaviour.drops(block, type(lines), params(tool), blocks);
+    }
+
+    private static LootParams.Builder params(Item tool)
+    {
+        ServerLevel level = mock(ServerLevel.class);
+        when(level.getRandom()).thenReturn(RandomSource.create(1L));
+        LootParams.Builder params = mock(LootParams.Builder.class);
+        when(params.getLevel()).thenReturn(level);
+        when(params.getOptionalParameter(LootContextParams.TOOL)).thenReturn(new ItemStack(tool));
+        return params;
+    }
+
+    private static PackBlockType type(String... lines)
+    {
+        List<String> definition = new ArrayList<>(List.of("ShortName testblock"));
+        definition.addAll(List.of(lines));
+        PackBlockType type = new PackBlockType();
+        type.load(new TypeFile("block", EnumType.BLOCK, new ContentPack("test", Path.of("build", "test-packs", "blocks")), definition));
+        return type;
     }
 
     private static AABB bounds(Direction facing)

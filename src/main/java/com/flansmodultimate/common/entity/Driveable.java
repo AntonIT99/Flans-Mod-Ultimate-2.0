@@ -7,7 +7,7 @@ import com.flansmodultimate.api.equipment.WeaponBallistics;
 import com.flansmodultimate.api.projectiles.AmmunitionArmor;
 import com.flansmodultimate.api.projectiles.DetonationRadii;
 import com.flansmodultimate.common.*;
-import com.flansmodultimate.common.block.PropBlock;
+import com.flansmodultimate.common.block.IFlanBlock;
 import com.flansmodultimate.common.distant.DistantRenderRange;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.armor.*;
@@ -8479,10 +8479,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             if (level().getBlockState(BlockPos.containing(from)).blocksMotion())
                 continue;
             Vec3 to = localToWorld(local.x, local.y, local.z).add(overshoot);
-            // Props without collision, such as barbed wire, stop no trace and are flattened in passing.
+            // Blocks without collision, such as barbed wire, stop no trace and are flattened in passing.
             BlockPos reached = BlockPos.containing(to);
             BlockState passed = level().getBlockState(reached);
-            if (isCrushableProp(passed) && !passed.blocksMotion())
+            if (isCrushableBlock(passed) && !passed.blocksMotion())
                 breakCollisionBlock(reached, speed);
             BlockHitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (hit.getType() != HitResult.Type.BLOCK)
@@ -8572,14 +8572,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         BlockState state = serverLevel.getBlockState(pos);
         float hardness = state.getDestroySpeed(serverLevel, pos);
         boolean tooSolid = hardness > Math.max(0.5D, collisionSpeed * 8D) || serverLevel.getBlockEntity(pos) != null;
-        if (state.isAir() || hardness < 0F || (tooSolid && !isCrushableProp(state)))
+        if (state.isAir() || hardness < 0F || (tooSolid && !isCrushableBlock(state)))
             return;
         ModUtils.destroyBlock(serverLevel, pos, getControllingEntity(), true);
     }
 
-    private static boolean isCrushableProp(BlockState state)
+    private static boolean isCrushableBlock(BlockState state)
     {
-        return state.getBlock() instanceof PropBlock prop && prop.getConfigType().isCrushable();
+        return state.getBlock() instanceof IFlanBlock<?> block && block.getConfigType() instanceof PackBlockType type && type.isCrushable();
     }
 
     /** Executes a bounded, permission-checked legacy harvester pass. */

@@ -34,33 +34,46 @@ public final class ResourceUtils
      */
     private static final Pattern IMPOSSIBLE_IN_FILE_NAMES = Pattern.compile("[:*?\"<>|/\\\\]");
 
+    private static final String MODEL_ORIENTABLE = "minecraft:block/orientable_with_bottom";
+    private static final String KEY_FRONT = "front";
+    private static final String KEY_RENDER_TYPE = "render_type";
+    private static final Set<String> GENERATED_TEXTURES = Set.of("top", KEY_BOTTOM, "side", KEY_FRONT, "particle");
+
     /** Recognize only the basic cube, stair and slab shapes emitted by this mod, so authored geometry survives regeneration. */
     public static boolean isGeneratedBlockModel(JsonObject model)
     {
-        if (model.size() != 2 || !model.has(KEY_PARENT) || !model.get(KEY_PARENT).isJsonPrimitive() || !isGeneratedParent(model.get(KEY_PARENT).getAsString()) || !model.has(KEY_TEXTURES)
-            || !model.get(KEY_TEXTURES).isJsonObject())
+        if (model.size() != (model.has(KEY_RENDER_TYPE) ? 3 : 2) || !model.has(KEY_PARENT) || !model.get(KEY_PARENT).isJsonPrimitive()
+            || !isGeneratedParent(model.get(KEY_PARENT).getAsString()) || !model.has(KEY_TEXTURES) || !model.get(KEY_TEXTURES).isJsonObject())
             return false;
         Set<String> slots = model.getAsJsonObject(KEY_TEXTURES).keySet();
-        return slots.equals(Set.of("top", KEY_BOTTOM, "side")) || slots.equals(Set.of("top", KEY_BOTTOM, "side", "particle"));
+        return slots.containsAll(Set.of("top", KEY_BOTTOM, "side")) && GENERATED_TEXTURES.containsAll(slots);
     }
 
     private static boolean isGeneratedParent(String parent)
     {
-        return parent.equals(MODEL_CUBE_BOTTOM_TOP) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
+        return parent.equals(MODEL_CUBE_BOTTOM_TOP) || parent.equals(MODEL_ORIENTABLE) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
     }
 
-    private static boolean hasShape(InfoType config, PropType.Shape shape)
+    private static boolean hasShape(InfoType config, PackBlockType.Shape shape)
     {
-        return config instanceof PropType prop && prop.getShape() == shape;
+        return config instanceof PackBlockType block && block.getShape() == shape;
     }
 
-    /** Parents of the block models of a block that shows its icon, by the ending of their file names. */
-    private static Map<String, String> iconBlockParents(InfoType config)
+    /** Only full blocks turn; stairs and slabs have their own states. */
+    private static boolean hasOrientation(InfoType config, PackBlockType.Orientation orientation)
     {
-        if (hasShape(config, PropType.Shape.STAIRS))
+        return config instanceof PackBlockType block && block.getShape() == PackBlockType.Shape.CUBE && block.getOrientation() == orientation;
+    }
+
+    /** Parents of the block models of a building block or an item holder, by the ending of their file names. */
+    private static Map<String, String> blockModelParents(InfoType config)
+    {
+        if (hasShape(config, PackBlockType.Shape.STAIRS))
             return STAIR_MODELS;
-        if (hasShape(config, PropType.Shape.SLAB))
+        if (hasShape(config, PackBlockType.Shape.SLAB))
             return SLAB_MODELS;
+        if (hasOrientation(config, PackBlockType.Orientation.HORIZONTAL))
+            return Map.of(StringUtils.EMPTY, MODEL_ORIENTABLE);
         return Map.of(StringUtils.EMPTY, MODEL_CUBE_BOTTOM_TOP);
     }
 
@@ -93,6 +106,8 @@ public final class ResourceUtils
         String parent;
         @SerializedName("gui_light")
         String guiLight;
+        @SerializedName(KEY_RENDER_TYPE)
+        String renderType;
         Map<String, String> textures;
         List<Override> overrides;
 
@@ -129,30 +144,51 @@ public final class ResourceUtils
             return new ModelJson(parent, null, textures, null);
         }
 
-        /** The block models of a block that shows its icon, by the ending of their file names. */
-        public static Map<String, ModelJson> createIconBlockModels(InfoType config)
+        /** The block models of a building block or an item holder, by the ending of their file names. */
+        public static Map<String, ModelJson> createBlockModels(InfoType config)
         {
             Map<String, ModelJson> models = new TreeMap<>();
-            iconBlockParents(config).forEach((ending, parent) -> models.put(ending, createIconBlockModel(config, parent)));
+            blockModelParents(config).forEach((ending, parent) -> models.put(ending, createBlockModel(config, parent)));
             return models;
         }
 
-        private static ModelJson createIconBlockModel(InfoType config, String parent)
+        private static ModelJson createBlockModel(InfoType config, String parent)
         {
-            String iconTexture = FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon();
-
             Map<String, String> textures = new LinkedHashMap<>();
-            textures.put("particle", iconTexture);
-            textures.put("top", iconTexture);
-            textures.put(KEY_BOTTOM, iconTexture);
-            textures.put("side", iconTexture);
+            String icon = FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon();
+            if (!(config instanceof PackBlockType block))
+            {
+                textures.put("particle", icon);
+                textures.put("top", icon);
+                textures.put(KEY_BOTTOM, icon);
+                textures.put("side", icon);
+                return new ModelJson(parent, null, textures, null);
+            }
 
-            return new ModelJson(parent, null, textures, null);
+            // Without an icon either, any texture is better than the missing one.
+            String fallback = StringUtils.isNotBlank(config.getIcon()) ? icon : blockTexture(StringUtils.firstNonBlank(block.getTopTextureName(), block.getBottomTextureName(), block.getFrontTextureName()), icon);
+            String side = blockTexture(block.getSideTextureName(), fallback);
+            textures.put("particle", side);
+            textures.put("top", blockTexture(block.getTopTextureName(), side));
+            textures.put(KEY_BOTTOM, blockTexture(block.getBottomTextureName(), side));
+            textures.put("side", side);
+            if (parent.equals(MODEL_ORIENTABLE))
+                textures.put(KEY_FRONT, blockTexture(block.getFrontTextureName(), side));
+
+            ModelJson model = new ModelJson(parent, null, textures, null);
+            if (block.getRenderLayer() != PackBlockType.RenderLayer.SOLID)
+                model.renderType = "minecraft:" + block.getRenderLayer().name().toLowerCase(Locale.ROOT);
+            return model;
+        }
+
+        private static String blockTexture(@Nullable String name, String fallback)
+        {
+            return StringUtils.isBlank(name) ? fallback : FlansMod.FLANSMOD_ID + BLOCK_INFIX + name;
         }
 
         public static ModelJson createItemModel(InfoType config)
         {
-            if (config instanceof ItemHolderType || hasShape(config, PropType.Shape.MODEL))
+            if (config instanceof ItemHolderType || hasShape(config, PackBlockType.Shape.MODEL))
             {
                 return new ModelJson(MODEL_ITEM_GENERATED, null, Map.of(KEY_LAYER0, FlansMod.FLANSMOD_ID + ITEM_INFIX + config.getIcon()), null);
             }
@@ -209,11 +245,15 @@ public final class ResourceUtils
 
         public static BlockStateJson create(InfoType type)
         {
-            if (hasShape(type, PropType.Shape.STAIRS))
+            if (hasShape(type, PackBlockType.Shape.STAIRS))
                 return BlockStateJson.stairs(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
-            if (hasShape(type, PropType.Shape.SLAB))
+            if (hasShape(type, PackBlockType.Shape.SLAB))
                 return BlockStateJson.slab(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
-            if (type instanceof ItemHolderType || hasShape(type, PropType.Shape.MODEL))
+            if (hasOrientation(type, PackBlockType.Orientation.AXIS))
+                return BlockStateJson.axis(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
+            if (hasOrientation(type, PackBlockType.Orientation.HORIZONTAL))
+                return BlockStateJson.frontFacing(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
+            if (type instanceof ItemHolderType || hasShape(type, PackBlockType.Shape.MODEL))
                 return BlockStateJson.horizontalFacing(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName(), true);
             return BlockStateJson.single(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
         }
@@ -298,6 +338,27 @@ public final class ResourceUtils
             bs.variants.put("facing=south", new Variant(model).rotY(0).uvlock(uvLock));
             bs.variants.put("facing=west", new Variant(model).rotY(90).uvlock(uvLock));
             bs.variants.put("facing=east", new Variant(model).rotY(270).uvlock(uvLock));
+            return bs;
+        }
+
+        /** The rotations of Minecraft's furnace, whose model has its front in the north. */
+        public static BlockStateJson frontFacing(String model)
+        {
+            BlockStateJson bs = new BlockStateJson();
+            bs.variants.put("facing=east", new Variant(model).rotY(90));
+            bs.variants.put("facing=north", new Variant(model));
+            bs.variants.put("facing=south", new Variant(model).rotY(180));
+            bs.variants.put("facing=west", new Variant(model).rotY(270));
+            return bs;
+        }
+
+        /** The rotations of Minecraft's logs, whose model stands upright. */
+        public static BlockStateJson axis(String model)
+        {
+            BlockStateJson bs = new BlockStateJson();
+            bs.variants.put("axis=x", new Variant(model).rotX(90).rotY(90));
+            bs.variants.put("axis=y", new Variant(model));
+            bs.variants.put("axis=z", new Variant(model).rotX(90));
             return bs;
         }
 

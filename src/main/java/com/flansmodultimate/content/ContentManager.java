@@ -777,10 +777,11 @@ public class ContentManager
             registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, blockConfig.getTopTextureName(), origin);
             registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, blockConfig.getBottomTextureName(), origin);
             registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, blockConfig.getSideTextureName(), origin);
-            return;
+            if (config instanceof PackBlockType packBlock)
+                registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, packBlock.getFrontTextureName(), origin);
         }
 
-        if (config.getType().isHasItem())
+        if (config.getType().isHasItem() && (!(config instanceof BlockType) || config instanceof PackBlockType packBlock && packBlock.isIconShown()))
             registerModelTextureOrigin(FOLDER_TEXTURES_ITEM, config.getIcon(), origin);
 
         // Optional paintjob icons may legitimately be absent in legacy packs;
@@ -991,7 +992,7 @@ public class ContentManager
     }
 
     /**
-     * Sanitized names of the item icons that item holder and prop blocks draw in the world, on their faces or as particles. Read from resource
+     * Sanitized names of the item icons that item holders and pack blocks draw in the world, on their faces or as particles. Read from resource
      * reload workers, so it copies the lists and settles for none if a content reload changes them meanwhile.
      */
     public static Set<String> itemHolderIcons()
@@ -1003,7 +1004,7 @@ public class ContentManager
             {
                 for (InfoType config : List.copyOf(providerConfigs))
                 {
-                    if (config instanceof ItemHolderType || config instanceof PropType)
+                    if (config instanceof ItemHolderType || config instanceof PackBlockType block && block.isIconShown())
                         icons.add(ResourceUtils.sanitize(config.getIcon()));
                 }
             }

@@ -13,6 +13,7 @@ import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.EnchantmentItemRepositorySource;
 import com.flansmodultimate.content.ModRepositorySource;
+import com.flansmodultimate.content.PackBlockTagSource;
 import com.flansmodultimate.content.PackagedContentRepositorySource;
 import com.flansmodultimate.content.SoundPriority;
 import lombok.AccessLevel;
@@ -71,7 +72,10 @@ public final class CommonModEvents
             event.addRepositorySource(SoundPriority.repositorySource());
         event.addRepositorySource(PackagedContentRepositorySource.create(event.getPackType()));
         if (event.getPackType() == PackType.SERVER_DATA)
+        {
             event.addRepositorySource(EnchantmentItemRepositorySource.create());
+            event.addRepositorySource(PackBlockTagSource.create());
+        }
 
         if (event.getPackType() == PackType.SERVER_DATA && ModApocalypseConfig.apocalypseDimensionDatapackEnabled())
             event.addRepositorySource(ApocalypseDatapackSource.create());

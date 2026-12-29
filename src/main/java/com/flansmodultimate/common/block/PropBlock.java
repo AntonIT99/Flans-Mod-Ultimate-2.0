@@ -1,7 +1,7 @@
 package com.flansmodultimate.common.block;
 
 import com.flansmodultimate.common.block.entity.PropBlockEntity;
-import com.flansmodultimate.common.types.PropType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.block.FlanEntityBlock;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -9,8 +9,8 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -23,77 +23,34 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/** A decorative block of a content pack. It faces the way its placer looked; a wall prop hangs on the block in that direction. */
+/** A block of a content pack that shows a 3D model. It faces the way its placer looked; a wall prop hangs on the block in that direction. */
 @SuppressWarnings({"deprecation", "java:S110"}) // Supported 1.20.1 hooks; the class extends Minecraft's existing block hierarchy.
-public class PropBlock extends FlanEntityBlock implements IFlanBlock<PropType>
+public class PropBlock extends FlanEntityBlock implements IFlanBlock<PackBlockType>
 {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-    /** Minecraft takes a factor of zero for no slowdown at all; this one is as slow as a cobweb. */
-    private static final double MIN_CONTACT_SPEED = 0.05D;
 
     @Getter
-    protected final PropType configType;
+    protected final PackBlockType configType;
     /** Indexed by {@link Direction#get2DDataValue()}. */
     private final VoxelShape[] shapes = new VoxelShape[4];
 
-    public PropBlock(PropType type)
+    public PropBlock(PackBlockType type)
     {
-        super(properties(type).noOcclusion());
+        super(PackBlockBehaviour.properties(type).noOcclusion());
         configType = type;
         for (Direction facing : Direction.Plane.HORIZONTAL)
             shapes[facing.get2DDataValue()] = shape(type.getHitbox(), facing);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    /** Block properties every shape of prop shares. */
-    static Properties properties(PropType type)
-    {
-        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(mapColour(type.getMaterial())).sound(sound(type.getMaterial()))
-            .strength(type.getHardness(), type.getBlastResistance()).lightLevel(state -> type.getLightLevel());
-        return type.isSolid() ? properties : properties.noCollission();
-    }
-
-    private static SoundType sound(PropType.Material material)
-    {
-        return switch (material)
-        {
-            case STONE -> SoundType.STONE;
-            case WOOD -> SoundType.WOOD;
-            case METAL -> SoundType.METAL;
-            case CLOTH -> SoundType.WOOL;
-            case SAND -> SoundType.SAND;
-            case GRAVEL -> SoundType.GRAVEL;
-            case GLASS -> SoundType.GLASS;
-            case GRASS -> SoundType.GRASS;
-        };
-    }
-
-    private static MapColor mapColour(PropType.Material material)
-    {
-        return switch (material)
-        {
-            case STONE, GRAVEL -> MapColor.STONE;
-            case WOOD -> MapColor.WOOD;
-            case METAL -> MapColor.METAL;
-            case CLOTH -> MapColor.WOOL;
-            case SAND -> MapColor.SAND;
-            case GLASS -> MapColor.NONE;
-            case GRASS -> MapColor.GRASS;
-        };
     }
 
     /** Turns a hitbox written for a prop facing north to another facing. */
@@ -163,7 +120,7 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PropType>
     @Override
     public BlockState getStateForPlacement(@NotNull BlockPlaceContext context)
     {
-        if (configType.getMount() != PropType.Mount.WALL)
+        if (configType.getMount() != PackBlockType.Mount.WALL)
             return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
         for (Direction direction : context.getNearestLookingDirections())
         {
@@ -209,24 +166,66 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PropType>
     }
 
     @Override
-    public void entityInside(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Entity entity)
-    {
-        if (!(entity instanceof LivingEntity))
-            return;
-        if (configType.getContactSlowdown() > 0F)
-        {
-            double speed = Math.max(MIN_CONTACT_SPEED, 1D - configType.getContactSlowdown());
-            entity.makeStuckInBlock(state, new Vec3(speed, speed, speed));
-        }
-        if (configType.getContactDamage() > 0F && !level.isClientSide)
-            entity.hurt(level.damageSources().cactus(), configType.getContactDamage());
-    }
-
-    /** Content packs define these blocks, so no loot table exists for them. */
-    @Override
     @NotNull
     public List<ItemStack> getDrops(@NotNull BlockState state, @NotNull LootParams.Builder params)
     {
-        return List.of(new ItemStack(this));
+        return PackBlockBehaviour.drops(this, configType, params, 1);
+    }
+
+    @Override
+    public void spawnAfterBreak(@NotNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull ItemStack tool, boolean dropExperience)
+    {
+        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+        PackBlockBehaviour.dropExperience(this, configType, level, pos, tool);
+    }
+
+    @Override
+    public void entityInside(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Entity entity)
+    {
+        PackBlockBehaviour.touch(configType, state, level, entity);
+    }
+
+    @Override
+    public void stepOn(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull Entity entity)
+    {
+        super.stepOn(level, pos, state, entity);
+        PackBlockBehaviour.hurt(configType, level, entity);
+    }
+
+    @Override
+    public void fallOn(@NotNull Level level, @NotNull BlockState state, @NotNull BlockPos pos, @NotNull Entity entity, float distance)
+    {
+        PackBlockBehaviour.land(configType, level, entity, distance);
+    }
+
+    @Override
+    public void updateEntityAfterFallOn(@NotNull BlockGetter level, @NotNull Entity entity)
+    {
+        if (!PackBlockBehaviour.bounce(configType, entity))
+            super.updateEntityAfterFallOn(level, entity);
+    }
+
+    @Override
+    public boolean isSignalSource(@NotNull BlockState state)
+    {
+        return configType.getRedstonePower() > 0;
+    }
+
+    @Override
+    public int getSignal(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull Direction direction)
+    {
+        return configType.getRedstonePower();
+    }
+
+    @Override
+    public int getFlammability(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull Direction direction)
+    {
+        return configType.getFlammability();
+    }
+
+    @Override
+    public int getFireSpreadSpeed(@NotNull BlockState state, @NotNull BlockGetter level, @NotNull BlockPos pos, @NotNull Direction direction)
+    {
+        return configType.getFireSpread();
     }
 }

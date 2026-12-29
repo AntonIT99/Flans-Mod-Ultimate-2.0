@@ -3,6 +3,8 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.BlockType;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.platform.PlatformPaths;
@@ -69,6 +71,50 @@ class ContentPackGeneratorsTest
         assertTrue(new String(view.json().get("models/item/crate_2.json"), StandardCharsets.UTF_8).contains("flansmod:block/crate_2"));
         assertTrue(new String(view.json().get("blockstates/crate_2.json"), StandardCharsets.UTF_8).contains("flansmod:block/crate_2"));
         assertFalse(new String(view.json().get("blockstates/crate_2.json"), StandardCharsets.UTF_8).contains("stale"));
+    }
+
+    @Test
+    void writesModelsAndStatesOfBuildingBlocks() throws Exception
+    {
+        ContentPack provider = new ContentPack("test", root);
+        List<InfoType> blocks = List.of(packBlock(provider, "ShortName log", "SideTexture bark", "TopTexture rings", "BottomTexture rings", "Orientation Axis"),
+            packBlock(provider, "ShortName oven", "SideTexture oven", "FrontTexture oven_front", "Orientation Horizontal"), packBlock(provider, "ShortName pane", "SideTexture pane", "RenderLayer Cutout"),
+            packBlock(provider, "ShortName ledge", "SideTexture bark", "Shape Slab"));
+
+        ContentPackModels.generate(provider, blocks, blocks);
+
+        assertEquals(java.util.Set.of("axis=x", "axis=y", "axis=z"), json(provider, "blockstates/log.json").getAsJsonObject("variants").keySet());
+        assertEquals(4, json(provider, "blockstates/oven.json").getAsJsonObject("variants").size());
+        assertEquals("flansmod:block/ledge_top", json(provider, "blockstates/ledge.json").getAsJsonObject("variants").getAsJsonObject("type=top").get("model").getAsString());
+        assertEquals("flansmod:block/rings", json(provider, "models/block/log.json").getAsJsonObject("textures").get("top").getAsString());
+        assertEquals("flansmod:block/oven_front", json(provider, "models/block/oven.json").getAsJsonObject("textures").get("front").getAsString());
+        assertEquals("minecraft:cutout", json(provider, "models/block/pane.json").get("render_type").getAsString());
+        assertEquals("flansmod:block/log", json(provider, "models/item/log.json").get("parent").getAsString());
+
+        // A changed definition replaces what an earlier run generated.
+        List<InfoType> changed = List.of(packBlock(provider, "ShortName pane", "SideTexture clear_pane"));
+        ContentPackModels.generate(provider, changed, changed);
+        assertFalse(json(provider, "models/block/pane.json").has("render_type"));
+    }
+
+    private static JsonObject json(ContentPack provider, String file) throws Exception
+    {
+        return JsonParser.parseString(Files.readString(provider.getAssetsPath().resolve(file))).getAsJsonObject();
+    }
+
+    private static PackBlockType packBlock(ContentPack provider, String... lines)
+    {
+        // No alias is registered here for the short name.
+        PackBlockType type = new PackBlockType()
+        {
+            @Override
+            public String getShortName()
+            {
+                return originalShortName;
+            }
+        };
+        type.load(new TypeFile("block", EnumType.BLOCK, provider, List.of(lines)));
+        return type;
     }
 
     @Test

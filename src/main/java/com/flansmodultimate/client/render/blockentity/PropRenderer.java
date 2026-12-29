@@ -5,7 +5,7 @@ import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
 import com.flansmodultimate.common.block.PropBlock;
 import com.flansmodultimate.common.block.entity.PropBlockEntity;
-import com.flansmodultimate.common.types.PropType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.wolffsmod.api.client.model.IModelBase;
@@ -21,7 +21,7 @@ public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
     @Override
     public void render(@NotNull PropBlockEntity prop, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay)
     {
-        PropType type = prop.getPropType();
+        PackBlockType type = prop.getPackBlockType();
         if (type == null)
             return;
         IModelBase model = ModelCache.getOrLoadTypeModel(type);
@@ -44,7 +44,7 @@ public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
     @Override
     public boolean shouldRenderOffScreen(@NotNull PropBlockEntity prop)
     {
-        PropType type = prop.getPropType();
+        PackBlockType type = prop.getPackBlockType();
         return type != null && type.isDisableFrustumCulling();
     }
 

@@ -2,7 +2,7 @@ package com.flansmodultimate.common.block.entity;
 
 import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.common.block.PropBlock;
-import com.flansmodultimate.common.types.PropType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.block.FlanBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +22,7 @@ public class PropBlockEntity extends FlanBlockEntity
     }
 
     @Nullable
-    public PropType getPropType()
+    public PackBlockType getPackBlockType()
     {
         return getBlockState().getBlock() instanceof PropBlock block ? block.getConfigType() : null;
     }

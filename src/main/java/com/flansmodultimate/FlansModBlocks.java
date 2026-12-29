@@ -44,7 +44,7 @@ public final class FlansModBlocks
     public static final Supplier<? extends BlockEntityType<ItemHolderBlockEntity>> itemHolderBlockEntity = FlansModRegistries.blockEntityRegistry.register("item_holder",
         () -> BlockEntityType.Builder.of(ItemHolderBlockEntity::new, FlansMod.getRegisteredBlocks(EnumType.ITEM_HOLDER)).build(null));
     public static final Supplier<? extends BlockEntityType<PropBlockEntity>> propBlockEntity = FlansModRegistries.blockEntityRegistry.register("prop",
-        () -> BlockEntityType.Builder.of(PropBlockEntity::new, FlansMod.getRegisteredBlocks(EnumType.PROP)).build(null));
+        () -> BlockEntityType.Builder.of(PropBlockEntity::new, FlansMod.getRegisteredBlocks(EnumType.BLOCK)).build(null));
     public static final Supplier<? extends BlockEntityType<TeamSpawnerBlockEntity>> teamSpawnerBlockEntity = FlansModRegistries.blockEntityRegistry.register("teams_spawner",
         () -> BlockEntityType.Builder.of(TeamSpawnerBlockEntity::new, playerSpawner.get(), itemSpawner.get(), vehicleSpawner.get()).build(null));
     public static final Supplier<? extends BlockEntityType<CapturePointBlockEntity>> capturePointBlockEntity = FlansModRegistries.blockEntityRegistry.register("teams_capture_point",

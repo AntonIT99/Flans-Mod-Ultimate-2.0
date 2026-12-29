@@ -12,6 +12,7 @@ import com.flansmodultimate.config.ConfigBaking;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.ModRepositorySource;
+import com.flansmodultimate.content.PackBlockTagSource;
 import com.flansmodultimate.content.PackagedContentRepositorySource;
 import com.flansmodultimate.content.SoundPriority;
 import com.flansmodultimate.platform.network.NetworkPlatform;
@@ -62,6 +63,9 @@ public final class CommonModEvents
         event.addRepositorySource(PackagedContentRepositorySource.create(event.getPackType()));
         if (event.getPackType() == PackType.CLIENT_RESOURCES)
             event.addRepositorySource(SoundPriority.repositorySource());
+
+        if (event.getPackType() == PackType.SERVER_DATA)
+            event.addRepositorySource(PackBlockTagSource.create());
 
         if (event.getPackType() == PackType.SERVER_DATA && ModApocalypseConfig.apocalypseDimensionDatapackEnabled())
             event.addRepositorySource(ApocalypseDatapackSource.create());

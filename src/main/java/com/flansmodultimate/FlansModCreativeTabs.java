@@ -42,7 +42,7 @@ public final class FlansModCreativeTabs
     public static final String TAB_VEHICLES = "vehicles";
     public static final String TAB_SHIPS = "ships";
     public static final String TAB_PARTS = "parts";
-    public static final String TAB_PROPS = "props";
+    public static final String TAB_BLOCKS = "blocks";
     public static final String TAB_ABILITIES = "abilities";
 
     @SuppressWarnings("unchecked")
@@ -106,10 +106,10 @@ public final class FlansModCreativeTabs
         parts.addAll(FlansMod.getItems(EnumSet.of(EnumType.PART)));
         registerCreativeTab(registerTab, TAB_PARTS, parts, List.of(EnumType.PART), shipsKey, creativeTabsFlansModReloadedKey);
         ResourceKey<CreativeModeTab> partsKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_PARTS));
-        // Few packs have props, and without any the tab would be empty.
-        List<? extends Supplier<? extends Item>> props = FlansMod.getItems(EnumType.PROP);
-        if (!props.isEmpty())
-            registerCreativeTab(registerTab, TAB_PROPS, props, List.of(EnumType.PROP), partsKey, creativeTabsFlansModReloadedKey);
+        // Few packs have blocks, and without any the tab would be empty.
+        List<? extends Supplier<? extends Item>> blocks = FlansMod.getItems(EnumType.BLOCK);
+        if (!blocks.isEmpty())
+            registerCreativeTab(registerTab, TAB_BLOCKS, blocks, List.of(EnumType.BLOCK), partsKey, creativeTabsFlansModReloadedKey);
         // Few packs have abilities, and without any the tab would be empty.
         List<? extends Supplier<? extends Item>> abilities = FlansMod.getItems(EnumSet.of(EnumType.ABILITY, EnumType.ABILITY_BOOK));
         if (!abilities.isEmpty())

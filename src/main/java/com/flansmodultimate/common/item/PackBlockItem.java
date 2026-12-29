@@ -1,7 +1,7 @@
 package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.FlansMod;
-import com.flansmodultimate.common.types.PropType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.item.FlanBlockItem;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -13,12 +13,12 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 
-public class PropItem extends FlanBlockItem implements IFlanItem<PropType>
+public class PackBlockItem extends FlanBlockItem implements IFlanItem<PackBlockType>
 {
     @Getter
-    protected final PropType configType;
+    protected final PackBlockType configType;
 
-    public PropItem(PropType configType)
+    public PackBlockItem(PackBlockType configType)
     {
         super(FlansMod.getBlocks().get(configType.getType()).get(configType.getShortName()).get(), new Properties());
         this.configType = configType;
