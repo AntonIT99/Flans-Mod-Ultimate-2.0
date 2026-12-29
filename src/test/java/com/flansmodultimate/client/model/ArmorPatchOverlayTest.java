@@ -64,12 +64,14 @@ class ArmorPatchOverlayTest
     {
         ModelCustomArmour model = new ModelCustomArmour();
         ArmorPatch.Area area = new ArmorPatch.Area(6F, 5F, 4F, 6F);
-        ArmorPatchOverlay near = model.getPatchOverlay(area, 1D);
+        ArmorPatchOverlay near = model.getPatchOverlay(area, 3D);
 
-        assertSame(near, model.getPatchOverlay(area, 2D));
+        assertSame(near, model.getPatchOverlay(area, 4D));
+        assertNotSame(near, model.getPatchOverlay(area, 1D));
         assertNotSame(near, model.getPatchOverlay(area, 20D));
         TexturedPolygon face = near.of(new ModelRendererTurbo[]{box()})[0].getRenderPolygons()[0];
         assertEquals(2F + ArmorPatchOverlay.CLOSE_LIFT, Math.abs(face.vertexPositions[0].vector3D.z), EPSILON);
+        assertTrue(ArmorPatchOverlay.liftAt(0D) > ArmorPatchOverlay.liftAt(1D), "a screen has coarser depth");
     }
 
     @Test

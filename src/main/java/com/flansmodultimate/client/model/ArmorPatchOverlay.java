@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -30,13 +31,19 @@ public final class ArmorPatchOverlay
     static final float MEDIUM_LIFT = 0.009F;
     /** The same for a near viewer, who would see the cloth through the gap along an edge. */
     static final float CLOSE_LIFT = 0.005F;
+    /** The same for a viewer at arm's length. */
+    static final float CLOSEST_LIFT = 0.0015F;
     /** Pixels of the model a face reaches beyond the edge of the cloth, which would show below it from a flat angle. */
     static final float OVERHANG = 0.025F;
-    /** Blocks up to which the faces are drawn at the close lift. */
+    /** Blocks up to which the faces are drawn at the closest lift. */
+    private static final double CLOSEST_DISTANCE = 2.5D;
+    /** The same for the close lift. */
     private static final double CLOSE_DISTANCE = 5D;
     /** The same for the medium lift. */
     private static final double MEDIUM_DISTANCE = 10D;
     private static final double EPSILON = 1.0E-4D;
+    /** Pixels of the sheet a face must show of the area; the neighbour of a face often reaches a little into it. */
+    private static final double SLIVER = 0.25D;
 
     private final ArmorPatch.Area area;
     private final float lift;
@@ -57,9 +64,14 @@ public final class ArmorPatchOverlay
         }
     }
 
-    /** @return the pixels of the model the faces of an overlay lie above the cloth for a viewer that many blocks away */
+    /** @return the pixels of the model the faces of an overlay lie above the cloth for a viewer that many blocks away, 0 for a screen */
     public static float liftAt(double distance)
     {
+        // Depth is coarser on a screen than close by in the world.
+        if (distance <= 0D)
+            return MEDIUM_LIFT;
+        if (distance <= CLOSEST_DISTANCE)
+            return CLOSEST_LIFT;
         if (distance <= CLOSE_DISTANCE)
             return CLOSE_LIFT;
         return distance <= MEDIUM_DISTANCE ? MEDIUM_LIFT : LIFT;
@@ -197,19 +209,29 @@ public final class ArmorPatchOverlay
     }
 
     /** Adds a narrow strip along each edge a piece shares with the whole face, in the colours the image has at that edge. */
-    private static void addOverhangs(List<TexturedPolygon> pieces, List<Corner> piece, PositionTextureVertex[] vertices, List<Corner> face, Vector3f normal)
+    private void addOverhangs(List<TexturedPolygon> pieces, List<Corner> piece, PositionTextureVertex[] vertices, List<Corner> face, Vector3f normal)
     {
+        double middleU = piece.stream().mapToDouble(Corner::u).average().orElse(0D);
+        double middleV = piece.stream().mapToDouble(Corner::v).average().orElse(0D);
         for (int i = 0; i < vertices.length; i++)
         {
             int next = (i + 1) % vertices.length;
             if (distanceSquared(piece.get(i), piece.get(next)) <= EPSILON * EPSILON || !isOutline(piece, i, 1, face))
                 continue;
-            PositionTextureVertex start = vertices[i];
-            PositionTextureVertex end = vertices[next];
+            PositionTextureVertex start = inside(vertices[i], middleU, middleV);
+            PositionTextureVertex end = inside(vertices[next], middleU, middleV);
             TexturedPolygon strip = new TexturedPolygon(new PositionTextureVertex[]{end, start, moved(start, overhang(piece, i, face, normal)), moved(end, overhang(piece, next, face, normal))});
             strip.setNormals(normal.x, normal.y, normal.z);
             pieces.add(strip);
         }
+    }
+
+    /** @return a corner that shows the middle of the outermost pixel, as its edge could show the pixel beyond */
+    private PositionTextureVertex inside(PositionTextureVertex vertex, double middleU, double middleV)
+    {
+        double u = vertex.texturePositionX + Mth.clamp(middleU - vertex.texturePositionX, -0.5D / area.width(), 0.5D / area.width());
+        double v = vertex.texturePositionY + Mth.clamp(middleV - vertex.texturePositionY, -0.5D / area.height(), 0.5D / area.height());
+        return new PositionTextureVertex(vertex.vector3D, (float) u, (float) v);
     }
 
     private static PositionTextureVertex moved(PositionTextureVertex vertex, Vec3 way)
@@ -284,17 +306,12 @@ public final class ArmorPatchOverlay
         return new Vec3(corner.x - start.x, corner.y - start.y, corner.z - start.z).cross(line).length() < EPSILON * line.length();
     }
 
-    /** Whether anything is left of a face, in the model and on the image; a face that only touches the area leaves a line. */
-    private static boolean hasSurface(List<Corner> piece)
+    /** Whether anything is left of a face, in the model and on the image; one that only touches the area leaves a line or a sliver. */
+    private boolean hasSurface(List<Corner> piece)
     {
-        double image = 0D;
-        for (int i = 0; i < piece.size(); i++)
-        {
-            Corner corner = piece.get(i);
-            Corner next = piece.get((i + 1) % piece.size());
-            image += corner.u * next.v - next.u * corner.v;
-        }
-        return piece.size() >= 3 && Math.abs(image) > EPSILON * EPSILON;
+        var across = piece.stream().mapToDouble(Corner::u).summaryStatistics();
+        var along = piece.stream().mapToDouble(Corner::v).summaryStatistics();
+        return piece.size() >= 3 && (across.getMax() - across.getMin()) * area.width() > SLIVER && (along.getMax() - along.getMin()) * area.height() > SLIVER;
     }
 
     private static double distanceSquared(Corner a, Corner b)
