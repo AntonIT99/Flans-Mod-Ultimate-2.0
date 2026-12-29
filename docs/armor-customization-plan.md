@@ -364,7 +364,7 @@ Two findings:
 | National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Default, as decided: all 12 foreign helmets keep the look they had |
 
 - Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The paratrooper
-  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with goggles, with gas mask and without insignia
+  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with gas mask and without insignia
   take decals as well, but come without.
 - 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
 - The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
@@ -373,9 +373,11 @@ Two findings:
   the "Großdeutschland" classes wore. A `Replaces` line can name attachments after the paintjob, so an old foreign helmet keeps its national decal. Classes and teams name the standard
   helmet and the decal.
 - The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
-- `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together. No class or item comes with them.
+- `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
   The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
-- The two older helmets with goggles and with gas mask stay items, and five classes wear them. The one with gas mask has `SmokeProtection`, which an attachment does not give.
+- The older helmet with goggles was merged into the helmet without insignia. Its old names give that helmet with `DustGoggles`, and its four classes name both: the two motorcycle riflemen always, the MG42 gunner in
+  forest camouflage and the squad leader in winter dress.
+- The older helmet with gas mask stays an item, because it has `SmokeProtection`, which an attachment does not give.
 - Camouflage is a paintjob, not an attachment, because it covers the whole piece. 23 camouflage pieces were merged by cut into five: the helmet with a cover, the SS smock, the SS field tunic, the army
   smock and the trousers. The army Leibermuster tunic and the panzer Erbsenmuster tunic have a cut or insignia of their own and stay separate.
 
@@ -499,7 +501,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 ## Left for later
 
 - Choosing attachments in the class menu, and rank as an attachment.
-- The edelweiss as an attachment, and whether the two older helmets with goggles and gas mask are merged into the helmet without insignia.
+- The edelweiss as an attachment.
 
 ## Checked last
 
