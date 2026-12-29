@@ -33,6 +33,9 @@ public final class KillMessageFeed
         private final boolean headshot;
         @Getter
         private final ItemStack weapon;
+        /** Whether the icon is the weapon, and not the destroyed driveable standing in for one the feed does not know. */
+        @Getter
+        private final boolean weaponKnown;
         @Getter
         private int line;
         private int timer = MESSAGE_LIFETIME;
@@ -40,9 +43,13 @@ public final class KillMessageFeed
         private Entry(KillMessageData data)
         {
             killer = Component.literal(data.killerName()).withStyle(data.killerColour());
-            victim = Component.literal(data.victimName()).withStyle(data.victimColour());
+            InfoType driveable = data.driveableShortName().isEmpty() ? null : InfoType.getInfoType(data.driveableShortName());
+            victim = driveable == null ? Component.literal(data.victimName()).withStyle(data.victimColour())
+                : driveable.getNameComponent().append(" (" + data.victimName() + ")").withStyle(data.victimColour());
             headshot = data.headshot();
-            weapon = resolveWeapon(data);
+            ItemStack icon = resolveWeapon(data);
+            weaponKnown = !icon.isEmpty();
+            weapon = weaponKnown || driveable == null ? icon : ModUtils.getItemStack(driveable).orElse(ItemStack.EMPTY);
         }
 
         /**
