@@ -11174,7 +11174,8 @@
             "IssueDate": "Future",
             "MeleeDamage": 7,
             "MeleeSpeed": 1.6,
-            "ShieldMaxBlockableMeleeDamage": 15
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
         },
         "items": [
             "beskad"
@@ -39127,7 +39128,8 @@
             "IssueDate": "Future",
             "MeleeDamage": 8,
             "MeleeSpeed": 1.6,
-            "ShieldMaxBlockableMeleeDamage": 15
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
         },
         "items": [
             "hk55vibrosword",
