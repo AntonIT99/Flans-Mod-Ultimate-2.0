@@ -113,12 +113,11 @@ If a client test only needs one content pack, start that pack's client, which lo
 modules it requires, but no other pack. For the Star Wars pack with the Minecraft MCP tools:
 
 ```powershell
-powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyWolffstarwarspack -PwithMinecraftMcp
+powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientOnlyWolffstarwarspack -PwithMinecraftMcp -PmcpTestProfile
 ```
 
-- Do not add `-PmcpTestProfile`: it moves the client into the shared `mcp-test` world, which would lose the items, blocks
-  and vehicles of the packs left out. The fixture tools need that profile, so create a flat creative world through the
-  menus instead. Worlds and logs are in `run/single-module/<module>`.
+- `fixture_world` opens a world of this pack's client only, in `run/single-module/<module>/mcp-test`, where its logs are too.
+  Never open the world of a client with more packs there: it would lose their items, blocks and vehicles.
 - Use the normal client when the test involves another pack, the NPC module (`wolffsmodnpcs`) with its soldiers and
   editor, or the Test Bridge. Servers and GameTests always load every pack.
 

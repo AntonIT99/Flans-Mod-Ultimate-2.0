@@ -1,5 +1,6 @@
 package com.flansmodultimate.mcpdev;
 
+import com.flansmodultimate.platform.PlatformEnvironment;
 import com.google.gson.*;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -71,7 +72,9 @@ final class McpDevServer
             JsonObject request = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject();
             if (request.get("cmd").getAsString().equals("fixture_editor"))
             {
-                respond(exchange, McpFixtures.editor());
+                if (!PlatformEnvironment.isModLoaded("wolffsmodnpcs"))
+                    throw new IllegalStateException("The editor fixture needs the NPC module, which this single-pack client does not load");
+                respond(exchange, McpNpcFixtures.editor());
                 return;
             }
             FutureTask<JsonObject> action = new FutureTask<>(() -> switch (request.get("cmd").getAsString())
