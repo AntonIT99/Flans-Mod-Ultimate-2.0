@@ -19,6 +19,7 @@ germangreatcoatofficer: Steingrau Luftwaffe Kriegsmarine SpecialCorps SpecialCor
 germangreatcoatschuetzeblack: Feldgrau
 germangreatcoatschuetzefeldgrau: Steingrau Winter
 germanschirmmuetzefeldgrau: Steingrau Desert
+germanschirmmuetzekriegsmarineoffizier: White
 germanspecialcoatbrigadecommanderfeldgrau: Steingrau Black
 germanspecialcoatgruppencommanderfeldgrau: Steingrau Black
 germanspecialcoathauptsturmcommanderfeldgrau: Steingrau Black
