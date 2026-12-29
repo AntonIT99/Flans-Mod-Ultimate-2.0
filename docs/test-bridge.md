@@ -114,6 +114,8 @@ the button is released, and a scope with variable zoom starts at its highest zoo
 **Press a key with posted messages too.** `WM_KEYDOWN` and later `WM_KEYUP`, with the key's scan code in bits 16 to 23
 of `lParam`, reach both versions without focus: hold Space to jump or fly, tap E to open the inventory for `/input`
 clicks, tap Esc to close it. Release every held key, also after a failed script, or the next scene starts with it down.
+A client on another PC takes no posted messages: use `runClientMcp -PmcpTestProfile` and `hold_key` there. Do not add that
+profile to `runClientBridge`: both set the window size, and the client stops at the start.
 A posted `WM_MOUSEMOVE` does not move the pointer, so an item tooltip needs the [Minecraft MCP](minecraft-mcp.md).
 
 **Let the player stand still for about 60 ticks before a third-person picture.** A teleport swings the legs

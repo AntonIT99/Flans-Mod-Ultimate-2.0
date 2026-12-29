@@ -150,6 +150,8 @@ Use these tools for subsequent tests:
   so a short press switches it.
 - `hold_key`: holds or releases a key binding by its name in game: `key.sneak` to sneak, `key.forward` to walk,
   `key.attack` to punch. Opening a screen releases it. Release every held key.
+  Hold `key.jump` to fly a jetpack in survival mode, and press and release `key.togglePerspective` for third person
+  when `press_key` with `F5` does nothing.
 - `turn_view`: turns the view by degrees the way the mouse does. Use it in the seat of a driveable, whose aim
   `set_view_angle` and `look_delta` do not change although they report success.
 - `flan_explode`: detonates a shootable type's explosion at a world point on the server, with no
