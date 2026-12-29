@@ -119,7 +119,8 @@ Use these tools for subsequent tests:
 
 - `ui_state`: current screen, unique widget paths, labels and translation keys,
   enabled/visible state, GUI/framebuffer dimensions and a snapshot revision.
-- `ui_click`: requires that revision, widget path and `expected_screen`; waits
+- `ui_click`: requires that revision (`snapshot`), the widget path (`widget`) and the
+  current screen (`expected_screen`); waits
   for `result_screen` within a bounded timeout. For edits within the same screen,
   poll `ui_state` for the expected control or value as well.
 - `ui_press`: presses a position in GUI coordinates, for what `ui_state` does not

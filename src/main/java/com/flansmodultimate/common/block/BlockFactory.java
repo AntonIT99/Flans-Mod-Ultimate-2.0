@@ -46,7 +46,7 @@ public final class BlockFactory
     {
         return switch (type.getOrientation())
         {
-            case NONE -> new PackCubeBlock(type);
+            case NONE -> type.isConnected() ? new PackConnectedBlock(type) : new PackCubeBlock(type);
             case AXIS -> new PackPillarBlock(type);
             case HORIZONTAL -> new PackFacingBlock(type);
         };

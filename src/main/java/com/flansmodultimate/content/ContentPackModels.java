@@ -246,7 +246,7 @@ final class ContentPackModels
     private static String canonicalIds(String json, InfoType config)
     {
         String canonical = json;
-        for (String ending : List.of("\"", "_inner\"", "_outer\"", "_top\"", "_double\""))
+        for (String ending : List.of("\"", "_inner\"", "_outer\"", "_top\"", "_double\"", "_connected\"", "_frame\""))
             canonical = canonical.replace(FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getShortName() + ending, FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getOriginalShortName() + ending);
         return canonical;
     }
@@ -292,7 +292,9 @@ final class ContentPackModels
         {
             JsonObject existing = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             String originalJson = generatedJson.replace(FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getShortName(), FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getOriginalShortName());
-            return !existing.equals(JsonParser.parseString(generatedJson)) && !existing.equals(JsonParser.parseString(originalJson));
+            // The state of a block without any properties is a generated one too, from before its definition gave it some.
+            JsonElement plain = gson.toJsonTree(ResourceUtils.BlockStateJson.single(FlansMod.FLANSMOD_ID + BLOCK_INFIX + config.getOriginalShortName()));
+            return !existing.equals(plain) && !existing.equals(JsonParser.parseString(generatedJson)) && !existing.equals(JsonParser.parseString(originalJson));
         }
         catch (IOException | IllegalStateException | JsonSyntaxException e)
         {

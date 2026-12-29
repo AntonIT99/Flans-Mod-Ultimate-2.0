@@ -779,8 +779,8 @@ public class ContentManager
             registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, blockConfig.getSideTextureName(), origin);
             if (config instanceof PackBlockType packBlock)
             {
-                for (String texture : Arrays.asList(packBlock.getFrontTextureName(), packBlock.getTopGlowTextureName(), packBlock.getBottomGlowTextureName(), packBlock.getSideGlowTextureName(),
-                    packBlock.getFrontGlowTextureName()))
+                for (String texture : Arrays.asList(packBlock.getFrontTextureName(), packBlock.getConnectedTextureName(), packBlock.getTopGlowTextureName(), packBlock.getBottomGlowTextureName(),
+                    packBlock.getSideGlowTextureName(), packBlock.getFrontGlowTextureName()))
                     registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, texture, origin);
             }
         }

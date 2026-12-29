@@ -23,6 +23,7 @@ public final class ResourceUtils
     private static final Map<String, String> SLAB_MODELS = Map.of(StringUtils.EMPTY, "minecraft:block/slab", "_top", "minecraft:block/slab_top", "_double", MODEL_CUBE_BOTTOM_TOP);
     private static final String KEY_TEXTURES = "textures";
     private static final String KEY_BOTTOM = "bottom";
+    private static final String FALSE = "false";
     private static final String BLOCK_INFIX = ":block/";
     private static final String ITEM_INFIX = ":item/";
     private static final String MODEL_ITEM_GENERATED = "minecraft:item/generated";
@@ -40,6 +41,11 @@ public final class ResourceUtils
     /** Shipped with this mod: full blocks with a second layer that ignores the light around it. Faces without a glow texture leave that layer empty. */
     private static final String MODEL_GLOWING_CUBE = "flansmod:block/glowing_cube";
     private static final String MODEL_GLOWING_ORIENTABLE = "flansmod:block/glowing_orientable";
+    /** Shipped with this mod: the upper edge of the four sides of a block, a sixteenth of a block high. */
+    private static final String MODEL_CONNECTED_FRAME = "flansmod:block/connected_frame";
+    /** Endings of the models of a block that connects: its faces without the frame, and the frame towards one neighbour. */
+    private static final String CONNECTED_ENDING = "_connected";
+    private static final String FRAME_ENDING = "_frame";
     private static final String GLOW_ENDING = "_glow";
     private static final Set<String> GENERATED_TEXTURES = Set.of("top", KEY_BOTTOM, "side", KEY_FRONT, "particle", "top" + GLOW_ENDING, KEY_BOTTOM + GLOW_ENDING, "side" + GLOW_ENDING,
         KEY_FRONT + GLOW_ENDING);
@@ -56,7 +62,7 @@ public final class ResourceUtils
 
     private static boolean isGeneratedParent(String parent)
     {
-        return Set.of(MODEL_CUBE_BOTTOM_TOP, MODEL_ORIENTABLE, MODEL_GLOWING_CUBE, MODEL_GLOWING_ORIENTABLE).contains(parent) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
+        return Set.of(MODEL_CUBE_BOTTOM_TOP, MODEL_ORIENTABLE, MODEL_GLOWING_CUBE, MODEL_GLOWING_ORIENTABLE, MODEL_CONNECTED_FRAME).contains(parent) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
     }
 
     private static boolean hasShape(InfoType config, PackBlockType.Shape shape)
@@ -70,6 +76,11 @@ public final class ResourceUtils
         return config instanceof PackBlockType block && block.getShape() == PackBlockType.Shape.CUBE && block.getOrientation() == orientation;
     }
 
+    private static boolean isConnected(InfoType config)
+    {
+        return config instanceof PackBlockType block && block.isConnected();
+    }
+
     /** Parents of the block models of a building block or an item holder, by the ending of their file names. */
     private static Map<String, String> blockModelParents(InfoType config)
     {
@@ -80,7 +91,10 @@ public final class ResourceUtils
         boolean glowing = config instanceof PackBlockType block && block.hasGlowingFaces();
         if (hasOrientation(config, PackBlockType.Orientation.HORIZONTAL))
             return Map.of(StringUtils.EMPTY, glowing ? MODEL_GLOWING_ORIENTABLE : MODEL_ORIENTABLE);
-        return Map.of(StringUtils.EMPTY, glowing ? MODEL_GLOWING_CUBE : MODEL_CUBE_BOTTOM_TOP);
+        String cube = glowing ? MODEL_GLOWING_CUBE : MODEL_CUBE_BOTTOM_TOP;
+        if (isConnected(config))
+            return Map.of(StringUtils.EMPTY, cube, CONNECTED_ENDING, cube, FRAME_ENDING, MODEL_CONNECTED_FRAME);
+        return Map.of(StringUtils.EMPTY, cube);
     }
 
     public static String sanitize(@Nullable String name)
@@ -155,6 +169,8 @@ public final class ResourceUtils
         {
             Map<String, ModelJson> models = new TreeMap<>();
             blockModelParents(config).forEach((ending, parent) -> models.put(ending, createBlockModel(config, parent)));
+            if (config instanceof PackBlockType block && block.isConnected())
+                models.get(CONNECTED_ENDING).textures.replaceAll((face, texture) -> face.endsWith(GLOW_ENDING) ? texture : blockTexture(block.getConnectedTextureName(), texture));
             return models;
         }
 
@@ -181,7 +197,7 @@ public final class ResourceUtils
             boolean hasFront = parent.equals(MODEL_ORIENTABLE) || parent.equals(MODEL_GLOWING_ORIENTABLE);
             if (hasFront)
                 textures.put(KEY_FRONT, blockTexture(block.getFrontTextureName(), side));
-            if (block.hasGlowingFaces())
+            if (block.hasGlowingFaces() && !parent.equals(MODEL_CONNECTED_FRAME))
             {
                 putGlow(textures, "top", block.getTopGlowTextureName(), block.getTopTextureName(), block);
                 putGlow(textures, KEY_BOTTOM, block.getBottomGlowTextureName(), block.getBottomTextureName(), block);
@@ -262,6 +278,17 @@ public final class ResourceUtils
     public static class BlockStateJson
     {
         Map<String, Object> variants;
+        /** Models that are drawn together, each under its own condition; instead of the variants. */
+        List<Part> multipart;
+
+        /** One of the models drawn together, always or for some states only. */
+        @AllArgsConstructor
+        static class Part
+        {
+            @Nullable
+            Map<String, String> when;
+            Variant apply;
+        }
 
         BlockStateJson()
         {
@@ -274,6 +301,8 @@ public final class ResourceUtils
                 return BlockStateJson.stairs(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
             if (hasShape(type, PackBlockType.Shape.SLAB))
                 return BlockStateJson.slab(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
+            if (isConnected(type))
+                return BlockStateJson.connected(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
             if (hasOrientation(type, PackBlockType.Orientation.AXIS))
                 return BlockStateJson.axis(FlansMod.FLANSMOD_ID + BLOCK_INFIX + type.getShortName());
             if (hasOrientation(type, PackBlockType.Orientation.HORIZONTAL))
@@ -419,6 +448,22 @@ public final class ResourceUtils
             bs.variants.put("type=bottom", new Variant(model));
             bs.variants.put("type=double", new Variant(model + "_double"));
             bs.variants.put("type=top", new Variant(model + "_top"));
+            return bs;
+        }
+
+        /** The faces of {@code <model>_connected}, with {@code <model>_frame} towards each side without a block of the same kind. */
+        public static BlockStateJson connected(String model)
+        {
+            BlockStateJson bs = new BlockStateJson();
+            bs.variants = null;
+            bs.multipart = new ArrayList<>();
+            bs.multipart.add(new Part(null, new Variant(model + CONNECTED_ENDING)));
+            String frame = model + FRAME_ENDING;
+            bs.multipart.add(new Part(Map.of("up", FALSE), new Variant(frame)));
+            bs.multipart.add(new Part(Map.of("down", FALSE), new Variant(frame).rotX(180).uvlock(true)));
+            List<String> sides = List.of("north", "east", "south", "west");
+            for (int i = 0; i < sides.size(); i++)
+                bs.multipart.add(new Part(Map.of(sides.get(i), FALSE), new Variant(frame).rotX(90).rotY(90 * i).uvlock(true)));
             return bs;
         }
 

@@ -85,6 +85,9 @@ public class PackBlockType extends BlockType
     /** Side that faces the placer, for a block with {@link Orientation#HORIZONTAL}. */
     @Nullable
     private String frontTextureName;
+    /** Texture without the frame, for a block that forms one surface with blocks of its own kind beside it; the frame is the outer pixel of the side texture. */
+    @Nullable
+    private String connectedTextureName;
     /** Textures of the pixels that keep their full brightness in the dark, drawn over the texture of the same face; for a {@link Shape#CUBE}. */
     @Nullable
     private String topGlowTextureName;
@@ -169,6 +172,7 @@ public class PackBlockType extends BlockType
         orientation = readValue("Orientation", orientation, Orientation.class, file);
         renderLayer = readValue("RenderLayer", renderLayer, RenderLayer.class, file);
         frontTextureName = readResource("FrontTexture", frontTextureName, file);
+        connectedTextureName = readResource("ConnectedTexture", connectedTextureName, file);
         topGlowTextureName = readResource("TopGlowTexture", topGlowTextureName, file);
         bottomGlowTextureName = readResource("BottomGlowTexture", bottomGlowTextureName, file);
         sideGlowTextureName = readResource("SideGlowTexture", sideGlowTextureName, file);
@@ -226,6 +230,12 @@ public class PackBlockType extends BlockType
     {
         super.readClient(file);
         glowTexture = StringUtils.isBlank(glowTextureName) ? null : loadTexture(glowTextureName, this);
+    }
+
+    /** Whether the block loses its frame towards blocks of its own kind, such as glass. */
+    public boolean isConnected()
+    {
+        return shape == Shape.CUBE && orientation == Orientation.NONE && StringUtils.isNotBlank(connectedTextureName);
     }
 
     /** Whether any face of a building block has pixels that glow in the dark. */

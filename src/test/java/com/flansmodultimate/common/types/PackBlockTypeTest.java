@@ -24,6 +24,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -212,6 +213,41 @@ class PackBlockTypeTest
 
         assertEquals("minecraft:block/slab", model(load("ShortName ledge", "Shape Slab", "SideTexture metal", "SideGlowTexture metal_glow")).get("parent").getAsString());
         assertEquals("computer_glow", load("ShortName computer", "Model test.Computer", "GlowTexture computer_glow").getGlowTextureName());
+    }
+
+    /** A glass block draws its frame only towards sides without glass of the same kind; the item keeps the whole frame. */
+    @Test
+    void connectedBlocksDrawTheirFrameTowardsOtherBlocks()
+    {
+        PackBlockType glass = load(new UnregisteredBlock(), "Name Glass", "ShortName glass", "SideTexture glass", "ConnectedTexture glass_open", "RenderLayer Translucent");
+        assertTrue(glass.isConnected());
+
+        Gson gson = new Gson();
+        Map<String, ResourceUtils.ModelJson> models = ResourceUtils.ModelJson.createBlockModels(glass);
+        assertEquals(Set.of("", "_connected", "_frame"), models.keySet());
+        for (Map.Entry<String, String> side : Map.of("", "flansmod:block/glass", "_connected", "flansmod:block/glass_open", "_frame", "flansmod:block/glass").entrySet())
+        {
+            JsonObject model = gson.toJsonTree(models.get(side.getKey())).getAsJsonObject();
+            assertTrue(ResourceUtils.isGeneratedBlockModel(model), side.getKey());
+            assertEquals("minecraft:translucent", model.get("render_type").getAsString());
+            assertEquals(side.getValue(), model.getAsJsonObject("textures").get("side").getAsString());
+        }
+
+        JsonObject state = gson.toJsonTree(ResourceUtils.BlockStateJson.create(glass)).getAsJsonObject();
+        assertFalse(state.has("variants"));
+        Set<String> framed = new HashSet<>();
+        for (JsonElement part : state.getAsJsonArray("multipart"))
+        {
+            JsonObject when = part.getAsJsonObject().getAsJsonObject("when");
+            assertEquals(when == null ? "flansmod:block/glass_connected" : "flansmod:block/glass_frame", part.getAsJsonObject().getAsJsonObject("apply").get("model").getAsString());
+            if (when != null)
+                when.entrySet().forEach(condition -> assertTrue(condition.getValue().getAsString().equals("false") && framed.add(condition.getKey())));
+        }
+        assertEquals(Set.of("up", "down", "north", "east", "south", "west"), framed);
+
+        assertFalse(load("Name Glass", "ShortName glass", "SideTexture glass").isConnected());
+        assertFalse(load("Name Glass", "ShortName glass", "Shape Slab", "SideTexture glass", "ConnectedTexture glass_open").isConnected());
+        assertFalse(load("Name Glass", "ShortName glass", "Orientation Axis", "SideTexture glass", "ConnectedTexture glass_open").isConnected());
     }
 
     /** Each loader has its own key for the light of a face, and NeoForge rejects the one of Forge. */

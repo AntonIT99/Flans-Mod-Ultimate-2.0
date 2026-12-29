@@ -9,6 +9,7 @@ import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -16,7 +17,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -72,6 +78,29 @@ class PropBlockTest
         assertEquals(1, drops.size());
         assertTrue(drops.get(0).is(Items.STONE));
         assertEquals(1, drops.get(0).getCount());
+    }
+
+    /** The chorus plant has the same six connections and, other than a block of a pack, a state without being registered here. */
+    @Test
+    void connectionsFollowTheNeighboursAndTurnWithTheBlock() throws ReflectiveOperationException
+    {
+        PackConnectedBlock block = mock(PackConnectedBlock.class, CALLS_REAL_METHODS);
+        Field configType = PackCubeBlock.class.getDeclaredField("configType");
+        configType.setAccessible(true);
+        configType.set(block, type());
+        BlockState glass = mock(BlockState.class);
+        when(glass.is(block)).thenReturn(true);
+        BlockState alone = Blocks.CHORUS_PLANT.defaultBlockState();
+        LevelAccessor level = mock(LevelAccessor.class);
+
+        BlockState connected = block.updateShape(alone, Direction.NORTH, glass, level, BlockPos.ZERO, BlockPos.ZERO.north());
+        assertEquals(alone.setValue(PipeBlock.NORTH, true), connected);
+        assertEquals(alone, block.updateShape(connected, Direction.NORTH, Blocks.GLASS.defaultBlockState(), level, BlockPos.ZERO, BlockPos.ZERO.north()));
+
+        BlockState corner = connected.setValue(PipeBlock.UP, true);
+        assertEquals(alone.setValue(PipeBlock.EAST, true).setValue(PipeBlock.UP, true), block.rotate(corner, Rotation.CLOCKWISE_90));
+        assertEquals(alone.setValue(PipeBlock.SOUTH, true).setValue(PipeBlock.UP, true), block.mirror(corner, Mirror.LEFT_RIGHT));
+        assertEquals(corner, block.mirror(corner, Mirror.FRONT_BACK));
     }
 
     @Test
