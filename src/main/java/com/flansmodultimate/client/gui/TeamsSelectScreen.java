@@ -2,6 +2,7 @@ package com.flansmodultimate.client.gui;
 
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.api.teams.ArmourVariant;
+import com.flansmodultimate.client.gui.centre.ClassAttachmentsScreen;
 import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.item.IPaintableItem;
@@ -15,6 +16,7 @@ import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -65,6 +67,8 @@ public final class TeamsSelectScreen extends Screen
     private final List<PacketTeamsState.ClassChoice> classChoices;
     /** The uniform picked for a class in this screen with the pieces chosen for it, by class id. */
     private final Map<String, String> uniforms = new HashMap<>();
+    /** What the attachment button of a class shows, by class id; only classes with attachments to choose from have one. */
+    private final Map<String, ItemStack> attachmentIcons = new HashMap<>();
     private int panelHeight;
     /** Pixels the class menu is wider than its texture, so that class names fit beside the uniform buttons. */
     private int extraWidth;
@@ -81,6 +85,26 @@ public final class TeamsSelectScreen extends Screen
         PacketTeamsState state = TeamsClientState.get();
         teamChoices = state == null ? List.of() : state.getTeamChoices();
         classChoices = state == null ? List.of() : state.getClassChoices();
+        for (PacketTeamsState.ClassChoice choice : classChoices)
+        {
+            PlayerClass playerClass = choice.uniforms().attachments() ? PlayerClass.getPlayerClass(choice.id()) : null;
+            ItemStack icon = playerClass == null ? ItemStack.EMPTY : ClassAttachmentsScreen.findIcon(playerClass, ownTeam(), variantNames(choice));
+            if (!icon.isEmpty())
+                attachmentIcons.put(choice.id(), icon);
+        }
+    }
+
+    /** The team the classes to choose from belong to. */
+    @Nullable
+    private static Team ownTeam()
+    {
+        PacketTeamsState state = TeamsClientState.get();
+        return state == null ? null : Team.getTeam(state.getSelectedTeam());
+    }
+
+    private static List<String> variantNames(PacketTeamsState.ClassChoice choice)
+    {
+        return choice.uniforms().names().isEmpty() ? List.of("") : choice.uniforms().names();
     }
 
     @Override
@@ -172,6 +196,19 @@ public final class TeamsSelectScreen extends Screen
             addUniformButton(x, y, active && !options(choice, slot).isEmpty(), () -> nextPiece(choice, slot, hasShiftDown() ? -1 : 1), choice);
             x += uniformWidth + 1;
         }
+        if (attachmentIcons.containsKey(choice.id()))
+        {
+            Button button = Button.builder(Component.empty(), ignored -> chooseAttachments(choice)).bounds(x, y, uniformWidth, 20).build();
+            button.active = active;
+            addRenderableWidget(button);
+        }
+    }
+
+    private void chooseAttachments(PacketTeamsState.ClassChoice choice)
+    {
+        PlayerClass playerClass = PlayerClass.getPlayerClass(choice.id());
+        if (playerClass != null)
+            minecraft.setScreen(new ClassAttachmentsScreen(this, playerClass, ownTeam(), uniform(choice), uniform -> uniforms.put(choice.id(), uniform)));
     }
 
     /** A button that changes the uniform of a class. Changing it can open or close the choice of a piece. */
@@ -208,9 +245,9 @@ public final class TeamsSelectScreen extends Screen
         return CLASS_WIDTH + extraWidth - uniformButtons(choice) * (uniformWidth + 1);
     }
 
-    private static int uniformButtons(PacketTeamsState.ClassChoice choice)
+    private int uniformButtons(PacketTeamsState.ClassChoice choice)
     {
-        return choiceSlots(choice).size() + (hasUniformChoice(choice) ? 1 : 0);
+        return choiceSlots(choice).size() + (hasUniformChoice(choice) ? 1 : 0) + (attachmentIcons.containsKey(choice.id()) ? 1 : 0);
     }
 
     /** The slots that have a choice in at least one uniform, so that the buttons stay in place when the uniform changes. */
@@ -219,7 +256,7 @@ public final class TeamsSelectScreen extends Screen
         PlayerClass playerClass = choice.uniforms().pieces().isEmpty() ? null : PlayerClass.getPlayerClass(choice.id());
         if (playerClass == null)
             return List.of();
-        List<String> names = choice.uniforms().names().isEmpty() ? List.of("") : choice.uniforms().names();
+        List<String> names = variantNames(choice);
         return PIECE_SLOTS.stream().filter(slot -> names.stream().anyMatch(name -> !options(choice, playerClass, slot, name).isEmpty())).toList();
     }
 
@@ -241,7 +278,7 @@ public final class TeamsSelectScreen extends Screen
         double guiScale = minecraft.getWindow().getGuiScale();
         double scale = Math.min(1D, Math.ceil(MIN_NAME_SCALE * guiScale) / guiScale);
         int longest = classChoices.stream().mapToInt(choice -> font.width(choice.displayName())).max().orElse(0);
-        int buttons = Math.max(1, classChoices.stream().mapToInt(TeamsSelectScreen::uniformButtons).max().orElse(0));
+        int buttons = Math.max(1, classChoices.stream().mapToInt(this::uniformButtons).max().orElse(0));
         int needed = (int) Math.ceil(longest * scale) + 2 * NAME_MARGIN + buttons * (UNIFORM_WIDTH + 1) - CLASS_WIDTH;
         int extra = Math.max(0, Math.min(Math.max(CLASS_WIDTH, needed), width - 256 - 2 * SCREEN_MARGIN));
         uniformWidth = Math.min(UNIFORM_WIDTH, (CLASS_WIDTH + extra - MIN_NAME_WIDTH) / buttons - 1);
@@ -275,9 +312,9 @@ public final class TeamsSelectScreen extends Screen
         List<String> names = choice.uniforms().names();
         String worn = uniform(choice);
         String next = names.get(Math.floorMod(names.indexOf(ArmourVariant.nameOf(worn)) + step, names.size()));
-        // Pieces that go with the next uniform too stay on.
+        // Pieces that go with the next uniform too stay on, and attachments wait for a piece they fit.
         PlayerClass playerClass = PlayerClass.getPlayerClass(choice.id());
-        return playerClass == null ? next : playerClass.chooseUniform(ArmourVariants.uniform(next, ArmourVariants.piecesOf(worn)), "", null);
+        return playerClass == null ? next : playerClass.chooseUniform(ArmourVariants.uniform(next, ArmourVariants.piecesOf(worn), ArmourVariants.attachmentsOf(worn)), "", null);
     }
 
     /** Steps from the uniform's own piece through the other ones. */
@@ -291,7 +328,7 @@ public final class TeamsSelectScreen extends Screen
             pieces.remove(slot);
         else
             pieces.put(slot, options.get(next - 1));
-        return ArmourVariants.uniform(ArmourVariant.nameOf(worn), pieces);
+        return ArmourVariants.uniform(ArmourVariant.nameOf(worn), pieces, ArmourVariants.attachmentsOf(worn));
     }
 
     private void chooseClass(PacketTeamsState.ClassChoice choice)
@@ -300,7 +337,7 @@ public final class TeamsSelectScreen extends Screen
         String name = ArmourVariant.nameOf(uniform);
         // The issued uniform is not named, so that it follows the team when that is issued another one.
         boolean issued = choice.uniforms().names().isEmpty() || choice.uniforms().names().get(0).equals(name);
-        String wish = ArmourVariants.uniform(issued ? "" : name, ArmourVariants.piecesOf(uniform));
+        String wish = ArmourVariants.uniform(issued ? "" : name, ArmourVariants.piecesOf(uniform), ArmourVariants.attachmentsOf(uniform));
         PacketHandler.sendToServer(PacketTeamsAction.selectClass(ArmourVariants.reference(choice.id(), wish)));
         minecraft.setScreen(null);
     }
@@ -391,6 +428,25 @@ public final class TeamsSelectScreen extends Screen
                 graphics.renderComponentTooltip(font, pieceTooltip(choice, slot), mouseX, mouseY);
             x += uniformWidth + 1;
         }
+        ItemStack attachment = attachmentIcons.get(choice.id());
+        if (attachment == null)
+            return;
+        renderPiece(graphics, attachment, x, y);
+        if (mouseY >= 0 && mouseX >= x && mouseX < x + uniformWidth)
+            graphics.renderComponentTooltip(font, attachmentTooltip(choice), mouseX, mouseY);
+    }
+
+    /** What the player changed on the pieces of the chosen uniform. */
+    private List<Component> attachmentTooltip(PacketTeamsState.ClassChoice choice)
+    {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("gui.flansmod.teams.attachments.tooltip"));
+        PlayerClass playerClass = PlayerClass.getPlayerClass(choice.id());
+        if (playerClass != null)
+            ClassAttachmentsScreen.describeChanges(playerClass, ownTeam(), uniform(choice)).forEach(change -> lines.add(change.copy().withStyle(ChatFormatting.YELLOW)));
+        if (lines.size() == 1)
+            lines.add(Component.translatable("gui.flansmod.teams.attachments.default").withStyle(ChatFormatting.GRAY));
+        return lines;
     }
 
     /** Draws an item in the middle of a uniform button, smaller on a button that had to get narrower. */

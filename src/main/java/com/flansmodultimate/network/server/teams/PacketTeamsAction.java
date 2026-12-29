@@ -23,8 +23,8 @@ public final class PacketTeamsAction implements IServerPacket
         SELECT_TEAM, SELECT_CLASS, CAST_VOTE, OPEN_TEAM, OPEN_CLASS, OPEN_SCOREBOARD, TOGGLE_READY
     }
 
-    /** Room for a class with its uniform and a piece in every slot. */
-    private static final int MAX_VALUE = 1024;
+    /** Room for a class with its uniform, a piece in every slot and attachments on every point of them. */
+    private static final int MAX_VALUE = 8192;
 
     private Action action = Action.OPEN_SCOREBOARD;
     private String value = "";

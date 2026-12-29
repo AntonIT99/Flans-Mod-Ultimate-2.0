@@ -253,6 +253,33 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void aChoiceTakesThePlaceOfEverythingAtItsPoint()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.equip(armor, whiteTunic, badge, new ItemStack(Items.GOLD_NUGGET), registries);
+
+        ArmorAttachments.replace(armor, whiteTunic, "piping", List.of(red), registries);
+        assertEquals(List.of(red, badge), worn(armor, whiteTunic), "it takes the place in the order too");
+        ArmorAttachments.replace(armor, whiteTunic, "piping", List.of(), registries);
+        assertEquals(List.of(badge), worn(armor, whiteTunic), "the default stays off");
+        ArmorAttachments.replace(armor, whiteTunic, "breast", List.of(badge, strangeBadge, red, badge, badge), registries);
+        assertEquals(List.of(badge, badge), worn(armor, whiteTunic), "only what fits, and as many as there is room for");
+    }
+
+    @Test
+    void aChoiceLeavesTheJetpackOn()
+    {
+        ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
+        ArmorAttachments.attach(armor, backTunic, new ItemStack(Items.ELYTRA), registries);
+
+        ArmorAttachments.replace(armor, backTunic, "back", List.of(), registries);
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        ArmorAttachments.replace(armor, backTunic, "back", List.of(pouch), registries);
+        assertNotNull(JetpackAttachment.getAttached(armor));
+        assertEquals(List.of(), worn(armor, backTunic), "the jetpack takes the room");
+    }
+
+    @Test
     void aPieceNamesTheColoursItsTextureShows()
     {
         ArmorType painted = armor("attachmentTunicPainted", "AttachmentPoint piping", "TintMask Piping mask 690 30 330 40", "PaintedAttachment white_dye");

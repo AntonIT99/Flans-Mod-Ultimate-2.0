@@ -2320,7 +2320,8 @@ public final class TeamsManager
         AbilityRounds.grant(player, playerClass);
         data.setReloadedAfterRespawn(false);
         player.getInventory().clearContent();
-        String uniform = playerClass == null ? "" : playerClass.chooseUniform(data.getUniform(), team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);
+        String wish = ModCommonConfig.classAttachmentChoice() ? data.getUniform() : ArmourVariants.withoutAttachments(data.getUniform());
+        String uniform = playerClass == null ? "" : playerClass.chooseUniform(wish, team.getUniform(), type -> EraRestrictions.isAllowed(player, type), null);
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
         {
             ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);

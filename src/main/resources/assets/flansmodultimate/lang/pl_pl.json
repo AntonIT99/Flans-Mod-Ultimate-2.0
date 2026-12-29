@@ -1208,6 +1208,8 @@
   "options.flansmodultimate.checkForUpdates": "Sprawdzaj aktualizacje",
   "options.flansmodultimate.checkForUpdates.tooltip": "Pokazuje powiadomienie w menu głównym, gdy sprawdzanie aktualizacji przez mod loader znajdzie nowsze wydanie dla tej wersji Minecrafta. Samo sprawdzanie odbywa się raz na uruchomienie, chyba że versionCheck jest wyłączone w fml.toml. Nic nie jest instalowane automatycznie.",
   "options.flansmodultimate.chestshotDamageModifier": "Mnożnik obrażeń klatki piersiowej",
+  "options.flansmodultimate.classAttachmentChoice": "Wybór dodatków w menu klas",
+  "options.flansmodultimate.classAttachmentChoice.tooltip": "Gracze mogą zmieniać w menu klas to, co mundur ich klasy nosi w punktach mocowania, na przykład patki, medale lub gogle. Po wyłączeniu wszyscy noszą dodatki klasy. Wybory są zachowywane i obowiązują ponownie po włączeniu.",
   "options.flansmodultimate.combineAmmoOnReload": "Łącz amunicję przy przeładowaniu",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Domyślny mnożnik rozrzutu przy celowaniu",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Domyślny rozrzut przy celowaniu (strzelba)",

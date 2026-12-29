@@ -192,6 +192,14 @@ ArmourAttachment DivisionTabExample For=ss_field
 - A named attachment replaces a default one at the same point.
 - Every other default stays: a class wears its pieces as the creative tab shows them.
 
+Players change the attachments of each point in the class menu. Default, nothing and every attachment that fits are offered:
+
+- A class offers the attachments of its own pack and of the pack of the piece. `AttachmentChoice` limits this to the attachments
+  and points it lists, or to `none`. The jetpack is never offered.
+- The choice travels and is saved with the uniform: `heer_rifleman#forest;chest.collar=signals;chest.breast=none`.
+- The server ignores what the class does not offer or the piece does not take, so an old choice cannot break anything.
+- The server option `classAttachmentChoice` switches the choice off. Bots always wear the defaults.
+
 ## Drawing and performance
 
 **Correction to my first idea.** I had suggested combining everything into one stored image per outfit. With images of 32 MB each,
@@ -493,7 +501,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 | 2 | How long do the hidden old items stay? | Permanently. They are invisible, and a chest may be opened years later |
 | 3 | Are attachments only for looks? | Yes, except the jetpack |
 | 4 | What does an attachment cost in survival? | A simple recipe for each, and always removable without loss. A bundled pack must also ship the recipe files, in `recipes/` and `recipe/`; `BundledArmorAttachmentsTest` checks them |
-| 5 | Can players choose attachments in the class menu? | Not at first. The class sets them, and choosing can follow after phase 4 |
+| 5 | Can players choose attachments in the class menu? | Decided: yes. Without a choice a player wears the defaults of the class |
 | 6 | Does rank become an attachment later? | Leave it open until the Waffenfarbe trial has been seen |
 | 7 | Do the medals keep their progression by rank? | Decided: yes, as default attachments |
 | 8 | Do classes wear the default attachments? | Decided: yes, the same as in the creative tab |
@@ -502,7 +510,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 
 ## Left for later
 
-- Choosing attachments in the class menu, and rank as an attachment.
+- Rank as an attachment.
 - Mountain troop classes, which would wear the edelweiss and the light green Waffenfarbe.
 
 ## Checked last
