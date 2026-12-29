@@ -40,7 +40,7 @@ def main():
         sys.exit(__doc__)
     pack = zipfile.ZipFile(sys.argv[1])
     target = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else REPO / "src/main/java"
-    reference = pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else REPO.parent / "Mr-Monorisu-Brazila-master/src/main/java"
+    reference = pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else REPO.parent / "Flan's Mod Sources/Mr-Monorisu-Brazila-master/src/main/java"
 
     occurrences = collections.Counter()
     files = collections.defaultdict(set)

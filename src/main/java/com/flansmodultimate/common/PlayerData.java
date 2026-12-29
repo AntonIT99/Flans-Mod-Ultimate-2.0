@@ -5,6 +5,7 @@ import com.flansmodultimate.common.entity.Grenade;
 import com.flansmodultimate.common.entity.JetpackState;
 import com.flansmodultimate.common.medicine.BleedingState;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
+import com.flansmodultimate.common.guns.GunFuse;
 import com.flansmodultimate.common.guns.GunSoundPermissions;
 import com.flansmodultimate.common.guns.MeleeBlocking;
 import com.flansmodultimate.common.guns.MeleeSwing;
@@ -132,6 +133,9 @@ public class PlayerData
     private int burstRoundsRemainingLeft = 0;
     @Getter @Setter
     private int burstRoundsRemainingRight = 0;
+    /** The burning fuses of the guns in both hands; server only */
+    private final GunFuse gunFuseLeft = new GunFuse();
+    private final GunFuse gunFuseRight = new GunFuse();
     private PendingReload pendingReload;
     /** In a teams round, the first reload after respawning is instant so that players are not defenceless on spawn */
     @Getter @Setter
@@ -357,6 +361,11 @@ public class PlayerData
             isShootingRight = value;
     }
 
+    public GunFuse getGunFuse(InteractionHand hand)
+    {
+        return hand == InteractionHand.OFF_HAND ? gunFuseLeft : gunFuseRight;
+    }
+
     public int getBurstRoundsRemaining(InteractionHand hand)
     {
         return hand == InteractionHand.OFF_HAND ? burstRoundsRemainingLeft : burstRoundsRemainingRight;
@@ -447,7 +456,10 @@ public class PlayerData
             ItemStack previous = heldGunStacks.put(hand, current);
             boolean switched = previous != current || hand == InteractionHand.MAIN_HAND && selected != selectedGunSlot;
             if (switched)
+            {
                 gunSoundPermissions.clear(hand);
+                getGunFuse(hand).putOut();
+            }
             if (switched && current.getItem() instanceof GunItem gun)
             {
                 if (!player.level().isClientSide && StringUtils.isNotBlank(gun.getConfigType().getEquipSound()))
@@ -637,7 +649,10 @@ public class PlayerData
         finishGunInputTick();
         heldGunStacks.clear();
         for (InteractionHand hand : InteractionHand.values())
+        {
             gunSoundPermissions.clear(hand);
+            getGunFuse(hand).putOut();
+        }
         // Clients stop the spin loop of a dead entity themselves.
         minigunSounds.reset();
         // Nobody keeps aiming through their own death: the client stops sending scope

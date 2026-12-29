@@ -112,6 +112,19 @@ public class GunItemHandler
 
     public EnumFireDecision computeFireDecision(PlayerData data, ItemStack gunStack, InteractionHand hand, HolderLookup.Provider registries)
     {
+        int fuseTicks = item.getConfigType().getFuseTicks(gunStack);
+        // A lit fuse counts as a pulled trigger, so it must not outlast a switch to a mode without one
+        if (fuseTicks <= 0)
+            data.getGunFuse(hand).putOut();
+        EnumFireDecision decision = computeTriggerDecision(data, gunStack, hand, registries);
+        // The rounds of a burst after the first follow without a fuse of their own
+        if (fuseTicks <= 0 || data.getBurstRoundsRemaining(hand) > 0)
+            return decision;
+        return data.getGunFuse(hand).tick(decision, fuseTicks);
+    }
+
+    private EnumFireDecision computeTriggerDecision(PlayerData data, ItemStack gunStack, InteractionHand hand, HolderLookup.Provider registries)
+    {
         GunType type = item.getConfigType();
         EnumFireMode mode = type.getFireMode(gunStack);
 
@@ -119,7 +132,7 @@ public class GunItemHandler
         boolean shootPressed = data.isShootKeyPressed(hand);
         boolean shootEdgePressed = data.hasShootPress(hand);
 
-        boolean actionRequested = switch (mode)
+        boolean actionRequested = data.getGunFuse(hand).isLit() || switch (mode)
         {
             case FULLAUTO, MINIGUN -> shootPressed;
             case BURST -> shootEdgePressed || data.getBurstRoundsRemaining(hand) > 0;

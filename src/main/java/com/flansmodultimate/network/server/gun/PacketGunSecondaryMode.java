@@ -3,6 +3,7 @@ package com.flansmodultimate.network.server.gun;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.guns.GunHandlingTiming;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.types.AttachmentType;
 import com.flansmodultimate.network.IServerPacket;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.PacketPlaySound;
@@ -52,15 +53,30 @@ public class PacketGunSecondaryMode implements IServerPacket
             return;
 
         boolean secondary = !gunItem.getConfigType().getSecondaryFire(stack);
+        AttachmentType grip = gunItem.getConfigType().getGrip(stack);
+        // Asked and unloaded while the secondary mode is still on, because the gun reads the rounds of its current mode
+        boolean instant = !secondary && grip != null && !grip.isUnSwitchAnimationOnEmpty() && !gunItem.hasLiveRounds(stack, level.registryAccess());
+        if (!secondary && grip != null && grip.isRefundAmmoOnSwitch())
+            refundRounds(player, gunItem, stack, level);
         gunItem.getConfigType().setSecondaryFire(stack, secondary);
-        int switchTicks = GunHandlingTiming.switchTicks(secondary ? gunItem.getConfigType().getSecondarySwitchTime() : gunItem.getConfigType().getSecondaryUnSwitchTime());
+        int switchTicks = instant ? 0 : GunHandlingTiming.switchTicks(secondary ? gunItem.getConfigType().getSecondarySwitchTime() : gunItem.getConfigType().getSecondaryUnSwitchTime());
         data.beginSecondaryModeSwitch(hand, switchTicks);
         player.getInventory().setChanged();
         player.containerMenu.broadcastChanges();
         PacketHandler.sendTo(new PacketGunSecondaryModeClient(hand, secondary, switchTicks), player);
 
         String sound = gunItem.getConfigType().getSecondaryFireToggleSound(stack);
-        if (StringUtils.isNotBlank(sound))
+        if (!instant && StringUtils.isNotBlank(sound))
             PacketPlaySound.sendSoundPacket(player, gunItem.getConfigType().getReloadSoundRange(), sound, true);
+    }
+
+    /** A creative player's rounds were never taken from the inventory, so none are put back. */
+    private static void refundRounds(ServerPlayer player, GunItem gunItem, ItemStack stack, ServerLevel level)
+    {
+        for (ItemStack rounds : gunItem.unloadLiveRounds(stack, level.registryAccess()))
+        {
+            if (!player.getAbilities().instabuild)
+                player.getInventory().placeItemBackInInventory(rounds);
+        }
     }
 }

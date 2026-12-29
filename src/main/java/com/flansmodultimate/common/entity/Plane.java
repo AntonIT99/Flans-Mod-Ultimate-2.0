@@ -289,7 +289,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         float massKg = type.getResolvedPhysics().massKg() > 0F ? type.getResolvedPhysics().massKg() : type.getMass();
         boolean ship = victim.getConfigType() != null && victim.getConfigType().isEpicShip();
-        float damage = ramDamage(speedMs, massKg, ship);
+        float damage = ramDamage(speedMs, massKg, ship, type.getRamBonusDamage());
         if (damage <= 0F)
             return;
         EnumDriveablePart struck = ship ? firstPart(victim, EnumDriveablePart.BOW, EnumDriveablePart.STERN, EnumDriveablePart.LEFT, EnumDriveablePart.RIGHT) : EnumDriveablePart.CORE;
@@ -304,14 +304,15 @@ public class Plane extends Driveable implements PlaneVisual
 
     /**
      * @return what an aircraft of this mass ramming at this speed does to a ship or another vehicle, and itself, in the fork's
-     *         own energy scale: a ship takes ten times the share of the energy, over a fifth of the divisor
+     *         own energy scale: a ship takes ten times the share of the energy, over a fifth of the divisor. The bonus is
+     *         added as it is, below the same cap.
      */
-    static float ramDamage(double speedMs, float massKg, boolean ship)
+    static float ramDamage(double speedMs, float massKg, boolean ship, float bonus)
     {
         if (!Double.isFinite(speedMs) || !Float.isFinite(massKg) || massKg <= 0F)
             return 0F;
         double energy = speedMs * speedMs * (ship ? 0.5D : 0.05D) * massKg / 1000D;
-        return (float) Math.min(RAM_MAX_DAMAGE, energy / (ship ? 40D : 200D));
+        return (float) Math.min(RAM_MAX_DAMAGE, energy / (ship ? 40D : 200D) + bonus);
     }
 
     /** @return the first of these parts the driveable has, or the last one named */
