@@ -1,13 +1,13 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: steps 0 and 1 are done: the main mod can put weapons together from parts, but no pack uses
-it yet and it has not been looked at in the game. See [Result of the trial](#result-of-the-trial).** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: steps 0 to 2 are done: all lightsabers of the Star Wars pack are put together from parts,
+but players cannot exchange the parts yet. See [Result of the conversion](#result-of-the-conversion).** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
 exchanged at a lightsaber forge. The lightsabers of today stay as ready-made presets, and more are added.
 
-The keys in the examples are those the main mod reads since step 1; the names of parts are proposals. Points that need a decision are collected in [Decisions](#decisions).
+The keys in the examples are those the main mod reads since step 1; the names of parts are those of the pack since step 2. Points that need a decision are collected in [Decisions](#decisions).
 
 ## Goals
 
@@ -227,6 +227,9 @@ With thousands of combinations there cannot be one image each. The icon is put t
 32×32, with the blade tinted by the crystal. The layers are cut from the 20 icons of today, so presets look unchanged. A small baked
 model picks the layers from the item and is cached per combination.
 
+Until then every preset shows the icon it had before, and a free combination the icon of the first preset with the same crystal, or of the default preset if there is none. The item property
+`flansmod:preset` picks it.
+
 The alternative is to draw the 3D model in the inventory. It needs no images, but thin hilts are hard to read at that size, and it costs
 more in full chests. It is the fallback if layers fail with the icon atlas.
 
@@ -372,7 +375,7 @@ step 2.
 1. **Engine, done.** `PartSlot`, storage, default parts, `WeaponAssembly`, blade effects per item, drawing, `Preset` and `Replaces` for weapons, class
    syntax, tooltips. Nothing changes for packs without these keys. Parts are drawn through `GpuModelCache` like the weapon itself; the present
    drawing of attachments does not use it.
-2. **Conversion of the pack.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Update classes and category files.
+2. **Conversion of the pack, done.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Classes and category files name them.
 3. **Forge.** Block, menu, screen, sounds, translations.
 4. **Icons.** Layers and the model that combines them.
 5. **More presets and colours.** 8 double-bladed ones, 5 new crystals with 10 presets, missing colours of the crystal blocks.
@@ -404,6 +407,18 @@ Two faults showed up that the lightsabers have today already. Step 2 has to corr
    core is black without shaders and with Complementary. With BSL it is only light grey, because the light of the white edge spreads over it. That is
    better than today; a dimmer edge may improve it further and is tried in step 2.
 
+## Result of the conversion
+
+Looked at on 1.20.1 and 1.21.1, next to three of the old lightsabers in the same picture.
+
+- All 20 presets have the blade of their predecessor. The hilts are solid now. Mixed shapes have no gaps or steps, also the flat emitter on a round grip.
+- **The shell has to be drawn before the core.** The other way round it colours the core: white cores took on the blade colour and the black one
+  turned grey. `PartBladeRendererTest` guards the order.
+- Old items that no player has touched yet, such as those in item frames, are drawn from their parts as well.
+- 400 lightsabers in view: 50 frames per second with the old models, 42 with parts and 40 with 140 different combinations.
+- With BSL the black blade is still nearly white. Edges darkened to 170 and 110 and half the glow only make it light grey, and would look worse without
+  shaders, so the edge stays white.
+
 ## Tests
 
 Unit tests:
@@ -428,7 +443,7 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | Parts are doubled or lost at the forge | Only the server changes items, with tests for each path |
 | Mixed hilts show gaps or steps | Collars at the joints, and a picture of all 5 × 5 × 5 shapes to check by eye |
 | Tinted blades look different with shaders | Settled by the trial: they do not |
-| Three models instead of one per hilt slow down crowds | Models are cached already. Measure a crowd in step 2, when there are parts to draw, and join the parts of a combination if needed |
+| Three models instead of one per hilt slow down crowds | Measured in step 2: about 0.01 ms per lightsaber and frame, so the parts are not joined |
 | Icon layers do not line up | Cut at the same place for all hilts. The 3D model is the fallback |
 | The creative tab gets crowded | Parts in the attachments tab, presets in the weapons tab |
 | Other changes to blades happen at the same time | Lightning and the electrostaff are new. Rebase on them before step 1 |

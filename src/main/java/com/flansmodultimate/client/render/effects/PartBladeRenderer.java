@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
@@ -42,22 +43,28 @@ public final class PartBladeRenderer
     /** Draws one blade in the space of the weapon's model. */
     public static void render(WeaponAssembly.Blade blade, BladeEffects.Tint tint, float extension, boolean cull, PoseStack poseStack, MultiBufferSource buffers, int packedLight)
     {
+        render(blade, tint, extension, cull, WhiteTexture.get(), poseStack, buffers, packedLight);
+    }
+
+    @SuppressWarnings("java:S107") // Matches the other render helpers, which pass the render state explicitly
+    static void render(WeaponAssembly.Blade blade, BladeEffects.Tint tint, float extension, boolean cull, ResourceLocation white, PoseStack poseStack, MultiBufferSource buffers, int packedLight)
+    {
         poseStack.pushPose();
         BladeEffectRenderer.applyExtension(blade.base(), blade.tip(), extension, poseStack);
         VertexPlatform.mulPose(poseStack, blade.placement());
         poseStack.scale(MODEL_UNIT, MODEL_UNIT, MODEL_UNIT);
         boolean flat = blade.shape() == BladeShape.FLAT;
-        // The core comes first, because the shell in front of it lets it through.
-        boolean dark = tint.core().brightness() < DARK_CORE;
-        Pen core = new Pen(buffers.getBuffer((dark ? EnumRenderPass.DEFAULT : EnumRenderPass.GLOW_ALPHA).getRenderType(WhiteTexture.get(), false, cull)), poseStack.last(), tint.core(), 1F,
-            dark ? packedLight : LightTexture.FULL_BRIGHT);
-        draw(core, flat, flat ? FLAT_CORE : ROUND_CORE, blade.length());
+        // The shell writes no depth and comes first, so that the core behind it is drawn over it and keeps its full colour.
         if (!ShaderPlatform.isRenderingShadowPass())
         {
-            Pen shell = new Pen(buffers.getBuffer(EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE.getRenderType(WhiteTexture.get(), false, cull)), poseStack.last(), tint.shell(), SHELL_ALPHA,
+            Pen shell = new Pen(buffers.getBuffer(EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE.getRenderType(white, false, cull)), poseStack.last(), tint.shell(), SHELL_ALPHA,
                 LightTexture.FULL_BRIGHT);
             draw(shell, flat, flat ? FLAT_SHELL : ROUND_SHELL, blade.length());
         }
+        boolean dark = tint.core().brightness() < DARK_CORE;
+        Pen core = new Pen(buffers.getBuffer((dark ? EnumRenderPass.DEFAULT : EnumRenderPass.GLOW_ALPHA).getRenderType(white, false, cull)), poseStack.last(), tint.core(), 1F,
+            dark ? packedLight : LightTexture.FULL_BRIGHT);
+        draw(core, flat, flat ? FLAT_CORE : ROUND_CORE, blade.length());
         poseStack.popPose();
     }
 

@@ -55,7 +55,7 @@ class BundledPackShortNamesTest
                             String id = ResourceUtils.sanitize(shortName(file));
                             if (!id.isBlank())
                                 byId.computeIfAbsent(space + " '" + id + "'", ignored -> new ArrayList<>()).add(new Definition(pack, file));
-                            if (type.get() == EnumType.ARMOR)
+                            if (type.get() == EnumType.ARMOR || type.get() == EnumType.GUN)
                                 for (String[] replaced : values(file, "Replaces"))
                                     byId.computeIfAbsent(space + " '" + ResourceUtils.sanitize(replaced[1]) + "'", ignored -> new ArrayList<>()).add(new Definition(pack, file));
                         }

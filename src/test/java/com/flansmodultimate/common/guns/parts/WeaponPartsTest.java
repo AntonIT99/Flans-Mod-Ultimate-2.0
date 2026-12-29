@@ -262,6 +262,22 @@ class WeaponPartsTest
     }
 
     @Test
+    void theIconIsThatOfThePresetWithTheSameCrystal()
+    {
+        ItemStack stack = new ItemStack(Items.IRON_SWORD);
+        assertEquals(0, saber.getWeaponParts().getIconPreset(stack));
+        saber.getWeaponParts().fit(stack, red, new ItemStack(Items.REDSTONE));
+        assertEquals(1, saber.getWeaponParts().getIconPreset(stack));
+        ItemStack own = bare();
+        assertEquals(0, saber.getWeaponParts().getIconPreset(own));
+        saber.getWeaponParts().fit(own, red, new ItemStack(Items.REDSTONE));
+        assertNull(saber.getWeaponParts().of(own).preset());
+        assertEquals(1, saber.getWeaponParts().getIconPreset(own), "a hilt without its other parts");
+        saber.getWeaponParts().fit(own, green, new ItemStack(Items.EMERALD));
+        assertEquals(0, saber.getWeaponParts().getIconPreset(own), "no preset has this crystal");
+    }
+
+    @Test
     void definitionsNameAPresetLikeAPaintjob()
     {
         PaintedType painted = PaintedType.resolve("partSaber@PartRed", PACK);

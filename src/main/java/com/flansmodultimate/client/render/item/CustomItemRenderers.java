@@ -1,5 +1,7 @@
 package com.flansmodultimate.client.render.item;
 
+import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.guns.parts.WeaponParts;
 import com.flansmodultimate.common.item.AttachmentItem;
 import com.flansmodultimate.common.item.GrenadeItem;
 import com.flansmodultimate.common.item.GunItem;
@@ -9,13 +11,16 @@ import com.flansmodultimate.common.item.MechaItem;
 import com.flansmodultimate.common.item.PlaneItem;
 import com.flansmodultimate.common.item.ReplacedGunItem;
 import com.flansmodultimate.common.item.VehicleItem;
+import com.flansmodultimate.common.types.EnumType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.world.item.Item;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CustomItemRenderers
@@ -33,6 +38,17 @@ public final class CustomItemRenderers
         register(VehicleItem.class, DriveableItemRenderer::renderItem);
         register(MechaItem.class, DriveableItemRenderer::renderItem);
         register(MechaAddonItem.class, MechaAddonItemRenderer::renderItem);
+        registerPresetIcons();
+    }
+
+    /** Lets a weapon that is put together from parts show the icon of its preset. */
+    private static void registerPresetIcons()
+    {
+        for (Supplier<? extends Item> item : FlansMod.getItems(EnumType.GUN))
+        {
+            if (item.get() instanceof GunItem gun && gun.getConfigType().getWeaponParts().isModular())
+                ItemProperties.register(gun, WeaponParts.PRESET_PROPERTY, (stack, level, entity, seed) -> gun.getConfigType().getWeaponParts().getIconPreset(stack));
+        }
     }
 
     public static void register(Class<? extends ICustomRendereredItem<?>> itemClass, ICustomItemRenderer renderer)

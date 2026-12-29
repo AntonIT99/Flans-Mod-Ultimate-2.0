@@ -24586,6 +24586,7 @@
             "SupportArm": "false"
         },
         "items": [
+            "lightsaber",
             "lightsaberblack",
             "lightsaberblue",
             "lightsaberbluelight",
@@ -24622,6 +24623,7 @@
             "SupportArm": "false"
         },
         "items": [
+            "lightsaberdouble",
             "lightsaberdoubleblue",
             "lightsaberdoublegreen",
             "lightsaberdoublepurple",

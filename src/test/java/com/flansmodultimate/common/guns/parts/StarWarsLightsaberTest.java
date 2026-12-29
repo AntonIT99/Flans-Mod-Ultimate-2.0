@@ -1,0 +1,332 @@
+package com.flansmodultimate.common.guns.parts;
+
+import com.flansmod.client.model.ModelAttachment;
+import com.flansmod.client.tmt.ModelRendererTurbo;
+import com.flansmod.client.tmt.PositionTextureVertex;
+import com.flansmod.client.tmt.TexturedPolygon;
+import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.types.AttachmentType;
+import com.flansmodultimate.common.types.BladeEffects;
+import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.GunType;
+import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintableType;
+import com.flansmodultimate.common.types.TypeFile;
+import com.flansmodultimate.content.ContentManager;
+import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.PlatformPaths;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.flansmodultimate.util.DynamicReference;
+import com.flansmodultimate.util.ModUtils;
+import com.flansmodultimate.util.ResourceUtils;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.MockedStatic;
+
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+/** The lightsabers of the Star Wars pack, which was split into parts. The pack is a repository of its own, which not every checkout holds. */
+class StarWarsLightsaberTest
+{
+    private static final Path PACK = Path.of("src", "wolffstarwarspack", "resources");
+    private static final Path DEFINITIONS = PACK.resolve("flans_content/wolffstarwars/definitions");
+    private static final Path ASSETS = PACK.resolve("assets/flansmod");
+    private static final ContentPack CONTENT = new ContentPack("Star Wars Lightsaber Test", Path.of("build/test-packs/lightsabers"));
+    private static final int OLD_LIGHTSABERS = 20;
+    private static final float EPSILON = 1E-4F;
+
+    @TempDir
+    static Path gameFolder;
+    private static MockedStatic<ContentManager> content;
+    private static MockedStatic<ModUtils> utils;
+    private static final Map<String, DynamicReference> REFERENCES = new HashMap<>();
+    private static final List<AttachmentType> PARTS = new ArrayList<>();
+    private static final List<GunType> WEAPONS = new ArrayList<>();
+    private static JsonObject translations;
+
+    @BeforeAll
+    static void loadPack() throws ReflectiveOperationException, IOException
+    {
+        assumeTrue(Files.isDirectory(DEFINITIONS));
+        EntityTestBootstrap.initialize();
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(gameFolder);
+            paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
+            content = mockStatic(ContentManager.class);
+        }
+        content.when(() -> ContentManager.getShortnameAliasInContentPack(anyString(), any())).thenAnswer(call -> call.getArgument(0));
+        content.when(ContentManager::getShortnameReferences).thenReturn(Map.of(CONTENT, REFERENCES));
+        utils = mockStatic(ModUtils.class, CALLS_REAL_METHODS);
+        utils.when(() -> ModUtils.getItem(any(InfoType.class))).thenReturn(Optional.of(Items.STICK));
+
+        for (List<String> lines : definitions("attachments", "PartSlot "))
+        {
+            AttachmentType part = new AttachmentType();
+            load(part, EnumType.ATTACHMENT, lines);
+            PARTS.add(part);
+        }
+        for (List<String> lines : definitions("guns", "PartSlot "))
+        {
+            GunType weapon = new GunType();
+            load(weapon, EnumType.GUN, lines);
+            WEAPONS.add(weapon);
+        }
+        translations = readJson(ASSETS.resolve("lang/en_us.json"));
+    }
+
+    @AfterAll
+    static void releaseMocks()
+    {
+        if (utils != null)
+            utils.close();
+        if (content != null)
+            content.close();
+    }
+
+    private static List<List<String>> definitions(String folder, String key) throws IOException
+    {
+        List<List<String>> found = new ArrayList<>();
+        try (Stream<Path> files = Files.list(DEFINITIONS.resolve(folder)))
+        {
+            for (Path file : files.sorted().toList())
+            {
+                List<String> lines = Files.readAllLines(file);
+                if (lines.stream().anyMatch(line -> line.startsWith(key)))
+                    found.add(lines);
+            }
+        }
+        return found;
+    }
+
+    private static void load(InfoType type, EnumType kind, List<String> lines)
+    {
+        String name = lines.stream().filter(line -> line.startsWith("ShortName ")).findFirst().orElseThrow().substring(10).trim().toLowerCase(Locale.ROOT);
+        REFERENCES.put(name, new DynamicReference(name));
+        type.load(new TypeFile(name, kind, CONTENT, lines));
+        type.onItemRegistration(name);
+    }
+
+    private static JsonObject readJson(Path file) throws IOException
+    {
+        return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+    }
+
+    private static GunType weapon(String name)
+    {
+        return WEAPONS.stream().filter(weapon -> weapon.getOriginalShortName().equalsIgnoreCase(name)).findFirst().orElseThrow();
+    }
+
+    /** Colours are those of the blades before the split: shell and core from 0 to 255, then the glow. No line of this table may go away. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(textBlock = """
+        LightSaberBlue,         Classic,    SilverBrass,   40 95 255,   255 255 255, 0.1 0.28 1.0,   0.1,  11
+        LightSaberGreen,        Classic,    SilverCopper,  30 215 50,   255 255 255, 0.08 0.85 0.12, 0.1,  11
+        LightSaberCyan,         Classic,    PaleBrass,     35 240 205,  255 255 255, 0.04 0.95 0.74, 0.1,  11
+        LightSaberBluelight,    Consular,   PaleSteel,     90 205 255,  255 255 255, 0.22 0.68 1.0,  0.1,  11
+        LightSaberGreenlight,   Consular,   SilverGreen,   130 255 90,  255 255 255, 0.38 1.0 0.22,  0.1,  11
+        LightSaberWhite,        Consular,   White,         225 235 255, 255 255 255, 0.62 0.68 0.8,  0.1,  11
+        LightSaberIndigo,       Consular,   BlueGold,      80 45 245,   255 255 255, 0.27 0.1 1.0,   0.1,  11
+        LightSaberPurple,       Consular,   GunmetalGold,  150 50 255,  255 255 255, 0.52 0.12 1.0,  0.1,  11
+        LightSaberYellow,       Sentinel,   SandLeather,   255 220 40,  255 255 240, 1.0 0.72 0.08,  0.1,  11
+        LightSaberGrey,         Sentinel,   Gunmetal,      165 172 185, 240 242 248, 0.42 0.45 0.52, 0.1,  7
+        LightSaberRed,          Sith,       GunmetalBlack, 255 30 25,   255 255 255, 1.0 0.06 0.04,  0.18, 11
+        LightSaberOrange,       Sith,       Bronze,        255 120 15,  255 255 235, 1.0 0.36 0.03,  0.18, 11
+        LightSaberMagenta,      Sith,       Violet,        255 45 225,  255 255 255, 1.0 0.1 0.75,   0.18, 11
+        LightSaberBlack,        Dark,       Black,         255 255 255, 6 6 10,      0.7 0.74 0.85,  0.25, 7
+        LightSaberDoubleBlue,   StaffJedi,  SilverBrass,   40 95 255,   255 255 255, 0.1 0.28 1.0,   0.1,  11
+        LightSaberDoubleGreen,  StaffJedi,  SilverCopper,  30 215 50,   255 255 255, 0.08 0.85 0.12, 0.1,  11
+        LightSaberDoublePurple, StaffJedi,  GunmetalGold,  150 50 255,  255 255 255, 0.52 0.12 1.0,  0.1,  11
+        LightSaberDoubleWhite,  StaffJedi,  WhiteLeather,  225 235 255, 255 255 255, 0.62 0.68 0.8,  0.1,  11
+        LightSaberDoubleYellow, StaffGuard, SandLeather,   255 220 40,  255 255 240, 1.0 0.72 0.08,  0.1,  11
+        LightSaberDoubleRed,    StaffSith,  GunmetalBlack, 255 30 25,   255 255 255, 1.0 0.06 0.04,  0.18, 11
+        """)
+    void everyOldLightsaberKeepsItsBladeAndItsHilt(String oldName, String hilt, String finish, String shell, String core, String glow, float flicker, int light)
+    {
+        boolean twin = oldName.contains("Double");
+        GunType type = weapon(twin ? "lightsaberdouble" : "lightsaber");
+        WeaponParts weapon = type.getWeaponParts();
+        String name = oldName.toLowerCase(Locale.ROOT);
+        assertEquals(name, type.getReplacedNames().entrySet().stream().filter(entry -> entry.getKey().equalsIgnoreCase(oldName)).findFirst().orElseThrow().getValue());
+
+        List<FittedPart> parts = weapon.getParts(weapon.findPreset(name));
+        List<String> wanted = twin ? List.of("saberGrip", "saberEmitter") : List.of("saberGrip", "saberEmitter", "saberPommel");
+        assertEquals(wanted.stream().map(part -> (part + hilt + "@" + finish).toLowerCase(Locale.ROOT)).toList(),
+            parts.stream().limit(wanted.size()).map(part -> (part.type().getOriginalShortName() + "@" + part.paintjob().getDisplayName()).toLowerCase(Locale.ROOT)).toList());
+        assertEquals("crystal", parts.get(wanted.size()).slot().name());
+
+        BladeEffects weaponEffects = BladeEffects.read(new TypeFile("plain", EnumType.GUN, CONTENT, List.of("BladeGlowSize 3.2", "BladeTrailTime 4", "MeleeSparks 12", "MeleeSparkSize 0.8")));
+        WeaponAssembly assembly = WeaponAssembly.of(weapon, parts, weaponEffects, null);
+        assertNull(assembly.missing());
+        BladeEffects effects = assembly.effects();
+        assertColour(shell, 255F, effects.tint().shell());
+        assertColour(core, 255F, effects.tint().core());
+        assertColour(glow, 1F, new BladeEffects.Colour(effects.glow().red(), effects.glow().green(), effects.glow().blue()));
+        assertEquals(flicker, effects.glow().flicker(), EPSILON);
+        assertEquals(light, effects.heldLight());
+
+        assertEquals(twin ? 2 : 1, assembly.blades().size());
+        for (WeaponAssembly.Blade blade : assembly.blades())
+        {
+            assertEquals(twin ? 15.7F : 16.9F, blade.length(), 0.01F);
+            assertEquals(hilt.equals("Dark") ? BladeShape.FLAT : BladeShape.ROUND, blade.shape());
+        }
+    }
+
+    private static void assertColour(String expected, float scale, BladeEffects.Colour actual)
+    {
+        String[] values = expected.split(" ");
+        assertEquals(Float.parseFloat(values[0]) / scale, actual.red(), EPSILON);
+        assertEquals(Float.parseFloat(values[1]) / scale, actual.green(), EPSILON);
+        assertEquals(Float.parseFloat(values[2]) / scale, actual.blue(), EPSILON);
+    }
+
+    @Test
+    void everyPresetIsCompleteAndNamed()
+    {
+        assertEquals(2, WEAPONS.size());
+        int presets = 0;
+        for (GunType weapon : WEAPONS)
+        {
+            WeaponParts parts = weapon.getWeaponParts();
+            for (WeaponPreset preset : parts.getPresets())
+            {
+                presets++;
+                assertEquals(parts.getSlots().size(), parts.getParts(preset).size(), preset.name() + " names a part or a paintjob that is missing or does not fit");
+                for (int i = 0; i < preset.partReferences().size(); i++)
+                {
+                    String[] reference = preset.partReferences().get(i).split("@");
+                    if (reference.length > 1)
+                        assertTrue(parts.getParts(preset).stream().anyMatch(part -> part.type().getOriginalShortName().equalsIgnoreCase(reference[0])
+                            && part.paintjob().getDisplayName().equalsIgnoreCase(reference[1])), preset.name() + ": " + String.join("@", reference));
+                }
+                assertEquals(preset.title(), translations.get("item.flansmod." + preset.name()).getAsString());
+            }
+        }
+        assertTrue(presets >= OLD_LIGHTSABERS);
+    }
+
+    @Test
+    void partsMatchTheirAssets() throws IOException
+    {
+        List<PaintableType> types = new ArrayList<>(PARTS);
+        types.addAll(WEAPONS);
+        Gson gson = new Gson();
+        for (PaintableType type : types)
+        {
+            String id = type.getOriginalShortName().toLowerCase(Locale.ROOT);
+            ResourceUtils.ModelJson model = ResourceUtils.ModelJson.createItemModel(type);
+            if (type instanceof GunType weapon)
+            {
+                List<WeaponPreset> presets = weapon.getWeaponParts().getPresets();
+                for (int i = 1; i < presets.size(); i++)
+                    model.addPreset(i, presets.get(i).name());
+                for (WeaponPreset preset : presets)
+                    assertIcon(preset.name());
+            }
+            assertEquals(gson.toJsonTree(model), readJson(ASSETS.resolve("models/item/" + id + ".json")), id);
+            assertTrue(translations.has("item.flansmod." + id), id);
+            for (Paintjob paintjob : type.getPaintjobs().values())
+            {
+                assertIcon(paintjob.getIcon().toLowerCase(Locale.ROOT));
+                if (type instanceof AttachmentType part && !part.getPartSlot().equals("crystal"))
+                {
+                    assertTrue(Files.exists(ASSETS.resolve("textures/skins/" + paintjob.getTextureName().toLowerCase(Locale.ROOT) + ".png")), id);
+                    assertTrue(translations.has("paintjob.flansmod." + paintjob.getDisplayName().toLowerCase(Locale.ROOT)), paintjob.getDisplayName());
+                }
+            }
+        }
+        for (AttachmentType part : PARTS)
+        {
+            assertTrue(WEAPONS.stream().anyMatch(weapon -> weapon.getWeaponParts().findSlot(part) != null), part.getOriginalShortName() + " fits no lightsaber");
+            assertTrue(translations.has("part_slot.flansmod." + part.getPartSlot()), part.getPartSlot());
+        }
+    }
+
+    private static void assertIcon(String icon) throws IOException
+    {
+        JsonElement texture = readJson(ASSETS.resolve("models/item/" + icon + ".json")).getAsJsonObject("textures").get("layer0");
+        assertEquals("flansmod:item/" + icon, texture.getAsString());
+        assertTrue(Files.exists(ASSETS.resolve("textures/item/" + icon + ".png")), icon);
+    }
+
+    /** Upright cylinders are wound inside out unless they are flipped, which shows the inner back wall of the hilt instead of its outside. */
+    @Test
+    void everyTubeAndBoxLooksOutwards() throws ReflectiveOperationException, IOException
+    {
+        Path classes = Path.of(System.getProperty("fmu.versionDirectory", "versions/1.20.1"), "build/classes/java/wolffstarwarspack");
+        Field pieces = ModelAttachment.class.getDeclaredField("attachmentModel");
+        pieces.setAccessible(true);
+        Field faces = ModelRendererTurbo.class.getDeclaredField("faces");
+        faces.setAccessible(true);
+        int models = 0;
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{classes.toUri().toURL()}, getClass().getClassLoader()))
+        {
+            for (AttachmentType part : PARTS)
+            {
+                if (part.getPartSlot().equals("crystal"))
+                    continue;
+                String name = "com.flansmod.client.model." + part.getModelName().replace("wolffstarwars.", "wolffstarwars.Model");
+                assumeTrue(Files.exists(classes.resolve(name.replace('.', '/') + ".class")), "the pack is not compiled");
+                ModelAttachment model = (ModelAttachment) loader.loadClass(name).getConstructor().newInstance();
+                models++;
+                for (ModelRendererTurbo piece : (ModelRendererTurbo[]) pieces.get(model))
+                    assertLooksOutwards(name, (TexturedPolygon[]) faces.get(piece));
+            }
+        }
+        assertEquals(21, models);
+    }
+
+    private static void assertLooksOutwards(String name, TexturedPolygon[] faces)
+    {
+        assertTrue(faces.length > 0, name);
+        Vec3 middle = middle(Arrays.stream(faces).flatMap(face -> Arrays.stream(face.vertexPositions)).toArray(PositionTextureVertex[]::new));
+        for (TexturedPolygon face : faces)
+        {
+            PositionTextureVertex[] corners = face.vertexPositions;
+            // Summed over all corners, as an end of a cone may have two in the same place
+            Vec3 normal = Vec3.ZERO;
+            for (int i = 0; i < corners.length; i++)
+                normal = normal.add(corners[i].vector3D.cross(corners[(i + 1) % corners.length].vector3D));
+            assertTrue(normal.dot(middle(corners).subtract(middle)) > 0D, name);
+        }
+    }
+
+    private static Vec3 middle(PositionTextureVertex[] corners)
+    {
+        Vec3 sum = Vec3.ZERO;
+        for (PositionTextureVertex corner : corners)
+            sum = sum.add(corner.vector3D);
+        return sum.scale(1D / corners.length);
+    }
+}

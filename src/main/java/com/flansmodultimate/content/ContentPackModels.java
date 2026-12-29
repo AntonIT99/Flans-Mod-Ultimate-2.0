@@ -1,6 +1,7 @@
 package com.flansmodultimate.content;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.guns.parts.WeaponPreset;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.util.*;
@@ -120,7 +121,9 @@ final class ContentPackModels
     {
         replacedItems.forEach((oldName, replacement) ->
         {
-            if (replacement.paintjob() != null)
+            if (replacement.type() instanceof GunType gun && replacement.mergedName() != null)
+                writePresetModelJson(outputFolder, oldName, replacement.mergedName(), gun);
+            else if (replacement.paintjob() != null)
                 writePaintjobModelJson(outputFolder, oldName, replacement.paintjob(), replacement.type());
         });
     }
@@ -135,6 +138,8 @@ final class ContentPackModels
     {
         ResourceUtils.ModelJson model = ResourceUtils.ModelJson.createItemModel(config);
         String shortName = config.getOriginalShortName();
+        if (config instanceof GunType gun)
+            generatePresetModels(gun, model, outputFolder);
 
         Path outputFile = outputFolder.resolve(shortName + FileUtils.JSON_EXTENSION);
         writeGeneratedItemModelJson(outputFile, model, config);
@@ -149,6 +154,24 @@ final class ContentPackModels
                 }
             }
         }
+    }
+
+    /** A preset of a weapon that is put together from parts shows the icon of its own name, or that of the weapon if there is none. */
+    private static void generatePresetModels(GunType weapon, ResourceUtils.ModelJson model, Path outputFolder)
+    {
+        List<WeaponPreset> presets = weapon.getWeaponParts().getPresets();
+        for (int i = 1; i < presets.size(); i++)
+        {
+            String name = presets.get(i).name();
+            model.addPreset(i, name);
+            writePresetModelJson(outputFolder, name, name, weapon);
+        }
+    }
+
+    private static void writePresetModelJson(Path outputFolder, String modelName, String presetName, InfoType config)
+    {
+        String icon = hasItemIcon(config.getContentPack(), presetName) ? presetName : config.getIcon();
+        writeGeneratedItemModelJson(outputFolder.resolve(modelName + FileUtils.JSON_EXTENSION), ResourceUtils.ModelJson.createItemModel(config, icon), config);
     }
 
     private static boolean hasItemIcon(IContentProvider provider, String icon)

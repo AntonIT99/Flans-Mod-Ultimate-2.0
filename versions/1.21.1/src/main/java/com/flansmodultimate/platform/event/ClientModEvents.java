@@ -10,7 +10,6 @@ import com.flansmodultimate.client.render.hud.ClientHudOverlays;
 import com.flansmodultimate.common.item.ICustomRendereredItem;
 import com.flansmodultimate.hooks.ClientHooks;
 import com.flansmodultimate.platform.client.HudOverlayPlatform;
-import com.flansmodultimate.platform.registry.RegistryEntry;
 import com.flansmodultimate.platform.render.ImpostorShaders;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -28,6 +27,7 @@ import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 
 /**
@@ -63,7 +63,8 @@ public final class ClientModEvents
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event)
     {
-        Item[] customRenderedItems = FlansMod.getItems().stream().map(RegistryEntry::get).filter(ICustomRendereredItem.class::isInstance).toArray(Item[]::new);
+        // Asks the registry, because hidden items that stand in for merged ones are missing in FlansMod.getItems()
+        Item[] customRenderedItems = BuiltInRegistries.ITEM.stream().filter(ICustomRendereredItem.class::isInstance).toArray(Item[]::new);
         if (customRenderedItems.length > 0)
             event.registerItem(ClientHooks.RENDER.customItemExtensions(), customRenderedItems);
     }
