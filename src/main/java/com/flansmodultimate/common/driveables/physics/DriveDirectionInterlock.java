@@ -65,6 +65,26 @@ public final class DriveDirectionInterlock
         return 0D;
     }
 
+    /**
+     * Selects the wanted direction at once, without shift pause or clutch, for a
+     * vehicle on legs, which have no gearbox. It still has to come to a stop first.
+     * Call it right before {@link #advance}.
+     *
+     * @param demand
+     *            signed drive demand; only its sign is used
+     * @param forwardSpeedMs
+     *            signed longitudinal speed in m/s, positive forwards
+     */
+    public void changeWithoutShift(double demand, double forwardSpeedMs)
+    {
+        int requested = direction(demand);
+        if (requested == 0 || requested == gear || forwardSpeedMs * requested < -VehiclePhysicsConstants.DIRECTION_CHANGE_SPEED_MS)
+            return;
+        gear = requested;
+        neutralTicks = 0;
+        engagedTicks = VehiclePhysicsConstants.CLUTCH_ENGAGE_TICKS;
+    }
+
     /** Whether this tick's demand opposed the selected gear, leaving the drivetrain in neutral. */
     public boolean isShifting()
     {

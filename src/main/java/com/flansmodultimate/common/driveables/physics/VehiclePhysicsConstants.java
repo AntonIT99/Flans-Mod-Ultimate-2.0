@@ -327,6 +327,8 @@ public final class VehiclePhysicsConstants
     public static final double TRACKED_IDLE_DECELERATION_MS2 = 4D;
     /** Minimum coasting deceleration in m/s² of a driven wheeled vehicle with no drive demand. */
     public static final double WHEELED_IDLE_DECELERATION_MS2 = MIN_DERIVED_DECELERATION_MS2;
+    /** Share of full throttle a walker sheds each tick once nothing tells it to walk. */
+    public static final float WALKER_THROTTLE_RELEASE_PER_TICK = 0.1F;
     /** Horizontal speed in blocks per tick below which a grounded vehicle without drive demand comes to rest. */
     public static final double GROUND_REST_SPEED_BLOCKS_PER_TICK = 0.002D;
 

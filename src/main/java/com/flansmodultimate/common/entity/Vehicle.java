@@ -481,7 +481,9 @@ public class Vehicle extends Driveable implements VehicleVisual
         float throttleLimit = DriveableControlPhysics.damagedThrottleLimit(getThrottleDamageNerf());
         float effectiveThrottle = Mth.clamp(getThrottle(), -throttleLimit, throttleLimit);
         boolean braking = DriveableInput.isDown(getInputMask(), DriveableInput.BRAKE | DriveableInput.ASCEND);
-        if (braking || (pushed ? getControllingEntity() == null : !isEngineActive()))
+        // Steering asks for the brake itself: a walker that merely halts still turns on the spot.
+        boolean halting = braking || DriveableControlPhysics.walkerHalts(type.isWalker(), fixedThrottle, getInputMask());
+        if (halting || (pushed ? getControllingEntity() == null : !isEngineActive()))
             effectiveThrottle = 0F;
         ResolvedVehiclePhysics physics = type.getResolvedPhysics();
         boolean derivedPhysics = !pushed && !ModCommonConfig.forceLegacyVehiclePhysics() && physics.hasGroundPropulsion();
@@ -600,7 +602,9 @@ public class Vehicle extends Driveable implements VehicleVisual
         Vec3 velocity;
         if (derivedPhysics)
         {
-            velocity = derivedGroundVelocity(physics, current, forward, targetSpeed, traction, grip, braking, speedScale, yawDelta, normalizedThrottle, surface.grip());
+            if (type.isWalker())
+                drivetrain.changeWithoutShift(targetSpeed, VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(current.x * forward.x + current.z * forward.z));
+            velocity = derivedGroundVelocity(physics, current, forward, targetSpeed, traction, grip, halting, speedScale, yawDelta, normalizedThrottle, surface.grip());
         }
         else
         {
@@ -617,7 +621,7 @@ public class Vehicle extends Driveable implements VehicleVisual
         if (!ModCommonConfig.forceLegacyVehiclePhysics())
             velocity = enforceSpeedCap(velocity, ModCommonConfig.maxVehicleSpeedKmh());
 
-        velocity = applyGroundFriction(current, velocity, effectiveThrottle, braking, tracked, pushed, derivedPhysics && drivetrain.isShifting() ? Math.abs(normalizedThrottle) : 0F, surface.grip());
+        velocity = applyGroundFriction(current, velocity, effectiveThrottle, halting, tracked, pushed, derivedPhysics && drivetrain.isShifting() ? Math.abs(normalizedThrottle) : 0F, surface.grip());
         moveWithCollisions(velocity);
 
         handleLandingImpact(type, descent);
@@ -810,7 +814,9 @@ public class Vehicle extends Driveable implements VehicleVisual
         }
         if (!braking)
         {
-            if (type.isTank() && Math.abs(throttle) < 0.3F && Math.abs(axis(input, DriveableInput.RIGHT, DriveableInput.LEFT)) > 0F)
+            if (DriveableControlPhysics.walkerHalts(type.isWalker(), fixedThrottle, input))
+                throttle = approach(throttle, 0F, VehiclePhysicsConstants.WALKER_THROTTLE_RELEASE_PER_TICK);
+            else if (type.isTank() && Math.abs(throttle) < 0.3F && Math.abs(axis(input, DriveableInput.RIGHT, DriveableInput.LEFT)) > 0F)
                 throttle += Math.max(0F, type.getClutchBrake());
             else if (throttleDecayDelay > 0)
                 --throttleDecayDelay;

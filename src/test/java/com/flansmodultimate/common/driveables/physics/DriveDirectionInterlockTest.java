@@ -52,6 +52,21 @@ class DriveDirectionInterlockTest
     }
 
     @Test
+    void legsStepTheOtherWayAtOnceButOnlyAfterStopping()
+    {
+        DriveDirectionInterlock legs = new DriveDirectionInterlock();
+        legs.changeWithoutShift(-1D, SHIFT_SPEED * 4D);
+        assertEquals(0D, legs.advance(-1D, SHIFT_SPEED * 4D), 1.0E-9D);
+        assertTrue(legs.isShifting(), "still walking forward");
+        legs.changeWithoutShift(0D, 0D);
+        assertEquals(1, legs.getGear(), "nothing is asked for");
+        legs.changeWithoutShift(-1D, 0D);
+        assertEquals(1D, legs.advance(-1D, 0D), 1.0E-9D);
+        assertFalse(legs.isShifting());
+        assertEquals(-1, legs.getGear());
+    }
+
+    @Test
     void theShiftPauseRestartsIfTheVehicleIsStillRollingAgainstIt()
     {
         DriveDirectionInterlock drivetrain = new DriveDirectionInterlock();

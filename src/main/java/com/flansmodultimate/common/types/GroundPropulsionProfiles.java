@@ -74,7 +74,7 @@ public final class GroundPropulsionProfiles
         }
         return new Derived(Math.min(terminal, cap), Math.min(reverse, cap), terminal, physics.effectivePowerWatts(), physics.massKg(),
             physics.driveType().tractionFactor() * (water ? WATER_TRACTION : 1D), physics.baselinePowerKw(), vehicle.isTracked(), water ? 0F : physics.powerToWeightKwPerKg(), physics.driveType(),
-            false);
+            false, vehicle.isWalker());
     }
 
     /**
@@ -92,7 +92,7 @@ public final class GroundPropulsionProfiles
             return Optional.empty();
         double reverse = physics.hasReverseSpeedOverride() ? physics.reverseSpeedBlocksPerTick(scale) : terminal * MARINE_ASTERN_SHARE;
         return Optional.of(new Derived(terminal, Math.min(reverse, terminal), terminal, physics.effectivePowerWatts(), physics.massKg(), EnumDriveType.MARINE.tractionFactor(),
-            physics.baselinePowerKw(), false, 0F, EnumDriveType.MARINE, true));
+            physics.baselinePowerKw(), false, 0F, EnumDriveType.MARINE, true, false));
     }
 
     private static GroundPropulsion legacy(VehicleType vehicle, ResolvedVehiclePhysics physics, boolean forceLegacy, boolean pushed, double cap, boolean water)
@@ -120,7 +120,7 @@ public final class GroundPropulsionProfiles
         double step = vehicle.isUseRealisticAcceleration() ? Math.max(LEGACY_MIN_REALISTIC_STEP, LEGACY_REFERENCE_ENGINE_POWER / Math.max(1F, vehicle.getMass())) : LEGACY_THROTTLE_STEP;
         double decay = vehicle.getThrottleDecay() * ModCommonConfig.vehicleThrottleDecayMultiplier();
         OptionalDouble mass = vehicle.isUseRealisticAcceleration() ? OptionalDouble.of(Math.max(1F, vehicle.getMass())) : OptionalDouble.empty();
-        return new Legacy(Math.min(forward * settle, cap), Math.min(reverse * settle, cap), response, step, Math.max(0F, vehicle.getBrakingModifier()), decay, mass, vehicle.isTracked());
+        return new Legacy(Math.min(forward * settle, cap), Math.min(reverse * settle, cap), response, step, Math.max(0F, vehicle.getBrakingModifier()), decay, mass, vehicle.isTracked(), vehicle.isWalker());
     }
 
     /** Lowest deceleration of a grounded vehicle: rolling resistance off the pedals, locked wheels or tracks under the brake. */
@@ -130,8 +130,11 @@ public final class GroundPropulsionProfiles
         return VehiclePhysicsUnits.metresPerSecondSquaredToBlocksPerTickSquared(Mth.lerp(brake, idle, VehiclePhysicsConstants.PARKED_GROUND_FRICTION_DECELERATION_MS2));
     }
 
-    private static double brakeShare(double brake)
+    /** Share of the brake at work; a walker off the pedals stops on its legs as if fully braked. */
+    private static double brakeShare(double brake, boolean walker)
     {
+        if (walker)
+            return 1D;
         return Double.isFinite(brake) ? Mth.clamp(brake, 0D, 1D) : 0D;
     }
 
@@ -148,11 +151,13 @@ public final class GroundPropulsionProfiles
      *            is climbed
      * @param marine
      *            whether it is a hull in water, which no ground friction slows down
+     * @param walker
+     *            whether it stops on its legs as soon as it is off the pedals
      */
     // One component per quantity of the profile, as the vehicle resolves them.
     @SuppressWarnings("java:S107")
     private record Derived(double topSpeed, double reverseSpeed, double terminal, double powerWatts, double mass, double traction, double powerKw, boolean tracked, float powerToWeight,
-        EnumDriveType driveType, boolean marine) implements GroundPropulsion
+        EnumDriveType driveType, boolean marine, boolean walker) implements GroundPropulsion
     {
         @Override
         public double climbFactor(double climbDegrees)
@@ -194,7 +199,7 @@ public final class GroundPropulsionProfiles
         @Override
         public double deceleration(double speed, double brake)
         {
-            double share = brakeShare(brake);
+            double share = brakeShare(brake, walker);
             double resistance = GroundPropulsionPhysics.decelerationBlocksPerTickSquared(magnitude(speed), powerWatts, mass, terminal, share);
             return marine ? resistance : Math.max(resistance, floor(tracked, share));
         }
@@ -209,8 +214,10 @@ public final class GroundPropulsionProfiles
      *            the pedal's rate against the direction of travel, relative to its forward rate
      * @param decay
      *            throttle shed per tick off the pedals
+     * @param walker
+     *            whether it stops on its legs as soon as it is off the pedals
      */
-    private record Legacy(double topSpeed, double reverseSpeed, double response, double step, double brakingModifier, double decay, OptionalDouble massKg, boolean tracked) implements GroundPropulsion
+    private record Legacy(double topSpeed, double reverseSpeed, double response, double step, double brakingModifier, double decay, OptionalDouble massKg, boolean tracked, boolean walker) implements GroundPropulsion
     {
         @Override
         public boolean realistic()
@@ -234,7 +241,7 @@ public final class GroundPropulsionProfiles
         @Override
         public double deceleration(double speed, double brake)
         {
-            double share = brakeShare(brake);
+            double share = brakeShare(brake, walker);
             // Off the pedals the demand decays; the brake drops it at once, and the grip then pulls the vehicle to a halt.
             double coasting = Math.max(decay * topSpeed, floor(tracked, 0D));
             double braking = Math.max(Math.max(response * magnitude(speed), step * brakingModifier * topSpeed), floor(tracked, 1D));

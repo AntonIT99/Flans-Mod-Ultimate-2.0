@@ -66,6 +66,8 @@ public class VehicleType extends DriveableType
     protected boolean fourWheelDrive;
     protected boolean rotateWheels;
     protected boolean tank;
+    /** Whether it goes on legs, which stop it as soon as nothing tells them to walk. */
+    protected boolean walker;
     protected float throttleDecay = 0.0035F;
     /** Walking-speed movement for a crew-pushed emplacement, in km/h. */
     protected float pushSpeedKmh;
@@ -229,6 +231,7 @@ public class VehicleType extends DriveableType
         fourWheelDrive = readValue("FourWheelDrive", fourWheelDrive, file);
         tank = readValue("Tank", tank, file);
         tank = readValue("TankMode", tank, file);
+        walker = readValue("Walker", walker, file);
         throttleDecay = Math.max(0F, readValue("ThrottleDecay", throttleDecay, file));
         float configuredPushSpeed = readValue("PushSpeedKmh", pushSpeedKmh, file);
         pushSpeedKmh = Float.isFinite(configuredPushSpeed) ? Math.max(0F, configuredPushSpeed) : 0F;
