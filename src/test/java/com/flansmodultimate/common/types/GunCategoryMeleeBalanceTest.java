@@ -59,7 +59,7 @@ class GunCategoryMeleeBalanceTest
             double sustainedCeiling = switch (category.getKey())
             {
                 case "Lightsaber (Fictional)", "Double-Bladed Lightsaber (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 2D;
-                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
+                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Electrostaff (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
                 default -> diamondSword.nominalDamagePerSecond();
             };
             double burstCeiling = netheriteAxe.damage() + switch (category.getKey())
@@ -163,6 +163,17 @@ class GunCategoryMeleeBalanceTest
         assertTrue(javelin.speed() < gladius.speed());
         assertProfile(pilum, category("Pilum (Generic)"));
         assertProfile(javelin, category("Javelin (Generic)"));
+    }
+
+    @Test
+    void theElectrostaffParriesLightsabersButHitsLessHard()
+    {
+        Profile staff = category("Electrostaff (Fictional)");
+        assertTrue(staff.nominalDamagePerSecond() < category("Double-Bladed Lightsaber (Fictional)").nominalDamagePerSecond());
+        assertTrue(staff.nominalDamagePerSecond() > category("Power Melee Weapon (Fictional)").nominalDamagePerSecond());
+        JsonObject properties = categories.getAsJsonObject("Electrostaff (Fictional)").getAsJsonObject("properties");
+        assertTrue(properties.get("ShieldMaxBlockableMeleeDamage").getAsDouble() >= category("Lightsaber (Fictional)").damage());
+        assertMember("Electrostaff (Fictional)", "electrostaff");
     }
 
     @Test

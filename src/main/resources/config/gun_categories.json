@@ -24523,6 +24523,25 @@
         ]
     },
 
+    "Electrostaff (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "BlockDeflectChance": 0.3,
+            "BlockMoveSpeed": 0.7,
+            "BlockTime": 100,
+            "CanBlock": "true",
+            "HoldToBlock": "true",
+            "MeleeDamage": 8,
+            "MeleeDamageVsDriveables": 8,
+            "MeleeSpeed": 1.7,
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
+        },
+        "items": [
+            "electrostaff"
+        ]
+    },
+
     "LK-103 Rocket Launcher (Fictional)": {
         "properties": {
             "MuzzleVelocity": 117,

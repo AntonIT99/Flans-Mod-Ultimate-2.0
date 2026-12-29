@@ -8328,6 +8328,24 @@
         ]
     },
 
+    "Star Wars MagnaGuard Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.38",
+            "BulletDefence": "0.45",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 12,
+            "Toughness": 3,
+            "MoveSpeedModifier": "1.05"
+        },
+        "items": [
+            "magnaguard",
+            "magnaguardgrey",
+            "magnaguardblack",
+            "magnaguardalabaster"
+        ]
+    },
+
     "Star Wars Super Battle Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
