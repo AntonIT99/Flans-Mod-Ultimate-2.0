@@ -20909,6 +20909,17 @@
         ]
     },
 
+    "Mandalorian Ripper Slug (Fictional)": {
+        "properties": {
+            "Damage": 18,
+            "MuzzleVelocity": 300,
+            "FallSpeed": 1.0
+        },
+        "items": [
+            "mandalorianripperammo"
+        ]
+    },
+
     "Marksman Rifle Round (Fictional)": {
         "properties": {
             "Mass": 9.5,
