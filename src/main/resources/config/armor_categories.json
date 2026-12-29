@@ -7939,7 +7939,9 @@
             "shaevizlaarmor",
             "toriancaderaarmor",
             "hetakolarmor",
-            "mandalorevindicatedarmor"
+            "mandalorevindicatedarmor",
+            "jangofettarmor",
+            "bobafettarmor"
         ]
     },
 
@@ -7977,7 +7979,9 @@
             "shaevizlaboots",
             "toriancaderaboots",
             "hetakolboots",
-            "mandalorevindicatedboots"
+            "mandalorevindicatedboots",
+            "jangofettboots",
+            "bobafettboots"
         ]
     },
 
@@ -8014,7 +8018,9 @@
             "hiddenchainhelmet",
             "shaevizlahelmet",
             "hetakolhelmet",
-            "mandalorevindicatedhelmet"
+            "mandalorevindicatedhelmet",
+            "jangofetthelmet",
+            "bobafetthelmet"
         ]
     },
 
@@ -8053,7 +8059,9 @@
             "shaevizlapants",
             "toriancaderapants",
             "hetakolpants",
-            "mandalorevindicatedpants"
+            "mandalorevindicatedpants",
+            "jangofettpants",
+            "bobafettpants"
         ]
     },
 
