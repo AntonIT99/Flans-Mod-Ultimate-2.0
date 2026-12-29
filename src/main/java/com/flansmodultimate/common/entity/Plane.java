@@ -828,6 +828,34 @@ public class Plane extends Driveable implements PlaneVisual
         return type != null && type.getMode() == EnumPlaneMode.HELI && !type.isHasWing() && !type.isValkyrie();
     }
 
+    /**
+     * Holds an aircraft without a hover hold of its own at its current height, with or without a pilot, until its own lift or its
+     * forward speed carries it. It keeps one that was left standing in the air from dropping as soon as somebody sits down in it.
+     */
+    public void keepStation()
+    {
+        if (!level().isClientSide && !hasHoverHold())
+            entityData.set(DATA_HOVER_ALTITUDE, (float) getY());
+    }
+
+    /** @return whether this aircraft is held at its height by {@link #keepStation()} */
+    public boolean isKeepingStation()
+    {
+        return isHoverHoldEngaged() && !hasHoverHold();
+    }
+
+    private Vec3 stationVelocity(PlaneType type, Vec3 velocity)
+    {
+        boolean winged = getPlaneMode() == EnumPlaneMode.PLANE;
+        if (isSupportedByGround() || HoverHold.carriesItself(winged, getThrottle(), getDeltaMovement(), velocity, requiredTakeoffSpeed(type)))
+        {
+            if (!level().isClientSide)
+                entityData.set(DATA_HOVER_ALTITUDE, Float.NaN);
+            return velocity;
+        }
+        return HoverHold.station(winged, getDeltaMovement(), velocity, entityData.get(DATA_HOVER_ALTITUDE) - getY());
+    }
+
     /** Engages the hover hold at the current height, or releases it. */
     private void toggleHoverHold(@NotNull Player player)
     {
@@ -1573,7 +1601,7 @@ public class Plane extends Driveable implements PlaneVisual
             case PLANE -> fixedWingPhysics(type);
         };
         holdUnderCeiling(type);
-        return velocity;
+        return isKeepingStation() ? stationVelocity(type, velocity) : velocity;
     }
 
     /** Near its authored ceiling an aircraft with its nose up is pitched down, as in the Labjac fork. */
@@ -2618,7 +2646,7 @@ public class Plane extends Driveable implements PlaneVisual
         if (autorotating)
             return HelicopterPhysics.autorotationDrag(velocity, rotorSpeed);
         // The hold flies the collective for the pilot, so it needs one aboard and a working rotor.
-        if (isHoverHoldEngaged() && getPlaneMode() == EnumPlaneMode.HELI && getControllingEntity() != null && isEngineActive() && isPartIntact(EnumDriveablePart.BLADES))
+        if (isHoverHoldEngaged() && hasHoverHold() && getPlaneMode() == EnumPlaneMode.HELI && getControllingEntity() != null && isEngineActive() && isPartIntact(EnumDriveablePart.BLADES))
             return HoverHold.hold(velocity, entityData.get(DATA_HOVER_ALTITUDE) - getY());
         return velocity;
     }
