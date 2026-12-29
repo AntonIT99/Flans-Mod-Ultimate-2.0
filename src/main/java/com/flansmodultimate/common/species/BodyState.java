@@ -21,10 +21,16 @@ public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody 
 {
     public static final BodyState HUMAN = new BodyState(null, StringUtils.EMPTY, SpeciesBody.STANDARD, null);
 
-    /** Whether the entity's own body is not drawn, because the worn armor is the body. */
+    /** Whether the entity's own body is not drawn, because the worn armor or a model of another shape is the body. */
     public boolean hidesBody()
     {
-        return armor != null && species != null && species.isArmorBody();
+        return species != null && (species.isFreeBody() || armor != null && species.isArmorBody());
+    }
+
+    /** How much larger the entity is drawn than it is otherwise. Models of another shape and armor that is a body have their size already. */
+    public float drawnScale()
+    {
+        return species != null && species.isHumanoidBody() ? body.bodyScale() : 1F;
     }
 
     /** Whether armor other than the piece that makes the species is drawn. */

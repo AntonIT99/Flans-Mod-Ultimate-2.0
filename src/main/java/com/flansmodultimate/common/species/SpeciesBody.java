@@ -18,8 +18,10 @@ import java.util.List;
  *            whether a body taller than a player also collides at its full height, instead of fitting wherever a player fits
  * @param hitboxes
  *            the boxes rounds meet, or an empty list for the boxes of a player scaled to the height
+ * @param proportions
+ *            how its parts differ from those of a player
  */
-public record SpeciesBody(float height, float eyeHeight, boolean realHeight, List<SpeciesHitbox> hitboxes)
+public record SpeciesBody(float height, float eyeHeight, boolean realHeight, List<SpeciesHitbox> hitboxes, SpeciesProportions proportions)
 {
     public static final float PLAYER_HEIGHT = 1.8F;
     public static final float PLAYER_EYE_HEIGHT = 1.62F;
@@ -34,7 +36,7 @@ public record SpeciesBody(float height, float eyeHeight, boolean realHeight, Lis
     @Getter
     private static float largestOverhang;
 
-    public static final SpeciesBody STANDARD = new SpeciesBody(PLAYER_HEIGHT, PLAYER_EYE_HEIGHT, false, List.of());
+    public static final SpeciesBody STANDARD = new SpeciesBody(PLAYER_HEIGHT, PLAYER_EYE_HEIGHT, false, List.of(), SpeciesProportions.STANDARD);
 
     public SpeciesBody
     {
@@ -85,13 +87,17 @@ public record SpeciesBody(float height, float eyeHeight, boolean realHeight, Lis
     /** How far above the feet the body reaches as it is hit, in blocks. */
     public float hitHeight()
     {
-        return hitboxes.isEmpty() ? height : (float) hitboxes.stream().mapToDouble(SpeciesHitbox::top).max().orElse(height);
+        if (hitboxes.isEmpty())
+            return proportions.isStandard() ? height : Math.max(height, proportions.top() * bodyScale());
+        return (float) hitboxes.stream().mapToDouble(SpeciesHitbox::top).max().orElse(height);
     }
 
     /** How far from its middle the body reaches as it is hit, in blocks. */
     public float hitRadius()
     {
-        return hitboxes.isEmpty() ? PLAYER_HIT_RADIUS * bodyScale() : (float) hitboxes.stream().mapToDouble(SpeciesHitbox::reach).max().orElse(PLAYER_HIT_RADIUS);
+        if (hitboxes.isEmpty())
+            return Math.max(PLAYER_HIT_RADIUS, proportions.reach()) * bodyScale();
+        return (float) hitboxes.stream().mapToDouble(SpeciesHitbox::reach).max().orElse(PLAYER_HIT_RADIUS);
     }
 
     /** The box grown so that every part of the body a round can hit lies inside it. The box of an ordinary body stays as it is. */
@@ -104,9 +110,10 @@ public record SpeciesBody(float height, float eyeHeight, boolean realHeight, Lis
         return new AABB(box.minX - sideways, box.minY, box.minZ - sideways, box.maxX + sideways, box.maxY + upwards, box.maxZ + sideways);
     }
 
-    /** The proportions of a body scaled to this height. A body with hit boxes of its own keeps those it has. */
-    public HumanoidBody scale(HumanoidBody shape)
+    /** A body as drawn for a player, with the proportions of this one and scaled to its height. Hit boxes of its own are given at the size the body has, so nothing is scaled then. */
+    public HumanoidBody scale(HumanoidBody drawn)
     {
+        HumanoidBody shape = proportions.applyTo(drawn);
         if (!hitboxes.isEmpty() || height == PLAYER_HEIGHT)
             return shape;
         float scale = bodyScale();

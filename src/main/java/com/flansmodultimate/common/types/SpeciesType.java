@@ -1,13 +1,18 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.species.BodyState;
+import com.flansmodultimate.common.species.SpeciesArmorFit;
 import com.flansmodultimate.common.species.SpeciesBody;
 import com.flansmodultimate.common.species.SpeciesBodyKeys;
+import com.flansmodultimate.common.species.SpeciesProportions;
 import com.flansmodultimate.content.IContentProvider;
+import com.flansmodultimate.util.ResourceUtils;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -42,12 +47,30 @@ public final class SpeciesType extends InfoType
         ARMOR
     }
 
+    /**
+     * A skin as the definition names it.
+     *
+     * @param texture
+     *            the sheet of the body
+     * @param modelTexture
+     *            the sheet of the parts a humanoid body has besides those of a player
+     */
+    private record Skin(String texture, String modelTexture)
+    {}
+
+    /** The sheets of a skin, known on the client only. */
+    private record SkinSheets(ResourceLocation texture, ResourceLocation modelTexture)
+    {}
+
     private BodyKind bodyKind = BodyKind.HUMANOID;
     /** Its size and hit boxes, unless a worn armor brings its own. */
     @Getter
     private SpeciesBody body = SpeciesBody.STANDARD;
-    /** Name of each skin, as commands and classes write it, to its texture. */
-    private final Map<String, String> skins = new LinkedHashMap<>();
+    /** The skins by name, as commands and classes write it. */
+    private final Map<String, Skin> skins = new LinkedHashMap<>();
+    private final Map<String, SkinSheets> skinSheets = new LinkedHashMap<>();
+    @Getter
+    private SpeciesArmorFit armorFit = SpeciesArmorFit.EVERYTHING;
     private float maxHealth = PLAYER_HEALTH;
     @Getter
     private float moveSpeedModifier = 1F;
@@ -89,10 +112,19 @@ public final class SpeciesType extends InfoType
     {
         super.read(file);
         bodyKind = readValue("Body", bodyKind, BodyKind.class, file);
+        if (bodyKind == BodyKind.FREE && StringUtils.isBlank(modelName))
+        {
+            logError("A species with 'Body Free' needs a Model; using the body of a player", file);
+            bodyKind = BodyKind.HUMANOID;
+        }
         for (String[] values : readValuesInLines("Skin", file, 2).orElse(List.of()))
-            skins.putIfAbsent(values[0], values[1]);
+            skins.putIfAbsent(values[0], new Skin(ResourceUtils.sanitize(values[1]), ResourceUtils.sanitize(values[values.length > 2 && isHumanoidBody() ? 2 : 1])));
 
-        body = SpeciesBodyKeys.read(file, "Height", "EyeHeight").applyTo(SpeciesBody.STANDARD);
+        // Only the body of a player has parts to change.
+        SpeciesProportions proportions = isHumanoidBody() ? SpeciesProportions.read(file) : SpeciesProportions.STANDARD;
+        SpeciesBody base = new SpeciesBody(SpeciesBody.PLAYER_HEIGHT, SpeciesBody.PLAYER_EYE_HEIGHT, false, List.of(), proportions);
+        body = SpeciesBodyKeys.read(file, "Height", "EyeHeight").applyTo(base);
+        armorFit = SpeciesArmorFit.read(file, isFreeBody());
 
         maxHealth = readPositive("MaxHealth", maxHealth, file);
         moveSpeedModifier = readPositive("MoveSpeedModifier", moveSpeedModifier, file);
@@ -105,6 +137,16 @@ public final class SpeciesType extends InfoType
         waterBreathing = readValue("WaterBreathing", waterBreathing, file);
         fireResistance = readValue("FireResistance", fireResistance, file);
         stepSound = readSound("StepSound", stepSound, file);
+    }
+
+    @Override
+    protected void readClient(TypeFile file)
+    {
+        super.readClient(file);
+        skins.forEach((skin, sheets) -> skinSheets.put(skin, new SkinSheets(loadTexture(sheets.texture(), this), loadTexture(sheets.modelTexture(), this))));
+        // The model is fitted to the size of this texture, which has to be one it is drawn with.
+        if (StringUtils.isBlank(textureName) && !skinSheets.isEmpty())
+            texture = skinSheets.values().iterator().next().modelTexture();
     }
 
     private static float readPositive(String key, float defaultValue, TypeFile file)
@@ -122,6 +164,18 @@ public final class SpeciesType extends InfoType
         return bodyKind == BodyKind.ARMOR;
     }
 
+    /** Whether the body is that of a player, with proportions, a skin and parts of its own. */
+    public boolean isHumanoidBody()
+    {
+        return bodyKind == BodyKind.HUMANOID;
+    }
+
+    /** Whether the body is a model of any shape, drawn in place of the entity's own. */
+    public boolean isFreeBody()
+    {
+        return bodyKind == BodyKind.FREE;
+    }
+
     /** What the species does to the maximum health of whoever is one, as a factor. */
     public float getHealthModifier()
     {
@@ -137,6 +191,29 @@ public final class SpeciesType extends InfoType
     public BodyState withSkin(String skin)
     {
         return new BodyState(this, skins.containsKey(skin) ? skin : StringUtils.EMPTY, body, null);
+    }
+
+    /** The sheet of a humanoid body, or null when the species has none and keeps the entity's own. Client only. */
+    @Nullable
+    public ResourceLocation getSkinTexture(String skin)
+    {
+        SkinSheets sheets = sheets(skin);
+        return sheets == null ? null : sheets.texture();
+    }
+
+    /** The sheet the species' model is drawn with. Client only. */
+    public ResourceLocation getModelTexture(String skin)
+    {
+        SkinSheets sheets = sheets(skin);
+        return sheets == null ? texture : sheets.modelTexture();
+    }
+
+    /** Someone who has not picked a skin gets the first one. */
+    @Nullable
+    private SkinSheets sheets(String skin)
+    {
+        SkinSheets picked = skinSheets.get(skin);
+        return picked != null || skinSheets.isEmpty() ? picked : skinSheets.values().iterator().next();
     }
 
     public static Collection<SpeciesType> values()

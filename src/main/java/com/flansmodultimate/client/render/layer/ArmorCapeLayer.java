@@ -102,7 +102,7 @@ public class ArmorCapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> 
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTicks,
         float ageInTicks, float netHeadYaw, float headPitch)
     {
-        if (entity.isInvisible() || Species.hidesArmor(entity, entity.getItemBySlot(EquipmentSlot.CHEST)) || entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem)
+        if (entity.isInvisible() || Species.hidesArmor(entity, EquipmentSlot.CHEST, entity.getItemBySlot(EquipmentSlot.CHEST)) || entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ElytraItem)
             return;
 
         ResourceLocation texture = getCape(entity);

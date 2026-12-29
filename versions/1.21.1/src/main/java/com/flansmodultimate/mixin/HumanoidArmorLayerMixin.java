@@ -28,7 +28,7 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, A extends 
     {
         ItemStack piece = livingEntity.getItemBySlot(slot);
         // A piece that does not fit the body of the wearer's species protects without being drawn.
-        if (piece.getItem() instanceof CustomArmorItem || Species.hidesArmor(livingEntity, piece))
+        if (piece.getItem() instanceof CustomArmorItem || Species.hidesArmor(livingEntity, slot, piece))
         {
             ci.cancel();
         }

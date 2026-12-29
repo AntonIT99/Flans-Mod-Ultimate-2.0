@@ -8,8 +8,10 @@ import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.common.types.TypeFile;
+import com.flansmodultimate.config.ContentLoadingConfig;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.network.client.PacketSpeciesChoices;
+import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.platform.network.TestPacketBuffers;
@@ -17,12 +19,16 @@ import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,6 +44,9 @@ import static org.mockito.Mockito.*;
 
 class SpeciesTest
 {
+    @TempDir
+    static Path gameFolder;
+
     private static SpeciesType droid;
     private static SpeciesType lizard;
 
@@ -45,6 +54,12 @@ class SpeciesTest
     static void bootstrap() throws ReflectiveOperationException
     {
         EntityTestBootstrap.initialize();
+        try (MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            paths.when(PlatformPaths::gameDir).thenReturn(gameFolder);
+            paths.when(PlatformPaths::configDir).thenReturn(gameFolder.resolve("config"));
+            ContentLoadingConfig.isShowAllParsingIssuesInErrorLog();
+        }
         droid = species("speciesTestDroid", "Body Armor", "Bloodless True");
         lizard = species("speciesTestLizard", "Height 2.1", "MaxHealth 30", "Skin green lizard_green", "Skin brown lizard_brown");
     }
@@ -98,8 +113,8 @@ class SpeciesTest
         assertSame(droid, Species.of(mob).species());
         assertEquals(0.96F, Species.of(mob).body().height());
         assertTrue(Species.hidesBody(mob));
-        assertTrue(Species.hidesArmor(mob, other));
-        assertFalse(Species.hidesArmor(mob, stack));
+        assertTrue(Species.hidesArmor(mob, EquipmentSlot.CHEST, other));
+        assertFalse(Species.hidesArmor(mob, EquipmentSlot.HEAD, stack));
 
         when(item.isInactive(stack, mob)).thenReturn(true);
         assertSame(BodyState.HUMAN, Species.of(mob));
@@ -212,6 +227,87 @@ class SpeciesTest
         ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestDroid", "BodyHeight 3.6"));
         when(mob.getArmorSlots()).thenReturn(List.of(helmet));
         assertFalse(snapshot(mob).raytrace(new Vector3f(0F, 3F, -2F), across).isEmpty());
+    }
+
+    @Test
+    void armorThatDoesNotFitIsNotDrawn()
+    {
+        SpeciesType horned = species("speciesTestHorned", "HideArmor Helmet speciesTestArmor", "ShowArmor speciesTestCrown");
+        Player player = chosen("speciesTestHorned");
+        ItemStack plain = stack(mock(CustomArmorItem.class), armor("Bloodless True"));
+        ItemStack crown = stack(mock(CustomArmorItem.class), armor("ShortName speciesTestCrown"));
+        ItemStack vanilla = new ItemStack(Items.IRON_CHESTPLATE);
+        assertSame(horned, Species.of(player).species());
+        assertFalse(Species.hidesBody(player));
+        assertTrue(Species.hidesArmor(player, EquipmentSlot.CHEST, plain));
+        assertTrue(Species.hidesArmor(player, EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
+        assertFalse(Species.hidesArmor(player, EquipmentSlot.HEAD, crown));
+        assertFalse(Species.hidesArmor(player, EquipmentSlot.CHEST, vanilla));
+    }
+
+    @Test
+    void theArmorThatMakesASpeciesAlwaysFits()
+    {
+        species("speciesTestBareHead", "HideArmor Head");
+        ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestBareHead"));
+        LivingEntity mob = humanoid(LivingEntity.class);
+        when(mob.getArmorSlots()).thenReturn(List.of(helmet));
+        assertFalse(Species.hidesArmor(mob, EquipmentSlot.HEAD, helmet));
+        assertTrue(Species.hidesArmor(mob, EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
+    }
+
+    @Test
+    void aBodyOfAnotherShapeTakesTheWholePlaceOfThePlayer()
+    {
+        SpeciesType crawler = species("speciesTestCrawler", "Body Free", "Model speciestest.TestCrawler", "Height 1", "ShowArmor speciesTestArmor", "PartScale Head 2 2 2");
+        Player player = chosen("speciesTestCrawler");
+        assertTrue(crawler.isFreeBody());
+        assertTrue(crawler.getBody().proportions().isStandard());
+        assertTrue(Species.hidesBody(player));
+        assertTrue(Species.hidesArmor(player, EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS)));
+        assertFalse(Species.hidesArmor(player, EquipmentSlot.CHEST, stack(mock(CustomArmorItem.class), armor("Bloodless True"))));
+        // The model is built at the size it has.
+        assertEquals(1F, Species.of(player).drawnScale());
+    }
+
+    @Test
+    void aBodyOfAnotherShapeNeedsAModel()
+    {
+        SpeciesType shapeless = species("speciesTestShapeless", "Body Free");
+        assertTrue(shapeless.isHumanoidBody());
+        assertFalse(Species.hidesBody(chosen("speciesTestShapeless")));
+    }
+
+    @Test
+    void aHumanoidIsDrawnAtItsHeight()
+    {
+        assertEquals(2.1F / SpeciesBody.PLAYER_HEIGHT, Species.of(chosen("speciesTestLizard")).drawnScale());
+        assertEquals(1F, BodyState.HUMAN.drawnScale());
+        LivingEntity mob = humanoid(LivingEntity.class);
+        ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestDroid", "BodyHeight 0.96"));
+        when(mob.getArmorSlots()).thenReturn(List.of(helmet));
+        assertEquals(1F, Species.of(mob).drawnScale());
+    }
+
+    @Test
+    void aPartIsHitWhereItIsDrawn()
+    {
+        species("speciesTestLongNeck", "PartOffset Head 0 -12 0");
+        LivingEntity mob = humanoid(LivingEntity.class);
+        Vector3f across = new Vector3f(0F, 0F, 4F);
+        Vector3f above = new Vector3f(0F, 2.4F, -2F);
+        assertTrue(snapshot(mob).raytrace(above, across).isEmpty());
+        ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestLongNeck"));
+        when(mob.getArmorSlots()).thenReturn(List.of(helmet));
+        assertFalse(snapshot(mob).raytrace(above, across).isEmpty());
+        assertTrue(Species.of(mob).body().hitHeight() > 2.4F);
+    }
+
+    private static Player chosen(String species)
+    {
+        UUID id = UUID.randomUUID();
+        SpeciesChoices.receive(Map.of(id, new SpeciesChoice(species, "")), true);
+        return clientPlayer(id);
     }
 
     private static SpeciesType species(String name, String... lines)

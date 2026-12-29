@@ -6,6 +6,7 @@ import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.client.model.ArmorPatchOverlay;
 import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.client.model.ModelCache;
+import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -16,11 +17,13 @@ import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.paintjob.Paintjob;
+import com.flansmodultimate.common.species.BodyState;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -31,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -46,7 +50,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Draws the Flan armour a living entity wears.
+ * Draws the Flan armour a living entity wears, and below it the model its species has.
  *
  * <p>
  * In an ordinary world pass the pieces go through the batched model cache, as driveable and gun geometry does: each body
@@ -148,6 +152,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         {
             try
             {
+                renderSpecies(poseStack, scope, entity, packedLight, overlay, limbSwing, limbSwingAmount);
                 renderArmorPiece(poseStack, scope, entity, EquipmentSlot.HEAD, packedLight, overlay, limbSwing, limbSwingAmount);
                 renderArmorPiece(poseStack, scope, entity, EquipmentSlot.LEGS, packedLight, overlay, limbSwing, limbSwingAmount);
                 renderArmorPiece(poseStack, scope, entity, EquipmentSlot.FEET, packedLight, overlay, limbSwing, limbSwingAmount);
@@ -216,11 +221,27 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         return minimumPartPixels;
     }
 
+    /** Draws the parts the species adds to the player model, or the whole body when it has another shape. */
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
+    private void renderSpecies(PoseStack poseStack, PieceScope scope, T entity, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
+    {
+        BodyState state = Species.of(entity);
+        SpeciesType species = state.species();
+        if (species == null || Species.isUnseen(entity))
+            return;
+        // The parts belong to the player model. Something else that wears an armor of the species keeps its own look.
+        if (species.isHumanoidBody() && (getParentModel().getClass() != PlayerModel.class || CustomArmorItem.hidesBody(entity)))
+            return;
+        ModelCustomArmour model = SpeciesModels.getModel(species);
+        if (model != null)
+            renderModel(poseStack, scope, entity, null, model, species, species.getModelTexture(state.skin()), packedLight, overlay, limbSwing, limbSwingAmount);
+    }
+
     @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
     private void renderArmorPiece(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, int packedLight, int overlay, float limbSwing, float limbSwingAmount)
     {
         ItemStack itemStack = entity.getItemBySlot(slot);
-        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot || CustomArmorItem.isSwitchedOff(itemStack, entity) || Species.hidesArmor(entity, itemStack))
+        if (!(itemStack.getItem() instanceof CustomArmorItem armorItem) || armorItem.getEquipmentSlot() != slot || CustomArmorItem.isSwitchedOff(itemStack, entity) || Species.hidesArmor(entity, slot, itemStack))
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
         renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
@@ -329,9 +350,9 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         }
     }
 
-    /** Draws a whole model in the pose of the wearer. */
+    /** Draws a whole model in the pose of the wearer. Without a slot, it is a part of the wearer's body and not something worn. */
     @SuppressWarnings({"unchecked", "java:S107"}) // The walk cycle comes from the layer's own arguments.
-    private void renderModel(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ModelCustomArmour model, InfoType type, ResourceLocation texture, int packedLight, int overlay,
+    private void renderModel(PoseStack poseStack, PieceScope scope, T entity, @Nullable EquipmentSlot slot, ModelCustomArmour model, InfoType type, ResourceLocation texture, int packedLight, int overlay,
         float limbSwing, float limbSwingAmount)
     {
         getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
@@ -340,13 +361,16 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             model.rightArm.y -= SLIM_ARM_DROP;
             model.leftArm.y -= SLIM_ARM_DROP;
         }
-        if (entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
+        if (slot != null && entity instanceof IEquipmentPolicy policy && !policy.flansArmorAnimations())
             EquipmentAnimationSupport.restArmor(model);
         EquipmentAnimationSupport.armorPoseSteps(model, entity);
         model.applyUpperBodyPose(entity);
         model.applyLegPose(entity, limbSwing, limbSwingAmount);
 
-        setModelPartVisibility(model, slot, entity);
+        if (slot == null)
+            model.setAllVisible(true);
+        else
+            setModelPartVisibility(model, slot, entity);
         boolean translucent = ModClientConfig.get().useTranslucentRendering(type);
         boolean cull = ModClientConfig.get().useCullingRendering(type);
         for (EnumRenderPass renderPass : ModelCache.getRenderPasses(model))

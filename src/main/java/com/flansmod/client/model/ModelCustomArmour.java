@@ -522,6 +522,33 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
             pAlpha, modelScale, renderPass, false);
     }
 
+    /**
+     * Draws only one arm and what hangs on it, held out straight as an arm of the player model is in first person.
+     *
+     * @param placed
+     *            the arm of the player model, posed as it is drawn
+     */
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    public void renderArm(HumanoidArm side, ModelPart placed, PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay, EnumRenderPass renderPass)
+    {
+        boolean left = side == HumanoidArm.LEFT;
+        ModelPart arm = left ? leftArm : rightArm;
+        ModelPart forearm = left ? leftForearm : rightForearm;
+        float scale = modelScale();
+        arm.copyFrom(placed);
+        forearm.loadPose(PartPose.ZERO);
+        render(left ? leftArmModel : rightArmModel, arm, poseStack, consumer, packedLight, packedOverlay, 1F, 1F, 1F, 1F, scale, renderPass);
+        renderJoint(left ? leftForearmModel : rightForearmModel, poseStack, consumer, packedLight, packedOverlay, 1F, 1F, 1F, 1F, scale, renderPass, arm, forearm);
+        for (Joint joint : joints)
+        {
+            if (joint.chain()[0] != arm)
+                continue;
+            for (int i = 1; i < joint.chain().length; i++)
+                joint.chain()[i].loadPose(PartPose.ZERO);
+            renderJoint(joint.models(), poseStack, consumer, packedLight, packedOverlay, 1F, 1F, 1F, 1F, scale, renderPass, joint.chain());
+        }
+    }
+
     /** Draws the pieces of a lower limb under the chain of parts it hangs on. */
     @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
     private void renderJoint(ModelRendererTurbo[] models, PoseStack poseStack, VertexConsumer consumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha,

@@ -72,7 +72,7 @@ class SpeciesBodyTest
     void armorChangesOnlyWhatItNames()
     {
         SpeciesHitbox box = new SpeciesHitbox(EnumHitboxType.BODY, -4F, 0F, -2F, 8F, 24F, 4F);
-        SpeciesBody species = new SpeciesBody(2F, 1.9F, true, List.of(box));
+        SpeciesBody species = new SpeciesBody(2F, 1.9F, true, List.of(box), SpeciesProportions.STANDARD);
 
         assertEquals(species, keys("Name Droid").applyTo(species));
 

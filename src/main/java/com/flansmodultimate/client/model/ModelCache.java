@@ -71,6 +71,9 @@ public final class ModelCache
         {
             for (InfoType type : InfoType.getInfoTypes().values())
                 loadModelsOf(type);
+            // Species have no item and are not among them.
+            for (SpeciesType species : SpeciesType.values())
+                loadModelsOf(species);
         }
     }
 

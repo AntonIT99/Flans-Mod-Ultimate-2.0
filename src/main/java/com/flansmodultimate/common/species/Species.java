@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,15 +48,14 @@ public final class Species
         return null;
     }
 
-    /** Whether the species' body is the worn armor, so that nothing of the entity's own body is drawn. */
+    /** Whether the species' body is the worn armor or a model of another shape, so that nothing of the entity's own body is drawn. */
     public static boolean hidesBody(LivingEntity entity)
     {
-        BodyState worn = ofArmor(entity);
-        return worn != null && worn.hidesBody();
+        return of(entity).hidesBody();
     }
 
     /**
-     * Whether the entity is invisible, and not only its own body because a worn armor is drawn in its place. A Custom NPC
+     * Whether the entity is invisible, and not only its own body because that of its species is drawn in its place. A Custom NPC
      * reports both the same way.
      */
     public static boolean isUnseen(Entity entity)
@@ -63,11 +63,17 @@ public final class Species
         return entity.isInvisible() && (entity instanceof Player || !(entity instanceof LivingEntity living && hidesBody(living)));
     }
 
-    /** Whether a worn piece is left undrawn because it does not fit the body. It protects all the same. */
-    public static boolean hidesArmor(LivingEntity entity, ItemStack piece)
+    /** Whether the piece worn in a slot is left undrawn because it does not fit the body. It protects all the same. */
+    public static boolean hidesArmor(LivingEntity entity, EquipmentSlot slot, ItemStack piece)
     {
-        BodyState worn = ofArmor(entity);
-        return worn != null && !worn.drawsOtherArmor() && !(piece.getItem() instanceof CustomArmorItem armor && armor.getConfigType() == worn.armor());
+        BodyState state = of(entity);
+        if (state.species() == null)
+            return false;
+        // The armor that makes the species always fits, unless the species has a shape no armor is made for.
+        boolean own = state.armor() != null && piece.getItem() instanceof CustomArmorItem armor && armor.getConfigType() == state.armor();
+        if (own && !state.species().isFreeBody())
+            return false;
+        return !own && !state.drawsOtherArmor() || state.species().getArmorFit().hides(slot, piece);
     }
 
     /** Whether the player can be every species that is a worn armor without carrying the armor, and in every era. */
