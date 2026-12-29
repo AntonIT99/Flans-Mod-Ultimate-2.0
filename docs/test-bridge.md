@@ -60,7 +60,7 @@ already answers `/health`.
 | `/action` | POST | Run an action a mod registered |
 | `/input` | POST | `action=use_block` uses the block under the crosshair, `action=click` clicks in an open container screen. A bridge build without it answers 404 |
 | `/wait` | POST | Advance a known number of client ticks |
-| `/world`, `/leave` | POST | Create or open, and leave, a single-player world. `/world` answers before the player exists: poll `/state` until `player` is set before sending `/command` |
+| `/world`, `/leave` | POST | Create or open, and leave, a single-player world. `/world` answers before the player exists: poll `/state` until `player` is set before sending `/command`. If `client.screen` stays on `ApocalypseWorldChoiceScreen` or `ConfirmScreen`, answer it with `flansmodultimate.press_button` (`Create Without the Apocalypse` or `Keep This World Without It`, then `Proceed`) |
 | `/quit` | POST | End the run, leaving the world first so it saves |
 
 `tp @s <x y z> facing <x y z>` aims from the feet, not the eyes: subtract 1.62 from the target's height to put the
