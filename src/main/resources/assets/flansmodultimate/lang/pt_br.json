@@ -362,6 +362,8 @@
   "gui.flansmodultimate.centre.timeline.undated_count": "%s itens sem data",
   "gui.flansmodultimate.crafting_choice.hint": "Clique: próximo item. Clique direito: item anterior.",
   "gui.flansmodultimate.crafting_choice.title": "Vários itens têm esta receita",
+  "gui.flansmodultimate.creative_packs.all": "Todos os pacotes de conteúdo",
+  "gui.flansmodultimate.creative_packs.title": "Mostrar um só pacote de conteúdo",
   "gui.flansmodultimate.driveable.ammo": "Slots de munição: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Munição",
   "gui.flansmodultimate.driveable.ammo_page": "Página %s/%s (Shift + roda do mouse)",

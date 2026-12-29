@@ -30,6 +30,7 @@
     "CapeLayerMixin",
     "ChannelAccessor",
     "CreateWorldScreenApocalypseMixin",
+    "CreativeModeInventoryScreenMixin",
     "DeathScreenAccessor",
     "DriveableCameraMixin",
     "EntityRendererMixin",

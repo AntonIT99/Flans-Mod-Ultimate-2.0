@@ -611,6 +611,8 @@
   "gui.flansmodultimate.centre.weapon_drops.smart": "przydatne",
   "gui.flansmodultimate.crafting_choice.hint": "Kliknięcie: następny przedmiot. Prawy przycisk: poprzedni przedmiot.",
   "gui.flansmodultimate.crafting_choice.title": "Kilka przedmiotów ma tę recepturę",
+  "gui.flansmodultimate.creative_packs.all": "Wszystkie pakiety zawartości",
+  "gui.flansmodultimate.creative_packs.title": "Pokaż jeden pakiet zawartości",
   "gui.flansmodultimate.driveable.ammo": "Miejsca na amunicję: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "Amunicja",
   "gui.flansmodultimate.driveable.ammo_page": "Strona %s/%s (Shift + przewijanie)",

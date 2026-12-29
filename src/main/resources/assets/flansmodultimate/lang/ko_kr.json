@@ -362,6 +362,8 @@
   "gui.flansmodultimate.centre.timeline.undated_count": "날짜 없는 아이템 %s개",
   "gui.flansmodultimate.crafting_choice.hint": "클릭: 다음 아이템, 우클릭: 이전 아이템",
   "gui.flansmodultimate.crafting_choice.title": "여러 아이템의 제작법이 같습니다",
+  "gui.flansmodultimate.creative_packs.all": "모든 콘텐츠 팩",
+  "gui.flansmodultimate.creative_packs.title": "콘텐츠 팩 하나만 표시",
   "gui.flansmodultimate.driveable.ammo": "탄약 슬롯: %s",
   "gui.flansmodultimate.driveable.ammo_choices": "탄약",
   "gui.flansmodultimate.driveable.ammo_page": "페이지 %s/%s (Shift + 휠)",
