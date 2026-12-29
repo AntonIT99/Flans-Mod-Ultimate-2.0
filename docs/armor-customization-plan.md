@@ -472,7 +472,7 @@ is a complete image, so differences in braid, belt or pouches stay as they are.
 | `GermanCoatLeutnantDesert` | 1 | Keep. In Africa he wears no Eastern Medal, and all paintjobs of a piece share its defaults |
 | `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut |
 | `GermanCoatSchuetzeWinter`, `GermanSpecialCoatSchuetzeWinter` | 2 | Keep, another cut |
-| `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army |
+| `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army. It has a field-grey paintjob of its own |
 
 So 69 of 75 can be merged. The merge works as in phase 2, with hidden old items. The paintjobs are called Desert, Olive, Forest,
 Winter and Black.

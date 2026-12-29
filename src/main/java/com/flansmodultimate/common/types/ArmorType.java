@@ -169,8 +169,8 @@ public class ArmorType extends PaintableType
     protected Map<String, Integer> attachmentPoints = Map.of();
     /** Where each of those points comes in the definition, which decides what is drawn over what. */
     private Map<String, Integer> drawPlaces = Map.of();
-    /** Grey images by attachment point, which mark what an attachment with a colour paints. */
-    protected Map<String, List<ArmorPatch>> tintMasks = Map.of();
+    /** Grey images by attachment point, which mark what an attachment with a colour paints, by the ID of the paintjob they show on or {@link #EVERY_PAINTJOB}. */
+    protected Map<String, Map<Integer, List<ArmorPatch>>> tintMasks = Map.of();
     /** Names of the texture layouts, which tell which images and models of an attachment fit, the first ones before the others; empty when it takes none. */
     @Getter
     protected List<String> attachmentLayouts = List.of();
@@ -319,7 +319,7 @@ public class ArmorType extends PaintableType
         for (String point : points.keySet())
             places.put(point, places.size());
         drawPlaces = Collections.unmodifiableMap(places);
-        tintMasks = ArmorPatch.read("TintMask", file, this);
+        tintMasks = readTintMasks(file);
         for (String point : tintMasks.keySet())
             if (!attachmentPoints.containsKey(point))
                 logError("TintMask names '" + point + "', which is no AttachmentPoint of the armour", file);
@@ -327,6 +327,27 @@ public class ArmorType extends PaintableType
         defaultAttachmentNames = readDefaultAttachments(file);
         paintedAttachmentNames = readValuesInLines("PaintedAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
         bareTints = readBareTints(file);
+    }
+
+    /** A paintjob with masks of its own shows the general ones as well. */
+    private Map<String, Map<Integer, List<ArmorPatch>>> readTintMasks(TypeFile file)
+    {
+        Map<String, Map<Integer, List<ArmorPatch>>> masks = new LinkedHashMap<>();
+        ArmorPatch.read("TintMask", file, this).forEach((point, all) ->
+        {
+            List<ArmorPatch> general = all.stream().filter(mask -> mask.paintjob() == null).toList();
+            Map<Integer, List<ArmorPatch>> shown = new HashMap<>(Map.of(EVERY_PAINTJOB, general));
+            for (ArmorPatch mask : all)
+            {
+                Paintjob paintjob = mask.paintjob() == null ? null : findPaintjob(mask.paintjob());
+                if (paintjob != null)
+                    shown.computeIfAbsent(paintjob.getId(), unused -> new ArrayList<>(general)).add(mask);
+                else if (mask.paintjob() != null)
+                    logError("TintMask names '" + mask.paintjob() + "', which is no paintjob of the armour; ignoring it", file);
+            }
+            masks.put(point, shown);
+        });
+        return Collections.unmodifiableMap(masks);
     }
 
     private Map<Integer, List<String>> readDefaultAttachments(TypeFile file)
@@ -476,10 +497,12 @@ public class ArmorType extends PaintableType
         return attachmentPoints.containsKey(attachment.getPoint()) && (attachment.getTint() != null && tintMasks.containsKey(attachment.getPoint()) || attachment.fitsLayout(attachmentLayouts));
     }
 
-    /** @return the masks of a point, empty for one without */
-    public List<ArmorPatch> getTintMasks(String point)
+    /** @return the masks of a point that show on a paintjob, empty for one without */
+    public List<ArmorPatch> getTintMasks(String point, @Nullable Paintjob paintjob)
     {
-        return tintMasks.getOrDefault(point, List.of());
+        Map<Integer, List<ArmorPatch>> masks = tintMasks.getOrDefault(point, Map.of());
+        List<ArmorPatch> own = masks.get(paintjob == null ? 0 : paintjob.getId());
+        return own == null ? masks.getOrDefault(EVERY_PAINTJOB, List.of()) : own;
     }
 
     /**

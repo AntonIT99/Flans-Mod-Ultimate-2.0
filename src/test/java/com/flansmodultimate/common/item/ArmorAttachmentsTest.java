@@ -144,7 +144,7 @@ class ArmorAttachmentsTest
         assertNull(badge.getTint());
         assertEquals(new ArmorPatch.Area(10F, 20F, 30F, 40F), badge.getPatches(List.of("m36")).get(0).area());
         assertTrue(badge.getPatches(List.of("other")).isEmpty());
-        assertEquals("mask", tunic.getTintMasks("piping").get(0).textureName());
+        assertEquals("mask", tunic.getTintMasks("piping", null).get(0).textureName());
         assertEquals(List.of("m36"), tunic.getAttachmentLayouts());
         assertEquals(EnumType.ARMOR_ATTACHMENT, EnumType.getType("armorAttachments").orElseThrow());
         assertEquals(EnumType.ARMOR_ATTACHMENT, EnumType.getType("armourAttachments").orElseThrow());
@@ -205,6 +205,23 @@ class ArmorAttachmentsTest
         assertTrue(ArmorAttachments.detachLast(armor, whiteTunic, registries).isEmpty());
         ArmorAttachments.attach(armor, whiteTunic, new ItemStack(Items.RED_DYE), registries);
         assertEquals(List.of(red), worn(armor, whiteTunic));
+    }
+
+    @Test
+    void aMaskCanBelongToOnePaintjob()
+    {
+        ArmorType painted = armor("attachmentMaskPaintjobs", "AttachmentPoint piping", "PaintjobName Green", "AdvPaintJob Grey icon texture gray 1", "AdvPaintJob Black icon texture2 black 1",
+            "TintMask piping straps 0 0 10 10", "TintMask piping tabs 20 0 10 10 grey", "TintMask piping lost 40 0 10 10 missing");
+        assertEquals(List.of("straps"), masks(painted, "Green"));
+        assertEquals(List.of("straps", "tabs"), masks(painted, "Grey"));
+        assertEquals(List.of("straps"), masks(painted, "Black"));
+        assertEquals(List.of(), painted.getTintMasks("breast", null));
+        assertTrue(painted.takesAttachment(red));
+    }
+
+    private static List<String> masks(ArmorType type, String paintjob)
+    {
+        return type.getTintMasks("piping", type.findPaintjob(paintjob)).stream().map(ArmorPatch::textureName).toList();
     }
 
     @Test

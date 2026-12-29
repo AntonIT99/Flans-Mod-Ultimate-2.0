@@ -19,6 +19,9 @@ germanfeldmuetzem38feldgrau: Steingrau Desert Forest Winter Black
 germanfeldmuetzem43feldgrau: Steingrau Desert Forest Winter Black
 germangeneralfeldhosefeldgrau: Steingrau
 germangeneralschirmmuetzefeldgrau: Steingrau
+germangreatcoatgeneral: Luftwaffe Kriegsmarine SpecialCorps
+germangreatcoatofficer: Steingrau Luftwaffe Kriegsmarine SpecialCorps SpecialCorpsBlack
+germangreatcoatschuetzeblack: Feldgrau
 germangreatcoatschuetzefeldgrau: Steingrau Winter
 germanschirmmuetzefeldgrau: Steingrau Desert
 germanspecialcoatbrigadecommanderfeldgrau: Steingrau Black

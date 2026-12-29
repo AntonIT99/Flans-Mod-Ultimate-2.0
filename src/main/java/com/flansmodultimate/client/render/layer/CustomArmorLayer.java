@@ -242,17 +242,18 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
             return;
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
+        Paintjob paintjob = armorItem.getPaintjob(itemStack);
         for (String point : armorType.getBareTintPoints())
         {
             Integer bare = attached.stream().anyMatch(attachment -> attachment.getTint() != null && attachment.getPoint().equals(point)) ? null
-                : armorType.getBareTint(point, armorItem.getPaintjob(itemStack));
+                : armorType.getBareTint(point, paintjob);
             if (bare != null)
-                renderTint(poseStack, scope, model, armorType, point, bare, distance, packedLight, overlay);
+                renderTint(poseStack, scope, model, armorType, paintjob, point, bare, distance, packedLight, overlay);
         }
         for (ArmorAttachmentType attachment : armorType.inDrawOrder(attached))
         {
             if (attachment.getTint() != null && !armorType.isPainted(attachment))
-                renderTint(poseStack, scope, model, armorType, attachment.getPoint(), attachment.getTint(), distance, packedLight, overlay);
+                renderTint(poseStack, scope, model, armorType, paintjob, attachment.getPoint(), attachment.getTint(), distance, packedLight, overlay);
             for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayouts()))
                 renderPatch(poseStack, scope, model, armorType, patch, WHITE, false, distance, packedLight, overlay);
         }
@@ -260,9 +261,9 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
 
     /** Colours what the masks of a point mark. */
     @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
-    private static void renderTint(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, String point, int tint, double distance, int packedLight, int overlay)
+    private static void renderTint(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, @Nullable Paintjob paintjob, String point, int tint, double distance, int packedLight, int overlay)
     {
-        for (ArmorPatch mask : armorType.getTintMasks(point))
+        for (ArmorPatch mask : armorType.getTintMasks(point, paintjob))
             renderPatch(poseStack, scope, model, armorType, mask, tint, true, distance, packedLight, overlay);
     }
 
