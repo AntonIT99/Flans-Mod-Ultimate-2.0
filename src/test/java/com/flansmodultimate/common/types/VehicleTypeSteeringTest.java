@@ -27,6 +27,13 @@ class VehicleTypeSteeringTest
     }
 
     @Test
+    void onlyADefinitionThatSaysSoIsAWalker()
+    {
+        assertTrue(vehicle("Tank true", "Walker true").isWalker());
+        assertFalse(vehicle("Tank true").isWalker());
+    }
+
+    @Test
     void categoryRateAppliesOverAnExistingLegacyDefinition()
     {
         TypeFile file = new TypeFile("steering", EnumType.VEHICLE, new ContentPack("test", Path.of("build", "test-packs", "test")),

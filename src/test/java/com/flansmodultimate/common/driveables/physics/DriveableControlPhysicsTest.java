@@ -220,4 +220,15 @@ class DriveableControlPhysicsTest
         assertFalse(DriveableControlPhysics.fixedVehicleThrottle(fixed, true, true, 0));
         assertFalse(DriveableControlPhysics.fixedVehicleThrottle(fixed, false, false, 0));
     }
+
+    @Test
+    void aWalkerHaltsOffThePedalsUnlessAThrottleIsSelected()
+    {
+        assertTrue(DriveableControlPhysics.walkerHalts(true, false, 0));
+        assertTrue(DriveableControlPhysics.walkerHalts(true, false, DriveableInput.RIGHT), "turning on the spot is not walking");
+        assertFalse(DriveableControlPhysics.walkerHalts(true, false, DriveableInput.FORWARD));
+        assertFalse(DriveableControlPhysics.walkerHalts(true, false, DriveableInput.BACKWARD));
+        assertFalse(DriveableControlPhysics.walkerHalts(true, true, 0), "a selected throttle keeps it walking");
+        assertFalse(DriveableControlPhysics.walkerHalts(false, false, 0), "wheels and tracks roll on");
+    }
 }

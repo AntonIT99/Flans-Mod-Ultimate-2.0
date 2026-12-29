@@ -38,6 +38,22 @@ class GroundPropulsionInspectionTest
     }
 
     @Test
+    void aWalkerStopsOffThePedalsAsIfBraked()
+    {
+        try (var config = mockStatic(ModCommonConfig.class))
+        {
+            config.when(() -> ModCommonConfig.realisticSpeedScale(any())).thenReturn(1D);
+            GroundPropulsion wheeled = FlansEntityTypes.getGroundPropulsion(derived(235F, 12000F, 24F, 12F)).orElseThrow();
+            VehicleType type = derived(235F, 12000F, 24F, 12F);
+            type.walker = true;
+            GroundPropulsion walker = FlansEntityTypes.getGroundPropulsion(type).orElseThrow();
+            double speed = walker.topSpeed();
+            assertEquals(wheeled.deceleration(speed, 1D), walker.deceleration(speed, 0D), 1.0E-9D);
+            assertTrue(walker.deceleration(speed, 0D) > wheeled.deceleration(speed, 0D));
+        }
+    }
+
+    @Test
     void theSpeedCapLowersTheTopSpeedButNotTheResistanceOfTheProfile()
     {
         try (var config = mockStatic(ModCommonConfig.class))

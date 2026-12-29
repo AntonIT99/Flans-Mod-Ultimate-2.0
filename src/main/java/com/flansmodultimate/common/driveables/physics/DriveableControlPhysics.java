@@ -174,6 +174,15 @@ public final class DriveableControlPhysics
         return fixed;
     }
 
+    /**
+     * Whether a walker halts: legs do not roll on, so without a pedal or a selected
+     * throttle it stops as if braked. Turning on the spot stays possible meanwhile.
+     */
+    public static boolean walkerHalts(boolean walker, boolean fixedThrottle, int input)
+    {
+        return walker && !fixedThrottle && !DriveableInput.isDown(input, DriveableInput.FORWARD | DriveableInput.BACKWARD);
+    }
+
     /** Load for the legacy per-wheel vehicle fuel burn used by Driveable.consumeFuel. */
     public static float vehicleFuelLoad(float throttle, int wheelCount)
     {
