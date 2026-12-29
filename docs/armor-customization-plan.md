@@ -111,7 +111,7 @@ Each armour piece lists the points it offers. A point holds one attachment unles
 
 | Piece | Points |
 | --- | --- |
-| Helmet, cap | `front`, `left`, `right`, `cover` |
+| Helmet, cap | `front`, `face`, `left`, `right`, `cover` |
 | Tunic | `piping`, `collar`, `shoulders`, `breast_left`, `breast_right`, `neck`, `sleeve_left`, `sleeve_right`, `back` |
 | Trousers | `piping`, `belt` |
 
@@ -364,7 +364,7 @@ Two findings:
 | National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Default, as decided: all 12 foreign helmets keep the look they had |
 
 - Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The paratrooper
-  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with goggles, with gas mask and without insignia
+  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with gas mask and without insignia
   take decals as well, but come without.
 - 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
 - The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
@@ -373,7 +373,11 @@ Two findings:
   the "Großdeutschland" classes wore. A `Replaces` line can name attachments after the paintjob, so an old foreign helmet keeps its national decal. Classes and teams name the standard
   helmet and the decal.
 - The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
-- Goggles and gas mask could become attachments at `front` later. They need new models and are not part of this phase.
+- `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
+  The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
+- The older helmet with goggles was merged into the helmet without insignia. Its old names give that helmet with `DustGoggles`, and its four classes name both: the two motorcycle riflemen always, the MG42 gunner in
+  forest camouflage and the squad leader in winter dress.
+- The older helmet with gas mask stays an item, because it has `SmokeProtection`, which an attachment does not give.
 - Camouflage is a paintjob, not an attachment, because it covers the whole piece. 23 camouflage pieces were merged by cut into five: the helmet with a cover, the SS smock, the SS field tunic, the army
   smock and the trousers. The army Leibermuster tunic and the panzer Erbsenmuster tunic have a cut or insignia of their own and stay separate.
 
@@ -397,7 +401,9 @@ Two findings:
 ### Emblems on caps
 
 Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
-A mountain edelweiss or similar can be added later at `left`.
+The metal edelweiss of the mountain troops is an attachment at `left` of the field caps M38 and M43 (`EdelweissCapBadge`). Its cloth
+versions are at `sleeve_right` of the tunics, in the place of an arm shield: `EdelweissSleeveBadge` of the army and
+`EdelweissSleeveBadgeSpecialCorps`. No class wears them yet, because the pack has no mountain troops.
 
 ### Colour variants
 
@@ -486,7 +492,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 | 1 | Which item survives the merge? | The feldgrau one. The plain name turns into steingrau, so nothing changes colour |
 | 2 | How long do the hidden old items stay? | Permanently. They are invisible, and a chest may be opened years later |
 | 3 | Are attachments only for looks? | Yes, except the jetpack |
-| 4 | What does an attachment cost in survival? | A simple recipe for each, and always removable without loss |
+| 4 | What does an attachment cost in survival? | A simple recipe for each, and always removable without loss. A bundled pack must also ship the recipe files, in `recipes/` and `recipe/`; `BundledArmorAttachmentsTest` checks them |
 | 5 | Can players choose attachments in the class menu? | Not at first. The class sets them, and choosing can follow after phase 4 |
 | 6 | Does rank become an attachment later? | Leave it open until the Waffenfarbe trial has been seen |
 | 7 | Do the medals keep their progression by rank? | Decided: yes, as default attachments |
@@ -497,7 +503,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 ## Left for later
 
 - Choosing attachments in the class menu, and rank as an attachment.
-- Goggles, gas mask and the edelweiss as attachments.
+- Mountain troop classes, which would wear the edelweiss and the light green Waffenfarbe.
 
 ## Checked last
 
