@@ -986,6 +986,19 @@
         ]
     },
 
+    "Star Wars - First Order": {
+        "properties": {
+            "IssueDate": "Future",
+            "VictoryFlagTexture": "flag_team_first_order"
+        },
+        "propertyModes": {
+            "VictoryFlagTexture": "replace"
+        },
+        "items": [
+            "wolffstarwars_firstorder"
+        ]
+    },
+
     "Star Wars - Galactic Empire": {
         "properties": {
             "IssueDate": "Future",

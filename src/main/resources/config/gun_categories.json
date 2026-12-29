@@ -15552,6 +15552,36 @@
         ]
     },
 
+    "F-11D Blaster Rifle (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.65,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.065,
+            "RandomRecoilYawRange": 0.091,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 500.0,
+            "Dispersion": 0.18,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blasterf-11d"
+        ]
+    },
+
     "FABARM FP6": {
         "properties": {
             "MuzzleVelocity": 404,

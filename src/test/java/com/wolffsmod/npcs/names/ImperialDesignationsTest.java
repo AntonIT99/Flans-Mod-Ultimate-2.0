@@ -24,4 +24,11 @@ class ImperialDesignationsTest
                     assertTrue((index == 6 ? LEGENDS : PATTERNS.get(index)).matcher(name).matches(), name);
                 }
     }
+
+    @Test
+    void firstOrderListUsesFourDigits()
+    {
+        for (int gender = 0; gender <= 2; gender++)
+            assertTrue(SoldierNames.generate(90, gender).matches("FN-[0-9]{4}"));
+    }
 }

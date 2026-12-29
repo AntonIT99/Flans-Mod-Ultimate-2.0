@@ -180,6 +180,8 @@ Slots 86 and 87 append `droid_hk50` for the HK-50 series, with the invented form
 `HK-50-####`, and `droid_hk55`, the fixed name of the unique HK-55.
 Slots 88 and 89 append `droid_m14x` and `droid_t3m4`, the fixed names of the unique
 M1-4X and T3-M4.
+Slot 90 appends `first_order_fn` for the troopers of the First Order, with the format
+`FN-####` of FN-2187.
 
 B1 options are `B1-###`, `B1-####`, numeric `####`, and `3B3-##` / `3B3-####`.
 The commander pool also permits `OOM-#`, `OOM-##` and `OOM-###`; the longer OOM
