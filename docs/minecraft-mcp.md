@@ -150,6 +150,8 @@ Use these tools for subsequent tests:
 - `mouse_button`: holds (`down` true) or releases the `left` or `right` button in game, for aiming and automatic
   fire. It works without focus and on a client on another PC. Release every held button. Aiming toggles by default,
   so a short press switches it. It does not swing a melee weapon: use `hold_key` with `key.attack` for that, and check that the target lost health.
+  It does not break blocks either. `key.attack` breaks a block at the first hit in creative mode; digging for longer needs a focused
+  window, so give a survival player `effect give @s haste 60 250` and a good tool, which breaks a block at the first hit too.
 - `hold_key`: holds or releases a key binding by its name in game: `key.sneak` to sneak, `key.forward` to walk,
   `key.attack` to punch. Opening a screen releases it. Release every held key.
   Hold `key.jump` to fly a jetpack in survival mode, and press and release `key.togglePerspective` for third person
