@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top_glow": "flansmod:block/no_glow",
+    "bottom_glow": "flansmod:block/no_glow",
+    "side_glow": "flansmod:block/no_glow",
+    "front_glow": "flansmod:block/no_glow"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": { "texture": "#down", "cullface": "down" },
+        "up": { "texture": "#up", "cullface": "up" },
+        "north": { "texture": "#north", "cullface": "north" },
+        "south": { "texture": "#south", "cullface": "south" },
+        "west": { "texture": "#west", "cullface": "west" },
+        "east": { "texture": "#east", "cullface": "east" }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "shade": false,
+      "forge_data": { "block_light": 15, "sky_light": 15, "ambient_occlusion": false },
+      "faces": {
+        "down": { "texture": "#bottom_glow", "cullface": "down" },
+        "up": { "texture": "#top_glow", "cullface": "up" },
+        "north": { "texture": "#front_glow", "cullface": "north" },
+        "south": { "texture": "#side_glow", "cullface": "south" },
+        "west": { "texture": "#side_glow", "cullface": "west" },
+        "east": { "texture": "#side_glow", "cullface": "east" }
+      }
+    }
+  ]
+}

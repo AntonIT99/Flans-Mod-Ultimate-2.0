@@ -37,7 +37,12 @@ public final class ResourceUtils
     private static final String MODEL_ORIENTABLE = "minecraft:block/orientable_with_bottom";
     private static final String KEY_FRONT = "front";
     private static final String KEY_RENDER_TYPE = "render_type";
-    private static final Set<String> GENERATED_TEXTURES = Set.of("top", KEY_BOTTOM, "side", KEY_FRONT, "particle");
+    /** Shipped with this mod: full blocks with a second layer that ignores the light around it. Faces without a glow texture leave that layer empty. */
+    private static final String MODEL_GLOWING_CUBE = "flansmod:block/glowing_cube";
+    private static final String MODEL_GLOWING_ORIENTABLE = "flansmod:block/glowing_orientable";
+    private static final String GLOW_ENDING = "_glow";
+    private static final Set<String> GENERATED_TEXTURES = Set.of("top", KEY_BOTTOM, "side", KEY_FRONT, "particle", "top" + GLOW_ENDING, KEY_BOTTOM + GLOW_ENDING, "side" + GLOW_ENDING,
+        KEY_FRONT + GLOW_ENDING);
 
     /** Recognize only the basic cube, stair and slab shapes emitted by this mod, so authored geometry survives regeneration. */
     public static boolean isGeneratedBlockModel(JsonObject model)
@@ -51,7 +56,7 @@ public final class ResourceUtils
 
     private static boolean isGeneratedParent(String parent)
     {
-        return parent.equals(MODEL_CUBE_BOTTOM_TOP) || parent.equals(MODEL_ORIENTABLE) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
+        return Set.of(MODEL_CUBE_BOTTOM_TOP, MODEL_ORIENTABLE, MODEL_GLOWING_CUBE, MODEL_GLOWING_ORIENTABLE).contains(parent) || STAIR_MODELS.containsValue(parent) || SLAB_MODELS.containsValue(parent);
     }
 
     private static boolean hasShape(InfoType config, PackBlockType.Shape shape)
@@ -72,9 +77,10 @@ public final class ResourceUtils
             return STAIR_MODELS;
         if (hasShape(config, PackBlockType.Shape.SLAB))
             return SLAB_MODELS;
+        boolean glowing = config instanceof PackBlockType block && block.hasGlowingFaces();
         if (hasOrientation(config, PackBlockType.Orientation.HORIZONTAL))
-            return Map.of(StringUtils.EMPTY, MODEL_ORIENTABLE);
-        return Map.of(StringUtils.EMPTY, MODEL_CUBE_BOTTOM_TOP);
+            return Map.of(StringUtils.EMPTY, glowing ? MODEL_GLOWING_ORIENTABLE : MODEL_ORIENTABLE);
+        return Map.of(StringUtils.EMPTY, glowing ? MODEL_GLOWING_CUBE : MODEL_CUBE_BOTTOM_TOP);
     }
 
     public static String sanitize(@Nullable String name)
@@ -172,13 +178,32 @@ public final class ResourceUtils
             textures.put("top", blockTexture(block.getTopTextureName(), side));
             textures.put(KEY_BOTTOM, blockTexture(block.getBottomTextureName(), side));
             textures.put("side", side);
-            if (parent.equals(MODEL_ORIENTABLE))
+            boolean hasFront = parent.equals(MODEL_ORIENTABLE) || parent.equals(MODEL_GLOWING_ORIENTABLE);
+            if (hasFront)
                 textures.put(KEY_FRONT, blockTexture(block.getFrontTextureName(), side));
+            if (block.hasGlowingFaces())
+            {
+                putGlow(textures, "top", block.getTopGlowTextureName(), block.getTopTextureName(), block);
+                putGlow(textures, KEY_BOTTOM, block.getBottomGlowTextureName(), block.getBottomTextureName(), block);
+                putGlow(textures, "side", block.getSideGlowTextureName(), null, block);
+                if (hasFront)
+                    putGlow(textures, KEY_FRONT, block.getFrontGlowTextureName(), block.getFrontTextureName(), block);
+            }
 
             ModelJson model = new ModelJson(parent, null, textures, null);
             if (block.getRenderLayer() != PackBlockType.RenderLayer.SOLID)
                 model.renderType = "minecraft:" + block.getRenderLayer().name().toLowerCase(Locale.ROOT);
+            else if (block.hasGlowingFaces())
+                model.renderType = "minecraft:cutout_mipped"; // The glowing layer has holes.
             return model;
+        }
+
+        /** A face that takes the texture of the sides also takes their glow. */
+        private static void putGlow(Map<String, String> textures, String face, @Nullable String glow, @Nullable String ownTexture, PackBlockType block)
+        {
+            String name = StringUtils.isBlank(glow) && StringUtils.isBlank(ownTexture) ? block.getSideGlowTextureName() : glow;
+            if (StringUtils.isNotBlank(name))
+                textures.put(face + GLOW_ENDING, FlansMod.FLANSMOD_ID + BLOCK_INFIX + name);
         }
 
         private static String blockTexture(@Nullable String name, String fallback)

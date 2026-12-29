@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.render.blockentity;
 
+import com.flansmod.client.model.ModelProp;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
@@ -18,6 +19,9 @@ import net.minecraft.world.phys.AABB;
 
 public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
 {
+    /** Keeps the animation time small enough for smooth fractions of a tick. */
+    private static final long ANIMATION_WRAP_TICKS = 72000L;
+
     @Override
     public void render(@NotNull PropBlockEntity prop, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay)
     {
@@ -28,6 +32,9 @@ public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
         if (model == null)
             return;
 
+        if (model instanceof ModelProp propModel && prop.getLevel() != null)
+            propModel.animate((prop.getLevel().getGameTime() + prop.getPhase()) % ANIMATION_WRAP_TICKS + partialTick);
+
         int colour = type.getColour();
         Vector3f offset = type.getModelOffset();
         poseStack.pushPose();
@@ -35,7 +42,7 @@ public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
         poseStack.mulPose(Axis.YP.rotationDegrees(180F - prop.getBlockState().getValue(PropBlock.FACING).toYRot()));
         poseStack.translate(offset.x, offset.y, offset.z);
         poseStack.mulPose(Axis.YP.rotationDegrees(type.getModelRotation()));
-        LegacyTransformApplier.renderModel(model, type, type.getTexture(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, (colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F,
+        LegacyTransformApplier.renderModel(model, type, type.getTexture(), type.getGlowTexture(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, (colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F,
             (colour & 255) / 255F, 1F);
         poseStack.popPose();
     }

@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.block;
 
+import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.common.block.entity.PropBlockEntity;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.block.FlanEntityBlock;
@@ -24,6 +25,8 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
@@ -80,6 +83,14 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PackBlockTy
     public BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state)
     {
         return new PropBlockEntity(pos, state);
+    }
+
+    /** Only props with particles need to tick, and only on the client. */
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(@NotNull Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type)
+    {
+        return level.isClientSide && !configType.getEmitters().isEmpty() ? createTickerHelper(type, FlansModBlocks.propBlockEntity.get(), PropBlockEntity::clientTick) : null;
     }
 
     @Override

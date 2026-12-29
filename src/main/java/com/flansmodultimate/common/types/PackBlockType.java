@@ -1,6 +1,8 @@
 package com.flansmodultimate.common.types;
 
 import com.flansmod.common.vector.Vector3f;
+import com.flansmodultimate.common.driveables.EnumDriveablePart;
+import com.flansmodultimate.common.driveables.ParticleEmitter;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -13,7 +15,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import static com.flansmodultimate.util.TypeReaderUtils.*;
@@ -81,6 +85,20 @@ public class PackBlockType extends BlockType
     /** Side that faces the placer, for a block with {@link Orientation#HORIZONTAL}. */
     @Nullable
     private String frontTextureName;
+    /** Textures of the pixels that keep their full brightness in the dark, drawn over the texture of the same face; for a {@link Shape#CUBE}. */
+    @Nullable
+    private String topGlowTextureName;
+    @Nullable
+    private String bottomGlowTextureName;
+    @Nullable
+    private String sideGlowTextureName;
+    @Nullable
+    private String frontGlowTextureName;
+    /** Skin with the pixels of a 3D model that keep their full brightness in the dark, drawn over the usual skin. */
+    @Nullable
+    private String glowTextureName;
+    @Nullable
+    private ResourceLocation glowTexture;
     /** Drawn at full brightness whatever the light around it. */
     private boolean emissive;
 
@@ -139,6 +157,8 @@ public class PackBlockType extends BlockType
     private Vector3f modelOffset = new Vector3f();
     /** Turns the model around its vertical axis, in degrees. */
     private float modelRotation;
+    /** Particles of a 3D model; places are in blocks from the lower north-west corner of the block, for a prop placed by a player looking north. */
+    private final List<ParticleEmitter> emitters = new ArrayList<>();
 
     @Override
     protected void read(TypeFile file)
@@ -149,6 +169,11 @@ public class PackBlockType extends BlockType
         orientation = readValue("Orientation", orientation, Orientation.class, file);
         renderLayer = readValue("RenderLayer", renderLayer, RenderLayer.class, file);
         frontTextureName = readResource("FrontTexture", frontTextureName, file);
+        topGlowTextureName = readResource("TopGlowTexture", topGlowTextureName, file);
+        bottomGlowTextureName = readResource("BottomGlowTexture", bottomGlowTextureName, file);
+        sideGlowTextureName = readResource("SideGlowTexture", sideGlowTextureName, file);
+        frontGlowTextureName = readResource("FrontGlowTexture", frontGlowTextureName, file);
+        glowTextureName = readResource("GlowTexture", glowTextureName, file);
         emissive = readValue("Emissive", emissive, file);
 
         material = readValue("Material", material, Material.class, file);
@@ -192,6 +217,44 @@ public class PackBlockType extends BlockType
         crushable = readValue("Crushable", crushable, file);
         modelOffset = readVector("ModelOffset", modelOffset, file);
         modelRotation = readValue("ModelRotation", modelRotation, file);
+        for (String[] values : readValuesInLines("AddEmitter", file).orElse(List.of()))
+            readEmitter(values, file);
+    }
+
+    @Override
+    protected void readClient(TypeFile file)
+    {
+        super.readClient(file);
+        glowTexture = StringUtils.isBlank(glowTextureName) ? null : loadTexture(glowTextureName, this);
+    }
+
+    /** Whether any face of a building block has pixels that glow in the dark. */
+    public boolean hasGlowingFaces()
+    {
+        return shape == Shape.CUBE && !StringUtils.isAllBlank(topGlowTextureName, bottomGlowTextureName, sideGlowTextureName, frontGlowTextureName);
+    }
+
+    /** Reads {@code <particle> <ticks> <x> <y> <z> [spreadX spreadY spreadZ [velocityX velocityY velocityZ]]}; lengths in sixteenths of a block. */
+    private void readEmitter(String[] values, TypeFile file)
+    {
+        try
+        {
+            if (values.length != 5 && values.length != 8 && values.length != 11)
+                throw new IllegalArgumentException("wrong number of values");
+            emitters.add(new ParticleEmitter(values[0], Integer.parseInt(values[1]), emitterVector(values, 2), emitterVector(values, 5), emitterVector(values, 8), 0F, 1F, 0F, 1F,
+                EnumDriveablePart.CORE));
+        }
+        catch (IllegalArgumentException e)
+        {
+            logError("AddEmitter needs a particle, the ticks between two of them and its place, optionally followed by the spread and the velocity", file);
+        }
+    }
+
+    private static Vector3f emitterVector(String[] values, int first)
+    {
+        if (values.length <= first)
+            return new Vector3f();
+        return new Vector3f(Float.parseFloat(values[first]) / 16F, Float.parseFloat(values[first + 1]) / 16F, Float.parseFloat(values[first + 2]) / 16F);
     }
 
     private static Tool defaultTool(Material material)

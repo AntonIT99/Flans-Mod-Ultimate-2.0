@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.block;
 
+import com.flansmodultimate.common.block.entity.PropBlockEntity;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.common.types.TypeFile;
@@ -50,6 +51,17 @@ class PropBlockTest
         assertEquals(new AABB(0.75D, 0D, 0D, 1D, 0.5D, 2D), bounds(Direction.EAST));
         assertEquals(new AABB(-1D, 0D, 0.75D, 1D, 0.5D, 1D), bounds(Direction.SOUTH));
         assertEquals(new AABB(0D, 0D, -1D, 0.25D, 0.5D, 1D), bounds(Direction.WEST));
+    }
+
+    @Test
+    void particlesTurnWithTheHitbox()
+    {
+        Vec3 centre = new Vec3(0.5D, 0D, 0.5D);
+        for (Direction facing : Direction.Plane.HORIZONTAL)
+        {
+            Vec3 middleOfHitbox = new Vec3(1D, 0.25D, 0.125D);
+            assertEquals(bounds(facing).getCenter(), PropBlockEntity.turn(middleOfHitbox.subtract(centre), facing).add(centre), facing.getName());
+        }
     }
 
     @Test

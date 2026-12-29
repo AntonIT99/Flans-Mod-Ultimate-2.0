@@ -1,14 +1,19 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.driveables.ParticleEmitter;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.util.ResourceUtils;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.client.renderer.block.model.BlockElement;
+import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -20,15 +25,18 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class PackBlockTypeTest
 {
     private static final float[] FULL_BLOCK = {0F, 0F, 0F, 16F, 16F, 16F};
     private static final Path WARFARE_44 = Path.of("src", "warfare44pack", "resources");
+    private static final Path STAR_WARS = Path.of("src", "wolffstarwarspack");
 
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException
@@ -132,6 +140,22 @@ class PackBlockTypeTest
     }
 
     @Test
+    void readsParticleEmitters()
+    {
+        PackBlockType prop = load("ShortName lamp", "AddEmitter cloud 20 8 24 4", "AddEmitter endrod 5 8 8 8 16 8 4 0 1.6 0", "AddEmitter flame", "AddEmitter flame often 0 0 0");
+
+        assertEquals(2, prop.getEmitters().size());
+        ParticleEmitter steam = prop.getEmitters().get(0);
+        assertEquals("cloud", steam.getParticleType());
+        assertEquals(20, steam.getEmitRate());
+        assertEquals(1.5F, steam.getOrigin().y);
+        assertEquals(0F, steam.getVelocity());
+        ParticleEmitter sparkle = prop.getEmitters().get(1);
+        assertEquals(1F, sparkle.getExtents().x);
+        assertEquals(0.1F, sparkle.getVelocityVector().y, 1.0E-6F);
+    }
+
+    @Test
     void anUnknownMinecraftBlockIsIgnored()
     {
         assertNull(load("ShortName odd", "Sounds minecraft:no_such_block").getSoundSource());
@@ -166,6 +190,47 @@ class PackBlockTypeTest
         assertTrue(ResourceUtils.isGeneratedBlockModel(oven));
         oven.addProperty("ambientocclusion", false);
         assertFalse(ResourceUtils.isGeneratedBlockModel(oven));
+    }
+
+    @Test
+    void glowTexturesFollowTheTexturesOfTheirFaces()
+    {
+        JsonObject lamp = model(load("ShortName lamp", "SideTexture lamp", "TopTexture lamp_top", "SideGlowTexture lamp_glow"));
+        JsonObject textures = lamp.getAsJsonObject("textures");
+        assertEquals("flansmod:block/glowing_cube", lamp.get("parent").getAsString());
+        assertEquals("minecraft:cutout_mipped", lamp.get("render_type").getAsString());
+        assertEquals("flansmod:block/lamp_glow", textures.get("side_glow").getAsString());
+        assertEquals("flansmod:block/lamp_glow", textures.get("bottom_glow").getAsString());
+        assertFalse(textures.has("top_glow"), "a face with a texture of its own has a glow of its own");
+        assertTrue(ResourceUtils.isGeneratedBlockModel(lamp));
+
+        JsonObject screen = model(load("ShortName screen", "SideTexture metal", "FrontTexture screen", "FrontGlowTexture screen_glow", "Orientation Horizontal", "RenderLayer Translucent"));
+        assertEquals("flansmod:block/glowing_orientable", screen.get("parent").getAsString());
+        assertEquals("minecraft:translucent", screen.get("render_type").getAsString());
+        assertEquals("flansmod:block/screen_glow", screen.getAsJsonObject("textures").get("front_glow").getAsString());
+        assertFalse(screen.getAsJsonObject("textures").has("side_glow"));
+
+        assertEquals("minecraft:block/slab", model(load("ShortName ledge", "Shape Slab", "SideTexture metal", "SideGlowTexture metal_glow")).get("parent").getAsString());
+        assertEquals("computer_glow", load("ShortName computer", "Model test.Computer", "GlowTexture computer_glow").getGlowTextureName());
+    }
+
+    /** Each loader has its own key for the light of a face, and NeoForge rejects the one of Forge. */
+    @Test
+    void theLoaderReadsTheLightOfTheGlowingModels() throws IOException
+    {
+        for (String name : List.of("glowing_cube", "glowing_orientable"))
+        {
+            try (InputStream file = PackBlockType.class.getResourceAsStream("/assets/flansmod/models/block/" + name + ".json"))
+            {
+                assertNotNull(file, name);
+                List<BlockElement> elements = BlockModel.fromStream(new InputStreamReader(file, StandardCharsets.UTF_8)).getElements();
+                assertEquals(2, elements.size(), name);
+                assertEquals(0, elements.get(0).getFaceData().blockLight(), name);
+                assertEquals(15, elements.get(1).getFaceData().blockLight(), name);
+                assertEquals(15, elements.get(1).getFaceData().skyLight(), name);
+                assertFalse(elements.get(1).shade, name);
+            }
+        }
     }
 
     @Test
@@ -280,6 +345,49 @@ class PackBlockTypeTest
         }
     }
 
+    /** The pack is a repository of its own, which not every checkout holds. */
+    @Test
+    void starWarsBlocksMatchTheirAssets() throws IOException
+    {
+        Path pack = Files.isDirectory(STAR_WARS) ? STAR_WARS : Path.of("..", "..").resolve(STAR_WARS);
+        Path folder = pack.resolve("resources/flans_content/wolffstarwars/definitions/blocks");
+        assumeTrue(Files.isDirectory(folder));
+
+        Path assets = pack.resolve("resources/assets/flansmod");
+        JsonObject translations = readJson(assets.resolve("lang/en_us.json"));
+        try (Stream<Path> files = Files.list(folder))
+        {
+            for (Path definition : files.sorted().toList())
+            {
+                PackBlockType block = load(new UnregisteredBlock(), Files.readAllLines(definition).toArray(String[]::new));
+                String id = block.getOriginalShortName();
+                Gson gson = new Gson();
+                assertEquals(gson.toJsonTree(ResourceUtils.BlockStateJson.create(block)), readJson(assets.resolve("blockstates/" + id + ".json")), id);
+                assertEquals(gson.toJsonTree(ResourceUtils.ModelJson.createItemModel(block)), readJson(assets.resolve("models/item/" + id + ".json")), id);
+                for (Map.Entry<String, ResourceUtils.ModelJson> model : ResourceUtils.ModelJson.createBlockModels(block).entrySet())
+                {
+                    JsonObject shipped = readJson(assets.resolve("models/block/" + id + model.getKey() + ".json"));
+                    assertEquals(gson.toJsonTree(model.getValue()), shipped, id + model.getKey());
+                    for (Map.Entry<String, JsonElement> texture : shipped.getAsJsonObject("textures").entrySet())
+                        assertTrue(Files.exists(assets.resolve("textures/" + texture.getValue().getAsString().replace("flansmod:", "") + ".png")), id + model.getKey());
+                }
+                assertEquals(definition.getFileName().toString().replace(".txt", ""), translations.get("block.flansmod." + id).getAsString());
+                if (block.getShape() == PackBlockType.Shape.MODEL)
+                {
+                    assertTrue(Files.exists(assets.resolve("textures/skins/" + block.textureName + ".png")), id);
+                    if (StringUtils.isNotBlank(block.getGlowTextureName()))
+                        assertTrue(Files.exists(assets.resolve("textures/skins/" + block.getGlowTextureName() + ".png")), id);
+                    assertTrue(Files.exists(pack.resolve("java/com/flansmod/client/model/" + block.modelName.replace(".", "/Model") + ".java")), id);
+                }
+            }
+        }
+    }
+
+    private static JsonObject readJson(Path file) throws IOException
+    {
+        return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+    }
+
     private static JsonObject vanillaVariants(String block) throws IOException
     {
         try (InputStream file = Blocks.class.getResourceAsStream("/assets/minecraft/blockstates/" + block + ".json"))
@@ -291,8 +399,22 @@ class PackBlockTypeTest
 
     private static PackBlockType load(String... lines)
     {
-        PackBlockType prop = new PackBlockType();
+        return load(new PackBlockType(), lines);
+    }
+
+    private static PackBlockType load(PackBlockType prop, String... lines)
+    {
         prop.load(new TypeFile("block", EnumType.BLOCK, new ContentPack("test", Path.of("build", "test-packs", "blocks")), List.of(lines)));
         return prop;
+    }
+
+    /** Has the ID it was written with, as no registry gives it another one. */
+    private static class UnregisteredBlock extends PackBlockType
+    {
+        @Override
+        public String getShortName()
+        {
+            return getOriginalShortName();
+        }
     }
 }

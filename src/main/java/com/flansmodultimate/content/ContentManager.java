@@ -778,7 +778,11 @@ public class ContentManager
             registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, blockConfig.getBottomTextureName(), origin);
             registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, blockConfig.getSideTextureName(), origin);
             if (config instanceof PackBlockType packBlock)
-                registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, packBlock.getFrontTextureName(), origin);
+            {
+                for (String texture : Arrays.asList(packBlock.getFrontTextureName(), packBlock.getTopGlowTextureName(), packBlock.getBottomGlowTextureName(), packBlock.getSideGlowTextureName(),
+                    packBlock.getFrontGlowTextureName()))
+                    registerModelTextureOrigin(FOLDER_TEXTURES_BLOCK, texture, origin);
+            }
         }
 
         if (config.getType().isHasItem() && (!(config instanceof BlockType) || config instanceof PackBlockType packBlock && packBlock.isIconShown()))

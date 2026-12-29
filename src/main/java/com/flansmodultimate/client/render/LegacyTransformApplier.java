@@ -11,8 +11,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wolffsmod.api.client.model.IModelBase;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 
@@ -23,6 +25,17 @@ public final class LegacyTransformApplier
 {
     public static void renderModel(IModelBase model, InfoType infoType, ResourceLocation texture, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, float red,
         float green, float blue, float alpha)
+    {
+        renderModel(model, infoType, texture, null, poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    }
+
+    /**
+     * @param glowTexture
+     *            skin with the pixels of the solid parts that keep their full brightness in the dark, if there are any
+     */
+    @SuppressWarnings("java:S107") // Everything a draw call depends on.
+    public static void renderModel(IModelBase model, InfoType infoType, ResourceLocation texture, @Nullable ResourceLocation glowTexture, PoseStack poseStack, MultiBufferSource buffer, int packedLight,
+        int packedOverlay, float red, float green, float blue, float alpha)
     {
         poseStack.pushPose();
         applyModelTransform(model, infoType, poseStack);
@@ -37,6 +50,10 @@ public final class LegacyTransformApplier
 
                 VertexConsumer vertexConsumer = buffer.getBuffer(renderPass.getRenderType(texture, translucent, cull));
                 modelBase.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, renderPass);
+                // Right after the solid parts, so that see-through parts in front still cover the glow
+                if (glowTexture != null && renderPass == EnumRenderPass.DEFAULT)
+                    modelBase.renderToBuffer(poseStack, buffer.getBuffer(CustomRenderType.entityEmissiveAlphaNoDepthWrite(glowTexture, cull)), LightTexture.FULL_BRIGHT, packedOverlay, red, green, blue, alpha,
+                        renderPass);
             }
         }
         else
