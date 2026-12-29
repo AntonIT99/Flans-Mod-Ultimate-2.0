@@ -1,6 +1,6 @@
 package com.wolffsmod.npcs.mixin;
 
-import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wolffsmod.npcs.client.NpcBorrowedArms;
 import com.wolffsmod.npcs.diag.NpcProfiler;
@@ -69,7 +69,7 @@ public abstract class NpcRenderContextMixin
     @Inject(method = "getRenderType(Lnoppes/npcs/entity/EntityCustomNpc;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), cancellable = true)
     private void wolffsmodnpcsInvisibleBody(EntityCustomNpc npc, boolean bodyVisible, boolean translucent, boolean glowing, CallbackInfoReturnable<RenderType> callback)
     {
-        if (!bodyVisible && (!translucent || CustomArmorItem.hidesBody(npc)))
+        if (!bodyVisible && (!translucent || FlansEquipment.hidesBody(npc)))
             callback.setReturnValue(glowing ? RenderType.outline(((RenderCustomNpc<EntityCustomNpc, ?>) (Object) this).getTextureLocation(npc)) : null);
     }
 

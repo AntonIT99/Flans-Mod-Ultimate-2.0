@@ -15,6 +15,7 @@ import com.flansmodultimate.common.entity.Parachute;
 import com.flansmodultimate.common.guns.EquipmentSupport;
 import com.flansmodultimate.common.guns.MeleeBlocking;
 import com.flansmodultimate.common.guns.MeleeGuard;
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.item.ShootableItem;
@@ -152,6 +153,16 @@ public final class FlansEquipment
     public static Optional<EquippedArmorProperties> getArmorProperties(ItemStack armor)
     {
         return EquipmentSupport.armor(armor);
+    }
+
+    /**
+     * Tells whether worn Flan armor replaces the wearer's own body, as a droid's does. A renderer then draws nothing of that body, not even
+     * the translucent one that spectators and team mates see of an invisible entity. Unlike {@link EquippedArmorProperties#invisibility()},
+     * this leaves out pieces that are not working at the moment, such as worn-out ones or ones switched off while sprinting. Either side.
+     */
+    public static boolean hidesBody(LivingEntity wearer)
+    {
+        return CustomArmorItem.hidesBody(wearer);
     }
 
     /**
