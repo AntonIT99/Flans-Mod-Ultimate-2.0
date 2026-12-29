@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render;
 
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.platform.render.ImpostorShaders;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.flansmodultimate.platform.render.VertexPlatform;
@@ -71,7 +72,7 @@ public class CustomRenderType
         if (variants[variant] == null)
         {
             RenderType.CompositeState.CompositeStateBuilder builder = RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(GpuModelCache::shader))
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false)).setTransparencyState(translucent ? EMISSIVE_ALPHA_TRANSPARENCY : GPU_OPAQUE_TRANSPARENCY)
+                .setTextureState(armor ? new ArmorTextureState(texture) : new RenderStateShard.TextureStateShard(texture, false, false)).setTransparencyState(translucent ? EMISSIVE_ALPHA_TRANSPARENCY : GPU_OPAQUE_TRANSPARENCY)
                 .setCullState(new RenderStateShard.CullStateShard(cull)).setLightmapState(new RenderStateShard.LightmapStateShard(true)).setOverlayState(new RenderStateShard.OverlayStateShard(true));
             if (armor)
                 builder.setLayeringState(ARMOR_VIEW_OFFSET_LAYERING);
@@ -229,7 +230,7 @@ public class CustomRenderType
     private static RenderType createArmorCutout(ResourceLocation texture, boolean cull)
     {
         RenderType.CompositeState state = RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getRendertypeArmorCutoutNoCullShader))
-            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false)).setCullState(new RenderStateShard.CullStateShard(cull))
+            .setTextureState(new ArmorTextureState(texture)).setCullState(new RenderStateShard.CullStateShard(cull))
             .setLightmapState(new RenderStateShard.LightmapStateShard(true)).setOverlayState(new RenderStateShard.OverlayStateShard(true)).setLayeringState(ARMOR_VIEW_OFFSET_LAYERING)
             .createCompositeState(true);
 
@@ -239,7 +240,7 @@ public class CustomRenderType
     private static RenderType createArmorTranslucent(ResourceLocation texture, boolean cull, boolean sortOnUpload)
     {
         RenderType.CompositeState state = RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentShader))
-            .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false)).setTransparencyState(EMISSIVE_ALPHA_TRANSPARENCY).setCullState(new RenderStateShard.CullStateShard(cull))
+            .setTextureState(new ArmorTextureState(texture)).setTransparencyState(EMISSIVE_ALPHA_TRANSPARENCY).setCullState(new RenderStateShard.CullStateShard(cull))
             .setLightmapState(new RenderStateShard.LightmapStateShard(true)).setOverlayState(new RenderStateShard.OverlayStateShard(true)).setLayeringState(ARMOR_VIEW_OFFSET_LAYERING)
             .createCompositeState(true);
 
@@ -339,6 +340,22 @@ public class CustomRenderType
     public static RenderType debugFilledBoxSeeThrough()
     {
         return VanillaShardRenderTypes.DEBUG_FILLED_BOX_SEE_THROUGH;
+    }
+
+    /** Draws armor from the smaller copies of its texture when it is seen small. */
+    private static final class ArmorTextureState extends RenderStateShard.TextureStateShard
+    {
+        private ArmorTextureState(ResourceLocation texture)
+        {
+            super(texture, false, true);
+        }
+
+        @Override
+        public void setupRenderState()
+        {
+            super.setupRenderState();
+            PackTextures.drawFromOneCopy();
+        }
     }
 
     /** Never instantiated; extends RenderType only to reach the protected vanilla render state shards */

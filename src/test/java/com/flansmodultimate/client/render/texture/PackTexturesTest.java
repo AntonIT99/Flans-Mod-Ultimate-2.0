@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.ByteBuffer;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,6 +42,40 @@ class PackTexturesTest
         assertEquals(4, ImageShrinker.divisor(4096, 2048, 1024));
         assertEquals(4, ImageShrinker.divisor(3200, 6400, 2048));
         assertEquals(1, ImageShrinker.divisor(64, 32, 512));
+    }
+
+    @Test
+    void halvesArmorDownToTheSmallestCopy()
+    {
+        assertEquals(4, PackTextures.smallerCopies(4096, 2048));
+        assertEquals(1, PackTextures.smallerCopies(512, 256));
+        // Plain pixel art stays as it is drawn
+        assertEquals(0, PackTextures.smallerCopies(256, 128));
+        assertEquals(0, PackTextures.smallerCopies(64, 32));
+        assertEquals(0, PackTextures.smallerCopies(4096, 1));
+    }
+
+    @Test
+    void averagesEachCopyFromTheOneBefore()
+    {
+        NativeImage image = new NativeImage(4, 2, true);
+        image.fillRect(0, 0, 2, 2, RED);
+        image.setPixelRGBA(2, 0, BLUE);
+        List<NativeImage> levels = PackTextures.withSmallerCopies(image, 1);
+        try
+        {
+            assertEquals(2, levels.size());
+            assertSame(image, levels.get(0));
+            assertEquals(2, levels.get(1).getWidth());
+            assertEquals(1, levels.get(1).getHeight());
+            assertEquals(RED, levels.get(1).getPixelRGBA(0, 0));
+            // Beside empty pixels a part keeps its colour and stays solid
+            assertEquals(BLUE, levels.get(1).getPixelRGBA(1, 0));
+        }
+        finally
+        {
+            levels.forEach(NativeImage::close);
+        }
     }
 
     @Test

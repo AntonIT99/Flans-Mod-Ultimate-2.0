@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.gpu;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.client.render.*;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.mixin.BufferSourceAccessor;
@@ -501,7 +502,7 @@ public final class GpuModelCache
         Context context = contexts.get(depth - 1);
         context.vanilla = armor ? EnumRenderPass.DEFAULT.getArmorRenderType(texture, translucent, cull) : EnumRenderPass.DEFAULT.getRenderType(texture, translucent, cull);
         context.gpu = armor ? CustomRenderType.gpuArmorModel(texture, translucent, cull) : CustomRenderType.gpuModel(texture, translucent, cull);
-        context.switchTexture(texture);
+        context.switchTexture(texture, armor);
         return true;
     }
 
@@ -646,7 +647,7 @@ public final class GpuModelCache
         }
 
         /** Replaces the texture the render type of the open draws bound; without open draws the next one sets it up. */
-        private void switchTexture(ResourceLocation texture)
+        private void switchTexture(ResourceLocation texture, boolean armor)
         {
             if (!open || RenderSystem.getShader() != shader)
                 return;
@@ -654,7 +655,9 @@ public final class GpuModelCache
             int unit = GlStateManager._getActiveTexture();
             RenderSystem.activeTexture(GL13C.GL_TEXTURE0);
             AbstractTexture image = Minecraft.getInstance().getTextureManager().getTexture(texture);
-            image.setFilter(false, false);
+            image.setFilter(false, armor);
+            if (armor)
+                PackTextures.drawFromOneCopy();
             int id = image.getId();
             RenderSystem.bindTexture(id);
             RenderSystem.activeTexture(unit);
