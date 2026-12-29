@@ -174,6 +174,8 @@ the Old Republic and the Sith Empire, with the invented formats `X9-####` and
 `IBD-####`.
 Slot 84 appends `droid_sith_war` for the Sith war droid, with the invented format
 `SWD-####`.
+Slot 85 appends `droid_skytrooper` for the Skytroopers of the Eternal Empire, with
+the invented format `ZST-####`.
 
 B1 options are `B1-###`, `B1-####`, numeric `####`, and `3B3-##` / `3B3-####`.
 The commander pool also permits `OOM-#`, `OOM-##` and `OOM-###`; the longer OOM

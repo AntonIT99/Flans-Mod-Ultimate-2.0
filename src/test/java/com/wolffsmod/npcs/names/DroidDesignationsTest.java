@@ -42,6 +42,7 @@ class DroidDesignationsTest
             assertTrue(SoldierNames.generate(82, 0).matches("X9-[0-9]{4}"));
             assertTrue(SoldierNames.generate(83, 0).matches("IBD-[0-9]{4}"));
             assertTrue(SoldierNames.generate(84, 0).matches("SWD-[0-9]{4}"));
+            assertTrue(SoldierNames.generate(85, 0).matches("ZST-[0-9]{4}"));
         }
     }
 }

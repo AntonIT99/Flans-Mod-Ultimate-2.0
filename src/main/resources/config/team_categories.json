@@ -1097,6 +1097,15 @@
         ]
     },
 
+    "Star Wars - Eternal Empire": {
+        "properties": {
+            "IssueDate": "Future"
+        },
+        "items": [
+            "wolffstarwars_eternalempire"
+        ]
+    },
+
     "Star Wars - Sith Order": {
         "properties": {
             "IssueDate": "Future",

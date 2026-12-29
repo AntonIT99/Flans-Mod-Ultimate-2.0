@@ -8873,6 +8873,37 @@
         ]
     },
 
+    "Star Wars Skytrooper Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.28",
+            "BulletDefence": "0.30",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 9,
+            "Toughness": 2,
+            "MoveSpeedModifier": "0.97"
+        },
+        "items": [
+            "skytrooper",
+            "skytrooperrocket"
+        ]
+    },
+
+    "Star Wars Elite Skytrooper Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.31",
+            "BulletDefence": "0.33",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 11,
+            "Toughness": 2,
+            "MoveSpeedModifier": "0.95"
+        },
+        "items": [
+            "skytrooperelite"
+        ]
+    },
+
     "Star Wars War Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
