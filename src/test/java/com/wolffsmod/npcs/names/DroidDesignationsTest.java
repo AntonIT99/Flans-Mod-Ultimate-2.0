@@ -31,6 +31,8 @@ class DroidDesignationsTest
         {
             assertEquals("HK-47", SoldierNames.generate(80, 0));
             assertTrue(SoldierNames.generate(81, 0).matches("HK-51-[0-9]{4}"));
+            assertTrue(SoldierNames.generate(86, 0).matches("HK-50-[0-9]{4}"));
+            assertEquals("HK-55", SoldierNames.generate(87, 0));
         }
     }
 

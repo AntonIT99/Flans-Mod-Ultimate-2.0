@@ -176,6 +176,8 @@ Slot 84 appends `droid_sith_war` for the Sith war droid, with the invented forma
 `SWD-####`.
 Slot 85 appends `droid_skytrooper` for the Skytroopers of the Eternal Empire, with
 the invented format `ZST-####`.
+Slots 86 and 87 append `droid_hk50` for the HK-50 series, with the invented format
+`HK-50-####`, and `droid_hk55`, the fixed name of the unique HK-55.
 
 B1 options are `B1-###`, `B1-####`, numeric `####`, and `3B3-##` / `3B3-####`.
 The commander pool also permits `OOM-#`, `OOM-##` and `OOM-###`; the longer OOM

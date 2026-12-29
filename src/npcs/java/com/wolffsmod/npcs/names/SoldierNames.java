@@ -29,7 +29,7 @@ public final class SoldierNames
         "belgian_20th", "portuguese_20th", "soviet_20th", "japanese_20th", "clone_ct", "clone_cc", "clone_arc", "clone_rc", "clone_cl", "clone_cs", "clone_alpha", "clone_null", "clone_rex",
         "clone_cody", "imperial_tk", "imperial_td", "imperial_ts", "imperial_tb", "imperial_rs", "imperial_tx", "imperial_tk_legends", "droid_b1", "droid_oom", "droid_b2", "droid_bx",
         "droid_tactical", "droid_magnaguard", "droid_droideka", "french_21st", "jedi_knight", "jedi_master", "jedi_temple_guard", "jedi_wayfarer", "sith_apprentice", "sith_warrior", "sith_assassin",
-        "sith_marauder", "sith_lord", "droid_hk47", "droid_hk51", "droid_x9", "droid_sith_empire", "droid_sith_war", "droid_skytrooper");
+        "sith_marauder", "sith_lord", "droid_hk47", "droid_hk51", "droid_x9", "droid_sith_empire", "droid_sith_war", "droid_skytrooper", "droid_hk50", "droid_hk55");
     private static final List<SoldierNameList> LISTS = IDS.stream().map(SoldierNames::load).toList();
 
     public static List<String> ids()
