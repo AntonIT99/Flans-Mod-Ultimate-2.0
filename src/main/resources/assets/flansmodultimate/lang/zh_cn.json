@@ -1330,6 +1330,7 @@
   "tooltip.flansmodultimate.bonus.jetpack": "+喷气背包：燃料可用 %s 秒",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+免疫摔落伤害",
   "tooltip.flansmodultimate.bonus.night_vision": "+夜视",
+  "tooltip.flansmodultimate.bonus.no_bleeding": "+不会流血",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+烟雾防护",
   "tooltip.flansmodultimate.bonus.snorkel": "呼吸管（深度%s格）",
   "tooltip.flansmodultimate.bonus.water_breathing": "+水下呼吸",

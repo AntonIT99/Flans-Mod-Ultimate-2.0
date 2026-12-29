@@ -1651,6 +1651,7 @@
   "tooltip.flansmodultimate.bonus.jetpack": "+Jetpack: %s s of fuel",
   "tooltip.flansmodultimate.bonus.negates_fall_damage": "+Negates Fall Damage",
   "tooltip.flansmodultimate.bonus.night_vision": "+Night Vision",
+  "tooltip.flansmodultimate.bonus.no_bleeding": "+No Bleeding",
   "tooltip.flansmodultimate.bonus.smoke_protection": "+Smoke Protection",
   "tooltip.flansmodultimate.bonus.snorkel": "Snorkel (%s blocks deep)",
   "tooltip.flansmodultimate.bonus.water_breathing": "+Water Breathing",

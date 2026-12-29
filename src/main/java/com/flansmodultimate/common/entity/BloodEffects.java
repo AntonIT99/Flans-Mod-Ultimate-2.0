@@ -2,6 +2,7 @@ package com.flansmodultimate.common.entity;
 
 import com.flansmodultimate.api.entity.ILivingVisualEffects;
 import com.flansmodultimate.common.FlanParticles;
+import com.flansmodultimate.common.item.BloodlessArmor;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.effects.PacketParticle;
@@ -109,10 +110,11 @@ public final class BloodEffects
             spawn(entity, 1);
     }
 
-    /** The server rule gates players and opt-in entities alike; machines and ordinary mobs do not opt in. */
+    /** The server rule gates players and opt-in entities alike; machines and ordinary mobs do not opt in. Neither bleeds in bloodless armor. */
     public static boolean enabled(LivingEntity entity, boolean ruleEnabled)
     {
-        return ruleEnabled && !entity.isSpectator() && (entity instanceof Player || entity instanceof ILivingVisualEffects effects && effects.flansmodultimateBloodEffects());
+        return ruleEnabled && !entity.isSpectator() && (entity instanceof Player || entity instanceof ILivingVisualEffects effects && effects.flansmodultimateBloodEffects())
+            && !BloodlessArmor.isWornBy(entity);
     }
 
     private static void spawn(LivingEntity entity, int count)

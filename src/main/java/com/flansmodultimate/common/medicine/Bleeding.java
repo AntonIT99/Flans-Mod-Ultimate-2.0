@@ -3,6 +3,7 @@ package com.flansmodultimate.common.medicine;
 import com.flansmodultimate.common.FlanDamageSources;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.entity.Seat;
+import com.flansmodultimate.common.item.BloodlessArmor;
 import com.flansmodultimate.common.recipe.RecipeIngredient;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.ToolType;
@@ -39,13 +40,13 @@ public final class Bleeding
     /** A bullet hurt someone: opens a wound if it was a player who lived through it. */
     public static void wound(Entity victim, float damage, float bleedMultiplier, @Nullable Entity attacker)
     {
-        if (!(victim instanceof ServerPlayer player) || !player.isAlive() || !isEnabled())
+        if (!(victim instanceof ServerPlayer player) || !player.isAlive() || !isEnabled() || BloodlessArmor.isWornBy(player))
             return;
         PlayerData.getInstance(player).getBleeding().wound(damage * bleedMultiplier, attacker == null ? null : attacker.getUUID());
         sendState(player);
     }
 
-    /** Each player tick. Nobody bleeds while seated in a driveable. */
+    /** Each player tick. Nobody bleeds while seated in a driveable, and nobody in bloodless armor; their wounds stay as they are. */
     public static void tick(Player ticked)
     {
         if (!(ticked instanceof ServerPlayer player) || !player.isAlive())
@@ -58,7 +59,7 @@ public final class Bleeding
             reset(player);
             return;
         }
-        if (player.getVehicle() instanceof Seat || !state.tick())
+        if (player.getVehicle() instanceof Seat || BloodlessArmor.isWornBy(player) || !state.tick())
             return;
         if (state.isBledOut())
             bleedOut(player, state);

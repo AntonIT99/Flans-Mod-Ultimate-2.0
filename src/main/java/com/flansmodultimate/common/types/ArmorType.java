@@ -123,6 +123,9 @@ public class ArmorType extends PaintableType
     /** If true, shots at the wearer's head count as body hits, as with a droid that fights on without its head */
     @Getter
     protected boolean headHitsAsBody;
+    /** If true, the wearer does not bleed, as with a droid: no blood effects, no wounds opened by bullets */
+    @Getter
+    protected boolean bloodless;
     /** If ture, the player will not receive fall damage */
     @Getter
     protected boolean negateFallDamage;
@@ -256,6 +259,7 @@ public class ArmorType extends PaintableType
         disabledWhileSprinting = readValue("DisabledWhileSprinting", disabledWhileSprinting, file);
         protectsAlone = readValue("ProtectsAlone", protectsAlone, file);
         headHitsAsBody = readValue("HeadHitsAsBody", headHitsAsBody, file);
+        bloodless = readValue("Bloodless", bloodless, file);
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);

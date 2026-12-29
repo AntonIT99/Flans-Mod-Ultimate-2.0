@@ -37,6 +37,7 @@ public final class TooltipKeys
     public static final String PROTECTS_ALONE = "tooltip.flansmodultimate.protects_alone";
     public static final String DEFLECTS_SHOTS = "tooltip.flansmodultimate.deflects_shots";
     public static final String DEFLECTOR_STRENGTH = "tooltip.flansmodultimate.deflector_strength";
+    public static final String BONUS_NO_BLEEDING = "tooltip.flansmodultimate.bonus.no_bleeding";
     public static final String BONUS_SMOKE_PROTECTION = "tooltip.flansmodultimate.bonus.smoke_protection";
     public static final String BONUS_WATER_BREATHING = "tooltip.flansmodultimate.bonus.water_breathing";
     public static final String BONUS_AIR_SUPPLY = "tooltip.flansmodultimate.bonus.air_supply";

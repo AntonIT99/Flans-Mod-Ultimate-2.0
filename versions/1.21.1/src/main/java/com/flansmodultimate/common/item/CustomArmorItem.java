@@ -267,6 +267,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             tooltipComponents.add(Component.translatable(TooltipKeys.PROTECTS_ALONE).withStyle(ChatFormatting.GRAY));
         if (configType.isHeadHitsAsBody())
             tooltipComponents.add(Component.translatable(TooltipKeys.HEAD_HITS_AS_BODY).withStyle(ChatFormatting.GRAY));
+        if (configType.isBloodless())
+            tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_NO_BLEEDING).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isSmokeProtection())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_SMOKE_PROTECTION).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isNightVision())
