@@ -70,3 +70,4 @@ germantarnhemdsplittermuster: Sumpfmuster
 germanuniformhosefeldgrau: Steingrau
 germanuniformjackefeldgrau: Steingrau
 germanuniformstahlhelmfeldgrau: Steingrau
+stormtroopercapearmor: White Orange Red
