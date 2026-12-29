@@ -27,8 +27,8 @@ class BundledArmorAttachmentsTest
 {
     private static final Set<String> SLOTS = Set.of("hat", "chest", "legs", "shoes");
 
-    /** Where an attachment goes, whether it has a colour, and the layouts it has an image or model for. */
-    private record Attachment(String name, String point, boolean tinted, Set<String> layouts)
+    /** Where an attachment goes, whether it has a colour, whether its model sits right on every piece, and the layouts it has an image or model for. */
+    private record Attachment(String name, String point, boolean tinted, boolean everywhere, Set<String> layouts)
     {}
 
     private record Piece(Set<String> points, Set<String> masks, Set<String> layouts, List<String> defaults)
@@ -36,7 +36,8 @@ class BundledArmorAttachmentsTest
         boolean takes(Attachment attachment)
         {
             return points.contains(attachment.point())
-                && (attachment.tinted() && masks.contains(attachment.point()) || attachment.layouts().isEmpty() && !attachment.tinted() || attachment.layouts().stream().anyMatch(layouts::contains));
+                && (attachment.tinted() && masks.contains(attachment.point()) || attachment.everywhere() || attachment.layouts().isEmpty() && !attachment.tinted()
+                || attachment.layouts().stream().anyMatch(layouts::contains));
         }
 
         /** The piece as a merged definition wore it, whose own attachments take the place of the default ones at their point. */
@@ -120,7 +121,8 @@ class BundledArmorAttachmentsTest
             layouts.addAll(words(file, "ModelOffset"));
             layouts.addAll(words(file, "ModelOnLayout"));
             String name = lower(BundledPackShortNamesTest.shortName(file));
-            attachments.put(name, new Attachment(name, words(file, "Point").stream().findFirst().orElse(""), !words(file, "Tint").isEmpty(), layouts));
+            boolean everywhere = !words(file, "Model").isEmpty() && words(file, "ModelOffset").isEmpty();
+            attachments.put(name, new Attachment(name, words(file, "Point").stream().findFirst().orElse(""), !words(file, "Tint").isEmpty(), everywhere, layouts));
         }
         return attachments;
     }

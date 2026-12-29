@@ -253,6 +253,11 @@ strap and the America Shield for officers, and a gold sleeve eagle for generals.
 The shirt has a point of its own, `shirt`. The tunic marks the front of the shirt with a `TintMask`, and the attachment brings the colour as
 `Tint` and the collar with the tie as a model. A white front drawn as a `Patch` would vanish at about 20 blocks, a `Tint` stays visible for longer.
 
+Every uniform with an open collar has this point: the uniforms of the General Corps, the Security Corps and the American General Corps, the
+Supreme Commander, the ceremonial tunic, both Leader uniforms, Rommel, the Luftwaffe officers and generals, the navy jackets and the tank jackets.
+All shirts fit all of them. `ModelOnLayout` gives the Luftwaffe its woven tie and the navy jacket its painted front. Where the texture still
+shows the default shirt, `PaintedAttachment` names it, so it costs no extra drawing, and `BareTint` covers it once it is taken off.
+
 | Tunics | Attachments | Bare tunic |
 | --- | --- | --- |
 | Army field tunic | 12 `RankArmy…` | Schütze |
