@@ -511,6 +511,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected UUID ownerId;
     @Setter @Nullable
     protected Entity lastAtkEntity;
+    /** Server: whose kill the driveable is if it is destroyed now. */
+    private final DriveableKillFeed killFeed = new DriveableKillFeed();
     /** The last mapped round of another mod that struck, and when, so that a round delivered as two hits counts once. */
     private int lastForeignRoundId = -1;
     private long lastForeignRoundTime = Long.MIN_VALUE;
@@ -5708,6 +5710,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             // A later part receives the existing budget after its own armour gate, never a fresh damage roll.
             part.damage(damage, bulletType.isSetEntitiesOnFire() && !armourBlocked);
             float appliedDamage = Math.max(0F, previousHealth - part.getHealth());
+            if (shot != null && appliedDamage > 0F)
+                killFeed.hurtBy(Driveable.this, shot.getDamageSource(level(), null));
             var debugPlayer = shot == null ? null : shot.getPlayerAttacker().orElse(null);
             if (armourBlocked)
                 DriveableDamageDebug.reportArmorBlock(debugPlayer, Driveable.this, hit.getPart(), resolvedDamage.penetration().penetrationMm(), armorHit);
@@ -5849,7 +5853,10 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (part == null || part.isDestroyed())
             return false;
         if (source != null)
+        {
             lastAtkEntity = source.getEntity();
+            killFeed.hurtBy(this, source);
+        }
         boolean fire = source != null && source.is(DamageTypeTags.IS_FIRE);
         float previousHealth = part.getHealth();
         boolean newlyDestroyed = !part.isDestroyed() && part.damage(amount, fire);
@@ -6828,6 +6835,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return;
         destroyed = true;
         restoreRiderVisibility();
+        if (!level().isClientSide)
+            killFeed.announce(this);
         if (configType != null && configType.isExplosionWhenDestroyed() && configType.getDeathExplosionRadius() > 0F)
         {
             createExplosion(new DriveableExplosion(configType.getDeathFireRadius(), configType.getDeathExplosionRadius(), configType.isDeathExplosionBreaksBlocks(),

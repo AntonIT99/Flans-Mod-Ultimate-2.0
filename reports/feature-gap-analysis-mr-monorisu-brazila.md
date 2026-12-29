@@ -452,7 +452,7 @@ Bot items spawn owned or hostile soldiers, which draw guns from rarity tables, u
 
 Target checked: `src/npcs/java/com/wolffsmod/npcs/combat/*` (ranged Flan's weapon attacks for NPCs), `T/apocalyse/common/entity/SurvivorEntity`
 **Present:** NPCs that can use Flan's weapons.
-**Missing:** the content-pack bot type, owner following, and the hostile and rarity loadout model.
+**Missing:** not re-checked since the bot port; following a player is present (squad orders, `wolffsmodnpcs` `PlayerOrder`, checked 2026-12-29).
 
 ### AI target aircraft — PARTIAL
 
@@ -782,6 +782,9 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - `fancyAmmoRackCookoff` (default true, no TaP file sets it): the column of flame, smoke and flares, sent as one entity event per pulse with a third of the fork's particles (`AmmoRackFlames`). The fork's block-safe explosion of power 0.5 stays left out.
   - Soldiers leave a burning troop hold one per pulse until one is left (`TroopHold.escapeOne`), which is what the fork's repeated survivor roll amounts to. They follow the last driver, or the owner; the stock stays aboard while neither is in the level.
   - Checked again: `overPenPenalty` (no TaP file) halves the damage of every round against armour below a third of its penetration in the fork, 0.9 for HEAT, and the final damage formula applies it a second time to every hit. It is a global balance change and was left out. `penDecay` (757 rounds, half of them 0) needs nothing, because rounds here lose penetration with speed.
+- **Vehicle kill feed (thirty-sixth batch, 2026-12-29):** hard-coded in the fork (`publishVehicleKillFeed`, `PacketVehicleKillMessage`), no pack key. `DriveableKillFeed` remembers who last damaged a driveable and who drove it, and `PacketKillMessage` carries the driveable's short name (network protocol 65). Not run in game.
+  - The line names the driveable with its driver, `Tiger I (Hans)`; the fork names only the driver. Without a known weapon the icon is the driveable's own item instead of the fork's four vehicle pictures.
+  - Deliberate differences: NPCs count as attackers and crews, a gunner answers for a driveable without a driver, attacker and crew are forgotten after a minute, and team kills are announced, as they are for players. `enableKillMessages`, `showBotKillsInKillFeed` and the round rule that hides kill messages apply.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 

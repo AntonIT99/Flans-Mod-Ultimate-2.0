@@ -31,12 +31,14 @@ public class PacketKillMessage implements IClientPacket
         data.writeEnum(message.killerColour());
         data.writeUtf(message.victimName());
         data.writeEnum(message.victimColour());
+        data.writeUtf(message.driveableShortName());
     }
 
     @Override
     public void decodeInto(PacketBuffer data)
     {
-        message = new KillMessageData(data.readBoolean(), data.readUtf(), data.readUtf(), data.readEnum(ChatFormatting.class), data.readUtf(), data.readEnum(ChatFormatting.class));
+        message = new KillMessageData(data.readBoolean(), data.readUtf(), data.readUtf(), data.readEnum(ChatFormatting.class), data.readUtf(), data.readEnum(ChatFormatting.class),
+            data.readUtf());
     }
 
     @Override

@@ -1348,7 +1348,7 @@ public final class ClientHudOverlays
         {
             String killer = message.getKiller().getString();
             Component victimLabel = message.getVictim().copy();
-            if (!message.getWeapon().isEmpty())
+            if (message.isWeaponKnown())
                 victimLabel = victimLabel.copy().append(" [").append(message.getWeapon().getHoverName()).append("]");
             String victim = victimLabel.getString();
             String gap = message.isHeadshot() ? KILL_MESSAGE_HEADSHOT_GAP : KILL_MESSAGE_GAP;
