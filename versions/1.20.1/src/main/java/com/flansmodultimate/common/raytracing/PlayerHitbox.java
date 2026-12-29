@@ -276,8 +276,9 @@ public class PlayerHitbox
         lastHitPenAmount = Math.max(hitData.lastHitPenAmount(), damageModifier);
 
         damageModifier *= zoneArmorDamageFactor(shot, bullet, wound, direction);
-        damageModifier *= bodyPartDamageModifier(type);
-        if (type.isHead())
+        EnumHitboxType damageZone = HeadHits.damageZone(type, entity);
+        damageModifier *= bodyPartDamageModifier(damageZone);
+        if (damageZone.isHead())
             lastHitHeadshot = true;
 
         switch (type)
@@ -292,7 +293,7 @@ public class PlayerHitbox
                     // Calculate the hit damage
                     float hitDamage = ShootingHelper.getDamage(entity, bullet, shot) * damageModifier * soldierProtection(shot, wound);
                     // Create a damage source object
-                    DamageSource damagesource = shot.getDamageSource(type.isHead(), entity.level(), bullet);
+                    DamageSource damagesource = shot.getDamageSource(damageZone.isHead(), entity.level(), bullet);
 
                     // When the damage is 0 (such as with Nerf guns) the entityHurt Forge hook is not called, so this hacky thing is here
                     Optional<TeamsRound> currentRound = FlansMod.teamsManager.getCurrentRound();

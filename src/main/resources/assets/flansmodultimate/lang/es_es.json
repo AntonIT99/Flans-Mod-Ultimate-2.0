@@ -1381,6 +1381,7 @@
   "tooltip.flansmodultimate.guidance.lock_on": "Fijación de objetivo",
   "tooltip.flansmodultimate.guidance.manual": "Manual",
   "tooltip.flansmodultimate.guidance.unguided": "Sin guiado",
+  "tooltip.flansmodultimate.head_hits_as_body": "Los impactos en la cabeza cuentan como impactos en el cuerpo",
   "tooltip.flansmodultimate.health": "Salud",
   "tooltip.flansmodultimate.heat_damage_note": "*Chorro HEAT: tras penetrar, efecto completo sin blindaje.",
   "tooltip.flansmodultimate.hold_for_details": "Mantén %s para ver detalles",

@@ -1381,6 +1381,7 @@
   "tooltip.flansmodultimate.guidance.lock_on": "Aggancio bersaglio",
   "tooltip.flansmodultimate.guidance.manual": "Manuale",
   "tooltip.flansmodultimate.guidance.unguided": "Non guidato",
+  "tooltip.flansmodultimate.head_hits_as_body": "I colpi alla testa valgono come colpi al corpo",
   "tooltip.flansmodultimate.health": "Salute",
   "tooltip.flansmodultimate.heat_damage_note": "*Getto HEAT: dopo la penetrazione, effetto pieno senza corazza.",
   "tooltip.flansmodultimate.hold_for_details": "Tieni premuto %s per i dettagli",

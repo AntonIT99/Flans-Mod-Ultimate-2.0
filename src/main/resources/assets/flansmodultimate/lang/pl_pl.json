@@ -1702,6 +1702,7 @@
   "tooltip.flansmodultimate.guidance.lock_on": "Namierzanie",
   "tooltip.flansmodultimate.guidance.manual": "Ręczne",
   "tooltip.flansmodultimate.guidance.unguided": "Niekierowane",
+  "tooltip.flansmodultimate.head_hits_as_body": "Trafienia w głowę liczą się jak trafienia w tułów",
   "tooltip.flansmodultimate.health": "[Zdrowie] %s/%s",
   "tooltip.flansmodultimate.heat_damage_note": "*Strumień HEAT: po przebiciu, pełny efekt przeciw nieopancerzonym celom.",
   "tooltip.flansmodultimate.hold_for_details": "Przytrzymaj %s, aby zobaczyć szczegóły",

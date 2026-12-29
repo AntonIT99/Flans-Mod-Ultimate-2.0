@@ -1703,6 +1703,7 @@
   "tooltip.flansmodultimate.guidance.lock_on": "Zielsuchend",
   "tooltip.flansmodultimate.guidance.manual": "Manuell",
   "tooltip.flansmodultimate.guidance.unguided": "Ungelenkt",
+  "tooltip.flansmodultimate.head_hits_as_body": "Kopftreffer zählen als Körpertreffer",
   "tooltip.flansmodultimate.health": "Gesundheit",
   "tooltip.flansmodultimate.heat_damage_note": "*HEAT-Strahl: nach Durchschlag, volle Wirkung ohne Panzerung.",
   "tooltip.flansmodultimate.hold_for_details": "Halte %s gedrückt, um Details anzuzeigen",

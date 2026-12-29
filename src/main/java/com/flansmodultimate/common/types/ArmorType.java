@@ -120,6 +120,9 @@ public class ArmorType extends PaintableType
     /** If true, other worn armor gives no protection beside this piece, which stands for a whole body such as that of a droid */
     @Getter
     protected boolean protectsAlone;
+    /** If true, shots at the wearer's head count as body hits, as with a droid that fights on without its head */
+    @Getter
+    protected boolean headHitsAsBody;
     /** If ture, the player will not receive fall damage */
     @Getter
     protected boolean negateFallDamage;
@@ -252,6 +255,7 @@ public class ArmorType extends PaintableType
         smokeProtection = readValue("SmokeProtection", smokeProtection, file);
         disabledWhileSprinting = readValue("DisabledWhileSprinting", disabledWhileSprinting, file);
         protectsAlone = readValue("ProtectsAlone", protectsAlone, file);
+        headHitsAsBody = readValue("HeadHitsAsBody", headHitsAsBody, file);
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);

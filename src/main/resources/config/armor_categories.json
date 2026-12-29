@@ -8446,11 +8446,11 @@
     "Star Wars MagnaGuard Chassis": {
         "properties": {
             "IssueDate": "Future",
-            "Defence": "0.38",
-            "BulletDefence": "0.45",
+            "Defence": "0.52",
+            "BulletDefence": "0.55",
             "PenetrationResistance": "2.40",
-            "ArmorPoints": 12,
-            "Toughness": 3,
+            "ArmorPoints": 14,
+            "Toughness": 4,
             "MoveSpeedModifier": "1.05"
         },
         "items": [

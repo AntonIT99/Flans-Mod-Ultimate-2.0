@@ -1381,6 +1381,7 @@
   "tooltip.flansmodultimate.guidance.lock_on": "锁定制导",
   "tooltip.flansmodultimate.guidance.manual": "手动",
   "tooltip.flansmodultimate.guidance.unguided": "无制导",
+  "tooltip.flansmodultimate.head_hits_as_body": "命中头部按命中躯干计算",
   "tooltip.flansmodultimate.health": "生命值",
   "tooltip.flansmodultimate.heat_damage_note": "*HEAT射流：穿甲后生效，无装甲目标承受全额伤害。",
   "tooltip.flansmodultimate.hold_for_details": "按住 %s 查看详情",

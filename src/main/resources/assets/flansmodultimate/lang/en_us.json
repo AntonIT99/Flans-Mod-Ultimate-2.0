@@ -1702,6 +1702,7 @@
   "tooltip.flansmodultimate.guidance.lock_on": "Lock-on",
   "tooltip.flansmodultimate.guidance.manual": "Manual",
   "tooltip.flansmodultimate.guidance.unguided": "Unguided",
+  "tooltip.flansmodultimate.head_hits_as_body": "Head Hits Count as Body Hits",
   "tooltip.flansmodultimate.health": "[Health] %s/%s",
   "tooltip.flansmodultimate.heat_damage_note": "*HEAT jet: after penetration, full against unarmoured targets.",
   "tooltip.flansmodultimate.hold_for_details": "Hold %s for details",
