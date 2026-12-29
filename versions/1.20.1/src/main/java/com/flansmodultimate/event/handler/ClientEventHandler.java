@@ -627,6 +627,7 @@ public final class ClientEventHandler
     {
         ReloadPreferencesSync.sendToServer();
         AimPoseClient.sendToServer();
+        ClassSkinPreferenceSync.sendToServer();
         // Fetched up front so the options screen can show the server settings without a visible delay
         CommonConfigMirror.request();
     }

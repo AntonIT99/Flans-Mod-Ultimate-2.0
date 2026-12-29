@@ -1305,6 +1305,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "Множитель снижения газа техники",
   "options.flansmodultimate.vehicleUtilitySoundRange": "Дальность звука вспомогательных систем техники",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "Множитель взрывного урона колёсам и сиденьям",
+  "options.flansmodultimate.wearClassSkin": "Носить скин класса",
+  "options.flansmodultimate.wearClassSkin.tooltip": "Вы носите скин своего класса, и таким вас видят все игроки. Если выключено, остаётся ваш собственный скин. Каждый игрок выбирает это для себя.",
   "tooltip.flansmodultimate.ability.learn": "Используйте, чтобы изучить эту способность",
   "tooltip.flansmodultimate.ability.side": "Сторона",
   "tooltip.flansmodultimate.ability_book.learn": "Используйте, чтобы изучить одну из этих способностей:",

@@ -194,6 +194,12 @@ public class PlayerData
     /** Server-chosen skin index, stable for this life; -1 when the class has no skin. */
     @Getter
     private int playerClassSkin = -1;
+    /**
+     * The player's own choice to wear the skin of their class. Sent by the client, and kept when the class or
+     * round changes. Until then it is the client setting's default.
+     */
+    @Getter @Setter
+    private boolean classSkinWanted = true;
     /** The class the player will switch to upon respawning */
     @Getter
     private PlayerClass newPlayerClass;
@@ -587,6 +593,12 @@ public class PlayerData
         uniform = "";
         int count = selectedClass == null ? 0 : selectedClass.getSkinOverrideVariants().size();
         playerClassSkin = count == 0 ? -1 : ThreadLocalRandom.current().nextInt(count);
+    }
+
+    /** Whether this player is shown in the skin of their class: it has one, and the player wants to wear it. */
+    public boolean wearsClassSkin()
+    {
+        return classSkinWanted && playerClass != null && playerClassSkin >= 0;
     }
 
     public static void removeServerData(UUID playerId)

@@ -1305,6 +1305,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "車両スロットル減衰倍率",
   "options.flansmodultimate.vehicleUtilitySoundRange": "車両補助機能音の範囲",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "車輪・座席への爆発ダメージ倍率",
+  "options.flansmodultimate.wearClassSkin": "クラススキンを着用",
+  "options.flansmodultimate.wearClassSkin.tooltip": "自分のクラスのスキンを着用し、全プレイヤーにその姿で表示されます。オフにすると自分のスキンのままになります。各プレイヤーが自分で選びます。",
   "tooltip.flansmodultimate.ability.learn": "使うとこのアビリティを習得する",
   "tooltip.flansmodultimate.ability.side": "属性",
   "tooltip.flansmodultimate.ability_book.learn": "使用すると次のアビリティから1つを習得：",

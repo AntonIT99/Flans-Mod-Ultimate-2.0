@@ -139,24 +139,24 @@ public final class TeamsSelectScreen extends Screen
         }
     }
 
-    /** Lets the player see everyone in their own skin instead of the one their class gives them. */
+    /** Lets the player keep their own skin, for everyone to see, instead of wearing the one of their class. */
     private void addSkinSwitch(int left, int top)
     {
         int titleEnd = left + 8 + font.width(title) + 6;
         int right = left + extraWidth + 256 - BORDER_WIDTH;
         int needed = Math.max(font.width(skinSwitchLabel(true)), font.width(skinSwitchLabel(false))) + 8;
         int switchWidth = Math.min(needed, right - titleEnd);
-        addRenderableWidget(Button.builder(skinSwitchLabel(ModClientConfig.ENABLE_PLAYER_CLASS_SKIN_OVERRIDES.get()), button ->
+        addRenderableWidget(Button.builder(skinSwitchLabel(ModClientConfig.WEAR_CLASS_SKIN.get()), button ->
         {
-            boolean shown = !ModClientConfig.ENABLE_PLAYER_CLASS_SKIN_OVERRIDES.get();
-            ModClientConfig.setAndSave(ModClientConfig.ENABLE_PLAYER_CLASS_SKIN_OVERRIDES, shown);
-            button.setMessage(skinSwitchLabel(shown));
-        }).bounds(right - switchWidth, top + 4, switchWidth, SKIN_SWITCH_HEIGHT).tooltip(Tooltip.create(Component.translatable("gui.flansmod.teams.class_skins.tooltip"))).build());
+            boolean worn = !ModClientConfig.WEAR_CLASS_SKIN.get();
+            ModClientConfig.setAndSave(ModClientConfig.WEAR_CLASS_SKIN, worn);
+            button.setMessage(skinSwitchLabel(worn));
+        }).bounds(right - switchWidth, top + 4, switchWidth, SKIN_SWITCH_HEIGHT).tooltip(Tooltip.create(Component.translatable("gui.flansmod.teams.class_skin.tooltip"))).build());
     }
 
-    private static Component skinSwitchLabel(boolean shown)
+    private static Component skinSwitchLabel(boolean worn)
     {
-        return CommonComponents.optionStatus(Component.translatable("gui.flansmod.teams.class_skins"), shown);
+        return CommonComponents.optionStatus(Component.translatable("gui.flansmod.teams.class_skin"), worn);
     }
 
     private void addUniformButtons(PacketTeamsState.ClassChoice choice, int left, int y, boolean active)

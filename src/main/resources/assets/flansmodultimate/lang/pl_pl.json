@@ -1626,6 +1626,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "Mnożnik zaniku przepustnicy pojazdów",
   "options.flansmodultimate.vehicleUtilitySoundRange": "Zasięg dźwięku funkcji pomocniczych pojazdu",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "Mnożnik obrażeń wybuchowych kół i siedzeń",
+  "options.flansmodultimate.wearClassSkin": "Noś skórkę klasy",
+  "options.flansmodultimate.wearClassSkin.tooltip": "Nosisz skórkę swojej klasy, widoczną dla wszystkich graczy. Po wyłączeniu zachowujesz własną skórkę. Każdy gracz wybiera to za siebie.",
   "tooltip.flansmodultimate.ability.learn": "Użyj, aby nauczyć się tej zdolności",
   "tooltip.flansmodultimate.ability.side": "Strona",
   "tooltip.flansmodultimate.ability_book.learn": "Użyj, aby nauczyć się jednej z tych zdolności:",

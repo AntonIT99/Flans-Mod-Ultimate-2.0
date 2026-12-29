@@ -1626,6 +1626,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "Vehicle Throttle Decay Multiplier",
   "options.flansmodultimate.vehicleUtilitySoundRange": "Vehicle Utility Sound Range",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "Wheel And Seat Explosion Modifier",
+  "options.flansmodultimate.wearClassSkin": "Wear Class Skin",
+  "options.flansmodultimate.wearClassSkin.tooltip": "Wear the skin of your class, as every player sees you. When off, you keep your own skin. Each player chooses this for themselves.",
   "tooltip.flansmodultimate.ability.learn": "Use to learn this ability",
   "tooltip.flansmodultimate.ability.side": "Side",
   "tooltip.flansmodultimate.ability_book.learn": "Use to learn one of these abilities:",

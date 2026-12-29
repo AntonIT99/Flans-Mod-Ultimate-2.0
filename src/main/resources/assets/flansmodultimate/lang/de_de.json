@@ -1626,6 +1626,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "Multiplikator für Fahrzeug-Gasrücknahme",
   "options.flansmodultimate.vehicleUtilitySoundRange": "Reichweite Fahrzeug-Hilfsgeräusche",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "Explosionsfaktor Räder und Sitze",
+  "options.flansmodultimate.wearClassSkin": "Klassen-Skin tragen",
+  "options.flansmodultimate.wearClassSkin.tooltip": "Du trägst den Skin deiner Klasse, so wie dich alle Spieler sehen. Ausgeschaltet behältst du deinen eigenen Skin. Jeder Spieler entscheidet das für sich.",
   "tooltip.flansmodultimate.ability.learn": "Benutzen, um diese Fähigkeit zu lernen",
   "tooltip.flansmodultimate.ability.side": "Seite",
   "tooltip.flansmodultimate.ability_book.learn": "Benutzen, um eine dieser Fähigkeiten zu lernen:",

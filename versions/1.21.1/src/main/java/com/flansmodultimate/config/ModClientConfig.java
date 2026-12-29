@@ -5,6 +5,7 @@ import com.electronwill.nightconfig.core.io.WritingException;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.client.AimPoseClient;
+import com.flansmodultimate.client.ClassSkinPreferenceSync;
 import com.flansmodultimate.client.ReloadPreferencesSync;
 import com.flansmodultimate.client.input.EnumAimType;
 import com.flansmodultimate.client.input.EnumMouseButton;
@@ -80,6 +81,7 @@ public final class ModClientConfig
     /** Particle type ids, such as {@code somemod:plasma}, that thermal sights also show hot */
     public final List<String> additionalThermalHotParticles;
     public final boolean enablePlayerClassSkinOverrides;
+    public final boolean wearClassSkin;
     public final boolean loadTeamFlagsFromUrls;
     public final double driveableRenderDistanceMultiplier;
     public final double flanNpcRenderDistanceMultiplier;
@@ -247,7 +249,8 @@ public final class ModClientConfig
     // Builder#defineList imposes this wildcard type.
     @SuppressWarnings("java:S4968")
     public static final ConfigValue<List<? extends String>> ADDITIONAL_THERMAL_HOT_PARTICLES;
-    public static final BooleanValue ENABLE_PLAYER_CLASS_SKIN_OVERRIDES;
+    private static final Supplier<Boolean> ENABLE_PLAYER_CLASS_SKIN_OVERRIDES;
+    public static final BooleanValue WEAR_CLASS_SKIN;
     private static final Supplier<Boolean> LOAD_TEAM_FLAGS_FROM_URLS;
     public static final DoubleValue DRIVEABLE_RENDER_DISTANCE_MULTIPLIER;
     public static final DoubleValue FLAN_NPC_RENDER_DISTANCE_MULTIPLIER;
@@ -489,6 +492,10 @@ public final class ModClientConfig
             defines a SkinOverride. Overrides are ignored anyway when the texture is missing, is not a
             valid player skin sheet, or when another mod draws that player with its own model.
             """).define("enablePlayerClassSkinOverrides", true);
+        WEAR_CLASS_SKIN = builder.comment("""
+            Wear the skin of your own Teams player class, as every player sees you. When off, you keep your
+            own skin. Also switched in the class selection menu. Each player chooses this for themselves.
+            """).define("wearClassSkin", true);
         LOAD_TEAM_FLAGS_FROM_URLS = builder.comment("""
             Download the flag images that the Teams editor of a server sets as a web address. The site
             hosting an image sees your IP address. When off, those teams fly a plain flag in their colour.
@@ -850,6 +857,7 @@ public final class ModClientConfig
         bulletFlybyVolume = BULLET_FLYBY_VOLUME.get();
         additionalThermalHotParticles = ADDITIONAL_THERMAL_HOT_PARTICLES.get().stream().map(String::valueOf).map(String::trim).filter(id -> !id.isEmpty()).toList();
         enablePlayerClassSkinOverrides = ENABLE_PLAYER_CLASS_SKIN_OVERRIDES.get();
+        wearClassSkin = WEAR_CLASS_SKIN.get();
         loadTeamFlagsFromUrls = LOAD_TEAM_FLAGS_FROM_URLS.get();
         driveableRenderDistanceMultiplier = DRIVEABLE_RENDER_DISTANCE_MULTIPLIER.get();
         flanNpcRenderDistanceMultiplier = FLAN_NPC_RENDER_DISTANCE_MULTIPLIER.get();
@@ -1392,6 +1400,9 @@ public final class ModClientConfig
 
         if (PlatformEnvironment.isClient() && (old == null || old.aimPose != get().aimPose))
             AimPoseClient.sendToServer();
+
+        if (PlatformEnvironment.isClient() && (old == null || old.wearClassSkin != get().wearClassSkin))
+            ClassSkinPreferenceSync.sendToServer();
 
         if (old == null)
             return;

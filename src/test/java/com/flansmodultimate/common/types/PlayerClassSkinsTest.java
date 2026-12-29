@@ -3,6 +3,8 @@ package com.flansmodultimate.common.types;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -12,6 +14,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerClassSkinsTest
 {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void repeatedAndInlineOverridesKeepDefinitionOrderAndLegacySanitizing()
     {
@@ -62,6 +70,34 @@ class PlayerClassSkinsTest
             assertNull(data.getPlayerClass());
             data.setPlayerClass(null);
             assertEquals(-1, data.getPlayerClassSkin());
+        }
+        finally
+        {
+            PlayerData.removeServerData(id);
+        }
+    }
+
+    @Test
+    void playersKeepTheirOwnSkinForAsLongAsTheyDeclineTheOneOfTheirClass()
+    {
+        UUID id = UUID.randomUUID();
+        PlayerData data = PlayerData.getInstance(id);
+        try
+        {
+            assertFalse(data.wearsClassSkin());
+            data.setPlayerClass(parse("SkinOverride only"));
+            assertTrue(data.wearsClassSkin());
+
+            data.setClassSkinWanted(false);
+            assertFalse(data.wearsClassSkin());
+            data.resetScore();
+            data.setPlayerClass(parse("SkinOverride other"));
+            assertFalse(data.wearsClassSkin());
+
+            data.setClassSkinWanted(true);
+            assertTrue(data.wearsClassSkin());
+            data.setPlayerClass(parse());
+            assertFalse(data.wearsClassSkin());
         }
         finally
         {

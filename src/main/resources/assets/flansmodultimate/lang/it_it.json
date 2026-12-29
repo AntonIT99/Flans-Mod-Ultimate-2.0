@@ -1305,6 +1305,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "Moltiplicatore di riduzione dell'acceleratore dei veicoli",
   "options.flansmodultimate.vehicleUtilitySoundRange": "Portata del suono delle funzioni dei veicoli",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "Moltiplicatore danni esplosivi a ruote e sedili",
+  "options.flansmodultimate.wearClassSkin": "Indossa la skin di classe",
+  "options.flansmodultimate.wearClassSkin.tooltip": "Indossi la skin della tua classe, come ti vedono tutti i giocatori. Se disattivato, mantieni la tua skin. Ogni giocatore sceglie per sé.",
   "tooltip.flansmodultimate.ability.learn": "Usa per imparare questa abilità",
   "tooltip.flansmodultimate.ability.side": "Lato",
   "tooltip.flansmodultimate.ability_book.learn": "Usa per imparare una di queste abilità:",

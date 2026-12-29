@@ -2903,7 +2903,8 @@ public final class TeamsManager
 
     /**
      * Tells every client which player class each player wears, so that classes with a
-     * SkinOverride can be drawn on them. Only sent when the assignment actually changed.
+     * SkinOverride can be drawn on them. Players who prefer their own skin are left out.
+     * Only sent when the assignment actually changed.
      */
     public void syncPlayerClassSkins(boolean force)
     {
@@ -2914,7 +2915,7 @@ public final class TeamsManager
         {
             PlayerData data = PlayerData.getInstance(player);
             PlayerClass playerClass = data.getPlayerClass();
-            if (playerClass != null && data.getPlayerClassSkin() >= 0)
+            if (data.wearsClassSkin())
             {
                 var variant = playerClass.getSkinOverrideVariants().get(data.getPlayerClassSkin());
                 var texture = variant.texture() == null ? InfoType.loadSkinTexture(variant.name(), playerClass) : variant.texture();

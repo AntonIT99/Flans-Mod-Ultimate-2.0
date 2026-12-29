@@ -1305,6 +1305,8 @@
   "options.flansmodultimate.vehicleThrottleDecayMultiplier": "载具油门衰减倍率",
   "options.flansmodultimate.vehicleUtilitySoundRange": "载具辅助功能音效范围",
   "options.flansmodultimate.vehicleWheelSeatExplosionModifier": "车轮与座椅爆炸伤害倍率",
+  "options.flansmodultimate.wearClassSkin": "穿戴职业皮肤",
+  "options.flansmodultimate.wearClassSkin.tooltip": "穿戴你所选职业的皮肤，所有玩家都会看到。关闭后保留你自己的皮肤。每位玩家自行选择。",
   "tooltip.flansmodultimate.ability.learn": "使用以学习此能力",
   "tooltip.flansmodultimate.ability.side": "阵营",
   "tooltip.flansmodultimate.ability_book.learn": "使用以学习以下能力之一：",
