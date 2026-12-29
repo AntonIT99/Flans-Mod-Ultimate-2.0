@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.List;
 
@@ -93,6 +94,35 @@ class SwitchedOffArmorTest
         CustomArmorItem.handleSwitchedOffArmor(wearer);
 
         assertEquals(4D, points.getValue());
+    }
+
+    @Test
+    void aPieceThatProtectsAloneTakesTheArmorPointsOfOtherModsToo()
+    {
+        ItemStack leggings = new ItemStack(Items.DIAMOND_LEGGINGS);
+        when(wearer.getItemBySlot(EquipmentSlot.LEGS)).thenReturn(leggings);
+        when(wearer.getArmorSlots()).thenReturn(List.of(leggings, stack));
+        AttributeInstance points = new AttributeInstance(Attributes.ARMOR, changed ->
+        {
+        });
+        leggings.forEachModifier(EquipmentSlot.LEGS, (attribute, modifier) ->
+        {
+            if (attribute.equals(Attributes.ARMOR))
+                points.addTransientModifier(modifier);
+        });
+        when(wearer.getAttribute(Attributes.ARMOR)).thenReturn(points);
+
+        CustomArmorItem.handleSwitchedOffArmor(wearer);
+        assertEquals(6D, points.getValue());
+
+        when(type.isProtectsAlone()).thenReturn(true);
+        CustomArmorItem.handleSwitchedOffArmor(wearer);
+        CustomArmorItem.handleSwitchedOffArmor(wearer);
+        assertEquals(0D, points.getValue());
+
+        when(wearer.getArmorSlots()).thenReturn(List.of(leggings));
+        CustomArmorItem.handleSwitchedOffArmor(wearer);
+        assertEquals(6D, points.getValue());
     }
 
     @Test

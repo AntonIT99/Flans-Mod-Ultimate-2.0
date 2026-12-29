@@ -1460,6 +1460,7 @@
   "tooltip.flansmodultimate.physics.wingLoading": "Carico alare (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Apertura alare",
   "tooltip.flansmodultimate.placeable": "[Posizionabile]",
+  "tooltip.flansmodultimate.protects_alone": "Le altre armature non proteggono",
   "tooltip.flansmodultimate.recoil": "Rinculo",
   "tooltip.flansmodultimate.recoil_control": "Controllo rinculo",
   "tooltip.flansmodultimate.recruitment.blank": "Usa per scegliere i soldati",

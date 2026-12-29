@@ -19,6 +19,7 @@ import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.item.ShootableItem;
+import com.flansmodultimate.common.item.SoleProtection;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.util.ModUtils;
 import org.jetbrains.annotations.ApiStatus;
@@ -153,6 +154,15 @@ public final class FlansEquipment
     public static Optional<EquippedArmorProperties> getArmorProperties(ItemStack armor)
     {
         return EquipmentSupport.armor(armor);
+    }
+
+    /**
+     * Tells whether a worn armor piece, of any mod, gives no protection because another worn piece protects alone, as a droid does that
+     * stands for a whole body. Either side.
+     */
+    public static boolean isArmorOverridden(LivingEntity wearer, ItemStack armor)
+    {
+        return SoleProtection.isOverridden(armor, wearer);
     }
 
     /**

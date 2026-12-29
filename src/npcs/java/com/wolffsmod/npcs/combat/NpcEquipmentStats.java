@@ -161,7 +161,7 @@ public final class NpcEquipmentStats
         for (ItemStack stack : npc.getArmorSlots())
         {
             var properties = FlansEquipment.getArmorProperties(stack);
-            if (properties.isPresent())
+            if (properties.isPresent() && !FlansEquipment.isArmorOverridden(npc, stack))
                 defense = (float) (defense + properties.get().defense());
         }
         return defense;

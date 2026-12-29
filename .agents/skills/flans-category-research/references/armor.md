@@ -171,6 +171,11 @@ compensate for by inflating the value. Never raise a `standalone` item's
 `PenetrationResistance` above its ballistic-rating row to make up for the slots it
 does not occupy.
 
+The exception is a `standalone` item whose pack definition sets `ProtectsAlone True`: the
+other worn pieces then give no protection, so nothing can add up to the clamp. Such an item
+may be priced at up to a whole body, or above it where the lore demands it, as the B2 and B3
+droid chassis are. Never raise a `standalone` item without that key above `0.50` coverage.
+
 A `multi-slot garment` sums only the regions it plausibly covers, for example
 chest plus legs is `0.70`, or head plus chest is `0.55`.
 

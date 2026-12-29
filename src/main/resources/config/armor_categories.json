@@ -8328,11 +8328,11 @@
     "Star Wars Super Battle Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
-            "Defence": "0.33",
-            "BulletDefence": "0.32",
+            "Defence": "0.42",
+            "BulletDefence": "0.58",
             "PenetrationResistance": "2.40",
-            "ArmorPoints": 11,
-            "Toughness": 3,
+            "ArmorPoints": 14,
+            "Toughness": 4,
             "MoveSpeedModifier": "0.95"
         },
         "items": [
@@ -9265,11 +9265,11 @@
     "Star Wars Ultra Battle Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
-            "Defence": "0.40",
-            "BulletDefence": "0.40",
+            "Defence": "0.50",
+            "BulletDefence": "0.80",
             "PenetrationResistance": "3.20",
-            "ArmorPoints": 14,
-            "Toughness": 4,
+            "ArmorPoints": 16,
+            "Toughness": 6,
             "MoveSpeedModifier": "0.85"
         },
         "items": [

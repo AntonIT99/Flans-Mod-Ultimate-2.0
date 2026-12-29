@@ -1460,6 +1460,7 @@
   "tooltip.flansmodultimate.physics.wingLoading": "익면 하중 (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "날개폭",
   "tooltip.flansmodultimate.placeable": "[설치 가능]",
+  "tooltip.flansmodultimate.protects_alone": "다른 방어구는 보호 효과 없음",
   "tooltip.flansmodultimate.recoil": "반동",
   "tooltip.flansmodultimate.recoil_control": "반동 제어",
   "tooltip.flansmodultimate.recruitment.blank": "사용하여 병사 선택",

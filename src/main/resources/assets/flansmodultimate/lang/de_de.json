@@ -1785,6 +1785,7 @@
   "tooltip.flansmodultimate.physics.wingSpan": "Spannweite",
   "tooltip.flansmodultimate.placeable": "[Platzierbar]",
   "tooltip.flansmodultimate.prone": "liegend",
+  "tooltip.flansmodultimate.protects_alone": "Andere Rüstung schützt nicht",
   "tooltip.flansmodultimate.recoil": "Rückstoß",
   "tooltip.flansmodultimate.recoil_control": "Rückstoßkontrolle",
   "tooltip.flansmodultimate.recruitment.blank": "Benutzen, um Soldaten auszuwählen",

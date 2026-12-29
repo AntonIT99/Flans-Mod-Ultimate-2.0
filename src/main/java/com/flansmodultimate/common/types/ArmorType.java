@@ -115,6 +115,9 @@ public class ArmorType extends PaintableType
     /** If true, the piece is off while its wearer sprints: it is not drawn and gives no protection or bonuses, as the shield of a rolling droideka */
     @Getter
     protected boolean disabledWhileSprinting;
+    /** If true, other worn armor gives no protection beside this piece, which stands for a whole body such as that of a droid */
+    @Getter
+    protected boolean protectsAlone;
     /** If ture, the player will not receive fall damage */
     @Getter
     protected boolean negateFallDamage;
@@ -240,6 +243,7 @@ public class ArmorType extends PaintableType
         snorkelDepth = Math.max(0F, readValue("SnorkelDepth", snorkelDepth, file));
         smokeProtection = readValue("SmokeProtection", smokeProtection, file);
         disabledWhileSprinting = readValue("DisabledWhileSprinting", disabledWhileSprinting, file);
+        protectsAlone = readValue("ProtectsAlone", protectsAlone, file);
         onWaterWalking = readValue("OnWaterWalking", onWaterWalking, file);
         hunger = readValue("Hunger", hunger, file);
         regeneration = readValue("Regenerate", regeneration, file);

@@ -1460,6 +1460,7 @@
   "tooltip.flansmodultimate.physics.wingLoading": "Carga alar (kg/m²)",
   "tooltip.flansmodultimate.physics.wingSpan": "Envergadura",
   "tooltip.flansmodultimate.placeable": "[Posicionável]",
+  "tooltip.flansmodultimate.protects_alone": "Outras armaduras não protegem",
   "tooltip.flansmodultimate.recoil": "Recuo",
   "tooltip.flansmodultimate.recoil_control": "Controle de recuo",
   "tooltip.flansmodultimate.recruitment.blank": "Use para escolher soldados",

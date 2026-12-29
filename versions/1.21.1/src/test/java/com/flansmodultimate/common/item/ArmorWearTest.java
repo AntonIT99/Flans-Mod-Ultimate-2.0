@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
+import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.config.EnumBreakableArmor;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -79,6 +80,7 @@ class ArmorWearTest
     private static ItemStack flanPiece(float ratio)
     {
         CustomArmorItem armor = mock(CustomArmorItem.class);
+        when(armor.getConfigType()).thenReturn(mock(ArmorType.class));
         when(armor.wearRatio(anyBoolean())).thenReturn(ratio);
         ItemStack stack = mock(ItemStack.class);
         when(stack.getItem()).thenReturn(armor);

@@ -241,6 +241,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         }
         if (configType.isDisabledWhileSprinting())
             tooltipComponents.add(Component.translatable(TooltipKeys.DISABLED_WHILE_SPRINTING).withStyle(ChatFormatting.GRAY));
+        if (configType.isProtectsAlone())
+            tooltipComponents.add(Component.translatable(TooltipKeys.PROTECTS_ALONE).withStyle(ChatFormatting.GRAY));
         if (configType.isSmokeProtection())
             tooltipComponents.add(Component.translatable(TooltipKeys.BONUS_SMOKE_PROTECTION).withStyle(ChatFormatting.DARK_GREEN));
         if (configType.isNightVision())
@@ -335,7 +337,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         }
     }
 
-    /** Takes the armor points and toughness of worn pieces that are switched off back from their wearer, and returns them afterwards. */
+    /** Takes the armor points and toughness of worn pieces that are switched off or overridden back from their wearer, and returns them afterwards. */
     public static void handleSwitchedOffArmor(LivingEntity entity)
     {
         withholdSwitchedOff(entity, Attributes.ARMOR);
@@ -350,12 +352,11 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         double granted = 0D;
         for (EquipmentSlot slot : EquipmentSlot.values())
         {
-            // Only what the piece really gave: an NPC may keep its own armor values instead.
-            if (slot.getType() == EquipmentSlot.Type.ARMOR && isSwitchedOff(entity.getItemBySlot(slot), entity))
-            {
-                AttributeModifier modifier = instance.getModifier(armor_uuid[slot.getIndex()]);
-                granted += modifier == null ? 0D : modifier.getAmount();
-            }
+            if (slot.getType() != EquipmentSlot.Type.ARMOR)
+                continue;
+            ItemStack stack = entity.getItemBySlot(slot);
+            if (isSwitchedOff(stack, entity) || SoleProtection.isOverridden(stack, entity))
+                granted += grantedBy(stack, slot, instance, attribute);
         }
         AttributeModifier withheld = instance.getModifier(SWITCHED_OFF);
         if ((withheld == null ? 0D : -withheld.getAmount()) == granted)
@@ -363,6 +364,23 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         instance.removeModifier(SWITCHED_OFF);
         if (granted != 0D)
             instance.addTransientModifier(new AttributeModifier(SWITCHED_OFF, "Switched off armor", -granted, AttributeModifier.Operation.ADDITION));
+    }
+
+    /** @return what the worn piece really gave: an NPC may keep its own armor values instead */
+    private static double grantedBy(ItemStack stack, EquipmentSlot slot, AttributeInstance instance, Attribute attribute)
+    {
+        if (stack.getItem() instanceof CustomArmorItem)
+        {
+            AttributeModifier modifier = instance.getModifier(armor_uuid[slot.getIndex()]);
+            return modifier == null ? 0D : modifier.getAmount();
+        }
+        double granted = 0D;
+        for (AttributeModifier modifier : stack.getAttributeModifiers(slot).get(attribute))
+        {
+            if (modifier.getOperation() == AttributeModifier.Operation.ADDITION && instance.getModifier(modifier.getId()) != null)
+                granted += modifier.getAmount();
+        }
+        return granted;
     }
 
     /** Whether a worn piece makes the wearer's own body disappear, so that nothing of it is drawn even for viewers who see invisible entities. */
@@ -661,7 +679,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
         for (ItemStack stack : entity.getArmorSlots())
         {
-            if (stack.getItem() instanceof CustomArmorItem armorItem && !armorItem.isInactive(stack, entity))
+            if (stack.getItem() instanceof CustomArmorItem armorItem && SoleProtection.protects(stack, entity))
             {
                 double r = armorItem.getConfigType().getDefence();
                 if (r > 0.0)
@@ -738,7 +756,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
         // Sum up defences from all 4 armor slots
         for (ItemStack stack : entity.getArmorSlots())
         {
-            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(stack, entity))
+            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || !SoleProtection.protects(stack, entity))
                 continue;
             totalNormalDef += (float) armorItem.getConfigType().getDefence();
             totalBulletDef += (float) armorItem.getConfigType().getBulletDefence();
@@ -786,7 +804,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             ItemStack stack = entity.getItemBySlot(slot);
             if (!(stack.getItem() instanceof ArmorItem) || source.is(DamageTypeTags.IS_FIRE) && stack.getItem().isFireResistant())
                 continue;
-            float ratio = stack.getItem() instanceof CustomArmorItem armor && !armor.isInactive(stack, entity) ? armor.wearRatio(bullet) : 0F;
+            float ratio = stack.getItem() instanceof CustomArmorItem armor && SoleProtection.protects(stack, entity) ? armor.wearRatio(bullet) : 0F;
             if (ratio > 0F)
             {
                 worn.add(stack);

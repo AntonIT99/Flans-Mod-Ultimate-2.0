@@ -1,5 +1,6 @@
 package com.wolffsmod.npcs.platform;
 
+import com.flansmodultimate.api.equipment.FlansEquipment;
 import com.wolffsmod.npcs.combat.EquipmentAttributes;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -340,13 +341,14 @@ public final class NpcPlatform
         return EnchantmentHelper.getDamageProtection(wearer.getArmorSlots(), source);
     }
 
-    /** The wearer's value of the attribute from its base and the modifiers of its worn armor. */
+    /** The wearer's value of the attribute from its base and the modifiers of its worn armor, leaving out the protection of overridden pieces. */
     public static float equippedArmorValue(LivingEntity wearer, Attribute attribute)
     {
+        boolean protection = attribute.equals(Attributes.ARMOR) || attribute.equals(Attributes.ARMOR_TOUGHNESS);
         var modifiers = new ArrayList<AttributeModifier>();
         for (EquipmentSlot slot : EquipmentSlot.values())
         {
-            if (isHumanoidArmor(slot))
+            if (isHumanoidArmor(slot) && !(protection && FlansEquipment.isArmorOverridden(wearer, wearer.getItemBySlot(slot))))
                 modifiers.addAll(wearer.getItemBySlot(slot).getAttributeModifiers(slot).get(attribute));
         }
         var instance = wearer.getAttribute(attribute);

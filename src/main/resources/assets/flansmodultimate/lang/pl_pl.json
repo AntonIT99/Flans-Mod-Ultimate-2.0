@@ -1784,6 +1784,7 @@
   "tooltip.flansmodultimate.physics.wingSpan": "Rozpiętość skrzydeł",
   "tooltip.flansmodultimate.placeable": "[Możliwe do postawienia]",
   "tooltip.flansmodultimate.prone": "leżenie",
+  "tooltip.flansmodultimate.protects_alone": "Inny pancerz nie chroni",
   "tooltip.flansmodultimate.recoil": "Odrzut",
   "tooltip.flansmodultimate.recoil_control": "Kontrola odrzutu",
   "tooltip.flansmodultimate.recruitment.blank": "Użyj, aby wybrać żołnierzy",

@@ -9,6 +9,7 @@ import com.flansmodultimate.common.guns.LongRangeDamage;
 import com.flansmodultimate.common.guns.ShootingHelper;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.item.SoleProtection;
 import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.raytracing.hits.PlayerBulletHit;
 import com.flansmodultimate.common.teams.TeamsRound;
@@ -188,7 +189,7 @@ public class PlayerHitbox
     private static float getSlotPenetrationResistance(LivingEntity entity, EquipmentSlot slot, float unarmored)
     {
         ItemStack stack = entity.getItemBySlot(slot);
-        return stack.getItem() instanceof CustomArmorItem armour && !armour.isInactive(stack, entity) ? armour.getConfigType().getPenetrationResistance() : unarmored;
+        return stack.getItem() instanceof CustomArmorItem armour && SoleProtection.protects(stack, entity) ? armour.getConfigType().getPenetrationResistance() : unarmored;
     }
 
     /**
@@ -223,7 +224,7 @@ public class PlayerHitbox
             if (slot.getType() != EquipmentSlot.Type.HUMANOID_ARMOR)
                 continue;
             ItemStack stack = entity.getItemBySlot(slot);
-            if (!(stack.getItem() instanceof CustomArmorItem armour) || armour.isInactive(stack, entity) || !armour.getConfigType().isHasZoneArmor())
+            if (!(stack.getItem() instanceof CustomArmorItem armour) || !SoleProtection.protects(stack, entity) || !armour.getConfigType().isHasZoneArmor())
                 continue;
             ZoneArmor.Result result = ZoneArmor.resolve(penetration, armour.getConfigType().getZoneArmor(zone));
             if (result == ZoneArmor.Result.PENETRATED)

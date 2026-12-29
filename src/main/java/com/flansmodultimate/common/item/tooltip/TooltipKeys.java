@@ -33,6 +33,7 @@ public final class TooltipKeys
     public static final String BONUS_NEGATES_FALL_DAMAGE = "tooltip.flansmodultimate.bonus.negates_fall_damage";
     public static final String BONUS_NIGHT_VISION = "tooltip.flansmodultimate.bonus.night_vision";
     public static final String DISABLED_WHILE_SPRINTING = "tooltip.flansmodultimate.disabled_while_sprinting";
+    public static final String PROTECTS_ALONE = "tooltip.flansmodultimate.protects_alone";
     public static final String DEFLECTS_SHOTS = "tooltip.flansmodultimate.deflects_shots";
     public static final String DEFLECTOR_STRENGTH = "tooltip.flansmodultimate.deflector_strength";
     public static final String BONUS_SMOKE_PROTECTION = "tooltip.flansmodultimate.bonus.smoke_protection";

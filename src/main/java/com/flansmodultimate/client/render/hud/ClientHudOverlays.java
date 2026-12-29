@@ -834,7 +834,7 @@ public final class ClientHudOverlays
 
         for (ItemStack stack : player.getArmorSlots())
         {
-            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(stack, player))
+            if (!(stack.getItem() instanceof CustomArmorItem armorItem) || !SoleProtection.protects(stack, player))
                 continue;
 
             ArmorType armorType = armorItem.getConfigType();
