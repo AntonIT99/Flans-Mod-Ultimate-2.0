@@ -9176,6 +9176,48 @@
         ]
     },
 
+    "Star Wars Valkorion Armour (Boots)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.08",
+            "BulletDefence": "0.08",
+            "PenetrationResistance": "0.70",
+            "ArmorPoints": 2,
+            "Toughness": 1
+        },
+        "items": [
+            "valkorionboots"
+        ]
+    },
+
+    "Star Wars Valkorion Armour (Chest)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.20",
+            "BulletDefence": "0.19",
+            "PenetrationResistance": "1.80",
+            "ArmorPoints": 7,
+            "Toughness": 2
+        },
+        "items": [
+            "valkorionarmor"
+        ]
+    },
+
+    "Star Wars Valkorion Armour (Legs)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.12",
+            "BulletDefence": "0.10",
+            "PenetrationResistance": "1.00",
+            "ArmorPoints": 4,
+            "Toughness": 1
+        },
+        "items": [
+            "valkorionpants"
+        ]
+    },
+
     "Star Wars War Droid Chassis": {
         "properties": {
             "IssueDate": "Future",
