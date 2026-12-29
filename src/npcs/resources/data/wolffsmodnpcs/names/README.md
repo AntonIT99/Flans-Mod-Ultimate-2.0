@@ -65,10 +65,13 @@ into the main mod.
 
 ## Class-picker associations
 
-On Forge 1.20.1, the server creates `config/wolffsmodnpcs/soldier-names.json`
+The server creates `config/wolffsmodnpcs/soldier-names.json`
 from the bundled `data/wolffsmodnpcs/soldier-names.json` on first startup. Edit
 that config and restart the server (or reopen the single-player world) to change
-the associations. Existing files replace the defaults and are never overwritten.
+the associations. Existing entries are never changed. Defaults the file has no entry
+for, such as those of newly added classes, are added at startup, and the previous
+file is kept as `soldier-names.json.bak`. A deleted default therefore comes back:
+set it to an empty string or another list instead.
 
 `teams` and `classes` map case-insensitive Flan `ShortName` IDs to stable
 name-list IDs, such as `wolffsmodnpcs:german_20th`. For example:
@@ -126,9 +129,8 @@ and neither legion nor armor phase is encoded in the number. Rex and Cody classe
 use fixed Captain Rex and Commander Cody generators by default; change their
 associations to clone_ct or clone_cc for generic clones.
 
-Existing user association configs are preserved. To use these new shipped defaults
-on an existing installation, merge the desired entries from the bundled
-`data/wolffsmodnpcs/soldier-names.json` into the server config and restart.
+Existing installations receive the entries they miss at startup. An entry that is
+already there keeps its value, even where the shipped default has changed.
 
 The mixed `clone_arc` pool includes CT infantry-retained and ARC designations,
 plus Legends Alpha (`A-`/`Alpha-`, 1–100) and Null (`N-`/`Null-`, 1–12) ranges.

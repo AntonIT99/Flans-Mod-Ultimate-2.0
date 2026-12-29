@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.names;
 
 import com.google.gson.Gson;
 import com.wolffsmod.npcs.platform.NpcPlatform;
+import com.wolffsmod.npcs.soldier.ContentNames;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -10,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
 class SoldierNameAssociationsTest
@@ -80,7 +82,7 @@ class SoldierNameAssociationsTest
     }
 
     @Test
-    void missingConfigCopiesDefaultsOnceAndUserEditsReplaceThem() throws Exception
+    void missingConfigCopiesDefaults() throws Exception
     {
         Path file = directory.resolve("nested/soldier-names.json");
         SoldierNameAssociations defaults = SoldierNameAssociations.read(file);
@@ -104,14 +106,59 @@ class SoldierNameAssociationsTest
         assertEquals(82, defaults.find("WolffStarWars_OldRepublic", "WolffStarWars_OldRepublicX9WarDroid").orElseThrow());
         assertEquals(83, defaults.find("WolffStarWars_SithEmpire", "WolffStarWars_SithEmpireBattleDroid").orElseThrow());
         assertEquals(44, defaults.find("W44_SovietArmy", "W44_SovietArmyRifleman").orElseThrow());
-        String edited = "{\"teams\":{\"myTeam\":\"wolffsmodnpcs:japanese_20th\"},\"classes\":{}}";
-        Files.writeString(file, edited);
-        SoldierNameAssociations custom = SoldierNameAssociations.read(file);
-        assertEquals(45, custom.find("myTeam", "any").orElseThrow());
-        assertTrue(custom.find("W44_SovietArmy", "any").isEmpty());
-        assertEquals(edited, Files.readString(file));
-        Map<String, String> immutableTeams = custom.teams();
+        Map<String, String> immutableTeams = defaults.teams();
         assertThrows(UnsupportedOperationException.class, () -> immutableTeams.put("extra", "wolffsmodnpcs:german_21st"));
+    }
+
+    @Test
+    void existingConfigGetsOnlyTheMissingDefaults() throws Exception
+    {
+        Path file = directory.resolve("soldier-names.json");
+        String edited = """
+            {"note":"mine","teams":{"myTeam":"wolffsmodnpcs:japanese_20th","w44_sovietarmy":"wolffsmodnpcs:german_20th"},
+            "classes":{"WolffStarWars_SeparatistStandardCommander":"","myClass":"wolffsmodnpcs:british_20th"},"classGenders":{"myClass":"female"}}""";
+        Files.writeString(file, edited);
+        SoldierNameAssociations completed = SoldierNameAssociations.read(file);
+        assertEquals(45, completed.find("myTeam", "any").orElseThrow());
+        assertEquals(2, completed.gender("myTeam", "myClass"));
+        assertEquals(SoldierNames.generatorId("wolffsmodnpcs:german_20th"), completed.find("W44_SovietArmy", "any").orElseThrow());
+        assertTrue(completed.find("WolffStarWars_SeparatistStandard", "WolffStarWars_SeparatistStandardCommander").isEmpty());
+        assertEquals(SoldierNames.generatorId("wolffsmodnpcs:droid_bx"),
+            completed.find("WolffStarWars_SeparatistStandard", "WolffStarWars_SeparatistStandardCommandoDroid").orElseThrow());
+
+        String written = Files.readString(file);
+        assertTrue(written.contains("\"note\": \"mine\""));
+        assertFalse(written.contains("W44_SovietArmy\""));
+        assertEquals(edited, Files.readString(directory.resolve("soldier-names.json.bak")));
+        assertEquals(completed, SoldierNameAssociations.read(file));
+        assertEquals(written, Files.readString(file));
+        assertEquals(edited, Files.readString(directory.resolve("soldier-names.json.bak")));
+    }
+
+    @Test
+    void completeConfigIsNotRewritten() throws Exception
+    {
+        Path file = directory.resolve("soldier-names.json");
+        SoldierNameAssociations.read(file);
+        String created = Files.readString(file);
+        SoldierNameAssociations.read(file);
+        assertEquals(created, Files.readString(file));
+        assertFalse(Files.exists(directory.resolve("soldier-names.json.bak")));
+    }
+
+    @Test
+    void entryUnderAnOldClassNameKeepsPrecedence() throws Exception
+    {
+        Path file = directory.resolve("soldier-names.json");
+        Files.writeString(file, "{\"classes\":{\"oldCommando\":\"wolffsmodnpcs:british_20th\"}}");
+        String commando = "WolffStarWars_SeparatistStandardCommandoDroid";
+        try (var names = mockStatic(ContentNames.class, CALLS_REAL_METHODS))
+        {
+            names.when(() -> ContentNames.playerClass("oldcommando")).thenReturn(commando);
+            SoldierNameAssociations completed = SoldierNameAssociations.read(file);
+            assertEquals(SoldierNames.generatorId("wolffsmodnpcs:british_20th"), completed.find("any", commando).orElseThrow());
+            assertFalse(Files.readString(file).contains(commando));
+        }
     }
 
     @Test
