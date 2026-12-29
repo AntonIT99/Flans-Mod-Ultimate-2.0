@@ -8971,6 +8971,7 @@
             "MoveSpeedModifier": "0.96"
         },
         "items": [
+            "m14x",
             "sithwardroid"
         ]
     },
@@ -9019,6 +9020,21 @@
         "items": [
             "imperialbattledroid",
             "x9wardroid"
+        ]
+    },
+
+    "Star Wars Utility Droid Chassis": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.20",
+            "BulletDefence": "0.24",
+            "PenetrationResistance": "1.80",
+            "ArmorPoints": 6,
+            "Toughness": 1,
+            "MoveSpeedModifier": "1.0"
+        },
+        "items": [
+            "t3m4"
         ]
     },
 

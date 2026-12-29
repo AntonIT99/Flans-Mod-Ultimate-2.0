@@ -1460,6 +1460,23 @@
         ]
     },
 
+    "Basilisk War Droid (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "RealMassKg": 9000,
+            "RealEngineThrustKn": 160,
+            "RealMaxSpeedKmh": 650,
+            "RealTurnRateDegPerSec": 30,
+            "RealWingSpanM": 4,
+            "RealWingAreaM2": 10,
+            "RealClimbRateMs": 40,
+            "UseRealisticVehicleHealth": "true"
+        },
+        "items": [
+            "basiliskwardroid"
+        ]
+    },
+
     "Battlefield 2142 - Type-4 Doragon": {
         "properties": {
             "IssueDate": "~2142",
