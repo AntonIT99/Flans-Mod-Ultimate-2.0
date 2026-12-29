@@ -166,9 +166,11 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     /** How the picture of a round fired from a hand-held weapon leaves the muzzle, or {@code null} for any other. Client side. */
     @Nullable
     private MuzzlePath muzzlePath;
-    /** Client side: where the stretch of flight starts whose effects wait for the weapon to be seen raised, or {@code null} when none do. */
+    /** What the round has left along its flight so far, or {@code null} until it was received. Client side. */
     @Nullable
-    private Vec3 heldBackFrom;
+    private FlightTrail flightTrail;
+    /** Client side: whether the effects of the first stretch of flight still wait for the weapon to be seen raised. */
+    private boolean trailHeldBack;
     @Nullable
     protected InteractionHand muzzleHand;
     /** Whether a TV-guided round has offered its camera to the player who fired it. Client side. */
@@ -488,7 +490,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             return;
         flyOver.setTarget(target);
         lockedOnTo = null;
-        applyDeflection(position, newVelocity);
+        redirect(position, newVelocity);
     }
 
     private boolean isFlyingOver()
@@ -632,6 +634,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             quadraticDrag = buf.readDouble();
             droneDropped = buf.readBoolean();
             muzzleHand = buf.readBoolean() ? buf.readEnum(InteractionHand.class) : null;
+            flightTrail = new FlightTrail(position());
 
             Level level = level();
             Entity shooter = null;
@@ -1193,6 +1196,13 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     /** Moves the round to where it was deflected and gives it its new velocity; either side */
     public void applyDeflection(Vec3 position, Vec3 newVelocity)
+    {
+        redirect(position, newVelocity);
+        if (flightTrail != null)
+            flightTrail.restart(position);
+    }
+
+    private void redirect(Vec3 position, Vec3 newVelocity)
     {
         velocity = newVelocity;
         setPos(position);
@@ -1793,7 +1803,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
      */
     private void updateMuzzlePath()
     {
-        if (muzzlePath != null && (tickCount <= MUZZLE_FOLLOW_TICKS || heldBackFrom != null))
+        if (muzzlePath != null && (tickCount <= MUZZLE_FOLLOW_TICKS || trailHeldBack))
             muzzlePath.aimFrom(firedShot.getAttacker().map(shooter -> ClientHooks.RENDER.heldMuzzle(shooter, muzzleHand)).orElse(null));
     }
 
@@ -1825,10 +1835,14 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     protected void clientTick(Level level)
     {
+        Vec3 from = new Vec3(xo, yo, zo);
+        if (flightTrail == null)
+            flightTrail = new FlightTrail(from);
+        double flown = flightTrail.fly(from, position());
         if (muzzlePath != null)
         {
             updateMuzzlePath();
-            muzzlePath.advance(position().distanceTo(new Vec3(xo, yo, zo)));
+            muzzlePath.advance(flown);
         }
         if (configType.isDroneMunition())
             ClientHooks.GUN.flyingDroneMunition(firedShot.getAttacker().orElse(null));
@@ -1840,43 +1854,40 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (level.getFluidState(blockPosition()).is(FluidTags.WATER) && !level.getFluidState(BlockPos.containing(xo, yo, zo)).is(FluidTags.WATER))
             ClientHooks.RENDER.waterImpact(position(), configType.getWeaponType() == EnumWeaponType.SHELL ? 1.5F : 0.35F);
         spawnWaterBubbles(level);
-        spawnFlightEffects();
+        spawnFlightEffects(flightTrail, from);
         clearFire();
     }
 
     /**
-     * Shows this tick's stretch of the flight. Effects stay where they appear, so those of a shot from a weapon that still hangs down wait a
+     * Shows what this tick adds to the flight. Effects stay where they appear, so those of a shot from a weapon that still hangs down wait a
      * tick, until it has been drawn raised and its muzzle is known.
      */
-    private void spawnFlightEffects()
+    private void spawnFlightEffects(FlightTrail trail, Vec3 from)
     {
-        Vec3 from = new Vec3(xo, yo, zo);
-        if (muzzlePath != null && tickCount <= MUZZLE_FOLLOW_TICKS && !isRemoved()
-            && firedShot.getAttacker().filter(shooter -> ClientHooks.RENDER.isHeldGunLowered(shooter, muzzleHand)).isPresent())
-        {
-            heldBackFrom = from;
-            return;
-        }
-        spawnHeldBackEffects(from);
-        spawnTracerBeam(position());
-        spawnParticles(from, position());
+        trailHeldBack = muzzlePath != null && tickCount <= MUZZLE_FOLLOW_TICKS && !isRemoved()
+            && firedShot.getAttacker().filter(shooter -> ClientHooks.RENDER.isHeldGunLowered(shooter, muzzleHand)).isPresent();
+        if (!trailHeldBack)
+            extendTrail(trail, from);
     }
 
-    private void spawnHeldBackEffects(Vec3 end)
+    private void extendTrail(FlightTrail trail, Vec3 from)
     {
-        Vec3 from = heldBackFrom;
-        if (from == null)
-            return;
-        heldBackFrom = null;
-        spawnTracerBeam(end);
-        spawnParticles(from, end);
+        for (FlightTrail.Stretch stretch : trail.advance(from, position()))
+        {
+            spawnTracerBeam(stretch.to());
+            spawnParticles(stretch.from(), stretch.to());
+        }
     }
 
     @Override
     public void onClientRemoval()
     {
         updateMuzzlePath();
-        spawnHeldBackEffects(position());
+        if (trailHeldBack && flightTrail != null)
+        {
+            trailHeldBack = false;
+            extendTrail(flightTrail, new Vec3(xo, yo, zo));
+        }
         super.onClientRemoval();
     }
 
