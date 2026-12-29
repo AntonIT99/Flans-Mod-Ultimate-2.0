@@ -8248,6 +8248,7 @@
             "Toughness": 0
         },
         "items": [
+            "emperorpalpatineboots",
             "highpoweredboots",
             "jediboots",
             "jedibootspowered",
@@ -8267,6 +8268,7 @@
             "Toughness": 0
         },
         "items": [
+            "emperorpalpatinerobe",
             "jedicoat",
             "sithcoat",
             "starwarsbattle_jedicoat",
@@ -8285,6 +8287,7 @@
             "Toughness": 0
         },
         "items": [
+            "emperorpalpatinehood",
             "jedihelmet",
             "jedihood",
             "sitheyes",
@@ -8305,6 +8308,7 @@
             "Toughness": 0
         },
         "items": [
+            "emperorpalpatinepants",
             "jedipants",
             "sithpants",
             "starwarsbattle_jedipants",
