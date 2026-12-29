@@ -2,6 +2,7 @@ package com.flansmodultimate.common.block;
 
 import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.common.block.entity.PropBlockEntity;
+import com.flansmodultimate.common.entity.PropSeat;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.block.FlanEntityBlock;
 import lombok.Getter;
@@ -11,7 +12,10 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -142,6 +146,17 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PackBlockTy
                 return state;
         }
         return null;
+    }
+
+    /** Sits down on a prop with a seat; a sneaking player uses the item in their hand instead. */
+    @Override
+    protected InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand)
+    {
+        if (configType.getSeat() == null || hand != InteractionHand.MAIN_HAND || player.isPassenger() || player.isShiftKeyDown())
+            return super.interact(state, level, pos, player, hand);
+        if (!level.isClientSide)
+            PropSeat.sitDown(player, pos, state, configType);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     /** The direction of the block this prop rests on, or {@code null} when it needs none. */

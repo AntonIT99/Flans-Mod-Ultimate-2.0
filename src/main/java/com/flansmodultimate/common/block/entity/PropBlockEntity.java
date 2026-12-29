@@ -2,6 +2,7 @@ package com.flansmodultimate.common.block.entity;
 
 import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.common.block.PropBlock;
+import com.flansmodultimate.common.block.PropDoorBlock;
 import com.flansmodultimate.common.driveables.ParticleEmitter;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.hooks.ClientHooks;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Lets a prop draw its 3D model. It stores nothing: the block knows the type and the facing. */
+/** Lets a prop draw its 3D model. It saves nothing: the block knows the type, the facing and whether a door is open. */
 public class PropBlockEntity extends FlanBlockEntity
 {
     /** Models may be several blocks larger than their block, such as a telephone pole or a wrecked car. */
@@ -26,6 +27,10 @@ public class PropBlockEntity extends FlanBlockEntity
     private static final double PARTICLE_RANGE = 48D;
     private static final int PHASES = 1200;
     private static final Vec3 BLOCK_CENTRE = new Vec3(0.5D, 0D, 0.5D);
+
+    /** How far a door has opened on this client, from 0 to 1, now and one tick ago; negative until its first tick. */
+    private float openness = -1F;
+    private float previousOpenness = -1F;
 
     public PropBlockEntity(BlockPos pos, BlockState state)
     {
@@ -44,11 +49,35 @@ public class PropBlockEntity extends FlanBlockEntity
         return Math.floorMod(Mth.getSeed(worldPosition), PHASES);
     }
 
-    /** Each client makes the particles itself; the server knows nothing of them. */
+    /** How far a door has opened, from 0 to 1. It starts and stops gently. */
+    public float getOpenness(float partialTick)
+    {
+        if (openness < 0F)
+            return isOpen(getBlockState()) ? 1F : 0F;
+        return (float) Mth.smoothstep(Mth.lerp(partialTick, previousOpenness, openness));
+    }
+
+    private static boolean isOpen(BlockState state)
+    {
+        return state.hasProperty(PropDoorBlock.OPEN) && state.getValue(PropDoorBlock.OPEN);
+    }
+
+    private void moveDoor(BlockState state, PackBlockType type)
+    {
+        float target = isOpen(state) ? 1F : 0F;
+        previousOpenness = openness < 0F ? target : openness;
+        openness = Mth.approach(previousOpenness, target, 1F / type.getDoorTime());
+    }
+
+    /** Each client moves the doors and makes the particles itself; the server knows nothing of them. */
     public static void clientTick(Level level, BlockPos pos, BlockState state, PropBlockEntity prop)
     {
         PackBlockType type = prop.getPackBlockType();
-        if (type == null || level.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, PARTICLE_RANGE, player -> true) == null)
+        if (type == null)
+            return;
+        if (type.getDoor() != PackBlockType.Door.NONE)
+            prop.moveDoor(state, type);
+        if (type.getEmitters().isEmpty() || level.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, PARTICLE_RANGE, player -> true) == null)
             return;
         long time = level.getGameTime() + prop.getPhase();
         for (ParticleEmitter emitter : type.getEmitters())

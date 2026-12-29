@@ -65,6 +65,32 @@ class PackBlockTypeTest
     }
 
     @Test
+    void aPropCanHaveASeatAndBeADoor()
+    {
+        PackBlockType plain = load("ShortName crate", "Model test.Crate");
+        assertNull(plain.getSeat());
+        assertEquals(PackBlockType.Door.NONE, plain.getDoor());
+
+        PackBlockType chair = load("ShortName chair", "Model test.Chair", "Seat 8 9 40", "SeatRotation 180");
+        assertArrayEquals(new float[]{8F, 9F, 32F}, chair.getSeat());
+        assertEquals(180F, chair.getSeatRotation());
+
+        PackBlockType door = load("ShortName door", "Model test.Door", "Door Automatic", "DoorRange 4", "DoorTime 0");
+        assertEquals(PackBlockType.Door.AUTOMATIC, door.getDoor());
+        assertEquals(4F, door.getDoorRange());
+        assertEquals(1, door.getDoorTime());
+    }
+
+    @Test
+    void onlyA3DModelCanBeSatOnOrOpened()
+    {
+        PackBlockType cube = load("ShortName cube", "Seat 8 9 8", "Door Click");
+
+        assertNull(cube.getSeat());
+        assertEquals(PackBlockType.Door.NONE, cube.getDoor());
+    }
+
+    @Test
     void theShapeFollowsTheModelUnlessItIsSet()
     {
         assertEquals(PackBlockType.Shape.MODEL, load("ShortName chair", "Model test.Chair").getShape());

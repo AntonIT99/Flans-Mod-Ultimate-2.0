@@ -21,6 +21,17 @@ public class ModelProp extends ModelBase
     {
     }
 
+    /**
+     * Moves the leaves of a door. Called before each door is drawn, after {@link #animate(float)}; like there, every part that moves must be set each time.
+     *
+     * @param openness
+     *            from 0 for a closed door to 1 for an open one
+     */
+    @SuppressWarnings("java:S1186") // Most props are no doors.
+    public void open(float openness)
+    {
+    }
+
     /** Turns the parts from {@code first} to {@code last} around their rotation points; angles in degrees. */
     protected void turnParts(int first, int last, float x, float y, float z)
     {
@@ -37,6 +48,13 @@ public class ModelProp extends ModelBase
     {
         for (int i = first; i <= last; i++)
             propModel[i].rotationPointY = height;
+    }
+
+    /** Puts the rotation points of the parts from {@code first} to {@code last} at a distance to the right of the block's middle, in sixteenths of a block. */
+    protected void shiftParts(int first, int last, float x)
+    {
+        for (int i = first; i <= last; i++)
+            propModel[i].rotationPointX = x;
     }
 
     /** Shows or hides the parts from {@code first} to {@code last}, such as a blinking light. */

@@ -75,9 +75,17 @@ public class PackBlockType extends BlockType
         MOVE, PUSH, BREAK, BLOCK
     }
 
+    /** What opens a prop that is a door: nothing because it is none, a click, or anybody who comes near. */
+    public enum Door
+    {
+        NONE, CLICK, AUTOMATIC
+    }
+
     private static final float MIN_COORDINATE = -16F;
     private static final float MAX_COORDINATE = 32F;
     private static final int MAX_BURN_ODDS = 300;
+    private static final float MAX_DOOR_RANGE = 16F;
+    private static final int MAX_DOOR_TIME = 200;
 
     private Shape shape = Shape.CUBE;
     private Orientation orientation = Orientation.NONE;
@@ -162,6 +170,20 @@ public class PackBlockType extends BlockType
     private float modelRotation;
     /** Particles of a 3D model; places are in blocks from the lower north-west corner of the block, for a prop placed by a player looking north. */
     private final List<ParticleEmitter> emitters = new ArrayList<>();
+    /** Where a player sits, in sixteenths of a block for a prop placed by a player looking north, or {@code null} if nobody can. */
+    @Nullable
+    private float[] seat;
+    /** Turns the view of a sitting player from the direction in which the placer looked, clockwise in degrees. */
+    private float seatRotation;
+    private Door door = Door.NONE;
+    /** How close to its front or back somebody opens an automatic door, in blocks. */
+    private float doorRange = 2.5F;
+    /** Ticks a door takes to open or close. */
+    private int doorTime = 10;
+    @Nullable
+    private String doorOpenSound;
+    @Nullable
+    private String doorCloseSound;
 
     @Override
     protected void read(TypeFile file)
@@ -223,6 +245,37 @@ public class PackBlockType extends BlockType
         modelRotation = readValue("ModelRotation", modelRotation, file);
         for (String[] values : readValuesInLines("AddEmitter", file).orElse(List.of()))
             readEmitter(values, file);
+        readSeat(file);
+        readDoor(file);
+    }
+
+    private void readSeat(TypeFile file)
+    {
+        readFloatValues("Seat", file, 3).ifPresent(values ->
+        {
+            if (requireModel("Seat", file))
+                seat = new float[]{Mth.clamp(values[0], MIN_COORDINATE, MAX_COORDINATE), Mth.clamp(values[1], MIN_COORDINATE, MAX_COORDINATE), Mth.clamp(values[2], MIN_COORDINATE, MAX_COORDINATE)};
+        });
+        seatRotation = readValue("SeatRotation", seatRotation, file);
+    }
+
+    private void readDoor(TypeFile file)
+    {
+        door = readValue("Door", door, Door.class, file);
+        if (door != Door.NONE && !requireModel("Door", file))
+            door = Door.NONE;
+        doorRange = Mth.clamp(readValue("DoorRange", doorRange, file), 0F, MAX_DOOR_RANGE);
+        doorTime = Mth.clamp(readValue("DoorTime", doorTime, file), 1, MAX_DOOR_TIME);
+        doorOpenSound = readSound("DoorOpenSound", doorOpenSound, file);
+        doorCloseSound = readSound("DoorCloseSound", doorCloseSound, file);
+    }
+
+    private boolean requireModel(String key, TypeFile file)
+    {
+        if (shape == Shape.MODEL)
+            return true;
+        logError(key + " needs a block with a 3D model", file);
+        return false;
     }
 
     @Override
