@@ -7,9 +7,11 @@ import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.ShootableType;
 import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +46,9 @@ public class FireableGun
     /** Whether the shot is the short-lived projectile a {@code ShootMelee} weapon or a bayonet strikes with. */
     @Getter
     private boolean meleeStrike;
+    /** The hand the weapon is fired from, or {@code null} for one that is not held or whose shots do not leave its muzzle. */
+    @Getter @Setter @Nullable
+    private InteractionHand firingHand;
 
     /** A gun item held by a living entity, with its attachments and stance resolved. */
     public FireableGun(GunType gunType, @Nullable ItemStack gunStack, @Nullable LivingEntity shooter, @Nullable ItemStack otherHandStack, EnumMovement enumMovement, boolean airborne)
@@ -89,6 +94,17 @@ public class FireableGun
         this.bulletSpeedMultiplier = bulletSpeedMultiplier > 0F ? bulletSpeedMultiplier : 1F;
         this.spreadPattern = spreadPattern;
         meleeStrike = type instanceof GunType gunType && gunType.isShootMelee();
+    }
+
+    /** Marks the weapon as fired from the hand of its shooter that holds this very stack, if one does. */
+    public void fireFromHand(LivingEntity shooter, ItemStack gunStack)
+    {
+        if (gunStack.isEmpty())
+            firingHand = null;
+        else if (shooter.getMainHandItem() == gunStack)
+            firingHand = InteractionHand.MAIN_HAND;
+        else
+            firingHand = shooter.getOffhandItem() == gunStack ? InteractionHand.OFF_HAND : null;
     }
 
     /**

@@ -291,6 +291,7 @@ public final class EquipmentSupport
         ShootableType ammunition = ((ShootableItem) loaded.stack().getItem()).getConfigType();
         FireableGun gun = overridden(new FireableGun(type, stack, holder, holder.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND),
             ModUtils.getEnumMovement(holder), !holder.onGround()), overrides);
+        gun.setFiringHand(hand);
         int projectiles = Math.max(1, Math.min(128, overrides.projectiles().orElse(type.getNumBullets(stack, ammunition))));
         // This shared path retains hitscan when no weapon/ammunition velocity is declared.
         ShootingHelper.fireWeapon(holder.level(), gun, ammunition, projectiles, origin, direction.normalize(), holder, holder, ShootableItem.getRoundsFired(loaded.stack()),

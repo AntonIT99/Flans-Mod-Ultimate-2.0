@@ -7,9 +7,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class WeaponEffectPacketsTest
 {
@@ -39,6 +42,36 @@ class WeaponEffectPacketsTest
         assertEquals(-0.75F, reencoded.readFloat());
         assertEquals(1.5F, reencoded.readFloat());
         assertEquals(true, reencoded.readBoolean());
+    }
+
+    @Test
+    void trailNamesTheHandItLeavesOnlyWhenThereIsOne()
+    {
+        Entity shooter = mock(Entity.class);
+        when(shooter.getId()).thenReturn(42);
+        assertEquals(1, trailBytesAfterTexture(shooter, null).readableBytes());
+        assertEquals(1, trailBytesAfterTexture(null, InteractionHand.MAIN_HAND).readableBytes());
+        PacketBuffer held = trailBytesAfterTexture(shooter, InteractionHand.OFF_HAND);
+        assertEquals(true, held.readBoolean());
+        assertEquals(42, held.readInt());
+        assertEquals(InteractionHand.OFF_HAND, held.readEnum(InteractionHand.class));
+        assertEquals(0, held.readableBytes());
+    }
+
+    /** Sends a trail across and back, and skips what every trail has. */
+    private static PacketBuffer trailBytesAfterTexture(Entity shooter, InteractionHand hand)
+    {
+        PacketBuffer encoded = new PacketBuffer(TestPacketBuffers.buffer());
+        new PacketBulletTrail(new Vec3(1D, 2D, 3D), new Vec3(4D, 5D, 6D), 0.05F, 10F, 10F, "trail", shooter, hand).encodeInto(encoded);
+        PacketBulletTrail received = new PacketBulletTrail();
+        received.decodeInto(encoded);
+        assertEquals(0, encoded.readableBytes());
+        PacketBuffer reencoded = new PacketBuffer(TestPacketBuffers.buffer());
+        received.encodeInto(reencoded);
+        for (int i = 0; i < 9; i++)
+            reencoded.readFloat();
+        assertEquals("trail", reencoded.readUtf());
+        return reencoded;
     }
 
     @Test

@@ -1188,6 +1188,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Время возрождения снарядов по умолчанию",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Огонь по своим для взрывателей приближения",
   "options.flansmodultimate.shootablesCanBreakGlass": "Снаряды разбивают стекло",
+  "options.flansmodultimate.shotsFromMuzzle": "Выстрелы из дула",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Рисует снаряды, трассеры и следы оружия в руках от дула до точки прицеливания. Только внешний вид: попадания не меняются. Если выключено, выстрелы рисуются от глаз стрелка.",
   "options.flansmodultimate.showAbilityHud": "Показывать HUD способностей",
   "options.flansmodultimate.showAbilityHud.tooltip": "Показывает ячейки, энергию и перезарядку ваших способностей, если они у вас есть.",
   "options.flansmodultimate.showAmmoHud": "Показывать индикатор боеприпасов",

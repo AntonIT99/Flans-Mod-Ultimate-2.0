@@ -354,7 +354,7 @@ public final class ClientEventHandler
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
             return;
         LateArmorGlow.drawAfterWater();
-        WeaponShotEffects.captureWorldView(event.getPoseStack(), event.getProjectionMatrix());
+        WeaponShotEffects.captureWorldView(event.getPoseStack().last().pose(), event.getProjectionMatrix());
         float partialTick = ClientPlatform.partialTick(event);
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         InstantBulletRenderer.renderAllTrails(event.getPoseStack(), buffers, partialTick, event.getCamera());
@@ -420,6 +420,7 @@ public final class ClientEventHandler
         }
 
         ModClient.entityRenderContext.set(event.getEntity());
+        RenderedMuzzles.beginEntity(event.getEntity(), event.getPoseStack(), event.getPartialTick());
 
         LivingEntity entity = event.getEntity();
         if (event.getRenderer().getModel() instanceof HumanoidModel<?> humanoid && !(entity instanceof ArmorStand))
@@ -430,6 +431,7 @@ public final class ClientEventHandler
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> e)
     {
         ModClient.entityRenderContext.remove();
+        RenderedMuzzles.endEntity();
 
         if (posedMobModel != null && e.getRenderer().getModel() == posedMobModel)
         {

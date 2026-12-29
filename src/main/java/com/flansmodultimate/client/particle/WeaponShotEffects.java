@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.particle;
 
+import com.flansmodultimate.client.render.effects.RenderedMuzzles;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.item.GunItem;
@@ -7,6 +8,7 @@ import com.flansmodultimate.common.types.BulletType;
 import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
+import com.flansmodultimate.platform.render.VertexPlatform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.AccessLevel;
@@ -33,13 +35,14 @@ public final class WeaponShotEffects
     private static final Matrix4f WORLD_FROM_VIEW = new Matrix4f();
     private static final Matrix4f WORLD_PROJECTION_INVERSE = new Matrix4f();
 
-    public static void captureWorldView(PoseStack poseStack, Matrix4f projection)
+    /** @param view the rotation from the axes of the world into those of the camera */
+    public static void captureWorldView(Matrix4f view, Matrix4f projection)
     {
         if (ShaderPlatform.isRenderingShadowPass())
             return;
         Minecraft minecraft = Minecraft.getInstance();
         FIRST_PERSON_SMOKE.values().removeIf(pending -> pending.shooter != minecraft.player || pending.tick + 2 < pending.shooter.level().getGameTime());
-        WORLD_FROM_VIEW.set(poseStack.last().pose()).invert();
+        WORLD_FROM_VIEW.set(view).invert();
         WORLD_PROJECTION_INVERSE.set(projection).invert();
     }
 
@@ -71,18 +74,17 @@ public final class WeaponShotEffects
         emit(gun, muzzle, forward, 1F, false, StringUtils.isBlank(gun.getCasingModelClassName()), breech, right, !firstPerson);
     }
 
-    /** Consume confirmed shots once, at the same transformed point used to draw the first-person flash. */
-    public static void firstPersonSmoke(GunType gun, boolean leftHand, PoseStack poseStack, float x, float y, float z)
+    /** Notes the muzzle at the same transformed point used to draw the first-person flash, and consumes confirmed shots once there. */
+    public static void firstPersonMuzzle(GunType gun, boolean leftHand, PoseStack poseStack, float x, float y, float z)
     {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || !minecraft.options.getCameraType().isFirstPerson() || ShaderPlatform.isRenderingShadowPass())
             return;
         InteractionHand hand = leftHand == (minecraft.player.getMainArm() == HumanoidArm.LEFT) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        PendingSmoke pending = FIRST_PERSON_SMOKE.remove(hand);
-        if (pending == null || pending.shooter != minecraft.player || pending.gun != gun || pending.tick + 2 < minecraft.level.getGameTime())
-            return;
-        Vector3f point = poseStack.last().pose().transformPosition(new Vector3f(x, y, z));
-        Vector3f direction = poseStack.last().pose().transformDirection(new Vector3f(1F, 0F, 0F)).normalize();
+        // Minecraft versions divide the camera rotation differently between the pose and the model view; together they always reach view space.
+        Matrix4f viewFromGun = new Matrix4f(VertexPlatform.modelView()).mul(poseStack.last().pose());
+        Vector3f point = viewFromGun.transformPosition(new Vector3f(x, y, z));
+        Vector3f direction = viewFromGun.transformDirection(new Vector3f(1F, 0F, 0F)).normalize();
         // Hands and world particles can use different FOVs. Preserve the flash's screen position when crossing passes.
         Matrix4f viewFromHand = new Matrix4f(WORLD_PROJECTION_INVERSE).mul(RenderSystem.getProjectionMatrix());
         viewFromHand.transformProject(point);
@@ -90,6 +92,10 @@ public final class WeaponShotEffects
         WORLD_FROM_VIEW.transformDirection(direction).normalize();
         var camera = minecraft.gameRenderer.getMainCamera();
         Vec3 origin = camera.getPosition().add(point.x, point.y, point.z);
+        RenderedMuzzles.firstPerson(minecraft.player, hand, origin);
+        PendingSmoke pending = FIRST_PERSON_SMOKE.remove(hand);
+        if (pending == null || pending.shooter != minecraft.player || pending.gun != gun || pending.tick + 2 < minecraft.level.getGameTime())
+            return;
         Vec3 drift = new Vec3(direction.x, direction.y, direction.z).scale(0.03D);
         ModClientConfig config = ModClientConfig.get();
         if (config == null || config.showWeaponSmoke)

@@ -1188,6 +1188,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Tiempo de reaparición predeterminado de proyectiles",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Fuego amigo de activadores de proximidad",
   "options.flansmodultimate.shootablesCanBreakGlass": "Los proyectiles rompen cristal",
+  "options.flansmodultimate.shotsFromMuzzle": "Disparos desde la boca del cañón",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Dibuja los proyectiles, trazadoras y estelas de las armas empuñadas desde la boca del cañón hasta el punto apuntado. Solo es visual: los impactos no cambian. Si se desactiva, los disparos se dibujan desde el ojo del tirador.",
   "options.flansmodultimate.showAbilityHud": "Mostrar HUD de habilidades",
   "options.flansmodultimate.showAbilityHud.tooltip": "Muestra las ranuras, la energía y los enfriamientos de tus habilidades si conoces alguna.",
   "options.flansmodultimate.showAmmoHud": "Mostrar indicador de munición",

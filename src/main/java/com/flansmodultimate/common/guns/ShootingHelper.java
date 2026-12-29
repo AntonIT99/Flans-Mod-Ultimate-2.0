@@ -93,6 +93,7 @@ public final class ShootingHelper
         FireableGun fireableGun = new FireableGun(gunType, gunStack, shooter, otherHandStack, ModUtils.getEnumMovement(shooter), !shooter.onGround());
         fireableGun.multiplySpeed(power);
         fireableGun.multiplyDamage(power);
+        fireableGun.fireFromHand(shooter, gunStack);
 
         fireWeapon(level, fireableGun, shootableType, gunType.getNumBullets(gunStack, shootableType), shooter.getEyePosition(0.0F), shooter.getLookAngle(), shooter, shooter,
             ShootableItem.getRoundsFired(shootableStack), handler);
@@ -1106,7 +1107,7 @@ public final class ShootingHelper
             finalhit = unmetTrailEnd;
         }
 
-        PacketHandler.sendToAllAround(new PacketBulletTrail(shootingOrigin, finalhit, 0.05F, 10F, 10F, shot.getBulletType().getTrailTexture()), shootingOrigin.x, shootingOrigin.y, shootingOrigin.z,
+        PacketHandler.sendToAllAround(new PacketBulletTrail(shootingOrigin, finalhit, 0.05F, 10F, 10F, shot.getBulletType().getTrailTexture(), shot.getAttacker().orElse(null), shot.getFiringHand()), shootingOrigin.x, shootingOrigin.y, shootingOrigin.z,
             500F, level.dimension());
 
         if (glances)

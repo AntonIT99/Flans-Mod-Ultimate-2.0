@@ -1509,6 +1509,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Shootable Default Respawn Time",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Proximity Trigger Friendly Fire",
   "options.flansmodultimate.shootablesCanBreakGlass": "Shootables Can Break Glass",
+  "options.flansmodultimate.shotsFromMuzzle": "Shots Leave the Muzzle",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Draw projectiles, tracers and trails of held weapons from the muzzle to the point aimed at. Purely visual: hits stay the same. When off, shots are drawn from the shooter's eye.",
   "options.flansmodultimate.showAbilityHud": "Show Ability HUD",
   "options.flansmodultimate.showAbilityHud.tooltip": "Shows the slots, energy and cooldowns of your abilities while you know any.",
   "options.flansmodultimate.showAmmoHud": "Show Ammo HUD",

@@ -211,7 +211,34 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
         if (ModelCache.getOrLoadTypeModel(gun) instanceof ModelGun model && model.getCasingAttachPoint() != null)
             casing = new Vector3f(model.getCasingAttachPoint().x, model.getCasingAttachPoint().y, model.getCasingAttachPoint().z).scale(gun.getModelScale());
         Vec3 muzzle = getMuzzleFlashPosition(shooter, hand, shoulder, getMuzzleFlashHandOffset(gun, stack));
-        WeaponShotEffects.held(shooter, hand, muzzle, getMuzzleFlashPosition(shooter, hand, shoulder, casing));
+        Vec3 breech = getMuzzleFlashPosition(shooter, hand, shoulder, casing);
+        // Smoke and casings follow the weapon as it is drawn, which matters for holders larger than a player.
+        Vec3 drawn = RenderedMuzzles.isFirstPerson(shooter) ? null : RenderedMuzzles.find(shooter, hand);
+        if (drawn != null)
+        {
+            breech = breech.add(drawn.subtract(muzzle));
+            muzzle = drawn;
+        }
+        WeaponShotEffects.held(shooter, hand, muzzle, breech);
+    }
+
+    @Override
+    @Nullable
+    public Vec3 heldMuzzle(LivingEntity shooter, InteractionHand hand)
+    {
+        ItemStack stack = shooter.getItemInHand(hand);
+        if (!ModClientConfig.get().shotsFromMuzzle || !(stack.getItem() instanceof GunItem item))
+            return null;
+        Vec3 drawn = RenderedMuzzles.find(shooter, hand);
+        if (drawn != null || RenderedMuzzles.isFirstPerson(shooter))
+            return drawn;
+        return getMuzzleFlashPosition(shooter, hand, new Vector3f(), getMuzzleFlashHandOffset(item.getConfigType(), stack));
+    }
+
+    @Override
+    public boolean isFirstPersonView(Entity entity)
+    {
+        return RenderedMuzzles.isFirstPerson(entity);
     }
 
     @Override

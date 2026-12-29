@@ -1188,6 +1188,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "Tempo padrão de reaparecimento de projéteis",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "Fogo amigo dos gatilhos de proximidade",
   "options.flansmodultimate.shootablesCanBreakGlass": "Projéteis quebram vidro",
+  "options.flansmodultimate.shotsFromMuzzle": "Disparos saem do cano",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "Desenha projéteis, traçantes e rastros das armas empunhadas da boca do cano até o ponto mirado. Apenas visual: os acertos não mudam. Desativado, os disparos são desenhados a partir do olho do atirador.",
   "options.flansmodultimate.showAbilityHud": "Mostrar HUD de habilidades",
   "options.flansmodultimate.showAbilityHud.tooltip": "Mostra os espaços, a energia e as recargas das suas habilidades quando você conhece alguma.",
   "options.flansmodultimate.showAmmoHud": "Mostrar HUD de munição",

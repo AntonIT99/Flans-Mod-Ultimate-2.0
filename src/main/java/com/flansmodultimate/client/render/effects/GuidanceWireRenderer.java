@@ -91,7 +91,7 @@ public final class GuidanceWireRenderer
                     iterator.remove();
                 continue;
             }
-            lay(level, wire, wire.bullet.position());
+            lay(level, wire, wire.bullet.position().add(wire.bullet.muzzleOffset(1F)));
         }
     }
 
@@ -166,7 +166,7 @@ public final class GuidanceWireRenderer
 
     private static Vec3 tip(Bullet bullet, float partialTick)
     {
-        Vec3 position = bullet.getPosition(partialTick);
+        Vec3 position = bullet.getPosition(partialTick).add(bullet.muzzleOffset(partialTick));
         Vec3 motion = bullet.getDeltaMovement();
         if (motion.lengthSqr() < 1.0E-8D)
             return position;

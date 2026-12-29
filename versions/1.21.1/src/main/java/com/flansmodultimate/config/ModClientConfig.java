@@ -161,6 +161,7 @@ public final class ModClientConfig
     public final boolean enableRandomSprintStance;
     public final boolean showCasingEjections;
     public final boolean showWeaponSmoke;
+    public final boolean shotsFromMuzzle;
     public final boolean showBloodEffects;
     public final int bloodSplatterSeconds;
     public final EnumMuzzleFlashStyle muzzleFlashStyle;
@@ -332,6 +333,7 @@ public final class ModClientConfig
     private static final Supplier<Boolean> ENABLE_RANDOM_SPRINT_STANCE;
     public static final BooleanValue SHOW_CASING_EJECTIONS;
     public static final BooleanValue SHOW_WEAPON_SMOKE;
+    public static final BooleanValue SHOTS_FROM_MUZZLE;
     public static final EnumValue<EnumMuzzleFlashStyle> MUZZLE_FLASH_STYLE;
 
     private static final Supplier<Boolean> ENABLE_FAST_TRANSLUCENT_RENDERING;
@@ -741,6 +743,7 @@ public final class ModClientConfig
         ENABLE_RANDOM_SPRINT_STANCE = builder.comment("This will randomly generate unique positions for each weapon using the weapon name as a seed").define("enableRandomSprintStance", false);
         SHOW_CASING_EJECTIONS = builder.comment("Render animated casing ejections for guns that provide a casing model").define("showCasingEjections", true);
         SHOW_WEAPON_SMOKE = builder.comment("Render smoke puffs from held and mounted weapons; does not affect muzzle flashes, casings or smoke grenades").define("showWeaponSmoke", true);
+        SHOTS_FROM_MUZZLE = builder.comment("Draw shots of held weapons from the muzzle to the point aimed at; purely visual, false draws them from the shooter's eye").define("shotsFromMuzzle", true);
         MUZZLE_FLASH_STYLE = builder.comment("""
             Preferred muzzle flash model: FMU_1_7_10 uses FlashModel (FMU 1.7.10 Style),
             MC_1_12_2 uses MuzzleFlashModel (1.12.2 Style).
@@ -937,6 +940,7 @@ public final class ModClientConfig
         enableRandomSprintStance = ENABLE_RANDOM_SPRINT_STANCE.get();
         showCasingEjections = SHOW_CASING_EJECTIONS.get();
         showWeaponSmoke = SHOW_WEAPON_SMOKE.get();
+        shotsFromMuzzle = SHOTS_FROM_MUZZLE.get();
         showBloodEffects = SHOW_BLOOD_EFFECTS.get();
         bloodSplatterSeconds = BLOOD_SPLATTER_SECONDS.get();
         muzzleFlashStyle = MUZZLE_FLASH_STYLE.get();

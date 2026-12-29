@@ -1188,6 +1188,8 @@
   "options.flansmodultimate.shootableDefaultRespawnTime": "발사체 기본 재생성 시간",
   "options.flansmodultimate.shootableProximityTriggerFriendlyFire": "근접 신관 아군 피해",
   "options.flansmodultimate.shootablesCanBreakGlass": "발사체로 유리 파괴",
+  "options.flansmodultimate.shotsFromMuzzle": "총구에서 발사 표시",
+  "options.flansmodultimate.shotsFromMuzzle.tooltip": "손에 든 무기의 탄환, 예광탄, 궤적을 총구에서 조준점까지 그립니다. 시각 효과일 뿐 명중 판정은 바뀌지 않습니다. 끄면 사수의 눈 위치에서 그려집니다.",
   "options.flansmodultimate.showAbilityHud": "능력 HUD 표시",
   "options.flansmodultimate.showAbilityHud.tooltip": "배운 능력이 있을 때 슬롯, 에너지, 재사용 대기시간을 표시합니다.",
   "options.flansmodultimate.showAmmoHud": "탄약 HUD 표시",

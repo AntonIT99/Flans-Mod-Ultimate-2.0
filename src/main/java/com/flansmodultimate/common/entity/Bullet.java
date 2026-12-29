@@ -49,6 +49,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -74,6 +75,9 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     private static final double FLIGHT_SOUND_RANGE = 32D;
     /** Entity event telling clients that a drone munition has let its submunition go. */
     private static final byte EVENT_DRONE_DROPPED = 101;
+
+    /** Ticks for which a fresh round's picture follows the muzzle of the weapon it left. */
+    private static final int MUZZLE_FOLLOW_TICKS = 1;
 
     public static final String NBT_SHOT = "shot";
     public static final String NBT_ROUND_TRACER = "round_tracer";
@@ -159,6 +163,11 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     /** Fly-over top attack of a missile that has one, from its first tick on. */
     @Nullable
     private FlyOverGuidance flyOver;
+    /** How the picture of a round fired from a hand-held weapon leaves the muzzle, or {@code null} for any other. Client side. */
+    @Nullable
+    private MuzzlePath muzzlePath;
+    @Nullable
+    protected InteractionHand muzzleHand;
     /** Whether a TV-guided round has offered its camera to the player who fired it. Client side. */
     protected boolean tvCameraOffered;
     /** Whether a scout round has told its shooter where it came down. Server side. */
@@ -596,6 +605,11 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         ParticleNameCodec.write(buf, roundTracerParticle);
         buf.writeDouble(quadraticDrag);
         buf.writeBoolean(droneDropped);
+        // Whoever comes to see the round later on finds it far from the muzzle already.
+        InteractionHand hand = tickCount == 0 ? firedShot.getFiringHand() : null;
+        buf.writeBoolean(hand != null);
+        if (hand != null)
+            buf.writeEnum(hand);
     }
 
     @Override
@@ -614,6 +628,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             roundTracerParticle = ParticleNameCodec.read(buf);
             quadraticDrag = buf.readDouble();
             droneDropped = buf.readBoolean();
+            muzzleHand = buf.readBoolean() ? buf.readEnum(InteractionHand.class) : null;
 
             Level level = level();
             Entity shooter = null;
@@ -640,6 +655,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             firedShot = new FiredShot(null, configType, shooter, attacker, shot);
             initialPenetratingPower = firedShot.getPenetratingPower();
             penetratingPower = initialPenetratingPower;
+            if (muzzleHand != null && attacker != null && velocity.lengthSqr() > 0D)
+                muzzlePath = new MuzzlePath(position(), velocity, MuzzlePath.reach(level, this, attacker, position(), velocity));
         }
         catch (Exception e)
         {
@@ -1767,8 +1784,49 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         player.displayClientMessage(Component.translatable("message.flansmodultimate.scout.impact", Math.round(getX()), Math.round(getY()), Math.round(getZ()), Math.round(player.distanceTo(this))), false);
     }
 
+    /**
+     * Takes the muzzle from where the weapon is drawn. The shooter may raise it only on being seen to fire, a frame after the round
+     * arrived, so a fresh round keeps following it.
+     */
+    private void updateMuzzlePath()
+    {
+        if (muzzlePath != null && tickCount <= MUZZLE_FOLLOW_TICKS)
+            muzzlePath.aimFrom(firedShot.getAttacker().map(shooter -> ClientHooks.RENDER.heldMuzzle(shooter, muzzleHand)).orElse(null));
+    }
+
+    /** How far from its true position the round is drawn, so that it is seen to leave the muzzle it was fired from. Client side. */
+    public Vec3 muzzleOffset(float partialTick)
+    {
+        if (muzzlePath == null)
+            return Vec3.ZERO;
+        updateMuzzlePath();
+        return muzzlePath.offsetAt(muzzlePath.flown() - position().distanceTo(getPosition(partialTick)));
+    }
+
+    /** @return the point on the round's path the given distance behind it, as it is drawn */
+    private Vec3 drawnPoint(Vec3 point, double behind)
+    {
+        return muzzlePath == null ? point : point.add(muzzlePath.offsetAt(muzzlePath.flown() - behind));
+    }
+
+    /**
+     * Whether effects along the round's flight are drawn. Its first stretch starts at the eye, where they would only be in the way, unless
+     * the round is seen to leave a muzzle.
+     */
+    private boolean showsFlightEffects(boolean obstructive)
+    {
+        if (ticksInAir > 1)
+            return true;
+        return muzzlePath != null && muzzlePath.isOffset() && !(obstructive && firedShot.getAttacker().filter(ClientHooks.RENDER::isFirstPersonView).isPresent());
+    }
+
     protected void clientTick(Level level)
     {
+        if (muzzlePath != null)
+        {
+            updateMuzzlePath();
+            muzzlePath.advance(position().distanceTo(new Vec3(xo, yo, zo)));
+        }
         if (configType.isDroneMunition())
             ClientHooks.GUN.flyingDroneMunition(firedShot.getAttacker().orElse(null));
         if (configType.isTvGuided() && !tvCameraOffered)
@@ -1826,19 +1884,22 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         float speedScale = TracerBeam.speedScale(speed);
         double length = beam.length() * speedScale;
         float width = beam.width() * (1F + (speedScale - 1F) * 0.2F);
-        Vec3 start = position().subtract(motion.scale(length / speed));
-        ClientHooks.RENDER.spawnTracerBeam(start, position(), beam.red(), beam.green(), beam.blue(), beam.alpha(), width);
+        // A beam from a muzzle does not reach back behind it.
+        if (muzzlePath != null && muzzlePath.isOffset())
+            length = Math.min(length, muzzlePath.flown());
+        Vec3 start = drawnPoint(position().subtract(motion.scale(length / speed)), length);
+        ClientHooks.RENDER.spawnTracerBeam(start, drawnPoint(position(), 0D), beam.red(), beam.green(), beam.blue(), beam.alpha(), width);
     }
 
     protected void spawnParticles()
     {
-        if (!roundTracerParticle.isBlank() && ticksInAir > 1)
+        if (!roundTracerParticle.isBlank() && showsFlightEffects(false))
         {
             spawnRoundTracer();
             return;
         }
         boolean alternateTrail = configType.isAlternateTrailParticles() && isAlternateRound();
-        if (!(configType.isTrailParticles() || alternateTrail) || ticksInAir <= 1)
+        if (!(configType.isTrailParticles() || alternateTrail) || !showsFlightEffects(true))
             return;
 
         if (vlsDelay > 0 && StringUtils.isNotBlank(configType.getBoostPhaseParticle()))
@@ -1863,7 +1924,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         int count = Math.min(24, Math.max(1, (int) Math.ceil(distance / 2D)));
         for (int i = 1; i <= count; i++)
         {
-            Vec3 point = start.add(segment.scale((double) i / count));
+            Vec3 point = drawnPoint(start.add(segment.scale((double) i / count)), distance * (count - i) / count);
             ClientHooks.RENDER.spawnParticle(roundTracerParticle, point.x, point.y, point.z, 0, 0, 0, 0.4F, 1F / 3F);
         }
     }
@@ -1871,15 +1932,16 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     /** Scatters particles along this tick's stretch of the flight path, one tenth of it apart. */
     private void spawnTrail(String particleType, int count)
     {
-        double dX = (getX() - xo) / 10.0;
-        double dY = (getY() - yo) / 10.0;
-        double dZ = (getZ() - zo) / 10.0;
+        Vec3 start = new Vec3(xo, yo, zo);
+        Vec3 step = position().subtract(start).scale(0.1D);
+        double stepLength = step.length();
         float spread = 0.1F;
         for (int i = 0; i < count; i++)
         {
-            double x = xo + dX * i + random.nextGaussian() * spread;
-            double y = yo + dY * i + random.nextGaussian() * spread;
-            double z = zo + dZ * i + random.nextGaussian() * spread;
+            Vec3 point = drawnPoint(start.add(step.scale(i)), stepLength * (10 - i));
+            double x = point.x + random.nextGaussian() * spread;
+            double y = point.y + random.nextGaussian() * spread;
+            double z = point.z + random.nextGaussian() * spread;
             ClientHooks.RENDER.spawnParticle(particleType, x, y, z, 0, 0, 0, 1F);
         }
     }
