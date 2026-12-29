@@ -57,6 +57,7 @@ public class ReplacedArmorItem extends CustomArmorItem
         if (defaultAttachments == null)
         {
             List<ArmorAttachmentType> worn = new ArrayList<>(configType.getDefaultAttachments(paintjob));
+            configType.getReplacedWithout(oldName).forEach(worn::remove);
             for (ArmorAttachmentType attachment : getOwnAttachments())
             {
                 // As ArmorAttachments.equip does: at a full point it takes the place of a default one.
@@ -77,7 +78,7 @@ public class ReplacedArmorItem extends CustomArmorItem
             return;
         // The default attachments, which the change starts from, may belong to the paintjob.
         configType.applyPaintjobToStack(stack, getPaintjob(data));
-        ArmorAttachments.equipReplaced(stack, configType, getOwnAttachments());
+        ArmorAttachments.equipReplaced(stack, configType, getOwnAttachments(), configType.getReplacedWithout(oldName));
     }
 
     @Override

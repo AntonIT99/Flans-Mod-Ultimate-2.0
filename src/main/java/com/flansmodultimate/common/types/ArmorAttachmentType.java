@@ -33,6 +33,8 @@ public class ArmorAttachmentType extends InfoType
     protected Integer tint;
     /** Its images by the layout of the armour texture they are made for. */
     protected Map<String, List<ArmorPatch>> patches = Map.of();
+    /** Masks that take the place of the piece's own ones on the same area, by point and layout, such as those of a rank whose cords have another outline. */
+    protected Map<String, List<ArmorPatch>> tintMasks = Map.of();
     /** Where its model sits by layout, in pixels from where it was built; empty for a model that sits right on every piece. */
     protected Map<String, Vector3f> modelOffsets = Map.of();
     /** Names of the models it has instead of the usual one, by layout. */
@@ -47,6 +49,7 @@ public class ArmorAttachmentType extends InfoType
         point = ArmorPatch.name(readValue("Point", point, file));
         readIntValues("Tint", file, 3).ifPresent(rgb -> tint = colour(rgb[0], rgb[1], rgb[2]));
         patches = ArmorPatch.read("Patch", file, this);
+        tintMasks = ArmorPatch.read("TintMask", file, this, 2);
         if (point.isEmpty())
             logError("An armour attachment needs the Point of the armour piece it goes to", file);
         modelOffsets = readModelOffsets(file);
@@ -106,6 +109,20 @@ public class ArmorAttachmentType extends InfoType
             List<ArmorPatch> images = patches.get(layout);
             if (images != null)
                 return images;
+        }
+        return List.of();
+    }
+
+    /** @return the masks it brings for a point on the first of the layouts of an armour texture it has any for, empty when there is none */
+    public List<ArmorPatch> getTintMasks(String point, List<String> layouts)
+    {
+        if (tintMasks.isEmpty())
+            return List.of();
+        for (String layout : layouts)
+        {
+            List<ArmorPatch> masks = tintMasks.get(point + ' ' + layout);
+            if (masks != null)
+                return masks;
         }
         return List.of();
     }

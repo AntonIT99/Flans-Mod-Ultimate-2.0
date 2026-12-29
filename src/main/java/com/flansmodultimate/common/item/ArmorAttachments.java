@@ -3,6 +3,7 @@ package com.flansmodultimate.common.item;
 import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
+import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.platform.item.ItemStackData;
@@ -97,6 +98,18 @@ public final class ArmorAttachments
     private static boolean fits(ArmorAttachmentType attachment, ArmorType armor, CompoundTag data)
     {
         return fits(attachment, armor, getAttached(armor, data), JetpackAttachment.getSaved(data) != null);
+    }
+
+    /** @return the masks one of the attachments brings for a point of the piece, empty when none does */
+    public static List<ArmorPatch> getOwnTintMasks(ArmorType armor, List<ArmorAttachmentType> attached, String point)
+    {
+        for (ArmorAttachmentType attachment : attached)
+        {
+            List<ArmorPatch> masks = attachment.getTintMasks(point, armor.getAttachmentLayouts());
+            if (!masks.isEmpty())
+                return masks;
+        }
+        return List.of();
     }
 
     /** @return how many attachments are at a point, where a jetpack takes one place on the back */
@@ -400,9 +413,13 @@ public final class ArmorAttachments
     /**
      * Puts on what a merged definition wore. It counts as having come with the piece, so an attachment that a loadout names for the
      * same point takes its place.
+     *
+     * @param without
+     *            the default attachments it did not wear
      */
-    public static void equipReplaced(ItemStack armor, ArmorType type, List<ArmorAttachmentType> attachments)
+    public static void equipReplaced(ItemStack armor, ArmorType type, List<ArmorAttachmentType> attachments, List<ArmorAttachmentType> without)
     {
+        without.forEach(attachment -> detach(armor, type, attachment, ItemStackData.builtInRegistries()));
         attachments.forEach(attachment -> ModUtils.getItemStack(attachment).ifPresent(stack -> equipReplaced(armor, type, attachment, stack, ItemStackData.builtInRegistries())));
     }
 

@@ -334,6 +334,45 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void anAttachmentBringsItsOwnMasksForAColour()
+    {
+        ArmorType straps = armor("attachmentTunicStraps", "AttachmentPoint piping", "AttachmentPoint breast", "AttachmentLayout M36", "TintMask piping strap 0 0 10 10", "TintMask piping tab 20 0 10 10");
+        ArmorAttachmentType rank = attachment("attachmentRank", "Point breast", "Patch m36 cords 0 0 10 10", "TintMask Piping M36 edge 0 0 10 10", "TintMask piping m40 edge40 0 0 10 10",
+            "TintMask piping m36 unreadable 0 0 10");
+        assertEquals(List.of(), ArmorAttachments.getOwnTintMasks(straps, List.of(red, badge), "piping"));
+        List<ArmorPatch> own = ArmorAttachments.getOwnTintMasks(straps, List.of(red, rank), "piping");
+        assertEquals(List.of("edge"), names(own));
+        assertEquals(List.of(), ArmorAttachments.getOwnTintMasks(straps, List.of(rank), "breast"));
+
+        assertEquals(List.of("tab"), names(straps.getTintMasks("piping", null, own)), "the one on the same area makes way");
+        assertEquals(List.of("strap", "tab"), names(straps.getTintMasks("piping", null, List.of())));
+    }
+
+    private static List<String> names(List<ArmorPatch> masks)
+    {
+        return masks.stream().map(ArmorPatch::textureName).toList();
+    }
+
+    @Test
+    void aMergedPieceLeavesOffWhatItsDefinitionDidNotWear() throws ReflectiveOperationException
+    {
+        ArmorType merged = armor("attachmentTunicLess", "AttachmentPoint piping", "AttachmentPoint breast", "TintMask piping mask 690 30 330 40", "AttachmentLayout M36", "DefaultAttachment white_dye",
+            "PaintjobName Green", "Replaces attachmentTunicBare Green -white_dye", "Replaces attachmentTunicOnly Green gold_nugget -white_dye", "Replaces attachmentTunicBoth Green gold_nugget");
+        assertEquals(List.of("attachmenttunicbare", "attachmenttuniconly", "attachmenttunicboth"), merged.getReadyMade().stream().map(PaintedType::mergedName).toList());
+        assertTrue(merged.hasReplacedAttachments("attachmenttunicbare"));
+        assertEquals(List.of(badge), merged.getReplacedAttachments("attachmenttuniconly"));
+        assertEquals(List.of(white), merged.getReplacedWithout("attachmenttuniconly"));
+
+        utils.when(() -> ModUtils.getItem(merged)).thenReturn(Optional.of(Items.IRON_CHESTPLATE));
+        for (Map.Entry<String, List<ArmorAttachmentType>> old : Map.of("attachmenttunicbare", List.<ArmorAttachmentType>of(), "attachmenttuniconly", List.of(badge)).entrySet())
+        {
+            ReplacedArmorItem item = replaced(merged, old.getKey());
+            assertEquals(old.getValue(), item.getDefaultAttachments());
+            assertEquals(old.getValue(), worn(item.convert(new ItemStack(Items.LEATHER_CHESTPLATE)), merged));
+        }
+    }
+
+    @Test
     void aPieceHasAColourForAPointWithoutOne()
     {
         ArmorType bare = armor("attachmentTunicBare", "AttachmentPoint piping", "AttachmentPoint breast", "TintMask Piping mask 690 30 330 40", "PaintjobName Green",

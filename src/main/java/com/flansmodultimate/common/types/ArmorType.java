@@ -165,6 +165,8 @@ public class ArmorType extends PaintableType
     protected Map<String, String> replacedNames = Map.of();
     /** Names of the attachments a merged definition wore besides the default ones, by its sanitized short name; only where there are any. */
     protected Map<String, List<String>> replacedAttachmentNames = Map.of();
+    /** Names of the default attachments a merged definition did not wear, by its sanitized short name; only where there are any. */
+    protected Map<String, List<String>> replacedWithoutNames = Map.of();
     /** How many attachments each named point takes. */
     protected Map<String, Integer> attachmentPoints = Map.of();
     /** Where each of those points comes in the definition, which decides what is drawn over what. */
@@ -262,11 +264,7 @@ public class ArmorType extends PaintableType
         Map<String, String> replaced = new LinkedHashMap<>();
         PlayerClass.readReplacements(file).forEach((oldName, paintjob) -> replaced.put(ResourceUtils.sanitize(oldName), paintjob));
         replacedNames = Collections.unmodifiableMap(replaced);
-        Map<String, List<String>> replacedAttachments = new HashMap<>();
-        for (String[] values : readValuesInLines("Replaces", file, 1).orElse(List.of()))
-            if (values.length > 2)
-                replacedAttachments.put(ResourceUtils.sanitize(values[0]), List.of(values).subList(2, values.length));
-        replacedAttachmentNames = Collections.unmodifiableMap(replacedAttachments);
+        readReplacedAttachments(file);
 
         // Read after the slot is known so that an undeclared value falls back to the unarmoured slot resistance
         penetrationResistance = readValue("PenetrationResistance", getUnarmoredPenetrationResistance(armorItemType), file);
@@ -302,6 +300,23 @@ public class ArmorType extends PaintableType
                 yield ArmorItem.Type.HELMET;
             }
         };
+    }
+
+    /** The words after the paintjob of a {@code Replaces} line are attachments the old piece wore, or with a minus in front defaults it did not. */
+    private void readReplacedAttachments(TypeFile file)
+    {
+        Map<String, List<String>> worn = new HashMap<>();
+        Map<String, List<String>> without = new HashMap<>();
+        for (String[] values : readValuesInLines("Replaces", file, 1).orElse(List.of()))
+        {
+            for (int i = 2; i < values.length; i++)
+            {
+                boolean left = values[i].startsWith("-");
+                (left ? without : worn).computeIfAbsent(ResourceUtils.sanitize(values[0]), unused -> new ArrayList<>()).add(left ? values[i].substring(1) : values[i]);
+            }
+        }
+        replacedAttachmentNames = Collections.unmodifiableMap(worn);
+        replacedWithoutNames = Collections.unmodifiableMap(without);
     }
 
     private void readAttachmentPoints(TypeFile file)
@@ -506,6 +521,19 @@ public class ArmorType extends PaintableType
     }
 
     /**
+     * The masks of a point that stay on a piece with an attachment that brings masks of its own for it. Those take the place of the
+     * ones that cover the same area.
+     *
+     * @param own
+     *            the masks the attachment brings
+     */
+    public List<ArmorPatch> getTintMasks(String point, @Nullable Paintjob paintjob, List<ArmorPatch> own)
+    {
+        List<ArmorPatch> masks = getTintMasks(point, paintjob);
+        return own.isEmpty() ? masks : masks.stream().filter(mask -> own.stream().noneMatch(other -> other.area().equals(mask.area()))).toList();
+    }
+
+    /**
      * What a new piece in a paintjob wears on its attachment points. One that belongs to the paintjob takes the place of a general
      * one at the same point. Only to be asked once every definition is loaded.
      */
@@ -556,10 +584,10 @@ public class ArmorType extends PaintableType
         return tints.getOrDefault(paintjob == null ? 0 : paintjob.getId(), tints.get(EVERY_PAINTJOB));
     }
 
-    /** @return whether a definition merged into this one wore more than the default attachments */
+    /** @return whether a definition merged into this one wore other things than the default attachments */
     public boolean hasReplacedAttachments(String oldName)
     {
-        return replacedAttachmentNames.containsKey(oldName);
+        return replacedAttachmentNames.containsKey(oldName) || replacedWithoutNames.containsKey(oldName);
     }
 
     /** What a definition merged into this one wore besides the default attachments. Only to be asked once every definition is loaded. */
@@ -568,8 +596,14 @@ public class ArmorType extends PaintableType
         return resolveAttachments("Replaces", replacedAttachmentNames.getOrDefault(oldName, List.of()));
     }
 
+    /** The default attachments a definition merged into this one did not wear. Only to be asked once every definition is loaded. */
+    public List<ArmorAttachmentType> getReplacedWithout(String oldName)
+    {
+        return resolveAttachments("Replaces", replacedWithoutNames.getOrDefault(oldName, List.of()));
+    }
+
     /**
-     * The merged definitions that wore more than the default attachments, for the creative tab. Those that look the same are named once. Only to
+     * The merged definitions that wore other things than the default attachments, for the creative tab. Those that look the same are named once. Only to
      * be asked once every definition is loaded.
      */
     public List<PaintedType> getReadyMade()
@@ -578,12 +612,13 @@ public class ArmorType extends PaintableType
         replacedNames.forEach((oldName, paintjobName) ->
         {
             List<ArmorAttachmentType> worn = getReplacedAttachments(oldName);
-            if (worn.isEmpty())
+            List<ArmorAttachmentType> without = getReplacedWithout(oldName);
+            if (worn.isEmpty() && without.isEmpty())
                 return;
             Paintjob paintjob = StringUtils.isBlank(paintjobName) ? null : findPaintjob(paintjobName);
             if (paintjob == null)
                 paintjob = getDefaultPaintjob();
-            readyMade.putIfAbsent(List.of(paintjob.getId(), Set.copyOf(worn)), new PaintedType(this, paintjob, oldName));
+            readyMade.putIfAbsent(List.of(paintjob.getId(), Set.copyOf(worn), Set.copyOf(without)), new PaintedType(this, paintjob, oldName));
         });
         return List.copyOf(readyMade.values());
     }

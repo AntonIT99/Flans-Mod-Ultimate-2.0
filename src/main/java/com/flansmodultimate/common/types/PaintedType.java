@@ -119,7 +119,7 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable 
         if (!stack.isEmpty() && paintjob != null && !paintjob.isDefault() && type instanceof PaintableType paintable)
             paintable.applyPaintjobToStack(stack, paintjob);
         if (!stack.isEmpty() && mergedName != null && type instanceof ArmorType armor)
-            ArmorAttachments.equipReplaced(stack, armor, armor.getReplacedAttachments(mergedName));
+            ArmorAttachments.equipReplaced(stack, armor, armor.getReplacedAttachments(mergedName), armor.getReplacedWithout(mergedName));
         return stack;
     }
 }

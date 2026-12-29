@@ -229,13 +229,13 @@ longer be needed. The enlisted and NCO tunics now work this way, see [Rank insig
   done by script and checked by eye for each cut.
 - Every sensitive patch exists twice: a neutral one in the normal files and the historical one in the encrypted files. The same holds
   for names. The normal version of a sensitive tab is a plain tab without a symbol.
-- Clean images must not reveal a symbol that the normal version hides.
+- Clean images must not reveal a symbol that the normal version hides. That includes the colours under fully transparent pixels.
 - Position differences between cuts are handled by the layouts.
 
 ## Rank insignia
 
 The enlisted and NCO tunics have a `rank` point: 61 tunics became 9, with 42 rank attachments. It began as a trial with the army field
-tunic. Officers and generals keep a tunic per rank.
+tunic. The army officers followed, see [Officer ranks](#officer-ranks). The other officers and all generals keep a tunic per rank.
 
 | Tunics | Attachments | Bare tunic |
 | --- | --- | --- |
@@ -252,8 +252,6 @@ tunic. Officers and generals keep a tunic per rank.
   a tropical version with copper-brown lace.
 - Each former tunic has a `Replaces` line with its paintjob and rank. It stays a ready-made item in the creative tab, and classes and
   worlds that name it need no change.
-- Officers need more than this: their cords have no cloth edge like that of the lower ranks, so the branch colour has to be masked by
-  the rank instead of the tunic.
 
 Result of the army field tunic, compared in game with the former tunics:
 
@@ -267,6 +265,22 @@ The other branches measured the same: at most 0.25 % of the pixels of a close-up
 soldiers. Two changes are intended: the collar tabs of the Luftwaffe's enlisted ranks sit where those of the NCOs do, and the
 Matrosenoberstabsgefreiter has two braided chevrons.
 
+### Officer ranks
+
+The seven field tunics of the army officers, Leutnant to Oberst and the tropical one, are one tunic with 5 `RankArmy…` attachments. A
+bare tunic is that of a Leutnant.
+
+- The company and staff cuts differed only in the shoulder cords and one collar button, so they became one item.
+- The staff officers' cords have another outline than those of the company officers. Their attachments bring a `TintMask` of their
+  own, which takes the place of the tunic's mask on the same area and covers its piping. Without a branch colour, `BareTint` hides the
+  tunic's piping as usual.
+- Every mask is a draw of its own for each soldier. So one image now holds the piping of both shoulder straps, on all tunics.
+- The layout `officer_straps` stands for the usual shoulder straps, so the ranks also fit the officers' panzer tunics and great coat.
+- Staff officers wear no holster. Their `Replaces` lines take the default one off with `-GermanBrownPistolHolster`.
+- Compared in game with the former tunics: under 0.6 % of the pixels change from the front and under 4 % on the finely braided straps,
+  which cannot be seen by eye. 400 soldiers take the same time to draw, 11.9 to 12.7 ms per frame before and 12.2 to 12.3 ms now.
+- The same can be done for the officers of the other branches. Their collar tabs show the rank as well and need clean images.
+
 ## Waffenfarbe and division tabs
 
 - One item per branch, thirteen so far, shared by all tunics with a mask.
@@ -277,7 +291,7 @@ Matrosenoberstabsgefreiter has two braided chevrons.
 - All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of collar tabs
   leave out the rank wings, so each officer rank has its own.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
-- Rank stays part of the tunic for officers and generals only. See [Rank insignia](#rank-insignia).
+- Rank stays part of the tunic only for generals and for the officers outside the army. See [Rank insignia](#rank-insignia).
 - Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
 - Division tabs are 17 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
   collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian,
@@ -555,7 +569,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 
 ## Left for later
 
-- Officer ranks as attachments.
+- Officer ranks of the Luftwaffe, navy and Special Corps as attachments.
 
 ## Checked last
 

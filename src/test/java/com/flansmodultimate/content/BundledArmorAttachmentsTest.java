@@ -45,6 +45,13 @@ class BundledArmorAttachmentsTest
             List<String> worn = new ArrayList<>(defaults);
             for (String name : own.stream().map(BundledArmorAttachmentsTest::lower).toList())
             {
+                // A minus names a default the merged piece did not wear.
+                if (name.startsWith("-"))
+                {
+                    if (!worn.remove(name.substring(1)))
+                        mistakes.add(file + " replaces a piece without " + name.substring(1) + ", which it does not come with");
+                    continue;
+                }
                 Attachment attachment = attachments.get(name);
                 if (attachment == null || !takes(attachment))
                 {
