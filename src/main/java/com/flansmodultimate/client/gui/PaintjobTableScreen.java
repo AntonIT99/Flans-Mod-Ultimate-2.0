@@ -185,7 +185,7 @@ public class PaintjobTableScreen extends AbstractContainerScreen<PaintjobTableMe
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button)
     {
-        if (isAttachmentsPage() && attachmentsPage.mouseClicked(button))
+        if (isAttachmentsPage() && attachmentsPage.mouseClicked(mouseX, mouseY, button))
             return true;
         if (hoveringPaintjob != null && (button == 0 || button == 1 && hoveringPaintjob.hasDyeCost()))
         {

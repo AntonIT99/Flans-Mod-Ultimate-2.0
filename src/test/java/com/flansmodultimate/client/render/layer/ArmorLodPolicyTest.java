@@ -48,4 +48,13 @@ class ArmorLodPolicyTest
         assertEquals(0.5F, ArmorLodPolicy.partThreshold(0.5F, 1.5F, 1F, Double.NaN));
         assertEquals(0.5F, ArmorLodPolicy.partThreshold(0.5F, 1.5F, 1F, Double.POSITIVE_INFINITY));
     }
+
+    @Test
+    void aColourIsDrawnFartherAwayThanAnImage()
+    {
+        assertTrue(ArmorLodPolicy.showsPatch(0.05F, 600F, 3D, false));
+        assertFalse(ArmorLodPolicy.showsPatch(0.05F, 600F, 10D, false));
+        assertTrue(ArmorLodPolicy.showsPatch(0.05F, 600F, 10D, true), "the painted colour must not come back");
+        assertFalse(ArmorLodPolicy.showsPatch(0.05F, 600F, 100D, true));
+    }
 }

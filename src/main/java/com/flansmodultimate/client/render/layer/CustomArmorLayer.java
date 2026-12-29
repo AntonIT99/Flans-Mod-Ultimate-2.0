@@ -10,6 +10,7 @@ import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.client.render.preview.WorldModelPreview;
+import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.render.thermal.VehicleThermalRenderer;
 import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.CustomArmorItem;
@@ -222,46 +223,59 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             return;
         ArmorType jetpack = JetpackAttachment.getAttached(itemStack);
         renderArmorModel(poseStack, scope, entity, slot, armorItem.getConfigType(), armorItem.getPaintjob(itemStack), jetpack != null, packedLight, overlay, limbSwing, limbSwingAmount);
-        renderAttachments(poseStack, scope, entity, slot, itemStack, armorItem.getConfigType(), packedLight, overlay, limbSwing, limbSwingAmount);
+        renderAttachments(poseStack, scope, entity, slot, itemStack, armorItem, packedLight, overlay, limbSwing, limbSwingAmount);
         if (jetpack != null)
             renderArmorModel(poseStack, scope, entity, slot, jetpack, JetpackAttachment.getAttachedPaintjob(itemStack), false, packedLight, overlay, limbSwing, limbSwingAmount);
     }
 
     /** Draws what the piece wears on its attachment points over its model, which must have just been drawn and still has its pose. */
     @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
-    private void renderAttachments(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ItemStack itemStack, ArmorType armorType, int packedLight, int overlay, float limbSwing,
-        float limbSwingAmount)
+    private void renderAttachments(PoseStack poseStack, PieceScope scope, T entity, EquipmentSlot slot, ItemStack itemStack, CustomArmorItem armorItem, int packedLight, int overlay,
+        float limbSwing, float limbSwingAmount)
     {
+        ArmorType armorType = armorItem.getConfigType();
         if (!armorType.hasAttachmentPoints())
             return;
         List<ArmorAttachmentType> attached = ArmorAttachments.getAttached(itemStack);
         renderAttachedModels(poseStack, scope, entity, slot, attached, armorType.getAttachmentLayouts(), packedLight, overlay, limbSwing, limbSwingAmount);
         // Colours and images lie flat on the cloth, so they change neither a shadow nor a silhouette.
-        if (attached.isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
+        if (attached.isEmpty() && armorType.getBareTintPoints().isEmpty() || ShaderPlatform.isRenderingShadowPass() || VehicleThermalRenderer.isRenderingMask() || !(ModelCache.getOrLoadTypeModel(armorType) instanceof ModelCustomArmour model))
             return;
         double distance = scope.world ? Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(entity.position()) : 0D;
+        for (String point : armorType.getBareTintPoints())
+        {
+            Integer bare = attached.stream().anyMatch(attachment -> attachment.getTint() != null && attachment.getPoint().equals(point)) ? null
+                : armorType.getBareTint(point, armorItem.getPaintjob(itemStack));
+            if (bare != null)
+                renderTint(poseStack, scope, model, armorType, point, bare, distance, packedLight, overlay);
+        }
         for (ArmorAttachmentType attachment : attached)
         {
             if (attachment.getTint() != null && !armorType.isPainted(attachment))
-            {
-                int tint = attachment.getTint();
-                for (ArmorPatch mask : armorType.getTintMasks(attachment.getPoint()))
-                    renderPatch(poseStack, scope, model, armorType, mask, tint, distance, packedLight, overlay);
-            }
+                renderTint(poseStack, scope, model, armorType, attachment.getPoint(), attachment.getTint(), distance, packedLight, overlay);
             for (ArmorPatch patch : attachment.getPatches(armorType.getAttachmentLayouts()))
-                renderPatch(poseStack, scope, model, armorType, patch, WHITE, distance, packedLight, overlay);
+                renderPatch(poseStack, scope, model, armorType, patch, WHITE, false, distance, packedLight, overlay);
         }
     }
 
+    /** Colours what the masks of a point mark. */
     @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
-    private static void renderPatch(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, ArmorPatch patch, int colour, double distance, int packedLight, int overlay)
+    private static void renderTint(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, String point, int tint, double distance, int packedLight, int overlay)
+    {
+        for (ArmorPatch mask : armorType.getTintMasks(point))
+            renderPatch(poseStack, scope, model, armorType, mask, tint, true, distance, packedLight, overlay);
+    }
+
+    @SuppressWarnings("java:S107") // Passes the renderer's usual arguments on.
+    private static void renderPatch(PoseStack poseStack, PieceScope scope, ModelCustomArmour model, ArmorType armorType, ArmorPatch patch, int colour, boolean tint, double distance, int packedLight, int overlay)
     {
         if (patch.texture() == null)
             return;
-        ArmorPatchOverlay faces = model.getPatchOverlay(patch.area());
+        ArmorPatchOverlay faces = model.getPatchOverlay(patch.area(), distance);
         // The faces are only known once they have been drawn, so the first time is never skipped.
-        if (faces.isCut() && !ArmorLodPolicy.showsPatch(faces.getLargestFace() * armorType.getModelScale(), scope.world ? viewProjectionPixels : 0F, distance))
+        if (faces.isCut() && !ArmorLodPolicy.showsPatch(faces.getLargestFace() * armorType.getModelScale(), scope.world ? viewProjectionPixels : 0F, distance, tint))
             return;
+        PackTextures.addArmorPatch(patch.texture());
         VertexConsumer consumer = scope.begin(EnumRenderPass.DEFAULT, patch.texture(), ModClientConfig.get().useTranslucentRendering(armorType), ModClientConfig.get().useCullingRendering(armorType));
         model.renderPatch(faces, poseStack, consumer, packedLight, overlay, (colour >> 16 & 0xFF) / 255F, (colour >> 8 & 0xFF) / 255F, (colour & 0xFF) / 255F);
     }

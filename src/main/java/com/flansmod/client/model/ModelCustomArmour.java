@@ -74,7 +74,7 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
     private float attachmentScale = 1F;
 
     /** The areas of the texture sheet attachments are drawn on, with the faces that show them. */
-    private final Map<ArmorPatch.Area, ArmorPatchOverlay> patchOverlays = new HashMap<>();
+    private final Map<PatchKey, ArmorPatchOverlay> patchOverlays = new HashMap<>();
     /** The area that is being drawn instead of the whole model. */
     @Nullable
     private ArmorPatchOverlay activeOverlay;
@@ -421,10 +421,14 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
         return ArmorType.class;
     }
 
-    /** @return the faces that show an area of the texture sheet, found when they are first drawn */
-    public ArmorPatchOverlay getPatchOverlay(ArmorPatch.Area area)
+    /** An area of the texture sheet, and how far above the cloth its faces lie. */
+    private record PatchKey(ArmorPatch.Area area, float lift)
+    {}
+
+    /** @return the faces that show an area of the texture sheet to a viewer that many blocks away, found when they are first drawn */
+    public ArmorPatchOverlay getPatchOverlay(ArmorPatch.Area area, double distance)
     {
-        return patchOverlays.computeIfAbsent(area, ArmorPatchOverlay::new);
+        return patchOverlays.computeIfAbsent(new PatchKey(area, ArmorPatchOverlay.liftAt(distance)), key -> new ArmorPatchOverlay(key.area, key.lift));
     }
 
     /** Draws only the faces of an overlay in the pose of the model, for the ordinary pass of its small image. */

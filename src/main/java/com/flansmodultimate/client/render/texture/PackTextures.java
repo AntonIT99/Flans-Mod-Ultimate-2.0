@@ -29,6 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,7 +39,7 @@ import java.util.function.BooleanSupplier;
  * Loads the armor and skin textures of content packs: scaled down to the configured size limit, and the large ones on
  * other threads so that the first sight of a uniform or vehicle does not stall the game. Until a large texture arrives,
  * its first users draw nothing. Armor also gets smaller copies of its texture, which it draws from when seen small, so that
- * fine insignia do not break up into single pixels. GUI and scope pictures keep the vanilla path. Render thread, except where noted.
+ * fine insignia do not break up into single pixels, and so do the images laid over it. GUI and scope pictures keep the vanilla path. Render thread, except where noted.
  */
 public final class PackTextures
 {
@@ -51,6 +52,8 @@ public final class PackTextures
     private static final int BYTES_PER_PIXEL = 4;
     /** The smaller copies of an armor texture end at this length of the longer side, where the parts of the model start to mix. */
     static final int SMALLEST_COPY = 256;
+    /** How often an image laid over armor is halved at most, which is as often as the largest armor textures are. */
+    static final int COPIES_OF_PATCH = 4;
     /** How shader packs name the surface relief that goes with a skin. */
     private static final String NORMAL_MAP_ENDING = "_n.png";
     /** An even surface at full height, packed ABGR. */
@@ -74,6 +77,8 @@ public final class PackTextures
     private static final Queue<Load> finished = new ConcurrentLinkedQueue<>();
     /** Every texture loaded here so far, to load again when the size limit changes. */
     private static final Set<ResourceLocation> loaded = new HashSet<>();
+    /** The images laid over armor, which need smaller copies to cover what the ones of the armor show. The loader threads read it. */
+    private static final Set<ResourceLocation> armorPatches = ConcurrentHashMap.newKeySet();
     private static boolean automaticLimitLogged;
 
     /** Width and height of a texture file. */
@@ -168,8 +173,7 @@ public final class PackTextures
         ModClientConfig config = ModClientConfig.get();
         boolean inBackground = config == null || config.loadTexturesInBackground;
         int limit = limit(config == null ? EnumTextureSizeLimit.AUTOMATIC : config.textureSizeLimit);
-        boolean copies = hasSmallerCopies(location);
-        if (limit == 0 && !inBackground && !copies)
+        if (limit == 0 && !inBackground && !hasSmallerCopies(location))
             return false;
         Resource resource = resources.getResource(location).orElse(null);
         Size size = resource == null ? null : readSize(resource);
@@ -186,7 +190,7 @@ public final class PackTextures
             return true;
         }
         int divisor = ImageShrinker.divisor(size.width, size.height, limit);
-        if (divisor == 1 && !(copies && smallerCopies(size.width, size.height) > 0))
+        if (divisor == 1 && smallerCopies(location, size.width, size.height) == 0)
             return false;
         Decoded decoded = decode(location, resource, limit);
         if (decoded == null)
@@ -260,10 +264,29 @@ public final class PackTextures
         GlStateManager._texParameter(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_NEAREST_MIPMAP_NEAREST);
     }
 
-    /** Whether a texture is drawn from smaller copies when it is seen small. Skins are drawn in too many ways that would not use them. */
+    /** Has an image that is laid over armor drawn from smaller copies like the armor. Call it before the image is first used. */
+    public static void addArmorPatch(ResourceLocation location)
+    {
+        armorPatches.add(location);
+    }
+
+    /** Whether a texture is drawn from smaller copies when it is seen small. Other skins are drawn in too many ways that would not use them. */
     private static boolean hasSmallerCopies(ResourceLocation location)
     {
-        return location.getPath().startsWith(ARMOR_FOLDER);
+        return location.getPath().startsWith(ARMOR_FOLDER) || armorPatches.contains(location);
+    }
+
+    private static int smallerCopies(ResourceLocation location, int width, int height)
+    {
+        if (armorPatches.contains(location))
+            return smallerCopiesOfPatch(width, height);
+        return hasSmallerCopies(location) ? smallerCopies(width, height) : 0;
+    }
+
+    /** How many times an image laid over armor is halved. It shows a single thing, so it may get as small as a pixel. */
+    static int smallerCopiesOfPatch(int width, int height)
+    {
+        return Math.min(COPIES_OF_PATCH, 31 - Integer.numberOfLeadingZeros(Math.min(width, height)));
     }
 
     /** How many times a texture can be halved before it gets shorter than {@link #SMALLEST_COPY}. */
@@ -349,8 +372,7 @@ public final class PackTextures
         {
             TextureMetadataSection metadata = readMetadata(location, resource);
             NativeImage image = shrinkToLimit(NativeImage.read(input), limit);
-            int copies = hasSmallerCopies(location) ? smallerCopies(image.getWidth(), image.getHeight()) : 0;
-            return new Decoded(withSmallerCopies(image, copies), metadata != null && metadata.isBlur(), metadata != null && metadata.isClamp());
+            return new Decoded(withSmallerCopies(image, smallerCopies(location, image.getWidth(), image.getHeight())), metadata != null && metadata.isBlur(), metadata != null && metadata.isClamp());
         }
         catch (IOException | RuntimeException e)
         {

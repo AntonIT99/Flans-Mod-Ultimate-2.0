@@ -26,9 +26,20 @@ public final class ArmorPatchOverlay
 {
     /** Pixels of the model the faces lie above the cloth, so that they do not flicker with it. */
     static final float LIFT = 0.03F;
+    /** The same for a nearer viewer, for whom depth is finer; less than the 0.01 pixels legacy models leave between two parts. */
+    static final float MEDIUM_LIFT = 0.009F;
+    /** The same for a near viewer, who would see the cloth through the gap along an edge. */
+    static final float CLOSE_LIFT = 0.005F;
+    /** Pixels of the model a face reaches beyond the edge of the cloth, which would show below it from a flat angle. */
+    static final float OVERHANG = 0.025F;
+    /** Blocks up to which the faces are drawn at the close lift. */
+    private static final double CLOSE_DISTANCE = 5D;
+    /** The same for the medium lift. */
+    private static final double MEDIUM_DISTANCE = 10D;
     private static final double EPSILON = 1.0E-4D;
 
     private final ArmorPatch.Area area;
+    private final float lift;
     private final Map<ModelRendererTurbo[], Parts> parts = new IdentityHashMap<>();
     private float largestFace;
 
@@ -44,6 +55,14 @@ public final class ArmorPatchOverlay
         {
             return new Corner(x + (other.x - x) * share, y + (other.y - y) * share, z + (other.z - z) * share, u + (other.u - u) * share, v + (other.v - v) * share);
         }
+    }
+
+    /** @return the pixels of the model the faces of an overlay lie above the cloth for a viewer that many blocks away */
+    public static float liftAt(double distance)
+    {
+        if (distance <= CLOSE_DISTANCE)
+            return CLOSE_LIFT;
+        return distance <= MEDIUM_DISTANCE ? MEDIUM_LIFT : LIFT;
     }
 
     /** @return the faces to draw in the place of an array of model parts, placed as those are now; empty when none shows the area */
@@ -121,11 +140,11 @@ public final class ArmorPatchOverlay
             }
             Vector3f normal = face.getFlatNormal();
             if (isParallelogram(corners))
-                addPiece(pieces, corners, normal, center);
+                addPiece(pieces, corners, corners, normal, center);
             else
                 // The texture runs evenly only across each of the triangles the face is drawn as.
                 for (int i = 1; i + 1 < corners.size(); i++)
-                    addPiece(pieces, List.of(corners.get(0), corners.get(i), corners.get(i + 1)), normal, center);
+                    addPiece(pieces, List.of(corners.get(0), corners.get(i), corners.get(i + 1)), corners, normal, center);
         }
         return pieces.toArray(TexturedPolygon[]::new);
     }
@@ -153,27 +172,116 @@ public final class ArmorPatchOverlay
             && Math.abs(middle.v - other.v) < EPSILON;
     }
 
-    private void addPiece(List<TexturedPolygon> pieces, List<Corner> face, Vector3f normal, Vec3 center)
+    private void addPiece(List<TexturedPolygon> pieces, List<Corner> part, List<Corner> face, Vector3f normal, Vec3 center)
     {
-        List<Corner> piece = clip(clip(clip(clip(face, false, false), false, true), true, false), true, true);
+        List<Corner> piece = clip(clip(clip(clip(part, false, false), false, true), true, false), true, true);
         if (!hasSurface(piece))
             return;
 
         Corner first = piece.get(0);
         // Legacy models have faces wound either way round, so away from the middle of the part is what counts as outside.
         double outwards = (first.x - center.x) * normal.x + (first.y - center.y) * normal.y + (first.z - center.z) * normal.z;
-        double lift = outwards < -EPSILON ? -LIFT : LIFT;
+        double raise = outwards < -EPSILON ? -lift : lift;
         PositionTextureVertex[] vertices = new PositionTextureVertex[piece.size()];
         for (int i = 0; i < vertices.length; i++)
         {
             Corner corner = piece.get(i);
-            vertices[i] = new PositionTextureVertex(new Vec3(corner.x + normal.x * lift, corner.y + normal.y * lift, corner.z + normal.z * lift), (float) corner.u, (float) corner.v);
+            vertices[i] = new PositionTextureVertex(new Vec3(corner.x + normal.x * raise, corner.y + normal.y * raise, corner.z + normal.z * raise), (float) corner.u, (float) corner.v);
             for (Corner other : piece)
                 largestFace = Math.max(largestFace, (float) Math.sqrt(distanceSquared(corner, other)));
         }
         TexturedPolygon polygon = new TexturedPolygon(vertices);
         polygon.setNormals(normal.x, normal.y, normal.z);
         pieces.add(polygon);
+        addOverhangs(pieces, piece, vertices, face, normal);
+    }
+
+    /** Adds a narrow strip along each edge a piece shares with the whole face, in the colours the image has at that edge. */
+    private static void addOverhangs(List<TexturedPolygon> pieces, List<Corner> piece, PositionTextureVertex[] vertices, List<Corner> face, Vector3f normal)
+    {
+        for (int i = 0; i < vertices.length; i++)
+        {
+            int next = (i + 1) % vertices.length;
+            if (distanceSquared(piece.get(i), piece.get(next)) <= EPSILON * EPSILON || !isOutline(piece, i, 1, face))
+                continue;
+            PositionTextureVertex start = vertices[i];
+            PositionTextureVertex end = vertices[next];
+            TexturedPolygon strip = new TexturedPolygon(new PositionTextureVertex[]{end, start, moved(start, overhang(piece, i, face, normal)), moved(end, overhang(piece, next, face, normal))});
+            strip.setNormals(normal.x, normal.y, normal.z);
+            pieces.add(strip);
+        }
+    }
+
+    private static PositionTextureVertex moved(PositionTextureVertex vertex, Vec3 way)
+    {
+        return new PositionTextureVertex(vertex.vector3D.add(way), vertex.texturePositionX, vertex.texturePositionY);
+    }
+
+    /** @return how far to move a corner of a piece, so that the edges it shares with the whole face reach a little beyond that */
+    private static Vec3 overhang(List<Corner> piece, int index, List<Corner> face, Vector3f normal)
+    {
+        Vec3 before = outwards(piece, index, -1, normal);
+        Vec3 after = outwards(piece, index, 1, normal);
+        if (before == null || after == null)
+            return Vec3.ZERO;
+        double first = isOutline(piece, index, -1, face) ? OVERHANG : 0D;
+        double second = isOutline(piece, index, 1, face) ? OVERHANG : 0D;
+        double cosine = before.dot(after);
+        double divisor = 1D - cosine * cosine;
+        if (divisor < 0.1D)
+            // Two edges in line, or a needle, whose tip must not grow long.
+            return cosine > 0D ? before.scale(Math.max(first, second)) : Vec3.ZERO;
+        return before.scale((first - second * cosine) / divisor).add(after.scale((second - first * cosine) / divisor));
+    }
+
+    /** @return the next corner in a direction that lies elsewhere, or null; legacy boxes have corners that fall together */
+    @Nullable
+    private static Corner neighbour(List<Corner> piece, int index, int step)
+    {
+        Corner corner = piece.get(index);
+        for (int i = 1; i < piece.size(); i++)
+        {
+            Corner other = piece.get(Math.floorMod(index + i * step, piece.size()));
+            if (distanceSquared(corner, other) > EPSILON * EPSILON)
+                return other;
+        }
+        return null;
+    }
+
+    /** @return the direction within the face that leads out of a piece across the edge before or after a corner, or null */
+    @Nullable
+    private static Vec3 outwards(List<Corner> piece, int index, int step, Vector3f normal)
+    {
+        Corner corner = piece.get(index);
+        Corner other = neighbour(piece, index, step);
+        if (other == null)
+            return null;
+        Vec3 across = new Vec3(other.x - corner.x, other.y - corner.y, other.z - corner.z).cross(new Vec3(normal.x, normal.y, normal.z)).normalize();
+        double side = 0D;
+        for (Corner inside : piece)
+            side += (inside.x - corner.x) * across.x + (inside.y - corner.y) * across.y + (inside.z - corner.z) * across.z;
+        return side > 0D ? across.scale(-1D) : across;
+    }
+
+    /** Whether the edge before or after a corner of a piece lies on an edge of the whole face, and was not made by cutting it. */
+    private static boolean isOutline(List<Corner> piece, int index, int step, List<Corner> face)
+    {
+        Corner corner = piece.get(index);
+        Corner other = neighbour(piece, index, step);
+        for (int i = 0; i < face.size(); i++)
+        {
+            Corner start = face.get(i);
+            Corner end = face.get((i + 1) % face.size());
+            if (other != null && distanceSquared(start, end) > EPSILON * EPSILON && isOnLine(corner, start, end) && isOnLine(other, start, end))
+                return true;
+        }
+        return false;
+    }
+
+    private static boolean isOnLine(Corner corner, Corner start, Corner end)
+    {
+        Vec3 line = new Vec3(end.x - start.x, end.y - start.y, end.z - start.z);
+        return new Vec3(corner.x - start.x, corner.y - start.y, corner.z - start.z).cross(line).length() < EPSILON * line.length();
     }
 
     /** Whether anything is left of a face, in the model and on the image; a face that only touches the area leaves a line. */

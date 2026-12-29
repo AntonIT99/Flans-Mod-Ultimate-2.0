@@ -40,7 +40,7 @@ public class ArmorAttachmentType extends InfoType
     {
         super.read(file);
         point = ArmorPatch.name(readValue("Point", point, file));
-        readIntValues("Tint", file, 3).ifPresent(rgb -> tint = channel(rgb[0]) << 16 | channel(rgb[1]) << 8 | channel(rgb[2]));
+        readIntValues("Tint", file, 3).ifPresent(rgb -> tint = colour(rgb[0], rgb[1], rgb[2]));
         patches = ArmorPatch.read("Patch", file, this);
         if (point.isEmpty())
             logError("An armour attachment needs the Point of the armour piece it goes to", file);
@@ -67,6 +67,12 @@ public class ArmorAttachmentType extends InfoType
             }
         }
         return Map.copyOf(offsets);
+    }
+
+    /** @return the colour as one number; a part outside 0 to 255 takes the nearest value */
+    static int colour(int red, int green, int blue)
+    {
+        return channel(red) << 16 | channel(green) << 8 | channel(blue);
     }
 
     private static int channel(int value)

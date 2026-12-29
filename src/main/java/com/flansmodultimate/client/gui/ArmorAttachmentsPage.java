@@ -42,6 +42,8 @@ class ArmorAttachmentsPage
 
     private final PaintjobTableMenu menu;
     private final List<Cell> cells = new ArrayList<>();
+    private int left;
+    private int top;
     @Nullable
     private Cell hovered;
     @Nullable
@@ -101,17 +103,16 @@ class ArmorAttachmentsPage
     void render(GuiGraphics graphics, int left, int top, int mouseX, int mouseY)
     {
         layOut();
-        hovered = null;
+        this.left = left;
+        this.top = top;
+        hovered = cellAt(mouseX, mouseY);
         for (Cell cell : cells)
         {
             int x = left + cell.column() * CELL;
             int y = top + cell.row() * CELL;
-            boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
-            if (over)
-                hovered = cell;
             if (cell.kind() != Kind.CARRIED)
                 graphics.fill(x, y, x + 16, y + 16, cell.kind() == Kind.WORN ? WORN_COLOUR : FREE_COLOUR);
-            if (over && cell.kind() != Kind.FREE)
+            if (cell == hovered && cell.kind() != Kind.FREE)
                 graphics.fill(x, y, x + 16, y + 16, HOVER_COLOUR);
             if (!cell.stack().isEmpty())
             {
@@ -148,12 +149,27 @@ class ArmorAttachmentsPage
         ClientPlatform.renderEntityInInventory(graphics, x, feet, STAND_SCALE, (float) x - mouseX, feet - STAND_SCALE * 1.6F - mouseY, stand);
     }
 
-    boolean mouseClicked(int button)
+    boolean mouseClicked(double mouseX, double mouseY, int button)
     {
-        if (hovered == null || button != 0 || hovered.kind() == Kind.FREE)
+        Cell clicked = cellAt(mouseX, mouseY);
+        if (clicked == null || button != 0 || clicked.kind() == Kind.FREE)
             return false;
-        PacketHandler.sendToServer(hovered.kind() == Kind.WORN ? PacketArmorAttachment.takeOff(menu.containerId, hovered.index(), hovered.stack().getItem())
-            : PacketArmorAttachment.putOn(menu.containerId, hovered.index(), hovered.stack().getItem()));
+        PacketHandler.sendToServer(clicked.kind() == Kind.WORN ? PacketArmorAttachment.takeOff(menu.containerId, clicked.index(), clicked.stack().getItem())
+            : PacketArmorAttachment.putOn(menu.containerId, clicked.index(), clicked.stack().getItem()));
         return true;
+    }
+
+    /** @return the cell at a place on the screen, where the page was last drawn, or null */
+    @Nullable
+    private Cell cellAt(double mouseX, double mouseY)
+    {
+        for (Cell cell : cells)
+        {
+            int x = left + cell.column() * CELL;
+            int y = top + cell.row() * CELL;
+            if (mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL)
+                return cell;
+        }
+        return null;
     }
 }

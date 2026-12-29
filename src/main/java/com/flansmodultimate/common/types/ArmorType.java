@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.util.FileUtils;
 import com.flansmodultimate.util.FlansLog;
@@ -46,6 +47,7 @@ public class ArmorType extends PaintableType
     protected boolean hasHeavyPouch;
 
     public static final float ARMOR_POINT_FACTOR = 25.0F;
+    private static final int EVERY_PAINTJOB = -1;
     /** Penetration resistance of a bare head. Also the default for a helmet that declares no value. */
     public static final float UNARMORED_HELMET_PENETRATION_RESISTANCE = 1.0F;
     /** Penetration resistance of a bare chest. Also the default for a chestplate that declares no value. */
@@ -177,6 +179,9 @@ public class ArmorType extends PaintableType
     /** Resolved on first use, when every definition is loaded. */
     @Nullable
     private List<ArmorAttachmentType> paintedAttachments;
+
+    /** The colours of the points that take a colour but have none, by the ID of the paintjob or {@link #EVERY_PAINTJOB}. */
+    protected Map<String, Map<Integer, Integer>> bareTints = Map.of();
 
     /** The slot decides which layer of the texture is worn, so paintjobs need both. */
     @Override
@@ -313,6 +318,25 @@ public class ArmorType extends PaintableType
         attachmentLayouts = readValuesInLines("AttachmentLayout", file, 1).orElse(List.of()).stream().flatMap(Arrays::stream).map(ArmorPatch::name).distinct().toList();
         defaultAttachmentNames = readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
         paintedAttachmentNames = readValuesInLines("PaintedAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
+        bareTints = readBareTints(file);
+    }
+
+    private Map<String, Map<Integer, Integer>> readBareTints(TypeFile file)
+    {
+        Map<String, Map<Integer, Integer>> tints = new LinkedHashMap<>();
+        for (String[] values : readValuesInLines("BareTint", file, 4).orElse(List.of()))
+        {
+            String point = ArmorPatch.name(values[0]);
+            Integer red = recoverInteger(values[1]);
+            Integer green = recoverInteger(values[2]);
+            Integer blue = recoverInteger(values[3]);
+            Paintjob paintjob = values.length > 4 ? findPaintjob(values[4]) : null;
+            if (red == null || green == null || blue == null || !tintMasks.containsKey(point) || values.length > 4 && paintjob == null)
+                logError("BareTint needs a point with a TintMask, a red, green and blue value, and maybe a paintjob of the armour; ignoring '" + String.join(" ", values) + "'", file);
+            else
+                tints.computeIfAbsent(point, unused -> new HashMap<>()).put(paintjob == null ? EVERY_PAINTJOB : paintjob.getId(), ArmorAttachmentType.colour(red, green, blue));
+        }
+        return Collections.unmodifiableMap(tints);
     }
 
     private void readZoneArmor(TypeFile file)
@@ -433,6 +457,20 @@ public class ArmorType extends PaintableType
         if (paintedAttachments == null)
             paintedAttachments = resolveAttachments("PaintedAttachment", paintedAttachmentNames);
         return paintedAttachments.contains(attachment);
+    }
+
+    /** The points the piece has a colour for while no attachment colours them, to cover a painted one. */
+    public Set<String> getBareTintPoints()
+    {
+        return bareTints.keySet();
+    }
+
+    /** @return the colour of a point no attachment colours, or null when the texture with that paintjob shows it as it is */
+    @Nullable
+    public Integer getBareTint(String point, @Nullable Paintjob paintjob)
+    {
+        Map<Integer, Integer> tints = bareTints.getOrDefault(point, Map.of());
+        return tints.getOrDefault(paintjob == null ? 0 : paintjob.getId(), tints.get(EVERY_PAINTJOB));
     }
 
     /** @return whether a definition merged into this one wore more than the default attachments */
