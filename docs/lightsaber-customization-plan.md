@@ -413,11 +413,12 @@ Looked at on 1.20.1 and 1.21.1, next to three of the old lightsabers in the same
 
 - All 20 presets have the blade of their predecessor. The hilts are solid now. Mixed shapes have no gaps or steps, also the flat emitter on a round grip.
 - **The shell has to be drawn before the core.** The other way round it colours the core: white cores took on the blade colour and the black one
-  turned grey. `PartBladeRendererTest` guards the order.
+  turned grey. Shader mods draw everything opaque first whatever the order, so the dark core counts as see-through too, although it is not.
+  `PartBladeRendererTest` guards both.
 - Old items that no player has touched yet, such as those in item frames, are drawn from their parts as well.
 - 400 lightsabers in view: 50 frames per second with the old models, 42 with parts and 40 with 140 different combinations.
-- With BSL the black blade is still nearly white. Edges darkened to 170 and 110 and half the glow only make it light grey, and would look worse without
-  shaders, so the edge stays white.
+- The black blade is black without shaders and with Complementary, and dark grey between white edges with BSL. The old one is white with both shader packs.
+  Dimmer edges hardly darken it further, so the edge stays white.
 
 ## Tests
 
