@@ -51,6 +51,13 @@ class GunTypeThrowTest
     }
 
     @Test
+    void offHandWeaponDefaultsOffAndCanBeEnabledPerGun()
+    {
+        assertFalse(read("ShortName ordinaryGun").isOffHandWeapon());
+        assertTrue(read("ShortName armCannon", "OffHandWeapon True").isOffHandWeapon());
+    }
+
+    @Test
     void throwMassMakesTheHitDamageKinetic()
     {
         GunType type = read("ShortName testPilum", "SecondaryFunction Throw", "ThrowMass 2000", "MuzzleVelocity 20.0");

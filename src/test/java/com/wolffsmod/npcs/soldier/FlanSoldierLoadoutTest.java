@@ -49,6 +49,12 @@ class FlanSoldierLoadoutTest
         }
 
         @Override
+        public boolean offHandGun(String gun)
+        {
+            return gun.startsWith("leftArm");
+        }
+
+        @Override
         public boolean loads(String gun, String ammunition)
         {
             return ammunition.equals(gun.equals("bow") ? "arrowAmmo" : gun.replace("Gun", "Ammo"));
@@ -110,6 +116,15 @@ class FlanSoldierLoadoutTest
         // Whichever comes first takes the hand; the other is carried.
         assertEquals(new Slots<>("pistolGun", "riotShield", null, List.of("pistolGun")), assign("pistolGun", "riotShield", "pistolGun"));
         assertEquals(new Slots<>("knife", "riotShield", null, List.of()), assign("riotShield", "knife"));
+    }
+
+    @Test
+    void anOffHandWeaponIsHeldBesideADifferentGun()
+    {
+        assertEquals(new Slots<>("flameGun", "leftArmGun", "flameAmmo", List.of("leftArmAmmo", "missileAmmo")), assign("flameGun", "leftArmGun", "flameAmmo", "leftArmAmmo", "missileAmmo"));
+        // Alone it is the soldier's only gun, and beside a blade it stays put away as any other gun does.
+        assertEquals(new Slots<>("leftArmGun", null, "leftArmAmmo", List.of()), assign("leftArmGun", "leftArmAmmo"));
+        assertEquals(new Slots<>("knife", null, null, List.of("leftArmGun")), assign("knife", "leftArmGun"));
     }
 
     @Test

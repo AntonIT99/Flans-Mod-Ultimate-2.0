@@ -177,6 +177,17 @@ public final class FlansEquipment
     }
 
     /**
+     * Tells whether a gun is meant for the off hand of a mob beside a different gun in its main hand, such as the left arm
+     * weapon of a droid with built-in weapons. Either side.
+     *
+     * @return whether the stack is such a gun; false for any other item
+     */
+    public static boolean isOffHandWeapon(ItemStack weapon)
+    {
+        return EquipmentSupport.offHandWeapon(weapon);
+    }
+
+    /**
      * Tells how long a weapon such as a bow is drawn before it shoots. Whoever shoots it for a mob should have the mob use the
      * item for this time, which shows the draw to everyone, and fire afterwards.
      *

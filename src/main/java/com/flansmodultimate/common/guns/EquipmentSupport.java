@@ -174,6 +174,11 @@ public final class EquipmentSupport
         return weapon.getItem() instanceof GunItem gun && gun.getConfigType().isDeployable();
     }
 
+    public static boolean offHandWeapon(ItemStack weapon)
+    {
+        return weapon.getItem() instanceof GunItem gun && gun.getConfigType().isOffHandWeapon();
+    }
+
     public static boolean acceptsAmmunition(ItemStack weapon, ItemStack ammunition)
     {
         return acceptsAmmunition(weapon, ammunition, false);

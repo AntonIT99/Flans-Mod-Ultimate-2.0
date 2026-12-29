@@ -66,6 +66,9 @@ public final class FlanSoldierLoadout
         /** @return whether two guns are the same weapon, which an NPC may hold one of in each hand */
         boolean sameGun(T first, T second);
 
+        /** @return whether the gun is made for the off hand, beside whatever gun the main hand holds */
+        boolean offHandGun(T gun);
+
         /** @return whether the gun is reloaded with the ammunition */
         boolean loads(T gun, T ammunition);
     }
@@ -86,8 +89,8 @@ public final class FlanSoldierLoadout
     /**
      * Distributes the starting items of a class, in AddItem order. The first throwable is reserved for the projectile slot;
      * the first remaining handheld gun, melee weapon, throwable gun or supported non-Flan ranged weapon goes in the main hand. The
-     * off hand takes a shield, or a second gun only when it is the same weapon as the first, for dual wielding. A gun, bow
-     * or crossbow reloads from the projectile slot, which takes the first ammunition the main-hand weapon loads; without
+     * off hand takes a shield, or a second gun only when it is the same weapon as the first or made for the off hand, for dual
+     * wielding. A gun, bow or crossbow reloads from the projectile slot, which takes the first ammunition the main-hand weapon loads; without
      * any, or without such a weapon, it takes the first throwable. Everything else goes to the inventory, up to its size.
      */
     public static <T> Slots<T> assign(List<T> items, Items<T> rules)
@@ -110,7 +113,7 @@ public final class FlanSoldierLoadout
     private static <T> boolean offHand(Items<T> rules, @Nullable T gun, T item)
     {
         Kind kind = rules.kind(item);
-        return kind == Kind.SHIELD || gun != null && rules.kind(gun) == Kind.GUN && kind == Kind.GUN && rules.sameGun(gun, item);
+        return kind == Kind.SHIELD || gun != null && rules.kind(gun) == Kind.GUN && kind == Kind.GUN && (rules.sameGun(gun, item) || rules.offHandGun(item));
     }
 
     /** @return the index of the first wanted item, never the skipped index, or -1 */
@@ -141,6 +144,12 @@ public final class FlanSoldierLoadout
         public boolean sameGun(ItemStack first, ItemStack second)
         {
             return ItemStack.isSameItem(first, second);
+        }
+
+        @Override
+        public boolean offHandGun(ItemStack gun)
+        {
+            return FlansEquipment.isOffHandWeapon(gun);
         }
 
         @Override

@@ -58,7 +58,7 @@ public final class NpcAmmunition
         if (!supply(npc, weapon))
             return false;
         ItemStack spare = stack(npc.inventory.getProjectile());
-        boolean loaded = FlansEquipment.loadMagazine(npc, weapon, spare, slotChoice(npc));
+        boolean loaded = FlansEquipment.loadMagazine(npc, weapon, spare, heldSlotChoice(npc));
         if (spare.isEmpty())
         {
             npc.inventory.weapons.remove(PROJECTILE_INDEX);
@@ -116,7 +116,7 @@ public final class NpcAmmunition
             ItemStack selected = NpcWeaponChoice.ammunition(npc, weapon);
             return selected.isEmpty() ? Optional.empty() : Optional.of(selected);
         }
-        List<ItemStack> pool = carried(npc, weapon, slotChoice(npc));
+        List<ItemStack> pool = carried(npc, weapon, heldSlotChoice(npc));
         append(pool, NpcDefaultAmmo.forWeapon(npc, weapon));
         // A held gun has no definition the NPC module can key a remembered choice on, so its rounds are scored as needed.
         ItemStack chosen = choose(npc, null, false, pool);
@@ -166,6 +166,16 @@ public final class NpcAmmunition
     }
 
     /**
+     * @return {@link #slotChoice} for a gun in a hand. An NPC with an off-hand weapon beside a different gun loads each with
+     *         ammunition that fits, as the one projectile slot cannot be meant for both.
+     */
+    public static boolean heldSlotChoice(EntityNPCInterface npc)
+    {
+        ItemStack offHand = npc.getOffhandItem();
+        return slotChoice(npc) && (!FlansEquipment.isOffHandWeapon(offHand) || ItemStack.isSameItem(npc.getMainHandItem(), offHand) || !NpcEquipment.ranged(npc.getMainHandItem()));
+    }
+
+    /**
      * The ammunition a model's inherited firing statistics are read with: the Flan round the NPC fires, or else the AA gun's
      * or selected bank's default, so that the NPC shows what its model would fire even while it carries nothing it can.
      *
@@ -193,7 +203,7 @@ public final class NpcAmmunition
 
     private static boolean hasAmmunition(EntityNPCInterface npc, ItemStack weapon)
     {
-        return FlansEquipment.acceptsAmmunition(weapon, stack(npc.inventory.getProjectile()), slotChoice(npc)) || find(npc, stack -> FlansEquipment.acceptsAmmunition(weapon, stack)) >= 0;
+        return FlansEquipment.acceptsAmmunition(weapon, stack(npc.inventory.getProjectile()), heldSlotChoice(npc)) || find(npc, stack -> FlansEquipment.acceptsAmmunition(weapon, stack)) >= 0;
     }
 
     /**
@@ -393,7 +403,7 @@ public final class NpcAmmunition
     private static boolean supply(EntityNPCInterface npc, ItemStack weapon)
     {
         ItemStack current = stack(npc.inventory.getProjectile());
-        if (FlansEquipment.acceptsAmmunition(weapon, current, !tacticallySelected(npc, weapon) && slotChoice(npc)))
+        if (FlansEquipment.acceptsAmmunition(weapon, current, !tacticallySelected(npc, weapon) && heldSlotChoice(npc)))
             return true;
         int slot = find(npc, stack -> FlansEquipment.acceptsAmmunition(weapon, stack));
         if (slot < 0)
