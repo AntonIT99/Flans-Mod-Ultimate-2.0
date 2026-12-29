@@ -57,6 +57,9 @@ For scenes with Custom NPCs built by commands or a datapack:
   between walking, flying and swimming. A spawner's job needs a `SpawnerId`.
 - To photograph a walk, give a path of two `{Array:[I;x,y,z]}` points and `MovingPause:0b`, or the NPC stops while a player is near.
   Take each picture right after moving the spectator along: `execute as @e[tag=a,limit=1] at @s run tp @p ^-2.6 ^0.1 ^0.5 facing entity @s feet`.
+- To see an NPC fire a rocket or another explosive round, put the target well beyond its blast radius, such as 35 blocks for a
+  1 kg charge. Closer than about 85% of that radius it holds fire and keeps the gun lowered. Refill the ground between shots:
+  a target that drops into the crater is out of sight.
 - NPCs respawn after `/kill`. Merge `SpawnCycle:4` into all of them before clearing a scene,
   with the player near it: commands miss NPCs in chunks that are not loaded.
 - `/noppes` is refused inside functions; send it as the player. `/noppes clone add` also
