@@ -7904,6 +7904,159 @@
         ]
     },
 
+    "Star Wars Beskar Armour (Chest)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.26",
+            "BulletDefence": "0.26",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 9,
+            "Toughness": 3,
+            "MoveSpeedModifier": "0.98"
+        },
+        "items": [
+            "deathwatcharmor",
+            "deathwatchairbornearmor",
+            "deathwatchheavyarmor",
+            "niteowlarmor",
+            "supercommandoarmor",
+            "supercommandocaptainarmor",
+            "previzslaarmor",
+            "bokatanarmor",
+            "garsaxonarmor",
+            "sabinewrenarmor",
+            "neocrusaderarmor",
+            "neocrusaderrallymasterarmor",
+            "neocrusaderfieldmarshalarmor",
+            "neocrusaderveteranarmor",
+            "neocrusadershockarmor",
+            "mandaloreultimatearmor",
+            "cassusfettarmor",
+            "canderousordoarmor",
+            "mandalorianhunterarmor",
+            "mandalorianenforcerarmor",
+            "hiddenchainarmor",
+            "shaevizlaarmor",
+            "toriancaderaarmor",
+            "hetakolarmor",
+            "mandalorevindicatedarmor"
+        ]
+    },
+
+    "Star Wars Beskar Armour (Boots)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.10",
+            "BulletDefence": "0.10",
+            "PenetrationResistance": "0.84",
+            "ArmorPoints": 3,
+            "Toughness": 3
+        },
+        "items": [
+            "deathwatchboots",
+            "deathwatchairborneboots",
+            "deathwatchheavyboots",
+            "niteowlboots",
+            "supercommandoboots",
+            "supercommandocaptainboots",
+            "previzslaboots",
+            "bokatanboots",
+            "garsaxonboots",
+            "sabinewrenboots",
+            "neocrusaderboots",
+            "neocrusaderrallymasterboots",
+            "neocrusaderfieldmarshalboots",
+            "neocrusaderveteranboots",
+            "neocrusadershockboots",
+            "mandaloreultimateboots",
+            "cassusfettboots",
+            "canderousordoboots",
+            "mandalorianhunterboots",
+            "mandalorianenforcerboots",
+            "hiddenchainboots",
+            "shaevizlaboots",
+            "toriancaderaboots",
+            "hetakolboots",
+            "mandalorevindicatedboots"
+        ]
+    },
+
+    "Star Wars Beskar Armour (Helmet)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.10",
+            "BulletDefence": "0.10",
+            "PenetrationResistance": "2.40",
+            "ArmorPoints": 3,
+            "Toughness": 3
+        },
+        "items": [
+            "deathwatchhelmet",
+            "deathwatchairbornehelmet",
+            "deathwatchheavyhelmet",
+            "niteowlhelmet",
+            "supercommandohelmet",
+            "supercommandocaptainhelmet",
+            "previzslahelmet",
+            "bokatanhelmet",
+            "garsaxonhelmet",
+            "sabinewrenhelmet",
+            "neocrusaderhelmet",
+            "neocrusaderrallymasterhelmet",
+            "neocrusaderfieldmarshalhelmet",
+            "neocrusaderveteranhelmet",
+            "neocrusadershockhelmet",
+            "mandaloreultimatehelmet",
+            "cassusfetthelmet",
+            "canderousordohelmet",
+            "mandalorianhunterhelmet",
+            "mandalorianenforcerhelmet",
+            "hiddenchainhelmet",
+            "shaevizlahelmet",
+            "hetakolhelmet",
+            "mandalorevindicatedhelmet"
+        ]
+    },
+
+    "Star Wars Beskar Armour (Legs)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Defence": "0.20",
+            "BulletDefence": "0.19",
+            "PenetrationResistance": "1.56",
+            "ArmorPoints": 7,
+            "Toughness": 3,
+            "MoveSpeedModifier": "0.98"
+        },
+        "items": [
+            "deathwatchpants",
+            "deathwatchairbornepants",
+            "deathwatchheavypants",
+            "niteowlpants",
+            "supercommandopants",
+            "supercommandocaptainpants",
+            "previzslapants",
+            "bokatanpants",
+            "garsaxonpants",
+            "sabinewrenpants",
+            "neocrusaderpants",
+            "neocrusaderrallymasterpants",
+            "neocrusaderfieldmarshalpants",
+            "neocrusaderveteranpants",
+            "neocrusadershockpants",
+            "mandaloreultimatepants",
+            "cassusfettpants",
+            "canderousordopants",
+            "mandalorianhunterpants",
+            "mandalorianenforcerpants",
+            "hiddenchainpants",
+            "shaevizlapants",
+            "toriancaderapants",
+            "hetakolpants",
+            "mandalorevindicatedpants"
+        ]
+    },
+
     "Star Wars Commando Droid Chassis": {
         "properties": {
             "IssueDate": "Future",

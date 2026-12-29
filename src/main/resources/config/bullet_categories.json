@@ -17678,7 +17678,8 @@
             "RoundsPerItem": 50
         },
         "items": [
-            "dc15sammo"
+            "dc15sammo",
+            "galaar-15ammo"
         ]
     },
 
@@ -17765,7 +17766,8 @@
         },
         "items": [
             "dc17ammo",
-            "dh-17ammo"
+            "dh-17ammo",
+            "westar-35ammo"
         ]
     },
 
@@ -17788,7 +17790,7 @@
             "MuzzleVelocity": 300,
             "FallSpeed": 0.0
         },
-        "items": ["blasterammo", "dc-17mammo", "dc15ammo", "e-11ammo", "e-1rammo", "starwarsbattle_blasterammo", "westar-m5ammo"],
+        "items": ["blasterammo", "dc-17mammo", "dc15ammo", "e-11ammo", "e-1rammo", "mandalorianassaultrifleammo", "starwarsbattle_blasterammo", "westar-m5ammo"],
         "exceptions": {
             "MuzzleVelocity": [
                 "dc19invisibleammo"
@@ -18972,6 +18974,7 @@
             "flammenwerfer35ammo",
             "tapmk5_flammenwerfer35ammo",
             "m2flamethrowerammo",
+            "zxflameprojectorammo",
             "roks2ammo",
             "type93ammo",
             "flamerammo",

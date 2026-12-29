@@ -973,6 +973,19 @@
         ]
     },
 
+    "Star Wars - Death Watch (Clone Wars)": {
+        "properties": {
+            "IssueDate": "Future",
+            "VictoryFlagTexture": "flag_team_death_watch"
+        },
+        "propertyModes": {
+            "VictoryFlagTexture": "replace"
+        },
+        "items": [
+            "wolffstarwars_deathwatch"
+        ]
+    },
+
     "Star Wars - Galactic Empire": {
         "properties": {
             "IssueDate": "Future",
@@ -1045,6 +1058,32 @@
         "items": [
             "jedi",
             "wolffstarwars_jediorder"
+        ]
+    },
+
+    "Star Wars - Mandalorian Clans": {
+        "properties": {
+            "IssueDate": "Future",
+            "VictoryFlagTexture": "flag_team_mandalorian_clans"
+        },
+        "propertyModes": {
+            "VictoryFlagTexture": "replace"
+        },
+        "items": [
+            "wolffstarwars_mandalorianclans"
+        ]
+    },
+
+    "Star Wars - Neo-Crusaders": {
+        "properties": {
+            "IssueDate": "Future",
+            "VictoryFlagTexture": "flag_team_neo_crusaders"
+        },
+        "propertyModes": {
+            "VictoryFlagTexture": "replace"
+        },
+        "items": [
+            "wolffstarwars_neocrusaders"
         ]
     },
 

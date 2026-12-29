@@ -18179,6 +18179,36 @@
         ]
     },
 
+    "GALAAR-15 Blaster Carbine (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.65,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.065,
+            "RandomRecoilYawRange": 0.091,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 260.0,
+            "RoundsPerMin": 550.0,
+            "Dispersion": 0.22,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blastergalaar-15"
+        ]
+    },
+
     "Galil": {
         "properties": {
             "IssueDate": "1972",
@@ -26348,6 +26378,36 @@
         },
         "items": [
             "nuclear_fusion_rocket"
+        ]
+    },
+
+    "Mandalorian Assault Rifle (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.65,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.065,
+            "RandomRecoilYawRange": 0.091,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 300.0,
+            "RoundsPerMin": 450.0,
+            "Dispersion": 0.17,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blastermandalorianassaultrifle"
         ]
     },
 
@@ -39094,6 +39154,36 @@
         ]
     },
 
+    "WESTAR-35 Blaster Pistol (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.7,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.07,
+            "RandomRecoilYawRange": 0.098,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "Damage": 1,
+            "MuzzleVelocity": 250.0,
+            "RoundsPerMin": 420.0,
+            "Dispersion": 0.36,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "blasterwestar-35"
+        ]
+    },
+
     "WESTAR-M5 Blaster Rifle (Fictional)": {
         "properties": {
             "IssueDate": "Future",
@@ -39847,6 +39937,35 @@
         },
         "items": [
             "44_zbvz37"
+        ]
+    },
+
+    "ZX Flame Projector (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "Recoil": 0.03,
+            "RecoilYaw": 0,
+            "RandomRecoilRange": 0.003,
+            "RandomRecoilYawRange": 0.004,
+            "CounterRecoilForce": 0.8,
+            "CounterRecoilForceSneaking": 0.7,
+            "CounterRecoilForceProne": 0.49,
+            "CounterRecoilForceSprinting": 0.9,
+            "DecreaseRecoil": 0,
+            "DecreaseRecoilYaw": 0,
+            "RecoilSneakingMultiplier": 0.75,
+            "RecoilSneakingMultiplierYaw": 0.65,
+            "RecoilWalkingMultiplier": 1.15,
+            "RecoilWalkingMultiplierYaw": 1.1,
+            "RecoilSprintingMultiplier": 1.35,
+            "RecoilSprintingMultiplierYaw": 1.2,
+            "MuzzleVelocity": 30,
+            "RoundsPerMin": 600,
+            "Dispersion": 2.0,
+            "EjectCasings": "false"
+        },
+        "items": [
+            "zxflameprojector"
         ]
     }
 }
