@@ -156,16 +156,21 @@ final class ContentPackModels
         }
     }
 
-    /** A preset of a weapon that is put together from parts shows the icon of its own name, or that of the weapon if there is none. */
+    /** A preset of a weapon that is put together from parts shows the icon of its own name, or that of the weapon if there is none. So does the bare core. */
     private static void generatePresetModels(GunType weapon, ResourceUtils.ModelJson model, Path outputFolder)
     {
         List<WeaponPreset> presets = weapon.getWeaponParts().getPresets();
+        if (presets.isEmpty())
+            return;
         for (int i = 1; i < presets.size(); i++)
         {
             String name = presets.get(i).name();
             model.addPreset(i, name);
             writePresetModelJson(outputFolder, name, name, weapon);
         }
+        String core = weapon.getWeaponParts().getCoreIcon();
+        model.addPreset(presets.size(), core);
+        writePresetModelJson(outputFolder, core, core, weapon);
     }
 
     private static void writePresetModelJson(Path outputFolder, String modelName, String presetName, InfoType config)

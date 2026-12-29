@@ -81,6 +81,26 @@ public class PackBlockType extends BlockType
         NONE, CLICK, AUTOMATIC
     }
 
+    /** The screen a click on the prop opens. */
+    public enum Screen
+    {
+        NONE("None"), PART_WORKBENCH("PartWorkbench");
+
+        private final String key;
+
+        Screen(String key)
+        {
+            this.key = key;
+        }
+
+        /** The way definitions write it. */
+        @Override
+        public String toString()
+        {
+            return key;
+        }
+    }
+
     private static final float MIN_COORDINATE = -16F;
     private static final float MAX_COORDINATE = 32F;
     private static final int MAX_BURN_ODDS = 300;
@@ -184,6 +204,7 @@ public class PackBlockType extends BlockType
     private String doorOpenSound;
     @Nullable
     private String doorCloseSound;
+    private Screen opens = Screen.NONE;
 
     @Override
     protected void read(TypeFile file)
@@ -247,6 +268,9 @@ public class PackBlockType extends BlockType
             readEmitter(values, file);
         readSeat(file);
         readDoor(file);
+        opens = readValue("Opens", opens, Screen.class, file);
+        if (opens != Screen.NONE && !requireModel("Opens", file))
+            opens = Screen.NONE;
     }
 
     private void readSeat(TypeFile file)

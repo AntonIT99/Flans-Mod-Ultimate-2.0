@@ -3,8 +3,10 @@ package com.flansmodultimate.common.block;
 import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.common.block.entity.PropBlockEntity;
 import com.flansmodultimate.common.entity.PropSeat;
+import com.flansmodultimate.common.inventory.PartWorkbenchMenu;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.block.FlanEntityBlock;
+import com.flansmodultimate.platform.menu.MenuPlatform;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -12,8 +14,10 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -148,10 +152,16 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PackBlockTy
         return null;
     }
 
-    /** Sits down on a prop with a seat; a sneaking player uses the item in their hand instead. */
+    /** Opens the screen of the prop or sits down on its seat; a sneaking player uses the item in their hand instead. */
     @Override
     protected InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand)
     {
+        if (configType.getOpens() == PackBlockType.Screen.PART_WORKBENCH && !player.isShiftKeyDown())
+        {
+            if (player instanceof ServerPlayer serverPlayer)
+                MenuPlatform.open(serverPlayer, new SimpleMenuProvider((containerId, inventory, user) -> new PartWorkbenchMenu(containerId, inventory, pos), getName()), pos);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (configType.getSeat() == null || hand != InteractionHand.MAIN_HAND || player.isPassenger() || player.isShiftKeyDown())
             return super.interact(state, level, pos, player, hand);
         if (!level.isClientSide)

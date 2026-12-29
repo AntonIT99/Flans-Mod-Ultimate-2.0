@@ -251,6 +251,8 @@ class StarWarsLightsaberTest
                 List<WeaponPreset> presets = weapon.getWeaponParts().getPresets();
                 for (int i = 1; i < presets.size(); i++)
                     model.addPreset(i, presets.get(i).name());
+                model.addPreset(presets.size(), weapon.getWeaponParts().getCoreIcon());
+                assertIcon(weapon.getWeaponParts().getCoreIcon());
                 for (WeaponPreset preset : presets)
                     assertIcon(preset.name());
             }

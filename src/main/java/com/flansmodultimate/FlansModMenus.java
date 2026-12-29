@@ -8,6 +8,7 @@ import com.flansmodultimate.common.inventory.GunBoxMenu;
 import com.flansmodultimate.common.inventory.GunWorkbenchMenu;
 import com.flansmodultimate.common.inventory.MechaInventoryMenu;
 import com.flansmodultimate.common.inventory.PaintjobTableMenu;
+import com.flansmodultimate.common.inventory.PartWorkbenchMenu;
 import com.flansmodultimate.platform.menu.MenuPlatform;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -31,6 +32,8 @@ public final class FlansModMenus
         () -> MenuPlatform.menuType(PaintjobTableMenu::createFromNetwork));
     public static final Supplier<? extends MenuType<AmmoBenchMenu>> ammoBenchMenu = FlansModRegistries.menuRegistry.register("ammo_bench_menu",
         () -> MenuPlatform.menuType((windowId, inv, buf) -> new AmmoBenchMenu(windowId, inv, buf.readBlockPos())));
+    public static final Supplier<? extends MenuType<PartWorkbenchMenu>> partWorkbenchMenu = FlansModRegistries.menuRegistry.register("part_workbench_menu",
+        () -> MenuPlatform.menuType((windowId, inv, buf) -> new PartWorkbenchMenu(windowId, inv, buf.readBlockPos())));
     public static final Supplier<? extends MenuType<ArmorBoxMenu>> armorBoxMenu = FlansModRegistries.menuRegistry.register("armorbox_menu",
         () -> MenuPlatform.menuType(ArmorBoxMenu::createFromNetwork));
     public static final Supplier<? extends MenuType<GunBoxMenu>> gunBoxMenu = FlansModRegistries.menuRegistry.register("gunbox_menu",

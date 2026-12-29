@@ -195,28 +195,30 @@ The `lightsaber_a` to `lightsaber_c` of another pack share the balance category.
 
 ### The lightsaber forge
 
-A block of the pack. Blocks of packs cannot open a screen today, so `PackBlockType` gets a key `Opens PartWorkbench`, which names no lightsabers.
+A block of the pack, built in step 3. `Opens PartWorkbench` in the definition of a block with a 3D model opens the screen. Neither the key nor the
+screen names lightsabers, so other packs can use them for their own weapons.
 
 ```
-+--------------------------------------------------+
-|  Lightsaber Forge                                |
-|                                                  |
-|  [Weapon]      ~~~ turning preview ~~~   Presets |
-|                                          <  1 >  |
-|  (Emitter) (Lens) (Crystal) (Grip) (Pommel)      |
-|                                                  |
-|  [Ignite]  [Take apart]              [Fit parts] |
-|  Inventory                                       |
-+--------------------------------------------------+
++----------------------------------------------+
+| Lightsaber Forge              [Switch Off][?]|
+| +------------------------------------------+ |
+| | name        ~~~ turning preview ~~~      | |
+| +------------------------------------------+ |
+| [Weapon] (Grip)(Emitter)(Pommel)(Crystal)  [Take Apart] |
+| ready-made combinations, 11 x 2, scroll bar  |
+| Inventory                                    |
++----------------------------------------------+
 ```
 
-- A click on a part in the inventory fits it at once. The replaced part goes back to the player.
-- **Taking apart** returns every part without loss, also from a preset. Defaults become real items at that moment. The server writes the
-  part data first and then hands out the items, so nothing can be doubled.
-- **Presets** shows the ready-made combinations. "Fit parts" fits one if the player carries the parts. In creative mode the parts are free.
-- "Ignite" extends the blade in the preview, so that the colour can be judged before leaving.
-- A lightsaber starts from an empty hilt core or from any existing lightsaber.
-- The gun workbench does not offer the part slots, and says to use the forge.
+- The part slots are a view of the weapon's own data and hold nothing themselves, so a part is never in two places. Parts are put in and taken
+  out like any item. A shift-click on a part in the inventory exchanges it at once, and the replaced part goes back to the player.
+- **Take Apart** returns every part without loss, also from a preset. Defaults become real items at that moment. The server writes the part data
+  first and then hands out the items, so nothing can be doubled.
+- **Presets** are a grid instead of pages. A click fits one if the player carries the parts, in the right paintjob; the tooltip shows missing ones in
+  red. In creative mode the parts are free.
+- The preview shows the part or preset under the mouse. "Switch Off" pulls the blade in, so that the hilt can be seen up close.
+- A lightsaber starts from an empty hilt core or from any existing lightsaber. The core is a slim power cell inside the grip with an own name and icon.
+- The gun workbench does not offer the part slots, and names the block that does.
 - Every change is checked on the server, including era restrictions.
 
 An own dismantling machine that takes time and may lose parts, as in Advanced Lightsabers, is left out. It would punish trying things.
@@ -344,8 +346,8 @@ The pack has no recipes today, so this is a new offer and does not take anything
 
 ## Sounds
 
-All colours share the sounds of today, and that stays. The forge needs one sound for fitting a part and one for finishing. The
-Darksaber is described as higher and more like a screech, and a cracked crystal should crackle; both are optional and come last. New
+All colours share the sounds of today, and that stays. The forge uses sounds of Minecraft for fitting a part, for
+completing a weapon and for taking it apart, and the weapon's own ones for the blade of the preview. The Darksaber is described as higher and more like a screech, and a cracked crystal should crackle; both are optional and come last. New
 sounds are our own, measured against known ones and never copied.
 
 ## Other mods
@@ -376,7 +378,7 @@ step 2.
    syntax, tooltips. Nothing changes for packs without these keys. Parts are drawn through `GpuModelCache` like the weapon itself; the present
    drawing of attachments does not use it.
 2. **Conversion of the pack, done.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Classes and category files name them.
-3. **Forge.** Block, menu, screen, sounds, translations.
+3. **Forge, done.** Block, menu, screen, sounds, translations, look of the empty core.
 4. **Icons.** Layers and the model that combines them.
 5. **More presets and colours.** 8 double-bladed ones, 5 new crystals with 10 presets, missing colours of the crystal blocks.
 6. **Survival.** Recipes and drops.

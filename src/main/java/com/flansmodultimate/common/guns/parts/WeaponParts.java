@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.guns.parts;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.item.ReplacedGunItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
@@ -151,10 +152,21 @@ public final class WeaponParts
         return assembly;
     }
 
-    /** The number of the preset whose icon shows the stack best: the one it has, else the first with the same needed parts such as the crystal, else the default. */
+    /** The name of the icon for a stack without any part. */
+    public String getCoreIcon()
+    {
+        return ResourceUtils.sanitize(weapon.getOriginalShortName()) + "core";
+    }
+
+    /**
+     * The number of the preset whose icon shows the stack best: the one it has, else the first with the same needed parts such as the crystal, else the
+     * default. A stack without any part has the number after the last preset.
+     */
     public int getIconPreset(ItemStack stack)
     {
         WeaponAssembly assembly = of(stack);
+        if (assembly.parts().isEmpty())
+            return presets.size();
         if (assembly.preset() != null)
             return presets.indexOf(assembly.preset());
         List<PartSlot> needed = slots.stream().filter(PartSlot::required).toList();
@@ -172,6 +184,21 @@ public final class WeaponParts
     {
         FittedPart part = assembly.getPart(slot);
         return part == null ? null : part.type();
+    }
+
+    /** @return the parts of the weapon in the stack, or null for anything that is not put together from parts */
+    @Nullable
+    public static WeaponParts ofWeapon(ItemStack stack)
+    {
+        // Old items turn into the weapon that took their place as soon as a player carries them.
+        return stack.getItem() instanceof GunItem gun && !(gun instanceof ReplacedGunItem) && gun.getConfigType().getWeaponParts().isModular() ? gun.getConfigType().getWeaponParts() : null;
+    }
+
+    /** @return the kind of part the stack is, or null for anything that is no part of a weapon */
+    @Nullable
+    public static AttachmentType getPartType(ItemStack stack)
+    {
+        return stack.getItem() instanceof IPaintableItem<?> item && item.getPaintableType() instanceof AttachmentType type && type.isPart() ? type : null;
     }
 
     private WeaponAssembly assemble(List<FittedPart> parts)
@@ -234,9 +261,8 @@ public final class WeaponParts
      */
     public boolean fit(ItemStack stack, ItemStack part)
     {
-        if (!(part.getItem() instanceof IPaintableItem<?> item) || !(item.getPaintableType() instanceof AttachmentType type))
-            return false;
-        return fit(stack, type, part);
+        AttachmentType type = getPartType(part);
+        return type != null && fit(stack, type, part);
     }
 
     boolean fit(ItemStack stack, AttachmentType type, ItemStack part)
@@ -251,7 +277,17 @@ public final class WeaponParts
         return true;
     }
 
-    private static void write(ItemStack stack, List<FittedPart> parts)
+    /** Takes the part out of the slot, which stays empty. */
+    public ItemStack remove(ItemStack stack, PartSlot slot)
+    {
+        FittedPart removed = of(stack).getPart(slot);
+        if (removed == null)
+            return ItemStack.EMPTY;
+        write(stack, of(stack).parts().stream().filter(part -> part != removed).toList());
+        return removed.stack().copy();
+    }
+
+    static void write(ItemStack stack, List<FittedPart> parts)
     {
         CompoundTag saved = new CompoundTag();
         for (FittedPart part : parts)
@@ -273,6 +309,6 @@ public final class WeaponParts
             if (!type.getWeaponName().isEmpty())
                 return Component.translatableWithFallback("item.flansmod." + type.getShortName() + ".weapon", type.getWeaponName(), weaponName);
         }
-        return weaponName;
+        return assembly.parts().isEmpty() ? Component.translatable("item.flansmodultimate.weapon_core", weaponName) : weaponName;
     }
 }

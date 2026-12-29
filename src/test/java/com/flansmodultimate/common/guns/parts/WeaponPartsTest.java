@@ -269,7 +269,7 @@ class WeaponPartsTest
         saber.getWeaponParts().fit(stack, red, new ItemStack(Items.REDSTONE));
         assertEquals(1, saber.getWeaponParts().getIconPreset(stack));
         ItemStack own = bare();
-        assertEquals(0, saber.getWeaponParts().getIconPreset(own));
+        assertEquals(2, saber.getWeaponParts().getIconPreset(own), "the number after the presets shows the bare core");
         saber.getWeaponParts().fit(own, red, new ItemStack(Items.REDSTONE));
         assertNull(saber.getWeaponParts().of(own).preset());
         assertEquals(1, saber.getWeaponParts().getIconPreset(own), "a hilt without its other parts");

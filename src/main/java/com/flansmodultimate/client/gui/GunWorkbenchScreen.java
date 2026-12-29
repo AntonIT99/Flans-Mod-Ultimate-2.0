@@ -1,11 +1,13 @@
 package com.flansmodultimate.client.gui;
 
 import com.flansmodultimate.FlansModTextures;
+import com.flansmodultimate.common.block.PropBlock;
 import com.flansmodultimate.common.inventory.GunWorkbenchMenu;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.GunType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.PacketSelectPaintjob;
@@ -15,6 +17,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import net.minecraft.client.Minecraft;
@@ -22,6 +25,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,6 +35,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class GunWorkbenchScreen extends AbstractContainerScreen<GunWorkbenchMenu>
 {
@@ -55,6 +60,7 @@ public class GunWorkbenchScreen extends AbstractContainerScreen<GunWorkbenchMenu
     private Paintjob hoveringPaintjob;
     private Component hoveringModSlotTooltip;
     private boolean flipGunModel;
+    private final String partWorkbenches = findPartWorkbenches();
 
     public GunWorkbenchScreen(GunWorkbenchMenu menu, Inventory inv, Component title)
     {
@@ -189,6 +195,15 @@ public class GunWorkbenchScreen extends AbstractContainerScreen<GunWorkbenchMenu
         renderPaintjobs(gg, gunStack, type, applicable);
         updateHoveringPaintjob(mouseX, mouseY, applicable);
         renderDyeRequirementsRow(gg, hoveringPaintjob);
+        if (type.getWeaponParts().isModular() && !StringUtils.isEmpty(partWorkbenches))
+            gg.drawWordWrap(font, Component.translatable("gui.flansmodultimate.gun_workbench.parts", partWorkbenches), leftPos + ATTACH_SLOTS_GUI_X, topPos + ATTACH_SLOTS_GUI_Y, SLOT_SIZE * 8, 0x404040);
+    }
+
+    /** Names of the blocks at which the parts of a weapon are exchanged. */
+    private static String findPartWorkbenches()
+    {
+        return BuiltInRegistries.BLOCK.stream().filter(block -> block instanceof PropBlock prop && prop.getConfigType().getOpens() == PackBlockType.Screen.PART_WORKBENCH)
+            .map(block -> block.getName().getString()).collect(Collectors.joining(", "));
     }
 
     private static float getDamageStat(ItemStack gunStack, GunItem gunItem)
