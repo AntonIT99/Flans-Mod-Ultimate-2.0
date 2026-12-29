@@ -49,6 +49,7 @@ class NpcLauncherReloadTest
             roles.when(() -> NpcInfantryRole.of(npc)).thenReturn(ClassRole.ANTI_TANK);
             equipment.when(() -> NpcEquipment.ranged(npc)).thenReturn(true);
             equipment.when(() -> NpcEquipment.rangedWeapon(npc)).thenReturn(launcher);
+            equipment.when(() -> NpcEquipment.meleeWeapon(npc)).thenReturn(ItemStack.EMPTY);
             threats.when(() -> NpcVehicleThreats.groundVehicle(target)).thenReturn(vehicle);
             weapons.when(() -> NpcWeaponChoice.antiArmor(npc, launcher)).thenReturn(antiArmor);
             assertEquals(engaged, NpcEquipmentRangedGoal.engages(npc));

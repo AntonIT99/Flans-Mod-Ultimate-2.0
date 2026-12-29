@@ -27,7 +27,10 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 
 import java.util.EnumSet;
 
-/** Melee soldiers close while an opening javelin throw runs independently, then use ordinary item melee attacks. */
+/**
+ * Melee soldiers close while an opening javelin throw runs independently, then use ordinary item melee attacks. So does any soldier with
+ * nothing but a melee weapon that stops shots, such as a lightsaber or an electrostaff: it comes on behind its raised weapon.
+ */
 public final class NpcMeleeRoleGoal extends Goal
 {
     /** Speed factor of Custom NPCs' own melee charge */
@@ -167,7 +170,7 @@ public final class NpcMeleeRoleGoal extends Goal
     private boolean threatens(LivingEntity target, boolean near, EquippedBlockProperties block)
     {
         if (ranged(target))
-            return block.stopsProjectiles() || block.deflectChance() > 0D;
+            return stopsShots(block);
         return near && guarding;
     }
 
@@ -186,8 +189,19 @@ public final class NpcMeleeRoleGoal extends Goal
 
     private static boolean automatic(EntityNPCInterface npc)
     {
-        return NpcInfantryRole.of(npc) == ClassRole.MELEE && TacticKind.of(npc) == TacticKind.STANDARD && !NpcMounts.seated(npc) && NpcTuning.of(npc).tactic() == NpcTuning.Tactic.CUSTOM_NPCS
+        return (NpcInfantryRole.of(npc) == ClassRole.MELEE || stopsShots(npc) && meleeOnly(npc)) && TacticKind.of(npc) == TacticKind.STANDARD && !NpcMounts.seated(npc) && NpcTuning.of(npc).tactic() == NpcTuning.Tactic.CUSTOM_NPCS
             && CustomNpcsPlatform.tacticalVariant(npc) == 0 && NpcCombatMovement.allowed(npc) && !NpcDuties.retreating(npc);
+    }
+
+    /** @return whether the NPC's melee weapon can turn away or stop shots while it is raised, as a lightsaber or an electrostaff does */
+    private static boolean stopsShots(EntityNPCInterface npc)
+    {
+        return FlansEquipment.getBlockProperties(NpcEquipment.meleeWeapon(npc)).filter(NpcMeleeRoleGoal::stopsShots).isPresent();
+    }
+
+    private static boolean stopsShots(EquippedBlockProperties block)
+    {
+        return block.stopsProjectiles() || block.deflectChance() > 0D;
     }
 
     private boolean permits(LivingEntity target)

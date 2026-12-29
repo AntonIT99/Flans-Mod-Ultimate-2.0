@@ -112,7 +112,8 @@ public final class MeleeBlocking
         Vec3 flat = new Vec3(towardsSource.x, 0D, towardsSource.z);
         if (flat.lengthSqr() < 1.0E-6D)
             return true;
-        Vec3 look = holder.getLookAngle();
+        // Where the head looks, as for vanilla shields: the body of an NPC faces where it walks.
+        Vec3 look = holder.getViewVector(1F);
         Vec3 flatLook = new Vec3(look.x, 0D, look.z);
         return flatLook.lengthSqr() < 1.0E-6D || flat.normalize().dot(flatLook.normalize()) > FRONT_COS;
     }
@@ -221,7 +222,7 @@ public final class MeleeBlocking
             return Optional.empty();
         if (StringUtils.isNotBlank(type.getDeflectSound()))
             PacketPlaySound.sendSoundPacket(holder, type.getMeleeSoundRange(), type.getDeflectSound(), type.isDistortSound());
-        return Optional.of(holder.getLookAngle());
+        return Optional.of(holder.getViewVector(1F));
     }
 
     /** Applies a block state received from the server; client side. Zero ticks lowers it. */
