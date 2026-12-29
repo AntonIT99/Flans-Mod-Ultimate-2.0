@@ -11,12 +11,12 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValue;
 
 /**
  * Cosmetic effects of an energy blade, a powered sword or any other weapon with a blade: how it extends when switched
- * on, the light around it, the trail of its swings and the sparks of its hits. Everything is off by default. The glow,
- * the trail and the extending need the blade's ends from the weapon's model.
+ * on, the light and the lightning around it, the trail of its swings and the sparks of its hits. Everything is off by
+ * default. The glow, the lightning, the trail and the extending need the blade's ends from the weapon's model.
  */
-public record BladeEffects(int toggleOnTicks, int toggleOffTicks, Glow glow, Trail trail, ImpactSparks sparks, int heldLight)
+public record BladeEffects(int toggleOnTicks, int toggleOffTicks, Glow glow, Lightning lightning, Trail trail, ImpactSparks sparks, int heldLight)
 {
-    public static final BladeEffects NONE = new BladeEffects(0, 0, Glow.NONE, Trail.NONE, ImpactSparks.DEFAULT, 0);
+    public static final BladeEffects NONE = new BladeEffects(0, 0, Glow.NONE, Lightning.NONE, Trail.NONE, ImpactSparks.DEFAULT, 0);
 
     private static final int MAX_TOGGLE_TICKS = 200;
     private static final int MAX_LIGHT = 15;
@@ -49,6 +49,34 @@ public record BladeEffects(int toggleOnTicks, int toggleOffTicks, Glow glow, Tra
         }
     }
 
+    /** Whether anything is drawn around the held weapon. */
+    public boolean visible()
+    {
+        return glow.visible() || lightning.visible() || trail.visible();
+    }
+
+    /** Arcs of lightning that writhe along the blade. The size is how far they reach from its middle, in model units. */
+    public record Lightning(float red, float green, float blue, int arcs, float size)
+    {
+        public static final Lightning NONE = new Lightning(1F, 1F, 1F, 0, 1.5F);
+        private static final int MAX_ARCS = 12;
+        private static final float MAX_SIZE = 32F;
+
+        public Lightning
+        {
+            red = Limits.finite(red, 1F);
+            green = Limits.finite(green, 1F);
+            blue = Limits.finite(blue, 1F);
+            arcs = Mth.clamp(arcs, 0, MAX_ARCS);
+            size = Limits.finite(size, MAX_SIZE);
+        }
+
+        public boolean visible()
+        {
+            return arcs > 0 && size > 0F;
+        }
+    }
+
     /** Streak behind a swung blade, fading out over this many ticks. */
     public record Trail(float red, float green, float blue, float ticks)
     {
@@ -73,9 +101,12 @@ public record BladeEffects(int toggleOnTicks, int toggleOffTicks, Glow glow, Tra
     {
         float[] glowColour = readColour("BladeGlowColor", new float[]{1F, 1F, 1F}, file);
         Glow glow = new Glow(glowColour[0], glowColour[1], glowColour[2], readValue("BladeGlowSize", NONE.glow.size, file), readValue("BladeFlicker", NONE.glow.flicker, file));
+        float[] lightningColour = readColour("BladeLightningColor", glowColour, file);
+        Lightning lightning = new Lightning(lightningColour[0], lightningColour[1], lightningColour[2], readValue("BladeLightning", NONE.lightning.arcs, file),
+            readValue("BladeLightningSize", NONE.lightning.size, file));
         float[] trailColour = readColour("BladeTrailColor", glowColour, file);
         Trail trail = new Trail(trailColour[0], trailColour[1], trailColour[2], readValue("BladeTrailTime", NONE.trail.ticks, file));
-        return new BladeEffects(readValue("ToggleOnTime", NONE.toggleOnTicks, file), readValue("ToggleOffTime", NONE.toggleOffTicks, file), glow, trail, ImpactSparks.read(file, "MeleeSpark"),
+        return new BladeEffects(readValue("ToggleOnTime", NONE.toggleOnTicks, file), readValue("ToggleOffTime", NONE.toggleOffTicks, file), glow, lightning, trail, ImpactSparks.read(file, "MeleeSpark"),
             readValue("HeldLight", NONE.heldLight, file));
     }
 

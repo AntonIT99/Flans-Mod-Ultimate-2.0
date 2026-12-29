@@ -35,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Draws the {@link BladeEffects} of a weapon: the light around its blade, the streak behind a swing, and the scaling with
- * which the toggle parts extend. The light is added to what is behind it and has no texture, so it fades out smoothly.
+ * Draws the {@link BladeEffects} of a weapon: the light and the lightning around its blade, the streak behind a swing, and
+ * the scaling with which the toggle parts extend. The light is added to what is behind it and has no texture, so it fades out smoothly.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class BladeEffectRenderer
@@ -75,14 +75,14 @@ public final class BladeEffectRenderer
     }
 
     /**
-     * Draws the glow and the swing trail of each blade in the gun's scaled space.
+     * Draws the glow, the lightning and the swing trail of each blade in the gun's scaled space.
      *
      * @param context where the weapon is drawn, or null inside another model
      */
     public static void render(ModelGun model, GunAnimations animations, @Nullable ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers)
     {
         BladeEffects effects = model.getType().getBladeEffects();
-        if (!effects.glow().visible() && !effects.trail().visible() || context == ItemDisplayContext.GUI || ShaderPlatform.isRenderingShadowPass())
+        if (!effects.visible() || context == ItemDisplayContext.GUI || ShaderPlatform.isRenderingShadowPass())
             return;
 
         float extension = animations.getToggleExtension(ClientPlatform.partialTick());
@@ -111,6 +111,15 @@ public final class BladeEffectRenderer
             LivingEntity holder = holder(context);
             float strength = flicker(effects.glow().flicker(), Util.getMillis(), holder == null ? 0 : holder.getId());
             renderGlow(effects.glow(), strength, base, tip, effects.glow().size() * modelUnit * Mth.sqrt(Math.min(1F, extension)), perspective, buffers);
+        }
+        if (effects.lightning().visible() && extension > 0F)
+        {
+            Vector3f from = new Vector3f(modelBase.x, modelBase.y, modelBase.z);
+            Vector3f to = new Vector3f(modelTip.x, modelTip.y, modelTip.z).sub(from).mul(extension).add(from);
+            LivingEntity holder = holder(context);
+            // The two ends of a staff do not spark alike
+            int seed = 31 * (holder == null ? 0 : holder.getId()) + Float.hashCode(to.x + 2F * to.y + 3F * to.z);
+            BladeLightning.render(effects.lightning(), from, to, seed, Util.getMillis(), Math.min(1F, extension), perspective, pose, buffers);
         }
     }
 
@@ -246,7 +255,7 @@ public final class BladeEffectRenderer
     /** Fades the colour and not the opacity, because the shaders leave out every pixel below a tenth of it, which would cut the light off. */
     // One argument per vertex attribute
     @SuppressWarnings("java:S107")
-    private static void vertex(VertexConsumer consumer, Vector3f centre, Vector3f direction, float distance, float red, float green, float blue, float strength)
+    static void vertex(VertexConsumer consumer, Vector3f centre, Vector3f direction, float distance, float red, float green, float blue, float strength)
     {
         VertexPlatform.vertex(consumer, centre.x + direction.x * distance, centre.y + direction.y * distance, centre.z + direction.z * distance, red * strength, green * strength, blue * strength, 1F, 0.5F, 0.5F,
             OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, 0F, 1F, 0F);
