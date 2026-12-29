@@ -48,6 +48,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public final class ClientRenderHooksImpl implements IClientRenderHooks
 {
@@ -233,6 +234,12 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
         if (drawn != null || RenderedMuzzles.isFirstPerson(shooter))
             return drawn;
         return getMuzzleFlashPosition(shooter, hand, new Vector3f(), getMuzzleFlashHandOffset(item.getConfigType(), stack));
+    }
+
+    @Override
+    public boolean isHeldGunLowered(LivingEntity shooter, InteractionHand hand)
+    {
+        return ModClientConfig.get().shotsFromMuzzle && RenderedMuzzles.isLowered(shooter, hand);
     }
 
     @Override
@@ -461,10 +468,10 @@ public final class ClientRenderHooksImpl implements IClientRenderHooks
     }
 
     @Override
-    public void spawnTrail(String trailTexture, Vec3 origin, Vec3 hitPos, float width, float length, float bulletSpeed)
+    public void spawnTrail(String trailTexture, Vec3 origin, Supplier<Vec3> visibleOrigin, Vec3 hitPos, float width, float length, float bulletSpeed)
     {
         ResourceLocation resLoc = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "textures/skins/" + trailTexture + FileUtils.PNG_EXTENSION);
-        InstantBulletRenderer.addTrail(new InstantShotTrail(origin, hitPos, width, length, bulletSpeed, resLoc));
+        InstantBulletRenderer.addTrail(new InstantShotTrail(origin, visibleOrigin, hitPos, width, length, bulletSpeed, resLoc));
     }
 
     @Override

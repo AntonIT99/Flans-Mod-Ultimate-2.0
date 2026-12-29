@@ -41,7 +41,11 @@ public final class RenderedMuzzles
     private static LivingEntity drawn;
     private static Vec3 drawnAt = Vec3.ZERO;
 
-    private record Muzzle(Vec3 position, int tick)
+    /**
+     * @param raised
+     *            whether the weapon was drawn aimed rather than hanging down
+     */
+    private record Muzzle(Vec3 position, int tick, boolean raised)
     {}
 
     /** Call before an entity is drawn, with the pose its renderer starts from. Menu previews, silhouettes and shadow maps are left out. */
@@ -62,23 +66,23 @@ public final class RenderedMuzzles
     }
 
     /** Notes the muzzle of a gun in the hand of the entity being drawn, given in the pose the gun is drawn with. */
-    public static void thirdPerson(LivingEntity holder, InteractionHand hand, PoseStack poseStack, float x, float y, float z)
+    public static void thirdPerson(LivingEntity holder, InteractionHand hand, boolean raised, PoseStack poseStack, float x, float y, float z)
     {
         if (drawn != holder)
             return;
         Vector3f point = ENTITY_FROM_POSE.transformPosition(poseStack.last().pose().transformPosition(new Vector3f(x, y, z)));
-        remember(THIRD_PERSON, holder, hand, drawnAt.add(point.x, point.y, point.z));
+        remember(THIRD_PERSON, holder, hand, drawnAt.add(point.x, point.y, point.z), raised);
     }
 
     /** Notes the muzzle of a gun drawn in the player's own view, in world coordinates. */
     public static void firstPerson(LivingEntity holder, InteractionHand hand, Vec3 position)
     {
-        remember(FIRST_PERSON, holder, hand, position);
+        remember(FIRST_PERSON, holder, hand, position, true);
     }
 
-    private static void remember(Map<LivingEntity, Map<InteractionHand, Muzzle>> muzzles, LivingEntity holder, InteractionHand hand, Vec3 position)
+    private static void remember(Map<LivingEntity, Map<InteractionHand, Muzzle>> muzzles, LivingEntity holder, InteractionHand hand, Vec3 position, boolean raised)
     {
-        muzzles.computeIfAbsent(holder, ignored -> new EnumMap<>(InteractionHand.class)).put(hand, new Muzzle(position, holder.tickCount));
+        muzzles.computeIfAbsent(holder, ignored -> new EnumMap<>(InteractionHand.class)).put(hand, new Muzzle(position, holder.tickCount, raised));
     }
 
     /** Whether the player sees through this entity's eyes, with its weapon drawn in first person if at all. */
@@ -92,11 +96,25 @@ public final class RenderedMuzzles
     @Nullable
     public static Vec3 find(LivingEntity holder, InteractionHand hand)
     {
+        Muzzle muzzle = current(holder, hand);
+        return muzzle == null ? null : muzzle.position();
+    }
+
+    /** Whether the weapon was last seen hanging down, so that a shot raises it and its muzzle is elsewhere from the next picture on. */
+    public static boolean isLowered(LivingEntity holder, InteractionHand hand)
+    {
+        Muzzle muzzle = current(holder, hand);
+        return muzzle != null && !muzzle.raised();
+    }
+
+    @Nullable
+    private static Muzzle current(LivingEntity holder, InteractionHand hand)
+    {
         Map<InteractionHand, Muzzle> muzzles = (isFirstPerson(holder) ? FIRST_PERSON : THIRD_PERSON).get(holder);
         Muzzle muzzle = muzzles == null ? null : muzzles.get(hand);
         if (muzzle == null)
             return null;
         int age = holder.tickCount - muzzle.tick();
-        return age >= 0 && age <= MAX_AGE ? muzzle.position() : null;
+        return age >= 0 && age <= MAX_AGE ? muzzle : null;
     }
 }
