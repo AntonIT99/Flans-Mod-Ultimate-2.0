@@ -82,6 +82,9 @@ public final class ModelCache
         else
             getOrLoadTypeModel(type);
 
+        if (type instanceof ArmorAttachmentType attachment)
+            attachment.getLayoutModelClassNames().forEach(modelClassName -> getOrLoadAttachmentModel(attachment, modelClassName));
+
         if (type instanceof BulletType bulletType)
             getOrLoadAlternateBulletModel(bulletType);
 
@@ -104,6 +107,19 @@ public final class ModelCache
     public static IModelBase getOrLoadTypeModel(InfoType type)
     {
         return getOrLoadModel(new ModelCacheKey(type.getModelClassName(), type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture());
+    }
+
+    /** The model of an armour attachment on a piece with these layouts. */
+    @Nullable
+    public static IModelBase getOrLoadAttachmentModel(ArmorAttachmentType type, List<String> layouts)
+    {
+        return getOrLoadAttachmentModel(type, type.getModelClassName(layouts));
+    }
+
+    @Nullable
+    private static IModelBase getOrLoadAttachmentModel(ArmorAttachmentType type, String modelClassName)
+    {
+        return getOrLoadModel(new ModelCacheKey(modelClassName, type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture());
     }
 
     /**

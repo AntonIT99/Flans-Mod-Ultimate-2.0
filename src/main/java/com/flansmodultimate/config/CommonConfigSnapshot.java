@@ -217,10 +217,11 @@ public record CommonConfigSnapshot(
     double superbWarfareShellPenetration,
     boolean modCompatibilityMappings,
     boolean mirrorTeamsToScoreboard,
+    boolean classAttachmentChoice,
     AbilityConfigSnapshot abilities
 )
 {
-    public static final int CURRENT_VERSION = 66;
+    public static final int CURRENT_VERSION = 67;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -446,6 +447,7 @@ public record CommonConfigSnapshot(
         buf.writeDouble(s.superbWarfareShellPenetration);
         buf.writeBoolean(s.modCompatibilityMappings);
         buf.writeBoolean(s.mirrorTeamsToScoreboard);
+        buf.writeBoolean(s.classAttachmentChoice);
         AbilityConfigSnapshot.write(buf, s.abilities);
     }
 
@@ -660,6 +662,7 @@ public record CommonConfigSnapshot(
             buf.readBoolean(),
             buf.readDouble(),
             buf.readDouble(),
+            buf.readBoolean(),
             buf.readBoolean(),
             buf.readBoolean(),
             AbilityConfigSnapshot.read(buf)

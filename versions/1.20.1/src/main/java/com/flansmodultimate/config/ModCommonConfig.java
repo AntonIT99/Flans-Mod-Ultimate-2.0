@@ -299,6 +299,7 @@ public final class ModCommonConfig
     private static final Supplier<Boolean> SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES;
     private static final Supplier<Boolean> MOD_COMPATIBILITY_MAPPINGS;
     private static final Supplier<Boolean> MIRROR_TEAMS_TO_SCOREBOARD;
+    private static final Supplier<Boolean> CLASS_ATTACHMENT_CHOICE;
     private static final Supplier<Integer> ABILITY_SLOTS;
     private static final Supplier<Double> ABILITY_ENERGY_COST_MULTIPLIER;
     private static final Supplier<Double> ABILITY_ENERGY_REFILL_MULTIPLIER;
@@ -918,6 +919,8 @@ public final class ModCommonConfig
             "HEAT and HESH rounds count as shells from the armour-piercing threshold already.").defineInRange("superbWarfareShellPenetration", 100D, 0D, 10000D);
         MIRROR_TEAMS_TO_SCOREBOARD = builder.comment("Whether the sides of a running Teams round are mirrored onto vanilla scoreboard teams, which other mods read to tell friend from foe.",
             "Allied teams share one scoreboard team named flans_<team>. Players return to the scoreboard team they were in when the round ends.").define("mirrorTeamsToScoreboard", true);
+        CLASS_ATTACHMENT_CHOICE = builder.comment("Whether players may change the attachments of their armour in the class menu, such as badges and decals.",
+            "When disabled, everyone wears the attachments of their class. Choices made before are kept and count again once this is enabled.").define("classAttachmentChoice", true);
         builder.pop();
         builder.push("Ability Settings");
         ABILITY_SLOTS = builder.comment("How many abilities a player can have ready at once, each with a key of its own.",
@@ -1006,7 +1009,7 @@ public final class ModCommonConfig
             EXPLOSION_SHAKE_INTENSITY.get(), EXPLOSION_SHAKE_DURATION.get(), SUPPRESSION_DURATION.get(), SUPPRESSION_CAMERA_ROLL.get(), SUPPRESSION_VIGNETTE.get(), LANDING_FLAP_DRAG_EFFECTIVENESS.get(), LANDING_FLAP_ASSIST_DECELERATION.get(), LANDING_FLAP_GEAR_DRAG_MULTIPLIER.get(), ENABLE_AFTERBURNERS.get(), AFTERBURNER_JET_DRY_THRUST_RATIO.get(), AFTERBURNER_PISTON_DRY_POWER_RATIO.get(), AFTERBURNER_THROTTLE_DETENT.get(),
             AFTERBURNER_SPOOL_SECONDS.get(), AFTERBURNER_FUEL_MULTIPLIER.get(), ENABLE_SURFACE_TRACTION.get(),
             FOREIGN_WEAPONS_MEET_VEHICLE_ARMOR.get(), FOREIGN_WEAPON_PENETRATION_PER_DAMAGE.get(), FOREIGN_WEAPON_VEHICLE_DAMAGE_MULTIPLIER.get(), List.copyOf(FOREIGN_HITSCAN_WEAPONS.get()),
-            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get(), MIRROR_TEAMS_TO_SCOREBOARD.get(),
+            SUPERB_WARFARE_VEHICLE_DAMAGE_TYPES.get(), SUPERB_WARFARE_ARMOR_PIERCING_PENETRATION.get(), SUPERB_WARFARE_SHELL_PENETRATION.get(), MOD_COMPATIBILITY_MAPPINGS.get(), MIRROR_TEAMS_TO_SCOREBOARD.get(), CLASS_ATTACHMENT_CHOICE.get(),
 
             new AbilityConfigSnapshot(ABILITY_SLOTS.get(), ABILITY_ENERGY_COST_MULTIPLIER.get(), ABILITY_ENERGY_REFILL_MULTIPLIER.get(), ABILITY_COOLDOWN_MULTIPLIER.get(), LOSE_ABILITY_LEVELS_ON_DEATH.get(),
                 ABILITY_STORMS.get(), ABILITY_POINTS_MULTIPLIER.get()));
@@ -1161,6 +1164,13 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null || config.mirrorTeamsToScoreboard();
+    }
+
+    /** Whether players may change the attachments of their armour in the class menu. */
+    public static boolean classAttachmentChoice()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.classAttachmentChoice();
     }
 
     /** The settings for abilities, or their defaults before the configuration is loaded. */

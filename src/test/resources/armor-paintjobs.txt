@@ -62,7 +62,6 @@ germanspecialuniformjackefeldgrau: Steingrau
 germanspecialuniformstahlhelmfeldgrau: Steingrau
 germanstahlhelmfeldgrau: Steingrau Forest Winter Desert
 germanstahlhelmgasmaskfeldgrau: Steingrau Black
-germanstahlhelmglassesfeldgrau: Steingrau Desert Forest Winter Black
 germanstahlhelmplainfeldgrau: Steingrau Desert Forest Winter Black
 germanstahlhelmsplittermuster: Sumpfmuster PlatanenmusterSpring PlatanenmusterAutumn EichenlaubmusterSpring EichenlaubmusterAutumn Erbsenmuster Leibermuster
 germansummercoatschuetzefeldgrau: Steingrau Desert Olive
