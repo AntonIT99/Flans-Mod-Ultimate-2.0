@@ -401,7 +401,9 @@ Two findings:
 ### Emblems on caps
 
 Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
-A mountain edelweiss or similar can be added later at `left`.
+The metal edelweiss of the mountain troops is an attachment at `left` of the field caps M38 and M43 (`EdelweissCapBadge`). Its cloth
+versions are at `sleeve_right` of the tunics, in the place of an arm shield: `EdelweissSleeveBadge` of the army and
+`EdelweissSleeveBadgeSpecialCorps`. No class wears them yet, because the pack has no mountain troops.
 
 ### Colour variants
 
@@ -501,7 +503,7 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 ## Left for later
 
 - Choosing attachments in the class menu, and rank as an attachment.
-- The edelweiss as an attachment.
+- Mountain troop classes, which would wear the edelweiss and the light green Waffenfarbe.
 
 ## Checked last
 
