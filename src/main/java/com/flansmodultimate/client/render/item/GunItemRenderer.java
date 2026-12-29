@@ -1576,9 +1576,10 @@ public final class GunItemRenderer
         float modelScale = model.getType().getModelScale();
         if (context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
         {
+            boolean leftHand = context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
             LivingEntity holder = holder(false);
             if (holder != null)
-                RenderedMuzzles.thirdPerson(holder, hand(holder, context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND), poseStack, point.x * modelScale, point.y * modelScale, point.z * modelScale);
+                RenderedMuzzles.thirdPerson(holder, hand(holder, leftHand), isArmRaised(leftHand), poseStack, point.x * modelScale, point.y * modelScale, point.z * modelScale);
         }
         if (context != null && context.firstPerson())
             WeaponShotEffects.firstPersonMuzzle(model.getType(), context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, point.x * modelScale, point.y * modelScale, point.z * modelScale);

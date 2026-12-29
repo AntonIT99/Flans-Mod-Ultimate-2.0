@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 public interface IClientRenderHooks
 {
@@ -41,6 +42,12 @@ public interface IClientRenderHooks
     default Vec3 heldMuzzle(LivingEntity shooter, InteractionHand hand)
     {
         return null;
+    }
+
+    /** Whether the gun in this hand was last seen hanging down, so that {@link #heldMuzzle} is off until the shot is seen to raise it. */
+    default boolean isHeldGunLowered(LivingEntity shooter, InteractionHand hand)
+    {
+        return false;
     }
 
     /** Whether the local player sees through this entity's eyes. */
@@ -182,7 +189,11 @@ public interface IClientRenderHooks
 
     boolean hasFancyGraphics();
 
-    void spawnTrail(String trailTexture, Vec3 origin, Vec3 hitPos, float width, float length, float bulletSpeed);
+    /**
+     * @param visibleOrigin
+     *            where the trail is seen to start, asked for when it is first drawn, after the weapon that fired it
+     */
+    void spawnTrail(String trailTexture, Vec3 origin, Supplier<Vec3> visibleOrigin, Vec3 hitPos, float width, float length, float bulletSpeed);
 
     void updateHitMarker(int time, float penAmount, boolean headshot, boolean explosionHit);
 

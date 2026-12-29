@@ -4,6 +4,7 @@ import com.flansmodultimate.platform.render.VertexPlatform;
 import com.flansmodultimate.util.JomlUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import net.minecraft.client.renderer.LightTexture;
@@ -11,9 +12,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.function.Supplier;
+
 public class InstantShotTrail
 {
-    private final Vec3 origin;
+    private final Supplier<Vec3> visibleOrigin;
+    /** Where the trail is seen to start, known once it is first drawn. */
+    @Nullable
+    private Vec3 origin;
     private final Vec3 hitPos;
     private final float width;
     private final float length;
@@ -24,7 +30,9 @@ public class InstantShotTrail
 
     /**
      * @param origin
-     *            world-space start
+     *            world-space start of the shot
+     * @param visibleOrigin
+     *            world-space start of the trail, asked for when it is first drawn
      * @param hitPos
      *            world-space end
      * @param width
@@ -36,9 +44,9 @@ public class InstantShotTrail
      * @param trailTexture
      *            texture RL (e.g., "modid:textures/misc/trail.png")
      */
-    public InstantShotTrail(Vec3 origin, Vec3 hitPos, float width, float length, float bulletSpeed, ResourceLocation trailTexture)
+    public InstantShotTrail(Vec3 origin, Supplier<Vec3> visibleOrigin, Vec3 hitPos, float width, float length, float bulletSpeed, ResourceLocation trailTexture)
     {
-        this.origin = origin;
+        this.visibleOrigin = visibleOrigin;
         this.hitPos = hitPos;
         this.width = width;
         this.length = length;
@@ -69,6 +77,8 @@ public class InstantShotTrail
     public void render(PoseStack.Pose pose, VertexConsumer vertices, Vec3 viewer, float partialTicks)
     {
         float parametric = (ticksExisted + partialTicks) * bulletSpeed;
+        if (origin == null)
+            origin = visibleOrigin.get();
 
         // Direction from origin to hit
         Vector3f dir = JomlUtils.fromVec3(hitPos.subtract(origin));

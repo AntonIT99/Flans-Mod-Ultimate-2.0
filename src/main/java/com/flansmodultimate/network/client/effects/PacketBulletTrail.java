@@ -91,7 +91,7 @@ public class PacketBulletTrail implements IClientPacket
     @Override
     public void handleClientSide(@NotNull Player player, @NotNull Level level)
     {
-        ClientHooks.RENDER.spawnTrail(trailTexture, visibleOrigin(level), hitPos, width, length, bulletSpeed);
+        ClientHooks.RENDER.spawnTrail(trailTexture, origin, () -> visibleOrigin(level), hitPos, width, length, bulletSpeed);
     }
 
     /** The muzzle of the weapon that fired, unless the trail is too short to be led from there to where it ends. */
