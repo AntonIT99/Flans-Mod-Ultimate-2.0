@@ -47,7 +47,7 @@ public record SpeciesBodyKeys(float height, float eyeHeight, @Nullable Boolean r
         float eyes = eyeHeight > 0F ? eyeHeight : base.eyeHeight() * newHeight / base.height();
         // Hit boxes that belong to another height would no longer lie on the body.
         List<SpeciesHitbox> boxes = hitboxes.isEmpty() && !resized ? base.hitboxes() : hitboxes;
-        SpeciesBody body = new SpeciesBody(newHeight, eyes, realHeight == null ? base.realHeight() : realHeight, boxes);
+        SpeciesBody body = new SpeciesBody(newHeight, eyes, realHeight == null ? base.realHeight() : realHeight, boxes, base.proportions());
         if (body.isStandard())
             return SpeciesBody.STANDARD;
         body.register();

@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.layer;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.config.ModClientConfig;
@@ -101,7 +102,8 @@ public final class PlayerSkinOverrides
             return null;
 
         PlayerClassSkin playerClass = classByPlayer.get().get(player.getUUID());
-        if (playerClass == null || !usesStandardPlayerModel(renderer))
+        // A species has a look of its own.
+        if (playerClass == null || !usesStandardPlayerModel(renderer) || Species.of(player).species() != null)
             return null;
         return VALIDATED.computeIfAbsent(playerClass, PlayerSkinOverrides::validate).orElse(null);
     }
@@ -110,7 +112,7 @@ public final class PlayerSkinOverrides
      * Another mod may render players with its own renderer or model. Overriding the texture of
      * a model we do not know the layout of would produce garbage, so leave those players alone.
      */
-    private static boolean usesStandardPlayerModel(EntityRenderer<?> renderer)
+    public static boolean usesStandardPlayerModel(@Nullable EntityRenderer<?> renderer)
     {
         return renderer != null && renderer.getClass() == PlayerRenderer.class && ((PlayerRenderer) renderer).getModel().getClass() == PlayerModel.class;
     }

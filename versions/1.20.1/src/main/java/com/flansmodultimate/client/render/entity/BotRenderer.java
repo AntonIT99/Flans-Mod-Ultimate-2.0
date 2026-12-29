@@ -1,6 +1,7 @@
 package com.flansmodultimate.client.render.entity;
 
 import com.flansmodultimate.api.entity.HumanoidBody;
+import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
 import com.flansmodultimate.common.entity.bot.BotProfile;
 import com.flansmodultimate.common.entity.bot.FlanBot;
@@ -24,7 +25,7 @@ import java.util.Map;
  * Draws a content-pack soldier as a player is drawn: the player model at player scale, wearing its type's or class's skin, its armour
  * and the gun in its hands. A legacy 2:1 skin is rebuilt into the modern layout. A texture that exists but is no skin, such
  * as the transparent sheet of a soldier that is all armour, is drawn as it is; without a texture the default player skin is
- * used, or for a soldier of a player class one of several, so that a squad is not made of twins.
+ * used, or for a soldier of a player class one of several, so that a squad is not made of twins. A species has skins of its own.
  */
 public class BotRenderer extends HumanoidMobRenderer<FlanBot, PlayerModel<FlanBot>>
 {
@@ -48,6 +49,9 @@ public class BotRenderer extends HumanoidMobRenderer<FlanBot, PlayerModel<FlanBo
     @NotNull
     public ResourceLocation getTextureLocation(@NotNull FlanBot bot)
     {
+        ResourceLocation species = SpeciesModels.getSkin(bot);
+        if (species != null)
+            return species;
         ResourceLocation texture = bot.getProfile().map(BotProfile::skin).orElse(null);
         if (texture == null)
             return bot.getBotType().isPresent() ? DefaultPlayerSkin.getDefaultSkin() : BotSkins.ofClass(bot.getUUID());

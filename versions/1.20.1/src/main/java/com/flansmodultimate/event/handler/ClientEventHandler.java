@@ -19,6 +19,7 @@ import com.flansmodultimate.client.gui.options.FlansOptionsScreen;
 import com.flansmodultimate.client.gui.options.MenuButtonPlacement;
 import com.flansmodultimate.client.input.*;
 import com.flansmodultimate.client.model.ModelPreloader;
+import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.particle.ParticleHelper;
 import com.flansmodultimate.client.particle.WeaponShotEffects;
 import com.flansmodultimate.client.render.CustomRenderType;
@@ -643,12 +644,14 @@ public final class ClientEventHandler
         EraClientViews.appendTooltip(event.getItemStack(), event.getToolTip());
     }
 
-    /** A body that is not drawn has no bare arm to show either. */
+    /** A body that is not that of a player shows its own arm, if it has one. */
     @SubscribeEvent
     public static void onRenderArm(RenderArmEvent event)
     {
-        if (Species.hidesBody(event.getPlayer()))
-            event.setCanceled(true);
+        if (!Species.hidesBody(event.getPlayer()))
+            return;
+        SpeciesModels.renderBareArm(event.getPlayer(), event.getArm(), event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -6,6 +6,7 @@ import com.flansmodultimate.api.entity.FlansCorpses;
 import com.flansmodultimate.api.entity.ILivingVisualEffects;
 import com.flansmodultimate.common.driveables.physics.DriveableRiderRotation;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -17,12 +18,13 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
-/** Controls living-entity name range, bodies hidden by armor, optional hurt/death effects and seated body alignment, including driveable pitch and roll. */
+/** Controls living-entity name range, bodies hidden by armor or species, the size a species is drawn at, optional hurt/death effects and seated body alignment, including driveable pitch and roll. */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityNameTagRangeMixin
 {
@@ -44,9 +46,18 @@ public abstract class LivingEntityNameTagRangeMixin
             pose.mulPose(tilt);
     }
 
-    // Bodies hidden by armor
+    // Bodies of species
 
-    /** A worn armor that is the body of a species is drawn in place of the entity's own, which then does not show at all. */
+    /** Scales the entity about its feet, right after its renderer has given it the size of its kind. */
+    @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;scale(Lnet/minecraft/world/entity/LivingEntity;Lcom/mojang/blaze3d/vertex/PoseStack;F)V", shift = At.Shift.AFTER))
+    private void flansmodultimateSpeciesSize(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light, CallbackInfo callback)
+    {
+        float scale = Species.of(entity).drawnScale();
+        if (scale != 1F)
+            pose.scale(scale, scale, scale);
+    }
+
+    /** A worn armor or a model that is the body of a species is drawn in place of the entity's own, which then does not show at all. */
     @ModifyVariable(method = "getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private boolean flansmodultimateVisibleBody(boolean visible, LivingEntity entity)
     {

@@ -8,6 +8,7 @@ import com.flansmodultimate.client.debug.AimOffsetDebugCommand;
 import com.flansmodultimate.client.debug.ThirdPersonOffsetDebugCommand;
 import com.flansmodultimate.client.model.ModelBase;
 import com.flansmodultimate.client.model.ModelCache;
+import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.client.particle.WeaponShotEffects;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.PoseScaling;
@@ -21,6 +22,7 @@ import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.item.BulletItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.ShootableItem;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.common.types.keyframe.EnumKeyframeBone;
 import com.flansmodultimate.common.types.keyframe.GunKeyframeConfig;
@@ -40,6 +42,7 @@ import org.joml.Matrix4f;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -1799,6 +1802,15 @@ public final class GunItemRenderer
         }
     }
 
+    /** Draws an arm of the player on the gun, as the player's species has it. */
+    private static void renderPlayerArm(LocalPlayer player, PlayerModel<AbstractClientPlayer> playerModel, HumanoidArm side, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
+    {
+        ModelPart arm = side == HumanoidArm.LEFT ? playerModel.leftArm : playerModel.rightArm;
+        if (!Species.hidesBody(player))
+            arm.render(poseStack, buffer.getBuffer(RenderType.entitySolid(ClientPlatform.skinTexture(player))), packedLight, OverlayTexture.NO_OVERLAY);
+        SpeciesModels.renderArm(player, side, arm, poseStack, buffer, packedLight);
+    }
+
     private static void renderFirstPersonArm(ModelGun model, GunAnimations anim, @Nullable GunKeyframeAnimator.Frame keyframes, PoseStack poseStack, MultiBufferSource buffer, int packedLight)
     {
         if (!ModClientConfig.get().enableArms || !model.isHasArms())
@@ -1813,9 +1825,6 @@ public final class GunItemRenderer
         PlayerRenderer playerRenderer = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(player);
         PlayerModel<AbstractClientPlayer> playerModel = playerRenderer.getModel();
 
-        ResourceLocation skin = ClientPlatform.skinTexture(player);
-        RenderType rt = RenderType.entitySolid(skin); // or entityTranslucent if you need alpha
-        VertexConsumer vc = buffer.getBuffer(rt);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 
         playerModel.rightArmPose = HumanoidModel.ArmPose.EMPTY;
@@ -1842,7 +1851,7 @@ public final class GunItemRenderer
             renderArmDefault(model, model.getRightArmReloadRot(), model.getRightArmReloadPos(), poseStack);
         poseStack.scale(model.getRightArmScale().x, model.getRightArmScale().y, model.getRightArmScale().z);
         if (!model.isRightHandAmmo())
-            playerModel.rightArm.render(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+            renderPlayerArm(player, playerModel, HumanoidArm.RIGHT, poseStack, buffer, packedLight);
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -1862,7 +1871,7 @@ public final class GunItemRenderer
             renderArmDefault(model, model.getLeftArmReloadRot(), model.getLeftArmReloadPos(), poseStack);
         poseStack.scale(model.getLeftArmScale().x, model.getLeftArmScale().y, model.getLeftArmScale().z);
         if (!model.isLeftHandAmmo())
-            playerModel.leftArm.render(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+            renderPlayerArm(player, playerModel, HumanoidArm.LEFT, poseStack, buffer, packedLight);
         poseStack.popPose();
     }
 
@@ -1880,9 +1889,6 @@ public final class GunItemRenderer
         PlayerRenderer playerRenderer = (PlayerRenderer) mc.getEntityRenderDispatcher().getRenderer(player);
         PlayerModel<AbstractClientPlayer> playerModel = playerRenderer.getModel();
 
-        ResourceLocation skin = ClientPlatform.skinTexture(player);
-        RenderType rt = RenderType.entitySolid(skin); // or entityTranslucent if you need alpha
-        VertexConsumer vc = buffer.getBuffer(rt);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
 
         playerModel.rightArmPose = HumanoidModel.ArmPose.EMPTY;
@@ -1911,7 +1917,7 @@ public final class GunItemRenderer
             renderArmDefault(model, model.getRightArmReloadRot(), model.getRightArmReloadPos(), poseStack);
         poseStack.scale(model.getRightArmScale().x, model.getRightArmScale().y, model.getRightArmScale().z);
         if (model.isRightHandAmmo())
-            playerModel.rightArm.render(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+            renderPlayerArm(player, playerModel, HumanoidArm.RIGHT, poseStack, buffer, packedLight);
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -2077,7 +2083,7 @@ public final class GunItemRenderer
         }
         poseStack.scale(model.getLeftArmScale().x, model.getLeftArmScale().y, model.getLeftArmScale().z);
         if (model.isLeftHandAmmo())
-            playerModel.leftArm.render(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY);
+            renderPlayerArm(player, playerModel, HumanoidArm.LEFT, poseStack, buffer, packedLight);
         poseStack.popPose();
 
         poseStack.popPose();

@@ -1,6 +1,6 @@
 # Species: design
 
-Written on 2026-12-29. **Status: phase 1 is built, phases 2 to 5 are not.**
+Written on 2026-12-29. **Status: phases 1 and 2 are built, phases 3 to 5 are not.** Neither has been tried in the game yet.
 
 A species is the body a player, bot or NPC has: its model, skins, size and traits. Content packs register their own. The Star
 Wars pack is the first user, with a droid species that comes from the droid armors, but nothing here is specific to it.
@@ -205,8 +205,12 @@ Flan rounds test a player's limbs without looking at the box first, so a tall pl
 
 ### Drawing
 
-- Players: `PlayerRenderer` keeps drawing, with the species' model in place of the standard one and its skin through
-  `PlayerSkinOverrides`. `CustomArmorLayer`, capes and held items stay attached to it.
+- Players: `PlayerRenderer` keeps drawing. The player itself reports the skin of the species, and wide arms, so previews and
+  first person show it too. `CustomArmorLayer` draws the species' model below the armor: the extra parts of a humanoid, or
+  the whole body of `Body Free`, for which the player model is left out as it is for a droid armor.
+- Proportions are applied after the player model is posed, and taken back before the next entity. Armor copies them. Armor with
+  joints of its own keeps the player model's joints on a body with resized parts.
+- A humanoid is drawn at its `Height`. The models of `Body Free` and `Body Armor` are built at the size they have.
 - First-person arms show the species' skin and arms.
 - If another mod replaces the player renderer or model, the look is left to that mod, as class skins do today.
 - `FlanBot` and Custom NPCs reuse the same model, not a copy.

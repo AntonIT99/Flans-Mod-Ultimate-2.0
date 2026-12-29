@@ -1,7 +1,6 @@
 package com.flansmodultimate.client.abilities;
 
 import com.flansmodultimate.common.abilities.AbilitySaberThrow;
-import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -345,7 +344,7 @@ public final class AbilityPoses
         Cast cast = player == null ? null : casts.get(player.getId());
         // The blade is in the air, so the hand is empty whatever else it does.
         boolean away = player != null && hand == InteractionHand.MAIN_HAND && AbilitySaberThrow.isAway(player);
-        if (cast == null || cast.gesture == Gesture.LEAP || cast.gesture == Gesture.CHOKED || cast.gesture == Gesture.SCREAM || player.isInvisible() || Species.hidesBody(player) || player.isScoping()
+        if (cast == null || cast.gesture == Gesture.LEAP || cast.gesture == Gesture.CHOKED || cast.gesture == Gesture.SCREAM || player.isInvisible() || player.isScoping()
             || cast.gesture == Gesture.THROW && !away)
             return away;
         PlayerRenderer renderer = renderer(player);

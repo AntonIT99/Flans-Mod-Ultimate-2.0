@@ -26,11 +26,13 @@
     "TracksRivetsShellEntityMixin"
   ],
   "client": [
+    "AbstractClientPlayerMixin",
     "BufferSourceAccessor",
     "CapeLayerMixin",
     "ChannelAccessor",
     "CreateWorldScreenApocalypseMixin",
     "CreativeModeInventoryScreenMixin",
+    "CustomHeadLayerMixin",
     "DeathScreenAccessor",
     "DriveableCameraMixin",
     "EntityRendererMixin",
