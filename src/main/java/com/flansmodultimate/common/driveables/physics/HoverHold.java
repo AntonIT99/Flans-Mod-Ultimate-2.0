@@ -35,4 +35,31 @@ public final class HoverHold
         double vertical = velocity.y + (commanded - velocity.y) * VERTICAL_RESPONSE;
         return new Vec3(velocity.x * DRIFT_RETENTION, vertical, velocity.z * DRIFT_RETENTION);
     }
+
+    /**
+     * Keeps an aircraft that cannot carry itself yet at its height. On its wings it keeps its forward speed, so that it can gather
+     * the speed to fly. Its weight and what lift it has this tick are left out, or a heavy fall would outweigh the hold.
+     *
+     * @param winged whether it flies on its wings rather than on its lift
+     * @param before velocity before this tick's flight
+     * @param after velocity its own flight gives it this tick
+     * @param altitudeError held height minus current height, in blocks
+     */
+    public static Vec3 station(boolean winged, Vec3 before, Vec3 after, double altitudeError)
+    {
+        Vec3 held = hold(new Vec3(after.x, before.y, after.z), altitudeError);
+        return winged ? new Vec3(after.x, held.y, after.z) : held;
+    }
+
+    /**
+     * @param before velocity before this tick's flight
+     * @param after velocity its own flight gives it this tick
+     * @return whether the aircraft stays up without the hold: on its lift once that outweighs it, on its wings from its takeoff speed
+     */
+    public static boolean carriesItself(boolean winged, float throttle, Vec3 before, Vec3 after, double takeoffSpeed)
+    {
+        if (throttle <= 0F)
+            return false;
+        return winged ? after.horizontalDistance() >= takeoffSpeed : after.y > before.y;
+    }
 }
