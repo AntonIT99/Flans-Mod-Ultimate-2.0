@@ -591,6 +591,7 @@
   "hud.flansmodultimate.driveable.compass.north": "Norte",
   "hud.flansmodultimate.driveable.compass.south": "Sul",
   "hud.flansmodultimate.driveable.compass.west": "Oeste",
+  "hud.flansmodultimate.driveable.crew": "Tripulação: %s/%s",
   "hud.flansmodultimate.driveable.door.closed": "Porta fechada",
   "hud.flansmodultimate.driveable.door.open": "Porta aberta",
   "hud.flansmodultimate.driveable.engine_off": "Motor desligado",

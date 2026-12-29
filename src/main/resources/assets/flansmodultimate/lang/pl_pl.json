@@ -880,6 +880,7 @@
   "hud.flansmodultimate.driveable.compass.north": "Północ",
   "hud.flansmodultimate.driveable.compass.south": "Południe",
   "hud.flansmodultimate.driveable.compass.west": "Zachód",
+  "hud.flansmodultimate.driveable.crew": "Załoga: %s/%s",
   "hud.flansmodultimate.driveable.door.closed": "Drzwi zamknięte",
   "hud.flansmodultimate.driveable.door.open": "Drzwi otwarte",
   "hud.flansmodultimate.driveable.engine_off": "Silnik wyłączony",

@@ -3,16 +3,17 @@ package com.flansmodultimate.common.driveables;
 import com.flansmodultimate.api.parts.FlansRepairs;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
-import com.flansmodultimate.common.entity.Seat;
 
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Server-owned repair clocks. Real seat occupants supply the crew fractions used by ship damage control. */
+/** Server-owned repair clocks. The {@link ShipCrew} left aboard sets the pace of ship damage control and pumping. */
 public final class DriveableRepairs
 {
     private final Map<EnumDriveablePart, Integer> clocks = new EnumMap<>(EnumDriveablePart.class);
     private int buoyancyClock;
+    private int crewClock;
 
     public void tick(Driveable driveable, boolean repairing, boolean damageControl)
     {
@@ -20,8 +21,11 @@ public final class DriveableRepairs
             return;
         boolean carrier = servicedByCarrier(driveable);
         boolean idle = Math.abs(driveable.getThrottle()) < 0.1F;
-        float totalCrew = crewFraction(driveable, null);
-        for (DriveablePart part : driveable.getDriveableData().getParts().values())
+        Collection<DriveablePart> parts = driveable.getDriveableData().getParts().values();
+        if (idle && driveable.areWeaponBanksReady())
+            replaceCrew(parts);
+        float totalCrew = ShipCrew.share(ShipCrew.living(parts), ShipCrew.complement(parts));
+        for (DriveablePart part : parts)
             tickPart(driveable, part, carrier, idle && (repairing || carrier), idle && damageControl, totalCrew);
         tickBuoyancy(driveable, totalCrew);
     }
@@ -37,7 +41,7 @@ public final class DriveableRepairs
         boolean ship = damageControl && type != EnumDriveablePart.BUOYANCY;
         if (!(ship || repairing))
             return;
-        int interval = ship ? DriveableRepairRules.shipInterval(crewFraction(driveable, type), totalCrew) : 20;
+        int interval = ship ? ShipCrew.repairInterval(localCrew(part, totalCrew), totalCrew) : 20;
         int clock = clocks.getOrDefault(type, 0) + 1;
         if (clock >= interval)
             driveable.repairPart(type, carrier ? DriveableRepairRules.carrierAmount(part.getMaxHealth()) : DriveableRepairRules.timedAmount(type, part.getMaxHealth(), ship));
@@ -56,27 +60,27 @@ public final class DriveableRepairs
             buoyancyClock = 0;
             return;
         }
-        if (++buoyancyClock >= DriveableRepairRules.buoyancyInterval(totalCrew))
+        if (++buoyancyClock >= ShipCrew.pumpInterval(totalCrew))
             buoyancyClock = 0;
         if (buoyancyClock == 0)
             driveable.repairPart(EnumDriveablePart.BUOYANCY, DriveableRepairRules.buoyancyAmount(buoyancy.getMaxHealth()));
     }
 
-    private static float crewFraction(Driveable driveable, EnumDriveablePart part)
+    /** Replaces the fallen in every part but the core while the machine lies still and its weapons are quiet. */
+    private void replaceCrew(Iterable<DriveablePart> parts)
     {
-        int capacity = 0;
-        int occupied = 0;
-        for (Seat seat : driveable.getSeats())
+        ++crewClock;
+        for (DriveablePart part : parts)
         {
-            if (seat == null || seat.getSeatInfo() == null || part != null && seat.getSeatInfo().getPart() != part)
-                continue;
-            ++capacity;
-            if (driveable.isPartIntact(seat.getSeatInfo().getPart()) && seat.getRiddenByEntity() != null)
-                ++occupied;
+            if (part.getType() != EnumDriveablePart.CORE && part.getCrew() < part.getMaxCrew() && crewClock % ShipCrew.replacementTicks(part.getMaxCrew()) == 0)
+                part.replaceCrewman();
         }
-        if (capacity > 0)
-            return (float) occupied / capacity;
-        return part == null ? 0F : crewFraction(driveable, null);
+    }
+
+    /** The crew left in a part; one without a crew of its own is served by the whole ship's. */
+    private static float localCrew(DriveablePart part, float totalCrew)
+    {
+        return part.getMaxCrew() > 0 ? ShipCrew.share(part.getCrew(), part.getMaxCrew()) : totalCrew;
     }
 
     private static boolean servicedByCarrier(Driveable driveable)

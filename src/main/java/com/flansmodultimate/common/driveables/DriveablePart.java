@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.driveables;
 
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +17,7 @@ public final class DriveablePart
     private static final String NBT_FIRE_TICKS = "fire_ticks";
     private static final String NBT_ON_FIRE = "on_fire";
     private static final String NBT_DEAD = "dead";
+    private static final String NBT_CREW_FRACTION = "crew_fraction";
     private static final String LEGACY_HEALTH_SUFFIX = "_Health";
     private static final String LEGACY_MAX_HEALTH_SUFFIX = "_MaxHealth";
     private static final String LEGACY_FIRE_SUFFIX = "_Fire";
@@ -30,6 +32,13 @@ public final class DriveablePart
     private boolean onFire;
     private boolean dead;
     private int repairDelay;
+    /** Men this part holds when fully crewed; see {@link ShipCrew}. */
+    private int maxCrew;
+    /** Men left; fractions of a man are kept, so many weak hits add up. */
+    private float crew;
+    /** Men lost with the part's whole health, spread over the damage it takes. */
+    @Getter(AccessLevel.NONE)
+    private float crewLossOverHealth;
 
     public DriveablePart(EnumDriveablePart type, @Nullable CollisionBox box)
     {
@@ -37,6 +46,21 @@ public final class DriveablePart
         this.box = box;
         maxHealth = box == null ? 0F : box.getHealth();
         health = maxHealth;
+    }
+
+    /**
+     * Mans the part.
+     *
+     * @param maximum
+     *            men it holds
+     * @param lossOverHealth
+     *            men that fall while the part loses all of its health; more than it holds when they die sooner
+     */
+    public void setCrewComplement(int maximum, float lossOverHealth)
+    {
+        maxCrew = Math.max(0, maximum);
+        crew = maxCrew;
+        crewLossOverHealth = Math.max(0F, lossOverHealth);
     }
 
     /** Debug edits preserve damage fractions and do not destroy removed structural parts. */
@@ -79,23 +103,46 @@ public final class DriveablePart
             onFire = false;
         }
         else if (onFire)
-            damage(1F, false);
+            wear(1F);
     }
 
+    /** A hit: takes health and crew. */
     public boolean damage(float amount, boolean fireDamage)
     {
         if (amount > 0F && maxHealth > 0F && !dead)
-        {
-            health = Math.max(0F, health - amount);
-            repairDelay = 100;
-            dead = health <= 0F;
-        }
+            crew = Math.max(0F, crew - crewLossOverHealth * amount / maxHealth);
+        wear(amount);
         if (fireDamage && !dead)
         {
             onFire = true;
             fireTime = Math.max(fireTime, DEFAULT_FIRE_TICKS);
         }
         return isDestroyed();
+    }
+
+    /** Takes health without killing the crew, who only fall with the part itself. */
+    public void wear(float amount)
+    {
+        if (amount > 0F && maxHealth > 0F && !dead)
+        {
+            health = Math.max(0F, health - amount);
+            repairDelay = 100;
+            dead = health <= 0F;
+            if (dead)
+                crew = 0F;
+        }
+    }
+
+    /** Brings one man back into a part that still stands. */
+    public void replaceCrewman()
+    {
+        if (!isDestroyed())
+            crew = Math.min(maxCrew, crew + 1F);
+    }
+
+    public void replaceCrew()
+    {
+        crew = maxCrew;
     }
 
     public float repair(float amount)
@@ -150,6 +197,8 @@ public final class DriveablePart
         tag.putInt(NBT_FIRE_TICKS, fireTime);
         tag.putBoolean(NBT_ON_FIRE, onFire);
         tag.putBoolean(NBT_DEAD, dead);
+        if (maxCrew > 0)
+            tag.putFloat(NBT_CREW_FRACTION, crew / maxCrew);
         return tag;
     }
 
@@ -170,6 +219,8 @@ public final class DriveablePart
         boolean storedDead = tag.getBoolean(NBT_DEAD);
         health = readSavedHealth(tag, storedDead);
         dead = storedDead || maxHealth > 0F && health <= 0F;
+        // Data saved before there were crews has them all aboard.
+        crew = tag.contains(NBT_CREW_FRACTION) ? Mth.clamp(tag.getFloat(NBT_CREW_FRACTION), 0F, 1F) * maxCrew : maxCrew;
     }
 
     private float readSavedHealth(CompoundTag tag, boolean storedDead)

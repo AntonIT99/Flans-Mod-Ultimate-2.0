@@ -94,6 +94,7 @@ public final class DriveableData implements Container
         for (EnumDriveablePart part : EnumDriveablePart.values())
             mutableParts.put(part, new DriveablePart(part, driveableType.getHealth().get(part)));
         parts = Collections.unmodifiableMap(mutableParts);
+        driveableType.getCrewComplements().forEach((part, men) -> parts.get(part).setCrewComplement(men, driveableType.crewLossOverHealth(part)));
         debugHitboxRevision = driveableType.getDebugHitboxRevision();
 
         PartType defaultEngine = PartType.getDefaultEngine(driveableType.getType(), driveableType.getContentPack(), driveableType.getEngine());

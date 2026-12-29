@@ -591,6 +591,7 @@
   "hud.flansmodultimate.driveable.compass.north": "Север",
   "hud.flansmodultimate.driveable.compass.south": "Юг",
   "hud.flansmodultimate.driveable.compass.west": "Запад",
+  "hud.flansmodultimate.driveable.crew": "Экипаж: %s/%s",
   "hud.flansmodultimate.driveable.door.closed": "Дверь закрыта",
   "hud.flansmodultimate.driveable.door.open": "Дверь открыта",
   "hud.flansmodultimate.driveable.engine_off": "Двигатель выключен",

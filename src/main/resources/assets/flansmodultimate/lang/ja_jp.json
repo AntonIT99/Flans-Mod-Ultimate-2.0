@@ -591,6 +591,7 @@
   "hud.flansmodultimate.driveable.compass.north": "北",
   "hud.flansmodultimate.driveable.compass.south": "南",
   "hud.flansmodultimate.driveable.compass.west": "西",
+  "hud.flansmodultimate.driveable.crew": "乗員: %s/%s",
   "hud.flansmodultimate.driveable.door.closed": "ドア閉",
   "hud.flansmodultimate.driveable.door.open": "ドア開",
   "hud.flansmodultimate.driveable.engine_off": "エンジン停止",

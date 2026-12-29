@@ -387,15 +387,15 @@ Target checked: `T/common/types/DriveableType` (`SetPlayerInvisible`)
 Per-seat `invisiblePassenger` / `SetPassengerInvisible` definition support is also present and inherited by NPC vehicle crews; explicit NPC hidden-seat choices remain additional hiding rules.
 **Missing:** the driver-invincible flag.
 
-### Crew damage and part-loss effects — UNCERTAIN
+### Crew damage and part-loss effects — PARTIAL
 
 Reference: `DriveableType` (`damageVsCrew`, `crewEngine`, `canPanic`, `engineLoss`, `wingLoss`, `tailLoss`, `hijackablePilot`), `GrenadeType` (`EngineGore`/`WingGore`/`TailGore`)
 Hits can wound crew, and losing the engine, wings or tail changes how the aircraft handles.
 
 Target checked: `T/common/driveables/VehicleHealthScaler`, `T/common/entity/Driveable` part logic
-Part destruction exists. I did not confirm a crew-damage model or per-part loss scaling.
+**Present (2026-12-29):** ship crews (`SetupCrewedPart` counts, `damageVsCrew`, `crewEngine`); see the thirty-fourth batch under Pack-driven ports.
 
-Missing (unconfirmed): crew wounding and part-loss handling penalties.
+Missing (unconfirmed): part-loss handling penalties (`engineLoss`, `wingLoss`, `tailLoss`).
 
 ### Vehicle-launched smoke and turret grenades — MISSING
 
@@ -591,7 +591,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Vehicles | Vehicle smoke and turret grenades | MISSING | HIGH |
 | Mechas | Mecha morale | PARTIAL | HIGH |
 | Vehicles | Multi-barrel seat guns | UNCERTAIN | LOW |
-| Vehicles | Crew damage and part-loss effects | UNCERTAIN | LOW |
+| Vehicles | Crew damage and part-loss effects | PARTIAL | LOW |
 | Vehicles | Repair costs and alternative driving model | UNCERTAIN | LOW |
 | Teams | Map administration and spawn-rate limits | PARTIAL | HIGH |
 | AI | Armed bot NPCs | PARTIAL | MEDIUM |
@@ -687,7 +687,7 @@ These findings were removed from the active gap sections and summary table after
 
 - **Motion sensors.** Reference parser fields appear dormant; an active implementation has not been established.
 
-- **Crew and part-loss model.** The reference's `damageVsCrew`, `crewEngine` and `engineLoss`/`wingLoss`/`tailLoss` may partly overlap with the target's part-health scaling (`VehicleHealthScaler`) and its aircraft physics. I did not confirm this.
+- **Part-loss model.** The reference's `engineLoss`/`wingLoss`/`tailLoss` may partly overlap with the target's part-health scaling (`VehicleHealthScaler`) and its aircraft physics. I did not confirm this.
 - **Vehicle driving model.** The target's physics stack (`T/common/driveables/physics`) is substantially different. The Labjac `NewDrivingModel`/drift/terrain-penalty behaviour needs a behavioural comparison rather than a key comparison.
 - **Flan's Horizons versus Distant Horizons.** The two have equivalent aims through different mechanisms. Whether server-authoritative terrain distribution matters for this project is a product decision.
 - **HFR bundle.** It is intentionally not audited.
@@ -771,6 +771,11 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - `RefundAmmoOnSwitch` and `UnSwitchAnimationOnEmpty` (the Schiessbecher): leaving the secondary mode hands loaded rounds back, and leaving it unloaded takes no time and makes no sound (`PacketGunSecondaryMode`). `UseSecondarySwitchAnimation` / `UseSecondaryUnSwitchAnimation` are not read.
   - Needs nothing: `lance` (one TaP gun, which players cannot use: the key only limits the cosmetic swing to walking forward, while its `shootMelee` attack ignores it) and `BoostLimit` (5 TaP vehicles, all with 1: braking above this throttle drops it to zero, and the target pulls a throttle above 1 back by itself).
   - Left out: `driftMultiplier` / `animationMultiplier` (4 TaP vehicles, two of which only switch the effect off) tilt the drawn hull in turns and while accelerating. Only the model would tilt, away from its riders, hitboxes and muzzles.
+- **Ship crews (thirty-fourth batch, 2026-12-29):** `SetupCrewedPart` counts on 198 TaP ships and `damageVsCrew` (192 vehicles). Not run in game.
+  - Each crewed part holds its men (`DriveablePart`, `ShipCrew`); hits kill `damageVsCrew` men per point, a destroyed part loses them all, and one man at a time returns while throttle and driver weapons rest, except in the core. The share left sets the reload of the driver's banks, damage control and pumping by the fork's formulas. `crewEngine` (no TaP file) limits the throttle to it. The crew is saved per part, and the driver's HUD shows the total.
+  - Replaces the earlier port, which counted occupied seats for repairs and pumping. A ship without crewed parts works at full pace. NPCs that wear a ship still count their seats, because they have no crew.
+  - Deliberate differences: losses are counted in the pack's own part health, so realistic health does not change them; fractions of a man are kept where the fork's integer cast rounds every hit up to a whole man; the slowest reload is ten times the authored one where the fork reaches 9 times the number of men; the replacement times cover every crew size where the fork's ranges leave out the exact hundreds; fire kills nobody; ordinary `SetupPart` parts hold no man, where the fork gives each one.
+  - Needs nothing: the count on the only crewed vehicle that is no ship (`T2T Ural`), which has no effect in the fork.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 
@@ -792,9 +797,9 @@ What each port leaves out compared with the reference, and where it behaves diff
 - **Morale, shell camera and scout rounds:** morale and the panic timer are not saved and start full for a reloaded mount, as in the fork; the panicking mount needs its engine and hips like any walk, and nothing stops its rider dismounting. The shell camera's on/off state is per player, not per driveable, and is dropped on leaving the driveable; it forces third person while it follows a round and restores the previous view after. A scout round reports once, in one chat line instead of the fork's five.
 - **Fighter HUD and gunner stabiliser:** the HUD reads the composed camera view rather than the fork's blend of airframe and head angles, hides while the seat's optics or third person are in use, labels every ten degrees of heading instead of every five, and draws no flight path marker. The sight stabiliser holds heading only and ignores the seat's own aim frame, so a gunner seat on a turning mount is not compensated for it.
 - **Classified as needing nothing:** `firstShotRecoil` and the other dormant recoil keys, `starShell`, `alwaysShowTurret`, vehicle `hasSmoke`, the hard-kill `hasAPS`, `CIWSable` / `ciwsBullet` / `CIWSer`.
-- **Checked and left alone:** `HeliCrashEffects` / `HeliCrashSpin` were re-checked on 2026-11-22: the fork's doomed-helicopter pitch-and-roll, extra sink and flame and smoke overlap the target's realistic aircraft damage, autorotation and wreck crash modes. `turretTossTrue` (cosmetic turret throw-off already present), `damageVsCrew` / `SetupCrewedPart` crews (the target counts seat occupants), `HeliCrashEffects` / `HeliCrashSpin` (overlap the target's crash physics), `labjacFuel` (duplicates the target's fuel), vehicle `armorPen` / `penDecay` (conflict with millimetre armour).
+- **Checked and left alone:** `HeliCrashEffects` / `HeliCrashSpin` were re-checked on 2026-11-22: the fork's doomed-helicopter pitch-and-roll, extra sink and flame and smoke overlap the target's realistic aircraft damage, autorotation and wreck crash modes. `turretTossTrue` (cosmetic turret throw-off already present), `HeliCrashEffects` / `HeliCrashSpin` (overlap the target's crash physics), `labjacFuel` (duplicates the target's fuel), vehicle `armorPen` / `penDecay` (conflict with millimetre armour).
 - **Carrier operations:** the catapult throws the aircraft off at a share of its takeoff speed instead of the fork's small thrust bonus, because no driveable stands on another's deck here: a launched aircraft is held level only for the stroke, and an aircraft undocked before the catapult is wound falls through the deck. A carrier spot turns its aircraft to face the bow; helipads and hardpoints keep the landing heading. Parked aircraft keep the resting pitch instead of following the ship's pitch and roll. The dock key picks the nearest free spot instead of the fork's last one found, and the dock hint shows once per approach in the action bar instead of in chat. Placement auto-loading runs only for aircraft placed in this session, not for every aircraft ten ticks after its chunk loads. No `needsGear` belly landings, no mid-air collision exemption (the target has no driveable mid-air collision to exempt from) and no mothership safety window on undocking. Not exercised in a running game.
 - **Troop transports and evil machines (thirteenth batch, 2026-11-30):** `troopCapacity`, `troopType`, `DeploymentPoint`, `deployTroopSound` and `remountTroopSound` (50 TaP vehicles, every `troopType` a TaP bot) give a driveable a troop hold: hidden, shielded seats after the authored ones, at the deployment point (`TroopHold`). The fork's crew counter becomes a saved stock of `troopType` soldiers the hold starts full of; the driver holds M to put out the hold's riders first, then new soldiers from the stock, owned by the driver (at most 10 out per player, as in the fork), and Comma to have their soldiers of any type, or entities an API rule accepts, board from within 4 blocks. Boarded soldiers ride as themselves rather than being deleted into the counter, so they keep their health and weapons, and the existing seat-rider save keeps them aboard. `evilGolem`, `evilRange` and `evilGravity` (22 TaP machines) seat a hidden AI crew (`EvilCrew`) in the driver and gun seats, which aims through the seat automation NPC crews use at the nearest player, non-evil driveable or fighting mob in sight, raised for drop as the fork's ships allowed for it; ammunition is topped up from the default rounds, and evil rounds and blasts spare evil machines. The API exposes the hold, the deployment point and evil machines, and the NPC module builds on them.
-- **Troop transports and evil machines, known gaps:** `transport` (68 TaP vehicles) is the bundled faction mod's warp and is not ported; `mobileInfantry` is accepted and ignored. Troops recalled are not limited to the hold's own `troopType`. Evil machines do not drive, and their crew fires as soon as a seat starts turning towards the target rather than once it bears. None of this has been exercised in a running game.
+- **Troop transports and evil machines, known gaps:** `transport` (68 TaP vehicles) is the bundled faction mod's warp and is not ported; `mobileInfantry` only keeps the crew numbers of its parts from counting as a ship's crew. Troops recalled are not limited to the hold's own `troopType`. Evil machines do not drive, and their crew fires as soon as a seat starts turning towards the target rather than once it bears. None of this has been exercised in a running game.
 - **Pumpkin placement (2026-12-21):** `placeableOnPumpkin` (15 TaP raiding vehicles and planes, all with `PlaceableOnLand false`) lets a driveable be placed on pumpkins, carved pumpkins and jack o'lanterns. Missing: the grenade key `PumpkinRaid` (1 TaP grenade), whose explosion breaks blocks in the fork even where the server turns explosion block damage off.
 - **Large TaP-used gaps not started:** the tier experience economy.

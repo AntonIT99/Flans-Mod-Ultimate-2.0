@@ -45,6 +45,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
 {
     private static final String COULD_NOT_PARSE = "Could not parse ";
     private static final String MATERIAL_PLANT = "plant";
+    private static final String SETUP_CREWED_PART = "SetupCrewedPart";
+    /** A misspelling some packs use. */
+    private static final String SETUP_CREWED_PART_TYPO = "SetuCrewedpPart";
 
     /** {@code VehicleGunReloadTick} value meaning that no chambering sound is timed. */
     public static final int RELOAD_SOUND_TICK_UNSET = 15_214_541;
@@ -103,6 +106,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
 
     /** Original, unscaled definitions retained so repeated finalization is idempotent. */
     private final Map<EnumDriveablePart, CollisionBox> authoredHealth = new EnumMap<>(EnumDriveablePart.class);
+    /** Men in each crewed part, whether or not the machine uses them; see {@link #getCrewComplements()}. */
+    @Getter(AccessLevel.NONE)
+    private final Map<EnumDriveablePart, Integer> crewedParts = new EnumMap<>(EnumDriveablePart.class);
     protected final Map<EnumDriveablePart, DriveableExplosion> partDeathExplosions = new EnumMap<>(EnumDriveablePart.class);
     /** Damage looks a type file gives its parts instead of the defaults their names imply. */
     @Getter(AccessLevel.NONE)
@@ -305,6 +311,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected float buoyancy = 0.0165F;
     /** Opt-in Labjac naval compartment damage, listing and sinking rules. */
     protected boolean epicShip;
+    /** Labjac {@code mobileInfantry}: the crew numbers of this machine are the soldiers it carries, not its own crew. */
+    protected boolean mobileInfantry;
+    /** Labjac {@code damageVsCrew}: men of a ship's crew that fall per point of damage, in the hit points the pack gives its parts. */
+    protected float damageVsCrew = 0.5F;
+    /** Labjac {@code crewEngine}: the crew rows, so the throttle reaches no further than the share of it that is left. */
+    protected boolean crewEngine;
     protected boolean canRepair = true;
     protected int repairTime = 200;
     protected int shipRepairTime = 800;
@@ -743,10 +755,10 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     {
         readPartBoxes("SetupPart", file, 0F);
         readPartBoxes("SetupArmoredPart", file, 0F);
-        readPartBoxes("SetupCrewedPart", file, 1F);
+        readPartBoxes(SETUP_CREWED_PART, file, 1F);
         readPartBoxes("SetupAnimalPart", file, 1F);
         readPartBoxes("SetupCompositeArmoredPart", file, 0F);
-        readPartBoxes("SetuCrewedpPart", file, 1F);
+        readPartBoxes(SETUP_CREWED_PART_TYPO, file, 1F);
 
         forEachLine("PartDeathExplosion", file, 4, values ->
         {
@@ -827,6 +839,31 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         }
     }
 
+    private void readCrew(TypeFile file)
+    {
+        mobileInfantry = readValue("mobileInfantry", mobileInfantry, file);
+        damageVsCrew = Math.max(0F, readValue("damageVsCrew", damageVsCrew, file));
+        crewEngine = readValue("crewEngine", crewEngine, file);
+    }
+
+    /**
+     * Men in each {@code SetupCrewedPart}, for machines whose crew matters: ships and those driven by their crew. Empty for
+     * every other machine.
+     */
+    public Map<EnumDriveablePart, Integer> getCrewComplements()
+    {
+        if (mobileInfantry || !epicShip && !crewEngine)
+            return Map.of();
+        return Collections.unmodifiableMap(crewedParts);
+    }
+
+    /** Men that fall while a part loses all its health, counted in authored hit points so scaled health does not change it. */
+    public float crewLossOverHealth(EnumDriveablePart part)
+    {
+        CollisionBox box = authoredHealth.getOrDefault(part, health.get(part));
+        return box == null ? 0F : damageVsCrew * box.getHealth();
+    }
+
     private void readPartBoxes(String key, TypeFile file, float defaultCrewMultiplier)
     {
         forEachLine(key, file, 8, values ->
@@ -851,7 +888,17 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             CollisionBox box = new CollisionBox(parseLegacyFloat(values[start + 1]), parseLegacyFloat(values[start + 2]), parseLegacyFloat(values[start + 3]), parseLegacyFloat(values[start + 4]),
                 parseLegacyFloat(values[start + 5]), parseLegacyFloat(values[start + 6]), parseLegacyFloat(values[start + 7]), resistance, crew);
             health.put(part, this instanceof PlaneType ? applyPlaneModelFacing(box) : box);
+            noteCrew(key, part, crew);
         });
+    }
+
+    /** A part has a crew only while its last definition is a crewed one. */
+    private void noteCrew(String key, EnumDriveablePart part, float crew)
+    {
+        if (key.equals(SETUP_CREWED_PART) || key.equals(SETUP_CREWED_PART_TYPO))
+            crewedParts.put(part, Math.max(0, Math.round(crew)));
+        else
+            crewedParts.remove(part);
     }
 
     /** Plane models face the opposite way to the simulation frame, as seats and wheels already account for. */
@@ -1070,6 +1117,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         floatOnWater = readValue("FloatOnWater", floatOnWater, file);
         buoyancy = readValue("Buoyancy", buoyancy, file);
         epicShip = readValue("EpicShip", epicShip, file);
+        readCrew(file);
         canRepair = readValue("canRepair", canRepair, file);
         canRepair = readValue("NewRepairSystem", canRepair, file);
         repairTime = Math.max(1, readValue("RepairTime", repairTime, file));

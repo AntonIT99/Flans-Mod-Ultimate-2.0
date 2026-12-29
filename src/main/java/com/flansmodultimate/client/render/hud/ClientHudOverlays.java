@@ -1373,6 +1373,17 @@ public final class ClientHudOverlays
         g.pose().popPose();
     }
 
+    /** The men left of a ship's crew, for a ship that has one. */
+    private static int drawCrew(GuiGraphics g, Font font, Driveable driveable, int x, int y)
+    {
+        int complement = driveable.getCrewComplement();
+        if (complement <= 0)
+            return y;
+        int aboard = driveable.getCrewAboard();
+        g.drawString(font, Component.translatable("hud.flansmodultimate.driveable.crew", aboard, complement), x, y, healthColor(Math.round(aboard * 100F / complement)), false);
+        return y + LEGACY_HUD_LINE_HEIGHT;
+    }
+
     public static void renderVehicleDebug(GuiGraphics g, int sw, int sh)
     {
         Minecraft mc = Minecraft.getInstance();
@@ -1417,6 +1428,7 @@ public final class ClientHudOverlays
                 g.drawString(font, Component.translatable("hud.flansmodultimate.driveable.fuel", fuelPercent), leftX, y, healthColor(fuelPercent), false);
                 y += LEGACY_HUD_LINE_HEIGHT;
             }
+            y = drawCrew(g, font, driveable, leftX, y);
         }
 
         if (driveable.getConfigType().getOverheatLimit() > 0)
