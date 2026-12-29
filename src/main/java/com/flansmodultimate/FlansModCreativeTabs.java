@@ -70,7 +70,6 @@ public final class FlansModCreativeTabs
         generalItemList.add(FlansModItems.vehicleSpawnerItem);
         generalItemList.add(FlansModItems.opStick);
         generalItemList.add(FlansModItems.recruitmentOrders);
-        generalItemList.addAll(FlansModItems.cartridges.values());
         if (ModApocalypseConfig.apocalypseEnabled())
         {
             generalItemList.add(ApocalypseContent.SULPHUR);
@@ -103,7 +102,9 @@ public final class FlansModCreativeTabs
         registerCreativeTab(registerTab, TAB_SHIPS, FlansMod.getItems(EnumSet.of(EnumType.VEHICLE, EnumType.PLANE)), List.of(EnumType.VEHICLE, EnumType.PLANE), vehiclesKey,
             creativeTabsFlansModReloadedKey);
         ResourceKey<CreativeModeTab> shipsKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_SHIPS));
-        registerCreativeTab(registerTab, TAB_PARTS, FlansMod.getItems(EnumSet.of(EnumType.PART)), List.of(EnumType.PART), shipsKey, creativeTabsFlansModReloadedKey);
+        List<Supplier<? extends Item>> parts = new ArrayList<>(FlansModItems.cartridges.values());
+        parts.addAll(FlansMod.getItems(EnumSet.of(EnumType.PART)));
+        registerCreativeTab(registerTab, TAB_PARTS, parts, List.of(EnumType.PART), shipsKey, creativeTabsFlansModReloadedKey);
         ResourceKey<CreativeModeTab> partsKey = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, TAB_PARTS));
         // Few packs have props, and without any the tab would be empty.
         List<? extends Supplier<? extends Item>> props = FlansMod.getItems(EnumType.PROP);
