@@ -59,13 +59,15 @@ class GunCategoryMeleeBalanceTest
             double sustainedCeiling = switch (category.getKey())
             {
                 case "Lightsaber (Fictional)", "Double-Bladed Lightsaber (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 2D;
-                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Electrostaff (Fictional)", "Force Pike (Fictional)", "Vibrosword (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
+                case "Power Melee Weapon (Fictional)", "Powered Hammer (Fictional)", "Techstaff (Fictional)", "Force Pike (Fictional)", "Vibrosword (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.25D;
+                // Made to fight Jedi, so it comes closer to a lightsaber
+                case "Electrostaff (Fictional)" -> netheriteSword.nominalDamagePerSecond() * 1.5D;
                 case "Beskar Sabre (Fictional)", "Beskar Spear (Fictional)" -> netheriteSword.nominalDamagePerSecond();
                 default -> diamondSword.nominalDamagePerSecond();
             };
             double burstCeiling = netheriteAxe.damage() + switch (category.getKey())
             {
-                case "Sledgehammer", "Double-Bladed Lightsaber (Fictional)", "Force Pike (Fictional)" -> 1D;
+                case "Sledgehammer", "Double-Bladed Lightsaber (Fictional)", "Electrostaff (Fictional)", "Force Pike (Fictional)" -> 1D;
                 case "Lightsaber (Fictional)" -> 4D;
                 case "Powered Hammer (Fictional)" -> 2D;
                 default -> 0D;
@@ -174,6 +176,8 @@ class GunCategoryMeleeBalanceTest
         assertTrue(staff.nominalDamagePerSecond() > category("Power Melee Weapon (Fictional)").nominalDamagePerSecond());
         JsonObject properties = categories.getAsJsonObject("Electrostaff (Fictional)").getAsJsonObject("properties");
         assertTrue(properties.get("ShieldMaxBlockableMeleeDamage").getAsDouble() >= category("Lightsaber (Fictional)").damage());
+        assertTrue(properties.get("BlockDeflectChance").getAsDouble() < categories.getAsJsonObject("Lightsaber (Fictional)").getAsJsonObject("properties").get("BlockDeflectChance").getAsDouble());
+        assertTrue(staff.damage() > category("Techstaff (Fictional)").damage());
         assertMember("Electrostaff (Fictional)", "electrostaff");
     }
 
@@ -198,7 +202,7 @@ class GunCategoryMeleeBalanceTest
         assertMember("Sword Guard (Generic)", "vibrosword");
         assertMember("Sword Guard (Generic)", "hk55vibrosword");
         assertMember("Polearm Guard (Generic)", "beskarspear");
-        assertMember("Electrostaff (Fictional)", "techstaff");
+        assertMember("Techstaff (Fictional)", "techstaff");
     }
 
     @Test

@@ -24636,20 +24636,20 @@
     "Electrostaff (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "BlockDeflectChance": 0.3,
+            "BlockDeflectChance": 0.5,
             "BlockMoveSpeed": 0.7,
             "BlockTime": 100,
             "CanBlock": "true",
             "HoldToBlock": "true",
-            "MeleeDamage": 8,
-            "MeleeDamageVsDriveables": 8,
+            "MeleeDamage": 10,
+            "MeleeDamageVsDriveables": 10,
             "MeleeSpeed": 1.7,
+            "MeleeRange": 3.5,
             "ShieldMaxBlockableMeleeDamage": 15,
             "SupportArm": "false"
         },
         "items": [
-            "electrostaff",
-            "techstaff"
+            "electrostaff"
         ]
     },
 
@@ -37843,6 +37843,25 @@
         "items": [
             "mpack.ragingjudge",
             "mpp.28gaugeragingjudge"
+        ]
+    },
+
+    "Techstaff (Fictional)": {
+        "properties": {
+            "IssueDate": "Future",
+            "BlockDeflectChance": 0.3,
+            "BlockMoveSpeed": 0.7,
+            "BlockTime": 100,
+            "CanBlock": "true",
+            "HoldToBlock": "true",
+            "MeleeDamage": 8,
+            "MeleeDamageVsDriveables": 8,
+            "MeleeSpeed": 1.7,
+            "ShieldMaxBlockableMeleeDamage": 15,
+            "SupportArm": "false"
+        },
+        "items": [
+            "techstaff"
         ]
     },
 
