@@ -39,6 +39,8 @@ public class TexturedPolygon
     private float cachedFaceNormalZ;
 
     private static final float INV_16 = 0.0625F;
+    /** Below this cross product, the first three vertices count as collapsed and the whole outline gives the normal. */
+    private static final double COLLAPSED_CORNER = 1E-3D;
     private static final ThreadLocal<RenderScratch> RENDER_SCRATCH = ThreadLocal.withInitial(RenderScratch::new);
 
     /** Releases the calling thread's scratch when its render caches are discarded. */
@@ -451,7 +453,10 @@ public class TexturedPolygon
         return new Vector3f(cachedFaceNormalX, cachedFaceNormalY, cachedFaceNormalZ).mul(sign);
     }
 
-    /** The unit normal of the first three vertices, kept until a vertex moves. */
+    /**
+     * The unit normal of the first three vertices, kept until a vertex moves. A shape box pushed into a wedge has
+     * faces whose first vertices coincide; those take the normal of their whole outline, or they would be unlit.
+     */
     private void updateFaceNormal()
     {
         if (!cachedFaceNormalValid)
@@ -472,6 +477,15 @@ public class TexturedPolygon
             double normalZ = edgeBX * edgeAY - edgeBY * edgeAX;
             double length = Math.sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ);
 
+            if (length < COLLAPSED_CORNER)
+            {
+                Vec3 outlineNormal = outlineNormal();
+                normalX = outlineNormal.x;
+                normalY = outlineNormal.y;
+                normalZ = outlineNormal.z;
+                length = outlineNormal.length();
+            }
+
             if (length != 0D)
             {
                 double inverseLength = 1D / length;
@@ -485,6 +499,16 @@ public class TexturedPolygon
             cachedFaceNormalZ = (float) normalZ;
             cachedFaceNormalValid = true;
         }
+    }
+
+    /** The summed normal of the face's triangle fan, not normalised; repeated vertices add nothing to it. */
+    private Vec3 outlineNormal()
+    {
+        Vec3 origin = vertexPositions[0].vector3D;
+        Vec3 sum = Vec3.ZERO;
+        for (int i = 1; i < vertexPositions.length - 1; i++)
+            sum = sum.add(vertexPositions[i].vector3D.subtract(origin).cross(vertexPositions[i + 1].vector3D.subtract(origin)));
+        return sum;
     }
 
     private void emitVertex(Matrix4f positionMatrix, Matrix3f normalMatrix, Vector3f transformedNormal, VertexConsumer vertexConsumer, int packedOverlay, int finalLight, float red, float green,

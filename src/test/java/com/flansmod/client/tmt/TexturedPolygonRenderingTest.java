@@ -138,6 +138,25 @@ class TexturedPolygonRenderingTest
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2, 3})
+    void triangularQuadIsLitWhicheverCornerIsCollapsed(int collapsed)
+    {
+        float[][] corners = {{0, 0}, {8, 0}, {8, 8}, {0, 8}};
+        // The remainder of a float subtraction must not decide the direction either.
+        for (float remainder : new float[]{0F, 1E-6F})
+        {
+            PositionTextureVertex[] vertices = new PositionTextureVertex[4];
+            for (int i = 0; i < 4; i++)
+            {
+                float[] corner = corners[i == collapsed ? (i + 1) % 4 : i];
+                vertices[i] = new PositionTextureVertex(corner[0], corner[1], i == collapsed ? remainder : 0F, 0F, 0F);
+            }
+            for (float[] vertex : draw(new TexturedPolygon(vertices)).vertices)
+                assertArrayEquals(new float[]{0F, 0F, 1F}, new float[]{vertex[11], vertex[12], vertex[13]}, 1E-3F);
+        }
+    }
+
     private static RecordingVertexConsumer draw(TexturedPolygon polygon)
     {
         RecordingVertexConsumer output = new RecordingVertexConsumer();
