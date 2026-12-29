@@ -217,6 +217,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final EntityDataAccessor<Integer> DATA_WRECK_LOAD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     /** Soldiers aboard the troop hold, for the driver's HUD. */
     protected static final EntityDataAccessor<Integer> DATA_TROOPS_ABOARD = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
+    /** Men left of a ship's crew, or -1 before the server has counted them. */
+    protected static final EntityDataAccessor<Integer> DATA_CREW = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     /** Main gun shells fired so far, counted so clients see each shot and rock the hull. */
     protected static final EntityDataAccessor<Integer> DATA_SHELL_SHOTS = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     /** How far the driver's gun throws a shell at its elevation, in blocks, or NaN; for an artillery calculator. */
@@ -1306,6 +1308,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         data.define(DATA_WRECK_AGE, -1);
         data.define(DATA_WRECK_LOAD, WreckLoad.UNKNOWN.pack());
         data.define(DATA_TROOPS_ABOARD, 0);
+        data.define(DATA_CREW, -1);
         data.define(DATA_SHELL_SHOTS, 0);
         data.define(DATA_ARTILLERY_RANGE, Float.NaN);
     }
@@ -2020,8 +2023,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (!placementEffectsPending || configType == null)
             return;
         placementEffectsPending = false;
-        beginBankReload(false, Math.max(0, configType.getPlaceTimePrimary()));
-        beginBankReload(true, Math.max(0, configType.getPlaceTimeSecondary()));
+        holdBank(false, Math.max(0, configType.getPlaceTimePrimary()));
+        holdBank(true, Math.max(0, configType.getPlaceTimeSecondary()));
 
         String primarySound = configType.getPlaceSoundPrimary();
         String secondarySound = configType.getPlaceSoundSecondary();
@@ -2235,6 +2238,11 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     }
 
     protected float getConfiguredShootDelay(boolean secondary)
+    {
+        return authoredShootDelay(secondary) * crewReloadFactor();
+    }
+
+    private float authoredShootDelay(boolean secondary)
     {
         float shared = configType == null ? -1F : configType.shootDelay(secondary);
         if (shared >= 0F)
@@ -2584,11 +2592,17 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         secondaryShootDelay = delay;
     }
 
+    /** Starts a reload, which takes a ship's crew longer the more of it has fallen. */
+    private void beginBankReload(boolean secondary, float reloadTicks)
+    {
+        holdBank(secondary, reloadTicks * crewReloadFactor());
+    }
+
     /**
      * Holds a bank up for a reload: the cooldown that gates firing, and alongside
      * it the reload portion of that cooldown, which is what the crew is shown.
      */
-    private void beginBankReload(boolean secondary, float reloadTicks)
+    private void holdBank(boolean secondary, float reloadTicks)
     {
         int index = secondary ? 1 : 0;
         bankReloadTicks[index] = Math.max(bankReloadTicks[index], reloadTicks);
@@ -4259,7 +4273,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 continue;
             float target = Math.max(1F, part.getMaxHealth() * kept);
             if (part.getHealth() > target)
-                part.damage(part.getHealth() - target, false);
+                part.wear(part.getHealth() - target);
         }
     }
 
@@ -6045,6 +6059,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (driveableData == null || configType == null)
             return;
+        setIfChanged(DATA_CREW, ShipCrew.living(driveableData.getParts().values()));
         repairs.tick(this, ticksRepairing > 0 && !configType.isEpicShip(), ticksRepairing > 0 && configType.isEpicShip());
         if (ticksRepairing > 0)
         {
@@ -6064,6 +6079,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         {
             part.repair(part.getMaxHealth());
             part.extinguish();
+            part.replaceCrew();
         }
         destroyedParts.clear();
         return true;
@@ -7922,11 +7938,45 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     protected void applyEpicShipThrottleLimits()
     {
-        if (!configType.isEpicShip())
+        if (!configType.isEpicShip() && !configType.isCrewEngine())
             return;
-        double depth = findFlotationWaterSurfaceY() - getY();
-        float limit = EpicShipPhysics.throttleLimit(epicShipDamage(), isEpicShipAtSea(), depth);
+        float limit = configType.isCrewEngine() ? getCrewShare() : 1F;
+        if (configType.isEpicShip())
+            limit = Math.min(limit, EpicShipPhysics.throttleLimit(epicShipDamage(), isEpicShipAtSea(), findFlotationWaterSurfaceY() - getY()));
         setThrottle(Mth.clamp(getThrottle(), -limit, limit));
+    }
+
+    /** Men a ship carries when fully crewed; 0 for a machine without a crew to lose. */
+    public int getCrewComplement()
+    {
+        return driveableData == null ? 0 : ShipCrew.complement(driveableData.getParts().values());
+    }
+
+    /** Men left of a ship's crew. Either side. */
+    public int getCrewAboard()
+    {
+        if (driveableData == null)
+            return 0;
+        if (!level().isClientSide)
+            return ShipCrew.living(driveableData.getParts().values());
+        int synced = entityData.get(DATA_CREW);
+        return synced < 0 ? getCrewComplement() : synced;
+    }
+
+    private float getCrewShare()
+    {
+        return ShipCrew.share(getCrewAboard(), getCrewComplement());
+    }
+
+    private float crewReloadFactor()
+    {
+        return configType == null || !configType.isEpicShip() ? 1F : ShipCrew.reloadFactor(getCrewShare(), getCrewComplement());
+    }
+
+    /** Whether neither weapon bank is reloading or waiting for its next shot. Server side. */
+    public boolean areWeaponBanksReady()
+    {
+        return primaryShootDelay <= 0F && secondaryShootDelay <= 0F;
     }
 
     private EpicShipPhysics.Damage epicShipDamage()

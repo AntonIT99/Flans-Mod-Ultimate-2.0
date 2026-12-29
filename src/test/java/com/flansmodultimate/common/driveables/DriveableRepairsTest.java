@@ -3,13 +3,11 @@ package com.flansmodultimate.common.driveables;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
-import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.types.DriveableType;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.minecraft.SharedConstants;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
@@ -21,22 +19,9 @@ import static org.mockito.Mockito.*;
 class DriveableRepairsTest
 {
     @BeforeAll
-    static void bootstrapRegistries()
+    static void bootstrap() throws ReflectiveOperationException
     {
-        SharedConstants.tryDetectVersion();
-        try
-        {
-            Bootstrap.bootStrap();
-        }
-        catch (ExceptionInInitializerError error)
-        {
-            // Plain JUnit lacks Forge's NetworkEvent transformer; vanilla registries are initialized first.
-            Throwable cause = error;
-            while (cause.getCause() != null)
-                cause = cause.getCause();
-            if (!(cause instanceof NoSuchMethodException) || !cause.getMessage().equals("net.minecraftforge.network.NetworkEvent.<init>()"))
-                throw error;
-        }
+        EntityTestBootstrap.initialize();
     }
 
     @Test
@@ -49,7 +34,6 @@ class DriveableRepairsTest
         when(plane.getDriveableData()).thenReturn(data);
         DriveableType type = mock(DriveableType.class);
         when(plane.getConfigType()).thenReturn(type);
-        when(plane.getSeats()).thenReturn(new Seat[0]);
         when(plane.getBoundingBox()).thenReturn(new net.minecraft.world.phys.AABB(0, 0, 0, 1, 1, 1));
         DriveablePart part = new DriveablePart(EnumDriveablePart.CORE, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
         part.damage(100F, false);
@@ -74,24 +58,16 @@ class DriveableRepairsTest
     }
 
     @Test
-    void unseatedShipCompartmentsUseOverallCrewAndBuoyancyRecoveryScalesWithHp()
+    void aShipWithoutACrewWorksAtFullPaceAndBuoyancyRecoveryScalesWithHp()
     {
         Driveable ship = mock(Driveable.class);
         DriveableData data = mock(DriveableData.class);
         DriveableType type = mock(DriveableType.class);
         ServerLevel level = mock(ServerLevel.class);
-        Seat seat = mock(Seat.class);
-        SeatInfo info = mock(SeatInfo.class);
-        net.minecraft.world.entity.LivingEntity occupant = mock(net.minecraft.world.entity.LivingEntity.class);
         when(ship.level()).thenReturn(level);
         when(ship.getDriveableData()).thenReturn(data);
         when(ship.getConfigType()).thenReturn(type);
         when(type.isEpicShip()).thenReturn(true);
-        when(ship.getSeats()).thenReturn(new Seat[]{seat});
-        when(seat.getSeatInfo()).thenReturn(info);
-        when(info.getPart()).thenReturn(EnumDriveablePart.CORE);
-        when(ship.isPartIntact(EnumDriveablePart.CORE)).thenReturn(true);
-        when(seat.getRiddenByEntity()).thenReturn(occupant);
         DriveablePart bow = new DriveablePart(EnumDriveablePart.BOW, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
         DriveablePart buoyancy = new DriveablePart(EnumDriveablePart.BUOYANCY, new CollisionBox(6000F, 0, 0, 0, 16, 16, 16));
         bow.damage(100F, false);
@@ -122,6 +98,36 @@ class DriveableRepairsTest
     }
 
     @Test
+    void aCrewIsReplacedOnlyWhileTheShipLiesStillAndItsGunsAreQuiet()
+    {
+        Driveable ship = mock(Driveable.class);
+        DriveableData data = mock(DriveableData.class);
+        ServerLevel level = mock(ServerLevel.class);
+        when(ship.level()).thenReturn(level);
+        when(ship.getDriveableData()).thenReturn(data);
+        DriveablePart bow = new DriveablePart(EnumDriveablePart.BOW, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
+        DriveablePart core = new DriveablePart(EnumDriveablePart.CORE, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
+        bow.setCrewComplement(1100, 1000F);
+        core.setCrewComplement(1100, 1000F);
+        bow.damage(100F, false);
+        core.damage(100F, false);
+        when(data.getParts()).thenReturn(Map.of(EnumDriveablePart.BOW, bow, EnumDriveablePart.CORE, core));
+        DriveableRepairs repairs = new DriveableRepairs();
+        for (int tick = 0; tick < 30; ++tick)
+            repairs.tick(ship, false, false);
+        assertEquals(1000F, bow.getCrew(), 0.01F, "the guns are busy");
+        when(ship.areWeaponBanksReady()).thenReturn(true);
+        for (int tick = 0; tick < 30; ++tick)
+            repairs.tick(ship, false, false);
+        assertEquals(1010F, bow.getCrew(), 0.01F);
+        assertEquals(1000F, core.getCrew(), 0.01F);
+        when(ship.getThrottle()).thenReturn(0.5F);
+        for (int tick = 0; tick < 30; ++tick)
+            repairs.tick(ship, false, false);
+        assertEquals(1010F, bow.getCrew(), 0.01F);
+    }
+
+    @Test
     void sessionRepairsEverySecondAndNeverRebuildsDestroyedParts()
     {
         Driveable driveable = mock(Driveable.class);
@@ -131,7 +137,6 @@ class DriveableRepairsTest
         when(driveable.level()).thenReturn(level);
         when(driveable.getDriveableData()).thenReturn(data);
         when(driveable.getConfigType()).thenReturn(type);
-        when(driveable.getSeats()).thenReturn(new Seat[0]);
         DriveablePart part = new DriveablePart(EnumDriveablePart.CORE, new CollisionBox(1000F, 0, 0, 0, 16, 16, 16));
         part.damage(100F, false);
         for (int tick = 0; tick < 100; ++tick)

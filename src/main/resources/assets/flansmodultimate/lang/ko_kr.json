@@ -591,6 +591,7 @@
   "hud.flansmodultimate.driveable.compass.north": "북쪽",
   "hud.flansmodultimate.driveable.compass.south": "남쪽",
   "hud.flansmodultimate.driveable.compass.west": "서쪽",
+  "hud.flansmodultimate.driveable.crew": "승무원: %s/%s",
   "hud.flansmodultimate.driveable.door.closed": "문 닫힘",
   "hud.flansmodultimate.driveable.door.open": "문 열림",
   "hud.flansmodultimate.driveable.engine_off": "엔진 꺼짐",
