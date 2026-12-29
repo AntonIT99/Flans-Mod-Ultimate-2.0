@@ -32,6 +32,7 @@ public final class MuzzlePath
     private final double reach;
     private Vec3 offset = Vec3.ZERO;
     private double flown;
+    private boolean settled;
 
     /**
      * @param start
@@ -48,10 +49,12 @@ public final class MuzzlePath
         this.reach = reach;
     }
 
-    /** Lets the picture start at the given muzzle, or on the true path when there is none to start from. */
+    /** Lets the picture start at the given muzzle, or on the true path when there is none to start from. Does nothing once the start is settled. */
     @SuppressWarnings("java:S1940") // The negated comparison also turns down a muzzle that is not a finite point
     public void aimFrom(@Nullable Vec3 muzzle)
     {
+        if (settled)
+            return;
         offset = Vec3.ZERO;
         if (muzzle == null || reach <= 0D)
             return;
@@ -60,6 +63,15 @@ public final class MuzzlePath
             return;
         double excess = away.dot(direction) - reach * MAX_LEAD;
         offset = excess > 0D ? away.subtract(direction.scale(excess)) : away;
+    }
+
+    /**
+     * Keeps the muzzle the picture starts at, if there is one, because a trail has been drawn from it. The shooter may lean or turn right after the
+     * shot, and the rest of the trail would otherwise go on beside its first stretch.
+     */
+    public void settle()
+    {
+        settled = isOffset();
     }
 
     /** Whether the picture starts anywhere but on the true path. */

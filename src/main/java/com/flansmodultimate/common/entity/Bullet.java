@@ -1799,7 +1799,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
 
     /**
      * Takes the muzzle from where the weapon is drawn. The shooter may raise it only on being seen to fire, a frame after the round
-     * arrived, so a fresh round keeps following it.
+     * arrived, so a fresh round keeps following it until its trail has begun.
      */
     private void updateMuzzlePath()
     {
@@ -1876,6 +1876,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         {
             spawnTracerBeam(stretch.to());
             spawnParticles(stretch.from(), stretch.to());
+            if (muzzlePath != null)
+                muzzlePath.settle();
         }
     }
 
