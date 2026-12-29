@@ -9,7 +9,11 @@ import com.flansmodultimate.common.types.VehicleType;
 import com.flansmodultimate.content.ContentPack;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -39,18 +43,73 @@ class AmmoRackCookOffTest
         DriveablePart turretRack = part(EnumDriveablePart.TURRET_WEAK, 15F);
         parts.put(EnumDriveablePart.WEAK_SPOT_2, hullRack);
         parts.put(EnumDriveablePart.TURRET_WEAK, turretRack);
-        assertNull(AmmoRackCookOff.burningPart(parts));
+        assertNull(AmmoRackCookOff.burningPart(parts, false));
 
         turretRack.damage(15F, false);
-        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts));
+        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false));
         hullRack.damage(15F, false);
-        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts));
+        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, false));
 
         parts.get(EnumDriveablePart.CORE).damage(200F, false);
-        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts));
+        assertEquals(EnumDriveablePart.TURRET, AmmoRackCookOff.burningPart(parts, false));
         parts.get(EnumDriveablePart.TURRET).damage(100F, false);
-        assertNull(AmmoRackCookOff.burningPart(parts));
-        assertNull(AmmoRackCookOff.burningPart(null));
+        assertNull(AmmoRackCookOff.burningPart(parts, false));
+        assertNull(AmmoRackCookOff.burningPart(null, true));
+    }
+
+    @Test
+    void aLostTurretBurnsTheHullOfAVehicleThatNeedsIt()
+    {
+        Map<EnumDriveablePart, DriveablePart> parts = new EnumMap<>(EnumDriveablePart.class);
+        DriveablePart core = part(EnumDriveablePart.CORE, 200F);
+        DriveablePart turret = part(EnumDriveablePart.TURRET, 100F);
+        parts.put(EnumDriveablePart.CORE, core);
+        assertNull(AmmoRackCookOff.burningPart(parts, true), "a vehicle without a turret has none to lose");
+        parts.put(EnumDriveablePart.TURRET, part(EnumDriveablePart.TURRET, 0F));
+        assertNull(AmmoRackCookOff.burningPart(parts, true), "nor has one whose turret has no health");
+
+        parts.put(EnumDriveablePart.TURRET, turret);
+        turret.damage(99F, false);
+        assertNull(AmmoRackCookOff.burningPart(parts, true));
+        turret.damage(1F, false);
+        assertEquals(EnumDriveablePart.CORE, AmmoRackCookOff.burningPart(parts, true));
+        assertNull(AmmoRackCookOff.burningPart(parts, false));
+
+        core.damage(200F, false);
+        assertNull(AmmoRackCookOff.burningPart(parts, true));
+    }
+
+    @Test
+    void needsItsTurretByDefaultOnlyWithTheForksDamageModel()
+    {
+        assertFalse(read("SetupPart core 100 0 0 0 1 1 1", "SetupPart turret 100 0 0 0 1 1 1").isNeedsTurret(), "other packs keep their behaviour");
+        assertTrue(read("SetupArmoredPart turret 100 0 0 0 1 1 1 50").isNeedsTurret());
+        assertTrue(read("SetupCompositeArmoredPart turret 100 0 0 0 1 1 1 50 80").isNeedsTurret());
+        assertTrue(read("SetupPart weakSpot2 15 0 0 0 1 1 1").isNeedsTurret());
+        assertTrue(read("WeakspotCookTime 4").isNeedsTurret());
+
+        assertTrue(read("needsTurret true").isNeedsTurret());
+        assertFalse(read("WeakspotCookTime 4", "needsTurret false").isNeedsTurret());
+        assertFalse(read("WeakspotCookTime 4", "EpicShip true").isNeedsTurret(), "a ship outlives its turrets");
+    }
+
+    @Test
+    void theFireColumnCanBeSwitchedOff()
+    {
+        assertTrue(read().isFancyAmmoRackCookoff());
+        assertFalse(read("fancyAmmoRackCookoff false").isFancyAmmoRackCookoff());
+    }
+
+    @Test
+    void theFireColumnRisesWithinItsSpread()
+    {
+        RandomSource random = RandomSource.create(7L);
+        for (int piece = 0; piece < 200; piece++)
+        {
+            Vec3 velocity = AmmoRackFlames.velocity(random, 0.5D, 3D);
+            assertTrue(Math.abs(velocity.x) <= 0.5D && Math.abs(velocity.z) <= 0.5D);
+            assertTrue(velocity.y >= 0D && velocity.y <= 3D);
+        }
     }
 
     @Test
@@ -65,6 +124,15 @@ class AmmoRackCookOffTest
         tuned.load(new TypeFile("rackTuned", EnumType.VEHICLE, PACK, List.of("ShortName rackTuned", "WeakspotCookTime 10", "TurretStabilization True")));
         assertEquals(10F, tuned.getWeakspotCookTime());
         assertTrue(tuned.isTurretStabilization());
+    }
+
+    private static VehicleType read(String... lines)
+    {
+        List<String> definition = new ArrayList<>(List.of("ShortName rackTest"));
+        definition.addAll(List.of(lines));
+        VehicleType type = new VehicleType();
+        type.load(new TypeFile("rackTest", EnumType.VEHICLE, PACK, definition));
+        return type;
     }
 
     private static DriveablePart part(EnumDriveablePart type, float health)

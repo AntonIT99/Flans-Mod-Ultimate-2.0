@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModEntities;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
+import com.flansmodultimate.common.driveables.damage.AmmoRackFlames;
 import com.flansmodultimate.common.driveables.damage.VehicleLandingDamage;
 import com.flansmodultimate.common.driveables.optics.FireControlSolution;
 import com.flansmodultimate.common.driveables.physics.*;
@@ -83,6 +84,9 @@ public class Vehicle extends Driveable implements VehicleVisual
     private int pivotSoundTicks;
     /** Whether a burning ammunition rack has already killed the driver. Transient and server-side, as in the Labjac fork. */
     private boolean ammoRackDriverKilled;
+    /** Entity events telling clients that a pulse of a cook-off throws up its column of fire, from the turret or the hull. */
+    private static final byte EVENT_TURRET_COOK_OFF = 102;
+    private static final byte EVENT_HULL_COOK_OFF = 103;
     /** Degrees per tick the drawn barrel moves toward its fire-control elevation. */
     private static final float FIRE_CONTROL_LAYING_RATE = 1F;
     /** Elevation in degrees the fire control adds to the driver's main gun, which clients raise the drawn barrel by. */
@@ -405,16 +409,31 @@ public class Vehicle extends Driveable implements VehicleVisual
             || bullet.isEnableSACLOS() || bullet.isManualGuidance() || bullet.isLaserGuidance();
     }
 
-    /** A destroyed ammunition rack kills the driver once, then burns its core or turret down with small blasts. Server side. */
+    @Override
+    public void handleEntityEvent(byte id)
+    {
+        switch (id)
+        {
+            case EVENT_TURRET_COOK_OFF -> AmmoRackFlames.spawn(getPartWorldCentre(EnumDriveablePart.TURRET), false, random);
+            case EVENT_HULL_COOK_OFF -> AmmoRackFlames.spawn(getPartWorldCentre(EnumDriveablePart.CORE), true, random);
+            default -> super.handleEntityEvent(id);
+        }
+    }
+
+    /** A destroyed ammunition rack, or turret the vehicle needs, kills the driver once, then burns its core or turret down with small blasts. Server side. */
     private void tickAmmoRackCookOff(VehicleType type)
     {
         if (level().isClientSide || destroyed || isWreck() || tickCount % AmmoRackCookOff.PULSE_TICKS != 0)
             return;
-        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts());
+        EnumDriveablePart burning = AmmoRackCookOff.burningPart(driveableData == null ? null : driveableData.getParts(), type.isNeedsTurret());
         if (burning == null)
             return;
         DriveablePart part = driveableData.getPart(burning);
         killDriverForAmmoRack();
+        if (burning == EnumDriveablePart.CORE)
+            letTroopEscape();
+        if (type.isFancyAmmoRackCookoff())
+            level().broadcastEntityEvent(this, burning == EnumDriveablePart.CORE ? EVENT_HULL_COOK_OFF : EVENT_TURRET_COOK_OFF);
         part.damage(AmmoRackCookOff.damagePerPulse(part.getMaxHealth(), type.getWeakspotCookTime()), false);
         if (level() instanceof ServerLevel serverLevel)
         {

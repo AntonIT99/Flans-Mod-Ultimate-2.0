@@ -1828,6 +1828,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return entityData.get(DATA_ARTILLERY_RANGE);
     }
 
+    /** One soldier gets out of the troop hold of a burning vehicle, as in the Labjac fork. Server side. */
+    protected void letTroopEscape()
+    {
+        troopHold.escapeOne(this, ownerId);
+    }
+
     private void tickTroopHold()
     {
         if (configType == null || configType.getTroopCapacity() <= 0)

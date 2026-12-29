@@ -279,7 +279,8 @@ When a `turretWeak`/`weakSpot` hitbox is destroyed while the turret or core stil
 Target checked: `T/common/driveables/EnumDriveablePart` (`TURRET_WEAK`, `TURRET_WEAK_2`, `WEAK_SPOT`…`WEAK_SPOT_3`)
 **Present:** the weak-spot part names parse as damageable parts.
 **Present (2026-11-22):** the cook-off sequence (`AmmoRackCookOff`, `Vehicle`): a destroyed hull or turret weak spot kills the driver once, then burns the core or turret down every five ticks over twice `WeakspotCookTime` (121 Tyrants and Plebeians vehicles, 77 of them with weak-spot parts). The core's or turret's own destruction then runs the target's normal death and cook-off effects. Effects are vanilla flame, lava, smoke and explosion particles instead of the fork's flak flares, and there is no vanilla explosion.
-**Missing:** `fancyAmmoRackCookoff`, the fork's turret-death hull cook for `needsTurret` tanks, and troop survivors escaping a burning transport.
+**Present (2026-12-29):** the turret-death hull cook (`needsTurret`), the fire column (`fancyAmmoRackCookoff`) and soldiers escaping a burning transport; see the thirty-fifth batch under Pack-driven ports.
+Missing: nothing in this section.
 
 ### Radar, stealth and target designation — PARTIAL
 
@@ -776,6 +777,11 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - Replaces the earlier port, which counted occupied seats for repairs and pumping. A ship without crewed parts works at full pace. NPCs that wear a ship still count their seats, because they have no crew.
   - Deliberate differences: losses are counted in the pack's own part health, so realistic health does not change them; fractions of a man are kept where the fork's integer cast rounds every hit up to a whole man; the slowest reload is ten times the authored one where the fork reaches 9 times the number of men; the replacement times cover every crew size where the fork's ranges leave out the exact hundreds; fire kills nobody; ordinary `SetupPart` parts hold no man, where the fork gives each one.
   - Needs nothing: the count on the only crewed vehicle that is no ship (`T2T Ural`), which has no effect in the fork.
+- **Turret loss and burning transports (thirty-fifth batch, 2026-12-29):** the rest of the ammunition cook-off. Not run in game.
+  - `needsTurret`: a destroyed turret burns the core down like a hull rack (`AmmoRackCookOff.burningPart`) and kills the driver. The fork defaults it to true for every vehicle but ships; here the default is true only for definitions that use the fork's damage model (`SetupArmoredPart`, `SetupCompositeArmoredPart`, `WeakspotCookTime` or a weak spot part), so other packs keep their behaviour. That reaches 257 of the 291 TaP land vehicles with a turret that do not switch it off; four set it to false. The rest author plain `SetupPart` hitboxes only.
+  - `fancyAmmoRackCookoff` (default true, no TaP file sets it): the column of flame, smoke and flares, sent as one entity event per pulse with a third of the fork's particles (`AmmoRackFlames`). The fork's block-safe explosion of power 0.5 stays left out.
+  - Soldiers leave a burning troop hold one per pulse until one is left (`TroopHold.escapeOne`), which is what the fork's repeated survivor roll amounts to. They follow the last driver, or the owner; the stock stays aboard while neither is in the level.
+  - Checked again: `overPenPenalty` (no TaP file) halves the damage of every round against armour below a third of its penetration in the fork, 0.9 for HEAT, and the final damage formula applies it a second time to every hit. It is a global balance change and was left out. `penDecay` (757 rounds, half of them 0) needs nothing, because rounds here lose penetration with speed.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 

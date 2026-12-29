@@ -3,6 +3,8 @@ package com.flansmodultimate.common.types;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.SeatInfo;
+import com.flansmodultimate.common.driveables.armor.VehicleArmorSpecReader;
+import com.flansmodultimate.common.driveables.damage.AmmoRackCookOff;
 import com.flansmodultimate.common.driveables.optics.FcsReadout;
 import com.flansmodultimate.common.driveables.physics.AirshipLift;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
@@ -103,6 +105,13 @@ public class VehicleType extends DriveableType
     protected int trackLinkFix = 5;
     /** Seconds, doubled as in the Labjac fork, that a destroyed ammunition rack takes to burn its core or turret down. */
     protected float weakspotCookTime = 3F;
+    /**
+     * Labjac {@code needsTurret}: losing the turret burns the hull down. The fork does so to every vehicle but ships; here it
+     * is the default only of definitions that use the fork's damage model.
+     */
+    protected boolean needsTurret;
+    /** Labjac {@code fancyAmmoRackCookoff}: a burning ammunition rack throws up a column of fire, smoke and flares. */
+    protected boolean fancyAmmoRackCookoff = true;
     /** The driver's turret aim stays fixed in world space while the hull turns, as the Labjac fork's stabiliser. */
     protected boolean turretStabilization;
     /** Whether the fire control raises the driver's gun shots to the ballistic solution for the lased range ({@code FCSMode AdjustingBarrel}). */
@@ -160,6 +169,17 @@ public class VehicleType extends DriveableType
         if (Float.isNaN(rate))
             return Float.NaN;
         return LabjacThrottle.pedalStep(rate, forward, isEpicShip() || canDive || airship);
+    }
+
+    private void readCookOff(TypeFile file)
+    {
+        float cookTime = readValue("WeakspotCookTime", weakspotCookTime, file);
+        if (Float.isFinite(cookTime) && cookTime > 0F)
+            weakspotCookTime = cookTime;
+        fancyAmmoRackCookoff = readValue("fancyAmmoRackCookoff", fancyAmmoRackCookoff, file);
+        boolean labjacDamageModel = file.hasConfigLine("WeakspotCookTime") || file.hasConfigLine("SetupArmoredPart")
+            || file.hasConfigLine(VehicleArmorSpecReader.SETUP_COMPOSITE_ARMORED_PART) || AmmoRackCookOff.hasRack(health);
+        needsTurret = readValue("needsTurret", labjacDamageModel, file) && !isEpicShip();
     }
 
     private void readPassiveAps(TypeFile file)
@@ -221,9 +241,7 @@ public class VehicleType extends DriveableType
         float configuredTurnRate = readValue(turnRateKey, 0F, file);
         realTurnRateDegPerSec = Float.isFinite(configuredTurnRate) && configuredTurnRate > 0F ? configuredTurnRate : 0F;
         squashMobs = readValue("SquashMobs", squashMobs, file);
-        float cookTime = readValue("WeakspotCookTime", weakspotCookTime, file);
-        if (Float.isFinite(cookTime) && cookTime > 0F)
-            weakspotCookTime = cookTime;
+        readCookOff(file);
         turretStabilization = readValue("TurretStabilization", turretStabilization, file);
         readFireControl(file);
         readDiving(file);
