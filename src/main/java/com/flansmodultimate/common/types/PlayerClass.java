@@ -6,9 +6,10 @@ import com.flansmodultimate.api.teams.ClassHorse;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.flansmodultimate.common.guns.EnumAttachmentType;
+import com.flansmodultimate.common.item.ArmorAttachments;
+import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IPaintableItem;
-import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
@@ -62,6 +63,9 @@ public class PlayerClass extends InfoType implements IPlayerClass
     private ArmourVariants armourVariants = new ArmourVariants();
     private List<ArmourOption> armourOptions = List.of();
     private List<ClassAttachment> armourAttachments = List.of();
+    /** The attachments and points {@code AttachmentChoice} lines leave to the player, or null for everything that fits. */
+    @Nullable
+    private List<String> attachmentChoice;
     /** Old class names this class stands in for, each with the uniform that class wore or an empty string. */
     private Map<String, String> replacedClasses = Map.of();
     private List<StartingItem> startingItems = List.of();
@@ -106,6 +110,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
         armourVariants = ArmourVariants.read(file);
         armourOptions = ArmourOption.read(file);
         armourAttachments = ClassAttachment.read(file);
+        attachmentChoice = readValuesInLines("AttachmentChoice", file, 1).map(lines -> lines.stream().flatMap(Arrays::stream).filter(name -> !ArmourVariants.NONE.equalsIgnoreCase(name)).toList())
+            .orElse(null);
         replacedClasses = readReplacements(file);
 
         List<StartingItem> parsed = new ArrayList<>();
@@ -334,24 +340,73 @@ public class PlayerClass extends InfoType implements IPlayerClass
     }
 
     /**
-     * Puts the attachments the class wears with a uniform onto a piece, as far as they fit. Pieces of {@link #getArmour} have them
-     * already; a piece that comes from the team needs them.
+     * Puts the attachments the class wears with a uniform onto a piece, as far as they fit, and those the uniform names in their
+     * place. Pieces of {@link #getArmour} have them already; a piece that comes from the team needs them.
      *
      * @return the same stack
      */
     public ItemStack wearAttachments(ItemStack piece, String uniform)
     {
         List<ClassAttachment> attachments = getArmourAttachments();
-        if (attachments.isEmpty() || piece.isEmpty())
+        if (piece.isEmpty())
             return piece;
-        ArmourVariant variant = findVariant(uniform);
+        ArmourVariant variant = attachments.isEmpty() ? null : findVariant(uniform);
         for (ClassAttachment attachment : attachments)
         {
             ArmorAttachmentType type = attachment.fits(variant) ? attachment.resolve() : null;
             if (type != null)
                 ArmorAttachments.equip(piece, type);
         }
+        return wearChosenAttachments(piece, uniform);
+    }
+
+    /** Puts only the attachments a uniform names onto a piece. */
+    protected ItemStack wearChosenAttachments(ItemStack piece, String uniform)
+    {
+        if (piece.getItem() instanceof CustomArmorItem item)
+            getChosenAttachments(item.getConfigType(), uniform).forEach((point, chosen) -> ArmorAttachments.replace(piece, point, chosen));
         return piece;
+    }
+
+    /**
+     * What a uniform puts on the points of a piece instead of what the class wears there, by point; an empty list leaves the point
+     * bare. Names of attachments the class does not offer or the piece does not take are left out, and a point without any that is
+     * right keeps what it has.
+     */
+    public Map<String, List<ArmorAttachmentType>> getChosenAttachments(ArmorType piece, String uniform)
+    {
+        Map<String, List<String>> named = ArmourVariants.attachmentsOf(uniform).getOrDefault(piece.getArmorItemType().getSlot(), Map.of());
+        Map<String, List<ArmorAttachmentType>> chosen = new LinkedHashMap<>();
+        named.forEach((point, names) ->
+        {
+            List<ArmorAttachmentType> choices = getAttachmentChoices(piece, point);
+            List<ArmorAttachmentType> worn = names.stream().flatMap(name -> choices.stream().filter(choice -> choice.getShortName().equalsIgnoreCase(name))).distinct()
+                .limit(piece.getAttachmentRoom(point)).toList();
+            if (!choices.isEmpty() && (names.isEmpty() || !worn.isEmpty()))
+                chosen.put(point, worn);
+        });
+        return chosen;
+    }
+
+    /**
+     * What a player can put on a point of a piece: every attachment that fits it, from the content pack of the class or of the piece,
+     * as far as the class leaves it to them. A jetpack is no such attachment. Without any choice the point cannot be bared either.
+     */
+    public List<ArmorAttachmentType> getAttachmentChoices(ArmorType piece, String point)
+    {
+        if (!ArmourVariants.canName(point) || piece.getAttachmentRoom(point) == 0)
+            return List.of();
+        return InfoType.getInfoTypes().values().stream().filter(ArmorAttachmentType.class::isInstance).map(ArmorAttachmentType.class::cast).distinct()
+            .filter(attachment -> attachment.getPoint().equals(point) && piece.takesAttachment(attachment)
+                && (Objects.equals(attachment.getContentPack(), contentPack) || Objects.equals(attachment.getContentPack(), piece.getContentPack())) && isAttachmentOffered(attachment))
+            .sorted(Comparator.comparing(InfoType::getShortName)).toList();
+    }
+
+    /** Whether the {@code AttachmentChoice} lines leave an attachment to the player; a class without such lines leaves them all. */
+    public boolean isAttachmentOffered(ArmorAttachmentType attachment)
+    {
+        return ArmourVariants.canName(attachment.getShortName())
+            && (attachmentChoice == null || attachmentChoice.stream().anyMatch(name -> name.equalsIgnoreCase(attachment.getPoint()) || InfoType.getInfoType(name, contentPack) == attachment));
     }
 
     /** Every attachment the class wears, whichever uniforms it goes with. */
@@ -423,6 +478,7 @@ public class PlayerClass extends InfoType implements IPlayerClass
      * The variant someone puts on: the one they wish for, else one of the set their team is issued, else any. Of each,
      * those that are allowed come first, so an era window can narrow the choice without closing the class. Pieces the
      * wish names are kept as far as they fit; a random choice without any draws them as {@link ArmourOption#bots} allows.
+     * Attachments the wish names are kept as far as the class offers them, and never drawn.
      *
      * @param wish
      *            a variant or set the wearer chose, with or without pieces, or an empty string
@@ -430,25 +486,50 @@ public class PlayerClass extends InfoType implements IPlayerClass
      *            the uniform set of the team, or an empty string
      * @param random
      *            picks among the variants that are equally right, and pieces; null for the first variant as it is
-     * @return the name of a variant, empty for a class without variants, with the pieces worn instead of its own
+     * @return the name of a variant, empty for a class without variants, with the pieces worn instead of its own and the
+     *         attachments chosen for them
      */
     public String chooseUniform(String wish, String issued, Predicate<InfoType> allowed, @Nullable RandomSource random)
     {
         String variant = chooseVariant(ArmourVariant.nameOf(wish), issued, allowed, random);
+        return ArmourVariants.uniform(variant, choosePieces(variant, ArmourVariants.piecesOf(wish), allowed, random), chooseAttachments(wish, allowed));
+    }
+
+    private Map<EquipmentSlot, String> choosePieces(String variant, Map<EquipmentSlot, String> wish, Predicate<InfoType> allowed, @Nullable RandomSource random)
+    {
         if (getArmourOptions().isEmpty())
-            return variant;
-        Map<EquipmentSlot, String> pieces = ArmourVariants.piecesOf(wish);
-        if (pieces.isEmpty())
-            return random == null ? variant : ArmourVariants.uniform(variant, drawPieces(variant, allowed, random));
-        String wished = ArmourVariants.uniform(variant, pieces);
-        pieces.clear();
+            return Map.of();
+        if (wish.isEmpty())
+            return random == null ? Map.of() : drawPieces(variant, allowed, random);
+        String wished = ArmourVariants.uniform(variant, wish);
+        Map<EquipmentSlot, String> pieces = new EnumMap<>(EquipmentSlot.class);
         for (EquipmentSlot slot : ARMOUR_SLOTS)
         {
             ArmourOption chosen = getChosenOption(slot, wished);
             if (chosen != null && chosen.isAllowed(allowed))
                 pieces.put(slot, chosen.piece());
         }
-        return ArmourVariants.uniform(variant, pieces);
+        return pieces;
+    }
+
+    /**
+     * The attachments of a wish that exist, go to the point they are named for, and are offered and allowed. Whether they fit shows
+     * only on the piece, which can come from the team.
+     */
+    private Map<EquipmentSlot, Map<String, List<String>>> chooseAttachments(String wish, Predicate<InfoType> allowed)
+    {
+        Map<EquipmentSlot, Map<String, List<String>>> attachments = ArmourVariants.attachmentsOf(wish);
+        for (Map<String, List<String>> points : attachments.values())
+        {
+            points.entrySet().removeIf(entry -> !entry.getValue().isEmpty() && entry.getValue().stream().noneMatch(name -> isChoosable(name, entry.getKey(), allowed)));
+            points.replaceAll((point, names) -> names.stream().filter(name -> isChoosable(name, point, allowed)).toList());
+        }
+        return attachments;
+    }
+
+    private boolean isChoosable(String name, String point, Predicate<InfoType> allowed)
+    {
+        return InfoType.getInfoType(name.toLowerCase(Locale.ROOT)) instanceof ArmorAttachmentType attachment && attachment.getPoint().equals(point) && isAttachmentOffered(attachment) && allowed.test(attachment);
     }
 
     /** Draws each slot on its own, then takes back every piece whose company is missing, until what is left goes together. */
