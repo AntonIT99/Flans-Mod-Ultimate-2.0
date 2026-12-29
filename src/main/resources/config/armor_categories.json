@@ -8511,6 +8511,9 @@
             "imperialfieldofficerarmor",
             "deathstartrooperarmor",
             "isbagentarmor",
+            "atstpilotarmor",
+            "atatcommanderarmor",
+            "imperialgunnerarmor",
             "snowtrooperheavyarmor",
             "stormtrooperarmor",
             "stormtrooperheavyarmor",
@@ -8749,6 +8752,9 @@
             "imperialfieldofficerhelmet",
             "deathstartrooperhelmet",
             "isbagenthelmet",
+            "atstpilothelmet",
+            "atatcommanderhelmet",
+            "imperialgunnerhelmet",
             "stormtrooperhelmet",
             "umbarahelmet"
         ]
@@ -8924,6 +8930,9 @@
             "imperialfieldofficerpants",
             "deathstartrooperpants",
             "isbagentpants",
+            "atstpilotpants",
+            "atatcommanderpants",
+            "imperialgunnerpants",
             "stormtrooperpants",
             "umbarapants"
         ]
