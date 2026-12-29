@@ -135,6 +135,15 @@ public final class ModelCache
         return getOrLoadModel(new ModelCacheKey(type.getAlternateModelClassName(), type.getShortName(), type.getContentPack().getName()), type, null, texture);
     }
 
+    /** The model of a drone munition that has let its submunition go, or null when the ammunition names none. */
+    @Nullable
+    public static IModelBase getOrLoadDroppedBulletModel(BulletType type)
+    {
+        if (StringUtils.isBlank(type.getDroppedModelClassName()))
+            return null;
+        return getOrLoadModel(new ModelCacheKey(type.getDroppedModelClassName(), type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture());
+    }
+
     @Nullable
     public static IModelBase getOrLoadTypeModel(ArmorType type)
     {

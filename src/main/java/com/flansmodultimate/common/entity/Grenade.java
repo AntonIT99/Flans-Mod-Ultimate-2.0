@@ -432,7 +432,7 @@ public class Grenade extends Shootable implements IFlanEntity<GrenadeType>
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount)
     {
-        if (configType.isDetonateWhenShot())
+        if (configType.isDetonateWhenShot() && !configType.isBulletProof())
         {
             detonate(level());
             return true;

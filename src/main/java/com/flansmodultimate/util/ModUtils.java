@@ -83,7 +83,8 @@ public final class ModUtils
     {
         return (!(entity instanceof Parachute) || ModCommonConfig.parachutesCanBeHit()) && !(entity instanceof Bullet) && !(entity instanceof Seat) && !(entity instanceof Wheel)
             && !(entity instanceof ItemEntity) && !(entity instanceof PlacedFlag) && !(entity instanceof Projectile)
-            && !(entity instanceof ExperienceOrb) && !(entity instanceof Display) && !(entity instanceof Interaction);
+            && !(entity instanceof ExperienceOrb) && !(entity instanceof Display) && !(entity instanceof Interaction)
+            && !(entity instanceof Grenade grenade && grenade.getConfigType() != null && grenade.getConfigType().isBulletProof());
     }
 
     public static List<Entity> queryEntities(Level level, @Nullable Entity except, AABB box, @Nullable Predicate<? super Entity> filter)

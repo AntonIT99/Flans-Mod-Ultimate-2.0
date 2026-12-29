@@ -389,6 +389,15 @@ public class BulletType extends ShootableType
     /** Beam drawn behind alternate rounds instead of {@link #tracerBeam}, when enabled */
     @Getter
     protected TracerBeam alternateTracerBeam = TracerBeam.DEFAULT;
+    /** Labjac {@code Noise}: the sound a round makes on its way, again every {@code NoiseLength} ticks; empty for none. */
+    @Getter
+    protected String flightSound = StringUtils.EMPTY;
+    @Getter
+    protected int flightSoundLength = 20;
+    protected String droppedModelName = StringUtils.EMPTY;
+    /** Labjac {@code launcherMesh}: the model of a drone munition that has let its submunition go; empty to keep the ordinary one. */
+    @Getter
+    protected String droppedModelClassName = StringUtils.EMPTY;
     /** Enables alternate rounds; without it the {@code Alternate*} keys have no effect, as in the Labjac Edition */
     @Getter
     protected boolean hasAlternateModel;
@@ -678,6 +687,9 @@ public class BulletType extends ShootableType
         subMunitionTimer = readValue("SubmunitionDelay", subMunitionTimer, file);
         submunitionSpread = readValue("SubmunitionSpread", submunitionSpread, file);
         destroyOnDeploySubmunition = readValue("DestroyOnDeploySubmunition", destroyOnDeploySubmunition, file);
+        droppedModelName = readValue("launcherMesh", droppedModelName, file);
+        flightSound = readSound("Noise", flightSound, file);
+        flightSoundLength = Math.max(1, readValue("NoiseLength", flightSoundLength, file));
 
         addEffects("AddPotionEffect", hitEffects, file, false, false);
         addEffects("PotionEffect", hitEffects, file, false, false);
@@ -784,6 +796,7 @@ public class BulletType extends ShootableType
     {
         super.readClient(file);
         alternateModelClassName = StringUtils.isBlank(alternateModelName) ? StringUtils.EMPTY : findModelClass(alternateModelName, contentPack);
+        droppedModelClassName = StringUtils.isBlank(droppedModelName) ? StringUtils.EMPTY : findModelClass(droppedModelName, contentPack);
         alternateTexture = StringUtils.isBlank(alternateTextureName) ? null : loadTexture(alternateTextureName, this);
     }
 

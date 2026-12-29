@@ -85,7 +85,7 @@ This recoil model gives the first shot its own kick and makes recoil grow over a
 Target checked: `T/common/types/GunType` (`Recoil`, `RecoilYaw`, `RandomRecoil*`, `DecreaseRecoil*`, stance multipliers, `FancyRecoil`)
 Both legacy recoil and FancyRecoil exist. The first-shot and sustained parameters do not.
 
-Missing: sustained per-burst recoil growth (`sustainedRecoilPitch` / `sustainedRecoilYaw`).
+Missing: sustained per-burst recoil growth (`sustainedRecoilPitch` / `sustainedRecoilYaw`). TaP does not author these keys (checked 2026-12-29).
 **Dormant in the reference (checked 2026-11-22):** `firstShotRecoil`, `recoilElevator`, `sustainedelevator`, `dillElevator` and `dillZoomModifier` are parsed into fields that nothing reads, so packs authoring them (Tyrants and Plebeians: 100–220 guns each) lose nothing in the target.
 
 ### Directional melee and bayonets — PARTIAL
@@ -253,7 +253,7 @@ Armour can show stowed guns, speed up reloads and protect against gas or smoke.
 
 Target checked: `T/common/types/ArmorType`
 **Present (verified 2026-11-04):** `reloadMultiplier` / `pouchMultiplier`, general and weapon-specific pouch flags, applied to player and NPC held-gun reloads. The fastest matching worn pouch wins without stacking, instead of relying on armor-slot order.
-Missing: weapon mounts and gas or smoke protection.
+Missing: gas or smoke protection. The weapon mounts (`hasTopMount`, `hasFrontMount`) are dormant in the fork: no renderer reads them (checked 2026-12-29).
 
 ---
 
@@ -753,6 +753,14 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - `FlyOverTopAttack` (TaP's BGM-71B): acquisition, steering and strike on the server, which sends the missile's motion while it attacks (`PacketFlyOverAttack`, network protocol 61). Different from the fork: vehicles carrying a friend of the shooter are never chosen.
   - `smokerino` (6 TaP grenades): the fork's burst of five shell smoke puffs.
   - Left out: `classicExplosionRadius` (never read by the fork), `canDabOnEntity` (needs `parkingSpot`, which TaP does not author) and `PumpkinRaid` (breaks blocks against the server's rules). Not exercised in a running game.
+- **Launch sequences and munitions in flight (thirty-second batch, 2026-12-29):** the last live TaP keys found by the key inventory.
+  - `LaunchDelay`, `LaunchDelayPrimary`, `LaunchDelaySecondary` (TaP's Milan, BGM-71 and M2 Bradley): the shot sound starts with the trigger and the round leaves after the delay (`LaunchCountdown`). Different from the fork: an empty or blocked bank does not begin a launch, so it makes no sound.
+  - `planeCoaxPrimary` / `planeCoaxSecondary` (TaP's two spotter planes, whose secondary weapon is a pair of binoculars): the bank fires along the seated player pilot's look.
+  - `Noise` / `NoiseLength` (2 TaP drone rounds): the first sound plays at launch, where the fork waits one length. TaP's Nintendo DS vehicle also sets the keys, which the fork reads for rounds only.
+  - `launcherMesh` (2 TaP drone rounds): the model after the drop, sent as an entity event and in the spawn data (network protocol 62). The fork's second use of the key, for munitions drawn on aircraft and launchers (`hasLauncherModel`), is not ported because TaP does not author it.
+  - `BulletProof` grenades (TaP's turret and wing debris). Our own `TurretTossChance` debris already covers what the fork throws as those grenades, so nothing spawns them.
+  - Dormant in the fork: `bigWater`, `diveBonus`, `highAltMax(Dry)`, `energyGainRate` / `energyLossRate`, `stallSuffering`, `planeDiveFactor` and the rest of that dogfight family, `missileRadarVisible`, `accelBonus`, `MotionSensor*`, `LockOnFuse`, `gasmaskable`, `stolenSmoke`, `navalMine`, `NewDrivingModel`, `flipLinkFix`, vehicle `RecoilDistance`, and `swapInitialWing`, whose animation runs only for `valkyrie` aircraft. `mechStomp` repeats the throttle test of `collisionDamageThrottle`.
+  - Left out: `hasTopMount` / `hasFrontMount` (15 TaP helmets), which the fork copies to the armour item but never reads again, and `sustainedRecoilPitch` / `sustainedRecoilYaw`, which TaP does not author. Not exercised in a running game.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 

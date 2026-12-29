@@ -152,6 +152,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected boolean alternateSecondary;
     protected float shootDelayPrimary = -1F;
     protected float shootDelaySecondary = -1F;
+    /** Labjac {@code LaunchDelay} keys: ticks between pulling a bank's trigger, when its shot sound starts, and the round leaving. */
+    protected int launchDelayPrimary;
+    protected int launchDelaySecondary;
+    /** Labjac {@code planeCoaxPrimary} / {@code planeCoaxSecondary}: the bank fires where the pilot looks. */
+    protected boolean pilotAimedPrimary;
+    protected boolean pilotAimedSecondary;
     /**
      * When true, a weapon bank whose shoot points mount a gun ignores its own
      * ShootDelay/BulletSpeed/BulletSpread/damage-multiplier fields and reads them
@@ -876,6 +882,9 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         damageMultiplierPrimary = readValue("DammageModifierPrimary", damageMultiplierPrimary, file);
         damageMultiplierSecondary = readValue("DamageMultiplierSecondary", damageMultiplierSecondary, file);
         damageMultiplierSecondary = readValue("DamageModifierSecondary", damageMultiplierSecondary, file);
+        int launchDelay = readValue("LaunchDelay", 0, file);
+        launchDelayPrimary = Math.max(0, readValue("LaunchDelayPrimary", launchDelay, file));
+        launchDelaySecondary = Math.max(0, readValue("LaunchDelaySecondary", launchDelay, file));
         BankTiming primaryTiming = resolveBankTiming(file, shootDelayPrimary, "ShootDelayPrimarySeconds", "RoundsPerMinPrimary", "ShootDelayPrimary", "ShellDelay", "BombDelay");
         shootDelayPrimary = primaryTiming.delay();
         shootDelayDeclaredPrimary = primaryTiming.declared();
@@ -947,6 +956,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         it1 = readValue("IT1", it1, file);
         fixedPrimaryFire = readValue("FixedPrimary", fixedPrimaryFire, file);
         fixedSecondaryFire = readValue("FixedSecondary", fixedSecondaryFire, file);
+        pilotAimedPrimary = readValue("planeCoaxPrimary", pilotAimedPrimary, file);
+        pilotAimedSecondary = readValue("planeCoaxSecondary", pilotAimedSecondary, file);
         primaryFireAngle = readVector("PrimaryAngle", primaryFireAngle, file);
         secondaryFireAngle = readVector("SecondaryAngle", secondaryFireAngle, file);
     }
@@ -1901,6 +1912,18 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         if (gunType != null && (readWeaponsFromGunTypes || !shootDelayDeclared(secondaryWeapon)))
             return gunType.getShootDelay(null);
         return secondaryWeapon ? shootDelaySecondary : shootDelayPrimary;
+    }
+
+    /** @return ticks between pulling the bank's trigger and the round leaving; 0 for at once */
+    public int launchDelay(boolean secondaryWeapon)
+    {
+        return secondaryWeapon ? launchDelaySecondary : launchDelayPrimary;
+    }
+
+    /** @return whether the bank fires where the pilot looks rather than where the driveable points */
+    public boolean isPilotAimed(boolean secondaryWeapon)
+    {
+        return secondaryWeapon ? pilotAimedSecondary : pilotAimedPrimary;
     }
 
     public boolean shootDelayDeclared(boolean secondaryWeapon)

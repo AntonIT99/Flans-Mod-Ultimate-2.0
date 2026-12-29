@@ -122,6 +122,9 @@ public class GrenadeType extends ShootableType
     // Conditions for detonation
     @Getter
     protected boolean detonateWhenShot;
+    /** Labjac {@code BulletProof}: rounds pass the grenade and nothing hurts it, whatever {@code DetonateWhenShot} says. */
+    @Getter
+    protected boolean bulletProof;
     /** Use Minecraft's explosion damage, knockback, block destruction and effects instead of the Flan simulation. */
     @Getter
     protected boolean useVanillaExplosion;
@@ -220,6 +223,7 @@ public class GrenadeType extends ShootableType
         flashBang = readValue("FlashBang", flashBang, file);
 
         detonateWhenShot = readValue("DetonateWhenShot", detonateWhenShot, file);
+        bulletProof = readValue("BulletProof", bulletProof, file);
         useVanillaExplosion = readValue("UseVanillaExplosion", useVanillaExplosion, file);
 
         // Deployable Bag Stuff

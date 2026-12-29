@@ -63,11 +63,17 @@ public class BulletRenderer extends FlanEntityRenderer<Bullet>
             && bullet.getPosition(partialTicks).distanceToSqr(entityRenderDispatcher.camera.getPosition()) < MIN_CAMERA_DISTANCE * MIN_CAMERA_DISTANCE;
     }
 
-    /** Alternate rounds of a mixed belt use the ammunition's {@code AlternateModel} when it names one. */
+    /** A drone that has let its submunition go, and alternate rounds of a mixed belt, use the models the ammunition names for them. */
     @Override
     @Nullable
     protected IModelBase getModel(@NotNull Bullet bullet, @NotNull InfoType type)
     {
+        if (bullet.isDroneDropped())
+        {
+            IModelBase dropped = ModelCache.getOrLoadDroppedBulletModel(bullet.getConfigType());
+            if (dropped != null)
+                return dropped;
+        }
         if (bullet.isAlternateRound())
         {
             IModelBase alternate = ModelCache.getOrLoadAlternateBulletModel(bullet.getConfigType());

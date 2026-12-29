@@ -393,6 +393,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected final float[] bankReloadTicks = {0F, 0F};
     /** Whether the shot each bank just fired began a reload, which then sets the wait on its own. */
     protected final boolean[] bankReloadBegan = {false, false};
+    /** The delayed launch each bank has under way, and whether its shot sound already played when the trigger was pulled. */
+    private final LaunchCountdown[] launches = {new LaunchCountdown(), new LaunchCountdown()};
+    private final boolean[] launchSoundPlayed = {false, false};
     /** Rounds a gun bank's ammunition slot held when it was last restocked, for its HUD readout. */
     protected final int[] bankMagazineCapacity = {0, 0};
     /** The same, per seat gun. */
@@ -2151,43 +2154,84 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         if (secondaryMode == EnumFireMode.BURST && secondaryRising)
             secondaryBurstRemaining = 3;
 
+        tickLaunch(false);
+        tickLaunch(true);
+
         // Each bank keeps firing for as long as its cooldown is spent, so a bank
         // whose delay is shorter than a tick gets all of its shots away in this
         // one. A semi-automatic bank stops after a single shot regardless: its
         // trigger only rises once, however much cooldown is left over.
         while (ShotCooldown.isReady(primaryShootDelay) && shouldFire(primaryMode, primaryDown, primaryRising, primaryHeldTicks, primaryBurstRemaining))
         {
-            // Charge the shot delay against the cooldown as it stood before the shot:
-            // a round that emptied the magazine has already raised the cooldown to
-            // the reload, and adding the delay on top of that would double the wait
-            // or undo a single-round bank's shorter reload.
-            float primaryBefore = primaryShootDelay;
-            bankReloadBegan[0] = false;
-            if (!fireWeaponBank(false))
-                break;
-            if (!bankReloadBegan[0])
-                setPrimaryShootDelay(Math.max(primaryShootDelay, ShotCooldown.charge(primaryBefore, getConfiguredShootDelay(false))));
-            if (primaryMode == EnumFireMode.BURST && primaryBurstRemaining > 0)
-                --primaryBurstRemaining;
-            if (primaryMode == EnumFireMode.SEMIAUTO)
+            if (!pullTrigger(false) || primaryMode == EnumFireMode.SEMIAUTO)
                 break;
         }
         while (ShotCooldown.isReady(secondaryShootDelay) && shouldFire(secondaryMode, secondaryDown, secondaryRising, secondaryHeldTicks, secondaryBurstRemaining))
         {
-            float secondaryBefore = secondaryShootDelay;
-            bankReloadBegan[1] = false;
-            if (!fireWeaponBank(true))
-                break;
-            if (!bankReloadBegan[1])
-                setSecondaryShootDelay(Math.max(secondaryShootDelay, ShotCooldown.charge(secondaryBefore, getConfiguredShootDelay(true))));
-            if (secondaryMode == EnumFireMode.BURST && secondaryBurstRemaining > 0)
-                --secondaryBurstRemaining;
-            if (secondaryMode == EnumFireMode.SEMIAUTO)
+            if (!pullTrigger(true) || secondaryMode == EnumFireMode.SEMIAUTO)
                 break;
         }
 
         tickPassengerGuns();
         recordGunBankAmmo();
+    }
+
+    /**
+     * Fires a bank whose trigger is down, or begins its launch when it has a {@code LaunchDelay}.
+     *
+     * @return whether a round left, so that a fast bank may fire another this tick
+     */
+    private boolean pullTrigger(boolean secondary)
+    {
+        int launchDelay = initializedType().launchDelay(secondary);
+        if (launchDelay <= 0)
+            return shootBank(secondary);
+        LaunchCountdown launch = launches[secondary ? 1 : 0];
+        if (!launch.isRunning() && mayFireBank(secondary) && hasLoadedShootPoint(secondary))
+        {
+            // The whole launch is one recording, so it starts with the trigger rather than with the round.
+            playShotSound(secondary);
+            launch.begin(launchDelay);
+        }
+        return false;
+    }
+
+    /** Lets the round of a delayed launch go once its wait is over. */
+    private void tickLaunch(boolean secondary)
+    {
+        int bank = secondary ? 1 : 0;
+        if (!launches[bank].tick() || !ShotCooldown.isReady(secondary ? secondaryShootDelay : primaryShootDelay))
+            return;
+        launchSoundPlayed[bank] = true;
+        shootBank(secondary);
+        launchSoundPlayed[bank] = false;
+    }
+
+    /** Fires a bank once, charging its cooldown and burst. */
+    private boolean shootBank(boolean secondary)
+    {
+        // Charge the shot delay against the cooldown as it stood before the shot:
+        // a round that emptied the magazine has already raised the cooldown to
+        // the reload, and adding the delay on top of that would double the wait
+        // or undo a single-round bank's shorter reload.
+        int bank = secondary ? 1 : 0;
+        float before = secondary ? secondaryShootDelay : primaryShootDelay;
+        bankReloadBegan[bank] = false;
+        if (!fireWeaponBank(secondary))
+            return false;
+        if (!bankReloadBegan[bank])
+        {
+            float charged = ShotCooldown.charge(before, getConfiguredShootDelay(secondary));
+            if (secondary)
+                setSecondaryShootDelay(Math.max(secondaryShootDelay, charged));
+            else
+                setPrimaryShootDelay(Math.max(primaryShootDelay, charged));
+        }
+        if (secondary)
+            secondaryBurstRemaining = Math.max(0, secondaryBurstRemaining - 1);
+        else
+            primaryBurstRemaining = Math.max(0, primaryBurstRemaining - 1);
+        return true;
     }
 
     protected float getConfiguredShootDelay(boolean secondary)
@@ -3026,19 +3070,40 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         initializedData().setInventoryChanged(false);
     }
 
-    protected boolean fireWeaponBank(boolean secondary)
+    /** Whether a bank has a weapon that may fire now, and someone to fire it. Whether it is loaded is another matter. */
+    private boolean mayFireBank(boolean secondary)
     {
-        LivingEntity operator = getOperator();
-        if (!canFireWeaponBank(secondary) || operator == null && getControllingEntity() == null)
+        if (!canFireWeaponBank(secondary) || getOperator() == null && getControllingEntity() == null)
             return false;
         DriveableType type = initializedType();
         EnumWeaponType weapon = type.weaponType(secondary);
-        if (weapon == EnumWeaponType.NONE || !weaponEnabled(weapon))
-            return false;
+        return weapon != EnumWeaponType.NONE && weaponEnabled(weapon) && !type.shootPoints(secondary).isEmpty();
+    }
 
-        List<ShootPoint> points = type.shootPoints(secondary);
-        if (points.isEmpty())
+    /** Whether any intact shoot point of a bank has a round to fire. */
+    private boolean hasLoadedShootPoint(boolean secondary)
+    {
+        DriveableType type = initializedType();
+        EnumWeaponType weapon = type.weaponType(secondary);
+        for (ShootPoint point : type.shootPoints(secondary))
+        {
+            if (point == null || !isPartIntact(point.getRootPos().getPart()))
+                continue;
+            AmmoSelection selection = selectAmmo(point, weapon, secondary);
+            if (selection != null && ShootableItem.hasRoundsLeft(selection.stack()))
+                return true;
+        }
+        return false;
+    }
+
+    protected boolean fireWeaponBank(boolean secondary)
+    {
+        if (!mayFireBank(secondary))
             return false;
+        LivingEntity operator = getOperator();
+        DriveableType type = initializedType();
+        EnumWeaponType weapon = type.weaponType(secondary);
+        List<ShootPoint> points = type.shootPoints(secondary);
         if (PlatformEvents.postCancellable(new GunFiredEvent(this)))
             return false;
         int[] selected;
@@ -3499,6 +3564,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             }
             return modelLocalDirectionToWorld(localDirection).normalize();
         }
+        if (type.isPilotAimed(secondary) && part != EnumDriveablePart.BARREL && getOperator() instanceof Player pilot && ofRiddenEntity(pilot.getVehicle()) == this)
+            return pilot.getLookAngle();
         // A gun on a numbered turret stays where it is on the hull but fires where the driver aims, as in the legacy mod.
         if (EnumDriveablePart.isTurretPart(part))
             return aimedDirection(getTurretYaw(), getTurretPitch());
@@ -3680,28 +3747,15 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         String distantSound = secondary ? type.getDistantShootSoundSecondary() : type.getDistantShootSoundPrimary();
         if (StringUtils.isNotBlank(distantSound) && type.getDistantSoundRange() > 0)
             PacketPlaySound.sendSoundPacket(this, type.getDistantSoundRange(), distantSound, false);
-        String sound = type.shootSound(secondary);
-        double soundRange = ModCommonConfig.get().gunFireSoundRange();
-        if (type.isReadWeaponsFromGunTypes() && isGunBank(secondary))
+        ShotSound shot = shotSound(secondary);
+        if (StringUtils.isNotBlank(shot.name()))
         {
-            AmmoSelection selection = gunBankSelection(secondary);
-            GunType gun = selection == null ? type.getPilotGunType(secondary) : selection.gunType();
-            if (gun != null)
-            {
-                sound = gun.getShootSound(null, false);
-                soundRange = gun.getGunSoundRange();
-            }
-        }
-        if (StringUtils.isNotBlank(sound))
-        {
-            PacketPlaySound.sendSoundPacket(this, soundRange, sound, true);
-            // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
-            for (int copy = 1; copy <= 2 * type.getLoudCannonLevel(); copy++)
-                PacketPlaySound.sendSoundPacket(this, soundRange + 5D * copy, sound, false);
+            if (!launchSoundPlayed[secondary ? 1 : 0])
+                playShotSound(secondary);
             // The fork's simple screen shake rode on the shot sound, fading out to its range.
             int punch = type.simpleScreenShake(secondary);
             if (punch > 0)
-                PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), soundRange, punch), position(), soundRange, level().dimension());
+                PacketHandler.sendToAllAround(new PacketDriveableShakePunch(position(), shot.range(), punch), position(), shot.range(), level().dimension());
         }
         if (fired.isEmpty())
             return;
@@ -3709,6 +3763,34 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         PacketHandler.sendToAllAround(
             new PacketDriveableBankFired(getId(), secondary, fired.stream().mapToInt(FiredMuzzle::pointIndex).toArray(), fired.stream().mapToInt(FiredMuzzle::barrel).toArray()), position(), 128D,
             level().dimension());
+    }
+
+    /** The sound of a bank's shot and how far it is heard. */
+    private record ShotSound(@Nullable String name, double range)
+    {}
+
+    private ShotSound shotSound(boolean secondary)
+    {
+        DriveableType type = initializedType();
+        if (type.isReadWeaponsFromGunTypes() && isGunBank(secondary))
+        {
+            AmmoSelection selection = gunBankSelection(secondary);
+            GunType gun = selection == null ? type.getPilotGunType(secondary) : selection.gunType();
+            if (gun != null)
+                return new ShotSound(gun.getShootSound(null, false), gun.getGunSoundRange());
+        }
+        return new ShotSound(type.shootSound(secondary), ModCommonConfig.get().gunFireSoundRange());
+    }
+
+    private void playShotSound(boolean secondary)
+    {
+        ShotSound shot = shotSound(secondary);
+        if (StringUtils.isBlank(shot.name()))
+            return;
+        PacketPlaySound.sendSoundPacket(this, shot.range(), shot.name(), true);
+        // Labjac loudCannon and earRape play the shot over again, each copy heard further, as the fork did.
+        for (int copy = 1; copy <= 2 * initializedType().getLoudCannonLevel(); copy++)
+            PacketPlaySound.sendSoundPacket(this, shot.range() + 5D * copy, shot.name(), false);
     }
 
     /**

@@ -70,6 +70,10 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     static final double TPV_DRONE_SPEED_SHARE = 0.3D;
     static final double TPV_LAUNCH_SPEED_SHARE = 0.6D;
     static final int TPV_TOP_SPEED_TICK = 3;
+    /** How far the sound of a round on its way is heard, as in the fork. */
+    private static final double FLIGHT_SOUND_RANGE = 32D;
+    /** Entity event telling clients that a drone munition has let its submunition go. */
+    private static final byte EVENT_DRONE_DROPPED = 101;
 
     public static final String NBT_SHOT = "shot";
     public static final String NBT_ROUND_TRACER = "round_tracer";
@@ -114,7 +118,8 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
     private boolean tpvBraking;
     /** A TPV drone munition's top speed, set three ticks after launch; below zero until then. Server side. */
     private double tpvMaxSpeed = -1D;
-    /** Whether a TPV drone munition has let its submunition go, which it does once. Server side. */
+    /** Whether a TPV drone munition has let its submunition go, which it does once. */
+    @Getter
     private boolean droneDropped;
 
     /** Penetration */
@@ -590,6 +595,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         buf.writeInt(impactZ);
         ParticleNameCodec.write(buf, roundTracerParticle);
         buf.writeDouble(quadraticDrag);
+        buf.writeBoolean(droneDropped);
     }
 
     @Override
@@ -607,6 +613,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             impactZ = buf.readInt();
             roundTracerParticle = ParticleNameCodec.read(buf);
             quadraticDrag = buf.readDouble();
+            droneDropped = buf.readBoolean();
 
             Level level = level();
             Entity shooter = null;
@@ -757,6 +764,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             handleVLSTimer();
             initLookAndOrigin();
             decrementSoundTime();
+            playFlightSound(level);
 
             if (handleMaxRange(level))
                 return;
@@ -1691,6 +1699,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         if (configType.isCanDroneDrop() && !droneDropped && Math.abs(yaw) > 0.2F)
         {
             droneDropped = true;
+            level.broadcastEntityEvent(this, EVENT_DRONE_DROPPED);
             deploySubmunitions(level);
             if (isRemoved())
                 return;
@@ -1701,6 +1710,22 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
             DroneMunitionControls.scalePitchSignal(pilot.getUUID(), now, throttle.penalty());
         velocity = throttle.velocity();
         setDeltaMovement(velocity);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id)
+    {
+        if (id == EVENT_DRONE_DROPPED)
+            droneDropped = true;
+        else
+            super.handleEntityEvent(id);
+    }
+
+    /** The buzz of a drone or the whistle of a round on its way, started at launch and over again each time it has run out. */
+    private void playFlightSound(Level level)
+    {
+        if (!level.isClientSide && StringUtils.isNotBlank(configType.getFlightSound()) && (tickCount - 1) % configType.getFlightSoundLength() == 0)
+            PacketPlaySound.sendSoundPacket(this, FLIGHT_SOUND_RANGE, configType.getFlightSound(), false);
     }
 
     /** Detonate and retain the bullet as a stationary smoke source when configured. */
