@@ -115,6 +115,7 @@ public class Plane extends Driveable implements PlaneVisual
     /** The player flying this {@code RemoteDrone} aircraft through a linked controller, if any. Synced so their client follows it. */
     private static final EntityDataAccessor<Optional<UUID>> DATA_REMOTE_PILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final String NBT_REMOTE_OWNER = "remote_drone_owner";
+    private static final String NBT_TARGET_FLIGHT = "target_flight";
     /** Mouse flight's stick deflection, in flap degrees, that commands a quadcopter's full yaw or pitch rate. */
     private static final float QUADCOPTER_MOUSE_RANGE = 20F;
     /** Ticks between two looks at what the wings carry. */
@@ -138,6 +139,10 @@ public class Plane extends Driveable implements PlaneVisual
     private static final int DOCK_REFUSAL_INTERVAL = 60;
     /** Steam puffs the catapult blows out each tick of its stroke. */
     private static final int CATAPULT_STEAM_PUFFS = 3;
+    /** What a practice target cannot fly its figure without. */
+    private static final List<EnumDriveablePart> VITAL_PARTS = List.of(EnumDriveablePart.AIRFRAME, EnumDriveablePart.LEFT_WING, EnumDriveablePart.RIGHT_WING, EnumDriveablePart.TAIL,
+        EnumDriveablePart.BLADES);
+    private static final int VTOL_FORWARD_FLIGHT = 1;
 
     @Getter
     protected float propellerAngle;
@@ -214,6 +219,12 @@ public class Plane extends Driveable implements PlaneVisual
     private Vec3 kamikazeSweepStart;
     private boolean kamikazeSweepFromGround;
     private boolean kamikazeDetonated;
+    /** Whether this aircraft was sent up as a practice target, which it stays once shot down. Server side, saved. */
+    @Getter
+    private boolean targetAircraft;
+    /** The figure a practice target flies by itself; null for any other aircraft and once it is shot down. Server side, saved. */
+    @Nullable
+    private TargetFlight targetFlight;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -412,6 +423,8 @@ public class Plane extends Driveable implements PlaneVisual
         super.readAdditionalSaveData(tag);
         entityData.set(DATA_HOVER_ALTITUDE, tag.contains(NBT_HOVER_ALTITUDE, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(NBT_HOVER_ALTITUDE) : Float.NaN);
         remoteOwner = tag.hasUUID(NBT_REMOTE_OWNER) ? tag.getUUID(NBT_REMOTE_OWNER) : null;
+        if (tag.contains(NBT_TARGET_FLIGHT, Tag.TAG_COMPOUND))
+            becomeTarget(TargetFlight.load(tag.getCompound(NBT_TARGET_FLIGHT)));
     }
 
     @Override
@@ -422,6 +435,8 @@ public class Plane extends Driveable implements PlaneVisual
             tag.putFloat(NBT_HOVER_ALTITUDE, entityData.get(DATA_HOVER_ALTITUDE));
         if (remoteOwner != null)
             tag.putUUID(NBT_REMOTE_OWNER, remoteOwner);
+        if (targetAircraft)
+            tag.put(NBT_TARGET_FLIGHT, targetFlight == null ? new CompoundTag() : targetFlight.save());
     }
 
     /** @return whether this aircraft is a Labjac {@code RemoteDrone}, flown from afar through a linked controller */
@@ -467,11 +482,92 @@ public class Plane extends Driveable implements PlaneVisual
         return RemoteDroneLink.viewDirection(getYaw(), getPitch(), getRoll());
     }
 
-    /** A remote pilot flies the aircraft as one in its seat would. */
+    /** A remote pilot flies the aircraft as one in its seat would, and a practice target flies itself. */
     @Override
     protected boolean isUnderCommand()
     {
-        return super.isUnderCommand() || isRemoteDrone() && getRemotePilotId() != null;
+        return super.isUnderCommand() || targetFlight != null || isRemoteDrone() && getRemotePilotId() != null;
+    }
+
+    /**
+     * Sends up an aircraft that flies a set figure by itself until it is shot down, to practise on. Server side.
+     *
+     * @return false when it cannot be placed there
+     */
+    public static boolean spawnTarget(ServerLevel level, PlaneType type, Vec3 position, TargetFlight flight)
+    {
+        BlockPos block = BlockPos.containing(position);
+        if (!Level.isInSpawnableBounds(block) || !level.getWorldBorder().isWithinBounds(block))
+            return false;
+        Plane plane = new Plane(level, type, position.x, position.y, position.z, 0F, null, ItemStack.EMPTY);
+        plane.becomeTarget(flight);
+        plane.takeAttitude(flight.current());
+        return level.noCollision(plane, plane.getBoundingBox()) && level.addFreshEntity(plane);
+    }
+
+    private void becomeTarget(@Nullable TargetFlight flight)
+    {
+        targetAircraft = true;
+        targetFlight = flight;
+        placedFresh = false;
+        // Nobody built it, so shooting it down must not pay out its parts.
+        suppressDrops = true;
+    }
+
+    private void takeAttitude(TargetFlight.Step step)
+    {
+        setOrientation(LegacyDriveableCoordinates.driveableYawFromRenderedForward(step.heading(), true), LegacyDriveableCoordinates.driveablePitchFromRenderedForward(step.pitch(), true), -step.bank());
+    }
+
+    /**
+     * A practice target follows its figure, whatever its flight model could do, as long as it is fit to fly. Once it is not,
+     * it is left to its own flight physics, which bring it down like any other aircraft without a pilot.
+     *
+     * @return whether the figure moved the aircraft this tick
+     */
+    private boolean flyTargetFigure(PlaneType type)
+    {
+        if (!targetAircraft || !(level() instanceof ServerLevel server))
+            return false;
+        if (hasRider())
+        {
+            // Whoever climbs in has an ordinary aircraft from here on.
+            targetFlight = null;
+            targetAircraft = false;
+            suppressDrops = false;
+            return false;
+        }
+        if (targetFlight == null || !isFitToFly(type))
+        {
+            targetFlight = null;
+            return false;
+        }
+        TargetFlight.Step step = targetFlight.advance();
+        if (targetFlight.leadsAway() && !server.isPositionEntityTicking(BlockPos.containing(position().add(step.motion()))))
+        {
+            // It would hang in the air at the edge of the simulated world, with nobody near to shoot it.
+            discard();
+            return true;
+        }
+        markUsed();
+        advanceAnimations();
+        setFuel(type.getFuelTankSize());
+        setThrottle(1F);
+        if (type.isHasGear())
+            setGearDeployed(false);
+        if (type.getMode() == EnumPlaneMode.VTOL)
+            setDriveableMode(VTOL_FORWARD_FLIGHT);
+        takeAttitude(step);
+        moveWithCollisions(step.motion());
+        handleGroundImpact(type, step.motion());
+        if (horizontalCollision || verticalCollision)
+            targetFlight = null;
+        return true;
+    }
+
+    private boolean isFitToFly(PlaneType type)
+    {
+        return !isEngineDisabled() && !isEngineShotOut() && !isInWater() && hasWorkingPropeller(type) && !uncontrollableCrash(type).falling() && VITAL_PARTS.stream().noneMatch(this::isPartDestroyed);
     }
 
     /** A remote drone's pilot is the one who has to be seated in it for it to be flown from afar. */
@@ -1200,6 +1296,12 @@ public class Plane extends Driveable implements PlaneVisual
         if (type == null)
             return;
         tickWingStore(type);
+        if (!flyTargetFigure(type))
+            tickFlight(type);
+    }
+
+    private void tickFlight(PlaneType type)
+    {
         tickFlightLimits(type);
         tickRamming(type);
         Seat parkingSpot = getParkingSpot();

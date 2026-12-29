@@ -31,6 +31,8 @@ public final class FlansModHelpCommand
         new Topic("admin", "Server administration", "Find entities, change physics and spawn particles", true,
             List.of(new Entry("entities list", "Find Flan entities", "radius <radius> | dimension <dimension> | world", "", true),
                 new Entry("entities remove", "Remove Flan entities", "[force] radius <radius> | [force] dimension <dimension> | [force] world", "", true),
+                new Entry(TargetPlaneCommand.NAME, "Send up aircraft to practise anti-air fire on",
+                    "spawn <aircraft> [straight | circle | figure8 | loop | weave] [<km/h>] [<pos>] | clear", "", true),
                 new Entry("repair", "Fully repair driveables or vehicle NPCs; order NPC maintenance", "[target] | start <target>", "", true),
                 new Entry("armorBreaking", "Choose whether Flan's armor can break", "[on | off | unbreakable | content_pack | all_breakable]", "/armorBreaking", true),
                 new Entry("physics", "Inspect dimension physics", "[gravity | drag] [<dimension> [<factor> | reset]]", "/flansphysics", true),

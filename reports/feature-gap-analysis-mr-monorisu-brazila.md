@@ -345,7 +345,7 @@ The weight of loaded ordnance affects aircraft performance. Aircraft can dock on
 
 Target checked: `T/common/entity/Plane`, `T/common/types/PlaneType`, `T/common/entity/Seat`, `T/common/driveables/CarrierDocking`
 Implemented on 2026-11-30: carrier, helipad and hardpoint spots, `weightLimit`, `carrierLandable`, `helipadLandable` and `parasitePlane`; see the pack-driven ports.
-Missing: ordnance weight, `parkingSpot` (no TaP use), `carrierWingFlip` (no TaP use) and `needsGear`.
+Missing: ordnance weight, `parkingSpot` (no TaP use) and `carrierWingFlip` (no TaP use). `needsGear` needs nothing: every aircraft can land on its belly (`Plane.slideOnBelly`).
 
 ### Altitude-dependent aircraft performance and Labjac flight tuning — PARTIAL
 
@@ -454,14 +454,14 @@ Target checked: `src/npcs/java/com/wolffsmod/npcs/combat/*` (ranged Flan's weapo
 **Present:** NPCs that can use Flan's weapons.
 **Missing:** not re-checked since the bot port; following a player is present (squad orders, `wolffsmodnpcs` `PlayerOrder`, checked 2026-12-29).
 
-### AI target aircraft — PARTIAL
+### AI target aircraft — PRESENT
 
 Reference: `R/common/entity/EntityPlaneTarget`, `PlaneTargetType` (`Maneuver`, `ManeuverPeriod`, `Throttle`, `ControlStrength`, `PaintjobID`), `CommandPlaneTarget`, `EntityFlyByPlane`
 A command spawns AI aircraft that fly manoeuvres for target practice.
 
 Target checked: `T/apocalyse/common/entity/FlyByPlaneEntity` (an apocalypse-event autopilot fly-over)
-**Present:** an autopilot flyby plane in the apocalypse feature.
-**Missing:** the content-pack target-aircraft type, manoeuvre patterns and the spawn command.
+**Present:** an autopilot flyby plane in the apocalypse feature; the spawn command and the manoeuvres (thirty-seventh batch).
+**Missing:** the content-pack target-aircraft type, which no pack uses; the command takes any aircraft.
 
 ---
 
@@ -596,7 +596,7 @@ This is not part of Flan's gameplay. I list it once for completeness and did not
 | Vehicles | Repair costs and alternative driving model | UNCERTAIN | LOW |
 | Teams | Map administration and spawn-rate limits | PARTIAL | HIGH |
 | AI | Armed bot NPCs | PARTIAL | MEDIUM |
-| AI | AI target aircraft | PARTIAL | MEDIUM |
+| AI | AI target aircraft | PRESENT | MEDIUM |
 | Client | First-person body rendering | MISSING | HIGH |
 | Client | Iron-sight alignment tool | PARTIAL | HIGH |
 | Client | Performance governor and shot prediction | PARTIAL | MEDIUM |
@@ -785,6 +785,10 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
 - **Vehicle kill feed (thirty-sixth batch, 2026-12-29):** hard-coded in the fork (`publishVehicleKillFeed`, `PacketVehicleKillMessage`), no pack key. `DriveableKillFeed` remembers who last damaged a driveable and who drove it, and `PacketKillMessage` carries the driveable's short name (network protocol 65). Not run in game.
   - The line names the driveable with its driver, `Tiger I (Hans)`; the fork names only the driver. Without a known weapon the icon is the driveable's own item instead of the fork's four vehicle pictures.
   - Deliberate differences: NPCs count as attackers and crews, a gunner answers for a driveable without a driver, attacker and crew are forgotten after a minute, and team kills are announced, as they are for players. `enableKillMessages`, `showBotKillsInKillFeed` and the round rule that hides kill messages apply.
+- **Target aircraft (thirty-seventh batch, 2026-12-29):** `/flansmodultimate targetplane spawn <aircraft> [straight | circle | figure8 | loop | weave] [km/h] [position]` sends up an aircraft that flies the figure by itself, and `targetplane clear` removes them all from the dimension (`TargetPlaneCommand`, `TargetFlight`, `Plane.spawnTarget`). Damage, lock-on, wrecks and rendering are those of any aircraft.
+  - The fork holds fixed control inputs, which let most aircraft drift into the ground under our flight models. Here the figure is fixed instead: height is kept and circles close, whatever the aircraft could really fly. Losing the airframe, tail, a wing, the rotor, all propellers or the engine, or hitting something, hands it to its normal flight physics without a pilot.
+  - Any aircraft can be named directly instead of a target profile file, as TaP ships no such file; so `ControlStrength`, `ManeuverPeriod` and the profile's paintjob have no counterpart, and speed is given in km/h rather than as a throttle. Six-degree craft are refused.
+  - Targets drop no parts, do not run out of fuel and are saved with the world. One that flies straight or weaves is removed when it leaves the simulated area. Whoever climbs into one has an ordinary aircraft.
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 
@@ -807,7 +811,7 @@ What each port leaves out compared with the reference, and where it behaves diff
 - **Fighter HUD and gunner stabiliser:** the HUD reads the composed camera view rather than the fork's blend of airframe and head angles, hides while the seat's optics or third person are in use, labels every ten degrees of heading instead of every five, and draws no flight path marker. The sight stabiliser holds heading only and ignores the seat's own aim frame, so a gunner seat on a turning mount is not compensated for it.
 - **Classified as needing nothing:** `firstShotRecoil` and the other dormant recoil keys, `starShell`, `alwaysShowTurret`, vehicle `hasSmoke`, the hard-kill `hasAPS`, `CIWSable` / `ciwsBullet` / `CIWSer`.
 - **Checked and left alone:** `HeliCrashEffects` / `HeliCrashSpin` were re-checked on 2026-11-22: the fork's doomed-helicopter pitch-and-roll, extra sink and flame and smoke overlap the target's realistic aircraft damage, autorotation and wreck crash modes. `turretTossTrue` (cosmetic turret throw-off already present), `HeliCrashEffects` / `HeliCrashSpin` (overlap the target's crash physics), `labjacFuel` (duplicates the target's fuel), vehicle `armorPen` / `penDecay` (conflict with millimetre armour).
-- **Carrier operations:** the catapult throws the aircraft off at a share of its takeoff speed instead of the fork's small thrust bonus, because no driveable stands on another's deck here: a launched aircraft is held level only for the stroke, and an aircraft undocked before the catapult is wound falls through the deck. A carrier spot turns its aircraft to face the bow; helipads and hardpoints keep the landing heading. Parked aircraft keep the resting pitch instead of following the ship's pitch and roll. The dock key picks the nearest free spot instead of the fork's last one found, and the dock hint shows once per approach in the action bar instead of in chat. Placement auto-loading runs only for aircraft placed in this session, not for every aircraft ten ticks after its chunk loads. No `needsGear` belly landings, no mid-air collision exemption (the target has no driveable mid-air collision to exempt from) and no mothership safety window on undocking. Not exercised in a running game.
+- **Carrier operations:** the catapult throws the aircraft off at a share of its takeoff speed instead of the fork's small thrust bonus, because no driveable stands on another's deck here: a launched aircraft is held level only for the stroke, and an aircraft undocked before the catapult is wound falls through the deck. A carrier spot turns its aircraft to face the bow; helipads and hardpoints keep the landing heading. Parked aircraft keep the resting pitch instead of following the ship's pitch and roll. The dock key picks the nearest free spot instead of the fork's last one found, and the dock hint shows once per approach in the action bar instead of in chat. Placement auto-loading runs only for aircraft placed in this session, not for every aircraft ten ticks after its chunk loads. No mid-air collision exemption (the target has no driveable mid-air collision to exempt from) and no mothership safety window on undocking. Not exercised in a running game.
 - **Troop transports and evil machines (thirteenth batch, 2026-11-30):** `troopCapacity`, `troopType`, `DeploymentPoint`, `deployTroopSound` and `remountTroopSound` (50 TaP vehicles, every `troopType` a TaP bot) give a driveable a troop hold: hidden, shielded seats after the authored ones, at the deployment point (`TroopHold`). The fork's crew counter becomes a saved stock of `troopType` soldiers the hold starts full of; the driver holds M to put out the hold's riders first, then new soldiers from the stock, owned by the driver (at most 10 out per player, as in the fork), and Comma to have their soldiers of any type, or entities an API rule accepts, board from within 4 blocks. Boarded soldiers ride as themselves rather than being deleted into the counter, so they keep their health and weapons, and the existing seat-rider save keeps them aboard. `evilGolem`, `evilRange` and `evilGravity` (22 TaP machines) seat a hidden AI crew (`EvilCrew`) in the driver and gun seats, which aims through the seat automation NPC crews use at the nearest player, non-evil driveable or fighting mob in sight, raised for drop as the fork's ships allowed for it; ammunition is topped up from the default rounds, and evil rounds and blasts spare evil machines. The API exposes the hold, the deployment point and evil machines, and the NPC module builds on them.
 - **Troop transports and evil machines, known gaps:** `transport` (68 TaP vehicles) is the bundled faction mod's warp and is not ported; `mobileInfantry` only keeps the crew numbers of its parts from counting as a ship's crew. Troops recalled are not limited to the hold's own `troopType`. Evil machines do not drive, and their crew fires as soon as a seat starts turning towards the target rather than once it bears. None of this has been exercised in a running game.
 - **Pumpkin placement (2026-12-21):** `placeableOnPumpkin` (15 TaP raiding vehicles and planes, all with `PlaceableOnLand false`) lets a driveable be placed on pumpkins, carved pumpkins and jack o'lanterns. Missing: the grenade key `PumpkinRaid` (1 TaP grenade), whose explosion breaks blocks in the fork even where the server turns explosion block damage off.

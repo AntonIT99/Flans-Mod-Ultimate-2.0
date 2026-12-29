@@ -166,6 +166,7 @@ public final class CommonEventHandler
         RepairDriveableCommand.register(event.getDispatcher());
         ShootPointDebugCommand.register(event.getDispatcher());
         HitboxDebugCommand.register(event.getDispatcher());
+        TargetPlaneCommand.register(event.getDispatcher());
         TeamsCommand.register(event.getDispatcher());
         EraCommand.register(event.getDispatcher());
         AbilityCommand.register(event.getDispatcher());
