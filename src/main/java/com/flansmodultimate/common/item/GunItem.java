@@ -897,7 +897,7 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
             reloadTime *= com.flansmodultimate.common.guns.ReloadPouchSupport.multiplier(holder, gunStack);
         // A gun holding a single round reloads after every shot, so the shorter of its
         // reload and its cadence sets the gap between shots (see GunHandlingTiming.reloadWait).
-        if (reloadTime > 0F && maxAmmo <= 1 && !configType.getAmmoTypes().isEmpty() && configType.getAmmoTypes().stream().allMatch(ammo -> ammo.getRoundsPerItem() <= 1))
+        if (reloadTime > 0F && maxAmmo <= 1 && !configType.getAmmoTypes(gunStack).isEmpty() && configType.getAmmoTypes(gunStack).stream().allMatch(ammo -> ammo.getRoundsPerItem() <= 1))
             return GunHandlingTiming.reloadWait(reloadTime, configType.getShootDelay(gunStack), 1);
         return reloadTime;
     }

@@ -68,7 +68,7 @@ public final class DigitalAmmoHelper
             return false;
         }
 
-        List<ShootableType> allowedAmmo = gunType.getAmmoTypes();
+        List<ShootableType> allowedAmmo = gunType.getAmmoTypes(gunStack);
         if (allowedAmmo == null || allowedAmmo.isEmpty())
         {
             return false;

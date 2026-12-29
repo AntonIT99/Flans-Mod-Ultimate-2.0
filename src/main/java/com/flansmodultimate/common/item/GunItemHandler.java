@@ -304,7 +304,7 @@ public class GunItemHandler
     public boolean canDraw(Player player, ItemStack gunStack)
     {
         return player.getAbilities().instabuild || ModCommonConfig.gunDevMode() || ModCommonConfig.get().enableDigitalAmmoSystem()
-            || findLoadedAmmoInGun(item, gunStack, item.configType, player.level().registryAccess()).isPresent() || canReload(player.getInventory());
+            || findLoadedAmmoInGun(item, gunStack, item.configType, player.level().registryAccess()).isPresent() || canReload(gunStack, player.getInventory());
     }
 
     /**
@@ -531,9 +531,9 @@ public class GunItemHandler
         return reloaded;
     }
 
-    public boolean canReload(Container inventory)
+    public boolean canReload(ItemStack gunStack, Container inventory)
     {
-        List<ShootableType> allowedAmmoTypes = item.configType.getAmmoTypes();
+        List<ShootableType> allowedAmmoTypes = item.configType.getAmmoTypes(gunStack);
 
         for (int i = 0; i < inventory.getContainerSize(); i++)
         {

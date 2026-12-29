@@ -4,10 +4,13 @@ import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.content.IContentProvider;
 import org.junit.jupiter.api.Test;
 
+import net.minecraft.world.item.ItemStack;
+
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class DefaultAmmoTest
 {
@@ -43,6 +46,38 @@ class DefaultAmmoTest
 
         assertSame(foreign, gun.getDefaultAmmo().orElseThrow());
         assertTrue(ShootableType.findDefaultAmmo(List.of(), LOCAL).isEmpty());
+    }
+
+    @Test
+    void secondaryModeTakesTheAmmunitionOfTheGrip()
+    {
+        BulletType magazine = bullet("defaultMagazine", LOCAL);
+        BulletType grenade = bullet("defaultGrenade", LOCAL);
+        GunType definition = new GunType();
+        definition.contentPack = LOCAL;
+        definition.read(new TypeFile("defaultLauncherGun", EnumType.GUN, LOCAL, List.of("ShortName defaultLauncherGun", "Ammo defaultMagazine")));
+        GunType gun = spy(definition);
+        ItemStack stack = mock(ItemStack.class);
+
+        doReturn(grip("SecondaryAmmo defaultGrenade")).when(gun).getGrip(stack);
+        doReturn(false).when(gun).getSecondaryFire(stack);
+        assertEquals(List.of(magazine), gun.getAmmoTypes(stack));
+        doReturn(true).when(gun).getSecondaryFire(stack);
+        assertEquals(List.of(grenade), gun.getAmmoTypes(stack));
+        assertSame(grenade, gun.getDefaultAmmo(stack).orElseThrow());
+
+        doReturn(grip("SecondaryAmmo defaultMissing")).when(gun).getGrip(stack);
+        assertEquals(List.of(magazine), gun.getAmmoTypes(stack));
+        doReturn(grip()).when(gun).getGrip(stack);
+        assertEquals(List.of(magazine), gun.getAmmoTypes(stack));
+    }
+
+    private static AttachmentType grip(String... lines)
+    {
+        AttachmentType grip = new AttachmentType();
+        grip.contentPack = LOCAL;
+        grip.read(new TypeFile("defaultGrip", EnumType.ATTACHMENT, LOCAL, List.of(lines)));
+        return grip;
     }
 
     private static BulletType bullet(String shortName, IContentProvider pack)

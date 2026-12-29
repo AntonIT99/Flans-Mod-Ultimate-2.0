@@ -44,7 +44,7 @@ public record GunReloader(GunItem item)
             return false;
 
         // melee/no-ammo guard
-        List<ShootableType> allowed = item.getConfigType().getAmmoTypes();
+        List<ShootableType> allowed = item.getConfigType().getAmmoTypes(gunStack);
         if (allowed == null || allowed.isEmpty())
             return false;
         allowed = EraEnforcement.permitted(player, allowed);
@@ -103,7 +103,7 @@ public record GunReloader(GunItem item)
     /** @return whether the gun was loaded with the ammunition its definition names first, which nobody has to carry */
     public boolean loadDefaultAmmo(Level level, ItemStack gunStack)
     {
-        ItemStack ammo = item.getConfigType().getDefaultAmmo().flatMap(ModUtils::getItemStack).orElse(ItemStack.EMPTY);
+        ItemStack ammo = item.getConfigType().getDefaultAmmo(gunStack).flatMap(ModUtils::getItemStack).orElse(ItemStack.EMPTY);
         if (ammo.isEmpty())
             return false;
         ItemStack stackToLoad = ammo.copy();
@@ -183,7 +183,7 @@ public record GunReloader(GunItem item)
             return;
 
         // Re-validate ammo allowed (inventory may have changed since queue)
-        List<ShootableType> allowed = gunItem.getConfigType().getAmmoTypes();
+        List<ShootableType> allowed = gunItem.getConfigType().getAmmoTypes(actualGunStack);
         if (allowed == null || !allowed.contains(newShootable.getConfigType()) || !EraEnforcement.permits(reloadingEntity, newShootable.getConfigType()))
             return;
 

@@ -961,23 +961,23 @@ public final class KeyInputHandler
         {
             if (mainHandStack.getItem() instanceof GunItem gunItem && !(offhandStack.getItem() instanceof GunItem))
             {
-                if (gunItem.getGunItemHandler().canReload(player.getInventory()))
+                if (gunItem.getGunItemHandler().canReload(mainHandStack, player.getInventory()))
                     PacketHandler.sendToServer(new PacketGunReload(InteractionHand.MAIN_HAND));
             }
             else if (offhandStack.getItem() instanceof GunItem gunItem && !(mainHandStack.getItem() instanceof GunItem))
             {
-                if (gunItem.getGunItemHandler().canReload(player.getInventory()))
+                if (gunItem.getGunItemHandler().canReload(offhandStack, player.getInventory()))
                     PacketHandler.sendToServer(new PacketGunReload(InteractionHand.OFF_HAND));
             }
             else if (mainHandStack.getItem() instanceof GunItem mainHandGunItem && offhandStack.getItem() instanceof GunItem offhandGunItem)
             {
-                if (offhandGunItem.getGunItemHandler().canReload(player.getInventory())
-                    && (!mainHandGunItem.getGunItemHandler().canReload(player.getInventory()) || (!mainHandGunItem.getGunItemHandler().hasEmptyAmmo(mainHandStack, player.level().registryAccess())
+                if (offhandGunItem.getGunItemHandler().canReload(offhandStack, player.getInventory())
+                    && (!mainHandGunItem.getGunItemHandler().canReload(mainHandStack, player.getInventory()) || (!mainHandGunItem.getGunItemHandler().hasEmptyAmmo(mainHandStack, player.level().registryAccess())
                         && offhandGunItem.getGunItemHandler().hasEmptyAmmo(offhandStack, player.level().registryAccess()))))
                 {
                     PacketHandler.sendToServer(new PacketGunReload(InteractionHand.OFF_HAND));
                 }
-                else if (mainHandGunItem.getGunItemHandler().canReload(player.getInventory()))
+                else if (mainHandGunItem.getGunItemHandler().canReload(mainHandStack, player.getInventory()))
                 {
                     PacketHandler.sendToServer(new PacketGunReload(InteractionHand.MAIN_HAND));
                 }

@@ -1023,7 +1023,7 @@ public final class ClientHudOverlays
         if (!isAmmoHudGun(gunStack))
             return;
 
-        List<ShootableType> allowed = ((GunItem) gunStack.getItem()).getConfigType().getAmmoTypes();
+        List<ShootableType> allowed = ((GunItem) gunStack.getItem()).getConfigType().getAmmoTypes(gunStack);
         if (allowed == null || allowed.isEmpty())
             return;
 

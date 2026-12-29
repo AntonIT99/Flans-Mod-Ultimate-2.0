@@ -1514,6 +1514,12 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         return ShootableType.findDefaultAmmo(getAmmoTypes(), contentPack);
     }
 
+    /** @return the ammunition loaded without carrying any, for the mode the gun is in */
+    public Optional<ShootableType> getDefaultAmmo(ItemStack stack)
+    {
+        return ShootableType.findDefaultAmmo(getAmmoTypes(stack), contentPack);
+    }
+
     @Override
     public boolean hasZoomOverlay()
     {
@@ -1536,6 +1542,22 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     public List<ShootableType> getAmmoTypes()
     {
         return new ArrayList<>(resolvedAmmoTypes());
+    }
+
+    /**
+     * @return the ammunition this gun takes in its current mode, as a list of the caller's own: the {@code SecondaryAmmo} of its grip in secondary mode, or the gun's own when the grip names
+     *         none that is registered
+     */
+    public List<ShootableType> getAmmoTypes(ItemStack stack)
+    {
+        AttachmentType grip = getSecondaryFire(stack) ? getGrip(stack) : null;
+        if (grip != null && !grip.getSecondaryAmmo().isEmpty())
+        {
+            List<ShootableType> secondary = new ArrayList<>(ShootableType.findAmmoTypes(new LinkedHashSet<>(grip.getSecondaryAmmo()), grip.getContentPack()));
+            if (!secondary.isEmpty())
+                return secondary;
+        }
+        return getAmmoTypes();
     }
 
     /** @return whether the gun takes any ammunition, without copying the list */
