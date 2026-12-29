@@ -513,6 +513,8 @@ Two findings:
 - `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
   The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
   The steel helmets are wider, so the goggles have a second model for them, named by `ModelOnLayout stahlhelm`, and a third one for the flight helmet.
+- `AntiGasGoggles` is the clear one-piece eye shield that Rommel wore on his cap. It shares the point `front` with the dust goggles, and `GogglesModel` holds what both have in common:
+  how they sit on the caps and helmets, and the band. All peaked caps have the point `front` too. Rommel's cap wears the texture of the general's cap, with the anti-gas goggles by default.
 - The steel helmets have five shapes, all built by `SteelHelmetModel`: M35 (rolled rim, early war helmet), M40 (pressed vent holes, all helmets with
   emblem), M42 (sharp, wider rim, the helmet without insignia and the one with gas mask), M42 under a camouflage cover, and the paratrooper M38 without the flared rim.
   They share one texture layout, so one colour sheet fits all of them.
