@@ -92,6 +92,10 @@ Run the scripts from the repository root; each explains its arguments with `--he
 - Custom NPCs looks up every pack's files by name, which repeats a vanilla message per file and pack.
 - Custom NPCs for 1.20.1 crashes on joining with newer JEI versions (`customnpcs.mixins.json:MixinJEIEventHandler`, seen with
   15.75.0.244). Remove that entry from the mixin config in the copy's JAR and tell the user.
+- Testing beside another mod: add it only to the copy, with every required mod and the language provider its `modLoader` names
+  (Kotlin for Forge, for example), and use a copy of the world, which is deleted afterwards. Put the copy's `config` back too.
+- A start that neither joins nor crashes usually waits on a screen, so look at the window. New world generation asks once about
+  experimental settings; confirm that. Terms of use that a mod shows are for the user to accept, not for the agent.
 - JEI resolves all recipes on joining. Work that is cheap once becomes minutes with every content pack installed.
 - Expected noise: `401` and profile key errors from `--offline`, unread reference maps, Veil's missing uniforms for
   `rigid_model`, configs being corrected after an update.

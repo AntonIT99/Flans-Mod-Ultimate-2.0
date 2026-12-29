@@ -89,6 +89,11 @@ never included in release jars. Ordinary runs do not load it.
    For example, `PacketGunScopedState` or `PacketDriveableInput` require their
    own codecs; do not guess a legacy or other-version layout. Restart the
    bridge and server after packet registration or protocol edits.
+   A right click without an own packet, such as the operator stick on a team object, is a vanilla `block_place` or `use_entity`
+   sent with `bot._client.write` from the Node API. Check with the server console that the fixtures exist: items and blocks are
+   registered as `flansmod:`, entities as `flansmodultimate:`, and a wrong name only prints a message there. Bots do not see
+   entities with a loader spawn packet, such as the flagpole. On 1.20.1 the bot also joins a dedicated server made from the
+   finished JAR when its MOTD and port match the profile.
 7. Disconnect every bot with `disconnect_bot` and stop only the server you
    started, using `stop` in its console. Closing the bridge also disconnects
    its bots. Check the isolated server's `logs/latest.log` for errors.
