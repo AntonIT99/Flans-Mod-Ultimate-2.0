@@ -26,8 +26,9 @@ the config of every version.
   on `(Target) (Object) this` casts, `java:S1905` on a required `(Object) this instanceof`
   cast, or `FieldCanBeLocal` on `@Shadow` fields.
 
-- Only one mod may `@Redirect` a given call, and a lost conflict crashes the game. Use MixinExtras'
-  `@WrapOperation` for calls other mods plausibly redirect too, and pass unaffected cases to the
-  original operation, so that the other mod's redirect still applies.
+- Only one mod may `@Redirect` a given call or `@ModifyConstant` a given constant, and a lost conflict crashes
+  the game. On vanilla and loader classes use MixinExtras' `@WrapOperation` and `@ModifyExpressionValue` instead, and pass
+  unaffected cases to the original operation, so that the other mod's hook still applies. `SharedCallMixinTest`
+  rejects exclusive hooks in the main mod.
 - Keep each Mixin's source, JSON entry, target, and signature synchronized.
 - Avoid early static registry access.

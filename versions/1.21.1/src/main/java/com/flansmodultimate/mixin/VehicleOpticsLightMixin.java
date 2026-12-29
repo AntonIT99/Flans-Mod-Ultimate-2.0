@@ -2,15 +2,15 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.render.LightmapPixels;
 import com.flansmodultimate.client.render.thermal.ThermalVision;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.NativeImage;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -27,20 +27,19 @@ import net.minecraft.world.entity.LivingEntity;
 @Mixin(LightTexture.class)
 public abstract class VehicleOpticsLightMixin implements LightmapPixels
 {
-    @Shadow
-    @Final
+    @Shadow @Final
     private NativeImage lightPixels;
 
-    @Redirect(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z"))
-    private boolean flansmodultimateOpticalNightVision(LocalPlayer player, Holder<MobEffect> effect)
+    @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z"))
+    private boolean flansmodultimateOpticalNightVision(LocalPlayer player, Holder<MobEffect> effect, Operation<Boolean> original)
     {
-        return effect == MobEffects.NIGHT_VISION && ThermalVision.opticalNightVision() || player.hasEffect(effect);
+        return effect == MobEffects.NIGHT_VISION && ThermalVision.opticalNightVision() || original.call(player, effect);
     }
 
-    @Redirect(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"))
-    private float flansmodultimateOpticalNightVisionStrength(LivingEntity player, float partialTick)
+    @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"))
+    private float flansmodultimateOpticalNightVisionStrength(LivingEntity player, float partialTick, Operation<Float> original)
     {
-        return ThermalVision.opticalNightVision() ? 1F : GameRenderer.getNightVisionScale(player, partialTick);
+        return ThermalVision.opticalNightVision() ? 1F : original.call(player, partialTick);
     }
 
     @Override

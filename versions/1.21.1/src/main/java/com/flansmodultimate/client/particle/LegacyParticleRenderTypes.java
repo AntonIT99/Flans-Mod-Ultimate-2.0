@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 
 import java.util.Objects;
+import java.util.function.Consumer;
 
 public final class LegacyParticleRenderTypes
 {
@@ -80,8 +81,11 @@ public final class LegacyParticleRenderTypes
      * Draws a completed particle batch of the given type. Legacy smoke gets its depth pass; muzzle smoke and tracer beams are drawn
      * without depth writes and then restore the depth mask and blend function that their {@code begin} changed, as Forge's
      * {@code ParticleRenderType.end} did.
+     *
+     * @param draw
+     *            the game's own draw call, which other mods may have replaced
      */
-    public static void drawBatch(@Nullable ParticleRenderType type, MeshData mesh)
+    public static void drawBatch(@Nullable ParticleRenderType type, MeshData mesh, Consumer<MeshData> draw)
     {
         if (usesDepthPass(type))
             drawWithDepth(mesh);
@@ -89,7 +93,7 @@ public final class LegacyParticleRenderTypes
         {
             try
             {
-                BufferUploader.drawWithShader(mesh);
+                draw.accept(mesh);
             }
             finally
             {
@@ -98,7 +102,7 @@ public final class LegacyParticleRenderTypes
             }
         }
         else
-            BufferUploader.drawWithShader(mesh);
+            draw.accept(mesh);
     }
 
     /** 1.21 removed ParticleRenderType.end; ParticleEngine's draw hook supplies the completed mesh instead. */

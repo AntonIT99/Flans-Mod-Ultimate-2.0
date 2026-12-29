@@ -6,13 +6,13 @@ import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.config.ModCommonConfig;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.neoforged.neoforge.client.ClientHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -55,12 +55,11 @@ public abstract class EntityRendererMixin
             ci.cancel();
     }
 
-    @SuppressWarnings("UnstableApiUsage") // Redirects and falls back to the NeoForge hook it replaces.
-    @Redirect(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;isNameplateInRenderDistance(Lnet/minecraft/world/entity/Entity;D)Z", remap = false))
-    private boolean flansmodultimateNameTagRenderDistance(Entity entity, double squareDistance)
+    @WrapOperation(method = "renderNameTag", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/ClientHooks;isNameplateInRenderDistance(Lnet/minecraft/world/entity/Entity;D)Z", remap = false))
+    private boolean flansmodultimateNameTagRenderDistance(Entity entity, double squareDistance, Operation<Boolean> original)
     {
         if (!(entity instanceof LivingEntity livingEntity))
-            return ClientHooks.isNameplateInRenderDistance(entity, squareDistance);
+            return original.call(entity, squareDistance);
 
         float range = NameTagRanges.resolve(livingEntity, ModCommonConfig.nameTagRenderRange(livingEntity.isDiscrete()));
         return squareDistance < range * range;

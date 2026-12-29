@@ -2,11 +2,12 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
 import com.flansmodultimate.common.entity.EntityDistancePolicy;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.renderer.LevelRenderer;
@@ -31,19 +32,19 @@ public abstract class LevelRendererMixin
     @Unique
     private Entity flansmodultimateChunkCheckedEntity;
 
-    @Redirect(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;blockPosition()Lnet/minecraft/core/BlockPos;"))
-    private BlockPos flansmodultimateRememberChunkCheckedEntity(Entity entity)
+    @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;blockPosition()Lnet/minecraft/core/BlockPos;"))
+    private BlockPos flansmodultimateRememberChunkCheckedEntity(Entity entity, Operation<BlockPos> original)
     {
         flansmodultimateChunkCheckedEntity = entity;
-        return entity.blockPosition();
+        return original.call(entity);
     }
 
-    @Redirect(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;isChunkCompiled(Lnet/minecraft/core/BlockPos;)Z"))
-    private boolean flansmodultimateDrawDriveablesBeyondChunks(LevelRenderer renderer, BlockPos pos)
+    @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;isChunkCompiled(Lnet/minecraft/core/BlockPos;)Z"))
+    private boolean flansmodultimateDrawDriveablesBeyondChunks(LevelRenderer renderer, BlockPos pos, Operation<Boolean> original)
     {
         Entity entity = flansmodultimateChunkCheckedEntity;
         flansmodultimateChunkCheckedEntity = null;
-        return renderer.isChunkCompiled(pos) || entity != null && EntityDistancePolicy.rendersBeyondChunks(entity);
+        return original.call(renderer, pos) || entity != null && EntityDistancePolicy.rendersBeyondChunks(entity);
     }
 
     // GPU model cache

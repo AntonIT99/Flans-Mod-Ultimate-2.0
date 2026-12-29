@@ -4,6 +4,8 @@ import com.flansmodultimate.api.client.equipment.FlansEquipmentRender;
 import com.flansmodultimate.api.driveables.IEmplacement;
 import com.flansmodultimate.client.model.ArmorHands;
 import com.flansmodultimate.common.abilities.AbilitySaberThrow;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -51,10 +53,10 @@ public abstract class ItemInHandLayerMixin
         flansmodultimateModelNormal = new Matrix3f(pose.last().normal());
     }
 
-    @SuppressWarnings({"java:S107", "DataFlowIssue"}) // Merged into the layer. The redirect matches ItemInHandRenderer.renderItem's signature.
-    @Redirect(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+    @SuppressWarnings({"java:S107", "DataFlowIssue"}) // Merged into the layer. The hook matches ItemInHandRenderer.renderItem's signature.
+    @WrapOperation(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
     private void flansmodultimateHeldItemTransform(ItemInHandRenderer renderer, LivingEntity holder, ItemStack stack, ItemDisplayContext context, boolean left, PoseStack pose,
-        MultiBufferSource buffers, int light)
+        MultiBufferSource buffers, int light, Operation<Void> original)
     {
         pose.pushPose();
         try
@@ -63,7 +65,7 @@ public abstract class ItemInHandLayerMixin
             if (((RenderLayer<?, ?>) (Object) this).getParentModel() instanceof HumanoidModel<?> model)
                 ArmorHands.follow(pose, flansmodultimateModelPose, flansmodultimateModelNormal, model, holder, left ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
             FlansEquipmentRender.applyHeldItemTransform(pose, holder, stack, hand, context);
-            renderer.renderItem(holder, stack, context, left, pose, buffers, light);
+            original.call(renderer, holder, stack, context, left, pose, buffers, light);
         }
         finally
         {

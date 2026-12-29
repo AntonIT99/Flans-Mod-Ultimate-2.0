@@ -93,6 +93,8 @@ dependencies {
     localRuntime customNpcsDependency
     // NPC unit tests use Custom NPCs data classes; ModDevGradle's localRuntime does not reach the test runtime.
     testRuntimeOnly customNpcsDependency
+    // NeoForge ships MixinExtras, but only its compile classpath has it. Tests calling mixin methods load its classes.
+    testRuntimeOnly "io.github.llamalad7:mixinextras-neoforge:$version_mixin_extras"
     if (project.hasProperty('withDistantHorizons'))
         localRuntime "maven.modrinth:distanthorizons:$version_distant_horizons"
 }

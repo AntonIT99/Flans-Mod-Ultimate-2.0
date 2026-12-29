@@ -23,11 +23,12 @@ public final class MixinTargetCheck
 {
     private static final String INJECTION = "Lorg/spongepowered/asm/mixin/injection/";
     private static final String WRAP_OPERATION = "Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;";
+    private static final String MODIFY_EXPRESSION_VALUE = "Lcom/llamalad7/mixinextras/injector/ModifyExpressionValue;";
     private static final String WRAP_METHOD = "Lcom/llamalad7/mixinextras/injector/wrapmethod/WrapMethod;";
     private static final Type OPERATION = Type.getObjectType("com/llamalad7/mixinextras/injector/wrapoperation/Operation");
     private static final String LOCAL = "Lcom/llamalad7/mixinextras/sugar/Local;";
     private static final Set<String> INJECTORS = Set.of(INJECTION + "Inject;", INJECTION + "Redirect;", INJECTION + "ModifyVariable;", INJECTION + "ModifyArg;", INJECTION + "ModifyArgs;",
-        INJECTION + "ModifyConstant;", WRAP_OPERATION, WRAP_METHOD);
+        INJECTION + "ModifyConstant;", WRAP_OPERATION, MODIFY_EXPRESSION_VALUE, WRAP_METHOD);
     private static final String MODIFY_CONSTANT = INJECTION + "ModifyConstant;";
     private static final String INJECT = INJECTION + "Inject;";
     private static final String REDIRECT = INJECTION + "Redirect;";
@@ -359,7 +360,8 @@ public final class MixinTargetCheck
             case "INVOKE", "INVOKE_ASSIGN", "INVOKE_STRING" -> occursOften(countCalls(method, target), ordinal);
             case "FIELD" -> occursOften(countFields(method, target, opcode), ordinal);
             case "NEW" -> matchesNew(method, target, ordinal);
-            default -> occursOften(1, ordinal); // HEAD, RETURN, TAIL, LOAD, STORE and constants are found in any method with a body.
+            case "CONSTANT" -> hasConstant(method, constant(point));
+            default -> occursOften(1, ordinal); // HEAD, RETURN, TAIL, LOAD and STORE are found in any method with a body.
         };
     }
 
@@ -439,6 +441,19 @@ public final class MixinTargetCheck
                 return true;
         }
         return false;
+    }
+
+    /** The {@code args} of a constant injection point as the annotation {@code @ModifyConstant} takes. Only floats are compared. */
+    private static AnnotationNode constant(AnnotationNode point)
+    {
+        AnnotationNode constant = new AnnotationNode(MODIFY_CONSTANT);
+        for (Object argument : list(value(point, "args")))
+        {
+            String[] pair = ((String) argument).split("=", 2);
+            if (pair[0].equals("floatValue"))
+                constant.visit(pair[0], Float.valueOf(pair[1]));
+        }
+        return constant;
     }
 
     private static boolean hasConstant(MethodNode method, AnnotationNode constant)

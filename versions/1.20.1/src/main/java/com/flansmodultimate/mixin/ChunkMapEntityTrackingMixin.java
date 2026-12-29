@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.SectionPos;
@@ -87,17 +86,19 @@ public abstract class ChunkMapEntityTrackingMixin implements EntityPairingUpdate
     // Radium and Canary send the chunks from a method of their own, which is absent without them.
 
     @SuppressWarnings({"MixinAnnotationTarget", "UnresolvedMixinReference"}) // Added to the target by another mod.
-    @Redirect(method = "sendChunks", remap = false, require = 0, expect = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getX()D", remap = true))
-    private double flansmodultimateRemoteViewX(ServerPlayer player)
+    @WrapOperation(method = "sendChunks", remap = false, require = 0, expect = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getX()D", remap = true))
+    private double flansmodultimateRemoteViewX(ServerPlayer player, Operation<Double> original)
     {
-        return RemoteDroneViews.viewAnchor(player).getX();
+        Entity viewer = RemoteDroneViews.viewAnchor(player);
+        return viewer == player ? original.call(player) : viewer.getX();
     }
 
     @SuppressWarnings({"MixinAnnotationTarget", "UnresolvedMixinReference"}) // Added to the target by another mod.
-    @Redirect(method = "sendChunks", remap = false, require = 0, expect = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getZ()D", remap = true))
-    private double flansmodultimateRemoteViewZ(ServerPlayer player)
+    @WrapOperation(method = "sendChunks", remap = false, require = 0, expect = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getZ()D", remap = true))
+    private double flansmodultimateRemoteViewZ(ServerPlayer player, Operation<Double> original)
     {
-        return RemoteDroneViews.viewAnchor(player).getZ();
+        Entity viewer = RemoteDroneViews.viewAnchor(player);
+        return viewer == player ? original.call(player) : viewer.getZ();
     }
 
     @Override

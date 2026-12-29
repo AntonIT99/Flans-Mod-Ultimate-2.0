@@ -2,6 +2,8 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.particle.LegacyParticleRenderTypes;
 import com.flansmodultimate.client.render.thermal.ThermalHotParticles;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -9,7 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -26,18 +27,18 @@ public abstract class ParticleEngineThermalMixin
     @Unique
     private ParticleRenderType flansmodultimateBatchType;
 
-    // ParticleRenderType has no end hook on 1.21. Capture the type at begin and replace only its mesh draw.
-    @Redirect(method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleRenderType;begin(Lcom/mojang/blaze3d/vertex/Tesselator;Lnet/minecraft/client/renderer/texture/TextureManager;)Lcom/mojang/blaze3d/vertex/BufferBuilder;"))
-    private BufferBuilder flansmodultimateBeginParticleBatch(ParticleRenderType type, Tesselator tesselator, TextureManager textures)
+    // ParticleRenderType has no end hook on 1.21. Capture the type at begin and wrap its mesh draw.
+    @WrapOperation(method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleRenderType;begin(Lcom/mojang/blaze3d/vertex/Tesselator;Lnet/minecraft/client/renderer/texture/TextureManager;)Lcom/mojang/blaze3d/vertex/BufferBuilder;"))
+    private BufferBuilder flansmodultimateBeginParticleBatch(ParticleRenderType type, Tesselator tesselator, TextureManager textures, Operation<BufferBuilder> original)
     {
         flansmodultimateBatchType = type;
-        return type.begin(tesselator, textures);
+        return original.call(type, tesselator, textures);
     }
 
-    @Redirect(method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
-    private void flansmodultimateDrawParticleBatch(MeshData mesh)
+    @WrapOperation(method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V"))
+    private void flansmodultimateDrawParticleBatch(MeshData mesh, Operation<Void> original)
     {
-        LegacyParticleRenderTypes.drawBatch(flansmodultimateBatchType, mesh);
+        LegacyParticleRenderTypes.drawBatch(flansmodultimateBatchType, mesh, original::call);
     }
 
     /** Every particle passes through here, including those the mod adds directly by class. */

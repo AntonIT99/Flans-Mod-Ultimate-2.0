@@ -2,11 +2,14 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.api.client.NameTagRanges;
 import com.flansmodultimate.api.driveables.IFlanSeatOccupant;
+import com.flansmodultimate.api.entity.FlansCorpses;
 import com.flansmodultimate.api.entity.ILivingVisualEffects;
 import com.flansmodultimate.common.driveables.physics.DriveableRiderRotation;
 import com.flansmodultimate.common.item.CustomArmorItem;
-import com.flansmodultimate.api.entity.FlansCorpses;
 import com.flansmodultimate.config.ModCommonConfig;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,11 +28,11 @@ public abstract class LivingEntityNameTagRangeMixin
 {
     // Mounted bodies
 
-    @Redirect(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getVehicle()Lnet/minecraft/world/entity/Entity;", ordinal = 2))
-    private Entity flansmodultimateBodyRotationMount(LivingEntity rider)
+    @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getVehicle()Lnet/minecraft/world/entity/Entity;", ordinal = 2))
+    private Entity flansmodultimateBodyRotationMount(LivingEntity rider, Operation<Entity> original)
     {
         // Only the living-mount clamp's instanceof check: the earlier sitting checks still see the real vehicle.
-        return rider instanceof IFlanSeatOccupant occupant && occupant.flansmodultimateHasSeatBodyRotation() ? null : rider.getVehicle();
+        return rider instanceof IFlanSeatOccupant occupant && occupant.flansmodultimateHasSeatBodyRotation() ? null : original.call(rider);
     }
 
     @SuppressWarnings("NameDoesntMatchTargetClass") // Callback names describe the rider and body heading independently of mapping parameter names.
@@ -67,13 +70,13 @@ public abstract class LivingEntityNameTagRangeMixin
             callback.setReturnValue(0F);
     }
 
-    @ModifyConstant(method = "shouldShowName*", constant = @Constant(floatValue = 64F))
+    @ModifyExpressionValue(method = "shouldShowName*", at = @At(value = "CONSTANT", args = "floatValue=64"))
     private float flansmodultimateNormalNameTagRange(float vanillaRange, LivingEntity entity)
     {
         return NameTagRanges.resolve(entity, ModCommonConfig.nameTagRenderRange(false));
     }
 
-    @ModifyConstant(method = "shouldShowName*", constant = @Constant(floatValue = 32F))
+    @ModifyExpressionValue(method = "shouldShowName*", at = @At(value = "CONSTANT", args = "floatValue=32"))
     private float flansmodultimateSneakingNameTagRange(float vanillaRange, LivingEntity entity)
     {
         return NameTagRanges.resolve(entity, ModCommonConfig.nameTagRenderRange(true));

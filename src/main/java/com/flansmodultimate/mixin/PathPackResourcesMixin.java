@@ -2,14 +2,14 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.util.TypeReaderUtils;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -27,13 +27,13 @@ import java.nio.file.Path;
 @Mixin(PathPackResources.class)
 public abstract class PathPackResourcesMixin
 {
-    @Redirect(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/Util;logAndPauseIfInIde(Ljava/lang/String;)V"))
-    private static void flansmodultimateRouteInvalidPathMessage(String message)
+    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/Util;logAndPauseIfInIde(Ljava/lang/String;)V"))
+    private static void flansmodultimateRouteInvalidPathMessage(String message, Operation<Void> original)
     {
         if (TypeReaderUtils.isDirectlyReadPackFileMessage(message))
             TypeReaderUtils.logRecoverable(message);
         else
-            Util.logAndPauseIfInIde(message);
+            original.call(message);
     }
 
     /** Answers a lookup vanilla would reject, without its message: {@link #flansmodultimateRouteInvalidPathMessage} noted the file when the pack was listed. */

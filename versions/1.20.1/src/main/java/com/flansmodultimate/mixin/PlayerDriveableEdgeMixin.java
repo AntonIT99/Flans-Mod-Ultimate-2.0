@@ -2,9 +2,10 @@ package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionWorld;
 import com.flansmodultimate.common.teams.TeamsRegeneration;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -22,17 +23,17 @@ import net.minecraft.world.phys.AABB;
 @Mixin(Player.class)
 public abstract class PlayerDriveableEdgeMixin
 {
-    @Redirect(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;heal(F)V"))
-    private void flansmodultimatePeacefulRoundRegeneration(Player player, float pHealAmount)
+    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;heal(F)V"))
+    private void flansmodultimatePeacefulRoundRegeneration(Player player, float pHealAmount, Operation<Void> original)
     {
         if (!TeamsRegeneration.applies(player))
-            player.heal(pHealAmount);
+            original.call(player, pHealAmount);
     }
 
-    @Redirect(method = {"maybeBackOffFromEdge",
+    @WrapOperation(method = {"maybeBackOffFromEdge",
         "isAboveGround"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;noCollision(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;)Z"))
-    private boolean flansmodultimateNoDriveableHullBelow(Level level, Entity entity, AABB box)
+    private boolean flansmodultimateNoDriveableHullBelow(Level level, Entity entity, AABB box, Operation<Boolean> original)
     {
-        return level.noCollision(entity, box) && !DriveableCollisionWorld.intersectsHull(entity, box);
+        return original.call(level, entity, box) && !DriveableCollisionWorld.intersectsHull(entity, box);
     }
 }

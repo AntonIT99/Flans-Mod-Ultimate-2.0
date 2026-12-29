@@ -1,9 +1,10 @@
 package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.search.LazySearchTrees;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.minecraft.client.multiplayer.SessionSearchTrees;
 
@@ -26,10 +27,9 @@ import java.util.function.Supplier;
 @SuppressWarnings("java:S1118") // Mixin classes are never instantiated and must not declare constructors
 public abstract class SessionSearchTreesMixin
 {
-    @Redirect(method = "*", expect = 3, at = @At(value = "INVOKE",
-        target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
-    private static <T> CompletableFuture<T> flansmodultimateBuildOnFirstSearch(Supplier<T> build, Executor executor)
+    @WrapOperation(method = "*", expect = 3, at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"))
+    private static <T> CompletableFuture<T> flansmodultimateBuildOnFirstSearch(Supplier<T> build, Executor executor, Operation<CompletableFuture<T>> original)
     {
-        return LazySearchTrees.supply(build, executor);
+        return LazySearchTrees.isEager() ? original.call(build, executor) : LazySearchTrees.supply(build);
     }
 }

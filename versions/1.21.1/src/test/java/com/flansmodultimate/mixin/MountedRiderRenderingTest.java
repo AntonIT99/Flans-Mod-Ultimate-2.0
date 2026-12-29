@@ -8,6 +8,7 @@ import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -18,6 +19,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -48,15 +50,16 @@ class MountedRiderRenderingTest
         LivingEntity rider = mock(LivingEntity.class, withSettings().extraInterfaces(IFlanSeatOccupant.class));
         IFlanSeatOccupant occupant = (IFlanSeatOccupant) rider;
         when(rider.getVehicle()).thenReturn(mount);
-        Method hook = hook("flansmodultimateBodyRotationMount", LivingEntity.class);
-        assertSame(mount, hook.invoke(hooks, rider));
+        Method hook = hook("flansmodultimateBodyRotationMount", LivingEntity.class, Operation.class);
+        Operation<Entity> vehicle = arguments -> ((LivingEntity) arguments[0]).getVehicle();
+        assertSame(mount, hook.invoke(hooks, rider, vehicle));
         when(occupant.flansmodultimateHasSeatBodyRotation()).thenReturn(true);
-        assertNull(hook.invoke(hooks, rider));
+        assertNull(hook.invoke(hooks, rider, vehicle));
         Player player = mock(Player.class);
         when(player.getVehicle()).thenReturn(mount);
-        assertSame(mount, hook.invoke(hooks, player));
+        assertSame(mount, hook.invoke(hooks, player, vehicle));
         when(rider.getVehicle()).thenReturn(null);
-        assertNull(hook.invoke(hooks, rider));
+        assertNull(hook.invoke(hooks, rider, vehicle));
     }
 
     @Test

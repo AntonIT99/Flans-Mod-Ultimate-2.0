@@ -5,10 +5,11 @@ import com.flansmodultimate.common.teams.TeamsRegeneration;
 import com.flansmodultimate.event.handler.CommonEventHandler;
 import com.flansmodultimate.platform.neoforge.NeoForgeDamageContext;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.world.damagesource.DamageSource;
@@ -50,11 +51,11 @@ public abstract class PlayerDriveableEdgeMixin extends LivingEntity
             callback.cancel();
     }
 
-    @Redirect(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;heal(F)V"))
-    private void flansmodultimatePeacefulRoundRegeneration(Player player, float pHealAmount)
+    @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;heal(F)V"))
+    private void flansmodultimatePeacefulRoundRegeneration(Player player, float pHealAmount, Operation<Void> original)
     {
         if (!TeamsRegeneration.applies(player))
-            player.heal(pHealAmount);
+            original.call(player, pHealAmount);
     }
 
     // Sable replaces the noCollision call. Compose with the final verdict from the block collision check.

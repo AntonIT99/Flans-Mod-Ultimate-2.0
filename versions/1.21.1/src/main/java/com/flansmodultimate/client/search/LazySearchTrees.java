@@ -5,7 +5,6 @@ import com.flansmodultimate.util.FlansLog;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
@@ -28,13 +27,18 @@ public final class LazySearchTrees
 {
     private static final boolean EAGER = Boolean.getBoolean("flansmodultimate.eagerSearchTrees");
 
-    private LazySearchTrees() {}
+    private LazySearchTrees()
+    {}
 
-    /** Stands in for {@link CompletableFuture#supplyAsync(Supplier, Executor)} for a search tree build. */
-    public static <T> CompletableFuture<T> supply(Supplier<T> build, Executor executor)
+    /** Whether the trees are built as the game would, without this class. */
+    public static boolean isEager()
     {
-        if (EAGER)
-            return CompletableFuture.supplyAsync(build, executor);
+        return EAGER;
+    }
+
+    /** Stands in for {@link CompletableFuture#supplyAsync(Supplier, java.util.concurrent.Executor)} for a search tree build. */
+    public static <T> CompletableFuture<T> supply(Supplier<T> build)
+    {
         return new Deferred<>(build);
     }
 
