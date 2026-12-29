@@ -149,7 +149,7 @@ Use these tools for subsequent tests:
   `execute_command`.
 - `mouse_button`: holds (`down` true) or releases the `left` or `right` button in game, for aiming and automatic
   fire. It works without focus and on a client on another PC. Release every held button. Aiming toggles by default,
-  so a short press switches it.
+  so a short press switches it. It does not swing a melee weapon: use `hold_key` with `key.attack` for that, and check that the target lost health.
 - `hold_key`: holds or releases a key binding by its name in game: `key.sneak` to sneak, `key.forward` to walk,
   `key.attack` to punch. Opening a screen releases it. Release every held key.
   Hold `key.jump` to fly a jetpack in survival mode, and press and release `key.togglePerspective` for third person
