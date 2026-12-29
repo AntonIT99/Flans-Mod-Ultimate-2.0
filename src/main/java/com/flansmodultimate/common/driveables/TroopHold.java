@@ -58,6 +58,9 @@ public final class TroopHold
     private Order order = Order.NONE;
     @Nullable
     private UUID orderedBy;
+    /** The last player who drove, whom soldiers escaping a burning driveable follow. */
+    @Nullable
+    private UUID lastDriver;
     private int cooldown;
     private boolean openedDoor;
 
@@ -114,6 +117,8 @@ public final class TroopHold
         if (type == null || type.getTroopCapacity() <= 0)
             return;
         Player driver = driveable.getControllingEntity() instanceof Player player ? player : null;
+        if (driver != null)
+            lastDriver = driver.getUUID();
         if (order != Order.NONE && (driver == null || !driver.getUUID().equals(orderedBy)))
             order = Order.NONE;
         updateDoor(driveable);
@@ -144,8 +149,44 @@ public final class TroopHold
         }
     }
 
+    /** @return whether one more soldier gets out of a burning driveable: the last one aboard dies with it, as in the fork */
+    static boolean mayEscape(int aboard)
+    {
+        return aboard > 1;
+    }
+
+    /**
+     * One soldier gets out of a burning driveable, whatever its driver ordered. The stock's soldiers follow the last player who
+     * drove it, or its owner, and stay aboard while neither is in the level.
+     */
+    public void escapeOne(Driveable driveable, @Nullable UUID owner)
+    {
+        DriveableType type = driveable.getConfigType();
+        if (type == null || type.getTroopCapacity() <= 0 || !mayEscape(aboard(driveable)) || putOutRider(driveable, type))
+            return;
+        UUID leader = lastDriver == null ? owner : lastDriver;
+        Player player = leader == null ? null : driveable.level().getPlayerByUUID(leader);
+        if (player != null && driveable.level() instanceof ServerLevel level)
+            deployFromStock(driveable, type, player, level);
+    }
+
     /** A soldier riding in the hold gets out first; then one of the stock, as a new soldier of the hold's bot type. */
     private static boolean deployOne(Driveable driveable, DriveableType type, Player driver)
+    {
+        if (putOutRider(driveable, type))
+            return true;
+        DriveableData data = driveable.getDriveableData();
+        if (data == null || data.getStockTroops() <= 0 || BotType.getBotType(type.getTroopType()) == null || !(driveable.level() instanceof ServerLevel level))
+            return false;
+        if (countDeployed(level, driver) >= MAX_DEPLOYED_PER_PLAYER)
+        {
+            driver.displayClientMessage(Component.translatable("message.flansmodultimate.troops.too_many", MAX_DEPLOYED_PER_PLAYER), true);
+            return false;
+        }
+        return deployFromStock(driveable, type, driver, level);
+    }
+
+    private static boolean putOutRider(Driveable driveable, DriveableType type)
     {
         for (int index = type.getFirstTroopHoldSeat(); index < type.getSeats().size(); index++)
         {
@@ -157,15 +198,15 @@ public final class TroopHold
                 return true;
             }
         }
+        return false;
+    }
+
+    private static boolean deployFromStock(Driveable driveable, DriveableType type, Player driver, ServerLevel level)
+    {
         DriveableData data = driveable.getDriveableData();
         BotType botType = BotType.getBotType(type.getTroopType());
-        if (data == null || data.getStockTroops() <= 0 || botType == null || !(driveable.level() instanceof ServerLevel level))
+        if (data == null || data.getStockTroops() <= 0 || botType == null)
             return false;
-        if (countDeployed(level, driver) >= MAX_DEPLOYED_PER_PLAYER)
-        {
-            driver.displayClientMessage(Component.translatable("message.flansmodultimate.troops.too_many", MAX_DEPLOYED_PER_PLAYER), true);
-            return false;
-        }
         FlanBot soldier = FlanBot.place(level, botType, deploymentPoint(driveable, type), driver);
         if (soldier == null)
             return false;

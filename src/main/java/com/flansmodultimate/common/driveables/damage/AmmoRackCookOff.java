@@ -16,7 +16,8 @@ import java.util.Map;
  * A destroyed hull weak spot ({@code weakSpot}, {@code weakSpot2}, {@code weakSpot3}) burns the core down, and a destroyed
  * turret weak spot ({@code turretWeak}, {@code turretWeak2}) burns the turret down while it still stands. Every
  * {@link #PULSE_TICKS} ticks the burning part loses {@link #damagePerPulse} hit points, so it is gone after about twice
- * {@code WeakspotCookTime} seconds, as in the fork.
+ * {@code WeakspotCookTime} seconds, as in the fork. A vehicle that needs its turret burns down the same way once the turret
+ * is destroyed.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -30,6 +31,7 @@ public final class AmmoRackCookOff
 
     private static final List<EnumDriveablePart> HULL_WEAK_SPOTS = List.of(EnumDriveablePart.WEAK_SPOT, EnumDriveablePart.WEAK_SPOT_2, EnumDriveablePart.WEAK_SPOT_3);
     private static final List<EnumDriveablePart> TURRET_WEAK_SPOTS = List.of(EnumDriveablePart.TURRET_WEAK, EnumDriveablePart.TURRET_WEAK_2);
+    private static final List<EnumDriveablePart> TURRET = List.of(EnumDriveablePart.TURRET);
 
     /** @return the hit points the burning part loses per pulse: a quarter of its health per doubled cook-time second */
     public static float damagePerPulse(float maxHealth, float cookTimeSeconds)
@@ -39,26 +41,39 @@ public final class AmmoRackCookOff
     }
 
     /**
+     * @param needsTurret
+     *            whether the loss of the turret sets the hull on fire as well
      * @return the part burning down because one of its ammunition racks is destroyed: the core before the turret, or null
      *     when no rack has gone up or its part is already gone
      */
     @Nullable
-    public static EnumDriveablePart burningPart(@Nullable Map<EnumDriveablePart, DriveablePart> parts)
+    public static EnumDriveablePart burningPart(@Nullable Map<EnumDriveablePart, DriveablePart> parts, boolean needsTurret)
     {
         if (parts == null)
             return null;
-        if (anyRackDestroyed(parts, HULL_WEAK_SPOTS) && isStanding(parts.get(EnumDriveablePart.CORE)))
+        boolean hullBurns = anyDestroyed(parts, HULL_WEAK_SPOTS) || needsTurret && anyDestroyed(parts, TURRET);
+        if (hullBurns && isStanding(parts.get(EnumDriveablePart.CORE)))
             return EnumDriveablePart.CORE;
-        if (anyRackDestroyed(parts, TURRET_WEAK_SPOTS) && isStanding(parts.get(EnumDriveablePart.TURRET)))
+        if (anyDestroyed(parts, TURRET_WEAK_SPOTS) && isStanding(parts.get(EnumDriveablePart.TURRET)))
             return EnumDriveablePart.TURRET;
         return null;
     }
 
-    private static boolean anyRackDestroyed(Map<EnumDriveablePart, DriveablePart> parts, List<EnumDriveablePart> racks)
+    /**
+     * @param health
+     *            the part hitboxes of a vehicle definition
+     * @return whether the definition gives the vehicle an ammunition rack
+     */
+    public static boolean hasRack(Map<EnumDriveablePart, ?> health)
     {
-        for (EnumDriveablePart rack : racks)
+        return HULL_WEAK_SPOTS.stream().anyMatch(health::containsKey) || TURRET_WEAK_SPOTS.stream().anyMatch(health::containsKey);
+    }
+
+    private static boolean anyDestroyed(Map<EnumDriveablePart, DriveablePart> parts, List<EnumDriveablePart> candidates)
+    {
+        for (EnumDriveablePart candidate : candidates)
         {
-            DriveablePart part = parts.get(rack);
+            DriveablePart part = parts.get(candidate);
             if (part != null && part.getMaxHealth() > 0F && part.isDestroyed())
                 return true;
         }
