@@ -753,7 +753,7 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - `FlyOverTopAttack` (TaP's BGM-71B): acquisition, steering and strike on the server, which sends the missile's motion while it attacks (`PacketFlyOverAttack`, network protocol 61). Different from the fork: vehicles carrying a friend of the shooter are never chosen.
   - `smokerino` (6 TaP grenades): the fork's burst of five shell smoke puffs.
   - Left out: `classicExplosionRadius` (never read by the fork), `canDabOnEntity` (needs `parkingSpot`, which TaP does not author) and `PumpkinRaid` (breaks blocks against the server's rules). Not exercised in a running game.
-- **Launch sequences and munitions in flight (thirty-second batch, 2026-12-29):** the last live TaP keys found by the key inventory.
+- **Launch sequences and munitions in flight (thirty-second batch, 2026-12-29):** keys of a few TaP vehicles and rounds each.
   - `LaunchDelay`, `LaunchDelayPrimary`, `LaunchDelaySecondary` (TaP's Milan, BGM-71 and M2 Bradley): the shot sound starts with the trigger and the round leaves after the delay (`LaunchCountdown`). Different from the fork: an empty or blocked bank does not begin a launch, so it makes no sound.
   - `planeCoaxPrimary` / `planeCoaxSecondary` (TaP's two spotter planes, whose secondary weapon is a pair of binoculars): the bank fires along the seated player pilot's look.
   - `Noise` / `NoiseLength` (2 TaP drone rounds): the first sound plays at launch, where the fork waits one length. TaP's Nintendo DS vehicle also sets the keys, which the fork reads for rounds only.
@@ -761,6 +761,8 @@ Selected from the Labjac keys that the Tyrants and Plebeians Redemption pack (`r
   - `BulletProof` grenades (TaP's turret and wing debris). Our own `TurretTossChance` debris already covers what the fork throws as those grenades, so nothing spawns them.
   - Dormant in the fork: `bigWater`, `diveBonus`, `highAltMax(Dry)`, `energyGainRate` / `energyLossRate`, `stallSuffering`, `planeDiveFactor` and the rest of that dogfight family, `missileRadarVisible`, `accelBonus`, `MotionSensor*`, `LockOnFuse`, `gasmaskable`, `stolenSmoke`, `navalMine`, `NewDrivingModel`, `flipLinkFix`, vehicle `RecoilDistance`, and `swapInitialWing`, whose animation runs only for `valkyrie` aircraft. `mechStomp` repeats the throttle test of `collisionDamageThrottle`.
   - Left out: `hasTopMount` / `hasFrontMount` (15 TaP helmets), which the fork copies to the armour item but never reads again, and `sustainedRecoilPitch` / `sustainedRecoilYaw`, which TaP does not author. Not exercised in a running game.
+  - Needs nothing: `autisticHitDetection` (69 TaP ships) picks a hit test that turns the turret's box with the turret, falling back to the ordinary one; ours does this for every driveable.
+  - Still open, each live in the fork: `BoostLimit` (5 TaP vehicles: braking above this throttle stops the engine at once), `lance` (1 TaP gun: custom melee only while walking forward), and `missilePrimaryAuto` / `missileSecondaryAuto` (the Nintendo DS vehicle: stored missiles drawn at the shoot points).
 - **Not ported:** vehicle `armorPen` / `penDecay` use the fork's unitless armour integers, which conflict with the target's millimetre armour model.
 - Validation: Focused profile, with scoped Spotless, compilation and parser/behaviour tests. Not exercised in a running game.
 
