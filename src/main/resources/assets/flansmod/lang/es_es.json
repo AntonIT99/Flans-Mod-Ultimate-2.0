@@ -21,6 +21,8 @@
   "gui.flansmod.teams.choose_class": "Elige una clase",
   "gui.flansmod.teams.choose_team": "Elige un equipo",
   "gui.flansmod.teams.class_era_blocked": "Fuera del periodo permitido: %s",
+  "gui.flansmod.teams.class_skins": "Aspectos de clase",
+  "gui.flansmod.teams.class_skins.tooltip": "Muestra a los jugadores con el aspecto de su clase. Si se desactiva, ves a cada uno con su propio aspecto. Solo cambia lo que ves tú.",
   "gui.flansmod.teams.class_slots": "Plazas ocupadas: %1$s/%2$s",
   "gui.flansmod.teams.deaths": "Muertes",
   "gui.flansmod.teams.defeat": "Derrota",

@@ -9,6 +9,7 @@ import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.Team;
+import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
@@ -19,7 +20,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,6 +45,8 @@ public final class TeamsSelectScreen extends Screen
     /** Left border of the panel, which stays outside the part repeated to widen it. */
     private static final int BORDER_WIDTH = 9;
     private static final int SCREEN_MARGIN = 8;
+    /** Height of the class skin switch, which fits into the title bar. */
+    private static final int SKIN_SWITCH_HEIGHT = 14;
     /** Space left free beside the name inside a class button. */
     private static final int NAME_MARGIN = 3;
     /** Class names never get smaller than this. A name still too long is shortened, and its tooltip has it whole. */
@@ -102,6 +107,7 @@ public final class TeamsSelectScreen extends Screen
 
         if (classMenu)
         {
+            addSkinSwitch(left, top);
             float nameScale = nameScale();
             for (int i = 0; i < visibleRows; i++)
             {
@@ -131,6 +137,26 @@ public final class TeamsSelectScreen extends Screen
             next.active = page < pageCount - 1;
             addRenderableWidget(next);
         }
+    }
+
+    /** Lets the player see everyone in their own skin instead of the one their class gives them. */
+    private void addSkinSwitch(int left, int top)
+    {
+        int titleEnd = left + 8 + font.width(title) + 6;
+        int right = left + extraWidth + 256 - BORDER_WIDTH;
+        int needed = Math.max(font.width(skinSwitchLabel(true)), font.width(skinSwitchLabel(false))) + 8;
+        int switchWidth = Math.min(needed, right - titleEnd);
+        addRenderableWidget(Button.builder(skinSwitchLabel(ModClientConfig.ENABLE_PLAYER_CLASS_SKIN_OVERRIDES.get()), button ->
+        {
+            boolean shown = !ModClientConfig.ENABLE_PLAYER_CLASS_SKIN_OVERRIDES.get();
+            ModClientConfig.setAndSave(ModClientConfig.ENABLE_PLAYER_CLASS_SKIN_OVERRIDES, shown);
+            button.setMessage(skinSwitchLabel(shown));
+        }).bounds(right - switchWidth, top + 4, switchWidth, SKIN_SWITCH_HEIGHT).tooltip(Tooltip.create(Component.translatable("gui.flansmod.teams.class_skins.tooltip"))).build());
+    }
+
+    private static Component skinSwitchLabel(boolean shown)
+    {
+        return CommonComponents.optionStatus(Component.translatable("gui.flansmod.teams.class_skins"), shown);
     }
 
     private void addUniformButtons(PacketTeamsState.ClassChoice choice, int left, int y, boolean active)

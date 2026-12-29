@@ -21,6 +21,8 @@
   "gui.flansmod.teams.choose_class": "Choose a Class",
   "gui.flansmod.teams.choose_team": "Choose a Team",
   "gui.flansmod.teams.class_era_blocked": "Outside the allowed period: %s",
+  "gui.flansmod.teams.class_skins": "Class Skins",
+  "gui.flansmod.teams.class_skins.tooltip": "Show players in the skin of their class. When off, you see everyone in their own skin. Only changes what you see.",
   "gui.flansmod.teams.class_slots": "Slots taken: %1$s/%2$s",
   "gui.flansmod.teams.deaths": "Deaths",
   "gui.flansmod.teams.defeat": "Defeat",

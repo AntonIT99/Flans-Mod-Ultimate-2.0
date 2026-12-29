@@ -247,7 +247,7 @@ public final class ModClientConfig
     // Builder#defineList imposes this wildcard type.
     @SuppressWarnings("java:S4968")
     public static final ConfigValue<List<? extends String>> ADDITIONAL_THERMAL_HOT_PARTICLES;
-    private static final Supplier<Boolean> ENABLE_PLAYER_CLASS_SKIN_OVERRIDES;
+    public static final BooleanValue ENABLE_PLAYER_CLASS_SKIN_OVERRIDES;
     private static final Supplier<Boolean> LOAD_TEAM_FLAGS_FROM_URLS;
     public static final DoubleValue DRIVEABLE_RENDER_DISTANCE_MULTIPLIER;
     public static final DoubleValue FLAN_NPC_RENDER_DISTANCE_MULTIPLIER;

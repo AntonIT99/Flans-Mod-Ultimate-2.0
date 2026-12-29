@@ -21,6 +21,8 @@
   "gui.flansmod.teams.choose_class": "Выбрать класс",
   "gui.flansmod.teams.choose_team": "Выбрать команду",
   "gui.flansmod.teams.class_era_blocked": "Вне разрешённого периода: %s",
+  "gui.flansmod.teams.class_skins": "Скины классов",
+  "gui.flansmod.teams.class_skins.tooltip": "Показывать игроков в скинах их классов. Если выключено, вы видите всех в их собственных скинах. Меняет только то, что видите вы.",
   "gui.flansmod.teams.class_slots": "Занято мест: %1$s/%2$s",
   "gui.flansmod.teams.deaths": "Смерти",
   "gui.flansmod.teams.defeat": "Поражение",
