@@ -887,6 +887,8 @@
   "options.flansmodultimate.checkForUpdates": "Rechercher des mises à jour",
   "options.flansmodultimate.checkForUpdates.tooltip": "Affiche un avis dans le menu principal lorsque la vérification des mises à jour du chargeur de mods trouve une version plus récente pour cette version de Minecraft. La vérification s'exécute une fois par lancement, sauf si versionCheck est désactivé dans fml.toml. Rien n'est installé automatiquement.",
   "options.flansmodultimate.chestshotDamageModifier": "Multiplicateur de dégâts au torse",
+  "options.flansmodultimate.classAttachmentChoice": "Choisir les accessoires dans le menu des classes",
+  "options.flansmodultimate.classAttachmentChoice.tooltip": "Les joueurs peuvent changer dans le menu des classes ce que l'uniforme de leur classe porte sur ses points de fixation, comme les pattes de col, les médailles ou les lunettes. Désactivé, chacun porte les accessoires de la classe. Les choix sont conservés et s'appliquent de nouveau dès la réactivation.",
   "options.flansmodultimate.combineAmmoOnReload": "Regrouper les munitions au rechargement",
   "options.flansmodultimate.defaultADSSpreadMultiplier": "Multiplicateur de dispersion par défaut en visée",
   "options.flansmodultimate.defaultADSSpreadMultiplierShotgun": "Dispersion par défaut en visée (fusil à pompe)",

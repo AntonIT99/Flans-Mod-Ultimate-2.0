@@ -391,6 +391,45 @@ public final class ArmorAttachments
         attach(armor, type, stack, registries);
     }
 
+    /**
+     * Puts what somebody chose for a point of a piece in the place of everything there. A jetpack on the back stays, and takes its
+     * room.
+     *
+     * @param chosen
+     *            the attachments for the point; empty to leave it bare
+     */
+    public static void replace(ItemStack armor, String point, List<ArmorAttachmentType> chosen)
+    {
+        if (armor.getItem() instanceof CustomArmorItem item)
+            replace(armor, item.getConfigType(), point, chosen, ItemStackData.builtInRegistries());
+    }
+
+    static void replace(ItemStack armor, ArmorType type, String point, List<ArmorAttachmentType> chosen, HolderLookup.Provider registries)
+    {
+        CompoundTag data = ItemStackData.view(armor);
+        ListTag saved = savedItems(type, data, registries);
+        // The new ones take the place in the order too, so that they stay below what covers the old ones.
+        int place = saved.size();
+        for (int i = saved.size() - 1; i >= 0; i--)
+        {
+            ArmorAttachmentType worn = typeOf(saved.getCompound(i));
+            if (worn == null || !worn.getPoint().equals(point))
+                continue;
+            saved.remove(i);
+            place = i;
+        }
+        int room = type.getAttachmentRoom(point) - (POINT_BACK.equals(point) && JetpackAttachment.getSaved(data) != null ? 1 : 0);
+        for (ArmorAttachmentType attachment : chosen)
+        {
+            ItemStack stack = room > 0 && type.takesAttachment(attachment) && attachment.getPoint().equals(point) ? ModUtils.getItemStack(attachment).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+            if (stack.isEmpty())
+                continue;
+            saved.add(place++, ItemStackData.save(stack, registries));
+            room--;
+        }
+        store(armor, type, saved);
+    }
+
     /** Server side: hands a player the attachments back that an era restriction blocks on a piece they may wear. */
     static void removeEraBlocked(Player player, ItemStack armor)
     {

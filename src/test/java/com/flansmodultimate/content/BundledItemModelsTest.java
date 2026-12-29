@@ -3,10 +3,12 @@ package com.flansmodultimate.content;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -17,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BundledItemModelsTest
 {
     private static final Pattern OVERRIDE_MODEL = Pattern.compile("\"model\"\\s*:\\s*\"flansmod:([^\"]+)\"");
+
+    /** An armour piece merged into another one stays registered under its old name, for those that still lie in chests. */
+    private static final Pattern REPLACED_ARMOR = Pattern.compile("(?m)^Replaces\\s+(\\S+)");
 
     @Test
     void everyPaintjobIconHasItsModel() throws IOException
@@ -41,6 +46,34 @@ class BundledItemModelsTest
         }
         assertTrue(missing.isEmpty(), missing.size() + " icon models are missing:\n" + String.join("\n", missing));
         assertTrue(checked > 0, "no icon model was found");
+    }
+
+    @Test
+    void everyMergedArmorPieceKeepsItsIcon() throws IOException
+    {
+        List<String> missing = new ArrayList<>();
+        int checked = 0;
+        for (Path models : modelFolders())
+        {
+            Path content = models.resolve("../../../flans_content").normalize();
+            if (!Files.isDirectory(content))
+                continue;
+            try (Stream<Path> files = Files.walk(content))
+            {
+                for (Path file : files.filter(f -> f.getParent().getFileName().toString().equals("armorFiles")).toList())
+                {
+                    Matcher replaced = REPLACED_ARMOR.matcher(Files.readString(file, StandardCharsets.ISO_8859_1));
+                    while (replaced.find())
+                    {
+                        checked++;
+                        if (!Files.exists(models.resolve("item/" + replaced.group(1).toLowerCase(Locale.ROOT) + ".json")))
+                            missing.add(file + " replaces " + replaced.group(1));
+                    }
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), missing.size() + " old names have no icon model:\n" + String.join("\n", missing));
+        assertTrue(checked > 0, "no merged armor piece was found");
     }
 
     private static List<Path> modelFolders() throws IOException

@@ -1,6 +1,8 @@
 package com.flansmodultimate.content;
 
 import com.flansmodultimate.common.types.EnumType;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -50,6 +52,38 @@ class BundledArmorAttachmentsTest
                 checkClass(file, attachments, pieces, mistakes);
         }
         assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    /** The game writes recipes only for packs in the Flan folder. Bundled packs ship theirs, in the folder and notation of each Minecraft version. */
+    @Test
+    void bundledAttachmentsShipTheirRecipe() throws IOException
+    {
+        List<String> mistakes = new ArrayList<>();
+        for (Path definitions : BundledPackShortNamesTest.definitionFolders())
+            for (Path file : files(definitions, EnumType.ARMOR_ATTACHMENT))
+                for (String[] recipe : BundledPackShortNamesTest.values(file, "ShapelessRecipe"))
+                {
+                    checkRecipe(file, definitions.resolveSibling("data/flansmod/recipes"), "item", recipe, mistakes);
+                    checkRecipe(file, definitions.resolveSibling("data/flansmod/recipe"), "id", recipe, mistakes);
+                }
+        assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    private static void checkRecipe(Path definition, Path folder, String resultKey, String[] recipe, List<String> mistakes) throws IOException
+    {
+        String name = lower(BundledPackShortNamesTest.shortName(definition));
+        Path file = folder.resolve(name + "_shapeless.json");
+        if (!Files.isRegularFile(file))
+        {
+            mistakes.add(definition + " has a recipe, but " + file + " is missing");
+            return;
+        }
+        JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        List<String> ingredients = new ArrayList<>();
+        json.getAsJsonArray("ingredients").forEach(ingredient -> ingredients.add(ingredient.getAsJsonObject().get("item").getAsString()));
+        List<String> expected = Stream.of(recipe).skip(1).map(item -> "minecraft:" + lower(item)).toList();
+        if (!ingredients.equals(expected) || !json.getAsJsonObject("result").get(resultKey).getAsString().equals("flansmod:" + name))
+            mistakes.add(file + " differs from the recipe in " + definition);
     }
 
     private static Map<String, Attachment> readAttachments(Path definitions) throws IOException

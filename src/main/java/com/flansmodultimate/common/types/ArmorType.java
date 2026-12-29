@@ -485,6 +485,26 @@ public class ArmorType extends PaintableType
         return resolveAttachments("Replaces", replacedAttachmentNames.getOrDefault(oldName, List.of()));
     }
 
+    /**
+     * The merged definitions that wore more than the default attachments, for the creative tab. Those that look the same are named once. Only to
+     * be asked once every definition is loaded.
+     */
+    public List<PaintedType> getReadyMade()
+    {
+        Map<List<Object>, PaintedType> readyMade = new LinkedHashMap<>();
+        replacedNames.forEach((oldName, paintjobName) ->
+        {
+            List<ArmorAttachmentType> worn = getReplacedAttachments(oldName);
+            if (worn.isEmpty())
+                return;
+            Paintjob paintjob = StringUtils.isBlank(paintjobName) ? null : findPaintjob(paintjobName);
+            if (paintjob == null)
+                paintjob = getDefaultPaintjob();
+            readyMade.putIfAbsent(List.of(paintjob.getId(), Set.copyOf(worn)), new PaintedType(this, paintjob, oldName));
+        });
+        return List.copyOf(readyMade.values());
+    }
+
     private List<ArmorAttachmentType> resolveAttachments(String key, List<String> attachmentNames)
     {
         List<ArmorAttachmentType> resolved = new ArrayList<>();
