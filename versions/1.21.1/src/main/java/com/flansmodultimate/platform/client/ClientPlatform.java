@@ -6,6 +6,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.util.TriState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -81,6 +83,12 @@ public final class ClientPlatform
         int top = Math.round(y - height) - margin;
         int bottom = top + Math.round(height) + 2 * margin;
         InventoryScreen.renderEntityInInventoryFollowsAngle(graphics, x - scale, top, x + scale, bottom, scale, 0F, (float) Math.atan(lookX / 40F), (float) Math.atan(lookY / 40F), entity);
+    }
+
+    /** Draws a living entity in a screen turned the way it stands, with its feet at the given place. */
+    public static void renderStandingEntity(GuiGraphics graphics, int x, int y, int scale, LivingEntity entity)
+    {
+        InventoryScreen.renderEntityInInventory(graphics, x, y, scale, new Vector3f(), new Quaternionf().rotateZ((float) Math.PI), null, entity);
     }
 
     /** Advances a text field's cursor blink on versions that tick it; 1.21 edit boxes blink by time. */

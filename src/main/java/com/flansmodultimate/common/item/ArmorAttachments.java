@@ -63,7 +63,7 @@ public final class ArmorAttachments
     static List<ArmorAttachmentType> getAttached(ArmorType type, CompoundTag data)
     {
         if (!hasOwn(data))
-            return type.getDefaultAttachments();
+            return getDefaults(type, data);
         ListTag saved = data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND);
         List<ArmorAttachmentType> attached = new ArrayList<>(saved.size());
         for (int i = 0; i < saved.size(); i++)
@@ -73,6 +73,12 @@ public final class ArmorAttachments
                 attached.add(attachment);
         }
         return attached;
+    }
+
+    /** @return what a piece comes with in the paintjob its data tells */
+    private static List<ArmorAttachmentType> getDefaults(ArmorType type, CompoundTag data)
+    {
+        return type.getDefaultAttachments(type.getPaintjob(data.getInt(IPaintableItem.NBT_PAINTJOB_ID)));
     }
 
     @Nullable
@@ -126,7 +132,7 @@ public final class ArmorAttachments
         boolean own = hasOwn(data);
         ListTag saved = own ? data.getList(NBT_ATTACHMENTS, Tag.TAG_COMPOUND).copy() : new ListTag();
         if (!own)
-            for (ArmorAttachmentType attachment : type.getDefaultAttachments())
+            for (ArmorAttachmentType attachment : getDefaults(type, data))
                 ModUtils.getItemStack(attachment).ifPresent(stack ->
                 {
                     CompoundTag item = ItemStackData.save(stack, registries);
@@ -144,7 +150,7 @@ public final class ArmorAttachments
         {
             data.remove(NBT_OLD_JETPACK);
             // A bare piece that comes without attachments is the same as a new one.
-            if (saved.isEmpty() && type.getDefaultAttachments().isEmpty())
+            if (saved.isEmpty() && getDefaults(type, data).isEmpty())
                 data.remove(NBT_ATTACHMENTS);
             else
                 data.put(NBT_ATTACHMENTS, saved);
@@ -389,6 +395,45 @@ public final class ArmorAttachments
             store(armor, type, saved);
         }
         attach(armor, type, stack, registries);
+    }
+
+    /**
+     * Puts what somebody chose for a point of a piece in the place of everything there. A jetpack on the back stays, and takes its
+     * room.
+     *
+     * @param chosen
+     *            the attachments for the point; empty to leave it bare
+     */
+    public static void replace(ItemStack armor, String point, List<ArmorAttachmentType> chosen)
+    {
+        if (armor.getItem() instanceof CustomArmorItem item)
+            replace(armor, item.getConfigType(), point, chosen, ItemStackData.builtInRegistries());
+    }
+
+    static void replace(ItemStack armor, ArmorType type, String point, List<ArmorAttachmentType> chosen, HolderLookup.Provider registries)
+    {
+        CompoundTag data = ItemStackData.view(armor);
+        ListTag saved = savedItems(type, data, registries);
+        // The new ones take the place in the order too, so that they stay below what covers the old ones.
+        int place = saved.size();
+        for (int i = saved.size() - 1; i >= 0; i--)
+        {
+            ArmorAttachmentType worn = typeOf(saved.getCompound(i));
+            if (worn == null || !worn.getPoint().equals(point))
+                continue;
+            saved.remove(i);
+            place = i;
+        }
+        int room = type.getAttachmentRoom(point) - (POINT_BACK.equals(point) && JetpackAttachment.getSaved(data) != null ? 1 : 0);
+        for (ArmorAttachmentType attachment : chosen)
+        {
+            ItemStack stack = room > 0 && type.takesAttachment(attachment) && attachment.getPoint().equals(point) ? ModUtils.getItemStack(attachment).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
+            if (stack.isEmpty())
+                continue;
+            saved.add(place++, ItemStackData.save(stack, registries));
+            room--;
+        }
+        store(armor, type, saved);
     }
 
     /** Server side: hands a player the attachments back that an era restriction blocks on a piece they may wear. */

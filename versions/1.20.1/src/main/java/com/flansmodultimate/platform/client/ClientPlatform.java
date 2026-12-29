@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.eventbus.api.Event;
+import org.joml.Quaternionf;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -54,6 +55,12 @@ public final class ClientPlatform
     public static void renderEntityInInventory(GuiGraphics graphics, int x, int y, int scale, float lookX, float lookY, LivingEntity entity)
     {
         InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, x, y, scale, lookX, lookY, entity);
+    }
+
+    /** Draws a living entity in a screen turned the way it stands, with its feet at the given place. */
+    public static void renderStandingEntity(GuiGraphics graphics, int x, int y, int scale, LivingEntity entity)
+    {
+        InventoryScreen.renderEntityInInventory(graphics, x, y, scale, new Quaternionf().rotateZ((float) Math.PI), null, entity);
     }
 
     /** Advances a text field's cursor blink; later versions blink by time and need no tick. */
