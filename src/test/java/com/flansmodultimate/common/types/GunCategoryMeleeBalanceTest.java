@@ -149,6 +149,7 @@ class GunCategoryMeleeBalanceTest
         assertTrue(twin.damage() < single.damage());
         assertTrue(twin.nominalDamagePerSecond() <= single.nominalDamagePerSecond());
         assertMember("Double-Bladed Lightsaber (Fictional)", "lightsaberdoublered");
+        assertTrue(deflectChance("Double-Bladed Lightsaber (Fictional)") > deflectChance("Lightsaber (Fictional)"));
     }
 
     @Test
@@ -176,7 +177,7 @@ class GunCategoryMeleeBalanceTest
         assertTrue(staff.nominalDamagePerSecond() > category("Power Melee Weapon (Fictional)").nominalDamagePerSecond());
         JsonObject properties = categories.getAsJsonObject("Electrostaff (Fictional)").getAsJsonObject("properties");
         assertTrue(properties.get("ShieldMaxBlockableMeleeDamage").getAsDouble() >= category("Lightsaber (Fictional)").damage());
-        assertTrue(properties.get("BlockDeflectChance").getAsDouble() < categories.getAsJsonObject("Lightsaber (Fictional)").getAsJsonObject("properties").get("BlockDeflectChance").getAsDouble());
+        assertTrue(deflectChance("Electrostaff (Fictional)") < deflectChance("Lightsaber (Fictional)"));
         assertTrue(staff.damage() > category("Techstaff (Fictional)").damage());
         assertMember("Electrostaff (Fictional)", "electrostaff");
     }
@@ -230,6 +231,11 @@ class GunCategoryMeleeBalanceTest
         ItemStack stack = new ItemStack(item);
         return new Profile(EquipmentAttributes.value(stack, EquipmentSlot.MAINHAND, Attributes.ATTACK_DAMAGE, 1D),
             EquipmentAttributes.value(stack, EquipmentSlot.MAINHAND, Attributes.ATTACK_SPEED, 4D));
+    }
+
+    private static double deflectChance(String category)
+    {
+        return categories.getAsJsonObject(category).getAsJsonObject("properties").get("BlockDeflectChance").getAsDouble();
     }
 
     private static Profile category(String name)

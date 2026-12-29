@@ -24574,7 +24574,7 @@
     "Lightsaber (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "BlockDeflectChance": 0.75,
+            "BlockDeflectChance": 0.85,
             "BlockMoveSpeed": 0.7,
             "BlockTime": 100,
             "CanBlock": "true",
@@ -24611,7 +24611,7 @@
     "Double-Bladed Lightsaber (Fictional)": {
         "properties": {
             "IssueDate": "Future",
-            "BlockDeflectChance": 0.85,
+            "BlockDeflectChance": 0.9,
             "BlockMoveSpeed": 0.7,
             "BlockTime": 100,
             "CanBlock": "true",
