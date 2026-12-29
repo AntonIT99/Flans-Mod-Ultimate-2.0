@@ -381,7 +381,7 @@ Two findings:
 | Point | Attachments | Finding |
 | --- | --- | --- |
 | `sleeve_right` | Croatian, Spanish and French volunteers of the army, Russian Liberation Army | The army rule was the right upper arm. Some soldiers wore theirs on the left |
-| `sleeve_left` | Danish, Estonian, French, Latvian, Russian and Ukrainian volunteers of the Waffen-SS, Walloons | The Waffen-SS wore it on the left, below the sleeve eagle. For the Walloons in the army no source names a side, so they keep the left as before |
+| `sleeve_left` | Danish, Estonian, French, Latvian, Russian and Ukrainian volunteers of the Waffen-SS, Walloons | The Waffen-SS wore it on the left, below the sleeve eagle. A captioned photo of the Walloon officer Jean Vermeire shows the shield on the left sleeve |
 | `cuff_right` | Cuff title "Großdeutschland" | Army cuff titles were worn on the right |
 | `shoulder_straps` | Cipher "GD" | Belongs to the same division |
 
@@ -501,5 +501,5 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 ## Not checked yet
 
 - The 82 pairs were compared by definition and image size, not one by one by eye. Six pairs have slightly different outlines.
-- How many cuts need their own layout is not counted yet.
-- Phase 6: how the navy jackets arrange their awards, and on which arm the Walloon Legion wore its shield in the army.
+- Phase 6: the navy tunics have the ribbon bar and the Iron Cross on the left side of the chest, as the sources say. No source found names the exact
+  distance between ribbon bar, Iron Cross and war badge.
