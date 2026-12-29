@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.command;
 
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -10,14 +11,12 @@ import net.neoforged.neoforge.server.command.CommandHelper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
-import net.minecraft.server.Bootstrap;
 
 import java.util.HashMap;
 import java.util.List;
@@ -70,22 +69,9 @@ class FlansModCommandAliasesTest
     }
 
     @BeforeAll
-    static void bootstrapRegistries()
+    static void bootstrapRegistries() throws ReflectiveOperationException
     {
-        SharedConstants.tryDetectVersion();
-        try
-        {
-            Bootstrap.bootStrap();
-        }
-        catch (ExceptionInInitializerError error)
-        {
-            // Plain JUnit lacks Forge's NetworkEvent transformer; vanilla registries are initialized first.
-            Throwable cause = error;
-            while (cause.getCause() != null)
-                cause = cause.getCause();
-            if (!(cause instanceof NoSuchMethodException) || !cause.getMessage().equals("net.minecraftforge.network.NetworkEvent.<init>()"))
-                throw error;
-        }
+        EntityTestBootstrap.initialize();
     }
 
     @Test
