@@ -32,6 +32,8 @@ public final class NpcMeleeRoleGoal extends Goal
 {
     /** Speed factor of Custom NPCs' own melee charge */
     private static final double CHARGE_SPEED = 1.3D;
+    /** Blocks within which any melee weapon may be about to strike */
+    private static final double STRIKING_DISTANCE = 6D;
     /** Blocks beyond its own reach at which an enemy closing in makes the NPC raise its guard */
     private static final double GUARD_MARGIN = 2D;
     /** Ticks within which the NPC strikes once the target comes into reach */
@@ -109,6 +111,13 @@ public final class NpcMeleeRoleGoal extends Goal
     public static double reach(EntityNPCInterface npc)
     {
         return Math.max(0D, NpcEquipment.itemMelee(npc, EquipmentProperty.MELEE_REACH) ? NpcEquipmentStats.meleeReach(NpcEquipment.meleeWeapon(npc)) : npc.stats.melee.getRange());
+    }
+
+    /** @return whether the NPC's target is about as near as its blows reach, whatever it fights with */
+    public static boolean inStrikingDistance(EntityNPCInterface npc)
+    {
+        LivingEntity target = npc.getTarget();
+        return target != null && npc.isInRange(target, Math.max(STRIKING_DISTANCE, npc.stats.melee.getRange() + GUARD_MARGIN));
     }
 
     /**

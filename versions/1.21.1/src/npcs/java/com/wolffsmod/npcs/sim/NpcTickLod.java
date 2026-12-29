@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.sim;
 
 import com.wolffsmod.npcs.NpcsCommonConfig;
+import com.wolffsmod.npcs.combat.NpcMeleeRoleGoal;
 import com.wolffsmod.npcs.tactics.NpcSafetyGoal;
 import com.wolffsmod.npcs.tactics.NpcTacticState;
 import lombok.AccessLevel;
@@ -25,7 +26,8 @@ import net.minecraft.world.entity.player.Player;
  *
  * <p>
  * An NPC in a seat, and one drawn as a vehicle, mecha, aircraft or AA gun, always decides every tick: there a stale tick
- * of steering drives a machine off its line.
+ * of steering drives a machine off its line. So does one with its enemy in striking distance: its blows are timed by its
+ * decisions, and spaced out they would come at a fraction of their rate while guns keep theirs.
  * </p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -51,6 +53,8 @@ public final class NpcTickLod
         if (npc.isPassenger() || TacticKind.of(npc) != TacticKind.STANDARD)
             return 1;
         if (NpcSafetyGoal.evasion(npc) != null || NpcTacticState.of(npc).getSafety().getUrgentUntil() > npc.level().getGameTime())
+            return 1;
+        if (NpcMeleeRoleGoal.inStrikingDistance(npc))
             return 1;
         double near = NpcsCommonConfig.aiTickLodNearDistance();
         double far = Math.max(near, NpcsCommonConfig.aiTickLodFarDistance());

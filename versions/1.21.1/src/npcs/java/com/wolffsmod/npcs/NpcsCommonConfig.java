@@ -42,7 +42,7 @@ public final class NpcsCommonConfig
         builder.push("Performance");
         AI_TICK_LOD = builder.comment("Whether NPCs far from every player decide less often than every tick.",
             "Their movement, physics, damage and shots keep running every tick; only goal and target decisions are spaced out, which is what a large battle spends its tick time on.",
-            "NPCs driving, flying or manning a driveable always decide every tick.").define("aiTickLod", true);
+            "NPCs driving, flying or manning a driveable, and those with their enemy in striking distance, always decide every tick.").define("aiTickLod", true);
         AI_TICK_LOD_NEAR_DISTANCE = builder.comment("Blocks from the nearest player within which an NPC always decides every tick.").defineInRange("aiTickLodNearDistance", 64, 8, 512);
         AI_TICK_LOD_FAR_DISTANCE = builder.comment("Blocks beyond which an NPC decides on the far period instead of the middle one.").defineInRange("aiTickLodFarDistance", 128, 16, 1024);
         AI_TICK_LOD_MID_PERIOD = builder.comment("Ticks between decisions between the near and the far distance.").defineInRange("aiTickLodMidPeriod", 2, 1, 10);
