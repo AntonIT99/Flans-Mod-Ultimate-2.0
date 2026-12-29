@@ -121,7 +121,8 @@ if ($Profile -ne 'Data')
             if ($projectTests.Count)
             {
                 $testsSelected = $true
-                $tasks += "$($project.Path):test"
+                # Many tests read files of the repository Gradle does not know, such as content packs, and would count as up to date.
+                $tasks += @("$($project.Path):test", '--rerun')
                 foreach ($testFilter in $projectTests) { $tasks += @('--tests', $testFilter) }
             }
         }
