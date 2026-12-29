@@ -498,8 +498,9 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 - Choosing attachments in the class menu, and rank as an attachment.
 - Goggles, gas mask, camouflage covers and the edelweiss as attachments.
 
-## Not checked yet
+## Checked last
 
-- The 82 pairs were compared by definition and image size, not one by one by eye. Six pairs have slightly different outlines.
+- The feldgrau and steingrau textures are compared: 61 of 65 have the same outline, and no visible part differs in the other four. (The 82 old steingrau
+  pieces share these 65, because some helmets are merged.)
 - Phase 6: the navy tunics have the ribbon bar and the Iron Cross on the left side of the chest, as the sources say. No source found names the exact
   distance between ribbon bar, Iron Cross and war badge.
