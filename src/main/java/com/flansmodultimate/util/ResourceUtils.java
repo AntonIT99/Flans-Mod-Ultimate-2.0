@@ -1,6 +1,7 @@
 package com.flansmodultimate.util;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.guns.parts.WeaponParts;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.*;
 import com.google.gson.JsonObject;
@@ -252,6 +253,13 @@ public final class ResourceUtils
             }
 
             return new ModelJson(parent, null, textures, overrides);
+        }
+
+        /** Shows the item model of this name for the preset of this number, see {@link WeaponParts#PRESET_PROPERTY}. */
+        public void addPreset(int number, String modelName)
+        {
+            overrides = overrides == null ? new ArrayList<>() : new ArrayList<>(overrides);
+            overrides.add(new Override(WeaponParts.PRESET_PROPERTY.toString(), number, FlansMod.FLANSMOD_ID + ITEM_INFIX + modelName));
         }
 
         public static ModelJson createItemModel(InfoType config, Paintjob paintjob)

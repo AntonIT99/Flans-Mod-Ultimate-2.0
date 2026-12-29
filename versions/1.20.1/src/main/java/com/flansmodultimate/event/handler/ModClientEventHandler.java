@@ -123,8 +123,9 @@ public final class ModClientEventHandler
     @SubscribeEvent
     public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event)
     {
-        Set<ResourceLocation> customRenderedItemIds = FlansMod.getItems().stream().filter(itemRegistryObject -> itemRegistryObject.get() instanceof ICustomRendereredItem<?>).map(RegistryEntry::getId)
-            .filter(java.util.Objects::nonNull).collect(Collectors.toUnmodifiableSet());
+        // Asks the registry, because hidden items that stand in for merged ones are missing in FlansMod.getItems()
+        Set<ResourceLocation> customRenderedItemIds = BuiltInRegistries.ITEM.stream().filter(ICustomRendereredItem.class::isInstance).map(BuiltInRegistries.ITEM::getKey)
+            .collect(Collectors.toUnmodifiableSet());
 
         // Wrap all variants in one pass. Large legacy installations can have
         // thousands of registered Flan items, so one full map scan per item is

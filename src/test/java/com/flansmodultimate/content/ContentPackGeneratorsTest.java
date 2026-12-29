@@ -3,6 +3,7 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.BlockType;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.common.types.PaintedType;
@@ -140,6 +141,32 @@ class ContentPackGeneratorsTest
         assertEquals("flansmod:item/green", model.getAsJsonObject("textures").get("layer0").getAsString());
         assertEquals("flansmod:item/gray", model.getAsJsonArray("overrides").get(0).getAsJsonObject().get("model").getAsString());
         assertTrue(Files.isRegularFile(assets.resolve("models/item/gray.json")));
+    }
+
+    @Test
+    void aWeaponMadeOfPartsShowsTheIconOfItsPreset() throws Exception
+    {
+        ContentPack provider = new ContentPack("test", root);
+        GunType type = new GunType()
+        {
+            @Override
+            public String getShortName()
+            {
+                return getOriginalShortName();
+            }
+        };
+        type.load(new TypeFile("saber", EnumType.GUN, provider, List.of("ShortName saber", "Icon blue", "PartSlot crystal", "Preset saberBlue crystalBlue", "Preset saberRed crystalRed", "Preset saberPlain crystalPlain")));
+        Path assets = provider.getAssetsPath();
+        write(assets.resolve("textures/item/saberred.png"), "");
+
+        ContentPackModels.generate(provider, List.of(type), List.of(), Map.of("oldred", PaintedType.of(type, type.getWeaponParts().findPreset("saberRed"))));
+
+        JsonObject model = json(assets.resolve("models/item/saber.json"));
+        assertEquals("flansmod:item/blue", model.getAsJsonObject("textures").get("layer0").getAsString());
+        assertEquals("[{\"predicate\":{\"flansmod:preset\":1},\"model\":\"flansmod:item/saberred\"},{\"predicate\":{\"flansmod:preset\":2},\"model\":\"flansmod:item/saberplain\"}]",
+            model.getAsJsonArray("overrides").toString());
+        for (Map.Entry<String, String> icon : Map.of("saberred", "saberred", "oldred", "saberred", "saberplain", "blue").entrySet())
+            assertEquals("flansmod:item/" + icon.getValue(), json(assets.resolve("models/item/" + icon.getKey() + ".json")).getAsJsonObject("textures").get("layer0").getAsString());
     }
 
     @Test

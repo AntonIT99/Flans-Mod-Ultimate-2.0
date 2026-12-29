@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.guns.parts;
 
+import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.item.ReplacedGunItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
@@ -38,6 +39,8 @@ public final class WeaponParts
 {
     /** Holds each part as a whole item under the name of its slot. */
     public static final String NBT_PARTS = "parts";
+    /** Tells an item model which preset to show, by its number in the definition */
+    public static final ResourceLocation PRESET_PROPERTY = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "preset");
 
     /** Combinations kept per weapon. They are cheap to work out again, so a full cache is simply emptied. */
     private static final int MAX_CACHED = 256;
@@ -146,6 +149,29 @@ public final class WeaponParts
         WeaponAssembly assembly = assemble(read(key));
         assemblies.put(key, assembly);
         return assembly;
+    }
+
+    /** The number of the preset whose icon shows the stack best: the one it has, else the first with the same needed parts such as the crystal, else the default. */
+    public int getIconPreset(ItemStack stack)
+    {
+        WeaponAssembly assembly = of(stack);
+        if (assembly.preset() != null)
+            return presets.indexOf(assembly.preset());
+        List<PartSlot> needed = slots.stream().filter(PartSlot::required).toList();
+        for (int i = 0; i < presets.size(); i++)
+        {
+            WeaponAssembly preset = presetAssemblies.computeIfAbsent(presets.get(i), key -> assemble(getParts(key)));
+            if (needed.stream().allMatch(slot -> getType(assembly, slot) == getType(preset, slot)))
+                return i;
+        }
+        return 0;
+    }
+
+    @Nullable
+    private static AttachmentType getType(WeaponAssembly assembly, PartSlot slot)
+    {
+        FittedPart part = assembly.getPart(slot);
+        return part == null ? null : part.type();
     }
 
     private WeaponAssembly assemble(List<FittedPart> parts)
