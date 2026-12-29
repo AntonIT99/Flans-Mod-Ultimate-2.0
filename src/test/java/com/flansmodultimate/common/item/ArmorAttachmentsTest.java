@@ -5,6 +5,7 @@ import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.content.ContentManager;
@@ -87,7 +88,7 @@ class ArmorAttachmentsTest
         whiteTunic = armor("attachmentTunicWhite", withDefault.toArray(String[]::new));
 
         pouch = attachment("leather", "Point back", "Model test.Pouch");
-        helmetLamp = attachment("torch", "Point piping", "Model test.Lamp", "ModelScale 0.5", "ModelOffset M36 1 -2.5 3", "ModelOffset m40 1 two 3");
+        helmetLamp = attachment("torch", "Point piping", "Model test.Lamp", "ModelScale 0.5", "ModelOffset M36 1 -2.5 3", "ModelOffset m40 1 two 3", "ModelOnLayout Helmet test.HelmetLamp");
         backTunic = armor("attachmentTunicBack", "AttachmentPoint piping", "AttachmentPoint back", "AttachmentLayout m36", "TintMask Piping mask 690 30 330 40");
 
         // An elytra stands in for the jetpack, which needs a registered item of its own in the game.
@@ -308,6 +309,9 @@ class ArmorAttachmentsTest
         assertTrue(pouch.showsModel(List.of("anything")), "without places of its own it sits right everywhere");
         assertNull(pouch.getModelOffset(List.of("anything")));
         assertTrue(helmetLamp.showsModel(List.of("m36")));
+        assertTrue(helmetLamp.showsModel(List.of("helmet")), "it has a model of its own for that layout");
+        assertEquals("helmet", helmetLamp.findModelLayout(List.of("m36", "helmet")));
+        assertNull(helmetLamp.findModelLayout(List.of("m36")));
         assertFalse(helmetLamp.showsModel(List.of("m40")), "a line that cannot be read places nothing");
         assertEquals(new Vector3f(1F, -2.5F, 3F), helmetLamp.getModelOffset(List.of("m36")));
         assertEquals(0.5F, helmetLamp.getModelScale());
@@ -443,11 +447,14 @@ class ArmorAttachmentsTest
     void aMergedPieceKeepsWhatItsDefinitionWore() throws ReflectiveOperationException
     {
         ArmorType merged = armor("attachmentTunicMerged", "AttachmentPoint piping", "AttachmentPoint Breast 2", "TintMask Piping mask 690 30 330 40", "AttachmentLayout M36", "DefaultAttachment white_dye",
-            "PaintjobName Green", "Replaces attachmentTunicPlain", "Replaces attachmentTunicBadge Green gold_nugget", "Replaces attachmentTunicRed Green red_dye gold_nugget missing");
+            "PaintjobName Green", "Replaces attachmentTunicPlain", "Replaces attachmentTunicBadge Green gold_nugget", "Replaces attachmentTunicRed Green red_dye gold_nugget missing", "Replaces attachmentTunicTwin Green gold_nugget red_dye");
         assertFalse(merged.hasReplacedAttachments("attachmenttunicplain"));
         assertTrue(merged.hasReplacedAttachments("attachmenttunicbadge"));
         assertEquals(List.of(), merged.getReplacedAttachments("attachmenttunicplain"));
         assertEquals(List.of(red, badge), merged.getReplacedAttachments("attachmenttunicred"), "one that does not exist is left out");
+
+        assertEquals(List.of("attachmenttunicbadge", "attachmenttunicred"), merged.getReadyMade().stream().map(PaintedType::mergedName).toList(),
+            "the creative tab shows the one without attachments of its own as the piece itself, and those that look the same once");
 
         assertEquals(List.of(white), replaced(merged, "attachmenttunicplain").getDefaultAttachments());
         assertEquals(List.of(white, badge), replaced(merged, "attachmenttunicbadge").getDefaultAttachments());

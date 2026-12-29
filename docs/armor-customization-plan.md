@@ -351,7 +351,8 @@ and the Kapitänleutnant wear the U-Boat War Badge.
 - Tunics of named people keep their painted awards.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
   Oberst and general is generous, as only about 7,300 were awarded. It stays, because it is part of the progression.
-- The small party badge of the General Corps is a sensitive symbol. It stays painted.
+- The party badge of the General and Security Corps is an attachment at its own point `party_badge`, a default on their 39 tunics. The
+  normal version shows it without the middle of the symbol. On the tunics of named people it stays painted.
 
 ### Helmet decals and arm shields
 
@@ -359,7 +360,9 @@ Two findings:
 
 - **Arm shields belonged to the wrong piece.** On 12 foreign helmets and 5 foreign field caps the national shield on the sleeve was
   part of the headgear, and so was the cuff title of "Großdeutschland". Without it, the soldier lost his shield. They are attachments
-  of the tunic now, see [Arm shields and cuff title](#arm-shields-and-cuff-title). The armbands on the peaked caps of the General and Security Corps have the same fault.
+  of the tunic now, see [Arm shields and cuff title](#arm-shields-and-cuff-title). The armbands of the General Corps and the
+  sleeve diamond of the Security Corps were part of the peaked caps in the same way, and are attachments at `sleeve_left` now. The American
+  corps wears the German tunics, so its classes name their own armband.
 - **Some decals do not match what was mostly worn.**
 
 | Decal | Finding | Result |
@@ -371,8 +374,7 @@ Two findings:
 | Afrikakorps palm | Used on vehicles. Little or no evidence on helmets | Craftable. Default is the army eagle |
 | National shields on foreign helmets | Arm shields are documented. No reliable proof found for helmet decals. One dealer says foreign SS volunteers had only runes from 1943 | Default, as decided: all 12 foreign helmets keep the look they had |
 
-- Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The paratrooper
-  helmet has the layout `stahlhelm_paratrooper`, because its eagle is larger. The helmets with gas mask and without insignia
+- Points: `left` and `right`, as images. All steel helmets share the layout `stahlhelm`, the foreign ones too. The helmets with gas mask and without insignia
   take decals as well, but come without.
 - 19 decals are items. A point belongs to the item, so the French, Russian and Walloon shields exist for the left and the right side.
 - The black uniform of the Leibstandarte comes with the early war helmet, the field-grey one with the runes only.
@@ -383,6 +385,11 @@ Two findings:
 - The foreign helmets had service dates from 1941 on. The merged helmet has the dates of the standard one, and decals have none.
 - `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
   The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
+  The steel helmets are wider, so the goggles have a second model for them, named by `ModelOnLayout stahlhelm`.
+- The steel helmets have five shapes, all built by `SteelHelmetModel`: M35 (rolled rim, early war helmet), M40 (pressed vent holes, all helmets with
+  emblem), M42 (sharp, wider rim, the helmet without insignia and the one with gas mask), M42 under a camouflage cover, and the paratrooper M38 without the flared rim.
+  They share one texture layout, so one colour sheet fits all of them.
+- The creative tab shows every merged helmet with decals or goggles of its own again, as the standard helmet that already wears them (`ArmorType.getReadyMade`).
 - The older helmet with goggles was merged into the helmet without insignia. Its old names give that helmet with `DustGoggles`, and its four classes name both: the two motorcycle riflemen always, the MG42 gunner in
   forest camouflage and the squad leader in winter dress.
 - The older helmet with gas mask stays an item, because it has `SmokeProtection`, which an attachment does not give.
@@ -411,7 +418,7 @@ Two findings:
 Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
 The metal edelweiss of the mountain troops is an attachment at `left` of the field caps M38 and M43 (`EdelweissCapBadge`). Its cloth
 versions are at `sleeve_right` of the tunics, in the place of an arm shield: `EdelweissSleeveBadge` of the army and
-`EdelweissSleeveBadgeSpecialCorps`. No class wears them yet, because the pack has no mountain troops.
+`EdelweissSleeveBadgeSpecialCorps`. The mountain troop classes of the Heer and Special Corps teams wear them.
 
 ### Colour variants
 
@@ -511,7 +518,9 @@ More medals per soldier therefore cost little. Leaving out models at a distance 
 ## Left for later
 
 - Rank as an attachment.
-- Mountain troop classes, which would wear the edelweiss and the light green Waffenfarbe.
+- Field gear as attachments, which is still modelled into the tunics: belt and buckle, Y-straps, ammunition pouches and the gas mask
+  canister. They would be remodelled to match the new helmets, and gear that is missing would follow: shelter quarter, bread bag and
+  canteen, gas cape pouch, spade, bayonet, stick grenade in the belt, pouches for submachine and assault rifles, wire cutter case.
 
 ## Checked last
 

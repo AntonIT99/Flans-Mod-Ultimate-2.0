@@ -173,6 +173,10 @@ public final class FlansModCreativeTabs
 
                 output.accept(createCreativeStack(new ItemStack(item), parameters));
 
+                // Pieces that were items of their own before they became this one with attachments, such as the helmets of foreign volunteers.
+                if (item instanceof CustomArmorItem armorItem)
+                    armorItem.getConfigType().getReadyMade().forEach(piece -> output.accept(piece.createStack()));
+
                 // Armour comes in too many colours for the tab to stay readable; the paintjob table has them.
                 if (ModCommonConfig.get().addAllPaintjobsToCreative() && item instanceof IPaintableItem<?> paintableItem && !(item instanceof CustomArmorItem))
                 {
