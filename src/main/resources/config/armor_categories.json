@@ -8279,6 +8279,8 @@
             "magmatrooperboots",
             "shocktrooperboots",
             "snowtrooperboots",
+            "shoretrooperboots",
+            "deathtrooperboots",
             "stormtrooperboots",
             "umbaraboots"
         ]
@@ -8451,6 +8453,12 @@
             "magmatrooperarmor",
             "shocktrooperarmor",
             "snowtrooperarmor",
+            "shoretrooperarmor",
+            "shoretrooperheavyarmor",
+            "shoretrooperspecialistarmor",
+            "shoretrooperofficerarmor",
+            "shoretroopercaptainarmor",
+            "deathtrooperarmor",
             "snowtrooperheavyarmor",
             "stormtrooperarmor",
             "stormtrooperheavyarmor",
@@ -8652,6 +8660,8 @@
             "magmatrooperhelmet",
             "shocktrooperhelmet",
             "snowtrooperhelmet",
+            "shoretrooperhelmet",
+            "deathtrooperhelmet",
             "stormtrooperhelmet",
             "umbarahelmet"
         ]
@@ -8799,6 +8809,8 @@
             "scouttrooperpants",
             "shocktrooperpants",
             "snowtrooperpants",
+            "shoretrooperpants",
+            "deathtrooperpants",
             "stormtrooperpants",
             "umbarapants"
         ]
