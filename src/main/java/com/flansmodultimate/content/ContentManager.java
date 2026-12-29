@@ -3,8 +3,10 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.common.block.BlockFactory;
 import com.flansmodultimate.common.driveables.weapons.ModelMuzzleMeasurement;
+import com.flansmodultimate.common.guns.parts.WeaponPreset;
 import com.flansmodultimate.common.item.ItemFactory;
 import com.flansmodultimate.common.item.ReplacedArmorItem;
+import com.flansmodultimate.common.item.ReplacedGunItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.sync.ContentFingerprint;
 import com.flansmodultimate.common.types.*;
@@ -694,7 +696,7 @@ public class ContentManager
         // a copy of the whole pack's text.
         MessageDigest generationInput = ContentFileCache.newDigest();
         MessageDigest definitionInput = ContentFileCache.newDigest();
-        Map<ArmorType, TypeFile> armorWithReplacements = new LinkedHashMap<>();
+        Map<PaintableType, TypeFile> typesWithReplacements = new LinkedHashMap<>();
 
         for (TypeFile typeFile : typeFiles)
         {
@@ -733,8 +735,8 @@ public class ContentManager
                                 registerBlock(shortName, config);
                             config.onItemRegistration(shortName);
                             addConfig(contentPack, config);
-                            if (config instanceof ArmorType armor && !armor.getReplacedNames().isEmpty())
-                                armorWithReplacements.put(armor, typeFile);
+                            if (config instanceof PaintableType paintable && !getReplacedNames(paintable).isEmpty())
+                                typesWithReplacements.put(paintable, typeFile);
                         }
                     }
                     else
@@ -753,7 +755,7 @@ public class ContentManager
                 LogUtils.logErrorWithoutStacktrace(e);
             }
         }
-        armorWithReplacements.forEach((armor, typeFile) -> registerReplacedItems(contentPack, armor, typeFile));
+        typesWithReplacements.forEach((type, typeFile) -> registerReplacedItems(contentPack, type, typeFile));
         byte[] aliasMapping = new java.util.TreeMap<>(DynamicReference.getAliasMapping(shortnameReferences.get(contentPack))).toString().getBytes(StandardCharsets.UTF_8);
         generationInput.update(aliasMapping);
         definitionInput.update(aliasMapping);
@@ -892,28 +894,45 @@ public class ContentManager
         FlansMod.registerItem(shortName, config.getType(), () -> ItemFactory.createItem(config));
     }
 
-    /** Keeps the IDs of the definitions merged into an armour piece, unless another definition has them already. */
-    private static void registerReplacedItems(IContentProvider provider, ArmorType armor, TypeFile typeFile)
+    /** The definitions an armour piece or a weapon took the place of, each with the look it has now. */
+    private static Map<String, String> getReplacedNames(PaintableType type)
     {
-        armor.getReplacedNames().forEach((oldName, paintjobName) ->
+        if (type instanceof ArmorType armor)
+            return armor.getReplacedNames();
+        return type instanceof GunType gun ? gun.getReplacedNames() : Map.of();
+    }
+
+    /** Keeps the IDs of the definitions merged into an armour piece or a weapon, unless another definition has them already. */
+    private static void registerReplacedItems(IContentProvider provider, PaintableType type, TypeFile typeFile)
+    {
+        getReplacedNames(type).forEach((oldName, look) ->
         {
             if (registeredItems.containsKey(oldName))
             {
                 FlansLog.log.warn("{} replaces '{}', which {} still defines. Ignoring the replacement", typeFile, oldName, registeredItems.get(oldName));
                 return;
             }
-            Paintjob paintjob = StringUtils.isBlank(paintjobName) ? armor.getDefaultPaintjob() : armor.findPaintjob(paintjobName);
-            if (paintjob == null)
-            {
-                FlansLog.log.error("{} replaces '{}' with the unknown paintjob '{}'; using the default one", typeFile, oldName, paintjobName);
-                paintjob = armor.getDefaultPaintjob();
-            }
-            PaintedType replacement = new PaintedType(armor, paintjob, armor.hasReplacedAttachments(oldName) ? oldName : null);
+            PaintedType replacement = findReplacement(type, oldName, look, typeFile);
             registeredItems.put(oldName, typeFile.toString());
             replacedItems.computeIfAbsent(provider, ignored -> new LinkedHashMap<>()).put(oldName, replacement);
             InfoType.registerReplacement(oldName, replacement);
-            FlansMod.registerHiddenItem(oldName, () -> new ReplacedArmorItem(armor, replacement.paintjob(), oldName));
+            FlansMod.registerHiddenItem(oldName, () -> type instanceof ArmorType armor ? new ReplacedArmorItem(armor, replacement.paintjob(), oldName) : new ReplacedGunItem(replacement));
         });
+    }
+
+    /** What an old definition is now: the type with the preset or in the paintjob that its line names. */
+    private static PaintedType findReplacement(PaintableType type, String oldName, String look, TypeFile typeFile)
+    {
+        WeaponPreset preset = type instanceof GunType gun ? gun.getWeaponParts().findPreset(look) : null;
+        if (preset != null)
+            return PaintedType.of((GunType) type, preset);
+        Paintjob paintjob = StringUtils.isBlank(look) ? type.getDefaultPaintjob() : type.findPaintjob(look);
+        if (paintjob == null)
+        {
+            FlansLog.log.error("{} replaces '{}' with the unknown paintjob or preset '{}'; using the default one", typeFile, oldName, look);
+            paintjob = type.getDefaultPaintjob();
+        }
+        return new PaintedType(type, paintjob, type instanceof ArmorType armor && armor.hasReplacedAttachments(oldName) ? oldName : null);
     }
 
     private static void registerBlock(String shortName, InfoType config)

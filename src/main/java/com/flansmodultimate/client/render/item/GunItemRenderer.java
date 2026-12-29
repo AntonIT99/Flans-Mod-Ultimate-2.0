@@ -13,6 +13,7 @@ import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.PoseScaling;
 import com.flansmodultimate.client.render.effects.BladeEffectRenderer;
 import com.flansmodultimate.client.render.effects.FirstPersonGunEffects;
+import com.flansmodultimate.client.render.effects.HeldBlades;
 import com.flansmodultimate.client.render.effects.MuzzleFlashRenderer;
 import com.flansmodultimate.client.render.effects.RenderedMuzzles;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -196,6 +197,7 @@ public final class GunItemRenderer
                 GpuModelCache.end(consumer);
             }
         }
+        WeaponPartRenderer.render(model, stack, animations, ctx != ItemDisplayContext.GUI && !stack.hasFoil(), poseStack, buffer, packedLight, packedOverlay);
         renderScaledEffects(model, stack, animations, keyframes, numRounds, ctx, poseStack, buffer, packedLight, packedOverlay);
         poseStack.popPose();
 
@@ -216,7 +218,7 @@ public final class GunItemRenderer
         if (ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
             renderAnimArm(model, animations, keyframes, poseStack, buffer, packedLight);
         renderAttachmentAmmo(model, stack, animations, numRounds, poseStack, buffer, packedLight, packedOverlay);
-        BladeEffectRenderer.render(model, animations, ctx, poseStack, buffer);
+        BladeEffectRenderer.render(model, stack, animations, ctx, poseStack, buffer);
         renderMuzzleSmoke(model, stack, animations, firstPerson, poseStack, buffer, packedLight);
         if (!firstPerson || !model.isFancyCasings())
             renderCasingEjection(model, animations, poseStack, buffer, packedLight, packedOverlay);
@@ -509,7 +511,7 @@ public final class GunItemRenderer
             renderReloadMovement(model, animations, stack, poseStack);
         }
         if (gripHeld)
-            GripHeldFrames.leanFirstPerson(poseStack, model.getTipHeight(), isChargingThrow(stack, true));
+            GripHeldFrames.leanFirstPerson(poseStack, HeldBlades.of(model, stack).tipHeight(), isChargingThrow(stack, true));
         LegacyHeldItemFrames.endHand(poseStack, leftHand);
     }
 
@@ -1670,7 +1672,8 @@ public final class GunItemRenderer
         // Get all the attachments that we may need to render
         for (AttachmentType attachment : attachments)
         {
-            if (attachment.getEnumAttachmentType() == EnumAttachmentType.GRIP
+            // The parts of a weapon are drawn with it.
+            if (attachment.isPart() || attachment.getEnumAttachmentType() == EnumAttachmentType.GRIP
                 && !GunHandlingTiming.attachmentVisible(attachment.isRenderOnlyOnMode(), model.getType().getSecondaryFire(item), animations.getSecondarySwitchRemaining() > 0))
                 continue;
             poseStack.pushPose();

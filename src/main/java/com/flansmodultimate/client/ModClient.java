@@ -683,7 +683,7 @@ public class ModClient
         {
             ItemStack stack = living.getItemInHand(hand);
             if (stack.getItem() instanceof GunItem gunItem && !gunItem.getConfigType().isPoweredOff(stack))
-                light = Math.max(light, gunItem.getConfigType().getBladeEffects().heldLight());
+                light = Math.max(light, gunItem.getConfigType().getBladeEffects(stack).heldLight());
         }
         if (light == 0 || living.isSpectator())
             return;

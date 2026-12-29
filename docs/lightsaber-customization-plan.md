@@ -1,12 +1,13 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: step 0 is done, see [Result of the trial](#result-of-the-trial). Nothing is converted yet.** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: steps 0 and 1 are done: the main mod can put weapons together from parts, but no pack uses
+it yet and it has not been looked at in the game. See [Result of the trial](#result-of-the-trial).** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
 exchanged at a lightsaber forge. The lightsabers of today stay as ready-made presets, and more are added.
 
-Names of new definition keys are proposals. Points that need a decision are collected in [Decisions](#decisions).
+The keys in the examples are those the main mod reads since step 1; the names of parts are proposals. Points that need a decision are collected in [Decisions](#decisions).
 
 ## Goals
 
@@ -64,10 +65,10 @@ lightsaber takes a scope.
 
 ```
 # on the weapon
-PartSlot crystal Required
-PartSlot emitter
 PartSlot grip
-PartSlot pommel
+PartSlot emitter Top
+PartSlot pommel Bottom
+PartSlot crystal Required
 PartSlot lens Optional
 
 # on the part, in the attachments folder
@@ -76,6 +77,8 @@ ShortName saberCrystalBlue
 PartSlot crystal
 ```
 
+- `Top` and `Bottom` put a part at the upper or lower end of the part in the middle; all others sit in the middle. A missing part of an
+  `Optional` slot is not mentioned in the tooltip.
 - Parts are kept in the data of the weapon under their own key `parts`, as whole items including their paintjob. The existing entry
   `attachments` is filled with empty slots as soon as something reads it, so it could not tell "untouched" from "emptied".
 - **No part data means the default parts. Part data means exactly what it says.** This is the rule armour attachments use.
@@ -107,6 +110,12 @@ The hilts of today are stacks of tubes on one axis and nearly break at the same 
   because their emitters and pommels already end in collars that are wider than the grips. Only a part without such a collar gets one of 0.85. The
   dark hilt is flat and gets an adapter from flat to round.
 - A curved grip also names an angle for its upper end.
+
+The weapon itself has `DoubleBladed true`, `BladeLengthFactor 0.93` and, if its axis is not that of the model, `PartAxis <x> <z>`. It may name
+`JointTop` and `JointBottom` too, for the time without a grip.
+
+The weapon keeps a model class of its own, which may be without boxes. Its `tipHeight` above 0 says that the weapon is held and thrown like a
+lightsaber; how high the tip really is follows from the parts.
 
 These values are in the definitions and not in the models, because the server needs the length and the number of blades too.
 
@@ -140,7 +149,7 @@ HeldLight 11
   its own colour. All 20 textures use the same transparency for the shell, so the result is the same as today.
 - **A dark core does not glow.** Shader mods brighten everything that glows, black included. The core of a black crystal is therefore drawn as a
   solid part like the hilt; see the result of the trial.
-- `BladeEffects.of(stack)` lays the values of the crystal over those of the weapon. Everything that reads `getBladeEffects()` today
+- `GunType.getBladeEffects(stack)` lays the values of the crystal over those of the weapon. Everything that reads `getBladeEffects()` today
   moves to it: toggle times, held light, glow and trail, melee sparks and the colour of Saber Throw.
 - **Colour comes from the crystal, shape from the emitter.** The black blade of today is a black crystal in a flat emitter. The black
   crystal in a round emitter gives a round black blade, and a blue one in the flat emitter a flat blue blade. The lore supports this: the
@@ -163,11 +172,13 @@ A preset is a named combination in the definition of the weapon. The first one i
 
 ```
 Preset lightsaberblue saberCrystalBlue saberEmitterClassic@SilverBrass saberGripClassic@SilverBrass saberPommelClassic@SilverBrass
+PresetName lightsaberblue Blue Lightsaber
 Replaces LightSaberBlue lightsaberblue
 ```
 
 - The creative tab shows every preset as a finished lightsaber, and a tab entry for each single part.
-- An item that matches a preset has its name. Any other is named after its crystal, such as "Blue Lightsaber". A name from an anvil wins.
+- An item that matches a preset has its name, translated under `item.flansmod.<preset>`. Any other is named after its crystal, whose definition says
+  `WeaponName Blue %s` (translated under `item.flansmod.<crystal>.weapon`). A name from an anvil wins.
 - `AddItem Lightsaber@lightsaberblue+saberPommelSith` names a preset and exchanges a part.
 
 ### Old items
@@ -177,7 +188,8 @@ Two weapons remain: `Lightsaber` and `LightsaberDouble`. The 20 old names become
 - An old item turns into the new one with the matching preset when it is seen in an inventory. Its name, enchantments and on/off state stay.
 - `/give`, recipes, loadouts, `AddItem` in 17 classes of the pack and category files accept the old names. The category manager already looks up
   the names in `Replaces` for every type.
-- `registerReplacedItems` in `ContentManager` works for armour only and has to be widened.
+- `Replaces <old name> [preset or paintjob]` works for every weapon since step 1, also for one without parts.
+- A weapon pool lists presets, as `Lightsaber@lightsaberblue`. It does not accept a combination that is no preset.
 
 The `lightsaber_a` to `lightsaber_c` of another pack share the balance category. They are left as they are.
 
@@ -357,7 +369,7 @@ step 2.
 
 0. **Trial, done.** Classic and Sith hilt cut into three parts, neutral blade with tint. Compare pictures of the blue, red and black blades with
    today, with and without shader mods, and look at a mixed hilt. If the blade or the joints do not convince, the design changes here.
-1. **Engine.** `PartSlot`, storage, default parts, `WeaponAssembly`, blade effects per item, drawing, `Preset` and `Replaces` for weapons, class
+1. **Engine, done.** `PartSlot`, storage, default parts, `WeaponAssembly`, blade effects per item, drawing, `Preset` and `Replaces` for weapons, class
    syntax, tooltips. Nothing changes for packs without these keys. Parts are drawn through `GpuModelCache` like the weapon itself; the present
    drawing of attachments does not use it.
 2. **Conversion of the pack.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Update classes and category files.
@@ -416,7 +428,7 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | Parts are doubled or lost at the forge | Only the server changes items, with tests for each path |
 | Mixed hilts show gaps or steps | Collars at the joints, and a picture of all 5 × 5 × 5 shapes to check by eye |
 | Tinted blades look different with shaders | Settled by the trial: they do not |
-| Three models instead of one per hilt slow down crowds | Models are cached already. Measure a crowd in step 1, and join the parts of a combination if needed |
+| Three models instead of one per hilt slow down crowds | Models are cached already. Measure a crowd in step 2, when there are parts to draw, and join the parts of a combination if needed |
 | Icon layers do not line up | Cut at the same place for all hilts. The 3D model is the fallback |
 | The creative tab gets crowded | Parts in the attachments tab, presets in the weapons tab |
 | Other changes to blades happen at the same time | Lightning and the electrostaff are new. Rebase on them before step 1 |

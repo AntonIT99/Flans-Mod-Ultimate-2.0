@@ -6,6 +6,9 @@ import com.flansmodultimate.common.entity.PlacedFlag;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.guns.*;
+import com.flansmodultimate.common.guns.parts.FittedPart;
+import com.flansmodultimate.common.guns.parts.PartSlot;
+import com.flansmodultimate.common.guns.parts.WeaponAssembly;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.item.tooltip.HeatDamageTooltip;
 import com.flansmodultimate.common.types.*;
@@ -187,6 +190,29 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
     }
 
     @Override
+    public @NotNull Component getName(@NotNull ItemStack stack)
+    {
+        return configType.getWeaponParts().getName(stack, super.getName(stack));
+    }
+
+    /** What the weapon is put together from. An empty slot is only worth a line when something should be there. */
+    private void appendParts(ItemStack stack, List<Component> tooltipComponents)
+    {
+        if (!configType.getWeaponParts().isModular())
+            return;
+        tooltipComponents.add(Component.translatable(TooltipKeys.PARTS).withStyle(ChatFormatting.YELLOW));
+        WeaponAssembly assembly = configType.getWeaponParts().of(stack);
+        for (PartSlot slot : configType.getWeaponParts().getSlots())
+        {
+            FittedPart part = assembly.getPart(slot);
+            if (part != null)
+                tooltipComponents.add(IFlanItem.statLine(slot.getDisplayName(), part.stack().getHoverName().copy().withStyle(ChatFormatting.AQUA)));
+            else if (!slot.optional())
+                tooltipComponents.add(IFlanItem.statLine(slot.getDisplayName(), Component.translatable(TooltipKeys.PART_NONE).withStyle(slot.required() ? ChatFormatting.RED : ChatFormatting.DARK_GRAY)));
+        }
+    }
+
+    @Override
     protected void appendTooltip(@NotNull ItemStack stack, @NotNull HolderLookup.Provider registries, @NotNull List<Component> tooltipComponents, @NotNull TooltipFlag isAdvanced)
     {
         appendContentPackNameAndItemDescription(stack, tooltipComponents);
@@ -215,10 +241,12 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
 
         if (!ClientHooks.TOOLTIPS.isShiftDown())
         {
+            appendParts(stack, tooltipComponents);
+
             // Attachments
             if (configType.isShowAttachments())
             {
-                List<ItemStack> attachmentItems = configType.getCurrentAttachmentItems(stack);
+                List<ItemStack> attachmentItems = configType.getCurrentAttachmentItems(stack).stream().filter(item -> !(item.getItem() instanceof AttachmentItem part && part.getConfigType().isPart())).toList();
 
                 if (!attachmentItems.isEmpty())
                     tooltipComponents.add(Component.translatable(TooltipKeys.ATTACHMENTS).withStyle(ChatFormatting.YELLOW));

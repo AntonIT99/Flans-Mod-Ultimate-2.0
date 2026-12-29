@@ -5,6 +5,7 @@ import com.flansmodultimate.FlansModSounds;
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.guns.*;
+import com.flansmodultimate.common.guns.parts.WeaponParts;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.types.keyframe.GunKeyframeConfig;
 import com.flansmodultimate.config.CommonConfigSnapshot;
@@ -945,9 +946,15 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
 
     @Getter
     protected final GunAnimationConfig animationConfig = new GunAnimationConfig();
-    /** Extending, glow, swing trail, melee sparks and light of a blade */
+    /** Extending, glow, swing trail, melee sparks and light of a blade, before the parts of the weapon change them */
     @Getter
     protected BladeEffects bladeEffects = BladeEffects.NONE;
+    /** The slots and presets of a weapon that is put together from parts */
+    @Getter
+    protected WeaponParts weaponParts = new WeaponParts(this);
+    /** The definitions this weapon took the place of, each with the preset or paintjob that looks like it, or nothing */
+    @Getter
+    protected Map<String, String> replacedNames = Map.of();
     @Getter
     protected final GunKeyframeConfig keyframes = new GunKeyframeConfig();
 
@@ -1099,6 +1106,10 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         meleeArmorPenetration = readValue("MeleeArmorPenetration", meleeArmorPenetration, file);
         readShootMelee(file);
         bladeEffects = BladeEffects.read(file);
+        weaponParts = new WeaponParts(this, file, bladeEffects);
+        Map<String, String> replaced = new LinkedHashMap<>();
+        PlayerClass.readReplacements(file).forEach((oldName, look) -> replaced.put(ResourceUtils.sanitize(oldName), look));
+        replacedNames = Collections.unmodifiableMap(replaced);
 
         // Player modifiers
         moveSpeedModifier = readValue("MoveSpeedModifier", moveSpeedModifier, file);
@@ -1689,8 +1700,14 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         return loadedAmmo == null ? 1F : loadedAmmo.getRecoilMultiplier();
     }
 
+    /** The effects of the blade of this stack, with the colours that its parts bring. */
+    public BladeEffects getBladeEffects(ItemStack stack)
+    {
+        return weaponParts.of(stack).effects();
+    }
+
     /**
-     * Returns all types of attachments currently attached to the specified gun
+     * Returns all types of attachments currently attached to the specified gun, the parts of a weapon that is put together from them included
      */
     public List<AttachmentType> getCurrentAttachments(ItemStack gun)
     {
@@ -1708,6 +1725,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         appendToTypeList(gun, GunItem.NBT_SLIDE, attachments);
         appendToTypeList(gun, GunItem.NBT_PUMP, attachments);
         appendToTypeList(gun, GunItem.NBT_ACCESSORY, attachments);
+        weaponParts.of(gun).parts().forEach(part -> attachments.add(part.type()));
         return attachments;
     }
 
@@ -1730,6 +1748,7 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
         appendToItemStackList(gun, GunItem.NBT_SLIDE, attachmentItems);
         appendToItemStackList(gun, GunItem.NBT_PUMP, attachmentItems);
         appendToItemStackList(gun, GunItem.NBT_ACCESSORY, attachmentItems);
+        weaponParts.of(gun).parts().forEach(part -> attachmentItems.add(part.stack().copy()));
         return attachmentItems;
     }
 
@@ -2569,11 +2588,11 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     }
 
     /**
-     * Toggle state shared by the weapon and all its toggleable attachments. Stacks without the tag are on
+     * Toggle state shared by the weapon and all its toggleable attachments. Stacks without the tag are on, unless they lack a part they need
      */
     public boolean isToggledOn(@Nullable ItemStack stack)
     {
-        return stack == null || !ItemStackData.view(stack).getBoolean(GunItem.NBT_TOGGLED_OFF);
+        return stack == null || !ItemStackData.view(stack).getBoolean(GunItem.NBT_TOGGLED_OFF) && weaponParts.of(stack).missing() == null;
     }
 
     public void setToggledOn(ItemStack stack, boolean on)
@@ -2588,11 +2607,11 @@ public class GunType extends PaintableType implements IScope, IAmmoGroupUser, IA
     }
 
     /**
-     * True when the weapon itself is toggleable and switched off, which disables shooting, melee and its idle sound
+     * True when the weapon itself is toggleable and switched off or lacks a part it needs, which disables shooting, melee and its idle sound
      */
     public boolean isPoweredOff(@Nullable ItemStack stack)
     {
-        return toggleable && !isToggledOn(stack);
+        return !isToggledOn(stack) && (toggleable || weaponParts.of(stack).missing() != null);
     }
 
     /**

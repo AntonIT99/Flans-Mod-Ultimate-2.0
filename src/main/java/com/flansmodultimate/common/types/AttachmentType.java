@@ -2,6 +2,7 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.common.guns.*;
+import com.flansmodultimate.common.guns.parts.PartShape;
 import com.flansmodultimate.common.item.AttachmentItem;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.util.ResourceUtils;
@@ -18,6 +19,7 @@ import java.util.*;
 
 import static com.flansmodultimate.util.TypeReaderUtils.readLines;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
+import static com.flansmodultimate.util.TypeReaderUtils.readValues;
 
 @NoArgsConstructor
 public class AttachmentType extends PaintableType implements IScope
@@ -53,6 +55,20 @@ public class AttachmentType extends PaintableType implements IScope
     /** If true, disable the muzzle flash model */
     @Getter
     protected boolean disableMuzzleFlash;
+
+    // Part of a weapon that is put together from parts
+    /** The only slot this part fits, or null for an attachment that is no such part */
+    @Getter
+    @Nullable
+    protected String partSlot;
+    @Getter
+    protected PartShape partShape = PartShape.NONE;
+    /** What this part changes about the blade of its weapon */
+    @Getter
+    protected BladeEffects.Overlay bladeOverlay = BladeEffects.Overlay.NONE;
+    /** The English name of a weapon with this part, in which %s stands for its own name. Empty when the part does not change it */
+    @Getter
+    protected String weaponName = StringUtils.EMPTY;
 
     // Gun behaviour modifiers
     /** These stack between attachments and apply themselves to the gun's default spread */
@@ -179,6 +195,8 @@ public class AttachmentType extends PaintableType implements IScope
         String configuredModeOverride = readValue("ModeOverride", null, file);
         modeOverride = StringUtils.isBlank(configuredModeOverride) ? null : EnumFireMode.getFireMode(configuredModeOverride);
 
+        readPart(file);
+
         // Secondary Stuff
         secondaryFire = readValue("SecondaryMode", secondaryFire, file);
         renderOnlyOnMode = readValue("RenderOnlyOnMode", renderOnlyOnMode, file);
@@ -241,6 +259,23 @@ public class AttachmentType extends PaintableType implements IScope
 
         if (overlayName.equals("none"))
             overlayName = StringUtils.EMPTY;
+    }
+
+    private void readPart(TypeFile file)
+    {
+        String slot = readValue("PartSlot", StringUtils.EMPTY, file);
+        if (StringUtils.isBlank(slot))
+            return;
+        partSlot = ResourceUtils.sanitize(slot);
+        partShape = PartShape.read(file);
+        bladeOverlay = BladeEffects.Overlay.read(file);
+        weaponName = readValues("WeaponName", weaponName, file);
+    }
+
+    /** Whether this fits nothing but the slot of a weapon that is put together from parts. */
+    public boolean isPart()
+    {
+        return partSlot != null;
     }
 
     /** The return to center force multiplier while lying prone: as stated, or else the sneaking one. */

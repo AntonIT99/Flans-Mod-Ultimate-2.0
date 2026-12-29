@@ -97,6 +97,10 @@ public class GunWorkbenchSlot extends Slot
         AttachmentType attachmentType = ((AttachmentItem) stack.getItem()).getConfigType();
         GunType gunType = gunItem.getConfigType();
 
+        // Parts belong into slots of their own.
+        if (attachmentType.isPart())
+            return false;
+
         // A blocked attachment cannot be fitted; the client predicts the same, so the slot refuses it at once.
         return (gunType.isAllowAllAttachments() || gunType.getAllowedAttachments().contains(attachmentType)) && EraEnforcement.permits(menu.getPlayer(), attachmentType);
     }

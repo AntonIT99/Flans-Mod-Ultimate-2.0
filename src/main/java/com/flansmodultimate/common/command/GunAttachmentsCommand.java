@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
-import java.util.Objects;
 
 /** Player-facing inspection of the attachments accepted by the held gun. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -50,7 +49,7 @@ public final class GunAttachmentsCommand
             return 1;
         }
 
-        List<AttachmentType> attachments = gun.getAllowedAttachments().stream().filter(Objects::nonNull).toList();
+        List<AttachmentType> attachments = gun.getAllowedAttachments().stream().filter(attachment -> attachment != null && !attachment.isPart()).toList();
         if (attachments.isEmpty())
         {
             context.getSource().sendSuccess(() -> Component.translatable("commands.flansmodultimate.attachments.none", gunStack.getHoverName()).withStyle(ChatFormatting.BLUE), false);

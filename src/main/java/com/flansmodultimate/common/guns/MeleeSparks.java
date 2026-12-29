@@ -43,7 +43,7 @@ public final class MeleeSparks
 
     private static ImpactSparks of(ItemStack stack)
     {
-        return stack.getItem() instanceof GunItem item && !item.getConfigType().isPoweredOff(stack) ? item.getConfigType().getBladeEffects().sparks() : ImpactSparks.DEFAULT;
+        return stack.getItem() instanceof GunItem item && !item.getConfigType().isPoweredOff(stack) ? item.getConfigType().getBladeEffects(stack).sparks() : ImpactSparks.DEFAULT;
     }
 
     /** Where the look meets the box, or the point of the box nearest to the eye when a swing sweeps past the crosshair. */

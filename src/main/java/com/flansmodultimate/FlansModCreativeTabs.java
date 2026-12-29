@@ -6,6 +6,7 @@ import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.PaintedType;
 import com.flansmodultimate.config.ModApocalypseConfig;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.hooks.ClientHooks;
@@ -173,6 +174,11 @@ public final class FlansModCreativeTabs
                     continue;
 
                 output.accept(createCreativeStack(new ItemStack(item), parameters));
+
+                // The other combinations of a weapon that is put together from parts; the item without data is the first one.
+                if (item instanceof GunItem gunItem)
+                    gunItem.getConfigType().getWeaponParts().getPresets().stream().skip(1)
+                        .forEach(preset -> output.accept(createCreativeStack(PaintedType.of(gunItem.getConfigType(), preset).createStack(), parameters)));
 
                 // Pieces that were items of their own before they became this one with attachments, such as the helmets of foreign volunteers.
                 if (item instanceof CustomArmorItem armorItem)

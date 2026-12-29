@@ -1,6 +1,7 @@
 package com.flansmodultimate.network.server.gun;
 
 import com.flansmodultimate.common.PlayerData;
+import com.flansmodultimate.common.guns.parts.PartSlot;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.network.IServerPacket;
@@ -13,6 +14,7 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -52,6 +54,13 @@ public class PacketGunToggle implements IServerPacket
         PlayerData data = PlayerData.getInstance(player);
         if (data.getShootTime(hand) > 0F || !gunType.canToggle(stack))
             return;
+
+        PartSlot missing = gunType.getWeaponParts().of(stack).missing();
+        if (missing != null)
+        {
+            player.displayClientMessage(Component.translatable("message.flansmodultimate.part_missing", missing.getDisplayName()), true);
+            return;
+        }
 
         boolean on = !gunType.isToggledOn(stack);
         gunType.setToggledOn(stack, on);

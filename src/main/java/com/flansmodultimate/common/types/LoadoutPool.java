@@ -1,5 +1,7 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.guns.parts.WeaponParts;
+import com.flansmodultimate.common.guns.parts.WeaponPreset;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.teams.LoadoutSlot;
@@ -230,10 +232,8 @@ public final class LoadoutPool extends InfoType
                 continue;
             if (!(stack.getItem() instanceof IFlanItem<?> item) || !isEntryUnlocked(slot, item.getConfigType(), rank))
                 return false;
-            if (item.getConfigType() instanceof GunType gun)
-                for (AttachmentType attachment : gun.getCurrentAttachments(stack))
-                    if (!isEntryUnlocked(slot, attachment, rank))
-                        return false;
+            if (item.getConfigType() instanceof GunType gun && !areAttachmentsUnlocked(slot, gun, stack, rank))
+                return false;
             if (item.getConfigType() instanceof PaintableType paintable)
             {
                 var paintjob = paintable.getPaintjob(stack);
@@ -243,6 +243,19 @@ public final class LoadoutPool extends InfoType
             }
         }
         return true;
+    }
+
+    /** Of a weapon that is put together from parts a pool lists the combinations and not the single parts. */
+    private boolean areAttachmentsUnlocked(LoadoutSlot slot, GunType gun, ItemStack stack, int rank)
+    {
+        if (gun.getCurrentAttachments(stack).stream().anyMatch(attachment -> !attachment.isPart() && !isEntryUnlocked(slot, attachment, rank)))
+            return false;
+        if (!gun.getWeaponParts().isModular())
+            return true;
+        WeaponPreset preset = gun.getWeaponParts().of(stack).preset();
+        if (preset == null)
+            return gun.getWeaponParts().getPresets().isEmpty() && !WeaponParts.hasOwn(stack);
+        return isEntryUnlocked(slot, PaintedType.of(gun, preset), rank);
     }
 
     public static Collection<LoadoutPool> values()

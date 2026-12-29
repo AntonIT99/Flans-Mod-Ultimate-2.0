@@ -4,6 +4,7 @@ import com.flansmod.client.model.ModelGun;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.render.LegacyTransformApplier;
+import com.flansmodultimate.client.render.effects.HeldBlades;
 import com.flansmodultimate.client.render.item.GripHeldFrames;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
 import com.flansmodultimate.common.entity.ThrownGun;
@@ -70,7 +71,7 @@ public class ThrownGunRenderer extends EntityRenderer<ThrownGun>
             ModelGun model = getThrownModel(gunType);
             if (model != null)
             {
-                GripHeldFrames.flight(poseStack, model.getTipHeight() / 16F * scale);
+                GripHeldFrames.flight(poseStack, HeldBlades.of(model, weapon).tipHeight() / 16F * scale);
                 GunItemRenderer.renderEmbedded(model, weapon, null, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             }
             else if (!renderRound(weapon, poseStack, buffer, packedLight))

@@ -77,7 +77,7 @@ final class SaberEffect extends AbilityEffect
     {
         if (!(weapon.getItem() instanceof GunItem gun))
             return type.getColour();
-        BladeEffects.Glow glow = gun.getConfigType().getBladeEffects().glow();
+        BladeEffects.Glow glow = gun.getConfigType().getBladeEffects(weapon).glow();
         if (glow.size() <= 0F)
             return type.getColour();
         return channel(glow.red()) << 16 | channel(glow.green()) << 8 | channel(glow.blue());

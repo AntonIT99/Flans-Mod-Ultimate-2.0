@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.item;
 
+import com.flansmodultimate.common.guns.parts.PartSlot;
 import com.flansmodultimate.common.item.tooltip.TooltipKeys;
 import com.flansmodultimate.common.types.AttachmentType;
 import com.flansmodultimate.common.types.PaintableType;
@@ -62,6 +63,9 @@ public class AttachmentItem extends FlanItem implements IPaintableItem<Attachmen
         if (!IFlanItem.showDetailedDescriptions())
             return;
         tooltipComponents.add(Component.empty());
+
+        if (configType.isPart())
+            tooltipComponents.add(IFlanItem.statLine(Component.translatable(TooltipKeys.PART_FITS), PartSlot.getDisplayName(configType.getPartSlot())));
 
         if (configType.isSilencer())
             tooltipComponents.add(Component.translatable(TooltipKeys.SILENCED).withStyle(ChatFormatting.DARK_GREEN));

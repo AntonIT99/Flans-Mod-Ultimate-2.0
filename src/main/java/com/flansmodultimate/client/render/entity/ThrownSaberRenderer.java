@@ -2,6 +2,7 @@ package com.flansmodultimate.client.render.entity;
 
 import com.flansmod.client.model.ModelGun;
 import com.flansmodultimate.client.model.ModelCache;
+import com.flansmodultimate.client.render.effects.HeldBlades;
 import com.flansmodultimate.client.render.item.GripHeldFrames;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
 import com.flansmodultimate.common.entity.ThrownSaber;
@@ -44,16 +45,16 @@ public class ThrownSaberRenderer extends EntityRenderer<ThrownSaber>
         return weapon.getItem() instanceof GunItem gun && ModelCache.getOrLoadTypeModel(gun.getConfigType()) instanceof ModelGun model && model.getTipHeight() > 0F ? model : null;
     }
 
-    private static float length(ModelGun model)
+    private static float length(ModelGun model, ItemStack weapon)
     {
-        return model.getTipHeight() / 16F * model.getType().getModelScale();
+        return HeldBlades.of(model, weapon).tipHeight() / 16F * model.getType().getModelScale();
     }
 
     /** Whether the weapon has a blade at either end. */
     public static boolean isStaff(ItemStack weapon)
     {
         ModelGun model = getModel(weapon);
-        return model != null && model.getSecondBladeTip() != null;
+        return model != null && HeldBlades.of(model, weapon).staff();
     }
 
     /** @return the blocks from the middle of the spin to the tip of the blade */
@@ -62,7 +63,7 @@ public class ThrownSaberRenderer extends EntityRenderer<ThrownSaber>
         ModelGun model = getModel(weapon);
         if (model == null)
             return SPRITE_REACH;
-        return length(model) * (model.getSecondBladeTip() == null ? AHEAD : 1F);
+        return length(model, weapon) * (HeldBlades.of(model, weapon).staff() ? 1F : AHEAD);
     }
 
     @Override
@@ -80,7 +81,7 @@ public class ThrownSaberRenderer extends EntityRenderer<ThrownSaber>
             {
                 // The flight frame has the tip where it is drawn, with the weapon behind it.
                 poseStack.translate(reach(weapon), 0F, 0F);
-                GripHeldFrames.flight(poseStack, length(model));
+                GripHeldFrames.flight(poseStack, length(model, weapon));
                 GunItemRenderer.renderEmbedded(model, weapon, null, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             }
             else

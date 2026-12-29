@@ -281,19 +281,25 @@ public class PlayerClass extends InfoType implements IPlayerClass
             CompoundTag gunData = ItemStackData.copy(stack);
             CompoundTag attachments = gunData.getCompound(GunItem.NBT_ATTACHMENTS);
             int generic = 0;
+            List<ItemStack> weaponParts = new ArrayList<>();
             for (int i = 1; i < parts.length; i++)
             {
-                AttachmentType attachment = InfoType.getInfoType(parts[i], contentPack) instanceof AttachmentType type ? type : null;
-                ItemStack attachmentStack = attachment == null ? ItemStack.EMPTY : ModUtils.getItemStack(attachment).orElse(ItemStack.EMPTY);
-                if (attachment == null || attachmentStack.isEmpty())
+                PaintedType paintedAttachment = PaintedType.resolve(parts[i], contentPack);
+                ItemStack attachmentStack = paintedAttachment == null ? ItemStack.EMPTY : paintedAttachment.createStack();
+                if (attachmentStack.isEmpty() || !(paintedAttachment.type() instanceof AttachmentType attachment))
                     continue;
-                String slot = attachmentSlot(attachment.getEnumAttachmentType(), generic);
-                if (attachment.getEnumAttachmentType() == EnumAttachmentType.GENERIC)
+                if (attachment.isPart())
+                    weaponParts.add(attachmentStack);
+                else
+                    attachments.put(attachmentSlot(attachment.getEnumAttachmentType(), generic), ItemStackData.saveBuiltIn(attachmentStack));
+                if (!attachment.isPart() && attachment.getEnumAttachmentType() == EnumAttachmentType.GENERIC)
                     generic++;
-                attachments.put(slot, ItemStackData.saveBuiltIn(attachmentStack));
             }
             gunData.put(GunItem.NBT_ATTACHMENTS, attachments);
             ItemStackData.set(stack, gunData);
+            for (ItemStack part : weaponParts)
+                if (!gunItem.getConfigType().getWeaponParts().fit(stack, part))
+                    FlansLog.log.warn("A part of '{}' in player class {} does not fit", definition.itemAndAttachments(), originalShortName);
             gunItem.getConfigType().getDefaultAmmo().flatMap(ModUtils::getItemStack).ifPresent(ammo -> gunItem.setBulletItemStack(stack, ammo, 0, ItemStackData.builtInRegistries()));
         }
         // A paintjob the name itself carries stays unless the line numbers another one.

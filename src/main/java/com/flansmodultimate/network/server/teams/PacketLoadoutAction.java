@@ -230,7 +230,7 @@ public final class PacketLoadoutAction implements IServerPacket
 
     private static boolean accepts(com.flansmodultimate.common.types.GunType gun, AttachmentType attachment)
     {
-        if (!gun.isAllowAllAttachments() && !gun.getAllowedAttachments().contains(attachment))
+        if (attachment.isPart() || !gun.isAllowAllAttachments() && !gun.getAllowedAttachments().contains(attachment))
             return false;
         return switch (attachment.getEnumAttachmentType())
         {

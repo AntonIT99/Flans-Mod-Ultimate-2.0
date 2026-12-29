@@ -1,5 +1,6 @@
 package com.flansmodultimate.common.types;
 
+import com.flansmodultimate.common.guns.parts.WeaponPreset;
 import com.flansmodultimate.common.item.ArmorAttachments;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.item.IPaintableItem;
@@ -17,15 +18,17 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A type in one of its colours, as definitions name it: {@code <short name>} or {@code <short name>@<paintjob>}. The short name
- * of a definition that was merged into another stands for that one in the paintjob its {@code Replaces} line names.
+ * A type in one of its colours, as definitions name it: {@code <short name>} or {@code <short name>@<paintjob>}. A weapon that is put
+ * together from parts is named with one of its presets instead: {@code <short name>@<preset>}. The short name of a definition that
+ * was merged into another stands for that one in the paintjob or with the preset its {@code Replaces} line names.
  *
  * @param type
  *            the type named
  * @param paintjob
  *            the paintjob named, the default one when none is, or null for a type without paintjobs
  * @param mergedName
- *            the short name of the merged armour definition named, when it wore attachments the type does not come with, else null
+ *            the short name of the merged armour definition named, when it wore attachments the type does not come with, or the preset of a
+ *            weapon, when it is not the default one; else null
  */
 public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable String mergedName)
 {
@@ -58,9 +61,12 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable 
             PaintedType replacement = InfoType.getReplacement(name, provider);
             return replacement != null && replacement.type == type ? replacement : new PaintedType(type, paintable.getDefaultPaintjob());
         }
+        WeaponPreset preset = type instanceof GunType gun ? gun.getWeaponParts().findPreset(paintjobName) : null;
+        if (preset != null)
+            return of((GunType) type, preset);
         Paintjob paintjob = paintable.findPaintjob(paintjobName);
         if (paintjob == null && REPORTED.add(reference))
-            FlansLog.log.warn("Unknown paintjob '{}' of {}; using the default one", paintjobName, type);
+            FlansLog.log.warn("Unknown paintjob or preset '{}' of {}; using the default one", paintjobName, type);
         return new PaintedType(type, paintjob == null ? paintable.getDefaultPaintjob() : paintjob);
     }
 
@@ -71,13 +77,21 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable 
         return painted == null ? null : painted.type;
     }
 
-    /** @return the type and colour of a stack, or null for an item without a type */
+    /** The weapon with the parts of one of its presets. */
+    public static PaintedType of(GunType gun, WeaponPreset preset)
+    {
+        return new PaintedType(gun, gun.getDefaultPaintjob(), gun.getWeaponParts().isDefault(preset) ? null : preset.name());
+    }
+
+    /** @return the type and colour of a stack and the preset its parts match, or null for an item without a type */
     @Nullable
     public static PaintedType of(ItemStack stack)
     {
         if (!(stack.getItem() instanceof IFlanItem<?> item))
             return null;
-        return new PaintedType(item.getConfigType(), item instanceof IPaintableItem<?> paintable ? paintable.getPaintjob(stack) : null);
+        Paintjob paintjob = item instanceof IPaintableItem<?> paintable ? paintable.getPaintjob(stack) : null;
+        WeaponPreset preset = item.getConfigType() instanceof GunType gun ? gun.getWeaponParts().of(stack).preset() : null;
+        return preset == null ? new PaintedType(item.getConfigType(), paintjob) : new PaintedType(item.getConfigType(), paintjob, of((GunType) item.getConfigType(), preset).mergedName);
     }
 
     /** Whether two references name the same thing, however they are spelled. */
@@ -103,7 +117,7 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable 
     public String reference()
     {
         if (mergedName != null)
-            return mergedName;
+            return type instanceof GunType ? type.getShortName() + PAINTJOB_SEPARATOR + mergedName : mergedName;
         return paintjob == null || paintjob.isDefault() ? type.getShortName() : type.getShortName() + PAINTJOB_SEPARATOR + paintjob.getName();
     }
 
@@ -120,6 +134,9 @@ public record PaintedType(InfoType type, @Nullable Paintjob paintjob, @Nullable 
             paintable.applyPaintjobToStack(stack, paintjob);
         if (!stack.isEmpty() && mergedName != null && type instanceof ArmorType armor)
             ArmorAttachments.equipReplaced(stack, armor, armor.getReplacedAttachments(mergedName), armor.getReplacedWithout(mergedName));
+        WeaponPreset preset = !stack.isEmpty() && type instanceof GunType gun ? gun.getWeaponParts().findPreset(mergedName) : null;
+        if (preset != null)
+            ((GunType) type).getWeaponParts().applyPreset(stack, preset);
         return stack;
     }
 }

@@ -122,6 +122,9 @@ public final class TooltipKeys
     public static final String OPERATOR_STICK_MODE_REMOVE = "tooltip.flansmodultimate.operator_stick.mode.remove";
     public static final String OPERATOR_STICK_MODE_SET_MAP = "tooltip.flansmodultimate.operator_stick.mode.set_map";
     public static final String OPERATOR_STICK_MODE_SET_OWNER = "tooltip.flansmodultimate.operator_stick.mode.set_owner";
+    public static final String PART_FITS = "tooltip.flansmodultimate.part_fits";
+    public static final String PART_NONE = "tooltip.flansmodultimate.part_none";
+    public static final String PARTS = "tooltip.flansmodultimate.parts";
     public static final String PENETRATING_POWER = "tooltip.flansmodultimate.penetrating_power";
     public static final String PENETRATION_AT_100M = "tooltip.flansmodultimate.penetration_at_100m";
     public static final String PHYSICS_ARMOR_FACINGS = "tooltip.flansmodultimate.physics.armor.facings";

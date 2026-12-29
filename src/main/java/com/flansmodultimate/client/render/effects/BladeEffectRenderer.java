@@ -30,6 +30,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -79,31 +80,39 @@ public final class BladeEffectRenderer
      *
      * @param context where the weapon is drawn, or null inside another model
      */
-    public static void render(ModelGun model, GunAnimations animations, @Nullable ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers)
+    public static void render(ModelGun model, ItemStack stack, GunAnimations animations, @Nullable ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers)
     {
-        BladeEffects effects = model.getType().getBladeEffects();
+        BladeEffects effects = model.getType().getBladeEffects(stack);
         if (!effects.visible() || context == ItemDisplayContext.GUI || ShaderPlatform.isRenderingShadowPass())
             return;
 
         float extension = animations.getToggleExtension(ClientPlatform.partialTick());
-        renderBlade(effects, model.getBladeBase(), model.getBladeTip(), animations.getBladeTrail(), extension, context, poseStack, buffers);
-        renderBlade(effects, model.getSecondBladeBase(), model.getSecondBladeTip(), animations.getSecondBladeTrail(), extension, context, poseStack, buffers);
+        List<HeldBlades.Ends> blades = HeldBlades.of(model, stack).blades();
+        for (int i = 0; i < blades.size(); i++)
+        {
+            // Only two blades leave a trail; further ones are short ones beside them, such as those of a crossguard.
+            BladeTrail history = switch (i)
+            {
+                case 0 -> animations.getBladeTrail();
+                case 1 -> animations.getSecondBladeTrail();
+                default -> null;
+            };
+            renderBlade(effects, blades.get(i), history, extension, context, poseStack, buffers);
+        }
     }
 
-    @SuppressWarnings("java:S107") // One argument per part of the render state
-    private static void renderBlade(BladeEffects effects, @Nullable com.flansmod.common.vector.Vector3f modelBase, @Nullable com.flansmod.common.vector.Vector3f modelTip, BladeTrail history,
-        float extension, @Nullable ItemDisplayContext context, PoseStack poseStack, MultiBufferSource buffers)
+    private static void renderBlade(BladeEffects effects, HeldBlades.Ends blade, @Nullable BladeTrail history, float extension, @Nullable ItemDisplayContext context, PoseStack poseStack,
+        MultiBufferSource buffers)
     {
-        if (modelBase == null || modelTip == null)
-            return;
-
+        com.flansmod.common.vector.Vector3f modelBase = blade.base();
+        com.flansmod.common.vector.Vector3f modelTip = blade.tip();
         Matrix4f pose = poseStack.last().pose();
         Vector3f base = pose.transformPosition(modelBase.x, modelBase.y, modelBase.z, new Vector3f());
         Vector3f tip = pose.transformPosition(modelTip.x, modelTip.y, modelTip.z, new Vector3f());
         tip.sub(base).mul(extension).add(base);
 
         boolean perspective = WorldModelPreview.perspectiveProjection(RenderSystem.getProjectionMatrix());
-        if (effects.trail().visible() && perspective)
+        if (effects.trail().visible() && perspective && history != null)
             renderTrail(effects.trail(), history, context, extension > 0F, base, tip, buffers);
         if (effects.glow().visible() && extension > 0F)
         {
