@@ -3,6 +3,7 @@ package com.flansmodultimate.mixin;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.species.Species;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 /** Custom armor ownership and resting limb poses for the NeoForge armor rendering overload. */
 @SuppressWarnings("java:S107") // Mixin callbacks must match the complete target method signature.
@@ -24,7 +26,9 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, A extends 
     private void flansmodultimateSkipCustomArmorRendering(PoseStack poseStack, MultiBufferSource pBuffer, T livingEntity, EquipmentSlot slot, int packedLight, A model, float limbSwing,
         float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, CallbackInfo ci)
     {
-        if (livingEntity.getItemBySlot(slot).getItem() instanceof CustomArmorItem)
+        ItemStack piece = livingEntity.getItemBySlot(slot);
+        // A piece that does not fit the body of the wearer's species protects without being drawn.
+        if (piece.getItem() instanceof CustomArmorItem || Species.hidesArmor(livingEntity, piece))
         {
             ci.cancel();
         }

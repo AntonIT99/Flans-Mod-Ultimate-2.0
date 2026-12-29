@@ -3,6 +3,7 @@ package com.flansmodultimate.mixin;
 import com.flansmodultimate.api.equipment.IEquipmentPolicy;
 import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.species.Species;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 @Mixin(HumanoidArmorLayer.class)
 public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, A extends HumanoidModel<T>>
@@ -21,7 +23,9 @@ public abstract class HumanoidArmorLayerMixin<T extends LivingEntity, A extends 
     @Inject(method = "renderArmorPiece", at = @At("HEAD"), cancellable = true)
     private void flansmodultimateSkipCustomArmorRendering(PoseStack poseStack, MultiBufferSource pBuffer, T pLivingEntity, EquipmentSlot pSlot, int packedLight, A pModel, CallbackInfo ci)
     {
-        if (pLivingEntity.getItemBySlot(pSlot).getItem() instanceof CustomArmorItem)
+        ItemStack piece = pLivingEntity.getItemBySlot(pSlot);
+        // A piece that does not fit the body of the wearer's species protects without being drawn.
+        if (piece.getItem() instanceof CustomArmorItem || Species.hidesArmor(pLivingEntity, piece))
         {
             ci.cancel();
         }

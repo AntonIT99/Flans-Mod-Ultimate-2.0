@@ -13,6 +13,9 @@ import com.flansmodultimate.common.guns.ProneArmPoses;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
 import com.flansmodultimate.common.raytracing.hits.PlayerBulletHit;
+import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.species.SpeciesBody;
+import com.flansmodultimate.common.species.SpeciesHitbox;
 import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.entity.EntityPlatform;
@@ -82,11 +85,13 @@ public class PlayerSnapshot
     }
 
     /**
-     * @param shape
-     *            the proportions the entity is drawn with
+     * @param drawnShape
+     *            the proportions the entity is drawn with, before the size of its species
      */
-    public PlayerSnapshot(LivingEntity p, float partialTick, HumanoidBody shape)
+    public PlayerSnapshot(LivingEntity p, float partialTick, HumanoidBody drawnShape)
     {
+        SpeciesBody species = Species.of(p).body();
+        HumanoidBody shape = species.scale(drawnShape);
         entity = p;
         time = p.level().getGameTime();
         pos = new Vector3f((float) Mth.lerp(partialTick, p.xOld, p.getX()), (float) Mth.lerp(partialTick, p.yOld, p.getY()), (float) Mth.lerp(partialTick, p.zOld, p.getZ()));
@@ -215,21 +220,26 @@ public class PlayerSnapshot
 
         Matrix4f root = rootTransform(p, partialTick, bodyYaw, shape, swimAmount);
 
-        Matrix4f headTransform = partTransform(root, head, shape.head());
-        Matrix4f bodyTransform = partTransform(root, body, shape.body());
-        if (ModCommonConfig.splitHeadAndTorsoHitboxes())
-            addSplitHeadAndTorso(headTransform, bodyTransform);
-        else
-        {
-            addBox(headTransform, -4F, -8F, -4F, 8F, 8F, 8F, EnumHitboxType.HEAD);
-            addBox(bodyTransform, -4F, 0F, -2F, 8F, 12F, 4F, EnumHitboxType.BODY);
-        }
         Matrix4f rightArmTransform = partTransform(root, rightArm, shape.rightArm());
         Matrix4f leftArmTransform = partTransform(root, leftArm, shape.leftArm());
-        addBox(rightArmTransform, -3F, -2F, -2F, 4F, 12F, 4F, EnumHitboxType.RIGHTARM);
-        addBox(leftArmTransform, -1F, -2F, -2F, 4F, 12F, 4F, EnumHitboxType.LEFTARM);
-        addBox(partTransform(root, rightLeg, shape.rightLeg()), -2F, 0F, -2F, 4F, 12F, 4F, EnumHitboxType.LEGS);
-        addBox(partTransform(root, leftLeg, shape.leftLeg()), -2F, 0F, -2F, 4F, 12F, 4F, EnumHitboxType.LEGS);
+        if (species.hitboxes().isEmpty())
+        {
+            Matrix4f headTransform = partTransform(root, head, shape.head());
+            Matrix4f bodyTransform = partTransform(root, body, shape.body());
+            if (ModCommonConfig.splitHeadAndTorsoHitboxes())
+                addSplitHeadAndTorso(headTransform, bodyTransform);
+            else
+            {
+                addBox(headTransform, -4F, -8F, -4F, 8F, 8F, 8F, EnumHitboxType.HEAD);
+                addBox(bodyTransform, -4F, 0F, -2F, 8F, 12F, 4F, EnumHitboxType.BODY);
+            }
+            addBox(rightArmTransform, -3F, -2F, -2F, 4F, 12F, 4F, EnumHitboxType.RIGHTARM);
+            addBox(leftArmTransform, -1F, -2F, -2F, 4F, 12F, 4F, EnumHitboxType.LEFTARM);
+            addBox(partTransform(root, rightLeg, shape.rightLeg()), -2F, 0F, -2F, 4F, 12F, 4F, EnumHitboxType.LEGS);
+            addBox(partTransform(root, leftLeg, shape.leftLeg()), -2F, 0F, -2F, 4F, 12F, 4F, EnumHitboxType.LEGS);
+        }
+        else
+            addOwnBoxes(species, root, head.yRot);
 
         addShieldBox(p.getMainHandItem(), rightHanded ? rightArmTransform : leftArmTransform, !rightHanded, EnumHitboxType.RIGHTITEM);
         addShieldBox(p.getOffhandItem(), rightHanded ? leftArmTransform : rightArmTransform, rightHanded, EnumHitboxType.LEFTITEM);
@@ -662,6 +672,14 @@ public class PlayerSnapshot
         addBox(headTransform, -4F, -4F, -4F + SPLIT_FACE_DEPTH, 8F, 4F, 8F - SPLIT_FACE_DEPTH, EnumHitboxType.NAPE);
         addBox(bodyTransform, -4F, 0F, -2F, 8F, 12F, 2F, EnumHitboxType.BODY);
         addBox(bodyTransform, -4F, 0F, 0F, 8F, 12F, 2F, EnumHitboxType.BACK);
+    }
+
+    /** The boxes of a body with a shape of its own. Its head turns with the look, the rest stays with the body. */
+    private void addOwnBoxes(SpeciesBody species, Matrix4f root, float headYaw)
+    {
+        Matrix4f headTransform = new Matrix4f(root).rotateY(headYaw);
+        for (SpeciesHitbox box : species.hitboxes())
+            addBox(box.part().isHead() ? headTransform : root, box.x(), box.y(), box.z(), box.width(), box.height(), box.depth(), box.part());
     }
 
     /** Adds a box given in model pixels */

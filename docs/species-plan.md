@@ -1,6 +1,6 @@
 # Species: design
 
-Written on 2026-12-29. **Status: specified, nothing is built yet.**
+Written on 2026-12-29. **Status: phase 1 is built, phases 2 to 5 are not.**
 
 A species is the body a player, bot or NPC has: its model, skins, size and traits. Content packs register their own. The Star
 Wars pack is the first user, with a droid species that comes from the droid armors, but nothing here is specific to it.
@@ -85,7 +85,7 @@ The Star Wars pack defines one species `droid` with `Body Armor`. Each droid arm
 ```
 Species droid
 BodyHeight 0.96
-BodyEyeHeight 0.8
+BodyEyeHeight 0.9
 DrawOtherArmor False
 ```
 
@@ -185,9 +185,10 @@ armor or the class again.
 
 ### Size
 
-Both loaders have an event that sets an entity's dimensions and eye height, which avoids the scale attribute of 1.21.1.
-That attribute also changes reach, step height and more, and has no counterpart in 1.20.1. Phase 1 must confirm that the event
-suffices in both versions.
+`SpeciesSize` hooks the dimensions of living entities themselves. The size events of the loaders do not suffice: vanilla checks
+whether a pose has room with `getDimensions(pose)`, which never asks them. The scale attribute of 1.21.1 was left out because
+it also changes reach, step height and more, and has no counterpart in 1.20.1. Only the height changes, the width stays that of
+a player.
 
 - **Tall species collide like a normal player**, so that doors and maps stay usable, but their limbs are hit at full height.
   `RealHeight True` lets a species collide at its real height.

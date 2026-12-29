@@ -1,0 +1,35 @@
+package com.flansmodultimate.common.species;
+
+import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.SpeciesType;
+import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * What a living entity is at the moment. Everything that depends on the species asks {@link Species#of} for this.
+ *
+ * @param species
+ *            the species, or null for a human and for any entity without one
+ * @param skin
+ *            name of the skin of the species, or an empty string for none
+ * @param body
+ *            its size and hit boxes
+ * @param armor
+ *            the worn armor that makes the entity this species, or null
+ */
+public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody body, @Nullable ArmorType armor)
+{
+    public static final BodyState HUMAN = new BodyState(null, StringUtils.EMPTY, SpeciesBody.STANDARD, null);
+
+    /** Whether the entity's own body is not drawn, because the worn armor is the body. */
+    public boolean hidesBody()
+    {
+        return armor != null && species != null && species.isArmorBody();
+    }
+
+    /** Whether armor other than the piece that makes the species is drawn. */
+    public boolean drawsOtherArmor()
+    {
+        return armor == null || armor.isDrawOtherArmor();
+    }
+}

@@ -2,6 +2,8 @@ package com.flansmodultimate.common.raytracing;
 
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.SoleProtection;
+import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.types.SpeciesType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -28,6 +30,6 @@ public final class HeadHits
             if (worn.getItem() instanceof CustomArmorItem armor && armor.getConfigType().isHeadHitsAsBody() && SoleProtection.protects(worn, wearer))
                 return true;
         }
-        return false;
+        return Species.has(wearer, SpeciesType::isHeadHitsAsBody);
     }
 }

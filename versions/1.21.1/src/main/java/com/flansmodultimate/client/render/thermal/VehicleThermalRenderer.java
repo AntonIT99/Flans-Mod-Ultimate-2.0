@@ -6,6 +6,7 @@ import com.flansmodultimate.client.distant.DistantBoxRenderer;
 import com.flansmodultimate.client.render.WhiteTexture;
 import com.flansmodultimate.client.render.hud.VehicleOpticsClient;
 import com.flansmodultimate.common.entity.*;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.mixin.PostChainAccessor;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import com.flansmodultimate.platform.render.VertexPlatform;
@@ -196,7 +197,7 @@ public final class VehicleThermalRenderer
     {
         boolean hot = entity instanceof LivingEntity || entity instanceof Driveable || entity instanceof Bullet || entity instanceof Grenade;
         Minecraft mc = Minecraft.getInstance();
-        if (!hot || entity == mc.player || !entity.isAlive() || entity.isInvisible())
+        if (!hot || entity == mc.player || !entity.isAlive() || Species.isUnseen(entity))
             return false;
         // A remote drone's first-person feed looks out of the drone itself.
         if (entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson())

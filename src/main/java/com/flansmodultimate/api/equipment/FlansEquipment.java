@@ -20,11 +20,13 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.MechaAddonItem;
 import com.flansmodultimate.common.item.ShootableItem;
 import com.flansmodultimate.common.item.SoleProtection;
+import com.flansmodultimate.common.species.SpeciesSize;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.util.ModUtils;
 import org.jetbrains.annotations.ApiStatus;
 
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -166,13 +168,22 @@ public final class FlansEquipment
     }
 
     /**
-     * Tells whether worn Flan armor replaces the wearer's own body, as a droid's does. A renderer then draws nothing of that body, not even
+     * Tells whether worn Flan armor replaces the wearer's own body, as that of a droid species does. A renderer then draws nothing of that body, not even
      * the translucent one that spectators and team mates see of an invisible entity. Unlike {@link EquippedArmorProperties#invisibility()},
      * this leaves out pieces that are not working at the moment, such as worn-out ones or ones switched off while sprinting. Either side.
      */
     public static boolean hidesBody(LivingEntity wearer)
     {
         return CustomArmorItem.hidesBody(wearer);
+    }
+
+    /**
+     * The size an entity has in the body of its species, which worn armor may give it. For entities that work out their
+     * dimensions without the game's own method; all others have it already. Either side.
+     */
+    public static EntityDimensions speciesDimensions(LivingEntity entity, EntityDimensions dimensions)
+    {
+        return SpeciesSize.scale(entity, dimensions);
     }
 
     /**

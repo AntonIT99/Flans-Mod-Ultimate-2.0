@@ -5,16 +5,19 @@ import com.mojang.authlib.GameProfile;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.EventHooks;
 
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Explosion;
@@ -28,6 +31,10 @@ public final class EntityPlatform
     private static final ResourceLocation ABILITY_SPEED = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "ability_speed");
     /** The firm stand abilities give */
     private static final ResourceLocation ABILITY_STAND = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "ability_stand");
+    /** What a species does to health, speed and knockback */
+    private static final ResourceLocation SPECIES_HEALTH = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "species_health");
+    private static final ResourceLocation SPECIES_SPEED = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "species_speed");
+    private static final ResourceLocation SPECIES_KNOCKBACK = ResourceLocation.fromNamespaceAndPath(FlansMod.MOD_ID, "species_knockback");
 
     private EntityPlatform()
     {}
@@ -64,6 +71,32 @@ public final class EntityPlatform
         attribute.removeModifier(ABILITY_STAND);
         if (firm)
             attribute.addTransientModifier(new AttributeModifier(ABILITY_STAND, 1D, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** Whether the entity's maximum health is that of a species. */
+    public static boolean hasSpeciesHealth(LivingEntity entity)
+    {
+        AttributeInstance health = entity.getAttribute(Attributes.MAX_HEALTH);
+        return health != null && health.hasModifier(SPECIES_HEALTH);
+    }
+
+    /** Gives the entity the health and speed of a species as factors and its knockback resistance as an amount. */
+    public static void setSpeciesAttributes(LivingEntity entity, float health, float speed, float knockback)
+    {
+        setSpeciesAttribute(entity, Attributes.MAX_HEALTH, SPECIES_HEALTH, health - 1D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        setSpeciesAttribute(entity, Attributes.MOVEMENT_SPEED, SPECIES_SPEED, speed - 1D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        setSpeciesAttribute(entity, Attributes.KNOCKBACK_RESISTANCE, SPECIES_KNOCKBACK, knockback, AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    private static void setSpeciesAttribute(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id, double change, AttributeModifier.Operation operation)
+    {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance == null)
+            return;
+        instance.removeModifier(id);
+        // Saved with the entity, or the health above that of a player would be cut off while it loads.
+        if (change != 0D)
+            instance.addPermanentModifier(new AttributeModifier(id, change, operation));
     }
 
     /** The player's connection latency in milliseconds. */
@@ -107,6 +140,12 @@ public final class EntityPlatform
         return entity.getEquipmentSlotForItem(stack);
     }
 
+    /** Whether a curse keeps the worn piece from being taken off. */
+    public static boolean isBoundToWearer(ItemStack armor)
+    {
+        return EnchantmentHelper.has(armor, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
+    }
+
     /** Whether the slot is one of the four worn armor slots, not a hand or a body slot. */
     public static boolean isHumanoidArmor(EquipmentSlot slot)
     {
@@ -121,6 +160,18 @@ public final class EntityPlatform
     public static float height(EntityDimensions dimensions)
     {
         return dimensions.height();
+    }
+
+    /** Whether the size is one that nothing scales, as that of a sleeping body. */
+    public static boolean isFixed(EntityDimensions dimensions)
+    {
+        return dimensions.fixed();
+    }
+
+    /** The size with another height and the eyes at a height of their own. */
+    public static EntityDimensions scaleHeight(EntityDimensions dimensions, float heightScale, float eyeScale)
+    {
+        return dimensions.fixed() ? dimensions : dimensions.scale(1F, heightScale).withEyeHeight(dimensions.eyeHeight() * eyeScale);
     }
 
     /** Whether the entity has been added to a level, as opposed to only constructed. */

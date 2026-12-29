@@ -1,0 +1,284 @@
+package com.flansmodultimate.common.species;
+
+import com.flansmodultimate.api.entity.HumanoidBody;
+import com.flansmodultimate.common.item.CustomArmorItem;
+import com.flansmodultimate.common.raytracing.EnumHitboxType;
+import com.flansmodultimate.common.raytracing.PlayerSnapshot;
+import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.SpeciesType;
+import com.flansmodultimate.common.types.TypeFile;
+import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.network.client.PacketSpeciesChoices;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
+import com.flansmodultimate.platform.network.PacketBuffer;
+import com.flansmodultimate.platform.network.TestPacketBuffers;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+class SpeciesTest
+{
+    private static SpeciesType droid;
+    private static SpeciesType lizard;
+
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+        droid = species("speciesTestDroid", "Body Armor", "Bloodless True");
+        lizard = species("speciesTestLizard", "Height 2.1", "MaxHealth 30", "Skin green lizard_green", "Skin brown lizard_brown");
+    }
+
+    @AfterEach
+    void forgetClientChoices()
+    {
+        SpeciesChoices.clearClient();
+    }
+
+    @Test
+    void aSpeciesReadsItsKeys()
+    {
+        assertTrue(droid.isArmorBody());
+        assertTrue(droid.isBloodless());
+        assertFalse(lizard.isArmorBody());
+        assertEquals(1.5F, lizard.getHealthModifier());
+        assertEquals(2.1F, lizard.getBody().height());
+        assertEquals(List.of("green", "brown"), List.copyOf(lizard.getSkinNames()));
+        assertSame(lizard, SpeciesType.find("speciesTestLizard"));
+        assertEquals("", lizard.withSkin("blue").skin());
+    }
+
+    @Test
+    void humanIsBuiltIn()
+    {
+        species("Human", "Height 3");
+        assertNull(SpeciesType.find("human"));
+        assertSame(BodyState.HUMAN, new SpeciesChoice("Human", "").resolve());
+    }
+
+    @Test
+    void aMissingSpeciesAndOneMadeOfArmorCountAsHuman()
+    {
+        assertSame(BodyState.HUMAN, new SpeciesChoice("speciesTestNotInstalled", "").resolve());
+        assertSame(BodyState.HUMAN, new SpeciesChoice("speciesTestDroid", "").resolve());
+        assertSame(lizard, new SpeciesChoice("speciesTestLizard", "green").resolve().species());
+    }
+
+    @Test
+    void wornArmorMakesAnyoneItsSpecies()
+    {
+        ArmorType type = armor("Species speciesTestDroid", "BodyHeight 0.96", "DrawOtherArmor False");
+        CustomArmorItem item = mock(CustomArmorItem.class);
+        ItemStack stack = stack(item, type);
+        ItemStack other = stack(mock(CustomArmorItem.class), armor("Bloodless True"));
+        LivingEntity mob = humanoid(LivingEntity.class);
+        assertSame(BodyState.HUMAN, Species.of(mob));
+
+        when(mob.getArmorSlots()).thenReturn(List.of(other, stack));
+        assertSame(droid, Species.of(mob).species());
+        assertEquals(0.96F, Species.of(mob).body().height());
+        assertTrue(Species.hidesBody(mob));
+        assertTrue(Species.hidesArmor(mob, other));
+        assertFalse(Species.hidesArmor(mob, stack));
+
+        when(item.isInactive(stack, mob)).thenReturn(true);
+        assertSame(BodyState.HUMAN, Species.of(mob));
+        assertFalse(Species.hidesBody(mob));
+    }
+
+    @Test
+    void wornArmorComesBeforeTheChoice()
+    {
+        UUID id = UUID.randomUUID();
+        Player player = clientPlayer(id);
+        SpeciesChoices.receive(Map.of(id, new SpeciesChoice("speciesTestLizard", "brown")), true);
+        assertSame(lizard, Species.of(player).species());
+        assertEquals("brown", Species.of(player).skin());
+
+        ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestDroid"));
+        when(player.getArmorSlots()).thenReturn(List.of(helmet));
+        assertSame(droid, Species.of(player).species());
+
+        when(player.getArmorSlots()).thenReturn(List.of());
+        assertSame(lizard, Species.of(player).species());
+    }
+
+    @Test
+    void aSingleChangeLeavesTheOthersAndAFullTableDoesNot()
+    {
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        SpeciesChoice choice = new SpeciesChoice("speciesTestLizard", "");
+        SpeciesChoices.receive(Map.of(first, choice), true);
+        SpeciesChoices.receive(Map.of(second, choice), false);
+        assertSame(lizard, SpeciesChoices.get(clientPlayer(first)).species());
+
+        SpeciesChoices.receive(Map.of(first, SpeciesChoice.HUMAN), false);
+        assertSame(BodyState.HUMAN, SpeciesChoices.get(clientPlayer(first)));
+
+        SpeciesChoices.receive(Map.of(first, choice), true);
+        assertSame(BodyState.HUMAN, SpeciesChoices.get(clientPlayer(second)));
+    }
+
+    @Test
+    void armorNamingAnUnknownSpeciesIsPlainArmor()
+    {
+        assertNull(armor("Species speciesTestNotInstalled").getBodyState());
+        assertNull(armor("Bloodless True").getBodyState());
+    }
+
+    @Test
+    void choicesSurviveASaveEvenWithoutTheirPack()
+    {
+        UUID id = UUID.randomUUID();
+        UUID human = UUID.randomUUID();
+        SpeciesChoice missing = new SpeciesChoice("speciesTestNotInstalled", "red");
+        SpeciesSavedData data = new SpeciesSavedData();
+        data.set(id, missing);
+        data.set(human, missing);
+        data.set(human, SpeciesChoice.HUMAN);
+        CompoundTag saved = data.save(new CompoundTag(), null);
+        saved.getCompound("players").put("nobody", new CompoundTag());
+
+        SpeciesSavedData loaded = SpeciesSavedData.load(saved);
+        assertEquals(missing, loaded.get(id));
+        assertSame(SpeciesChoice.HUMAN, loaded.get(human));
+        assertEquals(1, saved.getCompound("players").getAllKeys().stream().filter(key -> !key.equals("nobody")).count());
+    }
+
+    @Test
+    void choicesTravelToClients()
+    {
+        UUID id = UUID.randomUUID();
+        Player player = clientPlayer(id);
+        PacketBuffer buffer = new PacketBuffer(TestPacketBuffers.buffer());
+        try
+        {
+            new PacketSpeciesChoices(Map.of(id, new SpeciesChoice("speciesTestLizard", "green")), true).encodeInto(buffer);
+            PacketSpeciesChoices decoded = new PacketSpeciesChoices();
+            decoded.decodeInto(buffer);
+            assertEquals(0, buffer.readableBytes());
+            decoded.handleClientSide(player, player.level());
+        }
+        finally
+        {
+            buffer.release();
+        }
+        assertSame(lizard, Species.of(player).species());
+        assertEquals("green", Species.of(player).skin());
+    }
+
+    @Test
+    void aBodyWithBoxesOfItsOwnIsHitInThem()
+    {
+        LivingEntity mob = humanoid(LivingEntity.class);
+        ItemStack helmet = stack(mock(CustomArmorItem.class),
+            armor("Species speciesTestDroid", "BodyHeight 0.96", "BodyHitbox Head -4 8 -4 8 6 8", "BodyHitbox Body -4 14 -4 8 10 8"));
+        when(mob.getArmorSlots()).thenReturn(List.of(helmet));
+        PlayerSnapshot snapshot = snapshot(mob);
+
+        assertEquals(List.of(EnumHitboxType.HEAD, EnumHitboxType.BODY), snapshot.hitboxes.stream().map(hitbox -> hitbox.type).toList());
+        assertFalse(snapshot.raytrace(new Vector3f(0F, 0.7F, -2F), new Vector3f(0F, 0F, 4F)).isEmpty());
+        assertTrue(snapshot.raytrace(new Vector3f(0F, 1.2F, -2F), new Vector3f(0F, 0F, 4F)).isEmpty());
+    }
+
+    @Test
+    void aBodyWithoutBoxesOfItsOwnIsHitAsAScaledPlayer()
+    {
+        LivingEntity mob = humanoid(LivingEntity.class);
+        Vector3f across = new Vector3f(0F, 0F, 4F);
+        assertTrue(snapshot(mob).raytrace(new Vector3f(0F, 3F, -2F), across).isEmpty());
+
+        ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestDroid", "BodyHeight 3.6"));
+        when(mob.getArmorSlots()).thenReturn(List.of(helmet));
+        assertFalse(snapshot(mob).raytrace(new Vector3f(0F, 3F, -2F), across).isEmpty());
+    }
+
+    private static SpeciesType species(String name, String... lines)
+    {
+        SpeciesType type = new SpeciesType();
+        type.load(file(name, EnumType.SPECIES, lines));
+        return type;
+    }
+
+    private static ArmorType armor(String... lines)
+    {
+        ArmorType type = new ArmorType();
+        type.load(file("speciesTestArmor", EnumType.ARMOR, lines));
+        return type;
+    }
+
+    private static TypeFile file(String name, EnumType type, String... lines)
+    {
+        List<String> all = new ArrayList<>(List.of("Name " + name, "ShortName " + name));
+        all.addAll(List.of(lines));
+        return new TypeFile(name, type, new ContentPack("test", Path.of("build", "test-packs", "species")), all);
+    }
+
+    private static ItemStack stack(CustomArmorItem item, ArmorType type)
+    {
+        ItemStack stack = mock(ItemStack.class);
+        when(item.getConfigType()).thenReturn(type);
+        when(stack.getItem()).thenReturn(item);
+        return stack;
+    }
+
+    private static Player clientPlayer(UUID id)
+    {
+        Player player = mock(Player.class);
+        Level level = mock(Level.class);
+        try
+        {
+            var side = Level.class.getField("isClientSide");
+            side.setAccessible(true);
+            side.setBoolean(level, true);
+        }
+        catch (ReflectiveOperationException exception)
+        {
+            throw new AssertionError(exception);
+        }
+        when(player.level()).thenReturn(level);
+        when(player.getUUID()).thenReturn(id);
+        when(player.getArmorSlots()).thenReturn(List.of());
+        return player;
+    }
+
+    private static PlayerSnapshot snapshot(LivingEntity entity)
+    {
+        return new PlayerSnapshot(entity, 1F, HumanoidBody.standard(HumanoidBody.PLAYER_SCALE, 0F));
+    }
+
+    private static <T extends LivingEntity> T humanoid(Class<T> type)
+    {
+        T entity = mock(type);
+        Level level = mock(Level.class);
+        when(entity.level()).thenReturn(level);
+        when(entity.getMainArm()).thenReturn(HumanoidArm.RIGHT);
+        when(entity.getMainHandItem()).thenReturn(ItemStack.EMPTY);
+        when(entity.getOffhandItem()).thenReturn(ItemStack.EMPTY);
+        when(entity.getItemInHand(any())).thenReturn(ItemStack.EMPTY);
+        when(entity.getDeltaMovement()).thenReturn(Vec3.ZERO);
+        when(entity.getArmorSlots()).thenReturn(List.of());
+        return entity;
+    }
+}

@@ -25,6 +25,7 @@ public final class FlansModHelpCommand
         new Topic("teams", "Teams & loadouts", "Join teams, choose classes and view ranks", false,
             List.of(new Entry("teams help", "Browse team and round commands", "", "/teams help", false), new Entry("teams admin", "Open the operator command centre", "", "/teams admin", true),
                 new Entry("ranks", "View rank and progression commands", "[help | prestige | leaderboard | stats]", "/ranks", false),
+                new Entry("species", "Show or change what you are, such as human or droid", "get | set <species> [<skin or armor>]", "/species", false),
                 new Entry("tryclass", "Try a class loadout", "<class> | list [filter] | clear", "/tryclass", true),
                 new Entry("tryteam", "Try a team's equipment", "<team> | list [filter] | clear", "/tryteam", true))),
         new Topic("admin", "Server administration", "Find entities, change physics and spawn particles", true,

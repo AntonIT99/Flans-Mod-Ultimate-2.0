@@ -40,6 +40,8 @@ import com.flansmodultimate.common.guns.EnumFunction;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.MeleeGuard;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.species.Species;
+import com.flansmodultimate.common.species.SpeciesChoices;
 import com.flansmodultimate.config.*;
 import com.flansmodultimate.hooks.client.ClientGunHooksImpl;
 import com.flansmodultimate.mixin.DeathScreenAccessor;
@@ -641,6 +643,14 @@ public final class ClientEventHandler
         EraClientViews.appendTooltip(event.getItemStack(), event.getToolTip());
     }
 
+    /** A body that is not drawn has no bare arm to show either. */
+    @SubscribeEvent
+    public static void onRenderArm(RenderArmEvent event)
+    {
+        if (Species.hidesBody(event.getPlayer()))
+            event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event)
     {
@@ -648,6 +658,7 @@ public final class ClientEventHandler
         DriveableDamageEffects.clear();
         GuidanceWireRenderer.reset();
         AbilityClient.reset();
+        SpeciesChoices.clearClient();
         AbilityEffects.reset();
         FireControlClient.reset();
         DriveableCollisionBypass.reset();
