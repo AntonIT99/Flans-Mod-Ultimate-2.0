@@ -138,7 +138,8 @@ if (!project.hasProperty('withoutMinecraftMcp') && (mcpJar.get().asFile.isFile()
             systemProperty 'fmu.mcp.captureDir', captureDir
             if (useTestProfile)
             {
-                gameDirectory = second ? secondTestProfile : testProfile
+                // A single-pack client keeps its own fixture world: the shared one would lose the other packs' content.
+                gameDirectory = run.name.startsWith('clientOnly') ? new File(run.gameDirectory.get().asFile, 'mcp-test') : second ? secondTestProfile : testProfile
                 systemProperty 'fmu.mcp.testProfile', 'true'
                 programArguments.addAll('--width', width, '--height', height)
             }
