@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.logRecoverable;
@@ -170,10 +171,10 @@ public class ArmorType extends PaintableType
     /** Names of the texture layouts, which tell which images and models of an attachment fit, the first ones before the others; empty when it takes none. */
     @Getter
     protected List<String> attachmentLayouts = List.of();
-    protected List<String> defaultAttachmentNames = List.of();
-    /** Resolved on first use, when every definition is loaded. */
-    @Nullable
-    private List<ArmorAttachmentType> defaultAttachments;
+    /** Names of the default attachments, by the ID of the paintjob they belong to or {@link #EVERY_PAINTJOB}. */
+    protected Map<Integer, List<String>> defaultAttachmentNames = Map.of();
+    /** Resolved on first use, when every definition is loaded; by paintjob as the names. */
+    private final Map<Integer, List<ArmorAttachmentType>> defaultAttachments = new ConcurrentHashMap<>();
     /** Names of the attachments whose colour the texture already shows, so that it need not be drawn over it. */
     protected List<String> paintedAttachmentNames = List.of();
     /** Resolved on first use, when every definition is loaded. */
@@ -316,9 +317,23 @@ public class ArmorType extends PaintableType
             if (!attachmentPoints.containsKey(point))
                 logError("TintMask names '" + point + "', which is no AttachmentPoint of the armour", file);
         attachmentLayouts = readValuesInLines("AttachmentLayout", file, 1).orElse(List.of()).stream().flatMap(Arrays::stream).map(ArmorPatch::name).distinct().toList();
-        defaultAttachmentNames = readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
+        defaultAttachmentNames = readDefaultAttachments(file);
         paintedAttachmentNames = readValuesInLines("PaintedAttachment", file, 1).orElse(List.of()).stream().map(values -> values[0]).toList();
         bareTints = readBareTints(file);
+    }
+
+    private Map<Integer, List<String>> readDefaultAttachments(TypeFile file)
+    {
+        Map<Integer, List<String>> names = new HashMap<>();
+        for (String[] values : readValuesInLines("DefaultAttachment", file, 1).orElse(List.of()))
+        {
+            Paintjob paintjob = values.length > 1 ? findPaintjob(values[1]) : null;
+            if (values.length > 1 && paintjob == null)
+                logError("DefaultAttachment names '" + values[1] + "', which is no paintjob of the armour; ignoring it", file);
+            else
+                names.computeIfAbsent(paintjob == null ? EVERY_PAINTJOB : paintjob.getId(), unused -> new ArrayList<>()).add(values[0]);
+        }
+        return Collections.unmodifiableMap(names);
     }
 
     private Map<String, Map<Integer, Integer>> readBareTints(TypeFile file)
@@ -443,12 +458,33 @@ public class ArmorType extends PaintableType
         return tintMasks.getOrDefault(point, List.of());
     }
 
-    /** What a new piece wears on its attachment points. Only to be asked once every definition is loaded. */
-    public List<ArmorAttachmentType> getDefaultAttachments()
+    /**
+     * What a new piece in a paintjob wears on its attachment points. One that belongs to the paintjob takes the place of a general
+     * one at the same point. Only to be asked once every definition is loaded.
+     */
+    public List<ArmorAttachmentType> getDefaultAttachments(@Nullable Paintjob paintjob)
     {
-        if (defaultAttachments == null)
-            defaultAttachments = resolveAttachments("DefaultAttachment", defaultAttachmentNames);
-        return defaultAttachments;
+        int id = paintjob == null ? 0 : paintjob.getId();
+        return defaultAttachments.computeIfAbsent(defaultAttachmentNames.containsKey(id) ? id : EVERY_PAINTJOB, this::resolveDefaultAttachments);
+    }
+
+    private List<ArmorAttachmentType> resolveDefaultAttachments(int paintjobId)
+    {
+        List<ArmorAttachmentType> general = resolveAttachments("DefaultAttachment", defaultAttachmentNames.getOrDefault(EVERY_PAINTJOB, List.of()));
+        if (paintjobId == EVERY_PAINTJOB)
+            return general;
+        List<ArmorAttachmentType> worn = new ArrayList<>(general);
+        for (ArmorAttachmentType own : resolveAttachments("DefaultAttachment", defaultAttachmentNames.get(paintjobId)))
+        {
+            int place = 0;
+            while (place < worn.size() && !(general.contains(worn.get(place)) && worn.get(place).getPoint().equals(own.getPoint())))
+                place++;
+            if (place < worn.size())
+                worn.set(place, own);
+            else
+                worn.add(own);
+        }
+        return List.copyOf(worn);
     }
 
     /** @return whether the texture shows the colour of the attachment without it. Only to be asked once every definition is loaded. */
@@ -483,6 +519,26 @@ public class ArmorType extends PaintableType
     public List<ArmorAttachmentType> getReplacedAttachments(String oldName)
     {
         return resolveAttachments("Replaces", replacedAttachmentNames.getOrDefault(oldName, List.of()));
+    }
+
+    /**
+     * The merged definitions that wore more than the default attachments, for the creative tab. Those that look the same are named once. Only to
+     * be asked once every definition is loaded.
+     */
+    public List<PaintedType> getReadyMade()
+    {
+        Map<List<Object>, PaintedType> readyMade = new LinkedHashMap<>();
+        replacedNames.forEach((oldName, paintjobName) ->
+        {
+            List<ArmorAttachmentType> worn = getReplacedAttachments(oldName);
+            if (worn.isEmpty())
+                return;
+            Paintjob paintjob = StringUtils.isBlank(paintjobName) ? null : findPaintjob(paintjobName);
+            if (paintjob == null)
+                paintjob = getDefaultPaintjob();
+            readyMade.putIfAbsent(List.of(paintjob.getId(), Set.copyOf(worn)), new PaintedType(this, paintjob, oldName));
+        });
+        return List.copyOf(readyMade.values());
     }
 
     private List<ArmorAttachmentType> resolveAttachments(String key, List<String> attachmentNames)
