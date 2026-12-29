@@ -398,6 +398,26 @@ public final class ArmorAttachments
     }
 
     /**
+     * Puts on what a merged definition wore. It counts as having come with the piece, so an attachment that a loadout names for the
+     * same point takes its place.
+     */
+    public static void equipReplaced(ItemStack armor, ArmorType type, List<ArmorAttachmentType> attachments)
+    {
+        attachments.forEach(attachment -> ModUtils.getItemStack(attachment).ifPresent(stack -> equipReplaced(armor, type, attachment, stack, ItemStackData.builtInRegistries())));
+    }
+
+    private static void equipReplaced(ItemStack armor, ArmorType type, ArmorAttachmentType attachment, ItemStack stack, HolderLookup.Provider registries)
+    {
+        equip(armor, type, attachment, stack, registries);
+        // The stack is empty once it went on, as the last of the saved ones.
+        if (!stack.isEmpty())
+            return;
+        ListTag saved = savedItems(type, ItemStackData.view(armor), registries);
+        saved.getCompound(saved.size() - 1).putBoolean(NBT_CAME_WITH_PIECE, true);
+        store(armor, type, saved);
+    }
+
+    /**
      * Puts what somebody chose for a point of a piece in the place of everything there. A jetpack on the back stays, and takes its
      * room.
      *

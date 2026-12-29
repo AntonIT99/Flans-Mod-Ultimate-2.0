@@ -249,7 +249,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             if (bare != null)
                 renderTint(poseStack, scope, model, armorType, point, bare, distance, packedLight, overlay);
         }
-        for (ArmorAttachmentType attachment : attached)
+        for (ArmorAttachmentType attachment : armorType.inDrawOrder(attached))
         {
             if (attachment.getTint() != null && !armorType.isPainted(attachment))
                 renderTint(poseStack, scope, model, armorType, attachment.getPoint(), attachment.getTint(), distance, packedLight, overlay);

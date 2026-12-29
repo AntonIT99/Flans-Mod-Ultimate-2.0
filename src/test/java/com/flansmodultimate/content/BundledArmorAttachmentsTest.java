@@ -38,6 +38,24 @@ class BundledArmorAttachmentsTest
             return points.contains(attachment.point())
                 && (attachment.tinted() && masks.contains(attachment.point()) || attachment.layouts().isEmpty() && !attachment.tinted() || attachment.layouts().stream().anyMatch(layouts::contains));
         }
+
+        /** The piece as a merged definition wore it, whose own attachments take the place of the default ones at their point. */
+        Piece wearing(List<String> own, Map<String, Attachment> attachments, Path file, List<String> mistakes)
+        {
+            List<String> worn = new ArrayList<>(defaults);
+            for (String name : own.stream().map(BundledArmorAttachmentsTest::lower).toList())
+            {
+                Attachment attachment = attachments.get(name);
+                if (attachment == null || !takes(attachment))
+                {
+                    mistakes.add(file + " replaces a piece that wore " + name + ", which does not exist or does not fit");
+                    continue;
+                }
+                worn.removeIf(other -> attachments.containsKey(other) && attachments.get(other).point().equals(attachment.point()));
+                worn.add(name);
+            }
+            return new Piece(points, masks, layouts, worn);
+        }
     }
 
     @Test
@@ -117,7 +135,8 @@ class BundledArmorAttachmentsTest
             if (!words(file, "PaintedAttachment").isEmpty() && words(file, "BareTint").isEmpty())
                 mistakes.add(file + " has no BareTint, so its painted color stays when the attachment is taken off");
             pieces.put(lower(BundledPackShortNamesTest.shortName(file)), piece);
-            BundledPackShortNamesTest.values(file, "Replaces").forEach(line -> pieces.put(lower(line[1]), piece));
+            for (String[] line : BundledPackShortNamesTest.values(file, "Replaces"))
+                pieces.put(lower(line[1]), piece.wearing(List.of(line).subList(Math.min(3, line.length), line.length), attachments, file, mistakes));
         }
         return pieces;
     }

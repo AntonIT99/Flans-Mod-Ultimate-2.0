@@ -77,7 +77,7 @@ public class ReplacedArmorItem extends CustomArmorItem
             return;
         // The default attachments, which the change starts from, may belong to the paintjob.
         configType.applyPaintjobToStack(stack, getPaintjob(data));
-        getOwnAttachments().forEach(attachment -> ArmorAttachments.equip(stack, configType, attachment));
+        ArmorAttachments.equipReplaced(stack, configType, getOwnAttachments());
     }
 
     @Override

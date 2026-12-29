@@ -184,6 +184,16 @@ class ArmorAttachmentsTest
     }
 
     @Test
+    void attachmentsAreDrawnInTheOrderOfThePoints()
+    {
+        List<ArmorAttachmentType> ordered = List.of(white, badge, strangeBadge);
+        assertSame(ordered, tunic.inDrawOrder(ordered));
+        assertEquals(List.of(white, badge, strangeBadge), tunic.inDrawOrder(List.of(badge, white, strangeBadge)));
+        assertEquals(List.of(white, strangeBadge, badge), tunic.inDrawOrder(List.of(strangeBadge, badge, white)));
+        assertEquals(List.of(white, pouch), tunic.inDrawOrder(List.of(pouch, white)));
+    }
+
+    @Test
     void aDefaultAttachmentStaysOffOnceItIsTakenOff()
     {
         ItemStack armor = new ItemStack(Items.IRON_CHESTPLATE);
@@ -481,6 +491,12 @@ class ArmorAttachmentsTest
         utils.when(() -> ModUtils.getItem(merged)).thenReturn(Optional.of(Items.IRON_CHESTPLATE));
         assertEquals(old.getDefaultAttachments(), worn(old.convert(new ItemStack(Items.LEATHER_CHESTPLATE)), merged));
         assertFalse(ArmorAttachments.hasOwn(ItemStackData.view(replaced(merged, "attachmenttunicplain").convert(new ItemStack(Items.LEATHER_CHESTPLATE)))));
+
+        ItemStack ofAClass = old.convert(new ItemStack(Items.LEATHER_CHESTPLATE));
+        ArmorAttachments.equip(ofAClass, merged, white);
+        assertEquals(List.of(badge, white), worn(ofAClass, merged), "what a class names takes the place of what the old piece wore");
+        ArmorAttachments.equip(ofAClass, merged, red);
+        assertEquals(List.of(badge, white), worn(ofAClass, merged), "but not of what the class named before");
 
         ItemStack bare = new ItemStack(Items.LEATHER_CHESTPLATE);
         ArmorAttachments.detachLast(bare, merged, registries);

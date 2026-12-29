@@ -221,7 +221,7 @@ a few dozen different soldiers would fill the graphics memory. This design uses 
 Paintjobs cost nothing extra: a painted piece uses one image, as today.
 
 **Possible later gain:** many tunics differ only in rank insignia. If ranks became patches too, much of the 32 MB images would no
-longer be needed. This is not part of the plan, but the format allows it.
+longer be needed. The [rank insignia trial](#rank-insignia-trial) tries this with one tunic.
 
 ## Textures
 
@@ -231,6 +231,30 @@ longer be needed. This is not part of the plan, but the format allows it.
   for names. The normal version of a sensitive tab is a plain tab without a symbol.
 - Clean images must not reveal a symbol that the normal version hides.
 - Position differences between cuts are handled by the layouts.
+
+## Rank insignia trial
+
+The 11 enlisted and NCO field tunics of the army are one tunic, `GermanCoatSchuetzeFeldgrau`, with a `rank` point. The other tunics keep
+their rank until this trial is decided on.
+
+- One attachment per rank brings all of its insignia: the sleeve badge of the enlisted ranks, or the lace and pips of both shoulder
+  straps and the lace of both collar halves of the NCOs. A bare tunic is that of a Schütze.
+- The tunic lists `rank` before `piping`, because attachments are drawn in the order of the points. The branch colour then lies over
+  the lace.
+- The images hold only what the rank adds, partly transparent at the edges, so one image fits every cloth colour. Two NCO ranks have
+  a tropical version with copper-brown lace.
+- Each former tunic has a `Replaces` line with its paintjob and rank. It stays a ready-made item in the creative tab, and classes and
+  worlds that name it need no change.
+- Officers need more than this: their cords have no cloth edge like that of the lower ranks, so the branch colour has to be masked by
+  the rank instead of the tunic.
+
+Result, compared in game with the former tunics:
+
+- Looks: at most 0.2 % of the pixels of a close-up change. The collar lace of the NCOs is about one pixel wider.
+- Drawing time: about 0.1 ms per 100 soldiers of mixed ranks, and 0.2 to 0.3 ms per 100 soldiers of the same rank.
+- Graphics memory, calculated: the 11 ranks in one colour need about 350 MB as tunics of their own. One tunic with ranks needs 32 MB and up
+  to 2 MB per rank.
+- The lace at the back of the collar is on another part of the sheet and needs a small image of its own (`..._nco_collar_edge`).
 
 ## Waffenfarbe and division tabs
 
@@ -242,7 +266,8 @@ longer be needed. This is not part of the plan, but the format allows it.
 - All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of collar tabs
   leave out the rank wings, so each rank has its own.
 - Where the collar sits differently in the encrypted texture, a mask of the same name and size in `encrypted/` replaces it.
-- Rank stays part of the tunic for now.
+- Rank stays part of the tunic, except on the enlisted and NCO field tunic of the army, which is a trial. See
+  [Rank insignia](#rank-insignia-trial).
 - Classes with a role of their own wear its colour: medics, pioneers, motorcycle riflemen and staff officers.
 - Division tabs are 17 image attachments on `collar` with two layouts, `field_tunic` and `panzer_jacket`. They cover the right
   collar tab of the SS tunics. Thirteen follow the official plate in the SS soldiers' calendar of 1945; the skull, the Estonian,

@@ -17,6 +17,7 @@ import net.minecraft.world.item.ArmorItem;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -166,6 +167,8 @@ public class ArmorType extends PaintableType
     protected Map<String, List<String>> replacedAttachmentNames = Map.of();
     /** How many attachments each named point takes. */
     protected Map<String, Integer> attachmentPoints = Map.of();
+    /** Where each of those points comes in the definition, which decides what is drawn over what. */
+    private Map<String, Integer> drawPlaces = Map.of();
     /** Grey images by attachment point, which mark what an attachment with a colour paints. */
     protected Map<String, List<ArmorPatch>> tintMasks = Map.of();
     /** Names of the texture layouts, which tell which images and models of an attachment fit, the first ones before the others; empty when it takes none. */
@@ -312,6 +315,10 @@ public class ArmorType extends PaintableType
             points.put(ArmorPatch.name(values[0]), room == null ? 1 : Math.max(1, room));
         }
         attachmentPoints = Collections.unmodifiableMap(points);
+        Map<String, Integer> places = new HashMap<>();
+        for (String point : points.keySet())
+            places.put(point, places.size());
+        drawPlaces = Collections.unmodifiableMap(places);
         tintMasks = ArmorPatch.read("TintMask", file, this);
         for (String point : tintMasks.keySet())
             if (!attachmentPoints.containsKey(point))
@@ -432,6 +439,23 @@ public class ArmorType extends PaintableType
     public boolean hasAttachmentPoints()
     {
         return !attachmentPoints.isEmpty();
+    }
+
+    /**
+     * The order to draw attachments in, which is that of their points in the definition. What lies over something else on the cloth
+     * then always does, no matter which went on first.
+     */
+    public List<ArmorAttachmentType> inDrawOrder(List<ArmorAttachmentType> attached)
+    {
+        for (int i = 1; i < attached.size(); i++)
+            if (drawPlace(attached.get(i)) < drawPlace(attached.get(i - 1)))
+                return attached.stream().sorted(Comparator.comparingInt(this::drawPlace)).toList();
+        return attached;
+    }
+
+    private int drawPlace(ArmorAttachmentType attachment)
+    {
+        return drawPlaces.getOrDefault(attachment.getPoint(), Integer.MAX_VALUE);
     }
 
     /** @return the names of its attachment points, in the order of the definition */

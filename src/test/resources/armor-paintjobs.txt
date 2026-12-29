@@ -1,6 +1,3 @@
-germancoatfeldwebelfeldgrau: Steingrau Olive
-germancoatgefreiterfeldgrau: Steingrau
-germancoatgefreiterveteranfeldgrau: Steingrau
 germancoatgeneralderinfanteriefeldgrau: Steingrau
 germancoatgeneralfeldmarschallfeldgrau: Steingrau
 germancoatgeneralleutnantfeldgrau: Steingrau
@@ -11,18 +8,11 @@ germancoathistoricalleader: Black
 germancoatleutnantfeldgrau: Steingrau
 germancoatmajorfeldgrau: Steingrau
 germancoatmedicfeldgrau: Steingrau Desert Forest Winter
-germancoatoberfeldwebelfeldgrau: Steingrau
-germancoatobergefreiterfeldgrau: Steingrau
 germancoatoberleutnantfeldgrau: Steingrau
-germancoatoberoberschuetzefeldgrau: Steingrau
 germancoatoberstfeldgrau: Steingrau
 germancoatoberstleutnantfeldgrau: Steingrau
 germancoatrommel: Desert
 germancoatschuetzefeldgrau: Steingrau Desert Olive Forest
-germancoatstabsfeldwebelfeldgrau: Steingrau
-germancoatstabsgefreiterfeldgrau: Steingrau
-germancoatunterfeldwebelfeldgrau: Steingrau
-germancoatunteroffizierfeldgrau: Steingrau Desert
 germanfeldhoseerbsenmuster: Splittermuster Sumpfmuster EichenlaubmusterSpring EichenlaubmusterAutumn Leibermuster
 germanfeldhosefeldgrau: Steingrau Desert Forest Winter Black
 germanfeldmuetzem38feldgrau: Steingrau Desert Forest Winter Black
