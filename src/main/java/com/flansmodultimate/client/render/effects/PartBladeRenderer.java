@@ -43,31 +43,40 @@ public final class PartBladeRenderer
     private static final float[] ROUND_CORE = {0.38F, 0.36F, 0.13F, 1.1F, 0.5F};
 
     /** Draws one blade in the space of the weapon's model. */
-    public static void render(WeaponAssembly.Blade blade, BladeEffects.Tint tint, float extension, boolean cull, PoseStack poseStack, MultiBufferSource buffers, int packedLight)
+    public static void render(WeaponAssembly.Blade blade, BladeEffects effects, float extension, boolean cull, PoseStack poseStack, MultiBufferSource buffers, int packedLight)
     {
-        render(blade, tint, extension, cull, WhiteTexture.get(), poseStack, buffers, packedLight);
+        render(blade, effects.tint(), blade.width() * effects.width(), extension, cull, WhiteTexture.get(), poseStack, buffers, packedLight);
     }
 
     @SuppressWarnings("java:S107") // Matches the other render helpers, which pass the render state explicitly
-    static void render(WeaponAssembly.Blade blade, BladeEffects.Tint tint, float extension, boolean cull, ResourceLocation white, PoseStack poseStack, MultiBufferSource buffers, int packedLight)
+    static void render(WeaponAssembly.Blade blade, BladeEffects.Tint tint, float width, float extension, boolean cull, ResourceLocation white, PoseStack poseStack, MultiBufferSource buffers,
+        int packedLight)
     {
         poseStack.pushPose();
         BladeEffectRenderer.applyExtension(blade.base(), blade.tip(), extension, poseStack);
         VertexPlatform.mulPose(poseStack, blade.placement());
         poseStack.scale(MODEL_UNIT, MODEL_UNIT, MODEL_UNIT);
+        if (width <= 0F)
+        {
+            poseStack.popPose();
+            return;
+        }
+        // Lengths along the blade are divided by the width again, so that the tip keeps its proportions
+        poseStack.scale(width, width, width);
+        float length = blade.length() / width;
         boolean flat = blade.shape() == BladeShape.FLAT;
         // The shell writes no depth and comes first, so that the core behind it is drawn over it and keeps its full colour.
         if (!ShaderPlatform.isRenderingShadowPass())
         {
             Pen shell = new Pen(buffers.getBuffer(EnumRenderPass.GLOW_ALPHA_NO_DEPTH_WRITE.getRenderType(white, false, cull)), poseStack.last(), tint.shell(), SHELL_ALPHA,
                 LightTexture.FULL_BRIGHT);
-            draw(shell, flat, flat ? FLAT_SHELL : ROUND_SHELL, blade.length());
+            draw(shell, flat, flat ? FLAT_SHELL : ROUND_SHELL, length);
         }
         boolean dark = tint.core().brightness() < DARK_CORE;
         // Shader mods draw everything opaque first, which would put the shell over the core. So the dark core counts as see-through as well, though it is not.
         RenderType coreType = dark ? CustomRenderType.entityTranslucentUnsorted(white, cull) : EnumRenderPass.GLOW_ALPHA.getRenderType(white, false, cull);
         Pen core = new Pen(buffers.getBuffer(coreType), poseStack.last(), tint.core(), 1F, dark ? packedLight : LightTexture.FULL_BRIGHT);
-        draw(core, flat, flat ? FLAT_CORE : ROUND_CORE, blade.length());
+        draw(core, flat, flat ? FLAT_CORE : ROUND_CORE, length);
         poseStack.popPose();
     }
 

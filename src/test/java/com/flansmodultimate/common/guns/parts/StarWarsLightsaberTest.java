@@ -65,7 +65,7 @@ class StarWarsLightsaberTest
     private static final Path DEFINITIONS = PACK.resolve("flans_content/wolffstarwars/definitions");
     private static final Path ASSETS = PACK.resolve("assets/flansmod");
     private static final ContentPack CONTENT = new ContentPack("Star Wars Lightsaber Test", Path.of("build/test-packs/lightsabers"));
-    private static final int PRESETS = 38;
+    private static final int PRESETS = 56;
     private static final float EPSILON = 1E-4F;
     private static final int ICON_SIZE = 32;
     private static final int TINT_TOLERANCE = 12;
@@ -148,6 +148,12 @@ class StarWarsLightsaberTest
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
     }
 
+    /** Crystals and lenses are not seen on the hilt, so they have neither a model nor a layer. */
+    private static boolean isInside(AttachmentType part)
+    {
+        return part.getPartSlot().equals("crystal") || part.getPartSlot().equals("lens");
+    }
+
     private static GunType weapon(String name)
     {
         return WEAPONS.stream().filter(weapon -> weapon.getOriginalShortName().equalsIgnoreCase(name)).findFirst().orElseThrow();
@@ -228,7 +234,8 @@ class StarWarsLightsaberTest
             for (WeaponPreset preset : parts.getPresets())
             {
                 presets++;
-                assertEquals(parts.getSlots().size(), parts.getParts(preset).size(), preset.name() + " names a part or a paintjob that is missing or does not fit");
+                assertEquals(preset.partReferences().size(), parts.getParts(preset).size(), preset.name() + " names a part or a paintjob that is missing or does not fit");
+                assertNull(WeaponAssembly.of(parts, parts.getParts(preset), weapon.getBladeEffects(), preset).missing(), preset.name());
                 for (int i = 0; i < preset.partReferences().size(); i++)
                 {
                     String[] reference = preset.partReferences().get(i).split("@");
@@ -246,12 +253,12 @@ class StarWarsLightsaberTest
     void everyCrystalHasASingleAndADoubleBladedPreset()
     {
         List<AttachmentType> crystals = PARTS.stream().filter(part -> part.getPartSlot().equals("crystal")).toList();
-        assertEquals(PRESETS, crystals.size() * WEAPONS.size());
+        assertEquals(19, crystals.size());
         for (GunType weapon : WEAPONS)
         {
             WeaponParts parts = weapon.getWeaponParts();
             for (AttachmentType crystal : crystals)
-                assertEquals(1, parts.getPresets().stream().filter(preset -> parts.getParts(preset).stream().anyMatch(part -> part.type() == crystal)).count(),
+                assertTrue(parts.getPresets().stream().anyMatch(preset -> parts.getParts(preset).stream().anyMatch(part -> part.type() == crystal)),
                     weapon.getOriginalShortName() + " with " + crystal.getOriginalShortName());
         }
     }
@@ -281,7 +288,7 @@ class StarWarsLightsaberTest
             for (Paintjob paintjob : type.getPaintjobs().values())
             {
                 assertIcon(paintjob.getIcon().toLowerCase(Locale.ROOT));
-                if (type instanceof AttachmentType part && !part.getPartSlot().equals("crystal"))
+                if (type instanceof AttachmentType part && !isInside(part))
                 {
                     assertTrue(Files.exists(ASSETS.resolve("textures/skins/" + paintjob.getTextureName().toLowerCase(Locale.ROOT) + ".png")), id);
                     assertTrue(translations.has("paintjob.flansmod." + paintjob.getDisplayName().toLowerCase(Locale.ROOT)), paintjob.getDisplayName());
@@ -312,7 +319,7 @@ class StarWarsLightsaberTest
             {
                 WeaponAssembly assembly = WeaponAssembly.of(parts, parts.getParts(preset), weapon.getBladeEffects(), preset);
                 List<IconLayer> layers = IconLayer.of(parts, assembly, icon -> !icon.equals(preset.name()) && hasIcon(icon));
-                assertEquals(parts.getSlots().size() + 1, layers.size(), preset.name());
+                assertEquals(parts.getParts(preset).stream().filter(part -> !isInside(part.type())).count() + 2, layers.size(), preset.name());
                 assertSameIcon(preset.name(), layers, assembly.effects());
             }
         }
@@ -322,7 +329,7 @@ class StarWarsLightsaberTest
     {
         BufferedImage icon = readIcon(name);
         // The white blades have darker edges in their own icons, so that they stand out from a light background
-        int tolerance = name.endsWith("white") ? WHITE_TOLERANCE : TINT_TOLERANCE;
+        int tolerance = name.contains("white") ? WHITE_TOLERANCE : TINT_TOLERANCE;
         BufferedImage composed = new BufferedImage(ICON_SIZE, ICON_SIZE, BufferedImage.TYPE_INT_ARGB);
         for (IconLayer layer : layers)
         {
@@ -371,10 +378,10 @@ class StarWarsLightsaberTest
         for (GunType weapon : WEAPONS)
         {
             String base = weapon.getWeaponParts().getIconLayers();
-            for (String layer : List.of("_blade", "_bladecore", "_blade_flat", "_bladecore_flat", "_inside"))
+            for (String layer : List.of("_blade", "_bladecore", "_blade_flat", "_bladecore_flat", "_blade_short", "_bladecore_short", "_blade_crossguard", "_bladecore_crossguard", "_inside"))
                 readIcon("layers/" + base + layer);
             for (AttachmentType part : PARTS)
-                if (!part.getPartSlot().equals("crystal") && weapon.getWeaponParts().findSlot(part) != null)
+                if (!isInside(part) && weapon.getWeaponParts().findSlot(part) != null)
                     for (Paintjob paintjob : part.getPaintjobs().values())
                         readIcon("layers/" + paintjob.getIcon().toLowerCase(Locale.ROOT) + "_" + base);
         }
@@ -394,7 +401,7 @@ class StarWarsLightsaberTest
         {
             for (AttachmentType part : PARTS)
             {
-                if (part.getPartSlot().equals("crystal"))
+                if (isInside(part))
                     continue;
                 String name = "com.flansmod.client.model." + part.getModelName().replace("wolffstarwars.", "wolffstarwars.Model");
                 assumeTrue(Files.exists(classes.resolve(name.replace('.', '/') + ".class")), "the pack is not compiled");
@@ -404,7 +411,7 @@ class StarWarsLightsaberTest
                     assertLooksOutwards(name, (TexturedPolygon[]) faces.get(piece));
             }
         }
-        assertEquals(21, models);
+        assertEquals(41, models);
     }
 
     private static void assertLooksOutwards(String name, TexturedPolygon[] faces)

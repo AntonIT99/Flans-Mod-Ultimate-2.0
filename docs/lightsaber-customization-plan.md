@@ -1,7 +1,7 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: steps 0 to 6 are done, but the new colours of step 5 were not looked at in the game yet. Step 7 is
-planned in detail in [Hilt parts](#hilt-parts), [Lenses](#lenses) and [Presets](#presets), but not built yet.** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: steps 0 to 7 are done, but the new colours of step 5 and the new shapes and lenses of step 7 were not
+looked at in the game yet.** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
@@ -109,7 +109,8 @@ The hilts of today are stacks of tubes on one axis and nearly break at the same 
 - At the joints the radii run from about 0.6 to 1.0. The trial showed no gap in any mix of the Classic and the Sith hilt,
   because their emitters and pommels already end in collars that are wider than the grips. Only a part without such a collar gets one of 0.85. The
   dark hilt is flat and gets an adapter from flat to round.
-- A curved grip also names an angle for its upper end.
+- A curved grip also names an angle for each end, `JointAngle` and `JointBottomAngle`.
+- An emitter may have `SideBlades <height> <length> [<distance from the axis>]`: two thin blades in the plane of the swing. They glow but leave no trail.
 
 The weapon itself has `DoubleBladed true`, `BladeLengthFactor 0.93` and, if its axis is not that of the model, `PartAxis <x> <z>`. It may name
 `JointTop` and `JointBottom` too, for the time without a grip.
@@ -230,6 +231,7 @@ image per finish of each part. The layers were cut from the 20 icons of today at
 
 - `IconLayers <name>` in the definition of the weapon switches this on. The images are in `textures/item/layers`: `<icon of the part>_<name>`,
   `<name>_blade`, `<name>_bladecore`, and both again with `_flat` for a flat blade. The crystal tints the blade.
+- `BladeIcon <name>` on an emitter picks blade layers of its own instead, such as `_short` and `_crossguard`.
 - `<name>_inside` is the power cell, which is seen while there is no grip. Without a crystal or an emitter there is no blade.
 - A preset with an icon of its own keeps it, and so does the bare core. A test compares the layers of every preset with its icon.
 - An emitter has one image per weapon, since it is drawn at both ends of the double-bladed one.
@@ -294,7 +296,7 @@ From the models of today, 21 parts:
 | Grip, double | Jedi (hinge), Guard (wrapped), Sith (finned) |
 | Pommel | Classic, Consular, Sentinel, Sith, Dark |
 
-New parts for step 7, 20 in number, all of our own design. They come from what famous hilts have in common, not from single hilts, so that a
+New parts since step 7, 20 in number, all of our own design. They come from what famous hilts have in common, not from single hilts, so that a
 player can put together something close to most of them. "Old Republic" means that the shape is frequent among the hilts of that game.
 
 | Slot | Part | Shape | Seen on |
@@ -322,14 +324,12 @@ player can put together something close to most of them. "Old Republic" means th
 
 - The hilts of today cover the rest already: Classic for the thin neck of Luke Skywalker and Obi-Wan Kenobi, Sith for the slanted shroud of Anakin
   Skywalker and Vader, Consular for Mace Windu, Dark for the Darksaber, Double Guard for the Temple Guard and Double Sith for Maul.
-- **Finishes.** Silver and black is the most common one on famous hilts and is missing today. Every new part has four finishes: silver and
-  black, electrum (gold), white, and gunmetal and black. Curved, Long, Noble and Scrap grips have brown leather or cloth in addition. The families of today get
-  those of the four that they lack.
-- **What the engine lacks:** side blades, for example `SideBlades <height> <length>` on the emitter, which also need glow, trail and an icon. Bent grips
-  (`JointAngle`, turned around a point on the axis, so the curve has to end there), short blades (`BladeLength`) and grips of any length work already.
+- **Finishes.** Silver and black is the most common one on famous hilts and was missing before. Every new part has four finishes: silver and
+  black, electrum (gold), white, and gunmetal and black. Curved, Long, Noble and Scrap grips have brown leather or cloth in addition. The older families got
+  those of the four that they lacked. All new parts share one texture per finish.
 - **Icons:** all grips keep the same two joints in the icon, so that layers still fit together. A long or short grip is hinted at by its drawing, not by its
-  length. Short and side blades need blade layers of their own.
-- **Recipes:** each new part gets one, following the pattern in [Survival](#survival). The test that every part can be made demands it.
+  length. Short and side blades have blade layers of their own.
+- **Recipes:** see [Survival](#survival).
 
 Seen, but left out: the knuckle bow of several Old Republic hilts (the hand model would cut through it), hilts with a visible crystal chamber (hidden by the hand),
 and the blaster in Ezra Bridger's first lightsaber, the light whip and the folding double hilt of Pong Krell, which are new weapons rather than parts.
@@ -337,7 +337,8 @@ and the blaster in Ezra Bridger's first lightsaber, the light whip and the foldi
 ### Lenses
 
 An optional fifth slot that changes the character of the blade without changing its colour. Advanced Lightsabers and Original
-Trilogy have the same idea. Cracked needs no new engine key; Fine needs a blade width and Inverting a choice of which colour the core takes.
+Trilogy have the same idea. A lens is a part like the crystal, whose values are laid over the blade after it: Cracked has `BladeFlicker`, `BladeLightning` and
+`BladeLightningSize`, Fine has `BladeWidth` and Inverting has `InvertBladeCore True`, which turns a light core dark and the dark one of a black crystal light.
 
 | Lens | Effect |
 | --- | --- |
@@ -348,12 +349,12 @@ Trilogy have the same idea. Cracked needs no new engine key; Fine needs a blade 
 
 ### What this gives
 
-| | Today | After the conversion, without any new part |
-| --- | --- | --- |
-| Single | 14 | 20 emitters × 14 grips × 14 pommels × 14 crystals = 54,880 |
-| Double-bladed | 6 | 20 emitters × 6 grips × 14 crystals = 1,680 |
+| | Before | After the conversion | After step 7 |
+| --- | --- | --- | --- |
+| Single | 14 | 20 emitters × 14 grips × 14 pommels × 14 crystals = 54,880 | 87 emitters × 64 grips × 48 pommels × 19 crystals × 4 lenses = 20,312,064 |
+| Double-bladed | 6 | 20 emitters × 6 grips × 14 crystals = 1,680 | 87 emitters × 27 grips × 19 crystals × 4 lenses = 178,524 |
 
-Each finish of a part counts as one here.
+Each finish of a part counts as one here, and "no lens" as one of the lenses.
 
 ### Presets
 
@@ -364,7 +365,7 @@ Each finish of a part counts as one here.
 | Those of today | done | 20 | Unchanged in look and name |
 | Double-bladed in the missing colours | done | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
 | New colours | done | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
-| New shapes | 7 | 18 | See below |
+| New shapes | done | 18 | See below |
 
 The hilts of the 18 presets of step 5 use the parts of today, each colour with a family and a finish that suit it:
 
@@ -418,8 +419,10 @@ The pack had no recipes before, so this is a new offer and does not take anythin
 - **Crystal blocks:** kyber crystals are made from a crystal and an amethyst shard and drop the crystal. The full block is made from four crystals
   and drops them. Silk Touch takes the block itself.
 - **Hilt parts:** four iron ingots for an emitter, two for a grip and two iron nuggets for a pommel, around one ingredient for the shape: copper
-  ingot (Classic), quartz (Consular), leather (Sentinel), charcoal (Sith), obsidian (Dark), chain (Double Jedi), gold ingot (Double Guard) or flint
-  (Double Sith). Finishes are made with dyes at the paintjob table, so they need no recipe.
+  ingot (Classic), quartz (Consular), leather (Sentinel), charcoal (Sith), obsidian (Dark), chain (Double Jedi), gold ingot (Double Guard), flint
+  (Double Sith), blaze powder (Crossguard), iron nugget (Short), bamboo (Duelist, Curved), white wool (Disc, Long, Ring pommel), bone (Claw), gold nugget (Crown),
+  lapis lazuli (Noble), raw iron (Scrap), ink sac (Ribbed), prismarine shard (Finned) or iron bars (Ring grip). Finishes are made with dyes at the paintjob table, so they need no recipe.
+- **Lenses:** a glass pane, an iron nugget and flint (Cracked), an amethyst shard (Fine) or an ink sac (Inverting).
 - **Empty hilt core:** two copper ingots and redstone, twice as much for the double-bladed one. It is the weapon with an empty list of parts. Without
   it nobody could start from single parts.
 - **Forge:** four iron ingots, a smithing table and any kyber crystal.
@@ -471,9 +474,9 @@ step 2.
 4. **Icons, done.** The layers and the model that combines them.
 5. **More presets and colours, done.** 5 new crystals with recipes, 18 presets from the parts of today, 6 finishes for double hilts, 30 crystal blocks in the 15 missing colours. No new model
    and no engine work.
-6. **Survival, done.** 81 recipes with those of step 5, drops of the crystal blocks.
-7. **New parts.** 20 parts, 3 lenses, 18 presets and the four common finishes. In two halves that can be released on their own: first the parts that need
-   no engine work with their 16 presets, then side blades and lenses with the two crossguard presets.
+6. **Survival, done.** 104 recipes with those of steps 5 and 7, drops of the crystal blocks.
+7. **New parts, done.** 20 parts, 3 lenses, 18 presets and the four common finishes. New in the engine: side blades, an angle for the lower joint, blade width, inverted core,
+   lightning from a part and blade layers by name.
 8. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
 
 Possible later: joining two lightsabers to a double-bladed one, a second crystal for a blade of another colour, crystals in caves, a rack for
@@ -519,6 +522,7 @@ Unit tests:
 
 - **Solid tubes:** the faces of every tube of a part look outwards.
 - **No diversity lost:** each of the 20 old names leads to a preset with the colour values, hilt parts and finishes written down in a fixed table.
+- Side blades, bent grips and lenses are worked out right.
 - Every crystal has a single and a double-bladed preset. Every part and paintjob that a preset names exists and fits its slot.
 - No data gives the defaults, empty data gives an empty hilt, and an empty required slot keeps the weapon switched off.
 - Fitting, exchanging and taking apart keep the number of items, also with a full inventory and when the screen is closed.

@@ -54,7 +54,7 @@ final class WeaponPartRenderer
             return;
         boolean cull = GunItemRenderer.useCulling(weapon, poseStack);
         for (WeaponAssembly.Blade blade : assembly.blades())
-            PartBladeRenderer.render(blade, assembly.effects().tint(), extension, cull, poseStack, buffer, packedLight);
+            PartBladeRenderer.render(blade, assembly.effects(), extension, cull, poseStack, buffer, packedLight);
     }
 
     @SuppressWarnings("java:S107") // Matches the other render helpers, which pass the render state explicitly

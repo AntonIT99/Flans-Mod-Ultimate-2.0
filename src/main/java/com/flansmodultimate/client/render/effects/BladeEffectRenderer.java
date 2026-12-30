@@ -88,16 +88,17 @@ public final class BladeEffectRenderer
 
         float extension = animations.getToggleExtension(ClientPlatform.partialTick());
         List<HeldBlades.Ends> blades = HeldBlades.of(model, stack).blades();
-        for (int i = 0; i < blades.size(); i++)
+        int swung = 0;
+        for (HeldBlades.Ends blade : blades)
         {
-            // Only two blades leave a trail; further ones are short ones beside them, such as those of a crossguard.
-            BladeTrail history = switch (i)
+            // The two main blades leave a trail; the short ones beside them, such as those of a crossguard, are drowned by it.
+            BladeTrail history = blade.side() ? null : switch (swung++)
             {
                 case 0 -> animations.getBladeTrail();
                 case 1 -> animations.getSecondBladeTrail();
                 default -> null;
             };
-            renderBlade(effects, blades.get(i), history, extension, context, poseStack, buffers);
+            renderBlade(effects, blade, history, extension, context, poseStack, buffers);
         }
     }
 
@@ -119,7 +120,7 @@ public final class BladeEffectRenderer
             float modelUnit = (float) Math.cbrt(Math.abs(pose.determinant3x3())) / 16F;
             LivingEntity holder = holder(context);
             float strength = flicker(effects.glow().flicker(), Util.getMillis(), holder == null ? 0 : holder.getId());
-            renderGlow(effects.glow(), strength, base, tip, effects.glow().size() * modelUnit * Mth.sqrt(Math.min(1F, extension)), perspective, buffers);
+            renderGlow(effects.glow(), strength, base, tip, effects.glow().size() * blade.width() * effects.width() * modelUnit * Mth.sqrt(Math.min(1F, extension)), perspective, buffers);
         }
         if (effects.lightning().visible() && extension > 0F)
         {
