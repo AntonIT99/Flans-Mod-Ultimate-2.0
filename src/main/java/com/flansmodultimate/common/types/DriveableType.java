@@ -147,6 +147,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
     protected String engine = StringUtils.EMPTY;
     /** Short name of the only engine this driveable is crafted with, or empty for any that fits. */
     protected String requiredEngine = StringUtils.EMPTY;
+    /** Whether shots get the share of the vehicle's speed that points along their barrel. Bombs always fall with all of it. */
+    protected boolean shotsInheritSpeed;
 
     protected EnumWeaponType primary = EnumWeaponType.NONE;
     protected EnumWeaponType secondary = EnumWeaponType.NONE;
@@ -559,6 +561,7 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         super.read(file);
         engine = readValue("Engine", engine, file).trim();
         requiredEngine = readValue("RequiredEngine", requiredEngine, file).trim();
+        shotsInheritSpeed = readValue("ShotsInheritSpeed", shotsInheritSpeed, file);
         readSeats(file);
         readTroopHold(file);
         optics = VehicleOpticsReader.read(file, seats, warning -> logError(warning, file), issue -> logRecoverable(issue, file));

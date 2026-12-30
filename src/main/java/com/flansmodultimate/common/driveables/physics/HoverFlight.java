@@ -25,6 +25,8 @@ public final class HoverFlight
     public static final int LANDING_CLEARANCE = 10;
     /** Air below the hull at which it stops sinking until it is level. What is left of its descent takes it down another block. */
     public static final int WAITING_CLEARANCE = 3;
+    /** Height the hover key lifts an aircraft off the ground to, in blocks. */
+    public static final double LIFT_OFF_HEIGHT = 5D;
     private static final float LEVEL_SHARE = 0.1F;
     private static final float MIN_LEVEL_STEP = 0.5F;
     private static final float MAX_LEVEL_STEP = 3F;
@@ -37,7 +39,9 @@ public final class HoverFlight
         LEVELLING,
         HOVERING,
         /** Held without weight until it can fly by itself again. */
-        STARTING;
+        STARTING,
+        /** Rising from the ground to the height it then hovers at. */
+        LIFTING_OFF;
 
         private static final State[] STATES = values();
 
@@ -49,7 +53,7 @@ public final class HoverFlight
         /** @return whether hovering alone moves the aircraft */
         public boolean isHovering()
         {
-            return this == LEVELLING || this == HOVERING;
+            return this == LEVELLING || this == HOVERING || this == LIFTING_OFF;
         }
     }
 
@@ -121,7 +125,7 @@ public final class HoverFlight
     /** @return whether the aircraft levels out by itself instead of keeping its attitude */
     public static boolean levels(State state, boolean sinking, Clearance clearance)
     {
-        return state == State.LEVELLING || state == State.HOVERING && sinking && clearance != Clearance.FAR;
+        return state == State.LEVELLING || state == State.LIFTING_OFF || state == State.HOVERING && sinking && clearance != Clearance.FAR;
     }
 
     /**
@@ -137,6 +141,16 @@ public final class HoverFlight
     public static State afterLeaving(State state)
     {
         return state == State.FLYING ? State.FLYING : State.LEVELLING;
+    }
+
+    /**
+     * @param risen height above the place it stood at, in blocks
+     * @param stopped whether the pilot throttles down or something above keeps it from rising
+     * @return what the state is while an aircraft lifts off: it hovers at its height, or where it was stopped
+     */
+    public static State afterRising(State state, double risen, boolean stopped)
+    {
+        return state == State.LIFTING_OFF && (stopped || risen >= LIFT_OFF_HEIGHT) ? State.LEVELLING : state;
     }
 
     /** @return what the state is once the pilot turned the aircraft */

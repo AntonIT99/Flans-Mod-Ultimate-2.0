@@ -203,4 +203,37 @@ class HoverFlightTest
         assertEquals(State.FLYING, State.byId(99));
         assertEquals(Clearance.FAR, Clearance.byId(-1));
     }
+
+    @Test
+    void itRisesFromTheGroundToItsHeight()
+    {
+        Vec3 velocity = Vec3.ZERO;
+        double height = 0D;
+        State state = State.LIFTING_OFF;
+        for (int tick = 0; tick < 200 && state == State.LIFTING_OFF; tick++)
+        {
+            assertTrue(state.isHovering() && HoverFlight.levels(state, false, HoverFlight.Clearance.WAITING));
+            velocity = HoverFlight.velocity(velocity, 1);
+            height += velocity.y;
+            state = HoverFlight.afterRising(state, height, false);
+        }
+        assertEquals(State.LEVELLING, state);
+        for (int tick = 0; tick < 200; tick++)
+        {
+            velocity = HoverFlight.velocity(velocity, 0);
+            height += velocity.y;
+        }
+        assertEquals(HoverFlight.LIFT_OFF_HEIGHT, height, 1.5D);
+    }
+
+    @Test
+    void whatStopsItLeavesItHoveringWhereItIs()
+    {
+        assertEquals(State.LIFTING_OFF, HoverFlight.afterRising(State.LIFTING_OFF, 2D, false));
+        assertEquals(State.LEVELLING, HoverFlight.afterRising(State.LIFTING_OFF, 2D, true));
+        assertEquals(State.LEVELLING, HoverFlight.afterLeaving(State.LIFTING_OFF));
+        assertEquals(State.LIFTING_OFF, HoverFlight.afterTurning(State.LIFTING_OFF));
+        assertEquals(State.STARTING, HoverFlight.afterKey(State.LIFTING_OFF, true));
+        assertEquals(State.HOVERING, HoverFlight.afterRising(State.HOVERING, 9D, true));
+    }
 }

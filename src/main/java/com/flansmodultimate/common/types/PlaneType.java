@@ -237,6 +237,12 @@ public class PlaneType extends DriveableType
     protected float airBrakeStrengthMultiplier = 1F;
     /** Whether the aircraft stops in the air and hovers there on its pilot's key. */
     protected boolean hasHover;
+    /** Whether it can leave the atmosphere. Nothing here uses this and the two values below; mods with a space of their own do. */
+    protected boolean canReachOrbit;
+    /** Hyperdrive class after the lore: 1 is normal, 0.5 twice as fast, 2 half as fast. 0 without a hyperdrive. */
+    protected float hyperdriveClass;
+    /** Speed in space after the lore, in MGLT. 0 when it is as fast there as in the air. */
+    protected float spaceSpeedMglt;
     protected boolean hasWing;
     protected boolean foldWingForLand;
     protected boolean flyWithOpenDoor;
@@ -351,6 +357,18 @@ public class PlaneType extends DriveableType
         return 1F;
     }
 
+    /** @return the number of the key, or 0 with a warning when it is not above 0 */
+    private float readPositive(String key, TypeFile file)
+    {
+        if (!file.hasConfigLine(key))
+            return 0F;
+        float value = readValue(key, 0F, file);
+        if (Float.isFinite(value) && value > 0F)
+            return value;
+        FlansLog.log.warn("Ignoring {} of {}: it has to be a number above 0", key, getOriginalShortName());
+        return 0F;
+    }
+
     @Override
     protected void read(TypeFile file)
     {
@@ -462,6 +480,11 @@ public class PlaneType extends DriveableType
             FlansLog.log.warn("Ignoring HasHover of {}: helicopters hold their height on the mode key", getOriginalShortName());
             hasHover = false;
         }
+        canReachOrbit = readValue("CanReachOrbit", canReachOrbit, file);
+        spaceSpeedMglt = readPositive("SpaceSpeedMglt", file);
+        hyperdriveClass = readPositive("HyperdriveClass", file);
+        if (hyperdriveClass > 0F && !canReachOrbit)
+            FlansLog.log.warn("{} has a HyperdriveClass but not CanReachOrbit, where every jump starts", getOriginalShortName());
         invInflight = readValue("InflightInventory", invInflight, file);
         invInflight = readValue("InvInflight", invInflight, file);
 

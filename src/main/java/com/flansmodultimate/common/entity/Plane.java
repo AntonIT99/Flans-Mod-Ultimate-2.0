@@ -59,6 +59,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -112,6 +113,10 @@ public class Plane extends Driveable implements PlaneVisual
     private static final String NBT_HOVER_VELOCITY = "hover_velocity";
     /** Mouse stick deflection, in flap degrees, from which the pilot of a hovering aircraft is turning it. */
     private static final float HOVER_TURN_THRESHOLD = 0.5F;
+    /** Ticks an aircraft may take to start its engine and lift off, which itself takes about fifty. */
+    private static final int LIFT_OFF_TICKS = 200;
+    /** Distance between the points of the hull that need a free way up, in blocks. */
+    private static final double LIFT_OFF_PROBE = 0.75D;
     /** Ticks a predicting client trusts its own hover state before it takes over the server's. */
     private static final int HOVER_PREDICTION_TICKS = 20;
     /** Lever position a climb out of the hover burns fuel for. */
@@ -219,6 +224,10 @@ public class Plane extends Driveable implements PlaneVisual
     @Nullable
     private HoverFlight.State predictedHover;
     private int predictedHoverTicks;
+    /** Height the aircraft stood at when it began to lift off. */
+    private double liftOffFrom;
+    /** Ticks since then, after which it gives up rising. */
+    private int liftOffTicks;
     /** Catapult charge wound up while parked on a carrier spot. Server side and transient, as in the fork. */
     private int catapultCharge;
     /** Rendered heading of the aircraft relative to the machine it is parked on, in degrees. Server side. */
@@ -1026,7 +1035,48 @@ public class Plane extends Driveable implements PlaneVisual
         PlaneType type = getPlaneType();
         if (type == null || isPassenger() || getFlag(FLAG_TIED_DOWN) || getCatapultTicks() > 0 || uncontrollableCrash(type).falling())
             return "refused";
-        return isSupportedByGround() || isInWater() || isFloatingOnWater() || isUnderWater() ? "take_off" : null;
+        if (isInWater() || isFloatingOnWater() || isUnderWater())
+            return "take_off";
+        if (!isSupportedByGround())
+            return null;
+        if (!canFlyOn())
+            return "no_lift_off";
+        return hasRoomToLiftOff() ? null : "blocked";
+    }
+
+    /** @return whether no block is in the way of any part of the hull while it rises to where it would hover */
+    private boolean hasRoomToLiftOff()
+    {
+        for (DriveablePart part : initializedData().getParts().values())
+        {
+            if (part.getBox() == null || part.isDestroyed())
+                continue;
+            AABB box = partBoxModelLocal(part.getBox());
+            int along = Mth.ceil(box.getXsize() / LIFT_OFF_PROBE);
+            int across = Mth.ceil(box.getZsize() / LIFT_OFF_PROBE);
+            for (int x = 0; x <= along; x++)
+            {
+                for (int z = 0; z <= across; z++)
+                {
+                    Vec3 from = modelLocalToWorld(new Vec3(Mth.lerp((double) x / Math.max(1, along), box.minX, box.maxX), box.maxY,
+                        Mth.lerp((double) z / Math.max(1, across), box.minZ, box.maxZ)));
+                    BlockHitResult hit = level().clip(new ClipContext(from, from.add(0D, HoverFlight.LIFT_OFF_HEIGHT, 0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                    if (hit.getType() == HitResult.Type.BLOCK && !hit.isInside())
+                        return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Begins to rise from the ground to the height of {@link HoverFlight#LIFT_OFF_HEIGHT}. */
+    private void beginLiftOff()
+    {
+        beginHover();
+        liftOffFrom = getY();
+        liftOffTicks = 0;
+        engineRequested = true;
+        setHoverState(HoverFlight.State.LIFTING_OFF);
     }
 
     /** Does what the hover key asks for, alike on the server and on the pilot's own screen. Returns the message for it, or null. */
@@ -1048,6 +1098,11 @@ public class Plane extends Driveable implements PlaneVisual
         }
         if (state.isHovering())
             return "no_engine";
+        if (isSupportedByGround())
+        {
+            beginLiftOff();
+            return "lift_off";
+        }
         beginHover();
         return "on";
     }
@@ -1110,13 +1165,16 @@ public class Plane extends Driveable implements PlaneVisual
         boolean turning = (input & TURNING_MASK) != 0
             || controlled && isMouseControlEnabled() && (Math.abs(getFlightPitchControl()) > HOVER_TURN_THRESHOLD || Math.abs(getFlightRollControl()) > HOVER_TURN_THRESHOLD);
         HoverFlight.State before = getHoverState();
+        boolean up = DriveableInput.isDown(input, DriveableInput.FORWARD);
+        boolean down = DriveableInput.isDown(input, DriveableInput.BACKWARD);
         HoverFlight.State state = controlled ? before : HoverFlight.afterLeaving(before);
+        if (state == HoverFlight.State.LIFTING_OFF)
+            state = HoverFlight.afterRising(state, getY() - liftOffFrom, down || ++liftOffTicks > LIFT_OFF_TICKS);
         if (turning)
             state = HoverFlight.afterTurning(state);
         if (state != before)
             setHoverState(state);
-        boolean up = DriveableInput.isDown(input, DriveableInput.FORWARD);
-        boolean down = DriveableInput.isDown(input, DriveableInput.BACKWARD);
+        up |= state == HoverFlight.State.LIFTING_OFF;
         if (!level().isClientSide)
             entityData.set(DATA_HOVER_CLEARANCE, measureHoverClearance().ordinal());
         HoverFlight.Clearance clearance = HoverFlight.Clearance.byId(entityData.get(DATA_HOVER_CLEARANCE));
@@ -1932,7 +1990,7 @@ public class Plane extends Driveable implements PlaneVisual
             return crashFlight(type, crash);
         }
         crashRotation = Vec3.ZERO;
-        if (isSupportedByGround() || isInWater() || isFloatingOnWater())
+        if (isSupportedByGround() && getHoverState() != HoverFlight.State.LIFTING_OFF || isInWater() || isFloatingOnWater())
             endHover();
         if (isHovering())
             return hoverVelocity(type);

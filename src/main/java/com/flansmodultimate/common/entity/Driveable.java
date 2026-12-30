@@ -5180,6 +5180,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return new WeaponBallistics(0D, gravity, drag, true);
         FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, getOperator(), ShootableItem.getRoundsFired(selection.stack()));
         float speed = shot.getMuzzleVelocity(false);
+        Vec3 barrel = speed > 0F ? getDriverWeaponDirection(secondary) : null;
+        if (barrel != null)
+        {
+            shot.setCarrierSpeed(ShotInheritance.carrierSpeed(this, barrel));
+            speed = shot.getLaunchSpeed();
+        }
         // A round with speed-dependent drag has no constant air drag besides it, as Bullet.applyDragAndGravity flies it.
         double quadraticDrag = shot.getQuadraticDrag(level());
         return new WeaponBallistics(Math.max(0F, speed), gravity, quadraticDrag > 0D ? 1D : drag, false, quadraticDrag);

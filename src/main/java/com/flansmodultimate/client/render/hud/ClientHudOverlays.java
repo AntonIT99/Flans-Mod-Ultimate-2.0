@@ -246,6 +246,7 @@ public final class ClientHudOverlays
         {
             case FLYING -> "off";
             case STARTING -> "throttle";
+            case LIFTING_OFF -> "rising";
             default -> braking ? "braking" : "holding";
         };
         int color = switch (state)
