@@ -74,7 +74,7 @@ pixels, and single pixels only for camouflage patterns, insignia and lacing. A c
 | --- | --- | --- | --- | --- |
 | Weapon | 64 | 64 | Wood, metal and grip in clearly different colours | `wolffgermany_pistole08` |
 | Magazine, ammunition | 64 | 64 | At least one cartridge visible | `wolffgermany_pistole08ammo` |
-| Grenade, mine | 64 | 64 | | Weapons of the same period |
+| Grenade, mine | 64 | 64 | | `wolffgermany_stielhandgranate24`, `wolffgermany_smine` |
 | Helmet, cap | 64 or 16 | 16 | Side view, turned the same way as the finished ones of its kind | `wolffgermany_germansplittermusterhelmet` |
 | Tunic, coat | 64 or 16 | 16 | Closed, with collar, buttons and pockets; belt only if it is part of the item | `wolffgermany_germaneichenlaubmuster2coat` |
 | Pants, boots | 64 or 16 | 16 | Piping and gaiters visible | Finished pants and boots |
