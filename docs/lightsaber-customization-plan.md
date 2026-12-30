@@ -1,7 +1,7 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: steps 0 to 2 are done: all lightsabers of the Star Wars pack are put together from parts,
-but players cannot exchange the parts yet. See [Result of the conversion](#result-of-the-conversion).** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: steps 0 to 4 and 6 are done. Steps 5 and 7 are planned in detail in
+[Crystals](#crystals), [Hilt parts](#hilt-parts), [Lenses](#lenses) and [Presets](#presets), but not built yet.** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
@@ -268,15 +268,20 @@ All 14 colours of today, with their exact values:
 | Magenta | 255 45 225 | 1.0 0.1 0.75 | `LightSaberMagenta` |
 | Black | black core, white edge | 0.7 0.74 0.85, flicker 0.25, light 7 | `LightSaberBlack` |
 
-Five new ones, each with a source in the lore. Their values are chosen in the game, clearly apart from their neighbours:
+Five new ones, each with a source in the lore. The blade values are a proposal and are checked in the game. The distance to the nearest other colour is a
+difference in CIELAB; the two closest colours of today, Indigo and Purple, are 15 apart.
 
-| Crystal | Lore |
-| --- | --- |
-| Pink | Seeker crystals |
-| Crimson | Listed next to red for bled crystals. Darker than red |
-| Ember | Reddish orange, as carried by Baylan Skoll and Shin Hati |
-| Gold | Legends. Deeper than yellow |
-| Viridian | Legends. A dark, cool green |
+| Crystal | Blade | Nearest | Lore |
+| --- | --- | --- | --- |
+| Pink | 255 140 190 | Grey, 49 | Seeker crystals. Also in three of the mods looked at |
+| Crimson | 150 0 25 | Red, 43 | Listed next to red for bled crystals. Darker than red |
+| Ember | 255 90 45 | Red, 18 | Reddish orange, as carried by Baylan Skoll and Shin Hati |
+| Gold | 255 170 0 | Yellow, 28 | Legends. Deeper than yellow |
+| Viridian | 0 125 85 | Cyan, 43 | Legends. A dark, cool green |
+
+Turquoise and yellow-green of other mods are left out, because Cyan and Light Green are nearly the same. Ahsoka Tano's yellow-green shoto is Light Green.
+
+Crystal blocks exist in blue, green, purple and red. The other 15 colours need both blocks each, the grown crystals and the full block, so 30 blocks.
 
 ### Hilt parts
 
@@ -289,21 +294,50 @@ From the models of today, 21 parts:
 | Grip, double | Jedi (hinge), Guard (wrapped), Sith (finned) |
 | Pommel | Classic, Consular, Sentinel, Sith, Dark |
 
-New parts, all of our own design, in the order of their worth:
+New parts for step 7, 20 in number, all of our own design. They come from what famous hilts have in common, not from single hilts, so that a
+player can put together something close to most of them. "Old Republic" means that the shape is frequent among the hilts of that game.
 
-| Part | What it does | Lore |
-| --- | --- | --- |
-| Crossguard emitter | Two short side blades | Kylo Ren; an old design from the time of Malachor |
-| Short emitter | Shorter blade for a shoto | Yoda, Ahsoka Tano |
-| Curved grip | Bent hilt for one-handed fencing | Dooku |
-| Long grip | More room for two hands | Long-handle lightsabers of Legends |
-| Ring grip, double | Round guard of the Inquisitors | Spinning lightsaber |
-| Hilts of two more families | For example a slim early hilt and a rough hilt made of scrap | Hilts are made by their owners |
+| Slot | Part | Shape | Seen on |
+| --- | --- | --- | --- |
+| Emitter | Crossguard | Two vents at the sides with short side blades | Kylo Ren, Stellan Gios, Malachor |
+| | Short | Notched tube, blade of 60 % length | Yoda, Ahsoka Tano's second lightsaber |
+| | Duelist | Slim neck with a long lip on one side | Dooku |
+| | Disc | Round guard plate below the opening | Shin Hati, Old Republic |
+| | Claw | Two long prongs beside the blade | Cal Kestis, Old Republic (its most frequent shape) |
+| | Crown | Ring of short ribs that close in on the blade | Plo Koon, Luminara Unduli |
+| | Noble | Smooth, with a narrow gold collar | Sidious, High Republic |
+| | Scrap | Rough gear wheel on a pipe | Rey |
+| Grip, single | Curved | Bent by about 25 degrees | Dooku, Ventress, Ahsoka Tano's white pair |
+| | Short | About half as long | Yoda: 15 cm instead of the usual 28 |
+| | Long | Half as long again, for two hands | Legends |
+| | Ribbed | Close rings over the whole length | Qui-Gon Jinn, Kit Fisto, Luke Skywalker |
+| | Finned | Three long fins that reach past the emitter joint | Revan, Old Republic |
+| | Noble | Smooth body with a slight waist and an inlay | Sidious, Leia Organa, High Republic |
+| | Scrap | Two pipes tied together with cloth | Rey, Starkiller, Old Republic |
+| Grip, double | Ring | Round guard around the hand, open at two sides | Inquisitors |
+| Pommel | Duelist | Slanted, heavy end | Dooku |
+| | Ring | Loose ring to hang it up | Leia Organa, Old Republic |
+| | Noble | Rounded gold cap | Sidious, Mace Windu |
+| | Scrap | Bolt and gear | Rey |
+
+- The hilts of today cover the rest already: Classic for the thin neck of Luke Skywalker and Obi-Wan Kenobi, Sith for the slanted shroud of Anakin
+  Skywalker and Vader, Consular for Mace Windu, Dark for the Darksaber, Double Guard for the Temple Guard and Double Sith for Maul.
+- **Finishes.** Silver and black is the most common one on famous hilts and is missing today. Every new part has four finishes: silver and
+  black, electrum (gold), white, and gunmetal and black. Curved, Long, Noble and Scrap grips have brown leather or cloth in addition. The families of today get
+  those of the four that they lack.
+- **What the engine lacks:** side blades, for example `SideBlades <height> <length>` on the emitter, which also need glow, trail and an icon. Bent grips
+  (`JointAngle`, turned around a point on the axis, so the curve has to end there), short blades (`BladeLength`) and grips of any length work already.
+- **Icons:** all grips keep the same two joints in the icon, so that layers still fit together. A long or short grip is hinted at by its drawing, not by its
+  length. Short and side blades need blade layers of their own.
+- **Recipes:** each new part gets one, following the pattern in [Survival](#survival). The test that every part can be made demands it.
+
+Seen, but left out: the knuckle bow of several Old Republic hilts (the hand model would cut through it), hilts with a visible crystal chamber (hidden by the hand),
+and the blaster in Ezra Bridger's first lightsaber, the light whip and the folding double hilt of Pong Krell, which are new weapons rather than parts.
 
 ### Lenses
 
 An optional fifth slot that changes the character of the blade without changing its colour. Advanced Lightsabers and Original
-Trilogy have the same idea.
+Trilogy have the same idea. Cracked needs no new engine key; Fine needs a blade width and Inverting a choice of which colour the core takes.
 
 | Lens | Effect |
 | --- | --- |
@@ -323,14 +357,53 @@ Each finish of a part counts as one here.
 
 ### Presets
 
-46 instead of 20:
+56 instead of 20:
 
-| Group | Count | Presets |
+| Group | Step | Count | Presets |
+| --- | --- | --- | --- |
+| Those of today | done | 20 | Unchanged in look and name |
+| Double-bladed in the missing colours | 5 | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
+| New colours | 5 | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
+| New shapes | 7 | 18 | See below |
+
+The hilts of the 18 presets of step 5 use the parts of today, each colour with a family and a finish that suit it:
+
+| Colour | Single | Double |
 | --- | --- | --- |
-| Those of today | 20 | Unchanged in look and name |
-| Double-bladed in the missing colours | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
-| New colours | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
-| New shapes | 8 | Red curved, blue curved, green shoto, white shoto, red cracked crossguard, round black blade, red double with ring grip, yellow long grip |
+| Pink | Classic, silver and copper | Double Jedi, silver and copper |
+| Crimson | Sith, gunmetal and black | Double Sith, gunmetal and black |
+| Ember | Sith, bronze | Double Guard, sand and leather |
+| Gold | Consular, gunmetal and gold | Double Jedi, gunmetal and gold |
+| Viridian | Sentinel, gunmetal | Double Guard, sand and leather |
+| Cyan, Light Blue, Light Green, Indigo | today | Double Jedi, in the finish of the single one |
+| Grey, Black | today | Double Sith, gunmetal and black |
+| Orange, Magenta | today | Double Sith, in the finish of the single one |
+
+The double hilts lack six of these finishes, so step 5 paints them: pale brass, pale steel, silver and green, blue and gold for Double Jedi, bronze and violet
+for Double Sith.
+
+The 18 new shapes of step 7. The last column says which lightsaber the look reminds of:
+
+| Preset | Crystal | Emitter, grip, pommel | Finish | Reminds of |
+| --- | --- | --- | --- | --- |
+| Shrouded Blue | Blue | Sith, Sith, Sith | Silver and black | Anakin Skywalker |
+| Ribbed Green | Green | Classic, Ribbed, Classic | Silver and black | Qui-Gon Jinn |
+| Green Shoto | Green | Short, Short, Sith | Silver and black | Yoda |
+| Curved Red | Red | Duelist, Curved, Duelist | Silver and black | Dooku |
+| Curved Blue | Blue | Duelist, Curved, Duelist | Electrum | Dooku as a Jedi |
+| Curved White | White | Consular, Curved, Consular | White | Ahsoka Tano |
+| White Shoto | White | Short, Curved, Consular | White | Ahsoka Tano, second one |
+| Cracked Red Crossguard | Red, Cracked lens | Crossguard, Sith, Scrap | Gunmetal and black | Kylo Ren |
+| Blue Crossguard | Blue | Crossguard, Noble, Noble | Electrum | Stellan Gios, High Republic |
+| Noble Red | Red | Noble, Noble, Noble | Electrum | Sidious |
+| Finned Red | Red | Sentinel, Finned, Sith | Gunmetal and black | Revan |
+| Crowned Blue | Blue | Crown, Ribbed, Classic | Silver and black | Plo Koon |
+| Clawed Blue | Blue | Claw, Scrap, Classic | Gunmetal and black | Cal Kestis |
+| Guarded Ember | Ember | Disc, Long, Ring | White, white cloth | Shin Hati |
+| Yellow Scrap | Yellow | Scrap, Scrap, Scrap | Gunmetal, brown cloth | Rey |
+| Long Yellow | Yellow | Disc, Long, Ring | Electrum, leather | Old Republic |
+| Round Black | Black | Classic, Classic, Classic | Gunmetal and black | Black blades other than the Darksaber |
+| Double Red with Ring Grip | Red | Double Sith, Ring | Gunmetal and black | Inquisitors |
 
 With the first three groups every colour exists as a single and as a double-bladed lightsaber. Presets are named by their look and not after a
 person. Classes of characters, such as Darth Vader, may later get a combination of their own.
@@ -374,8 +447,13 @@ Looked at in the local collection, only for ideas:
 | Legends 8.6.2 | Mixes the sections of 18 designs | Confirms that sections of different hilts look right together |
 | Parzi's Star Wars Mod | Forge block, many character hilts | None |
 
+**References for steps 5 and 7**, looked at on 2026-12-30: about 35 lightsabers with pictures and measures in Wookieepedia, the hilts of eleven mods of the local
+collection, and about 280 hilts of The Old Republic (149 single, 129 double-bladed) from the local game. The mods agree on which designs are famous: most have
+Luke and Anakin Skywalker, Obi-Wan Kenobi, Vader, Dooku, Maul, Mace Windu, Yoda, Ahsoka Tano, Kylo Ren and the Darksaber.
+
 **Rights:** no code, model, texture or sound is copied from any of them, whatever their licence says. The permission for the Fury ship
-does not cover hilts from The Old Republic, so these are not rebuilt either.
+does not cover hilts from The Old Republic, so these are not rebuilt either. That game only shows which shapes are common, and pictures or models of it never
+get into a repository.
 
 ## Steps
 
@@ -390,9 +468,11 @@ step 2.
 2. **Conversion of the pack, done.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Classes and category files name them.
 3. **Forge, done.** Block, menu, screen, sounds, translations, look of the empty core.
 4. **Icons, done.** 84 layers and the model that combines them.
-5. **More presets and colours.** 8 double-bladed ones, 5 new crystals with 10 presets, missing colours of the crystal blocks.
+5. **More presets and colours.** 5 new crystals with recipes, 18 presets from the parts of today, 6 finishes for double hilts, 30 crystal blocks in the 15 missing colours. No new model
+   and no engine work.
 6. **Survival, done.** 46 recipes, drops of the crystal blocks.
-7. **New parts.** Crossguard, short emitter, curved, long and ring grip, lenses, 8 presets, common palette of finishes.
+7. **New parts.** 20 parts, 3 lenses, 18 presets and the four common finishes. In two halves that can be released on their own: first the parts that need
+   no engine work with their 16 presets, then side blades and lenses with the two crossguard presets.
 8. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
 
 Possible later: joining two lightsabers to a double-bladed one, a second crystal for a blade of another colour, crystals in caves, a rack for
@@ -472,8 +552,9 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | 5 | Does taking apart cost anything? | No, always without loss |
 | 6 | Must red be bled and white be purified? | Yes in recipes, as a nod to the lore. No link to Force powers |
 | 7 | Are crystals tied to the light or the dark side? | No, everyone may use every colour |
-| 8 | How many presets? | 46, after step 7 |
+| 8 | How many presets? | 56, after step 7. 46 before the famous lightsabers were looked at |
 | 9 | Do players choose parts in the class menu? | Not at first. Classes hand out presets |
+| 10 | Are presets named after famous owners? | No, by their look. The table of presets says whom each one reminds of |
 
 ## Sources
 
@@ -481,4 +562,11 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 - Components, construction and variants: [Lightsaber](https://starwars.fandom.com/wiki/Lightsaber)
 - Hilt and blade variants, gold and viridian blades, electrum: [Lightsaber, Legends](https://starwars.fandom.com/wiki/Lightsaber/Legends)
 - Flat blade, slit-shaped emitter, sound: [Darksaber](https://starwars.fandom.com/wiki/Darksaber)
+- Measures and looks of famous ones: [Skywalker](https://starwars.fandom.com/wiki/Skywalker_lightsaber), [Yoda](https://starwars.fandom.com/wiki/Yoda's_lightsaber),
+  [Dooku](https://starwars.fandom.com/wiki/Dooku's_lightsaber), [Sidious](https://starwars.fandom.com/wiki/Darth_Sidious'_lightsabers),
+  [Kylo Ren](https://starwars.fandom.com/wiki/Kylo_Ren's_lightsaber), [Shin Hati](https://starwars.fandom.com/wiki/Shin_Hati's_lightsaber),
+  [Leia Organa](https://starwars.fandom.com/wiki/Leia's_lightsaber), [Rey](https://starwars.fandom.com/wiki/Rey's_lightsaber)
+- Kinds of hilts: [curved](https://starwars.fandom.com/wiki/Curved-hilt_lightsaber), [crossguard](https://starwars.fandom.com/wiki/Crossguard_lightsaber),
+  [shoto](https://starwars.fandom.com/wiki/Shoto_lightsaber), [spinning](https://starwars.fandom.com/wiki/Double-bladed_spinning_lightsaber)
+- Hilts of The Old Republic: the local game. [Jedipedia](https://swtor.jedipedia.net/en) lists its items too
 - Reference mods: decompiled classes in the gitignored `decompiled/` folder.
