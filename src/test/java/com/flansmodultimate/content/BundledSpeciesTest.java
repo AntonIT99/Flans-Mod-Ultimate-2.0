@@ -6,9 +6,11 @@ import com.flansmodultimate.common.species.SpeciesHitbox;
 import com.flansmodultimate.common.species.SpeciesLook;
 import com.flansmodultimate.common.species.SpeciesOptions;
 import com.flansmodultimate.common.types.EnumType;
+import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.common.types.TypeFile;
 import com.flansmodultimate.util.ResourceUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import javax.imageio.ImageIO;
@@ -53,6 +55,40 @@ class BundledSpeciesTest
                     check(file, line[1], species, mistakes);
         }
         assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    /** A species or look a class names in vain is only logged in the game. */
+    @Test
+    void bundledClassesNameSpeciesAndLooksOfTheirPack() throws IOException
+    {
+        List<String> mistakes = new ArrayList<>();
+        for (Path definitions : BundledPackShortNamesTest.definitionFolders())
+        {
+            Map<String, Set<String>> looks = new HashMap<>();
+            looks.put(SpeciesType.HUMAN, new HashSet<>());
+            for (Path file : files(definitions, EnumType.SPECIES))
+                for (String[] skin : BundledPackShortNamesTest.values(file, "Skin"))
+                    looks.computeIfAbsent(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT), name -> new HashSet<>()).add(skin[1].toLowerCase(Locale.ROOT));
+            for (Path file : files(definitions, EnumType.ARMOR))
+                for (String[] line : BundledPackShortNamesTest.values(file, "Species"))
+                    looks.computeIfAbsent(line[1].toLowerCase(Locale.ROOT), name -> new HashSet<>()).add(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT));
+            for (Path file : files(definitions, EnumType.PLAYER_CLASS))
+                for (String[] line : BundledPackShortNamesTest.values(file, "Species"))
+                    checkClass(file, line, looks.get(line[1].toLowerCase(Locale.ROOT)), mistakes);
+        }
+        assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    private static void checkClass(Path file, String[] line, @Nullable Set<String> looks, List<String> mistakes)
+    {
+        if (looks == null)
+        {
+            mistakes.add(file + " names the species " + line[1] + ", which its pack does not have");
+            return;
+        }
+        for (int i = line.length > 2 && StringUtils.isNumeric(line[2]) ? 3 : 2; i < line.length; i++)
+            if (!looks.contains(line[i].toLowerCase(Locale.ROOT)))
+                mistakes.add(file + " names the look " + line[i] + ", which the species " + line[1] + " does not have");
     }
 
     private static void check(Path file, String name, Set<String> species, List<String> mistakes) throws IOException
