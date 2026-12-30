@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Attendre la destruction du véhicule précédent ou sa sortie de la carte. Concerne les modèles de véhicules, indépendamment du déploiement des PNJ.",
   "item.flansmod.cartridge": "Cartouche %s",
   "item.flansmod.flagpole": "Drapeau de base Teams",
+  "item.flansmod.handbook": "Manuel de Flan's Mod",
   "item.flansmod.op_stick": "Bâton d'administration des équipes",
   "item.flansmod.rainbowpaintcan": "Pot de peinture arc-en-ciel",
   "item.flansmod.recruitment_orders": "Ordre de recrutement",

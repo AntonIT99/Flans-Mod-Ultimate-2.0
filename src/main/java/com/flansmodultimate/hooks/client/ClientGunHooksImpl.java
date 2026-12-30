@@ -4,6 +4,7 @@ import com.flansmod.client.model.*;
 import com.flansmodultimate.client.DroneMunitionClient;
 import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.debug.DebugHelper;
+import com.flansmodultimate.client.eras.EraClientState;
 import com.flansmodultimate.client.input.EnumAimType;
 import com.flansmodultimate.client.input.GunInputState;
 import com.flansmodultimate.client.input.HeldGunTracker;
@@ -13,11 +14,14 @@ import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.entity.AAGun;
 import com.flansmodultimate.common.entity.DeployedGun;
 import com.flansmodultimate.common.entity.geometry.AAGunBarrelGeometry;
+import com.flansmodultimate.common.eras.EraEnforcement;
+import com.flansmodultimate.common.eras.EraVerdicts;
 import com.flansmodultimate.common.guns.EnumFunction;
 import com.flansmodultimate.common.guns.EnumMeleeDirection;
 import com.flansmodultimate.common.guns.GunArmPoses;
 import com.flansmodultimate.common.guns.MeleeSwing;
 import com.flansmodultimate.common.guns.ShootingHelper;
+import com.flansmodultimate.common.guns.ShotRefusal;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.GunItemHandler;
 import com.flansmodultimate.common.types.*;
@@ -199,10 +203,14 @@ public class ClientGunHooksImpl implements IClientGunHooks
     @Override
     public void tickGunItem(GunItem gunItem, Level level, Player player, PlayerData data, ItemStack gunStack, InteractionHand hand, boolean dualWield)
     {
-        if (player != Minecraft.getInstance().player || gunItem.getConfigType().isDeployable() || !gunItem.getGunItemHandler().gunCanBeHandled(player))
+        if (player != Minecraft.getInstance().player)
             return;
-        if ((!gunItem.getConfigType().isUsableByPlayers() && (!player.getAbilities().instabuild || !ModCommonConfig.get().gunsAlwaysUsableByPlayersInCreativeMode())))
+        boolean usable = gunItem.getConfigType().isUsableByPlayers() || player.getAbilities().instabuild && ModCommonConfig.get().gunsAlwaysUsableByPlayersInCreativeMode();
+        if (gunItem.getConfigType().isDeployable() || !gunItem.getGunItemHandler().gunCanBeHandled(player) || !usable)
+        {
+            explainUnusable(gunItem, player, gunStack, hand, usable);
             return;
+        }
 
         GunType configType = gunItem.getConfigType();
         GunItemHandler gunItemHandler = gunItem.getGunItemHandler();
@@ -244,6 +252,25 @@ public class ClientGunHooksImpl implements IClientGunHooks
             if (primaryFunctionState.isPressed() != primaryFunctionState.isPrevPressed() || secondaryFunctionState.isPressed() != secondaryFunctionState.isPrevPressed() || meleeDirectionChanged)
                 PacketHandler.sendToServer(new PacketGunInput(primaryFunctionState.isPressed(), secondaryFunctionState.isPressed(), hand, meleeDirection));
         }
+    }
+
+    /** The server never hears of the trigger of a gun that cannot be used at all, so the player is told here. */
+    private static void explainUnusable(GunItem gunItem, Player player, ItemStack gunStack, InteractionHand hand, boolean usable)
+    {
+        GunInputState.ButtonState trigger = GunInputState.getPrimaryFunctionState(hand);
+        GunType type = gunItem.getConfigType();
+        // The button that fires the off hand is needed for whatever the main hand holds.
+        if (hand != InteractionHand.MAIN_HAND || !trigger.isPressed() || trigger.isPrevPressed() || type.getPrimaryFunction() != EnumFunction.SHOOT || player.isPassenger())
+            return;
+        EraVerdicts.Verdict era = EraClientState.check(type);
+        if (!era.allowed())
+            player.displayClientMessage(EraEnforcement.blockedMessage(type, era, EraClientState.verdicts().getEras()), true);
+        else if (!usable)
+            ShotRefusal.NOT_FOR_PLAYERS.tell(player, type, gunStack);
+        else if (type.isDeployable())
+            ShotRefusal.NOT_SET_UP.tell(player, type, gunStack);
+        else if (gunItem.getGunItemHandler().needsFreeOffHand(player))
+            ShotRefusal.BOTH_HANDS.tell(player, type, gunStack);
     }
 
     /** @return whether the movement keys changed the requested direction of a directional melee swing */

@@ -1,0 +1,20 @@
+{
+  "parent": "flansmodultimate:first_gun",
+  "display": {
+    "icon": {
+      "id": "flansmod:vehiclecraftingtable"
+    },
+    "title": {
+      "translate": "advancements.flansmodultimate.first_vehicle.title"
+    },
+    "description": {
+      "translate": "advancements.flansmodultimate.first_vehicle.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

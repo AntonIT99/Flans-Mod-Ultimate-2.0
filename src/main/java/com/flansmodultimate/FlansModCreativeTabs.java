@@ -58,6 +58,7 @@ public final class FlansModCreativeTabs
             ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "creative_tab_bullets"))};
 
         List<Supplier<? extends Item>> generalItemList = new ArrayList<>();
+        generalItemList.add(FlansModItems.handbook);
         generalItemList.add(FlansModItems.gunWorkbenchItem);
         generalItemList.add(FlansModItems.vehicleCraftingTableItem);
         generalItemList.add(FlansModItems.paintjobTableItem);

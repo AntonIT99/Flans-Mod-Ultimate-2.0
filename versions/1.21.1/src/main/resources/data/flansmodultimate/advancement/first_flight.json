@@ -1,0 +1,20 @@
+{
+  "parent": "flansmodultimate:first_vehicle",
+  "display": {
+    "icon": {
+      "id": "minecraft:elytra"
+    },
+    "title": {
+      "translate": "advancements.flansmodultimate.first_flight.title"
+    },
+    "description": {
+      "translate": "advancements.flansmodultimate.first_flight.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

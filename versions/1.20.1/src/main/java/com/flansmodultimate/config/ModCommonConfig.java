@@ -4,6 +4,7 @@ import com.electronwill.nightconfig.core.EnumGetMethod;
 import com.electronwill.nightconfig.core.file.FileConfig;
 import com.electronwill.nightconfig.toml.TomlFormat;
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.StarterKit;
 import com.flansmodultimate.common.digitalammo.DigitalAmmoSupplyHandler;
 import com.flansmodultimate.common.driveables.FluidFuel;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
@@ -227,6 +228,8 @@ public final class ModCommonConfig
     private static final EnumValue<EnumPlayerAimPose> PLAYER_AIM_POSE;
     private static final EnumValue<EnumEntityAimPose> ENTITY_AIM_POSE;
     private static final BooleanValue ALLOW_PRONE;
+    private static final BooleanValue STARTER_KIT;
+    private static final ConfigValue<List<? extends String>> STARTER_KIT_ITEMS;
 
     private static final BooleanValue BULLET_FLYBY_SOUNDS;
     private static final DoubleValue BULLET_FLYBY_RANGE_MULTIPLIER;
@@ -613,6 +616,10 @@ public final class ModCommonConfig
             DYNAMIC: a gun is raised only while the mob is firing it. Shields always stay raised.
             """).defineEnum("entityAimPose", EnumEntityAimPose.DYNAMIC);
         ALLOW_PRONE = builder.comment("Whether players can lie prone with the Go Prone key. Lying still on the ground narrows a gun's spread by its ProneSpreadModifier.").define("allowProne", true);
+        STARTER_KIT = builder.comment("Give the items of starterKitItems to every player who joins the world for the first time, unless a Teams round is being played.").define("starterKit", false);
+        builder.comment("What the starter kit holds. One entry each: an item ID, optionally followed by how many, such as \"minecraft:bread 16\".",
+            "\"gun\" stands for a random one-handed gun of the loaded content packs. Every gun comes loaded and with spare magazines.");
+        STARTER_KIT_ITEMS = ConfigSpecValues.defineList(builder, "starterKitItems", StarterKit.DEFAULT_ITEMS, () -> "minecraft:bread 16", StarterKit::isValidEntry);
         builder.pop();
 
         builder.push("Combat Visual Settings");
@@ -1684,6 +1691,18 @@ public final class ModCommonConfig
         return config != null && config.disableDualWielding();
     }
 
+    /** Whether new players get a starter kit. Server only. */
+    public static boolean isStarterKitEnabled()
+    {
+        return STARTER_KIT.get();
+    }
+
+    /** The lines of the starter kit as the config has them. Server only. */
+    public static List<String> getStarterKitItems()
+    {
+        return List.copyOf(STARTER_KIT_ITEMS.get());
+    }
+
     public static boolean reloadOnEmptyFire()
     {
         CommonConfigSnapshot config = get();
@@ -2010,6 +2029,7 @@ public final class ModCommonConfig
         PLAYER_AIM_POSE(() -> ModCommonConfig.PLAYER_AIM_POSE, QuickSection.SERVER),
         ENTITY_AIM_POSE(() -> ModCommonConfig.ENTITY_AIM_POSE, QuickSection.SERVER),
         ALLOW_PRONE(() -> ModCommonConfig.ALLOW_PRONE, QuickSection.SERVER),
+        STARTER_KIT(() -> ModCommonConfig.STARTER_KIT, QuickSection.SERVER),
         DRIVEABLE_TRACKING_RANGE(() -> ModCommonConfig.DRIVEABLE_TRACKING_RANGE, QuickSection.SERVER),
         FLAN_NPC_TRACKING_RANGE(() -> ModCommonConfig.FLAN_NPC_TRACKING_RANGE, QuickSection.SERVER),
         LOAD_CHUNKS_TO_SIMULATION_DISTANCE(() -> ModCommonConfig.LOAD_CHUNKS_TO_SIMULATION_DISTANCE, QuickSection.SERVER),

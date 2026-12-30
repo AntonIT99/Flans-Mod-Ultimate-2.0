@@ -3,6 +3,7 @@ package com.flansmodultimate;
 import com.flansmodultimate.common.cartridge.EnumCartridge;
 import com.flansmodultimate.common.item.CartridgeItem;
 import com.flansmodultimate.common.item.FlagpoleItem;
+import com.flansmodultimate.common.item.HandbookItem;
 import com.flansmodultimate.common.item.ItemOpStick;
 import com.flansmodultimate.common.item.RecruitmentItem;
 import lombok.AccessLevel;
@@ -42,6 +43,7 @@ public final class FlansModItems
     public static final Supplier<? extends Item> opStick = FlansModRegistries.itemRegistry.register("op_stick", ItemOpStick::new);
     public static final Supplier<? extends Item> flagpoleItem = FlansModRegistries.itemRegistry.register("flagpole", FlagpoleItem::new);
     public static final Supplier<? extends Item> recruitmentOrders = FlansModRegistries.itemRegistry.register("recruitment_orders", RecruitmentItem::new);
+    public static final Supplier<? extends Item> handbook = FlansModRegistries.itemRegistry.register("handbook", HandbookItem::new);
     public static final Map<EnumCartridge, Supplier<? extends Item>> cartridges = registerCartridges();
 
     private static Map<EnumCartridge, Supplier<? extends Item>> registerCartridges()

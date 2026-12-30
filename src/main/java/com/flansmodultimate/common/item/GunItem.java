@@ -4,6 +4,7 @@ import com.flansmodultimate.common.EnchantmentModule;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.entity.PlacedFlag;
 import com.flansmodultimate.common.entity.Plane;
+import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.guns.parts.FittedPart;
@@ -710,15 +711,25 @@ public class GunItem extends FlanItem implements IPaintableItem<GunType>, ICusto
 
     private void handleShooting(Level level, ServerPlayer player, PlayerData data, ItemStack gunStack, InteractionHand hand)
     {
+        // Asked first, as the shot or reload below changes what the answer would be. Holding the trigger is not told again,
+        // and in a seat the trigger is the vehicle's.
+        boolean pressed = data.hasShootPress(hand) && !configType.isDrawn() && !(player.getVehicle() instanceof Seat);
+        ShotRefusal refusal = pressed ? gunItemHandler.findRefusal(player, data, gunStack, hand) : null;
         EnumFireDecision decision = gunItemHandler.computeFireDecision(data, gunStack, hand, level.registryAccess());
         if (decision == EnumFireDecision.RELOAD)
         {
             boolean reloading = gunItemHandler.doPlayerReload(level, player, data, gunStack, hand, false);
             if (!reloading)
+            {
                 gunItemHandler.playEmptyClick(player, data, gunStack, hand);
+                if (pressed && refusal == null && configType.hasAmmoTypes())
+                    refusal = ShotRefusal.NO_AMMO;
+            }
         }
         else if (decision == EnumFireDecision.SHOOT)
             gunItemHandler.doPlayerShoot(level, player, data, gunStack, hand);
+        if (refusal != null)
+            refusal.tell(player, configType, gunStack);
 
         // Stop shooting
         if (data.isShooting(hand) && decision != EnumFireDecision.SHOOT)

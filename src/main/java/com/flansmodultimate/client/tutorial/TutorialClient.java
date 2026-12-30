@@ -91,15 +91,17 @@ public final class TutorialClient
         if (SEQUENCE.update(SITUATION.getRelevant(), SITUATION.getDone()))
             PROGRESS.save(SEQUENCE.getSeen());
 
-        TutorialHint hint = SEQUENCE.getCurrent();
-        if (hint != cardHint)
-        {
-            cardHint = hint;
-            card = hint == null ? null : TutorialCard.create(hint, SITUATION, player);
-            if (card != null && SEQUENCE.getSeen().size() < HANDBOOK_CARDS)
-                card = card.withHandbook();
-            cardTicks = 0;
-        }
+        if (SEQUENCE.getCurrent() != cardHint)
+            showHint(SEQUENCE.getCurrent(), player);
+    }
+
+    private static void showHint(@Nullable TutorialHint hint, LocalPlayer player)
+    {
+        cardHint = hint;
+        card = hint == null ? null : TutorialCard.create(hint, SITUATION, player);
+        if (card != null && SEQUENCE.getSeen().size() < HANDBOOK_CARDS)
+            card = card.withHandbook();
+        cardTicks = 0;
     }
 
     private static void showStep(ArenaGuide.Guide guide, LocalPlayer player)

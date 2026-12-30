@@ -34,6 +34,7 @@ import com.flansmodultimate.common.eras.EraEnforcement;
 import com.flansmodultimate.common.eras.EraEntities;
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -82,9 +83,15 @@ public class GunItemHandler
     {
         if (!EraEnforcement.permits(entity, item.configType) || AbilityVictims.isHeld(entity) || entity.getMainHandItem().getItem() == item && AbilitySaberThrow.isAway(entity))
             return false;
+        return !needsFreeOffHand(entity);
+    }
+
+    /** Whether this is a two-handed gun and the entity has something else in one of its hands. */
+    public boolean needsFreeOffHand(LivingEntity entity)
+    {
         // We can always use a 1H gun
         if (item.configType.isOneHanded())
-            return true;
+            return false;
 
         ItemStack main = entity.getMainHandItem();
         ItemStack off = entity.getOffhandItem();
@@ -93,10 +100,10 @@ public class GunItemHandler
         if (dualWield)
         {
             // Gloves are special enchantable items that can be placed in the offhand while still letting you shoot 2H
-            return off.getItem() instanceof GloveItem;
+            return !(off.getItem() instanceof GloveItem);
         }
 
-        return true;
+        return false;
     }
 
     public boolean shouldBlockFireAtCrosshair()
@@ -352,6 +359,28 @@ public class GunItemHandler
         else if (creative)
             gunReloader.loadDefaultAmmo(level, gunStack);
         return findLoadedAmmoInGun(item, gunStack, item.configType, level.registryAccess());
+    }
+
+    /** What keeps a player from firing who has just pulled the trigger, or null if nothing does that needs explaining. */
+    @Nullable
+    public ShotRefusal findRefusal(ServerPlayer player, PlayerData data, ItemStack gunStack, InteractionHand hand)
+    {
+        GunType type = item.configType;
+        if (type.isPoweredOff(gunStack))
+            return ShotRefusal.SWITCHED_OFF;
+        if (FlansMod.teamsManager.isPacifism())
+            return ShotRefusal.NO_FIGHTING;
+        if (FlansMod.teamsManager.getRoundRuleRuntime().blocksCombat(player))
+            return ShotRefusal.ROUND_NOT_STARTED;
+        if (FlansMod.teamsManager.getRoundRuleRuntime().blocksItemUse(player, gunStack))
+            return ShotRefusal.CARRYING_FLAG;
+        if (!type.canShootUnderwater() && FluidPlatform.isEyeInWater(player))
+            return ShotRefusal.UNDER_WATER;
+        if (player.isSprinting() && !data.isScoped() && !type.canHipFireWhileSprinting())
+            return ShotRefusal.SPRINTING;
+        if (data.isReloading(hand) || data.getPendingReload().isPresent())
+            return ShotRefusal.RELOADING;
+        return !ModCommonConfig.reloadOnEmptyFire() && hasEmptyAmmo(gunStack, player.level().registryAccess()) ? ShotRefusal.EMPTY : null;
     }
 
     /** Whether the rules or the player's situation keep them from shooting this weapon at all. */

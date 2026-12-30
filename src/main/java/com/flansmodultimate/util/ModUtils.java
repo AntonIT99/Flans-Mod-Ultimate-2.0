@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -167,6 +168,15 @@ public final class ModUtils
     public static Component getDisplayName(@Nullable InfoType infoType)
     {
         return getItemStack(infoType).map(ItemStack::getHoverName).orElseGet(() -> infoType == null ? Component.empty() : infoType.getNameComponent());
+    }
+
+    /** The names of the first few types as a list, with an ellipsis for those left out. */
+    public static MutableComponent getDisplayNames(List<? extends InfoType> types, int max)
+    {
+        MutableComponent names = Component.empty();
+        for (int i = 0; i < Math.min(types.size(), max); i++)
+            names.append(i > 0 ? ", " : "").append(getDisplayName(types.get(i)));
+        return types.size() > max ? names.append(", …") : names;
     }
 
     /** {@link #getDisplayName(InfoType)} as plain text, for the string-based font and layout helpers. */

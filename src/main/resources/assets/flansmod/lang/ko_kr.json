@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "이전 차량이 파괴되거나 지도를 떠날 때까지 기다립니다. 차량 템플릿에 적용되며 NPC 배치와 별개입니다.",
   "item.flansmod.cartridge": "%s 탄약",
   "item.flansmod.flagpole": "팀 기지 깃발",
+  "item.flansmod.handbook": "Flan's Mod 안내서",
   "item.flansmod.op_stick": "팀 오퍼레이터 스틱",
   "item.flansmod.rainbowpaintcan": "무지개 페인트통",
   "item.flansmod.recruitment_orders": "모병 명령서",

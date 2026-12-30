@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Esperar a que el vehículo anterior sea destruido o abandone el mapa. Se aplica a plantillas de vehículos, por separado del despliegue de PNJ.",
   "item.flansmod.cartridge": "Cartucho %s",
   "item.flansmod.flagpole": "Bandera de base de Teams",
+  "item.flansmod.handbook": "Manual de Flan's Mod",
   "item.flansmod.op_stick": "Bastón de operador de equipos",
   "item.flansmod.rainbowpaintcan": "Lata de pintura arcoíris",
   "item.flansmod.recruitment_orders": "Órdenes de reclutamiento",

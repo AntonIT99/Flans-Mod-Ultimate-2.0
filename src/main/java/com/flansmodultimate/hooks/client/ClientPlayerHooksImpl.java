@@ -4,6 +4,7 @@ import com.flansmodultimate.client.gui.centre.RecruitmentScreen;
 import com.flansmodultimate.common.entity.bot.BotOrder;
 import com.flansmodultimate.client.abilities.AbilityClient;
 import com.flansmodultimate.client.gui.AbilityBookScreen;
+import com.flansmodultimate.client.tutorial.HandbookScreen;
 import com.flansmodultimate.common.abilities.AbilityBooks;
 import com.flansmodultimate.common.types.AbilityBookType;
 import com.flansmodultimate.hooks.IClientPlayerHooks;
@@ -48,5 +49,12 @@ public final class ClientPlayerHooksImpl implements IClientPlayerHooks
     {
         if (Minecraft.getInstance().player == player && !AbilityClient.isRound() && AbilityBooks.teachesSomething(book, AbilityClient.progress()))
             Minecraft.getInstance().setScreen(new AbilityBookScreen(book, hand));
+    }
+
+    @Override
+    public void openHandbook(Player player)
+    {
+        if (Minecraft.getInstance().player == player)
+            Minecraft.getInstance().setScreen(new HandbookScreen(null));
     }
 }

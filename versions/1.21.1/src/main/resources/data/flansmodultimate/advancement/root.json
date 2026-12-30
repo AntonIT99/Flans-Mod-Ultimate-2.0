@@ -1,0 +1,21 @@
+{
+  "display": {
+    "icon": {
+      "id": "flansmod:handbook"
+    },
+    "title": {
+      "translate": "advancements.flansmodultimate.root.title"
+    },
+    "description": {
+      "translate": "advancements.flansmodultimate.root.description"
+    },
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
+    "show_toast": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

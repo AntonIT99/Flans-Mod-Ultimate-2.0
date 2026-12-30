@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "等待上一辆载具被摧毁或离开地图。仅适用于载具模板，与NPC部署分开设置。",
   "item.flansmod.cartridge": "%s 枪弹",
   "item.flansmod.flagpole": "团队基地旗帜",
+  "item.flansmod.handbook": "Flan's Mod 手册",
   "item.flansmod.op_stick": "队伍管理棒",
   "item.flansmod.rainbowpaintcan": "彩虹油漆罐",
   "item.flansmod.recruitment_orders": "征兵令",

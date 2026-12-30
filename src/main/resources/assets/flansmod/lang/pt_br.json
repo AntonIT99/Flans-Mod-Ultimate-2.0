@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Aguarde até o veículo anterior ser destruído ou sair do mapa. Aplica-se aos modelos de veículos, separadamente da implantação de NPCs.",
   "item.flansmod.cartridge": "Cartucho %s",
   "item.flansmod.flagpole": "Bandeira de base do Teams",
+  "item.flansmod.handbook": "Manual do Flan's Mod",
   "item.flansmod.op_stick": "Bastão de operador das equipes",
   "item.flansmod.rainbowpaintcan": "Lata de tinta arco-íris",
   "item.flansmod.recruitment_orders": "Ordens de recrutamento",

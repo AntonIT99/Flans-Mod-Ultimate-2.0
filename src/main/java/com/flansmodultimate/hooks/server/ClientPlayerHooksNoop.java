@@ -39,4 +39,10 @@ public final class ClientPlayerHooksNoop implements IClientPlayerHooks
     {
         /* no-op */
     }
+
+    @Override
+    public void openHandbook(Player player)
+    {
+        /* no-op */
+    }
 }

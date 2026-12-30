@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "Ждать уничтожения предыдущей машины или её выхода за карту. Для шаблонов техники, отдельно от развёртывания NPC.",
   "item.flansmod.cartridge": "Патрон %s",
   "item.flansmod.flagpole": "Флаг базы Teams",
+  "item.flansmod.handbook": "Справочник Flan's Mod",
   "item.flansmod.op_stick": "Операторский жезл команд",
   "item.flansmod.rainbowpaintcan": "Банка радужной краски",
   "item.flansmod.recruitment_orders": "Приказ о наборе",

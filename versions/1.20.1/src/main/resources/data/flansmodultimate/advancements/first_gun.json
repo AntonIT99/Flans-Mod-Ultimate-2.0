@@ -1,0 +1,20 @@
+{
+  "parent": "flansmodultimate:root",
+  "display": {
+    "icon": {
+      "item": "flansmod:gunworkbench"
+    },
+    "title": {
+      "translate": "advancements.flansmodultimate.first_gun.title"
+    },
+    "description": {
+      "translate": "advancements.flansmodultimate.first_gun.description"
+    },
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

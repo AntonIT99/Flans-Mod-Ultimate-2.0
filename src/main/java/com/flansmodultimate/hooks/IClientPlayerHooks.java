@@ -20,4 +20,7 @@ public interface IClientPlayerHooks
 
     /** Lets the player choose an ability from what they hold in the hand, if it can teach them any. */
     void chooseFromAbilityBook(Player player, AbilityBookType book, InteractionHand hand);
+
+    /** Opens the handbook if this is the local player. */
+    void openHandbook(Player player);
 }

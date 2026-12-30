@@ -122,6 +122,7 @@
   "gui.flansmod.teams.wait_for_vehicle_tooltip": "前の車両が破壊されるかマップを離れるまで待ちます。車両テンプレート用で、NPCの展開とは別の設定です。",
   "item.flansmod.cartridge": "%s 弾薬",
   "item.flansmod.flagpole": "チーム拠点フラッグ",
+  "item.flansmod.handbook": "Flan's Mod ハンドブック",
   "item.flansmod.op_stick": "チームオペレータースティック",
   "item.flansmod.rainbowpaintcan": "虹色ペイント缶",
   "item.flansmod.recruitment_orders": "募兵命令書",

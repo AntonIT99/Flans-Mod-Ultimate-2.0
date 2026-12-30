@@ -73,16 +73,16 @@ record TutorialCard(Component title, List<Component> lines)
                 lines.add(text("ammo_bench.cartridges"));
                 lines.add(text("ammo_bench.slot"));
             }
-            case TEAMS_JOIN -> lines.add(text("teams_join.menu", modKey("teams_menu")));
+            case TEAMS_JOIN -> lines.add(text("teams_join.menu", teamsMenuKey()));
             case CAPTURE_POINT -> lines.add(text("capture_point.stay"));
             case ROUND_RESPAWN -> {
                 lines.add(text("round_respawn.map"));
-                lines.add(text("round_respawn.class", modKey("teams_menu")));
+                lines.add(text("round_respawn.class", teamsMenuKey()));
             }
             case ROUND_DEATHMATCH, ROUND_TEAM_DEATHMATCH, ROUND_FLAG, ROUND_DOMINATION, ROUND_CONQUEST, ROUND_ASSAULT, ROUND_ZOMBIES -> {
                 lines.add(text(hint.id() + ".goal", useKey()));
                 if (!situation.isGeneral())
-                    lines.add(text("round_menu", modKey("teams_menu")));
+                    lines.add(text("round_menu", teamsMenuKey()));
             }
         }
         addCommands(lines, hint, situation, player);
@@ -203,16 +203,7 @@ record TutorialCard(Component title, List<Component> lines)
         if (ammo.isEmpty())
             return;
 
-        MutableComponent names = Component.empty().withStyle(ChatFormatting.WHITE);
-        for (int i = 0; i < Math.min(ammo.size(), MAX_AMMO_NAMES); i++)
-        {
-            if (i > 0)
-                names.append(", ");
-            names.append(ModUtils.getDisplayName(ammo.get(i)));
-        }
-        if (ammo.size() > MAX_AMMO_NAMES)
-            names.append(", …");
-        lines.add(text("ammo", names));
+        lines.add(text("ammo", ModUtils.getDisplayNames(ammo, MAX_AMMO_NAMES).withStyle(ChatFormatting.WHITE)));
     }
 
     /** Names the commands that help here, if the player may use them. */
@@ -244,6 +235,11 @@ record TutorialCard(Component title, List<Component> lines)
     private static MutableComponent vehicleText(String key)
     {
         return text(key, modKey("vehicle.forward"), modKey("vehicle.backward"), modKey("vehicle.left"), modKey("vehicle.right"), modKey("vehicle.brake"));
+    }
+
+    private static Component teamsMenuKey()
+    {
+        return modKey("teams_menu");
     }
 
     private static Component block(String name)

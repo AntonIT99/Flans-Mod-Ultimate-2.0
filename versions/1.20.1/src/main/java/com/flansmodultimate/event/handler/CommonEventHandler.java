@@ -296,6 +296,7 @@ public final class CommonEventHandler
         JetpackSupport.tick(player);
         Bleeding.tick(player);
         AbilitySupport.tick(player);
+        Milestones.tick(player);
 
         if (!player.level().isClientSide)
         {
@@ -340,6 +341,7 @@ public final class CommonEventHandler
             FlansMod.teamsManager.playerLoggedIn(sp);
             EraRestrictions.sync(sp);
             applyMaxHealth(sp);
+            StarterKit.giveIfNew(sp);
         }
     }
 
