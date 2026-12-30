@@ -2,7 +2,6 @@ package com.wolffsmod.npcs.drivers;
 
 import com.flansmodultimate.api.driveables.*;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
-import com.flansmodultimate.common.driveables.autopilot.FlightControl;
 import com.wolffsmod.npcs.combat.NpcAirCombat;
 import com.wolffsmod.npcs.sim.MountMotion;
 import com.wolffsmod.npcs.sim.NpcFlight;
@@ -134,7 +133,7 @@ final class NpcPilot
     /** Share of each tick's speed taken into the cruising speed a plane learns. */
     private static final double CRUISE_LEARNING = 0.02D;
 
-    private final FlightControl control = new FlightControl();
+    private final IFlightControl control = FlansDriveables.createFlightControl();
     /** How the NPC wants its aircraft flown, as read this tick. */
     private Settings settings = Settings.DEFAULTS;
     /** Blocks from its target within which the aircraft's own rounds would catch it, as read this tick. */
@@ -171,9 +170,9 @@ final class NpcPilot
     @Getter(AccessLevel.PACKAGE) @Nullable
     private Vec3 point;
     @Nullable
-    private FlightControl.State lastState;
+    private IFlightControl.State lastState;
     @Nullable
-    private FlightControl.Command lastCommand;
+    private IFlightControl.Command lastCommand;
     private double lastHeight;
     private double lastSpeed;
 
@@ -307,8 +306,8 @@ final class NpcPilot
     /** @return what the pilot wanted of the aircraft last tick against what it got, for the movement debug log */
     String describe()
     {
-        FlightControl.State state = lastState;
-        FlightControl.Command command = lastCommand;
+        IFlightControl.State state = lastState;
+        IFlightControl.Command command = lastCommand;
         if (state == null || command == null)
             return "";
         return String.format(Locale.ROOT, "pitch=%.0f/%.0f bank=%.0f/%.0f heading=%.0f/%s throttle=%.2f/%.2f height=%.1f speed=%.2f", state.pitch(), command.pitch(), state.bank(), command.bank(),
@@ -364,9 +363,9 @@ final class NpcPilot
         else
             destination = standoffPoint(position, target, goal);
         point = target != null ? target.getBoundingBox().getCenter() : destination;
-        FlightControl.Command command = mode == AircraftMode.ROTORCRAFT ? rotor(flight, destination, target) : wings(level, flight, destination, target, home);
+        IFlightControl.Command command = mode == AircraftMode.ROTORCRAFT ? rotor(flight, destination, target) : wings(level, flight, destination, target, home);
         rolling = flight.grounded() && command.throttle() > 0F;
-        FlightControl.State state = new FlightControl.State(attitude.pitch(), attitude.bank(), attitude.heading(), flight.throttle());
+        IFlightControl.State state = new IFlightControl.State(attitude.pitch(), attitude.bank(), attitude.heading(), flight.throttle());
         lastState = state;
         lastCommand = command;
         lastHeight = flight.height();
@@ -376,7 +375,7 @@ final class NpcPilot
 
     // Planes
 
-    private FlightControl.Command wings(Level level, Flight flight, @Nullable Vec3 goal, @Nullable LivingEntity target, Vec3 home)
+    private IFlightControl.Command wings(Level level, Flight flight, @Nullable Vec3 goal, @Nullable LivingEntity target, Vec3 home)
     {
         Vec3 place = goal != null ? goal : home;
         // With nothing to do for a while, or short of fuel, a plane lands, where it is going or at home.
@@ -402,7 +401,7 @@ final class NpcPilot
     }
 
     /** Flies a plane in the air: on its target, or to a place and round it, keeping clear of the ground and above a stall. */
-    private FlightControl.Command airborne(Level level, Flight flight, Vec3 place, @Nullable LivingEntity target, Vec3 home)
+    private IFlightControl.Command airborne(Level level, Flight flight, Vec3 place, @Nullable LivingEntity target, Vec3 home)
     {
         runway = null;
         float heading = flight.attitude().heading();
@@ -411,7 +410,7 @@ final class NpcPilot
         if (tooLow(flight, phase == Phase.DIVE))
         {
             phase = Phase.PULL_UP;
-            return new FlightControl.Command(PULL_UP_PITCH, 0F, heading, 1F);
+            return new IFlightControl.Command(PULL_UP_PITCH, 0F, heading, 1F);
         }
         float pitch = course.pitch();
         if (flight.velocity().length() < STALL_GUARD && flight.height() > settings.cruiseHeight() * 0.5D)
@@ -421,7 +420,7 @@ final class NpcPilot
             cruiseSpeed = cruiseSpeed <= 0D ? flight.velocity().length() : Mth.lerp(CRUISE_LEARNING, cruiseSpeed, flight.velocity().length());
         // Turning back from the edge, it comes off the power to come round in a tighter circle.
         // Diving, it comes off the power as well: at full power a long dive builds more speed than it can pull out of.
-        return new FlightControl.Command(pitch, bank, course.heading(), homing ? HOMING_THROTTLE : phase == Phase.DIVE ? DIVE_THROTTLE : 1F);
+        return new IFlightControl.Command(pitch, bank, course.heading(), homing ? HOMING_THROTTLE : phase == Phase.DIVE ? DIVE_THROTTLE : 1F);
     }
 
     /**
@@ -447,14 +446,14 @@ final class NpcPilot
     }
 
     /** Brings the plane down at the site, unless the ground ahead rises into its way, when it climbs away to try again. */
-    private FlightControl.Command land(Level level, Flight flight, Vec3 site)
+    private IFlightControl.Command land(Level level, Flight flight, Vec3 site)
     {
         double siteGround = groundAt(level, site.x, site.z, site.y);
         if (tooLow(flight) && flight.terrain() > siteGround + 3D)
         {
             landing.abort();
             phase = Phase.PULL_UP;
-            return new FlightControl.Command(PULL_UP_PITCH, 0F, flight.attitude().heading(), 1F);
+            return new IFlightControl.Command(PULL_UP_PITCH, 0F, flight.attitude().heading(), 1F);
         }
         double approachSpeed = Math.max(MIN_APPROACH_SPEED, cruiseSpeed * APPROACH_SHARE);
         PlaneLanding.Step step = landing
@@ -468,11 +467,11 @@ final class NpcPilot
             case LANDED -> Phase.PARKED;
         };
         point = site;
-        return new FlightControl.Command(step.pitch(), step.bank(), step.heading(), step.throttle(), step.brake());
+        return new IFlightControl.Command(step.pitch(), step.bank(), step.heading(), step.throttle(), step.brake());
     }
 
     /** On the ground: parked with nowhere further to go, otherwise taxiing round toward its goal and rolling for take-off. */
-    private FlightControl.Command ground(Flight flight, @Nullable Vec3 goal, @Nullable LivingEntity target)
+    private IFlightControl.Command ground(Flight flight, @Nullable Vec3 goal, @Nullable LivingEntity target)
     {
         float heading = flight.attitude().heading();
         Vec3 destination = target != null ? target.position() : goal;
@@ -480,7 +479,7 @@ final class NpcPilot
         {
             runway = null;
             phase = Phase.PARKED;
-            return new FlightControl.Command(0F, 0F, heading, 0F);
+            return new IFlightControl.Command(0F, 0F, heading, 0F);
         }
         float off = Mth.wrapDegrees(bearing(flight.position(), destination) - heading);
         // A plane that does not come round on the ground, as one that will not roll at taxiing power, takes off the way it
@@ -491,13 +490,13 @@ final class NpcPilot
             if (taxiing == 0)
                 taxiHeading = heading;
             phase = Phase.TAXI;
-            return new FlightControl.Command(0F, 0F, heading + off, TAXI_THROTTLE);
+            return new IFlightControl.Command(0F, 0F, heading + off, TAXI_THROTTLE);
         }
         if (runway == null)
             runway = heading;
         taxiing = 0;
         phase = Phase.TAKEOFF;
-        return new FlightControl.Command(TAKEOFF_PITCH, 0F, runway, 1F);
+        return new IFlightControl.Command(TAKEOFF_PITCH, 0F, runway, 1F);
     }
 
     /**
@@ -623,7 +622,7 @@ final class NpcPilot
 
     // Rotorcraft
 
-    private FlightControl.Command rotor(Flight flight, @Nullable Vec3 goal, @Nullable LivingEntity target)
+    private IFlightControl.Command rotor(Flight flight, @Nullable Vec3 goal, @Nullable LivingEntity target)
     {
         float heading = flight.attitude().heading();
         double distance = goal == null ? 0D : horizontal(flight.position(), goal);
@@ -631,7 +630,7 @@ final class NpcPilot
         idleTicks = travelling || target != null ? 0 : idleTicks + 1;
         phase = rotorPhase(flight, travelling, target != null);
         if (phase == Phase.PARKED)
-            return new FlightControl.Command(0F, 0F, heading, 0F);
+            return new IFlightControl.Command(0F, 0F, heading, 0F);
         boolean settling = phase == Phase.LANDING;
         // It flies nose first to its goal, and faces its target once it is there; either way it is not landing.
         if (travelling)
@@ -639,21 +638,21 @@ final class NpcPilot
             float wantedHeading = bearing(flight.position(), goal);
             boolean onCourse = Math.abs(Mth.wrapDegrees(wantedHeading - heading)) < ROTOR_TURN_ANGLE;
             Tilt tilt = tilt(flight, onCourse ? Math.min(ROTOR_SPEED, distance * ROTOR_SPEED_PER_BLOCK) : 0D);
-            return new FlightControl.Command(tilt.pitch(), tilt.bank(), wantedHeading, collective(flight, false, bombAltitude(flight.terrain() + settings.hoverHeight())));
+            return new IFlightControl.Command(tilt.pitch(), tilt.bank(), wantedHeading, collective(flight, false, bombAltitude(flight.terrain() + settings.hoverHeight())));
         }
         Tilt tilt = tilt(flight, 0D);
         if (target == null)
-            return new FlightControl.Command(tilt.pitch(), tilt.bank(), heading, collective(flight, settling));
+            return new IFlightControl.Command(tilt.pitch(), tilt.bank(), heading, collective(flight, settling));
         // Over the point its bombs leave it from, it holds still above their blast rather than nosing down at its target.
         if (bombRun != null)
-            return new FlightControl.Command(tilt.pitch(), tilt.bank(), heading, collective(flight, false, bombAltitude(flight.terrain() + settings.hoverHeight())));
+            return new IFlightControl.Command(tilt.pitch(), tilt.bank(), heading, collective(flight, false, bombAltitude(flight.terrain() + settings.hoverHeight())));
         // Hovering on its target, it points its nose at it for its guns. Against an aircraft it holds the altitude it fights
         // at as well, so that the shot its hull has to make stays within the little its nose comes up.
         Vec3 aim = target.getBoundingBox().getCenter();
         boolean airborne = NpcAirCombat.airborne(target);
         Vec3 line = aim.subtract(flight.position());
         float pitch = aimTilt(line.y, line.horizontalDistance(), airborne);
-        return new FlightControl.Command(pitch, tilt.bank(), bearing(flight.position(), target.position()),
+        return new IFlightControl.Command(pitch, tilt.bank(), bearing(flight.position(), target.position()),
             collective(flight, false, hoverAltitude(flight.terrain(), settings.hoverHeight(), aim.y, airborne)));
     }
 

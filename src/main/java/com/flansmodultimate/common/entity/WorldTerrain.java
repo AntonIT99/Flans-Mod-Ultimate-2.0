@@ -21,6 +21,7 @@ final class WorldTerrain implements Terrain
     /** Height of a block's top from which it carries a leg, such as a path or soul sand. */
     private static final double LEAST_TOP = 0.5D;
 
+    @SuppressWarnings("java:S6218") // never compared
     private record Surface(int[] heights, Ground[] grounds)
     {}
 

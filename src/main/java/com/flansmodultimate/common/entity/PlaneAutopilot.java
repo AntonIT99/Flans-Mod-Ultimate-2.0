@@ -473,9 +473,9 @@ final class PlaneAutopilot implements Autopilot.Surroundings
         double aheadZ = nose.z / length;
         for (Part part : hull.parts())
         {
-            for (double ahead = part.minAhead(); ahead <= part.maxAhead(); ahead++)
+            for (double ahead = part.minAhead(); ahead <= part.maxAhead(); ahead += 1D)
             {
-                for (double side = part.minSide(); side <= part.maxSide(); side++)
+                for (double side = part.minSide(); side <= part.maxSide(); side += 1D)
                 {
                     int x = Mth.floor(plane.getX() + ahead * aheadX - side * aheadZ);
                     int z = Mth.floor(plane.getZ() + ahead * aheadZ + side * aheadX);

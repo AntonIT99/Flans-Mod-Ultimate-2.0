@@ -71,6 +71,7 @@ public final class HoverFlight
     }
 
     /** @return the speed after one tick of braking: in the same direction, but sinking is braked twice as hard */
+    @SuppressWarnings("java:S1940") // a speed that is no number stops the aircraft as well
     public static Vec3 brake(Vec3 velocity)
     {
         double speed = velocity.length();
@@ -91,7 +92,8 @@ public final class HoverFlight
         if (lift == 0 || velocity.x != 0D || velocity.z != 0D)
             return braked;
         double before = velocity.y * lift;
-        double after = before > LIFT_SPEED ? Math.max(LIFT_SPEED, braked.y * lift) : Math.min(LIFT_SPEED, (before < 0D ? braked.y * lift : before) + LIFT_STEP);
+        double slowed = braked.y * lift;
+        double after = before > LIFT_SPEED ? Math.max(LIFT_SPEED, slowed) : Math.min(LIFT_SPEED, (before < 0D ? slowed : before) + LIFT_STEP);
         return new Vec3(0D, after * lift, 0D);
     }
 

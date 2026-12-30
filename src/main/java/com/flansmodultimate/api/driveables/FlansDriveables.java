@@ -7,6 +7,7 @@ package com.flansmodultimate.api.driveables;
 
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.TroopHold;
+import com.flansmodultimate.common.driveables.autopilot.FlightControl;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
 import com.flansmodultimate.common.entity.AutopilotFlights;
 import com.flansmodultimate.common.entity.Driveable;
@@ -326,6 +327,17 @@ public final class FlansDriveables
     public static boolean isAutopilotAligned(Entity entity, double degrees)
     {
         return entity instanceof Plane plane && plane.isAutopilotAligned(degrees);
+    }
+
+    /**
+     * Gives an addon's own pilot the hand that keeps an aircraft on a wanted attitude and throttle, the one the autopilot
+     * flies with.
+     *
+     * @return a new control for one pilot
+     */
+    public static IFlightControl createFlightControl()
+    {
+        return new FlightControl();
     }
 
     /**

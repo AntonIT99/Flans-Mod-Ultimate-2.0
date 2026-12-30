@@ -274,7 +274,7 @@ public final class Autopilot
         double heading = Math.toDegrees(Math.atan2(-flight.nose.x, flight.nose.z));
         for (int turn = 0; turn < 16; turn++)
         {
-            Vec3 direction = climbDirection(heading + (turn % 2 == 0 ? -1 : 1) * ((turn + 1) / 2) * 22.5D);
+            Vec3 direction = climbDirection(heading + LandingSearch.sideways(turn) * 22.5D);
             if (isClimbFree(direction))
             {
                 begin(new Leg(direction, null, Double.POSITIVE_INFINITY));
@@ -329,22 +329,28 @@ public final class Autopilot
             }
         }
         // From high up the approach is as long as it has to be to come down at its slope.
-        if (distance > STOP_TOLERANCE && distance <= Math.max(DIRECT_DISTANCE, (above - STOP_HEIGHT) / SLOPE + SHIFT_DISTANCE))
-        {
-            for (double raised : RAISED)
-            {
-                Vec3 stop = above(place, STOP_HEIGHT + raised);
-                if (isSlopeFlyable(position.y - stop.y, distance) && isFree(position, stop))
-                {
-                    begin(toTarget(stop, Math.min(approachSpeed(), Math.max(SHIFT_SPEED, distance / 25D))));
-                    return;
-                }
-            }
-        }
+        boolean near = distance > STOP_TOLERANCE && distance <= Math.max(DIRECT_DISTANCE, (above - STOP_HEIGHT) / SLOPE + SHIFT_DISTANCE);
+        if (near && approach(place, distance))
+            return;
         if (position.y < CRUISE_HEIGHT - RISE_STEP)
             climbToCruise(place);
         else
             cruise(place);
+    }
+
+    /** Flies straight to where it sinks to the place. @return whether there is a free way */
+    private boolean approach(Spot place, double distance)
+    {
+        for (double raised : RAISED)
+        {
+            Vec3 stop = above(place, STOP_HEIGHT + raised);
+            if (isSlopeFlyable(flight.position.y - stop.y, distance) && isFree(flight.position, stop))
+            {
+                begin(toTarget(stop, Math.min(approachSpeed(), Math.max(SHIFT_SPEED, distance / 25D))));
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Climbs at 45 degrees, if possible towards the place. */
@@ -354,7 +360,7 @@ public final class Autopilot
         double heading = Math.toDegrees(Math.atan2(flight.position.x - place.x(), place.z() - flight.position.z));
         for (int turn = 0; turn < 8; turn++)
         {
-            Vec3 ahead = Vec3.directionFromRotation(0F, (float) (heading + (turn % 2 == 0 ? -1 : 1) * ((turn + 1) / 2) * 45D));
+            Vec3 ahead = Vec3.directionFromRotation(0F, (float) (heading + LandingSearch.sideways(turn) * 45D));
             Vec3 target = flight.position.add(ahead.scale(height)).add(0D, height, 0D);
             if (isFree(flight.position, target) && world.isInsideBorder(target.x, target.z))
             {
@@ -449,6 +455,7 @@ public final class Autopilot
             case NOT_LOADED -> end = AutopilotEnd.NOT_LOADED;
             case LOOKING ->
             {
+                // The answer comes in a later tick.
             }
         }
     }
@@ -777,7 +784,7 @@ public final class Autopilot
     private double lookAhead(Vec3 velocity)
     {
         double speed = velocity.horizontalDistance();
-        Vec3 ahead = speed < 0.01D ? horizontal(leg.direction) : horizontal(velocity);
+        Vec3 ahead = horizontal(speed < 0.01D ? leg.direction : velocity);
         double slope = speed < 0.01D ? 0D : velocity.y / speed;
         double reach = stoppingDistance(velocity) + speed * LOOK_AHEAD_TICKS + SAMPLE;
         if (leg.target != null)

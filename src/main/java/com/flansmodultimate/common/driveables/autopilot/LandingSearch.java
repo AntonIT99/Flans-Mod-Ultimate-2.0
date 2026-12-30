@@ -121,13 +121,20 @@ public final class LandingSearch
         return true;
     }
 
+    /** Steps to one side and the other by turns: 0, 1, -1, 2, -2 and so on. */
+    static int sideways(int turn)
+    {
+        int steps = (turn + 1) / 2;
+        return turn % 2 == 0 ? -steps : steps;
+    }
+
     @Nullable
     private Spot tryPlace(Terrain terrain, double x, double z)
     {
         for (int turn = 0; turn < HEADINGS; turn++)
         {
             // The nearest headings first: 0, 45, -45, 90, ...
-            float direction = Mth.wrapDegrees(heading + (turn % 2 == 0 ? -1F : 1F) * ((turn + 1) / 2) * 45F);
+            float direction = Mth.wrapDegrees(heading + sideways(turn) * 45F);
             double y = standingHeight(terrain, x, z, direction);
             if (Double.isNaN(y))
                 continue;

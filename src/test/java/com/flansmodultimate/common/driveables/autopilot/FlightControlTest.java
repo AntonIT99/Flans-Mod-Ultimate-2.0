@@ -1,9 +1,9 @@
 package com.flansmodultimate.common.driveables.autopilot;
 
 import com.flansmodultimate.api.driveables.DriveControl;
+import com.flansmodultimate.api.driveables.IFlightControl.Command;
+import com.flansmodultimate.api.driveables.IFlightControl.State;
 import com.flansmodultimate.common.driveables.physics.LegacyPlanePhysics;
-import com.flansmodultimate.common.driveables.autopilot.FlightControl.Command;
-import com.flansmodultimate.common.driveables.autopilot.FlightControl.State;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;

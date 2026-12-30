@@ -52,6 +52,8 @@ public final class ClimbBoost
 
     private static double share(double value, double start, double full)
     {
-        return full <= start ? value >= full ? 1D : 0D : Math.max(0D, Math.min(1D, (value - start) / (full - start)));
+        if (full <= start)
+            return value >= full ? 1D : 0D;
+        return Math.max(0D, Math.min(1D, (value - start) / (full - start)));
     }
 }
