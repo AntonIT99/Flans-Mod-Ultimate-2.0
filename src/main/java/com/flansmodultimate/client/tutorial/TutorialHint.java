@@ -27,6 +27,12 @@ public enum TutorialHint
     @Getter
     private final boolean shownInRounds;
 
+    /** Whether the player needs this hint right away, so that it takes the place of a card that has been readable for a while. */
+    public boolean isUrgent()
+    {
+        return this == VEHICLE_STUCK || this == VEHICLE_DAMAGED;
+    }
+
     /** The name in the lang files and in the file of the hints already seen. */
     public String id()
     {

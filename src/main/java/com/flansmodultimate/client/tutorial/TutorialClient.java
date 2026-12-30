@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -23,13 +24,19 @@ import java.util.List;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TutorialClient
 {
+    /** Width of the text on the screen, whatever the size of the card. */
     private static final int TEXT_WIDTH = 190;
     private static final int MARGIN = 5;
     private static final int LINE_HEIGHT = 10;
     private static final int ACCENT_WIDTH = 2;
     private static final int SCREEN_MARGIN = 4;
     private static final int SLIDE_TICKS = 6;
-    private static final float ROUND_SCALE = 0.75F;
+    /** Size in a round and in a vehicle, where the readouts leave less room. */
+    private static final float COMPACT_SCALE = 0.75F;
+    /** Lines of the vehicle readout at the top left that the card stays below, those of a plane with everything. */
+    private static final int VEHICLE_HUD_LINES = 10;
+    /** Pixels between the chat and the lower edge of the screen. */
+    private static final int CHAT_BOTTOM = 40;
     private static final int BACKGROUND_COLOUR = 0xB0101010;
     private static final int ACCENT_COLOUR = 0xFFFFAA00;
     private static final int TITLE_COLOUR = 0xFFFFAA00;
@@ -116,17 +123,22 @@ public final class TutorialClient
             return;
 
         Font font = mc.font;
+        boolean riding = mc.player.isPassenger();
+        float scale = riding || isRoundRunning() ? COMPACT_SCALE : 1F;
         List<FormattedCharSequence> lines = new ArrayList<>();
         for (Component line : shown.lines())
-            lines.addAll(font.split(line, TEXT_WIDTH));
+            lines.addAll(font.split(line, Math.round(TEXT_WIDTH / scale)));
         int textWidth = Math.max(font.width(shown.title()), lines.stream().mapToInt(font::width).max().orElse(0));
         int width = ACCENT_WIDTH + textWidth + 2 * MARGIN;
         int height = (lines.size() + 1) * LINE_HEIGHT + 2 + 2 * MARGIN;
 
-        float scale = Math.min(isRoundRunning() ? ROUND_SCALE : 1F, (screenWidth - 2F * SCREEN_MARGIN) / width);
+        scale = Math.min(scale, (screenWidth - 2F * SCREEN_MARGIN) / width);
+        double chatHeight = ChatComponent.getHeight(mc.options.chatHeightUnfocused().get()) * mc.options.chatScale().get();
+        float vehicleHudBottom = riding ? ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_Y) + VEHICLE_HUD_LINES * LINE_HEIGHT * ModClientConfig.vehicleHudScale() : 0F;
+        float top = TutorialPlacement.top(screenHeight, height * scale, vehicleHudBottom, CHAT_BOTTOM + (float) chatHeight);
         float hidden = 1F - Math.min(1F, (SEQUENCE.getShownTicks() + partialTick) / SLIDE_TICKS);
         graphics.pose().pushPose();
-        graphics.pose().translate(SCREEN_MARGIN - hidden * hidden * (width * scale + SCREEN_MARGIN), (screenHeight - height * scale) / 2F, 0F);
+        graphics.pose().translate(SCREEN_MARGIN - hidden * hidden * (width * scale + SCREEN_MARGIN), top, 0F);
         graphics.pose().scale(scale, scale, 1F);
         graphics.fill(0, 0, width, height, BACKGROUND_COLOUR);
         graphics.fill(0, 0, ACCENT_WIDTH, height, ACCENT_COLOUR);

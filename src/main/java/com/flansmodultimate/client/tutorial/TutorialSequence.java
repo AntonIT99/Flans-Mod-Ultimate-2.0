@@ -64,15 +64,20 @@ public final class TutorialSequence
         shownTicks++;
         boolean finished = done.contains(current);
         // A card whose situation passes before anyone could read it comes back another time.
-        boolean closing = shownTicks >= MAX_TICKS || finished && shownTicks >= MIN_TICKS || !finished && !relevant.contains(current);
+        boolean read = shownTicks >= MIN_TICKS;
+        boolean closing = shownTicks >= MAX_TICKS || read && (finished || isDisplaced(relevant)) || !finished && !relevant.contains(current);
         if (!closing)
             return false;
 
-        boolean read = shownTicks >= MIN_TICKS;
         if (read)
             seen.add(current);
         close();
         return read;
+    }
+
+    private boolean isDisplaced(Set<TutorialHint> relevant)
+    {
+        return current != null && !current.isUrgent() && relevant.stream().anyMatch(hint -> hint.isUrgent() && !isSeen(hint));
     }
 
     private void openNext(Set<TutorialHint> relevant)

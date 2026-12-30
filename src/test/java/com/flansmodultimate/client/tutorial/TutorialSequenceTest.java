@@ -92,6 +92,27 @@ class TutorialSequenceTest
     }
 
     @Test
+    void anUrgentHintTakesThePlaceOfAReadCard()
+    {
+        Set<TutorialHint> entered = Set.of(TutorialHint.GROUND_VEHICLE_ENTERED);
+        Set<TutorialHint> stuck = Set.of(TutorialHint.GROUND_VEHICLE_ENTERED, TutorialHint.VEHICLE_STUCK);
+        open(entered);
+        assertFalse(run(TutorialSequence.MIN_TICKS - 1, stuck, NONE));
+        assertEquals(TutorialHint.GROUND_VEHICLE_ENTERED, sequence.getCurrent());
+        assertTrue(run(1, stuck, NONE));
+        open(stuck);
+        assertEquals(TutorialHint.VEHICLE_STUCK, sequence.getCurrent());
+    }
+
+    @Test
+    void anUrgentHintDoesNotReplaceAnotherOne()
+    {
+        open(Set.of(TutorialHint.VEHICLE_DAMAGED));
+        run(TutorialSequence.MIN_TICKS, Set.of(TutorialHint.VEHICLE_DAMAGED, TutorialHint.VEHICLE_STUCK), NONE);
+        assertEquals(TutorialHint.VEHICLE_DAMAGED, sequence.getCurrent());
+    }
+
+    @Test
     void hintsSeenEarlierStayAwayUntilTheyAreReset()
     {
         TutorialSequence later = new TutorialSequence(GUN);
