@@ -65,7 +65,7 @@ class StarWarsLightsaberTest
     private static final Path DEFINITIONS = PACK.resolve("flans_content/wolffstarwars/definitions");
     private static final Path ASSETS = PACK.resolve("assets/flansmod");
     private static final ContentPack CONTENT = new ContentPack("Star Wars Lightsaber Test", Path.of("build/test-packs/lightsabers"));
-    private static final int PRESETS = 83;
+    private static final int PRESETS = 87;
     private static final float EPSILON = 1E-4F;
     private static final int ICON_SIZE = 32;
     private static final int TINT_TOLERANCE = 12;
@@ -411,7 +411,7 @@ class StarWarsLightsaberTest
                     assertLooksOutwards(name, (TexturedPolygon[]) faces.get(piece));
             }
         }
-        assertEquals(117, models);
+        assertEquals(129, models);
     }
 
     private static void assertLooksOutwards(String name, TexturedPolygon[] faces)
