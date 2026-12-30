@@ -71,7 +71,7 @@ public final class KeyConflictFilter
         }
         // checkKeys reads the gun binds only in the branch it takes when the
         // player is at the controls of nothing, so those two never overlap.
-        return isDriveableBind(one) && KeyInputHandler.isOnFootOnly(other)
+        return KeyInputHandler.areAutopilotAndAimPose(one, other) || isDriveableBind(one) && KeyInputHandler.isOnFootOnly(other)
             || isDriveableBind(other) && KeyInputHandler.isOnFootOnly(one);
     }
 

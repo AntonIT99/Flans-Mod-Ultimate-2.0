@@ -149,7 +149,7 @@ public record CommonConfigSnapshot(
     double realisticAircraftThrottleResponse,
     double realisticPlaneSpeedScale,
     double realisticGroundVehicleSpeedScale,
-    double maxPlaneSpeedKmh,
+    FlightConfigSnapshot flight,
     double maxVehicleSpeedKmh,
     boolean forceLegacyVehicleKnockback,
     double vehicleKnockbackReferenceMassKg,
@@ -377,7 +377,7 @@ public record CommonConfigSnapshot(
         buf.writeDouble(s.realisticAircraftThrottleResponse);
         buf.writeDouble(s.realisticPlaneSpeedScale);
         buf.writeDouble(s.realisticGroundVehicleSpeedScale);
-        buf.writeDouble(s.maxPlaneSpeedKmh);
+        s.flight.write(buf);
         buf.writeDouble(s.maxVehicleSpeedKmh);
         buf.writeBoolean(s.forceLegacyVehicleKnockback);
         buf.writeDouble(s.vehicleKnockbackReferenceMassKg);
@@ -600,7 +600,7 @@ public record CommonConfigSnapshot(
             buf.readDouble(),
             buf.readDouble(),
             buf.readDouble(),
-            buf.readDouble(),
+            FlightConfigSnapshot.read(buf),
             buf.readDouble(),
             buf.readBoolean(),
             buf.readDouble(),

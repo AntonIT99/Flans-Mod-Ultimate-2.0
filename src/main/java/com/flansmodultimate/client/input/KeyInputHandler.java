@@ -19,6 +19,7 @@ import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
+import com.flansmodultimate.network.server.driveable.PacketAutopilot;
 import com.flansmodultimate.network.server.driveable.PacketCentralGunOrder;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
 import com.flansmodultimate.network.server.driveable.PacketTroopOrder;
@@ -147,6 +148,8 @@ public final class KeyInputHandler
     private static final KeyMapping modeKey = key("plane.mode", InputConstants.KEY_J, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     // L opens the advancements, which only an aircraft that can hover takes over.
     private static final KeyMapping hoverKey = key("plane.hover", InputConstants.KEY_L, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
+    // N changes how a gun is held, which only an aircraft with an autopilot takes over.
+    private static final KeyMapping autopilotKey = key("plane.autopilot", InputConstants.KEY_N, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     // M looks at a handheld gun on foot, which checkKeys never reads at the controls.
     private static final KeyMapping dockKey = key("plane.dock", InputConstants.KEY_M, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping driveablePlayerInventoryKey = key("driveable.player_inventory", InputConstants.KEY_Z, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
@@ -174,6 +177,10 @@ public final class KeyInputHandler
         doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, shellCameraKey);
     /** Binds that claim their key only in a driveable with central gun control. */
     private static final List<KeyMapping> CENTRAL_GUN_BINDS = List.of(fireEmptyGunsKey, lockPassengersKey);
+    /** Binds that claim their key only in an aircraft that has an autopilot. */
+    private static final List<KeyMapping> AUTOPILOT_BINDS = List.of(autopilotKey);
+    /** Ticks after which a press of the autopilot key counts as held. */
+    private static final int AUTOPILOT_HOLD_TICKS = 10;
     /** Binds that claim their key only in an aircraft that can hover. */
     private static final List<KeyMapping> HOVER_BINDS = List.of(hoverKey);
     /**
@@ -181,7 +188,7 @@ public final class KeyInputHandler
      * but not consumeClick, so a press made outside the context stays queued and
      * would fire the moment the player mounts. These are drained instead.
      */
-    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, dockKey,
+    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, autopilotKey, dockKey,
         driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, shellCameraKey, lockPassengersKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
@@ -201,6 +208,9 @@ public final class KeyInputHandler
     private static boolean wasRecallingTroops;
     /** Whether the key that fires the empty gun seats was down last tick at the controls. */
     private static boolean wasFiringEmptyGuns;
+    /** Ticks the autopilot key has been down since it was pressed, or negative once that press has been dealt with. */
+    private static int autopilotKeyTicks = -1;
+    private static boolean wasAutopilotActive;
     private static List<KeyMapping> claimableVanillaActions;
 
     /** The key currently bound to open and close driveable doors, as shown on the HUD. */
@@ -224,6 +234,12 @@ public final class KeyInputHandler
     public static Component getHoverKeyName()
     {
         return hoverKey.getTranslatedKeyMessage();
+    }
+
+    /** The key currently bound to the autopilot, as shown on the HUD. */
+    public static Component getAutopilotKeyName()
+    {
+        return autopilotKey.getTranslatedKeyMessage();
     }
 
     /** The current ammunition-switch binding, including whether it is unbound. */
@@ -333,6 +349,7 @@ public final class KeyInputHandler
         register.accept(afterburnerKey);
         register.accept(modeKey);
         register.accept(hoverKey);
+        register.accept(autopilotKey);
         register.accept(driveablePlayerInventoryKey);
     }
 
@@ -488,7 +505,51 @@ public final class KeyInputHandler
 
     private static boolean isClaimedByHover(KeyMapping vanilla, Driveable driveable)
     {
-        return driveable instanceof Plane plane && plane.canHover() && isClaimedBy(vanilla, HOVER_BINDS);
+        return driveable instanceof Plane plane && (plane.canHover() && isClaimedBy(vanilla, HOVER_BINDS) || plane.hasAutopilot() && isClaimedBy(vanilla, AUTOPILOT_BINDS));
+    }
+
+    /** Whether these are the two binds that share a key but are never read in the same place. */
+    static boolean areAutopilotAndAimPose(KeyMapping one, KeyMapping other)
+    {
+        return one == autopilotKey && other == toggleAimPoseKey || one == toggleAimPoseKey && other == autopilotKey;
+    }
+
+    /** @return the aircraft with an autopilot whose flight controls the player has, or null */
+    @Nullable
+    private static Plane autopilotAircraft(@Nullable LocalPlayer player)
+    {
+        return player != null && player.getVehicle() instanceof Seat seat && seat.getDriveable() instanceof Plane plane && plane.isMovementController(seat) && plane.hasAutopilot() ? plane : null;
+    }
+
+    private static boolean autopilotClaimsAimPoseKey(@Nullable LocalPlayer player)
+    {
+        return autopilotAircraft(player) != null && toggleAimPoseKey.getKey().equals(autopilotKey.getKey());
+    }
+
+    /** Tells the server of the autopilot key once it is known whether it was pressed or held. Ending the autopilot does not wait for that. */
+    private static void updateAutopilotKey(@Nullable LocalPlayer player, boolean noScreen)
+    {
+        Plane plane = autopilotAircraft(player);
+        boolean pressed = consumeClicks(autopilotKey) > 0;
+        boolean active = plane != null && plane.isAutopilotActive();
+        // The stick of mouse flight starts from its centre when the pilot takes over again.
+        if (active != wasAutopilotActive)
+            MouseInputHandler.resetFlightControls();
+        wasAutopilotActive = active;
+        if (plane == null || !noScreen)
+        {
+            autopilotKeyTicks = -1;
+            return;
+        }
+        if (pressed)
+            autopilotKeyTicks = 0;
+        if (autopilotKeyTicks < 0)
+            return;
+        boolean held = ++autopilotKeyTicks > AUTOPILOT_HOLD_TICKS;
+        if (!active && !held && autopilotKey.isDown())
+            return;
+        autopilotKeyTicks = -1;
+        PacketHandler.sendToServer(new PacketAutopilot(held));
     }
 
     private static boolean isClaimedBy(KeyMapping vanilla, List<KeyMapping> claimed)
@@ -518,6 +579,7 @@ public final class KeyInputHandler
 
         discardInactiveClicks();
         updateDroneMunitionControls(mc, noScreen);
+        updateAutopilotKey(player, noScreen);
         ProneClient.checkKey(proneKey, player, noScreen);
         AbilityKeys.check(mc, player != null && resolveControllable(player) == null);
         if (player != null && resolveControllable(player) != null)
@@ -592,7 +654,7 @@ public final class KeyInputHandler
             PacketHandler.sendToServer(com.flansmodultimate.network.server.teams.PacketEditorAction.open());
         if (noScreen && commandCentreKey.consumeClick())
             PacketHandler.sendToServer(com.flansmodultimate.network.server.teams.PacketCommandCentreAction.open());
-        if (noScreen && toggleAimPoseKey.consumeClick())
+        if (noScreen && toggleAimPoseKey.consumeClick() && !autopilotClaimsAimPoseKey(player))
             AimPoseClient.toggle();
     }
 

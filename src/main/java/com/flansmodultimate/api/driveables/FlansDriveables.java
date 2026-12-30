@@ -8,16 +8,20 @@ package com.flansmodultimate.api.driveables;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.TroopHold;
 import com.flansmodultimate.common.driveables.weapons.SparedAmmunition;
+import com.flansmodultimate.common.entity.AutopilotFlights;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.EvilCrew;
 import com.flansmodultimate.common.entity.DriveablePickupRules;
 import com.flansmodultimate.common.entity.DriveableSeatSupport;
 import com.flansmodultimate.common.entity.DriveableSupplies;
 import com.flansmodultimate.common.entity.DriveableUseRules;
+import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.config.ModCommonConfig;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -240,6 +244,88 @@ public final class FlansDriveables
             return false;
         driveable.setMotion(motion);
         return true;
+    }
+
+    /**
+     * Adds goals the autopilot of an aircraft can have, besides the ground below it. The first addon with an answer counts.
+     * Register once while the mod loads.
+     *
+     * @param goals
+     *            answers for the aircraft it knows
+     */
+    public static void addAutopilotGoals(AutopilotGoals goals)
+    {
+        AutopilotFlights.addGoals(goals);
+    }
+
+    /**
+     * Whether an aircraft has an autopilot, as its definition says with {@code HasAutopilot}. Either side.
+     *
+     * @param entity
+     *            any entity
+     * @return whether it is such an aircraft
+     */
+    public static boolean hasAutopilot(Entity entity)
+    {
+        return entity instanceof Plane plane && plane.hasAutopilot();
+    }
+
+    /**
+     * Has the autopilot of an aircraft fly somewhere, instead of where it may already be flying. Those aboard are told so. It
+     * flies on as long as anybody is aboard, and until one of its pilots touches the controls. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @param goal
+     *            where to fly
+     * @param note
+     *            what to tell those aboard instead of the usual message, or null
+     * @return the reason why it cannot, or empty when it does
+     */
+    public static Optional<Component> startAutopilot(Entity entity, AutopilotGoal goal, @Nullable Component note)
+    {
+        return AutopilotFlights.start(entity, goal, note);
+    }
+
+    /**
+     * Switches the autopilot of an aircraft off. It then hovers. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return whether an autopilot was flying it
+     */
+    public static boolean stopAutopilot(Entity entity)
+    {
+        if (!(entity instanceof Plane plane) || !plane.isAutopilotActive())
+            return false;
+        plane.endAutopilot(AutopilotEnd.STOPPED);
+        return true;
+    }
+
+    /**
+     * Where the autopilot of an aircraft flies to. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @return the goal, or empty while no autopilot flies it
+     */
+    public static Optional<AutopilotGoal> getAutopilotGoal(Entity entity)
+    {
+        return entity instanceof Plane plane ? Optional.ofNullable(plane.getAutopilotGoal()) : Optional.empty();
+    }
+
+    /**
+     * Whether an autopilot with the goal {@link AutopilotGoal.Turn} has turned the aircraft to its direction. Server thread.
+     *
+     * @param entity
+     *            any entity
+     * @param degrees
+     *            how far the nose may be off
+     * @return whether an autopilot flies the aircraft and its nose points where it should
+     */
+    public static boolean isAutopilotAligned(Entity entity, double degrees)
+    {
+        return entity instanceof Plane plane && plane.isAutopilotAligned(degrees);
     }
 
     /**

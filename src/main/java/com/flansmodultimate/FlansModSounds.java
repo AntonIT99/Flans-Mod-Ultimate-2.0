@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 public final class FlansModSounds
 {
     public static final String SOUND_EMPTY_CLICK = "emptyclick";
+    public static final String SOUND_AUTOPILOT_ON = "autopilot_on";
+    public static final String SOUND_AUTOPILOT_OFF = "autopilot_off";
     public static final String SOUND_DEFAULT_SHELL_INSERT = "defaultshellinsert";
     public static final String SOUND_SWITCH_FIRING_MODE = "switchfiringmode";
     public static final String SOUND_IMPACT_DIRT = "impact_dirt";
@@ -26,6 +28,8 @@ public final class FlansModSounds
     static void registerSounds()
     {
         FlansMod.registerSound(SOUND_EMPTY_CLICK, null);
+        FlansMod.registerSound(SOUND_AUTOPILOT_ON, null);
+        FlansMod.registerSound(SOUND_AUTOPILOT_OFF, null);
         FlansMod.registerSound(SOUND_DEFAULT_SHELL_INSERT, null);
         FlansMod.registerSound(SOUND_SWITCH_FIRING_MODE, null);
         FlansMod.registerSound(SOUND_IMPACT_DIRT, null);

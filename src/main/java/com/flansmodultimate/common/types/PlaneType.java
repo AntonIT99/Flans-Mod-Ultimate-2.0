@@ -237,6 +237,8 @@ public class PlaneType extends DriveableType
     protected float airBrakeStrengthMultiplier = 1F;
     /** Whether the aircraft stops in the air and hovers there on its pilot's key. */
     protected boolean hasHover;
+    /** Whether it flies to a goal and lands by itself on its pilot's key, for which it has to hover. */
+    protected boolean hasAutopilot;
     /** Whether it can leave the atmosphere. Nothing here uses this and the two values below; mods with a space of their own do. */
     protected boolean canReachOrbit;
     /** Hyperdrive class after the lore: 1 is normal, 0.5 twice as fast, 2 half as fast. 0 without a hyperdrive. */
@@ -479,6 +481,12 @@ public class PlaneType extends DriveableType
         {
             FlansLog.log.warn("Ignoring HasHover of {}: helicopters hold their height on the mode key", getOriginalShortName());
             hasHover = false;
+        }
+        hasAutopilot = readValue("HasAutopilot", hasAutopilot, file);
+        if (hasAutopilot && !hasHover)
+        {
+            FlansLog.log.warn("Ignoring HasAutopilot of {}: it needs HasHover to stop and land", getOriginalShortName());
+            hasAutopilot = false;
         }
         canReachOrbit = readValue("CanReachOrbit", canReachOrbit, file);
         spaceSpeedMglt = readPositive("SpaceSpeedMglt", file);

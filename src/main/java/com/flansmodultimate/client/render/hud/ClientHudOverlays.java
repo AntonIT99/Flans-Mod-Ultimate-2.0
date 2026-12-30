@@ -238,6 +238,13 @@ public final class ClientHudOverlays
         Seat seat = pilotSeat(player);
         if (player == null || mc.options.hideGui || seat == null || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Plane plane) || !plane.canHover())
             return;
+        Component autopilot = plane.getAutopilotText();
+        if (autopilot != null)
+        {
+            Component line = Component.translatable("gui.flansmodultimate.autopilot", KeyInputHandler.getAutopilotKeyName(), autopilot);
+            g.drawString(mc.font, line, Math.min(sw / 2 + 96, sw - mc.font.width(line) - 2), sh - 59, 0x55FFFF);
+            return;
+        }
         HoverFlight.State state = plane.getHoverState();
         if (state == HoverFlight.State.STARTING && plane.getThrottle() > 0F)
             return;

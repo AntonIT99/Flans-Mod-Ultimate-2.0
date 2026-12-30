@@ -3,8 +3,13 @@ package com.flansmodultimate.common.entity;
 import com.flansmod.common.vector.Vector3f;
 import com.flansmodultimate.*;
 import com.flansmodultimate.api.driveables.*;
+import com.flansmodultimate.api.driveables.AutopilotEnd;
+import com.flansmodultimate.api.driveables.AutopilotGoal;
+import com.flansmodultimate.api.driveables.AutopilotGoals;
+import com.flansmodultimate.api.driveables.LandingPlaces;
 import com.flansmodultimate.common.FlanParticles;
 import com.flansmodultimate.common.driveables.*;
+import com.flansmodultimate.common.driveables.autopilot.ControlTakeover;
 import com.flansmodultimate.common.driveables.collision.CollisionBox;
 import com.flansmodultimate.common.driveables.damage.*;
 import com.flansmodultimate.common.driveables.physics.*;
@@ -142,6 +147,8 @@ public class Plane extends Driveable implements PlaneVisual
     private static final EntityDataAccessor<String> DATA_WING_STORE = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.STRING);
     /** The player flying this {@code RemoteDrone} aircraft through a linked controller, if any. Synced so their client follows it. */
     private static final EntityDataAccessor<Optional<UUID>> DATA_REMOTE_PILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_UUID);
+    /** What the autopilot shows its pilot, and so whether it flies. */
+    private static final EntityDataAccessor<Optional<Component>> DATA_AUTOPILOT = SynchedEntityData.defineId(Plane.class, EntityDataSerializers.OPTIONAL_COMPONENT);
     private static final String NBT_REMOTE_OWNER = "remote_drone_owner";
     private static final String NBT_TARGET_FLIGHT = "target_flight";
     /** Mouse flight's stick deflection, in flap degrees, that commands a quadcopter's full yaw or pitch rate. */
@@ -171,6 +178,7 @@ public class Plane extends Driveable implements PlaneVisual
     private static final List<EnumDriveablePart> VITAL_PARTS = List.of(EnumDriveablePart.AIRFRAME, EnumDriveablePart.LEFT_WING, EnumDriveablePart.RIGHT_WING, EnumDriveablePart.TAIL,
         EnumDriveablePart.BLADES);
     private static final int VTOL_FORWARD_FLIGHT = 1;
+    private static final double ABOARD_SOUND_RANGE = 16D;
 
     @Getter
     protected float propellerAngle;
@@ -263,6 +271,9 @@ public class Plane extends Driveable implements PlaneVisual
     /** The figure a practice target flies by itself; null for any other aircraft and once it is shot down. Server side, saved. */
     @Nullable
     private TargetFlight targetFlight;
+    /** Flies this aircraft while it is set. Server side, not saved. */
+    @Nullable
+    private PlaneAutopilot autopilot;
 
     public Plane(EntityType<?> entityType, Level level)
     {
@@ -296,6 +307,7 @@ public class Plane extends Driveable implements PlaneVisual
         data.define(DATA_CLIMB_BOOST, 0F);
         data.define(DATA_WING_STORE, "");
         data.define(DATA_REMOTE_PILOT, Optional.empty());
+        data.define(DATA_AUTOPILOT, Optional.empty());
     }
 
     /** Labjac {@code missileVisible}: picks the store the clients draw under the wings, a few times a second. */
@@ -539,11 +551,11 @@ public class Plane extends Driveable implements PlaneVisual
         return RemoteDroneLink.viewDirection(getYaw(), getPitch(), getRoll());
     }
 
-    /** A remote pilot flies the aircraft as one in its seat would, and a practice target flies itself. */
+    /** A remote pilot and the autopilot fly the aircraft as one in its seat would, and a practice target flies itself. */
     @Override
     protected boolean isUnderCommand()
     {
-        return super.isUnderCommand() || targetFlight != null || isRemoteDrone() && getRemotePilotId() != null;
+        return super.isUnderCommand() || targetFlight != null || isAutopilotActive() || isRemoteDrone() && getRemotePilotId() != null;
     }
 
     /**
@@ -960,8 +972,11 @@ public class Plane extends Driveable implements PlaneVisual
     {
         super.tick();
         // Here rather than in tickDriveable, which a destroyed aircraft no longer runs.
-        if (!level().isClientSide)
-            tickRemoteFlight();
+        if (level().isClientSide)
+            return;
+        tickRemoteFlight();
+        if (autopilot != null && (!isAlive() || isWreck()))
+            endAutopilot(AutopilotEnd.CANNOT_FLY);
     }
 
     @Override
@@ -969,6 +984,10 @@ public class Plane extends Driveable implements PlaneVisual
     {
         if (level() instanceof ServerLevel serverLevel && getRemotePilotId() != null)
             endRemoteFlight(serverLevel.getServer().getPlayerList().getPlayer(getRemotePilotId()), RemoteDroneLink.Outcome.LOST, false);
+        // An aircraft on its way to another dimension keeps its landing place, under the id it keeps as well.
+        if (autopilot != null && reason != RemovalReason.CHANGED_DIMENSION)
+            LandingPlaces.release(getUUID());
+        autopilot = null;
         super.remove(reason);
     }
 
@@ -1023,7 +1042,7 @@ public class Plane extends Driveable implements PlaneVisual
         beginHover();
     }
 
-    private void beginHover()
+    void beginHover()
     {
         setHoverState(HoverFlight.State.LEVELLING);
         setThrottle(0F);
@@ -1038,14 +1057,30 @@ public class Plane extends Driveable implements PlaneVisual
         return isEngineActive() || !isEngineShotOut() && !isEngineDisabled() && hasFuelForEngine();
     }
 
+    /** @return whether nothing but its engine and its controls decides on where the aircraft goes */
+    boolean isFlyable(PlaneType type)
+    {
+        return isUnbound(type) && !isWet();
+    }
+
+    private boolean isUnbound(PlaneType type)
+    {
+        return !isPassenger() && !getFlag(FLAG_TIED_DOWN) && getCatapultTicks() == 0 && !uncontrollableCrash(type).falling();
+    }
+
+    private boolean isWet()
+    {
+        return isInWater() || isFloatingOnWater() || isUnderWater();
+    }
+
     /** @return the message that says why the aircraft cannot hover now, or null when it can */
     @Nullable
     private String hoverRefusal()
     {
         PlaneType type = getPlaneType();
-        if (type == null || isPassenger() || getFlag(FLAG_TIED_DOWN) || getCatapultTicks() > 0 || uncontrollableCrash(type).falling())
+        if (type == null || !isUnbound(type))
             return "refused";
-        if (isInWater() || isFloatingOnWater() || isUnderWater())
+        if (isWet())
             return "take_off";
         if (!isSupportedByGround())
             return null;
@@ -1080,7 +1115,7 @@ public class Plane extends Driveable implements PlaneVisual
     }
 
     /** Begins to rise from the ground to the height of {@link HoverFlight#LIFT_OFF_HEIGHT}. */
-    private void beginLiftOff()
+    void beginLiftOff()
     {
         beginHover();
         liftOffFrom = getY();
@@ -1151,7 +1186,7 @@ public class Plane extends Driveable implements PlaneVisual
         HoverFlight.State state = getHoverState();
         if (state == HoverFlight.State.FLYING)
             return;
-        if (state == HoverFlight.State.STARTING && (HoverFlight.afterThrottle(state, before, getThrottle()) != state || isPilotSeatFree()))
+        if (state == HoverFlight.State.STARTING && (HoverFlight.afterThrottle(state, before, getThrottle()) != state || isPilotSeatFree() && !isAutopilotActive()))
         {
             beginHover();
             return;
@@ -1159,10 +1194,165 @@ public class Plane extends Driveable implements PlaneVisual
         if (!state.isHovering())
             return;
         // Drivers that are not players know nothing of the key.
-        if (getControllingEntity() != null && !(getControllingEntity() instanceof Player) && canFlyOn())
+        if (!isAutopilotActive() && getControllingEntity() != null && !(getControllingEntity() instanceof Player) && canFlyOn())
             setHoverState(HoverFlight.State.STARTING);
         else
             setThrottle(0F);
+    }
+
+    // Autopilot
+
+    /** @return whether the autopilot flies this aircraft. Either side */
+    public boolean isAutopilotActive()
+    {
+        return level().isClientSide ? entityData.get(DATA_AUTOPILOT).isPresent() : autopilot != null;
+    }
+
+    /** @return whether this aircraft has an autopilot, switched on or not */
+    public boolean hasAutopilot()
+    {
+        PlaneType type = getPlaneType();
+        return type != null && type.isHasAutopilot() && canHover();
+    }
+
+    /** @return what the autopilot shows its pilot, or null while it is off */
+    @Nullable
+    public Component getAutopilotText()
+    {
+        return entityData.get(DATA_AUTOPILOT).orElse(null);
+    }
+
+    void setAutopilotText(Component text)
+    {
+        entityData.set(DATA_AUTOPILOT, Optional.of(text));
+    }
+
+    /** @return where the autopilot flies to, or null while it is off. Server side */
+    @Nullable
+    public AutopilotGoal getAutopilotGoal()
+    {
+        return autopilot == null ? null : autopilot.getGoal();
+    }
+
+    /** @return whether the autopilot turned the nose to where its goal wants it, within an angle in degrees. Server side */
+    public boolean isAutopilotAligned(double degrees)
+    {
+        return autopilot != null && autopilot.getPilot().isAligned(degrees);
+    }
+
+    /**
+     * Has the autopilot fly to a goal, in place of any it had. Server side.
+     *
+     * @param note what those aboard are told instead of the usual message, or null
+     * @return why it cannot, or null once it flies
+     */
+    @Nullable
+    public Component startAutopilot(AutopilotGoal goal, @Nullable Component note)
+    {
+        PlaneType type = getPlaneType();
+        Component refusal = PlaneAutopilot.refusal(this);
+        if (type == null || refusal != null)
+            return refusal;
+        boolean flew = autopilot != null;
+        if (flew)
+            LandingPlaces.release(getUUID());
+        autopilot = new PlaneAutopilot(this, type, goal);
+        setFlightControls(0F, 0F, isMouseControlEnabled());
+        Component message = note == null ? autopilot.startMessage() : note;
+        setAutopilotText(message);
+        PlaneAutopilot.tell(this, message);
+        if (!flew)
+            PlaneAutopilot.playTone(this, true);
+        return null;
+    }
+
+    /** Does what the autopilot key asks for. Server side. */
+    public void pressAutopilotKey(ServerPlayer player, boolean held)
+    {
+        if (!hasAutopilot())
+            return;
+        if (autopilot != null)
+        {
+            endAutopilot(AutopilotEnd.STOPPED);
+            return;
+        }
+        AutopilotGoals.Choice choice = PlaneAutopilot.choose(this, player, held);
+        Component refusal = choice.goal() == null ? choice.refusal() : startAutopilot(choice.goal(), choice.note());
+        if (refusal != null)
+            player.displayClientMessage(refusal, true);
+    }
+
+    /** Switches the autopilot off, if it is on. An aircraft that has not arrived hovers from now on. Server side. */
+    public void endAutopilot(AutopilotEnd end)
+    {
+        PlaneAutopilot ended = autopilot;
+        if (ended == null)
+            return;
+        autopilot = null;
+        entityData.set(DATA_AUTOPILOT, Optional.empty());
+        LandingPlaces.release(getUUID());
+        setInputMask(getInputMask() & ~ControlTakeover.CONTROLS);
+        setFlightControls(0F, 0F, isMouseControlEnabled());
+        if (end != AutopilotEnd.ARRIVED && !(ended.getGoal() instanceof AutopilotGoal.Turn) && !isHovering())
+            startHover();
+        Component message = ended.endMessage(end);
+        if (message != null)
+            PlaneAutopilot.tell(this, message);
+        PlaneAutopilot.playTone(this, false);
+        PlaneAutopilot.ended(this, ended.getGoal(), end);
+    }
+
+    /** Leaves the hover for free flight, with the engine on its way. */
+    void beginStart(PlaneType type)
+    {
+        engineRequested = true;
+        if (type.getMode() == EnumPlaneMode.VTOL)
+            setDriveableMode(VTOL_FORWARD_FLIGHT);
+        setHoverState(HoverFlight.State.STARTING);
+    }
+
+    void stopEngine()
+    {
+        engineRequested = false;
+        setFlag(FLAG_ENGINE, false);
+        setThrottle(0F);
+    }
+
+    /** @return the speed the aircraft reaches at full throttle where it is, in blocks per tick */
+    double currentTopSpeed(PlaneType type)
+    {
+        double air = airTopSpeed(type);
+        if (!environment().air())
+            return SpaceFlight.topSpeed(type.getSpaceSpeedMglt(), environment().kmhPerMglt(), air);
+        return ModCommonConfig.forceLegacyPlanePhysics() ? air : Math.min(air, VehiclePhysicsUnits.metresPerSecondToBlocksPerTick(ModCommonConfig.maxPlaneSpeedKmh() / 3.6D, 1D));
+    }
+
+    /** Plays a sound to those in the seats alone. */
+    void playSoundAboard(String sound)
+    {
+        for (Seat seat : getSeats())
+        {
+            if (seat != null && seat.getRiddenByEntity() instanceof ServerPlayer player)
+                PacketHandler.sendTo(new PacketPlaySound(player.position(), ABOARD_SOUND_RANGE, sound, false, false, null), player);
+        }
+    }
+
+    /** Whoever moves the controls takes the aircraft over from its autopilot. */
+    @Override
+    protected void acceptControls(@NotNull Seat seat, @NotNull ServerPlayer player, int mask, float flightPitch, float flightRoll, boolean mouseControl)
+    {
+        if (autopilot == null)
+        {
+            super.acceptControls(seat, player, mask, flightPitch, flightRoll, mouseControl);
+            return;
+        }
+        if (autopilot.isTakenOver(mask, flightPitch, flightRoll, mouseControl))
+        {
+            endAutopilot(AutopilotEnd.TAKEN_OVER);
+            super.acceptControls(seat, player, PlaneAutopilot.withoutSwitches(mask), flightPitch, flightRoll, mouseControl);
+            return;
+        }
+        super.acceptControls(seat, player, autopilot.merge(mask), 0F, 0F, mouseControl);
     }
 
     /** One tick of hovering: brakes, turns on the spot, climbs and sinks. */
@@ -1614,6 +1804,11 @@ public class Plane extends Driveable implements PlaneVisual
 
     private void tickFlight(PlaneType type)
     {
+        if (autopilot != null)
+        {
+            inputTimeout = 0;
+            autopilot.tick();
+        }
         agePredictedHover();
         tickFlightLimits(type);
         tickRamming(type);
@@ -1795,7 +1990,7 @@ public class Plane extends Driveable implements PlaneVisual
     }
 
     /** The speed the aircraft lifts off at, in blocks per tick. */
-    private static double requiredTakeoffSpeed(PlaneType type)
+    static double requiredTakeoffSpeed(PlaneType type)
     {
         ResolvedVehiclePhysics resolvedPhysics = type.getResolvedPhysics();
         return usesDerivedAircraftPhysics(type)
@@ -2486,7 +2681,7 @@ public class Plane extends Driveable implements PlaneVisual
     {
         PlaneType type = getPlaneType();
         // The quadcopter's built-up thrust lives on the server alone.
-        return !getFlag(FLAG_TIED_DOWN) && !isPassenger() && getCatapultTicks() == 0 && (type == null || !type.isQuadcopter());
+        return !isAutopilotActive() && !getFlag(FLAG_TIED_DOWN) && !isPassenger() && getCatapultTicks() == 0 && (type == null || !type.isQuadcopter());
     }
 
     /**
@@ -3587,12 +3782,12 @@ public class Plane extends Driveable implements PlaneVisual
     }
 
     /** Uses the rendered legacy-plane basis so pitch and roll tilt propulsion with the visible aircraft. */
-    private Vec3 flightForwardVector()
+    Vec3 flightForwardVector()
     {
         return modelLocalDirectionToWorld(MODEL_FLIGHT_FORWARD).normalize();
     }
 
-    private Vec3 flightUpVector()
+    Vec3 flightUpVector()
     {
         return modelLocalDirectionToWorld(MODEL_FLIGHT_UP).normalize();
     }

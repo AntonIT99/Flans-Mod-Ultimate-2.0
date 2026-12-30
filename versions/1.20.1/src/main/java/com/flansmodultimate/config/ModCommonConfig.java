@@ -60,6 +60,7 @@ public final class ModCommonConfig
     /** Absolute speed ceilings, high enough by default to be inert until an operator lowers them. */
     public static final double DEFAULT_MAX_PLANE_SPEED_KMH = 10000.0D;
     public static final double DEFAULT_MAX_VEHICLE_SPEED_KMH = 10000.0D;
+    public static final int DEFAULT_AUTOPILOT_SEARCH_RADIUS = 128;
     /** Knockback is tuned for a player, so a body of about a player's mass keeps all of it. */
     public static final double DEFAULT_VEHICLE_KNOCKBACK_REFERENCE_MASS_KG = 100.0D;
     /** Masses assumed for definitions that declare no usable RealMassKg or Mass. */
@@ -361,6 +362,8 @@ public final class ModCommonConfig
     private static final Supplier<Double> VEHICLE_THROTTLE_DECAY_MULTIPLIER;
     private static final Supplier<Double> MAX_PLANE_SPEED_KMH;
     private static final Supplier<Double> MAX_VEHICLE_SPEED_KMH;
+    private static final Supplier<Boolean> AUTOPILOT;
+    private static final Supplier<Integer> AUTOPILOT_SEARCH_RADIUS;
     private static final Supplier<Boolean> FORCE_LEGACY_VEHICLE_KNOCKBACK;
     private static final Supplier<Double> VEHICLE_KNOCKBACK_REFERENCE_MASS_KG;
     private static final Supplier<Double> FALLBACK_GROUND_VEHICLE_MASS_TONS;
@@ -832,6 +835,9 @@ public final class ModCommonConfig
             .defineInRange("maxPlaneSpeedKmh", DEFAULT_MAX_PLANE_SPEED_KMH, MIN_HARD_SPEED_CAP_KMH, MAX_HARD_SPEED_CAP_KMH);
         MAX_VEHICLE_SPEED_KMH = builder.comment("Absolute speed ceiling for ground and water vehicles, in km/h. As maxPlaneSpeedKmh,", "but for vehicles, and independent of it.")
             .defineInRange("maxVehicleSpeedKmh", DEFAULT_MAX_VEHICLE_SPEED_KMH, MIN_HARD_SPEED_CAP_KMH, MAX_HARD_SPEED_CAP_KMH);
+        AUTOPILOT = builder.comment("Whether aircraft that have an autopilot may use it. Without it they have to be flown by hand.").define("autopilot", true);
+        AUTOPILOT_SEARCH_RADIUS = builder.comment("How far from its goal the autopilot looks for room to land, in blocks. If there is none, the aircraft does not come down.")
+            .defineInRange("autopilotSearchRadius", DEFAULT_AUTOPILOT_SEARCH_RADIUS, 16, 256);
         FORCE_LEGACY_VEHICLE_KNOCKBACK = builder.comment("Restore the historical push behaviour of vehicles, planes, mechas and AA guns.",
             "When false, every outside push (explosions of any origin, melee knockback, flowing water, other mods)",
             "is weighed against the driveable's mass, driveables exchange momentum on contact instead of shoving", "each other aside, and a grounded vehicle that is parked or idling resists sliding.")
@@ -1011,7 +1017,8 @@ public final class ModCommonConfig
 
             List.copyOf(DIMENSION_GRAVITY_FACTORS.get()), List.copyOf(DIMENSION_DRAG_FACTORS.get()), FORCE_LEGACY_PLANE_PHYSICS.get(), FORCE_LEGACY_VEHICLE_PHYSICS.get(),
             ENABLE_AIRCRAFT_ROLL_SELF_LEVELING.get(), REALISTIC_AIRCRAFT_REFERENCE_SPEED_SCALE.get(), REALISTIC_AIRCRAFT_THROTTLE_RESPONSE.get(), REALISTIC_PLANE_SPEED_SCALE.get(),
-            REALISTIC_GROUND_VEHICLE_SPEED_SCALE.get(), MAX_PLANE_SPEED_KMH.get(), MAX_VEHICLE_SPEED_KMH.get(), FORCE_LEGACY_VEHICLE_KNOCKBACK.get(), VEHICLE_KNOCKBACK_REFERENCE_MASS_KG.get(),
+            REALISTIC_GROUND_VEHICLE_SPEED_SCALE.get(), new FlightConfigSnapshot(MAX_PLANE_SPEED_KMH.get(), AUTOPILOT.get(), AUTOPILOT_SEARCH_RADIUS.get()), MAX_VEHICLE_SPEED_KMH.get(),
+            FORCE_LEGACY_VEHICLE_KNOCKBACK.get(), VEHICLE_KNOCKBACK_REFERENCE_MASS_KG.get(),
             FALLBACK_GROUND_VEHICLE_MASS_TONS.get(), FALLBACK_AIRCRAFT_MASS_TONS.get(), FALLBACK_AA_GUN_MASS_TONS.get(), REALISTIC_VEHICLE_HEALTH_SCALE.get(), MAX_ARMOR_IMPACT_ANGLE_DEG.get(),
             ARMORED_BLAST_RESISTANCE_KPA_PER_MM.get(), MINIMUM_BLAST_DISTANCE_METERS.get(), MAX_EXPLOSION_RADIUS.get(), MAX_BLAST_RADIUS.get(), HEAT_DAMAGE_REFERENCE.get(),
             HEAT_CREW_SPALL_DAMAGE.get(),
@@ -1409,7 +1416,7 @@ public final class ModCommonConfig
     public static double maxPlaneSpeedKmh()
     {
         CommonConfigSnapshot config = get();
-        return config == null ? DEFAULT_MAX_PLANE_SPEED_KMH : config.maxPlaneSpeedKmh();
+        return config == null ? DEFAULT_MAX_PLANE_SPEED_KMH : config.flight().maxPlaneSpeedKmh();
     }
 
     /** Enforced ceiling on ground and water vehicle speed in km/h. */
@@ -1417,6 +1424,20 @@ public final class ModCommonConfig
     {
         CommonConfigSnapshot config = get();
         return config == null ? DEFAULT_MAX_VEHICLE_SPEED_KMH : config.maxVehicleSpeedKmh();
+    }
+
+    /** Whether aircraft that have an autopilot may use it. */
+    public static boolean autopilot()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null || config.flight().autopilot();
+    }
+
+    /** How far from its goal the autopilot looks for room to land, in blocks. */
+    public static int autopilotSearchRadius()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? DEFAULT_AUTOPILOT_SEARCH_RADIUS : config.flight().autopilotSearchRadius();
     }
 
     /** Whether driveables and AA guns keep the historical, mass-blind push and collision behaviour. */

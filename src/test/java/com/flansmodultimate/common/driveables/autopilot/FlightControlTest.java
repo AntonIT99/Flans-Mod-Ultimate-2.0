@@ -1,9 +1,9 @@
-package com.wolffsmod.npcs.drivers;
+package com.flansmodultimate.common.driveables.autopilot;
 
 import com.flansmodultimate.api.driveables.DriveControl;
 import com.flansmodultimate.common.driveables.physics.LegacyPlanePhysics;
-import com.wolffsmod.npcs.drivers.FlightControl.Command;
-import com.wolffsmod.npcs.drivers.FlightControl.State;
+import com.flansmodultimate.common.driveables.autopilot.FlightControl.Command;
+import com.flansmodultimate.common.driveables.autopilot.FlightControl.State;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;

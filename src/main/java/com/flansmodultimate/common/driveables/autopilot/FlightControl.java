@@ -1,4 +1,4 @@
-package com.wolffsmod.npcs.drivers;
+package com.flansmodultimate.common.driveables.autopilot;
 
 import com.flansmodultimate.api.driveables.DriveControl;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +15,7 @@ import java.util.Set;
  * smooth into a partial deflection. Angles are in degrees, pitch positive nose up, bank positive to the right and heading
  * Minecraft's yaw; no world access. One per pilot.
  */
-final class FlightControl
+public final class FlightControl
 {
     /** Stick per degree of pitch error, and per degree a tick of pitch rate to steer against. */
     static final float PITCH_GAIN = 0.08F;
@@ -36,7 +36,7 @@ final class FlightControl
     private float lastHeading = Float.NaN;
 
     /** Where the aircraft points and how far its throttle lever stands. */
-    record State(float pitch, float bank, float heading, float throttle)
+    public record State(float pitch, float bank, float heading, float throttle)
     {}
 
     /**
@@ -49,16 +49,16 @@ final class FlightControl
      * @param brake
      *            whether to hold the wheel brakes, rolling out on the ground
      */
-    record Command(float pitch, float bank, @Nullable Float heading, float throttle, boolean brake)
+    public record Command(float pitch, float bank, @Nullable Float heading, float throttle, boolean brake)
     {
-        Command(float pitch, float bank, @Nullable Float heading, float throttle)
+        public Command(float pitch, float bank, @Nullable Float heading, float throttle)
         {
             this(pitch, bank, heading, throttle, false);
         }
     }
 
     /** @return the controls that bring the aircraft toward the command */
-    Set<DriveControl> hold(State state, Command command)
+    public Set<DriveControl> hold(State state, Command command)
     {
         float pitchRate = rate(state.pitch(), lastPitch);
         float bankRate = rate(state.bank(), lastBank);
@@ -81,7 +81,7 @@ final class FlightControl
     }
 
     /** Forgets the last attitude and what each axis owed, for an aircraft the pilot just took the controls of. */
-    void reset()
+    public void reset()
     {
         lastPitch = Float.NaN;
         lastBank = Float.NaN;

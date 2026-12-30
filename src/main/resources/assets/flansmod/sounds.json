@@ -3,6 +3,14 @@
     "category": "player",
     "sounds": ["flansmod:emptyclick"]
   },
+  "autopilot_on": {
+    "category": "player",
+    "sounds": ["flansmod:autopilot_on"]
+  },
+  "autopilot_off": {
+    "category": "player",
+    "sounds": ["flansmod:autopilot_off"]
+  },
   "switchfiringmode": {
     "category": "player",
     "sounds": ["flansmod:switchfiringmode"]

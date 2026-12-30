@@ -1,6 +1,16 @@
 {
   "version": 2,
   "sounds": {
+    "autopilot_off.ogg": {
+      "key": "autopilot_off",
+      "size": 5284,
+      "ticks": 8
+    },
+    "autopilot_on.ogg": {
+      "key": "autopilot_on",
+      "size": 5316,
+      "ticks": 8
+    },
     "bullet1.ogg": {
       "key": "bullet1",
       "size": 8794,

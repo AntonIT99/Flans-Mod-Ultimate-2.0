@@ -5122,14 +5122,19 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         }
 
         inputTimeout = 0;
-        int sanitized = movementControlMask(seat, mask);
+        acceptControls(seat, player, movementControlMask(seat, mask), flightPitch, flightRoll, mouseControl);
+    }
+
+    /** Takes over the controls a player holds in the seat that flies or drives. */
+    protected void acceptControls(@NotNull Seat seat, @NotNull ServerPlayer player, int mask, float flightPitch, float flightRoll, boolean mouseControl)
+    {
         previousInputMask = getInputMask();
-        setInputMask(sanitized);
+        setInputMask(mask);
         setFlightControls(flightPitch, flightRoll, mouseControl);
         if (seat.isDriverSeat())
         {
             setTurretAim(seat.getAimYaw(), seat.getAimPitch());
-            int rising = sanitized & ~previousInputMask;
+            int rising = mask & ~previousInputMask;
             handleRisingInputs(seat, player, rising);
         }
     }

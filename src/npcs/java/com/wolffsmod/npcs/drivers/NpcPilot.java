@@ -2,6 +2,7 @@ package com.wolffsmod.npcs.drivers;
 
 import com.flansmodultimate.api.driveables.*;
 import com.flansmodultimate.api.entity.FlansEntityTypes;
+import com.flansmodultimate.common.driveables.autopilot.FlightControl;
 import com.wolffsmod.npcs.combat.NpcAirCombat;
 import com.wolffsmod.npcs.sim.MountMotion;
 import com.wolffsmod.npcs.sim.NpcFlight;
