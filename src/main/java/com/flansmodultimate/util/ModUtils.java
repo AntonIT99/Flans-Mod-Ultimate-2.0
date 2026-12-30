@@ -1,6 +1,7 @@
 package com.flansmodultimate.util;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.ForeignVehicles;
 import com.flansmodultimate.common.ForeignWeapons;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
@@ -46,16 +47,22 @@ public final class ModUtils
     /** The value the defaulted item registry hands back for any id it does not know. */
     private static final ResourceLocation AIR_ID = ResourceLocation.fromNamespaceAndPath("minecraft", "air");
 
-    /** Whether lock-on weapons treat another mod's entity as a ground vehicle: by entity tag, else by its name. */
+    /** Whether lock-on weapons treat another mod's entity as a ground vehicle: by entity tag, else by the type it reports, else by its name. */
     public static boolean isVehicleLike(Entity entity)
     {
-        return ForeignWeapons.isLockOnVehicle(entity.getType(), isNamed(entity, "vehicle"));
+        return ForeignWeapons.isLockOnVehicle(entity.getType(), isKind(entity, ForeignVehicles.Kind.GROUND, "vehicle"));
     }
 
-    /** Whether lock-on weapons treat another mod's entity as an aircraft: by entity tag, else by its name. */
+    /** Whether lock-on weapons treat another mod's entity as an aircraft: by entity tag, else by the type it reports, else by its name. */
     public static boolean isPlaneLike(Entity entity)
     {
-        return ForeignWeapons.isLockOnPlane(entity.getType(), isNamed(entity, "plane"));
+        return ForeignWeapons.isLockOnPlane(entity.getType(), isKind(entity, ForeignVehicles.Kind.AIRCRAFT, "plane"));
+    }
+
+    private static boolean isKind(Entity entity, ForeignVehicles.Kind kind, String word)
+    {
+        ForeignVehicles.Kind reported = ForeignVehicles.kind(entity);
+        return reported == ForeignVehicles.Kind.UNKNOWN ? isNamed(entity, word) : reported == kind;
     }
 
     private static boolean isNamed(Entity entity, String word)

@@ -33,7 +33,7 @@ import java.lang.reflect.Method;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ForeignTargets
 {
-    private static final String SUPERB_WARFARE = "superbwarfare";
+    private static final String SUPERB_WARFARE = ForeignVehicles.SUPERB_WARFARE;
     private static final ResourceLocation TACZ_BULLET_RESISTANCE = ResourceLocation.fromNamespaceAndPath("tacz", "tacz.bullet_resistance");
     private static final ResourceLocation SUPERB_WARFARE_BULLET_RESISTANCE = ResourceLocation.fromNamespaceAndPath(SUPERB_WARFARE, "bullet_resistance");
     /** Share of a bullet that full Superb Warfare bullet resistance stops, as for that mod's own gunfire. */
@@ -103,7 +103,7 @@ public final class ForeignTargets
     /**
      * How a round reaches a non-living target of another mod. A vehicle mapped to a category is resolved by Flan's
      * own model against that category's armour, and loses the share of its health the category's vehicle would
-     * lose. Any other Superb Warfare target takes the round under that mod's damage types.
+     * lose. Any other target of Superb Warfare or its add-ons takes the round under that mod's damage types.
      */
     public static Delivery deliver(Level level, Entity target, FiredShot shot, @Nullable Bullet bullet, Vec3 hit, Vec3 motion, float damage)
     {
@@ -177,8 +177,7 @@ public final class ForeignTargets
     /** The damage a round deals a non-living target with: another mod's own type where its vehicles tell rounds apart by it. */
     public static DamageSource damageSource(Level level, Entity target, FiredShot shot, @Nullable Bullet bullet, Vec3 hit)
     {
-        if (target instanceof LivingEntity || !ModCommonConfig.superbWarfareVehicleDamageTypes()
-            || !SUPERB_WARFARE.equals(BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getNamespace()))
+        if (target instanceof LivingEntity || !ModCommonConfig.superbWarfareVehicleDamageTypes() || !ForeignVehicles.isSuperbWarfare(target))
             return shot.getDamageSource(level, bullet);
         boolean chemicalEnergy = shot.getBulletType().isHeat() || shot.getBulletType().isHesh();
         RoundClass roundClass = classify(shot.getPenetrationAt(level, hit), chemicalEnergy, ModCommonConfig.superbWarfareArmorPiercingPenetration(), ModCommonConfig.superbWarfareShellPenetration());

@@ -276,16 +276,16 @@ public final class ForeignWeapons
         return (float) Math.max(0D, amount * damageMultiplier);
     }
 
-    /** Lock-on class of a foreign entity, with tags taking precedence over the name its mod gave it. */
-    public static boolean isLockOnVehicle(EntityType<?> type, boolean namedVehicle)
+    /** Lock-on class of a foreign entity, with tags taking precedence over the type it reports or the name its mod gave it. */
+    public static boolean isLockOnVehicle(EntityType<?> type, boolean likeVehicle)
     {
-        return type.is(LOCK_ON_VEHICLES) || namedVehicle && !type.is(LOCK_ON_PLANES);
+        return type.is(LOCK_ON_VEHICLES) || likeVehicle && !type.is(LOCK_ON_PLANES);
     }
 
-    /** Lock-on class of a foreign entity, with tags taking precedence over the name its mod gave it. */
-    public static boolean isLockOnPlane(EntityType<?> type, boolean namedPlane)
+    /** Lock-on class of a foreign entity, with tags taking precedence over the type it reports or the name its mod gave it. */
+    public static boolean isLockOnPlane(EntityType<?> type, boolean likePlane)
     {
-        return type.is(LOCK_ON_PLANES) || namedPlane && !type.is(LOCK_ON_VEHICLES);
+        return type.is(LOCK_ON_PLANES) || likePlane && !type.is(LOCK_ON_VEHICLES);
     }
 
     private static Method noGetter()
