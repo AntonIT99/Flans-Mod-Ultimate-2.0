@@ -142,8 +142,24 @@ public final class ClassSpecies
     {
         List<SpeciesChoice> wished = wish == null ? List.of() : matching(wish, allowed);
         if (!wished.isEmpty())
-            return Optional.of(wished.get(random == null ? 0 : random.nextInt(wished.size())));
-        return random == null ? Optional.empty() : draw(allowed, random);
+        {
+            SpeciesChoice found = wished.get(random == null ? 0 : random.nextInt(wished.size()));
+            return Optional.of(random != null && wish.look().isDefault() ? drawLook(found, random) : dress(found, wish.look()));
+        }
+        return random == null ? Optional.empty() : draw(allowed, random).map(drawn -> drawLook(drawn, random));
+    }
+
+    private static SpeciesChoice dress(SpeciesChoice choice, SpeciesLook look)
+    {
+        SpeciesType type = choice.findType();
+        return type == null || look.isDefault() ? choice : choice.withLook(type.clean(look));
+    }
+
+    /** Gives someone whose species was drawn a look of their own. Humans with the skin of their class or their own keep it. */
+    private static SpeciesChoice drawLook(SpeciesChoice choice, RandomSource random)
+    {
+        SpeciesType type = choice.isHuman() ? null : choice.findType();
+        return type == null || type.isArmorBody() ? choice : choice.withLook(type.randomLook(random));
     }
 
     private Optional<SpeciesChoice> draw(Predicate<InfoType> allowed, RandomSource random)
@@ -191,9 +207,11 @@ public final class ClassSpecies
 
     private List<SpeciesChoice> resolve(Entry entry)
     {
-        if (SpeciesType.HUMAN.equalsIgnoreCase(entry.species()))
+        boolean human = SpeciesType.HUMAN.equalsIgnoreCase(entry.species());
+        // Humans keep their own skin or that of the class, unless the class names others.
+        if (human && entry.looks().isEmpty())
             return List.of(SpeciesChoice.HUMAN);
-        SpeciesType type = SpeciesType.find(entry.species(), provider);
+        SpeciesType type = human ? SpeciesType.human() : SpeciesType.find(entry.species(), provider);
         if (type == null)
         {
             FlansLog.log.warn("Ignoring Species '{}' of {}: no content pack has a species of that name", entry.species(), owner);
@@ -210,7 +228,7 @@ public final class ClassSpecies
         }
         if (looks.isEmpty() && type.isArmorBody())
             SpeciesArmors.of(type).forEach(armor -> looks.add(armor.getShortName()));
-        else if (looks.isEmpty())
+        else if (looks.isEmpty() && !human)
             looks.addAll(type.getSkinNames());
         // Without an armor nobody can be a species that is one; without skins there is still the one look of the others.
         if (looks.isEmpty() && !type.isArmorBody())

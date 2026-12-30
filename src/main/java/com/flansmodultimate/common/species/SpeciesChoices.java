@@ -2,6 +2,8 @@ package com.flansmodultimate.common.species;
 
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.abilities.AbilityRounds;
+import com.flansmodultimate.common.types.ArmourVariants;
+import com.flansmodultimate.common.types.PlayerClass;
 import com.flansmodultimate.network.PacketHandler;
 import com.flansmodultimate.network.client.PacketSpeciesChoices;
 import lombok.AccessLevel;
@@ -47,6 +49,27 @@ public final class SpeciesChoices
             wanted = AbilityRounds.isPlaying(player) ? SpeciesChoice.HUMAN : SpeciesSavedData.get(player.server).get(player.getUUID());
         if (put(SERVER, player.getUUID(), wanted))
             PacketHandler.sendToAll(new PacketSpeciesChoices(Map.of(player.getUUID(), wanted), false));
+    }
+
+    /**
+     * What a player is with a class. Where it leaves their look open, they have the one they chose for themselves; the skin of a
+     * class comes before that of a human they made.
+     *
+     * @param uniform
+     *            what they wear, with the species they were given
+     * @param wish
+     *            what they asked for
+     */
+    public static SpeciesChoice withClass(ServerPlayer player, PlayerClass playerClass, String uniform, String wish)
+    {
+        SpeciesChoice given = playerClass.getSpecies(uniform);
+        SpeciesChoice own = SpeciesSavedData.get(player.server).get(player.getUUID());
+        SpeciesChoice wished = ArmourVariants.speciesOf(wish);
+        if (wished != null && !wished.look().isDefault() || !own.species().equalsIgnoreCase(given.species()))
+            return given;
+        if (given.isHuman())
+            return playerClass.getSkinOverrideVariants().isEmpty() ? own : given.withLook(SpeciesLook.DEFAULT.withSize(own.look().size()));
+        return own.look().isDefault() ? given : given.withLook(own.look());
     }
 
     /** Tells a player who joins what everyone is. */

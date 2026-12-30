@@ -55,6 +55,8 @@ public final class SpeciesScreen extends Screen
     private String shown;
     /** Its skin or armor. */
     private String detail;
+    /** What else was chosen about its look. */
+    private SpeciesLook look;
     private String query = StringUtils.EMPTY;
     private int speciesScroll;
     private int detailScroll;
@@ -73,9 +75,10 @@ public final class SpeciesScreen extends Screen
         this.state = state;
         BodyState now = now();
         shown = now.species() == null ? SpeciesType.HUMAN : now.species().getShortName();
+        look = now.look();
         detail = now.armor() == null ? now.skin() : now.armor().getShortName();
         repair();
-        speciesScroll = scrollTo(species.indexOf(now.species()) + 1);
+        speciesScroll = scrollTo(now.isHuman() ? 0 : species.indexOf(now.species()) + 1);
         detailScroll = scrollTo(details().indexOf(detail));
     }
 
@@ -121,7 +124,7 @@ public final class SpeciesScreen extends Screen
     @Nullable
     private SpeciesType shownSpecies()
     {
-        return SpeciesType.find(shown);
+        return new SpeciesChoice(shown, StringUtils.EMPTY).findType();
     }
 
     @Nullable
@@ -137,7 +140,13 @@ public final class SpeciesScreen extends Screen
         SpeciesType type = shownSpecies();
         if (type == null)
             return List.of();
-        return type.isArmorBody() ? SpeciesArmors.of(type).stream().map(InfoType::getShortName).toList() : List.copyOf(type.getSkinNames());
+        if (type.isArmorBody())
+            return SpeciesArmors.of(type).stream().map(InfoType::getShortName).toList();
+        List<String> skins = new ArrayList<>(type.getSkinNames());
+        // Humans can keep the skin the player brings along.
+        if (type == SpeciesType.human())
+            skins.add(0, StringUtils.EMPTY);
+        return skins;
     }
 
     private EnumArmorOffer offer(String armor)
@@ -217,10 +226,13 @@ public final class SpeciesScreen extends Screen
         ScreenRectangle area = detailArea();
         addRenderableWidget(new CentreList(area, detailRows, tr(armors ? "none_found" : "no_skins"), detailScroll, this::showDetail, value -> detailScroll = value));
 
-        int half = Math.min(140, (width - 3 * MARGIN) / 2);
-        Button choose = addRenderableWidget(Button.builder(tr("choose"), ignored -> choose()).bounds(width / 2 - half - 2, height - 26, half, BUTTON_HEIGHT).build());
+        int third = Math.min(120, (width - 2 * MARGIN - 8) / 3);
+        int left = width / 2 - third * 3 / 2 - 4;
+        Button choose = addRenderableWidget(Button.builder(tr("choose"), ignored -> choose()).bounds(left, height - 26, third, BUTTON_HEIGHT).build());
         choose.active = isReady();
-        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, ignored -> onClose()).bounds(width / 2 + 2, height - 26, half, BUTTON_HEIGHT).build());
+        Button customize = addRenderableWidget(Button.builder(tr("customize"), ignored -> customize()).bounds(left + third + 4, height - 26, third, BUTTON_HEIGHT).build());
+        customize.active = !waiting && SpeciesLookScreen.isOffered(type);
+        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, ignored -> onClose()).bounds(left + 2 * (third + 4), height - 26, third, BUTTON_HEIGHT).build());
         dressFigure();
     }
 
@@ -240,7 +252,7 @@ public final class SpeciesScreen extends Screen
     {
         SpeciesType current = now().species();
         List<CommandCentreRow> rows = new ArrayList<>();
-        rows.add(row(SpeciesType.HUMAN, tr("human"), Component.empty(), true, SpeciesType.HUMAN.equalsIgnoreCase(shown), current == null));
+        rows.add(row(SpeciesType.HUMAN, tr("human"), Component.empty(), true, SpeciesType.HUMAN.equalsIgnoreCase(shown), now().isHuman()));
         for (SpeciesType type : species)
         {
             Component pack = Component.literal(type.getContentPack() == null ? StringUtils.EMPTY : type.getContentPack().getName());
@@ -268,8 +280,9 @@ public final class SpeciesScreen extends Screen
         }
         else if (type != null)
         {
-            for (String skin : type.getSkinNames())
-                rows.add(row(skin, SpeciesChoice.skinName(skin), Component.empty(), true, skin.equals(detail), type == now.species() && skin.equals(now.skin())));
+            boolean current = type == now.species() || type == SpeciesType.human() && now.isHuman();
+            for (String skin : details())
+                rows.add(row(skin, skin.isEmpty() ? tr("own_skin") : SpeciesChoice.skinName(skin), Component.empty(), true, skin.equals(detail), current && skin.equals(now.skin())));
         }
         return rows;
     }
@@ -284,6 +297,12 @@ public final class SpeciesScreen extends Screen
     private void showSpecies(String name)
     {
         shown = name;
+        BodyState now = now();
+        // Going back to what one is brings back how one looks.
+        boolean own = shownSpecies() == (now.isHuman() ? SpeciesType.human() : now.species());
+        look = own ? now.look() : SpeciesLook.DEFAULT;
+        if (own && now.armor() == null)
+            detail = now.skin();
         query = StringUtils.EMPTY;
         repair();
         detailScroll = 0;
@@ -316,8 +335,18 @@ public final class SpeciesScreen extends Screen
     private void choose()
     {
         waiting = true;
-        PacketHandler.sendToServer(PacketSpeciesRequest.choose(shown, detail, state.getBlock()));
+        PacketHandler.sendToServer(PacketSpeciesRequest.choose(new SpeciesChoice(shown, detail, look), state.getBlock()));
         rebuild();
+    }
+
+    /** Opens the screen that makes the look, which comes back here with it. */
+    private void customize()
+    {
+        Minecraft.getInstance().setScreen(new SpeciesLookScreen(this, new SpeciesChoice(shown, detail, look), made ->
+        {
+            detail = made.skin();
+            look = made.look();
+        }));
     }
 
     private void dressFigure()
@@ -328,7 +357,7 @@ public final class SpeciesScreen extends Screen
         if (figure == null)
             figure = new SpeciesFigure(game.level, game.player);
         ArmorType armor = shownArmor();
-        figure.dress(armor == null ? new SpeciesChoice(shown, detail) : SpeciesChoice.HUMAN, armor);
+        figure.dress(armor == null ? new SpeciesChoice(shown, detail, look) : SpeciesChoice.HUMAN, armor);
     }
 
     /** The whole name of what is shown, which the lists may have to cut. */
@@ -346,10 +375,10 @@ public final class SpeciesScreen extends Screen
     {
         List<Component> lines = new ArrayList<>();
         SpeciesType type = shownSpecies();
-        if (type == null)
+        if (type == null || type == SpeciesType.human() && detail.isEmpty() && look.isDefault())
             return List.of(tr("human.description"));
         ArmorType armor = shownArmor();
-        SpeciesBody body = armor == null || armor.getBodyState() == null ? type.getBody() : armor.getBodyState().body();
+        SpeciesBody body = armor == null || armor.getBodyState() == null ? type.withSize(type.clean(look).size()) : armor.getBodyState().body();
         lines.add(tr("trait.height", String.format(Locale.ROOT, "%.1f", body.height())));
         addPercent(lines, "trait.health", type.getHealthModifier() - 1F);
         addPercent(lines, "trait.speed", type.getMoveSpeedModifier() - 1F);

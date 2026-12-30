@@ -8,6 +8,7 @@ import com.flansmodultimate.client.teams.TeamFlagTextures;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.item.IPaintableItem;
 import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.species.SpeciesLook;
 import com.flansmodultimate.common.types.ArmourOption;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -422,7 +423,7 @@ public final class TeamsSelectScreen extends Screen
     private String nextSpecies(PacketTeamsState.ClassChoice choice, int step)
     {
         List<String> species = choice.uniforms().species();
-        int next = Math.floorMod(species.indexOf(species(choice)) + 1 + step, species.size() + 1);
+        int next = Math.floorMod(speciesIndex(choice) + 1 + step, species.size() + 1);
         return ArmourVariants.withSpecies(uniform(choice), next == 0 ? null : SpeciesChoice.parse(species.get(next - 1)));
     }
 
@@ -431,6 +432,13 @@ public final class TeamsSelectScreen extends Screen
     {
         SpeciesChoice chosen = ArmourVariants.speciesOf(uniform(choice));
         return chosen == null ? "" : chosen.text();
+    }
+
+    /** Which species of the class is chosen, whatever its look, or -1 when it is drawn. */
+    private int speciesIndex(PacketTeamsState.ClassChoice choice)
+    {
+        SpeciesChoice chosen = ArmourVariants.speciesOf(uniform(choice));
+        return chosen == null ? -1 : choice.uniforms().species().indexOf(chosen.withLook(SpeciesLook.DEFAULT).text());
     }
 
     private void changeUniform(PacketTeamsState.ClassChoice choice, String uniform)
@@ -581,7 +589,7 @@ public final class TeamsSelectScreen extends Screen
         }
         if (hasSpeciesChoice(choice))
         {
-            renderSpecies(graphics, SpeciesChoice.parse(species(choice)), x, y);
+            renderSpecies(graphics, species(choice), x, y);
             if (mouseY >= 0 && mouseX >= x && mouseX < x + uniformWidth)
                 graphics.renderComponentTooltip(font, speciesTooltip(choice), mouseX, mouseY);
             x += uniformWidth + 1;
@@ -595,9 +603,10 @@ public final class TeamsSelectScreen extends Screen
     }
 
     /** Draws the armor or the face of a species on its button, else the first letter of its name. */
-    private void renderSpecies(GuiGraphics graphics, SpeciesChoice species, int x, int y)
+    private void renderSpecies(GuiGraphics graphics, String chosen, int x, int y)
     {
-        boolean drawn = species.species().isEmpty();
+        boolean drawn = chosen.isEmpty();
+        SpeciesChoice species = SpeciesChoice.parse(chosen);
         ItemStack icon = ItemStack.EMPTY;
         if (!drawn)
             icon = species.isHuman() ? new ItemStack(Items.PLAYER_HEAD) : Optional.ofNullable(species.findArmor()).flatMap(ModUtils::getItemStack).orElse(ItemStack.EMPTY);
@@ -619,7 +628,7 @@ public final class TeamsSelectScreen extends Screen
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("gui.flansmod.teams.species"));
         List<String> species = choice.uniforms().species();
-        int chosen = species.indexOf(species(choice));
+        int chosen = speciesIndex(choice);
         lines.add(Component.translatable("gui.flansmod.teams.species.random").withStyle(chosen < 0 ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
         int first = Math.max(0, Math.min(chosen - SPECIES_LINES / 2, species.size() - SPECIES_LINES));
         int last = Math.min(species.size(), first + SPECIES_LINES);

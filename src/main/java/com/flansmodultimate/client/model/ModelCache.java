@@ -74,6 +74,7 @@ public final class ModelCache
             // Species have no item and are not among them.
             for (SpeciesType species : SpeciesType.values())
                 loadModelsOf(species);
+            loadModelsOf(SpeciesType.human());
         }
     }
 
@@ -82,6 +83,11 @@ public final class ModelCache
     {
         if (type instanceof ArmorType armorType)
             getOrLoadTypeModel(armorType);
+        else if (type instanceof SpeciesType species)
+        {
+            getOrLoadSpeciesModel(species, false);
+            getOrLoadSpeciesModel(species, true);
+        }
         else
             getOrLoadTypeModel(type);
 
@@ -110,6 +116,13 @@ public final class ModelCache
     public static IModelBase getOrLoadTypeModel(InfoType type)
     {
         return getOrLoadModel(new ModelCacheKey(type.getModelClassName(), type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture());
+    }
+
+    /** The model of a species, which can be another one for a female body. */
+    @Nullable
+    public static IModelBase getOrLoadSpeciesModel(SpeciesType type, boolean female)
+    {
+        return getOrLoadModel(new ModelCacheKey(type.getModelClassName(female), type.getShortName(), type.getContentPack().getName()), type, null, type.getTexture());
     }
 
     /** The model of an armour attachment on a piece with these layouts. */

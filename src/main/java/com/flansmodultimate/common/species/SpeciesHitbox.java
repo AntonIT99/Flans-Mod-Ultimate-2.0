@@ -24,6 +24,12 @@ public record SpeciesHitbox(EnumHitboxType part, float x, float y, float z, floa
     private static final float BLOCKS_PER_PIXEL = HumanoidBody.PLAYER_SCALE / 16F;
     private static final int VALUES = 7;
 
+    /** The box of a body that is larger or smaller as a whole; the feet stay on the ground. */
+    public SpeciesHitbox resize(float factor)
+    {
+        return new SpeciesHitbox(part, x * factor, FEET - (FEET - y) * factor, z * factor, width * factor, height * factor, depth * factor);
+    }
+
     /** How far above the feet the box reaches, in blocks. */
     public float top()
     {

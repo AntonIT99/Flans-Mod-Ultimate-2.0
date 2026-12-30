@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -32,11 +33,23 @@ public class BotRenderer extends HumanoidMobRenderer<FlanBot, PlayerModel<FlanBo
     /** Renderers are rebuilt on every resource reload, so these choices never outlive the textures they name. */
     private final Map<ResourceLocation, ResourceLocation> skins = new HashMap<>();
 
+    private final PlayerModel<FlanBot> wideModel;
+    private final PlayerModel<FlanBot> slimModel;
+
     public BotRenderer(EntityRendererProvider.Context context)
     {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        wideModel = model;
+        slimModel = new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
         addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
             context.getModelManager()));
+    }
+
+    @Override
+    public void render(@NotNull FlanBot bot, float yaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int light)
+    {
+        model = SpeciesModels.hasSlimArms(bot) ? slimModel : wideModel;
+        super.render(bot, yaw, partialTick, poseStack, buffer, light);
     }
 
     @Override

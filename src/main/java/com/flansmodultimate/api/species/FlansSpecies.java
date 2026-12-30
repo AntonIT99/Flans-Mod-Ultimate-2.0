@@ -14,8 +14,10 @@ import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.SpeciesType;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -39,7 +41,8 @@ public final class FlansSpecies
     {}
 
     /**
-     * Every installed species but humans.
+     * Every installed species. Humans are among them only while a content pack has skins for them, which are then their looks; one who
+     * keeps their own skin is {@value #HUMAN}.
      *
      * @return the species by their short names, unmodifiable
      */
@@ -75,11 +78,28 @@ public final class FlansSpecies
     }
 
     /**
-     * Whether a species stands for a human, as an empty one does.
+     * Draws what a species leaves open about the look within it: a male or a female body, hair, clothes and whatever else its content
+     * pack offers. The size stays the usual one.
+     *
+     * @param species
+     *            a species, with or without a look
+     * @param female
+     *            whether the body is female where the species has both, or null to draw that as well
+     * @param random
+     *            the source of the draw
+     * @return the species with everything drawn; unchanged when it says how it looks, and for a species with nothing to choose
+     */
+    public static String withRandomLook(String species, @Nullable Boolean female, RandomSource random)
+    {
+        return SpeciesApiSupport.withRandomLook(SpeciesChoice.parse(species), female, random).text();
+    }
+
+    /**
+     * Whether a species stands for a human with their own skin, as an empty one does.
      *
      * @param species
      *            a species, or an empty string
-     * @return true for a human
+     * @return false for a human with one of the skins of {@link #getAll}, whose skin is not their own
      */
     public static boolean isHuman(String species)
     {

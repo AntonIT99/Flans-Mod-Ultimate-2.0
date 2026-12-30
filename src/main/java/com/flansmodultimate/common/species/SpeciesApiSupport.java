@@ -9,13 +9,16 @@ import com.flansmodultimate.util.ModUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 /** Tells addons about species in the types of the public API. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -23,7 +26,8 @@ public final class SpeciesApiSupport
 {
     public static List<PlayableSpecies> all()
     {
-        return SpeciesType.values().stream().sorted(Comparator.comparing(InfoType::getShortName)).map(SpeciesApiSupport::describe).toList();
+        Stream<SpeciesType> created = SpeciesType.human().getSkinNames().isEmpty() ? Stream.empty() : Stream.of(SpeciesType.human());
+        return Stream.concat(created, SpeciesType.values().stream().sorted(Comparator.comparing(InfoType::getShortName))).map(SpeciesApiSupport::describe).toList();
     }
 
     private static PlayableSpecies describe(SpeciesType species)
@@ -33,14 +37,23 @@ public final class SpeciesApiSupport
         // Without skins there is still the one look of a species that is not worn.
         if (looks.isEmpty() && !species.isArmorBody())
             looks = List.of(StringUtils.EMPTY);
-        return new PlayableSpecies(name, species.getNameComponent(), species.isArmorBody(), looks.stream().map(look -> new SpeciesChoice(name, look).text()).toList());
+        Component label = species == SpeciesType.human() ? Component.translatable("gui.flansmodultimate.species.created_human") : species.getNameComponent();
+        return new PlayableSpecies(name, label, species.isArmorBody(), looks.stream().map(look -> new SpeciesChoice(name, look).text()).toList());
     }
 
     public static String text(BodyState state)
     {
         if (state.species() == null)
             return SpeciesType.HUMAN;
-        return new SpeciesChoice(state.species().getShortName(), state.armor() == null ? state.skin() : state.armor().getShortName()).text();
+        return new SpeciesChoice(state.species().getShortName(), state.armor() == null ? state.skin() : state.armor().getShortName(), state.look()).text();
+    }
+
+    public static SpeciesChoice withRandomLook(SpeciesChoice choice, @Nullable Boolean female, RandomSource random)
+    {
+        SpeciesType type = choice.isHuman() ? null : choice.findType();
+        if (type == null || type.isArmorBody() || !choice.look().isDefault())
+            return choice;
+        return choice.withLook(female == null ? type.randomLook(random) : type.randomLook(female, random));
     }
 
     public static Component lookName(SpeciesChoice choice)

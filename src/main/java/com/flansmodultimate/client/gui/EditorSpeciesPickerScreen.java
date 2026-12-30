@@ -65,7 +65,7 @@ public final class EditorSpeciesPickerScreen extends Screen
     /** Lets the player mark which skins or armors a species is drawn with. */
     public static EditorSpeciesPickerScreen forLooks(Screen parent, String species, JsonArray looks)
     {
-        SpeciesType type = SpeciesType.find(species);
+        SpeciesType type = new SpeciesChoice(species, "").findType();
         List<Row> choices = new ArrayList<>();
         if (type != null && type.isArmorBody())
             SpeciesArmors.of(type).forEach(armor -> choices.add(new Row(armor.getShortName(), armor.getNameComponent().getString())));
@@ -81,8 +81,9 @@ public final class EditorSpeciesPickerScreen extends Screen
     /** Whether there is more than one skin or armor to choose from. */
     static boolean hasLooks(String species)
     {
-        SpeciesType type = SpeciesType.find(species);
-        return type != null && (type.isArmorBody() ? SpeciesArmors.of(type) : type.getSkinNames()).size() > 1;
+        SpeciesType type = new SpeciesChoice(species, "").findType();
+        // Without a skin named, humans keep their own, so even a single one is a choice.
+        return type != null && (type.isArmorBody() ? SpeciesArmors.of(type) : type.getSkinNames()).size() > (type == SpeciesType.human() ? 0 : 1);
     }
 
     /** Whether anyone can be drawn as this species with the content that is installed. */

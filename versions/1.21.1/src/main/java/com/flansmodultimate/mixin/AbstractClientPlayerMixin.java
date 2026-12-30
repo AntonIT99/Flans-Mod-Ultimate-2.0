@@ -15,18 +15,22 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Gives a player the skin of their species, wherever it is asked for: on the body, in first person and in previews. These
- * skins are painted for wide arms, so the player is drawn with the wide model.
+ * Gives a player the skin of their species, wherever it is asked for: on the body, in first person and in previews. The
+ * species also decides whether the player is drawn with the wide or the slim model.
  */
 @Mixin(AbstractClientPlayer.class)
 public abstract class AbstractClientPlayerMixin
 {
     @ModifyReturnValue(method = "getSkin", at = @At("RETURN"))
+    @SuppressWarnings("DataFlowIssue") // Merged into the target, so the self-cast is valid.
     private PlayerSkin flansmodultimateSpeciesSkin(PlayerSkin own)
     {
         ResourceLocation skin = flansmodultimateSpeciesSheet();
+        if (skin == null)
+            return own;
+        PlayerSkin.Model arms = SpeciesModels.hasSlimArms((AbstractClientPlayer) (Object) this) ? PlayerSkin.Model.SLIM : PlayerSkin.Model.WIDE;
         // The cape stays the player's own.
-        return skin == null ? own : new PlayerSkin(skin, own.textureUrl(), own.capeTexture(), own.elytraTexture(), PlayerSkin.Model.WIDE, own.secure());
+        return new PlayerSkin(skin, own.textureUrl(), own.capeTexture(), own.elytraTexture(), arms, own.secure());
     }
 
     /** The skin of the species, or null when there is none or another mod draws players with a model of its own. */

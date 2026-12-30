@@ -70,7 +70,7 @@ public final class SpeciesCommand
         else if (!state.skin().isEmpty())
             line.append(" (" + state.skin() + ")");
         SpeciesChoice chosen = SpeciesSavedData.get(player.server).get(player.getUUID());
-        if (!chosen.isHuman() && (state.species() == null || state.species() != SpeciesType.find(chosen.species())))
+        if (!chosen.isHuman() && (state.species() == null || state.species() != chosen.findType()))
             line.append(Component.literal(", chosen: " + chosen.species()).withStyle(ChatFormatting.GRAY));
         context.getSource().sendSuccess(() -> line, false);
         return 1;
@@ -79,10 +79,10 @@ public final class SpeciesCommand
     private static int set(CommandContext<CommandSourceStack> context, @Nullable String skin, Collection<ServerPlayer> players) throws CommandSyntaxException
     {
         String id = StringArgumentType.getString(context, SPECIES);
-        SpeciesType species = SpeciesType.HUMAN.equalsIgnoreCase(id) ? null : SpeciesType.find(id);
-        if (species == null && !SpeciesType.HUMAN.equalsIgnoreCase(id))
+        SpeciesType species = findSpecies(id);
+        if (species == null)
             throw UNKNOWN_SPECIES.create(id);
-        if (species != null && species.isArmorBody() && skin == null)
+        if (species.isArmorBody() && skin == null)
             throw ARMOR_NEEDED.create();
 
         int changed = 0;
@@ -90,10 +90,10 @@ public final class SpeciesCommand
         {
             boolean operator = context.getSource().hasPermission(2);
             Optional<Component> refusal;
-            if (species != null && species.isArmorBody())
+            if (species.isArmorBody())
                 refusal = SpeciesChanges.wear(player, chooseArmor(player, species, skin, access(context.getSource(), player)), access(context.getSource(), player), operator);
             else
-                refusal = SpeciesChanges.choose(player, species, chooseSkin(player, species, skin), operator);
+                refusal = SpeciesChanges.choose(player, chooseLook(player, species, skin), operator);
             if (refusal.isPresent())
             {
                 context.getSource().sendFailure(Component.empty().append(player.getDisplayName()).append(": ").append(refusal.get()));
@@ -105,10 +105,16 @@ public final class SpeciesCommand
         return changed;
     }
 
-    private static void confirm(CommandSourceStack source, ServerPlayer player, @Nullable SpeciesType species)
+    @Nullable
+    private static SpeciesType findSpecies(String id)
+    {
+        return new SpeciesChoice(id, StringUtils.EMPTY).findType();
+    }
+
+    private static void confirm(CommandSourceStack source, ServerPlayer player, SpeciesType species)
     {
         BodyState now = Species.of(player);
-        MutableComponent line = Component.empty().append(player.getDisplayName()).append(" is now: ").append(name(species));
+        MutableComponent line = Component.empty().append(player.getDisplayName()).append(" is now: ").append(species.getNameComponent());
         ArmorType armor = now.armor();
         if (armor != null && now.species() == species)
             line.append(" (").append(armor.getNameComponent()).append(")");
@@ -117,14 +123,19 @@ public final class SpeciesCommand
         source.sendSuccess(() -> line.withStyle(ChatFormatting.GREEN), true);
     }
 
-    private static String chooseSkin(ServerPlayer player, @Nullable SpeciesType species, @Nullable String skin) throws CommandSyntaxException
+    /** The skin named by a player, which can have a look behind it, such as {@code blue/female,headband=leather}; or one drawn at random. */
+    private static SpeciesChoice chooseLook(ServerPlayer player, SpeciesType species, @Nullable String text) throws CommandSyntaxException
     {
-        List<String> skins = species == null ? List.of() : List.copyOf(species.getSkinNames());
-        if (skin == null || skin.isBlank())
-            return StringUtils.EMPTY;
-        if (RANDOM.equalsIgnoreCase(skin))
-            return skins.isEmpty() ? StringUtils.EMPTY : skins.get(player.getRandom().nextInt(skins.size()));
-        return skins.stream().filter(skin::equalsIgnoreCase).findFirst().orElseThrow(() -> UNKNOWN_SKIN.create(skin));
+        String name = StringUtils.substringBefore(StringUtils.defaultString(text), "/");
+        List<String> skins = List.copyOf(species.getSkinNames());
+        boolean random = RANDOM.equalsIgnoreCase(name);
+        String skin = StringUtils.EMPTY;
+        if (random && !skins.isEmpty())
+            skin = skins.get(player.getRandom().nextInt(skins.size()));
+        else if (!random && !name.isBlank())
+            skin = skins.stream().filter(name::equalsIgnoreCase).findFirst().orElseThrow(() -> UNKNOWN_SKIN.create(name));
+        SpeciesLook look = random ? species.randomLook(player.getRandom()) : SpeciesLook.parse(StringUtils.substringAfter(text, "/"));
+        return new SpeciesChoice(species.getShortName(), skin, look);
     }
 
     private static ArmorType chooseArmor(ServerPlayer player, SpeciesType species, String name, ArmorAccess access) throws CommandSyntaxException
@@ -158,7 +169,7 @@ public final class SpeciesCommand
 
     private static CompletableFuture<Suggestions> suggestSkins(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder)
     {
-        SpeciesType species = SpeciesType.find(StringArgumentType.getString(context, SPECIES));
+        SpeciesType species = findSpecies(StringArgumentType.getString(context, SPECIES));
         if (species == null)
             return builder.buildFuture();
         Stream<String> names;

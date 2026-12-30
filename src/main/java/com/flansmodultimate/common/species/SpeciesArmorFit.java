@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 
 /**
@@ -65,6 +66,24 @@ public record SpeciesArmorFit(Set<EquipmentSlot> slots, Set<String> hidden, Set<
             for (String name : names)
                 shown.add(name.toLowerCase(Locale.ROOT));
         return slots.isEmpty() && hidden.isEmpty() && shown.isEmpty() ? EVERYTHING : new SpeciesArmorFit(slots, hidden, shown);
+    }
+
+    /** Reads a line that names slots. */
+    public static Set<EquipmentSlot> readSlots(String key, TypeFile file)
+    {
+        Set<EquipmentSlot> slots = EnumSet.noneOf(EquipmentSlot.class);
+        for (String[] names : readValuesInLines(key, file).orElse(List.of()))
+        {
+            for (String name : names)
+            {
+                EquipmentSlot slot = slot(name);
+                if (slot == null)
+                    logError("Unknown armor slot '" + name + "' in " + key, file);
+                else
+                    slots.add(slot);
+            }
+        }
+        return Set.copyOf(slots);
     }
 
     @Nullable

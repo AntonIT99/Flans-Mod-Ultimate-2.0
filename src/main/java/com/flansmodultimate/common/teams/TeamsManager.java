@@ -13,6 +13,7 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.species.SpeciesChoices;
 import com.flansmodultimate.common.teams.centre.ArenaGuide;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
@@ -2347,7 +2348,7 @@ public final class TeamsManager
         data.setReloadedAfterRespawn(false);
         player.getInventory().clearContent();
         String uniform = playerClass == null ? "" : chooseUniform(player, playerClass, team, data.getUniform());
-        data.setClassSpecies(playerClass == null ? SpeciesChoice.HUMAN : playerClass.getSpecies(uniform));
+        data.setClassSpecies(playerClass == null ? SpeciesChoice.HUMAN : SpeciesChoices.withClass(player, playerClass, uniform, data.getUniform()));
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET))
         {
             ItemStack stack = playerClass == null ? ItemStack.EMPTY : playerClass.getArmour(slot, uniform);

@@ -1,0 +1,417 @@
+package com.flansmodultimate.common.species;
+
+import com.flansmodultimate.common.types.TypeFile;
+import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Nullable;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
+
+import static com.flansmodultimate.util.TypeReaderUtils.logError;
+import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
+
+/**
+ * What the people of a species can choose about their look: groups such as hair, markings and trousers, each with entries that are
+ * painted over the skin, and colours for the grey parts of them. The groups are drawn in the order of the definition, so a jacket
+ * that comes after a shirt lies over it.
+ */
+public final class SpeciesOptions
+{
+    /** Options of other mods, which only the client that has the mod knows. The server keeps them as they are. */
+    public static final String FOREIGN_PREFIX = "cnpc.";
+    public static final SpeciesOptions NONE = new SpeciesOptions();
+
+    private static final int DEFAULT_CHANCE = 50;
+    /** Stands for the value of the group the entries are taken from. */
+    private static final int INHERITED_CHANCE = -1;
+    private static final SpeciesLook.Pick INHERITED = new SpeciesLook.Pick("inherited", StringUtils.EMPTY);
+    private static final int MAX_FOREIGN = 16;
+
+    /** Whose body an entry is made for. */
+    public enum Sex
+    {
+        BOTH, MALE, FEMALE;
+
+        boolean fits(boolean female)
+        {
+            return this == BOTH || (this == FEMALE) == female;
+        }
+    }
+
+    /**
+     * One thing to pick.
+     *
+     * @param skinLayer
+     *            name of the sheet painted over the skin, or an empty string for none
+     * @param modelLayer
+     *            name of the sheet painted over that of the species' own parts, or an empty string for none
+     * @param hides
+     *            the groups that are not drawn while this is worn
+     * @param skinTexture
+     *            the first sheet, known on the client only
+     * @param modelTexture
+     *            the second sheet, known on the client only
+     */
+    public record Entry(String name, String skinLayer, String modelLayer, Sex sex, Set<String> hides, @Nullable ResourceLocation skinTexture, @Nullable ResourceLocation modelTexture)
+    {
+        public boolean fits(boolean female)
+        {
+            return sex.fits(female);
+        }
+    }
+
+    /**
+     * Entries of which one is picked.
+     *
+     * @param from
+     *            the species whose entries and colours of the same group are there too, or an empty string
+     * @param coloursOf
+     *            the group whose colour these entries have unless they are given one, or an empty string
+     * @param usual
+     *            what someone has who picked nothing
+     * @param required
+     *            whether there always is one of them
+     * @param chance
+     *            how likely a look drawn at random has one of them, in percent
+     * @param colours
+     *            the colours by name; the first one is the usual one
+     */
+    public record Group(String name, String from, String coloursOf, SpeciesLook.Pick usual, boolean required, int chance, Map<String, Entry> entries, Map<String, Integer> colours)
+    {
+        /** Whether someone with this body can have picked this. */
+        boolean offers(SpeciesLook.Pick pick, boolean female)
+        {
+            if (pick.isNothing())
+                return !required;
+            Entry entry = entries.get(pick.name());
+            return entry != null && entry.fits(female);
+        }
+
+        public List<Entry> entries(boolean female)
+        {
+            return entries.values().stream().filter(entry -> entry.fits(female)).toList();
+        }
+    }
+
+    /**
+     * What is drawn of a look.
+     *
+     * @param colour
+     *            the colour of its grey parts as RGB, or null when they stay grey
+     */
+    public record Layer(Group group, Entry entry, @Nullable Integer colour)
+    {}
+
+    private final Map<String, Group> groups;
+
+    private SpeciesOptions()
+    {
+        this(Map.of());
+    }
+
+    private SpeciesOptions(Map<String, Group> groups)
+    {
+        this.groups = groups;
+    }
+
+    /** Reads the {@code OptionGroup}, {@code Option} and {@code OptionColor} lines. What cannot be read is reported and left out. */
+    public static SpeciesOptions read(TypeFile file, UnaryOperator<String> sanitizer)
+    {
+        Map<String, Group> groups = new LinkedHashMap<>();
+        for (String[] values : readValuesInLines("OptionGroup", file, 1).orElse(List.of()))
+        {
+            String name = values[0].toLowerCase(Locale.ROOT);
+            if (!SpeciesLook.isName(name) || name.startsWith(FOREIGN_PREFIX) || groups.containsKey(name))
+                logError("OptionGroup '" + values[0] + "' has a name that is invalid or used twice; ignoring it", file);
+            else
+                groups.put(name, readGroup(name, values, file));
+        }
+        for (String[] values : readValuesInLines("Option", file, 3).orElse(List.of()))
+        {
+            Group group = groups.get(values[0].toLowerCase(Locale.ROOT));
+            String name = values[1].toLowerCase(Locale.ROOT);
+            if (group == null || !SpeciesLook.isName(name) || SpeciesLook.NONE.equals(name))
+                logError("Option '" + String.join(" ", values) + "' needs a group that an OptionGroup line names and a valid name; ignoring it", file);
+            else
+                group.entries().putIfAbsent(name, readEntry(name, values, sanitizer, file));
+        }
+        readColours(groups, file);
+        return groups.isEmpty() ? NONE : new SpeciesOptions(groups);
+    }
+
+    private static void readColours(Map<String, Group> groups, TypeFile file)
+    {
+        for (String[] values : readValuesInLines("OptionColor", file, 3).orElse(List.of()))
+        {
+            Group group = groups.get(values[0].toLowerCase(Locale.ROOT));
+            String name = values[1].toLowerCase(Locale.ROOT);
+            Integer colour = parseColour(values[2]);
+            if (group == null || !SpeciesLook.isName(name) || colour == null)
+                logError("OptionColor '" + String.join(" ", values) + "' needs a group that an OptionGroup line names, a valid name and a colour such as 5A3B1C; ignoring it", file);
+            else
+                group.colours().putIfAbsent(name, colour);
+        }
+    }
+
+    private static Group readGroup(String name, String[] values, TypeFile file)
+    {
+        String from = StringUtils.EMPTY;
+        String coloursOf = StringUtils.EMPTY;
+        SpeciesLook.Pick usual = INHERITED;
+        boolean required = false;
+        int chance = INHERITED_CHANCE;
+        for (int i = 1; i < values.length; i++)
+        {
+            String value = StringUtils.substringAfter(values[i], "=");
+            switch (StringUtils.substringBefore(values[i], "=").toLowerCase(Locale.ROOT))
+            {
+                case "from" -> from = value.toLowerCase(Locale.ROOT);
+                case "colorsof" -> coloursOf = value.toLowerCase(Locale.ROOT);
+                case "default" -> usual = Objects.requireNonNullElse(SpeciesLook.Pick.parse(value), usual);
+                case "required" -> required = true;
+                case "chance" -> chance = StringUtils.isNumeric(value) && value.length() < 4 ? Math.min(100, Integer.parseInt(value)) : chance;
+                default -> logError("Unknown entry '" + values[i] + "' of the OptionGroup '" + name + "'", file);
+            }
+        }
+        return new Group(name, from, coloursOf, usual, required, chance, new LinkedHashMap<>(), new LinkedHashMap<>());
+    }
+
+    private static Entry readEntry(String name, String[] values, UnaryOperator<String> sanitizer, TypeFile file)
+    {
+        String skinLayer = layer(values[2], sanitizer);
+        String modelLayer = StringUtils.EMPTY;
+        Sex sex = Sex.BOTH;
+        Set<String> hides = Set.of();
+        for (int i = 3; i < values.length; i++)
+        {
+            if (values[i].equalsIgnoreCase("Male"))
+                sex = Sex.MALE;
+            else if (values[i].equalsIgnoreCase("Female"))
+                sex = Sex.FEMALE;
+            else if (StringUtils.startsWithIgnoreCase(values[i], "Hides="))
+                hides = Set.of(StringUtils.split(StringUtils.substringAfter(values[i], "=").toLowerCase(Locale.ROOT), ','));
+            else if (i == 3)
+                modelLayer = layer(values[i], sanitizer);
+            else
+                logError("Unknown entry '" + values[i] + "' of the Option '" + name + "'", file);
+        }
+        return new Entry(name, skinLayer, modelLayer, sex, hides, null, null);
+    }
+
+    private static String layer(String name, UnaryOperator<String> sanitizer)
+    {
+        return SpeciesLook.NONE.equalsIgnoreCase(name) ? StringUtils.EMPTY : sanitizer.apply(name);
+    }
+
+    /** The colour six hexadecimal digits stand for, or null when it is something else. */
+    @Nullable
+    public static Integer parseColour(String text)
+    {
+        String digits = StringUtils.removeStart(StringUtils.removeStart(text, "#"), "0x");
+        try
+        {
+            return digits.length() == 6 && digits.charAt(0) != '-' && digits.charAt(0) != '+' ? Integer.valueOf(digits, 16) : null;
+        }
+        catch (NumberFormatException exception)
+        {
+            return null;
+        }
+    }
+
+    /** The same options with the sheets their layers name. Client only. */
+    public SpeciesOptions withTextures(Function<String, ResourceLocation> textures)
+    {
+        if (groups.isEmpty())
+            return this;
+        Map<String, Group> loaded = new LinkedHashMap<>();
+        groups.forEach((name, group) ->
+        {
+            Map<String, Entry> entries = new LinkedHashMap<>();
+            group.entries().forEach((entryName, entry) -> entries.put(entryName, new Entry(entryName, entry.skinLayer(), entry.modelLayer(), entry.sex(), entry.hides(),
+                entry.skinLayer().isEmpty() ? null : textures.apply(entry.skinLayer()), entry.modelLayer().isEmpty() ? null : textures.apply(entry.modelLayer()))));
+            loaded.put(name, withContent(group, entries, group.colours()));
+        });
+        return new SpeciesOptions(loaded);
+    }
+
+    private static Group withContent(Group group, Map<String, Entry> entries, Map<String, Integer> colours)
+    {
+        return new Group(group.name(), group.from(), group.coloursOf(), group.usual(), group.required(), group.chance(), entries, colours);
+    }
+
+    /** These options and those of another definition of the same species. Of two with the same name the first one counts. */
+    public SpeciesOptions merge(SpeciesOptions other)
+    {
+        if (groups.isEmpty())
+            return other;
+        Map<String, Group> merged = new LinkedHashMap<>(groups);
+        other.groups.forEach((name, group) -> merged.merge(name, group, SpeciesOptions::merge));
+        return new SpeciesOptions(merged);
+    }
+
+    private static Group merge(Group first, Group second)
+    {
+        Map<String, Entry> entries = new LinkedHashMap<>(first.entries());
+        second.entries().forEach(entries::putIfAbsent);
+        Map<String, Integer> colours = new LinkedHashMap<>(first.colours());
+        second.colours().forEach(colours::putIfAbsent);
+        return withContent(first, entries, colours);
+    }
+
+    /**
+     * The same options with everything they take from other species and other groups.
+     *
+     * @param species
+     *            finds the options of another species as its definition has them, or null for a species that is not installed
+     */
+    public SpeciesOptions resolve(Function<String, SpeciesOptions> species)
+    {
+        if (groups.isEmpty())
+            return this;
+        Map<String, Group> resolved = new LinkedHashMap<>();
+        for (Group group : groups.values())
+        {
+            SpeciesOptions source = group.from().isEmpty() ? null : species.apply(group.from());
+            Group borrowed = source == null ? null : source.groups.get(group.name());
+            Group whole = inherit(borrowed == null ? group : merge(group, borrowed), borrowed);
+            // A group whose entries come from a content pack that is missing has nothing to offer.
+            if (!whole.entries().isEmpty())
+                resolved.put(whole.name(), whole);
+        }
+        resolved.replaceAll((name, group) ->
+        {
+            Group source = group.colours().isEmpty() ? resolved.get(group.coloursOf()) : null;
+            return source == null ? group : withContent(group, group.entries(), source.colours());
+        });
+        return resolved.isEmpty() ? NONE : new SpeciesOptions(resolved);
+    }
+
+    private static Group inherit(Group group, @Nullable Group source)
+    {
+        SpeciesLook.Pick usual = group.usual() == INHERITED && source != null ? source.usual() : group.usual();
+        if (usual == INHERITED)
+            usual = SpeciesLook.Pick.NOTHING;
+        int chance = group.chance() == INHERITED_CHANCE && source != null ? source.chance() : group.chance();
+        if (chance == INHERITED_CHANCE)
+            chance = DEFAULT_CHANCE;
+        String coloursOf = group.coloursOf().isEmpty() && source != null ? source.coloursOf() : group.coloursOf();
+        boolean required = group.required() || source != null && source.required();
+        return new Group(group.name(), group.from(), coloursOf, usual, required, chance, group.entries(), group.colours());
+    }
+
+    public Collection<Group> groups()
+    {
+        return groups.values();
+    }
+
+    @Nullable
+    public Group group(String name)
+    {
+        return groups.get(name);
+    }
+
+    /** What someone has of a group: what they picked if it is there for their body, else what the species usually has. Null for nothing. */
+    @Nullable
+    public Entry entry(SpeciesLook look, Group group)
+    {
+        SpeciesLook.Pick pick = look.options().get(group.name());
+        if (pick != null && pick.isNothing() && !group.required())
+            return null;
+        Entry entry = pick == null ? null : group.entries().get(pick.name());
+        if (entry != null && entry.fits(look.female()))
+            return entry;
+        entry = group.entries().get(group.usual().name());
+        if (entry != null && entry.fits(look.female()))
+            return entry;
+        return group.required() ? group.entries(look.female()).stream().findFirst().orElse(null) : null;
+    }
+
+    /** The name of the colour someone has in a group, or an empty string when it has none. */
+    public String colour(SpeciesLook look, Group group)
+    {
+        if (group.colours().isEmpty())
+            return StringUtils.EMPTY;
+        SpeciesLook.Pick pick = look.options().get(group.name());
+        if (pick != null && group.colours().containsKey(pick.colour()))
+            return pick.colour();
+        Group source = groups.get(group.coloursOf());
+        // Two groups that point at each other must not ask one another for ever.
+        if (source != null && !source.coloursOf().equals(group.name()))
+        {
+            String shared = colour(look, source);
+            if (group.colours().containsKey(shared))
+                return shared;
+        }
+        return group.colours().containsKey(group.usual().colour()) ? group.usual().colour() : group.colours().keySet().iterator().next();
+    }
+
+    /** What is painted over the skin, from the lowest layer to the highest. */
+    public List<Layer> layers(SpeciesLook look)
+    {
+        if (groups.isEmpty())
+            return List.of();
+        List<Layer> layers = new ArrayList<>();
+        Set<String> hidden = new HashSet<>();
+        for (Group group : groups.values())
+        {
+            Entry entry = entry(look, group);
+            if (entry == null)
+                continue;
+            layers.add(new Layer(group, entry, group.colours().get(colour(look, group))));
+            hidden.addAll(entry.hides());
+        }
+        layers.removeIf(layer -> hidden.contains(layer.group().name()));
+        return layers;
+    }
+
+    /** The look without what the species does not have. Options of other mods stay, as only the clients know them. */
+    public SpeciesLook clean(SpeciesLook look, boolean female)
+    {
+        if (look.options().isEmpty())
+            return look.withFemale(female);
+        SpeciesLook cleaned = new SpeciesLook(female, look.size(), Map.of());
+        int foreign = 0;
+        for (Map.Entry<String, SpeciesLook.Pick> option : look.options().entrySet())
+        {
+            SpeciesLook.Pick pick = option.getValue();
+            Group group = groups.get(option.getKey());
+            if (option.getKey().startsWith(FOREIGN_PREFIX))
+            {
+                if (++foreign <= MAX_FOREIGN && (pick.colour().isEmpty() || parseColour(pick.colour()) != null))
+                    cleaned = cleaned.with(option.getKey(), pick);
+            }
+            else if (group != null && group.offers(pick, female))
+                cleaned = cleaned.with(option.getKey(), group.colours().containsKey(pick.colour()) ? pick : new SpeciesLook.Pick(pick.name(), StringUtils.EMPTY));
+        }
+        return cleaned;
+    }
+
+    /** A look drawn at random, as the chances of the groups have it. */
+    public SpeciesLook random(boolean female, RandomSource random)
+    {
+        SpeciesLook look = new SpeciesLook(female, 0, Map.of());
+        for (Group group : groups.values())
+        {
+            List<Entry> entries = group.entries(female);
+            boolean worn = !entries.isEmpty() && (group.required() || random.nextInt(100) < group.chance());
+            String name = worn ? entries.get(random.nextInt(entries.size())).name() : SpeciesLook.NONE;
+            // A group with the colours of another one matches it, as a beard does the hair.
+            boolean coloured = worn && !group.colours().isEmpty() && !groups.containsKey(group.coloursOf());
+            String colour = coloured ? List.copyOf(group.colours().keySet()).get(random.nextInt(group.colours().size())) : StringUtils.EMPTY;
+            look = look.with(group.name(), new SpeciesLook.Pick(name, colour));
+        }
+        return look;
+    }
+}

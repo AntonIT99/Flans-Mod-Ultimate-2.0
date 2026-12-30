@@ -399,6 +399,10 @@ public abstract class NpcModelBrowserMixin
         else
         {
             Optional<String> picked = Optional.empty();
+            GuiCreationScreenInterface screen = (GuiCreationScreenInterface) (Object) this;
+            // The screen for a look of one's own replaces this one until it is done.
+            if (wolffsmodnpcsSpecies != null && wolffsmodnpcsSpecies.customize(index - 1, screen))
+                return;
             if (wolffsmodnpcsSpecies == null)
                 wolffsmodnpcsSpecies = new FlanSpeciesBrowser();
             else
@@ -406,7 +410,7 @@ public abstract class NpcModelBrowserMixin
             if (picked.isPresent())
             {
                 wolffsmodnpcsSelectionScrollY = scrollY;
-                FlanSpeciesBrowser.choose((GuiCreationScreenInterface) (Object) this, picked.get());
+                FlanSpeciesBrowser.choose(screen, FlanSpeciesBrowser.drawn(screen, picked.get()));
             }
             else
             {

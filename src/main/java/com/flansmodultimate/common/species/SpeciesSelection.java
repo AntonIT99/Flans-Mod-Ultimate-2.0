@@ -46,32 +46,28 @@ public final class SpeciesSelection
     /**
      * Carries out what the player picked, after checking all of it again, and tells their screen what came of it.
      *
-     * @param species
-     *            short name of the species
-     * @param detail
-     *            the skin, or the armor for a species that is a worn armor
+     * @param choice
+     *            the species with its skin and look, or with the armor for a species that is a worn armor
      */
-    public static void choose(ServerPlayer player, String species, String detail, @Nullable BlockPos block)
+    public static void choose(ServerPlayer player, SpeciesChoice choice, @Nullable BlockPos block)
     {
         if (!player.isAlive())
             return;
         BlockPos used = isAtBlock(player, block) ? block : null;
-        Optional<Component> refusal = change(player, species, detail, used != null);
+        Optional<Component> refusal = change(player, choice, used != null);
         PacketHandler.sendTo(new PacketSpeciesSelection(false, used, SpeciesChanges.verdict(player, used != null), offers(player), refusal.orElse(null)), player);
     }
 
-    private static Optional<Component> change(ServerPlayer player, String name, String detail, boolean atBlock)
+    private static Optional<Component> change(ServerPlayer player, SpeciesChoice choice, boolean atBlock)
     {
-        if (SpeciesType.HUMAN.equalsIgnoreCase(name))
-            return SpeciesChanges.choose(player, null, detail, atBlock);
-        SpeciesType species = SpeciesType.find(name);
+        SpeciesType species = choice.findType();
         if (species == null)
             return Optional.of(SpeciesArmors.UNKNOWN);
         if (!species.isArmorBody())
-            return SpeciesChanges.choose(player, species, species.getSkinNames().contains(detail) ? detail : "", atBlock);
+            return SpeciesChanges.choose(player, choice, atBlock);
         for (ArmorType armor : SpeciesArmors.of(species))
         {
-            if (armor.getShortName().equals(detail))
+            if (armor.getShortName().equals(choice.skin()))
                 return SpeciesChanges.wear(player, armor, ArmorAccess.of(player, false), atBlock);
         }
         return Optional.of(SpeciesArmors.UNKNOWN);

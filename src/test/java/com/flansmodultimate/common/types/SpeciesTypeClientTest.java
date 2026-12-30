@@ -70,6 +70,19 @@ class SpeciesTypeClientTest
         assertTrue(type.getModelTexture("").getPath().endsWith("/horns.png"));
     }
 
+    @Test
+    void womenCanHaveAModelOfTheirOwn()
+    {
+        SpeciesType type = species("Model Lizard", "FemaleBody Slim", "FemaleModel LizardFemale");
+        assertTrue(type.getModelClassName(false).endsWith("ModelLizard"), type.getModelClassName(false));
+        assertTrue(type.getModelClassName(true).endsWith("ModelLizardFemale"), type.getModelClassName(true));
+
+        SpeciesType same = species("Model Lizard", "FemaleBody Wide");
+        assertEquals(same.getModelClassName(false), same.getModelClassName(true));
+        SpeciesType noWomen = species("Model Lizard", "FemaleModel LizardFemale");
+        assertEquals(noWomen.getModelClassName(false), noWomen.getModelClassName(true));
+    }
+
     private static SpeciesType species(String... lines)
     {
         TypeFile file = new TypeFile("speciesClientTest", EnumType.SPECIES, PACK, List.of(lines));

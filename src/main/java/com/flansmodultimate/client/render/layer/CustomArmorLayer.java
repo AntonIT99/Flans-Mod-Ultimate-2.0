@@ -7,6 +7,7 @@ import com.flansmodultimate.client.model.ArmorPatchOverlay;
 import com.flansmodultimate.client.model.EquipmentAnimationSupport;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.model.SpeciesModels;
+import com.flansmodultimate.client.model.SpeciesSkins;
 import com.flansmodultimate.client.render.EnumRenderPass;
 import com.flansmodultimate.client.render.entity.DriveableRenderer;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
@@ -18,12 +19,14 @@ import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.JetpackAttachment;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.species.BodyState;
+import com.flansmodultimate.common.species.ISpeciesSource;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.types.ArmorAttachmentType;
 import com.flansmodultimate.common.types.ArmorPatch;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.SpeciesType;
+import com.flansmodultimate.compat.customnpcs.CustomNpcsParts;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.platform.render.ShaderPlatform;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -44,6 +47,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -153,6 +157,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
             try
             {
                 renderSpecies(poseStack, scope, entity, packedLight, overlay, limbSwing, limbSwingAmount);
+                renderForeignParts(poseStack, scope, entity, packedLight, limbSwing, limbSwingAmount, partialTicks, ageInTicks);
                 renderArmorPiece(poseStack, scope, entity, EquipmentSlot.HEAD, packedLight, overlay, limbSwing, limbSwingAmount);
                 renderArmorPiece(poseStack, scope, entity, EquipmentSlot.LEGS, packedLight, overlay, limbSwing, limbSwingAmount);
                 renderArmorPiece(poseStack, scope, entity, EquipmentSlot.FEET, packedLight, overlay, limbSwing, limbSwingAmount);
@@ -232,9 +237,54 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         // The parts belong to the player model. Something else that wears an armor of the species keeps its own look.
         if (species.isHumanoidBody() && (getParentModel().getClass() != PlayerModel.class || CustomArmorItem.hidesBody(entity)))
             return;
-        ModelCustomArmour model = SpeciesModels.getModel(species);
-        if (model != null)
-            renderModel(poseStack, scope, entity, null, model, species, species.getModelTexture(state.skin()), packedLight, overlay, limbSwing, limbSwingAmount);
+        ModelCustomArmour model = SpeciesModels.getModel(species, state.look().female());
+        ResourceLocation texture = model == null ? null : SpeciesSkins.getModelTexture(state);
+        if (texture != null)
+            renderModel(poseStack, scope, entity, null, model, species, texture, packedLight, overlay, limbSwing, limbSwingAmount);
+    }
+
+    /** Draws the body parts of another mod the wearer picked for their species. */
+    @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
+    private void renderForeignParts(PoseStack poseStack, PieceScope scope, T entity, int packedLight, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks)
+    {
+        BodyState state = Species.of(entity);
+        if (state.species() == null || !state.species().isHumanoidBody() || !CustomNpcsParts.hasParts(state.look()) || Species.isUnseen(entity) || CustomArmorItem.hidesBody(entity)
+            || getParentModel().getClass() != PlayerModel.class)
+            return;
+        CustomNpcsParts.Pose pose = new CustomNpcsParts.Pose(getParentModel(), getTextureLocation(entity), limbSwing, limbSwingAmount, ageInTicks, partialTicks, packedLight);
+        CustomNpcsParts.render(state.look(), entity, poseStack, scope.buffer, pose, isCovered(entity, EquipmentSlot.HEAD));
+    }
+
+    /** Whether armor is drawn in a slot of someone. */
+    private static boolean isCovered(LivingEntity entity, EquipmentSlot slot)
+    {
+        ItemStack worn = entity.getItemBySlot(slot);
+        if (worn.isEmpty() || Species.hidesArmor(entity, slot, worn))
+            return false;
+        return worn.getItem() instanceof CustomArmorItem ? !CustomArmorItem.isSwitchedOff(worn, entity) : worn.getItem() instanceof ArmorItem;
+    }
+
+    /** Leaves out the parts of a species that worn armor covers. */
+    private static void hideCoveredParts(ModelCustomArmour model, SpeciesType species, LivingEntity entity)
+    {
+        for (EquipmentSlot slot : species.getCoveredParts())
+        {
+            if (!isCovered(entity, slot))
+                continue;
+            if (slot == EquipmentSlot.HEAD)
+                model.head.visible = false;
+            else if (slot == EquipmentSlot.CHEST)
+            {
+                model.body.visible = false;
+                model.rightArm.visible = false;
+                model.leftArm.visible = false;
+            }
+            else
+            {
+                model.rightLeg.visible = false;
+                model.leftLeg.visible = false;
+            }
+        }
     }
 
     @SuppressWarnings("java:S107") // The walk cycle comes from the layer's own arguments.
@@ -356,7 +406,7 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         float limbSwing, float limbSwingAmount)
     {
         getParentModel().copyPropertiesTo((HumanoidModel<T>) model);
-        if (slimArms)
+        if (slimArms || entity instanceof ISpeciesSource && SpeciesModels.hasSlimArms(entity))
         {
             model.rightArm.y -= SLIM_ARM_DROP;
             model.leftArm.y -= SLIM_ARM_DROP;
@@ -368,7 +418,11 @@ public class CustomArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>
         model.applyLegPose(entity, limbSwing, limbSwingAmount);
 
         if (slot == null)
+        {
             model.setAllVisible(true);
+            if (type instanceof SpeciesType species)
+                hideCoveredParts(model, species, entity);
+        }
         else
             setModelPartVisibility(model, slot, entity);
         boolean translucent = ModClientConfig.get().useTranslucentRendering(type);

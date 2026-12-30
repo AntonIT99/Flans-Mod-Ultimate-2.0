@@ -102,6 +102,8 @@ dependencies {
 
     // Optional mods loaded only in development runs.
     localRuntime customNpcsDependency
+    // Its body parts are options of species while it is installed.
+    compileOnly customNpcsDependency
     // NPC unit tests use Custom NPCs data classes; ModDevGradle's localRuntime does not reach the test runtime.
     testRuntimeOnly customNpcsDependency
     // NeoForge ships MixinExtras, but only its compile classpath has it. Tests calling mixin methods load its classes.

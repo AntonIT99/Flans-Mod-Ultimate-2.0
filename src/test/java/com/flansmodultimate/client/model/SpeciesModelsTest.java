@@ -26,6 +26,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.*;
 
 /** One humanoid species with extra parts and one with a body of its own, as a pack would bring them. */
@@ -47,10 +48,13 @@ class SpeciesModelsTest
         LivingEntity entity = mock(LivingEntity.class);
         try (var models = mockStatic(ModelCache.class); var species = mockStatic(Species.class))
         {
-            models.when(() -> ModelCache.getOrLoadTypeModel(horned)).thenReturn(horns);
-            models.when(() -> ModelCache.getOrLoadTypeModel(crawling)).thenReturn(crawler);
-            assertSame(horns, SpeciesModels.getModel(horned));
-            assertNull(SpeciesModels.getModel(species("", false)));
+            models.when(() -> ModelCache.getOrLoadSpeciesModel(horned, false)).thenReturn(horns);
+            models.when(() -> ModelCache.getOrLoadSpeciesModel(crawling, false)).thenReturn(crawler);
+            ModelCustomArmour women = new ModelTestHorns();
+            models.when(() -> ModelCache.getOrLoadSpeciesModel(horned, true)).thenReturn(women);
+            assertSame(women, SpeciesModels.getModel(horned, true));
+            assertSame(horns, SpeciesModels.getModel(horned, false));
+            assertNull(SpeciesModels.getModel(species("", false), false));
 
             species.when(() -> Species.of(entity)).thenReturn(new BodyState(horned, "", SpeciesBody.STANDARD, null));
             assertNull(SpeciesModels.getFreeBody(entity));
@@ -147,7 +151,7 @@ class SpeciesModelsTest
     private static SpeciesType species(String model, boolean free)
     {
         SpeciesType type = mock(SpeciesType.class);
-        when(type.getModelClassName()).thenReturn(model);
+        when(type.getModelClassName(anyBoolean())).thenReturn(model);
         when(type.getModelScale()).thenReturn(1F);
         when(type.isFreeBody()).thenReturn(free);
         when(type.isHumanoidBody()).thenReturn(!free);

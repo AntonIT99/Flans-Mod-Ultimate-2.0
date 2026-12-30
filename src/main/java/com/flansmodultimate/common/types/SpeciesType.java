@@ -4,6 +4,8 @@ import com.flansmodultimate.common.species.BodyState;
 import com.flansmodultimate.common.species.SpeciesArmorFit;
 import com.flansmodultimate.common.species.SpeciesBody;
 import com.flansmodultimate.common.species.SpeciesBodyKeys;
+import com.flansmodultimate.common.species.SpeciesLook;
+import com.flansmodultimate.common.species.SpeciesOptions;
 import com.flansmodultimate.common.species.SpeciesProportions;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.util.ResourceUtils;
@@ -12,13 +14,20 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EquipmentSlot;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
@@ -26,13 +35,18 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 
 /**
  * A species players, bots, NPCs and mobs can be, from a content pack's {@code species} folder. Human is built in: it is
- * what every entity without a species is, so it has no definition and packs cannot replace it.
+ * what every entity without a species is. Packs cannot replace it, but a definition of that name adds the skins and options humans
+ * can be made of instead of keeping their own skin.
  */
 @NoArgsConstructor
 public final class SpeciesType extends InfoType
 {
     public static final String HUMAN = "human";
     private static final ItemlessTypeRegistry<SpeciesType> SPECIES = new ItemlessTypeRegistry<>("species");
+    private static final AtomicReference<SpeciesType> HUMANS = new AtomicReference<>(createHuman());
+    /** How much shorter and taller than others someone with the body of a player can be, in percent. */
+    private static final int DEFAULT_SIZE_RANGE = 5;
+    private static final int MAX_SIZE_RANGE = 20;
     /** The health a player has, which {@code MaxHealth} is measured against. */
     private static final float PLAYER_HEALTH = 20F;
 
@@ -59,7 +73,18 @@ public final class SpeciesType extends InfoType
     {}
 
     /** The sheets of a skin, known on the client only. */
-    private record SkinSheets(ResourceLocation texture, ResourceLocation modelTexture)
+    private record SkinSheets(@Nullable ResourceLocation texture, @Nullable ResourceLocation modelTexture)
+    {}
+
+    /**
+     * How a female body differs from a male one. Its layers are painted over any skin.
+     *
+     * @param slim
+     *            whether it has the narrow arms of the slim player model
+     * @param overlay
+     *            painted over the clothes as well
+     */
+    private record FemaleBody(boolean slim, String skinLayer, String modelLayer, String overlay)
     {}
 
     private BodyKind bodyKind = BodyKind.HUMANOID;
@@ -69,6 +94,23 @@ public final class SpeciesType extends InfoType
     /** The skins by name, as commands and classes write it. */
     private final Map<String, Skin> skins = new LinkedHashMap<>();
     private final Map<String, SkinSheets> skinSheets = new LinkedHashMap<>();
+    @Nullable
+    private FemaleBody femaleBody;
+    @Nullable
+    private SkinSheets femaleSheets;
+    @Nullable
+    private ResourceLocation femaleOverlay;
+    private String femaleModelName = StringUtils.EMPTY;
+    /** The class of the model of a female body, or empty when it is that of a male one. Client only. */
+    private String femaleModelClassName = StringUtils.EMPTY;
+    /** The options as the definition has them. */
+    private SpeciesOptions ownOptions = SpeciesOptions.NONE;
+    /** The same with those of other species they refer to, which can load later. */
+    private final AtomicReference<SpeciesOptions> options = new AtomicReference<>();
+    /** How much shorter and taller than others one can be, in percent. */
+    @Getter
+    private int sizeRange;
+    private final Map<Integer, SpeciesBody> sizedBodies = new ConcurrentHashMap<>();
     @Getter
     private SpeciesArmorFit armorFit = SpeciesArmorFit.EVERYTHING;
     private float maxHealth = PLAYER_HEALTH;
@@ -90,6 +132,9 @@ public final class SpeciesType extends InfoType
     private boolean waterBreathing;
     @Getter
     private boolean fireResistance;
+    /** The slots whose armor covers the parts the species' model has there. */
+    @Getter
+    private Set<EquipmentSlot> coveredParts = Set.of();
     /** The sound of its steps, or empty for that of the ground it walks on. */
     @Getter
     private String stepSound = StringUtils.EMPTY;
@@ -100,11 +145,59 @@ public final class SpeciesType extends InfoType
         super.load(file);
         if (HUMAN.equalsIgnoreCase(originalShortName))
         {
-            logError("The species 'human' is built in and cannot be defined by a pack; ignoring this one", file);
-            uniqueShortName = StringUtils.EMPTY;
+            uniqueShortName = SpeciesType.HUMAN;
+            HUMANS.get().addLooksOf(this);
             return;
         }
         uniqueShortName = SPECIES.register(this);
+    }
+
+    private static SpeciesType createHuman()
+    {
+        SpeciesType human = new SpeciesType();
+        human.originalShortName = HUMAN;
+        human.uniqueShortName = HUMAN;
+        human.sizeRange = DEFAULT_SIZE_RANGE;
+        human.withSize(DEFAULT_SIZE_RANGE).register();
+        return human;
+    }
+
+    /** The species of a human who is not simply themselves: with a skin made of the options of a pack, or of another size. */
+    @SuppressWarnings("java:S1845") // The constant is the name of this species.
+    public static SpeciesType human()
+    {
+        return HUMANS.get();
+    }
+
+    /** Takes over the skins and options of a pack's definition of humans, after those of the packs before it. */
+    private void addLooksOf(SpeciesType definition)
+    {
+        definition.skins.forEach(skins::putIfAbsent);
+        definition.skinSheets.forEach(skinSheets::putIfAbsent);
+        ownOptions = ownOptions.merge(definition.ownOptions);
+        options.set(null);
+        if (femaleBody == null)
+        {
+            femaleBody = definition.femaleBody;
+            femaleSheets = definition.femaleSheets;
+            femaleOverlay = definition.femaleOverlay;
+        }
+        if (StringUtils.isBlank(modelClassName))
+        {
+            contentPack = definition.contentPack;
+            type = definition.type;
+            fileName = definition.fileName;
+            modelName = definition.modelName;
+            modelClassName = definition.modelClassName;
+            femaleModelName = definition.femaleModelName;
+            femaleModelClassName = definition.femaleModelClassName;
+            modelScale = definition.modelScale;
+            coveredParts = definition.coveredParts;
+            texture = definition.texture;
+        }
+        sizeRange = definition.sizeRange;
+        sizedBodies.clear();
+        withSize(sizeRange).register();
     }
 
     @Override
@@ -125,6 +218,19 @@ public final class SpeciesType extends InfoType
         SpeciesBody base = new SpeciesBody(SpeciesBody.PLAYER_HEIGHT, SpeciesBody.PLAYER_EYE_HEIGHT, false, List.of(), proportions);
         body = SpeciesBodyKeys.read(file, "Height", "EyeHeight").applyTo(base);
         armorFit = SpeciesArmorFit.read(file, isFreeBody());
+        coveredParts = SpeciesArmorFit.readSlots("HidePartsUnder", file);
+        ownOptions = isArmorBody() ? SpeciesOptions.NONE : SpeciesOptions.read(file, ResourceUtils::sanitize);
+        femaleBody = isArmorBody() ? null : readFemaleBody(file);
+        femaleModelName = readValue("FemaleModel", femaleModelName, file);
+        if (!femaleModelName.isEmpty() && (femaleBody == null || StringUtils.isBlank(modelName)))
+        {
+            logError("FemaleModel needs a FemaleBody and a Model", file);
+            femaleModelName = StringUtils.EMPTY;
+        }
+        int usualRange = isHumanoidBody() ? DEFAULT_SIZE_RANGE : 0;
+        sizeRange = isArmorBody() ? 0 : Math.max(0, Math.min(MAX_SIZE_RANGE, readValue("SizeRange", usualRange, file)));
+        if (sizeRange > 0)
+            withSize(sizeRange).register();
 
         maxHealth = readPositive("MaxHealth", maxHealth, file);
         moveSpeedModifier = readPositive("MoveSpeedModifier", moveSpeedModifier, file);
@@ -139,14 +245,42 @@ public final class SpeciesType extends InfoType
         stepSound = readSound("StepSound", stepSound, file);
     }
 
+    @Nullable
+    private static FemaleBody readFemaleBody(TypeFile file)
+    {
+        List<String[]> lines = readValuesInLines("FemaleBody", file, 1).orElse(List.of());
+        if (lines.isEmpty())
+            return null;
+        String[] values = lines.get(0);
+        return new FemaleBody(values[0].equalsIgnoreCase("Slim"), layer(values, 1), layer(values, 2), layer(values, 3));
+    }
+
+    private static String layer(String[] values, int index)
+    {
+        return values.length <= index || SpeciesLook.NONE.equalsIgnoreCase(values[index]) ? StringUtils.EMPTY : ResourceUtils.sanitize(values[index]);
+    }
+
     @Override
     protected void readClient(TypeFile file)
     {
         super.readClient(file);
+        femaleModelClassName = findModelClass(femaleModelName, contentPack);
         skins.forEach((skin, sheets) -> skinSheets.put(skin, new SkinSheets(loadTexture(sheets.texture(), this), loadTexture(sheets.modelTexture(), this))));
+        ownOptions = ownOptions.withTextures(name -> loadTexture(name, this));
+        if (femaleBody != null)
+        {
+            femaleSheets = new SkinSheets(findLayer(femaleBody.skinLayer()), findLayer(femaleBody.modelLayer()));
+            femaleOverlay = findLayer(femaleBody.overlay());
+        }
         // The model is fitted to the size of this texture, which has to be one it is drawn with.
         if (StringUtils.isBlank(textureName) && !skinSheets.isEmpty())
             texture = skinSheets.values().iterator().next().modelTexture();
+    }
+
+    @Nullable
+    private ResourceLocation findLayer(String name)
+    {
+        return name.isEmpty() ? null : loadTexture(name, this);
     }
 
     private static float readPositive(String key, float defaultValue, TypeFile file)
@@ -190,7 +324,100 @@ public final class SpeciesType extends InfoType
     /** What someone of this species with this skin is. A skin the species does not have counts as none. */
     public BodyState withSkin(String skin)
     {
-        return new BodyState(this, skins.containsKey(skin) ? skin : StringUtils.EMPTY, body, null);
+        return withLook(skin, SpeciesLook.DEFAULT);
+    }
+
+    /** What someone of this species with this skin and look is. What the species does not have counts as not chosen. */
+    public BodyState withLook(String skin, SpeciesLook look)
+    {
+        String own = skins.containsKey(skin) ? skin : StringUtils.EMPTY;
+        // Nothing of the species is painted on a skin the player brings along.
+        SpeciesLook cleaned = clean(this == human() && own.isEmpty() ? look.withoutPaint() : look);
+        return new BodyState(this, own, withSize(cleaned.size()), null, cleaned);
+    }
+
+    /** The look as far as the species has it. */
+    public SpeciesLook clean(SpeciesLook look)
+    {
+        if (look.isDefault())
+            return look;
+        return getOptions().clean(look, look.female() && hasFemaleBody()).withSize(Math.max(-sizeRange, Math.min(sizeRange, look.size())));
+    }
+
+    /** A look drawn at random, of the usual size. */
+    public SpeciesLook randomLook(RandomSource random)
+    {
+        return randomLook(random.nextBoolean(), random);
+    }
+
+    /** The same for a male or a female body, where the species has both. */
+    public SpeciesLook randomLook(boolean female, RandomSource random)
+    {
+        return getOptions().random(hasFemaleBody() && female, random);
+    }
+
+    /** The body of someone who is some percent taller than the species usually is. */
+    public SpeciesBody withSize(int percent)
+    {
+        return percent == 0 ? body : sizedBodies.computeIfAbsent(percent, size -> body.resize(1F + size / 100F));
+    }
+
+    /** What people of the species can choose about their look. */
+    public SpeciesOptions getOptions()
+    {
+        SpeciesOptions found = options.get();
+        if (found == null)
+        {
+            found = ownOptions.resolve(this::findOptions);
+            options.set(found);
+        }
+        return found;
+    }
+
+    @Nullable
+    private SpeciesOptions findOptions(String name)
+    {
+        SpeciesType source = HUMAN.equals(name) ? human() : find(name, contentPack);
+        return source == null || source == this ? null : source.ownOptions;
+    }
+
+    /** Whether one can be male or female. */
+    public boolean hasFemaleBody()
+    {
+        return femaleBody != null;
+    }
+
+    /** Whether a female body has the narrow arms of the slim player model. */
+    public boolean isFemaleSlim()
+    {
+        return femaleBody != null && femaleBody.slim();
+    }
+
+    /** The class of the model a male or a female body has, or empty when the species has none. Both are drawn with the same sheet. Client only. */
+    public String getModelClassName(boolean female)
+    {
+        return female && !femaleModelClassName.isEmpty() ? femaleModelClassName : getModelClassName();
+    }
+
+    /** What is painted over the skin of a female body, or null for nothing. Client only. */
+    @Nullable
+    public ResourceLocation getFemaleSkinLayer()
+    {
+        return femaleSheets == null ? null : femaleSheets.texture();
+    }
+
+    /** What is painted over the sheet of the species' parts on a female body, or null for nothing. Client only. */
+    @Nullable
+    public ResourceLocation getFemaleModelLayer()
+    {
+        return femaleSheets == null ? null : femaleSheets.modelTexture();
+    }
+
+    /** What is painted over the clothes of a female body, or null for nothing. Client only. */
+    @Nullable
+    public ResourceLocation getFemaleOverlay()
+    {
+        return femaleOverlay;
     }
 
     /** The sheet of a humanoid body, or null when the species has none and keeps the entity's own. Client only. */
@@ -201,19 +428,37 @@ public final class SpeciesType extends InfoType
         return sheets == null ? null : sheets.texture();
     }
 
-    /** The sheet the species' model is drawn with. Client only. */
+    /** The sheet the species' model is drawn with, or null for a human with their own skin. Client only. */
+    @Nullable
     public ResourceLocation getModelTexture(String skin)
     {
         SkinSheets sheets = sheets(skin);
-        return sheets == null ? texture : sheets.modelTexture();
+        if (sheets == null)
+            return this == human() ? null : texture;
+        return sheets.modelTexture();
     }
 
     /** Someone who has not picked a skin gets the first one. */
     @Nullable
     private SkinSheets sheets(String skin)
     {
+        // Humans who made nothing of themselves keep their own skin.
+        if (skin.isEmpty() && this == human())
+            return null;
         SkinSheets picked = skinSheets.get(skin);
         return picked != null || skinSheets.isEmpty() ? picked : skinSheets.values().iterator().next();
+    }
+
+    @Override
+    public MutableComponent getNameComponent()
+    {
+        return this == human() ? Component.translatable("gui.flansmodultimate.species.human") : super.getNameComponent();
+    }
+
+    /** Whether there is anything to choose from besides being oneself. */
+    public static boolean hasChoice()
+    {
+        return !values().isEmpty() || !human().skins.isEmpty();
     }
 
     public static Collection<SpeciesType> values()

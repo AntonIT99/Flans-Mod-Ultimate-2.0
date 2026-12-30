@@ -2,6 +2,8 @@ package com.flansmodultimate.client.render.layer;
 
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.api.teams.SkinOverrideVariant;
+import com.flansmodultimate.client.model.SpeciesSkins;
+import com.flansmodultimate.common.species.BodyState;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.teams.PlayerClassSkin;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -71,6 +73,7 @@ public final class PlayerSkinOverrides
     /** Forgets every validation result so reloaded resource packs are inspected again. */
     public static void clearValidationCache()
     {
+        SpeciesSkins.clear();
         // Forgetting a result and freeing the texture it points at has to happen in one go on the
         // thread that draws players, or a conversion running in between would lose its texture.
         Runnable forget = () ->
@@ -102,8 +105,11 @@ public final class PlayerSkinOverrides
             return null;
 
         PlayerClassSkin playerClass = classByPlayer.get().get(player.getUUID());
-        // A species has a look of its own.
-        if (playerClass == null || !usesStandardPlayerModel(renderer) || Species.of(player).species() != null)
+        if (playerClass == null || !usesStandardPlayerModel(renderer))
+            return null;
+        // A species has a look of its own, and so has a human whose skin is made of its options.
+        BodyState state = Species.of(player);
+        if (!state.isHuman() || state.hasSkin())
             return null;
         return VALIDATED.computeIfAbsent(playerClass, PlayerSkinOverrides::validate).orElse(null);
     }

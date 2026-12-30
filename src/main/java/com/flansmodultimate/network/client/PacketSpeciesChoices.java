@@ -2,6 +2,7 @@ package com.flansmodultimate.network.client;
 
 import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.species.SpeciesChoices;
+import com.flansmodultimate.common.species.SpeciesLook;
 import com.flansmodultimate.network.IClientPacket;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import lombok.NoArgsConstructor;
@@ -41,6 +42,7 @@ public class PacketSpeciesChoices implements IClientPacket
             data.writeUUID(player);
             data.writeUtf(choice.species());
             data.writeUtf(choice.skin());
+            data.writeUtf(choice.look().text());
         });
     }
 
@@ -51,7 +53,7 @@ public class PacketSpeciesChoices implements IClientPacket
         int count = data.readVarInt();
         Map<UUID, SpeciesChoice> decoded = new HashMap<>();
         for (int i = 0; i < count; i++)
-            decoded.put(data.readUUID(), new SpeciesChoice(data.readUtf(), data.readUtf()));
+            decoded.put(data.readUUID(), new SpeciesChoice(data.readUtf(), data.readUtf(), SpeciesLook.parse(data.readUtf())));
         choices = decoded;
     }
 

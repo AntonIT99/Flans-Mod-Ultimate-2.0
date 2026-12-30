@@ -85,7 +85,7 @@ class SpeciesChangesTest
         rounds.when(() -> AbilityRounds.isPlaying(player)).thenReturn(true);
         when(player.hasPermissions(anyInt())).thenReturn(true);
         assertEquals(EnumChangeVerdict.IN_ROUND, SpeciesChanges.verdict(player, false));
-        assertTrue(SpeciesChanges.choose(player, null, "", true).isPresent());
+        assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, true).isPresent());
         assertEquals(LIZARD, data.get(id));
     }
 
@@ -95,7 +95,7 @@ class SpeciesChangesTest
         PlayerData playerData = PlayerData.getInstance(id);
         playerData.setClassSpecies(LIZARD);
         SpeciesChoices.tick(player);
-        assertTrue(SpeciesChanges.choose(player, null, "", false).isEmpty());
+        assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, false).isEmpty());
         assertNull(playerData.getClassSpecies());
         packets.verify(() -> PacketHandler.sendToAll(any(PacketSpeciesChoices.class)), times(2));
     }
@@ -107,9 +107,9 @@ class SpeciesChangesTest
         {
             rule(rule);
             data.set(id, LIZARD);
-            assertTrue(SpeciesChanges.choose(player, null, "", false).isPresent());
+            assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, false).isPresent());
             assertEquals(LIZARD, data.get(id));
-            assertTrue(SpeciesChanges.choose(player, null, "", true).isEmpty());
+            assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, true).isEmpty());
             assertEquals(SpeciesChoice.HUMAN, data.get(id));
         }
         assertEquals(SpeciesSavedData.Uses.NONE, data.uses(id));
@@ -135,7 +135,7 @@ class SpeciesChangesTest
         assertEquals(EnumChangeVerdict.ALLOWED, SpeciesChanges.verdict(player, false));
 
         data.set(id, LIZARD);
-        assertTrue(SpeciesChanges.choose(player, null, "", false).isEmpty());
+        assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, false).isEmpty());
         assertEquals(EnumChangeVerdict.AFTER_DEATH, SpeciesChanges.verdict(player, false));
     }
 
@@ -152,17 +152,17 @@ class SpeciesChangesTest
     void onlyARealChangeIsUsedUp()
     {
         rule(EnumSpeciesChanges.FIRST_JOIN);
-        assertTrue(SpeciesChanges.choose(player, null, "", false).isEmpty());
+        assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, false).isEmpty());
         assertEquals(EnumChangeVerdict.ALLOWED, SpeciesChanges.verdict(player, false));
 
         data.set(id, LIZARD);
         size.when(() -> SpeciesSize.fits(any(), any())).thenReturn(false);
-        assertEquals(SpeciesArmors.NO_ROOM, SpeciesChanges.choose(player, null, "", false).orElseThrow());
+        assertEquals(SpeciesArmors.NO_ROOM, SpeciesChanges.choose(player, SpeciesChoice.HUMAN, false).orElseThrow());
         assertEquals(LIZARD, data.get(id));
         assertEquals(EnumChangeVerdict.ALLOWED, SpeciesChanges.verdict(player, false));
 
         size.when(() -> SpeciesSize.fits(any(), any())).thenReturn(true);
-        assertTrue(SpeciesChanges.choose(player, null, "", false).isEmpty());
+        assertTrue(SpeciesChanges.choose(player, SpeciesChoice.HUMAN, false).isEmpty());
         assertEquals(EnumChangeVerdict.USED_UP, SpeciesChanges.verdict(player, false));
     }
 
@@ -206,7 +206,7 @@ class SpeciesChangesTest
         when(player.isAlive()).thenReturn(true);
         ServerLevel level = mock(ServerLevel.class);
         when(player.level()).thenReturn(level);
-        SpeciesSelection.choose(player, "human", "", new BlockPos(500, 64, 0));
+        SpeciesSelection.choose(player, SpeciesChoice.HUMAN, new BlockPos(500, 64, 0));
         assertEquals(LIZARD, data.get(id));
         packets.verify(() -> PacketHandler.sendTo(argThatRefuses(), any(ServerPlayer.class)));
     }
@@ -223,7 +223,7 @@ class SpeciesChangesTest
             new PacketSpeciesSelection(true, block, EnumChangeVerdict.USED_UP, Map.of("B1", EnumArmorOffer.WRONG_ERA), Component.literal("no")).encodeInto(buffer);
             answer.decodeInto(buffer);
             assertEquals(0, buffer.readableBytes());
-            PacketSpeciesRequest.choose("droid", "B1", block).encodeInto(buffer);
+            PacketSpeciesRequest.choose(new SpeciesChoice("droid", "B1"), block).encodeInto(buffer);
             request.decodeInto(buffer);
             assertEquals(0, buffer.readableBytes());
         }

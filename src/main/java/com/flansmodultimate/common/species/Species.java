@@ -14,6 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /**
@@ -25,6 +27,8 @@ public final class Species
 {
     /** How loud vanilla plays the steps on most blocks */
     private static final float STEP_VOLUME = 0.15F;
+    private static final int MAX_RESOLVED = 1024;
+    private static final Map<String, BodyState> RESOLVED = new ConcurrentHashMap<>();
 
     public static BodyState of(LivingEntity entity)
     {
@@ -36,9 +40,22 @@ public final class Species
         if (entity instanceof ISpeciesEntity addon)
         {
             String own = addon.flansmodultimateSpecies();
-            return own.isEmpty() ? BodyState.HUMAN : SpeciesChoice.parse(own).resolve();
+            return own.isEmpty() ? BodyState.HUMAN : resolve(own);
         }
         return entity instanceof ISpeciesSource source ? source.flansmodultimateOwnSpecies() : BodyState.HUMAN;
+    }
+
+    /** What a species written as text makes of whoever has it. Asked for many times a tick, so the answers are kept. */
+    private static BodyState resolve(String text)
+    {
+        BodyState known = RESOLVED.get(text);
+        if (known != null)
+            return known;
+        BodyState state = SpeciesChoice.parse(text).resolve();
+        if (RESOLVED.size() >= MAX_RESOLVED)
+            RESOLVED.clear();
+        RESOLVED.put(text, state);
+        return state;
     }
 
     /** What worn armor makes of the entity, or null when none of it brings a species. Broken armor and armor that is switched off do not count. */

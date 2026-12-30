@@ -1,6 +1,7 @@
 package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.common.driveables.collision.DriveableCollisionWorld;
+import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.common.teams.TeamsRegeneration;
 import com.flansmodultimate.event.handler.CommonEventHandler;
 import com.flansmodultimate.platform.neoforge.NeoForgeDamageContext;
@@ -17,12 +18,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /**
  * Treats a driveable hull as ground for sneaking edge protection, leaves peaceful healing to Teams during rounds and
- * applies Flan damage modifiers to players.
+ * applies Flan damage modifiers to players. Shows the skin of a species whole.
  *
  * <p>
  * Vanilla only probes blocks for the ground under a sneaking player, so on a
@@ -49,6 +51,14 @@ public abstract class PlayerDriveableEdgeMixin extends LivingEntity
         CommonEventHandler.applyLivingHurt(damage);
         if (damage.isCanceled() || damage.amount() <= 0F)
             callback.cancel();
+    }
+
+    /** The hair and jacket of a species belong to its skin, so a player who hides the second layer of their own skin still has them. */
+    @ModifyReturnValue(method = "isModelPartShown", at = @At("RETURN"))
+    @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
+    private boolean flansmodultimateSpeciesLayers(boolean shown, PlayerModelPart part)
+    {
+        return shown || part != PlayerModelPart.CAPE && Species.of((Player) (Object) this).hasSkin();
     }
 
     @WrapOperation(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;heal(F)V"))

@@ -52,7 +52,7 @@ public final class TeamsMenuScreen extends Screen
         showCommandCentre = minecraft.player != null && minecraft.player.hasPermissions(FlansCommandCentre.PERMISSION_LEVEL);
         var state = com.flansmodultimate.client.teams.TeamsClientState.get();
         showReady = state != null && state.isStaging() && state.isRequireReady();
-        showSpecies = !SpeciesType.values().isEmpty();
+        showSpecies = SpeciesType.hasChoice();
         int left = width / 2 - PANEL_WIDTH / 2;
         int top = panelTop();
         for (int i = 0; i < ENTRIES.size(); i++)

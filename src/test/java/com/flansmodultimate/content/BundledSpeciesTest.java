@@ -3,28 +3,41 @@ package com.flansmodultimate.content;
 import com.flansmodultimate.common.species.SpeciesBody;
 import com.flansmodultimate.common.species.SpeciesBodyKeys;
 import com.flansmodultimate.common.species.SpeciesHitbox;
+import com.flansmodultimate.common.species.SpeciesLook;
+import com.flansmodultimate.common.species.SpeciesOptions;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.TypeFile;
+import com.flansmodultimate.util.ResourceUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Armor of bundled packs that makes its wearer a species must name one its pack has, and leave hiding the body to it. */
+/**
+ * Armor of bundled packs that makes its wearer a species must name one its pack has, and leave hiding the body to it. The looks a
+ * species offers must have their textures.
+ */
 class BundledSpeciesTest
 {
     /** How far hit boxes may lie apart from the height of the body they are on, in blocks */
     private static final float TOLERANCE = 0.1F;
+    private static final Path SKINS = Path.of("assets", "flansmod", "textures", "skins");
+    private static final int SKIN_WIDTH = 64;
 
     @Test
     void bundledArmorNamesASpeciesOfItsPack() throws IOException
@@ -57,6 +70,103 @@ class BundledSpeciesTest
             mistakes.add(file + " has a hit box that cannot be read");
         if (boxes > 0 && Math.abs(body.hitHeight() - body.height()) > TOLERANCE)
             mistakes.add(file + " has hit boxes up to " + body.hitHeight() + " blocks on a body of " + body.height());
+    }
+
+    @Test
+    void bundledSpeciesHaveEverythingTheyOffer() throws IOException
+    {
+        List<String> mistakes = new ArrayList<>();
+        Map<String, SpeciesOptions> read = new HashMap<>();
+        Map<String, Path> files = new HashMap<>();
+        for (Path definitions : BundledPackShortNamesTest.definitionFolders())
+        {
+            Path skins = definitions.getParent().getParent().getParent().resolve(SKINS);
+            for (Path file : files(definitions, EnumType.SPECIES))
+            {
+                TypeFile type = new TypeFile(file.getFileName().toString(), EnumType.SPECIES, new ContentPack("test", Path.of("build", "test-packs", "bundled-species")),
+                    Files.readAllLines(file, StandardCharsets.ISO_8859_1));
+                SpeciesOptions options = SpeciesOptions.read(type, ResourceUtils::sanitize);
+                checkRead(file, options, mistakes);
+                checkTextures(file, options, skins, mistakes);
+                checkModels(file, definitions.getParent().getParent().getParent().resolveSibling("java"), mistakes);
+                String name = BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT);
+                read.put(name, options);
+                files.put(name, file);
+            }
+        }
+        read.forEach((name, options) -> checkChoices(files.get(name), options, options.resolve(read::get), mistakes));
+        assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
+    }
+
+    /** Lines the parser leaves out are only logged in the game. */
+    private static void checkRead(Path file, SpeciesOptions options, List<String> mistakes) throws IOException
+    {
+        int groups = BundledPackShortNamesTest.values(file, "OptionGroup").size();
+        int entries = BundledPackShortNamesTest.values(file, "Option").size();
+        int colours = BundledPackShortNamesTest.values(file, "OptionColor").size();
+        if (options.groups().size() != groups || options.groups().stream().mapToInt(group -> group.entries().size()).sum() != entries
+            || options.groups().stream().mapToInt(group -> group.colours().size()).sum() != colours)
+            mistakes.add(file + " has option lines that cannot be read or are there twice");
+    }
+
+    private static void checkTextures(Path file, SpeciesOptions options, Path skins, List<String> mistakes) throws IOException
+    {
+        for (SpeciesOptions.Group group : options.groups())
+        {
+            for (SpeciesOptions.Entry entry : group.entries().values())
+            {
+                checkTexture(file, skins, entry.skinLayer(), true, mistakes);
+                checkTexture(file, skins, entry.modelLayer(), false, mistakes);
+            }
+        }
+        for (String[] skin : BundledPackShortNamesTest.values(file, "Skin"))
+        {
+            checkTexture(file, skins, skin[2], true, mistakes);
+            checkTexture(file, skins, skin.length > 3 ? skin[3] : "", false, mistakes);
+        }
+        for (String[] body : BundledPackShortNamesTest.values(file, "FemaleBody"))
+            for (int i = 2; i < body.length; i++)
+                checkTexture(file, skins, SpeciesLook.NONE.equals(body[i]) ? "" : body[i], i != 3, mistakes);
+    }
+
+    private static void checkModels(Path file, Path sources, List<String> mistakes) throws IOException
+    {
+        for (String key : List.of("Model", "FemaleModel"))
+        {
+            for (String[] model : BundledPackShortNamesTest.values(file, key))
+            {
+                Path source = sources.resolve(Path.of("com", "flansmod", "client", "model", StringUtils.replaceOnce(model[1], ".", "/Model") + ".java"));
+                if (!Files.isRegularFile(source))
+                    mistakes.add(file + " has no model " + source);
+            }
+        }
+    }
+
+    private static void checkTexture(Path file, Path skins, String name, boolean skin, List<String> mistakes) throws IOException
+    {
+        if (name.isEmpty())
+            return;
+        Path texture = skins.resolve(ResourceUtils.sanitize(name) + ".png");
+        BufferedImage image = Files.isRegularFile(texture) ? ImageIO.read(texture.toFile()) : null;
+        if (image == null)
+            mistakes.add(file + " has no texture " + texture);
+        else if (skin && (image.getWidth() != image.getHeight() || image.getWidth() % SKIN_WIDTH != 0))
+            mistakes.add(texture + " does not have the size of a skin");
+    }
+
+    private static void checkChoices(Path file, SpeciesOptions options, SpeciesOptions whole, List<String> mistakes)
+    {
+        for (SpeciesOptions.Group group : options.groups())
+        {
+            SpeciesOptions.Group resolved = whole.group(group.name());
+            if (resolved == null)
+                mistakes.add(file + " has nothing to offer in the group " + group.name());
+            else if (!resolved.usual().isNothing() && (!resolved.entries().containsKey(resolved.usual().name())
+                || !resolved.usual().colour().isEmpty() && !resolved.colours().containsKey(resolved.usual().colour())))
+                mistakes.add(file + " has the default " + resolved.usual() + " in the group " + group.name() + ", which is not there");
+            else if (resolved.entries().values().stream().flatMap(entry -> entry.hides().stream()).anyMatch(hidden -> whole.group(hidden) == null))
+                mistakes.add(file + " hides a group it does not have with " + group.name());
+        }
     }
 
     private static List<Path> files(Path definitions, EnumType type) throws IOException

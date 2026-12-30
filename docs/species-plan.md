@@ -230,6 +230,10 @@ Each phase ends with unit tests and compilation for both versions, the wiki and 
 | 5 | NPC module: model selection, soldier browser, round bots | An NPC keeps its species and edited values after a restart |
 | Later | Vanilla and modded mobs as species, with look and size only | |
 
+Customization came on top after phase 5: groups of options drawn over the skin (`OptionGroup`, `Option`, `OptionColor`), male and female
+bodies (`FemaleBody`, `FemaleModel`) and a height of 5% more or less (`SizeRange`). Humans keep their own skin unless they make up a look. The keys are
+in the wiki's `ConfigReference.md`.
+
 The first release has human and droid. Twi'leks, Wookiees and the others of the Star Wars roadmaps follow one by one after
 phase 2.
 

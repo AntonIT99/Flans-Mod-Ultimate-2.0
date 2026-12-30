@@ -3,6 +3,7 @@ package com.flansmodultimate.common.command;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.species.SpeciesArmors;
 import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.species.SpeciesChoices;
 import com.flansmodultimate.common.teams.ClassHorses;
 import com.flansmodultimate.common.teams.TeamsManager;
 import com.flansmodultimate.common.types.ArmorType;
@@ -94,7 +95,7 @@ public final class TryClassCommand
         // armour fill the gaps the class does not cover.
         int worn = 0;
         String uniform = playerClass.drawSpecies(playerClass.chooseUniform(PlayerClass.uniformOf(id), "", type -> true, null), PlayerClass.uniformOf(id), type -> true, player.getRandom());
-        SpeciesChoice species = playerClass.getSpecies(uniform);
+        SpeciesChoice species = SpeciesChoices.withClass(player, playerClass, uniform, PlayerClass.uniformOf(id));
         boolean hasSpecies = !playerClass.getSpecies().getChoices().isEmpty();
         if (hasSpecies)
             takeOffBody(player);

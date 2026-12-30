@@ -145,6 +145,8 @@ dependencies {
 
     // Optional mods loaded only in development runs.
     modRuntimeOnly(customNpcsDependency)
+    // Its body parts are options of species while it is installed.
+    modCompileOnly(customNpcsDependency)
     if (project.hasProperty('withDistantHorizons'))
         modRuntimeOnly("maven.modrinth:distanthorizons:$version_distant_horizons")
 }

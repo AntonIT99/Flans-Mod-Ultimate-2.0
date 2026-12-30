@@ -1,5 +1,7 @@
 package com.flansmodultimate.network.server;
 
+import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.species.SpeciesLook;
 import com.flansmodultimate.common.species.SpeciesSelection;
 import com.flansmodultimate.network.IServerPacket;
 import com.flansmodultimate.platform.network.PacketBuffer;
@@ -27,18 +29,20 @@ public class PacketSpeciesRequest implements IServerPacket
     private String species = StringUtils.EMPTY;
     /** The skin of the species, or the armor when it is a worn armor. */
     private String detail = StringUtils.EMPTY;
+    /** What else they chose about their look, as text. */
+    private String look = StringUtils.EMPTY;
     /** The block the player uses, or null for none. */
     @Nullable
     private BlockPos block;
 
     public static PacketSpeciesRequest open()
     {
-        return new PacketSpeciesRequest(StringUtils.EMPTY, StringUtils.EMPTY, null);
+        return new PacketSpeciesRequest(StringUtils.EMPTY, StringUtils.EMPTY, StringUtils.EMPTY, null);
     }
 
-    public static PacketSpeciesRequest choose(String species, String detail, @Nullable BlockPos block)
+    public static PacketSpeciesRequest choose(SpeciesChoice choice, @Nullable BlockPos block)
     {
-        return new PacketSpeciesRequest(species, detail, block);
+        return new PacketSpeciesRequest(choice.species(), choice.skin(), choice.look().text(), block);
     }
 
     @Override
@@ -46,6 +50,7 @@ public class PacketSpeciesRequest implements IServerPacket
     {
         data.writeUtf(species, MAX_NAME);
         data.writeUtf(detail, MAX_NAME);
+        data.writeUtf(look, SpeciesLook.MAX_TEXT);
         data.writeBoolean(block != null);
         if (block != null)
             data.writeBlockPos(block);
@@ -56,6 +61,7 @@ public class PacketSpeciesRequest implements IServerPacket
     {
         species = data.readUtf(MAX_NAME);
         detail = data.readUtf(MAX_NAME);
+        look = data.readUtf(SpeciesLook.MAX_TEXT);
         block = data.readBoolean() ? data.readBlockPos() : null;
     }
 
@@ -65,6 +71,6 @@ public class PacketSpeciesRequest implements IServerPacket
         if (species.isEmpty())
             SpeciesSelection.open(player, null);
         else
-            SpeciesSelection.choose(player, species, detail, block);
+            SpeciesSelection.choose(player, new SpeciesChoice(species, detail, SpeciesLook.parse(look)), block);
     }
 }

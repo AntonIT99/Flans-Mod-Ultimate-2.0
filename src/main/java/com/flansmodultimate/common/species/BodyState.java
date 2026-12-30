@@ -16,10 +16,35 @@ import org.jetbrains.annotations.Nullable;
  *            its size and hit boxes
  * @param armor
  *            the worn armor that makes the entity this species, or null
+ * @param look
+ *            what they chose about their look within the species
  */
-public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody body, @Nullable ArmorType armor)
+public record BodyState(@Nullable SpeciesType species, String skin, SpeciesBody body, @Nullable ArmorType armor, SpeciesLook look)
 {
     public static final BodyState HUMAN = new BodyState(null, StringUtils.EMPTY, SpeciesBody.STANDARD, null);
+
+    public BodyState(@Nullable SpeciesType species, String skin, SpeciesBody body, @Nullable ArmorType armor)
+    {
+        this(species, skin, body, armor, SpeciesLook.DEFAULT);
+    }
+
+    /** Whether the body has the narrow arms of the slim player model. */
+    public boolean hasSlimArms()
+    {
+        return species != null && look.female() && species.isFemaleSlim();
+    }
+
+    /** Whether the species gives the player model a skin, so that the entity's own one is not seen. */
+    public boolean hasSkin()
+    {
+        return species != null && species.isHumanoidBody() && (species == SpeciesType.human() ? !skin.isEmpty() : !species.getSkinNames().isEmpty());
+    }
+
+    /** Whether the entity is a human, whatever they look like. */
+    public boolean isHuman()
+    {
+        return species == null || species == SpeciesType.human();
+    }
 
     /** Whether the entity's own body is not drawn, because the worn armor or a model of another shape is the body. */
     public boolean hidesBody()

@@ -9,7 +9,6 @@ import com.flansmodultimate.config.EnumSpeciesChanges;
 import com.flansmodultimate.config.ModCommonConfig;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,20 +41,21 @@ public final class SpeciesChanges
     /**
      * Makes a species the player's own, which counts whenever no worn armor brings another one.
      *
-     * @param species
-     *            the species, or null for human
+     * @param wish
+     *            the species with its skin and look; what the species does not have of them is left out
      * @return why it cannot be done, or empty when it is what the player has chosen now
      */
-    public static Optional<Component> choose(ServerPlayer player, @Nullable SpeciesType species, String skin, boolean unlimited)
+    public static Optional<Component> choose(ServerPlayer player, SpeciesChoice wish, boolean unlimited)
     {
         SpeciesSavedData data = SpeciesSavedData.get(player.server);
-        SpeciesChoice choice = species == null ? SpeciesChoice.HUMAN : new SpeciesChoice(species.getShortName(), skin);
+        BodyState state = wish.resolve();
+        SpeciesType species = state.species();
+        SpeciesChoice choice = species == null ? SpeciesChoice.HUMAN : new SpeciesChoice(species.getShortName(), state.skin(), state.look());
         Optional<Component> refusal = refusal(player, unlimited);
         PlayerData playerData = PlayerData.getInstance(player.getUUID());
         if (refusal.isPresent() || playerData.getClassSpecies() == null && choice.equals(data.get(player.getUUID())))
             return refusal;
-        SpeciesBody body = species == null ? SpeciesBody.STANDARD : species.getBody();
-        if (Species.ofArmor(player) == null && !SpeciesSize.fits(player, body))
+        if (Species.ofArmor(player) == null && !SpeciesSize.fits(player, state.body()))
             return Optional.of(SpeciesArmors.NO_ROOM);
         data.set(player.getUUID(), choice);
         // Whoever tries out a class outside a round is what they pick from now on.
@@ -91,7 +91,7 @@ public final class SpeciesChanges
     /** Asks a player who joins for the first time what they want to be, where that is the one change they have. */
     public static void tick(ServerPlayer player)
     {
-        if (player.tickCount != ASK_AFTER_TICKS || ModCommonConfig.speciesChanges() != EnumSpeciesChanges.FIRST_JOIN || SpeciesType.values().isEmpty()
+        if (player.tickCount != ASK_AFTER_TICKS || ModCommonConfig.speciesChanges() != EnumSpeciesChanges.FIRST_JOIN || !SpeciesType.hasChoice()
             || TeamsManager.getInstance().isRoundRunning())
             return;
         SpeciesSavedData data = SpeciesSavedData.get(player.server);

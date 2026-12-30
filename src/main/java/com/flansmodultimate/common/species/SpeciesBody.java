@@ -59,6 +59,13 @@ public record SpeciesBody(float height, float eyeHeight, boolean realHeight, Lis
         return height * PLAYER_EYE_HEIGHT / PLAYER_HEIGHT;
     }
 
+    /** The same body, larger or smaller as a whole. */
+    public SpeciesBody resize(float factor)
+    {
+        List<SpeciesHitbox> boxes = hitboxes.stream().map(box -> box.resize(factor)).toList();
+        return new SpeciesBody(height * factor, eyeHeight * factor, realHeight, boxes, proportions);
+    }
+
     /** Whether the body collides, sees and is hit as a player is. */
     public boolean isStandard()
     {

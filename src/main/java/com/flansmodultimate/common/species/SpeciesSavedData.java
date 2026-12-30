@@ -39,6 +39,7 @@ public final class SpeciesSavedData extends FlanSavedData
     private static final String NBT_PLAYERS = "players";
     private static final String NBT_SPECIES = "species";
     private static final String NBT_SKIN = "skin";
+    private static final String NBT_LOOK = "look";
     private static final String NBT_CHANGES = "changes";
     private static final String NBT_USED = "used";
     private static final String NBT_DIED = "died_since";
@@ -55,7 +56,7 @@ public final class SpeciesSavedData extends FlanSavedData
     public static SpeciesSavedData load(CompoundTag tag)
     {
         SpeciesSavedData data = new SpeciesSavedData();
-        read(tag.getCompound(NBT_PLAYERS), (id, choice) -> data.players.put(id, new SpeciesChoice(choice.getString(NBT_SPECIES), choice.getString(NBT_SKIN))));
+        read(tag.getCompound(NBT_PLAYERS), (id, choice) -> data.players.put(id, new SpeciesChoice(choice.getString(NBT_SPECIES), choice.getString(NBT_SKIN), SpeciesLook.parse(choice.getString(NBT_LOOK)))));
         read(tag.getCompound(NBT_CHANGES), (id, uses) -> data.changes.put(id, new Uses(uses.getBoolean(NBT_USED), uses.getBoolean(NBT_DIED), uses.getBoolean(NBT_ASKED))));
         return data;
     }
@@ -128,6 +129,8 @@ public final class SpeciesSavedData extends FlanSavedData
             CompoundTag entry = new CompoundTag();
             entry.putString(NBT_SPECIES, choice.species());
             entry.putString(NBT_SKIN, choice.skin());
+            if (!choice.look().isDefault())
+                entry.putString(NBT_LOOK, choice.look().text());
             playerTag.put(id.toString(), entry);
         });
         tag.put(NBT_PLAYERS, playerTag);

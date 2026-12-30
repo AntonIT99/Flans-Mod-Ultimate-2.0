@@ -16,8 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public record ApplySpeciesPacket(int entityId, String species)
 {
-    /** Longest species accepted; two content-pack short names are far shorter. */
-    private static final int MAX_NAME_LENGTH = 1024;
+    /** Longest species accepted; two content-pack short names and a look with everything chosen are shorter. */
+    private static final int MAX_NAME_LENGTH = 4096;
 
     public void write(FriendlyByteBuf buffer)
     {

@@ -2,7 +2,6 @@ package com.flansmodultimate.client.model;
 
 import com.flansmod.client.model.ModelCustomArmour;
 import com.flansmodultimate.client.render.EnumRenderPass;
-import com.flansmodultimate.client.render.layer.PlayerSkinOverrides;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.paintjob.Paintjob;
 import com.flansmodultimate.common.species.BodyState;
@@ -48,7 +47,7 @@ public final class SpeciesModels
 {
     /** The turn of an arm that hangs down, as the player model has it while its wearer stands still. */
     private static final float IDLE_ARM_ROLL = 0.1F;
-    private static final Set<SpeciesType> UNUSABLE = new HashSet<>();
+    private static final Set<String> UNUSABLE = new HashSet<>();
 
     /** A model with arms and the sheet it is drawn with. */
     private record Arms(ModelCustomArmour model, InfoType type, ResourceLocation texture)
@@ -59,38 +58,48 @@ public final class SpeciesModels
     public static ResourceLocation getSkin(LivingEntity entity)
     {
         BodyState state = Species.of(entity);
-        SpeciesType species = state.species();
-        if (species == null || !species.isHumanoidBody())
-            return null;
-        ResourceLocation texture = species.getSkinTexture(state.skin());
-        return texture == null ? null : PlayerSkinOverrides.entityTexture(texture, "species " + species.getShortName());
+        return SpeciesSkins.getSkin(state, state.hasSlimArms());
+    }
+
+    /** The skin an entity has with its species on a player model with the given arms, whichever its body would have. */
+    @Nullable
+    public static ResourceLocation getSkin(LivingEntity entity, boolean slimArms)
+    {
+        return SpeciesSkins.getSkin(Species.of(entity), slimArms);
+    }
+
+    /** Whether the species of an entity gives it a skin for the player model with the narrow arms. */
+    public static boolean hasSlimArms(LivingEntity entity)
+    {
+        return Species.of(entity).hasSlimArms();
     }
 
     /** The skin whose face stands for a species, or null when it has none of a player's layout. */
     @Nullable
     public static ResourceLocation getFace(SpeciesChoice choice)
     {
-        BodyState state = choice.resolve();
-        SpeciesType species = state.species();
-        ResourceLocation texture = species == null || !species.isHumanoidBody() ? null : species.getSkinTexture(state.skin());
-        return texture == null ? null : PlayerSkinOverrides.entityTexture(texture, "species " + species.getShortName());
+        return SpeciesSkins.getSkin(choice.resolve(), false);
     }
 
     /** The model of a species, ready to be posed, or null when it has none. Species made of armor have that of the armor. */
     @Nullable
-    public static ModelCustomArmour getModel(SpeciesType species)
+    public static ModelCustomArmour getModel(SpeciesType species, boolean female)
     {
-        if (species.isArmorBody() || StringUtils.isBlank(species.getModelClassName()))
+        if (species.isArmorBody() || StringUtils.isBlank(species.getModelClassName(female)))
             return null;
-        IModelBase loaded = ModelCache.getOrLoadTypeModel(species);
+        IModelBase loaded = ModelCache.getOrLoadSpeciesModel(species, female);
         if (loaded instanceof ModelCustomArmour model)
         {
             model.setAttachment(null, species.getModelScale());
             return model;
         }
         // A model that could not be loaded has been reported already.
-        if (loaded != null && UNUSABLE.add(species))
-            FlansLog.log.error("Model {} of species {} is not built as an armor model and cannot be drawn", species.getModelClassName(), species.getShortName());
+        String className = species.getModelClassName(female);
+        if (loaded != null && UNUSABLE.add(className))
+        {
+            String name = species.getShortName();
+            FlansLog.log.error("Model {} of species {} is not built as an armor model and cannot be drawn", className, name);
+        }
         return null;
     }
 
@@ -98,8 +107,9 @@ public final class SpeciesModels
     @Nullable
     public static ModelCustomArmour getFreeBody(LivingEntity entity)
     {
-        SpeciesType species = Species.of(entity).species();
-        return species != null && species.isFreeBody() ? getModel(species) : null;
+        BodyState state = Species.of(entity);
+        SpeciesType species = state.species();
+        return species != null && species.isFreeBody() ? getModel(species, state.look().female()) : null;
     }
 
     /**
@@ -159,8 +169,9 @@ public final class SpeciesModels
             return null;
         if (species.isArmorBody())
             return findArmorArms(entity, state.armor());
-        ModelCustomArmour model = getModel(species);
-        return model == null ? null : new Arms(model, species, species.getModelTexture(state.skin()));
+        ModelCustomArmour model = getModel(species, state.look().female());
+        ResourceLocation texture = SpeciesSkins.getModelTexture(state);
+        return model == null || texture == null ? null : new Arms(model, species, texture);
     }
 
     @Nullable

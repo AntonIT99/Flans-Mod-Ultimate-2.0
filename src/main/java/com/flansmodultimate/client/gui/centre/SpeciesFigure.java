@@ -75,6 +75,14 @@ final class SpeciesFigure extends RemotePlayer
             });
     }
 
+    /** Shows the figure as a species without armor or anything in its hands, which would cover the clothes chosen for it. */
+    void show(SpeciesChoice choice)
+    {
+        SpeciesChoices.show(getUUID(), choice);
+        for (EquipmentSlot slot : EquipmentSlot.values())
+            setItemSlot(slot, ItemStack.EMPTY);
+    }
+
     /** Turns the whole figure to the given side, in degrees. */
     void turnTo(float angle)
     {
