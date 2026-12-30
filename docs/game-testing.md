@@ -137,6 +137,22 @@ the client with that worktree's `scripts/run-on.ps1`. Downloading the JAR needs 
 - If Gradle fails with "Couldn't find config.json in …-userdev.jar", the Forge Maven server may be failing: add `--offline`
   when the files are already in the Gradle cache.
 
+### Finding conflicts before players do
+
+`scripts/scan_mixin_conflicts.py` compares our mixins with those of other mods without starting the game. Compile the version first:
+
+```powershell
+python scripts/scan_mixin_conflicts.py fetch 1.20.1
+python scripts/scan_mixin_conflicts.py scan 1.20.1
+```
+
+- `fetch` downloads the 100 most popular mods of Modrinth into `~/.cache/fmu-mixin-scan` (about 1 GB for both versions) and needs
+  the user's permission. `scan --mods <folder>` reads a modpack's folder instead, and `--ours <JAR>` checks a released version of ours.
+- "Can crash" follows Mixin's rules: two exclusive hooks on one place, or a hook inside a method that another mod replaces. Confirm
+  such a hit in the game, in both load orders. "Check by hand" lists places where both mods decide something; most only act on
+  their own items or entities, so read both hooks.
+- It cannot see transformers written in Java, hooks that only disagree in what they do, or clashes outside of mixins.
+
 Players name items by their icon: the tools of Custom NPCs look like vanilla ones, such as the Mob Cloner like an iron axe and the
 NPC Wand like an iron hoe.
 
