@@ -65,6 +65,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.*;
@@ -169,7 +170,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_CATAPULT = 1 << 13;
     /** A discharge has cut the power: no engine and no weapons until it returns. */
     protected static final int FLAG_DISABLED = 1 << 14;
-    private static final String NBT_TIE_DOWN = "deck_tie_down";
+    static final String NBT_TIE_DOWN = "deck_tie_down";
     @Nullable
     private DeckTieDown tieDown;
     protected static final int FLAG_AFTERBURNER = 1 << 11;
@@ -3774,7 +3775,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public void setModelBarrelPitchPivot(@Nullable Vec3 legacyPivot)
     {
-        if (legacyPivot == null || isPlausibleModelPivot(legacyPivot))
+        if (legacyPivot == null || ModelPivots.isPlausible(legacyPivot))
             modelBarrelPitchPivot = legacyPivot;
     }
 
@@ -3787,7 +3788,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         Vec3[] pivots = legacyPivots == null ? new Vec3[0] : legacyPivots.clone();
         for (int index = 0; index < pivots.length; index++)
         {
-            if (pivots[index] != null && !isPlausibleModelPivot(pivots[index]))
+            if (pivots[index] != null && !ModelPivots.isPlausible(pivots[index]))
                 pivots[index] = null;
         }
         modelShootPointPitchPivots[secondary ? 1 : 0] = pivots;
@@ -3798,25 +3799,24 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     {
         if (seatIndex <= 0 || seatIndex >= modelPassengerGunAimPivots.length)
             return;
-        if (legacyPivot == null || isPlausibleModelPivot(legacyPivot))
+        if (legacyPivot == null || ModelPivots.isPlausible(legacyPivot))
             modelPassengerGunAimPivots[seatIndex] = legacyPivot;
-    }
-
-    /** Pivots arrive from clients, so anything not a point on a model is ignored. */
-    private static boolean isPlausibleModelPivot(@NotNull Vec3 pivot)
-    {
-        return Double.isFinite(pivot.x) && Double.isFinite(pivot.y) && Double.isFinite(pivot.z) && Math.abs(pivot.x) <= 32D && Math.abs(pivot.y) <= 32D && Math.abs(pivot.z) <= 32D;
     }
 
     /**
      * A seat gun's pivot in the same model-local frame as its mounted GunOrigin,
-     * or {@code null} while no client has reported one for this seat.
+     * or {@code null} when neither a client nor the measured model supplies one.
+     * Clients only report the gun they sit at, so the guns a captain fires from
+     * the central control turn round the pivot measured while the content loaded.
      */
     @Nullable
     private Vec3 passengerGunPivotLocal(int seatIndex)
     {
         Vec3 pivot = seatIndex > 0 && seatIndex < modelPassengerGunAimPivots.length ? modelPassengerGunAimPivots[seatIndex] : null;
-        return pivot == null ? null : modelPivotToLocal(pivot);
+        if (pivot != null)
+            return modelPivotToLocal(pivot);
+        SeatInfo info = configType == null ? null : configType.getSeat(seatIndex);
+        return info == null || info.getGunPivot() == null ? null : attachmentModelLocal(info.getGunPivot());
     }
 
     /**
@@ -7752,6 +7752,16 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
                 spawnAtLocation(stack.copy(), 0.5F);
         }
         driveableData.clearContent();
+    }
+
+    @Override
+    protected void onEntityAdded()
+    {
+        super.onEntityAdded();
+        DriveableType type = getConfigType();
+        // Later, as the chunk this was saved in is still being loaded.
+        if (type != null && level() instanceof ServerLevel serverLevel && !DriveableEntityChange.matches(this, type))
+            serverLevel.getServer().tell(new TickTask(serverLevel.getServer().getTickCount(), () -> DriveableEntityChange.replace(this, serverLevel)));
     }
 
     @Override

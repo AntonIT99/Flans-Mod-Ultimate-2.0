@@ -35,7 +35,8 @@ import java.util.List;
 public final class DriveableCollisionHelper
 {
     private static final int MAX_CANDIDATES = 128;
-    private static final double MAX_QUERY_RADIUS = 96D;
+    /** Long enough for whoever stands at the bow of a warship drawn to scale. */
+    private static final double MAX_QUERY_RADIUS = 192D;
     private static final double QUERY_MARGIN = 1D;
     private static final double MAX_PLATFORM_DELTA = 3D;
     private static final double MAX_SEPARATION_PER_TICK = 0.75D;

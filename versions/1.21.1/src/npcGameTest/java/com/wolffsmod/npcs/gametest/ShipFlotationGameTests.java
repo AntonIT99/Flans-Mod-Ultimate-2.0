@@ -35,9 +35,9 @@ public class ShipFlotationGameTests
         settles(helper, "S100");
     }
 
-    /** A ship authored as a plane: its flight model applies gravity before flotation runs. */
-    @GameTest(template = "npc_empty", batch = "ship_flotation_plane", timeoutTicks = 400)
-    public static void planeTypeShipFloats(GameTestHelper helper)
+    /** A warship far larger than its pool, with a solid hull and naval damage. */
+    @GameTest(template = "npc_empty", batch = "ship_flotation_warship", timeoutTicks = 400)
+    public static void warshipFloats(GameTestHelper helper)
     {
         settles(helper, "Ships_Plane_PrinzEugen_1A");
     }

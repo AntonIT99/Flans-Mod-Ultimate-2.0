@@ -80,36 +80,6 @@
         ]
     },
 
-    "Admiral Hipper-class Heavy Cruiser": {
-        "properties": {
-            "IssueDate": "1940-08",
-            "RetirementDate": "1945-05",
-            "RealTurnRateDegPerSec": 1.77,
-            "RealDisplacementT": 19050,
-            "RealEnginePowerPS": 132000,
-            "RealMaxSpeedKn": 32,
-            "DriveType": "MARINE",
-            "RealMaxReverseSpeedKn": 13,
-            "RealDraftM": 7.2,
-            "ArmorBeltMm": 80,
-            "ArmorDeckMm": 30,
-            "ArmorCitadelMm": 80,
-            "ArmorConningTowerMm": 150,
-            "ArmorBulkheadMm": 80,
-            "TurretArmorFrontMm": 105,
-            "TurretArmorSideMm": 70,
-            "TurretArmorRearMm": 70,
-            "TurretArmorTopMm": 70,
-            "ArmorBowMm": 0,
-            "ArmorSternMm": 0,
-            "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
-        },
-        "items": [
-            "ships_plane_prinzeugen_1a"
-        ]
-    },
-
     "Aero L-39C Albatros": {
         "properties": {
             "IssueDate": "~1972",

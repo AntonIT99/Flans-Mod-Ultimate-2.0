@@ -1,0 +1,571 @@
+﻿// Identity
+Name Prinz Eugen
+ShortName Ships_Plane_PrinzEugen_1A
+
+// Model and Rendering
+Model Manus_Ships.Plane.Ships_Plane_PrinzEugen_1
+ModelScale 1
+Icon Icon_Ships_Plane_PrinzEugen_1A
+Texture Skin_Ships_Plane_PrinzEugen_1A
+CameraDistance 100.0
+
+// Recipe and Inventory
+FuelTankSize 60000
+BombSlots 0
+CargoSlots 0
+MissileSlots 0
+AddRecipeParts core 64 SMP_Part_Mat_Plate_Steel 64 SMP_Part_Mat_Plate_Steel 64 SMP_Part_Mat_Plate_Steel
+AddDye 50 gray
+AddDye 10 red
+AllowAllAmmo False
+
+// Movement and Physics
+Boat True
+PlaceableOnLand False
+PlaceableOnWater True
+FloatOnWater true
+EpicShip true
+Buoyancy 0.05
+MaxThrottle 0.3
+MaxNegativeThrottle 0.1
+Drag 1.0
+WheelSpringStrength 0.0
+TurnLeftSpeed 0.1
+TurnRightSpeed 0.1
+RealDisplacementT 19050
+RealEnginePowerPS 132000
+RealMaxSpeedKn 32
+DriveType MARINE
+RealMaxReverseSpeedKn 13
+RealTurnRateDegPerSec 1.77
+RealDraftM 7.2
+
+// Weapons
+// The captain aims and fires every gun nobody mans
+centralControl true
+ReadWeaponsFromGunTypes true
+GunOrigin 1 1518 117.4 0
+GunOrigin 2 1284 173.4 0
+GunOrigin 3 -792 173.4 0
+GunOrigin 4 -1028 117.4 0
+GunOrigin 5 708 167.4 -178
+GunOrigin 6 708 167.4 178
+GunOrigin 7 -217 117.4 -164
+GunOrigin 8 -217 117.4 164
+GunOrigin 9 -594 167.4 -177
+GunOrigin 10 -594 167.4 177
+GunOrigin 11 905.5 150.4 -102
+GunOrigin 12 905.5 150.4 102
+GunOrigin 13 740.5 191.4 -112
+GunOrigin 14 740.5 191.4 112
+GunOrigin 15 521.5 273.4 0
+GunOrigin 16 350.5 484.4 -65
+GunOrigin 17 350.5 484.4 65
+GunOrigin 18 168.5 232.4 -86
+GunOrigin 19 168.5 232.4 86
+GunOrigin 20 -587.5 197.4 90
+GunOrigin 21 -587.5 197.4 -90
+GunOrigin 22 -853.5 197.4 -77
+GunOrigin 23 -853.5 197.4 77
+PassengerAimSpeed 1 0.8 0.6 0
+PassengerAimSpeed 2 0.8 0.6 0
+PassengerAimSpeed 3 0.8 0.6 0
+PassengerAimSpeed 4 0.8 0.6 0
+PassengerAimSpeed 5 1.5 1.5 0
+PassengerAimSpeed 6 1.5 1.5 0
+PassengerAimSpeed 7 1.5 1.5 0
+PassengerAimSpeed 8 1.5 1.5 0
+PassengerAimSpeed 9 1.5 1.5 0
+PassengerAimSpeed 10 1.5 1.5 0
+PassengerAimSpeed 11 4 4 0
+PassengerAimSpeed 12 4 4 0
+PassengerAimSpeed 13 4 4 0
+PassengerAimSpeed 14 4 4 0
+PassengerAimSpeed 15 4 4 0
+PassengerAimSpeed 16 4 4 0
+PassengerAimSpeed 17 4 4 0
+PassengerAimSpeed 18 4 4 0
+PassengerAimSpeed 19 4 4 0
+PassengerAimSpeed 20 4 4 0
+PassengerAimSpeed 21 4 4 0
+PassengerAimSpeed 22 4 4 0
+PassengerAimSpeed 23 4 4 0
+
+// Protection
+ArmorBeltMm 80
+ArmorDeckMm 30
+ArmorCitadelMm 80
+ArmorConningTowerMm 150
+ArmorBulkheadMm 80
+TurretArmorFrontMm 105
+TurretArmorSideMm 70
+TurretArmorRearMm 70
+TurretArmorTopMm 70
+ArmorBowMm 0
+ArmorSternMm 0
+// Torpedo bulkhead behind the belt
+PartArmorMm left 20
+PartArmorMm right 20
+UseRealisticVehicleHealth true
+
+// Parts and Seats
+// The weights follow what each region holds of the ship's 19 050 t: hull steel, armour, machinery and armament
+SetupPart core 3800 -1700 -123 -110 3000 203 220
+SetupPart buoyancy 1200 -1700 -160 -150 3300 37 300
+SetupPart bow 2000 1300 -123 -115 845 254 230
+SetupPart stern 1800 -2110 -60 -150 410 166 300
+SetupPart left 2300 -1700 -123 -235 3000 218 125
+SetupPart right 2300 -1700 -123 110 3000 218 125
+SetupPart beltl 900 -1300 -50 -262 2450 105 27
+SetupPart beltr 900 -1300 -50 235 2450 105 27
+SetupPart deck 1200 -1700 95 -215 3000 12 430
+SetupPart citadel 900 -1400 -80 -90 480 160 180
+SetupPart engineRoom1 450 -900 -90 -90 260 150 180
+SetupPart engineRoom2 450 -640 -90 -90 260 150 180
+SetupPart boilerRoom1 350 -380 -90 -90 230 150 180
+SetupPart boilerRoom2 350 -150 -90 -90 230 150 180
+SetupPart boilerRoom3 350 80 -90 -90 230 150 180
+SetupPart steering 300 -1970 -140 -40 270 80 80
+SetupPart superstructure 900 -990 107 -125 1890 91 250
+SetupPart bridge 220 271 198 -79 266 333 158
+SetupPart conningTower 150 624 198 -89 201 81 178
+SetupPart aftTower 120 -908 198 -72 239 122 144
+SetupPart hangar 90 -564 198 -75 151 48 150
+SetupPart turret1 250 1146 107 -61 170 59 122
+SetupPart turret2 260 912 107 -61 170 115 122
+SetupPart turret3 260 -1164 107 -61 170 115 122
+SetupPart turret4 250 -1400 107 -61 170 59 122
+SetupPart turret5 27 554 151 -206 90 50 56
+SetupPart turret6 27 554 151 150 90 50 56
+SetupPart turret7 27 -371 102 -192 90 50 56
+SetupPart turret8 27 -371 102 136 90 50 56
+SetupPart turret9 27 -748 151 -205 90 50 56
+SetupPart turret10 27 -748 151 149 90 50 56
+WheelPosition 0 -36 -8 -24
+WheelPosition 1 -36 -8 24
+WheelPosition 2 42 -8 0
+Pilot 807 285 0
+Passengers 23
+Passenger 1 1231 191 0 turret1 -90 90 0 30 Ships_MG_20cmGun_1A PassengerGun1
+Passenger 2 997 247 0 turret2 -90 90 0 30 Ships_MG_20cmGun_1A PassengerGun2
+Passenger 3 -1079 247 0 turret3 90 270 0 30 Ships_MG_20cmGun_1A PassengerGun3
+Passenger 4 -1315 191 0 turret4 90 270 0 30 Ships_MG_20cmGun_1A PassengerGun4
+Passenger 5 599 222 -178 turret5 -90 90 0 50 Ships_MG_10cmGun_1A PassengerGun5
+Passenger 6 599 222 178 turret6 -90 90 0 50 Ships_MG_10cmGun_1A PassengerGun6
+Passenger 7 -326 172 -164 turret7 -90 90 0 50 Ships_MG_10cmGun_1A PassengerGun7
+Passenger 8 -326 172 164 turret8 -90 90 0 50 Ships_MG_10cmGun_1A PassengerGun8
+Passenger 9 -703 222 -177 turret9 90 270 0 50 Ships_MG_10cmGun_1A PassengerGun9
+Passenger 10 -703 222 177 turret10 90 270 0 50 Ships_MG_10cmGun_1A PassengerGun10
+Passenger 11 827 193 -102 conningTower -180 0 0 70 Ships_MG_2cmGun_1A PassengerGun11
+Passenger 12 827 193 102 conningTower 0 180 0 70 Ships_MG_2cmGun_1A PassengerGun12
+Passenger 13 671 235 -107 conningTower -180 0 0 70 Ships_MG_2cmGun_1A PassengerGun13
+Passenger 14 671 235 107 conningTower 0 180 0 70 Ships_MG_2cmGun_1A PassengerGun14
+Passenger 15 464 316 28 bridge -100 100 0 70 Ships_MG_2cmGun_1A PassengerGun15
+Passenger 16 364 527 -38 bridge -180 0 0 70 Ships_MG_2cmGun_1A PassengerGun16
+Passenger 17 364 527 38 bridge 0 180 0 70 Ships_MG_2cmGun_1A PassengerGun17
+Passenger 18 166 275 -53 superstructure -180 0 0 70 Ships_MG_2cmGun_1A PassengerGun18
+Passenger 19 166 275 53 superstructure 0 180 0 70 Ships_MG_2cmGun_1A PassengerGun19
+Passenger 20 -572 239 90 hangar 0 180 0 70 Ships_MG_2cmGun_1A PassengerGun20
+Passenger 21 -572 239 -90 hangar -180 0 0 70 Ships_MG_2cmGun_1A PassengerGun21
+Passenger 22 -841 239 -77 aftTower -180 0 0 70 Ships_MG_2cmGun_1A PassengerGun22
+Passenger 23 -841 239 77 aftTower 0 180 0 70 Ships_MG_2cmGun_1A PassengerGun23
+BulletDetection 150
+IsExplosionWhenDestroyed true
+
+// Solid shape
+FancyCollision true
+// Hull down to below the waterline, as built
+AddCollisionMesh [-1970,-106,-84] [54,52,168] [0,0,-11] [-4,0,0] [-4,0,0] [0,0,-11] [-4,0,-15] [0,0,-12] [0,0,-12] [-4,0,-15]
+AddCollisionMesh [-2020,-106,-73] [54,52,146] [0,0,-12] [-4,0,0] [-4,0,0] [0,0,-12] [-3,-1,-18] [0,0,-4] [0,0,-4] [-3,-1,-18]
+AddCollisionMesh [-2070,-106,-61] [53,51,122] [0,0,-18] [-3,0,0] [-3,0,0] [0,0,-18] [-3,-1,-22] [0,0,-6] [0,0,-6] [-3,-1,-22]
+AddCollisionMesh [-2107,-106,-43] [40,50,86] [0,0,-18] [-3,0,0] [-3,0,0] [0,0,-18] [-5,-1,-20] [0,0,-4] [0,0,-4] [-5,-1,-20]
+AddCollisionMesh [-1920,-106,-136] [340,53,272] [0,0,-52] [0,0,0] [0,0,0] [0,0,-52] [-4,-1,-64] [0,0,-2] [0,0,-2] [-4,-1,-64]
+AddCollisionMesh [-1580,-106,-171] [348,53,342] [0,0,-35] [0,-1,0] [0,-1,0] [0,0,-35] [0,0,-37] [0,-1,0] [0,-1,0] [0,0,-37]
+AddCollisionMesh [-1232,-105,-198] [334,51,396] [0,0,-27] [0,-1,-4] [0,-1,-4] [0,0,-27] [0,0,-27] [-4,-3,0] [-4,-3,0] [0,0,-27]
+AddCollisionMesh [-902,-104,-221] [330,47,442] [-4,0,-27] [0,-2,-4] [0,-2,-4] [-4,0,-27] [0,0,-23] [0,-3,0] [0,-3,0] [0,0,-23]
+AddCollisionMesh [-572,-102,-241] [314,42,482] [0,0,-24] [0,-2,-8] [0,-2,-8] [0,0,-24] [0,0,-20] [0,-3,0] [0,-3,0] [0,0,-20]
+AddCollisionMesh [-258,-100,-247] [192,37,494] [0,0,-14] [0,0,-11] [0,0,-11] [0,0,-14] [0,0,-6] [0,0,0] [0,0,0] [0,0,-6]
+AddCollisionMesh [-66,-100,-247] [192,37,494] [0,0,-11] [0,0,-14] [0,0,-14] [0,0,-11] [0,0,0] [0,0,-1] [0,0,-1] [0,0,0]
+AddCollisionMesh [126,-104,-246] [451,41,492] [0,-4,-13] [0,0,-35] [0,0,-35] [0,-4,-13] [0,0,0] [0,-2,-32] [0,-2,-32] [0,0,0]
+AddCollisionMesh [577,-106,-214] [282,41,428] [0,-2,-3] [0,0,-25] [0,0,-25] [0,-2,-3] [0,0,0] [0,-2,-28] [0,-2,-28] [0,0,0]
+AddCollisionMesh [859,-106,-189] [309,39,378] [0,0,0] [-2,0,-36] [-2,0,-36] [0,0,0] [0,0,-3] [0,-3,-45] [0,-3,-45] [0,0,-3]
+AddCollisionMesh [1166,-109,-153] [265,39,306] [0,-3,0] [0,0,-29] [0,0,-29] [0,-3,0] [-2,0,-9] [-1,-2,-47] [-1,-2,-47] [-2,0,-9]
+AddCollisionMesh [1430,-114,-124] [83,42,248] [-1,-5,0] [0,0,-2] [0,0,-2] [-1,-5,0] [0,0,-18] [-6,-1,-24] [-6,-1,-24] [0,0,-18]
+AddCollisionMesh [1507,-119,-122] [154,46,244] [-6,-5,0] [0,0,-15] [0,0,-15] [-6,-5,0] [0,0,-22] [-26,0,-45] [-26,0,-45] [0,0,-22]
+AddCollisionMesh [1635,-124,-107] [231,51,214] [-26,-5,0] [-35,0,-28] [-35,0,-28] [-26,-5,0] [0,0,-30] [0,-7,-66] [0,-7,-66] [0,0,-30]
+AddCollisionMesh [1843,-125,-47] [34,45,94] [0,-1,0] [0,0,-9] [0,0,-9] [0,-1,0] [0,0,-2] [0,0,-8] [0,0,-8] [0,0,-2]
+AddCollisionMesh [1831,-124,-79] [35,44,158] [0,0,0] [-23,0,-33] [-23,0,-33] [0,0,0] [-35,0,-38] [0,0,-38] [0,0,-38] [-35,0,-38]
+AddCollisionMesh [1914,-129,-57] [139,48,114] [-4,-3,0] [0,0,-30] [0,0,-30] [-4,-3,0] [0,0,-26] [-45,-3,-41] [-45,-3,-41] [0,0,-26]
+AddCollisionMesh [2008,-131,-27] [80,48,54] [-45,-2,0] [0,0,-9] [0,0,-9] [-45,-2,0] [0,-1,-11] [-53,0,-16] [-53,0,-16] [0,-1,-11]
+AddCollisionMesh [-1916,-54,-134] [343,52,268] [0,0,-62] [-7,-1,0] [-7,-1,0] [0,0,-62] [-23,-4,-64] [0,0,-6] [0,0,-6] [-23,-4,-64]
+AddCollisionMesh [-1966,-54,-72] [73,48,144] [0,0,-3] [-23,0,0] [-23,0,0] [0,0,-3] [-27,-1,-13] [0,0,-2] [0,0,-2] [-27,-1,-13]
+AddCollisionMesh [-904,-60,-221] [332,60,442] [-2,-3,-23] [0,0,0] [0,0,0] [-2,-3,-23] [0,0,-23] [0,0,0] [0,0,0] [0,0,-23]
+AddCollisionMesh [-572,-63,-246] [314,63,492] [0,-3,-25] [0,0,-5] [0,0,-5] [0,-3,-25] [0,0,-25] [-1,-2,0] [-1,-2,0] [0,0,-25]
+AddCollisionMesh [-259,-63,-251] [193,61,502] [-1,0,-10] [0,0,-4] [0,0,-4] [-1,0,-10] [0,0,-5] [0,-1,0] [0,-1,0] [0,0,-5]
+AddCollisionMesh [-66,-63,-251] [192,60,502] [0,0,-4] [0,0,-5] [0,0,-5] [0,0,-4] [0,0,0] [0,-2,0] [0,-2,0] [0,0,0]
+AddCollisionMesh [126,-65,-251] [451,60,502] [0,-2,-5] [0,0,-37] [0,0,-37] [0,-2,-5] [0,0,0] [0,-2,-34] [0,-2,-34] [0,0,0]
+AddCollisionMesh [577,-67,-217] [282,60,434] [0,-2,-3] [0,0,-31] [0,0,-31] [0,-2,-3] [0,0,0] [0,-3,-36] [0,-3,-36] [0,0,0]
+AddCollisionMesh [859,-70,-186] [312,60,372] [0,-3,0] [-3,0,-42] [-3,0,-42] [0,-3,0] [0,0,-5] [0,-5,-48] [0,-5,-48] [0,0,-5]
+AddCollisionMesh [1168,-72,-144] [262,57,288] [0,-2,0] [0,0,-38] [0,0,-38] [0,-2,0] [-3,0,-6] [-2,-5,-46] [-2,-5,-46] [-3,0,-6]
+AddCollisionMesh [1428,-73,-106] [79,53,212] [-2,-1,0] [0,0,-6] [0,0,-6] [-2,-1,0] [0,0,-8] [-3,-2,-17] [-3,-2,-17] [0,0,-8]
+AddCollisionMesh [1504,-73,-100] [131,51,200] [-3,0,0] [0,0,-23] [0,0,-23] [-3,0,0] [0,0,-11] [-10,-4,-33] [-10,-4,-33] [0,0,-11]
+AddCollisionMesh [1625,-80,-77] [246,54,154] [-10,-7,0] [-5,0,-36] [-5,0,-36] [-10,-7,0] [0,0,-10] [0,-8,-50] [0,-8,-50] [0,0,-10]
+AddCollisionMesh [1866,-81,-41] [48,47,82] [0,-1,0] [0,0,-10] [0,0,-10] [0,-1,0] [-5,0,-14] [-43,0,-14] [-43,0,-14] [-5,0,-14]
+AddCollisionMesh [1871,-84,-31] [137,50,62] [-43,-3,0] [0,0,-15] [0,0,-15] [-43,-3,0] [0,0,-4] [-26,-2,-16] [-26,-2,-16] [0,0,-4]
+// Underwater hull
+AddCollisionMesh [-1900,-2,-128] [327,152,256] [0,0,-68] [0,0,0] [0,0,0] [0,0,-68] [0,0,-112] [0,0,-80] [0,0,-80] [0,0,-112]
+AddCollisionMesh [-1573,-2,-175] [341,152,350] [0,0,-47] [0,0,0] [0,0,0] [0,0,-47] [0,0,-127] [0,0,-81.4] [0,0,-81.4] [0,0,-127]
+AddCollisionMesh [-1232,0,-235] [660,150,470] [0,0,-60] [0,0,0] [0,0,0] [0,0,-60] [0,0,-141.4] [0,0,-47] [0,0,-47] [0,0,-141.4]
+AddCollisionMesh [-572,-3,-246] [1149,153,492] [0,0,0] [0,0,-11] [0,0,-11] [0,0,0] [0,0,-58] [0,0,-81.2] [0,0,-81.2] [0,0,-58]
+AddCollisionMesh [577,-8,-217] [591,158,434] [0,0,0] [0,0,-67] [0,0,-67] [0,0,0] [0,0,-52.2] [0,0,-140.2] [0,0,-140.2] [0,0,-52.2]
+AddCollisionMesh [1168,-18,-144] [336,168,288] [0,0,0] [0,0,-46] [0,0,-46] [0,0,0] [0,0,-67.2] [0,0,-100.8] [0,0,-100.8] [0,0,-67.2]
+AddCollisionMesh [1504,-26,-89] [367,176,178] [0,0,0] [0,0,-39] [0,0,-39] [0,0,0] [0,0,-45.8] [0,0,-73] [0,0,-73] [0,0,-45.8]
+// Superstructure, funnel and towers
+AddCollisionMesh [-1101,-151,-124] [110,47,248] [0,0,-62] [0,0,0] [0,0,0] [0,0,-62] [0,0,-62] [0,0,0] [0,0,0] [0,0,-62]
+AddCollisionMesh [-991,-151,-124] [577,50,248] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-821,-151,124] [182,4,78] [0,0,0] [0,0,0] [0,0,0] [-63,0,0] [0,0,0] [0,0,0] [0,0,0] [-63,0,0]
+AddCollisionMesh [-821,-151,-202] [182,4,78] [-63,0,0] [0,0,0] [0,0,0] [0,0,0] [-63,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-639,-151,-202] [66,4,78] [0,0,0] [0,0,-55] [0,0,0] [0,0,0] [0,0,0] [0,0,-55] [0,0,0] [0,0,0]
+AddCollisionMesh [-639,-151,124] [66,4,78] [0,0,0] [0,0,0] [0,0,-55] [0,0,0] [0,0,0] [0,0,0] [0,0,-55] [0,0,0]
+AddCollisionMesh [-414,-151,-124] [55,51,248] [0,0,0] [0,0,-34] [0,0,-34] [0,0,0] [0,0,0] [0,0,-34] [0,0,-34] [0,0,0]
+AddCollisionMesh [-290,-151,-110] [49,51,220] [0,0,-20] [0,0,0] [0,0,0] [0,0,-20] [0,0,-20] [0,0,0] [0,0,0] [0,0,-20]
+AddCollisionMesh [-241,-151,-110] [107,51,220] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-134,-151,-110] [82,51,220] [0,0,0] [0,0,-37] [0,0,-37] [0,0,0] [0,0,0] [0,0,-37] [0,0,-37] [0,0,0]
+AddCollisionMesh [-53,-151,-73] [143,51,146] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [90,-151,-143] [31,51,286] [0,0,-47] [0,0,0] [0,0,0] [0,0,-47] [0,0,-47] [0,0,0] [0,0,0] [0,0,-47]
+AddCollisionMesh [121,-151,-143] [736,51,286] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [490,-151,-198] [89,5,55] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [490,-151,143] [89,5,55] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [647,-151,-198] [44,5,48] [0,0,0] [-23,0,0] [0,0,0] [0,0,0] [0,0,0] [-23,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [647,-151,150] [44,5,48] [0,0,0] [0,0,0] [-23,0,0] [0,0,0] [0,0,0] [0,0,0] [-23,0,0] [0,0,0]
+AddCollisionMesh [857,-151,-143] [133,47,286] [0,0,0] [0,0,-78] [0,0,-78] [0,0,0] [0,0,0] [0,0,-78] [0,0,-78] [0,0,0]
+AddCollisionMesh [-947,-198,-109] [311,47,218] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-636,-198,-92] [430,47,184] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-206,-198,-93] [242,47,186] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [24,-218,-49] [247,67,98] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [304,-212,-69] [108,61,138] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [412,-190,-99] [224,39,198] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [636,-190,-126] [153,39,252] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [789,-226,-89] [28,75,178] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [412,-228,-85] [377,38,170] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-904,-243,-68] [153,45,136] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-751,-243,-67] [82,45,134] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-564,-245,-74] [151,47,148] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-832,-265,-40] [109,22,80] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [271,-274,-75] [263,62,150] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [624,-279,-49] [82,51,98] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [724,-270,-63] [101,44,126] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [60,-379,-45] [167,161,90] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [60,-485,-40] [167,106,80] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [300,-484,-50] [160,210,100] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [273,-351,-91] [135,4,182] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [349,-531,-60] [87,47,120] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+// Barbettes and turrets
+AddCollisionMesh [1156,-166,-58] [150,60,116] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [922,-222,-58] [150,116,116] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-1154,-222,-58] [150,118,116] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-1390,-166,-58] [150,62,116] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [559,-196,-204] [80,45,52] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [559,-196,152] [80,45,52] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-366,-146,-190] [80,44,52] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-366,-146,138] [80,44,52] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-743,-196,-203] [80,45,52] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-743,-196,151] [80,45,52] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+// Accommodation ladders
+AddCollisionMesh [-96,-101,-274] [36,10,42] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-270,-101,-275] [174,138,21] [0,-128,0] [0,0,0] [0,0,0] [0,-128,0] [0,0,0] [0,-128,0] [0,-128,0] [0,0,0]
+AddCollisionMesh [-96,-101,232] [36,10,42] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0] [0,0,0]
+AddCollisionMesh [-270,-101,254] [174,138,21] [0,-128,0] [0,0,0] [0,0,0] [0,-128,0] [0,0,0] [0,-128,0] [0,-128,0] [0,0,0]
+
+// Sounds
+StartEngineSound leodieselstart
+StartEngineSoundLength 103
+EngineSound modernengine
+EngineSoundLength 81
+EngineSoundPitchBase 0.5
+EngineSoundPitchAt50 0.6
+EngineSoundPitchAt100 0.75
+
+// Funnel smoke
+AddEmitter flansmod.shipsmoke 5 [115,450,0] [90,20,70] [0,1,0] -1 0.3 0 1 core
+AddEmitter flansmod.shipsmoke 3 [115,450,0] [90,20,70] [0,1.5,0] 0.05 2 0 1 core
+AddEmitter flansmod.shipsmoke 2 [115,450,0] [90,20,70] [0,2,0] 0.6 2 0 1 core
+
+// Damage smoke and fires
+AddEmitter smoke 2 [-150,210,0] [300,1,120] [0,0.5,0] -1 1 0 0.75 superstructure
+AddEmitter flansmod.shipsmoke 3 [-150,210,0] [300,1,120] [0,1,0] -1 1 0 0.5 superstructure
+AddEmitter flame 1 [-150,205,0] [300,1,120] [0,1,0] -1 1 0 0.25 superstructure
+AddEmitter smoke 2 [1600,125,0] [200,1,120] [0,0.5,0] -1 1 0 0.75 bow
+AddEmitter flansmod.shipsmoke 3 [1600,125,0] [200,1,120] [0,1,0] -1 1 0 0.5 bow
+AddEmitter flame 1 [1600,122,0] [200,1,120] [0,1,0] -1 1 0 0.25 bow
+AddEmitter smoke 2 [-1700,110,0] [200,1,160] [0,0.5,0] -1 1 0 0.75 stern
+AddEmitter flansmod.shipsmoke 3 [-1700,110,0] [200,1,160] [0,1,0] -1 1 0 0.5 stern
+AddEmitter flame 1 [-1700,107,0] [200,1,160] [0,1,0] -1 1 0 0.25 stern
+
+// Muzzle blasts
+ShootParticlesPassenger 1 largeexplode 0 0 0
+ShootParticlesPassenger 1 largeexplode 0.25 0 0
+ShootParticlesPassenger 1 explode 1.55 0 0
+ShootParticlesPassenger 1 flansmod.fmflame 1.9 0 0
+ShootParticlesPassenger 1 flansmod.fmflame 1.35 0.12 0.1
+ShootParticlesPassenger 1 flansmod.fmflame 1.3 -0.11 -0.11
+ShootParticlesPassenger 1 flansmod.fmflame 0.95 0.09 -0.16
+ShootParticlesPassenger 1 flansmod.fmflame 0.9 -0.08 0.17
+ShootParticlesPassenger 1 largesmoke 0.58 0.14 0.12
+ShootParticlesPassenger 1 largesmoke 0.56 -0.13 -0.13
+ShootParticlesPassenger 1 largesmoke 0.5 0.1 -0.18
+ShootParticlesPassenger 1 largesmoke 0.48 -0.09 0.19
+ShootParticlesPassenger 1 largesmoke 0.42 0.18 0
+ShootParticlesPassenger 1 largesmoke 0.4 -0.17 0
+ShootParticlesPassenger 1 cloud 0.1 0.18 0.22
+ShootParticlesPassenger 1 cloud 0.1 0.18 -0.22
+ShootParticlesPassenger 1 cloud 0.09 -0.17 0.23
+ShootParticlesPassenger 1 cloud 0.09 -0.17 -0.23
+ShootParticlesPassenger 1 cloud 0.07 0 0.28
+ShootParticlesPassenger 1 cloud 0.07 0 -0.28
+ShootParticlesPassenger 2 largeexplode 0 0 0
+ShootParticlesPassenger 2 largeexplode 0.25 0 0
+ShootParticlesPassenger 2 explode 1.55 0 0
+ShootParticlesPassenger 2 flansmod.fmflame 1.9 0 0
+ShootParticlesPassenger 2 flansmod.fmflame 1.35 0.12 0.1
+ShootParticlesPassenger 2 flansmod.fmflame 1.3 -0.11 -0.11
+ShootParticlesPassenger 2 flansmod.fmflame 0.95 0.09 -0.16
+ShootParticlesPassenger 2 flansmod.fmflame 0.9 -0.08 0.17
+ShootParticlesPassenger 2 largesmoke 0.58 0.14 0.12
+ShootParticlesPassenger 2 largesmoke 0.56 -0.13 -0.13
+ShootParticlesPassenger 2 largesmoke 0.5 0.1 -0.18
+ShootParticlesPassenger 2 largesmoke 0.48 -0.09 0.19
+ShootParticlesPassenger 2 largesmoke 0.42 0.18 0
+ShootParticlesPassenger 2 largesmoke 0.4 -0.17 0
+ShootParticlesPassenger 2 cloud 0.1 0.18 0.22
+ShootParticlesPassenger 2 cloud 0.1 0.18 -0.22
+ShootParticlesPassenger 2 cloud 0.09 -0.17 0.23
+ShootParticlesPassenger 2 cloud 0.09 -0.17 -0.23
+ShootParticlesPassenger 2 cloud 0.07 0 0.28
+ShootParticlesPassenger 2 cloud 0.07 0 -0.28
+ShootParticlesPassenger 3 largeexplode 0 0 0
+ShootParticlesPassenger 3 largeexplode 0.25 0 0
+ShootParticlesPassenger 3 explode 1.55 0 0
+ShootParticlesPassenger 3 flansmod.fmflame 1.9 0 0
+ShootParticlesPassenger 3 flansmod.fmflame 1.35 0.12 0.1
+ShootParticlesPassenger 3 flansmod.fmflame 1.3 -0.11 -0.11
+ShootParticlesPassenger 3 flansmod.fmflame 0.95 0.09 -0.16
+ShootParticlesPassenger 3 flansmod.fmflame 0.9 -0.08 0.17
+ShootParticlesPassenger 3 largesmoke 0.58 0.14 0.12
+ShootParticlesPassenger 3 largesmoke 0.56 -0.13 -0.13
+ShootParticlesPassenger 3 largesmoke 0.5 0.1 -0.18
+ShootParticlesPassenger 3 largesmoke 0.48 -0.09 0.19
+ShootParticlesPassenger 3 largesmoke 0.42 0.18 0
+ShootParticlesPassenger 3 largesmoke 0.4 -0.17 0
+ShootParticlesPassenger 3 cloud 0.1 0.18 0.22
+ShootParticlesPassenger 3 cloud 0.1 0.18 -0.22
+ShootParticlesPassenger 3 cloud 0.09 -0.17 0.23
+ShootParticlesPassenger 3 cloud 0.09 -0.17 -0.23
+ShootParticlesPassenger 3 cloud 0.07 0 0.28
+ShootParticlesPassenger 3 cloud 0.07 0 -0.28
+ShootParticlesPassenger 4 largeexplode 0 0 0
+ShootParticlesPassenger 4 largeexplode 0.25 0 0
+ShootParticlesPassenger 4 explode 1.55 0 0
+ShootParticlesPassenger 4 flansmod.fmflame 1.9 0 0
+ShootParticlesPassenger 4 flansmod.fmflame 1.35 0.12 0.1
+ShootParticlesPassenger 4 flansmod.fmflame 1.3 -0.11 -0.11
+ShootParticlesPassenger 4 flansmod.fmflame 0.95 0.09 -0.16
+ShootParticlesPassenger 4 flansmod.fmflame 0.9 -0.08 0.17
+ShootParticlesPassenger 4 largesmoke 0.58 0.14 0.12
+ShootParticlesPassenger 4 largesmoke 0.56 -0.13 -0.13
+ShootParticlesPassenger 4 largesmoke 0.5 0.1 -0.18
+ShootParticlesPassenger 4 largesmoke 0.48 -0.09 0.19
+ShootParticlesPassenger 4 largesmoke 0.42 0.18 0
+ShootParticlesPassenger 4 largesmoke 0.4 -0.17 0
+ShootParticlesPassenger 4 cloud 0.1 0.18 0.22
+ShootParticlesPassenger 4 cloud 0.1 0.18 -0.22
+ShootParticlesPassenger 4 cloud 0.09 -0.17 0.23
+ShootParticlesPassenger 4 cloud 0.09 -0.17 -0.23
+ShootParticlesPassenger 4 cloud 0.07 0 0.28
+ShootParticlesPassenger 4 cloud 0.07 0 -0.28
+ShootParticlesPassenger 5 largeexplode 0 0 0
+ShootParticlesPassenger 5 explode 1.4 0 0
+ShootParticlesPassenger 5 flansmod.fmflame 1.7 0 0
+ShootParticlesPassenger 5 flansmod.fmflame 1.25 0.1 0.08
+ShootParticlesPassenger 5 flansmod.fmflame 1.18 -0.09 -0.09
+ShootParticlesPassenger 5 flansmod.fmflame 0.88 0.08 -0.13
+ShootParticlesPassenger 5 flansmod.fmflame 0.82 -0.07 0.14
+ShootParticlesPassenger 5 flansmod.fmflame 0.62 0.14 0
+ShootParticlesPassenger 5 largesmoke 0.52 0.12 0.1
+ShootParticlesPassenger 5 largesmoke 0.5 -0.11 -0.11
+ShootParticlesPassenger 5 largesmoke 0.44 0.08 -0.16
+ShootParticlesPassenger 5 largesmoke 0.42 -0.08 0.17
+ShootParticlesPassenger 5 largesmoke 0.36 0.16 0.02
+ShootParticlesPassenger 5 largesmoke 0.34 -0.15 -0.02
+ShootParticlesPassenger 5 cloud 0.09 0.13 0.18
+ShootParticlesPassenger 5 cloud 0.09 0.13 -0.18
+ShootParticlesPassenger 5 cloud 0.08 -0.12 0.19
+ShootParticlesPassenger 5 cloud 0.08 -0.12 -0.19
+ShootParticlesPassenger 6 largeexplode 0 0 0
+ShootParticlesPassenger 6 explode 1.4 0 0
+ShootParticlesPassenger 6 flansmod.fmflame 1.7 0 0
+ShootParticlesPassenger 6 flansmod.fmflame 1.25 0.1 0.08
+ShootParticlesPassenger 6 flansmod.fmflame 1.18 -0.09 -0.09
+ShootParticlesPassenger 6 flansmod.fmflame 0.88 0.08 -0.13
+ShootParticlesPassenger 6 flansmod.fmflame 0.82 -0.07 0.14
+ShootParticlesPassenger 6 flansmod.fmflame 0.62 0.14 0
+ShootParticlesPassenger 6 largesmoke 0.52 0.12 0.1
+ShootParticlesPassenger 6 largesmoke 0.5 -0.11 -0.11
+ShootParticlesPassenger 6 largesmoke 0.44 0.08 -0.16
+ShootParticlesPassenger 6 largesmoke 0.42 -0.08 0.17
+ShootParticlesPassenger 6 largesmoke 0.36 0.16 0.02
+ShootParticlesPassenger 6 largesmoke 0.34 -0.15 -0.02
+ShootParticlesPassenger 6 cloud 0.09 0.13 0.18
+ShootParticlesPassenger 6 cloud 0.09 0.13 -0.18
+ShootParticlesPassenger 6 cloud 0.08 -0.12 0.19
+ShootParticlesPassenger 6 cloud 0.08 -0.12 -0.19
+ShootParticlesPassenger 7 largeexplode 0 0 0
+ShootParticlesPassenger 7 explode 1.4 0 0
+ShootParticlesPassenger 7 flansmod.fmflame 1.7 0 0
+ShootParticlesPassenger 7 flansmod.fmflame 1.25 0.1 0.08
+ShootParticlesPassenger 7 flansmod.fmflame 1.18 -0.09 -0.09
+ShootParticlesPassenger 7 flansmod.fmflame 0.88 0.08 -0.13
+ShootParticlesPassenger 7 flansmod.fmflame 0.82 -0.07 0.14
+ShootParticlesPassenger 7 flansmod.fmflame 0.62 0.14 0
+ShootParticlesPassenger 7 largesmoke 0.52 0.12 0.1
+ShootParticlesPassenger 7 largesmoke 0.5 -0.11 -0.11
+ShootParticlesPassenger 7 largesmoke 0.44 0.08 -0.16
+ShootParticlesPassenger 7 largesmoke 0.42 -0.08 0.17
+ShootParticlesPassenger 7 largesmoke 0.36 0.16 0.02
+ShootParticlesPassenger 7 largesmoke 0.34 -0.15 -0.02
+ShootParticlesPassenger 7 cloud 0.09 0.13 0.18
+ShootParticlesPassenger 7 cloud 0.09 0.13 -0.18
+ShootParticlesPassenger 7 cloud 0.08 -0.12 0.19
+ShootParticlesPassenger 7 cloud 0.08 -0.12 -0.19
+ShootParticlesPassenger 8 largeexplode 0 0 0
+ShootParticlesPassenger 8 explode 1.4 0 0
+ShootParticlesPassenger 8 flansmod.fmflame 1.7 0 0
+ShootParticlesPassenger 8 flansmod.fmflame 1.25 0.1 0.08
+ShootParticlesPassenger 8 flansmod.fmflame 1.18 -0.09 -0.09
+ShootParticlesPassenger 8 flansmod.fmflame 0.88 0.08 -0.13
+ShootParticlesPassenger 8 flansmod.fmflame 0.82 -0.07 0.14
+ShootParticlesPassenger 8 flansmod.fmflame 0.62 0.14 0
+ShootParticlesPassenger 8 largesmoke 0.52 0.12 0.1
+ShootParticlesPassenger 8 largesmoke 0.5 -0.11 -0.11
+ShootParticlesPassenger 8 largesmoke 0.44 0.08 -0.16
+ShootParticlesPassenger 8 largesmoke 0.42 -0.08 0.17
+ShootParticlesPassenger 8 largesmoke 0.36 0.16 0.02
+ShootParticlesPassenger 8 largesmoke 0.34 -0.15 -0.02
+ShootParticlesPassenger 8 cloud 0.09 0.13 0.18
+ShootParticlesPassenger 8 cloud 0.09 0.13 -0.18
+ShootParticlesPassenger 8 cloud 0.08 -0.12 0.19
+ShootParticlesPassenger 8 cloud 0.08 -0.12 -0.19
+ShootParticlesPassenger 9 largeexplode 0 0 0
+ShootParticlesPassenger 9 explode 1.4 0 0
+ShootParticlesPassenger 9 flansmod.fmflame 1.7 0 0
+ShootParticlesPassenger 9 flansmod.fmflame 1.25 0.1 0.08
+ShootParticlesPassenger 9 flansmod.fmflame 1.18 -0.09 -0.09
+ShootParticlesPassenger 9 flansmod.fmflame 0.88 0.08 -0.13
+ShootParticlesPassenger 9 flansmod.fmflame 0.82 -0.07 0.14
+ShootParticlesPassenger 9 flansmod.fmflame 0.62 0.14 0
+ShootParticlesPassenger 9 largesmoke 0.52 0.12 0.1
+ShootParticlesPassenger 9 largesmoke 0.5 -0.11 -0.11
+ShootParticlesPassenger 9 largesmoke 0.44 0.08 -0.16
+ShootParticlesPassenger 9 largesmoke 0.42 -0.08 0.17
+ShootParticlesPassenger 9 largesmoke 0.36 0.16 0.02
+ShootParticlesPassenger 9 largesmoke 0.34 -0.15 -0.02
+ShootParticlesPassenger 9 cloud 0.09 0.13 0.18
+ShootParticlesPassenger 9 cloud 0.09 0.13 -0.18
+ShootParticlesPassenger 9 cloud 0.08 -0.12 0.19
+ShootParticlesPassenger 9 cloud 0.08 -0.12 -0.19
+ShootParticlesPassenger 10 largeexplode 0 0 0
+ShootParticlesPassenger 10 explode 1.4 0 0
+ShootParticlesPassenger 10 flansmod.fmflame 1.7 0 0
+ShootParticlesPassenger 10 flansmod.fmflame 1.25 0.1 0.08
+ShootParticlesPassenger 10 flansmod.fmflame 1.18 -0.09 -0.09
+ShootParticlesPassenger 10 flansmod.fmflame 0.88 0.08 -0.13
+ShootParticlesPassenger 10 flansmod.fmflame 0.82 -0.07 0.14
+ShootParticlesPassenger 10 flansmod.fmflame 0.62 0.14 0
+ShootParticlesPassenger 10 largesmoke 0.52 0.12 0.1
+ShootParticlesPassenger 10 largesmoke 0.5 -0.11 -0.11
+ShootParticlesPassenger 10 largesmoke 0.44 0.08 -0.16
+ShootParticlesPassenger 10 largesmoke 0.42 -0.08 0.17
+ShootParticlesPassenger 10 largesmoke 0.36 0.16 0.02
+ShootParticlesPassenger 10 largesmoke 0.34 -0.15 -0.02
+ShootParticlesPassenger 10 cloud 0.09 0.13 0.18
+ShootParticlesPassenger 10 cloud 0.09 0.13 -0.18
+ShootParticlesPassenger 10 cloud 0.08 -0.12 0.19
+ShootParticlesPassenger 10 cloud 0.08 -0.12 -0.19
+ShootParticlesPassenger 11 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 11 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 11 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 11 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 11 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 11 crit 0.38 0.01 0
+ShootParticlesPassenger 12 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 12 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 12 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 12 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 12 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 12 crit 0.38 0.01 0
+ShootParticlesPassenger 13 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 13 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 13 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 13 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 13 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 13 crit 0.38 0.01 0
+ShootParticlesPassenger 14 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 14 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 14 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 14 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 14 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 14 crit 0.38 0.01 0
+ShootParticlesPassenger 15 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 15 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 15 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 15 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 15 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 15 crit 0.38 0.01 0
+ShootParticlesPassenger 16 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 16 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 16 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 16 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 16 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 16 crit 0.38 0.01 0
+ShootParticlesPassenger 17 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 17 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 17 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 17 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 17 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 17 crit 0.38 0.01 0
+ShootParticlesPassenger 18 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 18 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 18 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 18 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 18 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 18 crit 0.38 0.01 0
+ShootParticlesPassenger 19 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 19 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 19 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 19 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 19 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 19 crit 0.38 0.01 0
+ShootParticlesPassenger 20 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 20 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 20 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 20 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 20 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 20 crit 0.38 0.01 0
+ShootParticlesPassenger 21 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 21 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 21 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 21 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 21 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 21 crit 0.38 0.01 0
+ShootParticlesPassenger 22 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 22 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 22 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 22 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 22 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 22 crit 0.38 0.01 0
+ShootParticlesPassenger 23 flansmod.fmflame 0.58 0 0
+ShootParticlesPassenger 23 flansmod.fmflame 0.34 0.04 0.025
+ShootParticlesPassenger 23 flansmod.fmflame 0.3 -0.035 -0.03
+ShootParticlesPassenger 23 smoke 0.2 0.035 -0.04
+ShootParticlesPassenger 23 smoke 0.18 -0.03 0.045
+ShootParticlesPassenger 23 crit 0.38 0.01 0
