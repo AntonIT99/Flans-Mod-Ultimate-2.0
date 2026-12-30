@@ -1,6 +1,5 @@
 package com.flansmodultimate.common.command;
 
-import com.flansmodultimate.common.abilities.AbilityRounds;
 import com.flansmodultimate.common.species.*;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.InfoType;
@@ -89,33 +88,21 @@ public final class SpeciesCommand
         int changed = 0;
         for (ServerPlayer player : players)
         {
+            boolean operator = context.getSource().hasPermission(2);
             Optional<Component> refusal;
-            if (AbilityRounds.isPlaying(player))
-                refusal = Optional.of(Component.empty().append(player.getDisplayName()).append(" is in a round, where the species cannot be changed"));
-            else if (species != null && species.isArmorBody())
-                refusal = SpeciesArmors.wear(player, chooseArmor(context.getSource(), player, species, skin), mayHaveEvery(context.getSource(), player));
+            if (species != null && species.isArmorBody())
+                refusal = SpeciesChanges.wear(player, chooseArmor(player, species, skin, access(context.getSource(), player)), access(context.getSource(), player), operator);
             else
-                refusal = choose(player, species, chooseSkin(player, species, skin));
+                refusal = SpeciesChanges.choose(player, species, chooseSkin(player, species, skin), operator);
             if (refusal.isPresent())
             {
-                context.getSource().sendFailure(refusal.get());
+                context.getSource().sendFailure(Component.empty().append(player.getDisplayName()).append(": ").append(refusal.get()));
                 continue;
             }
             changed++;
             confirm(context.getSource(), player, species);
         }
         return changed;
-    }
-
-    /** Takes over the player's own choice, which counts whenever no worn armor brings a species. */
-    private static Optional<Component> choose(ServerPlayer player, @Nullable SpeciesType species, String skin)
-    {
-        SpeciesBody body = species == null ? SpeciesBody.STANDARD : species.getBody();
-        if (Species.ofArmor(player) == null && !SpeciesSize.fits(player, body))
-            return Optional.of(Component.empty().append(player.getDisplayName()).append(" has no room here for a body of that size"));
-        SpeciesSavedData.get(player.server).set(player.getUUID(), species == null ? SpeciesChoice.HUMAN : new SpeciesChoice(species.getShortName(), skin));
-        SpeciesChoices.tick(player);
-        return Optional.empty();
     }
 
     private static void confirm(CommandSourceStack source, ServerPlayer player, @Nullable SpeciesType species)
@@ -140,11 +127,11 @@ public final class SpeciesCommand
         return skins.stream().filter(skin::equalsIgnoreCase).findFirst().orElseThrow(() -> UNKNOWN_SKIN.create(skin));
     }
 
-    private static ArmorType chooseArmor(CommandSourceStack source, ServerPlayer player, SpeciesType species, String name) throws CommandSyntaxException
+    private static ArmorType chooseArmor(ServerPlayer player, SpeciesType species, String name, ArmorAccess access) throws CommandSyntaxException
     {
         if (RANDOM.equalsIgnoreCase(name))
         {
-            List<ArmorType> armors = SpeciesArmors.selectable(player, species, mayHaveEvery(source, player));
+            List<ArmorType> armors = SpeciesArmors.selectable(player, species, access);
             if (armors.isEmpty())
                 throw NO_ARMOR.create();
             return armors.get(player.getRandom().nextInt(armors.size()));
@@ -154,9 +141,9 @@ public final class SpeciesCommand
             .or(() -> armors.stream().filter(armor -> armor.getOriginalShortName().equalsIgnoreCase(name)).findFirst()).orElseThrow(() -> UNKNOWN_SKIN.create(name));
     }
 
-    private static boolean mayHaveEvery(CommandSourceStack source, ServerPlayer player)
+    private static ArmorAccess access(CommandSourceStack source, ServerPlayer player)
     {
-        return source.hasPermission(2) || Species.hasEveryArmorBody(player);
+        return ArmorAccess.of(player, source.hasPermission(2));
     }
 
     private static MutableComponent name(@Nullable SpeciesType species)
@@ -181,7 +168,7 @@ public final class SpeciesCommand
         else if (player == null)
             names = SpeciesArmors.of(species).stream().map(InfoType::getShortName);
         else
-            names = SpeciesArmors.selectable(player, species, mayHaveEvery(context.getSource(), player)).stream().map(InfoType::getShortName);
+            names = SpeciesArmors.selectable(player, species, access(context.getSource(), player)).stream().map(InfoType::getShortName);
         return SharedSuggestionProvider.suggest(Stream.concat(names, Stream.of(RANDOM)), builder);
     }
 }

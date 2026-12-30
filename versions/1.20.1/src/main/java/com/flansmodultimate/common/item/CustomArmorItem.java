@@ -331,8 +331,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             ItemStack worn = player.getItemBySlot(slot);
             if (!(worn.getItem() instanceof CustomArmorItem armor))
                 continue;
-            // Whoever may give themselves every droid keeps the one they are.
-            if (armor.getConfigType().getBodyState() != null && Species.hasEveryArmorBody(player) || !EraEnforcement.refuses(player, armor.getConfigType()))
+            // Whoever may be a droid of any era keeps the one they are.
+            if (armor.getConfigType().getBodyState() != null && Species.ignoresEras(player) || !EraEnforcement.refuses(player, armor.getConfigType()))
             {
                 JetpackAttachment.removeEraBlocked(player, worn);
                 ArmorAttachments.removeEraBlocked(player, worn);

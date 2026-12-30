@@ -6,6 +6,7 @@ import com.flansmodultimate.network.client.PacketMobJetpack;
 import com.flansmodultimate.network.client.PacketProneState;
 import com.flansmodultimate.network.client.PacketShieldDown;
 import com.flansmodultimate.network.client.PacketSpeciesChoices;
+import com.flansmodultimate.network.client.PacketSpeciesSelection;
 import com.flansmodultimate.network.client.abilities.*;
 import com.flansmodultimate.network.client.config.*;
 import com.flansmodultimate.network.client.debug.*;
@@ -20,6 +21,7 @@ import com.flansmodultimate.network.server.PacketAmmoBench;
 import com.flansmodultimate.network.server.PacketCraftingChoice;
 import com.flansmodultimate.network.server.PacketArmorAttachment;
 import com.flansmodultimate.network.server.PacketSelectPaintjob;
+import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.network.server.abilities.*;
 import com.flansmodultimate.network.server.config.PacketRequestCommonConfig;
 import com.flansmodultimate.network.server.config.PacketSetCommonConfigValue;
@@ -87,13 +89,13 @@ public final class PacketHandler
             PacketJetpackState.class, PacketKillMessage.class, PacketLoadoutState.class, PacketParticle.class, PacketParticles.class, PacketPassiveAps.class, PacketPlayerClassSkins.class, PacketProneState.class, PacketPlaySound.class,
             PacketLockMarker.class, PacketMeleeBlock.class, PacketMobJetpack.class, PacketBulletDeflect.class, PacketShieldDown.class, PacketWeaponShotEffects.class, PacketSmokeShell.class, PacketSyncCommonConfig.class, PacketSyncDigitalAmmo.class, PacketRankUp.class, PacketTeamsObjectives.class,
             PacketTeamsState.class, PacketEditorState.class, PacketCommandCentreState.class, PacketSpawnerEditState.class, PacketBannerEditState.class, PacketPresetResult.class, PacketRemoteDroneFeedLost.class, PacketAbilityState.class,
-            PacketAbilityEnergy.class, PacketAbilityCast.class, PacketAbilityHold.class, PacketAbilitySense.class, PacketSpeciesChoices.class);
+            PacketAbilityEnergy.class, PacketAbilityCast.class, PacketAbilityHold.class, PacketAbilitySense.class, PacketSpeciesChoices.class, PacketSpeciesSelection.class);
         addServerPackets(PacketAimPosePreference.class, PacketBaseEditAction.class, ArmorBoxBuyPacket.class, PacketDeployedGunInput.class, PacketDistantSubscription.class, PacketDriveableInput.class, PacketLoadDriveableAmmo.class, PacketFireControlRange.class,
             PacketBuyWeapon.class, PacketClassSkinPreference.class, PacketGrenadeThrow.class, PacketGunFireMode.class, PacketGunInput.class, PacketGunPreferredAmmo.class, PacketGunReload.class, PacketGunScopedState.class,
             PacketGunSecondaryMode.class, PacketGunToggle.class, PacketGunVariableZoom.class, PacketRequestPlaySound.class, PacketJetpackRequest.class, PacketProneRequest.class, PacketReloadPreferences.class,
             PacketRequestCommonConfig.class, PacketRequestDebug.class, PacketRequestDismount.class, PacketTroopOrder.class, PacketCentralGunOrder.class, PacketSelectPaintjob.class, PacketAmmoBench.class, PacketCraftingChoice.class, PacketArmorAttachment.class, PacketSetCommonConfigValue.class, PacketTeamsAction.class,
             PacketLoadoutAction.class, PacketCapturePointEditAction.class, PacketDeployLayoutSave.class, PacketDeploySpawnSelect.class, PacketEditorAction.class, PacketCommandCentreAction.class,
-            PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class, PacketDroneMunitionInput.class, PacketAbilityUse.class, PacketAbilityEdit.class, PacketRecruitmentOrder.class, PacketAbilityBookChoice.class);
+            PacketSpawnerEditAction.class, PacketBannerEditAction.class, PacketPresetAction.class, PacketDroneMunitionInput.class, PacketAbilityUse.class, PacketAbilityEdit.class, PacketRecruitmentOrder.class, PacketAbilityBookChoice.class, PacketSpeciesRequest.class);
 
         Comparator<Class<?>> byName = Comparator.comparing(Class::getName, String.CASE_INSENSITIVE_ORDER);
         CLIENT_PACKET_TYPES.sort(byName);

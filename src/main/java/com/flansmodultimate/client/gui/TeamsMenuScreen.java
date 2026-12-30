@@ -3,7 +3,9 @@ package com.flansmodultimate.client.gui;
 import com.flansmodultimate.FlansModTextures;
 import com.flansmodultimate.api.commandcentre.FlansCommandCentre;
 import com.flansmodultimate.client.input.KeyInputHandler;
+import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.network.server.teams.PacketCommandCentreAction;
 import com.flansmodultimate.network.server.teams.PacketTeamsAction;
 import com.flansmodultimate.platform.client.ClientPlatform;
@@ -33,6 +35,7 @@ public final class TeamsMenuScreen extends Screen
         new Entry("gui.flansmod.teams.choose_class", PacketTeamsAction::openClassMenu), new Entry("gui.flansmod.teams.scores", PacketTeamsAction::openScoreboard));
     private boolean showCommandCentre;
     private boolean showReady;
+    private boolean showSpecies;
 
     private record Entry(String titleKey, Supplier<PacketTeamsAction> request)
     {}
@@ -49,6 +52,7 @@ public final class TeamsMenuScreen extends Screen
         showCommandCentre = minecraft.player != null && minecraft.player.hasPermissions(FlansCommandCentre.PERMISSION_LEVEL);
         var state = com.flansmodultimate.client.teams.TeamsClientState.get();
         showReady = state != null && state.isStaging() && state.isRequireReady();
+        showSpecies = !SpeciesType.values().isEmpty();
         int left = width / 2 - PANEL_WIDTH / 2;
         int top = panelTop();
         for (int i = 0; i < ENTRIES.size(); i++)
@@ -56,18 +60,25 @@ public final class TeamsMenuScreen extends Screen
             Entry entry = ENTRIES.get(i);
             addRenderableWidget(Button.builder(Component.translatable(entry.titleKey()), ignored -> open(entry)).bounds(left + 10, top + HEADER_HEIGHT + 2 + ROW_HEIGHT * i, 236, 20).build());
         }
+        int row = ENTRIES.size();
+        if (showSpecies)
+            addRenderableWidget(Button.builder(Component.translatable("gui.flansmodultimate.species.title"), ignored ->
+            {
+                onClose();
+                PacketHandler.sendToServer(PacketSpeciesRequest.open());
+            }).bounds(left + 10, top + HEADER_HEIGHT + 2 + ROW_HEIGHT * row++, 236, 20).build());
         if (showReady && state != null)
             addRenderableWidget(Button.builder(Component.translatable(state.isReady() ? "gui.flansmodultimate.teams.unready" : "gui.flansmodultimate.teams.ready"), ignored ->
             {
                 onClose();
                 PacketHandler.sendToServer(PacketTeamsAction.toggleReady());
-            }).bounds(left + 10, top + HEADER_HEIGHT + 2 + ROW_HEIGHT * ENTRIES.size(), 236, 20).build());
+            }).bounds(left + 10, top + HEADER_HEIGHT + 2 + ROW_HEIGHT * row++, 236, 20).build());
         if (showCommandCentre)
             addRenderableWidget(Button.builder(Component.translatable("gui.flansmodultimate.centre.title"), ignored ->
             {
                 onClose();
                 PacketHandler.sendToServer(PacketCommandCentreAction.open());
-            }).bounds(left + 10, top + HEADER_HEIGHT + 2 + ROW_HEIGHT * (ENTRIES.size() + (showReady ? 1 : 0)), 236, 20).build());
+            }).bounds(left + 10, top + HEADER_HEIGHT + 2 + ROW_HEIGHT * row, 236, 20).build());
     }
 
     /** Closes this menu first, so a refusal the server sends to chat is not hidden behind it. */
@@ -84,7 +95,7 @@ public final class TeamsMenuScreen extends Screen
 
     private int rowCount()
     {
-        return ENTRIES.size() + (showCommandCentre ? 1 : 0) + (showReady ? 1 : 0);
+        return ENTRIES.size() + (showSpecies ? 1 : 0) + (showCommandCentre ? 1 : 0) + (showReady ? 1 : 0);
     }
 
     @Override

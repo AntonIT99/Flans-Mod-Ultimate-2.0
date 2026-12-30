@@ -62,6 +62,12 @@ public final class SpeciesChoices
         choices.forEach((id, choice) -> put(CLIENT, id, choice));
     }
 
+    /** Dresses up a figure that exists on this client alone, such as the one on the selection screen, or lets it go with {@link SpeciesChoice#HUMAN}. */
+    public static void show(UUID figure, SpeciesChoice choice)
+    {
+        put(CLIENT, figure, choice);
+    }
+
     private static boolean put(Map<UUID, Entry> table, UUID player, SpeciesChoice choice)
     {
         Entry before = table.get(player);

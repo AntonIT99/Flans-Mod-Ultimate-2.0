@@ -77,6 +77,16 @@ class PackBlockTypeTest
     }
 
     @Test
+    void aPropCanOpenTheSelectionOfSpecies() throws IOException
+    {
+        assertEquals(PackBlockType.Screen.SPECIES_SELECTION, load("ShortName vat", "Model test.Vat", "Opens SpeciesSelection").getOpens());
+
+        Path machine = STAR_WARS.resolve("resources/flans_content/wolffstarwars/definitions/blocks/Cloning Machine.txt");
+        assumeTrue(Files.exists(machine));
+        assertEquals(PackBlockType.Screen.SPECIES_SELECTION, load(Files.readAllLines(machine).toArray(String[]::new)).getOpens());
+    }
+
+    @Test
     void aPropCanHaveASeatAndBeADoor()
     {
         PackBlockType plain = load("ShortName crate", "Model test.Crate");

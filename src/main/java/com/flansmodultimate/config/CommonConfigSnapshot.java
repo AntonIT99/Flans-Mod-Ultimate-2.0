@@ -65,6 +65,9 @@ public record CommonConfigSnapshot(
     int ambientMobArmorDropDurabilityMax,
     boolean addChestLoot,
 
+    EnumSpeciesChanges speciesChanges,
+    EnumFreeSpeciesArmor freeSpeciesArmor,
+
     boolean gunsAlwaysUsableByPlayersInCreativeMode,
     boolean forceAllowAllAttachments,
     boolean disableDualWielding,
@@ -221,7 +224,7 @@ public record CommonConfigSnapshot(
     AbilityConfigSnapshot abilities
 )
 {
-    public static final int CURRENT_VERSION = 67;
+    public static final int CURRENT_VERSION = 68;
 
     public static void write(FriendlyByteBuf buf, CommonConfigSnapshot s)
     {
@@ -282,6 +285,9 @@ public record CommonConfigSnapshot(
         buf.writeVarInt(s.ambientMobArmorDropDurabilityMin);
         buf.writeVarInt(s.ambientMobArmorDropDurabilityMax);
         buf.writeBoolean(s.addChestLoot);
+
+        buf.writeEnum(s.speciesChanges);
+        buf.writeEnum(s.freeSpeciesArmor);
 
         buf.writeBoolean(s.gunsAlwaysUsableByPlayersInCreativeMode);
         buf.writeBoolean(s.forceAllowAllAttachments);
@@ -511,6 +517,9 @@ public record CommonConfigSnapshot(
             buf.readVarInt(),
             buf.readVarInt(),
             buf.readBoolean(),
+
+            buf.readEnum(EnumSpeciesChanges.class),
+            buf.readEnum(EnumFreeSpeciesArmor.class),
 
             buf.readBoolean(),
             buf.readBoolean(),

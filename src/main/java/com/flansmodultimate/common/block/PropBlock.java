@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModBlocks;
 import com.flansmodultimate.common.block.entity.PropBlockEntity;
 import com.flansmodultimate.common.entity.PropSeat;
 import com.flansmodultimate.common.inventory.PartWorkbenchMenu;
+import com.flansmodultimate.common.species.SpeciesSelection;
 import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.platform.block.FlanEntityBlock;
 import com.flansmodultimate.platform.menu.MenuPlatform;
@@ -160,6 +161,12 @@ public class PropBlock extends FlanEntityBlock implements IFlanBlock<PackBlockTy
         {
             if (player instanceof ServerPlayer serverPlayer)
                 MenuPlatform.open(serverPlayer, new SimpleMenuProvider((containerId, inventory, user) -> new PartWorkbenchMenu(containerId, inventory, pos), getName()), pos);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (configType.getOpens() == PackBlockType.Screen.SPECIES_SELECTION && !player.isShiftKeyDown())
+        {
+            if (player instanceof ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND)
+                SpeciesSelection.open(serverPlayer, pos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (configType.getSeat() == null || hand != InteractionHand.MAIN_HAND || player.isPassenger() || player.isShiftKeyDown())
