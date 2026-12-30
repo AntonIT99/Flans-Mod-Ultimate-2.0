@@ -19,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.SlotAccess;
@@ -29,7 +30,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * What an armour piece wears on its attachment points. The whole items are kept in the data of the piece, in the order they went
@@ -54,6 +57,21 @@ public final class ArmorAttachments
             return List.of();
         CompoundTag data = ItemStackData.view(armor);
         return item instanceof ReplacedArmorItem replaced && !hasOwn(data) ? replaced.getDefaultAttachments() : getAttached(item.getConfigType(), data);
+    }
+
+    /** @return the name of an armour piece with what its attachments add to it behind, as in "Field Tunic (Feldwebel, Grossdeutschland)" */
+    public static Component getName(Component pieceName, List<ArmorAttachmentType> attached)
+    {
+        MutableComponent name = Component.empty().append(pieceName);
+        Set<String> added = new HashSet<>();
+        for (ArmorAttachmentType attachment : attached)
+        {
+            String suffix = attachment.getNameSuffix();
+            if (suffix.isEmpty() || !added.add(suffix))
+                continue;
+            name.append(added.size() == 1 ? " (" : ", ").append(Component.translatableWithFallback(attachment.getNameTranslationKey() + ".suffix", suffix));
+        }
+        return added.isEmpty() ? pieceName : name.append(")");
     }
 
     /** @return whether the data tells what the piece wears, instead of the definition */

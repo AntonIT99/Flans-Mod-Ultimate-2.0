@@ -14,6 +14,7 @@ import java.util.Map;
 import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.readIntValues;
 import static com.flansmodultimate.util.TypeReaderUtils.readValue;
+import static com.flansmodultimate.util.TypeReaderUtils.readValues;
 import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 
 /**
@@ -27,6 +28,9 @@ public class ArmorAttachmentType extends InfoType
     /** The point of the armour piece it goes to, in lower case. */
     @Getter
     protected String point = StringUtils.EMPTY;
+    /** What it adds to the displayed name of the piece that wears it, such as a rank; empty when it leaves the name alone. */
+    @Getter
+    protected String nameSuffix = StringUtils.EMPTY;
     /** The colour of the point's masks as {@code 0xRRGGBB}, or null when it colours nothing. */
     @Getter
     @Nullable
@@ -47,6 +51,7 @@ public class ArmorAttachmentType extends InfoType
     {
         super.read(file);
         point = ArmorPatch.name(readValue("Point", point, file));
+        nameSuffix = readValues("NameSuffix", nameSuffix, file).trim();
         readIntValues("Tint", file, 3).ifPresent(rgb -> tint = colour(rgb[0], rgb[1], rgb[2]));
         patches = ArmorPatch.read("Patch", file, this);
         tintMasks = ArmorPatch.read("TintMask", file, this, 2);

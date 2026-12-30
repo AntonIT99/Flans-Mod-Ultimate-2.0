@@ -25,6 +25,7 @@ import org.mockito.MockedStatic;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
@@ -76,7 +77,8 @@ class ArmorAttachmentsTest
             content = mockStatic(ContentManager.class);
         }
         content.when(() -> ContentManager.getShortnameAliasInContentPack(anyString(), any())).thenAnswer(call -> call.getArgument(0));
-        content.when(ContentManager::getShortnameReferences).thenReturn(Map.of(PACK, Map.of("tunic", new DynamicReference("tunic"))));
+        content.when(ContentManager::getShortnameReferences).thenReturn(Map.of(PACK, Map.of("tunic", new DynamicReference("tunic"), "suffixrank", new DynamicReference("suffixrank"), "suffixdivision", new DynamicReference("suffixdivision"),
+            "suffixcufftitle", new DynamicReference("suffixcufftitle"))));
 
         red = attachment("red_dye", "Point Piping", "Tint 200 30 300");
         white = attachment("white_dye", "Point piping", "Tint 255 255 255");
@@ -135,6 +137,18 @@ class ArmorAttachmentsTest
     private static List<ArmorAttachmentType> worn(ItemStack armor, ArmorType type)
     {
         return ArmorAttachments.getAttached(type, ItemStackData.view(armor));
+    }
+
+    @Test
+    void anAttachmentCanAddToTheNameOfThePieceThatWearsIt()
+    {
+        ArmorAttachmentType rank = attachment("suffixRank", "Point rank", "Tint 1 2 3", "NameSuffix Staff Sergeant");
+        ArmorAttachmentType division = attachment("suffixDivision", "Point collar", "Tint 1 2 3", "NameSuffix Guard Division");
+        ArmorAttachmentType cuffTitle = attachment("suffixCuffTitle", "Point cuff", "Tint 1 2 3", "NameSuffix Guard Division");
+        Component name = Component.literal("Field Tunic");
+        assertEquals("Field Tunic", ArmorAttachments.getName(name, List.of(red, badge)).getString());
+        assertEquals("Field Tunic (Staff Sergeant)", ArmorAttachments.getName(name, List.of(badge, rank)).getString());
+        assertEquals("Field Tunic (Staff Sergeant, Guard Division)", ArmorAttachments.getName(name, List.of(rank, division, red, cuffTitle)).getString());
     }
 
     @Test

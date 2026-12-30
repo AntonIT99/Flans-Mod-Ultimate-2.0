@@ -1246,7 +1246,8 @@ public final class GunItemRenderer
         {
             poseStack.pushPose();
             if (keyframes == null || !keyframes.applyAction(poseStack, EnumKeyframeBone.PUMP, model.getPumpHandlePoint()))
-                poseStack.translate(-(1 - Math.abs(animations.getLastPumped() + (animations.getPumped() - animations.getLastPumped()) * ClientPlatform.partialTick())) * model.getPumpHandleDistance(),
+                poseStack.translate(
+                    -model.getBoltTravel(1 - Math.abs(animations.getLastPumped() + (animations.getPumped() - animations.getLastPumped()) * ClientPlatform.partialTick())) * model.getPumpHandleDistance(),
                     0F, 0F);
             model.render(model.getPumpModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
             if (gripAttachment == null && model.isGripIsOnPump())
@@ -1264,9 +1265,9 @@ public final class GunItemRenderer
         if (keyframes == null || !keyframes.applyAction(poseStack, EnumKeyframeBone.BOLT, model.getBoltRotationOffset()))
         {
             float cycle = 1 - Math.abs(animations.getLastPumped() + (animations.getPumped() - animations.getLastPumped()) * ClientPlatform.partialTick());
-            poseStack.translate(-cycle * model.getBoltCycleDistance(), 0F, 0F);
+            poseStack.translate(-model.getBoltTravel(cycle) * model.getBoltCycleDistance(), 0F, 0F);
             poseStack.translate(model.getBoltRotationOffset().x, model.getBoltRotationOffset().y, model.getBoltRotationOffset().z);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-cycle * model.getBoltRotationAngle()));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-model.getBoltTurn(cycle) * model.getBoltRotationAngle()));
             poseStack.translate(-model.getBoltRotationOffset().x, -model.getBoltRotationOffset().y, -model.getBoltRotationOffset().z);
         }
         model.render(model.getBoltActionModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);

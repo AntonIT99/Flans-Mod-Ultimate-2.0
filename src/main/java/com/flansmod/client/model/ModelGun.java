@@ -341,6 +341,8 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     /** How far to translate the bolt */
     @Getter
     protected float boltCycleDistance = 1F;
+    /** The share of the way back in which the bolt only turns before it runs back, between 0 and 1; at 0 it does both at once */
+    protected float boltLiftShare;
     /** Offsets the bolt rotation point to help align it properly */
     protected Vector3f boltRotationOffset = new Vector3f(0F, 0F, 0F);
     @Getter @Setter
@@ -758,6 +760,18 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         {
             mod.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         }
+    }
+
+    /** @return how far the bolt is turned, from locked at 0 to fully open at 1, at this point of the way back */
+    public float getBoltTurn(float cycle)
+    {
+        return boltLiftShare <= 0F ? cycle : Math.min(1F, cycle / boltLiftShare);
+    }
+
+    /** @return how far the bolt has run back, from 0 to 1, at this point of the way back; it stays in place until it is turned */
+    public float getBoltTravel(float cycle)
+    {
+        return boltLiftShare <= 0F || boltLiftShare >= 1F ? cycle : Math.max(0F, (cycle - boltLiftShare) / (1F - boltLiftShare));
     }
 
     public boolean hasBipod()

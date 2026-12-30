@@ -120,7 +120,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack)
     {
-        return Component.translatableWithFallback(getDescriptionId(stack), configType.getName());
+        return ArmorAttachments.getName(Component.translatableWithFallback(getDescriptionId(stack), configType.getName()), ArmorAttachments.getAttached(stack));
     }
 
     @Override
