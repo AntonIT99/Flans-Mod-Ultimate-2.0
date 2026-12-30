@@ -4,8 +4,8 @@ import com.flansmodultimate.api.client.NameTagRanges;
 import com.flansmodultimate.api.driveables.IFlanSeatOccupant;
 import com.flansmodultimate.api.entity.FlansCorpses;
 import com.flansmodultimate.api.entity.ILivingVisualEffects;
+import com.flansmodultimate.client.model.SpeciesModels;
 import com.flansmodultimate.common.driveables.physics.DriveableRiderRotation;
-import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.species.Species;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -14,12 +14,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.layers.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,18 +59,36 @@ public abstract class LivingEntityNameTagRangeMixin
             pose.scale(scale, scale, scale);
     }
 
+    @Unique
+    @SuppressWarnings("ConstantConditions") // The mixin is the renderer it is applied to.
+    private boolean flansmodultimateHidesBody(LivingEntity entity)
+    {
+        return SpeciesModels.hidesBody(entity, ((LivingEntityRenderer<?, ?>) (Object) this).getModel());
+    }
+
     /** A worn armor or a model that is the body of a species is drawn in place of the entity's own, which then does not show at all. */
     @ModifyVariable(method = "getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private boolean flansmodultimateVisibleBody(boolean visible, LivingEntity entity)
     {
-        return visible && !CustomArmorItem.hidesBody(entity);
+        return visible && !flansmodultimateHidesBody(entity);
     }
 
     /** Spectators and team mates see invisible entities as a ghost, whose depth would cut holes into the armor drawn in the body's place. */
     @ModifyVariable(method = "getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;", at = @At("HEAD"), ordinal = 1, argsOnly = true)
     private boolean flansmodultimateGhostBody(boolean ghost, LivingEntity entity)
     {
-        return ghost && !CustomArmorItem.hidesBody(entity);
+        return ghost && !flansmodultimateHidesBody(entity);
+    }
+
+    /** What a mob wears by nature or has glowing belongs to the body that is not drawn. */
+    @WrapOperation(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/Entity;FFFFFF)V"))
+    @SuppressWarnings("java:S107") // Takes the arguments of the call it wraps.
+    private void flansmodultimateBodyLayer(RenderLayer<?, ?> layer, PoseStack pose, MultiBufferSource buffer, int light, Entity entity, float limbSwing, float limbSwingAmount, float partialTick,
+        float ageInTicks, float headYaw, float headPitch, Operation<Void> original)
+    {
+        boolean ofBody = layer instanceof VillagerProfessionLayer || layer instanceof DrownedOuterLayer || layer instanceof StrayClothingLayer || layer instanceof EyesLayer;
+        if (!ofBody || !flansmodultimateHidesBody((LivingEntity) entity))
+            original.call(layer, pose, buffer, light, entity, limbSwing, limbSwingAmount, partialTick, ageInTicks, headYaw, headPitch);
     }
 
     // Presentation and name range

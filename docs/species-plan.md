@@ -1,6 +1,6 @@
 # Species: design
 
-Written on 2026-12-29. **Status: phases 1 and 2 are built, phases 3 to 5 are not.** Neither has been tried in the game yet.
+Written on 2026-12-29. **Status: phases 1 and 2 are built, phases 3 to 5 are not.** Both have been tried in the game.
 
 A species is the body a player, bot or NPC has: its model, skins, size and traits. Content packs register their own. The Star
 Wars pack is the first user, with a droid species that comes from the droid armors, but nothing here is specific to it.
@@ -271,7 +271,8 @@ Not asked, so correct them where they are wrong.
 
 1. A broken droid armor no longer makes its wearer a droid.
 2. The chosen species survives death and logging out, and returns after a round.
-3. A helmet already worn goes to the inventory when a droid armor is put on. If the inventory is full, the change is refused.
+3. A helmet already worn goes to the inventory when a droid armor is put on. If the inventory is full, the change is refused. An unchanged
+   droid armor of someone who has every droid anyway is discarded instead, or trying out droids would fill the inventory.
 4. A class without `Species` makes its players human in a round, whatever they chose outside. Otherwise a chosen species would
    bring its traits into every class.
 5. Players can turn class skins off, but not species, because the hitboxes must match what others see.

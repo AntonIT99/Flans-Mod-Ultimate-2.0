@@ -20,6 +20,8 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -90,6 +92,15 @@ public final class SpeciesModels
     }
 
     /**
+     * Whether the entity's own body is left out. A model that cannot wear armor keeps it, such as that of a villager, because the body
+     * of the species would not be drawn on it either.
+     */
+    public static boolean hidesBody(LivingEntity entity, EntityModel<?> model)
+    {
+        return CustomArmorItem.hidesBody(entity) && (model instanceof HumanoidModel<?> || !Species.hidesBody(entity));
+    }
+
+    /**
      * Draws what a species has for an arm besides that of the player model, or in its place when the body is not that of a player.
      *
      * @param placed
@@ -102,11 +113,20 @@ public final class SpeciesModels
             return;
         boolean translucent = ModClientConfig.get().useTranslucentRendering(arms.type);
         boolean cull = ModClientConfig.get().useCullingRendering(arms.type);
+        poseStack.pushPose();
+        ModelPart drawnAt = placed;
+        if (Species.hidesBody(entity))
+        {
+            placed.translateAndRotate(poseStack);
+            arms.model.fitToPlayerArm(side, poseStack);
+            drawnAt = new ModelPart(List.of(), Map.of());
+        }
         for (EnumRenderPass pass : ModelCache.getRenderPasses(arms.model))
         {
             VertexConsumer consumer = buffer.getBuffer(pass.getRenderType(arms.texture, translucent, cull));
-            arms.model.renderArm(side, placed, poseStack, consumer, light, OverlayTexture.NO_OVERLAY, pass);
+            arms.model.renderArm(side, drawnAt, poseStack, consumer, light, OverlayTexture.NO_OVERLAY, pass);
         }
+        poseStack.popPose();
     }
 
     /** Draws the arm of a body that is not that of a player where the game draws an empty hand. */
