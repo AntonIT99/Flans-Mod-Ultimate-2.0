@@ -336,7 +336,7 @@ and the blaster in Ezra Bridger's first lightsaber, the light whip and the foldi
 
 #### Famous hilts
 
-Since step 8, 26 famous hilts have an emitter, a grip and, unless they are double-bladed, a pommel of their own, 76 parts in all. They are modelled after
+Since step 8, 30 famous hilts have an emitter, a grip and, unless they are double-bladed, a pommel of their own, 88 parts in all. They are modelled after
 pictures of the originals, in the level of detail of the other parts, and are named after their owners.
 
 | Hilt | Crystal | What makes it recognisable |
@@ -357,6 +357,10 @@ pictures of the originals, in the level of detail of the other parts, and are na
 | Cal Kestis | Blue | Long open claw, leather grip, brass band |
 | Revan | Purple | Fins that reach past the ringed mouth |
 | Darth Malgus | Red | Two axe blades of unequal length beside the mouth, worn black body, clawed pommel |
+| Arcann | Yellow | Ringed chrome lips, tall dark bronze guard at the front, leather grip, chrome studs |
+| Thexan | Yellow | The guard in pale metal with gold veins, engraved sleeve, waisted leather grip above an open frame |
+| Vaylin | Yellow | Black guard blade with a golden edge, flared mouth, black neck, dark back framed in gold |
+| Senya Tirall | Blue | The guard in bronze, plain grey sleeve, slanted silver rim, black neck |
 | Shin Hati | Ember | Round plate below four prongs, wrapped grip |
 | Plo Koon | Blue | Ribbed crown, blue pommel |
 | Kit Fisto | Green | Ribbed, in a purple metal |
@@ -390,14 +394,14 @@ Trilogy have the same idea. A lens is a part like the crystal, whose values are 
 
 | | Before | After the conversion | After step 8 |
 | --- | --- | --- | --- |
-| Single | 14 | 20 emitters × 14 grips × 14 pommels × 14 crystals = 54,880 | 222 emitters × 179 grips × 163 pommels × 19 crystals × 4 lenses = 492,274,344 |
-| Double-bladed | 6 | 20 emitters × 6 grips × 14 crystals = 1,680 | 222 emitters × 42 grips × 19 crystals × 4 lenses = 708,624 |
+| Single | 14 | 20 emitters × 14 grips × 14 pommels × 14 crystals = 54,880 | 242 emitters × 199 grips × 183 pommels × 19 crystals × 4 lenses = 669,781,464 |
+| Double-bladed | 6 | 20 emitters × 6 grips × 14 crystals = 1,680 | 242 emitters × 42 grips × 19 crystals × 4 lenses = 772,464 |
 
 Each finish of a part counts as one here, and "no lens" as one of the lenses.
 
 ### Presets
 
-83 instead of 20:
+87 instead of 20:
 
 | Group | Step | Count | Presets |
 | --- | --- | --- | --- |
@@ -405,7 +409,7 @@ Each finish of a part counts as one here, and "no lens" as one of the lenses.
 | Double-bladed in the missing colours | done | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
 | New colours | done | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
 | New shapes | done | 18 | See below |
-| Famous lightsabers | done | 27 | One for each of the [famous hilts](#famous-hilts), two for Ahsoka Tano |
+| Famous lightsabers | done | 31 | One for each of the [famous hilts](#famous-hilts), two for Ahsoka Tano |
 
 The hilts of the 18 presets of step 5 use the parts of today, each colour with a family and a finish that suit it:
 
@@ -497,9 +501,9 @@ collection, and about 280 hilts of The Old Republic (149 single, 129 double-blad
 Luke and Anakin Skywalker, Obi-Wan Kenobi, Vader, Dooku, Maul, Mace Windu, Yoda, Ahsoka Tano, Kylo Ren and the Darksaber.
 
 **Rights:** no code, model, texture or sound is copied from any of them, whatever their licence says. The permission for the Fury ship
-does not cover hilts from The Old Republic, so these are not rebuilt either. Revan's and
-Darth Malgus's are our own models after pictures in Wookieepedia. That game only shows which shapes are common, and pictures or models of it never
-get into a repository.
+does not cover hilts from The Old Republic, so their models and textures are never used. Revan's and Darth Malgus's hilts are our own models after
+pictures in Wookieepedia. Those of Arcann, Thexan, Vaylin and Senya Tirall are too; for the last three, the game's own models were also looked at for
+their sections and colours. Pictures or models of that game never get into a repository.
 
 ## Steps
 
@@ -516,10 +520,10 @@ step 2.
 4. **Icons, done.** The layers and the model that combines them.
 5. **More presets and colours, done.** 5 new crystals with recipes, 18 presets from the parts of today, 6 finishes for double hilts, 30 crystal blocks in the 15 missing colours. No new model
    and no engine work.
-6. **Survival, done.** 180 recipes with those of steps 5, 7 and 8, drops of the crystal blocks.
+6. **Survival, done.** 192 recipes with those of steps 5, 7 and 8, drops of the crystal blocks.
 7. **New parts, done.** 20 parts, 3 lenses, 18 presets and the four common finishes. New in the engine: side blades, an angle for the lower joint, blade width, inverted core,
    lightning from a part and blade layers by name.
-8. **Famous hilts, done.** 76 parts for 26 famous hilts, 27 presets with the names of their owners. No engine work.
+8. **Famous hilts, done.** 88 parts for 30 famous hilts, 31 presets with the names of their owners. No engine work.
 9. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
 
 Possible later: joining two lightsabers to a double-bladed one, a second crystal for a blade of another colour, crystals in caves, a rack for
@@ -600,7 +604,7 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | 5 | Does taking apart cost anything? | No, always without loss |
 | 6 | Must red be bled and white be purified? | Yes in recipes, as a nod to the lore. No link to Force powers |
 | 7 | Are crystals tied to the light or the dark side? | No, everyone may use every colour |
-| 8 | How many presets? | 83, after step 8 |
+| 8 | How many presets? | 87, after step 8 |
 | 9 | Do players choose parts in the class menu? | Not at first. Classes hand out presets |
 | 10 | Are presets named after famous owners? | Only those of step 8, whose parts are modelled after the original. All others are named by their look |
 
