@@ -46,7 +46,7 @@ public record WeaponAssembly(List<FittedPart> parts, List<PlacedPart> placedPart
      */
     public record Blade(Vector3f base, Vector3f tip, BladeShape shape, Matrix4f placement, float length, boolean side)
     {
-        private static Blade main(PartShape shape, Matrix4f partPlacement, float length)
+        private static Blade straight(PartShape shape, Matrix4f partPlacement, float length)
         {
             return of(shape.bladeShape(), new Matrix4f(partPlacement).translate(0F, shape.bladeStart() * MODEL_UNIT, 0F), length, false);
         }
@@ -116,7 +116,7 @@ public record WeaponAssembly(List<FittedPart> parts, List<PlacedPart> placedPart
         PartShape shape = part.type().getPartShape();
         float length = shape.bladeLength() * weapon.getBladeLengthFactor();
         if (length > 0F)
-            blades.add(Blade.main(shape, placement, length));
+            blades.add(Blade.straight(shape, placement, length));
         float sideLength = shape.sideBlades().length() * weapon.getBladeLengthFactor();
         if (sideLength > 0F)
         {
