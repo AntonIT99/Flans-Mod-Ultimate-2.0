@@ -126,6 +126,7 @@ public final class KeyInputHandler
     private static final KeyMapping resetRangeKey = key("driveable.reset_range", InputConstants.KEY_H, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping opticsEditorKey = key("driveable.optics_editor", InputConstants.KEY_F8, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping radarKey = key("driveable.radar", InputConstants.KEY_F7, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
+    private static final KeyMapping extendedHudKey = key("driveable.extended_hud", InputConstants.KEY_F9, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
     private static final KeyMapping shellCameraKey = key("driveable.shell_camera", InputConstants.KEY_F6, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
 
     // Central gun control. These share F and P with vanilla actions, which only driveables that have it take over.
@@ -164,19 +165,19 @@ public final class KeyInputHandler
     private static final List<KeyMapping> ON_FOOT_BINDS = List.of(reloadKey, fireModeKey, lookAtGunKey, preferredAmmoKey, secondaryModeKey, toggleKey, increaseZoomKey, decreaseZoomKey, proneKey);
 
     private static final List<KeyMapping> DRIVEABLE_BINDS = List.of(driveableInventoryKey, driveablePlayerInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey,
-        changeSeatKey, doorKey, engineKey, flareKey, repairKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, shellCameraKey);
+        changeSeatKey, doorKey, engineKey, flareKey, repairKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, extendedHudKey, shellCameraKey);
     /** Binds that claim their key while the player is at the controls of an aircraft. */
     private static final List<KeyMapping> AIRCRAFT_BINDS = List.of(pitchDownKey, pitchUpKey, yawLeftKey, yawRightKey, rollLeftKey, rollRightKey, throttleUpKey, throttleDownKey, controlModeKey,
         gearKey, airBrakeKey, afterburnerKey, modeKey, dockKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey,
-        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, shellCameraKey);
+        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, radarKey, extendedHudKey, shellCameraKey);
     /** Binds that claim their key while the player is at the controls of anything else. */
     private static final List<KeyMapping> GROUND_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, driveableInventoryKey, primaryKey, primaryAlternativeKey,
         secondaryKey, secondaryAlternativeKey, changeSeatKey, doorKey, flareKey, repairKey, driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey,
-        radarKey, shellCameraKey);
+        radarKey, extendedHudKey, shellCameraKey);
     /** Ground binds plus the persistent throttle lever that only vehicles answer. */
     private static final List<KeyMapping> VEHICLE_BINDS = List.of(driveForwardKey, driveBackwardKey, steerLeftKey, steerRightKey, brakeKey, decreaseVehicleThrottleKey, increaseVehicleThrottleKey,
         vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, driveableInventoryKey, primaryKey, primaryAlternativeKey, secondaryKey, secondaryAlternativeKey, changeSeatKey,
-        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, shellCameraKey);
+        doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, extendedHudKey, shellCameraKey);
     /** Binds that claim their key only in a driveable with central gun control. */
     private static final List<KeyMapping> CENTRAL_GUN_BINDS = List.of(fireEmptyGunsKey, lockPassengersKey);
     /** Binds that claim their key only in an aircraft that has an autopilot. */
@@ -191,7 +192,7 @@ public final class KeyInputHandler
      * would fire the moment the player mounts. These are drained instead.
      */
     private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, autopilotKey, dockKey,
-        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, shellCameraKey, lockPassengersKey);
+        driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, extendedHudKey, shellCameraKey, lockPassengersKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
 
@@ -225,6 +226,12 @@ public final class KeyInputHandler
     public static Component getRadarKeyName()
     {
         return radarKey.getTranslatedKeyMessage();
+    }
+
+    /** The key currently bound to switch between the short and the extended readout, as shown on the HUD. */
+    public static Component getExtendedHudKeyName()
+    {
+        return extendedHudKey.getTranslatedKeyMessage();
     }
 
     /** The key currently bound to start a repair, as shown on the HUD. */
@@ -346,6 +353,7 @@ public final class KeyInputHandler
         register.accept(resetRangeKey);
         register.accept(opticsEditorKey);
         register.accept(radarKey);
+        register.accept(extendedHudKey);
         register.accept(shellCameraKey);
         register.accept(fireEmptyGunsKey);
         register.accept(lockPassengersKey);
@@ -819,6 +827,8 @@ public final class KeyInputHandler
                 edgeMask |= DriveableInput.DOCK;
             if (repairKey.consumeClick())
                 edgeMask |= DriveableInput.REPAIR;
+            if (extendedHudKey.consumeClick())
+                ModClientConfig.toggleExtendedVehicleHud();
             if (radarKey.consumeClick() && driveable.hasRadar())
                 edgeMask |= DriveableInput.TOGGLE_RADAR;
             if (shellCameraKey.consumeClick())

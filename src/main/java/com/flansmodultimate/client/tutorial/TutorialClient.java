@@ -1,5 +1,6 @@
 package com.flansmodultimate.client.tutorial;
 
+import com.flansmodultimate.client.render.hud.VehicleHud;
 import com.flansmodultimate.client.teams.ArenaGuideState;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.teams.centre.ArenaGuide;
@@ -35,8 +36,6 @@ public final class TutorialClient
     private static final int SLIDE_TICKS = 6;
     /** Size in a round and in a vehicle, where the readouts leave less room. */
     private static final float COMPACT_SCALE = 0.75F;
-    /** Lines of the vehicle readout at the top left that the card stays below, those of a plane with everything. */
-    private static final int VEHICLE_HUD_LINES = 12;
     /** Pixels between the chat and the lower edge of the screen. */
     private static final int CHAT_BOTTOM = 40;
     private static final int BACKGROUND_COLOUR = 0xB0101010;
@@ -172,7 +171,7 @@ public final class TutorialClient
 
         scale = Math.min(scale, (screenWidth - 2F * SCREEN_MARGIN) / width);
         double chatHeight = ChatComponent.getHeight(mc.options.chatHeightUnfocused().get()) * mc.options.chatScale().get();
-        float vehicleHudBottom = riding ? ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_Y) + VEHICLE_HUD_LINES * LINE_HEIGHT * ModClientConfig.vehicleHudScale() : 0F;
+        float vehicleHudBottom = riding ? VehicleHud.leftBottom() : 0F;
         float top = TutorialPlacement.top(screenHeight, height * scale, vehicleHudBottom, CHAT_BOTTOM + (float) chatHeight);
         float hidden = 1F - Math.min(1F, (cardTicks + partialTick) / SLIDE_TICKS);
         graphics.pose().pushPose();

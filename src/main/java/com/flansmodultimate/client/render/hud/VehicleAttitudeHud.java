@@ -38,18 +38,39 @@ final class VehicleAttitudeHud
     /** Share of the box the model fills at rest, which leaves room for a gun barrel swung to the side. */
     private static final float FILL = 0.9F;
     private static final double DEPTH = 100D;
+    /** Lighter than the panels of the text, since most models are dark. */
+    private static final int BACKGROUND = 0x48A0B0B8;
+    /** How far down the screen the model may reach at the left edge, above the chat. */
+    private static final float LOWEST_AT_LEFT = 0.6F;
 
-    static void render(GuiGraphics g, Driveable driveable, int sw, int sh)
+    /**
+     * Draws the model in the lower right corner, or below the readout at the left in a window too narrow for that.
+     *
+     * @param left
+     *            left edge of the readout at the left
+     * @param leftBottom
+     *            its lower edge
+     * @return the lower edge of what is at the left now
+     */
+    static float render(GuiGraphics g, Driveable driveable, int sw, int sh, float left, float leftBottom)
     {
-        if (!ModClientConfig.showVehicleAttitude() || !hasRoom(sw) || driveable.isWreck())
-            return;
+        if (!ModClientConfig.showVehicleAttitude() || driveable.isWreck())
+            return leftBottom;
         DriveableType type = driveable.getConfigType();
         if (type == null || ModelPreloader.isLoadPending(type))
-            return;
-        TypeModelPreview.bounds(type).ifPresent(bounds -> render(g, driveable, bounds, sw, sh));
+            return leftBottom;
+        boolean corner = hasRoom(sw);
+        float top = leftBottom + MARGIN;
+        if (!corner && top + SIZE > sh * LOWEST_AT_LEFT)
+            return leftBottom;
+        AABB bounds = TypeModelPreview.bounds(type).orElse(null);
+        if (bounds == null)
+            return leftBottom;
+        render(g, driveable, bounds, corner ? sw - MARGIN - SIZE : left, corner ? sh - MARGIN - SIZE : top);
+        return corner ? leftBottom : top + SIZE;
     }
 
-    private static void render(GuiGraphics g, Driveable driveable, AABB bounds, int sw, int sh)
+    private static void render(GuiGraphics g, Driveable driveable, AABB bounds, float x, float y)
     {
         Minecraft mc = Minecraft.getInstance();
         float partialTick = ClientPlatform.partialTick();
@@ -57,10 +78,12 @@ final class VehicleAttitudeHud
         if (scale <= 0F)
             return;
 
-        g.flush();
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(sw - MARGIN - SIZE / 2D, sh - MARGIN - SIZE / 2D, DEPTH);
+        pose.translate(x, y, 0F);
+        g.fill(0, 0, SIZE, SIZE, BACKGROUND);
+        g.flush();
+        pose.translate(SIZE / 2D, SIZE / 2D, DEPTH);
         pose.scale(scale, scale, -scale);
         pose.mulPose(Axis.ZP.rotationDegrees(180F));
         pose.mulPose(Axis.XP.rotationDegrees(-TILT));

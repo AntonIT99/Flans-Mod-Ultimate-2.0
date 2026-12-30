@@ -232,6 +232,7 @@ public final class ModClientConfig
     public static final IntValue VEHICLE_HUD_RIGHT_X;
     public static final IntValue VEHICLE_HUD_RIGHT_Y;
     public static final DoubleValue VEHICLE_HUD_SCALE;
+    public static final BooleanValue EXTENDED_VEHICLE_HUD;
     public static final BooleanValue SHOW_RADAR_SCREEN;
     public static final DoubleValue RADAR_SCREEN_SCALE;
     public static final BooleanValue SHOW_VEHICLE_ATTITUDE;
@@ -527,11 +528,13 @@ public final class ModClientConfig
             .defineInRange("vehicleHudRightX", DEFAULT_VEHICLE_HUD_RIGHT_X, 0, MAX_VEHICLE_HUD_OFFSET);
         VEHICLE_HUD_RIGHT_Y = builder.comment("Distance in GUI pixels from the top screen edge to the vehicle HUD's right block.").defineInRange("vehicleHudRightY", DEFAULT_VEHICLE_HUD_TOP, 0,
             MAX_VEHICLE_HUD_OFFSET);
-        VEHICLE_HUD_SCALE = builder.comment("Scale of the vehicle, AA gun and deployed gun HUD text and its line spacing. 1.0 is full size.").defineInRange("vehicleHudScale", 0.75D, 0.25D, 2D);
+        VEHICLE_HUD_SCALE = builder.comment("Size of the vehicle, AA gun and deployed gun HUD text. It follows the resolution of the window and not the GUI scale: at 1.0 a line takes a fortieth of its height.",
+            "The size is rounded to steps at which the letters stay sharp.").defineInRange("vehicleHudScale", 0.75D, 0.25D, 2D);
+        EXTENDED_VEHICLE_HUD = builder.comment("Write everything out on the vehicle HUD instead of using bars, lamps and merged lines. A key switches this while riding.").define("extendedVehicleHud", false);
         SHOW_RADAR_SCREEN = builder.comment("Show the radar screen in vehicles, ships and aircraft that have a radar.").define("showRadarScreen", true);
         RADAR_SCREEN_SCALE = builder.comment("Size of the radar screen. 1.0 is a fifth of the screen height.").defineInRange("radarScreenScale", 1D, 0.5D, 2D);
         SHOW_VEHICLE_ATTITUDE = builder.comment("Show a small model of the vehicle in the lower right corner: which way its turret points, or how far an aircraft is pitched and banked.",
-            "It is left out where the window is too narrow for it.").define("showVehicleAttitude", true);
+            "In narrow windows it moves below the readout at the upper left.").define("showVehicleAttitude", true);
         builder.pop();
 
         builder.push("Entity Rendering Settings");
@@ -1010,6 +1013,19 @@ public final class ModClientConfig
     public static float vehicleHudScale()
     {
         return (configSpec.isLoaded() ? VEHICLE_HUD_SCALE.get() : VEHICLE_HUD_SCALE.getDefault()).floatValue();
+    }
+
+    public static boolean extendedVehicleHud()
+    {
+        return configSpec.isLoaded() ? EXTENDED_VEHICLE_HUD.get() : EXTENDED_VEHICLE_HUD.getDefault();
+    }
+
+    public static void toggleExtendedVehicleHud()
+    {
+        if (!configSpec.isLoaded())
+            return;
+        EXTENDED_VEHICLE_HUD.set(!EXTENDED_VEHICLE_HUD.get());
+        EXTENDED_VEHICLE_HUD.save();
     }
 
     public static boolean showRadarScreen()

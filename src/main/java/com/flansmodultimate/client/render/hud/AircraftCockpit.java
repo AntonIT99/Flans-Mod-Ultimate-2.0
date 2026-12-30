@@ -16,7 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -195,27 +194,13 @@ public final class AircraftCockpit
         list.add(new Warning(Component.translatable(WARNING_KEY + key), critical));
     }
 
-    /**
-     * Draws the panel's warnings under the rest of the aircraft's readout, the red ones blinking.
-     *
-     * @return the height used
-     */
-    static int renderWarnings(Driveable driveable, GuiGraphics g, Font font, int x, int y, int lineHeight)
+    /** The panel's warnings, which go under the rest of the aircraft's readout. The red ones blink, but keep their place. */
+    static List<VehicleStatusLines.Line> warningLines(Driveable driveable)
     {
         if (!(driveable instanceof Plane))
-            return 0;
+            return List.of();
         boolean lit = (Minecraft.getInstance().level == null ? 0L : Minecraft.getInstance().level.getGameTime()) / 5L % 2L == 0L;
-        int line = 0;
-        for (Warning warning : warnings)
-        {
-            if (warning.critical() && !lit)
-            {
-                ++line;
-                continue;
-            }
-            g.drawString(font, warning.text(), x, y + lineHeight * line++, warning.critical() ? RED : AMBER, false);
-        }
-        return lineHeight * line;
+        return warnings.stream().map(warning -> new VehicleStatusLines.Line(warning.critical() && !lit ? Component.empty() : warning.text(), warning.critical() ? RED : AMBER)).toList();
     }
 
     /** @return degrees the airframe's tremor rolls the view by at this moment */

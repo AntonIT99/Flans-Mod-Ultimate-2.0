@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -41,20 +42,35 @@ public final class FighterHud
 
     public static final HudOverlayPlatform.HudLayer LAYER = FighterHud::render;
 
+    /** @return whether the display is on, which shows speed, throttle, heading, attitude and altitude */
+    static boolean isShown()
+    {
+        return shownSeat(Minecraft.getInstance()) != null;
+    }
+
+    /** @return the seat whose display is on, or null */
+    @Nullable
+    private static Seat shownSeat(Minecraft mc)
+    {
+        LocalPlayer player = mc.player;
+        if (player == null || mc.options.hideGui || mc.options.getCameraType() != CameraType.FIRST_PERSON)
+            return null;
+        // A remote drone's pilot sees its HUD over the drone's own camera.
+        Seat seat = player.getVehicle() instanceof Seat ridden ? ridden : RemoteDroneClient.hudSeat(player);
+        if (seat == null || !(seat.getDriveable() instanceof Plane plane) || mc.getCameraEntity() != (player.getVehicle() == null ? plane : player))
+            return null;
+        SeatInfo info = seat.getSeatInfo();
+        return info == null || !info.isHasHud() || VehicleOpticsClient.activeSeat() == seat ? null : seat;
+    }
+
     private static void render(GuiGraphics g, float partialTick, int width, int height)
     {
         Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null || mc.options.hideGui || mc.options.getCameraType() != CameraType.FIRST_PERSON)
-            return;
-        // A remote drone's pilot sees its HUD over the drone's own camera.
-        Seat seat = player.getVehicle() instanceof Seat ridden ? ridden : RemoteDroneClient.hudSeat(player);
-        Entity camera = mc.getCameraEntity();
-        if (seat == null || !(seat.getDriveable() instanceof Plane plane) || camera != (player.getVehicle() == null ? plane : player))
+        Seat seat = shownSeat(mc);
+        if (seat == null || !(seat.getDriveable() instanceof Plane plane))
             return;
         SeatInfo info = seat.getSeatInfo();
-        if (info == null || !info.isHasHud() || VehicleOpticsClient.activeSeat() == seat)
-            return;
+        Entity camera = mc.getCameraEntity();
         LegacyDriveableCoordinates.ViewAngles view = MountedCameraView.resolve(camera, partialTick);
         if (view == null)
             return;

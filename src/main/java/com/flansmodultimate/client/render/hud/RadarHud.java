@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -61,6 +62,8 @@ final class RadarHud
     }
 
     /**
+     * What the screen has to fit between.
+     *
      * @param blockLeft
      *            left edge of the vehicle readout at the right
      * @param blockBottom
@@ -69,10 +72,19 @@ final class RadarHud
      *            the right edge it keeps to
      * @param limit
      *            upper edge of the kill feed
+     */
+    record Space(float blockLeft, float blockBottom, float right, float limit)
+    {}
+
+    /**
      * @param driver
      *            whether the player can switch the radar
+     * @param extended
+     *            whether its readout takes the two full lines
+     * @param hinting
+     *            whether the short one names the key that switches it
      */
-    static void render(GuiGraphics g, Driveable driveable, float blockLeft, float blockBottom, float right, float limit, boolean driver)
+    static void render(GuiGraphics g, Driveable driveable, Space space, boolean driver, boolean extended, boolean hinting)
     {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !isShown(driveable))
@@ -81,27 +93,54 @@ final class RadarHud
         Font font = mc.font;
         PacketRadarContacts sweep = RadarClient.sweep(driveable, mc.level.getGameTime());
         boolean emitting = driveable.isRadarEmitting();
-        String stateKey = emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive";
-        Component state = driver ? Component.translatable(stateKey, KeyInputHandler.getRadarKeyName()) : null;
         float range = sweep == null ? driveable.getConfigType().getRadarRange() : sweep.getRange();
         float shown = sweep == null ? range : RadarClient.shownRange(driveable, sweep);
         String reach = shown < range ? Math.round(shown) + "/" + Math.round(range) : Integer.toString(Math.round(range));
-        Component summary = Component.translatable("hud.flansmodultimate.radar.summary", sweep == null ? 0 : sweep.getContacts().size(), reach);
+        int contacts = sweep == null ? 0 : sweep.getContacts().size();
+        List<Component> lines = extended ? fullLines(contacts, reach, emitting, driver) : List.of(shortLine(contacts, reach, emitting, driver, hinting));
 
         float size = RadarLayout.size(g.guiHeight(), ModClientConfig.radarScreenScale());
-        float textScale = ModClientConfig.vehicleHudScale();
-        float width = Math.max(size, Math.max(font.width(summary), state == null ? 0 : font.width(state)) * textScale);
-        float height = size + 2F + (state == null ? 1 : 2) * LINE_HEIGHT * textScale;
-        RadarLayout.Position position = RadarLayout.place(blockLeft, blockBottom, right, limit, width, height);
+        float textScale = VehicleHud.textScale();
+        float textWidth = lines.stream().mapToInt(font::width).max().orElse(0) * textScale;
+        float textHeight = lines.size() * LINE_HEIGHT * textScale;
+        float height = size + 2F + textHeight;
+        RadarLayout.Position position = RadarLayout.place(space.blockLeft(), space.blockBottom(), space.right(), space.limit(), size, height);
 
         g.pose().pushPose();
-        g.pose().translate(position.x() + width / 2F, position.y() + size / 2F, 0F);
+        g.pose().translate(position.x() + size / 2F, position.y() + size / 2F, 0F);
         renderScreen(g, font, driveable, sweep, shown, emitting, size);
         float y = size / 2F + 2F;
-        text(g, font, summary, 0F, y, textScale, WHITE);
-        if (state != null)
-            text(g, font, state, 0F, y + LINE_HEIGHT * textScale, textScale, emitting ? GREEN : RED);
+        // The screen keeps its place whatever the text says; text wider than it ends at its right edge.
+        float middle = Math.min(0F, (size - textWidth) / 2F);
+        g.fill(Mth.floor(middle - textWidth / 2F) - 1, Mth.floor(y) - 1, Mth.ceil(middle + textWidth / 2F) + 1, Mth.ceil(y + textHeight), HudPanel.BACKGROUND);
+        for (int i = 0; i < lines.size(); i++)
+            text(g, font, lines.get(i), middle, y + i * LINE_HEIGHT * textScale, textScale, WHITE);
         g.pose().popPose();
+    }
+
+    private static List<Component> fullLines(int contacts, String reach, boolean emitting, boolean driver)
+    {
+        Component summary = Component.translatable("hud.flansmodultimate.radar.summary", contacts, reach);
+        if (!driver)
+            return List.of(summary);
+        String key = emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive";
+        return List.of(summary, coloured(Component.translatable(key, KeyInputHandler.getRadarKeyName()), emitting));
+    }
+
+    private static Component shortLine(int contacts, String reach, boolean emitting, boolean driver, boolean hinting)
+    {
+        MutableComponent line = Component.translatable("hud.flansmodultimate.radar.compact", contacts, reach);
+        if (!driver)
+            return line;
+        MutableComponent state = Component.translatable(emitting ? "hud.flansmodultimate.radar.active" : "hud.flansmodultimate.radar.passive");
+        if (hinting)
+            state.append(" (").append(KeyInputHandler.getRadarKeyName()).append(")");
+        return line.append(" | ").append(coloured(state, emitting));
+    }
+
+    private static Component coloured(MutableComponent state, boolean emitting)
+    {
+        return state.withStyle(style -> style.withColor(emitting ? GREEN : RED));
     }
 
     /** Draws the disc around the current origin. */
@@ -204,7 +243,7 @@ final class RadarHud
         g.pose().pushPose();
         g.pose().translate(x - font.width(text) * scale / 2F, y, 0F);
         g.pose().scale(scale, scale, 1F);
-        g.drawString(font, text, 0, 0, colour, false);
+        g.drawString(font, text, 0, 0, colour, true);
         g.pose().popPose();
         // Drawn at once, so that text and icons keep the order they are drawn in.
         g.flush();

@@ -57,6 +57,7 @@
       "SpriteLoaderMixin",
       "SpriteResourceLoaderMixin",
       "SpriteSourcesAccessor",
+      "ToastComponentAccessor",
       "VehicleOpticsLightMixin",
       "WorldOpenFlowsApocalypseMixin"
   ],

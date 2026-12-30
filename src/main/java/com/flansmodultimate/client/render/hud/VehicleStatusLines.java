@@ -5,15 +5,21 @@ import com.flansmodultimate.common.driveables.DriveableData;
 import com.flansmodultimate.common.driveables.DriveablePart;
 import com.flansmodultimate.common.driveables.EnumDriveablePart;
 import com.flansmodultimate.common.driveables.EnumPlaneMode;
+import com.flansmodultimate.common.driveables.physics.DriveableControlPhysics;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.types.DriveableType;
+import com.flansmodultimate.common.types.PlaneType;
+import com.flansmodultimate.config.EnumSpeedUnit;
+import com.flansmodultimate.config.ModClientConfig;
+import com.flansmodultimate.config.ModCommonConfig;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,7 +33,9 @@ final class VehicleStatusLines
     private static final int WHITE = 0xFFFFFF;
     private static final int GREEN = 0x00FF00;
     private static final int GOLD = 0xDAA520;
-    private static final int RED = 0xFF0000;
+    private static final int RED = 0xFF5555;
+
+    private static final String KEY = "hud.flansmodultimate.driveable.";
 
     /** From here on a driveable counts as whole; the health of many parts does not add up to exactly 100. */
     private static final float WHOLE_PERCENT = 99.95F;
@@ -40,6 +48,29 @@ final class VehicleStatusLines
 
     record Line(Component text, int colour)
     {}
+
+    /**
+     * Something that is switched on or off.
+     *
+     * @param text
+     *            the whole line for the extended readout
+     * @param label
+     *            the name on its lamp
+     * @param colour
+     *            its colour while it is on
+     */
+    record Setting(Component text, Component label, boolean on, int colour)
+    {
+        Line line()
+        {
+            return new Line(text, on ? colour : WHITE);
+        }
+
+        HudPanel.Lamp lamp()
+        {
+            return new HudPanel.Lamp(label, on, colour);
+        }
+    }
 
     /** How much water a ship has taken, by what is left of its hull, after the Labjac Edition. */
     enum Flooding
@@ -90,8 +121,13 @@ final class VehicleStatusLines
         }
     }
 
-    /** What a ship's hull is doing, below its crew. */
-    static List<Line> hull(Driveable driveable)
+    /**
+     * What a ship's hull is doing, below its crew.
+     *
+     * @param always
+     *            whether to say so of a dry ship as well
+     */
+    static List<Line> hull(Driveable driveable, boolean always)
     {
         DriveableData data = driveable.getDriveableData();
         if (data == null || !driveable.getConfigType().isEpicShip())
@@ -102,28 +138,50 @@ final class VehicleStatusLines
         Flooding flooding = Flooding.of(hull);
         Component state = Component.translatable("hud.flansmodultimate.driveable.flooding." + flooding.name().toLowerCase(Locale.ROOT));
         float buoyancy = percent(Collections.singletonList(data.getPart(EnumDriveablePart.BUOYANCY)));
+        if (!always && flooding == Flooding.NONE && (Float.isNaN(buoyancy) || !isDamaged(buoyancy)))
+            return List.of();
         Component text = Float.isNaN(buoyancy) ? Component.translatable("hud.flansmodultimate.driveable.flooding", state)
             : Component.translatable("hud.flansmodultimate.driveable.flooding_buoyancy", state, Math.round(buoyancy));
         return List.of(new Line(text, !Float.isNaN(buoyancy) && buoyancy <= 25F ? RED : flooding.colour));
     }
 
-    /** Settings and orders at the end of the readout. */
-    static List<Line> controls(Driveable driveable, boolean driver)
+    /** Gear, doors, air brakes, flaps and afterburner, each only where the driveable has it. */
+    static List<Setting> settings(Driveable driveable)
     {
-        List<Line> lines = new ArrayList<>();
-        if (driveable instanceof Plane plane && plane.getPlaneType() != null && plane.getPlaneType().getMode() == EnumPlaneMode.PLANE && plane.getPlaneType().hasLandingFlaps())
-        {
-            boolean down = plane.isLandingFlapsDeployed();
-            lines.add(new Line(Component.translatable(down ? "hud.flansmodultimate.driveable.flaps.down" : "hud.flansmodultimate.driveable.flaps.up"), down ? GOLD : WHITE));
-        }
-        Line repair = driver ? repair(driveable) : null;
-        if (repair != null)
-            lines.add(repair);
-        return lines;
+        if (driveable instanceof Plane plane && plane.getPlaneType() != null)
+            return settings(plane, plane.getPlaneType());
+        // Few vehicles that have doors say so, but an open one gives itself away.
+        boolean door = driveable.isDoorOpen() || driveable instanceof Vehicle vehicle && vehicle.getVehicleType() != null && vehicle.getVehicleType().isHasDoor();
+        return door ? List.of(setting("door", driveable.isDoorOpen(), "open", "closed", GOLD)) : List.of();
     }
 
+    private static List<Setting> settings(Plane plane, PlaneType type)
+    {
+        List<Setting> settings = new ArrayList<>();
+            if (type.isHasGear())
+                settings.add(setting("gear", plane.isGearDeployed(), "down", "up", GREEN));
+            if (type.isHasDoor() || plane.isDoorOpen())
+                settings.add(setting("door", plane.isDoorOpen(), "open", "closed", GOLD));
+            // Air brakes are a pilot-held state with no model animation to read, so
+            // the HUD is the only place the setting is visible.
+            if (type.isHasAirBrake())
+                settings.add(setting("air_brake", plane.isAirBrakeDeployed(), "on", "off", GOLD));
+            if (type.getMode() == EnumPlaneMode.PLANE && type.hasLandingFlaps())
+                settings.add(setting("flaps", plane.isLandingFlapsDeployed(), "down", "up", GOLD));
+            if (type.isHasAfterBurner() && ModCommonConfig.enableAfterburners())
+                settings.add(new Setting(Component.translatable(KEY + "afterburner." + (plane.isAfterburnerArmed() ? "on" : "off"), type.getAfterBurnName()), Component.literal(type.getAfterBurnName()),
+                    plane.isAfterburnerArmed(), plane.isAfterburnerBurning() ? GOLD : WHITE));
+        return settings;
+    }
+
+    private static Setting setting(String name, boolean on, String whenOn, String whenOff, int colour)
+    {
+        return new Setting(Component.translatable(KEY + name + "." + (on ? whenOn : whenOff)), Component.translatable(KEY + "lamp." + name), on, colour);
+    }
+
+    /** Whether the driver can repair the driveable, or what keeps them from it; null while there is nothing to repair. */
     @Nullable
-    private static Line repair(Driveable driveable)
+    static Line repair(Driveable driveable)
     {
         DriveableData data = driveable.getDriveableData();
         DriveableType type = driveable.getConfigType();
@@ -161,6 +219,44 @@ final class VehicleStatusLines
         double mach = mach(blocksPerTick);
         return mach > 1D ? Component.translatable("hud.flansmodultimate.driveable.speed_mach", value, unit, String.format(Locale.ROOT, "%.1f", mach))
             : Component.translatable("hud.flansmodultimate.driveable.speed", value, unit);
+    }
+
+    /** The throttle, speed and climb in one line, without what the cockpit display shows already. */
+    static Component motion(Driveable driveable, boolean cockpit)
+    {
+        List<Component> parts = new ArrayList<>();
+        if (!driveable.isEngineActive())
+            parts.add(Component.translatable(KEY + "engine_off"));
+        else if (!cockpit)
+            parts.add(Component.translatable(KEY + "compact.throttle", DriveableControlPhysics.throttlePercent(driveable.getThrottle())));
+        double blocksPerTick = driveable.getDisplayedVelocity().length();
+        EnumSpeedUnit unit = ModClientConfig.get().driveableSpeedUnit;
+        if (!cockpit)
+            parts.add(Component.literal(String.format(Locale.ROOT, "%.0f %s", unit.convert(blocksPerTick * 20D), unit.getSymbol())));
+        double mach = mach(blocksPerTick);
+        if (mach > 1D)
+            parts.add(Component.translatable(KEY + "compact.mach", String.format(Locale.ROOT, "%.1f", mach)));
+        if (driveable instanceof Plane)
+        {
+            EnumSpeedUnit vertical = ModClientConfig.get().driveableVerticalSpeedUnit;
+            String climb = String.format(Locale.ROOT, "%+.1f", vertical.convert(driveable.getDisplayedVelocity().y * 20D));
+            // Without the speed beside it, the figure needs its name.
+            parts.add(cockpit ? Component.translatable(KEY + "vertical_speed", climb, vertical.getSymbol()) : Component.literal(climb + " " + vertical.getSymbol()));
+        }
+        return join(parts);
+    }
+
+    /** Several short texts in one line, with some room between them. */
+    static Component join(List<Component> parts)
+    {
+        MutableComponent line = Component.empty();
+        for (int i = 0; i < parts.size(); i++)
+        {
+            if (i > 0)
+                line.append("   ");
+            line.append(parts.get(i));
+        }
+        return line;
     }
 
     static boolean isDamaged(float percent)
