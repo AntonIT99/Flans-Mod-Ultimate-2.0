@@ -1,7 +1,7 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: steps 0 to 7 are done, but the new colours of step 5 and the new shapes and lenses of step 7 were not
-looked at in the game yet.** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: steps 0 to 8 are done, but the new colours of step 5, the new shapes and lenses of step 7 and the famous
+hilts of step 8 were not looked at in the game yet.** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
@@ -296,8 +296,8 @@ From the models of today, 21 parts:
 | Grip, double | Jedi (hinge), Guard (wrapped), Sith (finned) |
 | Pommel | Classic, Consular, Sentinel, Sith, Dark |
 
-New parts since step 7, 20 in number, all of our own design. They come from what famous hilts have in common, not from single hilts, so that a
-player can put together something close to most of them. "Old Republic" means that the shape is frequent among the hilts of that game.
+General parts since step 7, 20 in number. They come from what famous hilts have in common, not from single hilts, so that players can put together
+something of their own. The famous hilts themselves have [parts of their own](#famous-hilts). "Old Republic" means that the shape is frequent among the hilts of that game.
 
 | Slot | Part | Shape | Seen on |
 | --- | --- | --- | --- |
@@ -334,6 +334,45 @@ player can put together something close to most of them. "Old Republic" means th
 Seen, but left out: the knuckle bow of several Old Republic hilts (the hand model would cut through it), hilts with a visible crystal chamber (hidden by the hand),
 and the blaster in Ezra Bridger's first lightsaber, the light whip and the folding double hilt of Pong Krell, which are new weapons rather than parts.
 
+#### Famous hilts
+
+Since step 8, 26 famous hilts have an emitter, a grip and, unless they are double-bladed, a pommel of their own, 76 parts in all. They are modelled after
+pictures of the originals, in the level of detail of the other parts, and are named after their owners.
+
+| Hilt | Crystal | What makes it recognisable |
+| --- | --- | --- |
+| Skywalker | Blue | Side box at the mouth, brown clamp band, black grip bars |
+| Darth Vader | Red | Slanted black shroud, black clamp box, raised black bars |
+| Luke Skywalker | Green | Flared mouth on a thin copper neck, ribbed upper grip |
+| Obi-Wan Kenobi | Blue | Wide mouth on a copper neck, black grip above a silver bulb |
+| Count Dooku | Red | Bent hilt with a hooked claw over the mouth |
+| Mace Windu | Purple | Silver and gold with black inlays |
+| Yoda | Green | Short hilt and short blade, black bars |
+| Qui-Gon Jinn | Green | Black ribbed head, pale green body with long ridges |
+| Darth Sidious | Red | Slim, smooth, gold ends |
+| Ahsoka Tano | White | Smooth white, slightly bent; a second emitter with a short blade for her shoto |
+| Kylo Ren | Red, Cracked lens | Crossguard with side blades, rough dark body |
+| Stellan Gios | Blue | Golden arms with side blades, black and gold body |
+| Rey | Yellow | Two staff pieces tied with cloth, gear at the mouth |
+| Cal Kestis | Blue | Long open claw, leather grip, brass band |
+| Revan | Purple | Fins that reach past the ringed mouth |
+| Darth Malgus | Red | Two axe blades of unequal length beside the mouth, worn black body, clawed pommel |
+| Shin Hati | Ember | Round plate below four prongs, wrapped grip |
+| Plo Koon | Blue | Ribbed crown, blue pommel |
+| Kit Fisto | Green | Ribbed, in a purple metal |
+| Leia Organa | Blue | Copper body between silver rings, hanging ring |
+| Asajj Ventress | Red | Bent grip in a black and silver check |
+| Kanan Jarrus | Blue | Round plate and half-open emitter, bronze body |
+| Mandalorian Darksaber | Black, flat blade | Square black hilt, slanted hand guard, close ribs |
+| Darth Maul | Red, double | Long, grey, even rows of notches |
+| Inquisitor | Red, double | Closed ring around the hand |
+| Jedi Temple Guard | Yellow, double | White and gold |
+
+- Each part has the finish of the original, called Original, and the four common ones as paintjobs, so a famous shape can also be had in gold or white.
+- Where no source names the blade colour, as for Revan, it follows how the owner is usually shown.
+- The general parts and their presets stay. The Dark hilt of the first black lightsaber stays too, because old worlds have it; the Mandalorian Darksaber is
+  the accurate one.
+
 ### Lenses
 
 An optional fifth slot that changes the character of the blade without changing its colour. Advanced Lightsabers and Original
@@ -349,16 +388,16 @@ Trilogy have the same idea. A lens is a part like the crystal, whose values are 
 
 ### What this gives
 
-| | Before | After the conversion | After step 7 |
+| | Before | After the conversion | After step 8 |
 | --- | --- | --- | --- |
-| Single | 14 | 20 emitters × 14 grips × 14 pommels × 14 crystals = 54,880 | 87 emitters × 64 grips × 48 pommels × 19 crystals × 4 lenses = 20,312,064 |
-| Double-bladed | 6 | 20 emitters × 6 grips × 14 crystals = 1,680 | 87 emitters × 27 grips × 19 crystals × 4 lenses = 178,524 |
+| Single | 14 | 20 emitters × 14 grips × 14 pommels × 14 crystals = 54,880 | 222 emitters × 179 grips × 163 pommels × 19 crystals × 4 lenses = 492,274,344 |
+| Double-bladed | 6 | 20 emitters × 6 grips × 14 crystals = 1,680 | 222 emitters × 42 grips × 19 crystals × 4 lenses = 708,624 |
 
 Each finish of a part counts as one here, and "no lens" as one of the lenses.
 
 ### Presets
 
-56 instead of 20:
+83 instead of 20:
 
 | Group | Step | Count | Presets |
 | --- | --- | --- | --- |
@@ -366,6 +405,7 @@ Each finish of a part counts as one here, and "no lens" as one of the lenses.
 | Double-bladed in the missing colours | done | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
 | New colours | done | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
 | New shapes | done | 18 | See below |
+| Famous lightsabers | done | 27 | One for each of the [famous hilts](#famous-hilts), two for Ahsoka Tano |
 
 The hilts of the 18 presets of step 5 use the parts of today, each colour with a family and a finish that suit it:
 
@@ -406,8 +446,8 @@ The 18 new shapes of step 7. The last column says which lightsaber the look remi
 | Round Black | Black | Classic, Classic, Classic | Gunmetal and black | Black blades other than the Darksaber |
 | Double Red with Ring Grip | Red | Double Sith, Ring | Gunmetal and black | Inquisitors |
 
-With the first three groups every colour exists as a single and as a double-bladed lightsaber. Presets are named by their look and not after a
-person. Classes of characters, such as Darth Vader, may later get a combination of their own.
+With the first three groups every colour exists as a single and as a double-bladed lightsaber. The first four groups
+are named by their look, the famous lightsabers after their owners. Classes of characters, such as Darth Vader, may later get the lightsaber of their own.
 
 ## Survival
 
@@ -422,6 +462,7 @@ The pack had no recipes before, so this is a new offer and does not take anythin
   ingot (Classic), quartz (Consular), leather (Sentinel), charcoal (Sith), obsidian (Dark), chain (Double Jedi), gold ingot (Double Guard), flint
   (Double Sith), blaze powder (Crossguard), iron nugget (Short), bamboo (Duelist, Curved), white wool (Disc, Long, Ring pommel), bone (Claw), gold nugget (Crown),
   lapis lazuli (Noble), raw iron (Scrap), ink sac (Ribbed), prismarine shard (Finned) or iron bars (Ring grip). Finishes are made with dyes at the paintjob table, so they need no recipe.
+  Each famous hilt has one ingredient for all its parts, mostly a hint at its owner: sand (Skywalker), blackstone (Vader), kelp (Kit Fisto), lily pad (Yoda).
 - **Lenses:** a glass pane, an iron nugget and flint (Cracked), an amethyst shard (Fine) or an ink sac (Inverting).
 - **Empty hilt core:** two copper ingots and redstone, twice as much for the double-bladed one. It is the weapon with an empty list of parts. Without
   it nobody could start from single parts.
@@ -439,7 +480,7 @@ sounds are our own, measured against known ones and never copied.
 
 ## Other mods
 
-Looked at in the local collection, only for ideas:
+Looked at in the local collection, only for ideas and proportions:
 
 | Mod | Idea | Taken over |
 | --- | --- | --- |
@@ -451,12 +492,13 @@ Looked at in the local collection, only for ideas:
 | Legends 8.6.2 | Mixes the sections of 18 designs | Confirms that sections of different hilts look right together |
 | Parzi's Star Wars Mod | Forge block, many character hilts | None |
 
-**References for steps 5 and 7**, looked at on 2026-12-30: about 35 lightsabers with pictures and measures in Wookieepedia, the hilts of eleven mods of the local
+**References for steps 5, 7 and 8**, looked at on 2026-12-30: about 35 lightsabers with pictures and measures in Wookieepedia, the hilts of eleven mods of the local
 collection, and about 280 hilts of The Old Republic (149 single, 129 double-bladed) from the local game. The mods agree on which designs are famous: most have
 Luke and Anakin Skywalker, Obi-Wan Kenobi, Vader, Dooku, Maul, Mace Windu, Yoda, Ahsoka Tano, Kylo Ren and the Darksaber.
 
 **Rights:** no code, model, texture or sound is copied from any of them, whatever their licence says. The permission for the Fury ship
-does not cover hilts from The Old Republic, so these are not rebuilt either. That game only shows which shapes are common, and pictures or models of it never
+does not cover hilts from The Old Republic, so these are not rebuilt either. Revan's and
+Darth Malgus's are our own models after pictures in Wookieepedia. That game only shows which shapes are common, and pictures or models of it never
 get into a repository.
 
 ## Steps
@@ -474,10 +516,11 @@ step 2.
 4. **Icons, done.** The layers and the model that combines them.
 5. **More presets and colours, done.** 5 new crystals with recipes, 18 presets from the parts of today, 6 finishes for double hilts, 30 crystal blocks in the 15 missing colours. No new model
    and no engine work.
-6. **Survival, done.** 104 recipes with those of steps 5 and 7, drops of the crystal blocks.
+6. **Survival, done.** 180 recipes with those of steps 5, 7 and 8, drops of the crystal blocks.
 7. **New parts, done.** 20 parts, 3 lenses, 18 presets and the four common finishes. New in the engine: side blades, an angle for the lower joint, blade width, inverted core,
    lightning from a part and blade layers by name.
-8. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
+8. **Famous hilts, done.** 76 parts for 26 famous hilts, 27 presets with the names of their owners. No engine work.
+9. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
 
 Possible later: joining two lightsabers to a double-bladed one, a second crystal for a blade of another colour, crystals in caves, a rack for
 display, an own switch section, parts for the electrostaff and for blasters.
@@ -557,9 +600,9 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | 5 | Does taking apart cost anything? | No, always without loss |
 | 6 | Must red be bled and white be purified? | Yes in recipes, as a nod to the lore. No link to Force powers |
 | 7 | Are crystals tied to the light or the dark side? | No, everyone may use every colour |
-| 8 | How many presets? | 56, after step 7. 46 before the famous lightsabers were looked at |
+| 8 | How many presets? | 83, after step 8 |
 | 9 | Do players choose parts in the class menu? | Not at first. Classes hand out presets |
-| 10 | Are presets named after famous owners? | No, by their look. The table of presets says whom each one reminds of |
+| 10 | Are presets named after famous owners? | Only those of step 8, whose parts are modelled after the original. All others are named by their look |
 
 ## Sources
 
