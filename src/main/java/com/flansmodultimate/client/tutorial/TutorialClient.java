@@ -1,6 +1,8 @@
 package com.flansmodultimate.client.tutorial;
 
+import com.flansmodultimate.client.teams.ArenaGuideState;
 import com.flansmodultimate.client.teams.TeamsClientState;
+import com.flansmodultimate.common.teams.centre.ArenaGuide;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import com.flansmodultimate.platform.PlatformPaths;
@@ -49,14 +51,20 @@ public final class TutorialClient
 
     @Nullable
     private static TutorialHint cardHint;
+    /** The step of setting up an arena the card is about, which comes back until it is done, or null for a hint. */
+    @Nullable
+    private static ArenaGuide.Step cardStep;
     @Nullable
     private static TutorialCard card;
+    private static int cardTicks;
 
     public static final HudOverlayPlatform.HudLayer LAYER = TutorialClient::render;
 
     public static void tick(LocalPlayer player)
     {
-        if (!isEnabled() || SEQUENCE.isComplete() || player.isSpectator() || !player.isAlive())
+        ArenaGuide.Guide guide = ArenaGuideState.get(player);
+        boolean settingUp = guide != null && guide.step() != null;
+        if (!isEnabled() || SEQUENCE.isComplete() && !settingUp || player.isSpectator() || !player.isAlive())
         {
             stop();
             return;
@@ -64,6 +72,15 @@ public final class TutorialClient
         // A card waits while a menu covers it.
         if (Minecraft.getInstance().screen != null)
             return;
+
+        cardTicks++;
+        if (settingUp)
+        {
+            showStep(guide, player);
+            return;
+        }
+        if (cardStep != null)
+            stop();
 
         SITUATION.update(player, hint -> !SEQUENCE.isSeen(hint));
         if (isRoundRunning())
@@ -76,7 +93,19 @@ public final class TutorialClient
         {
             cardHint = hint;
             card = hint == null ? null : TutorialCard.create(hint, SITUATION, player);
+            cardTicks = 0;
         }
+    }
+
+    private static void showStep(ArenaGuide.Guide guide, LocalPlayer player)
+    {
+        if (guide.step() != cardStep)
+        {
+            stop();
+            cardStep = guide.step();
+        }
+        // What is left to do and the mode of the stick change while the card is open.
+        card = TutorialCard.create(guide, player);
     }
 
     /** Whether any hint has been seen, so that showing them again changes something. */
@@ -99,7 +128,9 @@ public final class TutorialClient
         SEQUENCE.close();
         SITUATION.clear();
         cardHint = null;
+        cardStep = null;
         card = null;
+        cardTicks = 0;
     }
 
     private static boolean isEnabled()
@@ -136,7 +167,7 @@ public final class TutorialClient
         double chatHeight = ChatComponent.getHeight(mc.options.chatHeightUnfocused().get()) * mc.options.chatScale().get();
         float vehicleHudBottom = riding ? ModClientConfig.vehicleHudOffset(ModClientConfig.VEHICLE_HUD_LEFT_Y) + VEHICLE_HUD_LINES * LINE_HEIGHT * ModClientConfig.vehicleHudScale() : 0F;
         float top = TutorialPlacement.top(screenHeight, height * scale, vehicleHudBottom, CHAT_BOTTOM + (float) chatHeight);
-        float hidden = 1F - Math.min(1F, (SEQUENCE.getShownTicks() + partialTick) / SLIDE_TICKS);
+        float hidden = 1F - Math.min(1F, (cardTicks + partialTick) / SLIDE_TICKS);
         graphics.pose().pushPose();
         graphics.pose().translate(SCREEN_MARGIN - hidden * hidden * (width * scale + SCREEN_MARGIN), top, 0F);
         graphics.pose().scale(scale, scale, 1F);

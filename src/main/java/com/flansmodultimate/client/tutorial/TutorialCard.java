@@ -6,6 +6,8 @@ import com.flansmodultimate.common.entity.Plane;
 import com.flansmodultimate.common.entity.Vehicle;
 import com.flansmodultimate.common.item.AAGunItem;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.item.ItemOpStick;
+import com.flansmodultimate.common.teams.centre.ArenaGuide;
 import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.common.types.VehicleType;
@@ -21,11 +23,13 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** The text of a hint. Keys are named by their binding, so the card shows whatever the player has bound. */
 record TutorialCard(Component title, List<Component> lines)
 {
     private static final String KEY_PREFIX = "gui.flansmodultimate.tutorial.";
+    private static final String ARENA_PREFIX = "arena.";
     private static final int MAX_AMMO_NAMES = 3;
 
     static TutorialCard create(TutorialHint hint, TutorialSituation situation, LocalPlayer player)
@@ -63,6 +67,27 @@ record TutorialCard(Component title, List<Component> lines)
         }
         addCommands(lines, hint, situation, player);
         return new TutorialCard(Component.translatable(KEY_PREFIX + hint.id() + ".title"), List.copyOf(lines));
+    }
+
+    /** What to do next to set up an arena. */
+    static TutorialCard create(ArenaGuide.Guide guide, LocalPlayer player)
+    {
+        ArenaGuide.Step step = Objects.requireNonNull(guide.step());
+        List<Component> lines = new ArrayList<>();
+        ItemOpStick.Mode mode = step.stickMode();
+        Component modeName = mode == null ? Component.empty() : mode.getDisplayName().copy().withStyle(ChatFormatting.WHITE);
+        lines.add(text(ARENA_PREFIX + step.id(), modKey("command_centre"), useKey(), modeName));
+        if (guide.open() > 0)
+            lines.add(text(ARENA_PREFIX + "open", guide.open()));
+        if (mode != null && isInOtherMode(player, mode))
+            lines.add(text(ARENA_PREFIX + "change_mode", sneakKey(), useKey(), modeName).withStyle(ChatFormatting.GRAY));
+        return new TutorialCard(text(ARENA_PREFIX + "title", step.ordinal() + 1, ArenaGuide.Step.values().length), List.copyOf(lines));
+    }
+
+    private static boolean isInOtherMode(LocalPlayer player, ItemOpStick.Mode mode)
+    {
+        ItemStack stick = player.getMainHandItem().getItem() instanceof ItemOpStick ? player.getMainHandItem() : player.getOffhandItem();
+        return stick.getItem() instanceof ItemOpStick && ItemOpStick.getMode(stick) != mode;
     }
 
     private static void addHeldVehicle(List<Component> lines, TutorialSituation situation)

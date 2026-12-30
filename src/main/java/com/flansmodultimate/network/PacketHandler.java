@@ -78,7 +78,7 @@ public final class PacketHandler
         if (prepared)
             return;
 
-        addClientPackets(PacketAimPoseState.class, PacketAllowDebug.class, PacketApocalypseCountdown.class, PacketArmourImpact.class, PacketBaseEditState.class, PacketCapturePointEditState.class,
+        addClientPackets(PacketAimPoseState.class, PacketAllowDebug.class, PacketApocalypseCountdown.class, PacketArenaGuide.class, PacketArmourImpact.class, PacketBaseEditState.class, PacketCapturePointEditState.class,
             PacketBleedingState.class, PacketBlockHitEffect.class, PacketBulletFlyby.class, PacketBulletTrail.class, PacketCombatFeedback.class, PacketCancelGunReloadClient.class, PacketCancelSound.class,
             PacketCommonConfigValues.class, PacketContentFingerprint.class, PacketDebugHitboxes.class, PacketDebugShootPoint.class, PacketDistantContacts.class, PacketDistantExplosion.class,
             PacketDriveableBankFired.class, PacketDriveableCrashFireball.class, PacketDriveableCollisionBypass.class, PacketDriveableDamage.class, PacketDriveableDestroyed.class,

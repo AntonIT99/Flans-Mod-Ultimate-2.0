@@ -59,11 +59,14 @@ final class MapsPage extends TeamsPage
         if (data.map(selected).isEmpty())
             selected = data.maps().isEmpty() ? "" : data.maps().get(0).id();
         listWidth = Math.max(140, view.getWidth() * 40 / 100);
-        button(view, tr("new_map"), view.getLeft(), view.getTop(), listWidth, () ->
+        int half = (listWidth - GAP) / 2;
+        button(view, tr("new_map"), view.getLeft(), view.getTop(), half, () ->
         {
             creating = true;
             view.rebuild();
         });
+        button(view, tr("quick_arena"), view.getLeft() + half + GAP, view.getTop(), listWidth - half - GAP, tr("quick_arena.tip"),
+            () -> view.confirm(tr("quick_arena.confirm"), () -> run(view, "teams admin quickarena")));
         List<CommandCentreRow> rows = new ArrayList<>();
         for (TeamsData.MapInfo map : data.maps())
         {

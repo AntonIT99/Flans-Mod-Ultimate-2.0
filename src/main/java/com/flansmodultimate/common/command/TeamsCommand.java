@@ -4,6 +4,7 @@ import com.flansmodultimate.FlansModItems;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.entity.geometry.EmplacementFrame;
 import com.flansmodultimate.common.teams.*;
+import com.flansmodultimate.common.teams.centre.QuickArena;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.platform.entity.EntityPlatform;
 import com.mojang.brigadier.CommandDispatcher;
@@ -198,6 +199,7 @@ public final class TeamsCommand
                 manager().applySurvivalPreset();
                 return success(context, "Survival preset applied");
             })).then(Commands.literal("kit").executes(TeamsCommand::giveKit))
+            .then(Commands.literal("quickarena").executes(TeamsCommand::createQuickArena))
             .then(Commands.literal("goto").then(Commands.argument("dimension", DimensionArgument.dimension())
                 .then(Commands.argument("position", BlockPosArgument.blockPos()).executes(TeamsCommand::goToPlace))))
             .then(Commands.literal("loadoutpool")
@@ -481,7 +483,7 @@ public final class TeamsCommand
                 "Maps and Labjac rules: /teams <addMap|addMapWithBounds|removeMap|renameMap|setMapImage|addRound|removeRound|listRotation>, /teams <pacifism|movieProp> <true|false>, /teams seaLevel <y|default>, /teams shake <strength>, /teams setRank <rank> [player]"),
                 false);
             context.getSource().sendSuccess(() -> Component.literal(
-                "Administration: /teams stop; /teams restart; /teams admin <loadoutpool|xpmultiplier|xp|resetrank|giverewardbox|enabled|voting|scoreDisplayTime|rankUpdateTime|votingTime|autobalancetime|roundsGenerator|start|next|setnext|stop|arena|survival|kit|goto|map|round|setvariable|ping|bltss>"),
+                "Administration: /teams stop; /teams restart; /teams admin <loadoutpool|xpmultiplier|xp|resetrank|giverewardbox|enabled|voting|scoreDisplayTime|rankUpdateTime|votingTime|autobalancetime|roundsGenerator|start|next|setnext|stop|arena|survival|kit|quickarena|goto|map|round|setvariable|ping|bltss>"),
                 false);
         }
         return 1;
@@ -1027,6 +1029,15 @@ public final class TeamsCommand
             if (!player.getInventory().add(stack))
                 player.drop(stack, false);
         return success(context, "Teams operator kit added to your inventory");
+    }
+
+    private static int createQuickArena(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException
+    {
+        QuickArena.Result result = QuickArena.create(manager(), context.getSource().getPlayerOrException());
+        if (result.created())
+            return success(context, result.message());
+        context.getSource().sendFailure(result.message());
+        return 0;
     }
 
     /** Takes the operator to a place of a map, as the arena check does with what it found. */

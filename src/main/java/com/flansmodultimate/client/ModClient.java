@@ -15,6 +15,7 @@ import com.flansmodultimate.client.render.hud.*;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
 import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.sound.SoundHelper;
+import com.flansmodultimate.client.teams.ArenaGuideState;
 import com.flansmodultimate.client.tutorial.TutorialClient;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
@@ -451,6 +452,7 @@ public class ModClient
         {
             VehicleOpticsClient.reset();
             TutorialClient.stop();
+            ArenaGuideState.clear();
             return;
         }
 

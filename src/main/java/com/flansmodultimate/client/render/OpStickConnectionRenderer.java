@@ -1,7 +1,6 @@
 package com.flansmodultimate.client.render;
 
 import com.flansmodultimate.common.item.ItemOpStick;
-import com.flansmodultimate.platform.render.VertexPlatform;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.AccessLevel;
@@ -29,9 +28,7 @@ import java.util.Optional;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OpStickConnectionRenderer
 {
-    private static final float RED = 0.2F;
-    private static final float GREEN = 1.0F;
-    private static final float BLUE = 0.4F;
+    private static final int COLOUR = 0x33FF66;
     /** Where the line leaves the player: a little below eye level, as a held line would. */
     private static final double HAND_DROP = 0.4D;
 
@@ -40,6 +37,7 @@ public final class OpStickConnectionRenderer
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null)
             return;
+        ArenaMarkerRenderer.render(poseStack, buffer, camera, player);
 
         Optional<Vec3> endpoint = pendingEndpoint(player);
         if (endpoint.isEmpty())
@@ -50,7 +48,7 @@ public final class OpStickConnectionRenderer
         Vec3 to = endpoint.get().subtract(cameraPosition);
 
         VertexConsumer lines = buffer.getBuffer(CustomRenderType.debugLinesSeeThrough());
-        addLine(poseStack.last(), lines, from, to);
+        ArenaMarkerRenderer.addLine(poseStack.last(), lines, from, to, COLOUR);
         buffer.endBatch(CustomRenderType.debugLinesSeeThrough());
     }
 
@@ -67,15 +65,5 @@ public final class OpStickConnectionRenderer
                 return endpoint;
         }
         return Optional.empty();
-    }
-
-    private static void addLine(PoseStack.Pose pose, VertexConsumer consumer, Vec3 from, Vec3 to)
-    {
-        Vec3 delta = to.subtract(from);
-        if (delta.lengthSqr() < 1.0E-6D)
-            return;
-        Vec3 normal = delta.normalize();
-        VertexPlatform.lineVertex(consumer, pose, (float) from.x, (float) from.y, (float) from.z, RED, GREEN, BLUE, 1F, (float) normal.x, (float) normal.y, (float) normal.z);
-        VertexPlatform.lineVertex(consumer, pose, (float) to.x, (float) to.y, (float) to.z, RED, GREEN, BLUE, 1F, (float) normal.x, (float) normal.y, (float) normal.z);
     }
 }

@@ -13,6 +13,7 @@ import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.common.item.IFlanItem;
 import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.teams.centre.ArenaGuide;
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.network.PacketHandler;
@@ -1443,6 +1444,8 @@ public final class TeamsManager
             scoreboardTeams.sync(server.getScoreboard(), scoreboardSides());
             markDirty();
         }
+        if (server.getTickCount() % ArenaGuide.INTERVAL == 0)
+            ArenaGuide.tick(this, server.getPlayerList().getPlayers());
         if (!enabled)
             return;
         if (intermissionTicks > 0)
