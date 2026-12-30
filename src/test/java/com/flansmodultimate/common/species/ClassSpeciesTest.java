@@ -5,6 +5,9 @@ import com.flansmodultimate.api.species.PlayableSpecies;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.teams.editor.EditedPlayerClass;
 import com.flansmodultimate.common.teams.editor.EditorDescriptions;
+import com.flansmodultimate.common.teams.editor.EditorSchema;
+import com.flansmodultimate.common.teams.editor.SpeciesFields;
+import com.flansmodultimate.common.teams.editor.TeamEditorStore;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.ArmourVariants;
 import com.flansmodultimate.common.types.BotType;
@@ -79,6 +82,8 @@ class ClassSpeciesTest
         content.when(() -> ContentManager.getShortnameAliasInContentPack(anyString(), any())).thenAnswer(call -> call.getArgument(0));
         content.when(ContentManager::getShortnameReferences).thenReturn(Map.of(PACK, REGISTERED));
         load(new SpeciesType(), "classtesttwilek", EnumType.SPECIES, "Skin blue twilek_blue", "Skin green twilek_green", "Skin red twilek_red");
+        load(new SpeciesType(), "Human", EnumType.SPECIES, "Skin ivory human_ivory", "Skin dark human_dark", "OptionSet implants Chance=5", "OptionGroup cyber_arm Set=implants", "Option cyber_arm plated plated");
+        load(new SpeciesType(), "classtestzabrak", EnumType.SPECIES, "Skin red zabrak_red", "OptionGroup cyber_arm From=human");
         load(new SpeciesType(), "classtestwookiee", EnumType.SPECIES, "Height 2.1");
         load(new SpeciesType(), "classtestdroid", EnumType.SPECIES, "Body Armor");
         battleDroid = load(new ArmorType(), "classtestb1", EnumType.ARMOR, "Type Hat", "Species classtestdroid");
@@ -187,6 +192,57 @@ class ClassSpeciesTest
         for (int i = 0; i < 40; i++)
             species.choose(new SpeciesChoice("classtesttwilek", ""), ALL, random).ifPresent(drawn::add);
         assertEquals(Set.of(BLUE, GREEN), drawn, "a wish without a skin means any of them");
+    }
+
+    private static int implants(List<SpeciesChoice> drawn)
+    {
+        return (int) drawn.stream().map(choice -> choice.look().options().get("cyber_arm")).filter(pick -> pick != null && !pick.isNothing()).count();
+    }
+
+    @Test
+    void theClassSaysHowManyHaveImplants()
+    {
+        ClassSpecies species = species("Species human 50 implants=20", "Species classtestzabrak implants=100 red");
+        assertEquals(List.of(new ClassSpecies.Entry("human", 50, List.of(), Map.of("implants", 20)), new ClassSpecies.Entry("classtestzabrak", 1, List.of("red"), Map.of("implants", 100))), species.describe());
+        SpeciesChoice ivory = new SpeciesChoice("human", "ivory");
+        SpeciesChoice dark = new SpeciesChoice("human", "dark");
+        assertEquals(List.of(SpeciesChoice.HUMAN, ivory, dark, new SpeciesChoice("classtestzabrak", "red")), species.getChoices());
+
+        RandomSource random = RandomSource.create(9L);
+        List<SpeciesChoice> humans = new ArrayList<>();
+        ClassSpecies onlyHumans = species("Species human implants=20");
+        for (int i = 0; i < 1000; i++)
+            humans.add(onlyHumans.choose(null, ALL, random).orElseThrow());
+        assertEquals(200, implants(humans), 50);
+        assertEquals(1000 - implants(humans), Collections.frequency(humans, SpeciesChoice.HUMAN), "everyone else keeps their own skin");
+        assertEquals(Set.of("", "ivory", "dark"), Set.copyOf(humans.stream().map(SpeciesChoice::skin).toList()));
+
+        SpeciesChoice zabrak = species.choose(new SpeciesChoice("classtestzabrak", ""), ALL, random).orElseThrow();
+        assertEquals(1, implants(List.of(zabrak)));
+        SpeciesChoice withImplants = humans.stream().filter(choice -> !choice.isHuman()).findFirst().orElseThrow();
+        assertEquals(Optional.of(withImplants), species.choose(withImplants, ALL, null), "the uniform keeps what was drawn");
+        for (int i = 0; i < 20; i++)
+            assertEquals(Optional.of(SpeciesChoice.HUMAN), species.choose(SpeciesChoice.HUMAN, ALL, random), "whoever wants to be human keeps their own skin");
+        assertEquals(List.of(SpeciesChoice.HUMAN), species("Species human 5 implants=0 other=50 implants=many").getChoices());
+        assertEquals(List.of(SpeciesChoice.HUMAN), species("Species human 5").getChoices());
+    }
+
+    @Test
+    void theEditorKeepsTheChances()
+    {
+        PlayerClass scout = playerClass("classTestImplants", "Species human 3 implants=15");
+        JsonObject described = EditorDescriptions.playerClass(scout);
+        assertEquals("[{\"name\":\"human\",\"weight\":3,\"looks\":[],\"chances\":{\"implants\":15}}]", described.getAsJsonArray("species").toString());
+        assertEquals(scout.getSpecies().describe(), SpeciesFields.read(described.getAsJsonArray("species"), "test").describe());
+        validateSpecies("{\"name\":\"human\",\"chances\":{\"implants\":100}}");
+        assertThrows(IllegalArgumentException.class, () -> validateSpecies("{\"name\":\"human\",\"chances\":{\"implants\":101}}"));
+        assertThrows(IllegalArgumentException.class, () -> validateSpecies("{\"name\":\"human\",\"chances\":{\"im plants\":5}}"));
+    }
+
+    private static void validateSpecies(String entry)
+    {
+        JsonObject classes = JsonParser.parseString("{\"custom:implants\":{\"species\":[" + entry + "]}}").getAsJsonObject();
+        EditorSchema.validate(new TeamEditorStore.Document(new JsonObject(), classes));
     }
 
     @Test

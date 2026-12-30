@@ -66,6 +66,9 @@ class BundledSpeciesTest
         {
             Map<String, Set<String>> looks = new HashMap<>();
             looks.put(SpeciesType.HUMAN, new HashSet<>());
+            Set<String> sets = new HashSet<>();
+            for (Path file : files(definitions, EnumType.SPECIES))
+                BundledPackShortNamesTest.values(file, "OptionSet").forEach(set -> sets.add(set[1].toLowerCase(Locale.ROOT)));
             for (Path file : files(definitions, EnumType.SPECIES))
                 for (String[] skin : BundledPackShortNamesTest.values(file, "Skin"))
                     looks.computeIfAbsent(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT), name -> new HashSet<>()).add(skin[1].toLowerCase(Locale.ROOT));
@@ -74,12 +77,12 @@ class BundledSpeciesTest
                     looks.computeIfAbsent(line[1].toLowerCase(Locale.ROOT), name -> new HashSet<>()).add(BundledPackShortNamesTest.shortName(file).toLowerCase(Locale.ROOT));
             for (Path file : files(definitions, EnumType.PLAYER_CLASS))
                 for (String[] line : BundledPackShortNamesTest.values(file, "Species"))
-                    checkClass(file, line, looks.get(line[1].toLowerCase(Locale.ROOT)), mistakes);
+                    checkClass(file, line, looks.get(line[1].toLowerCase(Locale.ROOT)), sets, mistakes);
         }
         assertTrue(mistakes.isEmpty(), String.join("\n", mistakes));
     }
 
-    private static void checkClass(Path file, String[] line, @Nullable Set<String> looks, List<String> mistakes)
+    private static void checkClass(Path file, String[] line, @Nullable Set<String> looks, Set<String> sets, List<String> mistakes)
     {
         if (looks == null)
         {
@@ -87,7 +90,12 @@ class BundledSpeciesTest
             return;
         }
         for (int i = line.length > 2 && StringUtils.isNumeric(line[2]) ? 3 : 2; i < line.length; i++)
-            if (!looks.contains(line[i].toLowerCase(Locale.ROOT)))
+            if (line[i].contains("="))
+            {
+                if (!sets.contains(StringUtils.substringBefore(line[i], "=").toLowerCase(Locale.ROOT)) || SpeciesOptions.parseChance(StringUtils.substringAfter(line[i], "=")) == null)
+                    mistakes.add(file + " has the entry " + line[i] + ", which is no chance of an option set");
+            }
+            else if (!looks.contains(line[i].toLowerCase(Locale.ROOT)))
                 mistakes.add(file + " names the look " + line[i] + ", which the species " + line[1] + " does not have");
     }
 

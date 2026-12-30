@@ -13,18 +13,24 @@ import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
+import static com.flansmodultimate.util.TypeReaderUtils.logError;
 import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
 
 /**
- * The species whoever takes a player class can be, from its {@code Species <name> [<weight>] [<looks>...]} lines. One of them is
- * drawn for every spawn, unless the wearer picks one. A class without such lines makes its wearer human.
+ * The species whoever takes a player class can be, from its {@code Species <name> [<weight>] [<set>=<percent>...]
+ * [<looks>...]} lines. One of them is drawn for every spawn, unless the wearer picks one. A class without such lines makes its wearer human.
  * <p>
  * The names are looked up when they are first needed, because the content packs they come from can load after the class.
  * </p>
@@ -33,6 +39,7 @@ public final class ClassSpecies
 {
     public static final int DEFAULT_WEIGHT = 1;
     public static final int MAX_WEIGHT = 1_000_000;
+    public static final int ALWAYS = 100;
     public static final ClassSpecies NONE = new ClassSpecies(List.of(), null, StringUtils.EMPTY);
 
     /**
@@ -44,9 +51,23 @@ public final class ClassSpecies
      *            how often it is drawn, compared with the others
      * @param looks
      *            the skins it is drawn with, or the armors for a species that is a worn armor; empty for all it has
+     * @param chances
+     *            how many of those drawn have something of a set of options, such as implants, in percent; the species says it
+     *            for the sets that are not named
      */
-    public record Entry(String species, int weight, List<String> looks)
-    {}
+    public record Entry(String species, int weight, List<String> looks, Map<String, Integer> chances)
+    {
+        public Entry
+        {
+            // Sorted, so that equal entries are written the same way.
+            chances = Collections.unmodifiableMap(new TreeMap<>(chances));
+        }
+
+        public Entry(String species, int weight, List<String> looks)
+        {
+            this(species, weight, looks, Map.of());
+        }
+    }
 
     /** What an entry stands for with the content that is installed; nothing when that is missing. */
     private record Option(Entry entry, List<SpeciesChoice> choices)
@@ -78,7 +99,19 @@ public final class ClassSpecies
         {
             boolean weighted = values.length > 1 && StringUtils.isNumeric(values[1]);
             int weight = weighted ? parseWeight(values[1]) : DEFAULT_WEIGHT;
-            entries.add(new Entry(values[0], weight, List.of(Arrays.copyOfRange(values, weighted ? 2 : 1, values.length))));
+            List<String> looks = new ArrayList<>();
+            Map<String, Integer> chances = new HashMap<>();
+            for (String value : Arrays.copyOfRange(values, weighted ? 2 : 1, values.length))
+            {
+                Integer chance = SpeciesOptions.parseChance(StringUtils.substringAfter(value, "="));
+                if (!value.contains("="))
+                    looks.add(value);
+                else if (chance != null)
+                    chances.putIfAbsent(StringUtils.substringBefore(value, "=").toLowerCase(Locale.ROOT), chance);
+                else
+                    logError("'" + value + "' of the Species '" + values[0] + "' needs a percentage, such as implants=10; ignoring it", file);
+            }
+            entries.add(new Entry(values[0], weight, List.copyOf(looks), chances));
         }
         return entries.isEmpty() ? NONE : new ClassSpecies(entries, provider, file.getName());
     }
@@ -101,7 +134,7 @@ public final class ClassSpecies
         if (option.choices().isEmpty())
             return entry;
         List<String> looks = entry.looks().isEmpty() ? List.of() : option.choices().stream().map(SpeciesChoice::skin).filter(look -> !look.isEmpty()).toList();
-        return new Entry(option.choices().get(0).species(), entry.weight(), looks);
+        return new Entry(option.choices().get(0).species(), entry.weight(), looks, entry.chances());
     }
 
     /** Everything a wearer can be, in the order of the definition. */
@@ -125,8 +158,11 @@ public final class ClassSpecies
     /** The choice of the class a wish means, whichever way it is spelled. A wish for a species alone can mean several. */
     private List<SpeciesChoice> matching(SpeciesChoice wish, Predicate<InfoType> allowed)
     {
-        return getChoices(allowed).stream()
-            .filter(choice -> choice.species().equalsIgnoreCase(wish.species()) && (wish.skin().isBlank() || choice.skin().equalsIgnoreCase(wish.skin()))).toList();
+        List<SpeciesChoice> choices = getChoices(allowed);
+        // Humans without a skin named are those who keep their own, not any of those with another one.
+        if (wish.skin().isBlank() && SpeciesType.HUMAN.equalsIgnoreCase(wish.species()) && choices.contains(SpeciesChoice.HUMAN))
+            return List.of(SpeciesChoice.HUMAN);
+        return choices.stream().filter(choice -> choice.species().equalsIgnoreCase(wish.species()) && (wish.skin().isBlank() || choice.skin().equalsIgnoreCase(wish.skin()))).toList();
     }
 
     /**
@@ -144,9 +180,14 @@ public final class ClassSpecies
         if (!wished.isEmpty())
         {
             SpeciesChoice found = wished.get(random == null ? 0 : random.nextInt(wished.size()));
-            return Optional.of(random != null && wish.look().isDefault() ? drawLook(found, random) : dress(found, wish.look()));
+            return Optional.of(random != null && wish.look().isDefault() ? drawLook(found, random, chancesOf(found)) : dress(found, wish.look()));
         }
-        return random == null ? Optional.empty() : draw(allowed, random).map(drawn -> drawLook(drawn, random));
+        return random == null ? Optional.empty() : draw(allowed, random);
+    }
+
+    private Map<String, Integer> chancesOf(SpeciesChoice choice)
+    {
+        return options().stream().filter(option -> option.choices().contains(choice)).findFirst().map(option -> option.entry().chances()).orElse(Map.of());
     }
 
     private static SpeciesChoice dress(SpeciesChoice choice, SpeciesLook look)
@@ -156,10 +197,25 @@ public final class ClassSpecies
     }
 
     /** Gives someone whose species was drawn a look of their own. Humans with the skin of their class or their own keep it. */
-    private static SpeciesChoice drawLook(SpeciesChoice choice, RandomSource random)
+    private static SpeciesChoice drawLook(SpeciesChoice choice, RandomSource random, Map<String, Integer> chances)
     {
         SpeciesType type = choice.isHuman() ? null : choice.findType();
-        return type == null || type.isArmorBody() ? choice : choice.withLook(type.randomLook(random));
+        return type == null || type.isArmorBody() ? choice : choice.withLook(type.randomLook(random, chances));
+    }
+
+    /** One of the choices of an entry. Of humans who keep their own skin, those with something of a set are given another one, as nothing is painted on their own. */
+    private static SpeciesChoice drawFrom(Option option, RandomSource random)
+    {
+        List<SpeciesChoice> choices = option.choices();
+        Map<String, Integer> chances = option.entry().chances();
+        if (choices.size() == 1 || !choices.contains(SpeciesChoice.HUMAN))
+            return drawLook(choices.get(random.nextInt(choices.size())), random, chances);
+        Map<String, Integer> drawn = new HashMap<>();
+        chances.forEach((set, chance) -> drawn.put(set, random.nextInt(ALWAYS) < chance ? ALWAYS : 0));
+        if (!drawn.containsValue(ALWAYS))
+            return SpeciesChoice.HUMAN;
+        List<SpeciesChoice> created = choices.stream().filter(choice -> !choice.isHuman()).toList();
+        return drawLook(created.get(random.nextInt(created.size())), random, drawn);
     }
 
     private Optional<SpeciesChoice> draw(Predicate<InfoType> allowed, RandomSource random)
@@ -174,7 +230,7 @@ public final class ClassSpecies
         {
             pick -= option.entry().weight();
             if (pick < 0L)
-                return Optional.of(option.choices().get(random.nextInt(option.choices().size())));
+                return Optional.of(drawFrom(option, random));
         }
         return Optional.empty();
     }
@@ -210,17 +266,18 @@ public final class ClassSpecies
         boolean human = SpeciesType.HUMAN.equalsIgnoreCase(entry.species());
         // Humans keep their own skin or that of the class, unless the class names others.
         if (human && entry.looks().isEmpty())
-            return List.of(SpeciesChoice.HUMAN);
+            return resolveHuman(entry);
         SpeciesType type = human ? SpeciesType.human() : SpeciesType.find(entry.species(), provider);
         if (type == null)
         {
             FlansLog.log.warn("Ignoring Species '{}' of {}: no content pack has a species of that name", entry.species(), owner);
             return List.of();
         }
+        checkSets(type, entry);
         Set<String> looks = new LinkedHashSet<>();
         for (String name : entry.looks())
         {
-            String look = type.isArmorBody() ? findArmor(type, name) : type.getSkinNames().stream().filter(name::equalsIgnoreCase).findFirst().orElse(null);
+            String look = findLook(type, name);
             if (look == null)
                 FlansLog.log.warn("Ignoring '{}' of the Species '{}' of {}: the species has no such skin or armor", name, entry.species(), owner);
             else
@@ -234,6 +291,31 @@ public final class ClassSpecies
         if (looks.isEmpty() && !type.isArmorBody())
             looks.add(StringUtils.EMPTY);
         return looks.stream().map(look -> new SpeciesChoice(type.getShortName(), look)).toList();
+    }
+
+    /** Humans with their own skin, and with those they need to have something of a set, if the class gives it to some. */
+    private List<SpeciesChoice> resolveHuman(Entry entry)
+    {
+        if (entry.chances().isEmpty())
+            return List.of(SpeciesChoice.HUMAN);
+        List<SpeciesChoice> choices = new ArrayList<>(List.of(SpeciesChoice.HUMAN));
+        SpeciesType human = SpeciesType.human();
+        checkSets(human, entry);
+        if (entry.chances().entrySet().stream().anyMatch(chance -> chance.getValue() > 0 && human.getOptions().sets().containsKey(chance.getKey())))
+            human.getSkinNames().forEach(skin -> choices.add(new SpeciesChoice(SpeciesType.HUMAN, skin)));
+        return choices;
+    }
+
+    private void checkSets(SpeciesType type, Entry entry)
+    {
+        entry.chances().keySet().stream().filter(set -> !type.getOptions().sets().containsKey(set))
+            .forEach(set -> FlansLog.log.warn("Ignoring '{}' of the Species '{}' of {}: the species has no such set of options", set, entry.species(), owner));
+    }
+
+    @Nullable
+    private String findLook(SpeciesType type, String name)
+    {
+        return type.isArmorBody() ? findArmor(type, name) : type.getSkinNames().stream().filter(name::equalsIgnoreCase).findFirst().orElse(null);
     }
 
     @Nullable

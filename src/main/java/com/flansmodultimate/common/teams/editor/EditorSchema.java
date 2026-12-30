@@ -22,6 +22,7 @@ public final class EditorSchema
 
     private static final int MAX_SPECIES = 64;
     private static final int MAX_LOOKS = 512;
+    private static final int MAX_CHANCES = 16;
 
     private EditorSchema()
     {}
@@ -130,25 +131,43 @@ public final class EditorSchema
 
     private static void species(JsonArray list)
     {
-        require(list.size() <= MAX_SPECIES, "At most " + MAX_SPECIES + " species per class");
+        atMost(list.size(), MAX_SPECIES, "species per class");
         list.forEach(element ->
         {
             JsonObject json = element.getAsJsonObject();
-            require(Set.of(SpeciesFields.NAME, SpeciesFields.WEIGHT, SpeciesFields.LOOKS).containsAll(json.keySet()), "Unknown species field");
+            require(Set.of(SpeciesFields.NAME, SpeciesFields.WEIGHT, SpeciesFields.LOOKS, SpeciesFields.CHANCES).containsAll(json.keySet()), "Unknown species field");
             require(json.has(SpeciesFields.NAME), "Species without a name");
             speciesName(json.get(SpeciesFields.NAME));
             if (json.has(SpeciesFields.WEIGHT))
+                wholeNumber(json.get(SpeciesFields.WEIGHT), ClassSpecies.MAX_WEIGHT, "Species weight");
+            if (json.has(SpeciesFields.CHANCES))
             {
-                double weight = json.get(SpeciesFields.WEIGHT).getAsDouble();
-                require(weight >= 0 && weight <= ClassSpecies.MAX_WEIGHT && weight == Math.rint(weight), "Species weight must be a whole number from 0 to " + ClassSpecies.MAX_WEIGHT);
+                JsonObject chances = json.getAsJsonObject(SpeciesFields.CHANCES);
+                atMost(chances.size(), MAX_CHANCES, "option sets per species");
+                chances.entrySet().forEach(chance ->
+                {
+                    require(chance.getKey().matches("[a-z0-9_:/.\\-]{1,64}"), "Invalid name of an option set");
+                    wholeNumber(chance.getValue(), ClassSpecies.ALWAYS, "The chance of an option set");
+                });
             }
             if (json.has(SpeciesFields.LOOKS))
             {
                 JsonArray looks = json.getAsJsonArray(SpeciesFields.LOOKS);
-                require(looks.size() <= MAX_LOOKS, "At most " + MAX_LOOKS + " skins or armors per species");
+                atMost(looks.size(), MAX_LOOKS, "skins or armors per species");
                 looks.forEach(EditorSchema::speciesName);
             }
         });
+    }
+
+    private static void atMost(int size, int most, String what)
+    {
+        require(size <= most, "At most " + most + " " + what);
+    }
+
+    private static void wholeNumber(JsonElement value, int most, String what)
+    {
+        double number = value.getAsDouble();
+        require(number >= 0 && number <= most && number == Math.rint(number), what + " must be a whole number from 0 to " + most);
     }
 
     private static void speciesName(JsonElement name)

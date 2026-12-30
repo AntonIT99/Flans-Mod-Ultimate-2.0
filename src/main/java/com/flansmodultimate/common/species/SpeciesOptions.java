@@ -9,6 +9,8 @@ import net.minecraft.util.RandomSource;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +28,10 @@ import static com.flansmodultimate.util.TypeReaderUtils.readValuesInLines;
  * What the people of a species can choose about their look: groups such as hair, markings and trousers, each with entries that are
  * painted over the skin, and colours for the grey parts of them. The groups are drawn in the order of the definition, so a jacket
  * that comes after a shirt lies over it.
+ * <p>
+ * Groups can belong to a set, such as implants, which most people have nothing of. A look drawn at random has several matching
+ * things of a set or none at all.
+ * </p>
  */
 public final class SpeciesOptions
 {
@@ -59,12 +65,14 @@ public final class SpeciesOptions
      *            name of the sheet painted over that of the species' own parts, or an empty string for none
      * @param hides
      *            the groups that are not drawn while this is worn
+     * @param style
+     *            what it has to have in common with the other things of its set, or an empty string when it goes with all of them
      * @param skinTexture
      *            the first sheet, known on the client only
      * @param modelTexture
      *            the second sheet, known on the client only
      */
-    public record Entry(String name, String skinLayer, String modelLayer, Sex sex, Set<String> hides, @Nullable ResourceLocation skinTexture, @Nullable ResourceLocation modelTexture)
+    public record Entry(String name, String skinLayer, String modelLayer, Sex sex, Set<String> hides, String style, @Nullable ResourceLocation skinTexture, @Nullable ResourceLocation modelTexture)
     {
         public boolean fits(boolean female)
         {
@@ -84,11 +92,13 @@ public final class SpeciesOptions
      * @param required
      *            whether there always is one of them
      * @param chance
-     *            how likely a look drawn at random has one of them, in percent
+     *            how likely a look drawn at random has one of them, in percent; for a group of a set, among those who have the set
+     * @param set
+     *            the set the group belongs to, or an empty string
      * @param colours
      *            the colours by name; the first one is the usual one
      */
-    public record Group(String name, String from, String coloursOf, SpeciesLook.Pick usual, boolean required, int chance, Map<String, Entry> entries, Map<String, Integer> colours)
+    public record Group(String name, String from, String coloursOf, SpeciesLook.Pick usual, boolean required, int chance, String set, Map<String, Entry> entries, Map<String, Integer> colours)
     {
         /** Whether someone with this body can have picked this. */
         boolean offers(SpeciesLook.Pick pick, boolean female)
@@ -115,18 +125,21 @@ public final class SpeciesOptions
     {}
 
     private final Map<String, Group> groups;
+    /** How likely a look drawn at random has something of a set, in percent. */
+    private final Map<String, Integer> sets;
 
     private SpeciesOptions()
     {
-        this(Map.of());
+        this(Map.of(), Map.of());
     }
 
-    private SpeciesOptions(Map<String, Group> groups)
+    private SpeciesOptions(Map<String, Group> groups, Map<String, Integer> sets)
     {
         this.groups = groups;
+        this.sets = sets;
     }
 
-    /** Reads the {@code OptionGroup}, {@code Option} and {@code OptionColor} lines. What cannot be read is reported and left out. */
+    /** Reads the {@code OptionSet}, {@code OptionGroup}, {@code Option} and {@code OptionColor} lines. What cannot be read is reported and left out. */
     public static SpeciesOptions read(TypeFile file, UnaryOperator<String> sanitizer)
     {
         Map<String, Group> groups = new LinkedHashMap<>();
@@ -148,7 +161,28 @@ public final class SpeciesOptions
                 group.entries().putIfAbsent(name, readEntry(name, values, sanitizer, file));
         }
         readColours(groups, file);
-        return groups.isEmpty() ? NONE : new SpeciesOptions(groups);
+        return groups.isEmpty() ? NONE : new SpeciesOptions(groups, readSets(file));
+    }
+
+    private static Map<String, Integer> readSets(TypeFile file)
+    {
+        Map<String, Integer> sets = new LinkedHashMap<>();
+        for (String[] values : readValuesInLines("OptionSet", file, 2).orElse(List.of()))
+        {
+            Integer chance = StringUtils.startsWithIgnoreCase(values[1], "Chance=") ? parseChance(StringUtils.substringAfter(values[1], "=")) : null;
+            if (chance == null || !SpeciesLook.isName(values[0].toLowerCase(Locale.ROOT)))
+                logError("OptionSet '" + String.join(" ", values) + "' needs a valid name and a chance such as Chance=10; ignoring it", file);
+            else
+                sets.putIfAbsent(values[0].toLowerCase(Locale.ROOT), chance);
+        }
+        return sets;
+    }
+
+    /** The percentage a text stands for, at most 100, or null when it is something else. */
+    @Nullable
+    public static Integer parseChance(String text)
+    {
+        return StringUtils.isNumeric(text) && text.length() < 4 ? Integer.valueOf(Math.min(100, Integer.parseInt(text))) : null;
     }
 
     private static void readColours(Map<String, Group> groups, TypeFile file)
@@ -172,6 +206,7 @@ public final class SpeciesOptions
         SpeciesLook.Pick usual = INHERITED;
         boolean required = false;
         int chance = INHERITED_CHANCE;
+        String set = StringUtils.EMPTY;
         for (int i = 1; i < values.length; i++)
         {
             String value = StringUtils.substringAfter(values[i], "=");
@@ -181,11 +216,12 @@ public final class SpeciesOptions
                 case "colorsof" -> coloursOf = value.toLowerCase(Locale.ROOT);
                 case "default" -> usual = Objects.requireNonNullElse(SpeciesLook.Pick.parse(value), usual);
                 case "required" -> required = true;
-                case "chance" -> chance = StringUtils.isNumeric(value) && value.length() < 4 ? Math.min(100, Integer.parseInt(value)) : chance;
+                case "chance" -> chance = Objects.requireNonNullElse(parseChance(value), chance);
+                case "set" -> set = value.toLowerCase(Locale.ROOT);
                 default -> logError("Unknown entry '" + values[i] + "' of the OptionGroup '" + name + "'", file);
             }
         }
-        return new Group(name, from, coloursOf, usual, required, chance, new LinkedHashMap<>(), new LinkedHashMap<>());
+        return new Group(name, from, coloursOf, usual, required, chance, set, new LinkedHashMap<>(), new LinkedHashMap<>());
     }
 
     private static Entry readEntry(String name, String[] values, UnaryOperator<String> sanitizer, TypeFile file)
@@ -194,6 +230,7 @@ public final class SpeciesOptions
         String modelLayer = StringUtils.EMPTY;
         Sex sex = Sex.BOTH;
         Set<String> hides = Set.of();
+        String style = StringUtils.EMPTY;
         for (int i = 3; i < values.length; i++)
         {
             if (values[i].equalsIgnoreCase("Male"))
@@ -202,12 +239,14 @@ public final class SpeciesOptions
                 sex = Sex.FEMALE;
             else if (StringUtils.startsWithIgnoreCase(values[i], "Hides="))
                 hides = Set.of(StringUtils.split(StringUtils.substringAfter(values[i], "=").toLowerCase(Locale.ROOT), ','));
+            else if (StringUtils.startsWithIgnoreCase(values[i], "Style="))
+                style = StringUtils.substringAfter(values[i], "=").toLowerCase(Locale.ROOT);
             else if (i == 3)
                 modelLayer = layer(values[i], sanitizer);
             else
                 logError("Unknown entry '" + values[i] + "' of the Option '" + name + "'", file);
         }
-        return new Entry(name, skinLayer, modelLayer, sex, hides, null, null);
+        return new Entry(name, skinLayer, modelLayer, sex, hides, style, null, null);
     }
 
     private static String layer(String name, UnaryOperator<String> sanitizer)
@@ -239,16 +278,16 @@ public final class SpeciesOptions
         groups.forEach((name, group) ->
         {
             Map<String, Entry> entries = new LinkedHashMap<>();
-            group.entries().forEach((entryName, entry) -> entries.put(entryName, new Entry(entryName, entry.skinLayer(), entry.modelLayer(), entry.sex(), entry.hides(),
+            group.entries().forEach((entryName, entry) -> entries.put(entryName, new Entry(entryName, entry.skinLayer(), entry.modelLayer(), entry.sex(), entry.hides(), entry.style(),
                 entry.skinLayer().isEmpty() ? null : textures.apply(entry.skinLayer()), entry.modelLayer().isEmpty() ? null : textures.apply(entry.modelLayer()))));
             loaded.put(name, withContent(group, entries, group.colours()));
         });
-        return new SpeciesOptions(loaded);
+        return new SpeciesOptions(loaded, sets);
     }
 
     private static Group withContent(Group group, Map<String, Entry> entries, Map<String, Integer> colours)
     {
-        return new Group(group.name(), group.from(), group.coloursOf(), group.usual(), group.required(), group.chance(), entries, colours);
+        return new Group(group.name(), group.from(), group.coloursOf(), group.usual(), group.required(), group.chance(), group.set(), entries, colours);
     }
 
     /** These options and those of another definition of the same species. Of two with the same name the first one counts. */
@@ -258,7 +297,14 @@ public final class SpeciesOptions
             return other;
         Map<String, Group> merged = new LinkedHashMap<>(groups);
         other.groups.forEach((name, group) -> merged.merge(name, group, SpeciesOptions::merge));
-        return new SpeciesOptions(merged);
+        return new SpeciesOptions(merged, mergeSets(sets, other.sets));
+    }
+
+    private static Map<String, Integer> mergeSets(Map<String, Integer> first, Map<String, Integer> second)
+    {
+        Map<String, Integer> merged = new LinkedHashMap<>(first);
+        second.forEach(merged::putIfAbsent);
+        return merged;
     }
 
     private static Group merge(Group first, Group second)
@@ -283,8 +329,8 @@ public final class SpeciesOptions
         Map<String, Group> resolved = new LinkedHashMap<>();
         for (Group group : groups.values())
         {
-            SpeciesOptions source = group.from().isEmpty() ? null : species.apply(group.from());
-            Group borrowed = source == null ? null : source.groups.get(group.name());
+            SpeciesOptions source = sourceOf(group, species);
+            Group borrowed = source.groups.get(group.name());
             Group whole = inherit(borrowed == null ? group : merge(group, borrowed), borrowed);
             // A group whose entries come from a content pack that is missing has nothing to offer.
             if (!whole.entries().isEmpty())
@@ -295,7 +341,23 @@ public final class SpeciesOptions
             Group source = group.colours().isEmpty() ? resolved.get(group.coloursOf()) : null;
             return source == null ? group : withContent(group, group.entries(), source.colours());
         });
-        return resolved.isEmpty() ? NONE : new SpeciesOptions(resolved);
+        return resolved.isEmpty() ? NONE : new SpeciesOptions(resolved, resolveSets(resolved.values(), species));
+    }
+
+    /** The options of the species a group borrows from. */
+    private static SpeciesOptions sourceOf(Group group, Function<String, SpeciesOptions> species)
+    {
+        return group.from().isEmpty() ? NONE : Objects.requireNonNullElse(species.apply(group.from()), NONE);
+    }
+
+    /** The sets that have a group, with their own chance or that of the species they are borrowed from. */
+    private Map<String, Integer> resolveSets(Collection<Group> resolved, Function<String, SpeciesOptions> species)
+    {
+        Map<String, Integer> found = new LinkedHashMap<>();
+        for (Group group : resolved)
+            if (!group.set().isEmpty())
+                found.computeIfAbsent(group.set(), set -> sets.getOrDefault(set, sourceOf(group, species).sets.getOrDefault(set, DEFAULT_CHANCE)));
+        return found;
     }
 
     private static Group inherit(Group group, @Nullable Group source)
@@ -308,7 +370,14 @@ public final class SpeciesOptions
             chance = DEFAULT_CHANCE;
         String coloursOf = group.coloursOf().isEmpty() && source != null ? source.coloursOf() : group.coloursOf();
         boolean required = group.required() || source != null && source.required();
-        return new Group(group.name(), group.from(), coloursOf, usual, required, chance, group.entries(), group.colours());
+        String set = group.set().isEmpty() && source != null ? source.set() : group.set();
+        return new Group(group.name(), group.from(), coloursOf, usual, required, chance, set, group.entries(), group.colours());
+    }
+
+    /** The sets of the groups, each with how likely a look drawn at random has something of it, in percent. */
+    public Map<String, Integer> sets()
+    {
+        return Collections.unmodifiableMap(sets);
     }
 
     public Collection<Group> groups()
@@ -398,20 +467,61 @@ public final class SpeciesOptions
         return cleaned;
     }
 
-    /** A look drawn at random, as the chances of the groups have it. */
-    public SpeciesLook random(boolean female, RandomSource random)
+    /**
+     * A look drawn at random, as the chances of the groups have it.
+     *
+     * @param chances
+     *            how likely it has something of a set, in percent, for those sets where it is not as likely as usual
+     */
+    public SpeciesLook random(boolean female, RandomSource random, Map<String, Integer> chances)
     {
+        Set<String> ofSets = drawSets(female, random, chances);
+        Map<String, String> styles = new HashMap<>();
         SpeciesLook look = new SpeciesLook(female, 0, Map.of());
         for (Group group : groups.values())
         {
             List<Entry> entries = group.entries(female);
-            boolean worn = !entries.isEmpty() && (group.required() || random.nextInt(100) < group.chance());
-            String name = worn ? entries.get(random.nextInt(entries.size())).name() : SpeciesLook.NONE;
+            boolean drawn = group.set().isEmpty() ? random.nextInt(100) < group.chance() : ofSets.contains(group.name());
+            boolean worn = !entries.isEmpty() && (group.required() || drawn);
+            String name = SpeciesLook.NONE;
+            if (worn)
+            {
+                List<Entry> matching = matching(entries, styles.get(group.set()));
+                Entry entry = matching.get(random.nextInt(matching.size()));
+                name = entry.name();
+                if (!group.set().isEmpty() && !entry.style().isEmpty())
+                    styles.putIfAbsent(group.set(), entry.style());
+            }
             // A group with the colours of another one matches it, as a beard does the hair.
             boolean coloured = worn && !group.colours().isEmpty() && !groups.containsKey(group.coloursOf());
             String colour = coloured ? List.copyOf(group.colours().keySet()).get(random.nextInt(group.colours().size())) : StringUtils.EMPTY;
             look = look.with(group.name(), new SpeciesLook.Pick(name, colour));
         }
         return look;
+    }
+
+    /** The entries that go with a style, or all when none does. */
+    private static List<Entry> matching(List<Entry> entries, @Nullable String style)
+    {
+        List<Entry> matching = entries.stream().filter(entry -> style == null || entry.style().isEmpty() || entry.style().equals(style)).toList();
+        return matching.isEmpty() ? entries : matching;
+    }
+
+    /** The groups someone has something of because they have the set. Whoever has a set has at least one thing of it. */
+    private Set<String> drawSets(boolean female, RandomSource random, Map<String, Integer> chances)
+    {
+        Set<String> drawn = new HashSet<>();
+        sets.forEach((set, chance) ->
+        {
+            if (random.nextInt(100) >= chances.getOrDefault(set, chance))
+                return;
+            List<Group> open = groups.values().stream().filter(group -> group.set().equals(set) && group.chance() > 0 && !group.entries(female).isEmpty()).toList();
+            List<String> worn = open.stream().filter(group -> random.nextInt(100) < group.chance()).map(Group::name).toList();
+            if (!worn.isEmpty())
+                drawn.addAll(worn);
+            else if (!open.isEmpty())
+                drawn.add(open.get(random.nextInt(open.size())).name());
+        });
+        return drawn;
     }
 }

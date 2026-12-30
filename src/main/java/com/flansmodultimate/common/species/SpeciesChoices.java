@@ -67,6 +67,9 @@ public final class SpeciesChoices
         SpeciesChoice wished = ArmourVariants.speciesOf(wish);
         if (wished != null && !wished.look().isDefault() || !own.species().equalsIgnoreCase(given.species()))
             return given;
+        // Someone drawn with a skin that is not their own, as for implants, has the one they made if there is one.
+        if (!given.isHuman() && given.isHumanSpecies())
+            return own.skin().isBlank() ? given.withLook(given.look().withSize(own.look().size())) : playerClass.getSpecies().choose(own, type -> true, null).orElseGet(() -> given.withLook(own.look()));
         if (given.isHuman())
             return playerClass.getSkinOverrideVariants().isEmpty() ? own : given.withLook(SpeciesLook.DEFAULT.withSize(own.look().size()));
         return own.look().isDefault() ? given : given.withLook(own.look());

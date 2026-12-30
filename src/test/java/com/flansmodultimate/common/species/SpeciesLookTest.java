@@ -19,7 +19,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -49,6 +51,13 @@ class SpeciesLookTest
             "Option tattoos lines tattoo_lines", "Option tattoos bands tattoo_bands Female", "OptionGroup hat", "Option hat hood hood_skin hood_model Hides=hair,tattoos");
         species("Human", "FemaleBody Slim", "Skin ivory human_ivory", "Skin dark human_dark", "OptionGroup hair Default=short@brown", "Option hair short hair_short", "Option hair long hair_long hair_long_model",
             "OptionColor hair black 101010", "OptionColor hair brown 5A3B1C", "OptionGroup beard ColorsOf=hair", "Option beard full beard_full Male");
+    }
+
+    private static SpeciesType withImplants(String shortName, String chance)
+    {
+        return species(shortName, "Skin red " + shortName + "_red", "OptionSet implants Chance=" + chance, "OptionGroup right_arm Set=implants Chance=60", "Option right_arm plated r_plated Style=plated",
+            "Option right_arm gold r_gold Style=gold", "OptionColor right_arm grey 808080", "OptionColor right_arm red C02020", "OptionGroup left_arm Set=implants Chance=60 ColorsOf=right_arm",
+            "Option left_arm plated l_plated Style=plated", "Option left_arm gold l_gold Style=gold", "OptionGroup eye Set=implants Chance=20", "Option eye lens lens", "OptionGroup hat Chance=0", "Option hat hood hood");
     }
 
     private static SpeciesType species(String shortName, String... lines)
@@ -158,5 +167,41 @@ class SpeciesLookTest
                 fail("the beard is for men");
         }
         assertEquals(Set.of("none", "short", "long"), hair);
+    }
+
+    @Test
+    void aRandomLookHasNothingOfASetOrMatchingThings()
+    {
+        SpeciesType type = withImplants("lookTestImplants", "30");
+        assertEquals(Map.of("implants", 30), type.getOptions().sets());
+        RandomSource random = RandomSource.create(6);
+        int wearers = 0;
+        int single = 0;
+        for (int i = 0; i < 2000; i++)
+        {
+            Map<String, SpeciesLook.Pick> options = type.randomLook(random).options();
+            assertTrue(options.get("hat").isNothing());
+            List<String> worn = Stream.of("right_arm", "left_arm", "eye").filter(group -> !options.get(group).isNothing()).toList();
+            wearers += worn.isEmpty() ? 0 : 1;
+            single += worn.size() == 1 ? 1 : 0;
+            if (worn.contains("right_arm") && worn.contains("left_arm"))
+                assertEquals(options.get("right_arm").name(), options.get("left_arm").name(), "the arms go together");
+        }
+        assertEquals(600, wearers, 80);
+        assertTrue(single > 0 && single < wearers);
+        for (int i = 0; i < 200; i++)
+        {
+            assertTrue(type.randomLook(random, Map.of("implants", 0)).options().values().stream().allMatch(SpeciesLook.Pick::isNothing));
+            assertFalse(type.randomLook(random, Map.of("implants", 100)).options().values().stream().allMatch(SpeciesLook.Pick::isNothing));
+        }
+    }
+
+    @Test
+    void aSetIsBorrowedWithItsGroups()
+    {
+        withImplants("lookTestLender", "40");
+        SpeciesType borrower = species("lookTestBorrower", "Skin red borrower_red", "OptionGroup right_arm From=lookTestLender", "OptionGroup eye From=lookTestLender Set=eyes");
+        assertEquals(Map.of("implants", 40, "eyes", 50), borrower.getOptions().sets());
+        assertEquals(Map.of("implants", 5), species("lookTestRarely", "OptionSet implants Chance=5", "OptionSet unused Chance=5", "OptionGroup right_arm From=lookTestLender").getOptions().sets());
     }
 }

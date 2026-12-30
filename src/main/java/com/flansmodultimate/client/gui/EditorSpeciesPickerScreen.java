@@ -2,12 +2,15 @@ package com.flansmodultimate.client.gui;
 
 import com.flansmodultimate.common.species.SpeciesArmors;
 import com.flansmodultimate.common.species.SpeciesChoice;
+import com.flansmodultimate.common.teams.editor.SpeciesFields;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.SpeciesType;
 import com.flansmodultimate.platform.client.ClientPlatform;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -19,15 +22,18 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/** Picks a species for a class in the Teams editor, or the skins or armors one is drawn with. */
+/** Picks a species for a class in the Teams editor, or the skins or armors one is drawn with and how many of them have implants or the like. */
 @SuppressWarnings("DataFlowIssue") // Screen initializes minecraft before init, callbacks and rendering.
 public final class EditorSpeciesPickerScreen extends Screen
 {
     private static final int TOP = 65;
     private static final int ROW_HEIGHT = 22;
+    /** What a click on the button of an option set goes through; before the first one the species decides. */
+    private static final List<Integer> CHANCES = List.of(0, 5, 10, 15, 20, 30, 50, 75, 100);
 
     private record Row(String id, String name)
     {}
@@ -37,20 +43,26 @@ public final class EditorSpeciesPickerScreen extends Screen
     private final Predicate<String> chosen;
     private final Consumer<String> onPick;
     private final boolean closes;
+    /** The option sets of the species whose looks are marked. */
+    private final List<String> sets;
+    /** The line of the class the looks belong to. */
+    private final JsonObject entry;
     private String query = "";
     private int page;
     private int rows;
     private int left;
     private int panelWidth;
 
-    private EditorSpeciesPickerScreen(Screen parent, Component title, List<Row> choices, Predicate<String> chosen, Consumer<String> onPick, boolean closes)
+    private EditorSpeciesPickerScreen(Screen parent, Component title, List<Row> choices, Predicate<String> chosen, Consumer<String> onPick, List<String> sets, @Nullable JsonObject entry)
     {
         super(title);
         this.parent = parent;
         this.choices = choices;
         this.chosen = chosen;
         this.onPick = onPick;
-        this.closes = closes;
+        this.sets = sets;
+        this.entry = Objects.requireNonNullElseGet(entry, JsonObject::new);
+        closes = entry == null;
     }
 
     /** Lets the player pick one species, human included. */
@@ -59,12 +71,14 @@ public final class EditorSpeciesPickerScreen extends Screen
         List<Row> species = new ArrayList<>();
         species.add(new Row(SpeciesType.HUMAN, name(SpeciesType.HUMAN)));
         SpeciesType.values().stream().map(type -> new Row(type.getShortName(), type.getNameComponent().getString())).sorted(Comparator.comparing(Row::name, String.CASE_INSENSITIVE_ORDER)).forEach(species::add);
-        return new EditorSpeciesPickerScreen(parent, TeamsEditorScreen.tr("add_species"), species, id -> false, onPick, true);
+        return new EditorSpeciesPickerScreen(parent, TeamsEditorScreen.tr("add_species"), species, id -> false, onPick, List.of(), null);
     }
 
-    /** Lets the player mark which skins or armors a species is drawn with. */
-    public static EditorSpeciesPickerScreen forLooks(Screen parent, String species, JsonArray looks)
+    /** Lets the player mark which skins or armors a species of a class is drawn with. */
+    public static EditorSpeciesPickerScreen forLooks(Screen parent, JsonObject entry)
     {
+        String species = entry.get(SpeciesFields.NAME).getAsString();
+        JsonArray looks = entry.getAsJsonArray(SpeciesFields.LOOKS);
         SpeciesType type = new SpeciesChoice(species, "").findType();
         List<Row> choices = new ArrayList<>();
         if (type != null && type.isArmorBody())
@@ -75,7 +89,7 @@ public final class EditorSpeciesPickerScreen extends Screen
         {
             if (!looks.remove(new JsonPrimitive(id)))
                 looks.add(id);
-        }, false);
+        }, type == null ? List.of() : List.copyOf(type.getOptions().sets().keySet()), entry);
     }
 
     /** Whether there is more than one skin or armor to choose from. */
@@ -135,7 +149,42 @@ public final class EditorSpeciesPickerScreen extends Screen
             if ((page + 1) * rows < filtered().size())
                 page++;
         }).bounds(left + 30, height - 42, 25, 20).build());
+        int setWidth = Math.min(140, (panelWidth - 150) / Math.max(1, sets.size()));
+        for (int i = 0; i < sets.size(); i++)
+        {
+            String set = sets.get(i);
+            addRenderableWidget(Button.builder(chanceText(set), button ->
+            {
+                nextChance(set);
+                button.setMessage(chanceText(set));
+            }).bounds(left + 60 + i * setWidth, height - 42, setWidth - 5, 20).build());
+        }
         addRenderableWidget(Button.builder(TeamsEditorScreen.tr("back"), button -> onClose()).bounds(left + panelWidth - 85, height - 42, 85, 20).build());
+    }
+
+    /** How many of those drawn have something of an option set, or -1 when the class leaves it to the species. */
+    private int chance(String set)
+    {
+        JsonObject chances = entry.getAsJsonObject(SpeciesFields.CHANCES);
+        return chances == null || !chances.has(set) ? -1 : chances.get(set).getAsInt();
+    }
+
+    private Component chanceText(String set)
+    {
+        int chance = chance(set);
+        Component name = Component.translatableWithFallback("gui.flansmodultimate.species.set." + set, SpeciesChoice.skinName(set).getString());
+        return name.copy().append(": ").append(chance < 0 ? TeamsEditorScreen.tr("species_usual") : Component.literal(chance + "%"));
+    }
+
+    private void nextChance(String set)
+    {
+        int chance = chance(set);
+        JsonObject chances = entry.has(SpeciesFields.CHANCES) ? entry.getAsJsonObject(SpeciesFields.CHANCES) : new JsonObject();
+        CHANCES.stream().filter(next -> next > chance).findFirst().ifPresentOrElse(next -> chances.addProperty(set, next), () -> chances.remove(set));
+        if (chances.size() == 0)
+            entry.remove(SpeciesFields.CHANCES);
+        else
+            entry.add(SpeciesFields.CHANCES, chances);
     }
 
     private List<Row> filtered()

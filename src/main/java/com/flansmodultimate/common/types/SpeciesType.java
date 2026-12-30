@@ -347,13 +347,24 @@ public final class SpeciesType extends InfoType
     /** A look drawn at random, of the usual size. */
     public SpeciesLook randomLook(RandomSource random)
     {
-        return randomLook(random.nextBoolean(), random);
+        return randomLook(random, Map.of());
+    }
+
+    /**
+     * The same with other chances for something of a set, such as implants.
+     *
+     * @param chances
+     *            the chances in percent, by the name of the set
+     */
+    public SpeciesLook randomLook(RandomSource random, Map<String, Integer> chances)
+    {
+        return getOptions().random(random.nextBoolean() && hasFemaleBody(), random, chances);
     }
 
     /** The same for a male or a female body, where the species has both. */
     public SpeciesLook randomLook(boolean female, RandomSource random)
     {
-        return getOptions().random(hasFemaleBody() && female, random);
+        return getOptions().random(hasFemaleBody() && female, random, Map.of());
     }
 
     /** The body of someone who is some percent taller than the species usually is. */
