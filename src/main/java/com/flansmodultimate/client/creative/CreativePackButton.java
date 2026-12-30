@@ -1,16 +1,11 @@
 package com.flansmodultimate.client.creative;
 
 import com.flansmodultimate.FlansMod;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -25,12 +20,10 @@ import java.util.Map;
  * Limits the mod's creative tabs to one content pack. The button sits in the free corner above the scroll bar; a click lists the packs in place of the items,
  * where the search box searches the packs. The list has no scroll bar of its own: the screen holds as many empty slots as the list is long and scrolls those.
  */
-public final class CreativePackButton extends AbstractButton
+public final class CreativePackButton extends CreativeTabButton
 {
     private static final String KEY_PREFIX = "gui." + FlansMod.MOD_ID + ".creative_packs.";
-    private static final int SIZE = 12;
     private static final int BUTTON_X = 175;
-    private static final int BUTTON_Y = 4;
 
     private static final int LIST_X = 8;
     private static final int LIST_Y = 17;
@@ -43,15 +36,9 @@ public final class CreativePackButton extends AbstractButton
     /** Above the slots and below the item on the cursor. */
     private static final int LIST_DEPTH = 200;
 
-    private static final int BORDER = 0xFF000000;
-    private static final int BACKGROUND = 0xFF6E6E6E;
-    private static final int HOVERED_BACKGROUND = 0xFF7E88BF;
     private static final int LIST_BACKGROUND = 0xFF4A4A4A;
-    private static final int TEXT = 0xFFFFFFFF;
-    private static final int CHOSEN_TEXT = 0xFFFFFF55;
     private static final int COUNT_TEXT = 0xFFB0B0B0;
 
-    private final CreativeTabScreen screen;
     private final int left;
     private final int top;
     private boolean open;
@@ -63,14 +50,14 @@ public final class CreativePackButton extends AbstractButton
 
     public CreativePackButton(CreativeTabScreen screen, int left, int top)
     {
-        super(left + BUTTON_X, top + BUTTON_Y, SIZE, SIZE, Component.translatable(KEY_PREFIX + "title"));
-        this.screen = screen;
+        super(screen, left + BUTTON_X, top, Component.translatable(KEY_PREFIX + "title"));
         this.left = left;
         this.top = top;
         followTab();
     }
 
     /** Shows the button only where there is something to choose. */
+    @Override
     public void followTab()
     {
         visible = CreativeTabContents.isOwnTab(screen.flansmodultimateSelectedTab())
@@ -159,26 +146,30 @@ public final class CreativePackButton extends AbstractButton
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick)
+    protected Component getChoice()
     {
-        graphics.fill(getX(), getY(), getX() + SIZE, getY() + SIZE, BORDER);
-        graphics.fill(getX() + 1, getY() + 1, getX() + SIZE - 1, getY() + SIZE - 1, isHovered() || open ? HOVERED_BACKGROUND : BACKGROUND);
-        // A funnel, lit while only one pack is shown
-        int color = CreativeTabContents.getChosenPack() == null ? TEXT : CHOSEN_TEXT;
-        graphics.fill(getX() + 2, getY() + 3, getX() + 10, getY() + 4, color);
-        graphics.fill(getX() + 3, getY() + 5, getX() + 9, getY() + 6, color);
-        graphics.fill(getX() + 5, getY() + 7, getX() + 7, getY() + 9, color);
+        return nameOf(CreativeTabContents.getChosenPack());
     }
 
     @Override
-    protected void updateWidgetNarration(@NotNull NarrationElementOutput output)
+    protected boolean isLit()
     {
-        defaultButtonNarrationText(output);
+        return CreativeTabContents.getChosenPack() != null;
     }
 
-    private void updateTooltip()
+    @Override
+    protected boolean isPressedDown()
     {
-        setTooltip(Tooltip.create(getMessage().copy().append(CommonComponents.NEW_LINE).append(nameOf(CreativeTabContents.getChosenPack()).copy().withStyle(ChatFormatting.GRAY))));
+        return open;
+    }
+
+    /** A funnel. */
+    @Override
+    protected void renderIcon(GuiGraphics graphics, int x, int y, int color)
+    {
+        graphics.fill(x + 2, y + 3, x + 10, y + 4, color);
+        graphics.fill(x + 3, y + 5, x + 9, y + 6, color);
+        graphics.fill(x + 5, y + 7, x + 7, y + 9, color);
     }
 
     private int firstLine()

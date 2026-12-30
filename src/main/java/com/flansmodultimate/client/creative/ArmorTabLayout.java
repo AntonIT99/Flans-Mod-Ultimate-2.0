@@ -5,8 +5,10 @@ import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 /** Places armor in the nine columns of a creative tab: two sets side by side with an empty column between them, then the pieces without a set. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -31,10 +33,12 @@ public final class ArmorTabLayout
     /**
      * @param items
      *            sorted by pack, then by set with the pieces without a set last
+     * @param shownBySlot
+     *            everything to show for a set, among it the pieces borrowed from other sets
      * @param empty
      *            stands for an empty slot
      */
-    public static <T> List<T> arrange(List<T> items, Function<T, Place> placeOf, T empty)
+    public static <T> List<T> arrange(List<T> items, Function<T, Place> placeOf, IntFunction<Map<Integer, T>> shownBySlot, T empty)
     {
         List<T> cells = new ArrayList<>();
         Place previous = null;
@@ -58,13 +62,20 @@ public final class ArmorTabLayout
                 cells.add(item);
             else
             {
-                int cell = start + setInPack / SETS_PER_ROW * COLUMNS + setInPack % SETS_PER_ROW * SECOND_SET_COLUMN + place.slot();
-                fill(cells, cell + 1, empty);
-                cells.set(cell, item);
+                int firstCell = start + setInPack / SETS_PER_ROW * COLUMNS + setInPack % SETS_PER_ROW * SECOND_SET_COLUMN;
+                if (newPack || !Objects.equals(previous.set(), place.set()))
+                    shownBySlot.apply(place.set()).forEach((slot, shown) -> put(cells, firstCell + slot, shown, empty));
+                put(cells, firstCell + place.slot(), item, empty);
             }
             previous = place;
         }
         return cells;
+    }
+
+    private static <T> void put(List<T> cells, int cell, T item, T empty)
+    {
+        fill(cells, cell + 1, empty);
+        cells.set(cell, item);
     }
 
     private static <T> void fill(List<T> cells, int size, T empty)
