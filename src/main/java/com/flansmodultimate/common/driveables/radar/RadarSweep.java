@@ -75,9 +75,15 @@ public final class RadarSweep
     {
         if (driveable.isWreck() || driveable.isEngineDisabled())
             return RadarStatus.OFFLINE;
-        if (RadarRules.isTooLow(driveable.getY(), level.getSeaLevel(), type.isPlaneRadar()))
+        if (RadarRules.isTooLow(driveable.getY(), seaLevel(level), type.isPlaneRadar()))
             return RadarStatus.TOO_LOW;
         return isUnderOpenSky(driveable, level) ? RadarStatus.WORKING : RadarStatus.COVERED;
+    }
+
+    /** The sea of this world's own terrain. {@code Level#getSeaLevel} always answers 63, far above the ground of a flat world. */
+    private static int seaLevel(ServerLevel level)
+    {
+        return level.getChunkSource().getGenerator().getSeaLevel();
     }
 
     private static List<Driveable> driveables(Driveable own, DriveableType type, ServerLevel level)

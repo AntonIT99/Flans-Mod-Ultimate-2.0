@@ -9,6 +9,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class VehicleStatusLinesTest
 {
     @Test
+    void roundingInTheSumOfManyPartsIsNoDamage()
+    {
+        assertFalse(VehicleStatusLines.isDamaged(99.99999F));
+        assertEquals(Flooding.NONE, Flooding.of(99.99999F));
+        assertTrue(VehicleStatusLines.isDamaged(99.8F));
+    }
+
+    @Test
     void floodingFollowsWhatIsLeftOfTheHull()
     {
         assertEquals(Flooding.NONE, Flooding.of(100F));

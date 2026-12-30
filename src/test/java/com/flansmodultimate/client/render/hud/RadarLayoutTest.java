@@ -27,6 +27,24 @@ class RadarLayoutTest
     }
 
     @Test
+    void theScreenZoomsInUntilTheFurthestContactJustFits()
+    {
+        assertEquals(1024F, RadarLayout.shownRange(1024F, 0D, 0F), EPSILON);
+        assertEquals(1024F, RadarLayout.shownRange(1024F, 900D, 0F), EPSILON);
+        assertEquals(128F, RadarLayout.shownRange(1024F, 110D, 0F), EPSILON);
+        assertEquals(64F, RadarLayout.shownRange(1024F, 5D, 0F), EPSILON);
+        assertEquals(69F, RadarLayout.shownRange(69F, 5D, 0F), EPSILON);
+    }
+
+    @Test
+    void theZoomDoesNotFlickerForAContactAtItsLimit()
+    {
+        assertEquals(128F, RadarLayout.shownRange(1024F, 60D, 128F), EPSILON);
+        assertEquals(64F, RadarLayout.shownRange(1024F, 50D, 128F), EPSILON);
+        assertEquals(128F, RadarLayout.shownRange(1024F, 62D, 64F), EPSILON);
+    }
+
+    @Test
     void theScreenGoesBelowTheReadoutAndBesideItWhereThatIsFull()
     {
         assertEquals(new RadarLayout.Position(560F, 104F), RadarLayout.place(550F, 100F, 636F, 280F, 76F, 90F));

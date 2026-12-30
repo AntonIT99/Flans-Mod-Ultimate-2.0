@@ -1590,7 +1590,7 @@ public final class ClientHudOverlays
         float ceiling = driveable instanceof Plane plane && plane.getPlaneType() != null ? plane.getPlaneType().getFlightCeiling() : 0F;
         Component altitudeText = ceiling > 0F ? Component.translatable("hud.flansmodultimate.driveable.altitude_ceiling", altitude, Math.round(ceiling))
             : Component.translatable("hud.flansmodultimate.driveable.altitude", altitude);
-        Component compassText = Component.translatable("hud.flansmodultimate.driveable.compass", compassDirection(driveable.getYaw()));
+        Component compassText = Component.translatable("hud.flansmodultimate.driveable.compass", compassDirection(driveable.getEntityFacingYaw(driveable.getYaw())));
         // Vehicles marked ShootWithOpenDoor arm their weapons with the door key, which the HUD reminds of
         String weaponArmingKey = driveable.isDoorOpen() ? "hud.flansmodultimate.driveable.weapon.ready" : "hud.flansmodultimate.driveable.weapon.disabled";
         Component weaponArmingText = atDriverControls && vehicleType != null && vehicleType.isShootWithOpenDoor() ? Component.translatable(weaponArmingKey, KeyInputHandler.getDoorKeyName()) : null;

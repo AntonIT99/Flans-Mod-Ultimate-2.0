@@ -66,8 +66,8 @@ final class VehicleAttitudeHud
         pose.mulPose(Axis.XP.rotationDegrees(-TILT));
         // The model is measured facing away from where it faces here.
         pose.translate(bounds.getCenter().x, -bounds.getCenter().y, bounds.getCenter().z);
-        // Takes the heading out again, which the renderer puts in.
-        pose.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTick, driveable.getPrevYaw(), driveable.getYaw())));
+        // Takes the heading out again, which the renderer puts in. The nose lies a quarter turn off the hull's own yaw.
+        pose.mulPose(Axis.YP.rotationDegrees(driveable.getEntityFacingYaw(Mth.rotLerp(partialTick, driveable.getPrevYaw(), driveable.getYaw()))));
 
         Lighting.setupForEntityInInventory();
         RenderSystem.enableDepthTest();

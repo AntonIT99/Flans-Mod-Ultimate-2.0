@@ -84,7 +84,9 @@ final class RadarHud
         String stateKey = emitting ? "gui.flansmodultimate.radar.active" : "gui.flansmodultimate.radar.passive";
         Component state = driver ? Component.translatable(stateKey, KeyInputHandler.getRadarKeyName()) : null;
         float range = sweep == null ? driveable.getConfigType().getRadarRange() : sweep.getRange();
-        Component summary = Component.translatable("hud.flansmodultimate.radar.summary", sweep == null ? 0 : sweep.getContacts().size(), Math.round(range));
+        float shown = sweep == null ? range : RadarClient.shownRange(driveable, sweep);
+        String reach = shown < range ? Math.round(shown) + "/" + Math.round(range) : Integer.toString(Math.round(range));
+        Component summary = Component.translatable("hud.flansmodultimate.radar.summary", sweep == null ? 0 : sweep.getContacts().size(), reach);
 
         float size = RadarLayout.size(g.guiHeight(), ModClientConfig.radarScreenScale());
         float textScale = ModClientConfig.vehicleHudScale();
@@ -94,7 +96,7 @@ final class RadarHud
 
         g.pose().pushPose();
         g.pose().translate(position.x() + width / 2F, position.y() + size / 2F, 0F);
-        renderScreen(g, font, driveable, sweep, emitting, size);
+        renderScreen(g, font, driveable, sweep, shown, emitting, size);
         float y = size / 2F + 2F;
         text(g, font, summary, 0F, y, textScale, WHITE);
         if (state != null)
@@ -103,7 +105,7 @@ final class RadarHud
     }
 
     /** Draws the disc around the current origin. */
-    private static void renderScreen(GuiGraphics g, Font font, Driveable driveable, @Nullable PacketRadarContacts sweep, boolean emitting, float size)
+    private static void renderScreen(GuiGraphics g, Font font, Driveable driveable, @Nullable PacketRadarContacts sweep, float shownRange, boolean emitting, float size)
     {
         Minecraft mc = Minecraft.getInstance();
         float viewYaw = mc.gameRenderer.getMainCamera().getYRot();
@@ -125,7 +127,7 @@ final class RadarHud
         }
 
         if (sweep != null)
-            renderContacts(g, font, driveable, sweep, viewYaw, half * DISC_SHARE, ticks);
+            renderContacts(g, font, driveable, sweep.getContacts(), shownRange, viewYaw, half * DISC_SHARE, ticks);
         icon(g, OWN_ICON, 0F, 0F, GREEN);
         if (status != null && status != RadarStatus.WORKING)
         {
@@ -135,9 +137,8 @@ final class RadarHud
         g.setColor(1F, 1F, 1F, 1F);
     }
 
-    private static void renderContacts(GuiGraphics g, Font font, Driveable driveable, PacketRadarContacts sweep, float viewYaw, float radius, long ticks)
+    private static void renderContacts(GuiGraphics g, Font font, Driveable driveable, List<RadarContact> contacts, float shownRange, float viewYaw, float radius, long ticks)
     {
-        List<RadarContact> contacts = sweep.getContacts();
         // The nearest come first and are drawn last, on top of the others.
         for (int i = contacts.size() - 1; i >= 0; i--)
         {
@@ -147,7 +148,7 @@ final class RadarHud
                 continue;
             double dx = contact.x() - driveable.getX();
             double dz = contact.z() - driveable.getZ();
-            RadarLayout.Blip blip = RadarLayout.project(dx, dz, viewYaw, sweep.getRange());
+            RadarLayout.Blip blip = RadarLayout.project(dx, dz, viewYaw, shownRange);
             float x = blip.right() * radius;
             float y = -blip.up() * radius;
             int colour = colour(contact);

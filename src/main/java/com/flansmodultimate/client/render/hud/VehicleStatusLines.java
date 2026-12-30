@@ -29,6 +29,9 @@ final class VehicleStatusLines
     private static final int GOLD = 0xDAA520;
     private static final int RED = 0xFF0000;
 
+    /** From here on a driveable counts as whole; the health of many parts does not add up to exactly 100. */
+    private static final float WHOLE_PERCENT = 99.95F;
+
     /** Speed of sound in blocks per tick. */
     private static final double SPEED_OF_SOUND = 343D / 20D;
     /** The compartments that keep a ship afloat. */
@@ -52,7 +55,7 @@ final class VehicleStatusLines
 
         static Flooding of(float hullPercent)
         {
-            if (hullPercent >= 100F)
+            if (hullPercent >= WHOLE_PERCENT)
                 return NONE;
             if (hullPercent > 75F)
                 return MINOR;
@@ -126,7 +129,7 @@ final class VehicleStatusLines
         DriveableType type = driveable.getConfigType();
         if (data == null || !type.isCanRepair() || driveable.isWreck() || !(driveable instanceof Vehicle || driveable instanceof Plane))
             return null;
-        boolean damaged = percent(data.getParts().values()) < 100F;
+        boolean damaged = isDamaged(percent(data.getParts().values()));
         Repair repair = Repair.of(driveable.isRepairing(), damaged, driveable.isStoppedForRepair(), driveable.isGroundedForRepair());
         if (repair == null)
             return null;
@@ -158,6 +161,11 @@ final class VehicleStatusLines
         double mach = mach(blocksPerTick);
         return mach > 1D ? Component.translatable("hud.flansmodultimate.driveable.speed_mach", value, unit, String.format(Locale.ROOT, "%.1f", mach))
             : Component.translatable("hud.flansmodultimate.driveable.speed", value, unit);
+    }
+
+    static boolean isDamaged(float percent)
+    {
+        return percent < WHOLE_PERCENT;
     }
 
     static double mach(double blocksPerTick)
