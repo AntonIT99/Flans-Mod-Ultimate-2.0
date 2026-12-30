@@ -130,6 +130,13 @@ To reproduce a conflict with a mod the project does not know, put its JAR as `li
 `git worktree` of `HEAD`, add `modRuntimeOnly("libs:<name>:<version>")` to that version's `build.gradle` there, and start
 the client with that worktree's `scripts/run-on.ps1`. Downloading the JAR needs the user's permission.
 
+- On 1.20.1 a development run applies our mixins before those of any other mod, because it gets our mixin configs as program
+  arguments. In a player's game either mod can come first, and an exclusive hook (`@Redirect`) may only crash in the other
+  order. Test both: for the second run, add `config "<other mod>.mixins.json"` above our own in the `mixin` block of the
+  temporary worktree. The `Mixing … into …` log lines show the order.
+- If Gradle fails with "Couldn't find config.json in …-userdev.jar", the Forge Maven server may be failing: add `--offline`
+  when the files are already in the Gradle cache.
+
 Players name items by their icon: the tools of Custom NPCs look like vanilla ones, such as the Mob Cloner like an iron axe and the
 NPC Wand like an iron hoe.
 
