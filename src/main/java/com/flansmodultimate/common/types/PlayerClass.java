@@ -16,6 +16,7 @@ import com.flansmodultimate.common.species.ClassSpecies;
 import com.flansmodultimate.common.species.SpeciesChoice;
 import com.flansmodultimate.common.teams.ClassLimits;
 import com.flansmodultimate.common.teams.editor.EditorCatalog;
+import com.flansmodultimate.content.ContentManager;
 import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.platform.item.ItemStackData;
 import com.flansmodultimate.util.*;
@@ -75,6 +76,8 @@ public class PlayerClass extends InfoType implements IPlayerClass
     private List<StartingItem> startingItems = List.of();
     @Getter
     private List<String> teamReferences = List.of();
+    /** The {@code RequiresPack} lines: packs without which the class would lack its team, uniform or weapons. */
+    private List<String> requiredPacks = List.of();
     private List<ItemStack> previewItems;
     /** The horse the class rides, or null for a class on foot. */
     @Nullable
@@ -87,15 +90,32 @@ public class PlayerClass extends InfoType implements IPlayerClass
     public void load(TypeFile file)
     {
         super.load(file);
+        if (!isUsable())
+        {
+            FlansLog.log.debug("Player class {} is left out, because it needs the content packs {}", originalShortName, requiredPacks);
+            return;
+        }
         uniqueShortName = CLASSES.register(this);
         if (!uniqueShortName.isEmpty())
             replacedClasses.forEach((oldName, uniform) -> CLASSES.replace(oldName, this, uniform));
+    }
+
+    boolean isUsable()
+    {
+        return requiredPacks.isEmpty() || isUsableWith(ContentManager.getContentPacks());
+    }
+
+    /** Whether every pack the class requires is among the installed ones, which are all known before the first definition is read. */
+    boolean isUsableWith(Collection<? extends IContentProvider> installedPacks)
+    {
+        return requiredPacks.stream().allMatch(required -> installedPacks.stream().map(EditorCatalog::packKey).anyMatch(required::equalsIgnoreCase));
     }
 
     @Override
     protected void read(TypeFile file)
     {
         super.read(file);
+        requiredPacks = readValuesInLines("RequiresPack", file, 1).orElse(List.of()).stream().map(values -> values[0]).distinct().toList();
         teamReferences = readValuesInLines("AddToTeam", file, 1).orElse(List.of()).stream().map(values -> values[0]).distinct().toList();
         unlockLevel = Math.max(0, readValue("UnlockLevel", unlockLevel, file));
         requiredPrestigeLevel = Math.max(0, readValue("RequiredPrestigeLevel", requiredPrestigeLevel, file));

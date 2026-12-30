@@ -246,12 +246,21 @@ public class Team extends InfoType implements ITeam
             team.replacedTeams.keySet().forEach(oldName -> targets.computeIfAbsent(prefix + oldName.toLowerCase(Locale.ROOT), ignored -> new ArrayList<>()).add(team));
             contributions.put(team, new LinkedHashSet<>());
         }
+        Set<String> packsWithTeams = new HashSet<>();
+        targets.keySet().forEach(key -> packsWithTeams.add(key.substring(0, key.lastIndexOf('/') + 1)));
+        Map<String, Integer> unusedLinks = new TreeMap<>();
         for (PlayerClass playerClass : classes)
         {
             for (String reference : playerClass.getTeamReferences())
             {
                 int separator = reference.indexOf(':');
-                String key = separator <= 0 ? "" : "pack/" + reference.substring(0, separator).toLowerCase(Locale.ROOT) + "/" + reference.substring(separator + 1).toLowerCase(Locale.ROOT);
+                String pack = separator <= 0 ? "" : reference.substring(0, separator).toLowerCase(Locale.ROOT);
+                if (!pack.isEmpty() && !packsWithTeams.contains("pack/" + pack + "/"))
+                {
+                    unusedLinks.merge(pack, 1, Integer::sum);
+                    continue;
+                }
+                String key = pack.isEmpty() ? "" : "pack/" + pack + "/" + reference.substring(separator + 1).toLowerCase(Locale.ROOT);
                 List<Team> matches = targets.getOrDefault(key, List.of());
                 if (matches.size() != 1)
                 {
@@ -261,6 +270,8 @@ public class Team extends InfoType implements ITeam
                 contributions.get(matches.get(0)).add(playerClass);
             }
         }
+        // A link to a pack that is not installed is optional, so it is no reason for a warning per class.
+        unusedLinks.forEach((pack, count) -> FlansLog.log.info("{} AddToTeam line(s) stay unused, because no team of the content pack '{}' is loaded", count, pack));
         contributions.forEach((team, added) -> team.contributedClasses = List.copyOf(added));
     }
 

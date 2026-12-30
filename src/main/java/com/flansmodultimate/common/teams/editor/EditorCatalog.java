@@ -2,6 +2,7 @@ package com.flansmodultimate.common.teams.editor;
 
 import com.flansmodultimate.common.types.*;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.content.IContentProvider;
 import com.flansmodultimate.content.PackagedContentProvider;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import com.google.gson.JsonObject;
@@ -89,8 +90,14 @@ public final class EditorCatalog
     {
         if (type.getContentPack() == CUSTOM_PACK)
             return type.getShortName();
-        String pack = type.getContentPack() instanceof PackagedContentProvider packaged ? packaged.getPackId() : type.getContentPack().getName();
-        return "pack/" + URLEncoder.encode(pack.toLowerCase(Locale.ROOT), StandardCharsets.UTF_8) + "/" + type.getOriginalShortName().toLowerCase(Locale.ROOT);
+        return "pack/" + packKey(type.getContentPack()) + "/" + type.getOriginalShortName().toLowerCase(Locale.ROOT);
+    }
+
+    /** The name by which definitions refer to a content pack, in lower case: its logical pack ID, or its URL-encoded name for a legacy pack. */
+    public static String packKey(IContentProvider provider)
+    {
+        String pack = provider instanceof PackagedContentProvider packaged ? packaged.getPackId() : provider.getName();
+        return URLEncoder.encode(pack.toLowerCase(Locale.ROOT), StandardCharsets.UTF_8);
     }
 
     public static boolean disabled(JsonObject patch)

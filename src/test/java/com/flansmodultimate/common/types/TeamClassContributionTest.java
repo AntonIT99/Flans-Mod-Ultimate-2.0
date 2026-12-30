@@ -2,8 +2,10 @@ package com.flansmodultimate.common.types;
 
 import com.flansmodultimate.common.teams.editor.EditedTeam;
 import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -13,6 +15,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TeamClassContributionTest
 {
+    @BeforeAll
+    static void initialize() throws ReflectiveOperationException
+    {
+        EntityTestBootstrap.initialize();
+    }
+
     @Test
     void contributionsResolveByPackAndRespectEditorRosters()
     {
@@ -36,5 +44,27 @@ class TeamClassContributionTest
         assertTrue(new EditedTeam(team.getShortName(), team, patch).getClasses().isEmpty());
         Team.resolveClassContributions(List.of(team, other), List.of(first));
         assertEquals(List.of(first), team.getClasses());
+    }
+
+    @Test
+    void classIsLeftOutWithoutAPackItRequires()
+    {
+        ContentPack base = new ContentPack("Required Base", Path.of("build/test-packs/required-base"));
+        ContentPack other = new ContentPack("Required Other", Path.of("build/test-packs/required-other"));
+        PlayerClass playerClass = new PlayerClass()
+        {
+            @Override
+            boolean isUsable()
+            {
+                return isUsableWith(List.of(other));
+            }
+        };
+        playerClass.load(new TypeFile("requiringClass", EnumType.PLAYER_CLASS, other,
+            List.of("ShortName requiringClass", "Replaces requiringOldClass", "RequiresPack Required+Base", "RequiresPack required+other", "AddToTeam required+base:someTeam")));
+        assertNull(PlayerClass.getPlayerClass("requiringClass"));
+        assertNull(PlayerClass.getPlayerClass("requiringOldClass"));
+        assertFalse(playerClass.isUsableWith(List.of()));
+        assertFalse(playerClass.isUsableWith(List.of(other)));
+        assertTrue(playerClass.isUsableWith(List.of(base, other)));
     }
 }
