@@ -75,16 +75,16 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         super.init();
         int x = legacyLeft() + 28;
         int y = topPos + 19;
-        addPageButton(Page.CARGO, x, y, "Cargo");
-        addPageButton(Page.GUNS, x + 62, y, "Guns");
-        addPageButton(Page.FUEL, x, y + 22, "Fuel");
-        addPageButton(Page.MISSILES, x + 62, y + 22, missilePageName());
-        addPageButton(Page.REPAIR, x, y + 44, "Repair");
-        addPageButton(Page.BOMBS, x + 62, y + 44, "Bombs");
+        addPageButton(Page.CARGO, x, y);
+        addPageButton(Page.GUNS, x + 62, y);
+        addPageButton(Page.FUEL, x, y + 22);
+        addPageButton(Page.MISSILES, x + 62, y + 22);
+        addPageButton(Page.REPAIR, x, y + 44);
+        addPageButton(Page.BOMBS, x + 62, y + 44);
 
         // Mecha addons did not use the plane menu in 1.7.10. Keep them
         // reachable without changing the six-button vehicle layout.
-        addPageButton(Page.ADDONS, legacyLeft() + LEGACY_WIDTH + 4, y, "Addons");
+        addPageButton(Page.ADDONS, legacyLeft() + LEGACY_WIDTH + 4, y);
 
         repairButtons.clear();
         List<DriveablePart> repairParts = menu.getRepairParts();
@@ -111,15 +111,22 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             minecraft.setScreen(new DriveableAmmoScreen(this, Component.literal(pageTitle()), menu, this::sendMenuButton, this));
     }
 
-    private void addPageButton(Page page, int x, int y, String label)
+    private void addPageButton(Page page, int x, int y)
     {
-        Button button = Button.builder(Component.literal(label), ignored -> selectPage(page)).bounds(x, y, 58, 20).build();
+        Button button = Button.builder(pageName(page), ignored -> selectPage(page)).bounds(x, y, 58, 20).build();
         pageButtons.put(page, addRenderableWidget(button));
     }
 
-    private String missilePageName()
+    /** The name of a page. The missiles page of anything but an aircraft holds shells. */
+    private Component pageName(Page page)
     {
-        return menu.getDriveable() != null && menu.getDriveable().getConfigType() instanceof PlaneType ? "Missiles" : "Shells";
+        boolean aircraft = menu.getDriveable() != null && menu.getDriveable().getConfigType() instanceof PlaneType;
+        return page == Page.MISSILES && !aircraft ? Component.translatable("gui.flansmodultimate.driveable.page.shells") : page.getDisplayName();
+    }
+
+    private static Component inBrackets(Component text)
+    {
+        return Component.literal("[").append(text).append("]");
     }
 
     private void selectPage(Page page)
@@ -317,7 +324,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
                 int currentAmmoIndex = ammoIndex;
                 type.getSeats().stream().filter(seat -> seat != null && seat.getGunnerID() == currentAmmoIndex && seat.getGunType() != null).findFirst().ifPresent(seat ->
                 {
-                    String name = seat.getGunName().isBlank() ? "Passenger gun " + (seat.getId() + 1) : seat.getGunName();
+                    String name = seat.getGunName().isBlank() ? Component.translatable("gui.flansmodultimate.driveable.passenger_gun", seat.getId() + 1).getString() : seat.getGunName();
                     rows.add(new GunRow(name, seat.getGunType(), null));
                 });
                 continue;
@@ -328,7 +335,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
                 PilotGun pilotGun = type.getPilotGuns().get(pilotIndex);
                 GunType gun = pilotGun.getType();
                 if (gun != null)
-                    rows.add(new GunRow("Driver's gun " + (pilotIndex + 1), gun, pilotGun));
+                    rows.add(new GunRow(Component.translatable("gui.flansmodultimate.driveable.driver_gun", pilotIndex + 1).getString(), gun, pilotGun));
             }
         }
         return rows;
@@ -383,11 +390,11 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             lines.addAll(repairTooltip(mouseX, mouseY));
         else if (menu.getPage() == Page.MISSILES && mouseX >= x + 10 && mouseX < x + 166 && mouseY >= y + 20 && mouseY < y + 90)
         {
-            lines.addAll(ammoTooltip("missiles", Component.literal("[" + missilePageName() + "]"), acceptedVehicleAmmo(EnumSet.of(EnumWeaponType.MISSILE, EnumWeaponType.SHELL)), bankContext(true)));
+            lines.addAll(ammoTooltip("missiles", inBrackets(pageName(Page.MISSILES)), acceptedVehicleAmmo(EnumSet.of(EnumWeaponType.MISSILE, EnumWeaponType.SHELL)), bankContext(true)));
         }
         else if (menu.getPage() == Page.BOMBS && mouseX >= x + 10 && mouseX < x + 166 && mouseY >= y + 20 && mouseY < y + 90)
         {
-            lines.addAll(ammoTooltip("bombs", Component.literal("[Bombs / Mines]"), acceptedVehicleAmmo(EnumSet.of(EnumWeaponType.BOMB, EnumWeaponType.MINE)), bankContext(false)));
+            lines.addAll(ammoTooltip("bombs", inBrackets(Component.translatable("gui.flansmodultimate.driveable.bombs_and_mines")), acceptedVehicleAmmo(EnumSet.of(EnumWeaponType.BOMB, EnumWeaponType.MINE)), bankContext(false)));
         }
         else if (menu.getPage() == Page.GUNS && mouseY >= y + 25)
         {
@@ -402,7 +409,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
                 if (mouseX >= x + 10 && mouseX < x + 27 || mouseX >= x + 53 && mouseX < x + 108)
                     lines.addAll(gunTooltip(gun));
                 else if (mouseX >= x + 28 && mouseX < x + 46)
-                    lines.addAll(ammoTooltip("gun:" + index, Component.literal("[Ammo]"), ammo, gunContext(gun)));
+                    lines.addAll(ammoTooltip("gun:" + index, inBrackets(Component.translatable("tooltip.flansmodultimate.weapons.ammo")), ammo, gunContext(gun)));
                 else if (mouseX >= x + 110 && ammoIcon < Math.min(3, ammo.size()) && mouseY < y + 25 + row * 19 + 16)
                     lines.addAll(ammoTooltip("gun:" + index + ":" + ammoIcon, Component.literal(gun.name()), List.of(ammo.get(ammoIcon)), gunContext(gun)));
             }
@@ -664,7 +671,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     private List<Component> partTooltip(DriveablePart part)
     {
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.literal(part.getType().getName()).withStyle(ChatFormatting.YELLOW));
+        lines.add(part.getType().getDisplayName().copy().withStyle(ChatFormatting.YELLOW));
         lines.add(Component.translatable("gui.flansmodultimate.driveable.part_health", formatStat(part.getHealth()), formatStat(part.getMaxHealth())).withStyle(ChatFormatting.GRAY));
 
         DriveableType type = menu.getDriveable() == null ? null : menu.getDriveable().getConfigType();
@@ -741,8 +748,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
         int top = repairTop();
         int end = visibleRepairEnd(parts);
         graphics.blit(FlansModTextures.TEXTURE_GUI_DRIVEABLEREPAIR, left, top, 0, 0, 202, 23);
-        String vehicleName = menu.getDriveable() == null || menu.getDriveable().getConfigType() == null ? title.getString() : ModUtils.getDisplayNameString(menu.getDriveable().getConfigType());
-        graphics.drawString(font, vehicleName + " - Repair", left + 7, top + 7, 0xFFFFFF, false);
+        graphics.drawString(font, pageTitle(), left + 7, top + 7, 0xFFFFFF, false);
         int y = 23;
         for (int index = repairOffset; index < end; index++)
         {
@@ -757,7 +763,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
             graphics.setColor(1F, 1F, 1F, 1F);
 
             int nameX = broken ? 60 : 10;
-            graphics.drawString(font, Component.literal(font.plainSubstrByWidth(part.getType().getName(), broken ? 48 : 95)), left + nameX, top + y + 6, 0xFFFFFF, false);
+            graphics.drawString(font, Component.literal(font.plainSubstrByWidth(part.getType().getDisplayName().getString(), broken ? 48 : 95)), left + nameX, top + y + 6, 0xFFFFFF, false);
             graphics.drawCenteredString(font, Math.round(health * 100F) + "%", left + 148, top + y + 6, 0xFFFFFF);
 
             if (broken && menu.getDriveable() != null)
@@ -780,8 +786,7 @@ public final class DriveableInventoryScreen extends AbstractContainerScreen<Driv
     private String pageTitle()
     {
         String vehicleName = menu.getDriveable() == null || menu.getDriveable().getConfigType() == null ? title.getString() : ModUtils.getDisplayNameString(menu.getDriveable().getConfigType());
-        String pageName = menu.getPage() == Page.MISSILES ? missilePageName() : menu.getPage().getDisplayName();
-        return menu.getPage() == Page.MENU ? vehicleName : vehicleName + " - " + pageName;
+        return menu.getPage() == Page.MENU ? vehicleName : vehicleName + " - " + pageName(menu.getPage()).getString();
     }
 
     @Override

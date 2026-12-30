@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -56,14 +57,12 @@ public final class DriveableInventoryMenu extends AbstractContainerMenu
 
     public enum Page
     {
-        MENU("Menu"), GUNS("Guns"), BOMBS("Bombs"), MISSILES("Missiles"), CARGO("Cargo"), FUEL("Fuel"), ADDONS("Addons"), REPAIR("Repair");
+        MENU, GUNS, BOMBS, MISSILES, CARGO, FUEL, ADDONS, REPAIR;
 
-        @Getter
-        private final String displayName;
-
-        Page(String displayName)
+        /** The page's name in the player's language. The first page has none, as its title is the driveable alone. */
+        public Component getDisplayName()
         {
-            this.displayName = displayName;
+            return Component.translatable("gui.flansmodultimate.driveable.page." + name().toLowerCase(Locale.ROOT));
         }
     }
 

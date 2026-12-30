@@ -3,12 +3,16 @@ package com.flansmodultimate.common.driveables;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.network.chat.Component;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Getter
 public enum EnumDriveablePart
@@ -213,6 +217,9 @@ public enum EnumDriveablePart
     private final String name;
     private final EnumDriveablePart[] children;
 
+    private static final String NAME_KEY = "gui.flansmodultimate.driveable.part.";
+    /** A name that ends in a number, such as "Turret 3" or "Armor (Extra 3)". */
+    private static final Pattern NUMBERED_NAME = Pattern.compile("(.+) (\\d+)\\)?");
     private static final Map<String, EnumDriveablePart> BY_NAME;
     private static final List<EnumDriveablePart> ENGINE_ROOMS = List.of(ENGINE_ROOM_1, ENGINE_ROOM_2, ENGINE_ROOM_3, ENGINE_ROOM_4, ENGINE_ROOM_5, ENGINE_ROOM_6, ENGINE_ROOM_7,
         ENGINE_ROOM_8, ENGINE, ENGINE_2, ENGINE_3, ENGINE_4, ENGINE_5, ENGINE_6);
@@ -245,6 +252,18 @@ public enum EnumDriveablePart
         children = parts;
         shortName = s;
         name = s2;
+    }
+
+    /** The part's name in the player's language. {@link #getName()} is the English one its key is made from. Numbered parts share a key. */
+    public Component getDisplayName()
+    {
+        Matcher numbered = NUMBERED_NAME.matcher(name);
+        return numbered.matches() ? Component.translatable(nameKey(numbered.group(1)) + "_numbered", numbered.group(2)) : Component.translatable(nameKey(name));
+    }
+
+    private static String nameKey(String englishName)
+    {
+        return NAME_KEY + englishName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("_$", "");
     }
 
     /** Used to determine when parts can be stuck back on */
