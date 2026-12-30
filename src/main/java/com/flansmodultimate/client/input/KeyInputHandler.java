@@ -692,8 +692,6 @@ public final class KeyInputHandler
             return;
         }
 
-        ModClient.showDriveableTutorial(player, driveableInventoryKey.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage(), controlModeKey.getTranslatedKeyMessage());
-
         updateCentralGunOrders(driveable, mount instanceof Seat seat && seat.isDriverSeat(), acceptInput);
 
         int mask = 0;

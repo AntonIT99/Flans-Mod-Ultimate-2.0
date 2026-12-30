@@ -2,6 +2,7 @@ package com.flansmodultimate.client.gui.options;
 
 import com.flansmodultimate.client.CommonConfigMirror;
 import com.flansmodultimate.client.distant.DistantHorizonsClient;
+import com.flansmodultimate.client.tutorial.TutorialClient;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.config.ModCommonConfig;
 import com.flansmodultimate.platform.PlatformEnvironment;
@@ -70,7 +71,7 @@ public class FlansOptionsScreen extends Screen
     /** The client settings the quick screen shows, in the order and grouping it shows them. */
     private static final List<QuickSection> QUICK_SECTIONS = List.of(
         new QuickSection("hud",
-            List.of(ModClientConfig.SHOW_FLANS_HUD, ModClientConfig.SHOW_AMMO_HUD, ModClientConfig.AMMO_HUD_LAYOUT, ModClientConfig.SHOW_ARMOR_DAMAGE_ABSORPTION_BAR,
+            List.of(ModClientConfig.SHOW_FLANS_HUD, ModClientConfig.SHOW_TUTORIAL_HINTS, ModClientConfig.SHOW_AMMO_HUD, ModClientConfig.AMMO_HUD_LAYOUT, ModClientConfig.SHOW_ARMOR_DAMAGE_ABSORPTION_BAR,
                 ModClientConfig.SHOW_SHOOTABLE_DURABILITY_BARS, ModClientConfig.SHOW_FLASHES_WHEN_WOUNDED, ModClientConfig.SHOW_ABILITY_HUD, ModClientConfig.REDUCE_ABILITY_FLASHES, ModClientConfig.KILL_FEED_LINES, ModClientConfig.KILL_FEED_SCALE,
                 ModClientConfig.BULLET_FLYBY_SOUNDS, ModClientConfig.BULLET_FLYBY_VOLUME, ModClientConfig.VEHICLE_HUD_LEFT_X, ModClientConfig.VEHICLE_HUD_LEFT_Y, ModClientConfig.VEHICLE_HUD_RIGHT_X,
                 ModClientConfig.VEHICLE_HUD_RIGHT_Y, ModClientConfig.VEHICLE_HUD_SCALE)),
@@ -206,6 +207,20 @@ public class FlansOptionsScreen extends Screen
         }
         else
             addOptions(options);
+        if (section.name().equals("hud"))
+            list.addWidgetRow(resetTutorialButton(), null);
+    }
+
+    /** Lets the tutorial hints the player has already seen appear once more. */
+    private static Button resetTutorialButton()
+    {
+        Button reset = Button.builder(Component.translatable("gui.flansmodultimate.options.reset_tutorial"), button ->
+        {
+            TutorialClient.reset();
+            button.active = false;
+        }).width(BUTTON_WIDTH * 2 + BUTTON_GAP).build();
+        reset.active = TutorialClient.canReset();
+        return reset;
     }
 
     private void addSubmenu(String section, Mode submenuMode)

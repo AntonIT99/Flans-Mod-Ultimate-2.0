@@ -14,6 +14,7 @@ import com.flansmodultimate.client.jetpack.JetpackHud;
 import com.flansmodultimate.client.medicine.BleedingHud;
 import com.flansmodultimate.client.render.effects.SuppressionOverlay;
 import com.flansmodultimate.client.teams.TeamsClientState;
+import com.flansmodultimate.client.tutorial.TutorialClient;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.physics.DriveableControlPhysics;
 import com.flansmodultimate.common.driveables.physics.HoverFlight;
@@ -154,6 +155,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("troops", TROOPS);
         registrar.aboveHotbar("artillery_calculator", ARTILLERY_CALCULATOR);
         registrar.aboveCameraOverlays("fighter_hud", FighterHud.LAYER);
+        registrar.aboveHotbar("tutorial", TutorialClient.LAYER);
         registrar.aboveHotbar("teams_rank_up", (g, partialTick, sw, sh) -> TeamsRankUpPopup.render(g, sw));
         registrar.aboveHotbar("debug_armor", (g, partialTick, sw, sh) -> DriveableArmorDebugHud.render(g, sw, sh));
     }

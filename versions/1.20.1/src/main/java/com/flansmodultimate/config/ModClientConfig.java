@@ -62,6 +62,7 @@ public final class ModClientConfig
     public final boolean showArmorDamageAbsorptionBar;
     public final boolean showAmmoHud;
     public final boolean showTeamsControls;
+    public final boolean showTutorialHints;
     public final EnumAmmoHudLayout ammoHudLayout;
     public final EnumSpeedUnit driveableSpeedUnit;
     public final EnumSpeedUnit driveableVerticalSpeedUnit;
@@ -214,6 +215,7 @@ public final class ModClientConfig
     public static final BooleanValue SHOW_ARMOR_DAMAGE_ABSORPTION_BAR;
     public static final BooleanValue SHOW_AMMO_HUD;
     public static final BooleanValue SHOW_TEAMS_CONTROLS;
+    public static final BooleanValue SHOW_TUTORIAL_HINTS;
     public static final IntValue KILL_FEED_LINES;
     public static final DoubleValue KILL_FEED_SCALE;
     public static final EnumValue<EnumAmmoHudLayout> AMMO_HUD_LAYOUT;
@@ -404,6 +406,7 @@ public final class ModClientConfig
             readouts, team information and the kill feed. The vanilla HUD is not affected.
             """).define("showFlansHud", true);
         SHOW_TEAMS_CONTROLS = builder.comment("Show compact reminders of the current teams key bindings during an active round.").define("showTeamsControls", true);
+        SHOW_TUTORIAL_HINTS = builder.comment("Explain guns and vehicles with a small card the first time you use them. Each hint is shown once.").define("showTutorialHints", true);
         KILL_FEED_LINES = builder.comment("Maximum number of recent kills displayed at once in the HUD kill feed. Older messages are discarded.").defineInRange("killFeedLines", 3, 1, 20);
         KILL_FEED_SCALE = builder.comment("Scale of the HUD kill feed's text, icons and line spacing. 1.0 is full size.").defineInRange("killFeedScale", 0.65D, 0.1D, 2D);
         HIDE_CROSSHAIR_FOR_GUNS = builder.comment("""
@@ -842,6 +845,7 @@ public final class ModClientConfig
         showArmorDamageAbsorptionBar = SHOW_ARMOR_DAMAGE_ABSORPTION_BAR.get();
         showAmmoHud = SHOW_AMMO_HUD.get();
         showTeamsControls = SHOW_TEAMS_CONTROLS.get();
+        showTutorialHints = SHOW_TUTORIAL_HINTS.get();
         ammoHudLayout = AMMO_HUD_LAYOUT.get();
         driveableSpeedUnit = DRIVEABLE_SPEED_UNIT.get();
         driveableVerticalSpeedUnit = DRIVEABLE_VERTICAL_SPEED_UNIT.get();

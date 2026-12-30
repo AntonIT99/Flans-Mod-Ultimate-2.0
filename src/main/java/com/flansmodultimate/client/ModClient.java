@@ -15,6 +15,7 @@ import com.flansmodultimate.client.render.hud.*;
 import com.flansmodultimate.client.render.item.GunItemRenderer;
 import com.flansmodultimate.client.render.texture.PackTextures;
 import com.flansmodultimate.client.sound.SoundHelper;
+import com.flansmodultimate.client.tutorial.TutorialClient;
 import com.flansmodultimate.common.PlayerData;
 import com.flansmodultimate.common.driveables.EnumWeaponType;
 import com.flansmodultimate.common.entity.*;
@@ -136,8 +137,6 @@ public class ModClient
     private static boolean isDebug;
 
     // Plane / Vehicle control handling
-    /** Whether the player has received the vehicle tutorial text */
-    private static boolean doneTutorial;
     /** Whether the player is in mouse control mode */
     private static boolean controlModeMouse = true;
     /** A delayer on the mouse control switch */
@@ -349,14 +348,6 @@ public class ModClient
         return true;
     }
 
-    public static void showDriveableTutorial(LocalPlayer player, Component inventoryKey, Component exitKey, Component controlKey)
-    {
-        if (doneTutorial)
-            return;
-        doneTutorial = true;
-        player.displayClientMessage(Component.translatable("message.flansmodultimate.driveable_tutorial", inventoryKey, exitKey, controlKey), false);
-    }
-
     @NotNull
     public static GunAnimations getGunAnimations(LivingEntity living, InteractionHand hand)
     {
@@ -459,6 +450,7 @@ public class ModClient
         if (player == null || level == null)
         {
             VehicleOpticsClient.reset();
+            TutorialClient.stop();
             return;
         }
 
@@ -506,6 +498,7 @@ public class ModClient
         if (dx * dx + dy * dy > 0.001)
             MouseInputHandler.handleMouseMove(dx, dy);
         KeyInputHandler.checkKeys();
+        TutorialClient.tick(player);
         updateMountedPlayerView(player);
         MouseInputHandler.endTick(player);
 
