@@ -62,6 +62,7 @@ class NpcEditorPacketTest
             roundTrip(new CrewActionPacket(42, action, settings()), CrewActionPacket::write, CrewActionPacket::read);
         for (CrewResultPacket.Result result : CrewResultPacket.Result.values())
             roundTrip(new CrewResultPacket(42, result, 7), CrewResultPacket::write, CrewResultPacket::read);
+        roundTrip(new ApplySpeciesPacket(42, "droid/b1"), ApplySpeciesPacket::write, ApplySpeciesPacket::read);
     }
 
     private static CompoundTag settings()

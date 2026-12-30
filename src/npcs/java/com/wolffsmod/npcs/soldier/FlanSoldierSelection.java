@@ -2,13 +2,16 @@ package com.wolffsmod.npcs.soldier;
 
 import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.entity.IBotType;
+import com.flansmodultimate.api.species.FlansSpecies;
 import com.flansmodultimate.api.teams.IPlayerClass;
 import com.flansmodultimate.api.teams.ITeam;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -60,6 +63,39 @@ public record FlanSoldierSelection(@Nullable ITeam team, IPlayerClass playerClas
     public FlanSoldierSelection withUniform(String variant)
     {
         return new FlanSoldierSelection(team, playerClass, skin, variant);
+    }
+
+    /**
+     * The species of the soldier, as {@link FlansSpecies} writes it: the one its uniform names, or the only one of its class.
+     *
+     * @return the species, or an empty string when the class names none or leaves the choice between several open
+     */
+    public String species()
+    {
+        String named = FlansSpecies.ofUniform(uniform);
+        List<String> choices = playerClass.getSpeciesChoices();
+        return named.isEmpty() && choices.size() == 1 ? choices.get(0) : named;
+    }
+
+    /** @param species one of the class, or an empty string to leave it open */
+    public FlanSoldierSelection withSpecies(String species)
+    {
+        return withUniform(FlansSpecies.withSpecies(uniform, species));
+    }
+
+    /** @return the selection with a species drawn from those of its class, unless it names one already or the class has none */
+    public FlanSoldierSelection drawSpecies(RandomSource random)
+    {
+        if (playerClass.getSpeciesChoices().isEmpty() || !FlansSpecies.ofUniform(uniform).isEmpty())
+            return this;
+        String only = species();
+        return withSpecies(only.isEmpty() ? FlansSpecies.ofUniform(playerClass.chooseUniform(uniform, "", random)) : only);
+    }
+
+    /** @return whether the soldier wears a class skin; those are painted for humans */
+    public boolean wearsClassSkin()
+    {
+        return !playerClass.getSkinOverrideVariants().isEmpty() && FlansSpecies.isHuman(species());
     }
 
     /** @return the selection saved in the model's extra data, or empty without one or when its team or class is not loaded */
@@ -114,5 +150,13 @@ public record FlanSoldierSelection(@Nullable ITeam team, IPlayerClass playerClas
         extra.putString(TEAM_KEY, teamKey());
         extra.putString(CLASS_KEY, classKey());
         extra.putInt(SKIN_KEY, skin);
+    }
+
+    /** Forgets the class an NPC was dressed as. */
+    public static void remove(CompoundTag extra)
+    {
+        extra.remove(TEAM_KEY);
+        extra.remove(CLASS_KEY);
+        extra.remove(SKIN_KEY);
     }
 }

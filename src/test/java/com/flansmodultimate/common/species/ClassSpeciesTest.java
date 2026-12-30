@@ -1,10 +1,13 @@
 package com.flansmodultimate.common.species;
 
+import com.flansmodultimate.api.species.FlansSpecies;
+import com.flansmodultimate.api.species.PlayableSpecies;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.teams.editor.EditedPlayerClass;
 import com.flansmodultimate.common.teams.editor.EditorDescriptions;
 import com.flansmodultimate.common.types.ArmorType;
 import com.flansmodultimate.common.types.ArmourVariants;
+import com.flansmodultimate.common.types.BotType;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.common.types.InfoType;
 import com.flansmodultimate.common.types.PlayerClass;
@@ -243,5 +246,36 @@ class ClassSpeciesTest
         assertEquals(List.of(SpeciesChoice.HUMAN, ASSASSIN_DROID), new EditedPlayerClass("classTestEdited", scout, patch).getSpecies().getChoices());
         assertEquals(List.of(BLUE), new EditedPlayerClass("classTestEdited", scout, new JsonObject()).getSpecies().getChoices());
         assertEquals(List.of(), new EditedPlayerClass("classTestEdited", scout, JsonParser.parseString("{\"species\":[]}").getAsJsonObject()).getSpecies().getChoices());
+    }
+
+    @Test
+    void addonsReadTheChoicesAsText()
+    {
+        PlayerClass scout = playerClass("classTestApiScout", "Species human 80", "Species classtesttwilek 20 blue green");
+        assertEquals(List.of("human", "classtesttwilek/blue", "classtesttwilek/green"), scout.getSpeciesChoices());
+        assertEquals(List.of(), playerClass("classTestApiPlain").getSpeciesChoices());
+        BotType bot = load(new BotType(), "classTestApiBot", EnumType.BOT, "Species classtestdroid classtestb1 classtesthk47");
+        assertEquals(List.of("classtestdroid/classtestb1"), bot.getSpeciesChoices());
+
+        String uniform = FlansSpecies.withSpecies("Winter;hat=fieldcap", "classtesttwilek/blue");
+        assertEquals("classtesttwilek/blue", FlansSpecies.ofUniform(uniform));
+        assertEquals("", FlansSpecies.ofUniform(FlansSpecies.withSpecies(uniform, "")));
+        assertTrue(FlansSpecies.isHuman(""));
+        assertTrue(FlansSpecies.isSameSpecies("", FlansSpecies.HUMAN));
+        assertTrue(FlansSpecies.isSameSpecies("classtesttwilek/blue", "ClassTestTwilek"));
+        assertFalse(FlansSpecies.isSameSpecies("classtesttwilek/blue", "human"));
+    }
+
+    @Test
+    void addonsListEverySpeciesWithItsLooks()
+    {
+        Map<String, PlayableSpecies> all = new HashMap<>();
+        FlansSpecies.getAll().forEach(species -> all.put(species.name(), species));
+        assertEquals(Set.of("classtesttwilek/blue", "classtesttwilek/green", "classtesttwilek/red"), Set.copyOf(all.get("classtesttwilek").choices()));
+        assertEquals(List.of("classtestwookiee"), all.get("classtestwookiee").choices());
+        assertTrue(all.get("classtestdroid").worn());
+        assertEquals(Set.of("classtestdroid/classtestb1", "classtestdroid/classtesthk47"), Set.copyOf(all.get("classtestdroid").choices()));
+        assertEquals("Blue", FlansSpecies.getLookName("classtesttwilek/blue").getString());
+        assertEquals("classtestb1", FlansSpecies.getLookName("classtestdroid/classtestb1").getString());
     }
 }

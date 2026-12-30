@@ -8,6 +8,7 @@ import com.flansmodultimate.api.entity.*;
 import com.flansmodultimate.api.equipment.*;
 import com.flansmodultimate.api.parts.*;
 import com.flansmodultimate.api.projectiles.IProximityTarget;
+import com.flansmodultimate.api.species.ISpeciesEntity;
 import com.flansmodultimate.api.teams.FlansTeams;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -27,6 +28,7 @@ import com.wolffsmod.npcs.presets.CloneEditor;
 import com.wolffsmod.npcs.properties.*;
 import com.wolffsmod.npcs.services.NpcServices;
 import com.wolffsmod.npcs.sim.*;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import com.wolffsmod.npcs.tactics.*;
 import com.wolffsmod.npcs.teams.*;
 import noppes.npcs.Resistances;
@@ -145,6 +147,8 @@ import java.util.*;
  * <li>Death and respawn: dead bodies push nobody, and a respawning NPC comes back on the ground of its start position.</li>
  * <li>Frozen NPCs, as Custom NPCs' freeze switch holds them, neither fly, drive nor man guns; a single NPC's own setting
  * holds it the way that switch does all of them.</li>
+ * <li>Species: the playable species saved with the NPC's model decides its size, body and traits as it does for a player; its health and speed stay
+ * what the editor says.</li>
  * <li>Editing aids: the moving path the NPC was given reaches clients with its spawn data, for the overlay drawn to its editors.</li>
  * <li>Clone editing: a saved clone open in the editor is not reset when it closes, as it is not in the world.</li>
  * <li>Target rules: a target the NPC may no longer have, beyond its chase limit or never targeted, is let go.</li>
@@ -184,7 +188,8 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
         NpcDriver.Holder,
         SpawnerProtection,
         NpcStartGround,
-        AllyNameTags.Holder
+        AllyNameTags.Holder,
+        ISpeciesEntity
 {
     @Unique
     private long wolffsmodnpcsProtectedUntil;
@@ -514,6 +519,12 @@ public abstract class EntityNPCInterfaceMixin extends PathfinderMob
     }
 
     // Equipment
+
+    @Override
+    public String flansmodultimateSpecies()
+    {
+        return NpcSpecies.of((EntityNPCInterface) (Object) this);
+    }
 
     @Override
     public boolean flansArmorEffects()

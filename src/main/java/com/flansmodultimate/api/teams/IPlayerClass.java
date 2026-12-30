@@ -6,6 +6,7 @@
 package com.flansmodultimate.api.teams;
 
 import com.flansmodultimate.api.content.IContentType;
+import com.flansmodultimate.api.species.FlansSpecies;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -114,6 +115,18 @@ public interface IPlayerClass extends IContentType
     default String chooseUniform(String wish, String issued, @Nullable RandomSource random)
     {
         return "";
+    }
+
+    /**
+     * Everything whoever takes the class can be, in the notation of {@link FlansSpecies}. One of them is drawn by
+     * {@link #chooseUniform} and named in the uniform it returns. Readable on either side after content loading.
+     *
+     * @return the species with their looks in the order of the definition, unmodifiable; empty for a class that says nothing of
+     *         species, whose wearers are human
+     */
+    default List<String> getSpeciesChoices()
+    {
+        return List.of();
     }
 
     /**

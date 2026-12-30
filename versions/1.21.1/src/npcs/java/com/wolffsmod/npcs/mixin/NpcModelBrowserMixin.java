@@ -28,6 +28,7 @@ import java.util.*;
  * Groups ships separately, adds content-pack folders and restores parent viewports in the model picker while retaining Custom NPCs' model selection and save logic.
  * Shows full-name hover tooltips for shortened picker entries and hides the unsupported simple renderer for Flan model entities.
  * Also adds the Flan Soldier folder, which dresses the NPC as a class of a Flan's team, the toggle that applies that class's loadout on selection and the toggle that keeps the NPC's own skin.
+ * The Flan Species folder beside it makes the NPC a playable species.
  * Offers shared behaviour presets and Undo alongside the selected model.
  * Classes with several skins expose a variant folder with saved skin selection, like vehicle paintjobs.
  * Opens on the current Flan model's paintjob or pack level.
@@ -52,9 +53,9 @@ public abstract class NpcModelBrowserMixin
     private static final List<FlanModelFolder> WOLFFSMODNPCS_KINDS = List.of(FlanModelFolder.AA_GUN, FlanModelFolder.MECHA, FlanModelFolder.PLANE, FlanModelFolder.VEHICLE, FlanModelFolder.SHIP);
     @Unique
     private static final List<String> WOLFFSMODNPCS_LABELS = List.of("Flan's AA Gun", "Flan's Mecha", "Flan's Plane", "Flan's Vehicle", "Flan's Ship");
-    /** Folder rows at the top of the first level: the model kinds, then the soldier folder. */
+    /** Folder rows at the top of the first level: the model kinds, then the soldier and the species folder. */
     @Unique
-    private static final int WOLFFSMODNPCS_TOP_FOLDERS = WOLFFSMODNPCS_KINDS.size() + 1;
+    private static final int WOLFFSMODNPCS_TOP_FOLDERS = WOLFFSMODNPCS_KINDS.size() + 2;
     @Unique
     private FlanModelFolder wolffsmodnpcsKind;
     @Unique
@@ -74,6 +75,9 @@ public abstract class NpcModelBrowserMixin
     /** The soldier folder while the picker is inside it. */
     @Unique
     private FlanSoldierBrowser wolffsmodnpcsSoldiers;
+    /** The species folder while the picker is inside it. */
+    @Unique
+    private FlanSpeciesBrowser wolffsmodnpcsSpecies;
 
     @Redirect(method = "init", at = @At(value = "NEW", target = "noppes/npcs/shared/client/gui/components/GuiCustomScrollNop"))
     private GuiCustomScrollNop wolffsmodnpcsNameTooltips(Screen parent, int id)
@@ -95,6 +99,11 @@ public abstract class NpcModelBrowserMixin
         {
             labels.add("..");
             labels.addAll(wolffsmodnpcsSoldiers.labels());
+        }
+        else if (wolffsmodnpcsSpecies != null)
+        {
+            labels.add("..");
+            labels.addAll(wolffsmodnpcsSpecies.labels());
         }
         else if (wolffsmodnpcsKind == null)
             wolffsmodnpcsListTopLevel(labels, models);
@@ -153,7 +162,7 @@ public abstract class NpcModelBrowserMixin
     @Unique
     private void wolffsmodnpcsAddEntityNameControl(GuiCreationScreenInterface screen)
     {
-        if (wolffsmodnpcsSoldiers != null || screen.entity == null)
+        if (wolffsmodnpcsSoldiers != null || wolffsmodnpcsSpecies != null || screen.entity == null)
             return;
         EntityType<?> type = screen.entity.getType();
         String namespace = BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace();
@@ -172,6 +181,7 @@ public abstract class NpcModelBrowserMixin
     {
         labels.addAll(WOLFFSMODNPCS_LABELS);
         labels.add(FlanSoldierBrowser.LABEL);
+        labels.add(FlanSpeciesBrowser.LABEL);
         for (EntityType<? extends Entity> type : types)
         {
             if (!(type instanceof FlanModelEntityType))
@@ -234,6 +244,8 @@ public abstract class NpcModelBrowserMixin
     {
         if (wolffsmodnpcsSoldiers != null)
             return wolffsmodnpcsSoldiers.selectedRow(FlanSoldierSelection.read(screen.playerdata.extra).orElse(null));
+        if (wolffsmodnpcsSpecies != null)
+            return wolffsmodnpcsSpecies.selectedRow(screen);
         int selected = models.indexOf(screen.entity == null ? CustomEntities.entityCustomNpc : screen.entity.getType());
         if (wolffsmodnpcsVariantModel != null && screen.entity instanceof FlanModelEntity model && model.getType() == wolffsmodnpcsVariantModel)
         {
@@ -247,7 +259,7 @@ public abstract class NpcModelBrowserMixin
     @Unique
     private boolean wolffsmodnpcsTopLevel()
     {
-        return wolffsmodnpcsKind == null && wolffsmodnpcsSoldiers == null;
+        return wolffsmodnpcsKind == null && wolffsmodnpcsSoldiers == null && wolffsmodnpcsSpecies == null;
     }
 
     @Unique
@@ -266,6 +278,12 @@ public abstract class NpcModelBrowserMixin
         int index = clicked.getSelectedIndex();
         if (index < 0)
         {
+            callback.cancel();
+            return;
+        }
+        if (wolffsmodnpcsSpecies != null || wolffsmodnpcsTopLevel() && index == WOLFFSMODNPCS_KINDS.size() + 1)
+        {
+            wolffsmodnpcsNavigateSpecies(index, clicked);
             callback.cancel();
             return;
         }
@@ -363,6 +381,39 @@ public abstract class NpcModelBrowserMixin
         clicked.setUnsortedList(new ArrayList<>());
         clicked.setUnsortedList(types.stream().map(EntityType::getDescriptionId).toList());
         clicked.setSelectedIndex(types.indexOf(selected));
+    }
+
+    /** Handles a click on the species folder row or inside the folder: the species, then the looks of one. */
+    @Unique
+    private void wolffsmodnpcsNavigateSpecies(int index, GuiCustomScrollNop clicked)
+    {
+        int scrollY = ((NpcModelScrollAccessor) clicked).wolffsmodnpcsGetScrollY();
+        if (wolffsmodnpcsSpecies != null && index == 0)
+        {
+            wolffsmodnpcsSelectionScrollY = wolffsmodnpcsParentScrollPositions.pop();
+            if (!wolffsmodnpcsSpecies.back())
+                wolffsmodnpcsSpecies = null;
+            clicked.clear();
+        }
+        else
+        {
+            Optional<String> picked = Optional.empty();
+            if (wolffsmodnpcsSpecies == null)
+                wolffsmodnpcsSpecies = new FlanSpeciesBrowser();
+            else
+                picked = wolffsmodnpcsSpecies.open(index - 1);
+            if (picked.isPresent())
+            {
+                wolffsmodnpcsSelectionScrollY = scrollY;
+                FlanSpeciesBrowser.choose((GuiCreationScreenInterface) (Object) this, picked.get());
+            }
+            else
+            {
+                wolffsmodnpcsParentScrollPositions.push(scrollY);
+                clicked.clear();
+            }
+        }
+        ((GuiCreationEntities) (Object) this).init();
     }
 
     /** Handles a click on the soldier folder row or inside the folder: packs, their teams, then a team's classes. */

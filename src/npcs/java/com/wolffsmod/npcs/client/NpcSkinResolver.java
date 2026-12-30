@@ -4,6 +4,7 @@ import com.flansmodultimate.api.teams.SkinOverrideVariant;
 import com.wolffsmod.npcs.model.FlanModelEntity;
 import com.wolffsmod.npcs.model.NpcSkins;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomEntities;
@@ -54,7 +55,8 @@ public final class NpcSkinResolver
     private static void applyClassSkin(EntityCustomNpc npc)
     {
         FlanSoldierSelection selection = FlanSoldierSelection.read(npc.modelData.extra).orElse(null);
-        if (selection == null)
+        // Class skins are painted for humans; an NPC can also have been given a species after its class.
+        if (selection == null || !selection.wearsClassSkin() || !NpcSpecies.read(npc.modelData.extra).isEmpty())
             return;
         List<SkinOverrideVariant> variants = selection.playerClass().getSkinOverrideVariants();
         ResourceLocation skin = selection.skin() < variants.size() ? variants.get(selection.skin()).texture() : null;

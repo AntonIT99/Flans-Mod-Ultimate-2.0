@@ -10,6 +10,7 @@ import com.wolffsmod.npcs.sim.NpcTuning;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import com.wolffsmod.npcs.soldier.FlanSoldierLoadout;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomEntities;
@@ -45,10 +46,11 @@ public final class SquadSoldiers
         npc.moveTo(position.x, position.y, position.z, random.nextFloat() * 360F, 0F);
         NpcDisplayNames.literalTitle(npc.display, "");
         name(npc, selection);
-        FlanSoldierLoadout.apply(npc, selection);
+        selection = FlanSoldierLoadout.apply(npc, selection);
+        NpcSpecies.fillStatistics(npc);
         NpcMounts.equip(npc, null, true);
         NpcPresentation.of(npc).setBloodEffects(true);
-        if (!selection.playerClass().getSkinOverrideVariants().isEmpty())
+        if (selection.wearsClassSkin())
         {
             selection.write(npc.modelData.extra);
             NpcSkins.markClassSkin(npc);

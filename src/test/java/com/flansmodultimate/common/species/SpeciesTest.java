@@ -1,6 +1,9 @@
 package com.flansmodultimate.common.species;
 
 import com.flansmodultimate.api.entity.HumanoidBody;
+import com.flansmodultimate.api.equipment.IEquipmentPolicy;
+import com.flansmodultimate.api.species.FlansSpecies;
+import com.flansmodultimate.api.species.ISpeciesEntity;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.raytracing.EnumHitboxType;
 import com.flansmodultimate.common.raytracing.PlayerSnapshot;
@@ -12,6 +15,7 @@ import com.flansmodultimate.config.ContentLoadingConfig;
 import com.flansmodultimate.content.ContentPack;
 import com.flansmodultimate.network.client.PacketSpeciesChoices;
 import com.flansmodultimate.platform.PlatformPaths;
+import com.flansmodultimate.platform.entity.EntityPlatform;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import com.flansmodultimate.platform.network.PacketBuffer;
 import com.flansmodultimate.platform.network.TestPacketBuffers;
@@ -315,6 +319,52 @@ class SpeciesTest
         SpeciesType type = new SpeciesType();
         type.load(file(name, EnumType.SPECIES, lines));
         return type;
+    }
+
+    /** A Custom NPC: an entity with a species of its own whose health and speed the editor decides. */
+    private static LivingEntity npc(String[] own)
+    {
+        LivingEntity npc = mock(LivingEntity.class, withSettings().extraInterfaces(ISpeciesEntity.class, ISpeciesHolder.class, IEquipmentPolicy.class));
+        when(((ISpeciesEntity) npc).flansmodultimateSpecies()).thenAnswer(call -> own[0]);
+        when(npc.getArmorSlots()).thenReturn(List.of());
+        return npc;
+    }
+
+    @Test
+    void anAddonEntityIsTheSpeciesItNames()
+    {
+        String[] own = {""};
+        LivingEntity npc = npc(own);
+        assertSame(BodyState.HUMAN, Species.of(npc));
+        own[0] = "speciesTestLizard/brown";
+        assertSame(lizard, Species.of(npc).species());
+        assertEquals("brown", Species.of(npc).skin());
+        assertEquals(lizard.getShortName() + "/brown", FlansSpecies.get(npc));
+        assertEquals(1.5F, FlansSpecies.getHealthFactor(npc));
+        // Only worn armor makes a droid, and a content pack can be gone.
+        own[0] = "speciesTestDroid";
+        assertSame(BodyState.HUMAN, Species.of(npc));
+        own[0] = "speciesTestGone/blue";
+        assertSame(BodyState.HUMAN, Species.of(npc));
+
+        ItemStack helmet = stack(mock(CustomArmorItem.class), armor("Species speciesTestDroid"));
+        when(npc.getArmorSlots()).thenReturn(List.of(helmet));
+        own[0] = "speciesTestLizard/brown";
+        assertSame(droid, Species.of(npc).species());
+        assertTrue(FlansSpecies.isBody(helmet));
+    }
+
+    @Test
+    void theEditorOfAnNpcDecidesItsHealthAndSpeed()
+    {
+        LivingEntity npc = npc(new String[] {"speciesTestLizard/green"});
+        try (MockedStatic<EntityPlatform> platform = mockStatic(EntityPlatform.class))
+        {
+            SpeciesTraits.tick(npc);
+            platform.verify(() -> EntityPlatform.setSpeciesAttributes(npc, 1F, 1F, lizard.getKnockbackModifier()));
+        }
+        // A fixed health of a round is for a human, whoever fills it in.
+        assertEquals(150F, SpeciesTraits.maximumHealth(npc, 100F));
     }
 
     private static ArmorType armor(String... lines)

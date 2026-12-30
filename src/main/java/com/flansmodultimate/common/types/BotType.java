@@ -145,6 +145,13 @@ public class BotType extends InfoType implements IBotType
         return species.getChoices().stream().findFirst().orElse(SpeciesChoice.HUMAN);
     }
 
+    /** A soldier of the type is always the first of what its {@code Species} line names. */
+    @Override
+    public List<String> getSpeciesChoices()
+    {
+        return species.getChoices().stream().limit(1).map(SpeciesChoice::text).toList();
+    }
+
     @Override
     public List<ItemStack> createStartingItems()
     {

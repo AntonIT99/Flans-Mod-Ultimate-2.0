@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 import noppes.npcs.*;
 import noppes.npcs.api.NpcAPI;
 import noppes.npcs.api.item.IItemStack;
+import noppes.npcs.entity.EntityCustomNpc;
 import noppes.npcs.entity.EntityNPCInterface;
 import org.jetbrains.annotations.Nullable;
 
@@ -197,14 +198,9 @@ public final class FlanSoldierLoadout
      */
     public static void request(ServerPlayer player, int entityId, String team, String playerClass, boolean loadout, boolean horse)
     {
-        EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
-        boolean allowed = npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
-            && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_INVENTORY) && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_STATS);
-        if (!allowed)
-        {
-            player.sendSystemMessage(Component.translatable("wolffsmodnpcs.soldier.loadout.denied"));
+        EntityNPCInterface npc = editedNpc(player, entityId);
+        if (npc == null)
             return;
-        }
         Optional<FlanSoldierSelection> selection = FlanSoldierSelection.resolve(team, playerClass);
         if (selection.isEmpty())
         {
@@ -212,16 +208,40 @@ public final class FlanSoldierLoadout
             return;
         }
         if (loadout)
+        {
             apply(npc, selection.get());
+            NpcSpecies.fillStatistics(npc);
+        }
         NpcMounts.equip(npc, horse ? selection.get().playerClass().getHorse().orElse(null) : null, false);
+    }
+
+    /** @return the NPC a player may equip now, or null after telling the player why not */
+    @Nullable
+    static EntityNPCInterface editedNpc(ServerPlayer player, int entityId)
+    {
+        EntityNPCInterface npc = NoppesUtilServer.getEditingNpc(player);
+        if (npc != null && npc.getId() == entityId && npc.isAlive() && npc.level() == player.level() && CloneEditor.holdsTool(player)
+            && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_INVENTORY) && CustomNpcsPermissions.hasPermission(player, CustomNpcsPermissions.NPC_STATS))
+            return npc;
+        player.sendSystemMessage(Component.translatable("wolffsmodnpcs.soldier.loadout.denied"));
+        return null;
     }
 
     /**
      * Replaces the NPC's armour, weapons, inventory and abilities with the class loadout and asks for its statistics to follow them. Its
-     * tactic stays as it is: Custom NPCs' own unless the builder chose another.
+     * tactic stays as it is: Custom NPCs' own unless the builder chose another. A class with species also makes the NPC one of
+     * them, with the look and traits but not yet the health and speed, see {@link NpcSpecies#fillStatistics}; any other class
+     * leaves the NPC the species it has of its own.
+     *
+     * @param offered
+     *            what the NPC becomes; a species it leaves open is drawn
+     * @return the selection the NPC wears, naming its species
      */
-    public static void apply(EntityNPCInterface npc, FlanSoldierSelection selection)
+    public static FlanSoldierSelection apply(EntityNPCInterface npc, FlanSoldierSelection offered)
     {
+        FlanSoldierSelection selection = offered.drawSpecies(npc.getRandom());
+        if (npc instanceof EntityCustomNpc custom && !selection.playerClass().getSpeciesChoices().isEmpty())
+            NpcSpecies.write(custom.modelData.extra, selection.species());
         Equipment equipment = equipment(selection);
         npc.inventory.armor.clear();
         npc.inventory.armor.putAll(equipment.armour());
@@ -237,6 +257,13 @@ public final class FlanSoldierLoadout
             combat.requestCopy(property);
         npc.updateClient = true;
         npc.updateAI = true;
+        return selection;
+    }
+
+    /** @return the slot number Custom NPCs keeps the armour of an equipment slot under */
+    static int armourIndex(EquipmentSlot slot)
+    {
+        return HEAD_ARMOUR_INDEX - slot.getIndex();
     }
 
     public static ItemStack classArmour(FlanSoldierSelection selection, EquipmentSlot slot)
@@ -266,7 +293,7 @@ public final class FlanSoldierLoadout
         {
             ItemStack stack = classArmour(selection, slot);
             if (!stack.isEmpty())
-                armour.put(HEAD_ARMOUR_INDEX - slot.getIndex(), NpcAPI.Instance().getIItemStack(stack));
+                armour.put(armourIndex(slot), NpcAPI.Instance().getIItemStack(stack));
         }
         Slots<ItemStack> slots = assign(selection.playerClass().createStartingItems(), new StackItems());
         Map<Integer, IItemStack> weapons = new HashMap<>();

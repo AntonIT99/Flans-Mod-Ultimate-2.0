@@ -3,6 +3,7 @@ package com.wolffsmod.npcs.client;
 import com.wolffsmod.npcs.model.NpcSkins;
 import com.wolffsmod.npcs.soldier.FlanSoldierLoadout;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomEntities;
@@ -31,6 +32,7 @@ final class NpcPreviews
         model.inventory.armor = equipment.armour();
         model.inventory.weapons = equipment.weapons();
         selection.write(model.modelData.extra);
+        NpcSpecies.write(model.modelData.extra, selection.species());
         NpcSkins.markClassSkin(model);
         NpcSkinResolver.apply(model);
         return model;

@@ -20,6 +20,7 @@ import com.wolffsmod.npcs.sim.NpcParachutes;
 import com.wolffsmod.npcs.sim.NpcVehicleState;
 import com.wolffsmod.npcs.soldier.FlanSoldierLoadout;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import com.wolffsmod.npcs.teams.FriendlyFire;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -674,9 +675,10 @@ public final class NpcCrew
         EntityCustomNpc npc = new EntityCustomNpc(CustomEntities.entityCustomNpc, level);
         NpcPresentation.of(npc).setBloodEffects(true);
         npc.moveTo(position.x, position.y, position.z, 0F, 0F);
-        FlanSoldierLoadout.apply(npc, selection);
+        selection = FlanSoldierLoadout.apply(npc, selection);
+        NpcSpecies.fillStatistics(npc);
         // Only clients know the class skin and whether it needs the 64x32 model, so each client puts it on.
-        if (!selection.playerClass().getSkinOverrideVariants().isEmpty())
+        if (selection.wearsClassSkin())
         {
             selection.write(npc.modelData.extra);
             NpcSkins.markClassSkin(npc);

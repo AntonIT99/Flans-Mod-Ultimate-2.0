@@ -24,6 +24,7 @@ import com.wolffsmod.npcs.sim.NpcTuning.Tactic;
 import com.wolffsmod.npcs.sim.NpcTuning.Value;
 import com.wolffsmod.npcs.soldier.FlanSoldierLoadout;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import noppes.npcs.CustomEntities;
@@ -157,7 +158,7 @@ public final class BotFactory
             npc = plain;
         }
         FlanSoldierSelection selection = new FlanSoldierSelection(playerClass instanceof IBotType ? null : order.team().getBase(), playerClass)
-            .withUniform(BotUniforms.choose(context, order, playerClass, level.random));
+            .withUniform(BotUniforms.choose(context, order, playerClass, level.random)).drawSpecies(level.random);
         // A clone may keep the weapons and armour its maker gave it instead of the class's loadout.
         if (!added || !order.force().isKeepCloneEquipment())
             FlanSoldierLoadout.apply(npc, selection);
@@ -167,6 +168,7 @@ public final class BotFactory
         // rather than saving them for a group the plain NPC default waits for. A clone keeps the strategy its maker chose.
         if (!added)
         {
+            NpcSpecies.fillStatistics(npc);
             NpcPresentation.of(npc).setBloodEffects(true);
             npc.ais.canSprint = true;
             NpcTuning.of(npc).set(Value.GRENADE_USE, NpcTuning.Throwing.FREQUENT.ordinal());
@@ -174,7 +176,7 @@ public final class BotFactory
             ((NpcWeaponSettings) npc.stats).wolffsmodnpcsWeaponOptions().set(Feature.WEAPON_FIRING_RANGE, true);
         }
         // Only clients know the class skin and whether it needs the 64x32 model, so each client puts it on.
-        if (npc instanceof EntityCustomNpc custom && !order.force().usesClone() && !playerClass.getSkinOverrideVariants().isEmpty())
+        if (npc instanceof EntityCustomNpc custom && !order.force().usesClone() && selection.wearsClassSkin())
         {
             selection.write(custom.modelData.extra);
             NpcSkins.markClassSkin(custom);

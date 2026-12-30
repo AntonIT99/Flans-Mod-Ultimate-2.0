@@ -21,6 +21,7 @@ public final class NpcNetwork
         NpcNetworkPlatform.bidirectional("server_control", ServerControlPacket.class, ServerControlPacket::write, ServerControlPacket::read,
             () -> com.wolffsmod.npcs.client.NpcClientPackets::serverSettings, ServerControlPacket::handle);
         NpcNetworkPlatform.toServer("apply_loadout", ApplyLoadoutPacket.class, ApplyLoadoutPacket::write, ApplyLoadoutPacket::read, ApplyLoadoutPacket::handle);
+        NpcNetworkPlatform.toServer("apply_species", ApplySpeciesPacket.class, ApplySpeciesPacket::write, ApplySpeciesPacket::read, ApplySpeciesPacket::handle);
         NpcNetworkPlatform.toClient("part_state", PartStatePacket.class, PartStatePacket::write, PartStatePacket::read, () -> com.wolffsmod.npcs.client.NpcClientPackets::partState);
         NpcNetworkPlatform.toServer("bot_order", BotOrderPacket.class, BotOrderPacket::write, BotOrderPacket::read, BotOrderPacket::handle);
         NpcNetworkPlatform.toClient("bot_orders_state", BotOrdersStatePacket.class, BotOrdersStatePacket::write, BotOrdersStatePacket::read,
@@ -210,6 +211,11 @@ public final class NpcNetwork
     }
 
     public static void sendToServer(ApplyLoadoutPacket packet)
+    {
+        NpcNetworkPlatform.sendToServer(packet);
+    }
+
+    public static void sendToServer(ApplySpeciesPacket packet)
     {
         NpcNetworkPlatform.sendToServer(packet);
     }

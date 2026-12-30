@@ -408,7 +408,10 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
     public static void handleMobEffects(LivingEntity entity)
     {
-        if (!effectsEnabled(entity) || (entity instanceof IEquipmentPolicy policy && !policy.flansmodultimateArmorPotionEffects()))
+        boolean armorCounts = effectsEnabled(entity) && !(entity instanceof IEquipmentPolicy policy && !policy.flansmodultimateArmorPotionEffects());
+        // What the body itself gives does not depend on whether armor may give anything.
+        SpeciesType species = Species.of(entity).species();
+        if (!armorCounts && species == null)
         {
             removeNoLongerDesiredArmorEffects(entity, Collections.emptySet());
             return;
@@ -418,7 +421,6 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
             return;
 
         // If nothing gives effects now, remove only those effects we previously applied.
-        SpeciesType species = Species.of(entity).species();
         if (species == null && !hasCustomArmor(entity))
         {
             removeNoLongerDesiredArmorEffects(entity, Collections.emptySet());
@@ -430,7 +432,7 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (!(armor.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(armor, entity))
+            if (!armorCounts || !(armor.getItem() instanceof CustomArmorItem armorItem) || armorItem.isInactive(armor, entity))
                 continue;
 
             collectArmorEffects(armorItem.configType, counts, desiredExtra);
@@ -599,6 +601,8 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
     public static void handleSpecialEffects(LivingEntity entity)
     {
+        if (Species.has(entity, SpeciesType::isNegateFallDamage))
+            entity.fallDistance = 0F;
         if (!effectsEnabled(entity))
             return;
         for (ItemStack armor : entity.getArmorSlots())
@@ -609,8 +613,6 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
                 return;
             }
         }
-        if (Species.has(entity, SpeciesType::isNegateFallDamage))
-            entity.fallDistance = 0F;
     }
 
     /**
@@ -677,12 +679,11 @@ public class CustomArmorItem extends ArmorItem implements IPaintableItem<ArmorTy
 
     public static void handleJumpModifier(LivingEntity entity)
     {
-        if (!effectsEnabled(entity))
-            return;
+        boolean armorCounts = effectsEnabled(entity);
         float mul = 1F;
         for (ItemStack armor : entity.getArmorSlots())
         {
-            if (armor.getItem() instanceof CustomArmorItem armorItem)
+            if (armorCounts && armor.getItem() instanceof CustomArmorItem armorItem)
                 mul *= armorItem.isInactive(armor, entity) ? Math.min(1F, armorItem.configType.getJumpModifier()) : armorItem.configType.getJumpModifier();
         }
         SpeciesType species = Species.of(entity).species();

@@ -17,9 +17,6 @@ public final class SpeciesTraits
 {
     public static void tick(LivingEntity entity)
     {
-        // The health and speed of a Custom NPC are what its editor says.
-        if (entity instanceof IEquipmentPolicy)
-            return;
         ISpeciesHolder holder = (ISpeciesHolder) entity;
         SpeciesType species = Species.of(entity).species();
         // The health is saved with the entity, so one that was saved as another species still has it.
@@ -31,6 +28,9 @@ public final class SpeciesTraits
         float share = before > 0F ? Math.min(1F, entity.getHealth() / before) : 1F;
         if (species == null)
             EntityPlatform.setSpeciesAttributes(entity, 1F, 1F, 0F);
+        // The health and speed of a Custom NPC are what its editor says.
+        else if (entity instanceof IEquipmentPolicy)
+            EntityPlatform.setSpeciesAttributes(entity, 1F, 1F, species.getKnockbackModifier());
         else
             EntityPlatform.setSpeciesAttributes(entity, species.getHealthModifier(), species.getMoveSpeedModifier(), species.getKnockbackModifier());
         // Being hurt stays being hurt as badly, so that changing back and forth heals nobody.
@@ -41,7 +41,12 @@ public final class SpeciesTraits
     /** A maximum health set for everyone in hit points, as it is for this entity with the health of its species. */
     public static float maximumHealth(LivingEntity entity, float maximum)
     {
-        SpeciesType species = entity instanceof ISpeciesHolder holder ? holder.flansmodultimateTraitSpecies() : null;
+        SpeciesType species;
+        // A Custom NPC is given this before its first tick.
+        if (entity instanceof IEquipmentPolicy)
+            species = Species.of(entity).species();
+        else
+            species = entity instanceof ISpeciesHolder holder ? holder.flansmodultimateTraitSpecies() : null;
         return species == null ? maximum : maximum * species.getHealthModifier();
     }
 }

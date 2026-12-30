@@ -387,6 +387,12 @@ public class PlayerClass extends InfoType implements IPlayerClass
         return species;
     }
 
+    @Override
+    public List<String> getSpeciesChoices()
+    {
+        return getSpecies().getChoices().stream().map(SpeciesChoice::text).toList();
+    }
+
     /** What a wearer of a uniform is: the species the uniform names, if the class has it, else human. */
     public SpeciesChoice getSpecies(String uniform)
     {

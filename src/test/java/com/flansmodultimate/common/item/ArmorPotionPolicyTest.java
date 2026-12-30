@@ -60,7 +60,8 @@ class ArmorPotionPolicyTest
             verify(entity).removeEffect(MobEffects.DAMAGE_RESISTANCE);
             verify(entity, never()).removeEffect(MobEffects.REGENERATION);
             verify(entity, never()).removeEffect(MobEffects.MOVEMENT_SPEED);
-            verify(entity, never()).getArmorSlots();
+            // The armor is still looked at, as it may be the body of a species, but it gives nothing.
+            verify(entity, never()).addEffect(any());
             assertFalse(CustomArmorItem.LAST_ARMOR_EFFECTS.containsKey(uuid));
         }
         finally

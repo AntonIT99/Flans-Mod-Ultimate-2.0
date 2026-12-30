@@ -4,11 +4,13 @@ import com.flansmodultimate.api.FlansModApi;
 import com.flansmodultimate.api.content.IContentPack;
 import com.flansmodultimate.api.content.IContentType;
 import com.flansmodultimate.api.entity.IBotType;
+import com.flansmodultimate.api.species.FlansSpecies;
 import com.flansmodultimate.api.teams.*;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.wolffsmod.npcs.NpcsMod;
 import com.wolffsmod.npcs.network.*;
 import com.wolffsmod.npcs.soldier.FlanSoldierSelection;
+import com.wolffsmod.npcs.soldier.NpcSpecies;
 import com.wolffsmod.npcs.soldier.SoldierCloneNames;
 import noppes.npcs.CustomEntities;
 import noppes.npcs.client.gui.model.GuiCreationScreenInterface;
@@ -31,7 +33,8 @@ import java.util.*;
  * The "Flan's Soldier" folder of the Custom NPCs model picker: content packs, their teams, then a team's classes. A pack
  * also lists its classes without a team and its bot types, the soldiers of its {@code bots} folder, each as a class.
  * Choosing a class gives the NPC the human model and, unless the builder turned the class skin off, the class skin, and
- * remembers the choice. A toggle applies the class loadout, in the uniform the builder picks from those of the class;
+ * remembers the choice. A toggle applies the class loadout, in the uniform the builder picks from those of the class; a class
+ * with several species has one picked or drawn the same way;
  * the naming controls generate a name on explicit request.
  */
 @SuppressWarnings("unused") // Reached only from the model picker mixin, which IntelliJ does not follow.
@@ -44,6 +47,7 @@ public final class FlanSoldierBrowser
     private static final int FACTION_APPLY_ID = 9124;
     private static final int UNIFORM_ID = 9125;
     private static final int HORSE_TOGGLE_ID = 9126;
+    private static final int SPECIES_ID = 9127;
     private static final int SKIN_WIDTH = 64;
     /** Whether choosing a class also gives the NPC its loadout; the builder's choice lasts for the session. */
     private static boolean applyClassLoadout = true;
@@ -56,6 +60,10 @@ public final class FlanSoldierBrowser
     /** The uniform the builder picked last, by name and by set; the next class wears it too if it can. */
     private static String chosenUniform = "";
     private static String chosenUniformSet = "";
+    /** Whether each class chosen gets one of its species at random; the builder's choice lasts for the session. */
+    private static boolean randomSpecies = true;
+    /** The species the builder picked last; the next class that has it gets it too. */
+    private static String chosenSpecies = "";
 
     @Nullable
     private IContentPack pack;
@@ -225,15 +233,18 @@ public final class FlanSoldierBrowser
 
     /**
      * Gives the NPC the looks of a class. A class without a usable skin, or any class while the class skin is turned off,
-     * keeps the current skin, and with it the human model that skin was laid out for.
+     * keeps the current skin, and with it the human model that skin was laid out for. A species, of the class or else the
+     * NPC's own, needs the default human model and covers the skin with its own.
      */
     public static void select(GuiCreationScreenInterface screen, FlanSoldierSelection selection)
     {
+        String species = selection.playerClass().getSpeciesChoices().isEmpty() ? NpcSpecies.read(screen.playerdata.extra) : selection.species();
+        boolean human = FlansSpecies.isHuman(species);
         List<SkinOverrideVariant> variants = selection.playerClass().getSkinOverrideVariants();
-        ResourceLocation skin = applyClassSkin && selection.skin() < variants.size() ? variants.get(selection.skin()).texture() : null;
+        ResourceLocation skin = applyClassSkin && human && selection.skin() < variants.size() ? variants.get(selection.skin()).texture() : null;
         SkinLayout layout = layout(skin);
         ResourceLocation legacyModel = BuiltInRegistries.ENTITY_TYPE.getKey(CustomEntities.entityNPC64x32);
-        boolean legacy = layout == SkinLayout.LEGACY || layout == SkinLayout.NONE && Objects.equals(screen.playerdata.getEntityName(), legacyModel);
+        boolean legacy = layout == SkinLayout.LEGACY || human && layout == SkinLayout.NONE && Objects.equals(screen.playerdata.getEntityName(), legacyModel);
         // Selecting a model also empties its extra data, so the choice is recorded afterwards.
         boolean regenerate = screen.playerdata.extra.getBoolean(SoldierCloneNames.REGENERATE);
         int gender = SoldierCloneNames.selectedGender(screen.playerdata.extra);
@@ -241,6 +252,7 @@ public final class FlanSoldierBrowser
         screen.playerdata.extra.putBoolean(SoldierCloneNames.REGENERATE, regenerate);
         screen.playerdata.extra.putInt(SoldierCloneNames.GENDER, gender);
         selection.write(screen.playerdata.extra);
+        NpcSpecies.write(screen.playerdata.extra, species);
         if (skin != null && layout != SkinLayout.NONE)
             screen.npc.display.setSkinTexture(skin.toString());
     }
@@ -257,14 +269,33 @@ public final class FlanSoldierBrowser
             screen.save();
             request(screen, dressed);
         }
+        // Without the loadout a droid stays the armour that is left out; any other species belongs to the looks.
+        if (!applyClassLoadout && !dressed.playerClass().getSpeciesChoices().isEmpty() && !NpcSpecies.isWorn(dressed.species()))
+        {
+            screen.save();
+            FlanSpeciesBrowser.send(screen, dressed.species());
+        }
     }
 
-    /** Another skin of the same class keeps the uniform worn. Any other choice gets the builder's last one, or any while on random. */
+    /**
+     * Another skin of the same class keeps the uniform and species worn. Any other choice gets the builder's last ones, or any
+     * while on random. The species is drawn here rather than on the server, as the picker saves the model it shows.
+     */
     private static FlanSoldierSelection dress(FlanSoldierSelection selection, @Nullable FlanSoldierSelection worn, RandomSource random)
     {
-        if (worn != null && worn.playerClass() == selection.playerClass() && (!randomUniform || worn.skin() != selection.skin()))
-            return selection.withUniform(worn.uniform());
-        return selection.withUniform(selection.playerClass().chooseUniform(chosenUniform, chosenUniformSet, randomUniform ? random : null));
+        FlanSoldierSelection same = worn != null && worn.playerClass() == selection.playerClass() ? worn : null;
+        boolean otherSkin = same != null && same.skin() != selection.skin();
+        String uniform;
+        if (same != null && (!randomUniform || otherSkin))
+            uniform = same.uniform();
+        else
+            uniform = selection.playerClass().chooseUniform(chosenUniform, chosenUniformSet, randomUniform ? random : null);
+        String species;
+        if (same != null && (!randomSpecies || otherSkin))
+            species = same.species();
+        else
+            species = randomSpecies ? "" : chosenSpecies;
+        return selection.withUniform(FlansSpecies.withSpecies(uniform, species)).drawSpecies(random);
     }
 
     /**
@@ -286,7 +317,8 @@ public final class FlanSoldierBrowser
         }
         Component heading = worn;
         GuiButtonNop button = new GuiButtonNop(screen, UNIFORM_ID, screen.guiLeft + 292, screen.guiTop + 115, 96, 20, "wolffsmodnpcs.soldier.uniform",
-            pressed -> screen.setSubGui(new SoldierArmourMenu(heading, variants, chosen -> wearUniform(screen, selection, chosen))));
+            pressed -> screen.setSubGui(new SoldierChoiceMenu("wolffsmodnpcs.soldier.uniform", heading, variants.stream().map(variant -> variant.displayName().getString()).toList(),
+                chosen -> wearUniform(screen, selection, chosen == SoldierChoiceMenu.ANY ? null : variants.get(chosen)))));
         button.setTooltip(Tooltip.create(help));
         button.setEnabled(applyClassLoadout && choice);
         screen.addButton(button);
@@ -298,7 +330,44 @@ public final class FlanSoldierBrowser
         randomUniform = chosen == null;
         chosenUniform = chosen == null ? "" : chosen.name();
         chosenUniformSet = chosen == null ? "" : chosen.set();
-        applyLoadout(screen, selection.withUniform(chosen == null ? selection.playerClass().chooseUniform("", "", screen.npc.getRandom()) : chosen.name()));
+        String uniform = chosen == null ? selection.playerClass().chooseUniform("", "", screen.npc.getRandom()) : chosen.name();
+        applyLoadout(screen, selection.withUniform(FlansSpecies.withSpecies(uniform, selection.species())));
+        screen.init();
+    }
+
+    /** The button below the horse that lists the species of the chosen class and "random", and works as the one for uniforms does. */
+    private static void addSpeciesButton(GuiCreationScreenInterface screen, @Nullable FlanSoldierSelection selection)
+    {
+        List<String> choices = selection == null ? List.of() : selection.playerClass().getSpeciesChoices();
+        boolean choice = selection != null && choices.size() > 1;
+        Component help = Component.translatable("wolffsmodnpcs.soldier.species.none");
+        Component current = Component.empty();
+        if (choice)
+        {
+            current = FlansSpecies.getDisplayName(selection.species());
+            if (randomSpecies)
+                current = Component.translatable("wolffsmodnpcs.soldier.species.random", current);
+            help = Component.translatable("wolffsmodnpcs.soldier.species.help", current);
+        }
+        Component heading = current;
+        GuiButtonNop button = new GuiButtonNop(screen, SPECIES_ID, screen.guiLeft + 292, screen.guiTop + 161, 96, 20, "wolffsmodnpcs.soldier.species",
+            pressed -> screen.setSubGui(new SoldierChoiceMenu("wolffsmodnpcs.soldier.species", heading, choices.stream().map(species -> FlansSpecies.getDisplayName(species).getString()).toList(),
+                chosen -> wearSpecies(screen, selection, chosen == SoldierChoiceMenu.ANY ? "" : choices.get(chosen)))));
+        button.setTooltip(Tooltip.create(help));
+        button.setEnabled(choice);
+        screen.addButton(button);
+    }
+
+    /** @param chosen the species to be, or an empty string for a random one */
+    private static void wearSpecies(GuiCreationScreenInterface screen, FlanSoldierSelection selection, String chosen)
+    {
+        randomSpecies = chosen.isEmpty();
+        chosenSpecies = chosen;
+        FlanSoldierSelection changed = selection.withSpecies(chosen).drawSpecies(screen.npc.getRandom());
+        applyLoadout(screen, changed);
+        // Asked for by name, a droid gets its armour even without the rest of the loadout.
+        if (!applyClassLoadout)
+            FlanSpeciesBrowser.send(screen, changed.species());
         screen.init();
     }
 
@@ -332,6 +401,7 @@ public final class FlanSoldierBrowser
         screen.addButton(faction);
         addUniformButton(screen, selection.orElse(null));
         addHorseButton(screen, selection.orElse(null));
+        addSpeciesButton(screen, selection.orElse(null));
     }
 
     /** The button below the uniforms that puts the NPC on the horse of a mounted class or takes it off again. */

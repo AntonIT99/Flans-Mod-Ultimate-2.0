@@ -1,6 +1,7 @@
 package com.wolffsmod.npcs.mixin;
 
 import com.flansmodultimate.api.FlansModApi;
+import com.flansmodultimate.api.client.species.FlansSpeciesRender;
 import com.flansmodultimate.api.client.teams.FlansTeamsClient;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -24,14 +25,16 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Sets the name tag and name text ranges from the server settings, raises Flan labels above their model, preserves tint with hurt flashes disabled, hides killed bodies without death rotation
  * and hides the name tags of Teams bots from players of the other sides, and of other NPCs from players their faction is not friendly to, when only allies should see them. Resolves bound titles
- * through the viewer's resources. Limits the shadow of very wide NPCs.
+ * through the viewer's resources. Limits the shadow of very wide NPCs. Draws the human model of an NPC in the skin of its species.
  */
 @Mixin(value = RenderNPCInterface.class, remap = false)
 @SuppressWarnings("DataFlowIssue") // Mixin merges this class into the target, so the self-cast is valid.
@@ -45,6 +48,13 @@ public abstract class NpcNameplateMixin
     private String wolffsmodnpcsContentTitle(DataDisplay display)
     {
         return NpcDisplayNames.title(display).getString();
+    }
+
+    /** Custom NPCs keeps the skin chosen in the editor, which the NPC gets back as a human. */
+    @Inject(method = "getTextureLocation(Lnoppes/npcs/entity/EntityNPCInterface;)Lnet/minecraft/resources/ResourceLocation;", at = @At("HEAD"), cancellable = true)
+    private void wolffsmodnpcsSpeciesSkin(EntityNPCInterface npc, CallbackInfoReturnable<ResourceLocation> callback)
+    {
+        FlansSpeciesRender.getSkin(npc).ifPresent(callback::setReturnValue);
     }
 
     @Inject(method = "renderColor", at = @At("HEAD"), cancellable = true)

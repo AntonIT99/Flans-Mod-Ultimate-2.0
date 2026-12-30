@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.species;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.api.species.ISpeciesEntity;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.types.SpeciesType;
 import lombok.AccessLevel;
@@ -32,6 +33,11 @@ public final class Species
             return worn;
         if (entity instanceof Player player)
             return SpeciesChoices.get(player);
+        if (entity instanceof ISpeciesEntity addon)
+        {
+            String own = addon.flansmodultimateSpecies();
+            return own.isEmpty() ? BodyState.HUMAN : SpeciesChoice.parse(own).resolve();
+        }
         return entity instanceof ISpeciesSource source ? source.flansmodultimateOwnSpecies() : BodyState.HUMAN;
     }
 
