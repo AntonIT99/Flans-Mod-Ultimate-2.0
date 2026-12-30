@@ -3013,7 +3013,7 @@ public class Plane extends Driveable implements PlaneVisual
                     + landingFlapDecelerationMs2(type, VehiclePhysicsUnits.blocksPerTickToMetresPerSecond(brakeSpeed)));
             velocity = velocity.scale(Math.max(0D, brakeSpeed - loss) / brakeSpeed);
         }
-        if (isWingFolded())
+        if (LegacyPlanePhysics.foldedWingsBrake(type.getMode(), isWingFolded()))
             velocity = velocity.multiply(ModPhysics.dragRetention(0.98D, level()), 1D, ModPhysics.dragRetention(0.98D, level()));
         if (!hasFlightController())
             velocity = velocity.multiply(ModPhysics.dragRetention(emptyDrag(type), level()), ModPhysics.dragRetention(0.98D, level()), ModPhysics.dragRetention(emptyDrag(type), level()));
@@ -3324,7 +3324,7 @@ public class Plane extends Driveable implements PlaneVisual
             velocity = new Vec3(velocity.x, -0.01D, velocity.z);
         // Retained legacy trims: folded wings and an unoccupied airframe still
         // add drag, because neither is expressible in the real-world data.
-        if (isWingFolded())
+        if (LegacyPlanePhysics.foldedWingsBrake(type.getMode(), isWingFolded()))
             velocity = velocity.multiply(ModPhysics.dragRetention(0.98D, level()), 1D, ModPhysics.dragRetention(0.98D, level()));
         if (!hasFlightController())
             velocity = velocity.multiply(ModPhysics.dragRetention(emptyDrag(type), level()), ModPhysics.dragRetention(0.98D, level()), ModPhysics.dragRetention(emptyDrag(type), level()));

@@ -35,12 +35,15 @@ public final class HelicopterPhysics
      * Lift requires mass, shaft power and rotor geometry together. Speed and climb
      * are independent drag calibrations. The installed engine part does not scale the
      * real-world lift. Missing groups retain the legacy thrust and Drag values;
-     * wing area is never mistaken for a rotor disc.
+     * wing area is never mistaken for a rotor disc. An authored hover thrust says
+     * directly what a jump jet stands on, so it comes before both.
      */
     public static Performance resolve(RealWorldVehicleSpec spec, float legacyThrust, float legacyDrag, double speedScale)
     {
         double maximumLift = GRAVITY + Math.max(0F, finite(legacyThrust)) * 0.5D;
-        if (VehiclePhysicsUnits.isUsablePositive(spec.massKg()) && VehiclePhysicsUnits.isUsablePositive(spec.enginePowerKw()) && VehiclePhysicsUnits.isUsablePositive(spec.aircraft().rotorDiameterM()))
+        if (VehiclePhysicsUnits.isUsablePositive(spec.massKg()) && VehiclePhysicsUnits.isUsablePositive(spec.aircraft().hoverThrustKn()))
+            maximumLift = thrustLift(spec.massKg(), spec.aircraft().hoverThrustKn());
+        else if (VehiclePhysicsUnits.isUsablePositive(spec.massKg()) && VehiclePhysicsUnits.isUsablePositive(spec.enginePowerKw()) && VehiclePhysicsUnits.isUsablePositive(spec.aircraft().rotorDiameterM()))
         {
             double radius = spec.aircraft().rotorDiameterM() * 0.5D;
             double area = Math.PI * radius * radius * spec.aircraft().effectiveRotorCount();
@@ -52,8 +55,7 @@ public final class HelicopterPhysics
         else if (VehiclePhysicsUnits.isUsablePositive(spec.massKg()) && VehiclePhysicsUnits.isUsablePositive(spec.engineThrustKn()))
         {
             // Thrust-authored VTOL lift engines need no invented shaft power or disc.
-            double thrust = spec.engineThrustKn() * VehiclePhysicsUnits.NEWTONS_PER_KILONEWTON;
-            maximumLift = GRAVITY * Mth.clamp(thrust / (spec.massKg() * VehiclePhysicsUnits.STANDARD_GRAVITY), 0D, 2.5D);
+            maximumLift = thrustLift(spec.massKg(), spec.engineThrustKn());
         }
         double drag = LegacyPlanePhysics.drag(legacyDrag);
         // Convert legacy velocity multipliers to implicit drag coefficients.
@@ -61,6 +63,11 @@ public final class HelicopterPhysics
         double terminal = VehiclePhysicsUnits.isUsablePositive(spec.maxSpeedKmh()) ? VehiclePhysicsUnits.kmhToBlocksPerTick(spec.maxSpeedKmh(), speedScale) : 0D;
         double climb = VehiclePhysicsUnits.isUsablePositive(spec.aircraft().climbRateMs()) ? VehiclePhysicsUnits.metresPerSecondToBlocksPerTick(spec.aircraft().climbRateMs(), speedScale) : 0D;
         return new Performance(maximumLift, 1D / Math.max(0.01D, horizontal) - 1D, 1D / Math.max(0.01D, drag) - 1D, terminal, climb);
+    }
+
+    private static double thrustLift(double massKg, double thrustKn)
+    {
+        return GRAVITY * Mth.clamp(thrustKn * VehiclePhysicsUnits.NEWTONS_PER_KILONEWTON / (massKg * VehiclePhysicsUnits.STANDARD_GRAVITY), 0D, 2.5D);
     }
 
     /** Smoothly approach the requested rotor-speed fraction without overshooting it. */

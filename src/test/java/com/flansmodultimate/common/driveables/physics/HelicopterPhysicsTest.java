@@ -152,6 +152,15 @@ class HelicopterPhysicsTest
     }
 
     @Test
+    void hoverThrustCarriesAJumpJetThatFliesOnLess()
+    {
+        var aircraft = new RealWorldVehicleSpec.Aircraft(7.32F, 18.5F, 75F, null, null, null, 127.5F);
+        var performance = HelicopterPhysics.resolve(new RealWorldVehicleSpec(11300F, 1050F, null, 66.7F, aircraft, null, null), 0.08F, 1F, 1D);
+        assertEquals(HelicopterPhysics.GRAVITY * 127500D / (11300D * VehiclePhysicsUnits.STANDARD_GRAVITY), performance.maximumLift(), EPSILON);
+        assertTrue(HelicopterPhysics.lift(performance, 1F, 1F, 1F) > HelicopterPhysics.GRAVITY);
+    }
+
+    @Test
     void incompletePowerGroupFallsBackButSpeedAndClimbStillApply()
     {
         var incomplete = new RealWorldVehicleSpec(5000F, 250F, null, null,

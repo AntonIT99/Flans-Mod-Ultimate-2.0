@@ -194,6 +194,15 @@ public final class LegacyPlanePhysics
         return speed >= requiredSpeed && forwardVertical > 0.02D && verticalSpeed > 0D;
     }
 
+    /**
+     * Whether folded wings slow the aircraft. On a jump jet the key that switches to forward flight moves the wings as well,
+     * so they never say that it is not ready to fly.
+     */
+    public static boolean foldedWingsBrake(EnumPlaneMode mode, boolean folded)
+    {
+        return folded && mode != EnumPlaneMode.VTOL;
+    }
+
     /** Eases one attitude axis toward its authored resting angle without overshooting. */
     public static float landingAttitudeAngle(float current, float resting)
     {

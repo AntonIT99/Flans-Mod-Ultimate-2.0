@@ -50,7 +50,7 @@ class RealWorldSpecReaderTest
     void readsEveryCommonAndCategoryKey()
     {
         RealWorldSpecReader.Result result = read("RealMassKg 2890", "RealMaxSpeedKmh 635", "RealEnginePowerKw 993", "RealEngineThrustKn 79.6", "RealWingSpanM 11.23",
-            "RealWingAreaM2 22.48", "RealClimbRateMs 17.0", "DriveType TRACKED", "RealMaxReverseSpeedKmh 8", "RealDraftM 1.5");
+            "RealWingAreaM2 22.48", "RealClimbRateMs 17.0", "RealHoverThrustKn 91.5", "DriveType TRACKED", "RealMaxReverseSpeedKmh 8", "RealDraftM 1.5");
 
         assertEquals(2890F, result.spec().massKg());
         assertEquals(635F, result.spec().maxSpeedKmh());
@@ -59,6 +59,7 @@ class RealWorldSpecReaderTest
         assertEquals(11.23F, result.spec().aircraft().wingSpanM());
         assertEquals(22.48F, result.spec().aircraft().wingAreaM2());
         assertEquals(17F, result.spec().aircraft().climbRateMs());
+        assertEquals(91.5F, result.spec().aircraft().hoverThrustKn());
         assertEquals(EnumDriveType.TRACKED, result.spec().ground().driveType());
         assertEquals(8F, result.spec().ground().maxReverseSpeedKmh());
         assertEquals(1.5F, result.spec().marine().draftM());

@@ -104,6 +104,14 @@ class LegacyPlanePhysicsTest
     }
 
     @Test
+    void foldedWingsSlowPlanesButNotJumpJets()
+    {
+        assertTrue(LegacyPlanePhysics.foldedWingsBrake(EnumPlaneMode.PLANE, true));
+        assertFalse(LegacyPlanePhysics.foldedWingsBrake(EnumPlaneMode.PLANE, false));
+        assertFalse(LegacyPlanePhysics.foldedWingsBrake(EnumPlaneMode.VTOL, true));
+    }
+
+    @Test
     void aLandedPlaneReturnsGraduallyToItsRestingAttitude()
     {
         assertEquals(9.75F, LegacyPlanePhysics.landingAttitudeAngle(10F, 0F), EPSILON);

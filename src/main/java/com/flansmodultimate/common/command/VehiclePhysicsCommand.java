@@ -71,6 +71,7 @@ public final class VehiclePhysicsCommand
             line(context, RealWorldSpecReader.KEY_MAX_SPEED, source.maxSpeedKmh(), "km/h");
             line(context, RealWorldSpecReader.KEY_ENGINE_POWER, source.enginePowerKw(), "kW");
             line(context, RealWorldSpecReader.KEY_ENGINE_THRUST, source.engineThrustKn(), "kN");
+            line(context, RealWorldSpecReader.KEY_HOVER_THRUST, source.aircraft().hoverThrustKn(), "kN");
             line(context, RealWorldSpecReader.KEY_WING_SPAN, source.aircraft().wingSpanM(), "m");
             line(context, RealWorldSpecReader.KEY_WING_AREA, source.aircraft().wingAreaM2(), "m2");
             line(context, RealWorldSpecReader.KEY_CLIMB_RATE, source.aircraft().climbRateMs(), "m/s");
