@@ -57,12 +57,14 @@ import java.util.zip.ZipFile;
 final class MuzzleMeasurementCache
 {
     /** Raised whenever what is recorded, or how it is replayed, changes. */
-    static final int FORMAT_VERSION = 8;
+    static final int FORMAT_VERSION = 9;
     private static final String FILE_NAME = "muzzle-measurements.json";
     /** Written into the finished jar by the build, see {@link #codeInputs()}. */
     private static final String CODE_RESOURCE = "/assets/flansmodultimate/muzzle-measuring-code.json";
     /** Prefix of the inputs naming a model class a pack measures but does not ship: one per class name. */
     static final String MODEL_CLASS = "model class ";
+    /** Precedes the content of a class read from the class path, in the value of a {@link #MODEL_CLASS} input. */
+    private static final String CLASS_CONTENT = "!class ";
     static final String SEAT_GUN_INPUTS = "seat gun inputs";
     static final String LEGACY_SEAT_GUN_DEFINITIONS = "seat gun definitions ";
     private static final Gson GSON = new GsonBuilder().create();
@@ -275,6 +277,9 @@ final class MuzzleMeasurementCache
     /** Read once per startup; an old format is deliberately remeasured once. */
     static State load()
     {
+        // An export compares what the modules ship with new measurements, never with ones it replayed.
+        if (BundledMuzzleMeasurements.isExporting())
+            return new State();
         Path file = file();
         if (!Files.isRegularFile(file))
         {
@@ -379,7 +384,6 @@ final class MuzzleMeasurementCache
         return (System.nanoTime() - start) / 1_000_000L;
     }
 
-    /** Whether the measurements were recorded against the models of every pack, see {@link Fingerprints#shared}. */
     /** Whether a stored entry depends on a model class of another pack, which is resolved again every run. */
     static boolean borrowsModels(Entry entry)
     {
@@ -389,11 +393,30 @@ final class MuzzleMeasurementCache
     /**
      * Where a model class name resolves for a pack and what the pack answering it holds, by content
      * rather than by location, so the answer is the same wherever the packs are installed.
+     * <p>
+     * Unless the pack ships the class file itself, a class compiled into the mod or a module wins over the file of
+     * another pack. No pack lists such a class among its files, so its own content is named as well.
+     * </p>
      */
     static String resolvedInput(IContentProvider pack, String className)
     {
         ModelClassResolver.ModelClassLocation location = ModelClassResolver.find(pack, className, true);
-        return location.contentPack().getName() + "!" + location.className() + "!" + location.ownClassFile() + "!" + BundledMuzzleMeasurements.treeDigest(location.contentPack());
+        String resolved = location.contentPack().getName() + "!" + location.className() + "!" + location.ownClassFile() + "!" + BundledMuzzleMeasurements.treeDigest(location.contentPack());
+        String content = location.ownClassFile() ? null : BundledMuzzleMeasurements.compiledClassContent(location.className());
+        return content == null ? resolved : resolved + CLASS_CONTENT + content;
+    }
+
+    /** Whether the value of a {@link #MODEL_CLASS} input names the content of a class read from the class path. */
+    static boolean namesClassContent(String resolved)
+    {
+        return resolved.contains(CLASS_CONTENT);
+    }
+
+    /** Whether a model class still is the recorded one. Released entries may be older than the content it is named with. */
+    static boolean sameModelClass(String recorded, String current)
+    {
+        int content = current.lastIndexOf(CLASS_CONTENT);
+        return recorded.equals(current) || content >= 0 && recorded.equals(current.substring(0, content));
     }
 
     /** Names of changed dependencies, rather than an opaque digest mismatch. */

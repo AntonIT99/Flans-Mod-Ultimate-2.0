@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -383,6 +385,43 @@ class MuzzleMeasurementCacheTest
             MuzzleMeasurementCache.Fingerprints moved = fingerprints(List.of(vehicles, guns, earlier), Map.of(vehicles, "v1", guns, "g1", earlier, "e1"));
             assertNull(MuzzleMeasurementCache.matching(entry, moved.like(entry, vehicles)));
             }
+        }
+    }
+
+    @Test
+    void aModelClassNoPackListsAmongItsFilesCountsByItsContent(@TempDir Path folder) throws IOException
+    {
+        // As a bundled pack whose models are compiled from the Java sources of its module.
+        IContentProvider vehicles = new ContentPack("vehicles", folder.resolve("vehicles"));
+        Map<IContentProvider, String> definitions = Map.of(vehicles, "v1");
+        Path model = folder.resolve("module/com/flansmod/client/model/ModelCompiled.class");
+        Files.createDirectories(model.getParent());
+        Files.writeString(model, "model");
+        Set<String> names = Set.of("com.flansmod.client.model.ModelCompiled");
+
+        ClassLoader original = Thread.currentThread().getContextClassLoader();
+        try (URLClassLoader module = new URLClassLoader(new URL[]{folder.resolve("module").toUri().toURL()}, original);
+            MockedStatic<PlatformPaths> paths = mockStatic(PlatformPaths.class))
+        {
+            Thread.currentThread().setContextClassLoader(module);
+            paths.when(PlatformPaths::gameDir).thenReturn(folder);
+            paths.when(PlatformPaths::configDir).thenReturn(folder.resolve("config"));
+            try (MockedStatic<ContentManager> content = mockStatic(ContentManager.class))
+            {
+                content.when(ContentManager::getContentPacks).thenReturn(List.of(vehicles));
+                MuzzleMeasurementCache.Entry entry = new MuzzleMeasurementCache.Entry(fingerprints(List.of(vehicles), definitions).borrowing(vehicles, names),
+                    new MuzzleMeasurementCache.Results());
+                BundledMuzzleMeasurements.forget();
+                assertNotNull(MuzzleMeasurementCache.matching(entry, fingerprints(List.of(vehicles), definitions).like(entry, vehicles)));
+
+                Files.writeString(model, "changed model");
+                BundledMuzzleMeasurements.forget();
+                assertNull(MuzzleMeasurementCache.matching(entry, fingerprints(List.of(vehicles), definitions).like(entry, vehicles)));
+            }
+        }
+        finally
+        {
+            Thread.currentThread().setContextClassLoader(original);
         }
     }
 

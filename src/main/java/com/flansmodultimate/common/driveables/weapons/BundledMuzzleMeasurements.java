@@ -17,6 +17,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
@@ -31,6 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import java.util.zip.CRC32;
@@ -107,6 +110,10 @@ final class BundledMuzzleMeasurements
     private static final Map<Path, List<ModelFile>> modelSnapshots = new ConcurrentHashMap<>();
     /** Digested model sources of this run, by pack: a borrowed class asks for the same pack as its own entry. */
     private static final Map<String, String> treeDigests = new ConcurrentHashMap<>();
+    /** Content of the model classes read from the class path this run, by class name; blank for one it does not hold. */
+    private static final Map<String, String> compiledClasses = new ConcurrentHashMap<>();
+    /** The remapped classes each module lists, by the location of the module. */
+    private static final Map<String, Map<String, String>> remappedModules = new ConcurrentHashMap<>();
     /** The digest of an empty tree, which is what a game folder without loose meshes fingerprints to. */
     private static final String EMPTY_DIGEST = MuzzleMeasurementCache.hex(MuzzleMeasurementCache.newDigest());
 
@@ -142,6 +149,8 @@ final class BundledMuzzleMeasurements
     {
         bundles.clear();
         treeDigests.clear();
+        compiledClasses.clear();
+        remappedModules.clear();
         bundleReadNanos = 0;
         bundleVerificationNanos = 0;
         borrowedLookupNanos = 0;
@@ -234,26 +243,69 @@ final class BundledMuzzleMeasurements
         return entries;
     }
 
-    /** The measurements bundled for {@code pack}, where the run reads the content they were taken from. */
+    /** Whether this run measures for the modules, which it only can when it replays nothing. */
+    static boolean isExporting()
+    {
+        String target = System.getProperty(EXPORT_PROPERTY);
+        return target != null && !target.isBlank();
+    }
+
+    /**
+     * The measurements bundled for {@code pack}, where the run reads the content they were taken from.
+     *
+     * @param inputs
+     *            what the run fingerprinted for the pack; a replay adds the model classes the bundled entry names, so
+     *            that the local cache notices when one of them changes
+     */
     @Nullable
     static MuzzleMeasurementCache.Results matching(IContentProvider pack, Map<String, String> inputs)
     {
-        Bundle bundle = find(pack);
+        Bundle bundle = isExporting() ? null : find(pack);
         if (bundle == null)
             return null;
         long start = System.nanoTime();
         try
         {
-            MuzzleMeasurementCache.Results results = verify(pack, inputs, bundle);
-            if (results != null)
-                return results;
             Bundle confirmed = confirmations().confirmed(pack.getName(), bundle);
-            return confirmed == null ? null : verify(pack, inputs, confirmed);
+            // A released entry cannot tell that a class changed whose content only its confirmation names.
+            if (confirmed == null || !namesMoreClassContent(confirmed, bundle))
+            {
+                MuzzleMeasurementCache.Results results = replay(pack, inputs, bundle);
+                if (results != null)
+                    return results;
+            }
+            return confirmed == null ? null : replay(pack, inputs, confirmed);
         }
         finally
         {
             bundleVerificationNanos += System.nanoTime() - start;
         }
+    }
+
+    @Nullable
+    private static MuzzleMeasurementCache.Results replay(IContentProvider pack, Map<String, String> inputs, Bundle bundle)
+    {
+        MuzzleMeasurementCache.Results results = verify(pack, inputs, bundle);
+        if (results != null)
+        {
+            inputs.keySet().removeIf(input -> input.startsWith(MuzzleMeasurementCache.MODEL_CLASS));
+            for (String input : modelClasses(bundle.inputs()).keySet())
+                inputs.put(input, MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length())));
+        }
+        return results;
+    }
+
+    private static Map<String, String> modelClasses(Map<String, String> inputs)
+    {
+        Map<String, String> classes = new TreeMap<>(inputs);
+        classes.keySet().removeIf(input -> !input.startsWith(MuzzleMeasurementCache.MODEL_CLASS));
+        return classes;
+    }
+
+    private static boolean namesMoreClassContent(Bundle confirmed, Bundle shipped)
+    {
+        return modelClasses(confirmed.inputs()).entrySet().stream().filter(input -> MuzzleMeasurementCache.namesClassContent(input.getValue()))
+            .anyMatch(input -> !MuzzleMeasurementCache.namesClassContent(shipped.inputs().getOrDefault(input.getKey(), "")));
     }
 
     @Nullable
@@ -293,7 +345,8 @@ final class BundledMuzzleMeasurements
 
     private static boolean borrowedModelMatches(IContentProvider pack, Bundle bundle, String input)
     {
-        return bundle.inputs().get(input).equals(MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length())));
+        String current = MuzzleMeasurementCache.resolvedInput(pack, input.substring(MuzzleMeasurementCache.MODEL_CLASS.length()));
+        return MuzzleMeasurementCache.sameModelClass(bundle.inputs().get(input), current);
     }
 
     /**
@@ -306,11 +359,10 @@ final class BundledMuzzleMeasurements
         FlansLog.log.info("Checked {} bundled muzzle cache file(s) in {} ms.", bundles.size(), bundleReadNanos / 1_000_000L);
         FlansLog.log.info("Verified bundled muzzle measurement inputs in {} ms.", bundleVerificationNanos / 1_000_000L);
         FlansLog.log.info("Checked borrowed model classes for {} bundled muzzle cache entries in {} ms.", borrowedEntries, borrowedLookupNanos / 1_000_000L);
-        String target = System.getProperty(EXPORT_PROPERTY);
         try
         {
-            if (target != null && !target.isBlank())
-                writeExport(entries, Paths.get(target));
+            if (isExporting())
+                writeExport(entries, Paths.get(System.getProperty(EXPORT_PROPERTY)));
         }
         finally
         {
@@ -352,24 +404,10 @@ final class BundledMuzzleMeasurements
         String typeValues = entry.inputs().get(MuzzleMeasurementCache.TYPE_VALUES);
         boolean namesTypeValues = typeValues == null || shipped.inputs().containsKey(MuzzleMeasurementCache.TYPE_VALUES);
         boolean namesMeasuringCode = !MuzzleMeasurementCache.recordsMeasuringCode(entry.inputs()) || MuzzleMeasurementCache.recordsMeasuringCode(shipped.inputs());
-        if (shippedHolds && namesTypeValues && namesMeasuringCode)
+        if (shippedHolds && namesTypeValues && namesMeasuringCode && modelClasses(shipped.inputs()).equals(modelClasses(entry.inputs())))
             return;
-        // An entry replayed from the pack or a confirmation may not name its borrowed models; what it was replayed from does.
-        Bundle earlier = shippedHolds ? shipped : confirmations().confirmed(pack.getName(), shipped);
-        Map<String, String> current = new TreeMap<>(guarded(entry.inputs()));
-        if (earlier != null && (shippedHolds || verify(pack, entry.inputs(), earlier) != null))
-        {
-            current = new TreeMap<>(earlier.inputs());
-            // Older entries depend on whole definitions until the values read from them are recorded.
-            if (typeValues != null)
-                current.put(MuzzleMeasurementCache.TYPE_VALUES, typeValues);
-            // They also depend on whole class files, which are the ones of this run, until what those do is recorded.
-            for (Map.Entry<String, String> input : entry.inputs().entrySet())
-            {
-                if (MuzzleMeasurementCache.isCode(input.getKey()))
-                    current.put(input.getKey(), input.getValue());
-            }
-        }
+        // An export measures every pack, so the entry names all it depends on.
+        Map<String, String> current = guarded(entry.inputs());
         confirmed.add(pack.getName(), shipped, MuzzleMeasurementCache.comparableInputs(current, current), treeDigest(pack));
     }
 
@@ -531,6 +569,55 @@ final class BundledMuzzleMeasurements
     static String treeDigest(IContentProvider pack)
     {
         return treeDigests.computeIfAbsent(pack.getName() + "!" + pack.getPath(), ignored -> digestTrees(pack));
+    }
+
+    /**
+     * Size and checksum of a model class on the class path, where the classes of the mod and its modules are, or null
+     * when it holds none of that name. A remapped class counts as the one it was compiled from.
+     */
+    @Nullable
+    static String compiledClassContent(String className)
+    {
+        String content = compiledClasses.computeIfAbsent(className, BundledMuzzleMeasurements::readCompiledClass);
+        return content.isEmpty() ? null : content;
+    }
+
+    private static String readCompiledClass(String className)
+    {
+        String resource = className.replace('.', '/') + ".class";
+        // The loader ClassLoaderUtils finds these classes with.
+        URL location = Thread.currentThread().getContextClassLoader().getResource(resource);
+        if (location == null)
+            return "";
+        try (InputStream in = location.openStream())
+        {
+            byte[] bytes = in.readAllBytes();
+            CRC32 checksum = new CRC32();
+            checksum.update(bytes);
+            String content = bytes.length + " " + checksum.getValue();
+            String module = location.toString().substring(0, location.toString().length() - resource.length());
+            return remappedModules.computeIfAbsent(module, BundledMuzzleMeasurements::readRemappedModule).getOrDefault(content, content);
+        }
+        catch (IOException | RuntimeException e)
+        {
+            // Never replay a measurement whose model class could not be read.
+            FlansLog.log.warn("Could not read the model class '{}': {}", className, e.toString());
+            return "unreadable " + UUID.randomUUID();
+        }
+    }
+
+    /** The list a finished jar holds beside its classes; a development run has none. */
+    private static Map<String, String> readRemappedModule(String module)
+    {
+        try (InputStream in = URI.create(module + "assets/flansmod/" + REMAPPED_FILE_NAME).toURL().openStream())
+        {
+            return readRemapped(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
+        catch (IOException | RuntimeException e)
+        {
+            FlansLog.log.debug("No remapped model classes listed in {}: {}", module, e.toString());
+            return Map.of();
+        }
     }
 
     private static String digestTrees(IContentProvider pack)

@@ -54,8 +54,8 @@ produced by a run and committed:
 gradlew :forge-1.20.1:exportMuzzleMeasurements :neoforge-1.21.1:exportMuzzleMeasurements
 ```
 
-Each starts a dedicated server in `muzzle-export` below the version's game directory, measures everything once and
-compares the results with the files the modules ship. A module that measures
+Each starts a dedicated server in `muzzle-export` below the version's game directory, measures everything once, without
+the local cache and what the modules ship, and compares the results with the files the modules ship. A module that measures
 differently gets a new file for that version, in `versions/<version>/resources/assets/flansmod`
 of the module's folder (`src/<module>`, or `src/<repository>/<module>` for modules that share one repository). Run it
 after changing the measuring code, the models of a bundled pack or a value that measuring reads from its types,
@@ -88,6 +88,11 @@ names every such class, and a launch resolves each of those names again, which
 costs a lookup rather than loading and measuring the model: the entry holds while
 each name resolves to the same class in the same pack and that pack's model
 sources are unchanged, so installing or editing any other pack leaves it alone.
+
+The same holds for models a module compiles from its Java sources, as the Manus, official and Wolff packs do. The model
+digest of a pack covers only its `models` folder of legacy class files; the game loads the compiled ones from the class
+path, so the entry names the size and checksum of each class itself. Files and confirmations from before that input do
+not notice a change of such a class until the next export confirms them.
 
 One case is deliberately never bundled, because no stored entry can promise it:
 an installation whose game folder holds loose `.obj` or `.mtl` files, which any

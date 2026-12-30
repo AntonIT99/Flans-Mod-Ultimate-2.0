@@ -9,10 +9,13 @@ import com.google.gson.JsonParser;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
 import java.io.Reader;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
@@ -26,6 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.zip.CRC32;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -41,6 +45,7 @@ class BundledMuzzleMeasurementsTest
     private static final String CODE = "code com.flansmod.client.model.ModelDriveable";
     private static final String MEASURING_CODE = "measuring code com.flansmod.client.model.ModelDriveable";
     private static final String TYPE_KEY = PACK + "/tank";
+    private static final String COMPILED = "com.flansmod.client.model.ModelCompiled";
 
     @TempDir Path root;
 
@@ -444,6 +449,121 @@ class BundledMuzzleMeasurementsTest
         }
     }
 
+    @Test
+    void aClassCompiledIntoTheModuleCountsByItsContentAlsoAfterAReplay() throws Exception
+    {
+        TestPack pack = pack();
+        withCompiledClass(pack, () ->
+        {
+            bundle(pack, compiledInputs(pack), results(2.5F));
+            // A first launch knows none of the classes; what it stores has to name them for the next one.
+            Map<String, String> stored = inputs(pack);
+            assertNotNull(BundledMuzzleMeasurements.matching(pack, stored));
+            assertEquals(MuzzleMeasurementCache.resolvedInput(pack, COMPILED), stored.get(MuzzleMeasurementCache.MODEL_CLASS + COMPILED));
+
+            compiledClass("edited");
+            BundledMuzzleMeasurements.load(List.of(pack));
+            assertNotEquals(MuzzleMeasurementCache.resolvedInput(pack, COMPILED), stored.get(MuzzleMeasurementCache.MODEL_CLASS + COMPILED));
+            assertNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+        });
+    }
+
+    @Test
+    void aRemappedCompiledClassCountsAsTheOneItWasCompiledFrom() throws Exception
+    {
+        TestPack pack = pack();
+        withCompiledClass(pack, () ->
+        {
+            bundle(pack, compiledInputs(pack), results(2.5F));
+            compiledClass("remapped class");
+            Path list = root.resolve("module/assets/flansmod").resolve(BundledMuzzleMeasurements.REMAPPED_FILE_NAME);
+            Files.createDirectories(list.getParent());
+            Files.writeString(list, "{\"" + sizeAndChecksum("remapped class") + "\": \"" + sizeAndChecksum("compiled") + "\"}");
+            BundledMuzzleMeasurements.load(List.of(pack));
+            assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+        });
+    }
+
+    @Test
+    void aReleasedEntryWithoutClassContentHoldsUntilAConfirmationNamesIt() throws Exception
+    {
+        TestPack pack = pack();
+        withCompiledClass(pack, () ->
+        {
+            Map<String, String> released = compiledInputs(pack);
+            released.computeIfPresent(MuzzleMeasurementCache.MODEL_CLASS + COMPILED, (key, value) -> value.substring(0, value.lastIndexOf('!')));
+            bundle(pack, released, results(2.5F));
+            assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+            assertConfirmationGuardsTheClass(pack);
+        });
+    }
+
+    @Test
+    void aReleasedEntryThatNamesNoClassIsConfirmedWithTheClassesItMeasured() throws Exception
+    {
+        TestPack pack = pack();
+        withCompiledClass(pack, () ->
+        {
+            bundle(pack, inputs(pack), results(2.5F));
+            assertConfirmationGuardsTheClass(pack);
+        });
+    }
+
+    /** Measures the pack again with the same results, then edits its compiled class. */
+    private void assertConfirmationGuardsTheClass(TestPack pack) throws Exception
+    {
+        assertFalse(Files.exists(export(pack, compiledInputs(pack), results(2.5F))));
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+
+        compiledClass("edited");
+        BundledMuzzleMeasurements.load(List.of(pack));
+        assertNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+    }
+
+    @Test
+    void anExportMeasuresInsteadOfReplaying() throws Exception
+    {
+        TestPack pack = pack();
+        model(pack, "one");
+        bundle(pack, inputs(pack), results(2.5F));
+        assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+        System.setProperty(EXPORT_PROPERTY, root.resolve("export").toString());
+        assertNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+    }
+
+    /** Runs a test with {@link #COMPILED} on the class path of the module, where no pack lists it among its files. */
+    private void withCompiledClass(TestPack pack, Executable test) throws Exception
+    {
+        compiledClass("compiled");
+        ClassLoader original = Thread.currentThread().getContextClassLoader();
+        try (URLClassLoader module = new URLClassLoader(new URL[]{root.resolve("module").toUri().toURL()}, original);
+            MockedStatic<ModelClassResolver> resolver = mockStatic(ModelClassResolver.class))
+        {
+            Thread.currentThread().setContextClassLoader(module);
+            resolver.when(() -> ModelClassResolver.find(pack, COMPILED, true)).thenReturn(new ModelClassResolver.ModelClassLocation(pack, COMPILED, false));
+            assertDoesNotThrow(test);
+        }
+        finally
+        {
+            Thread.currentThread().setContextClassLoader(original);
+        }
+    }
+
+    private void compiledClass(String content) throws Exception
+    {
+        Path file = root.resolve("module").resolve(COMPILED.replace('.', '/') + ".class");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, content, StandardCharsets.UTF_8);
+    }
+
+    private static Map<String, String> compiledInputs(TestPack pack)
+    {
+        Map<String, String> inputs = inputs(pack);
+        inputs.put(MuzzleMeasurementCache.MODEL_CLASS + COMPILED, MuzzleMeasurementCache.resolvedInput(pack, COMPILED));
+        return inputs;
+    }
+
     /** The inputs a run computes for the pack, of which only the guarded ones decide a replay. */
     private static Map<String, String> inputs(TestPack pack)
     {
@@ -490,6 +610,8 @@ class BundledMuzzleMeasurementsTest
         // The export task starts from an empty folder as well.
         Files.deleteIfExists(file);
         BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(inputs, results)));
+        // What follows is a normal launch, which replays; a run with the property set measures.
+        System.clearProperty(EXPORT_PROPERTY);
         return file;
     }
 
