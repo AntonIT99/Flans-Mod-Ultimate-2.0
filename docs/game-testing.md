@@ -82,6 +82,9 @@ For scenes with Custom NPCs built by commands or a datapack:
   `/teams faction hostile A B`, then `/teams skirmish quick A B <soldiers> <distance>`. A distance of 300 keeps them out of
   each other's fire.
 - To see one class only, first run `/teams faction branch A <team> class <class shortname> 100`: classes without a weight then stay out.
+- `summon flansmodultimate:bot` needs an existing `PlayerClass:"<class shortname>"`: without one, or with a wrong name, the command
+  succeeds but the soldier is gone on the next tick. Count them before a measurement, and check that the frame rate is below the limit.
+- The class menu opens only during a round: `/teams on`, `/teams admin start <round index> force`, then `/teams join <team>`.
 - A summoned soldier with a 64x32 skin of a pack needs `NpcModelData:{EntityName:"customnpcs:customnpc64x32"}`,
   otherwise its face is blank and its arms cover the sleeves. Empty both hands of the player to hide the NPC outlines.
 - A vehicle NPC is `NpcModelData:{EntityName:"wolffsmodnpcs:model/<short name>"}` in lower case;
