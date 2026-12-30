@@ -53,7 +53,7 @@ What stands in the way:
 - **Blade positions.** `bladeBase` and `bladeTip` belong to the model of the weapon. The glow, the trail and Saber Throw read
   them there, and Saber Throw also decides from the model whether a weapon has two blades.
 - **Icons.** Weapons use a flat 32×32 image in the inventory, one per lightsaber.
-- **Recipes.** The Star Wars pack ships none, so its lightsabers are for creative mode, classes and boxes only.
+- **Recipes.** The Star Wars pack shipped none until step 6, so its lightsabers were for creative mode, classes and boxes only.
 
 ## Design
 
@@ -337,15 +337,21 @@ person. Classes of characters, such as Darth Vader, may later get a combination 
 
 ## Survival
 
-The pack has no recipes today, so this is a new offer and does not take anything away.
+The pack had no recipes before, so this is a new offer and does not take anything away.
 
-- **Crystals:** a kyber crystal block drops its crystal. Every colour can also be crafted from an amethyst shard, glowstone dust and dyes. The
-  block is made from crystals and gives them back.
-- **Red and white** can follow the lore: a red crystal is a bled one (any crystal, redstone and a fermented spider eye), a white one is a purified
-  red one (red crystal and a ghast tear).
-- **Hilt parts:** iron, copper or gold with one ingredient for the shape. Finishes are made with dyes at the paintjob table, so they need no recipe.
-- **Forge:** iron, a smithing table and a kyber crystal.
-- Bundled packs must ship their recipe files, in `recipes/` for 1.20.1 and in `recipe/` for 1.21.1.
+- **Crystals:** an amethyst shard, glowstone dust and the dye of the colour. Indigo takes blue and purple dye. A red crystal is a bled one (any
+  other crystal, redstone and a fermented spider eye), and a white one is a purified red one (red crystal and a ghast tear).
+- **Crystal blocks:** kyber crystals are made from a crystal and an amethyst shard and drop the crystal. The full block is made from four crystals
+  and drops them. Silk Touch takes the block itself.
+- **Hilt parts:** four iron ingots for an emitter, two for a grip and two iron nuggets for a pommel, around one ingredient for the shape: copper
+  ingot (Classic), quartz (Consular), leather (Sentinel), coal (Sith), obsidian (Dark), chain (Double Jedi), gold ingot (Double Guard) or flint
+  (Double Sith). Finishes are made with dyes at the paintjob table, so they need no recipe.
+- **Empty hilt core:** two copper ingots and redstone, twice as much for the double-bladed one. It is the weapon with an empty list of parts. Without
+  it nobody could start from single parts.
+- **Forge:** four iron ingots, a smithing table and any kyber crystal.
+- The recipe book shows crystals after an amethyst shard is found, forge and cores after a crystal, and parts after a core or the forge.
+- The recipes are written as files only, in `recipes/` for 1.20.1 and in `recipe/` for 1.21.1, because the `Recipe` key of a definition knows neither
+  a choice of ingredients nor an empty hilt. A test compares both folders and makes sure that every part can be made.
 - Crystals in caves are left for later. World generation changes worlds and would need an own option.
 
 ## Sounds
@@ -385,7 +391,7 @@ step 2.
 3. **Forge, done.** Block, menu, screen, sounds, translations, look of the empty core.
 4. **Icons, done.** 84 layers and the model that combines them.
 5. **More presets and colours.** 8 double-bladed ones, 5 new crystals with 10 presets, missing colours of the crystal blocks.
-6. **Survival.** Recipes and drops.
+6. **Survival, done.** 46 recipes, drops of the crystal blocks.
 7. **New parts.** Crossguard, short emitter, curved, long and ring grip, lenses, 8 presets, common palette of finishes.
 8. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
 
