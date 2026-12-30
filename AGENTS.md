@@ -161,8 +161,8 @@ bots do not replace real-client rendering, GUI or modded-physics checks.
   level of detail: similar box count for their size, round shapes built the same way, similar texture density, shading, wear and
   line strength. Before making or refining one, compare it side by side with its finished relatives. Take proportions and colours
   from the original, but simplify its details to the level of the relatives.
-- The Star Wars pack keeps to a middle ground: never too high poly, never too low poly. The B1 battle droid (`ModelBattleDroid`,
-  about 200 boxes) is the yardstick for a humanoid droid.
+- The Star Wars pack keeps to a middle ground: never too high poly, never too low poly. Before making or refining a model or texture
+  for it, read `src/wolffstarwarspack/docs/model-norms.md` (box count and texture fineness by kind and size).
 - Star Wars sounds must remind players of familiar Star Wars content, not sound generated out of nowhere. Before making
   one, study matching existing content: local files (installed games and mods) or online material such as videos. Use
   these as measured references (loudness, frequency range, rhythm) and do not copy their audio into a pack.
