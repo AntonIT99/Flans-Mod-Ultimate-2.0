@@ -96,6 +96,29 @@ class SpeciesModelsTest
         assertEquals(0F, crawler.forearmBend());
     }
 
+    @Test
+    void theArmOfAnotherBodyLiesWhereThePlayersIs()
+    {
+        // Its boxes are far from the shoulder of a player: x -2 to 0, y 12 to 22, z -9 to -7
+        ModelCustomArmour crawler = new ModelTestCrawler();
+        crawler.setAttachment(null, 1F);
+        PoseStack pose = new PoseStack();
+        crawler.fitToPlayerArm(HumanoidArm.RIGHT, pose);
+
+        Vector3f hand = pose.last().pose().transformPosition(new Vector3f(-1F, 22F, -8F).div(16F)).mul(16F);
+        Vector3f shoulder = pose.last().pose().transformPosition(new Vector3f(-1F, 12F, -8F).div(16F)).mul(16F);
+        assertTrue(hand.distance(-1F, 10F, 0F) < 0.001F, hand::toString);
+        assertTrue(shoulder.distance(-1F, -2F, 0F) < 0.001F, shoulder::toString);
+    }
+
+    @Test
+    void aModelWithoutAnArmIsNotMoved()
+    {
+        PoseStack pose = new PoseStack();
+        new ModelTestCrawler().fitToPlayerArm(HumanoidArm.LEFT, pose);
+        assertEquals(new Matrix4f(), pose.last().pose());
+    }
+
     private static class RecordingArms extends ModelTestCrawler
     {
         private int drawn;

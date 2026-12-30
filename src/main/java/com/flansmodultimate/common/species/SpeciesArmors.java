@@ -67,25 +67,47 @@ public final class SpeciesArmors
         return putOn(player, armor, piece, item.getEquipmentSlot(), carried);
     }
 
-    /** Puts the piece in its slot and the one worn there so far in the place it came from, or in a free one. */
+    /**
+     * Puts the piece in its slot and the one worn there so far in the place it came from, or in a free one. A body that costs the player
+     * nothing is not kept when a new one replaces it, or trying out droids would fill the inventory.
+     */
     private static Optional<Component> putOn(ServerPlayer player, ArmorType armor, ItemStack piece, EquipmentSlot slot, int carried)
     {
         Inventory inventory = player.getInventory();
         ItemStack before = player.getItemBySlot(slot);
         if (!before.isEmpty() && !player.isCreative() && EntityPlatform.isBoundToWearer(before))
             return refusal(player, " cannot take off the cursed armor to wear ", armor);
-        int free = carried >= 0 ? carried : inventory.getFreeSlot();
-        if (!before.isEmpty() && free < 0)
+        boolean kept = !before.isEmpty() && (carried >= 0 || !isFreeBody(player, before));
+        int free = carried >= 0 ? carried : freeSlot(inventory);
+        if (kept && free < 0)
             return refusal(player, " has no free slot for the armor worn so far; not wearing ", armor);
 
         if (carried >= 0)
             inventory.setItem(carried, ItemStack.EMPTY);
         player.setItemSlot(slot, piece);
-        if (!before.isEmpty())
+        if (kept)
             inventory.setItem(free, before);
         inventory.setChanged();
         player.containerMenu.broadcastChanges();
         return Optional.empty();
+    }
+
+    /** Whether the worn piece is a body the player may have at any time and has not changed in any way. */
+    private static boolean isFreeBody(ServerPlayer player, ItemStack worn)
+    {
+        return Species.hasEveryArmorBody(player) && worn.getItem() instanceof CustomArmorItem item && item.getConfigType().getBodyState() != null
+            && ModUtils.getItemStack(item.getConfigType()).filter(unused -> ItemStack.matches(unused, worn)).isPresent();
+    }
+
+    /** A slot for armor that was taken off, which is not to end up in the hand unless there is no other, or -1. */
+    private static int freeSlot(Inventory inventory)
+    {
+        for (int i = 0; i < inventory.items.size(); i++)
+        {
+            if (i != inventory.selected && inventory.items.get(i).isEmpty())
+                return i;
+        }
+        return inventory.getFreeSlot();
     }
 
     /** The armor that makes the player what they are, or null when none does. */

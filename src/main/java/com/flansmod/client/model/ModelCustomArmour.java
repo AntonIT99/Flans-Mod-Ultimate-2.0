@@ -25,6 +25,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -38,6 +39,14 @@ import java.util.function.Consumer;
 
 public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IFlanTypeModel<ArmorType>
 {
+    // The arm of the player model, in pixels from its shoulder
+    private static final float PLAYER_ARM_LENGTH = 12F;
+    private static final float PLAYER_HAND_END = 10F;
+    private static final float PLAYER_ARM_MIDDLE = 1F;
+    // How far an arm of another length is resized to be seen like a player's in first person
+    private static final float MIN_ARM_FIT = 0.5F;
+    private static final float MAX_ARM_FIT = 2F;
+
     @Getter
     protected ArmorType type;
 
@@ -89,6 +98,10 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
 
     /** Limbs the player model has no counterpart for, in the order they were added. */
     private final List<Joint> joints = new ArrayList<>();
+    @Nullable
+    private double[] leftArmBounds;
+    @Nullable
+    private double[] rightArmBounds;
 
     private final List<ModelRenderer> boxList = new ArrayList<>();
     private final Map<String, TextureOffset> modelTextureMap = new HashMap<>();
@@ -547,6 +560,64 @@ public class ModelCustomArmour extends HumanoidModel<LivingEntity> implements IF
                 joint.chain()[i].loadPose(PartPose.ZERO);
             renderJoint(joint.models(), poseStack, consumer, packedLight, packedOverlay, 1F, 1F, 1F, 1F, scale, renderPass, joint.chain());
         }
+    }
+
+    /**
+     * Moves the pose stack from the arm of the player model to where {@link #renderArm} draws an arm of this model in its place. The arm
+     * of another body has its shoulder elsewhere and a length of its own, so it is laid along the player's with the hands at the same end.
+     */
+    public void fitToPlayerArm(HumanoidArm side, PoseStack poseStack)
+    {
+        double[] bounds = armBounds(side);
+        if (bounds == null)
+            return;
+        float drawn = modelScale();
+        float length = (float) (bounds[4] - bounds[1]) * drawn;
+        float fit = length <= 0F ? 1F : Mth.clamp(PLAYER_ARM_LENGTH / length, MIN_ARM_FIT, MAX_ARM_FIT);
+        float middle = side == HumanoidArm.LEFT ? PLAYER_ARM_MIDDLE : -PLAYER_ARM_MIDDLE;
+        float size = drawn * fit;
+        poseStack.translate((middle - size * (float) (bounds[0] + bounds[3]) / 2F) / 16F, (PLAYER_HAND_END - size * (float) bounds[4]) / 16F, -size * (float) (bounds[2] + bounds[5]) / 2F / 16F);
+        poseStack.scale(fit, fit, fit);
+    }
+
+    /** The space an arm takes held out straight, in the coordinates of its boxes, or null when this model has none on that side. */
+    @Nullable
+    private double[] armBounds(HumanoidArm side)
+    {
+        boolean left = side == HumanoidArm.LEFT;
+        double[] known = left ? leftArmBounds : rightArmBounds;
+        if (known != null)
+            return known;
+        ModelPart arm = left ? leftArm : rightArm;
+        double[] bounds = growBounds(growBounds(null, left ? leftArmModel : rightArmModel), left ? leftForearmModel : rightForearmModel);
+        for (Joint joint : joints)
+        {
+            if (joint.chain()[0] == arm)
+                bounds = growBounds(bounds, joint.models());
+        }
+        if (left)
+            leftArmBounds = bounds;
+        else
+            rightArmBounds = bounds;
+        return bounds;
+    }
+
+    @Nullable
+    private static double[] growBounds(@Nullable double[] bounds, ModelRendererTurbo[] boxes)
+    {
+        double[] grown = bounds;
+        for (ModelRendererTurbo box : boxes)
+        {
+            double[] taken = box == null ? null : box.restBounds();
+            if (grown == null)
+                grown = taken;
+            for (int axis = 0; taken != null && axis < 3; axis++)
+            {
+                grown[axis] = Math.min(grown[axis], taken[axis]);
+                grown[axis + 3] = Math.max(grown[axis + 3], taken[axis + 3]);
+            }
+        }
+        return grown;
     }
 
     /** Draws the pieces of a lower limb under the chain of parts it hangs on. */
