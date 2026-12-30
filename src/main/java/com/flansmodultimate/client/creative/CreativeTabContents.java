@@ -5,6 +5,8 @@ import com.flansmodultimate.FlansModCreativeTabs;
 import com.flansmodultimate.common.creative.ArmorSets;
 import com.flansmodultimate.common.item.CustomArmorItem;
 import com.flansmodultimate.common.item.IFlanItem;
+import com.flansmodultimate.common.types.ArmorType;
+import com.flansmodultimate.common.types.GunType;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,13 +18,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Decides what the creative screen shows of the mod's own tabs: the items of the chosen content pack, and armor in rows of sets. Only the screen's list
+ * Decides what the creative screen shows of the mod's own tabs: the items of the chosen content pack in the chosen order, with armor and guns in rows of sets. Only the screen's list
  * changes, never the tab itself, because tabs refuse empty stacks and other mods read them.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -34,6 +41,9 @@ public final class CreativeTabContents
     /** The content pack whose items are shown in all tabs of the mod until the game closes, or null for every pack. */
     @Getter @Setter @Nullable
     private static String chosenPack;
+    /** The order of all tabs of the mod until the game closes. */
+    @Getter @Setter
+    private static CreativeSortOrder sortOrder = CreativeSortOrder.SETS;
 
     public static boolean isOwnTab(CreativeModeTab tab)
     {
@@ -53,11 +63,58 @@ public final class CreativeTabContents
     /** Changes the items the screen is about to show for one of the mod's tabs, whether all of the tab or what a search found. */
     public static void arrange(CreativeModeTab tab, boolean searching, List<ItemStack> items)
     {
-        List<ItemStack> shown = chosenPack == null ? List.copyOf(items) : items.stream().filter(stack -> chosenPack.equalsIgnoreCase(packOf(stack))).toList();
-        // Search results stay close together, in the order the search gives them
-        if (!searching && isArmorTab(tab))
-            shown = ArmorTabLayout.arrange(shown, CreativeTabContents::placeOf, ItemStack.EMPTY);
+        List<ItemStack> shown = CreativeTabSorter.sorted(tab, sortOrder);
+        if (searching)
+        {
+            Set<ItemStack> found = Collections.newSetFromMap(new IdentityHashMap<>());
+            found.addAll(items);
+            List<ItemStack> results = new ArrayList<>(items.size());
+            shown.stream().filter(found::remove).forEach(results::add);
+            // A search can still know items from before the tab was built anew
+            items.stream().filter(found::contains).forEach(results::add);
+            shown = results;
+        }
+        // Search results stay close together
+        else if (sortOrder == CreativeSortOrder.SETS && hasSets(tab))
+        {
+            replace(items, CreativeTabSorter.rows(tab, chosenPack == null ? "" : chosenPack, () -> arrangeInSets(tab, ofChosenPack(CreativeTabSorter.sorted(tab, sortOrder)))));
+            return;
+        }
+        shown = ofChosenPack(shown);
         replace(items, shown);
+    }
+
+    private static List<ItemStack> ofChosenPack(List<ItemStack> items)
+    {
+        return chosenPack == null ? items : items.stream().filter(stack -> chosenPack.equalsIgnoreCase(packOf(stack))).toList();
+    }
+
+    private static List<ItemStack> arrangeInSets(CreativeModeTab tab, List<ItemStack> items)
+    {
+        return isTab(tab, FlansModCreativeTabs.TAB_ARMORS) ? arrangeArmor(items) : GunTabLayout.arrange(items, CreativeTabContents::packOf, CreativeTabSorter::typeOf, GunType.class::isInstance,
+            type -> ((GunType) type).getAmmoTypes(), ItemStack.EMPTY);
+    }
+
+    private static List<ItemStack> arrangeArmor(List<ItemStack> items)
+    {
+        // The first stack of an item is its plain version, the ready-made ones follow it
+        Map<ArmorType, ItemStack> stacks = new HashMap<>();
+        for (ItemStack stack : items)
+        {
+            if (stack.getItem() instanceof CustomArmorItem item)
+                stacks.putIfAbsent(item.getConfigType(), stack);
+        }
+        return ArmorTabLayout.arrange(items, CreativeTabContents::placeOf, set ->
+        {
+            Map<Integer, ItemStack> bySlot = new TreeMap<>();
+            for (ArmorType type : ArmorSets.getShownPieces(set))
+            {
+                // Pieces of an era that is hidden from the player are not in the tab
+                if (stacks.containsKey(type))
+                    bySlot.put(ArmorSets.getSlot(type), stacks.get(type).copy());
+            }
+            return bySlot;
+        }, ItemStack.EMPTY);
     }
 
     static void replace(List<ItemStack> items, Collection<ItemStack> replacement)
@@ -66,10 +123,16 @@ public final class CreativeTabContents
         items.addAll(replacement);
     }
 
-    private static boolean isArmorTab(CreativeModeTab tab)
+    /** @return whether the tab shows items that belong together in rows, unless another order is chosen */
+    static boolean hasSets(CreativeModeTab tab)
+    {
+        return isTab(tab, FlansModCreativeTabs.TAB_ARMORS) || isTab(tab, FlansModCreativeTabs.TAB_GUNS);
+    }
+
+    private static boolean isTab(CreativeModeTab tab, String name)
     {
         ResourceLocation key = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
-        return key != null && key.getPath().equals(FlansModCreativeTabs.TAB_ARMORS);
+        return key != null && key.getPath().equals(name);
     }
 
     private static ArmorTabLayout.Place placeOf(ItemStack stack)
@@ -80,7 +143,7 @@ public final class CreativeTabContents
         return new ArmorTabLayout.Place(packOf(stack), set == ArmorSets.NONE ? null : Integer.valueOf(set), ArmorSets.getSlot(item.getConfigType()));
     }
 
-    private static String packOf(ItemStack stack)
+    static String packOf(ItemStack stack)
     {
         return stack.getItem() instanceof IFlanItem<?> item && !item.getContentPack().isBlank() ? item.getContentPack() : NO_PACK;
     }

@@ -1,6 +1,7 @@
 package com.flansmodultimate.mixin;
 
 import com.flansmodultimate.client.creative.CreativePackButton;
+import com.flansmodultimate.client.creative.CreativeSortButton;
 import com.flansmodultimate.client.creative.CreativeTabContents;
 import com.flansmodultimate.client.creative.CreativeTabScreen;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.CreativeModeTab;
 
-/** Shows the mod's own tabs as {@link CreativeTabContents} arranges them, and adds the {@link CreativePackButton} that chooses a content pack. */
+/** Shows the mod's own tabs as {@link CreativeTabContents} arranges them, and adds the buttons that choose a content pack and the sort order. */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> implements CreativeTabScreen
 {
@@ -32,6 +33,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
     @Unique @Nullable
     private CreativePackButton flansmodultimatePackButton;
+    @Unique @Nullable
+    private CreativeSortButton flansmodultimateSortButton;
 
     protected CreativeModeInventoryScreenMixin(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory inventory, Component title)
     {
@@ -41,19 +44,24 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     @Shadow
     protected abstract void refreshSearchResults();
 
-    /** The window may have moved, so the button is made anew, with its list closed. */
+    /** The window may have moved, so the buttons are made anew, with the list closed. */
     @Inject(method = "init", at = @At("HEAD"))
-    private void flansmodultimateForgetPackButton(CallbackInfo ci)
+    private void flansmodultimateForgetButtons(CallbackInfo ci)
     {
         flansmodultimatePackButton = null;
+        flansmodultimateSortButton = null;
     }
 
     @Inject(method = "init", at = @At("TAIL"))
-    private void flansmodultimateAddPackButton(CallbackInfo ci)
+    private void flansmodultimateAddButtons(CallbackInfo ci)
     {
         // Outside creative mode the screen has just opened the normal inventory instead
         if (minecraft != null && minecraft.gameMode != null && minecraft.gameMode.hasInfiniteItems())
+        {
             flansmodultimatePackButton = addRenderableWidget(new CreativePackButton(this, leftPos, topPos));
+            flansmodultimateSortButton = addRenderableWidget(new CreativeSortButton(this, leftPos, topPos));
+            flansmodultimateMakeRoomForSortButton();
+        }
     }
 
     @Inject(method = "selectTab", at = @At("HEAD"))
@@ -68,6 +76,22 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     {
         if (flansmodultimatePackButton != null)
             flansmodultimatePackButton.followTab();
+        if (flansmodultimateSortButton != null)
+        {
+            flansmodultimateSortButton.followTab();
+            flansmodultimateMakeRoomForSortButton();
+        }
+    }
+
+    /** The screen gives the search box its size again with every tab, so only the mod's own tabs need care. */
+    @Unique
+    private void flansmodultimateMakeRoomForSortButton()
+    {
+        if (CreativeTabContents.isOwnTab(selectedTab))
+        {
+            searchBox.setX(leftPos + CreativeSortButton.SEARCH_X);
+            searchBox.setWidth(CreativeSortButton.SEARCH_WIDTH);
+        }
     }
 
     /** Every tab of the mod has a search box, so all their items pass here, with or without a search. */
@@ -101,6 +125,12 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     public String flansmodultimateSearchText()
     {
         return searchBox.getValue();
+    }
+
+    @Override
+    public void flansmodultimateRefreshItems()
+    {
+        refreshSearchResults();
     }
 
     @Override

@@ -12,6 +12,9 @@ public interface CreativeTabScreen
 
     String flansmodultimateSearchText();
 
+    /** Lists the items of the tab again, or what the search finds of them. */
+    void flansmodultimateRefreshItems();
+
     /** Empties the search box and lists the items of the tab again. */
     void flansmodultimateResetItems();
 }
