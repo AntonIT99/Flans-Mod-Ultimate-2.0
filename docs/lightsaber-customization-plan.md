@@ -337,7 +337,8 @@ and the blaster in Ezra Bridger's first lightsaber, the light whip and the foldi
 #### Famous hilts
 
 Since step 8, 30 famous hilts have an emitter, a grip and, unless they are double-bladed, a pommel of their own, 88 parts in all. They are modelled after
-pictures of the originals, in the level of detail of the other parts, and are named after their owners.
+pictures of the originals, in the level of detail of the other parts, and are named after their owners. The classes of Darth Vader, Darth Malgus, Emperor
+Palpatine, Pre Vizsla and the Jedi Temple Guard carry them; Valkorion, whose hilt is not known, and the classes without a named character keep the general ones.
 
 | Hilt | Crystal | What makes it recognisable |
 | --- | --- | --- |
