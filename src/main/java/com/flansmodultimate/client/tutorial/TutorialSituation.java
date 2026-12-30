@@ -57,6 +57,8 @@ final class TutorialSituation
     private static final double PLACED_SEARCH_RANGE = 16D;
     private static final double PLACED_FORGET_RANGE = 24D;
     private static final int SLOW_CHECK_INTERVAL = 10;
+    /** A fast missile is only in the air for about ten ticks. */
+    private static final int MISSILE_CHECK_INTERVAL = 2;
     /** A missile or a lock is over too soon to read about, so the card outlasts it. */
     private static final int BRIEF_TICKS = 160;
     private static final Map<String, TutorialHint> GAME_TYPES = Map.of("dm", TutorialHint.ROUND_DEATHMATCH, "tdm", TutorialHint.ROUND_TEAM_DEATHMATCH, "ctf", TutorialHint.ROUND_FLAG, "dom",
@@ -177,7 +179,7 @@ final class TutorialSituation
         missileTicks = Math.max(0, missileTicks - 1);
         if (driven == null)
             missileTicks = 0;
-        else if (ticks % SLOW_CHECK_INTERVAL == 0 && unseen.test(TutorialHint.INCOMING_MISSILE) && HomingMissiles.isAnyAfter(driven))
+        else if (ticks % MISSILE_CHECK_INTERVAL == 0 && unseen.test(TutorialHint.INCOMING_MISSILE) && HomingMissiles.isAnyAfter(driven))
             missileTicks = BRIEF_TICKS;
         if (missileTicks <= 0)
             return;

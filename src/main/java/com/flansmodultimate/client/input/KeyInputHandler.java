@@ -616,6 +616,19 @@ public final class KeyInputHandler
         return player != null && player.getVehicle() instanceof Seat && teamsScoresKey.getKey().equals(repairKey.getKey());
     }
 
+    /** The radar shares its default key with the command centre. Aboard a driveable that has one the key belongs to it. */
+    private static boolean radarClaimsCommandCentreKey(@Nullable LocalPlayer player)
+    {
+        Driveable driveable = player == null || resolveControllable(player) == null ? null : resolveDriveable(player);
+        return driveable != null && driveable.hasRadar() && commandCentreKey.getKey().equals(radarKey.getKey());
+    }
+
+    /** The rangefinder's reset shares its default key with the handbook. The key belongs to it while a sight shows a range. */
+    private static boolean rangeClaimsHandbookKey(@Nullable LocalPlayer player)
+    {
+        return player != null && resolveControllable(player) != null && VehicleOpticsHud.showsRange() && handbookKey.getKey().equals(resetRangeKey.getKey());
+    }
+
     public static void checkKeys()
     {
         Minecraft mc = Minecraft.getInstance();
@@ -697,9 +710,9 @@ public final class KeyInputHandler
             PacketHandler.sendToServer(PacketTeamsAction.openClassMenu());
         if (noScreen && teamsEditorKey.consumeClick())
             PacketHandler.sendToServer(com.flansmodultimate.network.server.teams.PacketEditorAction.open());
-        if (noScreen && commandCentreKey.consumeClick())
+        if (noScreen && commandCentreKey.consumeClick() && !radarClaimsCommandCentreKey(player))
             PacketHandler.sendToServer(com.flansmodultimate.network.server.teams.PacketCommandCentreAction.open());
-        if (noScreen && handbookKey.consumeClick())
+        if (noScreen && handbookKey.consumeClick() && !rangeClaimsHandbookKey(player))
             mc.setScreen(new HandbookScreen(null));
         if (noScreen && toggleAimPoseKey.consumeClick() && !autopilotClaimsAimPoseKey(player))
             AimPoseClient.toggle();

@@ -8879,6 +8879,14 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return incoming;
     }
 
+    /** The entity types stand for every driveable, so messages name the item it was placed from instead. */
+    @NotNull
+    @Override
+    protected Component getTypeName()
+    {
+        return configType == null ? super.getTypeName() : ModUtils.getDisplayName(configType);
+    }
+
     @Override
     @NotNull
     public EntityDimensions getDimensions(@NotNull Pose pose)

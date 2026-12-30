@@ -95,7 +95,7 @@ public final class StarterKit
             FlansEquipment.loadMagazine(player, gun, magazine.copy());
         player.getInventory().placeItemBackInInventory(gun);
         for (int i = 0; i < SPARE_MAGAZINES && !magazine.isEmpty(); i++)
-            player.getInventory().placeItemBackInInventory(magazine.copy());
+            player.getInventory().placeItemBackInInventory(magazine.copyWithCount(1));
     }
 
     private static ItemStack magazineFor(ServerPlayer player, ItemStack gun)

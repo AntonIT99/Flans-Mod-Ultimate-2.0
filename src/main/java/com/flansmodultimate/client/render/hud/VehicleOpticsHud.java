@@ -51,6 +51,13 @@ public final class VehicleOpticsHud
         awaitedFarResult = -1L;
     }
 
+    /** Whether the player looks through a sight that shows a range. */
+    public static boolean showsRange()
+    {
+        Seat seat = VehicleOpticsClient.activeSeat();
+        return seat != null && seat.getOpticsHud() != null && seat.getOpticsHud().isEnabled();
+    }
+
     public static void resetSession()
     {
         resetRange();

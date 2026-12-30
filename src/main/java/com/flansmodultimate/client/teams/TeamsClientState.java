@@ -3,6 +3,7 @@ package com.flansmodultimate.client.teams;
 import com.flansmodultimate.client.gui.*;
 import com.flansmodultimate.common.teams.GameType;
 import com.flansmodultimate.common.teams.ObjectiveSnapshot;
+import com.flansmodultimate.common.types.Team;
 import com.flansmodultimate.network.client.teams.PacketTeamsState;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -117,13 +118,20 @@ public final class TeamsClientState
     public static boolean isLocalPlayerPlaying()
     {
         Player viewer = Minecraft.getInstance().player;
-        return hasActiveRound() && viewer != null && !isTeamsSpectator(viewer) && findTeam(viewer).isPresent();
+        return hasActiveRound() && viewer != null && !isTeamsSpectator(viewer) && findTeam(viewer).filter(team -> !isWithoutTeam(team)).isPresent();
     }
 
     /** Whether a round is being played that the local player has not chosen a team for yet. */
     public static boolean isTeamChoicePending()
     {
-        return hasActiveRound() && snapshot.getSelectedTeam().isBlank() && !isLocalPlayerPlaying();
+        Player viewer = Minecraft.getInstance().player;
+        // The server keeps those without a team as spectators. Builders are kept the same way, but are no vanilla spectators.
+        return hasActiveRound() && viewer != null && viewer.isSpectator() && isWithoutTeam(snapshot.getSelectedTeam());
+    }
+
+    private static boolean isWithoutTeam(String team)
+    {
+        return team.isBlank() || Team.SPECTATORS_ID.equals(team);
     }
 
     /** The game type of the round being played, by its ID. */

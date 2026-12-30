@@ -277,6 +277,9 @@ public final class TeamsManager
     private MinecraftServer server;
     @Nullable
     private TeamsSavedData savedData;
+    /** The state before any world was loaded, which every world without a state of its own starts from. */
+    @Nullable
+    private CompoundTag initialRuntime;
     private final Map<UUID, ITeamBase> liveBases = new HashMap<>();
     private final Map<UUID, Integer> outOfBoundsSeconds = new HashMap<>();
     private Map<UUID, PlayerClassSkin> lastSyncedPlayerClassSkins = Map.of();
@@ -3048,13 +3051,23 @@ public final class TeamsManager
             savedData.setDirty();
     }
 
+    /** Takes over the state of a world. One manager serves every world a player opens, so nothing of the last one may stay. */
     private void loadRuntime(CompoundTag tag)
+    {
+        if (initialRuntime == null)
+        {
+            initialRuntime = new CompoundTag();
+            writeRuntime(initialRuntime);
+        }
+        readRuntime(initialRuntime);
+        if (!tag.isEmpty())
+            readRuntime(tag);
+    }
+
+    private void readRuntime(CompoundTag tag)
     {
         bloodEffects = !tag.contains(NBT_BLOOD_EFFECTS) || tag.getBoolean(NBT_BLOOD_EFFECTS);
         bleeding = tag.getBoolean(NBT_BLEEDING);
-        if (tag.isEmpty())
-            return;
-
         roundRuleDefaults = RoundRules.load(tag.getCompound("round_rule_defaults"));
         roundRuleRuntime.load(tag.getCompound("round_rule_state"));
         queuedRoundId = tag.hasUUID(NBT_QUEUED_ROUND) ? tag.getUUID(NBT_QUEUED_ROUND) : null;
@@ -3145,6 +3158,7 @@ public final class TeamsManager
         currentLoadoutPoolId = tag.getString(NBT_LOADOUT_POOL);
         experienceMultiplier = tag.contains(NBT_EXPERIENCE_MULTIPLIER) ? Math.max(0F, tag.getFloat(NBT_EXPERIENCE_MULTIPLIER)) : 1F;
 
+        teamScores.clear();
         for (String key : tag.getCompound(NBT_SCORES).getAllKeys())
             teamScores.put(key, tag.getCompound(NBT_SCORES).getInt(key));
 
@@ -3180,7 +3194,12 @@ public final class TeamsManager
         if (savedData == null)
             return;
 
-        CompoundTag tag = savedData.runtime;
+        writeRuntime(savedData.runtime);
+        markDirty();
+    }
+
+    private void writeRuntime(CompoundTag tag)
+    {
         tag.put("round_rule_defaults", roundRuleDefaults.save());
         tag.put("round_rule_state", roundRuleRuntime.save());
         tag.putBoolean(NBT_ENABLED, enabled);
@@ -3274,7 +3293,5 @@ public final class TeamsManager
 
         for (com.flansmodultimate.common.teams.GameType type : com.flansmodultimate.common.teams.GameType.values())
             type.saveSettings(tag);
-
-        markDirty();
     }
 }

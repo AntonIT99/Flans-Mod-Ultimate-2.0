@@ -6,6 +6,7 @@ import com.flansmodultimate.common.teams.centre.TeamsSection;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Items;
 
 import java.util.*;
@@ -73,7 +74,8 @@ final class OverviewPage extends TeamsPage
             () -> run(view, EDITOR, "class"));
         int kitY = view.getTop() + TEAMS_PANEL - WIDGET_HEIGHT - 6;
         button(view, tr("kit"), rightLeft + 6, kitY, editorHalf, tr("kit.tip"), () -> run(view, KIT));
-        button(view, checkText(data), rightLeft + 6 + editorHalf + GAP, kitY, rightWidth - 12 - editorHalf - GAP, tr("page.check.description"), () -> view.showPage(ArenaCheckPage.ID));
+        int checkWidth = rightWidth - 12 - editorHalf - GAP;
+        button(view, checkText(view, data, checkWidth), rightLeft + 6 + editorHalf + GAP, kitY, checkWidth, tr("page.check.description"), () -> view.showPage(ArenaCheckPage.ID));
 
         int stepsBottom = view.getTop() + view.getHeight() - WIDGET_HEIGHT - 6;
         if (!setUp(view, data))
@@ -82,13 +84,15 @@ final class OverviewPage extends TeamsPage
             button(view, tr("change_next"), rightLeft + 6, stepsBottom, rightWidth - 12, () -> view.showPage(RotationPage.ID));
     }
 
-    /** The name of the arena check with how much it found, in the colour of the worst of it. */
-    private static Component checkText(TeamsData data)
+    /** The name of the arena check in the colour of the worst it found, with how much it found where the button has room for it. */
+    private static Component checkText(ICommandCentreView view, TeamsData data, int width)
     {
         if (data.findings().isEmpty())
             return tr("page.check");
         boolean serious = data.findings().stream().anyMatch(finding -> finding.problem().isSerious());
-        return tr("check_count", data.findings().size()).withStyle(serious ? ChatFormatting.RED : ChatFormatting.GOLD);
+        MutableComponent counted = tr("check_count", data.findings().size());
+        MutableComponent text = view.getFont().width(counted) <= width - 4 ? counted : tr("page.check");
+        return text.withStyle(serious ? ChatFormatting.RED : ChatFormatting.GOLD);
     }
 
     /** Whether everything a round needs before it starts is done, so the page shows what comes next instead of the steps. */
