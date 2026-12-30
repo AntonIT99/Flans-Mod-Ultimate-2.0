@@ -14,7 +14,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Makes the bullets of Timeless and Classics Zero meet a driveable's rotated part boxes instead of its plain
- * bounding box. Applies only when that mod is installed and is skipped when its hit test changes shape.
+ * bounding box. Runs after TACZ's own checks, so that entities its config lets bullets pass through stay ignored.
+ * Applies only when that mod is installed and is skipped when its hit test changes shape.
  */
 // Mixin classes are never instantiated and must not declare a constructor.
 @SuppressWarnings("java:S1118")
@@ -24,7 +25,9 @@ public abstract class TaczEntityUtilMixin
 {
     // The target belongs to another mod and may change: without it TACZ keeps its own test. Its result type is not on the compile path.
     @SuppressWarnings({"rawtypes", "unchecked"})
-    @Inject(method = "getHitResult", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
+    @Inject(method = "getHitResult", at = @At(value = "INVOKE", remap = false,
+        target = "Lcom/tacz/guns/util/HitboxHelper;getFixedBoundingBox(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/AABB;"),
+        cancellable = true, remap = false, require = 0)
     private static void flansmodultimateClipDriveableHull(Projectile bullet, Entity entity, Vec3 start, Vec3 end, CallbackInfoReturnable callback)
     {
         if (!(entity instanceof Driveable driveable))

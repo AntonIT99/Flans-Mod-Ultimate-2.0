@@ -183,6 +183,7 @@
     "superbwarfare:wire_guide_missile@superbwarfare:bmp_2": {"bullet": "9M113 Konkurs"},
     "tacz:12g": {"bullet": "18.5x70mmR 12 Gauge 00 Buckshot", "velocity": 400},
     "tacz:22wmr": {"mass": 2.6, "velocity": 580},
+    "tacz:300blk": {"bullet": "7.62x35mm .300 AAC Blackout", "velocity": 675},
     "tacz:308": {"bullet": "7.62x51mm M80 M134 Aircraft Belt"},
     "tacz:30_06": {"bullet": "7.62x63mm .30-06 Springfield M2", "velocity": 850},
     "tacz:338": {"bullet": "8.6x70mm .338 Lapua Magnum", "velocity": 900},
