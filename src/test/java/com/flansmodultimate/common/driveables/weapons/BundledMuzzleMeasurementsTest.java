@@ -41,6 +41,7 @@ import static org.mockito.Mockito.mockStatic;
 class BundledMuzzleMeasurementsTest
 {
     private static final String EXPORT_PROPERTY = "flansmod.muzzleExportDirectory";
+    private static final String EXPORT_MODULES_PROPERTY = "flansmod.muzzleExportModules";
     private static final String PACK = "Bundled Pack";
     private static final String CODE = "code com.flansmod.client.model.ModelDriveable";
     private static final String MEASURING_CODE = "measuring code com.flansmod.client.model.ModelDriveable";
@@ -53,6 +54,7 @@ class BundledMuzzleMeasurementsTest
     void forget()
     {
         System.clearProperty(EXPORT_PROPERTY);
+        System.clearProperty(EXPORT_MODULES_PROPERTY);
         BundledMuzzleMeasurements.forget();
     }
 
@@ -530,6 +532,68 @@ class BundledMuzzleMeasurementsTest
         assertNotNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
         System.setProperty(EXPORT_PROPERTY, root.resolve("export").toString());
         assertNull(BundledMuzzleMeasurements.matching(pack, inputs(pack)));
+    }
+
+    @Test
+    void anExportOfOneModuleLeavesTheOthersAsTheyAre() throws Exception
+    {
+        TestPack pack = pack();
+        TestPack other = new TestPack("Other Pack", root.resolve("othermodule"));
+        confirmBoth(pack, other);
+
+        Path otherFile = root.resolve("export/othermodule.json");
+        Files.delete(otherFile);
+        Files.delete(root.resolve("export/archivepacks.json"));
+        System.setProperty(EXPORT_MODULES_PROPERTY, "archivepacks");
+        System.setProperty(EXPORT_PROPERTY, root.resolve("export").toString());
+        assertNull(BundledMuzzleMeasurements.matching(pack, changedInputs(pack)));
+        assertNotNull(BundledMuzzleMeasurements.matching(other, changedInputs(other)));
+
+        // The other module measures differently as well, which this export does not store.
+        BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(changedInputs(pack), results(3F)), other,
+            new MuzzleMeasurementCache.Entry(changedInputs(other), results(4F))));
+        System.clearProperty(EXPORT_PROPERTY);
+        assertTrue(Files.exists(root.resolve("export/archivepacks.json")));
+        assertFalse(Files.exists(otherFile));
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
+        assertNull(BundledMuzzleMeasurements.matching(pack, changedInputs(pack)));
+        assertNotNull(BundledMuzzleMeasurements.matching(other, changedInputs(other)));
+    }
+
+    @Test
+    void oneModuleIsNotConfirmedForCodeTheOthersWereNotMeasuredWith() throws Exception
+    {
+        TestPack pack = pack();
+        TestPack other = new TestPack("Other Pack", root.resolve("othermodule"));
+        confirmBoth(pack, other);
+        Path confirmations = root.resolve("export").resolve(MuzzleMeasurementConfirmations.FILE_NAME);
+        System.setProperty(EXPORT_MODULES_PROPERTY, "archivepacks");
+
+        Map<String, String> sameCode = changedInputs(pack);
+        sameCode.put("definitions " + PACK, "edited again");
+        Files.delete(confirmations);
+        assertFalse(Files.exists(export(pack, sameCode, results(2.5F))));
+        assertTrue(Files.exists(confirmations));
+
+        Map<String, String> newCode = changedInputs(pack);
+        newCode.put(CODE, "yet another");
+        Files.delete(confirmations);
+        assertFalse(Files.exists(export(pack, newCode, results(2.5F))));
+        assertFalse(Files.exists(confirmations));
+    }
+
+    /** Ships both packs with their modules and lets the mod confirm them for {@link #changedInputs}. */
+    private void confirmBoth(TestPack pack, TestPack other) throws Exception
+    {
+        model(pack, "one");
+        model(other, "other");
+        bundle(pack, inputs(pack), results(2.5F));
+        bundle(other, inputs(other), results(2.5F));
+        System.setProperty(EXPORT_PROPERTY, root.resolve("export").toString());
+        BundledMuzzleMeasurements.export(Map.of(pack, new MuzzleMeasurementCache.Entry(changedInputs(pack), results(2.5F)), other,
+            new MuzzleMeasurementCache.Entry(changedInputs(other), results(2.5F))));
+        System.clearProperty(EXPORT_PROPERTY);
+        BundledMuzzleMeasurements.confirmWith(exportedConfirmations());
     }
 
     /** Runs a test with {@link #COMPILED} on the class path of the module, where no pack lists it among its files. */

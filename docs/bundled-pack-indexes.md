@@ -61,6 +61,12 @@ of the module's folder (`src/<module>`, or `src/<repository>/<module>` for modul
 after changing the measuring code, the models of a bundled pack or a value that measuring reads from its types,
 and before a main mod release that contains such a change. A module without models ships no file.
 
+`-PexportPack=<module>`, such as `-PexportPack=wolffstarwarspack`, stores the results of that module only; separate
+several with commas. It names the module folder, as all packs of a module share one file. The other modules keep their
+files and confirmations. The run still loads every pack, because models may come from another one. It stops without
+storing anything when a module needs a confirmation but the measuring code or options changed since the others were
+confirmed: export all packs then, as before a main mod release.
+
 Results are the same when every value is within a thousandth of a model pixel of the shipped one, so rounding does not
 count. A module whose results are the same keeps its file untouched, so a change of the
 main mod alone never changes, or releases, a content pack. The main mod confirms

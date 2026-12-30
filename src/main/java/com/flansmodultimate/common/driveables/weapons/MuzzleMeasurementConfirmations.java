@@ -12,6 +12,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -80,12 +81,32 @@ final class MuzzleMeasurementConfirmations
         return result;
     }
 
-    /** Confirms {@code shipped} for the given inputs of a run that measured the same results. */
-    void add(String pack, BundledMuzzleMeasurements.Bundle shipped, Map<String, String> inputs, String trees)
+    /** These confirmations except the ones of the given packs, which are measured again. */
+    MuzzleMeasurementConfirmations without(Set<String> measuredPacks)
+    {
+        MuzzleMeasurementConfirmations result = new MuzzleMeasurementConfirmations();
+        result.packs.putAll(packs);
+        result.packs.keySet().removeAll(measuredPacks);
+        if (!result.packs.isEmpty())
+            result.sharedInputs.putAll(sharedInputs);
+        return result;
+    }
+
+    /**
+     * Confirms {@code shipped} for the given inputs of a run that measured the same results.
+     *
+     * @return false when the confirmed packs share other inputs, which this run did not measure them with
+     */
+    boolean add(String pack, BundledMuzzleMeasurements.Bundle shipped, Map<String, String> inputs, String trees)
     {
         Map<String, String> own = new TreeMap<>();
-        inputs.forEach((key, value) -> (BundledMuzzleMeasurements.isShared(key) ? sharedInputs : own).put(key, value));
+        Map<String, String> shared = new TreeMap<>();
+        inputs.forEach((key, value) -> (BundledMuzzleMeasurements.isShared(key) ? shared : own).put(key, value));
+        if (!packs.isEmpty() && !shared.equals(sharedInputs))
+            return false;
+        sharedInputs.putAll(shared);
         packs.put(pack, new Confirmation(digest(shipped), own, trees));
+        return true;
     }
 
     /** {@code shipped} with the inputs it is confirmed for, or null when the mod does not know this exact entry. */

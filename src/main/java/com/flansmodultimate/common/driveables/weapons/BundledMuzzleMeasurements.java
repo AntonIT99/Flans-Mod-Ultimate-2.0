@@ -35,7 +35,9 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -83,6 +85,8 @@ final class BundledMuzzleMeasurements
     private static final String PREFIX_LOOSE_MODELS = "loose model resources ";
     /** Set on a development run that writes what it measured for the modules to ship. */
     private static final String EXPORT_PROPERTY = "flansmod.muzzleExportDirectory";
+    /** Names the modules an export is limited to, separated by commas; blank exports all of them. */
+    private static final String EXPORT_MODULES_PROPERTY = "flansmod.muzzleExportModules";
     /** The model roots of a pack, named so that a jar and a development folder label them alike. */
     private static final List<String> TREE_LABELS = List.of("models", "assets models", "local assets models");
 
@@ -250,6 +254,19 @@ final class BundledMuzzleMeasurements
         return target != null && !target.isBlank();
     }
 
+    /** Whether this run measures for the module of {@code pack}; the packs of other modules may replay what those ship. */
+    private static boolean isExporting(IContentProvider pack)
+    {
+        Set<String> modules = exportedModules();
+        return isExporting() && (modules.isEmpty() || modules.contains(moduleName(pack)));
+    }
+
+    /** The modules the export is limited to; empty when it covers all of them. */
+    private static Set<String> exportedModules()
+    {
+        return Stream.of(System.getProperty(EXPORT_MODULES_PROPERTY, "").split(",")).map(String::trim).filter(module -> !module.isEmpty()).collect(Collectors.toSet());
+    }
+
     /**
      * The measurements bundled for {@code pack}, where the run reads the content they were taken from.
      *
@@ -260,7 +277,7 @@ final class BundledMuzzleMeasurements
     @Nullable
     static MuzzleMeasurementCache.Results matching(IContentProvider pack, Map<String, String> inputs)
     {
-        Bundle bundle = isExporting() ? null : find(pack);
+        Bundle bundle = isExporting(pack) ? null : find(pack);
         if (bundle == null)
             return null;
         long start = System.nanoTime();
@@ -376,17 +393,24 @@ final class BundledMuzzleMeasurements
         Map<String, Map<IContentProvider, MuzzleMeasurementCache.Entry>> byModule = new TreeMap<>();
         entries.forEach((pack, entry) ->
         {
-            if (pack.isPreprocessed())
+            if (pack.isPreprocessed() && isExporting(pack))
                 byModule.computeIfAbsent(moduleName(pack), ignored -> new HashMap<>()).put(pack, entry);
         });
-        MuzzleMeasurementConfirmations confirmed = new MuzzleMeasurementConfirmations();
+        // An export of single modules leaves what the mod confirms for the others as it is.
+        Set<String> exported = byModule.values().stream().flatMap(packs -> packs.keySet().stream()).map(IContentProvider::getName).collect(Collectors.toSet());
+        MuzzleMeasurementConfirmations confirmed = exportedModules().isEmpty() ? new MuzzleMeasurementConfirmations() : confirmations().without(exported);
+        List<String> unconfirmed = new ArrayList<>();
         byModule.forEach((module, packs) ->
         {
             Map<IContentProvider, Bundle> shipped = new HashMap<>();
             packs.keySet().forEach(pack -> shipped.put(pack, find(pack)));
             if (packs.entrySet().stream().allMatch(pack -> sameResults(shipped.get(pack.getKey()), pack.getValue().results())))
             {
-                packs.forEach((pack, entry) -> confirm(confirmed, pack, entry, shipped.get(pack)));
+                packs.forEach((pack, entry) ->
+                {
+                    if (!confirm(confirmed, pack, entry, shipped.get(pack)))
+                        unconfirmed.add(pack.getName());
+                });
                 FlansLog.log.info("The measurements '{}' ships still hold; its file stays as it is.", module);
             }
             else if (packs.values().stream().allMatch(entry -> isEmpty(entry.results())) && shipped.values().stream().allMatch(Objects::isNull))
@@ -394,21 +418,29 @@ final class BundledMuzzleMeasurements
             else
                 writeModule(directory, module, packs);
         });
-        writeFile(directory.resolve(MuzzleMeasurementConfirmations.FILE_NAME), confirmed.toJson());
+        // Without this file the export task stops before it stores anything.
+        if (unconfirmed.isEmpty())
+            writeFile(directory.resolve(MuzzleMeasurementConfirmations.FILE_NAME), confirmed.toJson());
+        else
+            FlansLog.log.error("Cannot confirm {} alone: the measuring code or options changed since the other packs were confirmed. Export all packs.", unconfirmed);
     }
 
-    /** Confirms a shipped entry for the inputs of this run, unless it already holds for them by itself. */
-    private static void confirm(MuzzleMeasurementConfirmations confirmed, IContentProvider pack, MuzzleMeasurementCache.Entry entry, Bundle shipped)
+    /**
+     * Confirms a shipped entry for the inputs of this run, unless it already holds for them by itself.
+     *
+     * @return false when it needs a confirmation that does not go with the ones of the other packs
+     */
+    private static boolean confirm(MuzzleMeasurementConfirmations confirmed, IContentProvider pack, MuzzleMeasurementCache.Entry entry, Bundle shipped)
     {
         boolean shippedHolds = verify(pack, entry.inputs(), shipped) != null;
         String typeValues = entry.inputs().get(MuzzleMeasurementCache.TYPE_VALUES);
         boolean namesTypeValues = typeValues == null || shipped.inputs().containsKey(MuzzleMeasurementCache.TYPE_VALUES);
         boolean namesMeasuringCode = !MuzzleMeasurementCache.recordsMeasuringCode(entry.inputs()) || MuzzleMeasurementCache.recordsMeasuringCode(shipped.inputs());
         if (shippedHolds && namesTypeValues && namesMeasuringCode && modelClasses(shipped.inputs()).equals(modelClasses(entry.inputs())))
-            return;
+            return true;
         // An export measures every pack, so the entry names all it depends on.
         Map<String, String> current = guarded(entry.inputs());
-        confirmed.add(pack.getName(), shipped, MuzzleMeasurementCache.comparableInputs(current, current), treeDigest(pack));
+        return confirmed.add(pack.getName(), shipped, MuzzleMeasurementCache.comparableInputs(current, current), treeDigest(pack));
     }
 
     private static boolean sameResults(@Nullable Bundle shipped, MuzzleMeasurementCache.Results measured)
