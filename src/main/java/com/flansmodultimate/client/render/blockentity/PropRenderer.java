@@ -39,14 +39,22 @@ public class PropRenderer implements BlockEntityRenderer<PropBlockEntity>
                 propModel.open(prop.getOpenness(partialTick));
         }
 
-        int colour = type.getColour();
-        Vector3f offset = type.getModelOffset();
         poseStack.pushPose();
         poseStack.translate(0.5F, 0F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180F - prop.getBlockState().getValue(PropBlock.FACING).toYRot()));
+        renderPlaced(model, type, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+        poseStack.popPose();
+    }
+
+    /** Draws the model where its definition places it; the origin is the middle of the block's floor, with the placer looking towards -z. */
+    public static void renderPlaced(IModelBase model, PackBlockType type, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay)
+    {
+        int colour = type.getColour();
+        Vector3f offset = type.getModelOffset();
+        poseStack.pushPose();
         poseStack.translate(offset.x, offset.y, offset.z);
         poseStack.mulPose(Axis.YP.rotationDegrees(type.getModelRotation()));
-        LegacyTransformApplier.renderModel(model, type, type.getTexture(), type.getGlowTexture(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, (colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F,
+        LegacyTransformApplier.renderModel(model, type, type.getTexture(), type.getGlowTexture(), poseStack, buffer, packedLight, packedOverlay, (colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F,
             (colour & 255) / 255F, 1F);
         poseStack.popPose();
     }

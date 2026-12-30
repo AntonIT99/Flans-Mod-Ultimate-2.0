@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.item;
 
 import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.PackBlockType;
 import com.flansmodultimate.util.FlansLog;
 import com.flansmodultimate.util.LogUtils;
 import lombok.AccessLevel;
@@ -17,6 +18,8 @@ public final class ItemFactory
     {
         try
         {
+            if (config instanceof PackBlockType block && block.isHeldModel())
+                return new PropItem(block);
             Class<? extends InfoType> typeClass = config.getType().getTypeClass();
             Class<? extends IFlanItem<?>> itemClass = config.getType().getItemClass();
             return itemClass.getConstructor(typeClass).newInstance(typeClass.cast(config)).asItem();

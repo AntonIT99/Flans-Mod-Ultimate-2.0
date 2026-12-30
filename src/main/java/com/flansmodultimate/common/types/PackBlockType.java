@@ -188,6 +188,12 @@ public class PackBlockType extends BlockType
     private Vector3f modelOffset = new Vector3f();
     /** Turns the model around its vertical axis, in degrees. */
     private float modelRotation;
+    /** Shows the item of a prop as its 3D model in the hand and on the ground instead of as its icon. */
+    private boolean heldModel;
+    /** Size of the held model; at 1 it is as large as an ordinary block in the hand. */
+    private float heldScale = 1F;
+    /** Turns the held model around its x, y and z axis, in degrees, starting from the way it stands before its placer. */
+    private Vector3f heldRotation = new Vector3f();
     /** Particles of a 3D model; places are in blocks from the lower north-west corner of the block, for a prop placed by a player looking north. */
     private final List<ParticleEmitter> emitters = new ArrayList<>();
     /** Where a player sits, in sixteenths of a block for a prop placed by a player looking north, or {@code null} if nobody can. */
@@ -264,6 +270,11 @@ public class PackBlockType extends BlockType
         crushable = readValue("Crushable", crushable, file);
         modelOffset = readVector("ModelOffset", modelOffset, file);
         modelRotation = readValue("ModelRotation", modelRotation, file);
+        heldModel = readValue("HeldModel", heldModel, file);
+        if (heldModel && !requireModel("HeldModel", file))
+            heldModel = false;
+        heldScale = Math.max(0F, readValue("HeldScale", heldScale, file));
+        heldRotation = readVector("HeldRotation", heldRotation, file);
         for (String[] values : readValuesInLines("AddEmitter", file).orElse(List.of()))
             readEmitter(values, file);
         readSeat(file);

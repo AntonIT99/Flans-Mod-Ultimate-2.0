@@ -65,6 +65,18 @@ class PackBlockTypeTest
     }
 
     @Test
+    void onlyPropsShowTheirModelInTheHand()
+    {
+        PackBlockType book = load("ShortName book", "Model test.Book", "HeldModel True", "HeldScale 3", "HeldRotation 55 0 0");
+
+        assertTrue(book.isHeldModel());
+        assertEquals(3F, book.getHeldScale());
+        assertEquals(55F, book.getHeldRotation().x);
+        assertFalse(load("ShortName crate", "Model test.Crate").isHeldModel(), "only where authored");
+        assertFalse(load("ShortName wall", "HeldModel True").isHeldModel(), "a cube has no 3D model");
+    }
+
+    @Test
     void aPropCanOpenTheWorkbenchForParts() throws IOException
     {
         assertEquals(PackBlockType.Screen.NONE, load("ShortName crate", "Model test.Crate").getOpens());
