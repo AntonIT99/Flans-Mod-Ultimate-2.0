@@ -35,8 +35,9 @@ String testBridgeArtifact = testBridgeLegacyLoader ? 'testbridge-1.20.1' : 'test
 
 String testBridgeVersion = test_bridge_version
 String testBridgeCoordinate = "dev.testbridge:${testBridgeArtifact}:${testBridgeVersion}"
-// Each version has its own default port, so that both clients can run at the same time.
-String bridgePort = providers.gradleProperty('bridgePort').getOrElse(testBridgeLegacyLoader ? '9876' : '9877')
+// Each version has its own default ports, one of them for a second client, so that all can run at the same time.
+def testBridgePorts = new groovy.json.JsonSlurper().parse(rootProject.file('tools/targets.json'))[minecraft_version].testBridge
+String chosenBridgePort = providers.gradleProperty('bridgePort').getOrNull()
 // An optional shared secret. Worth setting on a machine other people can reach.
 String bridgeToken = providers.gradleProperty('bridgeToken').getOrElse('')
 
@@ -83,17 +84,29 @@ testBridgeLoader.runs.create('clientBridge') {
     programArguments.addAll('--username', 'Player1')
 }
 
-testBridgeLoader.runs.named('clientBridge') { run ->
+// -PwithTestBridge puts the bridge into every other client as well: a second player, one content pack
+// alone, or the normal client with its own worlds.
+boolean bridgeOnEveryClient = project.hasProperty('withTestBridge')
+testBridgeLoader.runs.configureEach { run ->
+    if (run.name != 'clientBridge' && !(bridgeOnEveryClient && run.name.startsWith('client')))
+        return
+    boolean secondClient = run.name == 'client2'
     // Its own game directory, so a driven run cannot disturb the world and options a developer
-    // keeps in the normal client's run folder.
-    run.gameDirectory = bridgeRunDirectory
-    run.programArguments.addAll('--width', '1280', '--height', '800')
+    // keeps in the normal client's run folder. A single-pack client keeps its own worlds as well:
+    // shared ones would lose the other packs' content.
+    if (run.name == 'clientBridge')
+        run.gameDirectory = bridgeRunDirectory
+    else if (secondClient)
+        run.gameDirectory = new File(runRoot, 'bridge-2')
+    else if (run.name.startsWith('clientOnly'))
+        run.gameDirectory = new File(run.gameDirectory.get().asFile, 'bridge')
+    run.programArguments.addAll('--width', providers.gradleProperty('bridgeWidth').getOrElse('1280'), '--height', providers.gradleProperty('bridgeHeight').getOrElse('800'))
     run.programArguments.addAll('--fml.mavenRoots', bridgeMavenRoot.asFile.absolutePath, '--fml.mods', testBridgeCoordinate)
-    run.systemProperty 'testbridge.port', bridgePort
+    run.systemProperty 'testbridge.port', chosenBridgePort ?: (secondClient ? testBridgePorts.secondPort : testBridgePorts.port).toString()
     if (!bridgeToken.isEmpty())
         run.systemProperty 'testbridge.token', bridgeToken
 }
 
-tasks.named('runClientBridge') {
+tasks.matching { it.name == 'runClientBridge' || bridgeOnEveryClient && it.name.startsWith('runClient') }.configureEach {
     dependsOn syncTestBridgeMod
 }

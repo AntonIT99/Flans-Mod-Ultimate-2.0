@@ -33,7 +33,7 @@ condition. Choose the least expensive mode that can establish that outcome:
 | --- | --- |
 | Pure decision, parser or calculation behavior | Focused unit tests; no game launch |
 | Real entity lifecycle, navigation or tick behavior | Headless GameTests; shared guide's server section |
-| Client GUI, rendering, sound, animation or modded vehicle physics | Real client; [Minecraft MCP](../../../docs/minecraft-mcp.md) |
+| Client GUI, rendering, sound, animation or modded vehicle physics | Real client; [Test Bridge](../../../docs/test-bridge.md) |
 | Scripted client scene, structured state or a screenshot | Real client over HTTP; [Test Bridge](../../../docs/test-bridge.md) |
 | Server authority or behavior observed by multiple players | Dedicated server and [Mineflayer](../../../docs/mineflayer.md), adding real clients when Java client behavior matters |
 | Measured runtime cost | [spark](../../../docs/spark.md); repeat a warmed, comparable workload |
@@ -48,31 +48,28 @@ Verify the selected version's targets and capabilities.
 
 1. Start games through `scripts/run-on.ps1 auto`, which prefers the second PC
    ([guide](../../../docs/second-pc.md)). Reuse a matching ready process when it has the right code and test isolation.
-   Check the matching status endpoint before action; match version, loader, port
-   and PID. New classes or launch flags require restarting a process you own.
+   Check `bridge_status` before action; match version, port and game directory. New classes or launch flags require restarting a process you own.
    Wait for startup readiness with a bounded status/log check before running the
    preflight. A startup warning, wrong identity or unsupported packet is a setup
    failure to diagnose, not a gameplay result.
-2. For UI testing, use the mapped preflight and isolated profile in the MCP guide.
-   Prefer direct fixtures over world-selection menus. The NPC
-   fixture is appropriate for NPC editor tests; arrange other features in a
-   disposable scene suited to their actual requirements.
-3. Enter control mode and verify it for client input. Observe structured state,
-   act on current widget references, then assert the outcome. Screen transitions
+2. Open a disposable world with `open_world` rather than through the menus, and
+   arrange a scene suited to the feature's actual requirements.
+3. Observe structured state, act on current widget references, then assert the
+   outcome. Screen transitions
    and changes within a screen need different assertions. Wait for enabled
    controls and loaded data; a screen opening alone is insufficient. Exercise
    save/reopen or the second observer when persistence or synchronization is the
    behavior under test. A command acknowledgement does not prove success.
 4. Capture and open images only for visual checkpoints or failures. Use actual
    framebuffer and GUI dimensions; retain the player's chosen GUI scale. Consult
-   the MCP guide's bounded recovery procedure instead of guessing coordinates
+   the tested lessons of the Test Bridge guide instead of guessing coordinates
    or repeating the same screenshot. Fix reproducible infrastructure faults in
-   the adapter or fixture, never in downloaded jars or `node_modules`.
+   the bridge's own repository or the fixture, never in downloaded jars or `node_modules`.
 5. After a tooling or fixture fix, repeat the smallest failed scenario. For
    repeatability changes, run the complete scenario twice consecutively against
    reused state, accounting for remembered tabs and saved options. Once it passes,
    extend testing only for remaining acceptance criteria or unresolved risks.
-6. Release control and disconnect test bots in cleanup paths even after failure.
+6. Release held keys and buttons and disconnect test bots in cleanup paths even after failure.
    Save/quit or stop only the disposable sessions and processes you own, as the
    scenario requires. Stop your own profiler capture. Report passed, failed and
    untested criteria separately, with evidence and any remaining setup blocker.

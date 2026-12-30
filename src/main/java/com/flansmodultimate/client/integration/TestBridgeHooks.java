@@ -2,6 +2,10 @@ package com.flansmodultimate.client.integration;
 
 import com.flansmod.client.model.GunAnimations;
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.client.input.MouseInputHandler;
+import com.flansmodultimate.common.explosions.FlanExplosion;
+import com.flansmodultimate.common.types.InfoType;
+import com.flansmodultimate.common.types.ShootableType;
 import com.flansmodultimate.client.ModClient;
 import com.flansmodultimate.client.abilities.AbilityClient;
 import com.flansmodultimate.client.gui.AbilitiesScreen;
@@ -24,10 +28,12 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
+import dev.testbridge.api.BridgeTool;
 import dev.testbridge.api.StateBuilder;
 import dev.testbridge.api.TestBridge;
 
@@ -50,6 +56,9 @@ import java.util.Arrays;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TestBridgeHooks
 {
+    /** What Entity.turn makes of one step of the mouse. */
+    private static final double DEGREES_PER_MOUSE_STEP = 0.15D;
+
     /** Registers this mod's state under its own mod id, so two consuming mods cannot collide. */
     public static void register()
     {
@@ -74,6 +83,8 @@ public final class TestBridgeHooks
         });
         registerBladeActions();
         registerAbilityActions();
+        registerSeatTurn();
+        registerExplosion();
         // Presses the button of the open screen whose caption contains the text, in any case.
         TestBridge.registerAction(FlansMod.MOD_ID + ".press_button", (request, result) ->
         {
@@ -95,6 +106,41 @@ public final class TestBridgeHooks
                 throw new IllegalStateException("No world is loaded");
             result.put("used", minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND).consumesAction());
         });
+    }
+
+    /**
+     * Turns the view of a rider by {@code yaw} and {@code pitch} degrees. A seat's aim is kept in the frame of the driveable,
+     * where the bridge's own {@code turn_view} does not reach; see {@link com.flansmodultimate.mixin.MountedRiderTurnMixin}.
+     */
+    private static void registerSeatTurn()
+    {
+        TestBridge.registerAction(FlansMod.MOD_ID + ".turn_seat", (request, result) ->
+        {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player == null)
+                throw new IllegalStateException("No world is loaded");
+            if (!MouseInputHandler.turnMountedRider(player, request.number("yaw", 0) / DEGREES_PER_MOUSE_STEP, request.number("pitch", 0) / DEGREES_PER_MOUSE_STEP))
+                throw new IllegalStateException("The player sits in nothing that has an aim of its own; use turn_view");
+            result.put("yaw", player.getYRot());
+            result.put("pitch", player.getXRot());
+        });
+    }
+
+    /** Vanilla explosions and edited health do nothing to a driveable's parts, so a damage test needs one of ours without a shooter or fuse. */
+    private static void registerExplosion()
+    {
+        TestBridge.registerTool(BridgeTool.onServer(FlansMod.MOD_ID + "_explode", "Detonates a grenade, shell or bomb at a point, without a thrower or fuse, to test damage. It destroys blocks as in the game.")
+            .text("type", "Its short name, in lower case.").required().position("position", "Where.").required().run((request, result) ->
+            {
+                MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+                if (server == null)
+                    throw new IllegalStateException("Open a single-player world first");
+                if (!(InfoType.getInfoType(request.string("type")) instanceof ShootableType shootable))
+                    throw new IllegalArgumentException("No shootable type has the short name " + request.string("type"));
+                double[] position = request.position("position");
+                new FlanExplosion(server.overworld(), null, null, shootable, position[0], position[1], position[2], false);
+                result.put("exploded", shootable.getShortName());
+            }));
     }
 
     /** What the keys of the ability slots do: {@code level} chooses the level first, {@code pressed} false lets go of a held ability. */

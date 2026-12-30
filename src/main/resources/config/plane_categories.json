@@ -17335,16 +17335,28 @@
 
     "T-65 X-wing Red Five (Fictional)": {
         "properties": {
+            "HasHover": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 28.22,
-            "RealMassKg": 12460,
-            "RealEngineThrustKn": 112.58,
-            "RealMaxSpeedKmh": 2170.0,
-            "RealWingSpanM": 9.4,
+            "RealMassKg": 10000,
+            "RealEngineThrustKn": 130,
+            "RealMaxSpeedKmh": 1050,
+            "RealWingSpanM": 11,
             "RealWingAreaM2": 27.9,
-            "RealClimbRateMs": 300.0,
+            "RealClimbRateMs": 150,
             "ReadWeaponsFromGunTypes": "true",
-            "UseRealisticVehicleHealth": "true"
+            "UseRealisticVehicleHealth": "true",
+            "TurnLeftSpeed": 2,
+            "TurnRightSpeed": 2,
+            "LookUpSpeed": 2,
+            "LookDownSpeed": 2,
+            "RollLeftSpeed": 2,
+            "RollRightSpeed": 2,
+            "MaxG": 10,
+            "ShotsInheritSpeed": "true",
+            "CanReachOrbit": "true",
+            "SpaceSpeedMglt": 100,
+            "HyperdriveClass": 1
         },
         "items": [
             "starwarsbattle_xwing",
@@ -17371,16 +17383,27 @@
 
     "TIE Fighter (Fictional)": {
         "properties": {
+            "HasHover": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 0,
             "RealMassKg": 8000,
             "RealEngineThrustKn": 120,
-            "RealMaxSpeedKmh": 2200,
+            "RealMaxSpeedKmh": 1200,
             "RealWingSpanM": 6.5,
             "RealWingAreaM2": 30,
             "RealClimbRateMs": 200,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "TurnLeftSpeed": 2.3,
+            "TurnRightSpeed": 2.3,
+            "LookUpSpeed": 2.3,
+            "LookDownSpeed": 2.3,
+            "RollLeftSpeed": 2.3,
+            "RollRightSpeed": 2.3,
+            "MaxG": 10,
+            "ShotsInheritSpeed": "true",
+            "CanReachOrbit": "true",
+            "SpaceSpeedMglt": 100
         },
         "items": [
             "legacymanustiefighter",
@@ -17390,16 +17413,27 @@
 
     "TIE Interceptor (Fictional)": {
         "properties": {
+            "HasHover": "true",
             "IssueDate": "Future",
             "RealTurnRateDegPerSec": 0,
             "RealMassKg": 7500,
             "RealEngineThrustKn": 140,
-            "RealMaxSpeedKmh": 2400,
-            "RealWingSpanM": 7.0,
+            "RealMaxSpeedKmh": 1250,
+            "RealWingSpanM": 7,
             "RealWingAreaM2": 28,
             "RealClimbRateMs": 250,
             "UseRealisticVehicleHealth": "true",
-            "ReadWeaponsFromGunTypes": "true"
+            "ReadWeaponsFromGunTypes": "true",
+            "TurnLeftSpeed": 2.6,
+            "TurnRightSpeed": 2.6,
+            "LookUpSpeed": 2.6,
+            "LookDownSpeed": 2.6,
+            "RollLeftSpeed": 2.6,
+            "RollRightSpeed": 2.6,
+            "MaxG": 10,
+            "ShotsInheritSpeed": "true",
+            "CanReachOrbit": "true",
+            "SpaceSpeedMglt": 110
         },
         "items": [
             "legacymanustieinter",

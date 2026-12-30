@@ -385,11 +385,8 @@ requiredModules = { String modId ->
 
 // One client per module that loads only the main mod, that module and the modules it requires. Each has its own game
 // directory: a world opened without the other packs would lose their items, blocks and vehicles.
-boolean mcpInModuleClients = project.hasProperty('withMinecraftMcp')
 moduleSources.each { String modId, SourceSet source ->
     Set<String> modIds = requiredModules(modId) + mainModId
-    if (mcpInModuleClients)
-        modIds += 'flansmcpdev'
     loader.runs.create("clientOnly${source.name.capitalize()}") {
         client()
         ideFolderName = 'Single module'
@@ -797,6 +794,5 @@ abstract class EncryptOptionalContent extends DefaultTask {
 
 // Optional agent-driven Minecraft client testing.
 apply from: rootProject.file('scripts/test-bridge.gradle')
-apply from: rootProject.file('scripts/minecraft-mcp.gradle')
 apply from: rootProject.file('scripts/spark.gradle')
 apply from: rootProject.file('scripts/mineflayer.gradle')

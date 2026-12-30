@@ -183,6 +183,7 @@ public final class ShootingHelper
 
         if (firedShot.getLaunchOrigin() == null)
             firedShot.setLaunchOrigin(shootingOrigin);
+        firedShot.setCarrierSpeed(firedShot.getCausingEntity().map(shooter -> ShotInheritance.carrierSpeed(shooter, shootingDirection)).orElse(0D));
         for (int i = 0; i < numBullets; i++)
         {
             if (instant)

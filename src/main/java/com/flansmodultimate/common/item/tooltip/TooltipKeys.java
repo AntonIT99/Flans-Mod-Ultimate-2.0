@@ -79,6 +79,7 @@ public final class TooltipKeys
     public static final String FIRE_MODE_SEMIAUTO = "tooltip.flansmodultimate.fire_mode.semiauto";
     public static final String FIRE_RADIUS = "tooltip.flansmodultimate.fire_radius";
     public static final String DECK_AIRCRAFT = "tooltip.flansmodultimate.deck_aircraft";
+    public static final String REACHES_ORBIT = "tooltip.flansmodultimate.reaches_orbit";
     public static final String FIRE_RATE = "tooltip.flansmodultimate.fire_rate";
     public static final String FLASHLIGHT_RANGE = "tooltip.flansmodultimate.flashlight_range";
     public static final String FLASHLIGHT_STRENGTH = "tooltip.flansmodultimate.flashlight_strength";

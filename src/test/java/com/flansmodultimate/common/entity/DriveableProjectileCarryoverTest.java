@@ -397,6 +397,8 @@ class DriveableProjectileCarryoverTest
             when(shot.getPenetrationAt(any(), any())).thenAnswer(call -> shot.getPenetrationAt100m());
             when(shot.getImpactVelocity(any(), any())).thenAnswer(call -> shot.getMuzzleVelocity());
             when(shot.getExplosiveMass()).thenReturn(1F);
+            // The kill feed asks who fired: nobody here.
+            when(shot.getDamageSource(any(), any())).thenReturn(mock(DamageSource.class));
             armor(Map.of());
         }
 

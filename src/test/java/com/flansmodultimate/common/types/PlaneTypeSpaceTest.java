@@ -1,0 +1,115 @@
+package com.flansmodultimate.common.types;
+
+import com.flansmodultimate.config.Category;
+import com.flansmodultimate.content.ContentPack;
+import com.flansmodultimate.util.StringOrNumberListMapAdapter;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** What a definition or a category says about a ship in space, and the categories of the Star Wars fighters. */
+class PlaneTypeSpaceTest
+{
+    private static final Gson GSON = new GsonBuilder().registerTypeAdapter(StringOrNumberListMapAdapter.targetType(), new StringOrNumberListMapAdapter()).create();
+
+    @Test
+    void anAircraftStaysInTheAtmosphereUnlessItSaysOtherwise()
+    {
+        PlaneType jet = read(file("jet"));
+        assertFalse(jet.isCanReachOrbit());
+        assertFalse(jet.isShotsInheritSpeed());
+        assertEquals(0F, jet.getHyperdriveClass());
+        assertEquals(0F, jet.getSpaceSpeedMglt());
+    }
+
+    @Test
+    void aDefinitionSaysWhatAShipCanDo()
+    {
+        PlaneType ship = read(file("ship", "CanReachOrbit True", "SpaceSpeedMglt 75", "HyperdriveClass 0.5", "ShotsInheritSpeed True"));
+        assertTrue(ship.isCanReachOrbit());
+        assertTrue(ship.isShotsInheritSpeed());
+        assertEquals(0.5F, ship.getHyperdriveClass());
+        assertEquals(75F, ship.getSpaceSpeedMglt());
+        assertEquals(2F, read(file("ship", "HyperdriveClass 2")).getHyperdriveClass(), "counts without an orbit too");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "-1", "NaN", "Infinity", "fast"})
+    void anImpossibleNumberIsLeftOut(String value)
+    {
+        PlaneType ship = read(file("ship", "CanReachOrbit True", "SpaceSpeedMglt " + value, "HyperdriveClass " + value));
+        assertEquals(0F, ship.getHyperdriveClass());
+        assertEquals(0F, ship.getSpaceSpeedMglt());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"xwing, 1050, 2, 100, 1", "starwarsbattle_xwing, 1050, 2, 100, 1", "tiefighter, 1200, 2.3, 100, 0", "legacymanustiefighter, 1200, 2.3, 100, 0", "tieinterceptor, 1250, 2.6, 110, 0",
+        "legacymanustieinter, 1250, 2.6, 110, 0"})
+    void theCategoriesReachEveryFighter(String shortName, String speed, float turning, float mglt, float hyperdrive) throws IOException
+    {
+        TypeFile file = file(shortName);
+        for (Category category : categoriesOf(shortName))
+            file.addCategoryConfigMap(category, shortName);
+        assertEquals(Float.parseFloat(speed), Float.parseFloat(file.getConfigLines("RealMaxSpeedKmh").get(0)));
+        PlaneType fighter = read(file);
+        assertTrue(fighter.isCanReachOrbit());
+        assertTrue(fighter.isHasHover());
+        assertTrue(fighter.isShotsInheritSpeed());
+        assertEquals(turning, fighter.getLookUpModifier());
+        assertEquals(turning, fighter.getTurnLeftModifier());
+        assertEquals(turning, fighter.getRollRightModifier());
+        assertEquals(mglt, fighter.getSpaceSpeedMglt());
+        assertEquals(hyperdrive, fighter.getHyperdriveClass());
+    }
+
+    private static List<Category> categoriesOf(String shortName) throws IOException
+    {
+        List<Category> found = new ArrayList<>();
+        try (Reader reader = new InputStreamReader(Objects.requireNonNull(PlaneTypeSpaceTest.class.getResourceAsStream("/config/plane_categories.json")), StandardCharsets.UTF_8))
+        {
+            JsonObject categories = GSON.fromJson(reader, JsonObject.class);
+            for (var entry : categories.entrySet())
+            {
+                JsonElement items = entry.getValue().isJsonObject() ? entry.getValue().getAsJsonObject().get("items") : null;
+                if (items == null || !items.toString().contains('"' + shortName + '"'))
+                    continue;
+                Category category = GSON.fromJson(entry.getValue(), Category.class);
+                category.setName(entry.getKey());
+                category.setType(EnumType.PLANE);
+                found.add(category);
+            }
+        }
+        assertFalse(found.isEmpty(), "No category for " + shortName);
+        return found;
+    }
+
+    private static PlaneType read(TypeFile file)
+    {
+        PlaneType type = new PlaneType();
+        type.read(file);
+        return type;
+    }
+
+    private static TypeFile file(String shortName, String... lines)
+    {
+        List<String> definition = new ArrayList<>(List.of("ShortName " + shortName, "Driver 0 0 0"));
+        definition.addAll(List.of(lines));
+        return new TypeFile(shortName, EnumType.PLANE, new ContentPack("test", Path.of("build", "test-packs", "test")), definition);
+    }
+}

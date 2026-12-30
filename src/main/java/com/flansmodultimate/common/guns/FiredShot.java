@@ -55,6 +55,9 @@ public class FiredShot
     /** Whether the shot glanced off a deflector shield and may now strike even who fired it */
     @Getter
     private boolean glanced;
+    /** Speed of the vehicle along the barrel in blocks per tick, which the round flies with on top of its own. Its damage knows nothing of it. */
+    @Getter @Setter
+    private double carrierSpeed;
 
     /** Constructor for living entities shooting with a gun item in hand */
     public FiredShot(GunType gunType, BulletType bulletType, @NotNull ItemStack gunStack, @NotNull ItemStack shootableStack, @Nullable ItemStack otherHandStack, @NotNull LivingEntity shooter)
@@ -158,6 +161,12 @@ public class FiredShot
     public float getMuzzleVelocity()
     {
         return getMuzzleVelocity(true);
+    }
+
+    /** Speed in blocks per tick the projectile leaves with: its muzzle velocity and what the vehicle that fired it adds along the barrel. */
+    public float getLaunchSpeed()
+    {
+        return ShotInheritance.launchSpeed(getMuzzleVelocity(), carrierSpeed);
     }
 
     /**

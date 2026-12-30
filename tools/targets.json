@@ -3,11 +3,9 @@
     "loader": "forge",
     "project": "forge-1.20.1",
     "run": "run",
-    "minecraftMcp": {
+    "testBridge": {
       "port": 9876,
-      "secondPort": 9874,
-      "modVersion": "0.4.21",
-      "sha256": "e560c7697df95aad308b089ece1cfb4538c978bdb21cf8e0e44f45eda79b4412"
+      "secondPort": 9878
     },
     "mineflayer": {
       "port": 25571
@@ -23,11 +21,9 @@
     "loader": "neoforge",
     "project": "neoforge-1.21.1",
     "run": "versions/1.21.1/run",
-    "minecraftMcp": {
-      "port": 9875,
-      "secondPort": 9873,
-      "modVersion": "0.4.21",
-      "sha256": "9baaa2fadd1924fef2878093143479ff1d87adfd6198784b089dd6a8b0bba081"
+    "testBridge": {
+      "port": 9877,
+      "secondPort": 9879
     },
     "mineflayer": {
       "port": 25572

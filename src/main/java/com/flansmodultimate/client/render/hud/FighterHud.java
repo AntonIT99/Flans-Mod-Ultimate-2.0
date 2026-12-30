@@ -64,7 +64,7 @@ public final class FighterHud
         float heading = Mth.positiveModulo(view.yaw() + 180F, 360F);
         float elevation = -view.pitch();
         double speed = ModClientConfig.get().driveableSpeedUnit.convert(plane.getDeltaMovement().length() * 20D);
-        double altitude = plane.getY() - plane.level().getSeaLevel();
+        double altitude = plane.getAltitude();
 
         PoseStack pose = g.pose();
         pose.pushPose();

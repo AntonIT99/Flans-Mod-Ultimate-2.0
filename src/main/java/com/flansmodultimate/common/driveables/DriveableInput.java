@@ -38,8 +38,8 @@ public final class DriveableInput
     public static final int MENU = 1 << 15;
     public static final int TRIM = 1 << 16;
     public static final int BRAKE = 1 << 17;
-    /** Client camera/controller scheme toggle. Synced for compatibility only. */
-    public static final int CONTROL_MODE = 1 << 18;
+    /** Start or end the hover of an aircraft that can stop in the air. */
+    public static final int HOVER = 1 << 18;
     /** Persistent ground-vehicle throttle lever, independent of the forward pedal. */
     public static final int THROTTLE_INCREASE = 1 << 19;
     /** Persistent ground-vehicle throttle lever, independent of the reverse pedal. */
@@ -131,7 +131,6 @@ public final class DriveableInput
             case 7 -> MENU;
             case 8 -> SECONDARY_FIRE;
             case 9 -> PRIMARY_FIRE;
-            case 10 -> CONTROL_MODE;
             case 11 -> ROLL_LEFT;
             case 12 -> ROLL_RIGHT;
             case 13 -> TOGGLE_GEAR;

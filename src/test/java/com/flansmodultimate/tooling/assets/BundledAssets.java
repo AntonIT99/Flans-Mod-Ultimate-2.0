@@ -34,7 +34,7 @@ import java.util.stream.Stream;
 public final class BundledAssets
 {
     /** Source sets that never ship in a game. */
-    private static final Set<String> EXCLUDED_SOURCE_SETS = Set.of("test", "npcGameTest", "mcpDev");
+    private static final Set<String> EXCLUDED_SOURCE_SETS = Set.of("test", "npcGameTest");
     private static final String MAIN = "main";
     private static final String MAIN_MOD_ID = "flansmodultimate";
     private static final String FILE = "file";

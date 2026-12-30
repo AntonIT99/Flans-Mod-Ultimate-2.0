@@ -145,6 +145,8 @@ public final class KeyInputHandler
     private static final KeyMapping airBrakeKey = key("plane.air_brake", InputConstants.KEY_V, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping afterburnerKey = key("plane.afterburner", InputConstants.KEY_LALT, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping modeKey = key("plane.mode", InputConstants.KEY_J, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
+    // L opens the advancements, which only an aircraft that can hover takes over.
+    private static final KeyMapping hoverKey = key("plane.hover", InputConstants.KEY_L, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     // M looks at a handheld gun on foot, which checkKeys never reads at the controls.
     private static final KeyMapping dockKey = key("plane.dock", InputConstants.KEY_M, EnumKeyConflictContext.PLANE, CATEGORY_PLANES);
     private static final KeyMapping driveablePlayerInventoryKey = key("driveable.player_inventory", InputConstants.KEY_Z, EnumKeyConflictContext.DRIVEABLE, CATEGORY_DRIVEABLES);
@@ -172,12 +174,14 @@ public final class KeyInputHandler
         doorKey, engineKey, flareKey, repairKey, driveablePlayerInventoryKey, turretStabilizerKey, diveKey, surfaceKey, deployTroopsKey, recallTroopsKey, radarKey, shellCameraKey);
     /** Binds that claim their key only in a driveable with central gun control. */
     private static final List<KeyMapping> CENTRAL_GUN_BINDS = List.of(fireEmptyGunsKey, lockPassengersKey);
+    /** Binds that claim their key only in an aircraft that can hover. */
+    private static final List<KeyMapping> HOVER_BINDS = List.of(hoverKey);
     /**
      * Binds read with consumeClick. Forge gates isDown on the conflict context
      * but not consumeClick, so a press made outside the context stays queued and
      * would fire the moment the player mounts. These are drained instead.
      */
-    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, dockKey,
+    private static final List<KeyMapping> CLICK_BINDS = List.of(driveableInventoryKey, changeSeatKey, doorKey, engineKey, flareKey, repairKey, controlModeKey, gearKey, airBrakeKey, afterburnerKey, modeKey, hoverKey, dockKey,
         driveablePlayerInventoryKey, vehicleZoomKey, cycleSightKey, rangefinderKey, resetRangeKey, opticsEditorKey, turretStabilizerKey, radarKey, shellCameraKey, lockPassengersKey);
 
     private static final int[] LEGACY_KEYS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 34};
@@ -214,6 +218,12 @@ public final class KeyInputHandler
     public static Component getModeKeyName()
     {
         return modeKey.getTranslatedKeyMessage();
+    }
+
+    /** The key currently bound to start and end hovering, as shown on the HUD. */
+    public static Component getHoverKeyName()
+    {
+        return hoverKey.getTranslatedKeyMessage();
     }
 
     /** The current ammunition-switch binding, including whether it is unbound. */
@@ -322,6 +332,7 @@ public final class KeyInputHandler
         register.accept(airBrakeKey);
         register.accept(afterburnerKey);
         register.accept(modeKey);
+        register.accept(hoverKey);
         register.accept(driveablePlayerInventoryKey);
     }
 
@@ -437,7 +448,7 @@ public final class KeyInputHandler
         for (KeyMapping vanilla : claimableVanillaActions())
         {
             boolean alwaysReserved = vanilla == mc.options.keyInventory || vanilla == mc.options.keyDrop;
-            if (vanilla.isUnbound() || !alwaysReserved && !isClaimedBy(vanilla, claimed) && !isClaimedByGunControl(vanilla, driveable))
+            if (vanilla.isUnbound() || !alwaysReserved && !isClaimedBy(vanilla, claimed) && !isClaimedByGunControl(vanilla, driveable) && !isClaimedByHover(vanilla, driveable))
                 continue;
             // consumeClick drains one queued press at a time; the hotbar
             // activators are read as a held key instead, so clear that too.
@@ -473,6 +484,11 @@ public final class KeyInputHandler
     private static boolean isClaimedByGunControl(KeyMapping vanilla, Driveable driveable)
     {
         return driveable.hasCentralGunControl() && isClaimedBy(vanilla, CENTRAL_GUN_BINDS);
+    }
+
+    private static boolean isClaimedByHover(KeyMapping vanilla, Driveable driveable)
+    {
+        return driveable instanceof Plane plane && plane.canHover() && isClaimedBy(vanilla, HOVER_BINDS);
     }
 
     private static boolean isClaimedBy(KeyMapping vanilla, List<KeyMapping> claimed)
@@ -695,6 +711,11 @@ public final class KeyInputHandler
                 edgeMask |= DriveableInput.TOGGLE_ENGINE;
             if (modeKey.consumeClick())
                 edgeMask |= DriveableInput.TOGGLE_MODE;
+            if (hoverKey.consumeClick() && driveable instanceof Plane plane && plane.canHover() && mount instanceof Seat pilotSeat && pilotSeat.isDriverSeat())
+            {
+                edgeMask |= DriveableInput.HOVER;
+                MouseInputHandler.resetFlightControls();
+            }
             if (dockKey.consumeClick())
                 edgeMask |= DriveableInput.DOCK;
             if (repairKey.consumeClick())
@@ -713,8 +734,8 @@ public final class KeyInputHandler
             // next shell, bomb or missile while the player is at the controls.
             if (preferredAmmoKey.consumeClick())
                 edgeMask |= DriveableInput.SWITCH_AMMO;
-            if (controlModeKey.consumeClick() && ModClient.tryToggleDriveableControlMode(player, driveable))
-                edgeMask |= DriveableInput.CONTROL_MODE;
+            if (controlModeKey.consumeClick())
+                ModClient.tryToggleDriveableControlMode(player, driveable);
         }
         else
         {

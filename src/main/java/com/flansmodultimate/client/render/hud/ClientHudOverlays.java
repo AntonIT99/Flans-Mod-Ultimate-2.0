@@ -16,6 +16,7 @@ import com.flansmodultimate.client.render.effects.SuppressionOverlay;
 import com.flansmodultimate.client.teams.TeamsClientState;
 import com.flansmodultimate.common.driveables.*;
 import com.flansmodultimate.common.driveables.physics.DriveableControlPhysics;
+import com.flansmodultimate.common.driveables.physics.HoverFlight;
 import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.guns.EnumFireMode;
 import com.flansmodultimate.common.guns.ShotCooldown;
@@ -145,6 +146,7 @@ public final class ClientHudOverlays
         registrar.aboveHotbar("submarine", SUBMARINE);
         registrar.aboveHotbar("radar", RADAR);
         registrar.aboveHotbar("hover_hold", HOVER_HOLD);
+        registrar.aboveHotbar("hover", HOVER);
         registrar.aboveHotbar("jetpack", JetpackHud.LAYER);
         registrar.aboveHotbar("bleeding", BleedingHud.LAYER);
         registrar.aboveHotbar("abilities", AbilityHud.LAYER);
@@ -226,6 +228,34 @@ public final class ClientHudOverlays
         boolean engaged = plane.isHoverHoldEngaged();
         Component label = engaged ? Component.translatable("gui.flansmodultimate.hover_hold.on") : Component.translatable("gui.flansmodultimate.hover_hold.off", KeyInputHandler.getModeKeyName());
         g.drawString(mc.font, label, sw / 2 + 96, sh - 59, engaged ? 0x55FF55 : 0xFFFFFF);
+    };
+
+    /** Whether an aircraft that can hover does so, for its pilot: white with the key that starts it, green while it stands still. */
+    public static final HudOverlayPlatform.HudLayer HOVER = (g, partialTick, sw, sh) ->
+    {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        Seat seat = pilotSeat(player);
+        if (player == null || mc.options.hideGui || seat == null || !seat.isDriverSeat() || !(seat.getDriveable() instanceof Plane plane) || !plane.canHover())
+            return;
+        HoverFlight.State state = plane.getHoverState();
+        if (state == HoverFlight.State.STARTING && plane.getThrottle() > 0F)
+            return;
+        boolean braking = state.isHovering() && plane.getDeltaMovement().horizontalDistanceSqr() > 0D;
+        String key = switch (state)
+        {
+            case FLYING -> "off";
+            case STARTING -> "throttle";
+            case LIFTING_OFF -> "rising";
+            default -> braking ? "braking" : "holding";
+        };
+        int color = switch (state)
+        {
+            case FLYING -> 0xFFFFFF;
+            case STARTING -> 0xFFFF55;
+            default -> braking ? 0xFFFF55 : 0x55FF55;
+        };
+        g.drawString(mc.font, Component.translatable("gui.flansmodultimate.hover." + key, KeyInputHandler.getHoverKeyName()), sw / 2 + 96, sh - 59, color);
     };
 
     /** Soldiers aboard a troop transport's hold, out of its capacity, for its driver. */
@@ -1527,7 +1557,7 @@ public final class ClientHudOverlays
         int idleSmokeColor = driveable.isCountermeasureReloading() ? HUD_GOLD : HUD_GREEN;
         int smokeColor = driveable.isVarFlare() ? HUD_RED : idleSmokeColor;
         Component rollText = Component.translatable("hud.flansmodultimate.driveable.roll", Math.round(driveable.getRoll()));
-        long altitude = Math.round(driveable.getY() - driveable.level().getSeaLevel());
+        long altitude = Math.round(driveable.getAltitude());
         float ceiling = driveable instanceof Plane plane && plane.getPlaneType() != null ? plane.getPlaneType().getFlightCeiling() : 0F;
         Component altitudeText = ceiling > 0F ? Component.translatable("hud.flansmodultimate.driveable.altitude_ceiling", altitude, Math.round(ceiling))
             : Component.translatable("hud.flansmodultimate.driveable.altitude", altitude);

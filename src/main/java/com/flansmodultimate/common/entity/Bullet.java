@@ -215,7 +215,7 @@ public class Bullet extends Shootable implements IFlanEntity<BulletType>, IBulle
         quadraticDrag = level.isClientSide ? 0D : firedShot.getQuadraticDrag(level);
         // The ammunition's own muzzle velocity decides how fast the round flies, exactly as it decides
         // the kinetic damage it lands with. The weapon is only the fallback.
-        setArrowHeading(direction, firedShot.getSpread(), firedShot.getMuzzleVelocity(), firedShot.getSpreadPattern());
+        setArrowHeading(direction, firedShot.getSpread(), firedShot.getLaunchSpeed(), firedShot.getSpreadPattern());
         useDesignatedDriveableTarget();
     }
 

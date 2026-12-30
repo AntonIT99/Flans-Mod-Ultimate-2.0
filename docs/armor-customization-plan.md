@@ -238,6 +238,26 @@ The enlisted and NCO tunics have a `rank` point: 61 tunics became 9, with 42 ran
 tunic. The officers and generals of all branches followed, see [Officer ranks](#officer-ranks).
 Tunics of named people and pieces with a cut of their own, such as the Reichsmarschall's, keep their rank.
 
+Camouflage and paratrooper garments have no straps and show the rank as a badge on the sleeve: green bars and leaves for the army and
+the Waffen-SS (introduced in August 1942) on the left upper arm, wings on both arms for the Luftwaffe. The badge is a small model of the
+same rank attachment, which only appears on the layouts `camouflage_army`, `camouflage_special_corps` and `paratrooper_smock`. The classes
+that wear camouflage name their rank.
+
+A uniform that fits every rank has one base, that of a private. Its layout `corps_all_ranks` takes images of the officer and general ranks
+that bring their own straps. The ceremonial tunic and the uniforms of the American General Corps use it.
+
+The American General Corps has three uniforms on one bare tunic: for enlisted men and NCOs, for officers and for generals. They differ only in
+their default attachments, after *The Man in the High Castle*: a black roll-neck and Y-straps for the men, a white shirt and tie, the cross
+strap and the America Shield for officers, and a gold sleeve eagle for generals.
+
+The shirt has a point of its own, `shirt`. The tunic marks the front of the shirt with a `TintMask`, and the attachment brings the colour as
+`Tint` and the collar with the tie as a model. A white front drawn as a `Patch` would vanish at about 20 blocks, a `Tint` stays visible for longer.
+
+Every uniform with an open collar has this point: the uniforms of the General Corps, the Security Corps and the American General Corps, the
+Supreme Commander, the ceremonial tunic, both Leader uniforms, Rommel, the Luftwaffe officers and generals, the navy jackets and the tank jackets.
+All shirts fit all of them. `ModelOnLayout` gives the Luftwaffe its woven tie and the navy jacket its painted front. Where the texture still
+shows the default shirt, `PaintedAttachment` names it, so it costs no extra drawing, and `BareTint` covers it once it is taken off.
+
 | Tunics | Attachments | Bare tunic |
 | --- | --- | --- |
 | Army field tunic | 12 `RankArmy…` | Schütze |
@@ -276,7 +296,7 @@ bare tunic is that of a Leutnant.
   own, which takes the place of the tunic's mask on the same area and covers its piping. Without a branch colour, `BareTint` hides the
   tunic's piping as usual.
 - Every mask is a draw of its own for each soldier. So one image now holds the piping of both shoulder straps, on all tunics.
-- The layout `officer_straps` stands for the usual shoulder straps, so the ranks also fit the officers' panzer tunics and great coat.
+- The layout `officer_straps` stands for the usual shoulder straps, so the ranks also fit the great coat.
 - Staff officers wear no holster. Their `Replaces` lines take the default one off with `-GermanBrownPistolHolster`.
 - Compared in game with the former tunics: under 0.6 % of the pixels change from the front and under 4 % on the finely braided straps,
   which cannot be seen by eye. 400 soldiers take the same time to draw, 11.9 to 12.7 ms per frame before and 12.2 to 12.3 ms now.
@@ -315,12 +335,31 @@ The other 55 tunics of officers and generals became 9, with 32 rank attachments:
 - Compared in game with the former tunics: they look alike in every rank. 400 soldiers of mixed ranks take 13.1 ms per frame
   instead of 12.4 ms.
 
+### Panzer, winter, summer and medic tunics
+
+These tunics take the ranks of the field tunics. No rank needed an attachment of its own except `RankArmyLeutnant`.
+
+- Summer, medic and winter tunics of the army and the winter tunic of the Special Corps use the images of the field tunic. The summer and medic
+  models take the collar ends of the field tunic (`FieldTunicInsignia`). The sleeve badge of the medic sits below the red cross armband.
+- The collar ends have layouts of their own, `feldbluse_collar` and `winter_collar`, because the winter tunics show them on another part of the sheet.
+  The Special Corps has its own pair, `special_corps_feldbluse_collar` and `special_corps_winter_collar`. With shared names the ranks of one would fit
+  the tunics of the other and show only their lace.
+- The lieutenants of the army and the Special Corps fit the winter tunics too, with officers' cords, brighter collar bars and a silver cord round the tabs.
+  The winter uniform of every NCO and officer class wears its rank through an `ArmourAttachment … For=Winter` line.
+- The panzer tunics of the army, the Afrikakorps and the Special Corps were an enlisted and an officer tunic each and are one now. A bare tunic is
+  that of a Schütze, so the company officers' images hold the cords as well. They serve all three tunics.
+- NCOs have no collar lace on the panzer jackets. The tropical tunic has a collar of another height and copper-brown lace of its own.
+- On the Special Corps tunic, officers have a silver collar edge instead of one in the branch colour. Their attachments bring an empty `TintMask` for
+  that edge, so the colour of the tunic does not cover it.
+- An overlay floats just above the cloth. Where a collar fold hides the edge below it, the image needs a gap or the colour of the cloth, or a dotted line shows.
+- Compared in game with the former tunics: they look alike. 300 soldiers take the same time to draw, 27.0 to 27.8 ms per frame before and 27.0 to 28.6 ms now.
+
 ## Waffenfarbe and division tabs
 
 - One item per branch, thirteen so far, shared by all tunics with a mask.
 - It colours the shoulder strap piping, and the collar patches where the cut has them. Generals have their own insignia and no
   `piping` point.
-- Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial guard tunic and those of
+- Also without the point: the General Corps, Security Corps and naval artillery uniforms, the ceremonial tunic and those of
   named people, which had no changing branch colour, and the camouflage and paratrooper garments, which have no straps.
 - All cuts share one mask for the piping and one for the cloth between the braids of staff officers. Masks of
   collar tabs cover the whole tab where the rank is an attachment.
@@ -420,7 +459,7 @@ The General Corps and the Security Corps have a similar row of their own, withou
 well: they start with the Eastern Medal like the army and get the Iron Cross 1st Class as Kapitänleutnant. The Oberleutnant zur See
 and the Kapitänleutnant wear the U-Boat War Badge.
 
-- **New points:** `ribbon_bar`, `buttonhole` and, on the navy jackets, `badge`, next to `breast_left` and `neck`. With one award per point,
+- **New points:** `ribbon_bar`, `buttonhole`, `badge` and `wound_badge`, next to `breast_left` and `neck`. With one award per point,
   a named attachment always replaces the right one.
 - **Ribbon bars:** one item per complete bar, 34 in all, named by the number of ribbons: 12 of the Wehrmacht and a single long service
   ribbon, 10 of the General Corps, 11 of the navy. Single ribbons that line up by themselves would mean up to 12 items on one tunic.
@@ -431,13 +470,36 @@ and the Kapitänleutnant wear the U-Boat War Badge.
 - **Layouts:** the awards sit at different heights on the field, officer, Luftwaffe and General Corps cuts, while the collar tabs share one
   layout. `AttachmentLayout` therefore accepts several names. The first one an attachment knows decides. The medals of the
   light and officer cut use the layout `feldbluse`, where both have the same places. The others are `luftwaffe`, `general_corps` and
-  `navy`. The Knight's Cross hangs differently from the Luftwaffe collar and the navy shirt, so it brings images for their own shapes.
-- **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
-- Tunics of named people keep their painted awards.
+  `navy`. The Knight's Cross hangs differently from the Luftwaffe collar and the navy shirt, so it brings models for them.
+- **Combat badges:** 13 badges and the U-Boat War Badge, each a pierced 3D badge from the medal texture (`BreastBadgeModel`). War badges
+  use the point `badge`, wound badges `wound_badge`, so a soldier can wear one of each on the left pocket. All tunics with a visible
+  breast have both points; camouflage clothing, smocks and great coats have neither. Only the middle emblem differs between the two
+  texture versions, so the medal texture has an encrypted counterpart.
+- **Who wears badges by default:**
+
+  | Wearer | Badge | Wound badge |
+  | --- | --- | --- |
+  | Feldwebel (SS Oberscharführer) | Infantry Assault Badge | - |
+  | Oberfeldwebel, Stabsfeldwebel (SS Hauptscharführer, Sturmscharführer) | Infantry Assault Badge | black |
+  | Oberleutnant | Infantry Assault Badge | - |
+  | Hauptmann, Major | Infantry Assault Badge | black |
+  | Oberstleutnant, Oberst (SS Oberführer) | Infantry Assault Badge | silver |
+  | Generals and the Leader | - (Luftwaffe: Pilot Badge) | black |
+
+  The Luftwaffe wears the Ground Assault Badge instead on the tunic of the men, and its officers the Pilot Badge. Panzer commanders and
+  panzer Leutnants have the Tank Battle Badge, pioneer assault classes the General Assault Badge, and Grossdeutschland,
+  Leibstandarte and Afrikakorps the infantry badge in bronze for motorized troops. In the navy, senior NCOs wear the Minesweeper War Badge,
+  officers from Korvettenkapitän the High Seas Fleet Badge, and the naval artillery its own badge.
+- **Navy clothing:** the pea jacket, the shirt and the U-boat leather jacket have the points for awards too. The pea jacket and the leather jacket also take a
+  scarf, and all three the inflatable life jacket (`life_jacket`).
+- The awards of named people can be taken off as well. The Leader, Rommel and the Reichsmarschall wear theirs as default attachments, each on a
+  layout of its own. The Grand Cross and the Pour le Mérite (`neck_order`) only fit the Reichsmarschall, because he wore both at once.
+- John Smith's uniform is a ready-made version of the "American General Corps General Uniform": rank, awards and the cuff title "New York" are
+  attachments.
 - The arrangement is sound: ribbon order and the buttonhole ribbon follow the period rules. The Knight's Cross for every
   Oberst and general is generous, as only about 7,300 were awarded. It stays, because it is part of the progression.
 - The party badge of the General and Security Corps is an attachment at its own point `party_badge`, a default on their 39 tunics. The
-  normal version shows it without the middle of the symbol. On the tunics of named people it stays painted.
+  normal version shows it without the middle of the symbol. It also is one on the tunics of the Leader and the American General Corps.
 
 ### Helmet decals and arm shields
 
@@ -471,6 +533,8 @@ Two findings:
 - `DustGoggles` at `front` and `GasMask30` at `face` have a 3D model. All steel helmets and the field caps M38 and M43 take them, and both can be worn together.
   The goggles need no `ModelOffset`, because their back and band reach inside the hat and so close the gap on the narrower caps.
   The steel helmets are wider, so the goggles have a second model for them, named by `ModelOnLayout stahlhelm`, and a third one for the flight helmet.
+- `AntiGasGoggles` is the clear one-piece eye shield that Rommel wore on his cap. It shares the point `front` with the dust goggles, and `GogglesModel` holds what both have in common:
+  how they sit on the caps and helmets, and the band. All peaked caps have the point `front` too. Rommel's cap wears the texture of the general's cap, with the anti-gas goggles by default.
 - The steel helmets have five shapes, all built by `SteelHelmetModel`: M35 (rolled rim, early war helmet), M40 (pressed vent holes, all helmets with
   emblem), M42 (sharp, wider rim, the helmet without insignia and the one with gas mask), M42 under a camouflage cover, and the paratrooper M38 without the flared rim.
   They share one texture layout, so one colour sheet fits all of them.
@@ -488,12 +552,15 @@ Two findings:
 | `sleeve_right` | Croatian, Spanish and French volunteers of the army, Russian Liberation Army | The army rule was the right upper arm. Some soldiers wore theirs on the left |
 | `sleeve_left` | Danish, Estonian, French, Latvian, Russian and Ukrainian volunteers of the Waffen-SS, Walloons | The Waffen-SS wore it on the left, below the sleeve eagle. A captioned photo of the Walloon officer Jean Vermeire shows the shield on the left sleeve |
 | `cuff_right` | Cuff title "Großdeutschland" | Army cuff titles were worn on the right |
+| `cuff_left` | Cuff titles of the Leibstandarte and "New York" | The Waffen-SS wore cuff titles on the left. Only the ceremonial tunic and the American uniform have the point |
 | `shoulder_straps` | Cipher "GD" | Belongs to the same division |
 
 - 13 attachments, all 3D models with a small texture of their own. 55 tunics of army and Waffen-SS have the four points,
   except that the summer tunic with its rolled-up sleeves has no `cuff_right`.
 - No tunic has a shield by default, because the tunics are the same for all units. The 204 classes and 13 teams name theirs, so officers
   with a peaked cap wear it too.
+- The cuff title was the only marking of the Leibstandarte on the ceremonial guard tunic. Without it, the tunic is a general ceremonial one of
+  the Waffen-SS. The guard's version stays ready-made in the creative tab. The normal version shows the band without the name.
 - The Ukrainian shield shows runes. They are hidden in the normal version.
 - On the army medic tunic the Walloon shield touches the red cross armband, as before.
 - For 400 soldiers in view, a shield costs about 0.9 ms per frame, and cuff title and ciphers together about 1.3 ms.
@@ -501,6 +568,8 @@ Two findings:
 ### Emblems on caps
 
 Eagles, cockades and skulls stay painted. Hardly any cap was worn without them, and the panzer skulls are to be left alone.
+The piping of the army and Luftwaffe peaked caps takes the Waffenfarbe. The Luftwaffe cap keeps its painted silver by default. The five peaked
+caps of the navy are one in blue and white, and the 12 officer attachments `RankNavy…` bring the gold embroidery of the visor.
 The metal edelweiss of the mountain troops is an attachment at `left` of the field caps M38 and M43 (`EdelweissCapBadge`). Its cloth
 versions are at `sleeve_right` of the tunics, in the place of an arm shield: `EdelweissSleeveBadge` of the army and
 `EdelweissSleeveBadgeSpecialCorps`. The mountain troop classes of the Heer and Special Corps teams wear them.
@@ -518,7 +587,7 @@ is a complete image, so differences in braid, belt or pouches stay as they are.
 | Black SS tunics | 20 | Merge. The black look stays as the paintjob "Black" |
 | Other tunics: desert, forest, winter, coat in snow colours | 14 | Merge. Two tunics get two desert paintjobs, sand and olive |
 | `GermanCoatLeutnantDesert` | 1 | Keep. In Africa he wears no Eastern Medal, and all paintjobs of a piece share its defaults |
-| `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut |
+| `GermanCoatLeutnantPanzerDesert`, `GermanCoatSchuetzePanzerDesert` | 2 | Keep, another cut. The first is now the second with a rank attachment |
 | `GermanCoatSchuetzeWinter`, `GermanSpecialCoatSchuetzeWinter` | 2 | Keep, another cut |
 | `GermanGreatCoatSchuetzeBlack` | 1 | Keep. It is an SS coat, the grey one belongs to the army. It has a field-grey paintjob of its own |
 

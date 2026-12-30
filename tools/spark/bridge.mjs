@@ -33,7 +33,7 @@ server.registerTool("spark_environment", {
   analysisVersion: "0.1.1",
   directories: roots,
   minecraftServer: `minecraft_${target.version.replaceAll(".", "_")}`,
-  capture: "Use the matching Minecraft MCP server after verifying its status. Enter control mode, open_chat, type_text the /sparkc or /spark command, then press_key Enter. Check latest.log for the actual spark response. Stop with profiler stop --save-to-file.",
+  capture: "Use the matching Minecraft server after bridge_status: press_key t, ui_type the /sparkc or /spark command, then press_key enter. Check latest.log for the actual spark response. Stop with profiler stop --save-to-file.",
   sampler: process.platform === "win32" ? "Java sampler; native async/allocation profiling is unavailable on Windows." : "Native async sampler if supported by the installed JVM and OS; otherwise Java sampler.",
   interpretation: "Sampling is statistical. Select the Render thread explicitly for client work. Compare identical warmed-up scenarios; server tuning diagnoses may not apply to a mod development client. GPU frame time is not measured.",
 }));

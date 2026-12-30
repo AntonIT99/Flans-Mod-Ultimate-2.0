@@ -9,6 +9,7 @@ import com.flansmodultimate.common.driveables.FluidFuel;
 import com.flansmodultimate.common.driveables.physics.EnumVehicleCategory;
 import com.flansmodultimate.common.explosions.ExplosionScaling;
 import com.flansmodultimate.common.guns.penetration.PenetrableBlock;
+import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.platform.PlatformEnvironment;
 import com.flansmodultimate.platform.PlatformPaths;
@@ -1044,12 +1045,14 @@ public final class ModCommonConfig
 
     public static double gravityFactor(Level level)
     {
-        return currentFactors(true).getOrDefault(level.dimension().location(), DEFAULT_GRAVITY_FACTOR);
+        Double factor = currentFactors(true).get(level.dimension().location());
+        return factor != null ? factor : DimensionPhysics.of(level).gravityFactor();
     }
 
     public static double dragFactor(Level level)
     {
-        return currentFactors(false).getOrDefault(level.dimension().location(), DEFAULT_DRAG_FACTOR);
+        Double factor = currentFactors(false).get(level.dimension().location());
+        return factor != null ? factor : DimensionPhysics.of(level).dragFactor();
     }
 
     private static Map<ResourceLocation, Double> currentFactors(boolean gravity)

@@ -133,6 +133,8 @@ public abstract class DriveableItem<T extends DriveableType, D extends Driveable
             tooltip.add(Component.translatable(TooltipKeys.AIRCRAFT_SPOTS, aircraftSpots, configType.getWeightLimit()).withStyle(ChatFormatting.GOLD));
         if (configType instanceof PlaneType planeType && planeType.getDockingTraits().dockable())
             tooltip.add(Component.translatable(planeType.isCarrierLandable() ? TooltipKeys.CARRIER_AIRCRAFT : TooltipKeys.DECK_AIRCRAFT).withStyle(ChatFormatting.GOLD));
+        if (configType instanceof PlaneType planeType && planeType.isCanReachOrbit())
+            tooltip.add(Component.translatable(TooltipKeys.REACHES_ORBIT).withStyle(ChatFormatting.AQUA));
     }
 
     protected abstract D createDriveable(Level level, double x, double y, double z, float yaw, @Nullable Player placer, ItemStack sourceStack);

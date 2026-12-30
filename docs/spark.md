@@ -15,10 +15,10 @@ From the repository root, with the normal Java/Gradle environment and Node.js 20
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-spark.ps1 -RegisterCodex
-./gradlew.bat :forge-1.20.1:runClient -PwithMinecraftMcp
+./gradlew.bat :forge-1.20.1:runClientBridge
 ```
 
-Prepare Minecraft MCP separately as described in [minecraft-mcp.md](minecraft-mcp.md).
+The [Test Bridge](test-bridge.md) that this client brings along needs no setup.
 The spark setup installs dependencies with `npm ci --ignore-scripts`, downloads
 and verifies the mod, tests the analysis bridge, and optionally registers it in
 Codex. Restart the agent session to discover newly registered tools. The checked-in
@@ -29,8 +29,7 @@ Codex. Restart the agent session to discover newly registered tools. The checked
 | Forge 1.20.1 | `1.10.53-forge` | `spark_1_20_1` |
 | NeoForge 1.21.1 | `1.10.124-neoforge-1.21.1` | `spark_1_21_1` |
 
-Normal `runClient`, `runClient2` and `runServer` configurations load spark,
-independently of Minecraft MCP; no profiler flag is needed. Use `-PwithoutSpark`
+All client runs and `runServer` load spark; no profiler flag is needed. Use `-PwithoutSpark`
 to omit it for a particular launch. ModDevGradle Legacy remaps the pinned Modrinth Maven
 artifact; each run depends on `prepareSpark`, which verifies its hash. NeoForge
 loads the verified preparation output through `localRuntime`. Gradle resolves and
@@ -44,21 +43,19 @@ The analysis bridge uses an absolute installation path internally and needs no
 particular working directory. It can inspect saved profiles with Minecraft
 offline. It does not start the game or take control of it.
 
-## Capture through Minecraft MCP
+## Capture through the Test Bridge
 
-1. Read [minecraft-mcp.md](minecraft-mcp.md), call `get_minecraft_status` on the
-   matching server, and enter control mode. Use a disposable development world.
-   Check the active run directory's `logs/latest.log` for spark startup and
-   command responses (`run/mcp-test/logs/latest.log` for the isolated MCP client).
+1. Read [test-bridge.md](test-bridge.md) and call `bridge_status` on the matching
+   server. Use a disposable development world. Check `logs/latest.log` of the active
+   game directory, such as `run/bridge`, for spark startup and command responses.
 2. Warm up the world and reproduce the workload before capturing. Record the
    checkout/commit, entity counts, scene, JVM settings, sample interval and
    duration so a later capture can repeat them.
 3. Check `/spark profiler info` for server work or `/sparkc profiler info` for
    client work. Do not stop or replace someone else's active recording.
-4. For each command, call `open_chat`, `type_text` with the complete slash command
-   and `press_enter: false`, then `press_key` with `key: "Enter"`. Submit through
-   chat even for server work: the upstream `execute_command` helper can bypass
-   the client command dispatcher, so it is unsuitable for `/sparkc`.
+4. Send each command through the chat, because the client commands of `/sparkc` do not
+   exist on the server that `run_commands` acts as: `press_key` with `t`, `ui_type` with
+   the whole command, then `press_key` with `enter`.
 5. Start the appropriate capture:
 
    ```text
@@ -67,7 +64,7 @@ offline. It does not start the game or take control of it.
    ```
 
    Use one of these commands, depending on the side being investigated. Verify
-   spark's response in the log; an MCP input acknowledgement only proves that
+   spark's response in the log; an answer of the tool only proves that
    input was submitted. Keep the world running and the relevant scene visible.
 6. After a representative interval (usually 30–60 seconds), stop on the same side:
 
@@ -84,11 +81,11 @@ offline. It does not start the game or take control of it.
    `config/spark` below the version's game directory (`run` for 1.20.1, `versions/1.21.1/run` for 1.21.1); the
    second client uses `second-client/config/spark` there. The file locator also checks `spark` in both, and the
    version's `build/spark`. A dedicated
-   server console can run the same `/spark` commands without Minecraft MCP.
-   For an isolated MCP profile, check its own `config/spark` or `spark` directory,
-   such as `run/mcp-test/config/spark`. The current locator does not scan these
-   isolated roots; pass the capture's absolute path to `load_profile` instead.
-8. Finish with `exit_control_mode`. Keep captures local unless sharing is
+   server console can run the same `/spark` commands without a client.
+   For a bridged client, check its own `config/spark` or `spark` directory,
+   such as `run/bridge/config/spark`. The current locator does not scan these
+   roots; pass the capture's absolute path to `load_profile` instead.
+8. Keep captures local unless sharing is
    explicitly part of the task. Local saves need no viewer upload.
 
 ## Analyze and compare

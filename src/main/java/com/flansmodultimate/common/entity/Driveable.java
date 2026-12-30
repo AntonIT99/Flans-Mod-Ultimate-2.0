@@ -27,6 +27,7 @@ import com.flansmodultimate.common.guns.handler.ShootingHandler;
 import com.flansmodultimate.common.inventory.DriveableInventoryMenu;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.item.tooltip.AmmoStatContext;
+import com.flansmodultimate.common.physics.DimensionPhysics;
 import com.flansmodultimate.common.physics.ModPhysics;
 import com.flansmodultimate.common.raytracing.RotatedAxes;
 import com.flansmodultimate.common.raytracing.hits.BulletHit;
@@ -57,6 +58,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -173,6 +176,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     protected static final int FLAG_PASSENGERS_LOCKED = 1 << 16;
     /** Something else moves the driveable, as {@link DriveableCarry} describes. */
     protected static final int FLAG_CARRIED = 1 << 17;
+    /** An addon holds the driveable where it is: it neither moves nor takes damage, input or riders. */
+    protected static final int FLAG_HELD = 1 << 18;
+    private static final String NBT_VELOCITY = "driveable_velocity";
 
     protected static final EntityDataAccessor<Integer> DATA_WEAPON_HEAT = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> DATA_WEAPON_OVERHEATED = SynchedEntityData.defineId(Driveable.class, EntityDataSerializers.BOOLEAN);
@@ -1399,6 +1405,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         setThrottle(tag.getFloat(NBT_THROTTLE));
         setTurretAim(tag.getFloat(NBT_TURRET_YAW), tag.getFloat(NBT_TURRET_PITCH));
         entityData.set(DATA_FLAGS, tag.contains(NBT_FLAGS) ? tag.getInt(NBT_FLAGS) : FLAG_GEAR);
+        // Whoever held it when the world was saved holds it again if it still has to.
+        if (!level().isClientSide)
+            setFlag(FLAG_HELD, false);
+        // Minecraft saves the speed too, but drops whatever is above ten blocks per tick when it loads an entity.
+        ListTag velocity = tag.getList(NBT_VELOCITY, Tag.TAG_DOUBLE);
+        if (velocity.size() == 3)
+            setDeltaMovement(velocity.getDouble(0), velocity.getDouble(1), velocity.getDouble(2));
         // Clients follow the synchronized flag and server poses while secured. Replaying a spawn-time anchor during driver prediction would pin the vehicle after release.
         if (!level().isClientSide)
         {
@@ -1531,6 +1544,13 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         tag.putFloat(NBT_TURRET_YAW, getTurretYaw());
         tag.putFloat(NBT_TURRET_PITCH, getTurretPitch());
         tag.putInt(NBT_FLAGS, entityData.get(DATA_FLAGS));
+        if (getDeltaMovement().lengthSqr() > 1D)
+        {
+            ListTag velocity = new ListTag();
+            for (double part : new double[]{getDeltaMovement().x, getDeltaMovement().y, getDeltaMovement().z})
+                velocity.add(DoubleTag.valueOf(part));
+            tag.put(NBT_VELOCITY, velocity);
+        }
         if (tieDown != null)
             DeckTieDown.CODEC.encodeStart(NbtOps.INSTANCE, tieDown).result().ifPresent(value -> tag.put(NBT_TIE_DOWN, value));
         tag.putInt(NBT_MODE, getDriveableMode());
@@ -1737,7 +1757,9 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         updateEngineState();
         updateLockOnTargeting();
         absorbExternalImpulses();
-        if (!carry.tick(this))
+        if (isHeld())
+            setDeltaMovement(Vec3.ZERO);
+        else if (!carry.tick(this))
             tickDriveable();
         if (isCarried() != carry.isActive())
             setFlag(FLAG_CARRIED, carry.isActive());
@@ -1867,7 +1889,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public void submitPredictedInput(@NotNull DriveablePrediction.Frame frame)
     {
-        if (!level().isClientSide || !supportsClientPrediction() || isWreck() || isCarried())
+        if (!level().isClientSide || !supportsClientPrediction() || isWreck() || isCarried() || isHeld())
             return;
         if (prediction == null)
             startPrediction();
@@ -1926,7 +1948,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     private boolean tickPredictedMovement(@NotNull DriveablePrediction active)
     {
-        DriveablePrediction.Frame frame = active.nextFrame();
+        DriveablePrediction.Frame frame = isHeld() ? null : active.nextFrame();
         if (frame == null)
         {
             endPrediction();
@@ -1938,12 +1960,17 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             setPos(getX() + blend.x(), getY() + blend.y(), getZ() + blend.z());
             setOrientation(getYaw() + blend.yaw(), getPitch() + blend.pitch(), getRoll() + blend.roll());
         }
-        // The one rising control that moves the driveable at once on the server.
-        if (DriveableInput.isDown(active.risingInputs(), DriveableInput.TRIM))
-            setOrientation(getYaw(), 0F, 0F);
+        predictRisingInputs(active.risingInputs());
         tickDriveable();
         active.record(frame.sequence(), predictionState());
         return true;
+    }
+
+    /** Does on the driver's own screen what the server does at once with the controls that move the driveable. */
+    protected void predictRisingInputs(int rising)
+    {
+        if (DriveableInput.isDown(rising, DriveableInput.TRIM))
+            setOrientation(getYaw(), 0F, 0F);
     }
 
     private DriveablePrediction.State predictionState()
@@ -1961,7 +1988,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Tells a predicting driver where the server has the driveable after this tick. */
     private void sendPredictionReport()
     {
-        if (isRemoved() || !supportsClientPrediction() || isCarried())
+        if (isRemoved() || !supportsClientPrediction() || isCarried() || isHeld())
             return;
         Seat driver = getDriverSeat();
         if (driver == null || !driver.isInputPredicted() || !(driver.getRiddenByEntity() instanceof ServerPlayer player))
@@ -2059,6 +2086,45 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     public boolean isCarried()
     {
         return getFlag(FLAG_CARRIED);
+    }
+
+    /** @return the height above sea level, or above where the dimension counts it from, as the HUD shows it and the flight ceiling counts it */
+    public double getAltitude()
+    {
+        double zero = DimensionPhysics.of(level()).zeroHeight();
+        return getY() - (Double.isNaN(zero) ? level().getSeaLevel() : zero);
+    }
+
+    /** Whether an addon holds the driveable where it is, on either side */
+    public boolean isHeld()
+    {
+        return getFlag(FLAG_HELD);
+    }
+
+    /** Holds the driveable where it is, or lets it go without any speed. Server side. */
+    public void setHeld(boolean held)
+    {
+        if (held == isHeld())
+            return;
+        setDeltaMovement(Vec3.ZERO);
+        setInputMask(0);
+        previousInputMask = 0;
+        setFlightControls(0F, 0F, isMouseControlEnabled());
+        setFlag(FLAG_HELD, held);
+    }
+
+    public DriveableMotion getMotion()
+    {
+        return new DriveableMotion(getDeltaMovement(), getYaw(), getPitch(), getRoll(), getThrottle(), false);
+    }
+
+    /** Server side */
+    public void setMotion(DriveableMotion motion)
+    {
+        setOrientation(motion.yaw(), motion.pitch(), motion.roll());
+        setThrottle(motion.throttle());
+        setDeltaMovement(motion.velocity());
+        hasImpulse = true;
     }
 
     /** @return whether a discharge has cut the power, on either side */
@@ -5036,7 +5102,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         boolean remote = seat == null && isRemotelyPilotedBy(player);
         if (remote)
             seat = getDriverSeat();
-        if (!isAlive() || player.level() != level() || !remote && player.distanceToSqr(this) > 4096D)
+        if (!isAlive() || isHeld() || player.level() != level() || !remote && player.distanceToSqr(this) > 4096D)
             return;
         if (seat == null || seat.getDriveable() != this || !seat.acceptInput(player, mask, aimYaw, aimPitch, sequence))
             return;
@@ -5078,7 +5144,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public boolean acceptAutomatedInput(@NotNull Seat seat, int mask, int affected)
     {
-        if (level().isClientSide || !isAlive() || isWreck() || seat.getDriveable() != this || !isMovementController(seat) || !(seat.getRiddenByEntity() instanceof LivingEntity driver)
+        if (level().isClientSide || !isAlive() || isWreck() || isHeld() || seat.getDriveable() != this || !isMovementController(seat) || !(seat.getRiddenByEntity() instanceof LivingEntity driver)
             || driver instanceof Player)
             return false;
         markUsed();
@@ -5175,6 +5241,12 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
             return new WeaponBallistics(0D, gravity, drag, true);
         FiredShot shot = new FiredShot(resolveFireableGun(selection, secondary), bullet, this, getOperator(), ShootableItem.getRoundsFired(selection.stack()));
         float speed = shot.getMuzzleVelocity(false);
+        Vec3 barrel = speed > 0F ? getDriverWeaponDirection(secondary) : null;
+        if (barrel != null)
+        {
+            shot.setCarrierSpeed(ShotInheritance.carrierSpeed(this, barrel));
+            speed = shot.getLaunchSpeed();
+        }
         // A round with speed-dependent drag has no constant air drag besides it, as Bullet.applyDragAndGravity flies it.
         double quadraticDrag = shot.getQuadraticDrag(level());
         return new WeaponBallistics(Math.max(0F, speed), gravity, quadraticDrag > 0D ? 1D : drag, false, quadraticDrag);
@@ -5840,7 +5912,7 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
     /** Damage already passed the melee threshold and weapon scaling, before shields or vulnerability are applied. */
     protected boolean damagePartAfterMelee(@Nullable EnumDriveablePart partType, float amount, @Nullable DamageSource source)
     {
-        if (level().isClientSide || amount <= 0F)
+        if (level().isClientSide || amount <= 0F || isHeld())
             return false;
         if (source != null && source.getEntity() instanceof Player player && !FlanEntityPermissions.allows(player, FlanEntityPermissions.DRIVEABLE_ATTACK))
             return false;
@@ -5890,6 +5962,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
      */
     public boolean hurtFromOutside(@NotNull EnumDriveablePart proxyPart, @NotNull DamageSource source, float amount)
     {
+        if (isHeld())
+            return false;
         if (!ForeignWeapons.isRanged(source))
             return tryPickupOnAttack(source) || damagePart(proxyPart, amount, source);
         if (sparesForeignShooter(source.getEntity()))
@@ -6526,6 +6600,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
 
     private DriveableUseRule.Answer askUseRules(Player player, DriveableUse use)
     {
+        if (isHeld())
+            return DriveableUseRule.Answer.DENY;
         return level().isClientSide ? DriveableUseRule.Answer.UNDECIDED : DriveableUseRules.ask(this, player, use);
     }
 
@@ -7764,7 +7840,8 @@ public abstract class Driveable extends FlanSpawnEntity implements SpawnDataEnti
         return scale >= 1D ? velocity : velocity.scale(scale);
     }
 
-    private static double movementClamp(ResolvedVehiclePhysics physics)
+    /** @return the most blocks this driveable moves in a tick along each axis */
+    protected double movementClamp(ResolvedVehiclePhysics physics)
     {
         return ModCommonConfig.forceLegacyMovement(physics.category()) ? VehiclePhysicsConstants.LEGACY_MOVEMENT_CLAMP_BLOCKS_PER_TICK : physics.movementClampBlocksPerTick();
     }

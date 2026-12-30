@@ -3,10 +3,10 @@
     Runs a Gradle task, usually a game client or test server, on another PC in the LAN, so that this one stays free.
 .EXAMPLE
     powershell -NoProfile -File scripts/run-on.ps1 -Status
-    powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientMcp -PmcpTestProfile
+    powershell -NoProfile -File scripts/run-on.ps1 auto :forge-1.20.1:runClientBridge
     powershell -NoProfile -File scripts/run-on.ps1 panther -Stop <job id>
     powershell -NoProfile -File scripts/run-on.ps1 panther -Log <job id>
-    powershell -NoProfile -File scripts/run-on.ps1 panther -Fetch <job id> versions/1.20.1/run/mcp-test/logs/latest.log
+    powershell -NoProfile -File scripts/run-on.ps1 panther -Fetch <job id> run/bridge/logs/latest.log
 .DESCRIPTION
     auto takes the first PC of the host list that is reachable, not in use and has a free slot, and this PC otherwise.
     local is always this PC, but needs a -Reason while another one is usable. The command lasts as long as the task;
@@ -141,12 +141,11 @@ function Get-TaskPorts([string[]]$Arguments)
     foreach ($target in $targets.PSObject.Properties)
     {
         if ($line -notmatch [regex]::Escape($target.Name)) { continue }
-        $mcp = $target.Value.minecraftMcp
-        if ($line -match ':runClientBridge\b') { if ($line -match '-PbridgePort=(\d+)') { [int]$Matches[1] } elseif ($target.Name -eq '1.20.1') { 9876 } else { 9877 } }
-        if ($line -match ':runClientMcp\b|-PwithMinecraftMcp' -and $line -notmatch '-PwithoutMinecraftMcp')
+        if ($line -match ':runClientBridge\b|-PwithTestBridge')
         {
-            $port = if ($line -match ':runClient2\b') { $mcp.secondPort } else { $mcp.port }
-            $port; $port + 100
+            if ($line -match '-PbridgePort=(\d+)') { [int]$Matches[1] }
+            elseif ($line -match ':runClient2\b') { $target.Value.testBridge.secondPort }
+            else { $target.Value.testBridge.port }
         }
         if ($line -match ':runServer\b' -and $line -match '-PwithMineflayer') { $target.Value.mineflayer.port }
     }
@@ -180,7 +179,7 @@ function Invoke-Remote($Entry, [string[]]$Arguments)
 {
     $forward = @(Get-TaskPorts $Arguments | Sort-Object -Unique)
     $used = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | ForEach-Object { $_.Port })
-    foreach ($port in $forward) { if ($used -contains $port) { throw "Port $port is already used on this PC, by a local game or another job. For a second client of the same version use runClient2 -PwithMinecraftMcp." } }
+    foreach ($port in $forward) { if ($used -contains $port) { throw "Port $port is already used on this PC, by a local game or another job. Give your client another one with -PbridgePort=." } }
 
     $id = '{0}-{1:yyyyMMdd-HHmmss}-{2}' -f $env:COMPUTERNAME.ToLowerInvariant(), (Get-Date), $PID
     $directory = Get-JobDirectory $Entry $id
@@ -220,10 +219,8 @@ foreach ($path in @('.') + @(Get-ChildItem "$checkout/src" -Directory | Where-Ob
             }
             [pscustomobject]@{ Path = $path; Commit = "$commit"; Bundle = $bundle }
         }
-        # A string, as Windows PowerShell writes an empty result as {}, which counts as set.
-        [string]$mcpProject = if ($Arguments -match ':runClientMcp$|^-PwithMinecraftMcp$') { ($Arguments -match '^:[^:]+:')[0].Split(':')[1] }
         $job = [pscustomobject]@{ Id = $id; From = $env:COMPUTERNAME; Checkout = $Entry.Checkout; Slots = $Entry.Slots; JavaHome = $Entry.JavaHome; Ref = $ref; Repositories = @($repositories)
-            Arguments = @($Arguments); Ports = $forward; McpProject = $mcpProject; TimeoutSeconds = $TimeoutSeconds }
+            Arguments = @($Arguments); Ports = $forward; TimeoutSeconds = $TimeoutSeconds }
         [IO.File]::WriteAllText((Join-Path $local 'job.json'), ($job | ConvertTo-Json -Depth 4))
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'run-on-host.ps1') -Destination $local
         $files = @(Get-ChildItem -LiteralPath $local -File | ForEach-Object { $_.FullName })
@@ -258,7 +255,7 @@ if ($Stop -or $Log -or $Fetch)
     elseif ($Log) { Invoke-OnHost $entry "Get-Content -LiteralPath $(ConvertTo-Literal "$directory/output.log") -Tail 200" }
     else
     {
-        if (-not $Rest[1] -or $Rest[1] -match '\.\.|:') { throw 'Name a path inside the slot, such as versions/1.20.1/run/mcp-test/logs/latest.log.' }
+        if (-not $Rest[1] -or $Rest[1] -match '\.\.|:') { throw 'Name a path inside the slot, such as run/bridge/logs/latest.log.' }
         $state = Invoke-OnHost $entry "Get-Content -LiteralPath $(ConvertTo-Literal "$directory/state.json")" | ConvertFrom-Json
         if (-not $state) { throw "$($entry.Name) has no slot for job $($Rest[0])." }
         $destination = Join-Path $root "build/run-on/$($Rest[0])"
