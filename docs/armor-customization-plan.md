@@ -459,7 +459,7 @@ The General Corps and the Security Corps have a similar row of their own, withou
 well: they start with the Eastern Medal like the army and get the Iron Cross 1st Class as Kapitänleutnant. The Oberleutnant zur See
 and the Kapitänleutnant wear the U-Boat War Badge.
 
-- **New points:** `ribbon_bar`, `buttonhole` and, on the navy jackets, `badge`, next to `breast_left` and `neck`. With one award per point,
+- **New points:** `ribbon_bar`, `buttonhole`, `badge` and `wound_badge`, next to `breast_left` and `neck`. With one award per point,
   a named attachment always replaces the right one.
 - **Ribbon bars:** one item per complete bar, 34 in all, named by the number of ribbons: 12 of the Wehrmacht and a single long service
   ribbon, 10 of the General Corps, 11 of the navy. Single ribbons that line up by themselves would mean up to 12 items on one tunic.
@@ -470,8 +470,28 @@ and the Kapitänleutnant wear the U-Boat War Badge.
 - **Layouts:** the awards sit at different heights on the field, officer, Luftwaffe and General Corps cuts, while the collar tabs share one
   layout. `AttachmentLayout` therefore accepts several names. The first one an attachment knows decides. The medals of the
   light and officer cut use the layout `feldbluse`, where both have the same places. The others are `luftwaffe`, `general_corps` and
-  `navy`. The Knight's Cross hangs differently from the Luftwaffe collar and the navy shirt, so it brings images for their own shapes.
-- **Craftable extras, no default:** Infantry Assault Badge, General Assault Badge, Wound Badge.
+  `navy`. The Knight's Cross hangs differently from the Luftwaffe collar and the navy shirt, so it brings models for them.
+- **Combat badges:** 13 badges and the U-Boat War Badge, each a pierced 3D badge from the medal texture (`BreastBadgeModel`). War badges
+  use the point `badge`, wound badges `wound_badge`, so a soldier can wear one of each on the left pocket. All tunics with a visible
+  breast have both points; camouflage clothing, smocks and great coats have neither. Only the middle emblem differs between the two
+  texture versions, so the medal texture has an encrypted counterpart.
+- **Who wears badges by default:**
+
+  | Wearer | Badge | Wound badge |
+  | --- | --- | --- |
+  | Feldwebel (SS Oberscharführer) | Infantry Assault Badge | - |
+  | Oberfeldwebel, Stabsfeldwebel (SS Hauptscharführer, Sturmscharführer) | Infantry Assault Badge | black |
+  | Oberleutnant | Infantry Assault Badge | - |
+  | Hauptmann, Major | Infantry Assault Badge | black |
+  | Oberstleutnant, Oberst (SS Oberführer) | Infantry Assault Badge | silver |
+  | Generals and the Leader | - (Luftwaffe: Pilot Badge) | black |
+
+  The Luftwaffe wears the Ground Assault Badge instead on the tunic of the men, and its officers the Pilot Badge. Panzer commanders and
+  panzer Leutnants have the Tank Battle Badge, pioneer assault classes the General Assault Badge, and Grossdeutschland,
+  Leibstandarte and Afrikakorps the infantry badge in bronze for motorized troops. In the navy, senior NCOs wear the Minesweeper War Badge,
+  officers from Korvettenkapitän the High Seas Fleet Badge, and the naval artillery its own badge.
+- **Navy clothing:** the pea jacket, the shirt and the U-boat leather jacket have the points for awards too. The pea jacket and the leather jacket also take a
+  scarf, and all three the inflatable life jacket (`life_jacket`).
 - The awards of named people can be taken off as well. The Leader, Rommel and the Reichsmarschall wear theirs as default attachments, each on a
   layout of its own. The Grand Cross and the Pour le Mérite (`neck_order`) only fit the Reichsmarschall, because he wore both at once.
 - John Smith's uniform is a ready-made version of the "American General Corps General Uniform": rank, awards and the cuff title "New York" are
