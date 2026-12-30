@@ -18,6 +18,7 @@ import com.flansmodultimate.client.render.effects.HeldBlades;
 import com.flansmodultimate.client.render.effects.MuzzleFlashRenderer;
 import com.flansmodultimate.client.render.effects.RenderedMuzzles;
 import com.flansmodultimate.client.render.gpu.GpuModelCache;
+import com.flansmodultimate.common.entity.ProneSupport;
 import com.flansmodultimate.common.guns.*;
 import com.flansmodultimate.common.item.BulletItem;
 import com.flansmodultimate.common.item.GunItem;
@@ -105,6 +106,8 @@ public final class GunItemRenderer
         model.setReloadRotate(0F);
         if (model.isBow())
             updateDraw(animations, stack, ctx);
+        if (model.hasBipod())
+            updateBipod(animations, model, ctx);
 
         if (shouldRenderGun(model, ctx, stack))
         {
@@ -351,6 +354,18 @@ public final class GunItemRenderer
         float partialTick = ClientPlatform.partialTick();
         boolean drawing = BowDraw.drawingHand(holder) == hand;
         animations.updateDraw(drawing ? BowDraw.power(holder, hand, partialTick) : -1F, holder.getTicksUsingItem() + partialTick, holder.level().getGameTime() + (double) partialTick);
+    }
+
+    /** Lets the bipod of a held gun unfold while its holder crouches or lies prone. It stays folded everywhere else. */
+    private static void updateBipod(GunAnimations animations, ModelGun model, ItemDisplayContext ctx)
+    {
+        boolean held = switch (ctx)
+        {
+            case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> true;
+            default -> false;
+        };
+        LivingEntity holder = held ? holder(ctx.firstPerson()) : null;
+        animations.followBipod(model.getType(), holder != null && ProneSupport.isBraced(holder));
     }
 
     private static boolean isArmRaised(boolean leftHand)
@@ -899,6 +914,8 @@ public final class GunItemRenderer
 
         model.render(model.getGunModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         renderToggleModel(model, animations, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        if (model.hasBipod())
+            renderBipod(model, animations, poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         model.renderCustom(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, animations, renderPass);
 
         // Render the guns default parts if no attachment is installed
@@ -957,6 +974,22 @@ public final class GunItemRenderer
             model.render(model.getSecondToggleModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
             poseStack.popPose();
         }
+    }
+
+    @SuppressWarnings("java:S107") // Matches the other render helpers, which pass the render state explicitly
+    private static void renderBipod(ModelGun model, GunAnimations animations, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green,
+        float blue, float alpha, float scale, EnumRenderPass renderPass)
+    {
+        float deployed = animations.getBipodDeployment(ClientPlatform.partialTick());
+        poseStack.pushPose();
+        model.applyBipodPose(poseStack, false, deployed);
+        model.render(model.getBipodLeftModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        poseStack.popPose();
+
+        poseStack.pushPose();
+        model.applyBipodPose(poseStack, true, deployed);
+        model.render(model.getBipodRightModel(), poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
+        poseStack.popPose();
     }
 
     private static void renderBulletCounterModels(ModelGun model, int numRounds, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green,

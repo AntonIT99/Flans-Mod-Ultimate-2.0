@@ -9,6 +9,7 @@ import com.flansmodultimate.common.types.GunAnimationConfig;
 import com.flansmodultimate.common.types.GunType;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import lombok.*;
 
 import java.util.Optional;
@@ -61,6 +62,9 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     protected ModelRendererTurbo[] leverActionModel = new ModelRendererTurbo[0];
     protected ModelRendererTurbo[] hammerModel = new ModelRendererTurbo[0];
     protected ModelRendererTurbo[] althammerModel = new ModelRendererTurbo[0];
+    /** The legs of a bipod, modelled folded. They unfold about {@link #bipodHinge} while the holder crouches or lies prone */
+    protected ModelRendererTurbo[] bipodLeftModel = new ModelRendererTurbo[0];
+    protected ModelRendererTurbo[] bipodRightModel = new ModelRendererTurbo[0];
 
     /**
      * Bullet Counter Models. Can be used to display bullet count in-game interface.
@@ -305,6 +309,12 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
     protected float hammerAngle = 75F;
     @Getter @Setter
     protected float althammerAngle = 75F;
+    /** Where the right leg of the bipod is hinged, in model blocks; the left one mirrors it */
+    protected Vector3f bipodHinge = new Vector3f();
+    /** How far a leg swings down from its folded position, turns about itself so its foot points outwards, and spreads, in degrees */
+    protected float bipodSwingAngle = 90F;
+    protected float bipodTwistAngle;
+    protected float bipodSpreadAngle = 25F;
     /** Single action cocking check */
     @Getter @Setter
     protected boolean isSingleAction;
@@ -619,6 +629,8 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         flip(leverActionModel);
         flip(hammerModel);
         flip(althammerModel);
+        flip(bipodLeftModel);
+        flip(bipodRightModel);
         flip(bulletCounterModel);
         flip(ammoModel2);
         flip(ammoModel3);
@@ -680,6 +692,8 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         translate(leverActionModel, x, y, z);
         translate(hammerModel, x, y, z);
         translate(althammerModel, x, y, z);
+        translate(bipodLeftModel, x, y, z);
+        translate(bipodRightModel, x, y, z);
         translate(bulletCounterModel, x, y, z);
         translate(ammoModel2, x, y, z);
         translate(ammoModel3, x, y, z);
@@ -744,6 +758,23 @@ public class ModelGun extends ModelBase implements IFlanTypeModel<GunType>
         {
             mod.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha, scale, renderPass);
         }
+    }
+
+    public boolean hasBipod()
+    {
+        return bipodLeftModel.length > 0 || bipodRightModel.length > 0;
+    }
+
+    /** Turns the pose to a leg of the bipod, from folded at 0 to deployed at 1, each leg on its own side so they do not cross. */
+    public void applyBipodPose(PoseStack poseStack, boolean right, float deployed)
+    {
+        float side = right ? 1F : -1F;
+        poseStack.translate(bipodHinge.x, bipodHinge.y, side * bipodHinge.z);
+        // The leg swings down in a plane tilted to its side and turns around its own length meanwhile
+        poseStack.mulPose(Axis.XP.rotationDegrees(-side * bipodSpreadAngle));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(deployed * bipodSwingAngle));
+        poseStack.mulPose(Axis.XP.rotationDegrees(side * (bipodSpreadAngle - deployed * (bipodSpreadAngle + bipodTwistAngle))));
+        poseStack.translate(-bipodHinge.x, -bipodHinge.y, -side * bipodHinge.z);
     }
 
     public void renderCustom(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, float scale, GunAnimations anims,

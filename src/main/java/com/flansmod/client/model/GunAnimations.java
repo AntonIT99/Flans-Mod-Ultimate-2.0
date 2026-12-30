@@ -22,6 +22,8 @@ public class GunAnimations
     public static final Random random = new Random();
     /** The guard stance rises or falls over this fraction per tick */
     private static final float MELEE_BLOCK_RAISE_STEP = 0.34F;
+    /** A bipod unfolds or folds over this fraction per tick */
+    private static final float BIPOD_STEP = 0.2F;
     /** A bow comes up in this time, stays up for a moment after the shot and goes down again, in ticks */
     private static final float BOW_RAISE_TICKS = 4F;
     private static final float BOW_HOLD_TICKS = 3F;
@@ -130,6 +132,12 @@ public class GunAnimations
     protected float lastToggleProgress;
     protected final BladeTrail bladeTrail = new BladeTrail();
     protected final BladeTrail secondBladeTrail = new BladeTrail();
+
+    /** How far the bipod is deployed, 0 to 1, for the weapon type drawn last */
+    protected GunType bipodType;
+    protected boolean bipodTarget;
+    protected float bipodProgress;
+    protected float lastBipodProgress;
 
     /** Switch animations */
     @Setter
@@ -266,6 +274,27 @@ public class GunAnimations
         return hash;
     }
 
+    /** Called whenever a gun with a bipod is drawn, so the legs unfold and fold with its holder's stance. Another gun starts folded. */
+    public void followBipod(GunType type, boolean deployed)
+    {
+        if (bipodType != type)
+            bipodProgress = lastBipodProgress = 0F;
+        bipodType = type;
+        bipodTarget = deployed;
+    }
+
+    /** How far the bipod is deployed, easing in and out of the movement. */
+    public float getBipodDeployment(float partialTick)
+    {
+        return (float) Mth.smoothstep(Mth.lerp(partialTick, lastBipodProgress, bipodProgress));
+    }
+
+    private void updateBipod()
+    {
+        lastBipodProgress = bipodProgress;
+        bipodProgress = Mth.clamp(bipodProgress + (bipodTarget ? BIPOD_STEP : -BIPOD_STEP), 0F, 1F);
+    }
+
     public void update()
     {
         pumpFinished = false;
@@ -397,6 +426,7 @@ public class GunAnimations
 
         updateMeleeBlock();
         updateToggle();
+        updateBipod();
 
         if (meleeAnimationLength > 0)
         {
