@@ -193,6 +193,14 @@ public final class EditedPlayerClass extends PlayerClass
     }
 
     @Override
+    public List<PaintedType> getStartingTypes()
+    {
+        if (!patch.has("items"))
+            return original == null ? List.of() : original.getStartingTypes();
+        return createStartingItems().stream().map(PaintedType::of).filter(Objects::nonNull).toList();
+    }
+
+    @Override
     public List<ItemStack> createStartingItemPreviews()
     {
         return createStartingItems();

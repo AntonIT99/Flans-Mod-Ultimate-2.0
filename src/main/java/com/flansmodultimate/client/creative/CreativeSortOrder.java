@@ -13,6 +13,10 @@ public enum CreativeSortOrder
     SETS,
     /** Armor by body part, weapons by how they shoot, vehicles by how they move and so on. */
     KIND,
+    /** By the date of introduction, the oldest first and what has none last. */
+    YEAR,
+    /** By the teams whose classes use it, each in a block of its own. What several teams use is shown in every block. */
+    FACTION,
     /** By the displayed name, across all content packs. */
     NAME,
     /** By protection, damage or health, the highest first. */
@@ -25,6 +29,11 @@ public enum CreativeSortOrder
     public CreativeSortOrder next()
     {
         return ORDERS[(ordinal() + 1) % ORDERS.length];
+    }
+
+    public CreativeSortOrder previous()
+    {
+        return ORDERS[(ordinal() + ORDERS.length - 1) % ORDERS.length];
     }
 
     public Component getName()

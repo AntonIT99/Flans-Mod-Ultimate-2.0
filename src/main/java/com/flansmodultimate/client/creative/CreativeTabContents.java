@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Decides what the creative screen shows of the mod's own tabs: the items of the chosen content pack in the chosen order, with armor and guns in rows of sets. Only the screen's list
+ * Decides what the creative screen shows of the mod's own tabs: the items of the chosen content pack in the chosen order, with armor and guns in rows of sets and factions in blocks. Only the screen's list
  * changes, never the tab itself, because tabs refuse empty stacks and other mods read them.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -75,9 +75,13 @@ public final class CreativeTabContents
             shown = results;
         }
         // Search results stay close together
-        else if (sortOrder == CreativeSortOrder.SETS && hasSets(tab))
+        else if (sortOrder == CreativeSortOrder.FACTION || sortOrder == CreativeSortOrder.SETS && hasSets(tab))
         {
-            replace(items, CreativeTabSorter.rows(tab, chosenPack == null ? "" : chosenPack, () -> arrangeInSets(tab, ofChosenPack(CreativeTabSorter.sorted(tab, sortOrder)))));
+            replace(items, CreativeTabSorter.rows(tab, sortOrder, chosenPack == null ? "" : chosenPack, () ->
+            {
+                List<ItemStack> original = ofChosenPack(CreativeTabSorter.sorted(tab, CreativeSortOrder.SETS));
+                return sortOrder == CreativeSortOrder.FACTION ? arrangeByFaction(original) : arrangeInSets(tab, original);
+            }));
             return;
         }
         shown = ofChosenPack(shown);
@@ -87,6 +91,15 @@ public final class CreativeTabContents
     private static List<ItemStack> ofChosenPack(List<ItemStack> items)
     {
         return chosenPack == null ? items : items.stream().filter(stack -> chosenPack.equalsIgnoreCase(packOf(stack))).toList();
+    }
+
+    private static List<ItemStack> arrangeByFaction(List<ItemStack> items)
+    {
+        return FactionTabLayout.arrange(CreativeTabSorter.groupByFaction(items), (stack, issued) ->
+        {
+            ItemStack shown = issued == null ? ItemStack.EMPTY : issued.createStack();
+            return shown.isEmpty() ? stack : shown;
+        }, ItemStack.EMPTY);
     }
 
     private static List<ItemStack> arrangeInSets(CreativeModeTab tab, List<ItemStack> items)

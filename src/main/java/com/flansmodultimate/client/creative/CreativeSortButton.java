@@ -1,11 +1,15 @@
 package com.flansmodultimate.client.creative;
 
 import com.flansmodultimate.FlansMod;
+import org.lwjgl.glfw.GLFW;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** Switches the mod's creative tabs to the next {@link CreativeSortOrder}. The button takes the end of the search box, which is narrower in these tabs. */
+import java.util.function.UnaryOperator;
+
+/** Switches the mod's creative tabs to the next {@link CreativeSortOrder}, or to the previous one with the right mouse button. The button takes the end of the search box, which is narrower in these tabs. */
 public final class CreativeSortButton extends CreativeTabButton
 {
     /** Where the search box starts and how wide it can be beside the button. */
@@ -30,10 +34,25 @@ public final class CreativeSortButton extends CreativeTabButton
     @Override
     public void onPress()
     {
+        choose(CreativeSortOrder::next);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button)
+    {
+        if (button != GLFW.GLFW_MOUSE_BUTTON_RIGHT || !isMouseOver(mouseX, mouseY))
+            return super.mouseClicked(mouseX, mouseY, button);
+        playDownSound(Minecraft.getInstance().getSoundManager());
+        choose(CreativeSortOrder::previous);
+        return true;
+    }
+
+    private void choose(UnaryOperator<CreativeSortOrder> step)
+    {
         // An order that makes no difference in this tab would look like a button that does not work
-        CreativeSortOrder order = CreativeTabContents.getSortOrder().next();
+        CreativeSortOrder order = step.apply(CreativeTabContents.getSortOrder());
         while (order != CreativeSortOrder.SETS && !CreativeTabContents.hasSets(screen.flansmodultimateSelectedTab()) && !CreativeTabSorter.changes(screen.flansmodultimateSelectedTab(), order))
-            order = order.next();
+            order = step.apply(order);
         CreativeTabContents.setSortOrder(order);
         updateTooltip();
         screen.flansmodultimateRefreshItems();
