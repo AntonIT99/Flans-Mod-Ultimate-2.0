@@ -20,67 +20,86 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /** Puts on the armors that are the body of a species, such as those of droids. Server side. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SpeciesArmors
 {
+    static final Component UNKNOWN = refused("unknown");
+    static final Component NO_ROOM = refused("no_room");
+
+    /** Every armor that is the body of a species, by name. */
+    public static List<ArmorType> all()
+    {
+        return InfoType.getInfoTypes().values().stream().filter(ArmorType.class::isInstance).map(ArmorType.class::cast).filter(armor -> armor.getBodyState() != null).distinct()
+            .sorted(Comparator.comparing(ArmorType::getShortName)).toList();
+    }
+
     /** Every armor that is a body of the species, by name. */
     public static List<ArmorType> of(SpeciesType species)
     {
-        return InfoType.getInfoTypes().values().stream().filter(ArmorType.class::isInstance).map(ArmorType.class::cast)
-            .filter(armor -> armor.getBodyState() != null && armor.getBodyState().species() == species).distinct().sorted(Comparator.comparing(ArmorType::getShortName)).toList();
+        return all().stream().filter(armor -> armor.getBodyState() != null && armor.getBodyState().species() == species).toList();
     }
 
     /** The armors of the species the player may pick from: every one, or only those they wear or carry. */
-    public static List<ArmorType> selectable(ServerPlayer player, SpeciesType species, boolean every)
+    public static List<ArmorType> selectable(ServerPlayer player, SpeciesType species, ArmorAccess access)
     {
-        return of(species).stream().filter(armor -> every || isWorn(player, armor) || carriedSlot(player, armor) >= 0 && EraRestrictions.check(player, armor).allowed()).toList();
+        return of(species).stream().filter(armor -> offer(player, armor, access) == EnumArmorOffer.AVAILABLE).toList();
+    }
+
+    /** Whether the player can put the armor on. */
+    static EnumArmorOffer offer(ServerPlayer player, ArmorType armor, ArmorAccess access)
+    {
+        if (isWorn(player, armor))
+            return EnumArmorOffer.AVAILABLE;
+        if (!access.free() && carriedSlot(player, armor) < 0)
+            return EnumArmorOffer.ITEM_NEEDED;
+        return access.anyEra() || EraRestrictions.check(player, armor).allowed() ? EnumArmorOffer.AVAILABLE : EnumArmorOffer.WRONG_ERA;
     }
 
     /**
      * Makes the player wear the armor. One they carry changes places with the piece worn so far; a new one is only made for
-     * whoever may have every armor.
+     * whoever gets armors for free.
      *
      * @return why it cannot be done, or empty when the player wears it
      */
-    public static Optional<Component> wear(ServerPlayer player, ArmorType armor, boolean every)
+    public static Optional<Component> wear(ServerPlayer player, ArmorType armor, ArmorAccess access)
     {
         if (isWorn(player, armor))
             return Optional.empty();
-        int carried = carriedSlot(player, armor);
-        if (carried < 0 && !every)
-            return refusal(player, " does not carry the armor ", armor);
-        if (!every && !EraRestrictions.check(player, armor).allowed())
-            return refusal(player, " cannot use this in the present era: ", armor);
+        EnumArmorOffer offer = offer(player, armor, access);
+        if (offer != EnumArmorOffer.AVAILABLE)
+            return Optional.of(refused(offer.name().toLowerCase(Locale.ROOT), armor.getNameComponent()));
         BodyState body = armor.getBodyState();
         if (body != null && !SpeciesSize.fits(player, body.body()))
-            return refusal(player, " has no room here for ", armor);
+            return Optional.of(NO_ROOM);
+        int carried = carriedSlot(player, armor);
 
         Inventory inventory = player.getInventory();
         ItemStack piece = carried >= 0 ? inventory.getItem(carried) : ModUtils.getItemStack(armor).orElse(ItemStack.EMPTY);
         if (!(piece.getItem() instanceof CustomArmorItem item))
-            return refusal(player, " cannot wear ", armor);
+            return Optional.of(refused("not_wearable", armor.getNameComponent()));
         if (carried >= 0 && item.isInactive(piece, player))
-            return refusal(player, " carries one that does not work at the moment: ", armor);
-        return putOn(player, armor, piece, item.getEquipmentSlot(), carried);
+            return Optional.of(refused("inactive", armor.getNameComponent()));
+        return putOn(player, piece, item.getEquipmentSlot(), carried, access);
     }
 
     /**
      * Puts the piece in its slot and the one worn there so far in the place it came from, or in a free one. A body that costs the player
      * nothing is not kept when a new one replaces it, or trying out droids would fill the inventory.
      */
-    private static Optional<Component> putOn(ServerPlayer player, ArmorType armor, ItemStack piece, EquipmentSlot slot, int carried)
+    private static Optional<Component> putOn(ServerPlayer player, ItemStack piece, EquipmentSlot slot, int carried, ArmorAccess access)
     {
         Inventory inventory = player.getInventory();
         ItemStack before = player.getItemBySlot(slot);
         if (!before.isEmpty() && !player.isCreative() && EntityPlatform.isBoundToWearer(before))
-            return refusal(player, " cannot take off the cursed armor to wear ", armor);
-        boolean kept = !before.isEmpty() && (carried >= 0 || !isFreeBody(player, before));
+            return Optional.of(refused("cursed", before.getHoverName()));
+        boolean kept = !before.isEmpty() && (carried >= 0 || !isFreeBody(before, access));
         int free = carried >= 0 ? carried : freeSlot(inventory);
         if (kept && free < 0)
-            return refusal(player, " has no free slot for the armor worn so far; not wearing ", armor);
+            return Optional.of(refused("no_slot", before.getHoverName()));
 
         if (carried >= 0)
             inventory.setItem(carried, ItemStack.EMPTY);
@@ -93,9 +112,9 @@ public final class SpeciesArmors
     }
 
     /** Whether the worn piece is a body the player may have at any time and has not changed in any way. */
-    private static boolean isFreeBody(ServerPlayer player, ItemStack worn)
+    private static boolean isFreeBody(ItemStack worn, ArmorAccess access)
     {
-        return Species.hasEveryArmorBody(player) && worn.getItem() instanceof CustomArmorItem item && item.getConfigType().getBodyState() != null
+        return access.free() && worn.getItem() instanceof CustomArmorItem item && item.getConfigType().getBodyState() != null
             && ModUtils.getItemStack(item.getConfigType()).filter(unused -> ItemStack.matches(unused, worn)).isPresent();
     }
 
@@ -140,8 +159,8 @@ public final class SpeciesArmors
         return stack.getItem() instanceof CustomArmorItem item && item.getConfigType() == armor;
     }
 
-    private static Optional<Component> refusal(ServerPlayer player, String reason, ArmorType armor)
+    private static Component refused(String reason, Object... arguments)
     {
-        return Optional.of(Component.empty().append(player.getDisplayName()).append(reason).append(armor.getNameComponent()));
+        return Component.translatable("message.flansmodultimate.species.refused." + reason, arguments);
     }
 }

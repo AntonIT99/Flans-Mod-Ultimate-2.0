@@ -187,6 +187,9 @@ public final class ModCommonConfig
     private static final Supplier<Integer> DRIVEABLE_WRECK_LIFETIME;
     private static final Supplier<Double> DRIVEABLE_MELEE_DAMAGE_THRESHOLD;
 
+    private static final Supplier<EnumSpeciesChanges> SPECIES_CHANGES;
+    private static final Supplier<EnumFreeSpeciesArmor> FREE_SPECIES_ARMOR;
+
     private static final Supplier<EnumBreakableArmor> BREAKABLE_ARMOR;
     private static final Supplier<Integer> DEFAULT_ARMOR_DURABILITY;
     private static final Supplier<Integer> DEFAULT_ARMOR_ENCHANTABILITY;
@@ -536,6 +539,16 @@ public final class ModCommonConfig
             .defineInRange("ambientMobArmorDropDurabilityMin", 100, 1, 100);
         AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX = builder.comment("Maximum durability left, in percent, on armor dropped by ambient armored mobs. Only affects armor that can break.",
             "Each dropped piece rolls a value between the minimum and the maximum.").defineInRange("ambientMobArmorDropDurabilityMax", 100, 1, 100);
+        builder.pop();
+
+        builder.push("Species Settings");
+        SPECIES_CHANGES = builder.comment("When players may change their species with /species or on the selection screen. Never during a Teams round.",
+            "ANYTIME = At any time, AFTER_DEATH = Once after every death, FIRST_JOIN = Once, asked when joining for the first time,",
+            "DISABLED = Only blocks such as a cloning machine, operators, classes and worn armor change a species.",
+            "Operators and those blocks are never limited.").defineEnum("speciesChanges", EnumSpeciesChanges.ANYTIME);
+        FREE_SPECIES_ARMOR = builder.comment("Who gets the armor of a species that is a worn armor, such as a droid, when choosing it. Everyone else has to carry the armor.",
+            "CREATIVE_AND_OPERATORS = Players in creative mode or with the give command, EVERYONE = Every player, NOBODY = Everyone needs the item.")
+            .defineEnum("freeSpeciesArmor", EnumFreeSpeciesArmor.CREATIVE_AND_OPERATORS);
         builder.pop();
 
         builder.push("Gun Settings");
@@ -963,6 +976,8 @@ public final class ModCommonConfig
 
             BREAKABLE_ARMOR.get(), DEFAULT_ARMOR_DURABILITY.get(), DEFAULT_ARMOR_ENCHANTABILITY.get(), FORCE_DEFENSE_AS_MODERN_ARMOR.get(), AMBIENT_MOB_ARMOR_SPAWN_RATE.get(),
             AMBIENT_MOB_ARMOR_DROP_RATE.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MIN.get(), AMBIENT_MOB_ARMOR_DROP_DURABILITY_MAX.get(), ADD_CHEST_LOOT.get(),
+
+            SPECIES_CHANGES.get(), FREE_SPECIES_ARMOR.get(),
 
             GUNS_ALWAYS_USABLE_BY_PLAYERS_IN_CREATIVE_MODE.get(), FORCE_ALLOW_ALL_ATTACHMENTS.get(), DISABLE_DUAL_WIELDING.get(), RELOAD_ON_EMPTY_FIRE.get(), GUN_DEV_MODE.get(),
             GUN_DAMAGE_MODIFIER.get().floatValue(), GUN_RECOIL_MODIFIER.get().floatValue(), GUN_HIT_KNOCKBACK_MODIFIER.get().floatValue(),
@@ -1466,6 +1481,20 @@ public final class ModCommonConfig
     public static void setBreakableArmor(EnumBreakableArmor mode)
     {
         setRuntimeValue(List.of("Armor Settings", "breakableArmor"), mode.name());
+    }
+
+    /** @return when players may change their species themselves */
+    public static EnumSpeciesChanges speciesChanges()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? EnumSpeciesChanges.ANYTIME : config.speciesChanges();
+    }
+
+    /** @return who gets the armor that is the body of a species without carrying it */
+    public static EnumFreeSpeciesArmor freeSpeciesArmor()
+    {
+        CommonConfigSnapshot config = get();
+        return config == null ? EnumFreeSpeciesArmor.CREATIVE_AND_OPERATORS : config.freeSpeciesArmor();
     }
 
     public static boolean autoRefillVehicleAmmo()

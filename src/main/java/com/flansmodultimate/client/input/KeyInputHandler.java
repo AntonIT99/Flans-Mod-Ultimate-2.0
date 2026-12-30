@@ -17,6 +17,7 @@ import com.flansmodultimate.common.entity.*;
 import com.flansmodultimate.common.item.GunItem;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.network.PacketHandler;
+import com.flansmodultimate.network.server.PacketSpeciesRequest;
 import com.flansmodultimate.network.server.debug.PacketRequestDebug;
 import com.flansmodultimate.network.server.driveable.PacketCentralGunOrder;
 import com.flansmodultimate.network.server.driveable.PacketDriveableInput;
@@ -74,6 +75,7 @@ public final class KeyInputHandler
     // The Teams menu reaches team, class and scoreboard alike, so the direct
     // binds start unbound and leave their keys to binds used outside Teams.
     private static final KeyMapping teamsMenuKey = key("teams_menu", InputConstants.KEY_U, KeyContexts.IN_GAME, CATEGORY_GENERAL);
+    private static final KeyMapping speciesKey = key("species", InputConstants.UNKNOWN.getValue(), KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping teamsScoresKey = key("teams_scores", InputConstants.UNKNOWN.getValue(), KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping teamsClassKey = key("teams_class", InputConstants.UNKNOWN.getValue(), KeyContexts.IN_GAME, CATEGORY_GENERAL);
     private static final KeyMapping teamsEditorKey = key("teams_editor", InputConstants.UNKNOWN.getValue(), KeyContexts.IN_GAME, CATEGORY_GENERAL);
@@ -232,6 +234,12 @@ public final class KeyInputHandler
         return teamsMenuKey.matches(keyCode, scanCode);
     }
 
+    /** Whether a key pressed in a screen is the one that opens the species selection, which closes it again. */
+    public static boolean isSpeciesKey(int keyCode, int scanCode)
+    {
+        return speciesKey.matches(keyCode, scanCode);
+    }
+
     /** The key bound to the Teams command centre, as the controls screen names it. */
     public static Component commandCentreKeyName()
     {
@@ -257,6 +265,7 @@ public final class KeyInputHandler
         register.accept(decreaseZoomKey);
         register.accept(debugKey);
         register.accept(teamsMenuKey);
+        register.accept(speciesKey);
         register.accept(teamsScoresKey);
         register.accept(teamsClassKey);
         register.accept(teamsEditorKey);
@@ -557,6 +566,8 @@ public final class KeyInputHandler
 
         if (noScreen && teamsMenuKey.consumeClick())
             mc.setScreen(new TeamsMenuScreen());
+        if (noScreen && speciesKey.consumeClick())
+            PacketHandler.sendToServer(PacketSpeciesRequest.open());
         if (noScreen && teamsScoresKey.consumeClick() && !repairClaimsScoreKey())
             PacketHandler.sendToServer(PacketTeamsAction.openScoreboard());
         if (noScreen && teamsClassKey.consumeClick())

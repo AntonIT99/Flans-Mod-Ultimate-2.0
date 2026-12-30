@@ -27,6 +27,7 @@ import com.flansmodultimate.common.guns.MeleeSparks;
 import com.flansmodultimate.common.item.*;
 import com.flansmodultimate.common.medicine.Bleeding;
 import com.flansmodultimate.common.recipe.CraftingChoices;
+import com.flansmodultimate.common.species.SpeciesChanges;
 import com.flansmodultimate.common.species.SpeciesChoices;
 import com.flansmodultimate.common.species.SpeciesSize;
 import com.flansmodultimate.common.species.SpeciesTraits;
@@ -508,7 +509,10 @@ public final class CommonEventHandler
     public static void onLivingTick(LivingEntity living)
     {
         if (living instanceof ServerPlayer player)
+        {
             SpeciesChoices.tick(player);
+            SpeciesChanges.tick(player);
+        }
         if (living instanceof Player || living instanceof Mob)
             SpeciesSize.tick(living);
         if (living.level().isClientSide)
@@ -828,6 +832,7 @@ public final class CommonEventHandler
             sendKillMessage(player, event.getSource());
             ExplosionKillAudit.logIfApplicable(player, event.getSource());
             AbilitySupport.died(player);
+            SpeciesChanges.died(player);
         }
         else if (!entity.level().isClientSide)
         {

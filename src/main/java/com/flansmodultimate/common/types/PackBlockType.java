@@ -84,7 +84,7 @@ public class PackBlockType extends BlockType
     /** The screen a click on the prop opens. */
     public enum Screen
     {
-        NONE("None"), PART_WORKBENCH("PartWorkbench");
+        NONE("None"), PART_WORKBENCH("PartWorkbench"), SPECIES_SELECTION("SpeciesSelection");
 
         private final String key;
 

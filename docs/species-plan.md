@@ -1,6 +1,7 @@
 # Species: design
 
-Written on 2026-12-29. **Status: phases 1 and 2 are built, phases 3 to 5 are not.** Both have been tried in the game.
+Written on 2026-12-29. **Status: phases 1 to 3 are built, phases 4 and 5 are not.** The first two have been
+tried in the game, the third has not.
 
 A species is the body a player, bot or NPC has: its model, skins, size and traits. Content packs register their own. The Star
 Wars pack is the first user, with a droid species that comes from the droid armors, but nothing here is specific to it.
@@ -279,4 +280,8 @@ Not asked, so correct them where they are wrong.
 6. A droid armor already worn counts as carried.
 7. The era restrictions grey out droids for everyone except creative players and those with the give command.
 8. The block costs nothing and does nothing during a round.
-9. Right to the give command means permission level 2, the level the command itself asks for.
+9. Right to the give command means permission level 2, the level the command itself asks for. The same level is free of the limits
+   on when to change. Creative mode alone is not.
+10. Only a choice that changes something uses up a change. A death during a round brings no new one.
+11. With "First join", the screen opens by itself once per player. Whoever closes it without choosing can still choose later.
+12. A species chosen while wearing a droid armor is kept and counts once the armor is off. The screen says so.

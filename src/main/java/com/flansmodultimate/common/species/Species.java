@@ -76,8 +76,8 @@ public final class Species
         return !own && !state.drawsOtherArmor() || state.species().getArmorFit().hides(slot, piece);
     }
 
-    /** Whether the player can be every species that is a worn armor without carrying the armor, and in every era. */
-    public static boolean hasEveryArmorBody(Player player)
+    /** Whether the player can be every species that is a worn armor in every era: in creative mode or with the give command. */
+    public static boolean ignoresEras(Player player)
     {
         return player.isCreative() || player.hasPermissions(2);
     }
