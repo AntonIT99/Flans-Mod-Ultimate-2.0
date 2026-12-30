@@ -32,6 +32,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.MockedStatic;
 
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import javax.imageio.ImageIO;
@@ -45,6 +46,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -410,13 +412,70 @@ class StarWarsLightsaberTest
     @Test
     void everyTubeAndBoxLooksOutwards() throws ReflectiveOperationException, IOException
     {
+        Field faces = ModelRendererTurbo.class.getDeclaredField("faces");
+        faces.setAccessible(true);
+        Map<AttachmentType, ModelRendererTurbo[]> models = models();
+        for (Map.Entry<AttachmentType, ModelRendererTurbo[]> model : models.entrySet())
+            for (ModelRendererTurbo piece : model.getValue())
+                assertLooksOutwards(model.getKey().getOriginalShortName(), (TexturedPolygon[]) faces.get(piece));
+        assertEquals(129, models.size());
+    }
+
+    /** Pieces that do not touch leave a slit through which the blade or the background shines. */
+    @Test
+    void noStraightPartHasASlit() throws ReflectiveOperationException, IOException
+    {
+        Field faces = ModelRendererTurbo.class.getDeclaredField("faces");
+        faces.setAccessible(true);
+        int checked = 0;
+        for (Map.Entry<AttachmentType, ModelRendererTurbo[]> model : models().entrySet())
+        {
+            PartShape shape = model.getKey().getPartShape();
+            // The pieces of a bent grip follow a curve instead of one upright axis
+            if (shape.jointAngle() != 0F || shape.jointBottomAngle() != 0F)
+                continue;
+            List<double[]> spans = new ArrayList<>();
+            for (ModelRendererTurbo piece : model.getValue())
+                if (piece.rotateAngleZ == 0F)
+                    addSpanOnAxis(spans, (TexturedPolygon[]) faces.get(piece));
+            assertClosed(model.getKey(), spans);
+            checked++;
+        }
+        assertTrue(checked > 100, () -> "only a few parts were checked");
+    }
+
+    /** Adds the heights between which a piece surrounds the axis of the hilt. */
+    private static void addSpanOnAxis(List<double[]> spans, TexturedPolygon[] faces)
+    {
+        AABB box = Arrays.stream(faces).flatMap(face -> Arrays.stream(face.vertexPositions)).map(corner -> new AABB(corner.vector3D, corner.vector3D)).reduce(AABB::minmax).orElseThrow();
+        if (box.minX < 0D && box.maxX > 0D && box.minZ < 0D && box.maxZ > 0D)
+            spans.add(new double[]{box.minY, box.maxY});
+    }
+
+    private static void assertClosed(AttachmentType part, List<double[]> spans)
+    {
+        String name = part.getOriginalShortName();
+        PartShape shape = part.getPartShape();
+        spans.sort(Comparator.comparingDouble(span -> span[0]));
+        assertFalse(spans.isEmpty(), name);
+        // An emitter begins and a pommel ends at height 0, where they meet the grip
+        double bottom = Float.isNaN(shape.jointBottom()) ? 0D : shape.jointBottom();
+        double top = part.getPartSlot().equals("pommel") ? spans.get(0)[0] : bottom;
+        for (double[] span : spans)
+        {
+            assertTrue(span[0] <= top + 0.01D, name + " is open between " + top + " and " + span[0]);
+            top = Math.max(top, span[1]);
+        }
+        assertTrue(top >= (Float.isNaN(shape.jointTop()) ? 0D : shape.jointTop()) - 0.01D, name + " ends at " + top);
+    }
+
+    private static Map<AttachmentType, ModelRendererTurbo[]> models() throws ReflectiveOperationException, IOException
+    {
         Path classes = Path.of(System.getProperty("fmu.versionDirectory", "versions/1.20.1"), "build/classes/java/wolffstarwarspack");
         Field pieces = ModelAttachment.class.getDeclaredField("attachmentModel");
         pieces.setAccessible(true);
-        Field faces = ModelRendererTurbo.class.getDeclaredField("faces");
-        faces.setAccessible(true);
-        int models = 0;
-        try (URLClassLoader loader = new URLClassLoader(new URL[]{classes.toUri().toURL()}, getClass().getClassLoader()))
+        Map<AttachmentType, ModelRendererTurbo[]> models = new HashMap<>();
+        try (URLClassLoader loader = new URLClassLoader(new URL[]{classes.toUri().toURL()}, StarWarsLightsaberTest.class.getClassLoader()))
         {
             for (AttachmentType part : PARTS)
             {
@@ -424,13 +483,10 @@ class StarWarsLightsaberTest
                     continue;
                 String name = "com.flansmod.client.model." + part.getModelName().replace("wolffstarwars.", "wolffstarwars.Model");
                 assumeTrue(Files.exists(classes.resolve(name.replace('.', '/') + ".class")), "the pack is not compiled");
-                ModelAttachment model = (ModelAttachment) loader.loadClass(name).getConstructor().newInstance();
-                models++;
-                for (ModelRendererTurbo piece : (ModelRendererTurbo[]) pieces.get(model))
-                    assertLooksOutwards(name, (TexturedPolygon[]) faces.get(piece));
+                models.put(part, (ModelRendererTurbo[]) pieces.get(loader.loadClass(name).getConstructor().newInstance()));
             }
         }
-        assertEquals(129, models);
+        return models;
     }
 
     private static void assertLooksOutwards(String name, TexturedPolygon[] faces)
