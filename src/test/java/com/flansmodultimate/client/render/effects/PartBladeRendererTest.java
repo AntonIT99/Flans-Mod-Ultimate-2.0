@@ -77,8 +77,8 @@ class PartBladeRendererTest
 
     private static void draw(BladeShape shape, BladeEffects.Colour core, MultiBufferSource buffers)
     {
-        WeaponAssembly.Blade blade = new WeaponAssembly.Blade(new Vector3f(0F, 0F, 0F), new Vector3f(0F, 1F, 0F), shape, new Matrix4f(), 16F);
-        PartBladeRenderer.render(blade, new BladeEffects.Tint(SHELL, core), 1F, false, WHITE, new PoseStack(), buffers, 0);
+        WeaponAssembly.Blade blade = new WeaponAssembly.Blade(new Vector3f(0F, 0F, 0F), new Vector3f(0F, 1F, 0F), shape, new Matrix4f(), 16F, false);
+        PartBladeRenderer.render(blade, new BladeEffects.Tint(SHELL, core), 1F, 1F, false, WHITE, new PoseStack(), buffers, 0);
     }
 
     /** Notes the blue channel of every colour call, whose name differs between the Minecraft versions: it alone takes four decimal numbers. */

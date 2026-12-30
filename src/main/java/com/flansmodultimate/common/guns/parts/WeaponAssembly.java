@@ -27,6 +27,7 @@ import java.util.List;
 public record WeaponAssembly(List<FittedPart> parts, List<PlacedPart> placedParts, List<Blade> blades, BladeEffects effects, @Nullable PartSlot missing, @Nullable WeaponPreset preset)
 {
     private static final float MODEL_UNIT = 1F / 16F;
+    private static final float SIDE_BLADE_WIDTH = 0.6F;
 
     /** A part and the way from its own model, which stands on its joint, to the model of the weapon in blocks. The matrix is for reading only. */
     public record PlacedPart(FittedPart part, Matrix4f placement)
@@ -40,15 +41,34 @@ public record WeaponAssembly(List<FittedPart> parts, List<PlacedPart> placedPart
      *            the way from a blade that stands upright on the origin
      * @param length
      *            in model units
+     * @param side
+     *            whether it is a thin one beside the blade of the weapon
      */
-    public record Blade(Vector3f base, Vector3f tip, BladeShape shape, Matrix4f placement, float length)
+    public record Blade(Vector3f base, Vector3f tip, BladeShape shape, Matrix4f placement, float length, boolean side)
     {
-        private static Blade of(BladeShape shape, Matrix4f partPlacement, float start, float length)
+        private static Blade main(PartShape shape, Matrix4f partPlacement, float length)
         {
-            Matrix4f placement = new Matrix4f(partPlacement).translate(0F, start * MODEL_UNIT, 0F);
+            return of(shape.bladeShape(), new Matrix4f(partPlacement).translate(0F, shape.bladeStart() * MODEL_UNIT, 0F), length, false);
+        }
+
+        /** Points along the x axis of the part, in the plane in which the weapon is swung, like the guard of a sword. */
+        private static Blade side(PartShape.SideBlades blades, Matrix4f partPlacement, float length, float angle)
+        {
+            Matrix4f placement = new Matrix4f(partPlacement).translate(0F, blades.height() * MODEL_UNIT, 0F).rotateZ(angle).translate(0F, blades.distance() * MODEL_UNIT, 0F);
+            return of(BladeShape.ROUND, placement, length, true);
+        }
+
+        private static Blade of(BladeShape shape, Matrix4f placement, float length, boolean side)
+        {
             org.joml.Vector3f base = placement.transformPosition(new org.joml.Vector3f());
             org.joml.Vector3f tip = placement.transformPosition(new org.joml.Vector3f(0F, length * MODEL_UNIT, 0F));
-            return new Blade(new Vector3f(base.x, base.y, base.z), new Vector3f(tip.x, tip.y, tip.z), shape, placement, length);
+            return new Blade(new Vector3f(base.x, base.y, base.z), new Vector3f(tip.x, tip.y, tip.z), shape, placement, length, side);
+        }
+
+        /** Compared with a usual blade. */
+        public float width()
+        {
+            return side ? SIDE_BLADE_WIDTH : 1F;
         }
     }
 
@@ -74,8 +94,14 @@ public record WeaponAssembly(List<FittedPart> parts, List<PlacedPart> placedPart
                 case TOP -> middle.top();
                 case BOTTOM -> middle.bottom();
             };
+            float angle = switch (position)
+            {
+                case MIDDLE -> 0F;
+                case TOP -> middle.jointAngle();
+                case BOTTOM -> middle.jointBottomAngle();
+            };
             boolean top = position == PartSlot.Position.TOP;
-            place(weapon, part, placement(weapon, height, top ? middle.jointAngle() : 0F, false), placedParts, blades);
+            place(weapon, part, placement(weapon, height, angle, false), placedParts, blades);
             if (top && weapon.isDoubleBladed())
                 place(weapon, part, placement(weapon, -middle.bottom(), middle.jointAngle(), true), placedParts, blades);
             effects = part.type().getBladeOverlay().applyTo(effects);
@@ -90,7 +116,13 @@ public record WeaponAssembly(List<FittedPart> parts, List<PlacedPart> placedPart
         PartShape shape = part.type().getPartShape();
         float length = shape.bladeLength() * weapon.getBladeLengthFactor();
         if (length > 0F)
-            blades.add(Blade.of(shape.bladeShape(), placement, shape.bladeStart(), length));
+            blades.add(Blade.main(shape, placement, length));
+        float sideLength = shape.sideBlades().length() * weapon.getBladeLengthFactor();
+        if (sideLength > 0F)
+        {
+            blades.add(Blade.side(shape.sideBlades(), placement, sideLength, Mth.HALF_PI));
+            blades.add(Blade.side(shape.sideBlades(), placement, sideLength, -Mth.HALF_PI));
+        }
     }
 
     /** Upside down means turned over and not mirrored, so that the faces of the model still look outwards. */

@@ -232,6 +232,47 @@ class WeaponPartsTest
     }
 
     @Test
+    void aBentGripTurnsBothEnds()
+    {
+        part("bow", Items.BOW, "PartSlot grip", "JointTop 1", "JointBottom -1", "JointAngle 90", "JointBottomAngle -90");
+        GunType bent = gun("partBent", "PartSlot grip", "PartSlot emitter Top", "PartSlot pommel Bottom", "PartSlot crystal", "Preset partBentOne bow stick bone diamond");
+        WeaponAssembly assembly = bent.getWeaponParts().of(new ItemStack(Items.IRON_SWORD));
+        assertAt(-1.25F, 1F, 0F, assembly.blades().get(0).base());
+        assertAt(-18.15F, 1F, 0F, assembly.blades().get(0).tip());
+        org.joml.Vector3f end = assembly.placedParts().get(2).placement().transformPosition(new org.joml.Vector3f(0F, -1F / 16F, 0F));
+        assertAt(-1F, -1F, 0F, new Vector3f(end.x, end.y, end.z));
+    }
+
+    @Test
+    void aCrossguardHasTwoThinBladesBesideTheMainOne()
+    {
+        part("anvil", Items.ANVIL, "PartSlot emitter", "BladeStart 2", "BladeLength 16", "SideBlades 1 4 1.5", "BladeIcon Crossguard");
+        GunType guarded = saber("partGuarded", "IconLayers Saber", "DoubleBladed true", "BladeLengthFactor 0.5", "Preset partGuardedOne brick anvil bone diamond");
+        WeaponParts parts = guarded.getWeaponParts();
+        WeaponAssembly assembly = parts.of(PaintedType.resolve("partGuarded@partGuardedOne", PACK).createStack());
+        assertEquals(List.of(false, true, true, false, true, true), assembly.blades().stream().map(WeaponAssembly.Blade::side).toList());
+        assertAt(0F, 3.75F, 0F, assembly.blades().get(0).base());
+        assertAt(-1.5F, 2.75F, 0F, assembly.blades().get(1).base());
+        assertAt(-3.5F, 2.75F, 0F, assembly.blades().get(1).tip());
+        assertAt(3.5F, 2.75F, 0F, assembly.blades().get(2).tip());
+        assertTrue(assembly.blades().get(1).width() < assembly.blades().get(0).width());
+        assertEquals("layers/saber_blade_crossguard", IconLayer.of(parts, assembly, icon -> !icon.equals("partguardedone")).get(0).icon());
+    }
+
+    @Test
+    void aLensChangesTheBladeOfAnyCrystal()
+    {
+        part("glass", Items.GLASS, "PartSlot lens", "BladeWidth 0.5", "BladeLightning 3", "BladeLightningSize 1.5", "InvertBladeCore True");
+        GunType focused = gun("partFocused", "PartSlot grip", "PartSlot crystal", "PartSlot lens Optional", "BladeGlowSize 3", "Preset partFocusedOne brick diamond glass", "Preset partFocusedTwo brick diamond");
+        BladeEffects effects = focused.getBladeEffects(new ItemStack(Items.IRON_SWORD));
+        assertEquals(new BladeEffects.Glow(0F, 0.2F, 1F, 3F, 0F), effects.glow(), "the colour stays that of the crystal");
+        assertEquals(new BladeEffects.Lightning(0F, 0.2F, 1F, 3, 1.5F), effects.lightning());
+        assertEquals(new BladeEffects.Tint(new BladeEffects.Colour(0F, 0.2F, 1F), new BladeEffects.Colour(0F, 0F, 0F)), effects.tint());
+        assertEquals(0.5F, effects.width());
+        assertEquals(1F, focused.getBladeEffects(PaintedType.resolve("partFocused@partFocusedTwo", PACK).createStack()).width());
+    }
+
+    @Test
     void theCrystalColoursTheBladeAndKeepsItsSize()
     {
         ItemStack stack = new ItemStack(Items.IRON_SWORD);

@@ -7,7 +7,6 @@ import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Predicate;
 
 /**
@@ -61,8 +60,8 @@ public record IconLayer(String icon, Tint tint)
         List<IconLayer> layers = new ArrayList<>();
         if (assembly.missing() == null && !assembly.blades().isEmpty())
         {
-            BladeShape shape = assembly.blades().get(0).shape();
-            String ending = shape == BladeShape.ROUND ? "" : "_" + shape.name().toLowerCase(Locale.ROOT);
+            String blade = assembly.parts().stream().map(part -> part.type().getPartShape()).filter(shape -> shape.bladeLength() > 0F).findFirst().map(PartShape::bladeIcon).orElse("");
+            String ending = blade.isEmpty() ? "" : "_" + blade;
             layers.add(new IconLayer(FOLDER + base + "_blade" + ending, Tint.BLADE));
             layers.add(new IconLayer(FOLDER + base + "_bladecore" + ending, Tint.BLADE_CORE));
         }

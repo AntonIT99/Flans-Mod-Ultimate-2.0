@@ -21,8 +21,15 @@ import java.util.List;
  */
 public record HeldBlades(List<Ends> blades, float tipHeight, boolean staff)
 {
-    /** Both ends of a blade in the model of the weapon, in blocks */
-    public record Ends(Vector3f base, Vector3f tip)
+    /**
+     * Both ends of a blade in the model of the weapon, in blocks.
+     *
+     * @param width
+     *            compared with a usual blade
+     * @param side
+     *            whether it is a short one beside the blade of the weapon
+     */
+    public record Ends(Vector3f base, Vector3f tip, float width, boolean side)
     {
     }
 
@@ -32,7 +39,7 @@ public record HeldBlades(List<Ends> blades, float tipHeight, boolean staff)
         List<WeaponAssembly.Blade> assembled = parts.of(stack).blades();
         if (!assembled.isEmpty())
         {
-            List<Ends> blades = assembled.stream().map(blade -> new Ends(blade.base(), blade.tip())).toList();
+            List<Ends> blades = assembled.stream().map(blade -> new Ends(blade.base(), blade.tip(), blade.width(), blade.side())).toList();
             return new HeldBlades(blades, (float) assembled.stream().mapToDouble(blade -> blade.tip().y * 16D).max().orElse(0D), parts.isDoubleBladed());
         }
         List<Ends> blades = new ArrayList<>(2);
@@ -44,6 +51,6 @@ public record HeldBlades(List<Ends> blades, float tipHeight, boolean staff)
     private static void add(List<Ends> blades, @Nullable Vector3f base, @Nullable Vector3f tip)
     {
         if (base != null && tip != null)
-            blades.add(new Ends(base, tip));
+            blades.add(new Ends(base, tip, 1F, false));
     }
 }
