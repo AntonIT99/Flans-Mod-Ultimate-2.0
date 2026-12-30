@@ -1,5 +1,6 @@
 package com.flansmodultimate.config;
 
+import com.flansmodultimate.common.driveables.armor.ArmorPlate;
 import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
 import com.flansmodultimate.common.types.EnumType;
 import com.google.gson.JsonArray;
@@ -24,6 +25,20 @@ class ForeignMappingsTest
     private static final ForeignMappings.CategoryLookup NONE = (type, name) -> null;
 
     @Test
+    void platesKeepTheSlopeACategoryOrAnEntryWritesBehindTheThickness()
+    {
+        ForeignMappings.CategoryLookup lookup = (type, name) -> type == EnumType.VEHICLE ? Map.of("RealMassKg", List.of("57250"), "ArmorFrontMm", List.of("100 9"), "ArmorRearMm", List.of("80 9"), "ArmorTopMm", List.of("x 9")) : null;
+        JsonObject document = ForeignMappings.parseDocument("{\"vehicles\":{\"mod:tiger\":{\"category\":\"Tiger\",\"armorSideMm\":\"60 30\"}}}");
+
+        ForeignMappings.VehicleProfile tiger = ForeignMappings.build(List.of(document), lookup, warning -> fail(warning)).vehicles().get("mod:tiger");
+
+        assertEquals(new ArmorPlate(100F, 9F), tiger.plate(EnumArmorFacing.FRONT, false));
+        assertEquals(80F, tiger.armorMm(EnumArmorFacing.REAR, false));
+        assertEquals(new ArmorPlate(60F, 30F), tiger.plate(EnumArmorFacing.LEFT, false));
+        assertFalse(tiger.plate(EnumArmorFacing.TOP, false).isArmoured());
+    }
+
+    @Test
     void builtInTableNamesOnlyExistingCategoriesAndResolvesEveryEntry() throws IOException
     {
         Map<EnumType, JsonObject> files = new EnumMap<>(EnumType.class);
@@ -37,13 +52,14 @@ class ForeignMappingsTest
 
         assertEquals(List.of(), warnings);
         assertEquals(document.getAsJsonObject("vehicles").size(), tables.vehicles().size());
+        assertTrue(tables.vehicles().get("bf:tiger_ausf_h_tank").armorMm(EnumArmorFacing.REAR, false) >= 80F, "a sloped plate is armour");
         assertEquals(document.getAsJsonObject("weapons").size(), tables.weapons().size());
         ForeignMappings.VehicleProfile abrams = tables.vehicles().get("superbwarfare:m_1a_2");
         assertTrue(abrams.massKg() > 50_000F && abrams.armorMm(EnumArmorFacing.FRONT, false) > abrams.armorMm(EnumArmorFacing.REAR, false));
         assertTrue(abrams.armorMm(EnumArmorFacing.FRONT, true) > abrams.armorMm(EnumArmorFacing.FRONT, false));
         assertNotNull(tables.vehicles().get("superbwarfare:t_90a").turret(), "turret armour comes from the category");
         assertNull(tables.vehicles().get("superbwarfare:bl_132").turret(), "a gun mount's turret armour is its hull");
-        assertTrue(tables.vehicles().get("superbwarfare:bl_132").hull().frontMm() > 0F);
+        assertTrue(tables.vehicles().get("superbwarfare:bl_132").hull().front().isArmoured());
         assertTrue(tables.weapons().get("superbwarfare:cannon_shell@superbwarfare:m_1a_2").penetrationMm() > 400F);
         ForeignMappings.WeaponProfile rocket = tables.weapons().get("tacz:rpg_rocket");
         assertTrue(rocket.heat() && rocket.penetrationMm() > 100F);

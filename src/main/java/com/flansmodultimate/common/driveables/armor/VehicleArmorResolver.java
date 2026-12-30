@@ -50,7 +50,7 @@ public final class VehicleArmorResolver
      * such as {@code ArmorFrontMm 80 55} therefore gives a nominal head-on ray
      * a cosine of {@code cos(55 deg)} even when the collision box is vertical.
      */
-    static Vec3 virtualNormal(EnumArmorFacing facing, float slopeDeg)
+    public static Vec3 virtualNormal(EnumArmorFacing facing, float slopeDeg)
     {
         Vec3 normal = facing.outwardNormal();
         if (!Float.isFinite(slopeDeg) || slopeDeg == 0F)

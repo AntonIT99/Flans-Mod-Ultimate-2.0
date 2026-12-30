@@ -54,7 +54,7 @@ public final class VehicleArmorSpecReader
      */
     private static final Map<String, List<EnumDriveablePart>> NAVAL_FAMILIES = navalFamilies();
 
-    private static final float MAX_SLOPE_DEG = 89F;
+    public static final float MAX_SLOPE_DEG = 89F;
 
     private VehicleArmorSpecReader()
     {}

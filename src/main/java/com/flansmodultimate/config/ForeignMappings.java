@@ -1,7 +1,9 @@
 package com.flansmodultimate.config;
 
 import com.flansmodultimate.FlansMod;
+import com.flansmodultimate.common.driveables.armor.ArmorPlate;
 import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
+import com.flansmodultimate.common.driveables.armor.VehicleArmorSpecReader;
 import com.flansmodultimate.common.types.EnumType;
 import com.flansmodultimate.platform.PlatformPaths;
 import com.flansmodultimate.util.FileUtils;
@@ -47,26 +49,30 @@ public final class ForeignMappings
     private static final Tables EMPTY = new Tables(Map.of(), Map.of());
     private static final AtomicReference<Tables> TABLES = new AtomicReference<>(EMPTY);
 
-    /** Thickness of one armour set by face, in millimetres. */
-    public record Armor(float frontMm, float sideMm, float rearMm, float topMm, float bottomMm)
+    /** The plates of one armour set by face. */
+    public record Armor(ArmorPlate front, ArmorPlate side, ArmorPlate rear, ArmorPlate top, ArmorPlate bottom)
     {
-        public static final Armor NONE = new Armor(0F, 0F, 0F, 0F, 0F);
+        /** An armour set of upright plates, in millimetres. */
+        public Armor(float frontMm, float sideMm, float rearMm, float topMm, float bottomMm)
+        {
+            this(new ArmorPlate(frontMm, 0F), new ArmorPlate(sideMm, 0F), new ArmorPlate(rearMm, 0F), new ArmorPlate(topMm, 0F), new ArmorPlate(bottomMm, 0F));
+        }
 
-        public float mm(EnumArmorFacing facing)
+        public ArmorPlate plate(EnumArmorFacing facing)
         {
             return switch (facing)
             {
-                case FRONT -> frontMm;
-                case REAR -> rearMm;
-                case LEFT, RIGHT -> sideMm;
-                case TOP -> topMm;
-                case BOTTOM -> bottomMm;
+                case FRONT -> front;
+                case REAR -> rear;
+                case LEFT, RIGHT -> side;
+                case TOP -> top;
+                case BOTTOM -> bottom;
             };
         }
 
         boolean any()
         {
-            return frontMm > 0F || sideMm > 0F || rearMm > 0F || topMm > 0F || bottomMm > 0F;
+            return front.isArmoured() || side.isArmoured() || rear.isArmoured() || top.isArmoured() || bottom.isArmoured();
         }
     }
 
@@ -78,9 +84,15 @@ public final class ForeignMappings
     public record VehicleProfile(float massKg, Armor hull, @Nullable Armor turret)
     {
         /** @param onTurret whether the hit landed on the turret; without turret armour the hull's applies */
+        public ArmorPlate plate(EnumArmorFacing facing, boolean onTurret)
+        {
+            return onTurret && turret != null && facing != EnumArmorFacing.BOTTOM ? turret.plate(facing) : hull.plate(facing);
+        }
+
+        /** The authored thickness of the plate, without its slope. */
         public float armorMm(EnumArmorFacing facing, boolean onTurret)
         {
-            return onTurret && turret != null && facing != EnumArmorFacing.BOTTOM ? turret.mm(facing) : hull.mm(facing);
+            return plate(facing, onTurret).thicknessMm();
         }
     }
 
@@ -222,10 +234,10 @@ public final class ForeignMappings
             warnings.accept("vehicle " + id + " has no mass and is not mapped");
             return null;
         }
-        Armor hull = new Armor(value(entry, "armorFrontMm", category, "ArmorFrontMm"), value(entry, "armorSideMm", category, "ArmorSideMm"), value(entry, "armorRearMm", category, "ArmorRearMm"),
-            value(entry, "armorTopMm", category, "ArmorTopMm"), value(entry, "armorBottomMm", category, "ArmorBottomMm"));
-        Armor turret = new Armor(value(entry, "turretArmorFrontMm", category, "TurretArmorFrontMm"), value(entry, "turretArmorSideMm", category, "TurretArmorSideMm"),
-            value(entry, "turretArmorRearMm", category, "TurretArmorRearMm"), value(entry, "turretArmorTopMm", category, "TurretArmorTopMm"), 0F);
+        Armor hull = new Armor(plate(entry, "armorFrontMm", category, "ArmorFrontMm"), plate(entry, "armorSideMm", category, "ArmorSideMm"), plate(entry, "armorRearMm", category, "ArmorRearMm"),
+            plate(entry, "armorTopMm", category, "ArmorTopMm"), plate(entry, "armorBottomMm", category, "ArmorBottomMm"));
+        Armor turret = new Armor(plate(entry, "turretArmorFrontMm", category, "TurretArmorFrontMm"), plate(entry, "turretArmorSideMm", category, "TurretArmorSideMm"),
+            plate(entry, "turretArmorRearMm", category, "TurretArmorRearMm"), plate(entry, "turretArmorTopMm", category, "TurretArmorTopMm"), ArmorPlate.UNARMOURED);
         // A gun mount is all turret: its armour is the only armour it has.
         if (!hull.any())
             return new VehicleProfile(mass, turret, null);
@@ -265,28 +277,33 @@ public final class ForeignMappings
     private static float value(JsonObject entry, String key, Map<String, List<String>> category, String property)
     {
         if (entry.has(key) && entry.get(key).isJsonPrimitive())
-        {
-            try
-            {
-                float number = entry.get(key).getAsFloat();
-                return Float.isFinite(number) ? Math.max(0F, number) : 0F;
-            }
-            catch (NumberFormatException e)
-            {
-                return 0F;
-            }
-        }
+            return number(entry.get(key).getAsString());
         return property(category, property);
+    }
+
+    /** A plate of the entry, else of the category, written as in a definition: its thickness, then optionally its slope in degrees. */
+    private static ArmorPlate plate(JsonObject entry, String key, Map<String, List<String>> category, String property)
+    {
+        String raw = entry.has(key) && entry.get(key).isJsonPrimitive() ? entry.get(key).getAsString() : first(category, property);
+        if (raw == null)
+            return ArmorPlate.UNARMOURED;
+        String[] values = raw.trim().split("\\s+");
+        float thickness = number(values[0]);
+        float slope = values.length > 1 ? number(values[1]) : 0F;
+        return thickness > 0F ? new ArmorPlate(thickness, Math.min(slope, VehicleArmorSpecReader.MAX_SLOPE_DEG)) : ArmorPlate.UNARMOURED;
     }
 
     private static float property(Map<String, List<String>> category, String property)
     {
         String raw = first(category, property);
-        if (raw == null)
-            return 0F;
+        return raw == null ? 0F : number(raw.trim());
+    }
+
+    private static float number(String raw)
+    {
         try
         {
-            float number = Float.parseFloat(raw.trim());
+            float number = Float.parseFloat(raw);
             return Float.isFinite(number) ? Math.max(0F, number) : 0F;
         }
         catch (NumberFormatException e)

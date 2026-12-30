@@ -1,6 +1,7 @@
 package com.flansmodultimate.common;
 
 import com.flansmodultimate.common.ForeignTargets.RoundClass;
+import com.flansmodultimate.common.driveables.armor.ArmorPlate;
 import com.flansmodultimate.common.driveables.armor.EnumArmorFacing;
 import com.flansmodultimate.config.ForeignMappings;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
@@ -77,6 +78,17 @@ class ForeignTargetsTest
         assertEquals(100F / Math.cos(Math.atan(0.5D)), oblique, 0.05F);
         assertEquals(100F / Math.cos(Math.toRadians(10D)), ForeignTargets.armorHit(tank, new Vec3(0.5D, 0D, -1D), 0F, 10D, false).effectiveArmorMm(), 0.05F);
         assertFalse(ForeignTargets.armorHit(tank, new Vec3(0D, -1D, 0D), 0F, 80D, false).isArmoured());
+    }
+
+    @Test
+    void aSlopedPlateIsThickerAlongTheLineOfFire()
+    {
+        ArmorPlate glacis = new ArmorPlate(50F, 60F);
+        ForeignMappings.Armor hull = new ForeignMappings.Armor(glacis, ArmorPlate.UNARMOURED, glacis, ArmorPlate.UNARMOURED, ArmorPlate.UNARMOURED);
+        ForeignMappings.VehicleProfile tank = new ForeignMappings.VehicleProfile(30000F, hull, null);
+        assertEquals(100F, ForeignTargets.armorHit(tank, new Vec3(0D, 0D, -3D), 0F, 80D, false).effectiveArmorMm(), 0.05F);
+        assertEquals(100F, ForeignTargets.armorHit(tank, new Vec3(0D, 0D, 3D), 0F, 80D, false).effectiveArmorMm(), 0.05F);
+        assertEquals(50F, ForeignTargets.armorHit(tank, new Vec3(0D, 0D, -3D), 0F, 0D, false).effectiveArmorMm(), 0.05F, "a blast works on the plate itself");
     }
 
     @Test

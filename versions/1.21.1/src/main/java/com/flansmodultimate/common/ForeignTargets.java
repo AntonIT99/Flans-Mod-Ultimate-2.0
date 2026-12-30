@@ -16,6 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -147,11 +148,12 @@ public final class ForeignTargets
         // Entities look along +Z in their own frame; armour facings take the front as -Z.
         Vec3 direction = new Vec3(-local.x, local.y, -local.z);
         EnumArmorFacing facing = EnumArmorFacing.fromOutwardNormal(direction.reverse());
-        double cosine = Math.min(1D, Math.abs(direction.dot(facing.outwardNormal())));
+        ArmorPlate plate = profile.plate(facing, onTurret);
+        Vec3 normal = VehicleArmorResolver.virtualNormal(facing, plate.slopeDeg());
+        double cosine = Mth.clamp(-direction.dot(normal), 0D, 1D);
         double angle = Math.min(Math.toDegrees(Math.acos(cosine)), maxImpactAngleDeg);
-        float thickness = profile.armorMm(facing, onTurret);
-        float effective = thickness <= 0F ? 0F : (float) (thickness / Math.cos(Math.toRadians(angle)));
-        return new ResolvedArmorHit(null, facing, ArmorPlate.UNARMOURED, facing.outwardNormal(), (float) angle, effective);
+        float effective = plate.isArmoured() ? (float) (plate.thicknessMm() / Math.cos(Math.toRadians(angle))) : 0F;
+        return new ResolvedArmorHit(null, facing, plate, normal, (float) angle, effective);
     }
 
     /** Other mods' vehicles expose no parts, so the upper part of the bounding box is taken for the turret. */
