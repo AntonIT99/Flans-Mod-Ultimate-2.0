@@ -8,6 +8,7 @@ import com.flansmodultimate.client.eras.EraClientViews;
 import com.flansmodultimate.client.input.KeyInputHandler;
 import com.flansmodultimate.client.integration.TestBridgeHooks;
 import com.flansmodultimate.client.model.BewlrRoutingModel;
+import com.flansmodultimate.client.model.LayeredIcons;
 import com.flansmodultimate.client.model.ItemIconAtlas;
 import com.flansmodultimate.client.model.ModelCache;
 import com.flansmodultimate.client.particle.*;
@@ -268,7 +269,7 @@ public final class ModClientEventHandler
                 // item renderer reads ARGB and would treat the missing high
                 // byte as alpha=0, making tinted items transparent; 1.20.1
                 // ignores the alpha byte.
-                return 0xFF000000 | flanItem.getConfigType().getColour();
+                return 0xFF000000 | LayeredIcons.getColour(flanItem.getConfigType(), stack, tintIndex);
             return 0xFFFFFFFF;
         }, FlansMod.getItems().stream().map(RegistryEntry::get).toArray(Item[]::new));
     }

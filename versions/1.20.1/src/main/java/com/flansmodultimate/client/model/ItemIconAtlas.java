@@ -3,7 +3,9 @@ package com.flansmodultimate.client.model;
 import com.flansmodultimate.FlansMod;
 import com.flansmodultimate.config.ModClientConfig;
 import com.flansmodultimate.mixin.SpriteSourcesAccessor;
+import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -130,6 +132,14 @@ public final class ItemIconAtlas
         if (model instanceof ItemIconAtlasModel)
             return model;
         return wrappedModels.get().computeIfAbsent(model, ItemIconAtlas::wrap);
+    }
+
+    /** @return the icon of this name on the icon atlas, or null if no pack has it */
+    @Nullable
+    static TextureAtlasSprite findIcon(String icon)
+    {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "item/" + icon);
+        return listedIcons.get().contains(id) ? Minecraft.getInstance().getModelManager().getAtlas(ATLAS).getSprite(id) : null;
     }
 
     /** The width in pixels of the icon a flat item model draws; its particle icon is the small block atlas copy. */

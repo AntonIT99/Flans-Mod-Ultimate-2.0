@@ -41,21 +41,7 @@ final class ItemIconAtlasModel implements BakedModel
         passes = iconQuads && otherQuads ? List.of(new AtlasPass(delegate, false), new AtlasPass(delegate, true)) : List.of(this);
 
         ItemOverrides base = delegate.getOverrides();
-        overrides = base == ItemOverrides.EMPTY ? base : new ItemOverrides()
-        {
-            @Override
-            @Nullable
-            public BakedModel resolve(@NotNull BakedModel model, @NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed)
-            {
-                BakedModel resolved = base.resolve(model, stack, level, entity, seed);
-                if (resolved == ItemIconAtlasModel.this.delegate)
-                    return ItemIconAtlasModel.this;
-                // No override matched, or the override model is missing
-                if (resolved == null || resolved == model)
-                    return resolved;
-                return ItemIconAtlas.wrapResolved(resolved);
-            }
-        };
+        overrides = base == ItemOverrides.EMPTY ? base : new IconOverrides(base);
     }
 
     @Override
@@ -131,6 +117,34 @@ final class ItemIconAtlasModel implements BakedModel
     {
         List<RenderType> types = delegate.getRenderTypes(stack, fabulous);
         return iconOnly ? ItemIconAtlas.iconRenderTypes(types) : types;
+    }
+
+    /** Resolves to the icon put together from the parts of a weapon, or to what the delegate resolves to. */
+    private final class IconOverrides extends ItemOverrides
+    {
+        private final ItemOverrides base;
+        private final LayeredIcons layeredIcons = new LayeredIcons(delegate);
+
+        IconOverrides(ItemOverrides base)
+        {
+            this.base = base;
+        }
+
+        @Override
+        @Nullable
+        public BakedModel resolve(@NotNull BakedModel model, @NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed)
+        {
+            BakedModel layered = layeredIcons.find(stack);
+            if (layered != null)
+                return layered;
+            BakedModel resolved = base.resolve(model, stack, level, entity, seed);
+            if (resolved == delegate)
+                return ItemIconAtlasModel.this;
+            // No override matched, or the override model is missing
+            if (resolved == null || resolved == model)
+                return resolved;
+            return ItemIconAtlas.wrapResolved(resolved);
+        }
     }
 
     /** The quads of one atlas, drawn as their own pass with render types bound to that atlas. */

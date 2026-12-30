@@ -1,8 +1,10 @@
 package com.flansmodultimate.platform.client;
 
+import com.flansmodultimate.FlansMod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.geometry.UnbakedGeometryHelper;
 import net.minecraftforge.eventbus.api.Event;
 import org.joml.Quaternionf;
 
@@ -17,6 +19,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -131,5 +134,11 @@ public final class ClientPlatform
     public static TextureAtlasSprite particleIcon(BakedModel model)
     {
         return model.getParticleIcon(ModelData.EMPTY);
+    }
+
+    /** The faces of an icon as thick as any flat item, all with the same tint index. */
+    public static List<BakedQuad> bakeIcon(TextureAtlasSprite sprite, int tintIndex)
+    {
+        return UnbakedGeometryHelper.bakeElements(UnbakedGeometryHelper.createUnbakedItemElements(tintIndex, sprite.contents()), material -> sprite, BlockModelRotation.X0_Y0, ResourceLocation.fromNamespaceAndPath(FlansMod.FLANSMOD_ID, "item_icon"));
     }
 }

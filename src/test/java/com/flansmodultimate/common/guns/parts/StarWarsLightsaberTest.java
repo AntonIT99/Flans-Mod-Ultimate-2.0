@@ -34,6 +34,9 @@ import org.mockito.MockedStatic;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
+import javax.imageio.ImageIO;
+
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.net.URL;
@@ -64,6 +67,9 @@ class StarWarsLightsaberTest
     private static final ContentPack CONTENT = new ContentPack("Star Wars Lightsaber Test", Path.of("build/test-packs/lightsabers"));
     private static final int OLD_LIGHTSABERS = 20;
     private static final float EPSILON = 1E-4F;
+    private static final int ICON_SIZE = 32;
+    private static final int TINT_TOLERANCE = 12;
+    private static final int WHITE_TOLERANCE = 45;
 
     @TempDir
     static Path gameFolder;
@@ -280,6 +286,84 @@ class StarWarsLightsaberTest
         JsonElement texture = readJson(ASSETS.resolve("models/item/" + icon + ".json")).getAsJsonObject("textures").get("layer0");
         assertEquals("flansmod:item/" + icon, texture.getAsString());
         assertTrue(Files.exists(ASSETS.resolve("textures/item/" + icon + ".png")), icon);
+    }
+
+    @Test
+    void theLayersOfAPresetGiveItsIcon() throws IOException
+    {
+        for (GunType weapon : WEAPONS)
+        {
+            WeaponParts parts = weapon.getWeaponParts();
+            for (WeaponPreset preset : parts.getPresets())
+            {
+                WeaponAssembly assembly = WeaponAssembly.of(parts, parts.getParts(preset), weapon.getBladeEffects(), preset);
+                List<IconLayer> layers = IconLayer.of(parts, assembly, icon -> !icon.equals(preset.name()) && hasIcon(icon));
+                assertEquals(parts.getSlots().size() + 1, layers.size(), preset.name());
+                assertSameIcon(preset.name(), layers, assembly.effects());
+            }
+        }
+    }
+
+    private static void assertSameIcon(String name, List<IconLayer> layers, BladeEffects effects) throws IOException
+    {
+        BufferedImage icon = readIcon(name);
+        // The white blades have darker edges in their own icons, so that they stand out from a light background
+        int tolerance = name.endsWith("white") ? WHITE_TOLERANCE : TINT_TOLERANCE;
+        BufferedImage composed = new BufferedImage(ICON_SIZE, ICON_SIZE, BufferedImage.TYPE_INT_ARGB);
+        for (IconLayer layer : layers)
+        {
+            BufferedImage image = readIcon(layer.icon());
+            int colour = layer.tint().getColour(effects);
+            for (int i = 0; i < ICON_SIZE * ICON_SIZE; i++)
+                composed.setRGB(i % ICON_SIZE, i / ICON_SIZE, blend(composed.getRGB(i % ICON_SIZE, i / ICON_SIZE), image.getRGB(i % ICON_SIZE, i / ICON_SIZE), colour));
+        }
+        for (int i = 0; i < ICON_SIZE * ICON_SIZE; i++)
+        {
+            int expected = icon.getRGB(i % ICON_SIZE, i / ICON_SIZE);
+            int actual = composed.getRGB(i % ICON_SIZE, i / ICON_SIZE);
+            String place = name + " at " + i % ICON_SIZE + ", " + i / ICON_SIZE;
+            assertEquals(expected >>> 24, actual >>> 24, place);
+            for (int shift = 0; shift < 24 && expected >>> 24 > 0; shift += 8)
+                assertEquals(expected >> shift & 255, actual >> shift & 255, tolerance, place);
+        }
+    }
+
+    /** Lays a tinted pixel over an opaque or empty one. */
+    private static int blend(int below, int above, int tint)
+    {
+        int alpha = above >>> 24;
+        int result = Math.max(below >>> 24, alpha) << 24;
+        for (int shift = 0; shift < 24; shift += 8)
+            result |= Math.round(((above >> shift & 255) * (tint >> shift & 255) / 255F * alpha + (below >> shift & 255) * (255 - alpha)) / 255F) << shift;
+        return result;
+    }
+
+    private static BufferedImage readIcon(String name) throws IOException
+    {
+        BufferedImage image = ImageIO.read(ASSETS.resolve("textures/item/" + name + ".png").toFile());
+        assertEquals(ICON_SIZE, image.getWidth(), name);
+        assertEquals(ICON_SIZE, image.getHeight(), name);
+        return image;
+    }
+
+    private static boolean hasIcon(String name)
+    {
+        return Files.exists(ASSETS.resolve("textures/item/" + name + ".png"));
+    }
+
+    @Test
+    void everyPartHasALayerForEveryLightsaberItFits() throws IOException
+    {
+        for (GunType weapon : WEAPONS)
+        {
+            String base = weapon.getWeaponParts().getIconLayers();
+            for (String layer : List.of("_blade", "_bladecore", "_blade_flat", "_bladecore_flat", "_inside"))
+                readIcon("layers/" + base + layer);
+            for (AttachmentType part : PARTS)
+                if (!part.getPartSlot().equals("crystal") && weapon.getWeaponParts().findSlot(part) != null)
+                    for (Paintjob paintjob : part.getPaintjobs().values())
+                        readIcon("layers/" + paintjob.getIcon().toLowerCase(Locale.ROOT) + "_" + base);
+        }
     }
 
     /** Upright cylinders are wound inside out unless they are flipped, which shows the inner back wall of the hilt instead of its outside. */
