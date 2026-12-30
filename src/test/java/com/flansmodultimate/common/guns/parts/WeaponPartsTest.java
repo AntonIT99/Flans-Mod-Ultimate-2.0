@@ -78,9 +78,9 @@ class WeaponPartsTest
         utils = mockStatic(ModUtils.class, CALLS_REAL_METHODS);
         utils.when(() -> ModUtils.getItem(any(InfoType.class))).thenAnswer(call -> Optional.ofNullable(ITEMS.get(call.<InfoType>getArgument(0))));
 
-        part("brick", Items.BRICK, "PartSlot grip", "JointTop 1.75", "JointBottom -2");
-        part("stick", Items.STICK, "PartSlot Emitter", "BladeStart 1.25", "BladeLength 16.9");
-        part("bone", Items.BONE, "PartSlot pommel");
+        part("brick", Items.BRICK, "PartSlot grip", "JointTop 1.75", "JointBottom -2", "Icon brick");
+        part("stick", Items.STICK, "Icon stick", "PartSlot Emitter", "BladeStart 1.25", "BladeLength 16.9");
+        part("bone", Items.BONE, "PartSlot pommel", "Icon bone");
         blue = part("diamond", Items.DIAMOND, "PartSlot crystal", "BladeGlowColor 0 0.2 1", "BladeColor 0 51 255");
         red = part("redstone", Items.REDSTONE, "PartSlot crystal", "BladeGlowColor 1 0 0", "BladeTrailColor 1 0.5 0", "BladeFlicker 0.5", "HeldLight 4");
         green = part("emerald", Items.EMERALD, "PartSlot crystal", "BladeGlowColor 0 1 0", "WeaponName Green %s");
@@ -275,6 +275,42 @@ class WeaponPartsTest
         assertEquals(1, saber.getWeaponParts().getIconPreset(own), "a hilt without its other parts");
         saber.getWeaponParts().fit(own, green, new ItemStack(Items.EMERALD));
         assertEquals(0, saber.getWeaponParts().getIconPreset(own), "no preset has this crystal");
+    }
+
+    @Test
+    void freelyChosenPartsMakeTheIconInLayers()
+    {
+        GunType layered = saber("partSaberLayered", "IconLayers Saber");
+        WeaponParts parts = layered.getWeaponParts();
+        ItemStack stack = new ItemStack(Items.IRON_SWORD);
+        assertEquals(List.of(), icons(parts, stack, "none"), "the preset has an icon of its own");
+        List<String> whole = List.of("layers/saber_blade", "layers/saber_bladecore", "layers/brick_saber", "layers/stick_saber", "layers/bone_saber");
+        assertEquals(whole, icons(parts, stack, "partblue"), "a preset without an icon");
+        parts.fit(stack, green, new ItemStack(Items.EMERALD));
+        assertEquals(whole, icons(parts, stack, "none"), "the crystal has no layer of its own");
+        assertEquals(List.of(), icons(parts, stack, "layers/bone_saber"), "an image is missing");
+        assertEquals(List.of(), IconLayer.of(saber.getWeaponParts(), saber.getWeaponParts().of(stack), icon -> true), "a weapon without layers");
+
+        parts.remove(stack, parts.findSlot(green));
+        assertEquals(whole.subList(2, 5), icons(parts, stack, "none"), "no crystal, no blade");
+        ItemStack own = bare();
+        assertEquals(List.of(), icons(parts, own, "none"), "the bare core has an icon of its own");
+        parts.fit(own, red, new ItemStack(Items.REDSTONE));
+        assertEquals(List.of("layers/saber_inside"), icons(parts, own, "none"));
+    }
+
+    private static List<String> icons(WeaponParts parts, ItemStack stack, String missing)
+    {
+        return IconLayer.of(parts, parts.of(stack), icon -> !icon.equals(missing)).stream().map(IconLayer::icon).toList();
+    }
+
+    @Test
+    void theCrystalColoursTheLayersOfTheBlade()
+    {
+        BladeEffects effects = saber.getBladeEffects(new ItemStack(Items.IRON_SWORD));
+        assertEquals(0x0033FF, IconLayer.Tint.BLADE.getColour(effects));
+        assertEquals(0xFFFFFF, IconLayer.Tint.BLADE_CORE.getColour(effects));
+        assertEquals(0xFFFFFF, IconLayer.Tint.NONE.getColour(effects));
     }
 
     @Test

@@ -5,6 +5,7 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.geometry.UnbakedGeometryHelper;
 import net.neoforged.neoforge.common.util.TriState;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -20,6 +21,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -162,5 +164,11 @@ public final class ClientPlatform
     public static TextureAtlasSprite particleIcon(BakedModel model)
     {
         return model.getParticleIcon(ModelData.EMPTY);
+    }
+
+    /** The faces of an icon as thick as any flat item, all with the same tint index. */
+    public static List<BakedQuad> bakeIcon(TextureAtlasSprite sprite, int tintIndex)
+    {
+        return UnbakedGeometryHelper.bakeElements(UnbakedGeometryHelper.createUnbakedItemElements(tintIndex, sprite), material -> sprite, BlockModelRotation.X0_Y0);
     }
 }

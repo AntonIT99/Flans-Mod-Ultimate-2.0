@@ -64,6 +64,9 @@ public final class WeaponParts
     /** Gives the ends of the middle part as long as there is none */
     @Getter
     private final PartShape ownShape;
+    /** Ends the names of the images an icon with freely chosen parts is made of, see {@link IconLayer}. Empty for a weapon that only has ready-made icons. */
+    @Getter
+    private final String iconLayers;
     private final BladeEffects weaponEffects;
     private final WeaponAssembly plain;
     private final Map<CompoundTag, WeaponAssembly> assemblies = new ConcurrentHashMap<>();
@@ -89,6 +92,7 @@ public final class WeaponParts
         axisX = axis.length > 0 ? axis[0] : 0F;
         axisZ = axis.length > 1 ? axis[1] : 0F;
         ownShape = PartShape.read(file);
+        iconLayers = ResourceUtils.sanitize(readValue("IconLayers", "", file));
         plain = WeaponAssembly.plain(weaponEffects);
     }
 

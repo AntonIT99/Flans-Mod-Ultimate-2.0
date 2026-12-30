@@ -225,12 +225,16 @@ An own dismantling machine that takes time and may lose parts, as in Advanced Li
 
 ### Inventory icons
 
-With thousands of combinations there cannot be one image each. The icon is put together from layers: blade, pommel, grip and emitter, each
-32×32, with the blade tinted by the crystal. The layers are cut from the 20 icons of today, so presets look unchanged. A small baked
-model picks the layers from the item and is cached per combination.
+With thousands of combinations there cannot be one image each. The icon is put together from layers of 32×32: the blade, its core, and one
+image per finish of each part. The layers were cut from the 20 icons of today at the same places along the hilt, so mixed hilts fit together.
 
-Until then every preset shows the icon it had before, and a free combination the icon of the first preset with the same crystal, or of the default preset if there is none. The item property
-`flansmod:preset` picks it.
+- `IconLayers <name>` in the definition of the weapon switches this on. The images are in `textures/item/layers`: `<icon of the part>_<name>`,
+  `<name>_blade`, `<name>_bladecore`, and both again with `_flat` for a flat blade. The crystal tints the blade.
+- `<name>_inside` is the power cell, which is seen while there is no grip. Without a crystal or an emitter there is no blade.
+- A preset with an icon of its own keeps it, and so does the bare core. A test compares the layers of every preset with its icon.
+- An emitter has one image per weapon, since it is drawn at both ends of the double-bladed one.
+- The model is put together once per combination and kept until the resources are loaded again. If an image is missing, the weapon shows the icon
+  of the first preset with the same crystal, which the item property `flansmod:preset` picks.
 
 The alternative is to draw the 3D model in the inventory. It needs no images, but thin hilts are hard to read at that size, and it costs
 more in full chests. It is the fallback if layers fail with the icon atlas.
@@ -379,7 +383,7 @@ step 2.
    drawing of attachments does not use it.
 2. **Conversion of the pack, done.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Classes and category files name them.
 3. **Forge, done.** Block, menu, screen, sounds, translations, look of the empty core.
-4. **Icons.** Layers and the model that combines them.
+4. **Icons, done.** 84 layers and the model that combines them.
 5. **More presets and colours.** 8 double-bladed ones, 5 new crystals with 10 presets, missing colours of the crystal blocks.
 6. **Survival.** Recipes and drops.
 7. **New parts.** Crossguard, short emitter, curved, long and ring grip, lenses, 8 presets, common palette of finishes.
@@ -447,7 +451,7 @@ one forge, a copy of an old world. Drawing and items are version sensitive, so t
 | Mixed hilts show gaps or steps | Collars at the joints, and a picture of all 5 × 5 × 5 shapes to check by eye |
 | Tinted blades look different with shaders | Settled by the trial: they do not |
 | Three models instead of one per hilt slow down crowds | Measured in step 2: about 0.01 ms per lightsaber and frame, so the parts are not joined |
-| Icon layers do not line up | Cut at the same place for all hilts. The 3D model is the fallback |
+| Icon layers do not line up | Settled: they are cut at the same place for all hilts |
 | The creative tab gets crowded | Parts in the attachments tab, presets in the weapons tab |
 | Other changes to blades happen at the same time | Lightning and the electrostaff are new. Rebase on them before step 1 |
 
