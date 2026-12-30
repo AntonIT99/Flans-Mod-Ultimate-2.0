@@ -65,7 +65,7 @@ class StarWarsLightsaberTest
     private static final Path DEFINITIONS = PACK.resolve("flans_content/wolffstarwars/definitions");
     private static final Path ASSETS = PACK.resolve("assets/flansmod");
     private static final ContentPack CONTENT = new ContentPack("Star Wars Lightsaber Test", Path.of("build/test-packs/lightsabers"));
-    private static final int OLD_LIGHTSABERS = 20;
+    private static final int PRESETS = 38;
     private static final float EPSILON = 1E-4F;
     private static final int ICON_SIZE = 32;
     private static final int TINT_TOLERANCE = 12;
@@ -239,7 +239,21 @@ class StarWarsLightsaberTest
                 assertEquals(preset.title(), translations.get("item.flansmod." + preset.name()).getAsString());
             }
         }
-        assertTrue(presets >= OLD_LIGHTSABERS);
+        assertEquals(PRESETS, presets);
+    }
+
+    @Test
+    void everyCrystalHasASingleAndADoubleBladedPreset()
+    {
+        List<AttachmentType> crystals = PARTS.stream().filter(part -> part.getPartSlot().equals("crystal")).toList();
+        assertEquals(PRESETS, crystals.size() * WEAPONS.size());
+        for (GunType weapon : WEAPONS)
+        {
+            WeaponParts parts = weapon.getWeaponParts();
+            for (AttachmentType crystal : crystals)
+                assertEquals(1, parts.getPresets().stream().filter(preset -> parts.getParts(preset).stream().anyMatch(part -> part.type() == crystal)).count(),
+                    weapon.getOriginalShortName() + " with " + crystal.getOriginalShortName());
+        }
     }
 
     @Test

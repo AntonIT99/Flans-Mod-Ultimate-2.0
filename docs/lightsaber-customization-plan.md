@@ -1,7 +1,7 @@
 # Modular lightsabers and the lightsaber forge: plan
 
-Written on 2026-12-29. **Status: steps 0 to 4 and 6 are done. Steps 5 and 7 are planned in detail in
-[Crystals](#crystals), [Hilt parts](#hilt-parts), [Lenses](#lenses) and [Presets](#presets), but not built yet.** Delete this file once the feature is complete and the wiki
+Written on 2026-12-29. **Status: steps 0 to 6 are done, but the new colours of step 5 were not looked at in the game yet. Step 7 is
+planned in detail in [Hilt parts](#hilt-parts), [Lenses](#lenses) and [Presets](#presets), but not built yet.** Delete this file once the feature is complete and the wiki
 describes it.
 
 Lightsabers become weapons that are put together from parts: a kyber crystal, an emitter, a grip and a pommel. Parts are
@@ -268,7 +268,7 @@ All 14 colours of today, with their exact values:
 | Magenta | 255 45 225 | 1.0 0.1 0.75 | `LightSaberMagenta` |
 | Black | black core, white edge | 0.7 0.74 0.85, flicker 0.25, light 7 | `LightSaberBlack` |
 
-Five new ones, each with a source in the lore. The blade values are a proposal and are checked in the game. The distance to the nearest other colour is a
+Five new ones since step 5, each with a source in the lore. The blade values still have to be checked in the game. The distance to the nearest other colour is a
 difference in CIELAB; the two closest colours of today, Indigo and Purple, are 15 apart.
 
 | Crystal | Blade | Nearest | Lore |
@@ -281,7 +281,7 @@ difference in CIELAB; the two closest colours of today, Indigo and Purple, are 1
 
 Turquoise and yellow-green of other mods are left out, because Cyan and Light Green are nearly the same. Ahsoka Tano's yellow-green shoto is Light Green.
 
-Crystal blocks exist in blue, green, purple and red. The other 15 colours need both blocks each, the grown crystals and the full block, so 30 blocks.
+Every colour has two glowing blocks, the grown crystals and the full block. Four colours had them before, step 5 added the 30 of the other 15.
 
 ### Hilt parts
 
@@ -362,8 +362,8 @@ Each finish of a part counts as one here.
 | Group | Step | Count | Presets |
 | --- | --- | --- | --- |
 | Those of today | done | 20 | Unchanged in look and name |
-| Double-bladed in the missing colours | 5 | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
-| New colours | 5 | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
+| Double-bladed in the missing colours | done | 8 | Cyan, Light Blue, Light Green, Indigo, Grey, Orange, Magenta, Black |
+| New colours | done | 10 | Pink, Crimson, Ember, Gold, Viridian, single and double |
 | New shapes | 7 | 18 | See below |
 
 The hilts of the 18 presets of step 5 use the parts of today, each colour with a family and a finish that suit it:
@@ -379,7 +379,7 @@ The hilts of the 18 presets of step 5 use the parts of today, each colour with a
 | Grey, Black | today | Double Sith, gunmetal and black |
 | Orange, Magenta | today | Double Sith, in the finish of the single one |
 
-The double hilts lack six of these finishes, so step 5 paints them: pale brass, pale steel, silver and green, blue and gold for Double Jedi, bronze and violet
+The double hilts lacked six of these finishes, so step 5 painted them: pale brass, pale steel, silver and green, blue and gold for Double Jedi, bronze and violet
 for Double Sith.
 
 The 18 new shapes of step 7. The last column says which lightsaber the look reminds of:
@@ -412,12 +412,13 @@ person. Classes of characters, such as Darth Vader, may later get a combination 
 
 The pack had no recipes before, so this is a new offer and does not take anything away.
 
-- **Crystals:** an amethyst shard, glowstone dust and the dye of the colour. Indigo takes blue and purple dye. A red crystal is a bled one (any
-  other crystal, redstone and a fermented spider eye), and a white one is a purified red one (red crystal and a ghast tear).
+- **Crystals:** an amethyst shard, glowstone dust and the dye of the colour. Indigo takes blue and purple dye, Ember red and orange, Gold yellow
+  and orange, Viridian green and cyan. A red crystal is a bled one (any other crystal, redstone and a fermented spider eye), a Crimson one is bled a second
+  time, and a white one is purified (a red or crimson crystal and a ghast tear).
 - **Crystal blocks:** kyber crystals are made from a crystal and an amethyst shard and drop the crystal. The full block is made from four crystals
   and drops them. Silk Touch takes the block itself.
 - **Hilt parts:** four iron ingots for an emitter, two for a grip and two iron nuggets for a pommel, around one ingredient for the shape: copper
-  ingot (Classic), quartz (Consular), leather (Sentinel), coal (Sith), obsidian (Dark), chain (Double Jedi), gold ingot (Double Guard) or flint
+  ingot (Classic), quartz (Consular), leather (Sentinel), charcoal (Sith), obsidian (Dark), chain (Double Jedi), gold ingot (Double Guard) or flint
   (Double Sith). Finishes are made with dyes at the paintjob table, so they need no recipe.
 - **Empty hilt core:** two copper ingots and redstone, twice as much for the double-bladed one. It is the weapon with an empty list of parts. Without
   it nobody could start from single parts.
@@ -467,10 +468,10 @@ step 2.
    drawing of attachments does not use it.
 2. **Conversion of the pack, done.** Solid tubes and a dark core without glow, see [Result of the trial](#result-of-the-trial). 21 parts, 14 finishes, 14 crystals, two weapons, 20 presets with their old names. Classes and category files name them.
 3. **Forge, done.** Block, menu, screen, sounds, translations, look of the empty core.
-4. **Icons, done.** 84 layers and the model that combines them.
-5. **More presets and colours.** 5 new crystals with recipes, 18 presets from the parts of today, 6 finishes for double hilts, 30 crystal blocks in the 15 missing colours. No new model
+4. **Icons, done.** The layers and the model that combines them.
+5. **More presets and colours, done.** 5 new crystals with recipes, 18 presets from the parts of today, 6 finishes for double hilts, 30 crystal blocks in the 15 missing colours. No new model
    and no engine work.
-6. **Survival, done.** 46 recipes, drops of the crystal blocks.
+6. **Survival, done.** 81 recipes with those of step 5, drops of the crystal blocks.
 7. **New parts.** 20 parts, 3 lenses, 18 presets and the four common finishes. In two halves that can be released on their own: first the parts that need
    no engine work with their 16 presets, then side blades and lenses with the two crossguard presets.
 8. **Documentation.** Wiki pages on config keys, categories and abilities, changelogs, and removal of this file.
