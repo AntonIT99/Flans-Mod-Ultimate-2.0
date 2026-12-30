@@ -29,6 +29,11 @@ public final class SuspensionPhysics
      * forward makes zero support error the equilibrium instead, without
      * changing how the response reacts to real terrain displacement.
      * </p>
+     * <p>
+     * The holding share stands outside the limits of the response: a fast climber
+     * at rest is pulled down several times as hard as a vehicle, and a limit on
+     * both together would let it press its wheels into the ground.
+     * </p>
      */
     public static double dampVerticalVelocity(double velocity, double supportError, float springStrength, double horizontalSpeed, double appliedGravity)
     {
@@ -41,7 +46,7 @@ public final class SuspensionPhysics
         double damping = 0.62D + spring * 0.18D;
         double gravity = Double.isFinite(appliedGravity) ? Math.max(0D, appliedGravity) : 0D;
         double holdingVelocity = gravity * (1D - damping) / damping;
-        double targetVelocity = clamp(supportError * response + holdingVelocity, -0.18D, maximumRise);
+        double targetVelocity = clamp(supportError * response, -0.18D, maximumRise) + holdingVelocity;
         return velocity + (targetVelocity - velocity) * damping;
     }
 

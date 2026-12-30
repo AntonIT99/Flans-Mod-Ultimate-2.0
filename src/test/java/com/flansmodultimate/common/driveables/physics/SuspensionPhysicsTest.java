@@ -70,11 +70,16 @@ class SuspensionPhysicsTest
     /** Settles a resting driveable and returns how far its wheel ends up from its supports. */
     private static double settledSupportOffset(double gravity, boolean compensate)
     {
-        double height = 0.5D;
+        return settledSupportOffset(gravity, compensate, 0.5F, 0.5D);
+    }
+
+    private static double settledSupportOffset(double gravity, boolean compensate, float spring, double start)
+    {
+        double height = start;
         double velocity = 0D;
         for (int tick = 0; tick < 4000; tick++)
         {
-            velocity = SuspensionPhysics.dampVerticalVelocity(velocity - gravity, -height, 0.5F, 0D, compensate ? gravity : 0D);
+            velocity = SuspensionPhysics.dampVerticalVelocity(velocity - gravity, -height, spring, 0D, compensate ? gravity : 0D);
             height += velocity;
         }
         return height;
@@ -95,6 +100,23 @@ class SuspensionPhysicsTest
     {
         assertEquals(0D, settledSupportOffset(0.014D, true), 1.0E-9D);
         assertEquals(0D, settledSupportOffset(0.08D, true), 1.0E-9D);
+    }
+
+    @Test
+    void weakSpringsHoldAHeavilyPulledAircraftOnTheGround()
+    {
+        // A VTOL ship that climbs 100 m/s drops this much per tick at rest, whether it lands or was already pressed in.
+        assertEquals(0D, settledSupportOffset(0.4545D, true, 0.125F, 0.5D), 1.0E-9D);
+        assertEquals(0D, settledSupportOffset(0.4545D, true, 0.125F, -1.4D), 1.0E-9D);
+    }
+
+    @Test
+    void heldWeightDoesNotSpeedUpTheRiseOutOfTheGround()
+    {
+        double light = SuspensionPhysics.dampVerticalVelocity(0D, 1D, 0.125F, 0D, 0D);
+        double heavy = SuspensionPhysics.dampVerticalVelocity(-0.4545D, 1D, 0.125F, 0D, 0.4545D);
+
+        assertEquals(light, heavy, EPSILON);
     }
 
     @Test

@@ -2419,7 +2419,8 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
         }));
     }
 
-    private void readMeshLines(String key, EnumDriveablePart part, TypeFile file)
+    /** Reads shapes of the solid hull. An optional part name after the corners lets a shape vanish with that part. */
+    private void readMeshLines(String key, EnumDriveablePart defaultPart, TypeFile file)
     {
         forEachLine(key, file, 10, values ->
         {
@@ -2428,6 +2429,12 @@ public class DriveableType extends PaintableType implements IDriveableType, IAmm
             List<Vector3f> vertices = new ArrayList<>(8);
             for (int i = 2; i < 10; i++)
                 vertices.add(parseVector(values[i], 1F / 16F));
+            EnumDriveablePart part = values.length > 10 ? EnumDriveablePart.getPart(values[10]) : defaultPart;
+            if (part == null)
+            {
+                logError("Unknown driveable part in " + key + ": " + values[10], file);
+                part = defaultPart;
+            }
             collisionMeshes.add(new CollisionMesh(position, size, vertices, part));
         });
     }

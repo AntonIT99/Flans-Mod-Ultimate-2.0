@@ -1869,6 +1869,7 @@ public class Plane extends Driveable implements PlaneVisual
 
         openThrottleOnCatapult(catapult);
         takeOutClimbBoost();
+        double verticalSpeedBefore = getDeltaMovement().y;
         Vec3 velocity = flightVelocity(type);
         // Flotation belongs to every flight path, including model-plane ships
         // whose marine propulsion returns before the aerodynamic drag path.
@@ -1889,7 +1890,11 @@ public class Plane extends Driveable implements PlaneVisual
         BlockPos previousSupport = wheelSupport;
         if (isGearDeployed() && !liftingOff)
         {
-            velocity = applyWheelContactPhysics(velocity, !type.isEpicShip() || !isFloatingOnWater());
+            boolean afloat = type.isEpicShip() && isFloatingOnWater();
+            // What the lift left of the weight this tick rests on the wheels. That is nothing for an aircraft that
+            // carries itself, so it leaves the ground without a jolt.
+            double restingWeight = afloat ? 0D : Math.max(0D, verticalSpeedBefore - velocity.y);
+            velocity = applyWheelContactPhysics(velocity, !afloat, restingWeight);
             if (isSupportedByGround() && getThrottle() <= 0.4F && !type.isEpicShip())
                 recoverLandingAttitude();
         }
