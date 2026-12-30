@@ -40,6 +40,8 @@ public final class SpeciesScreen extends Screen
     /** Below the lists: what the player is told, over the buttons. */
     private static final int FOOTER = 46;
     private static final int TOOLTIP_WIDTH = 180;
+    /** What the border and the scroll bar of a list leave less for the names in it. */
+    private static final int ROW_MARGIN = 16;
     private static final float DEGREES_PER_MILLISECOND = 0.045F;
     /** The figure keeps a little room above it, and a body no taller than this is not drawn any larger. */
     private static final float HEADROOM = 1.2F;
@@ -329,6 +331,16 @@ public final class SpeciesScreen extends Screen
         figure.dress(armor == null ? new SpeciesChoice(shown, detail) : SpeciesChoice.HUMAN, armor);
     }
 
+    /** The whole name of what is shown, which the lists may have to cut. */
+    private Component shownName()
+    {
+        SpeciesType type = shownSpecies();
+        ArmorType armor = shownArmor();
+        if (armor != null)
+            return armor.getNameComponent();
+        return type == null ? tr("human") : type.getNameComponent();
+    }
+
     /** What sets the species apart from a human, each on a line of its own. */
     private List<Component> traits()
     {
@@ -376,13 +388,17 @@ public final class SpeciesScreen extends Screen
         CentreStyle.drawPanel(graphics, font, right, TOP, column, bottom - TOP, null);
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        List<Component> traits = traits();
+        List<FormattedCharSequence> name = font.split(shownName(), column - 10);
+        for (int i = 0; i < name.size(); i++)
+            graphics.drawCenteredString(font, name.get(i), right + column / 2, TOP + 4 + i * LINE, CentreStyle.TEXT);
+        List<FormattedCharSequence> traits = traits().stream().flatMap(trait -> font.split(trait, column - 10).stream()).toList();
         int textTop = bottom - 4 - traits.size() * LINE;
         for (int i = 0; i < traits.size(); i++)
-            CentreStyle.drawText(graphics, font, traits.get(i), right + 5, textTop + i * LINE, column - 10, CentreStyle.DIM);
-        renderFigure(graphics, new ScreenRectangle(right + 1, TOP + 1, column - 2, Math.max(8, textTop - TOP - 5)));
+            graphics.drawString(font, traits.get(i), right + 5, textTop + i * LINE, CentreStyle.DIM);
+        int figureTop = TOP + 4 + name.size() * LINE;
+        renderFigure(graphics, new ScreenRectangle(right + 1, figureTop, column - 2, Math.max(8, textTop - figureTop - 4)));
         renderStatus(graphics);
-        renderObstacle(graphics, mouseX, mouseY);
+        renderRowTooltip(graphics, mouseX, mouseY);
     }
 
     private void renderFigure(GuiGraphics graphics, ScreenRectangle area)
@@ -434,29 +450,38 @@ public final class SpeciesScreen extends Screen
         return rule == EnumSpeciesChanges.FIRST_JOIN ? tr("only_once") : Component.empty();
     }
 
-    /** Tells what is missing for the greyed out line under the mouse. */
-    private void renderObstacle(GuiGraphics graphics, int mouseX, int mouseY)
+    /** Tells what is missing for the greyed out line under the mouse, or its name when the list had to cut it. */
+    private void renderRowTooltip(GuiGraphics graphics, int mouseX, int mouseY)
     {
-        String name = rowAt(new ScreenRectangle(MARGIN, TOP, columnWidth(), height - FOOTER - TOP), speciesRows, speciesScroll, mouseX, mouseY);
-        SpeciesType type = name == null ? null : SpeciesType.find(name);
+        CommandCentreRow row = rowAt(new ScreenRectangle(MARGIN, TOP, columnWidth(), height - FOOTER - TOP), speciesRows, speciesScroll, mouseX, mouseY);
+        SpeciesType type = row == null ? null : SpeciesType.find(row.key());
         Component reason = type == null ? null : obstacle(type);
         SpeciesType open = shownSpecies();
-        if (reason == null && open != null && open.isArmorBody())
+        if (row == null)
         {
-            String armor = rowAt(detailArea(), detailRows, detailScroll, mouseX, mouseY);
-            reason = SpeciesArmors.of(open).stream().filter(piece -> piece.getShortName().equals(armor)).findFirst().map(this::obstacle).orElse(null);
+            row = rowAt(detailArea(), detailRows, detailScroll, mouseX, mouseY);
+            if (row != null && open != null && open.isArmorBody())
+            {
+                String armor = row.key();
+                reason = SpeciesArmors.of(open).stream().filter(piece -> piece.getShortName().equals(armor)).findFirst().map(this::obstacle).orElse(null);
+            }
         }
+        if (row == null)
+            return;
+        int room = columnWidth() - ROW_MARGIN - (row.badge().getString().isEmpty() ? 0 : font.width(row.badge()) + ROW_MARGIN / 2);
+        if (reason == null && font.width(row.title()) > room)
+            reason = row.title();
         if (reason != null)
             graphics.renderTooltip(font, font.split(reason, TOOLTIP_WIDTH), mouseX, mouseY);
     }
 
     @Nullable
-    private static String rowAt(ScreenRectangle area, List<CommandCentreRow> rows, int scroll, int mouseX, int mouseY)
+    private static CommandCentreRow rowAt(ScreenRectangle area, List<CommandCentreRow> rows, int scroll, int mouseX, int mouseY)
     {
         if (mouseX < area.left() || mouseX >= area.right() || mouseY < area.top() || mouseY >= area.bottom())
             return null;
         int index = (mouseY - area.top() + scroll) / CentreList.ROW_HEIGHT;
-        return index < rows.size() ? rows.get(index).key() : null;
+        return index < rows.size() ? rows.get(index) : null;
     }
 
     /** The key that opened the screen closes it again, unless it is typed into the search. */

@@ -1,7 +1,7 @@
 # Species: design
 
-Written on 2026-12-29. **Status: phases 1 to 3 are built, phases 4 and 5 are not.** The first two have been
-tried in the game, the third has not.
+Written on 2026-12-29. **Status: phases 1 to 3 are built, phases 4 and 5 are not.** All three have been
+tried in the game.
 
 A species is the body a player, bot or NPC has: its model, skins, size and traits. Content packs register their own. The Star
 Wars pack is the first user, with a droid species that comes from the droid armors, but nothing here is specific to it.

@@ -46,6 +46,13 @@ final class SpeciesFigure extends RemotePlayer
         return connection == null || original == null ? null : connection.getPlayerInfo(original.getUUID());
     }
 
+    /** Always the whole body, of which a spectator would show no more than the head. */
+    @Override
+    public boolean isSpectator()
+    {
+        return false;
+    }
+
     /**
      * Shows the figure as a species.
      *

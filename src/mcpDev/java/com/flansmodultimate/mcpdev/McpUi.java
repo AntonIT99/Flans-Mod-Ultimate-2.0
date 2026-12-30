@@ -32,6 +32,8 @@ final class McpUi
     private static final String SNAPSHOT = "snapshot";
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Map<String, AbstractWidget> widgets = new LinkedHashMap<>();
+    /** What holds each control, for the rows of lists that have to be scrolled to. */
+    private final Map<GuiEventListener, ContainerEventHandler> parents = new IdentityHashMap<>();
     private Screen previousScreen;
     private String signature = "";
     private long revision;
@@ -41,6 +43,7 @@ final class McpUi
     {
         Screen screen = minecraft.screen;
         widgets.clear();
+        parents.clear();
         JsonArray controls = new JsonArray();
         if (screen != null)
             visit(screen, "", controls, Collections.newSetFromMap(new IdentityHashMap<>()));
@@ -79,6 +82,7 @@ final class McpUi
             String id = path + index++;
             if (!seen.add(child))
                 continue;
+            parents.put(child, parent);
             if (child instanceof AbstractWidget widget)
             {
                 widgets.put(id, widget);
@@ -125,7 +129,7 @@ final class McpUi
         return result;
     }
 
-    /** Focuses a widget as the Tab key does, which shows its tooltip without a pointer. */
+    /** Focuses a widget as the Tab key does, which scrolls its list to it and shows its tooltip without a pointer. */
     JsonObject tooltip(JsonObject request)
     {
         validateSnapshot(request);
@@ -133,7 +137,12 @@ final class McpUi
         if (widget == null || !widget.visible)
             throw new IllegalArgumentException("Widget is absent or hidden");
         minecraft.setLastInputType(InputType.KEYBOARD_TAB);
-        Objects.requireNonNull(minecraft.screen).setFocused(widget);
+        GuiEventListener child = widget;
+        for (ContainerEventHandler parent = parents.get(child); parent != null; parent = parents.get(child))
+        {
+            parent.setFocused(child);
+            child = parent;
+        }
         return state();
     }
 

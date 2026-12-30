@@ -127,7 +127,8 @@ Use these tools for subsequent tests:
   list: rows of Custom NPCs' lists (the first lies below the search box), its text
   fields and the tabs above its editor, and the tabs of the creative inventory.
   `shift: true` makes it a Shift-click. `press_key` with Shift does not: screens ask the window whether the key is down.
-- `ui_tooltip`: focuses a widget as the Tab key does, so that the next `ui_capture` shows its tooltip.
+- `ui_tooltip`: focuses a widget as the Tab key does, so that the next `ui_capture` shows its tooltip. A list scrolls to a
+  focused row, so call it before `ui_click` on an option that is out of view, such as in the settings screens.
 - `ui_hover`: rests the pointer at a position in GUI coordinates, for the tooltips of items, slots and drawn controls.
   It rests in the middle of the window otherwise, since injected clicks do not move it; hover at the edge to clear a tooltip.
 - `ui_type`: types into the field focused with `ui_press` and returns how many characters it took. The upstream
@@ -238,7 +239,8 @@ and other-version limitations still require their own checks.
 | A gun does not aim, or fires only sometimes, on a quick `mouse_button` press and release | Hold the button for about 200 ms; aiming takes another second to settle before the picture. |
 | Lettering on a held gun or grenade reads mirrored in third person | Not a texture fault: the mod keeps the mirrored third-person frame of 1.7.10 (`LegacyHeldItemFrames.thirdPerson`). Judge lettering in first person. |
 | A sound has to be shown to play, and the log has no line for it | Open F3 and compare the first number of `Sounds:` before and during the shot, or play the sound alone with `/playsound <id> player @s` and capture within about 0.2 s. This shows that the file loads and plays, not how it sounds. |
-| The mouse wheel does nothing: `scroll` and `scroll_at` report success, but no list moves | Seen on both versions, in the vanilla creative inventory too, so it says nothing about the tested screen. Press the scroll bar with `ui_press` instead, or drag it as in the row on `mouse_drag` where a press does not move it, as in the creative inventory. Report the wheel itself as untested. |
+| The mouse wheel does nothing: `scroll` and `scroll_at` report success, but no list moves | Seen on both versions, in the vanilla creative inventory too, so it says nothing about the tested screen. For a list of widgets, such as the settings, focus the wanted one with `ui_tooltip`. Elsewhere press the scroll bar with `ui_press`, or drag it as in the row on `mouse_drag` where a press does not move it, as in the creative inventory. Report the wheel itself as untested. |
+| A rule for players without rights has to be shown in singleplayer | Create the world with cheats off and arrange it after **Open to LAN** with cheats on; those rights end when the world is reopened. Command blocks that read a `trigger` objective still kill, give or change the game mode then, since `/trigger` needs no rights. |
 | A held gun blocks the view while aiming | Try offsets live with `/flansdebug aimoffset <x> <y> <z>` and `clear`, then write the result to `animAimOffset` in its definition. |
 | Reopening the fixture world stops at a black or empty screen | The game asks for confirmation the second time: `ConfirmScreen` with **Proceed** on 1.20.1, `BackupConfirmScreen` on 1.21.1. Accept it for the fixture world before sending chat commands, which replace the screen. |
 | The fixture world stops at `DatapackLoadFailureScreen` | A pack that is missing in this working tree gave the world a dimension; the log names it after `Failed to get element`. Leave the shared fixture alone and create a flat world of your own through the title screen. |
