@@ -48,6 +48,9 @@ class ForeignMappingsTest
         ForeignMappings.WeaponProfile rocket = tables.weapons().get("tacz:rpg_rocket");
         assertTrue(rocket.heat() && rocket.penetrationMm() > 100F);
         assertTrue(tables.weapons().get("pointblank:ak47").velocityMs() > 0F);
+        ForeignMappings.VehicleProfile leopard = tables.vehicles().get("vvp:leopard_2a7v");
+        assertTrue(leopard.massKg() > 60_000F && leopard.armorMm(EnumArmorFacing.FRONT, true) > leopard.armorMm(EnumArmorFacing.REAR, true), "the add-on's entry adds the armour its category lacks");
+        assertTrue(tables.weapons().get("superbwarfare:cannon_shell@vvp:d30").penetrationMm() < 100F, "a howitzer of an add-on does not fire the default tank round");
     }
 
     @Test
