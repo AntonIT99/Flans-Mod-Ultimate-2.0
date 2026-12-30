@@ -1,6 +1,7 @@
 package com.flansmodultimate.common.driveables.damage;
 
 import com.flansmodultimate.common.FlanDamageSources;
+import com.flansmodultimate.common.driveables.CrewHazards;
 import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.GunItem;
@@ -76,7 +77,7 @@ public final class VehicleMeleeDamage
     public static boolean protectRider(LivingEntity rider, DamageSource source, float amount)
     {
         Entity vehicle = rider.getVehicle();
-        if (!(vehicle instanceof Driveable) && !(vehicle instanceof Seat) || isStabbedThroughHull(vehicle, source))
+        if (!(vehicle instanceof Driveable) && !(vehicle instanceof Seat) || isStabbedThroughHull(vehicle, source) || CrewHazards.reaches(rider, source))
             return false;
         if (!rider.level().isClientSide && isMelee(source) && source.getEntity() != rider && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             vehicle.hurt(source, amount);

@@ -1,7 +1,10 @@
 package com.flansmodultimate.common.driveables.damage;
 
+import com.flansmodultimate.common.driveables.CrewHazards;
+import com.flansmodultimate.common.entity.Driveable;
 import com.flansmodultimate.common.entity.Seat;
 import com.flansmodultimate.common.item.GunItem;
+import com.flansmodultimate.common.types.DriveableType;
 import com.flansmodultimate.common.types.GunType;
 import com.flansmodultimate.platform.entity.EntityTestBootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -87,5 +90,28 @@ class VehicleMeleeDamageTest
         }
         when(rider.getVehicle()).thenReturn(null);
         assertFalse(VehicleMeleeDamage.protectRider(rider, melee, 12F));
+    }
+
+    @Test
+    void surroundingsHurtOnlyAnOpenCrew()
+    {
+        DamageSource noAir = mock(DamageSource.class);
+        DamageSource other = mock(DamageSource.class);
+        when(noAir.getMsgId()).thenReturn("oxygen");
+        when(other.getMsgId()).thenReturn("onFire");
+        CrewHazards.register((entity, source) -> source == noAir);
+        LivingEntity rider = mock(LivingEntity.class);
+        Seat seat = mock(Seat.class);
+        Driveable driveable = mock(Driveable.class);
+        DriveableType type = mock(DriveableType.class);
+        when(rider.getVehicle()).thenReturn(seat);
+        Level level = mock(Level.class);
+        when(rider.level()).thenReturn(level);
+        when(seat.getDriveable()).thenReturn(driveable);
+        doReturn(type).when(driveable).getConfigType();
+        assertFalse(VehicleMeleeDamage.protectRider(rider, noAir, 2F));
+        assertTrue(VehicleMeleeDamage.protectRider(rider, other, 2F));
+        when(type.isClosedCrew()).thenReturn(true);
+        assertTrue(VehicleMeleeDamage.protectRider(rider, noAir, 2F));
     }
 }

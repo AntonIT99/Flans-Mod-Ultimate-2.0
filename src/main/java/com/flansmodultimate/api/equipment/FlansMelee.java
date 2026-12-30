@@ -60,8 +60,8 @@ public final class FlansMelee
 
     /**
      * Keeps a real driveable's rider protected, forwarding melee to its seat or hull before rider resistances apply.
-     * Other damage remains cancelled as before. Call once per incoming hit on the level thread; either side may query
-     * protection, but only the server forwards damage.
+     * Other damage remains cancelled as before, except for what the surroundings of a planet do to an open crew.
+     * Call once per incoming hit on the level thread; either side may query protection, but only the server forwards damage.
      *
      * @return whether the target rides a real driveable and its own damage must be cancelled
      */

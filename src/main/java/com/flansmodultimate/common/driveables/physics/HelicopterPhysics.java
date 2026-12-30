@@ -153,8 +153,9 @@ public final class HelicopterPhysics
         double levelBraking = 0.12D * (1D - Mth.clamp(up.horizontalDistance() / 0.3D, 0D, 1D));
         horizontalDrag = Math.max(horizontalDrag, levelBraking);
         double verticalDrag = Math.max(0.1D, performance.verticalDrag());
+        // Sinking, the published climb speed is what gravity on Earth reaches against the drag; a weaker one sinks slower.
         if (performance.climbSpeed() > 0D)
-            verticalDrag = Math.max(0.001D, (up.y * lift < gravity ? gravity : Math.max(0D, performance.maximumLift() - gravity)) / performance.climbSpeed());
+            verticalDrag = Math.max(0.001D, (up.y * lift < gravity ? GRAVITY : Math.max(0D, performance.maximumLift() - gravity)) / performance.climbSpeed());
         // Increase the response rate of slow climb calibrations without changing
         // their equilibrium speed. Apply the same gain to net force and drag.
         double verticalResponse = Math.max(1D, 0.1D / verticalDrag);

@@ -136,6 +136,9 @@ the client with that worktree's `scripts/run-on.ps1`. Downloading the JAR needs 
   arguments. In a player's game either mod can come first, and an exclusive hook (`@Redirect`) may only crash in the other
   order. Test both: for the second run, add `config "<other mod>.mixins.json"` above our own in the `mixin` block of the
   temporary worktree. The `Mixing … into …` log lines show the order.
+- Ad Astra needs no such worktree: add `-PwithAdAstra` to any client or server task, which downloads it with its libraries. Its worlds
+  are dimensions such as `ad_astra:moon`, `mars`, `venus`, `mercury`, `glacio` and `moon_orbit`. They hurt every living
+  entity once a second, but players only in survival mode. To compare gravity, drop the same thing at the same height in several of them, below the flight ceiling of aircraft.
 - If Gradle fails with "Couldn't find config.json in …-userdev.jar", the Forge Maven server may be failing: add `--offline`
   when the files are already in the Gradle cache.
 

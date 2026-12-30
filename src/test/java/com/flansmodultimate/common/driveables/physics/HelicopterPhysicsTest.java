@@ -32,6 +32,23 @@ class HelicopterPhysicsTest
     }
 
     @Test
+    void fallsSlowerInWeakerGravity()
+    {
+        for (var performance : new HelicopterPhysics.Performance[] {legacy(), HelicopterPhysics.resolve(spec(5000F, 1000F, 250F, 8F, 12F, 1), 0.08F, 1F, 1D)})
+        {
+            Vec3 earth = Vec3.ZERO;
+            Vec3 moon = Vec3.ZERO;
+            for (int tick = 0; tick < 200; tick++)
+            {
+                earth = HelicopterPhysics.step(earth, UP, performance, 0F, 0F, 1F, 1D, 1D);
+                moon = HelicopterPhysics.step(moon, UP, performance, 0F, 0F, 1F, 0.1654D, 1D);
+                assertEquals(earth.y * 0.1654D, moon.y, EPSILON);
+            }
+            assertTrue(earth.y < -0.1D);
+        }
+    }
+
+    @Test
     void horizontalSpeedRangeIsLinearAcrossTheWholeThrottleRange()
     {
         assertEquals(0D, HelicopterPhysics.horizontalSpeedFraction(0F));

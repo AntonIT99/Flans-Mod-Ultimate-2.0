@@ -35,6 +35,7 @@ the background. Its first lines name the job id and the forwarded ports.
 - **End:** close the game, use `-Stop`, or end the command. A game whose caller is gone stops by itself, every
   job after two hours (`-TimeoutSeconds`).
 - **Restart:** after `-Stop`, wait until the old command has ended. Until then its forwarded ports are taken and the new job is refused.
+  A job that failed early can leave its `ssh` tunnel behind while MCP tools are connected to it. End that process, a child of your own job, or use another `-PbridgePort=`.
 
 ## Setting up a PC
 
